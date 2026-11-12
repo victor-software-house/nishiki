@@ -14,6 +14,16 @@
 use super::error::GenerateError;
 use super::tables::Split;
 
+/// One pattern of a split: its expression and the word it is named by.
+pub(super) struct Variant {
+    /// The pattern's expression.
+    pub(super) regex: String,
+    /// The ASCII letters that start the pattern's alternative, such as
+    /// `class` for `class(?!\s+func)`.
+    /// It is empty when the alternative starts with no letter.
+    pub(super) word: String,
+}
+
 /// The expression of each pattern that a match or begin `regex`, named with
 /// `names`, becomes, or `None` when no name holds a group's text.
 ///
@@ -39,7 +49,7 @@ pub(super) fn alternatives<'n>(
     names: impl IntoIterator<Item = &'n str>,
     split: Split,
     id: &str,
-) -> Result<Option<Vec<String>>, GenerateError> {
+) -> Result<Option<Vec<Variant>>, GenerateError> {
     let refused = || GenerateError::Split {
         id: id.to_owned(),
         regex: regex.to_owned(),
@@ -68,9 +78,12 @@ pub(super) fn alternatives<'n>(
     Ok(Some(
         top_level(words)
             .into_iter()
-            .map(|word| match split {
-                Split::KeepsGroup => format!("{before}({word}){after}"),
-                Split::DropsGroup => format!("{before}{word}{after}"),
+            .map(|alternative| Variant {
+                regex: match split {
+                    Split::KeepsGroup => format!("{before}({alternative}){after}"),
+                    Split::DropsGroup => format!("{before}{alternative}{after}"),
+                },
+                word: word(alternative),
             })
             .collect(),
     ))
@@ -99,7 +112,7 @@ pub(super) fn optional_alternatives<'n>(
     regex: &str,
     names: impl IntoIterator<Item = &'n str>,
     id: &str,
-) -> Result<Option<Vec<String>>, GenerateError> {
+) -> Result<Option<Vec<Variant>>, GenerateError> {
     let refused = || GenerateError::Split {
         id: id.to_owned(),
         regex: regex.to_owned(),
@@ -127,9 +140,15 @@ pub(super) fn optional_alternatives<'n>(
     let (before, after) = (&regex[..open], &regex[close + 2..]);
     let mut out = top_level(&regex[open + 3..close])
         .into_iter()
-        .map(|alternative| format!("{before}(?:{alternative}){after}"))
+        .map(|alternative| Variant {
+            regex: format!("{before}(?:{alternative}){after}"),
+            word: word(alternative),
+        })
         .collect::<Vec<_>>();
-    out.push(format!("{before}{after}"));
+    out.push(Variant {
+        regex: format!("{before}{after}"),
+        word: "none".to_owned(),
+    });
     Ok(Some(out))
 }
 
@@ -211,6 +230,16 @@ fn has_inline_flags(body: &str) -> bool {
         index += 1;
     }
     false
+}
+
+/// The ASCII letters that start `alternative`, skipping any leading `(` or
+/// `(?:` group openers.
+fn word(alternative: &str) -> String {
+    let mut rest = alternative;
+    while let Some(next) = rest.strip_prefix("(?:").or_else(|| rest.strip_prefix('(')) {
+        rest = next;
+    }
+    rest.chars().take_while(char::is_ascii_alphabetic).collect()
 }
 
 /// The number of each group whose text the scope name `name` holds.
