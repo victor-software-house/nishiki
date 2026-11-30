@@ -581,8 +581,8 @@ impl<'a> Lexer<'a> {
             return false;
         }
         let from = (self.pos, self.frames.len());
-        if self.frames.last().is_some_and(|frame| embeds(frame.rule)) {
-            self.embedded();
+        if self.frames.last().is_some_and(|frame| embeds(frame.rule)) && self.embedded() {
+            return false;
         }
         let Some(hit) = self.find(captures) else {
             return false;
@@ -1343,7 +1343,7 @@ impl<'a> Lexer<'a> {
     /// Whether a fence run may start at `p`, where `^` or `\G` holds.
     /// Only there can [`Self::vue_fence_ahead`] find a `vue` fence.
     #[cfg(feature = "lang-vue")]
-    #[inline]
+    #[inline(never)]
     fn vue_fence_may_open(&self, p: usize) -> bool {
         if !(p == 0 || self.anchor == Some(p)) {
             return false;
@@ -1441,7 +1441,7 @@ impl<'a> Lexer<'a> {
         reason = "a second call site must not move it out of `step`"
     )]
     #[inline(always)]
-    fn embedded(&mut self) {
+    fn embedded(&mut self) -> bool {
         let start = self.pos;
         let Some(&Frame {
             rule,
@@ -1451,23 +1451,29 @@ impl<'a> Lexer<'a> {
             ..
         }) = self.frames.last()
         else {
-            return;
+            return false;
         };
         let (Rule::Open(container), Some(lang)) = (rule, embedded_language(rule)) else {
-            return;
+            return false;
         };
+        let end = self.limit.min(self.line.len());
         #[cfg(feature = "lang-vue")]
         let vue = matches!(lang, Language::Vue);
         #[cfg(feature = "lang-vue")]
-        if rules::injects_vue_fence(container)
+        if end.saturating_sub(start) >= 6
+            && self
+                .line
+                .as_bytes()
+                .get(start)
+                .is_some_and(|&b| matches!(b, b'`' | b'~' | b' ' | b'\t' | 0x0b..=0x0d | 0x80..))
+            && rules::injects_vue_fence(container)
             && self.vue_fence_may_open(start)
             && self.vue_fence_ahead(lang)
         {
-            return;
+            return false;
         }
-        let end = self.limit.min(self.line.len());
         if start >= end && !lang.reads_line_feed() {
-            return;
+            return true;
         }
         let start = start.min(end);
         self.emit(start, content);
@@ -1506,7 +1512,7 @@ impl<'a> Lexer<'a> {
         #[cfg(feature = "lang-html-derivative")]
         if let Some(at) = back {
             self.give_back_at(at, start, end, container, content);
-            return;
+            return false;
         }
         #[cfg(not(feature = "lang-html-derivative"))]
         let (state, popped) = lex_fence(&mut cx, lang, line, carried, &self.facts);
@@ -1514,11 +1520,12 @@ impl<'a> Lexer<'a> {
         let state = self.facts.steps.take_back(state);
         if let Some(at) = popped {
             self.hand_back(at, end, state);
-            return;
+            return false;
         }
         self.last = end;
         self.pos = self.limit;
         self.keep_body_state(container, content, carried, kept, state);
+        true
     }
 
     /// Keeps `state`, the state the body of `container` reached, in the body's

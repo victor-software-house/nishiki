@@ -67,7 +67,7 @@ use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
-    MergedWords, Pattern, Reentry, Rule, RuleTables, SplitIds, Tables,
+    MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
 use crate::textmate::compile::{
     Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
@@ -346,7 +346,8 @@ impl<'a> Walk<'a> {
                                 entry(repository, key).is_some_and(|other| other != target)
                             })
                         || self.patterns.contains_key(&base)
-                        || self.tables.rules.iter().any(|known| known.id == base);
+                        || self.tables.rules.iter().any(|known| known.id == base)
+                        || self.nested_ids.values().any(|taken| *taken == base);
                     let chosen = if shadowed {
                         format!("{owner}{base}")
                     } else {
@@ -635,10 +636,17 @@ impl<'a> Walk<'a> {
             return Ok(None);
         };
         let names = object.name.iter().chain(object.content_name.iter());
-        let captured = [&object.captures, &object.begin_captures]
-            .into_iter()
-            .flatten()
-            .flat_map(|list| list.iter())
+        let applied = if object.matched.is_some() {
+            object.captures.as_deref()
+        } else {
+            object
+                .begin_captures
+                .as_deref()
+                .or(object.captures.as_deref())
+        };
+        let captured = applied
+            .unwrap_or_default()
+            .iter()
             .flat_map(|capture| self.grammar.rules[capture.rule].name.iter());
         let end = object
             .begin
@@ -652,13 +660,27 @@ impl<'a> Walk<'a> {
                 self.language.split,
                 id,
             )?,
-            CaptureNames::SplitsGroup => split::alternatives(
-                regex,
-                end,
-                names.chain(captured).map(|name| &**name),
-                self.language.split,
-                id,
-            )?,
+            CaptureNames::SplitsGroup => {
+                let all_names = names
+                    .chain(captured)
+                    .map(|name| &**name)
+                    .collect::<Vec<_>>();
+                let mode = if self.language.split == Split::DropsGroup
+                    && all_names
+                        .iter()
+                        .flat_map(|name| split::references(name))
+                        .any(|group| {
+                            applied
+                                .unwrap_or_default()
+                                .iter()
+                                .any(|capture| capture.index == Some(group))
+                        }) {
+                    Split::KeepsGroup
+                } else {
+                    self.language.split
+                };
+                split::alternatives(regex, end, all_names, mode, id)?
+            }
         };
         match (
             split,
@@ -920,24 +942,26 @@ impl<'a> Walk<'a> {
         Ok(Some(opened))
     }
 
-    /// Drops the begin at the index `opened`, its end, and its rule at the
-    /// index `rule`, with what the walk keeps about them.
-    /// The dropped begin's contents then map to `None`.
-    ///
-    /// They are the last two patterns and the last rule written.
-    /// A rule the begin's list reached was dropped before it, and its end
-    /// captures added no rule.
+    /// Drops the begin at the index `opened`, its end, its rule at the index
+    /// `rule`, and any nested capture rules written after them.
+    /// Each dropped begin's contents then map to `None`.
     fn drop_begin(&mut self, opened: usize, rule: usize) {
-        debug_assert_eq!(self.tables.patterns.len(), opened + 2, "begin and end last");
-        debug_assert_eq!(self.tables.rules.len(), rule + 1, "the begin's rule last");
+        debug_assert!(
+            self.tables.patterns.len() >= opened + 2,
+            "begin and end written"
+        );
+        debug_assert!(self.tables.rules.len() > rule, "the begin's rule written");
         self.tables.patterns.truncate(opened);
         self.tables.rules.truncate(rule);
         self.patterns.retain(|_, &mut index| index < opened);
         for known in self.contents.values_mut() {
-            if *known == Some(opened) {
+            if known.is_some_and(|index| index >= opened) {
                 *known = None;
             }
         }
+        let rules = &self.tables.rules;
+        self.capture_lists
+            .retain(|_, id| rules.iter().any(|known| known.id == *id));
         self.opened.retain(|opened| opened.rule < rule);
     }
 
@@ -1040,31 +1064,74 @@ impl<'a> Walk<'a> {
     /// repository key takes the key's id.
     fn capture_list(&mut self, capture: RuleId) -> Result<(), GenerateError> {
         let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
-        let mut text = String::new();
-        for &rule in list {
-            shape(self.grammar, rule, &mut text);
-        }
-        let cache_key = (self.repo_key(), text);
-        if self.capture_lists.contains_key(&cache_key) {
-            return Ok(());
-        }
         let lone = match *list {
             [only] => self.grammar.rules[only].include.as_deref(),
             _ => None,
         };
+        let key = lone.and_then(|include| include.strip_prefix('#'));
+        let mut text = String::new();
+        for &rule in list {
+            shape(self.grammar, rule, &mut text);
+        }
         if let Some(External::CaptureRule { id }) = lone.and_then(|include| self.external(include))
         {
+            let cache_key = (Vec::new(), text);
+            if self.capture_lists.contains_key(&cache_key) {
+                return Ok(());
+            }
             self.capture_lists.insert(cache_key, id.to_owned());
             self.put_rule(id, None)?;
             return Ok(());
         }
-        let key = lone.and_then(|include| include.strip_prefix('#'));
-        let id = match (self.language.capture_lists, key) {
-            (CaptureLists::NamedRules, Some(key)) => pascal(key, self.language.key_spellings),
+        let (cache_key, named_id) = match (self.language.capture_lists, key) {
+            (CaptureLists::NamedRules, Some(key)) => {
+                let scoped = self
+                    .repositories
+                    .iter()
+                    .rev()
+                    .filter(|(holder, _, _)| std::ptr::eq(*holder, self.grammar))
+                    .find_map(|(_, repository, owner)| {
+                        entry(repository, key).map(|target| {
+                            (
+                                std::ptr::from_ref(*repository).addr(),
+                                target,
+                                owner.clone(),
+                            )
+                        })
+                    });
+                let base = pascal(key, self.language.key_spellings);
+                match scoped {
+                    None => ((Vec::new(), text), Some(base)),
+                    Some((addr, target, owner)) => {
+                        let guard = (std::ptr::from_ref(self.grammar).addr(), target);
+                        let id = if let Some(existing) = self.nested_ids.get(&guard) {
+                            existing.clone()
+                        } else {
+                            let shadowed = entry(&self.grammar.repository, key)
+                                .is_some_and(|other| other != target)
+                                || self.patterns.contains_key(&base)
+                                || self.tables.rules.iter().any(|known| known.id == base)
+                                || self.nested_ids.values().any(|taken| *taken == base);
+                            let chosen = if shadowed {
+                                format!("{owner}{base}")
+                            } else {
+                                base
+                            };
+                            self.nested_ids.insert(guard, chosen.clone());
+                            chosen
+                        };
+                        ((vec![addr], text), Some(id))
+                    }
+                }
+            }
             (CaptureLists::NamedRules | CaptureLists::Rules | CaptureLists::ByHand, _) => {
-                format!("Nested{}", self.capture_lists.len())
+                ((self.repo_key(), text), None)
             }
         };
+        if self.capture_lists.contains_key(&cache_key) {
+            return Ok(());
+        }
+        let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
         self.capture_lists.insert(cache_key, id.clone());
         let index = self.put_rule(&id, None)?;
         self.opened.push(Opened {

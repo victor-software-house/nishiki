@@ -1651,3 +1651,100 @@ fn added_rule_propagates_nested_repositories() {
         .collect::<Vec<_>>();
     assert_eq!(regexes, vec!["scoped"]);
 }
+
+/// Dropping an outer begin after a nested dropped begin with begin-capture
+/// lists clears those nested capture rules from `capture_lists` and `contents`.
+#[test]
+fn dropping_a_begin_clears_nested_dropped_begin_capture_lists() {
+    let json = r#"{"scopeName": "source.demo", "patterns": [
+        {"begin": "outer", "end": "end", "patterns": [
+            {"begin": "inner", "end": "end",
+                "beginCaptures": {"0": {"patterns": [{"match": "cap"}]}},
+                "patterns": [{"include": "source.missing"}]},
+            {"include": "source.missing"}]},
+        {"match": "later", "captures": {"0": {"patterns": [{"match": "cap"}]}}}]}"#;
+    let rules = RuleTables {
+        capture_lists: CaptureLists::Rules,
+        externals: &[("source.missing", External::Missing)],
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &rules),
+        Ok(expected(&[
+            ("Nested0At0", Act::Match),
+            ("RootAt1", Act::Match),
+        ]))
+    );
+}
+
+/// A begin rule splits only on its applied capture list (`beginCaptures` when
+/// present, else `captures`), and keeps a group targeted by an applied capture
+/// even under `Split::DropsGroup`.
+#[test]
+fn begin_split_reads_only_applied_captures_and_keeps_targeted_group() {
+    let json = r#"{"scopeName": "source.demo", "patterns": [
+        {"begin": "\\b(enum|union)\\b", "end": "}",
+            "captures": {"2": {"name": "unused.$2.demo"}},
+            "beginCaptures": {"1": {"name": "keyword.$1.demo"}}}]}"#;
+    let drops = RuleTables {
+        capture_names: CaptureNames::SplitsGroup,
+        split: Split::DropsGroup,
+        ..PLAIN
+    };
+    assert_eq!(
+        regexes(json, &drops),
+        Ok(vec![
+            r"\b(enum)\b".to_owned(),
+            "}".to_owned(),
+            r"\b(union)\b".to_owned(),
+            "}".to_owned(),
+        ])
+    );
+}
+
+/// Sibling list-only entries in different entry repositories with the same key
+/// get distinct scoped ids instead of reusing the first bare id.
+#[test]
+fn sibling_list_only_entry_repositories_do_not_collide() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#a"}, {"include": "#b"}],
+        "repository": {
+            "a": {"patterns": [{"include": "#items"}],
+                "repository": {"items": {"patterns": [{"match": "one"}]}}},
+            "b": {"patterns": [{"include": "#items"}],
+                "repository": {"items": {"patterns": [{"match": "two"}]}}}}}"##;
+    assert_eq!(
+        ids(json, &PLAIN),
+        Ok(expected(&[
+            ("ItemsAt0", Act::Match),
+            ("BItemsAt0", Act::Match),
+        ]))
+    );
+}
+
+/// Under `CaptureLists::NamedRules`, reusing a top-level `#shared` capture
+/// include both inside and outside an unrelated entry repository hits the
+/// cache.
+#[test]
+fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#scoped"}, {"match": "out",
+            "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
+        "repository": {
+            "scoped": {"patterns": [{"match": "in",
+                "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
+                "repository": {"other": {"match": "x"}}},
+            "shared": {"match": "s"}}}"##;
+    let named = RuleTables {
+        capture_lists: CaptureLists::NamedRules,
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &named),
+        Ok(expected(&[
+            ("Shared", Act::Match),
+            ("ScopedAt0", Act::Match),
+            ("RootAt1", Act::Match),
+        ]))
+    );
+}
