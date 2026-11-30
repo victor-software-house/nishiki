@@ -50,4 +50,4 @@ Each goes to the [throughput change][throughput] (owner perf-34), not into this 
 [note]: ../../research/2026-11-05-streaming.md
 [bench-agents]: https://github.com/victor-software-house/nishiki-archive/blob/68620d9ef4c7eb99a91c30f3a3d6788a2c4aaebf/bench/AGENTS.md
 [throughput]: https://github.com/victor-software-house/nishiki-archive/blob/99416359c42a215e43d27db1e9a950fe2b21fe25/openspec/changes/throughput/proposal.md
-[streaming]: ../streaming/design.md
+[streaming]: ../archive/2026-11-30-streaming/design.md

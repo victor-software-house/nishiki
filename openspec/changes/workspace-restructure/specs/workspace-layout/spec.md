@@ -33,3 +33,13 @@ Every published crate in the workspace SHALL inherit `version.workspace = true` 
 
 - **WHEN** `mise run ver check` runs on a branch
 - **THEN** all sibling crate requirements match the workspace version
+
+### Requirement: Hand-written Rust files stay within the file-size ceiling
+
+Every hand-written Rust file outside the shrinking ratchet allowlist SHALL stay at or below 600 lines, and the ratchet allowlist SHALL reach zero entries before the stable `0.2.0` release.
+
+#### Scenario: File-size check enforces the ceiling and ratchet
+
+- **WHEN** `mise run check:file-size` runs in `check:local` or `verify`
+- **THEN** any hand-written Rust file above 600 lines not in `mise-tasks/check/file-size.json` fails the check
+- **AND** any allowlisted file whose line count exceeds its recorded cap, or whose entry is stale because the file is now 600 lines or fewer, fails the check

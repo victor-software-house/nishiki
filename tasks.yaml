@@ -1,65 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: null
+active: NSK-006
 queue:
-  - id: NSK-001
-    title: Rescue and merge Stack 53 plus local PHP budget fix
-    scope: stack-53
-    outcome: Stack 53 and local commit a8edc5e7 are merged on main.
-    blocked_by: []
-    acceptance:
-      - CI passes on the rebased top PR with zero unresolved Kody threads.
-      - Stack 53 is merged and the dead-code-sets worktree is removed.
-    notes:
-      - 2026-11-30, covers PRs 51 through 83 and worktree commit a8edc5e7.
-
-  - id: NSK-002
-    title: Archive completed grammar-to-rust change
-    scope: openspec
-    outcome: The grammar-to-rust change is archived under openspec/changes/archive.
-    blocked_by:
-      - NSK-001
-    acceptance:
-      - All tasks are checked off and openspec validate passes.
-    plan: openspec/changes/grammar-to-rust/proposal.md
-
-  - id: NSK-003
-    title: Archive completed streaming change
-    scope: openspec
-    outcome: The streaming change is archived under openspec/changes/archive.
-    blocked_by:
-      - NSK-001
-    acceptance:
-      - The streaming spec purpose is written and openspec validate passes.
-    plan: openspec/changes/streaming/proposal.md
-
-  - id: NSK-004
-    title: Archive completed document-styles change
-    scope: openspec
-    outcome: The document-styles change is archived after streaming.
-    blocked_by:
-      - NSK-003
-    acceptance:
-      - Both streaming and document-styles live in archive and specs pass.
-    plan: openspec/changes/document-styles/proposal.md
-
-  - id: NSK-005
-    title: Fix manifest TOML order, workspace lints, and coding standards
-    scope: manifests
-    outcome: All manifests follow workspace lint inheritance and valid TOML order.
-    blocked_by:
-      - NSK-001
-    acceptance:
-      - Cargo.toml places profile.dev after workspace tables with zero Tombi warnings.
-      - nishiki-alloc-count inherits workspace lints and tooling crates deny unsafe.
-
   - id: NSK-006
     title: Update Copier template to v0.0.154 and clear hakkiri alerts
     scope: template
     outcome: The repo runs template v0.0.154, mounted qctl, and hakkiri prose checks.
-    blocked_by:
-      - NSK-005
+    blocked_by: []
     acceptance:
       - Template check, lint:prose under hakkiri, and verify pass in CI.
     links:
@@ -235,7 +183,79 @@ queue:
       - Document supports mid-line preemption and UTF-16 offsets.
       - nishiki-cli, @nishiki/core N-API, and WASM packages pass end-to-end tests.
       - Operator approves dropping prerelease rc to cut stable 0.2.0.
-archive: []
+
+  - id: NSK-024
+    title: Close remaining shiki-exact-fence-gaps across embedded fences
+    scope: fidelity
+    outcome: Embedded fences match Shiki on unicode whitespace and mid-line injections.
+    blocked_by:
+      - NSK-008
+    acceptance:
+      - All tasks in shiki-exact-fence-gaps are checked and archived.
+    plan: openspec/changes/shiki-exact-fence-gaps/proposal.md
+
+  - id: NSK-025
+    title: Burn file-size ratchet allowlist down to zero before stable 0.2.0
+    scope: hygiene
+    outcome: >-
+      Every hand-written Rust file sits at or below 600 lines with zero allowlist
+      entries.
+    blocked_by:
+      - NSK-008
+    acceptance:
+      - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
+    plan: openspec/changes/workspace-restructure/proposal.md
+archive:
+  - id: NSK-005
+    title: Fix manifest TOML order, workspace lints, and coding standards
+    scope: manifests
+    outcome: All manifests follow workspace lint inheritance and valid TOML order.
+    completed: 2026-11-30T16:38:17
+    evidence:
+      - Moved profile.dev after workspace tables and inherited workspace lints.
+      - Added check:file-size ratchet and updated CODING_STANDARDS.md rule 3.12.
+    disposition: completed
+
+  - id: NSK-004
+    title: Archive completed document-styles change
+    scope: openspec
+    outcome: The document-styles change is archived after streaming.
+    plan: openspec/changes/archive/2026-11-30-document-styles/proposal.md
+    completed: 2026-11-30T16:38:17
+    evidence:
+      - Archived document-styles to openspec/changes/archive/2026-11-30-document-styles.
+    disposition: completed
+
+  - id: NSK-003
+    title: Archive completed streaming change
+    scope: openspec
+    outcome: The streaming change is archived under openspec/changes/archive.
+    plan: openspec/changes/archive/2026-11-30-streaming/proposal.md
+    completed: 2026-11-30T16:38:17
+    evidence:
+      - Archived streaming to openspec/changes/archive/2026-11-30-streaming with spec Purpose.
+    disposition: completed
+
+  - id: NSK-002
+    title: Archive completed grammar-to-rust change
+    scope: openspec
+    outcome: The grammar-to-rust change is archived under openspec/changes/archive.
+    plan: openspec/changes/archive/2026-11-30-grammar-to-rust/proposal.md
+    completed: 2026-11-30T16:38:16
+    evidence:
+      - Archived grammar-to-rust to openspec/changes/archive/2026-11-30-grammar-to-rust.
+    disposition: completed
+
+  - id: NSK-001
+    title: Rescue and merge Stack 53 plus local PHP budget fix
+    scope: stack-53
+    outcome: Stack 53 and local commit a8edc5e7 are merged on main.
+    notes:
+      - 2026-11-30, covers PRs 51 through 83 and worktree commit a8edc5e7.
+    completed: 2026-11-30T16:38:16
+    evidence:
+      - Stack 53 (#51..#82) rebased onto main and merged atomically via merge queue.
+    disposition: completed
 horizon:
   - id: NSK-023
     title: Direct arena calls under nishiki_unstable

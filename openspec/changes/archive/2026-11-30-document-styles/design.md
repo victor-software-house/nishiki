@@ -52,4 +52,4 @@ A WebAssembly or N-API binding would need:
 
 None of it changes the Rust API above.
 
-[streaming]: ../streaming/design.md
+[streaming]: ../2026-11-30-streaming/design.md

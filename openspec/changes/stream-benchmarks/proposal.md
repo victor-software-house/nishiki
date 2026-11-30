@@ -40,7 +40,7 @@ None.
   The operator allowed it in `bench/compare` only, with its licence in that workspace's README (2026-11-05).
 - No crate dependency is added, and the crate's API does not change.
 
-[streaming]: ../streaming/proposal.md
+[streaming]: ../archive/2026-11-30-streaming/proposal.md
 [latency]: ../../research/2026-11-05-streaming/latency-cold-68620d9e.txt
 [shiki-stream]: https://www.npmjs.com/package/@shikijs/stream/v/4.6.0
 [throughput]: https://github.com/victor-software-house/nishiki-archive/blob/99416359c42a215e43d27db1e9a950fe2b21fe25/openspec/changes/throughput/proposal.md

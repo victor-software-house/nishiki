@@ -95,4 +95,4 @@ On a box, from a clean target:
 [cargo-resolver]: https://doc.rust-lang.org/cargo/reference/resolver.html#feature-resolver-version-2
 [proposal]: proposal.md
 [prost-format]: https://github.com/tokio-rs/prost/blob/b3f73911a2dca69a798fff418d35ed07e30edbc3/prost-build/src/config.rs
-[research]: ../../research/2026-11-10-rust-codegen-practice.md
+[research]: ../../../research/2026-11-10-rust-codegen-practice.md

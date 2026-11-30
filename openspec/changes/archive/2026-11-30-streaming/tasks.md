@@ -60,10 +60,10 @@ The traces, the stream benchmarks and the hand-offs are in the [`stream-benchmar
 
 ## 4. Archive
 
-- [ ] 4.1 `openspec archive streaming -y`, with the specs' Purpose written → verify: `mise run specs` passes
+- [x] 4.1 `openspec archive streaming -y`, with the specs' Purpose written → verify: `mise run specs` passes
 
-[styles]: ../document-styles/tasks.md
-[bench]: ../stream-benchmarks/tasks.md
+[styles]: ../2026-11-30-document-styles/tasks.md
+[bench]: ../../stream-benchmarks/tasks.md
 [#591]: https://github.com/victor-software-house/nishiki-archive/pull/591
 [#592]: https://github.com/victor-software-house/nishiki-archive/pull/592
 [#593]: https://github.com/victor-software-house/nishiki-archive/pull/593
