@@ -1723,7 +1723,8 @@ fn sibling_list_only_entry_repositories_do_not_collide() {
 }
 
 /// Under `CaptureLists::NamedRules`, reusing a top-level `#shared` capture
-/// include both inside and outside an unrelated entry repository hits the cache.
+/// include both inside and outside an unrelated entry repository hits the
+/// cache.
 #[test]
 fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
     let json = r##"{"scopeName": "source.demo",
