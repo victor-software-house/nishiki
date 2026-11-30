@@ -626,8 +626,8 @@ export async function generate(cfg: Config, write = true): Promise<Map<string, s
 
 use super::engine::${cfg.engine};
 use super::scope::S;
-use crate::scope::scopes;
 use crate::rules;
+use crate::scope::{Keyed, Scopes, scopes};${cfg.shared ? `\nuse ${cfg.shared.path} as SharedRx;` : ""}
 
 pub(crate) type Act = rules::Act<${cfg.engine}>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<${cfg.engine}>;
@@ -669,7 +669,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A capture group whose text the patterns of a rule tokenize again, under
@@ -679,7 +679,7 @@ pub(crate) struct Nested {
     /// The rule whose patterns tokenize the text, which has no end.
     pub(crate) rule: Rule,
     /// The scopes of the group.
-    pub(crate) scopes: crate::scope::Scopes<Sc>,
+    pub(crate) scopes: Scopes<Sc>,
 }
 
 `;
@@ -814,7 +814,7 @@ pub(crate) struct Nested {
             p.id,
             other === undefined
               ? `Expr::Own(Rx::${rxOf.get(p.regex)})`
-              : `Expr::Shared(${shared.path}::${other})`,
+              : `Expr::Shared(SharedRx::${other})`,
           ];
         }),
         "Pattern",
@@ -827,7 +827,7 @@ pub(crate) struct Nested {
         "Pattern",
       );
   if (shared) {
-    g += `    ];\n}\n\n/// The matchers that answer an expression.\n#[derive(Clone, Copy, Debug)]\npub(crate) enum Expr {\n    /// An expression of \`${shared.path}\`, whose matchers answer it.\n    Shared(${shared.path}),\n    /// An expression of this grammar alone.\n    Own(Rx),\n}\n\nimpl Pattern {\n${longTable(exprArms)}    pub(crate) fn expr(self) -> Expr {\n        match self {\n`;
+    g += `    ];\n}\n\n/// The matchers that answer an expression.\n#[derive(Clone, Copy, Debug)]\npub(crate) enum Expr {\n    /// An expression of \`${shared.path}\`, whose matchers answer it.\n    Shared(SharedRx),\n    /// An expression of this grammar alone.\n    Own(Rx),\n}\n\nimpl Pattern {\n${longTable(exprArms)}    pub(crate) fn expr(self) -> Expr {\n        match self {\n`;
     g += exprArms;
   } else {
     g += `    ];\n}\n\nimpl Pattern {\n${longTable(rxArms)}    pub(crate) fn rx(self) -> Rx {\n        match self {\n`;

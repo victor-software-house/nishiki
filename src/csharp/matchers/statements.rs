@@ -3,6 +3,7 @@
 use super::super::engine::Lexer;
 use super::chars::Body;
 use super::types::{Shape, Ty};
+use crate::classes;
 use crate::rules::Chars;
 
 /// `[_[:alpha:]]`-led characters and the class `[]\&(),:;=@^_{|}[:alpha:]]`
@@ -489,10 +490,7 @@ impl Lexer<'_> {
         let open = self.lit(p, b"(")?;
         let mut end = open;
         while let Some((c, next)) = self.cp(end) {
-            if matches!(c, '.' | ':' | '@' | '_')
-                || crate::classes::is_space(c)
-                || c.is_alphanumeric()
-            {
+            if matches!(c, '.' | ':' | '@' | '_') || classes::is_space(c) || c.is_alphanumeric() {
                 end = next;
             } else {
                 break;
@@ -504,7 +502,7 @@ impl Lexer<'_> {
         let close = self.lit(end, b")")?;
         let mut at = close;
         while let Some((c, next)) = self.cp(at) {
-            if matches!(c, '-' | '!' | '+' | '~') || crate::classes::is_space(c) {
+            if matches!(c, '-' | '!' | '+' | '~') || classes::is_space(c) {
                 at = next;
             } else {
                 break;
@@ -575,7 +573,7 @@ impl Lexer<'_> {
     pub(in crate::csharp) fn type_subpattern_end(&self, p: usize, set: &[u8]) -> Option<usize> {
         let behind = self
             .char_before(p)
-            .is_some_and(|c| c == '_' || c.is_alphabetic() || crate::classes::is_digit(c));
+            .is_some_and(|c| c == '_' || c.is_alphabetic() || classes::is_digit(c));
         (behind || self.ahead_in(p, set) || self.starts(p, b"!=") || self.pattern_word(p))
             .then_some(p)
     }
@@ -583,7 +581,7 @@ impl Lexer<'_> {
     /// `(?<!\s)\?`
     pub(in crate::csharp) fn tight_question(&self, p: usize) -> Option<usize> {
         let end = self.lit(p, b"?")?;
-        let spaced = self.char_before(p).is_some_and(crate::classes::is_space);
+        let spaced = self.char_before(p).is_some_and(classes::is_space);
         (!spaced).then_some(end)
     }
 

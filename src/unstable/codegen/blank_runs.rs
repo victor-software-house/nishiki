@@ -14,6 +14,7 @@
 //! [`looks_behind_at_a_wide_space`] finds such a pattern.
 
 use std::collections::HashMap;
+use std::iter;
 use std::sync::LazyLock;
 
 use super::starts::{BackrefStart, start};
@@ -24,7 +25,7 @@ use crate::textmate::regex::parse::{Dialect, parse};
 /// The space and the wide spaces.
 /// A pattern must match all of them or none of them.
 static ALIKE: LazyLock<Vec<char>> = LazyLock::new(|| {
-    std::iter::once(' ')
+    iter::once(' ')
         .chain(('\u{80}'..=char::MAX).filter(|&c| is_space(c)))
         .collect()
 });

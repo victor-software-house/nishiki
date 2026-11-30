@@ -5,6 +5,8 @@
 //! A matcher reads the line through [`byte_at`] and [`char_at`], and records
 //! its groups with [`record`].
 
+use std::str;
+
 use super::{Grammar, Lexer};
 
 /// What a generated matcher returns: the end and each group's bounds.
@@ -27,7 +29,7 @@ pub(crate) fn char_at<G: Grammar>(lexer: &Lexer<'_, G>, pos: usize) -> Option<(c
                 _ => 2,
             };
             let bytes = s.get(pos..pos + width)?;
-            let c = std::str::from_utf8(bytes).ok()?.chars().next()?;
+            let c = str::from_utf8(bytes).ok()?.chars().next()?;
             Some((c, width))
         }
         None if pos == s.len() && lexer.nl => Some(('\n', 1)),

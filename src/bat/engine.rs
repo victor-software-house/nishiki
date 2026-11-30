@@ -5,7 +5,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Batch lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Bat>;
@@ -47,7 +47,7 @@ impl Grammar for Bat {
 
     const NAME: &'static str = "Batch";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 4;
 
     fn extra(kept: bool) -> Extra {

@@ -13,8 +13,9 @@ mod tokens;
 use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
-use std::{error, fmt};
+use std::{error, fmt, mem, ptr};
 
+use crate::arena::Arena;
 use crate::highlighter::{Sealed, Syntax, lex_line};
 use crate::language::Language;
 use crate::textmate::compile::link::{LinkError, link};
@@ -126,7 +127,7 @@ pub const fn static_grammar(unlinked: &'static UnlinkedGrammar) -> Grammar {
 
 impl PartialEq for Grammar {
     fn eq(&self, other: &Grammar) -> bool {
-        std::ptr::eq(self.0, other.0)
+        ptr::eq(self.0, other.0)
     }
 }
 
@@ -134,7 +135,7 @@ impl Eq for Grammar {}
 
 impl Hash for Grammar {
     fn hash<H: Hasher>(&self, state: &mut H) {
-        std::ptr::hash(self.0, state);
+        ptr::hash(self.0, state);
     }
 }
 
@@ -196,7 +197,7 @@ impl Grammars {
             .iter_mut()
             .find(|held| held.scope() == grammar.scope())
         {
-            Some(std::mem::replace(held, grammar))
+            Some(mem::replace(held, grammar))
         } else {
             self.grammars.push(grammar);
             None
@@ -406,7 +407,7 @@ impl Sealed for Grammar {
     type Lexer = GrammarLexer;
     type Buffers = ();
 
-    fn start(lexer: GrammarLexer, arena: &mut crate::arena::Arena, base: u32) -> u32 {
+    fn start(lexer: GrammarLexer, arena: &mut Arena, base: u32) -> u32 {
         textmate::start(arena, lexer.table, base)
     }
 

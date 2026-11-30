@@ -2,9 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of HCL's.
-const TAG: u16 = crate::tag::HCL;
+const TAG: u16 = tag::HCL;
 
 crate::tag::frame_rules! {
     /// An open context, one per begin/end rule of Shiki's grammar.

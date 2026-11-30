@@ -1,9 +1,12 @@
 //! Comments, strings, heredocs and the interpolations inside them.
 
+use std::str;
+
 use super::lexer::{Feed, Lexer, Tail};
 use super::scope::S;
 use super::state::Rule;
 use crate::classes::space_width;
+use crate::limits::Limit;
 
 impl Lexer<'_> {
     /// A comment at `p`: `#` or `//` to the end of the line, or `/*`.
@@ -94,9 +97,9 @@ impl Lexer<'_> {
         if label_end == label || self.skip_space(label_end) != self.s.len() {
             return None;
         }
-        let text = std::str::from_utf8(&self.s[label..label_end]).ok()?;
+        let text = str::from_utf8(&self.s[label..label_end]).ok()?;
         let Some(id) = self.em.arena.intern(text) else {
-            self.em.report.record(crate::limits::Limit::Nodes);
+            self.em.report.record(Limit::Nodes);
             return None;
         };
         self.gap(p);

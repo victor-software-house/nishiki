@@ -21,6 +21,7 @@
 //! Its scope stack is the stack of text inside the rule.
 
 use std::sync::OnceLock;
+use std::{mem, ptr};
 
 use regex_automata::meta::Cache;
 
@@ -31,16 +32,25 @@ use super::regex::{self, Context, Programs, Regex};
 use super::scanner::Scanner;
 use super::selector::{self, Expr};
 use crate::arena::{Arena, IdMap, ROOT};
-use crate::language::{Context as Lexing, Halt, Line, StopReason, Stopped, halt_before};
-use crate::limits::{Limit, Limits, LineReport, Steps, Work};
+#[cfg(all(
+    feature = "lang-coffee",
+    any(feature = "lang-typescript", feature = "lang-javascript")
+))]
+use crate::coffee;
+use crate::language::{
+    Context as Lexing, Halt, Line, StopReason, Stopped, cut_tokens, halt_before,
+};
+use crate::limits::{Finished, Limit, Limits, LineReport, Steps, Work};
 use crate::scope::Scope;
-use crate::{Stack, Token};
+#[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
+use crate::typescript::{self, Dialect};
+use crate::{Stack, Token, scratch, tag, utf8};
 
 #[cfg(test)]
 mod tests;
 
 /// The frame kind of the engine's states, tagged as the engine's.
-const TAG: u16 = crate::tag::TEXTMATE;
+const TAG: u16 = tag::TEXTMATE;
 /// The frame kind of a hand-off region. The frame sits above the frame of
 /// the rule that opened the region. Its carried value is the state of the
 /// language lexed by hand.
@@ -265,11 +275,11 @@ fn lex_handed(
     line: Line<'_>,
     state: u32,
     (before, after): (&[usize], &[usize]),
-) -> (crate::limits::Finished, Option<Stopped>) {
+) -> (Finished, Option<Stopped>) {
     #[cfg(any(feature = "lang-typescript", feature = "lang-javascript"))]
     match svelte_script(grammar, language) {
         Some(SvelteScript::TypeScript(dialect)) => {
-            return crate::typescript::lex_until_svelte(
+            return typescript::lex_until_svelte(
                 cx,
                 dialect,
                 line,
@@ -280,7 +290,7 @@ fn lex_handed(
         }
         #[cfg(feature = "lang-coffee")]
         Some(SvelteScript::CoffeeScript) => {
-            return crate::coffee::lex_until_svelte(
+            return coffee::lex_until_svelte(
                 cx,
                 line,
                 state,
@@ -304,7 +314,7 @@ fn lex_handed(
 #[derive(Clone, Copy)]
 enum SvelteScript {
     /// The TypeScript lexer, in its dialect for TypeScript or JavaScript.
-    TypeScript(crate::typescript::Dialect),
+    TypeScript(Dialect),
     /// The CoffeeScript lexer, in its dialect for Svelte.
     #[cfg(feature = "lang-coffee")]
     CoffeeScript,
@@ -329,15 +339,11 @@ fn svelte_script(grammar: &Grammar, language: crate::Language) -> Option<SvelteS
     }
     #[cfg(feature = "lang-typescript")]
     if matches!(language, crate::Language::TypeScript) {
-        return Some(SvelteScript::TypeScript(
-            crate::typescript::Dialect::TypeScript,
-        ));
+        return Some(SvelteScript::TypeScript(Dialect::TypeScript));
     }
     #[cfg(feature = "lang-javascript")]
     if matches!(language, crate::Language::JavaScript) {
-        return Some(SvelteScript::TypeScript(
-            crate::typescript::Dialect::JavaScript,
-        ));
+        return Some(SvelteScript::TypeScript(Dialect::JavaScript));
     }
     #[cfg(feature = "lang-coffee")]
     if matches!(language, crate::Language::CoffeeScript) {
@@ -429,10 +435,10 @@ impl Scratch {
         arena: &Arena,
         state: u32,
     ) -> (Vec<Frame>, bool) {
-        let mut frames = std::mem::take(&mut self.frames);
+        let mut frames = mem::take(&mut self.frames);
         if self
             .kept
-            .is_some_and(|kept| kept.state == state && std::ptr::eq(kept.grammar, grammar))
+            .is_some_and(|kept| kept.state == state && ptr::eq(kept.grammar, grammar))
         {
             return (frames, false);
         }
@@ -493,12 +499,11 @@ impl Scratch {
             return;
         }
         if let Some(set) = self.parked.iter_mut().find(|set| set.serves(grammar)) {
-            std::mem::swap(&mut self.current, set);
+            mem::swap(&mut self.current, set);
         } else {
             let mut fresh = GrammarCaches::default();
             fresh.fill(grammar);
-            self.parked
-                .push(std::mem::replace(&mut self.current, fresh));
+            self.parked.push(mem::replace(&mut self.current, fresh));
         }
     }
 }
@@ -557,7 +562,7 @@ impl GrammarCaches {
 
     /// Whether these are `grammar`'s caches.
     fn serves(&self, grammar: &'static Grammar) -> bool {
-        self.grammar.is_some_and(|g| std::ptr::eq(g, grammar))
+        self.grammar.is_some_and(|g| ptr::eq(g, grammar))
     }
 
     /// Builds the caches of `grammar`'s first line.
@@ -627,7 +632,7 @@ impl GrammarCaches {
             Folding::Differs => Programs::of(line),
         };
         if self.caches_programs != programs {
-            std::mem::swap(&mut self.meta_caches, &mut self.idle_caches);
+            mem::swap(&mut self.meta_caches, &mut self.idle_caches);
             self.caches_programs = programs;
             self.meta_caches.resize_with(grammar.lists.len(), || None);
         }
@@ -943,7 +948,7 @@ pub(crate) fn line_until<H: Halting>(
     reason = "line_until's arguments with the whole scratch the languages it hands off to need"
 )]
 pub(crate) fn line_handing(
-    whole: &mut crate::scratch::Scratch,
+    whole: &mut scratch::Scratch,
     arena: &mut Arena,
     limits: &Limits,
     grammar: &'static Grammar,
@@ -961,7 +966,7 @@ pub(crate) fn line_handing(
         return (state, None);
     }
     let mut own = whole.textmate.spare.take().unwrap_or_default();
-    std::mem::swap(&mut whole.textmate, &mut own);
+    mem::swap(&mut whole.textmate, &mut own);
     let cells = own.open_line(grammar, bytes);
     let (mut frames, first) = own.take_frames::<Handing<'static>>(grammar, arena, state);
     let steps = limits
@@ -1014,7 +1019,7 @@ pub(crate) fn line_handing(
     let next = tokenizer.intern::<Handing<'static>>(&mut frames);
     tokenizer.s.spent = steps.saturating_sub(tokenizer.steps);
     tokenizer.s.frames = frames;
-    std::mem::swap(&mut whole.textmate, &mut own);
+    mem::swap(&mut whole.textmate, &mut own);
     whole.textmate.spare = Some(own);
     (next, halted)
 }
@@ -1031,7 +1036,7 @@ pub(crate) fn line_handing(
 /// A language that cuts tokens back reads from `first_token`, so it sees
 /// the host's tokens of the same line.
 struct Hand<'a> {
-    whole: &'a mut crate::scratch::Scratch,
+    whole: &'a mut scratch::Scratch,
     line: Line<'a>,
     first_token: usize,
 }
@@ -1340,7 +1345,7 @@ impl Tokenizer<'_> {
             let Some(name) = self.grammar.names.get(index) else {
                 continue;
             };
-            let mut filled = std::mem::take(&mut self.s.name);
+            let mut filled = mem::take(&mut self.s.name);
             fill_name(name, &self.s.text, caps, &mut filled);
             for piece in filled.split(' ').filter(|piece| !piece.is_empty()) {
                 let scope = self.arena.named_scope(piece);
@@ -1446,7 +1451,7 @@ impl Tokenizer<'_> {
         if !slot.backrefs {
             return 0;
         }
-        let mut filled = std::mem::take(&mut self.s.filled);
+        let mut filled = mem::take(&mut self.s.filled);
         fill_backrefs(slot.source, &self.s.text, caps, &mut filled);
         let interned = self.arena.intern(&filled);
         self.s.filled = filled;
@@ -1534,7 +1539,7 @@ impl Tokenizer<'_> {
         cursor: (usize, usize, usize, DocStart),
         best: &mut Option<Best>,
     ) {
-        let mut hits = std::mem::take(&mut self.s.hits);
+        let mut hits = mem::take(&mut self.s.hits);
         hits.clear();
         if let Some(known) = self.s.current.injected_at.get(&stack) {
             hits.extend_from_slice(known);
@@ -1966,7 +1971,7 @@ impl Tokenizer<'_> {
             (top, hand_off)
         };
         let apply_end_last = self.grammar.rules[embedding.rule].apply_end_last;
-        let part = std::mem::take(&mut self.s.part);
+        let part = mem::take(&mut self.s.part);
         let after = part == Part::After;
         Some(HandPart {
             rule: embedding.rule,
@@ -2004,8 +2009,8 @@ impl Tokenizer<'_> {
             (rule.matching == Matching::BeginEnd).then(|| self.end_pat(rule.end, part.end));
         let before_end = end_pat.filter(|_| !rule.apply_end_last);
         let after_end = end_pat.filter(|_| rule.apply_end_last);
-        let mut before = std::mem::take(&mut self.s.starts_before);
-        let mut after = std::mem::take(&mut self.s.starts_after);
+        let mut before = mem::take(&mut self.s.starts_before);
+        let mut after = mem::take(&mut self.s.starts_after);
         let at = (part.from, end, *anchor, *allow_a);
         self.collect_starts(&mut before, part.before, before_end, at);
         self.collect_starts(&mut after, part.after, after_end, at);
@@ -2073,8 +2078,8 @@ impl Tokenizer<'_> {
         let first_token = hand.first_token;
         let cut = end.min(hand.line.text.len());
         let text = hand.line.text.get(..cut)?;
-        let before = std::mem::take(&mut self.s.starts_before);
-        let after = std::mem::take(&mut self.s.starts_after);
+        let before = mem::take(&mut self.s.starts_before);
+        let after = mem::take(&mut self.s.starts_after);
         let lent = Limits {
             work: self.limits.work.map(|_| Work {
                 per_byte: 0,
@@ -2166,7 +2171,7 @@ impl Tokenizer<'_> {
     #[cold]
     #[inline(never)]
     fn pop_host(&mut self, frames: &mut Vec<Frame>, first_token: usize, at: usize, end: usize) {
-        crate::language::cut_tokens(self.out, first_token, at);
+        cut_tokens(self.out, first_token, at);
         self.last = at;
         frames.truncate(frames.len().saturating_sub(2).max(1));
         let content = frames.last().map_or(ROOT, |frame| frame.content);
@@ -2221,10 +2226,7 @@ impl Tokenizer<'_> {
 
     /// The length of the character at `at` in the line, or 1 past its end.
     fn char_len_at(&self, at: usize) -> usize {
-        self.s
-            .text
-            .get(at)
-            .map_or(1, |&byte| crate::utf8::char_len(byte))
+        self.s.text.get(at).map_or(1, |&byte| utf8::char_len(byte))
     }
 
     /// Applies the match `caps` describes, of the rule `matched` (`None` for

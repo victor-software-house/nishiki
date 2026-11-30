@@ -3,7 +3,7 @@
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The R lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, R>;
@@ -25,7 +25,7 @@ impl Grammar for R {
 
     const NAME: &'static str = "R";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     /// A markdown link, `(\[)(?:(\w+)(:{2,3}))?(\w+)(\(\))?(])`, records six.
     const GROUPS: usize = 7;
     /// A roxygen fence's begin, `` (`{3,})\s*(.*) ``, and `@examples`, with

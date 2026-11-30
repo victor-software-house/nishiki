@@ -10,6 +10,7 @@
 
 use super::engine::Lexer;
 use super::grammar::{Pattern, Rule};
+use crate::bytes;
 use crate::classes::{is_alnum, is_alpha, is_word};
 use crate::html_words::{ENTITIES, EVENT_HANDLERS};
 use crate::rules::Chars;
@@ -698,7 +699,7 @@ impl Lexer<'_> {
         }
         let word = self.text(name, end);
         ENTITIES
-            .binary_search_by(|entity| crate::bytes::order(entity.as_bytes(), word))
+            .binary_search_by(|entity| bytes::order(entity.as_bytes(), word))
             .ok()?;
         self.capture(1, p, name);
         self.capture(2, name, end);

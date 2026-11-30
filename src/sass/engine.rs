@@ -5,7 +5,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Sass lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Sass>;
@@ -27,7 +27,7 @@ impl Grammar for Sass {
 
     const NAME: &'static str = "Sass";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 4;
     /// The operators `\s-\s`, `\s-(?=\$)` and `\s-(?=\()` and the end
     /// `(?=\s\(|and\(|\),)` take one blank and then require a character that

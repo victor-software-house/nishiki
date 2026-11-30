@@ -1,5 +1,7 @@
 //! Comments, and the Doxygen commands inside documentation comments.
 
+use memchr::memmem;
+
 use super::engine::Lexer;
 use super::scope::S;
 use super::state::Rule;
@@ -241,7 +243,7 @@ impl Lexer<'_> {
             return false;
         };
         self.spend(body.len());
-        let Some(at) = memchr::memmem::rfind(body, b"*/") else {
+        let Some(at) = memmem::rfind(body, b"*/") else {
             return false;
         };
         let m = k + 1 + at;

@@ -6,6 +6,8 @@
 //! A scope's number is its index plus a whole table's length for each dialect
 //! before its own.
 
+use crate::scope::{JSON, Scope};
+
 macro_rules! scopes {
     ($($id:ident $json:literal $comments:literal $lines:literal)*) => {
         /// A scope name.
@@ -153,7 +155,7 @@ impl S {
         clippy::as_conversions,
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
-    pub(crate) const fn scope(self, dialect: super::Dialect) -> crate::scope::Scope {
-        crate::scope::Scope::new(crate::scope::JSON, dialect.index() * COUNT + self as u16)
+    pub(crate) const fn scope(self, dialect: super::Dialect) -> Scope {
+        Scope::new(JSON, dialect.index() * COUNT + self as u16)
     }
 }

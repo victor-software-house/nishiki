@@ -5,7 +5,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Zig lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Zig>;
@@ -27,7 +27,7 @@ impl Grammar for Zig {
 
     const NAME: &'static str = "Zig";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 3;
 
     fn scope(scope: S) -> ScopeName {

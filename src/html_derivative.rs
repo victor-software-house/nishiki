@@ -8,13 +8,14 @@
 //! The HTML lexer runs it, in the grammar's derivative mode.
 
 use crate::arena::Arena;
+use crate::html::{self, GiveBack, Span};
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 
 /// The state at the start of an html-derivative document whose scopes sit on
 /// the stack `base`.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::html::start_derivative(arena, base)
+    html::start_derivative(arena, base)
 }
 
 /// The state at the start of html-derivative when another language embeds it.
@@ -22,13 +23,13 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// The grammar's injection does not apply there, as in Shiki.
 #[cfg(feature = "_start-embedded")]
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::html::start_embedded(arena, base)
+    html::start_embedded(arena, base)
 }
 
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::html::lex_derivative(cx, line, state)
+    html::lex_derivative(cx, line, state)
 }
 
 /// Lexes `line` like [`lex`], for html-derivative that another language
@@ -49,14 +50,8 @@ pub(crate) fn lex_until(
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
     let halts = (end, after);
-    let give_back = crate::html::GiveBack::Halts(&halts);
-    let (finished, halt) = crate::html::lex_derivative_until(
-        cx,
-        line,
-        state,
-        crate::html::Span::Line,
-        Some(give_back),
-    );
+    let give_back = GiveBack::Halts(&halts);
+    let (finished, halt) = html::lex_derivative_until(cx, line, state, Span::Line, Some(give_back));
     (finished, halt.map(Stopped::halt))
 }
 

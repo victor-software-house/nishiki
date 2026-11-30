@@ -6,6 +6,7 @@
 
 use super::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
+use crate::{bytes, classes};
 
 /// The words `if(?:n?def)?` accepts before `\b`.
 pub(super) const IF_WORDS: &[&[u8]] = &[b"if", b"ifdef", b"ifndef"];
@@ -49,7 +50,7 @@ where
         let start = self.blank_end(hash + 1);
         let end = self.word_end(start);
         let word = self.text(start, end);
-        crate::bytes::contains(words, word).then_some((hash, start, end))
+        bytes::contains(words, word).then_some((hash, start, end))
     }
 
     /// [`Lexer::directive`] for one word.
@@ -112,7 +113,7 @@ where
         while end > i {
             let start = self.char_start_before(end);
             match self.char_at(start) {
-                Some((c, _)) if crate::classes::is_space(c) => end = start,
+                Some((c, _)) if classes::is_space(c) => end = start,
                 _ => break,
             }
         }

@@ -17,20 +17,26 @@
 //! - A rule that opens or closes without advancing stops the line. That
 //!   contains where an embedded language hands the line back too.
 
-#[cfg(feature = "_embedding")]
-use super::Embedding;
+use std::{fmt, mem, ptr, str};
+
 #[cfg(feature = "_halting-embedding")]
 use super::Stop;
 use super::{Act, Captures, CarriedState, DynName, Grammar, NameCase, ScopeName, Span, Text};
-use crate::arena::{Arena, ROOT};
+#[cfg(feature = "_embedding")]
+use super::{Embedding, Embeds};
+use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
 #[cfg(feature = "_rule-tables")]
 use crate::classes::is_space;
 #[cfg(feature = "_rule-tables")]
 use crate::language::{Halt, RootStart};
 use crate::language::{Halts, Parts, StopReason, Stopped};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
+#[cfg(test)]
+use crate::resume_check;
+#[cfg(feature = "lang-scss")]
+use crate::scope::Scope;
 use crate::scope::{PATH_SLOTS, Scopes, path_slot};
-use crate::{Language, Stack, Token};
+use crate::{Language, Stack, Token, utf8};
 
 /// An open rule.
 #[derive(Clone, Copy, Debug)]
@@ -140,7 +146,7 @@ pub(crate) struct Scratch<G: Grammar> {
     /// The capture groups of the matches whose nested groups are being
     /// lexed, one after another, the outermost first.
     saved_captures: Vec<Option<(usize, usize)>>,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, ArenaFrame)>,
     /// The text of a scope name made from source text.
     name: String,
     /// The state the last line ended in and the open rules of it.
@@ -202,7 +208,7 @@ impl<G: Grammar> Scratch<G> {
     #[cfg(feature = "_embedding")]
     pub(crate) fn parent_text(&mut self) -> Option<&mut Vec<u8>>
     where
-        G: crate::rules::Embeds,
+        G: Embeds,
     {
         G::parent_text(&mut self.kept)
     }
@@ -403,8 +409,8 @@ enum Entry {
 }
 
 /// Shows where the lexer stands in its line and omits the buffers it writes.
-impl<G: Grammar> core::fmt::Debug for Lexer<'_, G> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl<G: Grammar> fmt::Debug for Lexer<'_, G> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Lexer")
             .field("pos", &self.pos)
             .field("len", &self.s.len())
@@ -432,19 +438,19 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     ) -> Self {
         let (s, start) = (text.bytes, text.start);
         let steps = Steps::new(limits, s.len());
-        let mut frames = std::mem::take(&mut scratch.frames);
+        let mut frames = mem::take(&mut scratch.frames);
         let resumed = scratch.resume == Some(state);
         if resumed {
-            std::mem::swap(&mut frames, &mut scratch.resume_frames);
+            mem::swap(&mut frames, &mut scratch.resume_frames);
         } else {
             if frames.capacity() < scratch.resume_frames.capacity() {
-                std::mem::swap(&mut frames, &mut scratch.resume_frames);
+                mem::swap(&mut frames, &mut scratch.resume_frames);
             }
             frames.clear();
         }
-        let mut spans = std::mem::take(&mut scratch.spans);
+        let mut spans = mem::take(&mut scratch.spans);
         spans.clear();
-        let mut captures = std::mem::take(&mut scratch.captures);
+        let mut captures = mem::take(&mut scratch.captures);
         if captures.is_empty() {
             captures.resize(G::GROUPS, None);
         }
@@ -454,7 +460,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         if scratch.pushes.is_empty() {
             scratch.pushes.resize(PUSH_ENTRIES, None);
         }
-        let x = G::extra(std::mem::take(&mut scratch.kept));
+        let x = G::extra(mem::take(&mut scratch.kept));
         Lexer {
             s,
             nl: true,
@@ -521,7 +527,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline(always)]
     fn open(&mut self) {
         if self.frames.is_empty() {
-            let mut chain = std::mem::take(&mut self.scratch.chain);
+            let mut chain = mem::take(&mut self.scratch.chain);
             self.open_frames(self.state, &mut chain);
             self.scratch.chain = chain;
             if G::WATCHES_FRAMES {
@@ -553,7 +559,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// That is the grammar's root, except for an entry rule.
     /// A language that embeds this one can start its text in such a rule.
     /// The entry rule then runs at the root, with the line's halts.
-    fn open_frames(&mut self, state: u32, chain: &mut Vec<(u32, crate::arena::Frame)>) {
+    fn open_frames(&mut self, state: u32, chain: &mut Vec<(u32, ArenaFrame)>) {
         // The open rules of `state`, from its root down.
         chain.clear();
         let mut id = state;
@@ -789,7 +795,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         let state = self.top().state;
         let exact = !self.flags.shared;
         #[cfg(test)]
-        let exact = exact && !crate::resume_check::rebuilds();
+        let exact = exact && !resume_check::rebuilds();
         self.scratch.resume = exact.then_some(state);
         if exact {
             if self.flags.kept
@@ -811,7 +817,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             if G::WATCHES_FRAMES {
                 G::frames_settled(&mut self, low);
             }
-            std::mem::swap(&mut self.frames, &mut self.scratch.resume_frames);
+            mem::swap(&mut self.frames, &mut self.scratch.resume_frames);
         }
         if self.dirty {
             self.captures[..G::GROUPS].fill(None);
@@ -1094,7 +1100,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         if b < 0x80 {
             return Some((char::from(b), i + 1));
         }
-        crate::utf8::multibyte_at(self.s, i, b).map(|(c, width)| (c, i + width))
+        utf8::multibyte_at(self.s, i, b).map(|(c, width)| (c, i + width))
     }
 
     /// The character that ends at `i`.
@@ -1363,7 +1369,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         let slot = path_slot(base, scopes.key);
         if let Some(entry) = &self.scratch.paths[slot]
             && entry.base == base
-            && std::ptr::eq(entry.key, &raw const scopes.key)
+            && ptr::eq(entry.key, &raw const scopes.key)
         {
             return entry.node;
         }
@@ -1427,7 +1433,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// The stack `base` with `scope` on top: a scope outside the grammar's
     /// own table, such as CSS's in SCSS, which runs CSS's nested patterns.
     #[cfg(feature = "lang-scss")]
-    pub(crate) fn path_fixed(&mut self, base: u32, scope: crate::scope::Scope) -> u32 {
+    pub(crate) fn path_fixed(&mut self, base: u32, scope: Scope) -> u32 {
         self.arena.child(base, scope).unwrap_or_else(|| {
             self.report.record(Limit::Nodes);
             self.flags.failed = true;
@@ -1465,7 +1471,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         source: NameSource,
         suffix: &str,
     ) -> u32 {
-        let mut name = std::mem::take(&mut self.scratch.name);
+        let mut name = mem::take(&mut self.scratch.name);
         name.clear();
         name.push_str(prefix);
         {
@@ -2128,7 +2134,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
                 0
             }
             CarriedState::Backref(group) => {
-                let text = std::str::from_utf8(self.capture_text(usize::from(group))).unwrap_or("");
+                let text = str::from_utf8(self.capture_text(usize::from(group))).unwrap_or("");
                 self.arena.intern(text).unwrap_or_else(|| {
                     self.report.record(Limit::Nodes);
                     0
@@ -2330,8 +2336,10 @@ mod tests {
     #[cfg(feature = "_rule-tables")]
     #[test]
     fn every_wide_space_starts_with_a_byte_the_scan_checks() {
+        use crate::classes;
+
         let mut bytes = [0_u8; 4];
-        for c in (char::from(0x80_u8)..=char::MAX).filter(|&c| crate::classes::is_space(c)) {
+        for c in (char::from(0x80_u8)..=char::MAX).filter(|&c| classes::is_space(c)) {
             let first = c.encode_utf8(&mut bytes).as_bytes()[0];
             assert!(
                 super::starts_wide_space(first),
@@ -2341,19 +2349,42 @@ mod tests {
     }
 
     #[cfg(feature = "_embedding")]
+    use std::cell::{Cell, RefCell};
+
+    #[cfg(feature = "_embedding")]
     use super::Deferrals;
     use super::{Lexer, Scratch};
     #[cfg(feature = "_embedding")]
     use crate::Language;
     use crate::arena::{Arena, ROOT};
-    #[cfg(feature = "_embedding")]
-    use crate::language::Halt;
     use crate::language::Parts;
+    #[cfg(feature = "_embedding")]
+    use crate::language::{Context, Halt, Line, Stopped};
+    #[cfg(feature = "_embedding")]
+    use crate::limits::Finished;
     use crate::limits::{Limits, LineReport};
+    #[cfg(all(
+        feature = "_embedding",
+        any(
+            feature = "lang-javascript",
+            feature = "lang-html",
+            feature = "lang-rust"
+        )
+    ))]
+    use crate::rules::lex_embedding;
     use crate::rules::{Act, Captures, CarriedState, Grammar, NameCase, ScopeName, Text};
     #[cfg(feature = "_embedding")]
-    use crate::rules::{Embedding, Embeds, EndText, FnHalt};
-    use crate::scope::{Scope, Scopes, scopes};
+    use crate::rules::{Embedding, Embeds, EndText, FnHalt, ParentTextEnd};
+    use crate::scope::{Keyed, Scope, Scopes, scopes};
+    #[cfg(all(
+        feature = "_embedding",
+        any(
+            feature = "lang-javascript",
+            feature = "lang-html",
+            feature = "lang-rust"
+        )
+    ))]
+    use crate::scratch;
 
     #[derive(Clone, Copy, Debug, PartialEq)]
     struct Root;
@@ -2736,11 +2767,10 @@ mod tests {
     std::thread_local! {
         /// How many times the engine had [`Named`] lex an embedded
         /// language its own way, on this test's thread.
-        static ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+        static ASKED: Cell<usize> = const { Cell::new(0) };
         /// The parent begin texts the engine gave [`Named`]'s end halt,
         /// on this test's thread.
-        static PARENT_TEXTS: std::cell::RefCell<Vec<Vec<u8>>> =
-            const { std::cell::RefCell::new(Vec::new()) };
+        static PARENT_TEXTS: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) };
     }
 
     #[cfg(feature = "_embedding")]
@@ -2783,12 +2813,12 @@ mod tests {
         /// Counts the call and declines, so the language lexes itself.
         fn lex_embedded_until(
             _: Rule,
-            _: crate::Language,
-            _: &mut crate::language::Context<'_>,
-            _: crate::language::Line<'_>,
+            _: Language,
+            _: &mut Context<'_>,
+            _: Line<'_>,
             _: u32,
             _: (&dyn Halt, Option<&dyn Halt>),
-        ) -> Option<(crate::limits::Finished, Option<crate::language::Stopped>)> {
+        ) -> Option<(Finished, Option<Stopped>)> {
             ASKED.with(|asked| asked.set(asked.get() + 1));
             None
         }
@@ -2797,10 +2827,10 @@ mod tests {
         /// on the group's stack.
         fn lex_nested(
             language: Language,
-            cx: &mut crate::language::Context<'_>,
-            line: crate::language::Line<'_>,
+            cx: &mut Context<'_>,
+            line: Line<'_>,
             base: u32,
-        ) -> Option<crate::limits::Finished> {
+        ) -> Option<Finished> {
             let state = language.start_embedded(cx.arena, base);
             Some(language.lex_embedded(cx, line, state))
         }
@@ -2823,7 +2853,7 @@ mod tests {
         }
 
         /// The empty list of names.
-        const NO_SCOPES: Scopes<Name> = &crate::scope::Keyed::new([], []);
+        const NO_SCOPES: Scopes<Name> = &Keyed::new([], []);
     }
 
     const AFTER: Scope = Scope::dynamic(1);
@@ -3203,6 +3233,8 @@ mod tests {
     #[cfg(all(feature = "_embedding", feature = "lang-rust"))]
     #[test]
     fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
+        use std::ptr;
+
         let mut arena = Arena::new(None);
         let limits = Limits::default();
         let state = arena
@@ -3231,7 +3263,7 @@ mod tests {
         assert_eq!(Named::rule_code(rule), Named::rule_code(Rule::Inner));
         let start = Named::embed_start(rule).expect("the entry's start function");
         let expected: fn(&mut Arena, u32) -> u32 = inner_start;
-        assert!(std::ptr::fn_addr_eq(start, expected));
+        assert!(ptr::fn_addr_eq(start, expected));
     }
 
     /// [`Named`]'s buffers for [`crate::rules::lex_embedding`], in the crate
@@ -3245,7 +3277,7 @@ mod tests {
             feature = "lang-rust"
         )
     ))]
-    fn named_buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch<Named> {
+    fn named_buffers(scratch: &mut scratch::Scratch) -> &mut Scratch<Named> {
         scratch
             .test_grammar
             .get_or_insert_with(|| Box::new(Scratch::<Named>::default()))
@@ -3266,14 +3298,13 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         scratch.start_line();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut cx =
-            crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-        let line = crate::language::Line::new("@@1 x @@2", 0);
-        crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+        let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+        let line = Line::new("@@1 x @@2", 0);
+        lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
         let ends: Vec<usize> = out.iter().map(|token| token.end()).collect();
         assert!(ends.windows(2).all(|pair| pair[0] < pair[1]), "{ends:?}");
         assert_eq!(ends.last(), Some(&9), "{ends:?}");
@@ -3345,20 +3376,15 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         scratch.start_line();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut cx =
-            crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-        let line = crate::language::Line::new("%%!x", 0);
+        let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+        let line = Line::new("%%!x", 0);
         ASKED.with(|asked| asked.set(0));
-        crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
-        assert_ne!(
-            ASKED.with(std::cell::Cell::get),
-            0,
-            "the engine asked the grammar"
-        );
+        lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+        assert_ne!(ASKED.with(Cell::get), 0, "the engine asked the grammar");
         let bang = out
             .iter()
             .find(|token| token.end() == 3)
@@ -3381,17 +3407,15 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         scratch.start_line();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut cx =
-            crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-        let line = crate::language::Line::new("a %%", 0);
+        let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+        let line = Line::new("a %%", 0);
         ASKED.with(|asked| asked.set(0));
-        let next =
-            crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
-        assert_eq!(ASKED.with(std::cell::Cell::get), 0, "no language was asked");
+        let next = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+        assert_eq!(ASKED.with(Cell::get), 0, "no language was asked");
         assert_eq!(
             Named::rule_from_code(arena.frame(next).rule),
             Rule::Held,
@@ -3407,12 +3431,12 @@ mod tests {
     #[test]
     fn an_end_that_reads_parent_text_holds_at_character_starts_only() {
         let s = "aé".as_bytes();
-        let inside = crate::rules::ParentTextEnd::<Named> {
+        let inside = ParentTextEnd::<Named> {
             end: &AtOnce { at: 2 },
             parent_text: b"",
         };
         assert_eq!(inside.first(s, 0, s.len()), None);
-        let start = crate::rules::ParentTextEnd::<Named> {
+        let start = ParentTextEnd::<Named> {
             end: &AtOnce { at: 1 },
             parent_text: b"",
         };
@@ -3430,22 +3454,15 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         let mut out = Vec::new();
         let mut report = LineReport::default();
         for text in [">>", "fn"] {
             scratch.start_line();
             out.clear();
-            let mut cx = crate::language::Context::new(
-                &mut scratch,
-                &mut arena,
-                &limits,
-                &mut out,
-                &mut report,
-            );
-            let line = crate::language::Line::new(text, 0);
-            state =
-                crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+            let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+            let line = Line::new(text, 0);
+            state = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
         }
         let rule = Named::rule_from_code(arena.frame(state).rule);
         assert_eq!(Named::rule_code(rule), Named::rule_code(Rule::Inner));
@@ -3465,15 +3482,14 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         scratch.start_line();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut cx =
-            crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-        let line = crate::language::Line::new("<<ab ##x y", 0);
+        let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+        let line = Line::new("<<ab ##x y", 0);
         PARENT_TEXTS.with_borrow_mut(Vec::clear);
-        crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+        lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
         let texts = PARENT_TEXTS.with_borrow(Clone::clone);
         assert!(!texts.is_empty(), "the engine asked the end halt");
         assert!(texts.iter().all(|text| text == b"ab"), "{texts:?}");
@@ -3497,14 +3513,13 @@ mod tests {
             .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
             .unwrap_or(ROOT);
         let limits = Limits::default();
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         scratch.start_line();
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        let mut cx =
-            crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-        let line = crate::language::Line::new("##a ! b", 0);
-        crate::rules::lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+        let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+        let line = Line::new("##a ! b", 0);
+        lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
         let bang = out
             .iter()
             .find(|token| token.end() == 5)
@@ -3521,6 +3536,11 @@ mod tests {
         use super::{
             Act, Arena, Captures, Grammar, Halt, Inside, Lexer, Limits, LineReport, Parts, ROOT,
             Scope, ScopeName, Scopes, Scratch, Text, WORD, scopes,
+        };
+        use crate::language::Halts;
+        use crate::rules::{
+            Place, PlaceSet, RuleDefinition, Start, Tabled, Tables, WideSpaceLookbehind,
+            start_embedded, table_scan,
         };
 
         /// A grammar of words, `"` strings with `@` mentions, `#` line comments
@@ -3634,7 +3654,7 @@ mod tests {
             }
 
             fn scan(lexer: &mut Lexer<'_, Self>) -> Option<(usize, DeepPattern, usize)> {
-                crate::rules::table_scan(lexer)
+                table_scan(lexer)
             }
 
             fn matcher(
@@ -3713,26 +3733,22 @@ mod tests {
             }
         }
 
-        impl<const DEEP: bool> crate::rules::WideSpaceLookbehind for Strings<DEEP> {
+        impl<const DEEP: bool> WideSpaceLookbehind for Strings<DEEP> {
             const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
         }
 
-        impl<const DEEP: bool> crate::rules::Tabled for Strings<DEEP> {
+        impl<const DEEP: bool> Tabled for Strings<DEEP> {
             const WORDS_AT_START: bool = false;
 
-            fn pattern_start(_: DeepPattern) -> crate::rules::Start {
-                crate::rules::Start {
+            fn pattern_start(_: DeepPattern) -> Start {
+                Start {
                     bytes: [u64::MAX; 4],
-                    places: crate::rules::PlaceSet::of(&[
-                        crate::rules::Place::Away,
-                        crate::rules::Place::LineStart,
-                        crate::rules::Place::InWord,
-                    ]),
+                    places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                     matches_at_end: true,
                 }
             }
 
-            fn tables(rule: DeepRule) -> &'static crate::rules::Tables<Self> {
+            fn tables(rule: DeepRule) -> &'static Tables<Self> {
                 let (end, patterns): (Option<DeepPattern>, &'static [DeepPattern]) = match rule {
                     DeepRule::Root => (
                         None,
@@ -3754,15 +3770,13 @@ mod tests {
                     ),
                     DeepRule::Comment => (Some(DeepPattern::LineFeed), &[DeepPattern::Word]),
                 };
-                Box::leak(Box::new(crate::rules::Tables::build(
-                    crate::rules::RuleDefinition {
-                        name: Scope::NO_SCOPES,
-                        content: Scope::NO_SCOPES,
-                        end,
-                        backref: None,
-                        patterns,
-                    },
-                )))
+                Box::leak(Box::new(Tables::build(RuleDefinition {
+                    name: Scope::NO_SCOPES,
+                    content: Scope::NO_SCOPES,
+                    end,
+                    backref: None,
+                    patterns,
+                })))
             }
         }
 
@@ -3840,7 +3854,7 @@ mod tests {
                 anchored: false,
                 anchored_at_root: false,
             };
-            let halts: crate::language::Halts<'_> = (halt, None);
+            let halts: Halts<'_> = (halt, None);
             let (finished, stopped) = Lexer::new(parts, text, state, &mut scratch)
                 .halting(&halts)
                 .run_halting();
@@ -3854,7 +3868,7 @@ mod tests {
             let limits = Limits::default();
             let mut arena = Arena::new(None);
             let mut scratch = Scratch::<Strings<DEEP>>::default();
-            let mut state = crate::rules::start_embedded::<Strings<DEEP>>(&mut arena, ROOT);
+            let mut state = start_embedded::<Strings<DEEP>>(&mut arena, ROOT);
             let mut stops = Vec::new();
             for line in lines {
                 let mut tokens = Vec::new();
@@ -3871,7 +3885,7 @@ mod tests {
                     anchored: false,
                     anchored_at_root: false,
                 };
-                let halts: crate::language::Halts<'_> = (halt, None);
+                let halts: Halts<'_> = (halt, None);
                 let (finished, stopped) = Lexer::new(parts, text, state, &mut scratch)
                     .halting(&halts)
                     .run_halting();
@@ -3904,7 +3918,7 @@ mod tests {
         fn a_line_resumed_at_its_end_closes_an_open_line_comment() {
             let line = b"a #b @";
             let mut arena = Arena::new(None);
-            let root = crate::rules::start_embedded::<Strings<true>>(&mut arena, ROOT);
+            let root = start_embedded::<Strings<true>>(&mut arena, ROOT);
             let (stop, state, arena) = lex_from::<true>(line, 0, root, &BladeLike, arena);
             let open = arena.frame(root).depth + 1;
             assert_eq!(stop, Some(5));

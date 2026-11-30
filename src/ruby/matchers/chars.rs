@@ -2,6 +2,7 @@
 //! character classes of [`Chars`].
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::{CachedRuns, Chars};
 
 impl Lexer<'_> {
@@ -42,7 +43,7 @@ impl Lexer<'_> {
 
     /// `(?<=^|\s)` at `p`.
     pub(in crate::ruby) fn after_blank_or_start(&self, p: usize) -> bool {
-        p == 0 || self.char_before(p).is_some_and(crate::classes::is_space)
+        p == 0 || self.char_before(p).is_some_and(classes::is_space)
     }
 
     /// The end of `\bword` at `p`, for a `word` that ends in a character that

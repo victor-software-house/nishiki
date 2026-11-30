@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 use indoc::indoc;
 
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
@@ -69,7 +71,7 @@ fn destructuring_that_closes_without_advancing_stops_the_line() {
         &["punctuation.definition.binding-pattern.object.ts"],
     ]
     .concat();
-    let cases: [(usize, std::ops::Range<usize>, &[&str]); 3] =
+    let cases: [(usize, Range<usize>, &[&str]); 3] =
         [(1, 0..1, &brace), (1, 3..10, &tag), (2, 0..2, &tag)];
     for (row, bytes, want) in cases {
         let mut start = 0;

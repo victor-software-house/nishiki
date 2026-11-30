@@ -10,7 +10,7 @@ use crate::classes::space_width;
 use crate::language::{Context, Halt, Language, Line, StopReason, Stopped};
 use crate::limits::Finished;
 use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The LaTeX lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Latex>;
@@ -50,7 +50,7 @@ impl Grammar for Latex {
 
     const NAME: &'static str = "LaTeX";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 12;
     /// Environments such as `tabular` take the line feed after `\begin{…}`.
     const CAPTURED_EOL: bool = true;

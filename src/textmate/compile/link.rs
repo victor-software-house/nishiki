@@ -27,6 +27,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
+use std::{error, fmt};
 
 use super::{Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar};
 use crate::language::Language;
@@ -88,8 +89,8 @@ pub(crate) enum LinkError {
     TooLarge,
 }
 
-impl std::fmt::Display for LinkError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for LinkError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             LinkError::NoHalt(language) => {
                 write!(
@@ -115,7 +116,7 @@ impl std::fmt::Display for LinkError {
     }
 }
 
-impl std::error::Error for LinkError {}
+impl error::Error for LinkError {}
 
 /// Links `root` with the grammars of `set` into the engine's tables.
 ///

@@ -101,19 +101,23 @@ mod stops;
 mod text;
 mod titles;
 
+use std::mem;
+
 pub(crate) use lexer::Scratch;
 pub(crate) use scope::NAMES;
 use scope::S;
 use state::Container;
 
 use crate::arena::{Arena, ROOT};
-use crate::language::Stopped;
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
+#[cfg(all(test, feature = "lang-html", feature = "lang-svelte"))]
+use crate::scope::Scope;
 
 /// The scope that a Markdown document's stack starts with.
 /// HTML matches it by name; a test checks that name.
 #[cfg(all(test, feature = "lang-html", feature = "lang-svelte"))]
-pub(crate) const DOCUMENT: crate::scope::Scope = S::Root.scope();
+pub(crate) const DOCUMENT: Scope = S::Root.scope();
 
 /// The state at the start of a Markdown document whose scopes sit on the
 /// stack `base`: one context with `text.html.markdown` on top of it.
@@ -139,7 +143,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// Lexes one line from `state`, appending its tokens, and returns the state
 /// after it. An empty line appends none and leaves the state as it was, as it
 /// does in Shiki.
-pub(crate) fn line(cx: &mut crate::language::Context<'_>, line: &str, state: u32) -> Finished {
+pub(crate) fn line(cx: &mut Context<'_>, line: &str, state: u32) -> Finished {
     if line.is_empty() {
         return Finished::unspent(state);
     }
@@ -169,11 +173,11 @@ pub(crate) fn line(cx: &mut crate::language::Context<'_>, line: &str, state: u32
 /// The character before `line.start` goes to the lexer through the scratch,
 /// for the lookbehinds at the start ([`text::LineFacts::before_start`]).
 pub(crate) fn lex_until(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
+    cx: &mut Context<'_>,
+    line: Line<'_>,
     state: u32,
-    end: &dyn crate::language::Halt,
-    _after: Option<&dyn crate::language::Halt>,
+    end: &dyn Halt,
+    _after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
     let text = line.text.as_bytes();
     cx.scratch.markdown.start = lexer::Start::Embedded {
@@ -186,7 +190,7 @@ pub(crate) fn lex_until(
     let first = cx.out.len();
     let finished = cx.lex_from_start(line, |cx, rest| self::line(cx, rest, state));
     cx.scratch.markdown.start = lexer::Start::Document;
-    if std::mem::take(&mut cx.scratch.markdown.stopped) {
+    if mem::take(&mut cx.scratch.markdown.stopped) {
         return (finished, Some(Stopped::halt(line.start)));
     }
     let halt = halt_after_block(cx, line, end, first, finished.state());
@@ -200,9 +204,9 @@ pub(crate) fn lex_until(
 /// The rest is the line's last token, on the root's stack, after another
 /// token of the line.
 fn halt_after_block(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
-    end: &dyn crate::language::Halt,
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    end: &dyn Halt,
     first: usize,
     state: u32,
 ) -> Option<usize> {

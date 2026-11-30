@@ -25,6 +25,7 @@ use state::Rule;
 
 use crate::Token;
 use crate::arena::{Arena, ROOT};
+use crate::language::{Context, Line};
 use crate::limits::{Finished, Limits, LineReport};
 
 /// The state at the start of a Rust document whose scopes sit on the stack
@@ -66,11 +67,7 @@ mod tests;
 /// ([`Language::lex`](crate::Language)).
 /// Token ends count from the start of the whole line.
 #[inline]
-pub(crate) fn lex(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
-    state: u32,
-) -> Finished {
+pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     cx.lex_from_start(line, |cx, rest| {
         self::line(
             cx.arena,

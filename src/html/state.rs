@@ -1,8 +1,10 @@
 //! The rules the lexer opens, which are frames of the interned state, and
 //! what a frame carries.
 
+use crate::tag;
+
 /// The high byte that marks a frame as one of the HTML lexer's.
-const TAG: u16 = crate::tag::HTML;
+const TAG: u16 = tag::HTML;
 
 /// A begin/end rule of the grammar, which can stay open at the end of a line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

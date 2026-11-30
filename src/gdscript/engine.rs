@@ -5,7 +5,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The GDScript lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Gdscript>;
@@ -27,7 +27,7 @@ impl Grammar for Gdscript {
 
     const NAME: &'static str = "GDScript";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 6;
     /// A comment's `\n?`, a line continuation's `\s*$\n?` and a node path's
     /// trailing `\s*` take the line feed.

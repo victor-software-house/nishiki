@@ -3,8 +3,11 @@
 //! The matchers are generic over the grammar, so LaTeX runs them for the TeX
 //! rules its grammar includes.
 
+use std::cmp::Ordering;
+
 use super::grammar::Rx;
 use super::words::{CONTROL, FUNCTION, OPERATOR, SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS};
+use crate::bytes;
 use crate::classes::is_alpha;
 use crate::rules::{Chars, Grammar, Lexer};
 
@@ -393,10 +396,10 @@ pub(crate) fn listed<const N: usize>(
             .checked_sub(1)
             .map_or(0, |before| usize::from(ends[before]));
         let entry = &bytes[start..usize::from(ends[mid])];
-        match crate::bytes::order(entry, word) {
-            std::cmp::Ordering::Less => low = mid + 1,
-            std::cmp::Ordering::Greater => high = mid,
-            std::cmp::Ordering::Equal => return lists[mid],
+        match bytes::order(entry, word) {
+            Ordering::Less => low = mid + 1,
+            Ordering::Greater => high = mid,
+            Ordering::Equal => return lists[mid],
         }
     }
     0

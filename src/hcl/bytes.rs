@@ -1,7 +1,7 @@
 //! Reading the line: bytes, regex classes, runs and word boundaries.
 
 use super::lexer::Lexer;
-use crate::classes::{is_alnum, is_alpha, space_width, word_before, word_width};
+use crate::classes::{digit_width, is_alnum, is_alpha, space_width, word_before, word_width};
 use crate::utf8::{char_len, char_start, multibyte_at};
 
 impl<'a> Lexer<'a> {
@@ -105,7 +105,7 @@ impl<'a> Lexer<'a> {
 
     /// The end of the `\d*` run at `i`.
     pub(super) fn digits_end(&self, i: usize) -> usize {
-        self.run_of(i, |lexer, at| crate::classes::digit_width(lexer.s, at))
+        self.run_of(i, |lexer, at| digit_width(lexer.s, at))
     }
 
     /// The last byte after `start` and up to `end` where `\b` applies: where a

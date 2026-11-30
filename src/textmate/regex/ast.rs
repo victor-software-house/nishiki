@@ -5,6 +5,8 @@
 //! Code that reads a pattern outside the regex engine reads this tree, so
 //! the crate has one parser.
 
+use std::iter;
+
 use super::analysis::{first_bytes, lead_byte};
 use super::folds::{LARGEST_ORBIT, MULTI, NEXT, UNFOLD};
 
@@ -816,11 +818,7 @@ impl Class {
         let parts = if positive.ranges().is_some() {
             vec![positive.unions.into_iter().flatten().chain(extra).collect()]
         } else {
-            vec![
-                std::iter::once(Member::Nested(positive))
-                    .chain(extra)
-                    .collect(),
-            ]
+            vec![iter::once(Member::Nested(positive)).chain(extra).collect()]
         };
         Class {
             negated,

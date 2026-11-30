@@ -2,9 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of JSON's.
-const TAG: u16 = crate::tag::JSON;
+const TAG: u16 = tag::JSON;
 
 crate::tag::frame_rules! {
     /// An open context: a begin/end rule of the JSON grammar.

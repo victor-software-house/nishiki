@@ -2,9 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of Rust's.
-const TAG: u16 = crate::tag::RUST;
+const TAG: u16 = tag::RUST;
 
 /// An open context.
 /// Each one is a TextMate-style begin/end rule of the Rust grammar.

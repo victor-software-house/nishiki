@@ -28,7 +28,12 @@
 use super::engine::{Hit, Lexer, Part, Pattern};
 use super::scope::S;
 use super::state::{Injection, Rule};
-use crate::language::Halt;
+use crate::arena::Arena;
+#[cfg(feature = "lang-blade")]
+use crate::blade;
+use crate::language::{Context, Halt, Halts, Line, Stopped};
+use crate::limits::Finished;
+use crate::{classes, space, utf8};
 
 /// One of the injection's patterns, or of the patterns of Blade's rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -436,8 +441,8 @@ fn blanks_end(s: &[u8], p: usize) -> usize {
 fn blanks_end_any(s: &[u8], mut p: usize) -> usize {
     loop {
         let n = match s.get(p) {
-            Some(&b) if b < 0x80 => usize::from(crate::classes::is_ascii_space(b)),
-            Some(_) => crate::space::len(&s[p..]),
+            Some(&b) if b < 0x80 => usize::from(classes::is_ascii_space(b)),
+            Some(_) => space::len(&s[p..]),
             None => 0,
         };
         if n == 0 {
@@ -449,13 +454,13 @@ fn blanks_end_any(s: &[u8], mut p: usize) -> usize {
 
 /// Whether a word character, `\w`, starts at `p`.
 fn word_at(s: &[u8], p: usize) -> bool {
-    crate::utf8::char_at(s, p).is_some_and(|(c, _)| crate::classes::is_word(c))
+    utf8::char_at(s, p).is_some_and(|(c, _)| classes::is_word(c))
 }
 
 /// The end of the run of word characters, `\w+`, from `p`.
 fn word_run(s: &[u8], mut p: usize) -> usize {
-    while let Some((c, len)) = crate::utf8::char_at(s, p) {
-        if !crate::classes::is_word(c) {
+    while let Some((c, len)) = utf8::char_at(s, p) {
+        if !classes::is_word(c) {
             break;
         }
         p += len;
@@ -1144,35 +1149,35 @@ pub(super) fn find(s: &[u8], from: usize) -> Option<usize> {
 
 /// The state of the PHP of a Blade rule whose text sits on `base`.
 #[cfg(feature = "lang-blade")]
-pub(super) fn php_start(arena: &mut crate::arena::Arena, base: u32) -> u32 {
-    crate::blade::php_start(arena, base)
+pub(super) fn php_start(arena: &mut Arena, base: u32) -> u32 {
+    blade::php_start(arena, base)
 }
 
 /// Lexes the PHP of a Blade rule from `state` up to `halts`.
 #[cfg(feature = "lang-blade")]
 pub(super) fn lex_php(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
+    cx: &mut Context<'_>,
+    line: Line<'_>,
     state: u32,
-    halts: crate::language::Halts<'_>,
-) -> (crate::limits::Finished, Option<crate::language::Stopped>) {
-    crate::blade::lex_php_until(cx, line, state, halts)
+    halts: Halts<'_>,
+) -> (Finished, Option<Stopped>) {
+    blade::lex_php_until(cx, line, state, halts)
 }
 
 /// Without the Blade feature no Blade document is lexed, so no PHP is open.
 #[cfg(not(feature = "lang-blade"))]
-pub(super) fn php_start(_arena: &mut crate::arena::Arena, _base: u32) -> u32 {
+pub(super) fn php_start(_arena: &mut Arena, _base: u32) -> u32 {
     unreachable!("Blade's PHP opens only in a Blade document")
 }
 
 /// Without the Blade feature no Blade document is lexed, so no PHP is open.
 #[cfg(not(feature = "lang-blade"))]
 pub(super) fn lex_php(
-    _cx: &mut crate::language::Context<'_>,
-    _line: crate::language::Line<'_>,
+    _cx: &mut Context<'_>,
+    _line: Line<'_>,
     _state: u32,
-    _halts: crate::language::Halts<'_>,
-) -> (crate::limits::Finished, Option<crate::language::Stopped>) {
+    _halts: Halts<'_>,
+) -> (Finished, Option<Stopped>) {
     unreachable!("Blade's PHP opens only in a Blade document")
 }
 
@@ -1184,6 +1189,7 @@ pub(super) fn lex_php(
 pub(crate) mod probe {
     use super::{Blade, BladeRule, at, empty_tag};
     use crate::arena::{Arena, ROOT};
+    use crate::html;
     use crate::html::engine::{Document, Lexer};
     use crate::language::{Context, Line};
     use crate::limits::{Limits, LineReport};
@@ -1291,7 +1297,7 @@ pub(crate) mod probe {
         let limits = Limits::default();
         let mut tokens = Vec::new();
         let mut report = LineReport::default();
-        let state = crate::html::start_blade(arena, ROOT);
+        let state = html::start_blade(arena, ROOT);
         let mut context = Context::new(&mut scratch, arena, &limits, &mut tokens, &mut report);
         let line = Line::new(case.text, 0);
         let mut lexer = Lexer::new(&mut context, line, state, Document::Blade);

@@ -128,6 +128,8 @@ pub(crate) fn multibyte_at(s: &[u8], i: usize, lead: u8) -> Option<(char, usize)
 
 #[cfg(test)]
 mod tests {
+    use std::str;
+
     use super::*;
 
     #[test]
@@ -173,7 +175,7 @@ mod tests {
                 continue;
             };
             let bytes = c.encode_utf8(&mut buffer).as_bytes();
-            let expected = std::str::from_utf8(bytes)
+            let expected = str::from_utf8(bytes)
                 .ok()
                 .and_then(|text| text.chars().next());
             assert_eq!(expected, Some(c));
@@ -191,7 +193,7 @@ mod tests {
         let reference = |s: &[u8]| {
             let width = s.first().map_or(0, |&lead| char_len(lead));
             s.get(..width)
-                .and_then(|bytes| std::str::from_utf8(bytes).ok())
+                .and_then(|bytes| str::from_utf8(bytes).ok())
                 .and_then(|text| text.chars().next())
                 .map(|c| (c, width))
         };

@@ -11,7 +11,7 @@
 use super::engine::{End, Php, embedded};
 use super::scope::S;
 use crate::rules;
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
 
 pub(crate) type Act = rules::Act<Php>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Php>;
@@ -45,7 +45,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A rule of the grammar that can be open at the end of a line.
@@ -11056,13 +11056,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::PHP | self as u16
+        use crate::tag;
+
+        tag::PHP | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::PHP {
+        use crate::tag;
+
+        if code & 0xff00 != tag::PHP {
             return Rule::Root;
         }
         Rule::ALL
@@ -11081,8 +11085,10 @@ impl rules::Tabled for Php {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Php>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Php>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -11093,6 +11099,6 @@ impl rules::Tabled for Php {
 }
 
 const _: () = assert!(
-    12 <= <super::engine::Php as crate::rules::Grammar>::GROUPS,
+    12 <= <Php as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

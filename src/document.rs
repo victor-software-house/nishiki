@@ -8,8 +8,8 @@
 //! After an edit, lexing runs from the first changed line until a line's
 //! state before it equals the state it was last lexed from.
 
-use std::fmt;
 use std::ops::Range;
+use std::{error, fmt, str};
 
 use crate::{Highlighter, Language, Limits, LineReport, State, Style, Theme, Token};
 
@@ -242,7 +242,7 @@ impl fmt::Display for EditError {
     }
 }
 
-impl std::error::Error for EditError {}
+impl error::Error for EditError {}
 
 /// How final a line's tokens are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -703,14 +703,14 @@ impl Document {
     /// and gives back the bytes of a character they leave unfinished.
     fn append_lossy<'b>(&mut self, mut bytes: &'b [u8]) -> &'b [u8] {
         loop {
-            match std::str::from_utf8(bytes) {
+            match str::from_utf8(bytes) {
                 Ok(text) => {
                     self.append(text);
                     return &[];
                 }
                 Err(error) => {
                     let (valid, rest) = bytes.split_at(error.valid_up_to());
-                    if let Ok(text) = std::str::from_utf8(valid) {
+                    if let Ok(text) = str::from_utf8(valid) {
                         self.append(text);
                     }
                     let Some(bad) = error.error_len() else {

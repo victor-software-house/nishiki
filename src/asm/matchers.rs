@@ -18,6 +18,9 @@ mod directives;
 mod labels;
 mod numbers;
 
+use std::cmp::Ordering;
+use std::str;
+
 use super::engine::{Lexer, Lowered, Spelling};
 use super::grammar::Pattern;
 use super::words;
@@ -188,7 +191,7 @@ impl Lexer<'_> {
     /// that fold to more than one letter.
     #[cold]
     fn spelling(text: &[u8]) -> Spelling {
-        let ligature = std::str::from_utf8(text).is_ok_and(|text| {
+        let ligature = str::from_utf8(text).is_ok_and(|text| {
             text.chars()
                 .any(|c| case_fold::letters(c).is_some_and(|letters| letters.len() > 1))
         });
@@ -211,7 +214,7 @@ impl Lexer<'_> {
         end: usize,
         buf: &'b mut [u8; 2 * words::LONGEST],
     ) -> Option<&'b [u8]> {
-        let text = std::str::from_utf8(self.text(p, end)).ok()?;
+        let text = str::from_utf8(self.text(p, end)).ok()?;
         let mut len = 0;
         for c in text.chars() {
             let c = match c {
@@ -247,9 +250,9 @@ impl Lexer<'_> {
             let end = usize::from(*words::ENDS.get(mid)?);
             let word = words::WORDS.get(start..end)?;
             match bytes::order(word, letters) {
-                std::cmp::Ordering::Less => low = mid + 1,
-                std::cmp::Ordering::Greater => high = mid,
-                std::cmp::Ordering::Equal => return Some(mid),
+                Ordering::Less => low = mid + 1,
+                Ordering::Greater => high = mid,
+                Ordering::Equal => return Some(mid),
             }
         }
         None

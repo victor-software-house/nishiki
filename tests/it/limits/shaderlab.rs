@@ -3,6 +3,8 @@
 //! A line that would cost more than the default work ends at the work limit,
 //! with tokens that cover it, rather than running on.
 
+use std::iter;
+
 use nishiki::{Highlighter, Language, Limit};
 
 use super::lex;
@@ -47,7 +49,7 @@ fn an_unterminated_comment_runs_on_across_many_lines_within_the_default_limits()
     let mut highlighter = Highlighter::new(Language::ShaderLab);
     let filler = "a line of text with no closer in it";
     let mut lines = vec!["CGPROGRAM /* open"];
-    lines.extend(std::iter::repeat_n(filler, 2_000));
+    lines.extend(iter::repeat_n(filler, 2_000));
     let (rows, _) = lex(&mut highlighter, &lines);
     assert!(rows.iter().all(|(_, report)| report.is_complete()));
 }

@@ -5,6 +5,7 @@ use indoc::{formatdoc, indoc};
 
 use super::link::{LinkError, link};
 use super::{UnlinkedGrammar, compile};
+use crate::language::Language;
 use crate::textmate::grammar::{Grammar, Matching, NONE};
 
 /// The grammar of `json`, which must compile.
@@ -379,11 +380,11 @@ mod hand_offs {
     #[cfg(feature = "lang-rust")]
     #[test]
     fn a_named_lexer_that_cannot_halt_refuses_a_region_with_an_end() {
+        use super::LinkError;
+
         assert_eq!(
             link(&ended_rust(), &[], Some(&[Language::Rust])).err(),
-            Some(crate::textmate::compile::link::LinkError::NoHalt(
-                Language::Rust
-            ))
+            Some(LinkError::NoHalt(Language::Rust))
         );
     }
 }
@@ -394,7 +395,7 @@ mod hand_offs {
 /// The region is a `while` rule's, so it needs no halt.
 #[test]
 fn every_language_takes_the_hand_off_of_its_grammar_scope() {
-    for &language in crate::language::Language::ALL {
+    for &language in Language::ALL {
         let scope = language.grammar_scope();
         let root = grammar(&formatdoc! {r#"
             {{
@@ -429,9 +430,11 @@ fn every_language_takes_the_hand_off_of_its_grammar_scope() {
 /// The files are named for a spec's first language.
 /// A spec with hand-offs therefore goes in a directory of its own.
 mod survey {
+    use std::collections::BTreeSet;
     use std::fmt::Write as _;
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
+    use std::{env, fs};
 
     use serde_json::{Value, json};
 
@@ -515,7 +518,7 @@ mod survey {
     fn first_difference(a: &Value, b: &Value, path: &str) -> Option<String> {
         match (a, b) {
             (Value::Object(x), Value::Object(y)) => {
-                let keys: std::collections::BTreeSet<&String> = x.keys().chain(y.keys()).collect();
+                let keys: BTreeSet<&String> = x.keys().chain(y.keys()).collect();
                 keys.into_iter().find_map(|key| {
                     first_difference(
                         x.get(key).unwrap_or(&Value::Null),
@@ -542,7 +545,7 @@ mod survey {
     /// beside it. Returns the time compiling and linking took, and the
     /// difference if any.
     fn check(dir: &Path, base: &str) -> (Duration, Option<String>) {
-        let sources = std::fs::read_to_string(dir.join(format!("{base}.sources.jsonl"))).unwrap();
+        let sources = fs::read_to_string(dir.join(format!("{base}.sources.jsonl"))).unwrap();
         let mut lines = sources.lines();
         let header: Value = serde_json::from_str(lines.next().unwrap()).unwrap();
         let started = Instant::now();
@@ -558,8 +561,8 @@ mod survey {
             .collect();
         let linked = link(root, &set, Some(&handed));
         let took = started.elapsed();
-        let expected = std::fs::read_to_string(dir.join(format!("{base}.json")));
-        let refused = std::fs::read_to_string(dir.join(format!("{base}.error")));
+        let expected = fs::read_to_string(dir.join(format!("{base}.json")));
+        let refused = fs::read_to_string(dir.join(format!("{base}.error")));
         let difference = match (linked, expected, refused) {
             (Ok(linked), Ok(expected), _) => {
                 let expected: Value = serde_json::from_str(&expected).unwrap();
@@ -576,12 +579,12 @@ mod survey {
     #[test]
     #[ignore = "a survey over scratch directories"]
     fn link_survey() {
-        let Some(dirs) = std::env::var_os("NISHIKI_LINK_SURVEY") else {
+        let Some(dirs) = env::var_os("NISHIKI_LINK_SURVEY") else {
             return;
         };
-        let mut specs: Vec<(std::path::PathBuf, String)> = Vec::new();
-        for dir in std::env::split_paths(&dirs) {
-            for entry in std::fs::read_dir(&dir).unwrap() {
+        let mut specs: Vec<(PathBuf, String)> = Vec::new();
+        for dir in env::split_paths(&dirs) {
+            for entry in fs::read_dir(&dir).unwrap() {
                 let name = entry.unwrap().file_name().into_string().unwrap();
                 if let Some(base) = name.strip_suffix(".sources.jsonl") {
                     specs.push((dir.clone(), base.to_owned()));
@@ -620,14 +623,14 @@ mod survey {
     #[test]
     #[ignore = "a survey over scratch directories"]
     fn every_grammar_links_with_every_hand_lexer() {
-        let Some(dirs) = std::env::var_os("NISHIKI_LINK_SURVEY") else {
+        let Some(dirs) = env::var_os("NISHIKI_LINK_SURVEY") else {
             return;
         };
         let mut failures = Vec::new();
         let mut linked = [0usize; 2];
         let mut handing = [0usize; 2];
-        for dir in std::env::split_paths(&dirs) {
-            let mut bases: Vec<String> = std::fs::read_dir(&dir)
+        for dir in env::split_paths(&dirs) {
+            let mut bases: Vec<String> = fs::read_dir(&dir)
                 .unwrap()
                 .map(|entry| entry.unwrap().file_name().into_string().unwrap())
                 .filter_map(|name| name.strip_suffix(".sources.jsonl").map(str::to_owned))
@@ -635,7 +638,7 @@ mod survey {
             bases.sort();
             for base in bases {
                 let sources =
-                    std::fs::read_to_string(dir.join(format!("{base}.sources.jsonl"))).unwrap();
+                    fs::read_to_string(dir.join(format!("{base}.sources.jsonl"))).unwrap();
                 let mut lines = sources.lines();
                 let header: Value = serde_json::from_str(lines.next().unwrap()).unwrap();
                 let grammars: Vec<UnlinkedGrammar> =

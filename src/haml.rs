@@ -30,11 +30,11 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::rules;
+use crate::{rules, scratch};
 
 /// HAML's buffers in the highlighter's scratch.
 /// The first HAML line allocates them.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.haml.get_or_insert_with(Box::default)
 }
 

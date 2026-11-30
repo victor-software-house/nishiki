@@ -29,10 +29,10 @@ use crate::arena::{Arena, Frame, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::utf8::char_len;
-use crate::{Stack, Token};
+use crate::{Stack, Token, tag};
 
 /// The high byte that marks a frame as one of the Dockerfile lexer's.
-const TAG: u16 = crate::tag::DOCKERFILE;
+const TAG: u16 = tag::DOCKERFILE;
 
 crate::tag::frame_rules! {
     /// What a frame is.

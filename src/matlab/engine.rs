@@ -6,7 +6,7 @@ use std::cell::Cell;
 use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::scope::S;
 use crate::rules::{self, Act, BlankRuns, Captures, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The MATLAB lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Matlab>;
@@ -58,7 +58,7 @@ impl Grammar for Matlab {
 
     const NAME: &'static str = "MATLAB";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 29;
     const CAPTURED_EOL: bool = true;
     /// The parens and indexing braces end at `(?<!\.\.\.).\n`, which matches

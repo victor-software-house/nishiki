@@ -5,7 +5,7 @@ use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::scope::S;
 use crate::arena::Arena;
 use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The TeX lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Tex>;
@@ -27,7 +27,7 @@ impl Grammar for Tex {
 
     const NAME: &'static str = "TeX";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 5;
 
     fn scope(scope: Sc) -> ScopeName {

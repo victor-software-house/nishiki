@@ -10,7 +10,7 @@
 
 use super::engine::{Lexer, closing_tag};
 use super::grammar::{Pattern, Rule};
-use crate::classes::{is_alnum, is_alpha};
+use crate::classes::{is_alnum, is_alpha, is_word};
 use crate::rules::Chars;
 
 /// The words before `\G` that pick the first mode, which embeds TypeScript:
@@ -261,9 +261,7 @@ impl Lexer<'_> {
                 if !self.at(colon).is_ascii_lowercase() {
                     return None;
                 }
-                let end = self.skip_chars(colon + 1, |c| {
-                    c == '-' || c == ':' || crate::classes::is_word(c)
-                });
+                let end = self.skip_chars(colon + 1, |c| c == '-' || c == ':' || is_word(c));
                 self.capture(1, p, colon - 1);
                 self.capture(2, colon - 1, colon);
                 self.capture(3, colon, end);
@@ -275,23 +273,19 @@ impl Lexer<'_> {
                 if !self.at(p).is_ascii_lowercase() {
                     return None;
                 }
-                let head = self.skip_chars(p + 1, |c| {
-                    matches!(c, '0'..=':') || crate::classes::is_word(c)
-                });
+                let head = self.skip_chars(p + 1, |c| matches!(c, '0'..=':') || is_word(c));
                 if self.at(head) != b'-' {
                     return None;
                 }
                 Some(self.skip_chars(head + 1, |c| {
-                    c == '-' || matches!(c, '0'..=':') || crate::classes::is_word(c)
+                    c == '-' || matches!(c, '0'..=':') || is_word(c)
                 }))
             }
             Pattern::TagsNameAt4 => {
                 if !self.at(p).is_ascii_lowercase() {
                     return None;
                 }
-                Some(self.skip_chars(p + 1, |c| {
-                    c == '-' || matches!(c, '0'..=':') || crate::classes::is_word(c)
-                }))
+                Some(self.skip_chars(p + 1, |c| c == '-' || matches!(c, '0'..=':') || is_word(c)))
             }
             Pattern::NestedTagsNameAt2Group1At1 => self.lit(p, b"."),
             Pattern::TagsStartNode | Pattern::TagsGeneralStart => {

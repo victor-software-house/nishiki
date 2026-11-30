@@ -19,7 +19,7 @@ pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
-use crate::language::{Context, Line, Stopped};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules;
 
@@ -93,8 +93,8 @@ pub(crate) fn lex_until(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    end: &dyn crate::language::Halt,
-    after: Option<&dyn crate::language::Halt>,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
     rules::lex_until::<Ruby>(cx, line, state, |scratch| &mut scratch.ruby, end, after)
 }

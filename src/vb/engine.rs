@@ -6,7 +6,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Visual Basic lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Vb>;
@@ -28,7 +28,7 @@ impl Grammar for Vb {
 
     const NAME: &'static str = "Visual Basic";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 6;
     /// `\n` is a match of its own.
     /// A function head's `.*\n?`, a comment's `\n` and the trailing `\s*` of a

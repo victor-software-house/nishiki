@@ -6,9 +6,9 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
+use std::{fs, mem};
 
 use indoc::indoc;
 use serde_json::Value;
@@ -18,7 +18,7 @@ use super::compile::{UnlinkedGrammar, compile};
 use super::grammar::{Grammar, NONE};
 use super::regex::{self, Context, Programs, Regex, Sketch};
 use super::tokenizer::{self, Scratch, Text};
-use crate::arena::Arena;
+use crate::arena::{Arena, ROOT};
 use crate::highlighter::{Sealed, lex_line};
 use crate::language::Language;
 use crate::limits::{Limit, Limits, LineReport};
@@ -188,7 +188,7 @@ fn reachable_rules(grammar: &Grammar) -> Vec<bool> {
     let mut reachable = vec![false; grammar.rules.len()];
     let mut todo = vec![grammar.root];
     while let Some(id) = todo.pop() {
-        if std::mem::replace(&mut reachable[id], true) {
+        if mem::replace(&mut reachable[id], true) {
             continue;
         }
         let rule = &grammar.rules[id];
@@ -737,8 +737,8 @@ fn scoped_tokens(
     let mut arena = Arena::new(None);
     let limits = Limits::unlimited();
     let mut scratch = Scratch::default();
-    let mut state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
-    let other_state = tokenizer::start(&mut arena, other, crate::arena::ROOT);
+    let mut state = tokenizer::start(&mut arena, grammar, ROOT);
+    let other_state = tokenizer::start(&mut arena, other, ROOT);
     let mut report = LineReport::default();
     let mut lexed = Vec::new();
     for line in lines {
@@ -881,7 +881,7 @@ fn lines_beyond_ascii_lex_within_the_work_limit() {
     for &(grammar, language) in SHIPPED {
         let mut arena = Arena::new(None);
         let mut scratch = Scratch::default();
-        let mut state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+        let mut state = tokenizer::start(&mut arena, grammar, ROOT);
         for line in &lines {
             let mut out = Vec::new();
             let mut report = LineReport::default();
@@ -1225,7 +1225,7 @@ fn speed(grammar: &'static Grammar, language: &str, limits: &Limits, scanners: S
         let pass = |scratch: &mut Scratch, worst: Option<&mut Vec<f64>>| {
             let mut arena = Arena::new(limits.nodes);
             scratch.no_scanner = scanners == Scanners::Off;
-            let mut state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+            let mut state = tokenizer::start(&mut arena, grammar, ROOT);
             let mut out = Vec::new();
             let mut worst = worst;
             let begin = Instant::now();
@@ -1306,7 +1306,7 @@ fn an_embedded_line_is_lexed_from_its_start_with_absolute_ends() {
     let grammar: &'static Grammar = table("rust");
     let mut arena = Arena::new(None);
     let mut scratch = Scratch::default();
-    let state = tokenizer::start_embedded(&mut arena, grammar, crate::arena::ROOT);
+    let state = tokenizer::start_embedded(&mut arena, grammar, ROOT);
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let line = b"> let x = 1;";
@@ -1359,7 +1359,7 @@ fn work_per_line() {
             let lines = parse(&path);
             let mut arena = Arena::new(None);
             let mut scratch = Scratch::default();
-            let mut state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+            let mut state = tokenizer::start(&mut arena, grammar, ROOT);
             for line in &lines {
                 let mut out = Vec::new();
                 let mut report = LineReport::default();
@@ -1463,7 +1463,7 @@ fn a_group_far_into_a_pattern_is_named() {
     let grammar: &'static Grammar = &many_groups::GRAMMAR;
     let mut arena = Arena::new(None);
     let mut scratch = Scratch::default();
-    let state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+    let state = tokenizer::start(&mut arena, grammar, ROOT);
     let mut out = Vec::new();
     tokenizer::line(
         &mut scratch,
@@ -1568,7 +1568,7 @@ fn nested_captures_stop_at_their_bound() {
     let grammar: &'static Grammar = &nested_captures::GRAMMAR;
     let mut arena = Arena::new(None);
     let mut scratch = Scratch::default();
-    let state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+    let state = tokenizer::start(&mut arena, grammar, ROOT);
     let line = "<".repeat(1_000);
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -1666,7 +1666,7 @@ fn an_injection_wins_a_tie_where_its_selector_matches() {
     let grammar: &'static Grammar = &injected::GRAMMAR;
     let mut arena = Arena::new(None);
     let mut scratch = Scratch::default();
-    let state = tokenizer::start(&mut arena, grammar, crate::arena::ROOT);
+    let state = tokenizer::start(&mut arena, grammar, ROOT);
     let line = "x {x}";
     let mut out = Vec::new();
     tokenizer::line(
@@ -1726,6 +1726,7 @@ mod halts {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Halt, Line};
     use crate::limits::{Limit, Limits, LineReport, Steps, Work};
+    use crate::{scratch, textmate};
 
     /// Whether `s` contains `%>` at `p`, as ERB's end would.
     fn at_erb_close(s: &[u8], p: usize) -> bool {
@@ -1862,7 +1863,7 @@ mod halts {
     fn counted(line: &str, host: &Limits) -> (u64, u64, bool) {
         let grammar = table("rust");
         let mut arena = Arena::new(None);
-        let mut scratch = crate::scratch::Scratch::default();
+        let mut scratch = scratch::Scratch::default();
         let state = tokenizer::start_embedded(&mut arena, grammar, ROOT);
         let steps = Steps::new(host, line.len());
         let lent = steps.lend(host);
@@ -1871,7 +1872,7 @@ mod halts {
         scratch.start_line();
         let mut cx = Context::new(&mut scratch, &mut arena, &lent, &mut out, &mut report);
         let text = Line::new(line, 0);
-        let (finished, _) = crate::textmate::lex_until(&mut cx, grammar, text, state, &never, None);
+        let (finished, _) = textmate::lex_until(&mut cx, grammar, text, state, &never, None);
         steps.take_back(finished);
         (
             steps.into_spent(),
@@ -1957,11 +1958,11 @@ mod hand_offs {
     use super::super::grammar::Grammar;
     use super::super::tokenizer;
     use super::table;
-    use crate::Token;
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::limits::{Limit, Limits, LineReport, Steps, Work};
     use crate::scratch::Scratch;
+    use crate::{Token, textmate};
 
     /// One token: its text and its scopes, outermost first.
     type Scoped = (String, Vec<String>);
@@ -2002,7 +2003,7 @@ mod hand_offs {
                     &mut report,
                 );
                 let text = Line::new(line, 0);
-                state = crate::textmate::lex_handing(&mut cx, self.grammar, text, state);
+                state = textmate::lex_handing(&mut cx, self.grammar, text, state);
                 each(line, &self.tokens, &self.arena);
             }
         }
@@ -2268,8 +2269,7 @@ mod hand_offs {
             scratch.start_line();
             let mut cx = Context::new(&mut scratch, &mut arena, &lent, &mut out, &mut report);
             let text = Line::new(line, 0);
-            let finished =
-                crate::textmate::lex_handing_embedded(&mut cx, table("haml"), text, state);
+            let finished = textmate::lex_handing_embedded(&mut cx, table("haml"), text, state);
             state = steps.take_back(finished);
             result = (
                 steps.into_spent(),

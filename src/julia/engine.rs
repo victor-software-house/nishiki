@@ -6,7 +6,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Julia lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Julia>;
@@ -51,7 +51,7 @@ impl Grammar for Julia {
 
     const NAME: &'static str = "Julia";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 5;
 
     fn scope(scope: S) -> ScopeName {

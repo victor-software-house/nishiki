@@ -5,7 +5,7 @@ use std::cell::Cell;
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The HLSL lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Hlsl>;
@@ -57,7 +57,7 @@ impl Grammar for Hlsl {
 
     const NAME: &'static str = "HLSL";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 1;
     const SKIPS_PLACES: bool = true;
 

@@ -33,17 +33,18 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
+use crate::{rules as rule_engine, scratch};
 
 /// GraphQL's buffers in the highlighter's scratch, allocated by the first
 /// GraphQL line.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.graphql.get_or_insert_with(Box::default)
 }
 
 /// The state at the start of a GraphQL document whose scopes sit on the stack
 /// `base`: one rule with `source.graphql` on top of it.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start::<GraphQl>(arena, base)
+    rule_engine::start::<GraphQl>(arena, base)
 }
 
 /// The state at the start of a GraphQL body whose text sits on the stack
@@ -53,7 +54,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// rule for it.
 /// The function completes the contract every language keeps.
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start_embedded::<GraphQl>(arena, base)
+    rule_engine::start_embedded::<GraphQl>(arena, base)
 }
 
 /// Lexes `line` from `state` under the crate's one lexer contract
@@ -76,7 +77,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 )]
 #[inline(always)]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::rules::lex_embedding::<GraphQl>(cx, line, state, buffers)
+    rule_engine::lex_embedding::<GraphQl>(cx, line, state, buffers)
 }
 
 /// Lexes `line` like [`lex`], for GraphQL that another language embeds.
@@ -91,7 +92,7 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    crate::rules::lex_embedding_until::<GraphQl>(cx, line, state, buffers, (end, after))
+    rule_engine::lex_embedding_until::<GraphQl>(cx, line, state, buffers, (end, after))
 }
 
 #[cfg(test)]

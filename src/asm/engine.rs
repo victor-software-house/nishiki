@@ -7,7 +7,7 @@ use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use super::words::LONGEST;
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Assembly lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Asm>;
@@ -110,7 +110,7 @@ impl Grammar for Asm {
 
     const NAME: &'static str = "Assembly";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 4;
     /// A comment can start at the blank before its `#`, as `(^|\s)#\s` reads
     /// ([`Pattern::takes_one_blank`]).

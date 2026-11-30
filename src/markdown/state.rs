@@ -1,10 +1,10 @@
 //! The contexts the Markdown lexer opens.
 //! Each is a frame of the interned state.
 
-use crate::Language;
+use crate::{Language, tag};
 
 /// The high byte that marks a frame as one of Markdown's.
-const TAG: u16 = crate::tag::MARKDOWN;
+const TAG: u16 = tag::MARKDOWN;
 
 /// A container left open at the end of a line: a begin/end or begin/while rule
 /// of the Markdown grammar.

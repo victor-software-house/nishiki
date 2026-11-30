@@ -3,6 +3,7 @@
 use super::engine::Lexer;
 use super::grammar::Nested;
 use super::scope::S;
+use crate::classes;
 use crate::scope::scopes;
 
 /// The storage modifiers of the grammar's `storage-modifiers` pattern that a
@@ -115,7 +116,7 @@ impl Lexer<'_> {
     fn word_run_end(&self, mut i: usize, limit: usize) -> usize {
         while i < limit {
             match self.char_at(i) {
-                Some((c, end)) if crate::classes::is_word(c) => i = end,
+                Some((c, end)) if classes::is_word(c) => i = end,
                 _ => break,
             }
         }

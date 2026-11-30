@@ -1,6 +1,7 @@
 //! Strings: quoted, long-bracketed and `ffi.cdef` ones, and their escapes.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -98,7 +99,7 @@ impl Lexer<'_> {
         let mut end = self.lit(p, b"\\")?;
         for _ in 0..3 {
             match self.char_at(end) {
-                Some((c, next)) if end < self.lim() && crate::classes::is_digit(c) => end = next,
+                Some((c, next)) if end < self.lim() && classes::is_digit(c) => end = next,
                 _ => break,
             }
         }

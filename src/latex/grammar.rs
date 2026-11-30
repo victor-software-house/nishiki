@@ -11,7 +11,8 @@
 use super::engine::Latex;
 use super::scope::S;
 use crate::rules;
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
+use crate::tex::grammar::Rx as SharedRx;
 
 pub(crate) type Act = rules::Act<Latex>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Latex>;
@@ -45,7 +46,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A capture group whose text the patterns of a rule tokenize again, under
@@ -55,7 +56,7 @@ pub(crate) struct Nested {
     /// The rule whose patterns tokenize the text, which has no end.
     pub(crate) rule: Rule,
     /// The scopes of the group.
-    pub(crate) scopes: crate::scope::Scopes<Sc>,
+    pub(crate) scopes: Scopes<Sc>,
 }
 
 /// A rule of the grammar.
@@ -12237,7 +12238,7 @@ impl Rx {
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Expr {
     /// An expression of `crate::tex::grammar::Rx`, whose matchers answer it.
-    Shared(crate::tex::grammar::Rx),
+    Shared(SharedRx),
     /// An expression of this grammar alone.
     Own(Rx),
 }
@@ -12434,10 +12435,10 @@ impl Pattern {
             | Pattern::EmbeddedCodeEnvAt16At17At0End
             | Pattern::EmbeddedCodeEnvAt16At18At0End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0End),
             Pattern::TexBraces | Pattern::TexMathContentAt8 | Pattern::Braces => {
-                Expr::Shared(crate::tex::grammar::Rx::Braces)
+                Expr::Shared(SharedRx::Braces)
             }
             Pattern::TexBracesEnd | Pattern::TexMathContentAt9 | Pattern::BracesEnd => {
-                Expr::Shared(crate::tex::grammar::Rx::BracesEnd)
+                Expr::Shared(SharedRx::BracesEnd)
             }
             Pattern::EmbeddedCodeEnvAt16At1 => Expr::Own(Rx::EmbeddedCodeEnvAt16At1),
             Pattern::EmbeddedCodeEnvAt16At1At1
@@ -12509,7 +12510,7 @@ impl Pattern {
             Pattern::AllBalancedEnvAt0At1
             | Pattern::TexRootAt6
             | Pattern::AllBalancedEnvAt1At1
-            | Pattern::AllBalancedEnvAt2At1 => Expr::Shared(crate::tex::grammar::Rx::RootAt6),
+            | Pattern::AllBalancedEnvAt2At1 => Expr::Shared(SharedRx::RootAt6),
             Pattern::LabelMacro => Expr::Own(Rx::LabelMacro),
             Pattern::LabelMacroEnd
             | Pattern::TexMathContentAt0End
@@ -12543,60 +12544,50 @@ impl Pattern {
             | Pattern::InlineCodeMacroAt23At1End
             | Pattern::InlineCodeMacroAt24At1End
             | Pattern::InlineCodeMacroAt25End
-            | Pattern::MultilineArgNoHighlightEnd => {
-                Expr::Shared(crate::tex::grammar::Rx::MathContentAt0End)
-            }
+            | Pattern::MultilineArgNoHighlightEnd => Expr::Shared(SharedRx::MathContentAt0End),
             Pattern::OptionalArgBracketAt0 => Expr::Own(Rx::OptionalArgBracketAt0),
             Pattern::LabelMacroAt0 | Pattern::ReferencesMacroAt0At0 => Expr::Own(Rx::LabelMacroAt0),
-            Pattern::TexMathContentAt0 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt0),
-            Pattern::TexIffalseBlock => Expr::Shared(crate::tex::grammar::Rx::IffalseBlock),
-            Pattern::TexIffalseBlockEnd => Expr::Shared(crate::tex::grammar::Rx::IffalseBlockEnd),
-            Pattern::TexComment => Expr::Shared(crate::tex::grammar::Rx::Comment),
-            Pattern::TexCommentEnd => Expr::Shared(crate::tex::grammar::Rx::CommentEnd),
-            Pattern::TexCommentAt0 => Expr::Shared(crate::tex::grammar::Rx::CommentAt0),
+            Pattern::TexMathContentAt0 => Expr::Shared(SharedRx::MathContentAt0),
+            Pattern::TexIffalseBlock => Expr::Shared(SharedRx::IffalseBlock),
+            Pattern::TexIffalseBlockEnd => Expr::Shared(SharedRx::IffalseBlockEnd),
+            Pattern::TexComment => Expr::Shared(SharedRx::Comment),
+            Pattern::TexCommentEnd => Expr::Shared(SharedRx::CommentEnd),
+            Pattern::TexCommentAt0 => Expr::Shared(SharedRx::CommentAt0),
             Pattern::TexCommentAt0End
             | Pattern::TexCommentAt1End
-            | Pattern::InlineCodeMacroAt0At0End => {
-                Expr::Shared(crate::tex::grammar::Rx::CommentAt0End)
-            }
-            Pattern::TexCommentAt1 => Expr::Shared(crate::tex::grammar::Rx::CommentAt1),
-            Pattern::TexConditionals => Expr::Shared(crate::tex::grammar::Rx::Conditionals),
-            Pattern::TexConditionalsEnd => Expr::Shared(crate::tex::grammar::Rx::ConditionalsEnd),
-            Pattern::TexMacroControl => Expr::Shared(crate::tex::grammar::Rx::MacroControl),
-            Pattern::TexCatcode => Expr::Shared(crate::tex::grammar::Rx::Catcode),
-            Pattern::TexRootAt4 => Expr::Shared(crate::tex::grammar::Rx::RootAt4),
-            Pattern::TexDollarMath => Expr::Shared(crate::tex::grammar::Rx::DollarMath),
-            Pattern::TexDollarMathEnd => Expr::Shared(crate::tex::grammar::Rx::DollarMathEnd),
+            | Pattern::InlineCodeMacroAt0At0End => Expr::Shared(SharedRx::CommentAt0End),
+            Pattern::TexCommentAt1 => Expr::Shared(SharedRx::CommentAt1),
+            Pattern::TexConditionals => Expr::Shared(SharedRx::Conditionals),
+            Pattern::TexConditionalsEnd => Expr::Shared(SharedRx::ConditionalsEnd),
+            Pattern::TexMacroControl => Expr::Shared(SharedRx::MacroControl),
+            Pattern::TexCatcode => Expr::Shared(SharedRx::Catcode),
+            Pattern::TexRootAt4 => Expr::Shared(SharedRx::RootAt4),
+            Pattern::TexDollarMath => Expr::Shared(SharedRx::DollarMath),
+            Pattern::TexDollarMathEnd => Expr::Shared(SharedRx::DollarMathEnd),
             Pattern::TexDollarMathAt0 | Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt1At0 => {
-                Expr::Shared(crate::tex::grammar::Rx::DollarMathAt0)
+                Expr::Shared(SharedRx::DollarMathAt0)
             }
-            Pattern::TexIfnextchar => Expr::Shared(crate::tex::grammar::Rx::Ifnextchar),
-            Pattern::TexMacroGeneralAt0 => Expr::Shared(crate::tex::grammar::Rx::MacroGeneralAt0),
-            Pattern::TexMacroGeneralAt1 => Expr::Shared(crate::tex::grammar::Rx::MacroGeneralAt1),
-            Pattern::TexMacroGeneralAt2 => Expr::Shared(crate::tex::grammar::Rx::MacroGeneralAt2),
-            Pattern::TexMacroGeneralAt3 => Expr::Shared(crate::tex::grammar::Rx::MacroGeneralAt3),
-            Pattern::TexMathContentAt1 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt1),
-            Pattern::TexMathContentAt2 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt2),
-            Pattern::TexMathContentAt3 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt3),
-            Pattern::TexMathContentAt4 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt4),
-            Pattern::TexMathContentAt5 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt5),
-            Pattern::TexMathContentAt6 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt6),
-            Pattern::TexMathContentAt6End => {
-                Expr::Shared(crate::tex::grammar::Rx::MathContentAt6End)
-            }
-            Pattern::TexMathContentAt6At0 => {
-                Expr::Shared(crate::tex::grammar::Rx::MathContentAt6At0)
-            }
+            Pattern::TexIfnextchar => Expr::Shared(SharedRx::Ifnextchar),
+            Pattern::TexMacroGeneralAt0 => Expr::Shared(SharedRx::MacroGeneralAt0),
+            Pattern::TexMacroGeneralAt1 => Expr::Shared(SharedRx::MacroGeneralAt1),
+            Pattern::TexMacroGeneralAt2 => Expr::Shared(SharedRx::MacroGeneralAt2),
+            Pattern::TexMacroGeneralAt3 => Expr::Shared(SharedRx::MacroGeneralAt3),
+            Pattern::TexMathContentAt1 => Expr::Shared(SharedRx::MathContentAt1),
+            Pattern::TexMathContentAt2 => Expr::Shared(SharedRx::MathContentAt2),
+            Pattern::TexMathContentAt3 => Expr::Shared(SharedRx::MathContentAt3),
+            Pattern::TexMathContentAt4 => Expr::Shared(SharedRx::MathContentAt4),
+            Pattern::TexMathContentAt5 => Expr::Shared(SharedRx::MathContentAt5),
+            Pattern::TexMathContentAt6 => Expr::Shared(SharedRx::MathContentAt6),
+            Pattern::TexMathContentAt6End => Expr::Shared(SharedRx::MathContentAt6End),
+            Pattern::TexMathContentAt6At0 => Expr::Shared(SharedRx::MathContentAt6At0),
             Pattern::TexMathContentAt6At0End
             | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End => {
-                Expr::Shared(crate::tex::grammar::Rx::MathContentAt6At0End)
-            }
-            Pattern::TexMathContentAt7 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt7),
-            Pattern::TexMathContentAt10 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt10),
-            Pattern::TexMathContentAt11 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt11),
-            Pattern::TexMathContentAt12 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt12),
-            Pattern::TexMathContentAt13 => Expr::Shared(crate::tex::grammar::Rx::MathContentAt13),
+            | Pattern::HyperrefMacroAt0At2End => Expr::Shared(SharedRx::MathContentAt6At0End),
+            Pattern::TexMathContentAt7 => Expr::Shared(SharedRx::MathContentAt7),
+            Pattern::TexMathContentAt10 => Expr::Shared(SharedRx::MathContentAt10),
+            Pattern::TexMathContentAt11 => Expr::Shared(SharedRx::MathContentAt11),
+            Pattern::TexMathContentAt12 => Expr::Shared(SharedRx::MathContentAt12),
+            Pattern::TexMathContentAt13 => Expr::Shared(SharedRx::MathContentAt13),
             Pattern::AllBalancedEnvAt1 => Expr::Own(Rx::AllBalancedEnvAt1),
             Pattern::AllBalancedEnvAt1End => Expr::Own(Rx::AllBalancedEnvAt1End),
             Pattern::AllBalancedEnvAt2 => Expr::Own(Rx::AllBalancedEnvAt2),
@@ -13497,13 +13488,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::LATEX | self as u16
+        use crate::tag;
+
+        tag::LATEX | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::LATEX {
+        use crate::tag;
+
+        if code & 0xff00 != tag::LATEX {
             return Rule::Root;
         }
         Rule::ALL
@@ -13522,8 +13517,10 @@ impl rules::Tabled for Latex {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Latex>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Latex>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -13534,6 +13531,6 @@ impl rules::Tabled for Latex {
 }
 
 const _: () = assert!(
-    12 <= <super::engine::Latex as crate::rules::Grammar>::GROUPS,
+    12 <= <Latex as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

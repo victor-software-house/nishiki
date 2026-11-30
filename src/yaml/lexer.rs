@@ -10,6 +10,7 @@ use super::state::Rule;
 use crate::emit::Emitter;
 use crate::language::{Context, Halt};
 use crate::limits::{Finished, Limit, Steps};
+use crate::space;
 use crate::utf8::char_len;
 
 /// Lexes one line.
@@ -230,7 +231,7 @@ impl<'a> Lexer<'a> {
     fn blank_at(&self, i: usize) -> usize {
         match self.s.get(i) {
             Some(&b) if b < 0xc2 => usize::from(b == b' ' || b == b'\t'),
-            Some(_) => crate::space::len(&self.s[i..]),
+            Some(_) => space::len(&self.s[i..]),
             None => 0,
         }
     }

@@ -1,6 +1,7 @@
 //! Classes, modules, method definitions, their parameters, and calls.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::{CachedRuns, Chars};
 
 /// What follows a method definition's name.
@@ -309,11 +310,7 @@ impl Lexer<'_> {
             return None;
         }
         let mut before = p;
-        while before > 0
-            && self
-                .char_before(before)
-                .is_some_and(crate::classes::is_space)
-        {
+        while before > 0 && self.char_before(before).is_some_and(classes::is_space) {
             before = self.char_start_before(before);
         }
         let brace = self.prev_is(before, b'{');

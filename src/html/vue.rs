@@ -17,8 +17,11 @@ use memchr::memchr;
 use super::engine::{Hit, Lexer, Pattern};
 use super::scope::S;
 use super::state::Rule;
-use crate::classes::is_word;
+use crate::classes::{is_space, is_word};
+#[cfg(feature = "lang-json")]
+use crate::json::Dialect as JsonDialect;
 use crate::typescript::Dialect;
+use crate::utf8;
 
 /// A language that a block names in its `lang` attribute, in the order the
 /// grammar tries them.
@@ -391,7 +394,7 @@ fn is_name_byte(b: u8) -> bool {
 /// Whether the character at `i` of `s` is a word character, as `\b` reads
 /// it.
 fn word_at(s: &[u8], i: usize) -> bool {
-    crate::utf8::char_at(s, i).is_some_and(|(c, _)| is_word(c))
+    utf8::char_at(s, i).is_some_and(|(c, _)| is_word(c))
 }
 
 /// Whether the character that ends at `i` of `s` is a word character.
@@ -399,7 +402,7 @@ fn word_before(s: &[u8], i: usize) -> bool {
     if i == 0 {
         return false;
     }
-    let start = crate::utf8::char_start(s, i - 1);
+    let start = utf8::char_start(s, i - 1);
     word_at(s, start)
 }
 
@@ -412,8 +415,8 @@ fn boundary(s: &[u8], i: usize) -> bool {
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
 /// [`crate::classes::is_space`] contains it.
 fn space_len(s: &[u8], i: usize) -> usize {
-    crate::utf8::char_at(s, i)
-        .filter(|&(c, _)| crate::classes::is_space(c))
+    utf8::char_at(s, i)
+        .filter(|&(c, _)| is_space(c))
         .map_or(0, |(_, n)| n)
 }
 
@@ -1231,7 +1234,7 @@ pub(super) enum Lexed {
     Markdown,
     /// JSON or JSONC.
     #[cfg(feature = "lang-json")]
-    Json(crate::json::Dialect),
+    Json(JsonDialect),
     #[cfg(feature = "lang-toml")]
     Toml,
     /// A TypeScript expression: a directive's value.
@@ -1266,9 +1269,9 @@ fn lexed(lang: Lang) -> Option<Lexed> {
         #[cfg(feature = "lang-markdown")]
         Lang::Md => Some(Lexed::Markdown),
         #[cfg(feature = "lang-json")]
-        Lang::Json => Some(Lexed::Json(crate::json::Dialect::Json)),
+        Lang::Json => Some(Lexed::Json(JsonDialect::Json)),
         #[cfg(feature = "lang-json")]
-        Lang::Jsonc => Some(Lexed::Json(crate::json::Dialect::Jsonc)),
+        Lang::Jsonc => Some(Lexed::Json(JsonDialect::Jsonc)),
         #[cfg(feature = "lang-toml")]
         Lang::Toml => Some(Lexed::Toml),
         #[cfg(not(feature = "lang-markdown"))]
@@ -1321,10 +1324,7 @@ pub(super) fn target(rule: Rule, parent: Rule, carried: u32) -> (Option<Lexed>, 
     }
     #[cfg(feature = "lang-json")]
     if parent == Rule::VueCommentKeyValue {
-        return (
-            Some(Lexed::Json(crate::json::Dialect::Json)),
-            Some(comment_end),
-        );
+        return (Some(Lexed::Json(JsonDialect::Json)), Some(comment_end));
     }
     let lang = body_lang(parent, carried);
     if rule == Rule::VueBodyWhile {

@@ -11,7 +11,9 @@
 pub(crate) const ASM: bool = true;
 
 #[cfg(feature = "lang-asm")]
-impl super::WideSpaceLookbehind for crate::asm::engine::Asm {
+use crate::asm::engine::Asm;
+#[cfg(feature = "lang-asm")]
+impl super::WideSpaceLookbehind for Asm {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -19,7 +21,9 @@ impl super::WideSpaceLookbehind for crate::asm::engine::Asm {
 pub(crate) const ASTRO: bool = false;
 
 #[cfg(feature = "lang-astro")]
-impl super::WideSpaceLookbehind for crate::astro::engine::Astro {
+use crate::astro::engine::Astro;
+#[cfg(feature = "lang-astro")]
+impl super::WideSpaceLookbehind for Astro {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -27,7 +31,9 @@ impl super::WideSpaceLookbehind for crate::astro::engine::Astro {
 pub(crate) const BAT: bool = false;
 
 #[cfg(feature = "lang-bat")]
-impl super::WideSpaceLookbehind for crate::bat::engine::Bat {
+use crate::bat::engine::Bat;
+#[cfg(feature = "lang-bat")]
+impl super::WideSpaceLookbehind for Bat {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -35,7 +41,9 @@ impl super::WideSpaceLookbehind for crate::bat::engine::Bat {
 pub(crate) const BLADE: bool = false;
 
 #[cfg(feature = "lang-blade")]
-impl super::WideSpaceLookbehind for crate::blade::engine::Blade {
+use crate::blade::engine::Blade;
+#[cfg(feature = "lang-blade")]
+impl super::WideSpaceLookbehind for Blade {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -43,7 +51,9 @@ impl super::WideSpaceLookbehind for crate::blade::engine::Blade {
 pub(crate) const CMAKE: bool = false;
 
 #[cfg(feature = "lang-cmake")]
-impl super::WideSpaceLookbehind for crate::cmake::engine::CMake {
+use crate::cmake::engine::CMake;
+#[cfg(feature = "lang-cmake")]
+impl super::WideSpaceLookbehind for CMake {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -51,7 +61,9 @@ impl super::WideSpaceLookbehind for crate::cmake::engine::CMake {
 pub(crate) const COFFEE: bool = true;
 
 #[cfg(feature = "lang-coffee")]
-impl<const D: u8> super::WideSpaceLookbehind for crate::coffee::engine::Coffee<D> {
+use crate::coffee::engine::Coffee;
+#[cfg(feature = "lang-coffee")]
+impl<const D: u8> super::WideSpaceLookbehind for Coffee<D> {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -59,7 +71,9 @@ impl<const D: u8> super::WideSpaceLookbehind for crate::coffee::engine::Coffee<D
 pub(crate) const COMMON_LISP: bool = false;
 
 #[cfg(feature = "lang-common-lisp")]
-impl super::WideSpaceLookbehind for crate::common_lisp::engine::CommonLisp {
+use crate::common_lisp::engine::CommonLisp;
+#[cfg(feature = "lang-common-lisp")]
+impl super::WideSpaceLookbehind for CommonLisp {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -67,7 +81,9 @@ impl super::WideSpaceLookbehind for crate::common_lisp::engine::CommonLisp {
 pub(crate) const CPP: bool = false;
 
 #[cfg(feature = "lang-cpp")]
-impl super::WideSpaceLookbehind for crate::cpp::engine::Cpp {
+use crate::cpp::engine::Cpp;
+#[cfg(feature = "lang-cpp")]
+impl super::WideSpaceLookbehind for Cpp {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -75,7 +91,9 @@ impl super::WideSpaceLookbehind for crate::cpp::engine::Cpp {
 pub(crate) const CSHARP: bool = false;
 
 #[cfg(feature = "lang-csharp")]
-impl super::WideSpaceLookbehind for crate::csharp::engine::CSharp {
+use crate::csharp::engine::CSharp;
+#[cfg(feature = "lang-csharp")]
+impl super::WideSpaceLookbehind for CSharp {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -83,7 +101,9 @@ impl super::WideSpaceLookbehind for crate::csharp::engine::CSharp {
 pub(crate) const CSS: bool = false;
 
 #[cfg(feature = "lang-css")]
-impl super::WideSpaceLookbehind for crate::css::engine::Css {
+use crate::css::engine::Css;
+#[cfg(feature = "lang-css")]
+impl super::WideSpaceLookbehind for Css {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -91,7 +111,9 @@ impl super::WideSpaceLookbehind for crate::css::engine::Css {
 pub(crate) const DART: bool = true;
 
 #[cfg(feature = "lang-dart")]
-impl super::WideSpaceLookbehind for crate::dart::engine::Dart {
+use crate::dart::engine::Dart;
+#[cfg(feature = "lang-dart")]
+impl super::WideSpaceLookbehind for Dart {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -99,7 +121,9 @@ impl super::WideSpaceLookbehind for crate::dart::engine::Dart {
 pub(crate) const ELIXIR: bool = false;
 
 #[cfg(feature = "lang-elixir")]
-impl super::WideSpaceLookbehind for crate::elixir::engine::Elixir {
+use crate::elixir::engine::Elixir;
+#[cfg(feature = "lang-elixir")]
+impl super::WideSpaceLookbehind for Elixir {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -107,7 +131,9 @@ impl super::WideSpaceLookbehind for crate::elixir::engine::Elixir {
 pub(crate) const GDSCRIPT: bool = false;
 
 #[cfg(feature = "lang-gdscript")]
-impl super::WideSpaceLookbehind for crate::gdscript::engine::Gdscript {
+use crate::gdscript::engine::Gdscript;
+#[cfg(feature = "lang-gdscript")]
+impl super::WideSpaceLookbehind for Gdscript {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -115,7 +141,9 @@ impl super::WideSpaceLookbehind for crate::gdscript::engine::Gdscript {
 pub(crate) const GO: bool = true;
 
 #[cfg(feature = "lang-go")]
-impl super::WideSpaceLookbehind for crate::go::engine::Go {
+use crate::go::engine::Go;
+#[cfg(feature = "lang-go")]
+impl super::WideSpaceLookbehind for Go {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -123,7 +151,9 @@ impl super::WideSpaceLookbehind for crate::go::engine::Go {
 pub(crate) const HACK: bool = false;
 
 #[cfg(feature = "lang-hack")]
-impl super::WideSpaceLookbehind for crate::hack::engine::Hack {
+use crate::hack::engine::Hack;
+#[cfg(feature = "lang-hack")]
+impl super::WideSpaceLookbehind for Hack {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -131,7 +161,9 @@ impl super::WideSpaceLookbehind for crate::hack::engine::Hack {
 pub(crate) const HAML: bool = false;
 
 #[cfg(feature = "lang-haml")]
-impl super::WideSpaceLookbehind for crate::haml::engine::Haml {
+use crate::haml::engine::Haml;
+#[cfg(feature = "lang-haml")]
+impl super::WideSpaceLookbehind for Haml {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -139,7 +171,9 @@ impl super::WideSpaceLookbehind for crate::haml::engine::Haml {
 pub(crate) const HASKELL: bool = false;
 
 #[cfg(feature = "lang-haskell")]
-impl super::WideSpaceLookbehind for crate::haskell::engine::Haskell {
+use crate::haskell::engine::Haskell;
+#[cfg(feature = "lang-haskell")]
+impl super::WideSpaceLookbehind for Haskell {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -147,7 +181,9 @@ impl super::WideSpaceLookbehind for crate::haskell::engine::Haskell {
 pub(crate) const HLSL: bool = true;
 
 #[cfg(feature = "lang-hlsl")]
-impl super::WideSpaceLookbehind for crate::hlsl::engine::Hlsl {
+use crate::hlsl::engine::Hlsl;
+#[cfg(feature = "lang-hlsl")]
+impl super::WideSpaceLookbehind for Hlsl {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -155,7 +191,9 @@ impl super::WideSpaceLookbehind for crate::hlsl::engine::Hlsl {
 pub(crate) const JAVA: bool = false;
 
 #[cfg(feature = "lang-java")]
-impl super::WideSpaceLookbehind for crate::java::engine::Java {
+use crate::java::engine::Java;
+#[cfg(feature = "lang-java")]
+impl super::WideSpaceLookbehind for Java {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -163,7 +201,9 @@ impl super::WideSpaceLookbehind for crate::java::engine::Java {
 pub(crate) const JINJA: bool = true;
 
 #[cfg(feature = "lang-jinja")]
-impl super::WideSpaceLookbehind for crate::jinja::engine::Jinja {
+use crate::jinja::engine::Jinja;
+#[cfg(feature = "lang-jinja")]
+impl super::WideSpaceLookbehind for Jinja {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -171,7 +211,9 @@ impl super::WideSpaceLookbehind for crate::jinja::engine::Jinja {
 pub(crate) const JULIA: bool = true;
 
 #[cfg(feature = "lang-julia")]
-impl super::WideSpaceLookbehind for crate::julia::engine::Julia {
+use crate::julia::engine::Julia;
+#[cfg(feature = "lang-julia")]
+impl super::WideSpaceLookbehind for Julia {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -179,7 +221,9 @@ impl super::WideSpaceLookbehind for crate::julia::engine::Julia {
 pub(crate) const KOTLIN: bool = true;
 
 #[cfg(feature = "lang-kotlin")]
-impl super::WideSpaceLookbehind for crate::kotlin::engine::Kotlin {
+use crate::kotlin::engine::Kotlin;
+#[cfg(feature = "lang-kotlin")]
+impl super::WideSpaceLookbehind for Kotlin {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -187,7 +231,9 @@ impl super::WideSpaceLookbehind for crate::kotlin::engine::Kotlin {
 pub(crate) const LATEX: bool = false;
 
 #[cfg(feature = "lang-latex")]
-impl super::WideSpaceLookbehind for crate::latex::engine::Latex {
+use crate::latex::engine::Latex;
+#[cfg(feature = "lang-latex")]
+impl super::WideSpaceLookbehind for Latex {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -195,7 +241,9 @@ impl super::WideSpaceLookbehind for crate::latex::engine::Latex {
 pub(crate) const LESS: bool = false;
 
 #[cfg(feature = "lang-less")]
-impl super::WideSpaceLookbehind for crate::less::engine::Less {
+use crate::less::engine::Less;
+#[cfg(feature = "lang-less")]
+impl super::WideSpaceLookbehind for Less {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -203,7 +251,9 @@ impl super::WideSpaceLookbehind for crate::less::engine::Less {
 pub(crate) const LUA: bool = false;
 
 #[cfg(feature = "lang-lua")]
-impl super::WideSpaceLookbehind for crate::lua::engine::Lua {
+use crate::lua::engine::Lua;
+#[cfg(feature = "lang-lua")]
+impl super::WideSpaceLookbehind for Lua {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -211,7 +261,9 @@ impl super::WideSpaceLookbehind for crate::lua::engine::Lua {
 pub(crate) const MATLAB: bool = false;
 
 #[cfg(feature = "lang-matlab")]
-impl super::WideSpaceLookbehind for crate::matlab::engine::Matlab {
+use crate::matlab::engine::Matlab;
+#[cfg(feature = "lang-matlab")]
+impl super::WideSpaceLookbehind for Matlab {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -219,7 +271,9 @@ impl super::WideSpaceLookbehind for crate::matlab::engine::Matlab {
 pub(crate) const MERMAID: bool = true;
 
 #[cfg(feature = "lang-mermaid")]
-impl super::WideSpaceLookbehind for crate::mermaid::engine::Mermaid {
+use crate::mermaid::engine::Mermaid;
+#[cfg(feature = "lang-mermaid")]
+impl super::WideSpaceLookbehind for Mermaid {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -227,7 +281,9 @@ impl super::WideSpaceLookbehind for crate::mermaid::engine::Mermaid {
 pub(crate) const NIX: bool = true;
 
 #[cfg(feature = "lang-nix")]
-impl super::WideSpaceLookbehind for crate::nix::engine::Nix {
+use crate::nix::engine::Nix;
+#[cfg(feature = "lang-nix")]
+impl super::WideSpaceLookbehind for Nix {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -235,7 +291,9 @@ impl super::WideSpaceLookbehind for crate::nix::engine::Nix {
 pub(crate) const OBJECTIVE_C: bool = false;
 
 #[cfg(feature = "lang-objective-c")]
-impl super::WideSpaceLookbehind for crate::objective_c::engine::ObjectiveC {
+use crate::objective_c::engine::ObjectiveC;
+#[cfg(feature = "lang-objective-c")]
+impl super::WideSpaceLookbehind for ObjectiveC {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -243,7 +301,9 @@ impl super::WideSpaceLookbehind for crate::objective_c::engine::ObjectiveC {
 pub(crate) const OBJECTIVE_CPP: bool = false;
 
 #[cfg(feature = "lang-objective-cpp")]
-impl super::WideSpaceLookbehind for crate::objective_cpp::engine::ObjectiveCpp {
+use crate::objective_cpp::engine::ObjectiveCpp;
+#[cfg(feature = "lang-objective-cpp")]
+impl super::WideSpaceLookbehind for ObjectiveCpp {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -251,7 +311,9 @@ impl super::WideSpaceLookbehind for crate::objective_cpp::engine::ObjectiveCpp {
 pub(crate) const PASCAL: bool = false;
 
 #[cfg(feature = "lang-pascal")]
-impl super::WideSpaceLookbehind for crate::pascal::engine::Pascal {
+use crate::pascal::engine::Pascal;
+#[cfg(feature = "lang-pascal")]
+impl super::WideSpaceLookbehind for Pascal {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -259,7 +321,9 @@ impl super::WideSpaceLookbehind for crate::pascal::engine::Pascal {
 pub(crate) const PERL: bool = false;
 
 #[cfg(feature = "lang-perl")]
-impl super::WideSpaceLookbehind for crate::perl::engine::Perl {
+use crate::perl::engine::Perl;
+#[cfg(feature = "lang-perl")]
+impl super::WideSpaceLookbehind for Perl {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -267,7 +331,9 @@ impl super::WideSpaceLookbehind for crate::perl::engine::Perl {
 pub(crate) const PHP: bool = false;
 
 #[cfg(feature = "lang-php")]
-impl super::WideSpaceLookbehind for crate::php::engine::Php {
+use crate::php::engine::Php;
+#[cfg(feature = "lang-php")]
+impl super::WideSpaceLookbehind for Php {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -275,7 +341,9 @@ impl super::WideSpaceLookbehind for crate::php::engine::Php {
 pub(crate) const POSTCSS: bool = true;
 
 #[cfg(feature = "lang-postcss")]
-impl super::WideSpaceLookbehind for crate::postcss::engine::PostCss {
+use crate::postcss::engine::PostCss;
+#[cfg(feature = "lang-postcss")]
+impl super::WideSpaceLookbehind for PostCss {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -283,7 +351,9 @@ impl super::WideSpaceLookbehind for crate::postcss::engine::PostCss {
 pub(crate) const POWERSHELL: bool = true;
 
 #[cfg(feature = "lang-powershell")]
-impl super::WideSpaceLookbehind for crate::powershell::engine::PowerShell {
+use crate::powershell::engine::PowerShell;
+#[cfg(feature = "lang-powershell")]
+impl super::WideSpaceLookbehind for PowerShell {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -291,7 +361,9 @@ impl super::WideSpaceLookbehind for crate::powershell::engine::PowerShell {
 pub(crate) const PROTO: bool = true;
 
 #[cfg(feature = "lang-proto")]
-impl super::WideSpaceLookbehind for crate::proto::engine::Proto {
+use crate::proto::engine::Proto;
+#[cfg(feature = "lang-proto")]
+impl super::WideSpaceLookbehind for Proto {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -299,7 +371,9 @@ impl super::WideSpaceLookbehind for crate::proto::engine::Proto {
 pub(crate) const PYTHON: bool = false;
 
 #[cfg(feature = "lang-python")]
-impl super::WideSpaceLookbehind for crate::python::engine::Python {
+use crate::python::engine::Python;
+#[cfg(feature = "lang-python")]
+impl super::WideSpaceLookbehind for Python {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -307,7 +381,9 @@ impl super::WideSpaceLookbehind for crate::python::engine::Python {
 pub(crate) const R: bool = false;
 
 #[cfg(feature = "lang-r")]
-impl super::WideSpaceLookbehind for crate::r::engine::R {
+use crate::r::engine::R as REngine;
+#[cfg(feature = "lang-r")]
+impl super::WideSpaceLookbehind for REngine {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -315,7 +391,9 @@ impl super::WideSpaceLookbehind for crate::r::engine::R {
 pub(crate) const RUBY: bool = false;
 
 #[cfg(feature = "lang-ruby")]
-impl super::WideSpaceLookbehind for crate::ruby::engine::Ruby {
+use crate::ruby::engine::Ruby;
+#[cfg(feature = "lang-ruby")]
+impl super::WideSpaceLookbehind for Ruby {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -323,7 +401,9 @@ impl super::WideSpaceLookbehind for crate::ruby::engine::Ruby {
 pub(crate) const SASS: bool = false;
 
 #[cfg(feature = "lang-sass")]
-impl super::WideSpaceLookbehind for crate::sass::engine::Sass {
+use crate::sass::engine::Sass;
+#[cfg(feature = "lang-sass")]
+impl super::WideSpaceLookbehind for Sass {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -331,7 +411,9 @@ impl super::WideSpaceLookbehind for crate::sass::engine::Sass {
 pub(crate) const SCALA: bool = false;
 
 #[cfg(feature = "lang-scala")]
-impl super::WideSpaceLookbehind for crate::scala::engine::Scala {
+use crate::scala::engine::Scala;
+#[cfg(feature = "lang-scala")]
+impl super::WideSpaceLookbehind for Scala {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -339,7 +421,9 @@ impl super::WideSpaceLookbehind for crate::scala::engine::Scala {
 pub(crate) const SCSS: bool = false;
 
 #[cfg(feature = "lang-scss")]
-impl super::WideSpaceLookbehind for crate::scss::engine::Scss {
+use crate::scss::engine::Scss;
+#[cfg(feature = "lang-scss")]
+impl super::WideSpaceLookbehind for Scss {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -347,7 +431,9 @@ impl super::WideSpaceLookbehind for crate::scss::engine::Scss {
 pub(crate) const SHADERLAB: bool = true;
 
 #[cfg(feature = "lang-shaderlab")]
-impl super::WideSpaceLookbehind for crate::shaderlab::engine::ShaderLab {
+use crate::shaderlab::engine::ShaderLab;
+#[cfg(feature = "lang-shaderlab")]
+impl super::WideSpaceLookbehind for ShaderLab {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -355,7 +441,9 @@ impl super::WideSpaceLookbehind for crate::shaderlab::engine::ShaderLab {
 pub(crate) const SVELTE: bool = false;
 
 #[cfg(feature = "lang-svelte")]
-impl super::WideSpaceLookbehind for crate::svelte::engine::Svelte {
+use crate::svelte::engine::Svelte;
+#[cfg(feature = "lang-svelte")]
+impl super::WideSpaceLookbehind for Svelte {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -363,7 +451,9 @@ impl super::WideSpaceLookbehind for crate::svelte::engine::Svelte {
 pub(crate) const SWIFT: bool = false;
 
 #[cfg(feature = "lang-swift")]
-impl super::WideSpaceLookbehind for crate::swift::engine::Swift {
+use crate::swift::engine::Swift;
+#[cfg(feature = "lang-swift")]
+impl super::WideSpaceLookbehind for Swift {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
 }
 
@@ -371,7 +461,9 @@ impl super::WideSpaceLookbehind for crate::swift::engine::Swift {
 pub(crate) const TEX: bool = false;
 
 #[cfg(feature = "lang-tex")]
-impl super::WideSpaceLookbehind for crate::tex::engine::Tex {
+use crate::tex::engine::Tex;
+#[cfg(feature = "lang-tex")]
+impl super::WideSpaceLookbehind for Tex {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -379,7 +471,9 @@ impl super::WideSpaceLookbehind for crate::tex::engine::Tex {
 pub(crate) const VB: bool = false;
 
 #[cfg(feature = "lang-vb")]
-impl super::WideSpaceLookbehind for crate::vb::engine::Vb {
+use crate::vb::engine::Vb;
+#[cfg(feature = "lang-vb")]
+impl super::WideSpaceLookbehind for Vb {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
@@ -387,6 +481,8 @@ impl super::WideSpaceLookbehind for crate::vb::engine::Vb {
 pub(crate) const ZIG: bool = true;
 
 #[cfg(feature = "lang-zig")]
-impl super::WideSpaceLookbehind for crate::zig::engine::Zig {
+use crate::zig::engine::Zig;
+#[cfg(feature = "lang-zig")]
+impl super::WideSpaceLookbehind for Zig {
     const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }

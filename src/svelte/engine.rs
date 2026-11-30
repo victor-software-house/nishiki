@@ -5,14 +5,16 @@ use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::Language;
 use crate::arena::Arena;
+#[cfg(feature = "lang-coffee")]
+use crate::coffee;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules::{
     self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar, ScopeName,
     table_scan,
 };
-use crate::scope::Scopes;
-use crate::typescript::Dialect;
+use crate::scope::{Scope, Scopes};
+use crate::typescript::{self, Dialect};
 
 /// The Svelte lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Svelte>;
@@ -37,7 +39,7 @@ impl Grammar for Svelte {
 
     const NAME: &'static str = "Svelte";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 7;
     /// An interpolation's object literal hands TypeScript back to the
     /// interpolation mid-line, which then embeds TypeScript again.
@@ -196,7 +198,7 @@ impl Embeds for Svelte {
             }
             return None;
         };
-        Some(crate::typescript::lex_until_svelte(
+        Some(typescript::lex_until_svelte(
             cx, dialect, line, state, end, after,
         ))
     }
@@ -215,7 +217,7 @@ impl Embeds for Svelte {
         base: u32,
     ) -> Option<Finished> {
         if language == Language::TypeScript {
-            Some(crate::typescript::lex_capture_svelte(cx, line, base))
+            Some(typescript::lex_capture_svelte(cx, line, base))
         } else if line.start == 0 {
             let state = language.start_embedded(cx.arena, base);
             Some(language.lex_embedded(cx, line, state))
@@ -250,7 +252,7 @@ fn coffee_until(
     state: u32,
     (end, after): (&dyn Halt, Option<&dyn Halt>),
 ) -> (Finished, Option<Stopped>) {
-    crate::coffee::lex_until_svelte(cx, line, state, end, after)
+    coffee::lex_until_svelte(cx, line, state, end, after)
 }
 
 /// Where an embedding rule takes its line back from the language it embeds:

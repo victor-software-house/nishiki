@@ -39,7 +39,7 @@ use scope::S;
 use state::Rule;
 
 use crate::arena::{Arena, ROOT};
-use crate::language::Stopped;
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 
 /// The state at the start of a shell document whose scopes sit on the stack
@@ -87,7 +87,7 @@ pub(crate) struct Text<'a> {
 /// Shiki does not tokenize empty lines.
 /// The grammar would otherwise close a statement it left open at the end of
 /// the previous line.
-pub(crate) fn line(cx: &mut crate::language::Context<'_>, line: Text<'_>, state: u32) -> Finished {
+pub(crate) fn line(cx: &mut Context<'_>, line: Text<'_>, state: u32) -> Finished {
     if line.bytes.is_empty() {
         return Finished::unspent(state);
     }
@@ -104,11 +104,11 @@ mod tests;
 /// patterns, or `after` contains once they fail, while no shell rule is open.
 /// The second value is where it halted.
 pub(crate) fn lex_until(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
+    cx: &mut Context<'_>,
+    line: Line<'_>,
     state: u32,
-    end: &dyn crate::language::Halt,
-    after: Option<&dyn crate::language::Halt>,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
     if line.text.len() <= line.start {
         return (Finished::unspent(state), None);
@@ -133,11 +133,7 @@ pub(crate) fn lex_until(
 /// ([`Language::lex`](crate::Language)).
 /// Token ends count from the start of the whole line.
 #[inline]
-pub(crate) fn lex(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
-    state: u32,
-) -> Finished {
+pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     let text = Text {
         bytes: line.text.as_bytes(),
         start: line.start,

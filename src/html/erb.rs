@@ -18,6 +18,15 @@
 //! `[^%]*%>` cannot step over a `%`.
 //! It therefore matches where the first `%` ahead is followed by `>`.
 
+use memchr::memmem;
+
+use crate::arena::Arena;
+use crate::language::{Context, Halt, Line, Stopped};
+use crate::limits::Finished;
+#[cfg(feature = "lang-erb")]
+use crate::ruby;
+use crate::{classes, space};
+
 /// One of the injection's patterns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Erb {
@@ -119,8 +128,8 @@ fn closes(s: &[u8], p: usize) -> bool {
 fn blanks_end(s: &[u8], mut p: usize) -> usize {
     loop {
         let n = match s.get(p) {
-            Some(&b) if b < 0x80 => usize::from(crate::classes::is_ascii_space(b)),
-            Some(_) => crate::space::len(&s[p..]),
+            Some(&b) if b < 0x80 => usize::from(classes::is_ascii_space(b)),
+            Some(_) => space::len(&s[p..]),
             None => 0,
         };
         if n == 0 {
@@ -148,7 +157,7 @@ pub(super) fn code_end(s: &[u8], p: usize) -> Option<usize> {
 pub(super) fn hash_comment_end(s: &[u8], p: usize) -> Option<usize> {
     let from = p + 1;
     let rest = s.get(from..).unwrap_or_default();
-    let percent = memchr::memmem::find(rest, b"%>")? + from;
+    let percent = memmem::find(rest, b"%>")? + from;
     Some(if percent > from && s[percent - 1] == b'-' {
         percent - 1
     } else {
@@ -165,34 +174,34 @@ pub(super) fn ruby_halt(s: &[u8], p: usize) -> bool {
 
 /// The state of the Ruby of ERB code whose text sits on `base`.
 #[cfg(feature = "lang-erb")]
-pub(super) fn ruby_start(arena: &mut crate::arena::Arena, base: u32) -> u32 {
-    crate::ruby::start_embedded(arena, base)
+pub(super) fn ruby_start(arena: &mut Arena, base: u32) -> u32 {
+    ruby::start_embedded(arena, base)
 }
 
 /// Lexes the Ruby of ERB code from `state` up to `halt`.
 #[cfg(feature = "lang-erb")]
 pub(super) fn lex_ruby(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
+    cx: &mut Context<'_>,
+    line: Line<'_>,
     state: u32,
-    halt: &dyn crate::language::Halt,
-) -> (crate::limits::Finished, Option<crate::language::Stopped>) {
-    crate::ruby::lex_until(cx, line, state, halt, None)
+    halt: &dyn Halt,
+) -> (Finished, Option<Stopped>) {
+    ruby::lex_until(cx, line, state, halt, None)
 }
 
 /// Without the ERB feature no ERB document is lexed, so no code is open.
 #[cfg(not(feature = "lang-erb"))]
-pub(super) fn ruby_start(_arena: &mut crate::arena::Arena, _base: u32) -> u32 {
+pub(super) fn ruby_start(_arena: &mut Arena, _base: u32) -> u32 {
     unreachable!("ERB code opens only in an ERB document")
 }
 
 /// Without the ERB feature no ERB document is lexed, so no code is open.
 #[cfg(not(feature = "lang-erb"))]
 pub(super) fn lex_ruby(
-    _cx: &mut crate::language::Context<'_>,
-    _line: crate::language::Line<'_>,
+    _cx: &mut Context<'_>,
+    _line: Line<'_>,
     _state: u32,
-    _halt: &dyn crate::language::Halt,
-) -> (crate::limits::Finished, Option<crate::language::Stopped>) {
+    _halt: &dyn Halt,
+) -> (Finished, Option<Stopped>) {
     unreachable!("ERB code opens only in an ERB document")
 }

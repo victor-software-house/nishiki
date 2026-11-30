@@ -64,6 +64,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
+use std::{mem, ptr};
 
 use super::error::GenerateError;
 use super::split::{self, Variant};
@@ -113,7 +114,7 @@ pub fn flatten(
     let root = match language.reentry {
         Reentry::WithinRule => first,
         Reentry::WithinWalk => {
-            for opened in std::mem::take(&mut walk.opened) {
+            for opened in mem::take(&mut walk.opened) {
                 walk.expanding.clear();
                 walk.expanding_top_level = false;
                 walk.grammar = opened.grammar;
@@ -287,7 +288,7 @@ impl<'a> Walk<'a> {
                 .strip_prefix(&*self.own.scope)
                 .and_then(|rest| rest.strip_prefix('#'));
             if let Some(key) = own_key {
-                let walked = std::mem::replace(&mut self.grammar, self.own);
+                let walked = mem::replace(&mut self.grammar, self.own);
                 let patterns = self.key(key);
                 self.grammar = walked;
                 out.extend(patterns?);
@@ -318,7 +319,7 @@ impl<'a> Walk<'a> {
             .repositories
             .iter()
             .rev()
-            .filter(|(holder, _, _)| std::ptr::eq(*holder, grammar))
+            .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
             .find_map(|(_, repository, owner)| {
                 entry(repository, key).map(|target| (target, owner.clone()))
             });
@@ -331,7 +332,7 @@ impl<'a> Walk<'a> {
             (target, None)
         };
         let base = pascal(key, self.language.key_spellings);
-        let guard = (std::ptr::from_ref(grammar).addr(), target);
+        let guard = (ptr::from_ref(grammar).addr(), target);
         let id = match owner {
             None => base,
             Some(owner) => {
@@ -343,7 +344,7 @@ impl<'a> Walk<'a> {
                         || self
                             .repositories
                             .iter()
-                            .filter(|(holder, _, _)| std::ptr::eq(*holder, grammar))
+                            .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
                             .any(|(_, repository, _)| {
                                 entry(repository, key).is_some_and(|other| other != target)
                             })
@@ -409,7 +410,7 @@ impl<'a> Walk<'a> {
             id: added.id.to_owned(),
             repositories: repos.clone(),
         });
-        let walked = std::mem::replace(&mut self.grammar, other);
+        let walked = mem::replace(&mut self.grammar, other);
         let saved = self.repositories.len();
         self.repositories.extend(repos);
         let patterns = self.rule_list(list, added.id);
@@ -521,8 +522,8 @@ impl<'a> Walk<'a> {
     ) -> Result<Vec<usize>, GenerateError> {
         match self.language.reentry {
             Reentry::WithinRule => {
-                let around = std::mem::take(&mut self.expanding);
-                let top_level = std::mem::replace(&mut self.expanding_top_level, false);
+                let around = mem::take(&mut self.expanding);
+                let top_level = mem::replace(&mut self.expanding_top_level, false);
                 let patterns = self.list(list, context);
                 self.expanding = around;
                 self.expanding_top_level = top_level;
@@ -566,8 +567,8 @@ impl<'a> Walk<'a> {
     fn repo_key(&self) -> Vec<usize> {
         self.repositories
             .iter()
-            .filter(|(holder, _, _)| std::ptr::eq(*holder, self.grammar))
-            .map(|(_, repository, _)| std::ptr::from_ref(*repository).addr())
+            .filter(|(holder, _, _)| ptr::eq(*holder, self.grammar))
+            .map(|(_, repository, _)| ptr::from_ref(*repository).addr())
             .collect()
     }
 
@@ -788,10 +789,7 @@ impl<'a> Walk<'a> {
         }
         let mut places = Vec::with_capacity(self.tables.patterns.len());
         let mut kept = Vec::with_capacity(self.tables.patterns.len() + 1 - lead.len());
-        for (index, pattern) in std::mem::take(&mut self.tables.patterns)
-            .into_iter()
-            .enumerate()
-        {
+        for (index, pattern) in mem::take(&mut self.tables.patterns).into_iter().enumerate() {
             if lead.contains(&index) {
                 places.push(None);
             } else {
@@ -1091,21 +1089,17 @@ impl<'a> Walk<'a> {
                     .repositories
                     .iter()
                     .rev()
-                    .filter(|(holder, _, _)| std::ptr::eq(*holder, self.grammar))
+                    .filter(|(holder, _, _)| ptr::eq(*holder, self.grammar))
                     .find_map(|(_, repository, owner)| {
                         entry(repository, key).map(|target| {
-                            (
-                                std::ptr::from_ref(*repository).addr(),
-                                target,
-                                owner.clone(),
-                            )
+                            (ptr::from_ref(*repository).addr(), target, owner.clone())
                         })
                     });
                 let base = pascal(key, self.language.key_spellings);
                 match scoped {
                     None => ((Vec::new(), text), Some(base)),
                     Some((addr, target, owner)) => {
-                        let guard = (std::ptr::from_ref(self.grammar).addr(), target);
+                        let guard = (ptr::from_ref(self.grammar).addr(), target);
                         let id = if let Some(existing) = self.nested_ids.get(&guard) {
                             existing.clone()
                         } else {

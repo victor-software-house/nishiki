@@ -2,6 +2,7 @@
 //! character classes the grammar's regular expressions spell out.
 
 use std::cell::Cell;
+use std::cmp::Ordering;
 
 use super::Dialect;
 use super::bytes::Bytes;
@@ -463,10 +464,10 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// (see [`Lexer::BARE`]), 0 beyond.
     pub(crate) fn byte(&self, i: usize) -> u8 {
         match i.cmp(&self.len) {
-            std::cmp::Ordering::Less => self.bytes[i],
-            std::cmp::Ordering::Equal if Self::BARE => 0,
-            std::cmp::Ordering::Equal => b'\n',
-            std::cmp::Ordering::Greater => 0,
+            Ordering::Less => self.bytes[i],
+            Ordering::Equal if Self::BARE => 0,
+            Ordering::Equal => b'\n',
+            Ordering::Greater => 0,
         }
     }
 

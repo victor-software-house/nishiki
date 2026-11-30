@@ -1,5 +1,7 @@
 use indoc::indoc;
 
+#[cfg(feature = "_textmate")]
+use crate::arena::{Arena, ROOT};
 use crate::language::Halt;
 use crate::test_support::rows::lex;
 use crate::test_support::scopes::{leaf, scopes_of};
@@ -416,9 +418,9 @@ fn a_case_fold_stands_for_its_letters_in_attribute_literals() {
 #[cfg(feature = "_textmate")]
 #[test]
 fn html_in_a_loaded_markdown_grammar_reads_derivative_first() {
-    let mut arena = crate::arena::Arena::new(None);
+    let mut arena = Arena::new(None);
     let markdown = arena.named_scope("text.html.markdown").unwrap();
-    let base = arena.child(crate::arena::ROOT, markdown).unwrap();
+    let base = arena.child(ROOT, markdown).unwrap();
     let state = super::start_embedded(&mut arena, base);
     assert_eq!(
         arena.frame(state).carried,
@@ -431,9 +433,9 @@ fn html_in_a_loaded_markdown_grammar_reads_derivative_first() {
 #[cfg(feature = "_textmate")]
 #[test]
 fn html_in_a_loaded_svelte_grammar_reads_svelte() {
-    let mut arena = crate::arena::Arena::new(None);
+    let mut arena = Arena::new(None);
     let svelte = arena.named_scope("source.svelte").unwrap();
-    let base = arena.child(crate::arena::ROOT, svelte).unwrap();
+    let base = arena.child(ROOT, svelte).unwrap();
     let state = super::start_embedded(&mut arena, base);
     assert_eq!(arena.frame(state).carried, super::state::ROOT_SVELTE);
 }
@@ -443,12 +445,11 @@ fn html_in_a_loaded_svelte_grammar_reads_svelte() {
 #[cfg(all(feature = "lang-markdown", feature = "lang-svelte"))]
 #[test]
 fn the_derivative_first_names_are_the_lexers_documents() {
+    use crate::{markdown, svelte};
+
     assert_eq!(
         super::DERIVATIVE_FIRST,
-        [
-            crate::markdown::DOCUMENT.name(),
-            crate::svelte::DOCUMENT.name()
-        ]
+        [markdown::DOCUMENT.name(), svelte::DOCUMENT.name()]
     );
 }
 

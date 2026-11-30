@@ -22,7 +22,7 @@ use crate::language::{Halts, NO_HALTS};
 use crate::rules::{
     self, Act, Captures, CarriedState, Embedding, Embeds, FnHalt, Grammar, ScopeName,
 };
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 use crate::utf8::{char_len, is_continuation};
 
 /// The GraphQL lexer for one line.
@@ -215,7 +215,7 @@ impl Grammar for GraphQl {
 
     const NAME: &'static str = "GraphQL";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     /// A string's quote carries the string's scope.
     /// Inside it, the quote carries its own.
     const NESTED_SPANS: bool = true;

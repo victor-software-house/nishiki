@@ -1,5 +1,7 @@
 //! Comments, and the XML of documentation comments.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use super::chars::is_name_char;
 use crate::rules::Chars;
@@ -113,7 +115,7 @@ impl Lexer<'_> {
     /// grammar's `(?~\*/)$`.
     fn no_block_end(&self, p: usize) -> bool {
         let rest = self.text(p, self.lim());
-        let found = memchr::memmem::find(rest, b"*/");
+        let found = memmem::find(rest, b"*/");
         self.spend(found.unwrap_or(rest.len()));
         found.is_none()
     }

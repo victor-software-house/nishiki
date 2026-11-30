@@ -10,12 +10,14 @@
 //! A match therefore always advances the position.
 
 use std::cell::Cell;
+use std::cmp::Ordering;
+use std::mem;
 
 use super::rules::{Pattern, next_start, patterns};
 use super::scope::S;
 use super::state::Rule;
-use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Halts, Line, StopReason, Stopped};
+use crate::arena::{self, Arena, ROOT};
+use crate::language::{self, Context, Halts, Line, StopReason, Stopped};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::scratch::Scratch;
 use crate::{Stack, Token, java};
@@ -109,7 +111,7 @@ enum Found {
 #[derive(Debug, Default)]
 pub(crate) struct Buffers {
     frames: Vec<Frame>,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, arena::Frame)>,
 }
 
 /// Lexes one line.
@@ -134,7 +136,7 @@ pub(super) struct Lexer<'a> {
     pos: usize,
     /// The open rules, the root first.
     frames: Vec<Frame>,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, arena::Frame)>,
     /// The last run of white space found: where it was found from, and where
     /// it ends.
     /// A scan from any byte inside it is then one lookup.
@@ -167,7 +169,7 @@ impl<'a> Lexer<'a> {
     pub(super) fn new(cx: &'a mut Context<'_>, line: Line<'a>, state: u32) -> Self {
         let (s, start) = (line.text.as_bytes(), line.start);
         let steps = Steps::new(cx.limits, s.len());
-        let buffers = std::mem::take(&mut cx.scratch.xml);
+        let buffers = mem::take(&mut cx.scratch.xml);
         let mut lexer = Lexer {
             s,
             text: line.text,
@@ -255,9 +257,9 @@ impl<'a> Lexer<'a> {
     /// character stands.
     pub(super) fn at(&self, i: usize) -> u8 {
         match i.cmp(&self.lim) {
-            std::cmp::Ordering::Less => self.s[i],
-            std::cmp::Ordering::Equal => b'\n',
-            std::cmp::Ordering::Greater => 0,
+            Ordering::Less => self.s[i],
+            Ordering::Equal => b'\n',
+            Ordering::Greater => 0,
         }
     }
 
@@ -359,8 +361,7 @@ impl<'a> Lexer<'a> {
         let to = found.map_or(self.lim, |found| match found {
             Found::End(hit) | Found::Pattern(_, hit) => hit.start,
         });
-        let (halted, scanned) =
-            crate::language::halt_before(self.s, self.pos, to, self.lim, end, after);
+        let (halted, scanned) = language::halt_before(self.s, self.pos, to, self.lim, end, after);
         self.spend(scanned);
         halted
     }

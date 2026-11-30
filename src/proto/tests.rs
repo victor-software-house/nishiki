@@ -125,8 +125,9 @@ mod generated {
     #[cfg(feature = "_textmate")]
     #[test]
     fn the_matchers_match_the_regex_engine() {
-        let compared =
-            crate::test_support::differential::differential::<Proto>("proto", &EXPRESSIONS);
+        use crate::test_support::differential::differential;
+
+        let compared = differential::<Proto>("proto", &EXPRESSIONS);
         assert!(compared > 0, "the differential test compared nothing");
     }
 

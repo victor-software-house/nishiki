@@ -32,17 +32,18 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
+use crate::{rules, scratch};
 
 /// Astro's buffers in the highlighter's scratch.
 /// The first Astro line allocates them.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.astro.get_or_insert_with(Box::default)
 }
 
 /// The state at the start of an Astro document whose scopes sit on the stack
 /// `base`: one rule with `source.astro` on top of it.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start::<Astro>(arena, base)
+    rules::start::<Astro>(arena, base)
 }
 
 /// The state at the start of Astro whose text sits on the stack `base`, with
@@ -51,7 +52,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// rule for it.
 /// The function completes the contract every language keeps.
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start_embedded::<Astro>(arena, base)
+    rules::start_embedded::<Astro>(arena, base)
 }
 
 /// Lexes `line` from `state` under the crate's one lexer contract
@@ -60,7 +61,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// An embedded language's text goes to that language's lexer, up to where
 /// its rule takes the line back ([`crate::rules::lex_embedding`]).
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::rules::lex_embedding::<Astro>(cx, line, state, buffers)
+    rules::lex_embedding::<Astro>(cx, line, state, buffers)
 }
 
 #[cfg(test)]

@@ -11,8 +11,9 @@
 
 use super::engine::ObjectiveCpp;
 use super::scope::S;
+use crate::objective_c::Rx as SharedRx;
 use crate::rules;
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
 
 pub(crate) type Act = rules::Act<ObjectiveCpp>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<ObjectiveCpp>;
@@ -46,7 +47,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A capture group whose text the patterns of a rule tokenize again, under
@@ -56,7 +57,7 @@ pub(crate) struct Nested {
     /// The rule whose patterns tokenize the text, which has no end.
     pub(crate) rule: Rule,
     /// The scopes of the group.
-    pub(crate) scopes: crate::scope::Scopes<Sc>,
+    pub(crate) scopes: Scopes<Sc>,
 }
 
 /// A rule of the grammar.
@@ -17284,7 +17285,7 @@ impl Rx {
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Expr {
     /// An expression of `crate::objective_c::Rx`, whose matchers answer it.
-    Shared(crate::objective_c::Rx),
+    Shared(SharedRx),
     /// An expression of this grammar alone.
     Own(Rx),
 }
@@ -17295,7 +17296,7 @@ impl Pattern {
         match self {
             Pattern::CppSpecialBlockAt0 => Expr::Own(Rx::CppSpecialBlockAt0),
             Pattern::CppSpecialBlockAt0End | Pattern::CLangAt37 => {
-                Expr::Shared(crate::objective_c::Rx::CLangAt37)
+                Expr::Shared(SharedRx::CLangAt37)
             }
             Pattern::CppSpecialBlockAt1 => Expr::Own(Rx::CppSpecialBlockAt1),
             Pattern::CppSpecialBlockAt1End => Expr::Own(Rx::CppSpecialBlockAt1End),
@@ -17305,107 +17306,95 @@ impl Pattern {
             | Pattern::CPreprocessorRuleDefineLineBlocksAt0
             | Pattern::CBlockAt0
             | Pattern::CppSpecialBlockAt2At1
-            | Pattern::CppSpecialBlockAt3At0 => {
-                Expr::Shared(crate::objective_c::Rx::CBlockInnardsAt7)
-            }
+            | Pattern::CppSpecialBlockAt3At0 => Expr::Shared(SharedRx::CBlockInnardsAt7),
             Pattern::CppSpecialBlockAt1At0End => Expr::Own(Rx::CppSpecialBlockAt1At0End),
             Pattern::CppConstructorAt1 => Expr::Own(Rx::CppConstructorAt1),
             Pattern::CppConstructorAt1End => Expr::Own(Rx::CppConstructorAt1End),
-            Pattern::AnonymousPattern1 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern1),
+            Pattern::AnonymousPattern1 => Expr::Shared(SharedRx::AnonymousPattern1),
             Pattern::AnonymousPattern1End | Pattern::AnonymousPattern2End => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern1End)
+                Expr::Shared(SharedRx::AnonymousPattern1End)
             }
             Pattern::PreprocessorRuleEnabledInterface
             | Pattern::PreprocessorRuleEnabledImplementation => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterface)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterface)
             }
             Pattern::PreprocessorRuleEnabledInterfaceEnd
             | Pattern::PreprocessorRuleDisabledInterfaceEnd
             | Pattern::PreprocessorRuleEnabledImplementationEnd
             | Pattern::PreprocessorRuleDisabledImplementationEnd => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterfaceEnd)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterfaceEnd)
             }
             Pattern::PreprocessorRuleEnabledInterfaceAt0
             | Pattern::PreprocessorRuleEnabledImplementationAt0 => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterfaceAt0)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterfaceAt0)
             }
             Pattern::PreprocessorRuleEnabledInterfaceAt0End
             | Pattern::PreprocessorRuleDisabledInterfaceAt0End
             | Pattern::PreprocessorRuleEnabledImplementationAt0End
             | Pattern::PreprocessorRuleDisabledImplementationAt0End => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterfaceAt0End)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterfaceAt0End)
             }
-            Pattern::Disabled | Pattern::CDisabled => {
-                Expr::Shared(crate::objective_c::Rx::Disabled)
-            }
-            Pattern::DisabledEnd => Expr::Shared(crate::objective_c::Rx::DisabledEnd),
-            Pattern::PragmaMark => Expr::Shared(crate::objective_c::Rx::PragmaMark),
+            Pattern::Disabled | Pattern::CDisabled => Expr::Shared(SharedRx::Disabled),
+            Pattern::DisabledEnd => Expr::Shared(SharedRx::DisabledEnd),
+            Pattern::PragmaMark => Expr::Shared(SharedRx::PragmaMark),
             Pattern::PreprocessorRuleEnabledInterfaceAt1
             | Pattern::PreprocessorRuleDisabledInterfaceAt1
             | Pattern::PreprocessorRuleEnabledImplementationAt1
             | Pattern::PreprocessorRuleDisabledImplementationAt1 => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterfaceAt1)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterfaceAt1)
             }
             Pattern::PreprocessorRuleEnabledInterfaceAt1End
             | Pattern::PreprocessorRuleDisabledInterfaceAt1End
             | Pattern::PreprocessorRuleEnabledImplementationAt1End
             | Pattern::PreprocessorRuleDisabledImplementationAt1End => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleEnabledInterfaceAt1End)
+                Expr::Shared(SharedRx::PreprocessorRuleEnabledInterfaceAt1End)
             }
             Pattern::PreprocessorRuleDisabledInterface
             | Pattern::PreprocessorRuleDisabledImplementation => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleDisabledInterface)
+                Expr::Shared(SharedRx::PreprocessorRuleDisabledInterface)
             }
             Pattern::PreprocessorRuleDisabledInterfaceAt0
             | Pattern::PreprocessorRuleDisabledImplementationAt0 => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleDisabledInterfaceAt0)
+                Expr::Shared(SharedRx::PreprocessorRuleDisabledInterfaceAt0)
             }
             Pattern::PreprocessorRuleOtherInterface
             | Pattern::PreprocessorRuleOtherImplementation => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleOtherInterface)
+                Expr::Shared(SharedRx::PreprocessorRuleOtherInterface)
             }
             Pattern::PreprocessorRuleOtherInterfaceEnd
             | Pattern::PreprocessorRuleOtherImplementationEnd => {
-                Expr::Shared(crate::objective_c::Rx::PreprocessorRuleOtherInterfaceEnd)
+                Expr::Shared(SharedRx::PreprocessorRuleOtherInterfaceEnd)
             }
-            Pattern::PropertiesAt0 => Expr::Shared(crate::objective_c::Rx::PropertiesAt0),
+            Pattern::PropertiesAt0 => Expr::Shared(SharedRx::PropertiesAt0),
             Pattern::PropertiesAt0End
             | Pattern::CMethodAccessEnd
             | Pattern::CSwitchConditionalParenthesesEnd
-            | Pattern::AnonymousPattern14End => {
-                Expr::Shared(crate::objective_c::Rx::PropertiesAt0End)
-            }
-            Pattern::PropertiesAt0At0 => Expr::Shared(crate::objective_c::Rx::PropertiesAt0At0),
-            Pattern::PropertiesAt1 => Expr::Shared(crate::objective_c::Rx::PropertiesAt1),
-            Pattern::ProtocolList => Expr::Shared(crate::objective_c::Rx::ProtocolList),
-            Pattern::ProtocolListEnd => Expr::Shared(crate::objective_c::Rx::ProtocolListEnd),
-            Pattern::ProtocolListAt0 => Expr::Shared(crate::objective_c::Rx::ProtocolListAt0),
-            Pattern::Method => Expr::Shared(crate::objective_c::Rx::Method),
-            Pattern::MethodEnd => Expr::Shared(crate::objective_c::Rx::MethodEnd),
+            | Pattern::AnonymousPattern14End => Expr::Shared(SharedRx::PropertiesAt0End),
+            Pattern::PropertiesAt0At0 => Expr::Shared(SharedRx::PropertiesAt0At0),
+            Pattern::PropertiesAt1 => Expr::Shared(SharedRx::PropertiesAt1),
+            Pattern::ProtocolList => Expr::Shared(SharedRx::ProtocolList),
+            Pattern::ProtocolListEnd => Expr::Shared(SharedRx::ProtocolListEnd),
+            Pattern::ProtocolListAt0 => Expr::Shared(SharedRx::ProtocolListAt0),
+            Pattern::Method => Expr::Shared(SharedRx::Method),
+            Pattern::MethodEnd => Expr::Shared(SharedRx::MethodEnd),
             Pattern::MethodAt0 | Pattern::CSwitchConditionalParentheses => {
-                Expr::Shared(crate::objective_c::Rx::MethodAt0)
+                Expr::Shared(SharedRx::MethodAt0)
             }
-            Pattern::MethodAt0End => Expr::Shared(crate::objective_c::Rx::MethodAt0End),
-            Pattern::ProtocolTypeQualifier => {
-                Expr::Shared(crate::objective_c::Rx::ProtocolTypeQualifier)
-            }
-            Pattern::MethodAt1 => Expr::Shared(crate::objective_c::Rx::MethodAt1),
-            Pattern::MethodAt2 => Expr::Shared(crate::objective_c::Rx::MethodAt2),
-            Pattern::MethodAt2End => Expr::Shared(crate::objective_c::Rx::MethodAt2End),
-            Pattern::CommentAt0 | Pattern::CCommentsAt1 => {
-                Expr::Shared(crate::objective_c::Rx::CCommentsAt1)
-            }
+            Pattern::MethodAt0End => Expr::Shared(SharedRx::MethodAt0End),
+            Pattern::ProtocolTypeQualifier => Expr::Shared(SharedRx::ProtocolTypeQualifier),
+            Pattern::MethodAt1 => Expr::Shared(SharedRx::MethodAt1),
+            Pattern::MethodAt2 => Expr::Shared(SharedRx::MethodAt2),
+            Pattern::MethodAt2End => Expr::Shared(SharedRx::MethodAt2End),
+            Pattern::CommentAt0 | Pattern::CCommentsAt1 => Expr::Shared(SharedRx::CCommentsAt1),
             Pattern::CommentAt0End | Pattern::CCommentsAt1End => {
-                Expr::Shared(crate::objective_c::Rx::CCommentsAt1End)
+                Expr::Shared(SharedRx::CCommentsAt1End)
             }
-            Pattern::CommentAt1 | Pattern::CCommentsAt3 => {
-                Expr::Shared(crate::objective_c::Rx::CCommentsAt3)
-            }
+            Pattern::CommentAt1 | Pattern::CCommentsAt3 => Expr::Shared(SharedRx::CCommentsAt3),
             Pattern::CommentAt1End | Pattern::CCommentsAt3End => {
-                Expr::Shared(crate::objective_c::Rx::CCommentsAt3End)
+                Expr::Shared(SharedRx::CCommentsAt3End)
             }
             Pattern::CommentAt1At0 | Pattern::CCommentsAt3At0 => {
-                Expr::Shared(crate::objective_c::Rx::CCommentsAt3At0)
+                Expr::Shared(SharedRx::CCommentsAt3At0)
             }
             Pattern::CommentAt1At0End
             | Pattern::CPreprocessorRuleEnabledBlockAt0At4
@@ -17415,15 +17404,15 @@ impl Pattern {
             | Pattern::CPreprocessorRuleEnabledAt0At4
             | Pattern::CPreprocessorRuleEnabledElifAt2
             | Pattern::CPreprocessorRuleDisabledAt0At6 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledBlockAt0At4)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledBlockAt0At4)
             }
-            Pattern::CommentAt1At0At0 => Expr::Shared(crate::objective_c::Rx::CommentAt1At0At0),
-            Pattern::AnonymousPattern2 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern2),
-            Pattern::PropertyDirective => Expr::Shared(crate::objective_c::Rx::PropertyDirective),
-            Pattern::MethodSuper => Expr::Shared(crate::objective_c::Rx::MethodSuper),
-            Pattern::MethodSuperEnd => Expr::Shared(crate::objective_c::Rx::MethodSuperEnd),
+            Pattern::CommentAt1At0At0 => Expr::Shared(SharedRx::CommentAt1At0At0),
+            Pattern::AnonymousPattern2 => Expr::Shared(SharedRx::AnonymousPattern2),
+            Pattern::PropertyDirective => Expr::Shared(SharedRx::PropertyDirective),
+            Pattern::MethodSuper => Expr::Shared(SharedRx::MethodSuper),
+            Pattern::MethodSuperEnd => Expr::Shared(SharedRx::MethodSuperEnd),
             Pattern::AnonymousPattern3 | Pattern::BracketedContentAt0At2 => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern3)
+                Expr::Shared(SharedRx::AnonymousPattern3)
             }
             Pattern::AnonymousPattern3End
             | Pattern::CStringsAt0
@@ -17433,33 +17422,25 @@ impl Pattern {
             | Pattern::CLangAt20At1
             | Pattern::CLangAt20At1End
             | Pattern::BracketedContentAt0At2End
-            | Pattern::CppStringsAt0End => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern3End)
-            }
+            | Pattern::CppStringsAt0End => Expr::Shared(SharedRx::AnonymousPattern3End),
             Pattern::StringEscapedCharAt0 | Pattern::CStringEscapedCharAt0 => {
-                Expr::Shared(crate::objective_c::Rx::StringEscapedCharAt0)
+                Expr::Shared(SharedRx::StringEscapedCharAt0)
             }
             Pattern::StringEscapedCharAt1
             | Pattern::CStringEscapedCharAt1
-            | Pattern::BracketedContentAt0At2At7 => {
-                Expr::Shared(crate::objective_c::Rx::StringEscapedCharAt1)
-            }
-            Pattern::AnonymousPattern3At1 => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern3At1)
-            }
+            | Pattern::BracketedContentAt0At2At7 => Expr::Shared(SharedRx::StringEscapedCharAt1),
+            Pattern::AnonymousPattern3At1 => Expr::Shared(SharedRx::AnonymousPattern3At1),
             Pattern::StringPlaceholderAt0 | Pattern::CStringPlaceholderAt0 => {
-                Expr::Shared(crate::objective_c::Rx::StringPlaceholderAt0)
+                Expr::Shared(SharedRx::StringPlaceholderAt0)
             }
             Pattern::StringPlaceholderAt1 | Pattern::CStringPlaceholderAt1 => {
-                Expr::Shared(crate::objective_c::Rx::StringPlaceholderAt1)
+                Expr::Shared(SharedRx::StringPlaceholderAt1)
             }
-            Pattern::AnonymousPattern4 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern4),
-            Pattern::AnonymousPattern4End => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern4End)
-            }
-            Pattern::AnonymousPattern5 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern5),
+            Pattern::AnonymousPattern4 => Expr::Shared(SharedRx::AnonymousPattern4),
+            Pattern::AnonymousPattern4End => Expr::Shared(SharedRx::AnonymousPattern4End),
+            Pattern::AnonymousPattern5 => Expr::Shared(SharedRx::AnonymousPattern5),
             Pattern::AppleFoundationFunctionalMacros => {
-                Expr::Shared(crate::objective_c::Rx::AppleFoundationFunctionalMacros)
+                Expr::Shared(SharedRx::AppleFoundationFunctionalMacros)
             }
             Pattern::AppleFoundationFunctionalMacrosEnd
             | Pattern::CFunctionCallInnardsAt5End
@@ -17471,11 +17452,9 @@ impl Pattern {
             | Pattern::CFunctionInnardsAt4End
             | Pattern::CFunctionInnardsAt5End
             | Pattern::CppLangAt16End
-            | Pattern::CppLangAt17End => {
-                Expr::Shared(crate::objective_c::Rx::AppleFoundationFunctionalMacrosEnd)
-            }
+            | Pattern::CppLangAt17End => Expr::Shared(SharedRx::AppleFoundationFunctionalMacrosEnd),
             Pattern::CPreprocessorRuleEnabledAt0 | Pattern::CPreprocessorRuleEnabledBlockAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledAt0)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledAt0)
             }
             Pattern::CPreprocessorRuleEnabledAt0End
             | Pattern::CPreprocessorRuleEnabledBlockAt0End
@@ -17483,7 +17462,7 @@ impl Pattern {
             | Pattern::CPreprocessorRuleConditionalBlockAt0End
             | Pattern::CPreprocessorRuleDisabledAt0End
             | Pattern::CPreprocessorRuleConditionalAt0End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledAt0End)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledAt0End)
             }
             Pattern::CPreprocessorRuleEnabledAt0At0
             | Pattern::CPreprocessorRuleEnabledBlockAt0At0
@@ -17496,33 +17475,33 @@ impl Pattern {
             | Pattern::CPreprocessorRuleEnabledElifAt0
             | Pattern::CPreprocessorRuleDisabledAt0At5At0
             | Pattern::CPreprocessorRuleConditionalAt0At0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledAt0At0)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledAt0At0)
             }
             Pattern::CPreprocessorRuleEnabledAt0At0End
             | Pattern::CPreprocessorRuleEnabledBlockAt0At0End
             | Pattern::CPreprocessorRuleDisabledBlockAt0At0End
             | Pattern::CPreprocessorRuleDisabledAt0At0End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledAt0At0End)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledAt0At0End)
             }
             Pattern::CPreprocessorRuleConditionalLineAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt0)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt0)
             }
             Pattern::CPreprocessorRuleConditionalLineAt1 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt1)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt1)
             }
-            Pattern::CCommentsAt0 => Expr::Shared(crate::objective_c::Rx::CCommentsAt0),
-            Pattern::CCommentsAt2 => Expr::Shared(crate::objective_c::Rx::CCommentsAt2),
-            Pattern::CCommentsAt3At0End => Expr::Shared(crate::objective_c::Rx::CCommentsAt3At0End),
+            Pattern::CCommentsAt0 => Expr::Shared(SharedRx::CCommentsAt0),
+            Pattern::CCommentsAt2 => Expr::Shared(SharedRx::CCommentsAt2),
+            Pattern::CCommentsAt3At0End => Expr::Shared(SharedRx::CCommentsAt3At0End),
             Pattern::CLineContinuationCharacterAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CLineContinuationCharacterAt0)
+                Expr::Shared(SharedRx::CLineContinuationCharacterAt0)
             }
             Pattern::CStringsAt1
             | Pattern::CStringsAt1End
             | Pattern::CPreprocessorRuleDefineLineContentsAt6
-            | Pattern::CLangAt19At1 => Expr::Shared(crate::objective_c::Rx::CStringsAt1),
-            Pattern::CNumbers => Expr::Shared(crate::objective_c::Rx::CNumbers),
-            Pattern::CNumbersEnd => Expr::Shared(crate::objective_c::Rx::CNumbersEnd),
-            Pattern::CNumbersAt0 => Expr::Shared(crate::objective_c::Rx::CNumbersAt0),
+            | Pattern::CLangAt19At1 => Expr::Shared(SharedRx::CStringsAt1),
+            Pattern::CNumbers => Expr::Shared(SharedRx::CNumbers),
+            Pattern::CNumbersEnd => Expr::Shared(SharedRx::CNumbersEnd),
+            Pattern::CNumbersAt0 => Expr::Shared(SharedRx::CNumbersAt0),
             Pattern::CNumbersAt0Capture2At0
             | Pattern::CNumbersAt0Capture5At0
             | Pattern::CNumbersAt0Capture11At0
@@ -17534,75 +17513,65 @@ impl Pattern {
             | Pattern::CNumbersAt4Capture2At0
             | Pattern::CNumbersAt4Capture8At0
             | Pattern::CNumbersAt5Capture2At0
-            | Pattern::CNumbersAt5Capture8At0 => {
-                Expr::Shared(crate::objective_c::Rx::CNumbersAt0Capture2At0)
-            }
-            Pattern::CNumbersAt1 => Expr::Shared(crate::objective_c::Rx::CNumbersAt1),
-            Pattern::CNumbersAt2 => Expr::Shared(crate::objective_c::Rx::CNumbersAt2),
-            Pattern::CNumbersAt3 => Expr::Shared(crate::objective_c::Rx::CNumbersAt3),
-            Pattern::CNumbersAt4 => Expr::Shared(crate::objective_c::Rx::CNumbersAt4),
-            Pattern::CNumbersAt5 => Expr::Shared(crate::objective_c::Rx::CNumbersAt5),
-            Pattern::CNumbersAt6 => Expr::Shared(crate::objective_c::Rx::CNumbersAt6),
+            | Pattern::CNumbersAt5Capture8At0 => Expr::Shared(SharedRx::CNumbersAt0Capture2At0),
+            Pattern::CNumbersAt1 => Expr::Shared(SharedRx::CNumbersAt1),
+            Pattern::CNumbersAt2 => Expr::Shared(SharedRx::CNumbersAt2),
+            Pattern::CNumbersAt3 => Expr::Shared(SharedRx::CNumbersAt3),
+            Pattern::CNumbersAt4 => Expr::Shared(SharedRx::CNumbersAt4),
+            Pattern::CNumbersAt5 => Expr::Shared(SharedRx::CNumbersAt5),
+            Pattern::CNumbersAt6 => Expr::Shared(SharedRx::CNumbersAt6),
             Pattern::CPreprocessorRuleConditionalLineAt5 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt5)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt5)
             }
             Pattern::CPreprocessorRuleConditionalLineAt5End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt5End)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt5End)
             }
-            Pattern::COperatorsAt0 => Expr::Shared(crate::objective_c::Rx::COperatorsAt0),
-            Pattern::COperatorsAt1 => Expr::Shared(crate::objective_c::Rx::COperatorsAt1),
-            Pattern::COperatorsAt2 => Expr::Shared(crate::objective_c::Rx::COperatorsAt2),
-            Pattern::COperatorsAt3 => Expr::Shared(crate::objective_c::Rx::COperatorsAt3),
-            Pattern::COperatorsAt4 => Expr::Shared(crate::objective_c::Rx::COperatorsAt4),
-            Pattern::COperatorsAt5 => Expr::Shared(crate::objective_c::Rx::COperatorsAt5),
-            Pattern::COperatorsAt6 => Expr::Shared(crate::objective_c::Rx::COperatorsAt6),
-            Pattern::COperatorsAt7 => Expr::Shared(crate::objective_c::Rx::COperatorsAt7),
-            Pattern::COperatorsAt8 => Expr::Shared(crate::objective_c::Rx::COperatorsAt8),
-            Pattern::COperatorsAt9 => Expr::Shared(crate::objective_c::Rx::COperatorsAt9),
-            Pattern::COperatorsAt10 => Expr::Shared(crate::objective_c::Rx::COperatorsAt10),
-            Pattern::COperatorsAt11 => Expr::Shared(crate::objective_c::Rx::COperatorsAt11),
+            Pattern::COperatorsAt0 => Expr::Shared(SharedRx::COperatorsAt0),
+            Pattern::COperatorsAt1 => Expr::Shared(SharedRx::COperatorsAt1),
+            Pattern::COperatorsAt2 => Expr::Shared(SharedRx::COperatorsAt2),
+            Pattern::COperatorsAt3 => Expr::Shared(SharedRx::COperatorsAt3),
+            Pattern::COperatorsAt4 => Expr::Shared(SharedRx::COperatorsAt4),
+            Pattern::COperatorsAt5 => Expr::Shared(SharedRx::COperatorsAt5),
+            Pattern::COperatorsAt6 => Expr::Shared(SharedRx::COperatorsAt6),
+            Pattern::COperatorsAt7 => Expr::Shared(SharedRx::COperatorsAt7),
+            Pattern::COperatorsAt8 => Expr::Shared(SharedRx::COperatorsAt8),
+            Pattern::COperatorsAt9 => Expr::Shared(SharedRx::COperatorsAt9),
+            Pattern::COperatorsAt10 => Expr::Shared(SharedRx::COperatorsAt10),
+            Pattern::COperatorsAt11 => Expr::Shared(SharedRx::COperatorsAt11),
             Pattern::COperatorsAt11End
             | Pattern::CDefaultStatementEnd
-            | Pattern::CCaseStatementEnd => Expr::Shared(crate::objective_c::Rx::COperatorsAt11End),
-            Pattern::CStorageTypesAt0 => Expr::Shared(crate::objective_c::Rx::CStorageTypesAt0),
-            Pattern::CStorageTypesAt1 => Expr::Shared(crate::objective_c::Rx::CStorageTypesAt1),
-            Pattern::CStorageTypesAt2 => Expr::Shared(crate::objective_c::Rx::CStorageTypesAt2),
-            Pattern::CMethodAccess => Expr::Shared(crate::objective_c::Rx::CMethodAccess),
-            Pattern::SpecialVariablesAt0 => {
-                Expr::Shared(crate::objective_c::Rx::SpecialVariablesAt0)
-            }
-            Pattern::SpecialVariablesAt1 => {
-                Expr::Shared(crate::objective_c::Rx::SpecialVariablesAt1)
-            }
+            | Pattern::CCaseStatementEnd => Expr::Shared(SharedRx::COperatorsAt11End),
+            Pattern::CStorageTypesAt0 => Expr::Shared(SharedRx::CStorageTypesAt0),
+            Pattern::CStorageTypesAt1 => Expr::Shared(SharedRx::CStorageTypesAt1),
+            Pattern::CStorageTypesAt2 => Expr::Shared(SharedRx::CStorageTypesAt2),
+            Pattern::CMethodAccess => Expr::Shared(SharedRx::CMethodAccess),
+            Pattern::SpecialVariablesAt0 => Expr::Shared(SharedRx::SpecialVariablesAt0),
+            Pattern::SpecialVariablesAt1 => Expr::Shared(SharedRx::SpecialVariablesAt1),
             Pattern::CMethodAccessCapture1At1
             | Pattern::CMemberAccessCapture1At1
             | Pattern::CMemberAccessCapture4At2Capture1At1
             | Pattern::CMethodAccessCapture4At2Capture1At1 => {
-                Expr::Shared(crate::objective_c::Rx::CMethodAccessCapture1At1)
+                Expr::Shared(SharedRx::CMethodAccessCapture1At1)
             }
-            Pattern::CMemberAccess => Expr::Shared(crate::objective_c::Rx::CMemberAccess),
+            Pattern::CMemberAccess => Expr::Shared(SharedRx::CMemberAccess),
             Pattern::CMemberAccessCapture4At2 | Pattern::CMethodAccessCapture4At2 => {
-                Expr::Shared(crate::objective_c::Rx::CMemberAccessCapture4At2)
+                Expr::Shared(SharedRx::CMemberAccessCapture4At2)
             }
             Pattern::CFunctionCallInnardsAt5
             | Pattern::CPreprocessorRuleDefineLineFunctionsAt6
-            | Pattern::CFunctionInnardsAt4 => {
-                Expr::Shared(crate::objective_c::Rx::CFunctionCallInnardsAt5)
-            }
+            | Pattern::CFunctionInnardsAt4 => Expr::Shared(SharedRx::CFunctionCallInnardsAt5),
             Pattern::CFunctionCallInnardsAt6
             | Pattern::CParensBlock
             | Pattern::CPreprocessorRuleConditionalLineAt10
             | Pattern::CPreprocessorRuleDefineLineContentsAt2
             | Pattern::CPreprocessorRuleDefineLineFunctionsAt7
             | Pattern::CParens
-            | Pattern::CFunctionInnardsAt5 => {
-                Expr::Shared(crate::objective_c::Rx::CFunctionCallInnardsAt6)
-            }
+            | Pattern::CFunctionInnardsAt5 => Expr::Shared(SharedRx::CFunctionCallInnardsAt6),
             Pattern::CPreprocessorRuleEnabledBlockAt0At2
             | Pattern::CPreprocessorRuleEnabledElseBlock
             | Pattern::CPreprocessorRuleEnabledAt0At2
             | Pattern::CPreprocessorRuleEnabledElse => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledBlockAt0At2)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledBlockAt0At2)
             }
             Pattern::CPreprocessorRuleEnabledBlockAt0At2End
             | Pattern::CPreprocessorRuleEnabledElifBlockEnd
@@ -17614,17 +17583,17 @@ impl Pattern {
             | Pattern::CPreprocessorRuleEnabledElifAt2End
             | Pattern::CPreprocessorRuleEnabledElifAt2At0End
             | Pattern::CPreprocessorRuleEnabledElseEnd => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledBlockAt0At2End)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledBlockAt0At2End)
             }
-            Pattern::CDisabledEnd => Expr::Shared(crate::objective_c::Rx::CDisabledEnd),
-            Pattern::CPragmaMark => Expr::Shared(crate::objective_c::Rx::CPragmaMark),
+            Pattern::CDisabledEnd => Expr::Shared(SharedRx::CDisabledEnd),
+            Pattern::CPragmaMark => Expr::Shared(SharedRx::CPragmaMark),
             Pattern::CPreprocessorRuleEnabledBlockAt0At3
             | Pattern::CPreprocessorRuleDisabledBlockAt0At5
             | Pattern::CPreprocessorRuleConditionalBlockAt0At4
             | Pattern::CPreprocessorRuleEnabledAt0At3
             | Pattern::CPreprocessorRuleDisabledAt0At5
             | Pattern::CPreprocessorRuleConditionalAt0At4 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledBlockAt0At3)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledBlockAt0At3)
             }
             Pattern::CPreprocessorRuleEnabledBlockAt0At3End
             | Pattern::CPreprocessorRuleEnabledBlockAt0At4End
@@ -17635,13 +17604,13 @@ impl Pattern {
             | Pattern::CPreprocessorRuleEnabledAt0At4End
             | Pattern::CPreprocessorRuleEnabledElifAt2At1End
             | Pattern::CPreprocessorRuleDisabledAt0At6End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledBlockAt0At3End)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledBlockAt0At3End)
             }
             Pattern::CPreprocessorRuleDisabledBlockAt0 | Pattern::CPreprocessorRuleDisabledAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDisabledBlockAt0)
+                Expr::Shared(SharedRx::CPreprocessorRuleDisabledBlockAt0)
             }
             Pattern::CPreprocessorRuleEnabledElifBlock | Pattern::CPreprocessorRuleEnabledElif => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledElifBlock)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledElifBlock)
             }
             Pattern::CPreprocessorRuleEnabledElifBlockAt0End
             | Pattern::CPreprocessorRuleDisabledElifAt0End
@@ -17652,206 +17621,166 @@ impl Pattern {
             | Pattern::CPreprocessorRuleDisabledAt0At5At0End
             | Pattern::CPreprocessorRuleConditionalAt0At0End
             | Pattern::CPreprocessorRuleConditionalAt0At4End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledElifBlockAt0End)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledElifBlockAt0End)
             }
             Pattern::CPreprocessorRuleEnabledElifBlockAt2At0
             | Pattern::CPreprocessorRuleEnabledElifAt2At0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledElifBlockAt2At0)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledElifBlockAt2At0)
             }
             Pattern::CPreprocessorRuleEnabledElifBlockAt2At1
             | Pattern::CPreprocessorRuleEnabledElifAt2At1 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleEnabledElifBlockAt2At1)
+                Expr::Shared(SharedRx::CPreprocessorRuleEnabledElifBlockAt2At1)
             }
             Pattern::CPreprocessorRuleDisabledElif => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDisabledElif)
+                Expr::Shared(SharedRx::CPreprocessorRuleDisabledElif)
             }
             Pattern::CPreprocessorRuleDisabledElifEnd
             | Pattern::CPreprocessorRuleDisabledBlockAt0At5End
             | Pattern::CPreprocessorRuleDisabledAt0At5End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDisabledElifEnd)
+                Expr::Shared(SharedRx::CPreprocessorRuleDisabledElifEnd)
             }
             Pattern::CPreprocessorRuleConditionalBlockAt0
             | Pattern::CPreprocessorRuleConditionalAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalBlockAt0)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalBlockAt0)
             }
             Pattern::CPreprocessorRuleConditionalBlockAt1
             | Pattern::CPreprocessorRuleConditionalAt1 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalBlockAt1)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalBlockAt1)
             }
-            Pattern::CCFunctionCall => Expr::Shared(crate::objective_c::Rx::CCFunctionCall),
-            Pattern::CCFunctionCallEnd => Expr::Shared(crate::objective_c::Rx::CCFunctionCallEnd),
-            Pattern::CBlockInnardsAt6 => Expr::Shared(crate::objective_c::Rx::CBlockInnardsAt6),
+            Pattern::CCFunctionCall => Expr::Shared(SharedRx::CCFunctionCall),
+            Pattern::CCFunctionCallEnd => Expr::Shared(SharedRx::CCFunctionCallEnd),
+            Pattern::CBlockInnardsAt6 => Expr::Shared(SharedRx::CBlockInnardsAt6),
             Pattern::CBlockInnardsAt7End | Pattern::CBlockAt0End => {
-                Expr::Shared(crate::objective_c::Rx::CBlockInnardsAt7End)
+                Expr::Shared(SharedRx::CBlockInnardsAt7End)
             }
-            Pattern::CParensBlockAt1 => Expr::Shared(crate::objective_c::Rx::CParensBlockAt1),
+            Pattern::CParensBlockAt1 => Expr::Shared(SharedRx::CParensBlockAt1),
             Pattern::CPreprocessorRuleConditionalLineAt7 | Pattern::CLangAt13 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt7)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt7)
             }
             Pattern::CPreprocessorRuleConditionalLineAt8 | Pattern::CLangAt23At0 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt8)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt8)
             }
             Pattern::CPreprocessorRuleConditionalLineAt10End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleConditionalLineAt10End)
+                Expr::Shared(SharedRx::CPreprocessorRuleConditionalLineAt10End)
             }
-            Pattern::CSwitchStatement => Expr::Shared(crate::objective_c::Rx::CSwitchStatement),
-            Pattern::CSwitchStatementEnd => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementEnd)
-            }
-            Pattern::CSwitchStatementAt0 => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt0)
-            }
-            Pattern::CSwitchStatementAt0End => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt0End)
-            }
-            Pattern::CSwitchStatementAt1 => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt1)
-            }
-            Pattern::CSwitchStatementAt1End => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt1End)
-            }
-            Pattern::CDefaultStatement => Expr::Shared(crate::objective_c::Rx::CDefaultStatement),
-            Pattern::CCaseStatement => Expr::Shared(crate::objective_c::Rx::CCaseStatement),
-            Pattern::CSwitchStatementAt2 => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt2)
-            }
-            Pattern::CSwitchStatementAt2End => {
-                Expr::Shared(crate::objective_c::Rx::CSwitchStatementAt2End)
-            }
-            Pattern::CLangAt5 => Expr::Shared(crate::objective_c::Rx::CLangAt5),
-            Pattern::CLangAt7 => Expr::Shared(crate::objective_c::Rx::CLangAt7),
-            Pattern::CLangAt8 => Expr::Shared(crate::objective_c::Rx::CLangAt8),
-            Pattern::CLangAt9 => Expr::Shared(crate::objective_c::Rx::CLangAt9),
-            Pattern::CLangAt10 => Expr::Shared(crate::objective_c::Rx::CLangAt10),
-            Pattern::CLangAt11 => Expr::Shared(crate::objective_c::Rx::CLangAt11),
-            Pattern::CLangAt12 => Expr::Shared(crate::objective_c::Rx::CLangAt12),
-            Pattern::CLangAt18 => Expr::Shared(crate::objective_c::Rx::CLangAt18),
+            Pattern::CSwitchStatement => Expr::Shared(SharedRx::CSwitchStatement),
+            Pattern::CSwitchStatementEnd => Expr::Shared(SharedRx::CSwitchStatementEnd),
+            Pattern::CSwitchStatementAt0 => Expr::Shared(SharedRx::CSwitchStatementAt0),
+            Pattern::CSwitchStatementAt0End => Expr::Shared(SharedRx::CSwitchStatementAt0End),
+            Pattern::CSwitchStatementAt1 => Expr::Shared(SharedRx::CSwitchStatementAt1),
+            Pattern::CSwitchStatementAt1End => Expr::Shared(SharedRx::CSwitchStatementAt1End),
+            Pattern::CDefaultStatement => Expr::Shared(SharedRx::CDefaultStatement),
+            Pattern::CCaseStatement => Expr::Shared(SharedRx::CCaseStatement),
+            Pattern::CSwitchStatementAt2 => Expr::Shared(SharedRx::CSwitchStatementAt2),
+            Pattern::CSwitchStatementAt2End => Expr::Shared(SharedRx::CSwitchStatementAt2End),
+            Pattern::CLangAt5 => Expr::Shared(SharedRx::CLangAt5),
+            Pattern::CLangAt7 => Expr::Shared(SharedRx::CLangAt7),
+            Pattern::CLangAt8 => Expr::Shared(SharedRx::CLangAt8),
+            Pattern::CLangAt9 => Expr::Shared(SharedRx::CLangAt9),
+            Pattern::CLangAt10 => Expr::Shared(SharedRx::CLangAt10),
+            Pattern::CLangAt11 => Expr::Shared(SharedRx::CLangAt11),
+            Pattern::CLangAt12 => Expr::Shared(SharedRx::CLangAt12),
+            Pattern::CLangAt18 => Expr::Shared(SharedRx::CLangAt18),
             Pattern::CLangAt18End
             | Pattern::CLangAt20End
             | Pattern::CLangAt22End
             | Pattern::CLangAt23End
-            | Pattern::CLangAt24End => Expr::Shared(crate::objective_c::Rx::CLangAt18End),
-            Pattern::CVarargEllipses => Expr::Shared(crate::objective_c::Rx::CVarargEllipses),
+            | Pattern::CLangAt24End => Expr::Shared(SharedRx::CLangAt18End),
+            Pattern::CVarargEllipses => Expr::Shared(SharedRx::CVarargEllipses),
             Pattern::CPreprocessorRuleDefineLineContentsAt1End
             | Pattern::CPreprocessorRuleDefineLineBlocksAt0End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineContentsAt1End)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineContentsAt1End)
             }
             Pattern::CPreprocessorRuleDefineLineContentsAt4 => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineContentsAt4)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineContentsAt4)
             }
             Pattern::CPreprocessorRuleDefineLineContentsAt4End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineContentsAt4End)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineContentsAt4End)
             }
             Pattern::CPreprocessorRuleDefineLineFunctionsAt6End
             | Pattern::CPreprocessorRuleDefineLineFunctionsAt7End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineFunctionsAt6End)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineFunctionsAt6End)
             }
             Pattern::CPreprocessorRuleDefineLineContentsAt5End | Pattern::CLangAt19At0End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineContentsAt5End)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineContentsAt5End)
             }
             Pattern::CPreprocessorRuleDefineLineContentsAt6End | Pattern::CLangAt19At1End => {
-                Expr::Shared(crate::objective_c::Rx::CPreprocessorRuleDefineLineContentsAt6End)
+                Expr::Shared(SharedRx::CPreprocessorRuleDefineLineContentsAt6End)
             }
-            Pattern::CLangAt19 => Expr::Shared(crate::objective_c::Rx::CLangAt19),
-            Pattern::CLangAt19End => Expr::Shared(crate::objective_c::Rx::CLangAt19End),
-            Pattern::CLangAt19At2 => Expr::Shared(crate::objective_c::Rx::CLangAt19At2),
-            Pattern::CLangAt19At2End => Expr::Shared(crate::objective_c::Rx::CLangAt19At2End),
-            Pattern::CLangAt20 => Expr::Shared(crate::objective_c::Rx::CLangAt20),
+            Pattern::CLangAt19 => Expr::Shared(SharedRx::CLangAt19),
+            Pattern::CLangAt19End => Expr::Shared(SharedRx::CLangAt19End),
+            Pattern::CLangAt19At2 => Expr::Shared(SharedRx::CLangAt19At2),
+            Pattern::CLangAt19At2End => Expr::Shared(SharedRx::CLangAt19At2End),
+            Pattern::CLangAt20 => Expr::Shared(SharedRx::CLangAt20),
             Pattern::CLangAt20At2 | Pattern::CppAngleBrackets => {
-                Expr::Shared(crate::objective_c::Rx::CLangAt20At2)
+                Expr::Shared(SharedRx::CLangAt20At2)
             }
             Pattern::CLangAt20At2End
             | Pattern::CppAngleBracketsEnd
-            | Pattern::CppTemplateDefinitionEnd => {
-                Expr::Shared(crate::objective_c::Rx::CLangAt20At2End)
-            }
-            Pattern::CLangAt22 => Expr::Shared(crate::objective_c::Rx::CLangAt22),
-            Pattern::CLangAt23 => Expr::Shared(crate::objective_c::Rx::CLangAt23),
-            Pattern::CLangAt24 => Expr::Shared(crate::objective_c::Rx::CLangAt24),
-            Pattern::CLangAt24At1 => Expr::Shared(crate::objective_c::Rx::CLangAt24At1),
-            Pattern::CLangAt25 => Expr::Shared(crate::objective_c::Rx::CLangAt25),
-            Pattern::CLangAt26 => Expr::Shared(crate::objective_c::Rx::CLangAt26),
-            Pattern::CLangAt27 => Expr::Shared(crate::objective_c::Rx::CLangAt27),
-            Pattern::CLangAt28 => Expr::Shared(crate::objective_c::Rx::CLangAt28),
-            Pattern::CLangAt29 => Expr::Shared(crate::objective_c::Rx::CLangAt29),
-            Pattern::CLangAt30 => Expr::Shared(crate::objective_c::Rx::CLangAt30),
-            Pattern::CLangAt33 => Expr::Shared(crate::objective_c::Rx::CLangAt33),
-            Pattern::CLangAt33End => Expr::Shared(crate::objective_c::Rx::CLangAt33End),
-            Pattern::CProbablyAParameter => {
-                Expr::Shared(crate::objective_c::Rx::CProbablyAParameter)
-            }
-            Pattern::CLangAt35 => Expr::Shared(crate::objective_c::Rx::CLangAt35),
+            | Pattern::CppTemplateDefinitionEnd => Expr::Shared(SharedRx::CLangAt20At2End),
+            Pattern::CLangAt22 => Expr::Shared(SharedRx::CLangAt22),
+            Pattern::CLangAt23 => Expr::Shared(SharedRx::CLangAt23),
+            Pattern::CLangAt24 => Expr::Shared(SharedRx::CLangAt24),
+            Pattern::CLangAt24At1 => Expr::Shared(SharedRx::CLangAt24At1),
+            Pattern::CLangAt25 => Expr::Shared(SharedRx::CLangAt25),
+            Pattern::CLangAt26 => Expr::Shared(SharedRx::CLangAt26),
+            Pattern::CLangAt27 => Expr::Shared(SharedRx::CLangAt27),
+            Pattern::CLangAt28 => Expr::Shared(SharedRx::CLangAt28),
+            Pattern::CLangAt29 => Expr::Shared(SharedRx::CLangAt29),
+            Pattern::CLangAt30 => Expr::Shared(SharedRx::CLangAt30),
+            Pattern::CLangAt33 => Expr::Shared(SharedRx::CLangAt33),
+            Pattern::CLangAt33End => Expr::Shared(SharedRx::CLangAt33End),
+            Pattern::CProbablyAParameter => Expr::Shared(SharedRx::CProbablyAParameter),
+            Pattern::CLangAt35 => Expr::Shared(SharedRx::CLangAt35),
             Pattern::CLangAt35End | Pattern::BracketedContentEnd => {
-                Expr::Shared(crate::objective_c::Rx::CLangAt35End)
+                Expr::Shared(SharedRx::CLangAt35End)
             }
-            Pattern::CLangAt36 => Expr::Shared(crate::objective_c::Rx::CLangAt36),
-            Pattern::CLangAt38 => Expr::Shared(crate::objective_c::Rx::CLangAt38),
-            Pattern::AnonymousPattern7 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern7),
-            Pattern::AnonymousPattern8 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern8),
-            Pattern::AnonymousPattern9 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern9),
-            Pattern::AnonymousPattern10 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern10),
-            Pattern::AnonymousPattern11 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern11),
-            Pattern::AnonymousPattern12 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern12),
-            Pattern::AnonymousPattern13 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern13),
-            Pattern::AnonymousPattern14 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern14),
-            Pattern::AnonymousPattern14At0 => {
-                Expr::Shared(crate::objective_c::Rx::AnonymousPattern14At0)
-            }
-            Pattern::AnonymousPattern15 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern15),
-            Pattern::AnonymousPattern16 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern16),
-            Pattern::AnonymousPattern17 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern17),
-            Pattern::AnonymousPattern18 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern18),
-            Pattern::AnonymousPattern19 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern19),
-            Pattern::AnonymousPattern20 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern20),
-            Pattern::AnonymousPattern21 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern21),
-            Pattern::AnonymousPattern22 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern22),
-            Pattern::AnonymousPattern23 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern23),
-            Pattern::AnonymousPattern24 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern24),
-            Pattern::AnonymousPattern25 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern25),
-            Pattern::AnonymousPattern26 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern26),
-            Pattern::AnonymousPattern27 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern27),
-            Pattern::AnonymousPattern28 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern28),
-            Pattern::AnonymousPattern29 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern29),
-            Pattern::AnonymousPattern30 => Expr::Shared(crate::objective_c::Rx::AnonymousPattern30),
-            Pattern::BracketedContent => Expr::Shared(crate::objective_c::Rx::BracketedContent),
-            Pattern::BracketedContentAt0 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0)
-            }
+            Pattern::CLangAt36 => Expr::Shared(SharedRx::CLangAt36),
+            Pattern::CLangAt38 => Expr::Shared(SharedRx::CLangAt38),
+            Pattern::AnonymousPattern7 => Expr::Shared(SharedRx::AnonymousPattern7),
+            Pattern::AnonymousPattern8 => Expr::Shared(SharedRx::AnonymousPattern8),
+            Pattern::AnonymousPattern9 => Expr::Shared(SharedRx::AnonymousPattern9),
+            Pattern::AnonymousPattern10 => Expr::Shared(SharedRx::AnonymousPattern10),
+            Pattern::AnonymousPattern11 => Expr::Shared(SharedRx::AnonymousPattern11),
+            Pattern::AnonymousPattern12 => Expr::Shared(SharedRx::AnonymousPattern12),
+            Pattern::AnonymousPattern13 => Expr::Shared(SharedRx::AnonymousPattern13),
+            Pattern::AnonymousPattern14 => Expr::Shared(SharedRx::AnonymousPattern14),
+            Pattern::AnonymousPattern14At0 => Expr::Shared(SharedRx::AnonymousPattern14At0),
+            Pattern::AnonymousPattern15 => Expr::Shared(SharedRx::AnonymousPattern15),
+            Pattern::AnonymousPattern16 => Expr::Shared(SharedRx::AnonymousPattern16),
+            Pattern::AnonymousPattern17 => Expr::Shared(SharedRx::AnonymousPattern17),
+            Pattern::AnonymousPattern18 => Expr::Shared(SharedRx::AnonymousPattern18),
+            Pattern::AnonymousPattern19 => Expr::Shared(SharedRx::AnonymousPattern19),
+            Pattern::AnonymousPattern20 => Expr::Shared(SharedRx::AnonymousPattern20),
+            Pattern::AnonymousPattern21 => Expr::Shared(SharedRx::AnonymousPattern21),
+            Pattern::AnonymousPattern22 => Expr::Shared(SharedRx::AnonymousPattern22),
+            Pattern::AnonymousPattern23 => Expr::Shared(SharedRx::AnonymousPattern23),
+            Pattern::AnonymousPattern24 => Expr::Shared(SharedRx::AnonymousPattern24),
+            Pattern::AnonymousPattern25 => Expr::Shared(SharedRx::AnonymousPattern25),
+            Pattern::AnonymousPattern26 => Expr::Shared(SharedRx::AnonymousPattern26),
+            Pattern::AnonymousPattern27 => Expr::Shared(SharedRx::AnonymousPattern27),
+            Pattern::AnonymousPattern28 => Expr::Shared(SharedRx::AnonymousPattern28),
+            Pattern::AnonymousPattern29 => Expr::Shared(SharedRx::AnonymousPattern29),
+            Pattern::AnonymousPattern30 => Expr::Shared(SharedRx::AnonymousPattern30),
+            Pattern::BracketedContent => Expr::Shared(SharedRx::BracketedContent),
+            Pattern::BracketedContentAt0 => Expr::Shared(SharedRx::BracketedContentAt0),
             Pattern::BracketedContentAt0End | Pattern::BracketedContentAt1End => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0End)
+                Expr::Shared(SharedRx::BracketedContentAt0End)
             }
-            Pattern::BracketedContentAt0At0 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At0)
-            }
+            Pattern::BracketedContentAt0At0 => Expr::Shared(SharedRx::BracketedContentAt0At0),
             Pattern::BracketedContentAt0At1 | Pattern::BracketedContentAt1At0 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At1)
+                Expr::Shared(SharedRx::BracketedContentAt0At1)
             }
-            Pattern::BracketedContentAt0At2At0 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At0)
-            }
-            Pattern::BracketedContentAt0At2At1 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At1)
-            }
-            Pattern::BracketedContentAt0At2At2 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At2)
-            }
-            Pattern::BracketedContentAt0At2At3 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At3)
-            }
-            Pattern::BracketedContentAt0At2At4 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At4)
-            }
-            Pattern::BracketedContentAt0At2At5 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At5)
-            }
-            Pattern::BracketedContentAt0At2At6 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt0At2At6)
-            }
-            Pattern::CFunctionsAt0 => Expr::Shared(crate::objective_c::Rx::CFunctionsAt0),
-            Pattern::CFunctionsAt1 => Expr::Shared(crate::objective_c::Rx::CFunctionsAt1),
-            Pattern::BracketedContentAt1 => {
-                Expr::Shared(crate::objective_c::Rx::BracketedContentAt1)
-            }
+            Pattern::BracketedContentAt0At2At0 => Expr::Shared(SharedRx::BracketedContentAt0At2At0),
+            Pattern::BracketedContentAt0At2At1 => Expr::Shared(SharedRx::BracketedContentAt0At2At1),
+            Pattern::BracketedContentAt0At2At2 => Expr::Shared(SharedRx::BracketedContentAt0At2At2),
+            Pattern::BracketedContentAt0At2At3 => Expr::Shared(SharedRx::BracketedContentAt0At2At3),
+            Pattern::BracketedContentAt0At2At4 => Expr::Shared(SharedRx::BracketedContentAt0At2At4),
+            Pattern::BracketedContentAt0At2At5 => Expr::Shared(SharedRx::BracketedContentAt0At2At5),
+            Pattern::BracketedContentAt0At2At6 => Expr::Shared(SharedRx::BracketedContentAt0At2At6),
+            Pattern::CFunctionsAt0 => Expr::Shared(SharedRx::CFunctionsAt0),
+            Pattern::CFunctionsAt1 => Expr::Shared(SharedRx::CFunctionsAt1),
+            Pattern::BracketedContentAt1 => Expr::Shared(SharedRx::BracketedContentAt1),
             Pattern::CppSpecialBlockAt2 => Expr::Own(Rx::CppSpecialBlockAt2),
             Pattern::CppSpecialBlockAt2End => Expr::Own(Rx::CppSpecialBlockAt2End),
             Pattern::CppSpecialBlockAt2Capture7At0 => Expr::Own(Rx::CppSpecialBlockAt2Capture7At0),
@@ -19377,13 +19306,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::OBJECTIVE_CPP | self as u16
+        use crate::tag;
+
+        tag::OBJECTIVE_CPP | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::OBJECTIVE_CPP {
+        use crate::tag;
+
+        if code & 0xff00 != tag::OBJECTIVE_CPP {
             return Rule::Root;
         }
         Rule::ALL
@@ -19402,8 +19335,10 @@ impl rules::Tabled for ObjectiveCpp {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<ObjectiveCpp>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<ObjectiveCpp>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -19414,6 +19349,6 @@ impl rules::Tabled for ObjectiveCpp {
 }
 
 const _: () = assert!(
-    13 <= <super::engine::ObjectiveCpp as crate::rules::Grammar>::GROUPS,
+    13 <= <ObjectiveCpp as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

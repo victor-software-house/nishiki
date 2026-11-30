@@ -1,6 +1,10 @@
 //! What the oracle comparison in `tests/it/stream.rs` cannot see: how often
 //! a document lexes each line, and what streaming allocates.
 
+use std::ops::Range;
+use std::path::Path;
+use std::{fs, str};
+
 use nishiki_alloc_count::count;
 
 use super::{Carry, Counts, Document, LastLine, Stream, Tail, Until};
@@ -168,12 +172,12 @@ fn a_long_line_is_lexed_in_bounded_steps() {
 struct Trace {
     language: Language,
     base: String,
-    edits: Vec<(std::ops::Range<usize>, String)>,
+    edits: Vec<(Range<usize>, String)>,
 }
 
 /// Reads an edit trace (`bench/traces/README.md` has the format).
-fn trace(path: &std::path::Path) -> Trace {
-    let bytes = std::fs::read(path).expect("a readable trace");
+fn trace(path: &Path) -> Trace {
+    let bytes = fs::read(path).expect("a readable trace");
     let mut at = 0;
     let mut line = || {
         let end = at
@@ -181,9 +185,7 @@ fn trace(path: &std::path::Path) -> Trace {
                 .iter()
                 .position(|&b| b == b'\n')
                 .expect("a line");
-        let text = std::str::from_utf8(&bytes[at..end])
-            .expect("UTF-8")
-            .to_owned();
+        let text = str::from_utf8(&bytes[at..end]).expect("UTF-8").to_owned();
         at = end + 1;
         text
     };
@@ -198,7 +200,7 @@ fn trace(path: &std::path::Path) -> Trace {
         }
     };
     let blob = |at: &mut usize, len: usize| {
-        let text = std::str::from_utf8(&bytes[*at..*at + len])
+        let text = str::from_utf8(&bytes[*at..*at + len])
             .expect("UTF-8")
             .to_owned();
         *at += len + 1;
@@ -212,9 +214,7 @@ fn trace(path: &std::path::Path) -> Trace {
                 .iter()
                 .position(|&b| b == b'\n')
                 .expect("a line");
-        let row = std::str::from_utf8(&bytes[at..end])
-            .expect("UTF-8")
-            .to_owned();
+        let row = str::from_utf8(&bytes[at..end]).expect("UTF-8").to_owned();
         at = end + 1;
         let fields: Vec<usize> = row
             .split(' ')
@@ -238,8 +238,8 @@ fn trace(path: &std::path::Path) -> Trace {
 /// (`openspec/research/2026-11-05-streaming.md`, section 3).
 #[test]
 fn an_edit_stops_where_the_states_agree() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("bench/traces/edits");
-    let mut paths: Vec<_> = std::fs::read_dir(&dir)
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("bench/traces/edits");
+    let mut paths: Vec<_> = fs::read_dir(&dir)
         .expect("the edit traces")
         .map(|entry| entry.expect("an entry").path())
         .collect();

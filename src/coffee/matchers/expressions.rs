@@ -1,6 +1,7 @@
 //! Functions, calls, numbers, objects, properties and operators.
 
 use super::{ARGUMENT_STOPS, Coffee, Dialect, Lexer, is_ident_start};
+use crate::bytes;
 use crate::rules::Chars;
 
 /// Whether a bare argument may start with a lone `@`.
@@ -225,7 +226,7 @@ where
     /// Each word must be the whole run of `[$\w]`.
     fn stop_word_at(&self, p: usize) -> bool {
         let end = self.dollar_word_end(p);
-        crate::bytes::contains(ARGUMENT_STOPS, self.text(p, end))
+        bytes::contains(ARGUMENT_STOPS, self.text(p, end))
     }
 
     /// `(?=\s*(?<![$\w])(of|…)(?![$\w]))|(?=\s*([]#)}]|$))` at `p`.

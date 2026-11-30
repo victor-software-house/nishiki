@@ -27,14 +27,17 @@ mod types;
 
 use strings::Literal;
 
+#[cfg(test)]
+use super::engine::CSharp;
 use super::engine::Lexer;
 use super::grammar::{Fn, How, Pattern};
 use crate::rules::Chars;
+#[cfg(test)]
+use crate::rules::Grammar;
 
 /// The capture groups of a probe's answer, by group number.
 #[cfg(test)]
-pub(super) type ProbeGroups =
-    [Option<(usize, usize)>; <super::engine::CSharp as crate::rules::Grammar>::GROUPS];
+pub(super) type ProbeGroups = [Option<(usize, usize)>; <CSharp as Grammar>::GROUPS];
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
@@ -84,8 +87,7 @@ impl Lexer<'_> {
     #[cfg(test)]
     pub(super) fn probe(&mut self, pattern: Pattern, p: usize) -> Option<(usize, ProbeGroups)> {
         let end = self.try_match(pattern, p)?;
-        let mut captures: ProbeGroups =
-            [None; <super::engine::CSharp as crate::rules::Grammar>::GROUPS];
+        let mut captures: ProbeGroups = [None; <CSharp as Grammar>::GROUPS];
         for (group, capture) in captures.iter_mut().enumerate().skip(1) {
             *capture = self.capture_span(group);
         }

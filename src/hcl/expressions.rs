@@ -4,7 +4,7 @@
 use super::lexer::Lexer;
 use super::scope::S;
 use super::state::Rule;
-use crate::classes::word_before;
+use crate::classes::{space_width, word_before};
 
 impl Lexer<'_> {
     /// The grammar's `expressions` at `p`, in its order: literal values,
@@ -134,7 +134,7 @@ impl Lexer<'_> {
 
     /// Where `for` starts after `\s?` at `i`, when `\b` follows it.
     pub(super) fn for_after(&self, i: usize) -> Option<usize> {
-        let space = crate::classes::space_width(self.s, i);
+        let space = space_width(self.s, i);
         if space > 0 && self.word_is(i + space, b"for") {
             return Some(i + space);
         }

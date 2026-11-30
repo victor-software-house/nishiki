@@ -6,7 +6,7 @@
 use super::bytes::{ASCII_NAME_CHAR, ASCII_NAME_START, Bytes};
 use super::lexer::Lexer;
 use crate::classes::is_ascii_space;
-use crate::{classes, space};
+use crate::{bytes, classes, space};
 
 /// `[$_[:alnum:]]`.
 /// Oniguruma's `[[:alnum:]]` is its `[[:alpha:]]` and `\d`.
@@ -64,7 +64,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     pub(crate) fn starts(&self, i: usize, lit: &str) -> bool {
         self.bytes
             .get(i..)
-            .is_some_and(|rest| crate::bytes::starts_with(rest, lit.as_bytes()))
+            .is_some_and(|rest| bytes::starts_with(rest, lit.as_bytes()))
     }
 
     /// Whether the line, with its newline, ends at or before `i`.
@@ -204,7 +204,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             || self
                 .bytes
                 .get(p..e)
-                .is_none_or(|text| !crate::bytes::same(text, word))
+                .is_none_or(|text| !bytes::same(text, word))
         {
             return None;
         }
@@ -239,7 +239,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         if before
             .never
             .iter()
-            .any(|text| crate::bytes::ends_with(head, text.as_bytes()))
+            .any(|text| bytes::ends_with(head, text.as_bytes()))
         {
             return false;
         }
@@ -247,7 +247,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             || before
                 .operators
                 .iter()
-                .any(|text| crate::bytes::ends_with(head, text.as_bytes()))
+                .any(|text| bytes::ends_with(head, text.as_bytes()))
             || before
                 .words
                 .iter()
@@ -258,7 +258,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         let Some(head) = self.bytes.get(..p) else {
             return false;
         };
-        if !crate::bytes::ends_with(head, word.as_bytes()) {
+        if !bytes::ends_with(head, word.as_bytes()) {
             return false;
         }
         let start = p - word.len();

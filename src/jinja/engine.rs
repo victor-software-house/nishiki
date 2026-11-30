@@ -6,7 +6,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Jinja lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Jinja>;
@@ -28,7 +28,7 @@ impl Grammar for Jinja {
 
     const NAME: &'static str = "Jinja";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 12;
     /// The escape `\\` before the line feed, in a string or a regular
     /// expression, takes the line feed.

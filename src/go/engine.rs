@@ -10,7 +10,7 @@ use super::scope::S;
 use crate::rules::{
     self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan,
 };
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Go lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Go>;
@@ -66,7 +66,7 @@ impl Grammar for Go {
 
     const NAME: &'static str = "Go";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 54;
     const CAPTURED_EOL: bool = true;
 

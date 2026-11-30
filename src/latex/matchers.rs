@@ -3,13 +3,15 @@
 //! TeX's matchers answer the expressions of the TeX rules the grammar
 //! includes ([`crate::tex`]).
 
-use memchr::{memchr, memchr2, memchr3, memrchr};
+use std::str;
+
+use memchr::{memchr, memchr2, memchr3, memmem, memrchr};
 
 use super::engine::{self, Lexer};
 use super::grammar::Rx;
 use super::words::{TEXT_SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS};
 use crate::case_fold;
-use crate::classes::{is_alpha, is_number, is_word};
+use crate::classes::{is_alpha, is_number, is_space, is_word};
 use crate::rules::Chars;
 use crate::tex::matchers::listed;
 
@@ -749,7 +751,7 @@ impl Lexer<'_> {
                 self.inline_code(p, name_end, |c| {
                     c.is_ascii_alphabetic()
                         || matches!(c, ']' | '(' | ')' | ',' | ';' | '[' | '{' | '}')
-                        || crate::classes::is_space(c)
+                        || is_space(c)
                 })
             }
             Rx::InlineCodeMacroAt4 => {
@@ -1509,8 +1511,7 @@ impl Lexer<'_> {
         let close = if open == self.lim() {
             text
         } else {
-            memchr::memmem::find(self.text(text, self.lim()), delimiter)
-                .map_or(self.lim(), |k| text + k)
+            memmem::find(self.text(text, self.lim()), delimiter).map_or(self.lim(), |k| text + k)
         };
         let end = if close < self.lim() {
             close + delimiter.len()
@@ -1599,7 +1600,7 @@ impl Lexer<'_> {
         let (c, text) = self.char_at(i)?;
         if i < self.lim() && !excluded(c) {
             let delimiter = self.text(i, text);
-            let k = memchr::memmem::find(self.text(text, self.lim()), delimiter)?;
+            let k = memmem::find(self.text(text, self.lim()), delimiter)?;
             let close = text + k;
             return Some(Body::Delimited {
                 open: i,
@@ -1736,7 +1737,7 @@ fn any_code_env(name: &[u8]) -> bool {
 /// `\p{Alphabetic}+\*?`.
 fn alphabetic_env(name: &[u8]) -> bool {
     let stem = name.strip_suffix(b"*").unwrap_or(name);
-    std::str::from_utf8(stem).is_ok_and(|stem| !stem.is_empty() && stem.chars().all(is_alpha))
+    str::from_utf8(stem).is_ok_and(|stem| !stem.is_empty() && stem.chars().all(is_alpha))
 }
 
 /// The math environments of `AllBalancedEnvAt0`, with an optional `!` or

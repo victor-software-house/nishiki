@@ -2,9 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of the XML lexer's.
-const TAG: u16 = crate::tag::XML;
+const TAG: u16 = tag::XML;
 
 /// A begin/end rule of the grammar.
 /// It can stay open at the end of a line.

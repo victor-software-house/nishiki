@@ -28,6 +28,8 @@ mod tables;
 
 use std::fmt::Debug;
 #[cfg(feature = "_embedding")]
+use std::mem;
+#[cfg(feature = "_embedding")]
 use std::ops::ControlFlow;
 
 #[cfg(any(
@@ -106,11 +108,12 @@ use crate::Language;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, Stopped};
 #[cfg(feature = "_embedding")]
-use crate::language::{Halts, Parts, StopReason, cut_tokens};
+use crate::language::{Halts, Parts, Places, StopReason, cut_tokens};
 use crate::limits::Finished;
 #[cfg(feature = "_embedding")]
 use crate::limits::{Limit, Steps};
 use crate::scope::{Scope, Scopes};
+use crate::scratch;
 #[cfg(feature = "_embedding")]
 use crate::{Stack, Token};
 
@@ -452,7 +455,7 @@ pub(crate) fn lex<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -509,7 +512,7 @@ pub(crate) fn lex_until<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
@@ -732,7 +735,7 @@ pub(crate) trait Embeds: Grammar {
 fn settle_deferred<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     finished: Finished,
 ) -> Finished {
     if !G::DEFERS_NESTED || !has_deferred(scratch(cx.scratch)) {
@@ -761,7 +764,7 @@ fn settle_deferred<G: Embeds>(
 fn lex_deferred<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     steps: &Steps,
 ) {
     let Some(mut deferrals) = scratch(cx.scratch).deferred().and_then(Option::take) else {
@@ -840,7 +843,7 @@ pub(crate) fn lex_embedding<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -870,7 +873,7 @@ pub(crate) fn lex_embedding_until<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     if line.text.len() <= line.start {
@@ -889,7 +892,7 @@ pub(crate) fn lex_embedding_until_resuming<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     if line.text.is_empty() || line.text.len() < line.start {
@@ -912,7 +915,7 @@ fn lex_embedding_through<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     outer: Halts<'_>,
 ) -> (Finished, Option<Stopped>) {
     let text = Text {
@@ -946,7 +949,7 @@ pub(crate) fn lex_on_demand<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
 ) -> Finished {
     if line.text.is_empty() {
         return Finished::unspent(state);
@@ -990,7 +993,7 @@ fn lex_again<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
     state: u32,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     first: usize,
     finished: Finished,
 ) -> Finished {
@@ -1053,7 +1056,7 @@ fn lex_again<G: Embeds>(
 fn hand_over<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     outer: Option<&Halts<'_>>,
     first: Finished,
     mut embedding: Embedding,
@@ -1083,7 +1086,7 @@ fn hand_over<G: Embeds>(
         let own = G::embeds_after_own(rule);
         if own && starts.as_ref().map(|&(code, _)| code) != Some(G::rule_code(rule)) {
             let buffer = starts.take().map_or_else(
-                || std::mem::take(&mut cx.scratch.rule_starts),
+                || mem::take(&mut cx.scratch.rule_starts),
                 |(_, buffer)| buffer,
             );
             let at = (next, embedding.at);
@@ -1092,8 +1095,7 @@ fn hand_over<G: Embeds>(
                 own_starts(cx, line, scratch, &steps, at, buffer),
             ));
         }
-        let listed =
-            crate::language::Places(starts.as_ref().map_or(&[], |(_, buffer)| buffer.as_slice()));
+        let listed = Places(starts.as_ref().map_or(&[], |(_, buffer)| buffer.as_slice()));
         let own_after: &dyn Halt = &listed;
         let after = if own {
             Some(own_after)
@@ -1224,15 +1226,10 @@ fn lex_reading_parent_text<G: Embeds>(
     part: Line<'_>,
     inner: u32,
     (end, after): (&G::End, Option<&dyn Halt>),
-    (embedding, scratch): (
-        &Embedding,
-        fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
-    ),
+    (embedding, scratch): (&Embedding, fn(&mut scratch::Scratch) -> &mut Scratch<G>),
 ) -> Option<(Finished, Option<Stopped>)> {
     let language = embedding.language;
-    let mut parent_text = scratch(cx.scratch)
-        .parent_text()
-        .map_or_default(std::mem::take);
+    let mut parent_text = scratch(cx.scratch).parent_text().map_or_default(mem::take);
     parent_text.clear();
     parent_text.extend_from_slice(cx.arena.string(embedding.parent).as_bytes());
     let end = ParentTextEnd::<G> {
@@ -1260,7 +1257,7 @@ fn lex_reading_parent_text<G: Embeds>(
 fn resume_at<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     (embedding, inner): (u32, u32),
     stopped: Option<Stopped>,
 ) -> ControlFlow<u32, (usize, u32)> {
@@ -1285,7 +1282,7 @@ fn resume_at<G: Grammar>(
 #[cfg(feature = "_embedding")]
 fn resumed_with<G: Grammar>(
     cx: &mut Context<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     embedding: u32,
     inner: u32,
 ) -> u32 {
@@ -1317,7 +1314,7 @@ fn with_inner(cx: &mut Context<'_>, embedding: u32, inner: u32) -> u32 {
 fn pop_host<G: Grammar>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     state: u32,
     at: usize,
 ) -> u32 {
@@ -1343,7 +1340,7 @@ fn pop_host<G: Grammar>(
 fn own_starts<G: Embeds>(
     cx: &mut Context<'_>,
     line: Line<'_>,
-    scratch: fn(&mut crate::scratch::Scratch) -> &mut Scratch<G>,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
     steps: &Steps,
     (state, at): (u32, usize),
     mut starts: Vec<usize>,

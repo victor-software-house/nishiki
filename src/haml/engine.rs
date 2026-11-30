@@ -5,8 +5,9 @@ use super::grammar::{Nested, Pattern, Rule};
 use super::matchers::halts;
 use super::scope::S;
 use crate::arena::Arena;
+use crate::language::Halt;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The HAML lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Haml>;
@@ -31,7 +32,7 @@ impl Grammar for Haml {
 
     const NAME: &'static str = "HAML";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Text.scope();
+    const SOURCE: Scope = S::Text.scope();
     const GROUPS: usize = 4;
 
     fn extra(kept: Vec<u8>) -> Vec<u8> {
@@ -151,7 +152,7 @@ impl End {
 /// The engine calls [`rules::Embeds::end_holds`] instead, with the filter's
 /// indent ([`rules::EndText::ParentBeginText`]).
 /// Asked directly, the end reads an empty indent.
-impl crate::language::Halt for End {
+impl Halt for End {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         (from..=to).find(|&p| self.holds_at(&[], s, p))
     }

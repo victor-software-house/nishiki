@@ -3,13 +3,15 @@
 
 use std::cell::Cell;
 
+use memchr::memmem;
+
 use super::few::Few;
 use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::limits::{MAX_ENDS, MAX_NESTED};
 use super::matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The C++ lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Cpp>;
@@ -62,7 +64,7 @@ impl Lexer<'_> {
             return found;
         }
         let rest = self.s.get(p..).unwrap_or(&[]);
-        let at = memchr::memmem::find(rest, NEEDS[need]);
+        let at = memmem::find(rest, NEEDS[need]);
         self.spend(at.unwrap_or(rest.len()));
         let found = at.map(|q| p + q);
         cell.set((p, self.s.len(), found));
@@ -121,7 +123,7 @@ impl Grammar for Cpp {
 
     const NAME: &'static str = "C++";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 128;
     const CAPTURED_EOL: bool = true;
     const LONGEST_NAMED_DELIMITER: usize = RAW_DELIMITER_MAX;

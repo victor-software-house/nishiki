@@ -42,6 +42,7 @@
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
+use std::thread::LocalKey;
 
 thread_local! {
     /// Allocations this thread has made since it started.
@@ -76,12 +77,12 @@ pub struct Usage {
 }
 
 /// Adds `amount` to a counter of this thread, saturating.
-fn add(counter: &'static std::thread::LocalKey<Cell<usize>>, amount: usize) {
+fn add(counter: &'static LocalKey<Cell<usize>>, amount: usize) {
     let _ = counter.try_with(|cell| cell.set(cell.get().saturating_add(amount)));
 }
 
 /// Reads a counter of this thread; 0 once the thread is being torn down.
-fn get(counter: &'static std::thread::LocalKey<Cell<usize>>) -> usize {
+fn get(counter: &'static LocalKey<Cell<usize>>) -> usize {
     counter.try_with(Cell::get).unwrap_or(0)
 }
 
@@ -193,6 +194,7 @@ unsafe impl GlobalAlloc for CountingAllocator {
 #[cfg(test)]
 mod tests {
     use std::hint::black_box;
+    use std::thread;
 
     use super::{CountingAllocator, Usage, count, measure};
 
@@ -263,7 +265,7 @@ mod tests {
 
     #[test]
     fn a_thread_counts_its_own_allocations() {
-        let usage = std::thread::spawn(|| measure(|| black_box(vec![1_u8; 4])))
+        let usage = thread::spawn(|| measure(|| black_box(vec![1_u8; 4])))
             .join()
             .unwrap();
         assert_eq!(usage.allocations, 1);

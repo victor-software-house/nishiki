@@ -5,6 +5,8 @@
 //! lookarounds and atomic groups the pattern itself has.
 //! Every instruction costs a step from the caller's budget.
 
+use std::str;
+
 use super::ast::{Anchor, Case, is_word, orbit};
 use super::program::{ClassTable, Instruction, Program};
 
@@ -563,7 +565,7 @@ impl Machine<'_> {
             return None;
         }
         let mut at = 0;
-        for c in std::str::from_utf8(word).ok()?.chars() {
+        for c in str::from_utf8(word).ok()?.chars() {
             let (code, width) = decode(window, at)?;
             if !orbit(c).members().contains(&char::from_u32(code)?) {
                 return None;

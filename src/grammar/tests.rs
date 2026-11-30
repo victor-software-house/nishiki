@@ -1,6 +1,6 @@
 use std::sync::{Arc, PoisonError, mpsc};
-use std::thread;
 use std::time::Duration;
+use std::{ptr, thread};
 
 use indoc::indoc;
 
@@ -90,7 +90,7 @@ fn loading_one_grammar_twice_gives_one_handle() {
     let copy = DEMO.to_owned();
     let second = Grammar::from_json(&copy).unwrap();
     assert_eq!(first, second);
-    assert!(std::ptr::eq(first.0, second.0));
+    assert!(ptr::eq(first.0, second.0));
     assert_eq!(first.scope(), "source.demo");
 }
 
@@ -135,7 +135,7 @@ fn one_set_links_once() {
     let set: Grammars = [grammar].into_iter().collect();
     let first = Highlighter::for_grammar(grammar, &set).unwrap();
     let second = Highlighter::for_grammar(grammar, &set.clone()).unwrap();
-    assert!(std::ptr::eq(first.lexer().table, second.lexer().table));
+    assert!(ptr::eq(first.lexer().table, second.lexer().table));
     assert_eq!(first.grammar(), grammar);
 }
 
@@ -188,7 +188,7 @@ fn two_grammars_that_include_each_other_link_in_either_order() {
     ] {
         let mut first = Highlighter::for_grammar(root, &in_order).unwrap();
         let mut second = Highlighter::for_grammar(root, &reversed).unwrap();
-        assert!(!std::ptr::eq(first.lexer().table, second.lexer().table));
+        assert!(!ptr::eq(first.lexer().table, second.lexer().table));
         let lexed = tokens(&mut first, line);
         assert_eq!(lexed, tokens(&mut second, line), "{line}");
         for word in ["outer", "inner"] {
@@ -218,7 +218,7 @@ fn links_of_one_set_on_many_threads_end_with_one_table() {
             .collect();
         links.into_iter().map(|link| link.join().unwrap()).collect()
     });
-    assert!(tables.iter().all(|&table| std::ptr::eq(table, tables[0])));
+    assert!(tables.iter().all(|&table| ptr::eq(table, tables[0])));
 }
 
 /// A link in progress for one key, made by containing that key's lock, must
@@ -672,16 +672,19 @@ fn a_count_larger_than_the_bytes_fails_before_it_allocates() {
 #[cfg(feature = "format")]
 #[test]
 fn every_engine_grammar_writes_rust_that_parses() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/grammars");
+    use std::fs;
+    use std::path::Path;
+
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/grammars");
     let mut grammars = 0;
-    for entry in std::fs::read_dir(dir).unwrap() {
+    for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_none_or(|extension| extension != "json")
             || path.file_name().is_some_and(|name| name == "tables.json")
         {
             continue;
         }
-        let grammar = Grammar::from_json(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let grammar = Grammar::from_json(&fs::read_to_string(&path).unwrap()).unwrap();
         let file = super::tokens::static_file(grammar);
         assert!(syn::parse2::<syn::File>(file).is_ok(), "{}", path.display());
         grammars += 1;

@@ -2,6 +2,7 @@
 //! heredocs and nowdocs.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::php_family::matchers::is_name;
 use crate::rules::Chars;
 
@@ -13,7 +14,7 @@ impl Lexer<'_> {
         if self.at(p) != b'#' || p >= self.lim() {
             return None;
         }
-        if p != 0 && !self.char_before(p).is_some_and(crate::classes::is_space) {
+        if p != 0 && !self.char_before(p).is_some_and(classes::is_space) {
             return None;
         }
         let space = self.space_at(p + 1);

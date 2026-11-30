@@ -112,6 +112,7 @@ impl Lexer<'_> {
 
     /// `(?<=^|[\&;\s])(select)\s+((?:[^\\\s]|\\.)+)(?=[\&;\s]|$)`
     pub(in crate::shell) fn match_loop_select(&mut self, p: usize) -> Option<usize> {
+        use std::mem;
         if !self.after_separator(p) || !self.starts(p, b"select") {
             return None;
         }
@@ -119,7 +120,7 @@ impl Lexer<'_> {
         if w == p + 6 {
             return None;
         }
-        let mut ends = std::mem::take(&mut self.ends);
+        let mut ends = mem::take(&mut self.ends);
         ends.clear();
         let mut e = w;
         while e < self.lim {

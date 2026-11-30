@@ -9,7 +9,7 @@ use super::state::Rule;
 use crate::arena::{Arena, Frame};
 use crate::classes::{self, is_ascii_space, is_ascii_word};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Stack, Token};
+use crate::{Stack, Token, space, utf8};
 
 /// Lexes one line.
 /// `pos` is the end of the last token, and `s` is scanned ahead of it.
@@ -115,8 +115,8 @@ impl<'a> Lexer<'a> {
         while i < self.s.len() {
             if is_ascii_space(self.s[i]) {
                 i += 1;
-            } else if self.s[i] >= 0xc2 && crate::space::len(&self.s[i..]) > 0 {
-                i += crate::space::len(&self.s[i..]);
+            } else if self.s[i] >= 0xc2 && space::len(&self.s[i..]) > 0 {
+                i += space::len(&self.s[i..]);
             } else {
                 break;
             }
@@ -306,7 +306,7 @@ impl<'a> Lexer<'a> {
 
     fn in_code(&mut self, p: usize) -> usize {
         let b = self.s[p];
-        if is_ascii_space(b) || (b >= 0xc2 && crate::space::len(&self.s[p..]) > 0) {
+        if is_ascii_space(b) || (b >= 0xc2 && space::len(&self.s[p..]) > 0) {
             return self.whitespace(p);
         }
         if let Some(end) = self.end_of_context(p, b) {
@@ -329,7 +329,7 @@ impl<'a> Lexer<'a> {
                 return end;
             }
         }
-        p + crate::utf8::char_len(b)
+        p + utf8::char_len(b)
     }
 
     /// Skips blanks.

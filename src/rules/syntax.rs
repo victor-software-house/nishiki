@@ -1,6 +1,7 @@
 //! A grammar a caller brings to the rule engine, as a [`Syntax`].
 
 use std::marker::PhantomData;
+use std::{any, fmt};
 
 use crate::arena::Arena;
 use crate::highlighter::{Highlighter, Sealed, Syntax, lex_line};
@@ -38,10 +39,10 @@ impl<G> Clone for RuleSyntax<G> {
 
 impl<G> Copy for RuleSyntax<G> {}
 
-impl<G> std::fmt::Debug for RuleSyntax<G> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<G> fmt::Debug for RuleSyntax<G> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_tuple("RuleSyntax")
-            .field(&std::any::type_name::<G>())
+            .field(&any::type_name::<G>())
             .finish()
     }
 }

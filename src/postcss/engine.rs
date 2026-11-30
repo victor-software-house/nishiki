@@ -5,7 +5,7 @@ use std::convert::Infallible;
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The PostCSS lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, PostCss>;
@@ -27,7 +27,7 @@ impl Grammar for PostCss {
 
     const NAME: &'static str = "PostCSS";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 1;
     /// The operator `\s-(?=\$)` and the property list's end `(?=\s\()` take
     /// one blank and then require a character that is not a blank

@@ -6,7 +6,7 @@ use super::grammar::{Pattern, Rule};
 use super::matchers::Skips;
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Protobuf lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Proto>;
@@ -28,7 +28,7 @@ impl Grammar for Proto {
 
     const NAME: &'static str = "Protobuf";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 9;
 
     fn scope(scope: S) -> ScopeName {

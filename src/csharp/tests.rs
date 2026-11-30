@@ -65,14 +65,18 @@ mod probe {
 #[test]
 #[ignore = "a tool: it reads the C# oracle fixtures"]
 fn oracle_diff() {
+    use std::cmp::Reverse;
     use std::collections::BTreeMap;
+    use std::path::Path;
+    use std::{env, fs};
 
     use crate::{Highlighter, Language, State};
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/oracle/csharp");
-    let only = std::env::var("CSHARP_ONLY").ok();
+
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/oracle/csharp");
+    let only = env::var("CSHARP_ONLY").ok();
     let mut groups: BTreeMap<(String, String), (usize, String)> = BTreeMap::new();
     let mut total = (0, 0);
-    let mut paths: Vec<_> = std::fs::read_dir(dir)
+    let mut paths: Vec<_> = fs::read_dir(dir)
         .expect("dir")
         .map(|e| e.expect("entry").path())
         .filter(|p| p.extension().is_some_and(|e| e == "txt"))
@@ -87,7 +91,7 @@ fn oracle_diff() {
         if only.as_ref().is_some_and(|o| !name.contains(o.as_str())) {
             continue;
         }
-        let content = std::fs::read_to_string(&path).expect("fixture");
+        let content = fs::read_to_string(&path).expect("fixture");
         let mut lines: Vec<(String, Vec<String>)> = Vec::new();
         let mut start = 0;
         for record in content.lines() {
@@ -139,7 +143,7 @@ fn oracle_diff() {
         }
     }
     let mut sorted: Vec<_> = groups.into_iter().collect();
-    sorted.sort_by_key(|a| std::cmp::Reverse(a.1.0));
+    sorted.sort_by_key(|a| Reverse(a.1.0));
     eprintln!("{} of {} differ", total.1, total.0);
     for ((want, got), (count, example)) in sorted.into_iter().take(40) {
         eprintln!("{count:5} want [{want}] got [{got}]\n        e.g. {example}");

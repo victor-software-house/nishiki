@@ -66,7 +66,7 @@ pub(crate) use searches::Scratch;
 use state::Rule;
 
 use crate::arena::{Arena, ROOT};
-use crate::language::{Halt, Stopped};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 
 /// Which of the grammars to follow: TypeScript, or one of the three that
@@ -117,6 +117,10 @@ impl Dialect {
     /// Evaluated at compile time for each `D` that [`line`] instantiates.
     /// So the arm of a dialect whose feature is off is never reached, and
     /// reaching it fails the build.
+    #[expect(
+        clippy::panic,
+        reason = "compile-time const guard for an enabled dialect"
+    )]
     pub(crate) const fn of(index: u8) -> Dialect {
         match index & !(Self::BARE | Self::SVELTE) {
             #[cfg(feature = "lang-typescript")]
@@ -320,7 +324,7 @@ pub(crate) fn start_generic_attribute(arena: &mut Arena, base: u32) -> u32 {
 /// The end rules that test for a blank line (`^\s*$`) never run on an empty
 /// one.
 fn line(
-    cx: &mut crate::language::Context<'_>,
+    cx: &mut Context<'_>,
     dialect: Dialect,
     line: &str,
     from: usize,
@@ -359,9 +363,9 @@ fn line(
     )
 ))]
 pub(crate) fn lex_until_svelte(
-    cx: &mut crate::language::Context<'_>,
+    cx: &mut Context<'_>,
     dialect: Dialect,
-    line: crate::language::Line<'_>,
+    line: Line<'_>,
     state: u32,
     end: &dyn Halt,
     after: Option<&dyn Halt>,
@@ -388,7 +392,7 @@ pub(crate) fn lex_until_svelte(
 }
 
 fn run<const D: u8>(
-    cx: &mut crate::language::Context<'_>,
+    cx: &mut Context<'_>,
     line: &str,
     from: usize,
     state: u32,
@@ -415,12 +419,7 @@ mod tests;
 /// ([`Language::lex`](crate::Language)).
 /// Token ends count from the start of the whole line.
 #[inline]
-pub(crate) fn lex(
-    cx: &mut crate::language::Context<'_>,
-    dialect: Dialect,
-    line: crate::language::Line<'_>,
-    state: u32,
-) -> Finished {
+pub(crate) fn lex(cx: &mut Context<'_>, dialect: Dialect, line: Line<'_>, state: u32) -> Finished {
     self::line(cx, dialect, line.text, line.start, state, None).0
 }
 
@@ -433,11 +432,7 @@ pub(crate) fn lex(
 /// Only the event handlers of HTML and Astro need it, so only `JavaScript`
 /// has the lexer that reads no line feed.
 #[cfg(any(feature = "lang-html", feature = "lang-astro"))]
-pub(crate) fn lex_capture(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
-    state: u32,
-) -> Finished {
+pub(crate) fn lex_capture(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     if line.text.len() <= line.start {
         return Finished::unspent(state);
     }
@@ -451,11 +446,7 @@ pub(crate) fn lex_capture(
 /// It starts afresh on `base`, the group's stack, and returns the state after
 /// it.
 #[cfg(feature = "lang-svelte")]
-pub(crate) fn lex_capture_svelte(
-    cx: &mut crate::language::Context<'_>,
-    line: crate::language::Line<'_>,
-    base: u32,
-) -> Finished {
+pub(crate) fn lex_capture_svelte(cx: &mut Context<'_>, line: Line<'_>, base: u32) -> Finished {
     let state = start_embedded(cx.arena, base);
     run::<{ Dialect::TYPESCRIPT | Dialect::BARE | Dialect::SVELTE }>(
         cx, line.text, line.start, state, None,
@@ -480,9 +471,9 @@ pub(crate) fn lex_capture_svelte(
 /// When the line ran to its end, it resumes on the next line with the
 /// returned state.
 pub(crate) fn lex_until(
-    cx: &mut crate::language::Context<'_>,
+    cx: &mut Context<'_>,
     dialect: Dialect,
-    line: crate::language::Line<'_>,
+    line: Line<'_>,
     state: u32,
     end: &dyn Halt,
     after: Option<&dyn Halt>,

@@ -46,6 +46,7 @@ fn lex_with(h: &mut Highlighter, text: &str) -> (Vec<Row>, Vec<State>) {
 }
 
 /// The full scope stack of the first token whose text is `token`.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn stack_of(text: &str, token: &str) -> Vec<String> {
     let (lines, _) = lex(text);
     lines
@@ -461,6 +462,7 @@ fn gated_rules_match_only_inside_their_start_sets() {
 }
 
 /// The full scope stack of the first token that reads `token`, in `language`.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn stack_in(language: Language, text: &str, token: &str) -> Vec<String> {
     let (lines, _) = lex_with(&mut Highlighter::new(language), text);
     lines
@@ -632,6 +634,10 @@ fn until(
 /// It returns, per line, where it halted and each token's text and full scope
 /// stack.
 /// The lines after a halt are not lexed.
+#[expect(
+    clippy::panic,
+    reason = "test helper fails if arena scope table overflows"
+)]
 fn until_in(
     dialect: super::Dialect,
     base: &[&str],
@@ -700,6 +706,7 @@ fn after_brace(bytes: &[u8], p: usize) -> bool {
 }
 
 /// The innermost scope of `token` in `row`.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn leaf_of(row: &Row, token: &str) -> String {
     row.iter()
         .find(|(text, _)| text == token)
@@ -772,6 +779,7 @@ fn script(lines: &[&str]) -> Vec<(Option<usize>, Row)> {
 
 /// The scopes of `token` in a row of [`script`], below the HTML and
 /// `source.js` scopes that every token of a script has.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn script_scopes<'a>(row: &'a Row, token: &str) -> &'a [String] {
     let (_, scopes) = row
         .iter()

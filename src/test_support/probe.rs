@@ -98,11 +98,13 @@ pub(crate) fn answer_cases<P: Copy + Debug>(
     patterns: &[P],
     mut answer: impl FnMut(&mut Arena, P, &Case<'_>) -> Answer,
 ) {
+    use std::{env, fs};
+
     use serde_json::{Value, json};
 
-    let input = std::env::var("PROBE_IN").expect("PROBE_IN");
-    let output = std::env::var("PROBE_OUT").expect("PROBE_OUT");
-    let cases = std::fs::read_to_string(input).expect("cases");
+    let input = env::var("PROBE_IN").expect("PROBE_IN");
+    let output = env::var("PROBE_OUT").expect("PROBE_OUT");
+    let cases = fs::read_to_string(input).expect("cases");
     let mut arena = Arena::new(None);
     let mut out = String::new();
     for line in cases.lines() {
@@ -136,5 +138,5 @@ pub(crate) fn answer_cases<P: Copy + Debug>(
         out.push_str(&value.to_string());
         out.push('\n');
     }
-    std::fs::write(output, out).expect("write");
+    fs::write(output, out).expect("write");
 }
