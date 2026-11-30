@@ -1,26 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-007
+active: NSK-008
 queue:
-  - id: NSK-007
-    title: Restore absolute_paths deny, strict lints, and rc release lane
-    scope: lints
-    outcome: All clippy and rustdoc lints are denied and verctl runs on prerelease rc.
-    blocked_by: []
-    acceptance:
-      - clippy::absolute_paths and clippy::panic are denied across the workspace.
-      - verctl sets prerelease rc and Renovate updates pass cargo deny.
-    links:
-      - https://github.com/victor-software-house/nishiki/issues/86
-      - https://github.com/victor-software-house/nishiki/issues/89
-
   - id: NSK-008
     title: Restructure into virtual Cargo workspace and split large files
     scope: workspace
     outcome: nishiki builds as a ctl-core-style virtual workspace with clean crate edges.
-    blocked_by:
-      - NSK-007
+    blocked_by: []
     acceptance:
       - Core files sit under 800 lines and crate boundaries pass check:tree.
       - All crates carry AGENTS.md, README.md, and passing docs across feature sets.
@@ -195,6 +182,18 @@ queue:
       - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
     plan: openspec/changes/workspace-restructure/proposal.md
 archive:
+  - id: NSK-007
+    title: Restore absolute_paths deny, strict lints, and rc release lane
+    scope: lints
+    outcome: All clippy and rustdoc lints are denied and verctl runs on prerelease rc.
+    links:
+      - https://github.com/victor-software-house/nishiki/issues/86
+      - https://github.com/victor-software-house/nishiki/issues/89
+    completed: 2026-11-30T23:07:23
+    evidence:
+      - Denied absolute_paths and panic in #95; enabled verctl prerelease rc.
+    disposition: completed
+
   - id: NSK-006
     title: Update Copier template to v0.0.154 and clear hakkiri alerts
     scope: template
