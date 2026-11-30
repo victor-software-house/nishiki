@@ -2,7 +2,7 @@
 //! language.
 
 #[cfg(feature = "_halting-embedding")]
-use super::super::Stop;
+use super::super::embed::Stop;
 use super::super::{CarriedState, Embedding, Grammar};
 use super::Lexer;
 use crate::arena::Arena;

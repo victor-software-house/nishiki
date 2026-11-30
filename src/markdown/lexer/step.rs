@@ -1,0 +1,239 @@
+//! The per-line loop, `while` checks, match dispatch, and capture groups.
+
+use super::super::block;
+use super::super::captures::{Captures, NESTING};
+#[cfg(feature = "lang-html-derivative")]
+use super::super::html;
+use super::super::rules::{self, Capture, List, Pattern};
+use super::super::state::Container;
+use super::super::text::Cx;
+use super::embed::embeds;
+#[cfg(feature = "lang-vue")]
+use super::vue::vue_body_line;
+use super::{Frame, Hit, Lexer, Rule};
+#[cfg(feature = "lang-vue")]
+use crate::Language;
+use crate::limits::Limit;
+
+impl Lexer<'_> {
+    /// Runs the `while` rule of each open container, outermost first. The
+    /// first that fails closes its container and everything inside it. Only
+    /// a quote's rule has capture groups.
+    pub(super) fn check_whiles(&mut self, captures: &mut Captures) {
+        let mut index = 0;
+        while index < self.frames.len() {
+            let Rule::Open(container) = self.frames[index].rule else {
+                break;
+            };
+            captures.clear();
+            let cx = cx!(self);
+            let pos = self.pos;
+            let end = match container {
+                Container::Quote => block::quote_while(&cx, pos, captures),
+                Container::ListBullet | Container::ListOrdered => block::list_while(&cx, pos),
+                Container::FrontMatterBody => {
+                    let dashes = index
+                        .checked_sub(1)
+                        .and_then(|outer| self.frames.get(outer))
+                        .map_or(3, |outer| usize::try_from(outer.carried).unwrap_or(3));
+                    let mut captures = Captures::new();
+                    block::front_matter_close(&cx, pos, dashes, &mut captures)
+                        .is_none()
+                        .then_some(pos)
+                }
+                #[cfg(feature = "lang-vue")]
+                Container::Body(Language::Vue) => {
+                    if vue_body_line(
+                        &cx,
+                        self.arena,
+                        &mut self.frames,
+                        &mut self.anchor,
+                        index,
+                        pos,
+                    ) {
+                        index += 1;
+                        continue;
+                    }
+                    None
+                }
+                Container::Body(_) => {
+                    (cx.at_start(pos) && !block::is_fence_line(&cx, pos)).then_some(pos)
+                }
+                #[cfg(feature = "lang-html")]
+                Container::BodyPhp => {
+                    (cx.at_start(pos) && !block::is_fence_line(&cx, pos)).then_some(pos)
+                }
+                Container::RawBlock => block::raw_block(&cx, pos),
+                Container::Table => block::table_while(&cx, pos).then_some(pos),
+                Container::Paragraph => block::paragraph_while(&cx, pos),
+                #[cfg(feature = "lang-html-derivative")]
+                Container::HtmlRawBody => html::raw_while(&cx, pos),
+                #[cfg(feature = "lang-html-derivative")]
+                Container::HtmlBlock => html::block_while(&cx, pos),
+                #[cfg(not(feature = "lang-html-derivative"))]
+                Container::HtmlRawBody | Container::HtmlBlock => None,
+                #[cfg(feature = "lang-html")]
+                Container::FencePhp => {
+                    index += 1;
+                    continue;
+                }
+                Container::Base
+                | Container::Fence(_)
+                | Container::FencePlain
+                | Container::FrontMatter
+                | Container::Comment
+                | Container::BoldStar
+                | Container::BoldUnder
+                | Container::ItalicStar
+                | Container::ItalicUnder
+                | Container::HtmlRaw
+                | Container::HtmlInline
+                | Container::HtmlWrap => {
+                    index += 1;
+                    continue;
+                }
+            };
+            let Some(end) = end else {
+                self.frames.truncate(index);
+                break;
+            };
+            let node = self.frames[index].content;
+            self.emit(pos, node);
+            self.captures(node, end, captures, |group| {
+                rules::capture(Pattern::Quote, group)
+            });
+            self.emit(end, node);
+            self.pos = self.pos.max(end);
+            self.anchor = Some(end);
+            index += 1;
+        }
+    }
+
+    /// Takes the next match from the cursor. False when nothing matches, or
+    /// the line has spent its work.
+    pub(super) fn step(&mut self, captures: &mut Captures) -> bool {
+        if self.facts.steps.step() {
+            self.report.record(Limit::Work);
+            return false;
+        }
+        let from = (self.pos, self.frames.len());
+        if self.frames.last().is_some_and(|frame| embeds(frame.rule)) && self.embedded() {
+            return false;
+        }
+        let Some(hit) = self.find(captures) else {
+            return false;
+        };
+        self.apply(&hit, captures);
+        debug_assert!(
+            (self.pos, self.frames.len()) != from,
+            "the Markdown lexer made no progress at byte {}",
+            from.0
+        );
+        true
+    }
+
+    /// Applies a match: closes, opens or scopes.
+    /// `captures` contains the match's capture groups.
+    /// The rules that a group hands text to fill groups of their own, in
+    /// [`Lexer::subrun`], so `captures` stays as the match left it.
+    pub(super) fn apply(&mut self, hit: &Hit, captures: &Captures) {
+        match hit.rule {
+            None => self.close(hit, captures),
+            Some(rule) => match self.opens(rule, hit.start) {
+                Some(container) => self.open(container, rule, hit, captures),
+                None => self.scope_match(rule, hit, captures),
+            },
+        }
+    }
+
+    fn scope_match(&mut self, rule: Pattern, hit: &Hit, captures: &Captures) {
+        let parent = self.content();
+        self.emit(hit.start, parent);
+        let node = match rules::match_name(rule) {
+            Some(scope) => self.child(parent, scope),
+            None => parent,
+        };
+        self.captures(node, hit.end, captures, |group| rules::capture(rule, group));
+        self.emit(hit.end, node);
+        self.pos = self.pos.max(hit.end);
+    }
+
+    /// Gives each capture group of a match its scope, or its rules, in group
+    /// order. A group that lies inside an earlier one is scoped inside it. A
+    /// group that is empty, or starts after the match, does nothing.
+    pub(super) fn captures(
+        &mut self,
+        base: u32,
+        match_end: usize,
+        captures: &Captures,
+        capture: impl Fn(usize) -> Capture,
+    ) {
+        let mut open = [(0_u32, 0_usize); NESTING];
+        let mut depth = 0;
+        for (group, (start, end)) in captures.iter() {
+            let capture = capture(group);
+            if capture.is_none() || start == end {
+                continue;
+            }
+            if start > match_end {
+                break;
+            }
+            while depth > 0 && open[depth - 1].1 <= start {
+                self.emit(open[depth - 1].1, open[depth - 1].0);
+                depth -= 1;
+            }
+            let outer = if depth > 0 { open[depth - 1].0 } else { base };
+            self.emit(start, outer);
+            if let Some(list) = capture.list {
+                let node = match capture.scope {
+                    Some(scope) => self.child(base, scope),
+                    None => base,
+                };
+                self.subrun(list, start, end, node);
+            } else if let Some(scope) = capture.scope {
+                debug_assert!(depth < NESTING, "group {group} nests past {NESTING}");
+                if depth < NESTING {
+                    let node = self.child(outer, scope);
+                    open[depth] = (node, end);
+                    depth += 1;
+                }
+            }
+        }
+        while depth > 0 {
+            self.emit(open[depth - 1].1, open[depth - 1].0);
+            depth -= 1;
+        }
+    }
+
+    /// Lexes the text from `start` to `end` with `list`'s rules alone, as a
+    /// capture group that has rules of its own is. The line looks as if it
+    /// ended at `end`, and every container the text opens ends with it.
+    /// Its rules fill a table of groups of their own, so the match that
+    /// called it keeps its groups.
+    fn subrun(&mut self, list: List, start: usize, end: usize, node: u32) {
+        if self.at_depth_limit() {
+            self.report.record(Limit::Depth);
+            self.emit(end, node);
+            return;
+        }
+        let saved = (self.limit, self.pos, self.anchor);
+        self.frames.push(Frame {
+            rule: Rule::Capture(list),
+            name: node,
+            content: node,
+            saved_anchor: None,
+            carried: 0,
+            state: None,
+        });
+        let floor = self.frames.len();
+        self.limit = end;
+        self.pos = start;
+        self.anchor = None;
+        let mut captures = Captures::new();
+        while self.step(&mut captures) {}
+        let top = self.content();
+        self.emit(end, top);
+        self.frames.truncate(floor - 1);
+        (self.limit, self.pos, self.anchor) = saved;
+    }
+}
