@@ -16,9 +16,14 @@ permissions:
   pull-requests: read
 
 concurrency:
+  # Every merge queue entry shares one group, so a newer entry's run cancels the
+  # runs of the entries ahead of it under HEADGREEN.
+  # A draft run gets a group of its own, so it never cancels the ready run.
   group: >-
-    identity-${{ github.event_name }}-${{
-    github.event.pull_request.number || github.ref_name }}
+    identity-${{ github.event_name == 'merge_group' && format('queue-{0}',
+    github.event.merge_group.base_ref) || format('{0}-{1}{2}', github.event_name,
+    github.event.pull_request.number || github.ref_name, github.event.pull_request.draft && '-draft'
+    || '') }}
   cancel-in-progress: true
 
 env:
