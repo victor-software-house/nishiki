@@ -27,7 +27,7 @@ use crate::scope::{Keyed, Scope, Scopes, scopes};
 ///   lexes again ([`Grammar::defers_nested`]).
 ///
 /// The end halt of the rules that embed records the begin text of the
-/// embedding rule's parent ([`crate::rules::EndText::ParentBeginText`]).
+/// embedding rule's parent ([`crate::rules::embed::EndText::ParentBeginText`]).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Named;
 

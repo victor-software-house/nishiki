@@ -34,15 +34,22 @@ use crate::limits::Finished;
     feature = "lang-rust"
 ))]
 use crate::limits::{Limits, LineReport};
-#[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
-use crate::rules::Text;
-use crate::rules::{Embedding, Embeds, EndText, FnHalt, ParentTextEnd};
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
     feature = "lang-rust"
 ))]
-use crate::rules::{Grammar, lex_embedding};
+use crate::rules::Grammar;
+#[cfg(any(feature = "lang-javascript", feature = "lang-rust"))]
+use crate::rules::Text;
+use crate::rules::embed::EndText;
+#[cfg(any(
+    feature = "lang-javascript",
+    feature = "lang-html",
+    feature = "lang-rust"
+))]
+use crate::rules::embed::lex_embedding;
+use crate::rules::{Embedding, Embeds, FnHalt, ParentTextEnd};
 #[cfg(any(
     feature = "lang-javascript",
     feature = "lang-html",
@@ -171,7 +178,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     assert!(ptr::fn_addr_eq(start, expected));
 }
 
-/// [`Named`]'s buffers for [`crate::rules::lex_embedding`], in the crate
+/// [`Named`]'s buffers for [`crate::rules::embed::lex_embedding`], in the crate
 /// scratch's slot for a test grammar.
 /// The groups a run defers stay there until the engine lexes them.
 #[cfg(any(
