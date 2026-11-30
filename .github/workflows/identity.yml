@@ -11,9 +11,7 @@ on:
     types: [opened, edited, synchronize, reopened, ready_for_review]
   merge_group:
 
-permissions:
-  contents: read
-  pull-requests: read
+permissions: {}
 
 concurrency:
   # Every merge queue entry shares one group, so a newer entry's run cancels the
@@ -33,6 +31,10 @@ jobs:
   identity:
     name: Identity
     if: ${{ !github.event.pull_request.draft }}
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: read
     runs-on: ubuntu-26.04
     timeout-minutes: 12
     steps:
@@ -45,8 +47,10 @@ jobs:
           fetch-depth: 0
       - name: Install locked toolchain
         timeout-minutes: 5
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: victor-software-house/actions/mise@709f38b9fd8a10a921917308bb8abe921182ce26 # main, 2026-11-26
         with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.15
       - name: Restore the build cache
         continue-on-error: true

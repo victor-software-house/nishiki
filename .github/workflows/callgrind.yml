@@ -17,8 +17,7 @@ on:
   pull_request:
     types: [opened, labeled, synchronize, reopened, ready_for_review]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   # A draft run gets a group of its own, so it never cancels the ready run.
@@ -36,6 +35,9 @@ jobs:
     if: >-
       ${{ !github.event.pull_request.draft
       && contains(github.event.pull_request.labels.*.name, 'bench') }}
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -48,8 +50,10 @@ jobs:
           fetch-depth: 0
       - name: Install locked toolchain
         timeout-minutes: 5
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: victor-software-house/actions/mise@709f38b9fd8a10a921917308bb8abe921182ce26 # main, 2026-11-26
         with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.15
       - name: Restore the build cache
         continue-on-error: true
@@ -75,6 +79,9 @@ jobs:
     if: >-
       ${{ !github.event.pull_request.draft
       && contains(github.event.pull_request.labels.*.name, 'bench') }}
+    permissions:
+      contents: read
+      id-token: write
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -85,8 +92,10 @@ jobs:
           persist-credentials: false
       - name: Install locked toolchain
         timeout-minutes: 5
-        uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
+        uses: victor-software-house/actions/mise@709f38b9fd8a10a921917308bb8abe921182ce26 # main, 2026-11-26
         with:
+          mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
+          mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.15
       - name: Restore the build cache
         continue-on-error: true
