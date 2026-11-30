@@ -46,8 +46,11 @@
 //! expanded, so a `$self` in it adds nothing.
 //! [`RuleTables::reentry`] sets whether that holds within one rule's list
 //! or in the whole walk.
+//!
 //! An include of a repository key the grammar lacks adds nothing, as
 //! vscode-textmate skips it.
+//! A key resolves first in the own repositories of the rule objects around
+//! the include, innermost first, then in the grammar's.
 //!
 //! Two patterns or rules with different contents never share an id.
 //! The scripts let the later one replace the earlier one.
@@ -66,7 +69,9 @@ use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
     MergedWords, Pattern, Reentry, Rule, RuleTables, SplitIds, Tables,
 };
-use crate::textmate::compile::{RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule};
+use crate::textmate::compile::{
+    Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+};
 
 /// The tables of `grammar`, read as `language` says.
 ///
@@ -95,6 +100,8 @@ pub fn flatten(
         expanding_top_level: false,
         opened: Vec::new(),
         named_captures: HashSet::new(),
+        nested_ids: HashMap::new(),
+        repositories: Vec::new(),
     };
     walk.expanding_top_level = language.reentry == Reentry::WithinRule;
     let first = walk.list(&grammar.patterns, "Root")?;
@@ -104,13 +111,15 @@ pub fn flatten(
     let root = match language.reentry {
         Reentry::WithinRule => first,
         Reentry::WithinWalk => {
-            for (index, list_grammar, list, id) in std::mem::take(&mut walk.opened) {
+            for opened in std::mem::take(&mut walk.opened) {
                 walk.expanding.clear();
                 walk.expanding_top_level = false;
-                walk.grammar = list_grammar;
-                let patterns = walk.list(list, &id);
+                walk.grammar = opened.grammar;
+                walk.repositories = opened.repositories;
+                let patterns = walk.list(opened.list, &opened.id);
                 walk.grammar = grammar;
-                walk.tables.rules[index].patterns = patterns?;
+                walk.repositories.clear();
+                walk.tables.rules[opened.rule].patterns = patterns?;
             }
             walk.expanding.clear();
             walk.expanding_top_level = true;
@@ -146,26 +155,55 @@ struct Walk<'a> {
     tables: Tables,
     /// Each pattern's index in the tables, by id.
     patterns: HashMap<String, usize>,
-    /// Each capture list's rule id, by the list's text.
-    capture_lists: HashMap<String, String>,
-    /// Each pattern's index in the tables by its rule object's text, under
-    /// [`Identity::Content`].
+    /// Each capture list's rule id, by active repositories and the list's text.
+    capture_lists: HashMap<(Vec<usize>, String), String>,
+    /// Each pattern's index in the tables by active repositories and its rule
+    /// object's text, under [`Identity::Content`].
     /// A dropped rule's begin maps to `None`.
-    contents: HashMap<String, Option<usize>>,
-    /// The ids of the lists being expanded, in the scope
+    contents: HashMap<(Vec<usize>, String), Option<usize>>,
+    /// The lists being expanded, by grammar address and rule id, in the scope
     /// [`RuleTables::reentry`] sets.
-    expanding: HashSet<String>,
+    expanding: HashSet<(usize, RuleId)>,
     /// Whether the top-level list is being expanded, in the same scope.
     /// It stays out of [`Walk::expanding`], so no repository key, such as
     /// `root` or `$self`, can share it.
     expanding_top_level: bool,
-    /// Each rule the walk opened: its index in the tables, the grammar that
-    /// holds its pattern list, the list and its id, for the second pass of
+    /// Each rule the walk opened, for the second pass of
     /// [`Reentry::WithinWalk`].
-    opened: Vec<(usize, &'a UnlinkedGrammar, &'a [RuleId], String)>,
+    opened: Vec<Opened<'a>>,
     /// The index of each match with a capture that names a scope or lists
     /// patterns, which [`RuleTables::merged_words`] cannot merge.
     named_captures: HashSet<usize>,
+    /// The chosen id of each nested repository entry, by grammar address and
+    /// rule id, so repeated visits keep one id and sibling repositories never
+    /// collide.
+    nested_ids: HashMap<(usize, RuleId), String>,
+    /// The own repositories of the rule objects being walked, innermost
+    /// last, each with the grammar that holds it and its enclosing id.
+    /// An include of a key resolves in those of the grammar being walked,
+    /// innermost first, before that grammar's top-level repository, as the
+    /// engine's link does.
+    repositories: Vec<Scope<'a>>,
+}
+
+/// A rule object's own repository, with the grammar that holds it and the id
+/// of its enclosing rule.
+type Scope<'a> = (&'a UnlinkedGrammar, &'a Repository, String);
+
+/// A rule the walk opened, which the second pass of [`Reentry::WithinWalk`]
+/// lists again.
+#[derive(Debug)]
+struct Opened<'a> {
+    /// The rule's index in the tables.
+    rule: usize,
+    /// The grammar that holds its pattern list.
+    grammar: &'a UnlinkedGrammar,
+    /// Its pattern list.
+    list: &'a [RuleId],
+    /// Its id, from which its patterns take theirs.
+    id: String,
+    /// The [`Walk::repositories`] where the walk opened it.
+    repositories: Vec<Scope<'a>>,
 }
 
 impl<'a> Walk<'a> {
@@ -188,7 +226,9 @@ impl<'a> Walk<'a> {
                         SplitIds::Positions => {
                             for variant in variants {
                                 let id = self.inline_id(context, index);
-                                out.extend(self.register(rule, &id, Some(variant.regex))?);
+                                out.extend(self.within(rule, &id, |walk| {
+                                    walk.register(rule, &id, Some(variant.regex))
+                                })?);
                                 index += 1;
                             }
                         }
@@ -200,7 +240,9 @@ impl<'a> Walk<'a> {
                                 if !seen.insert(named.clone()) {
                                     return Err(GenerateError::IdTaken { id: named });
                                 }
-                                out.extend(self.register(rule, &named, Some(variant.regex))?);
+                                out.extend(self.within(rule, &named, |walk| {
+                                    walk.register(rule, &named, Some(variant.regex))
+                                })?);
                             }
                             index += 1;
                         }
@@ -262,6 +304,7 @@ impl<'a> Walk<'a> {
 
     /// The patterns that the repository entry `key` of the grammar being
     /// walked adds.
+    /// The entry comes from [`Walk::repositories`] first.
     ///
     /// A key the grammar lacks adds nothing, as vscode-textmate skips such
     /// an include.
@@ -269,18 +312,59 @@ impl<'a> Walk<'a> {
     /// expanded.
     fn key(&mut self, key: &str) -> Result<Vec<usize>, GenerateError> {
         let grammar = self.grammar;
-        let Some(target) = entry(&grammar.repository, key) else {
-            return Ok(Vec::new());
+        let scoped = self
+            .repositories
+            .iter()
+            .rev()
+            .filter(|(holder, _, _)| std::ptr::eq(*holder, grammar))
+            .find_map(|(_, repository, owner)| {
+                entry(repository, key).map(|target| (target, owner.clone()))
+            });
+        let (target, owner) = if let Some((target, owner)) = scoped {
+            (target, Some(owner))
+        } else {
+            let Some(target) = entry(&grammar.repository, key) else {
+                return Ok(Vec::new());
+            };
+            (target, None)
         };
-        let id = pascal(key, self.language.key_spellings);
+        let base = pascal(key, self.language.key_spellings);
+        let guard = (std::ptr::from_ref(grammar).addr(), target);
+        let id = match owner {
+            None => base,
+            Some(owner) => {
+                if let Some(existing) = self.nested_ids.get(&guard) {
+                    existing.clone()
+                } else {
+                    let shadowed = entry(&grammar.repository, key)
+                        .is_some_and(|other| other != target)
+                        || self
+                            .repositories
+                            .iter()
+                            .filter(|(holder, _, _)| std::ptr::eq(*holder, grammar))
+                            .any(|(_, repository, _)| {
+                                entry(repository, key).is_some_and(|other| other != target)
+                            })
+                        || self.patterns.contains_key(&base)
+                        || self.tables.rules.iter().any(|known| known.id == base);
+                    let chosen = if shadowed {
+                        format!("{owner}{base}")
+                    } else {
+                        base
+                    };
+                    self.nested_ids.insert(guard, chosen.clone());
+                    chosen
+                }
+            }
+        };
         if acts(&grammar.rules[target]) {
             return self.expand(target, &id);
         }
-        if !self.expanding.insert(id.clone()) {
+        if !self.expanding.insert(guard) {
             return Ok(Vec::new());
         }
         let patterns = self.expand(target, &id);
-        self.expanding.remove(&id);
+        self.expanding.remove(&guard);
         patterns
     }
 
@@ -300,17 +384,33 @@ impl<'a> Walk<'a> {
         };
         let other = self.other(added.grammar).ok_or_else(failed)?;
         let mut rule = entry(&other.repository, added.key).ok_or_else(failed)?;
+        let mut repos = Vec::new();
+        if let Some(repository) = &other.rules[rule].repository {
+            repos.push((other, repository, added.id.to_owned()));
+        }
         for &position in added.path {
             rule = *other.rules[rule]
                 .patterns
                 .get(position)
                 .ok_or_else(failed)?;
+            if let Some(repository) = &other.rules[rule].repository {
+                repos.push((other, repository, added.id.to_owned()));
+            }
         }
         let list: &'a [RuleId] = &other.rules[rule].patterns;
         let index = self.put_rule(added.id, None)?;
-        self.opened.push((index, other, list, added.id.to_owned()));
+        self.opened.push(Opened {
+            rule: index,
+            grammar: other,
+            list,
+            id: added.id.to_owned(),
+            repositories: repos.clone(),
+        });
         let walked = std::mem::replace(&mut self.grammar, other);
+        let saved = self.repositories.len();
+        self.repositories.extend(repos);
         let patterns = self.rule_list(list, added.id);
+        self.repositories.truncate(saved);
         self.grammar = walked;
         self.tables.rules[index].patterns = patterns?;
         Ok(())
@@ -440,8 +540,36 @@ impl<'a> Walk<'a> {
             .map_or(id, |&(_, name)| name.to_owned())
     }
 
-    /// The patterns of the rule object `rule`, named `id`.
+    /// The patterns of the rule object `rule`, named `id`, with the rule's
+    /// own repository in [`Walk::repositories`] while they are walked.
     fn expand(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
+        self.within(rule, id, |walk| walk.expand_object(rule, id))
+    }
+
+    /// Runs `walk` with the own repository of the rule object `rule`, when
+    /// it has one, in [`Walk::repositories`].
+    fn within<T>(&mut self, rule: RuleId, id: &str, walk: impl FnOnce(&mut Self) -> T) -> T {
+        let grammar = self.grammar;
+        let Some(repository) = &grammar.rules[rule].repository else {
+            return walk(self);
+        };
+        self.repositories.push((grammar, repository, id.to_owned()));
+        let out = walk(self);
+        self.repositories.pop();
+        out
+    }
+
+    /// The active repository addresses for the grammar being walked.
+    fn repo_key(&self) -> Vec<usize> {
+        self.repositories
+            .iter()
+            .filter(|(holder, _, _)| std::ptr::eq(*holder, self.grammar))
+            .map(|(_, repository, _)| std::ptr::from_ref(*repository).addr())
+            .collect()
+    }
+
+    /// The patterns of the rule object `rule`, named `id`.
+    fn expand_object(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
         if acts(object) {
             return self.acting(rule, id);
@@ -715,17 +843,18 @@ impl<'a> Walk<'a> {
             (Identity::Content, None) => {
                 let mut text = String::new();
                 shape(self.grammar, rule, &mut text);
-                if let Some(&known) = self.contents.get(&text) {
+                let key = (self.repo_key(), text);
+                if let Some(&known) = self.contents.get(&key) {
                     return Ok(known);
                 }
-                Some(text)
+                Some(key)
             }
         };
         if let Some(matched) = &object.matched {
             let regex = variant.unwrap_or_else(|| matched.to_string());
             let index = self.register_match(rule, id, regex)?;
-            if let Some(text) = content {
-                self.contents.insert(text, Some(index));
+            if let Some(key) = content {
+                self.contents.insert(key, Some(index));
             }
             return Ok(Some(index));
         }
@@ -751,14 +880,19 @@ impl<'a> Walk<'a> {
         }
         let rules_before = self.tables.rules.len();
         let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-        if let Some(text) = content {
-            self.contents.insert(text, Some(opened));
+        if let Some(key) = content {
+            self.contents.insert(key, Some(opened));
         }
         self.captures(close_captures.as_deref().or(object.captures.as_deref()))?;
         let closed = self.put(format!("{id}{suffix}"), end.to_string(), end_act)?;
         let index = self.put_rule(id, Some(closed))?;
-        self.opened
-            .push((index, self.grammar, &object.patterns, id.to_owned()));
+        self.opened.push(Opened {
+            rule: index,
+            grammar: self.grammar,
+            list: &object.patterns,
+            id: id.to_owned(),
+            repositories: self.repositories.clone(),
+        });
         let patterns = self.rule_list(&object.patterns, id)?;
         let own = object
             .patterns
@@ -779,7 +913,7 @@ impl<'a> Walk<'a> {
             }
             let body = self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={end})"))?;
             self.tables.rules[index].patterns = vec![body];
-            self.opened.retain(|&(at, ..)| at != index);
+            self.opened.retain(|opened| opened.rule != index);
             return Ok(Some(opened));
         }
         self.tables.rules[index].patterns = patterns;
@@ -804,7 +938,7 @@ impl<'a> Walk<'a> {
                 *known = None;
             }
         }
-        self.opened.retain(|&(at, ..)| at < rule);
+        self.opened.retain(|opened| opened.rule < rule);
     }
 
     /// The index of a begin that the language makes up, named `id`, which it
@@ -910,7 +1044,8 @@ impl<'a> Walk<'a> {
         for &rule in list {
             shape(self.grammar, rule, &mut text);
         }
-        if self.capture_lists.contains_key(&text) {
+        let cache_key = (self.repo_key(), text);
+        if self.capture_lists.contains_key(&cache_key) {
             return Ok(());
         }
         let lone = match *list {
@@ -919,7 +1054,7 @@ impl<'a> Walk<'a> {
         };
         if let Some(External::CaptureRule { id }) = lone.and_then(|include| self.external(include))
         {
-            self.capture_lists.insert(text, id.to_owned());
+            self.capture_lists.insert(cache_key, id.to_owned());
             self.put_rule(id, None)?;
             return Ok(());
         }
@@ -930,9 +1065,15 @@ impl<'a> Walk<'a> {
                 format!("Nested{}", self.capture_lists.len())
             }
         };
-        self.capture_lists.insert(text, id.clone());
+        self.capture_lists.insert(cache_key, id.clone());
         let index = self.put_rule(&id, None)?;
-        self.opened.push((index, self.grammar, list, id.clone()));
+        self.opened.push(Opened {
+            rule: index,
+            grammar: self.grammar,
+            list,
+            id: id.clone(),
+            repositories: self.repositories.clone(),
+        });
         self.tables.rules[index].patterns = self.rule_list(list, &id)?;
         Ok(())
     }

@@ -1561,3 +1561,93 @@ fn a_begin_with_a_while_adds_its_while() {
         ]))
     );
 }
+
+/// A key resolves first in the own repository of the entry around the
+/// include, then in the grammar's.
+/// Outside that entry, its own keys add nothing.
+#[test]
+fn an_entry_repository_resolves_its_keys_first() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#params"}, {"include": "#inner"}],
+        "repository": {
+            "params": {"patterns": [{"include": "#inner"}, {"include": "#outer"}],
+                "repository": {"inner": {"match": "i"}}},
+            "outer": {"match": "o"}}}"##;
+    assert_eq!(
+        regexes(json, &PLAIN),
+        Ok(vec!["i".to_owned(), "o".to_owned()])
+    );
+    assert_eq!(
+        ids(json, &PLAIN),
+        Ok(expected(&[("Inner", Act::Match), ("Outer", Act::Match)]))
+    );
+}
+
+/// A nested repository entry with the same key as a top-level entry gets a
+/// scoped id instead of colliding, and an outer list including its own nested
+/// entry of the same name is not skipped as recursion.
+#[test]
+fn a_shadowed_entry_repository_key_keeps_its_own_id_and_expands() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#foo"}, {"include": "#bar"}],
+        "repository": {
+            "foo": {"patterns": [{"include": "#foo"}],
+                "repository": {"foo": {"match": "inner"}}},
+            "bar": {"match": "outer"}}}"##;
+    assert_eq!(
+        regexes(json, &PLAIN),
+        Ok(vec!["inner".to_owned(), "outer".to_owned()])
+    );
+    assert_eq!(
+        ids(json, &PLAIN),
+        Ok(expected(&[("FooFoo", Act::Match), ("Bar", Act::Match)]))
+    );
+}
+
+/// Under `Identity::Content`, two identical begin rules in different entry
+/// repositories keep separate cache entries so each resolves `#inner` in its
+/// own scope.
+#[test]
+fn content_identity_separates_entry_repository_scopes() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#a"}, {"include": "#b"}],
+        "repository": {
+            "a": {"patterns": [{"begin": "\\(", "end": "\\)", "patterns": [{"include": "#inner"}]}],
+                "repository": {"inner": {"match": "a"}}},
+            "b": {"patterns": [{"begin": "\\(", "end": "\\)", "patterns": [{"include": "#inner"}]}],
+                "repository": {"inner": {"match": "b"}}}}}"##;
+    let by_content = RuleTables {
+        identity: Identity::Content,
+        ..PLAIN
+    };
+    assert_eq!(
+        regexes(json, &by_content),
+        Ok(vec![
+            r"\(".to_owned(),
+            r"\)".to_owned(),
+            "a".to_owned(),
+            r"\(".to_owned(),
+            r"\)".to_owned(),
+            "b".to_owned(),
+        ])
+    );
+}
+
+/// `add_rule` keeps the own repositories of the entries it descends through
+/// so includes inside the added rule resolve against them.
+#[test]
+fn added_rule_propagates_nested_repositories() {
+    let json = r#"{"scopeName": "source.demo", "patterns": []}"#;
+    let host = r##"{"scopeName": "text.host", "patterns": [],
+        "repository": {"style-attr": {
+            "begin": "s=", "end": "$",
+            "repository": {"local": {"match": "scoped"}},
+            "patterns": [{"begin": "'", "end": "'", "patterns": [{"include": "#local"}]}]}}}"##;
+    let tables = with_host(json, host, &ADDS_STYLE).expect("added rule flattens");
+    let regexes = tables
+        .patterns
+        .iter()
+        .map(|pattern| pattern.regex.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(regexes, vec!["scoped"]);
+}
