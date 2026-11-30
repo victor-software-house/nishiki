@@ -368,6 +368,16 @@ A generator moves to `codegen/` in one pull request, as the seven word scripts d
 5. The same pull request deletes the script and every check, workflow job and README row that ran it.
 6. `codegen:check` then holds the file in `verify`.
 
+### 3.12 File size and module cohesion
+
+Hand-written Rust files stay small and cohesive (operator, 2026-11-30).
+
+- Target under 400 lines per hand-written `.rs` file; the hard ceiling is 600 lines.
+- Split large lexers, engines, and test suites into focused submodules rather than growing single-file monoliths.
+- Machine-generated tables (`// @generated` or written by `mise run codegen`) are excluded from the hand-written ceiling and stay isolated in generated modules or compressed grammar crates.
+- `mise run check:file-size` enforces the 600-line ceiling in `check:local` and `verify`.
+  Existing oversized files sit in a shrinking ratchet allowlist (`mise-tasks/check/file-size.json`) capped at their current line counts so none can grow; every entry must be split and removed before the `0.2.0` release.
+
 ## 4. Tests
 
 ### 4.1 Shiki is the test
