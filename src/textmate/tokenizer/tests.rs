@@ -1,4 +1,4 @@
-use super::{fill_backrefs, fill_name};
+use super::captures::{fill_backrefs, fill_name};
 
 /// A back-reference is a `\` and every digit after it, as vscode-textmate
 /// reads it.
