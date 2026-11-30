@@ -12,6 +12,9 @@ prepare:
 packages:
   - name: nishiki
     path: Cargo.toml
+    # Breaking changes ship as 0.2.0-rc.* release candidates until the full
+    # overhaul completes (operator, 2026-11-30).
+    prerelease: rc
 
 # Maintainers and Apps a changelog never credits.
 changelog:
