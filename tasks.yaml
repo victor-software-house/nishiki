@@ -1,24 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-006
+active: NSK-007
 queue:
-  - id: NSK-006
-    title: Update Copier template to v0.0.154 and clear hakkiri alerts
-    scope: template
-    outcome: The repo runs template v0.0.154, mounted qctl, and hakkiri prose checks.
-    blocked_by: []
-    acceptance:
-      - Template check, lint:prose under hakkiri, and verify pass in CI.
-    links:
-      - https://github.com/victor-software-house/nishiki/issues/85
-
   - id: NSK-007
     title: Restore absolute_paths deny, strict lints, and rc release lane
     scope: lints
     outcome: All clippy and rustdoc lints are denied and verctl runs on prerelease rc.
-    blocked_by:
-      - NSK-006
+    blocked_by: []
     acceptance:
       - clippy::absolute_paths and clippy::panic are denied across the workspace.
       - verctl sets prerelease rc and Renovate updates pass cargo deny.
@@ -206,6 +195,17 @@ queue:
       - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
     plan: openspec/changes/workspace-restructure/proposal.md
 archive:
+  - id: NSK-006
+    title: Update Copier template to v0.0.154 and clear hakkiri alerts
+    scope: template
+    outcome: The repo runs template v0.0.154, mounted qctl, and hakkiri prose checks.
+    links:
+      - https://github.com/victor-software-house/nishiki/issues/85
+    completed: 2026-11-30T17:06:05
+    evidence:
+      - Updated Copier template to v0.0.156, bumped mise to 2026.11.15, and cleared hakkiri.
+    disposition: completed
+
   - id: NSK-005
     title: Fix manifest TOML order, workspace lints, and coding standards
     scope: manifests

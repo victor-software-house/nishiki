@@ -8,7 +8,7 @@ use super::language;
 use super::shape::{drop_covered_arms, leading_anchor, one_character_set, scan_skip};
 use super::writer::{Refusal, matcher};
 
-/// The most characters a written line holds, as `check:line-width` allows.
+/// The most characters a written line applies, as `check:line-width` allows.
 const WIDTH: usize = 100;
 
 /// How many arms `drop_covered_arms` drops from `regex`.

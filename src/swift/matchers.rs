@@ -2,7 +2,7 @@
 //! decides whether it matches at a position and where.
 //! A matcher records the capture groups the grammar names with
 //! [`Lexer::capture`]. The engine names them.
-//! `dispatch.rs` says which matcher answers each pattern.
+//! `dispatch.rs` shows which matcher answers each pattern.
 //!
 //! Each follows its expression as an Oniguruma-style backtracking matcher
 //! would.

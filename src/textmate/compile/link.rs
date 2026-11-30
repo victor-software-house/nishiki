@@ -14,8 +14,8 @@
 //!
 //! An include of another grammar's scope resolves in this order:
 //!
-//! 1. a language in the hand-off list, as a hand-off, even when the set holds
-//!    its grammar;
+//! 1. a language in the hand-off list, as a hand-off, even when the set
+//!    contains its grammar;
 //! 2. a grammar in the set;
 //! 3. else the include is dropped, as vscode-textmate drops an include of a
 //!    grammar it has not loaded.
@@ -53,7 +53,7 @@ const MAX_DEPTH: usize = 256;
 
 /// How many entries flattening may visit, over every list of a grammar.
 ///
-/// A rule's list holds the rules of the containers it includes.
+/// A rule's list contains the rules of the containers it includes.
 /// A chain of containers, each including the next, makes those lists grow
 /// with the square of the chain's length.
 /// The chain need not nest while it compiles, so [`MAX_DEPTH`] does not
@@ -76,7 +76,7 @@ pub(crate) enum LinkError {
     /// rules beside the include or an end.
     /// The lexer would run past where they match.
     NoHalt(Language),
-    /// The grammar holds more hand-offs than a `u8` can number.
+    /// The grammar contains more hand-offs than a `u8` can number.
     TooManyHandOffs,
     /// The grammar names more scopes than a scope reference can number.
     TooManyNames,
@@ -125,7 +125,7 @@ impl std::error::Error for LinkError {}
 /// `handed` lists the languages whose grammars are handed off to their
 /// lexers.
 /// With `None`, it is every language whose grammar neither `root` nor `set`
-/// holds, by [`Language::grammar_scope`].
+/// applies, by [`Language::grammar_scope`].
 ///
 /// A language whose lexer cannot [halt](Language::halts) takes a region only
 /// when nothing there needs a halt: no rules beside the include, and no end.
@@ -675,7 +675,7 @@ impl<'a> Builder<'a> {
         Ok(())
     }
 
-    /// Whether a rule reachable from `start` through the lists holds a
+    /// Whether a rule reachable from `start` through the lists contains a
     /// hand-off.
     fn reaches_hand_off(&self, start: usize) -> bool {
         let mut seen = HashSet::new();
@@ -810,7 +810,7 @@ impl<'a> Builder<'a> {
 }
 
 /// Appends the rules of `list` to `out`, with each container's own rules in
-/// its place, unless `seen` already holds it.
+/// its place, unless `seen` already contains it.
 ///
 /// Each entry visited takes one step from `budget`.
 /// It fails when the budget runs out.
@@ -948,7 +948,7 @@ impl Tables {
 
     /// The number of `owner`'s list.
     ///
-    /// A list with a hand-off holds the rules before the include, then the
+    /// A list with a hand-off contains the rules before the include, then the
     /// rules after it.
     /// It stays apart from a plain list with the same rules.
     /// The hand-off names the list and its two parts.

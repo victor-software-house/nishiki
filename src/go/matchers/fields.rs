@@ -135,7 +135,7 @@ impl Lexer<'_> {
     /// N field names.
     ///
     /// The repeats match any run of blanks and of the type's characters that
-    /// holds one of the latter.
+    /// contains one of the latter.
     /// A backtracking matcher reaches the rightmost end before a `}` first.
     /// That is the last `}` before a character the type cannot take, less
     /// the blanks before it.

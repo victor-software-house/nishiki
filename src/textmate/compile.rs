@@ -72,7 +72,7 @@ pub struct UnlinkedGrammar {
     pub inject_to: List<Text>,
 }
 
-/// One rule object of a grammar, as its JSON holds it.
+/// One rule object of a grammar, as its JSON contains it.
 ///
 /// Each field records what the linker reads from the object, with JavaScript's
 /// reading of absent, `null` and empty values.
@@ -106,7 +106,7 @@ pub struct UnlinkedRule {
     /// The rules of `patterns`.
     ///
     /// A rule with no `patterns`, `match` or `begin` and a string `include`
-    /// holds that include as its one pattern, as vscode-textmate reads it.
+    /// contains that include as its one pattern, as vscode-textmate reads it.
     pub patterns: List<RuleId>,
     /// Whether `patterns` is truthy. Only such a capture lexes its text again.
     pub has_patterns: bool,
@@ -194,7 +194,7 @@ struct Reader {
 }
 
 impl Reader {
-    /// The rules of a `patterns` array. Anything else holds none.
+    /// The rules of a `patterns` array. Anything else contains none.
     fn list(&mut self, value: Option<&Json>) -> Vec<RuleId> {
         match value {
             Some(Json::Array(items)) => items.iter().map(|item| self.rule(item)).collect(),

@@ -1,11 +1,12 @@
 #!/usr/bin/env bun
 //MISE description="Each npm import in a Bun script names the version package.json pins"
 //MISE tools={bun="1.4.4"}
-// Bun's auto-install takes an imported package's version from its specifier,
-// such as shiki@4.6.0, and the packages below it from bun.lock. bun.lock
-// covers only the packages package.json names, so any other import resolves
-// outside the lock. bench/corpus and oracle/inputs hold source text, not
-// scripts.
+
+// Bun's auto-install reads a package version from its import specifier, such
+// as `shiki@4.6.0`, and resolves transitive dependencies from `bun.lock`.
+// Because `bun.lock` covers only the packages in `package.json`, any other
+// import resolves outside the lockfile.
+// `bench/corpus` and `oracle/inputs` contain source fixtures and are skipped.
 import { $ } from "bun";
 
 const pinned: Record<string, string> = (await Bun.file("package.json").json()).dependencies;

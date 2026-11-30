@@ -6,7 +6,7 @@
 //! - [`VERSION`], a little-endian `u32`;
 //! - the length of the body, a little-endian `u32`.
 //!
-//! The body holds the fields of [`UnlinkedGrammar`] in order.
+//! The body contains the fields of [`UnlinkedGrammar`] in order.
 //! A count or index is a little-endian `u32`.
 //! A string is its length, then its UTF-8 bytes.
 //! An optional value is a flag byte, `0` or `1`, then the value when the flag
@@ -40,7 +40,7 @@ const HEADER: usize = 16;
 /// How deep rules may nest inside each other.
 ///
 /// `serde_json` reads JSON at most 128 levels deep.
-/// A rule sits at least one level below the rule that holds it, so no
+/// A rule sits at least one level below the rule that contains it, so no
 /// compiled JSON grammar nests deeper.
 const MAX_DEPTH: usize = 128;
 
@@ -376,7 +376,7 @@ impl Reader<'_> {
 ///   with a lower index.
 /// - No rule sits more than [`MAX_DEPTH`] levels deep.
 ///
-/// `starts` holds each rule's offset, for the error.
+/// `starts` contains each rule's offset, for the error.
 fn check_shape(grammar: &UnlinkedGrammar, starts: &[usize]) -> Result<(), Reason> {
     let count = grammar.rules.len();
     let mut depth: Vec<Option<usize>> = vec![None; count];

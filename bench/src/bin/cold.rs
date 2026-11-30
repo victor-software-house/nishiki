@@ -203,7 +203,7 @@ struct Timings {
     grammar: [Vec<f64>; 3],
 }
 
-/// Runs the samples, then prints what they measured as `--tsv` asks.
+/// Runs the samples, then prints either the table or TSV rows when `--tsv` is set.
 fn runner(options: &Options) -> Result<(), String> {
     let timings = measure(options)?;
     if options.tsv {

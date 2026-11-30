@@ -214,7 +214,7 @@ mod tests {
 
     use super::{Origin, Step, read};
 
-    /// A directory of its own for one test, with `src.md` holding `aé`, whose
+    /// A directory of its own for one test, with `src.md` containing `aé`, whose
     /// `é` takes bytes 1 and 2, and a trace `trace.deltas` with `deltas`.
     /// Returns the root `read` resolves the source from, and the trace.
     fn setup(name: &str, deltas: &str) -> Result<(PathBuf, PathBuf)> {

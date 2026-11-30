@@ -1,5 +1,5 @@
-// Tests of the backslash line break check, run by `mise run test:scripts`.
-// Each test plants Rust source with one kind of backslash at a line's end.
+// Tests for checking backslash-continued Rust literals, run by `mise run test:scripts`.
+// Each test puts a line-ending backslash in Rust source.
 import { expect, test } from "bun:test";
 
 import { continuedLiterals } from "./rust-literals.ts";

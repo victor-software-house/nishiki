@@ -55,8 +55,8 @@ pub(crate) trait Chars {
     /// Their matchers absorb an inlined `keyword` and compile worse.
     fn keyword_out_of_line(&self, i: usize, text: &[u8]) -> Option<usize>;
 
-    /// The end of the word at `i` when `\b` holds before it and the whole word
-    /// is one of `words`.
+    /// The end of the word at `i` when `\b` contains before it and the whole
+    /// word is one of `words`.
     ///
     /// This is what `\b(a|b|c)\b` accepts when no word of the list is a prefix
     /// of a word that follows it.
@@ -184,12 +184,12 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
     /// The end of the word `text` at `i`, with `\b` before and after it.
     ///
     /// Always inlined.
-    /// C#'s `try_match` holds its hand matchers too, and is large.
+    /// C#'s `try_match` contains its hand matchers too, and is large.
     /// LLVM kept `keyword` out of line there, at a call per word pattern.
     /// Go, Swift, Java and Kotlin also run fewer instructions with it inlined.
     ///
     /// Out of line, it cost a call per word pattern.
-    /// The count holds at one and at sixteen codegen units.
+    /// The count contains at one and at sixteen codegen units.
     #[expect(
         clippy::inline_always,
         reason = "inside C#'s large try_match, keyword went out of line"
@@ -211,8 +211,8 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         self.keyword(i, text)
     }
 
-    /// The end of the word at `i` when `\b` holds before it and the whole word
-    /// is one of `words`.
+    /// The end of the word at `i` when `\b` contains before it and the whole
+    /// word is one of `words`.
     ///
     /// This is what `\b(a|b|c)\b` accepts when no word of the list is a prefix
     /// of a word that follows it.

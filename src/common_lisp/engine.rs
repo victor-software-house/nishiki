@@ -16,7 +16,7 @@ pub(crate) type Scratch = rules::Scratch<CommonLisp>;
 
 /// The run of characters before the next delimiter, `(`, `)` or `\s`, last
 /// measured.
-/// It holds where the run starts and ends, and the length of the text it was
+/// It contains where the run starts and ends, and the length of the text it was
 /// measured in.
 /// A capture group lexed again has a shorter text, so the length distinguishes
 /// the two.
@@ -38,7 +38,7 @@ pub(super) struct Lowered {
     /// The length of the text it was lowered in.
     pub(super) text: usize,
     /// How many of `letters` it fills.
-    /// It is `None` when the run holds a character above ASCII that folds to
+    /// It is `None` when the run contains a character above ASCII that folds to
     /// no ASCII letters, or is longer than every word.
     pub(super) len: Option<usize>,
     /// The letters.

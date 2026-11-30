@@ -233,7 +233,7 @@ impl Lexer<'_> {
     /// Every part is greedy.
     /// Giving any of them back leaves the matcher at a character that is no
     /// end of the line.
-    /// So `$` holds after the greedy parts or nowhere.
+    /// So `$` contains after the greedy parts or nowhere.
     fn method_tail(&mut self, group: usize, p: usize) -> Option<usize> {
         let close = self.lit(p, b")")?;
         let mut marks = close;
@@ -451,7 +451,7 @@ impl Lexer<'_> {
     ///
     /// A cardinality the matcher skips leaves a `"`, and no arrow starts with
     /// one.
-    /// The same holds for the second cardinality and the second name.
+    /// The same applies for the second cardinality and the second name.
     /// So each cardinality matches when it can.
     /// The arrows are tried in turn: one that leaves no second name after it
     /// gives way to the next.

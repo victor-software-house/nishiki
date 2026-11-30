@@ -9,7 +9,7 @@ use crate::rules::Chars;
 /// the string as an invalid escape:
 /// `["$A-Z_a-{\p{Lt}\p{Lu}\p{Lo}\p{Nl}\p{Ll}]`.
 ///
-/// `a-{` runs from `a` to `{`, so it holds the lower-case letters and the
+/// `a-{` runs from `a` to `{`, so it contains the lower-case letters and the
 /// `{` of `${`.
 fn may_follow_dollar(c: char) -> bool {
     matches!(c, '"' | '$' | '_' | 'a'..='{') || is_title_or_upper(c) || is_lower_or_other_letter(c)
@@ -36,7 +36,7 @@ impl Lexer<'_> {
     /// `\b(plain)(""")` or `\b(plain)(")`, with `quote` the quotes: a string
     /// with a name before it.
     ///
-    /// The name's operator tail holds no `"`.
+    /// The name's operator tail contains no `"`.
     /// Giving any character back leaves a name or operator character before
     /// the quotes, so one end decides.
     pub(super) fn interpolated_string(&mut self, p: usize, quote: &[u8]) -> Option<usize> {

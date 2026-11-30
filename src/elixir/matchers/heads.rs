@@ -77,7 +77,7 @@ impl Lexer<'_> {
     /// - The third holds when the line opens with a `(`, after spaces, and a
     ///   `->` follows the first `)` after it.
     ///
-    /// A negated class matches the line feed, but no `->` holds one.
+    /// A negated class matches the line feed, but no `->` contains one.
     fn parens_allow(&self, s: &[u8], arrows: &Arrows) -> bool {
         if !arrows.after_open || arrows.first < arrows.first_paren {
             return true;
@@ -330,10 +330,10 @@ impl Lexer<'_> {
 /// `(?![^"']*(["'])[^"']*->)|(?=.*->[^"']*(["'])[^"']*->)`.
 ///
 /// The first fails when the text between the first quote and the next
-/// holds a `->`.
+/// contains a `->`.
 /// The second holds when, after some `->`, the text between the next
-/// quote and the one after it holds a `->`.
-/// A negated class matches the line feed, but no `->` holds one.
+/// quote and the one after it contains a `->`.
+/// A negated class matches the line feed, but no `->` contains one.
 fn quotes_allow(s: &[u8]) -> bool {
     let quoted_arrow = |quote: usize| {
         let rest = s.get(quote + 1..).unwrap_or_default();
@@ -381,7 +381,7 @@ struct Arrows {
 
 impl Arrows {
     /// The `->` of the text `s`, or `None` when it has none.
-    /// A `->` holds no parenthesis, so one pass over the bytes answers all.
+    /// A `->` contains no parenthesis, so one pass over the bytes answers all.
     fn of(s: &[u8]) -> Option<Arrows> {
         let mut first = None;
         let mut last = 0;

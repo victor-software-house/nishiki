@@ -2,7 +2,7 @@
 // from the `julia` grammar that Shiki 4.6.0 bundles
 // (JuliaEditorSupport/atom-language-julia, MIT).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 //
@@ -14,7 +14,7 @@
 // lacks, so it adds no patterns.
 // It keeps only its Julia patterns.
 //
-// classes.rs holds the characters of the grammar's identifier classes and of
+// classes.rs contains the characters of the grammar's identifier classes and of
 // `[[\p{S}\p{P}]&&[^@\s]]`.
 // They are measured on Shiki's own Oniguruma engine: one scan of a text of
 // every code point for each class.
@@ -458,8 +458,8 @@ for (let cp = 0xe0000; cp < 0xe0200; cp++) points.push(cp);
 
 const engine = await createOnigurumaEngine(import("@shikijs/engine-oniguruma@4.6.0/wasm-inlined"));
 
-/** Whether each code point matches `cls`, from one scan of a text of every
- * point with the engine Shiki runs grammars on. */
+/** Whether each code point matches `cls`, measured in one scan over all
+ * points using Shiki's Oniguruma engine. */
 function measure(cls: string): boolean[] {
   const offsets: number[] = [];
   let text = "";

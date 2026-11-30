@@ -3,7 +3,7 @@
 //!
 //! Each module under `words/` writes one language's tables.
 //! It names the rules it reads and where each list sits in their patterns.
-//! This module holds what they share: it loads a grammar, finds a rule and
+//! This module contains what they share: it loads a grammar, finds a rule and
 //! cuts a list out of a pattern.
 //! It then expands the list into words and lays out a table.
 
@@ -38,8 +38,8 @@ pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
 enum Cut {
     /// The pattern is the first text, the list, then the second.
     Inside(&'static str, &'static str),
-    /// The list follows the first text where the pattern first holds it, and
-    /// ends where the pattern last holds the second.
+    /// The list follows the first text where the pattern first contains it, and
+    /// ends where the pattern last contains the second.
     After(&'static str, &'static str),
     /// The pattern opens with the first text, and the list ends where the
     /// second first follows it.
@@ -270,7 +270,7 @@ fn other_case(c: char) -> char {
     }
 }
 
-/// Whether `ascii`, which holds one bit per ASCII code point, holds `c`.
+/// Whether `ascii`, which contains one bit per ASCII code point, contains `c`.
 fn holds(ascii: u128, c: char) -> bool {
     c.is_ascii() && ascii & (1u128 << u32::from(c)) != 0
 }

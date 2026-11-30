@@ -16,7 +16,7 @@ use crate::rules::Chars;
 /// A longer one is group 3, and the end names it invalid.
 const RAW_DELIMITER_MAX: usize = 16;
 
-/// The capture group, past the groups of the raw string's begin, that holds
+/// The capture group, past the groups of the raw string's begin, that contains
 /// its delimiter, whichever of groups 2 and 3 took it.
 /// The rule's begin text repeats it for the end `\)\2(\3)"`.
 pub(super) const RAW_DELIMITER: usize = 4;

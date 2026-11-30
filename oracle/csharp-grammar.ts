@@ -1,10 +1,12 @@
 // Writes src/csharp/scope.rs and src/csharp/grammar.rs from the `csharp`
-// grammar that Shiki 4.6.0 bundles (microsoft/vscode, converted from
-// dotnet/csharp-tmLanguage, MIT): the scope names, and for every rule the
-// scopes it adds, how it ends and the patterns it tries, in the grammar's order
-// with its `include`s flattened. The matchers that decide whether a pattern
-// matches are written by hand in src/csharp/matchers, except the patterns that
-// are a literal or a keyword, which are generated here.
+// grammar bundled in Shiki 4.6.0 (microsoft/vscode, converted from
+// dotnet/csharp-tmLanguage, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/csharp/matchers cover complex patterns, while
+// literal and keyword patterns are generated here.
 //
 // A `while` rule (a line comment, a documentation comment) keeps its `while`
 // expression as a pattern of its own, which `Rule::while_pattern` names and the
@@ -100,7 +102,7 @@ function scopeList(name: string | undefined): string[] {
 
 // 1. Scope names made from a capture.
 
-/** The index just past the group that opens at `i`, and whether it captures. */
+/** Whether the group that opens at `i` captures. */
 function groupAt(regex: string, i: number): { captures: boolean } {
   if (regex[i + 1] !== "?") return { captures: true };
   return { captures: /^\(\?<[A-Za-z_]/.test(regex.slice(i)) };

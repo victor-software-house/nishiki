@@ -96,8 +96,8 @@ impl Lexer<'_> {
 
     /// `^(\s*)(#)(\s*)(@)` or `(@!)` at `p`: where the tag's name starts.
     ///
-    /// Group 3 holds the `#` with the blanks after it, though the grammar's
-    /// group holds only the blanks.
+    /// Group 3 contains the `#` with the blanks after it, though the grammar's
+    /// group contains only the blanks.
     /// The end repeats it as `#\3`.
     /// A begin text that is never empty can then show whether the line
     /// repeats it.

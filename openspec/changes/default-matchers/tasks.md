@@ -8,6 +8,7 @@
     The regex engine runs 2.56 to 4.54 times the hand matchers, and generated Rust 1.17 to 1.54 times.
     The differential test found 0 differences in 343 million matches.
     [The research note][default-matchers-note] has the method and every row.
+
 - [x] 1.2 The steps of the research's section 2, one at a time.
   → verify: each step's Callgrind rows and a clean differential test, in the research
   - 2026-11-10: steps 1, 2 and 2b measured on boxes, each with 0 differences.
@@ -36,14 +37,17 @@
     Each found 0 differences.
     Step 17 reads 0.9963, 0.7992 and 0.9700, measured directly against the hand matchers.
     Every row of the three measures is at or below 1.000, at one and at 16 codegen units.
+
 - [ ] 1.3 The regex engine path gives an end pattern's back-reference the groups its begin pattern took.
   Then no pattern is left with hand code only.
   It covers Lua's five long-string and long-comment ends ([research][research], section 3).
   → verify: the differential test covers those five patterns, and Lua's matcher has no hand path left
+
 - [ ] 1.4 After a failed try, a skipping pattern reads its run again only up to `k + 2` bytes.
   It reads on to the run's end only to keep the failure.
   It follows up fix 2's cost ([`field-pattern-fixes`][field-pattern-fixes], section 3.4).
   → verify: `m36` costs fewer instructions per try than at `30390626`, with 0 differences and both field lines uncut
+
 - [x] 1.5 The scan passes a mixed run of `\s` characters that starts with a wide space in one step, where the grammar allows it.
   An analysis per grammar decides where it does.
   It extends the blank-run analysis to runs that start with a wide space.

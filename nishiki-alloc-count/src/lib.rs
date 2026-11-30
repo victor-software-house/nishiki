@@ -49,7 +49,7 @@ thread_local! {
     /// Bytes this thread has asked for since it started, each reallocation
     /// counted at its new size.
     static BYTES: Cell<usize> = const { Cell::new(0) };
-    /// Bytes this thread holds now.
+    /// Bytes this thread contains now.
     static LIVE: Cell<usize> = const { Cell::new(0) };
     /// The most bytes this thread has held since the innermost running
     /// [`measure`] started.

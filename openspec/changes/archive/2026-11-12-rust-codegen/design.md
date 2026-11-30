@@ -113,13 +113,17 @@ readable-sources-c9 writes the JavaScript side, and both sides agreed the format
 ### 5.2 The format
 
 - `JSON.stringify(value, null, 2)` and a trailing newline, keys in a fixed order.
+
 - Every file has `"measured"`, then `"script"`, the script that wrote it, then the data.
   `"measured"` takes the Shiki version from `package.json`:
   - `"Oniguruma, as shiki 4.6.0 bundles it"` for `unicode-sets.json` and `case-folds.json`;
   - `"shiki 4.6.0, tokenizing with its json, typescript and python grammars"` for `classes.json`.
+
 - `oracle/facts.ts` holds each file's type: `UnicodeSetsFacts`, `CaseFoldsFacts`, `ClassesFacts` and `SetFact`.
+
 - A code point is a hex string in Unicode's notation: at least four digits, upper case.
   A range is `"0041..005A"`, and one point is `"00AA"`.
+
 - `unicode-sets.json` and `classes.json`:
 
   ```json
@@ -133,10 +137,12 @@ readable-sources-c9 writes the JavaScript side, and both sides agreed the format
   ```
 
   A `posix_<name>` key is the bracket set that `lookup` serves under `<name>`.
+
 - `classes.json` adds `points` before `sets`: the code points `oracle/classes.ts` probes.
   They are `["0080..D7FF", "E000..33FFF", "E0000..E01FF"]`.
   The writer limits each `unicode-sets.json` set to those points to build the other twelve tables of `src/classes/table.rs`.
   readable-sources-c9's review rebuilt all twelve that way, byte for byte.
+
 - `case-folds.json`:
 
   ```json

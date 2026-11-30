@@ -1,7 +1,10 @@
 // Writes src/haskell/scope.rs and src/haskell/grammar.rs from the `haskell`
-// grammar that Shiki 4.6.0 bundles (octref/language-haskell, BSD-3-Clause):
-// the scope names, and for every rule the scopes it adds, how it ends and the
-// patterns it tries, in the grammar's order with its `include`s flattened.
+// grammar bundled in Shiki 4.6.0 (octref/language-haskell, BSD-3-Clause).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+//
 // The matchers that decide whether a pattern matches are written by hand in
 // src/haskell/matchers.
 //
@@ -413,7 +416,7 @@ g += arms(
 g += `        }\n    }\n}\n\n`;
 
 g += `/// A pattern of the grammar.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n#[repr(u16)]\npub(crate) enum Pattern {\n`;
-// A regex that holds a word cut in two by an alternation is elided too: the
+// A regex that contains a word cut in two by an alternation is elided too: the
 // spelling check reads the second half as a typo.
 const docs = (s: string) => {
   const one = s.replace(/\n/g, "\\n");
@@ -443,9 +446,10 @@ g += arms(
 );
 g += `        }\n    }\n}\n`;
 
-// The grammar's long word alternations, as lists the matchers try in order.
-// No `\b` follows the extensions, so a word that starts a longer one, such as
-// `Strict` before `StrictData`, still wins: the order matters.
+// The grammar's long word alternations, tried in order by the matchers.
+// No `\b` follows the extensions, so a prefix like `Strict` wins before
+// `StrictData`.
+// Order therefore matters.
 /** The words of the alternation that `inner` captures from pattern `id`. */
 function words(id: string, inner: RegExp): string[] {
   const regex = patternById.get(id)!.regex;

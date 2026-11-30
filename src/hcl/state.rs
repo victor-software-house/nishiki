@@ -35,7 +35,7 @@ crate::tag::frame_rules! {
         InlineIf,
         /// `"` up to `"`.
         String,
-        /// `<<LABEL` up to a line that holds only the label.
+        /// `<<LABEL` up to a line that applies only the label.
         /// The carried value is the label's interned string.
         Heredoc,
         /// `${` or `%{` up to `}`.

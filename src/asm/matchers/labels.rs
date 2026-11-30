@@ -132,7 +132,7 @@ impl Lexer<'_> {
     /// The label may start inside a word.
     /// Left out, the `.` would have to start the name, which neither head
     /// takes.
-    /// The name's class holds no `:`, so the colon follows the whole run.
+    /// The name's class contains no `:`, so the colon follows the whole run.
     pub(super) fn label(&mut self, p: usize, head: Head) -> Option<usize> {
         let name = p + usize::from(self.at(p) == b'.');
         let first = match head {
@@ -162,7 +162,7 @@ impl Lexer<'_> {
     /// `(\.)([0-9]+[#$.?@_~[:alnum:]]*)(?:(:)?|\b)`: a local label of digits
     /// after a dot, with an optional colon.
     ///
-    /// The name's class holds the digits, so the name is the whole run.
+    /// The name's class contains the digits, so the name is the whole run.
     pub(super) fn local_number(&mut self, p: usize) -> Option<usize> {
         let name = self.lit(p, b".")?;
         if !self.at(name).is_ascii_digit() {

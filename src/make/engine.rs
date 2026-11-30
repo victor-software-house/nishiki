@@ -39,7 +39,7 @@ pub(super) enum CaptureName {
     None,
     One(S),
     /// `keyword.control.` and the flags of a recipe line.
-    /// The group holds the flags.
+    /// The group contains the flags.
     Flags,
 }
 

@@ -59,7 +59,7 @@ impl Lexer<'_> {
     }
 
     /// The end of the `\s*` from `p`.
-    /// A lookahead asks it at every position in a blank run.
+    /// A lookahead calls it at every position in a blank run.
     /// The run is therefore read once.
     fn blanks_end(&self, p: usize) -> usize {
         let memo = &self.x.types.blanks;
@@ -562,7 +562,7 @@ impl Lexer<'_> {
     ///
     /// A lone `_` is the first branch.
     /// When it fails, the second branch reads the same text and fails too.
-    /// The identifier therefore decides which group holds the label.
+    /// The identifier therefore decides which group contains the label.
     pub(in crate::swift) fn rx_declarations_type_enum_associated_values_at_1(
         &mut self,
         p: usize,
@@ -635,7 +635,7 @@ impl Lexer<'_> {
     /// `(?!\G)(?!/[*/])(?=[;}[^,\s]])`, for `DeclarationsTypeEnumMoreCasesEnd`.
     ///
     /// The class is `;`, `}` or anything but a comma or a blank.
-    /// The third member already holds the first two.
+    /// The third member already contains the first two.
     /// So the class is the case clause's lookahead.
     pub(in crate::swift) fn rx_declarations_type_enum_more_cases_end(
         &mut self,

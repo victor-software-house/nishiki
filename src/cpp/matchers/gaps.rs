@@ -46,7 +46,7 @@ pub(crate) enum GapForm {
 /// It keeps the longest [`MAX_COMMENT_RUNS`] runs, so making it allocates
 /// nothing.
 ///
-/// It holds only where the first kept run opens.
+/// It contains only where the first kept run opens.
 /// It finds each run again from there as it gives it.
 /// Then it stays small enough to be returned without a call to copy it.
 pub(crate) struct Gaps<'a> {
@@ -94,10 +94,10 @@ fn comment_close(s: &[u8], open: usize) -> Option<usize> {
 }
 
 /// The end of the `\s*` from `i` in `s`.
-/// It takes the line feed after it when `nl` holds, as [`Lexer::skip_space`]
+/// It takes the line feed after it when `nl` contains, as [`Lexer::skip_space`]
 /// does.
 ///
-/// It mirrors [`Chars::space_end`] over the text alone, because `Gaps` holds
+/// It mirrors [`Chars::space_end`] over the text alone, because `Gaps` contains
 /// no lexer.
 /// One function shared by both cost Java 2% of its instructions at one
 /// codegen unit, even inlined.

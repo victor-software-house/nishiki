@@ -18,8 +18,8 @@ use crate::utf8::char_len;
 /// Lexes one line.
 /// `pos` is the end of the last token.
 /// The bytes between it and the cursor are plain text of the current context.
-/// Its mode `H` says whether it stops where the halt of a language that
-/// embeds TOML holds (see [`super::lex_until`]).
+/// Its mode `H` shows whether it stops where the halt of a language that
+/// embeds TOML contains (see [`super::lex_until`]).
 /// [`NoHalts`] has no size, and its test compiles out.
 pub(crate) struct Lexer<'a, H> {
     pub(super) s: &'a [u8],
@@ -51,7 +51,7 @@ pub(crate) struct Lexer<'a, H> {
     pub(super) no_key_before: usize,
     /// A key made of names with a quoted one among them failed to end in an
     /// `=`.
-    /// This holds the start of the next of its names and the byte where it
+    /// This contains the start of the next of its names and the byte where it
     /// failed.
     /// A key that starts at that name fails the same way.
     pub(super) failed_chain: Cell<(usize, usize)>,
@@ -65,7 +65,7 @@ pub(crate) trait Mode {
     /// Whether the lexer tests the halt at the top of the document.
     const HALTS: bool;
 
-    /// Whether the halt holds at `p`, from the start of the lexed text.
+    /// Whether the halt applies at `p`, from the start of the lexed text.
     fn holds(&self, p: usize) -> bool;
 
     /// Whether the lexed text starts at the start of its line, where `^`

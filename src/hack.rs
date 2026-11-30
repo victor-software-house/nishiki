@@ -13,8 +13,8 @@
 //! interned state.
 //!
 //! The grammar's root lists HTML first and Hack's patterns after it.
-//! A document starts in the `Document` rule, above the root, which holds that
-//! list.
+//! A document starts in the `Document` rule, above the root, which contains
+//! that list.
 //! HTML lexes the line, and halts where one of Hack's patterns starts and none
 //! of HTML's own match.
 //! Strings that start with a SQL keyword hand their text to the SQL lexer.

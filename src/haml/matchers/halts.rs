@@ -29,7 +29,7 @@ pub(in crate::haml) fn stays_in_filter(indent: &[u8], s: &[u8]) -> bool {
 
 /// The end of a Ruby line at `p`, or a pattern the line lists before Ruby.
 ///
-/// The end's `$` holds at the line's end and past its line feed.
+/// The end's `$` contains at the line's end and past its line feed.
 /// Ruby's `(\.|::)\s*` takes the line feed after `- a.`, and Ruby then
 /// halts past it, where vscode-textmate tries the line's end.
 pub(in crate::haml) fn ruby_line(s: &[u8], p: usize) -> bool {
@@ -114,7 +114,7 @@ pub(in crate::haml) fn php_include(s: &[u8], p: usize) -> Option<(usize, usize, 
 }
 
 /// `\s+(catch|try|throw|exception|finally|die)(?=[(\s]|\n*)`.
-/// Its lookahead always holds, since `\n*` matches nothing.
+/// Its lookahead always contains, since `\n*` matches nothing.
 pub(in crate::haml) fn php_exception(s: &[u8], p: usize) -> Option<usize> {
     [
         &b"catch"[..],
@@ -165,9 +165,9 @@ pub(in crate::haml) fn comment(s: &[u8], p: usize) -> Option<usize> {
 /// `(?<!#)\{(?=.*(,|(do)|[{|}]|(#.*)|\R)\s*)`: a `{` that opens a tag's
 /// attribute hash.
 ///
-/// `.*` can stop anywhere, so the lookahead holds where one of its branches
+/// `.*` can stop anywhere, so the lookahead applies where one of its branches
 /// starts anywhere after the `{`.
-/// `\R` takes the line feed, so the lookahead holds on every line that has
+/// `\R` takes the line feed, so the lookahead applies on every line that has
 /// one.
 pub(in crate::haml) fn attributes_begin(s: &[u8], p: usize, nl: bool) -> bool {
     if s.get(p) != Some(&b'{') || (p > 0 && s[p - 1] == b'#') {

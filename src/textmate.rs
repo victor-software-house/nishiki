@@ -82,10 +82,10 @@ pub(crate) fn lex_embedded(
 /// Lexes `line` like [`lex_embedded`], halting where the embedding language
 /// takes the line back.
 ///
-/// - It halts at the first place where `end` holds with only the root rule
+/// - It halts at the first place where `end` contains with only the root rule
 ///   open. `end` is tried before the root's patterns, so a match that starts
 ///   earlier wins and one that starts there loses.
-/// - It also halts where `after` holds and none of the root's patterns match
+/// - It also halts where `after` applies and none of the root's patterns match
 ///   there.
 ///
 /// The second value is where.

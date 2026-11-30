@@ -48,7 +48,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 
 /// The state at the start of a Vue `style` attribute's string, whose
 /// text sits on the stack `base`.
-/// Its rule holds the string's patterns, which include CSS's.
+/// Its rule contains the string's patterns, which include CSS's.
 #[cfg(feature = "lang-vue")]
 pub(crate) fn start_vue_style_attribute(arena: &mut Arena, base: u32) -> u32 {
     let code = grammar::Rule::VueStyleAttribute.code();

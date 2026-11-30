@@ -64,7 +64,7 @@ pub(crate) struct Capture {
     pub(crate) index: usize,
     /// The scopes its text gets.
     pub(crate) name: &'static [u16],
-    /// The scopes the rules inside it get, when it holds some.
+    /// The scopes the rules inside it get, when it contains some.
     pub(crate) content_name: &'static [u16],
     /// The rule that lexes its text again, or [`NONE`].
     pub(crate) retokenize: usize,
@@ -125,7 +125,7 @@ impl List {
 ///
 /// [`Grammar::list_hand_offs`] names each list's hand-off. A [`List`] does
 /// not. A [`List`] then stays two words, and the scans that index the lists
-/// pay nothing. The list holds the rules before the include, then the rules
+/// pay nothing. The list contains the rules before the include, then the rules
 /// after it.
 #[derive(Debug)]
 pub(crate) struct HandOff {
@@ -154,7 +154,7 @@ pub(crate) struct HandOff {
 /// lookup.
 /// On hardware they cost the same or less, since `imul` takes about three
 /// cycles.
-/// No size is a target, so no test holds one.
+/// No size is a target, so no test contains one.
 pub(crate) type RegexCell = OnceLock<Option<Regex>>;
 
 /// Where a pattern's sketch is kept once a scanner needs it.
@@ -174,7 +174,7 @@ pub(crate) struct Injection {
     pub(crate) rule: usize,
 }
 
-/// Whether `source` holds a back-reference, a `\` and a digit, which an
+/// Whether `source` contains a back-reference, a `\` and a digit, which an
 /// `end` or `while` pattern fills in from the `begin` match.
 ///
 /// Every `\` can start one, as vscode-textmate's `/\\(\d+)/` reads it.
@@ -202,7 +202,7 @@ const fn has_backrefs(source: &str) -> bool {
 pub(crate) struct Pattern {
     /// The pattern as the grammar spells it.
     pub(crate) source: &'static str,
-    /// Whether it holds `\1`..`\9`, so an `end` pattern is built per match.
+    /// Whether it contains `\1`..`\9`, so an `end` pattern is built per match.
     pub(crate) backrefs: bool,
 }
 

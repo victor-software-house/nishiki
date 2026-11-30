@@ -540,7 +540,7 @@ impl Lexer<'_> {
         name
     }
 
-    /// The scopes of a Vue rule's content on `name`: an html block holds
+    /// The scopes of a Vue rule's content on `name`: an html block contains
     /// html-derivative.
     #[cfg(feature = "lang-vue")]
     #[cold]
@@ -1061,7 +1061,7 @@ impl Lexer<'_> {
     }
 
     /// The begin of an element that opens a rule: the tag's text, and the
-    /// attributes of a start tag the line holds whole.
+    /// attributes of a start tag the line contains whole.
     fn element_begin_captures(&mut self, hit: &Hit, frame: &super::engine::Frame) {
         let base = frame.name;
         let element = ElementClass::from_bits(hit.bits);

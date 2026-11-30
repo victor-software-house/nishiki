@@ -31,7 +31,7 @@ pub(crate) struct Extra {
     /// How many capture groups are being lexed again around this point.
     nested: u32,
     /// For each text of [`NEEDS`], the last search for it.
-    /// It holds:
+    /// It contains:
     /// - where the search started;
     /// - how long the text it searched was;
     /// - the first place at or after the start where the text lies.

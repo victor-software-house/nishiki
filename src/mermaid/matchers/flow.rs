@@ -19,7 +19,7 @@ const SHAPES: &[&[u8]] = &[b"([", b"[[", b"[(", b"[", b"(", b">", b"{"];
 const SHAPE_ENDS: &[&[u8]] = &[b"])", b"]]", b")]", b"]", b")", b"}"];
 
 /// ``[!-'*-/:<-?\[-^`\w\s]``: the text of a link.
-/// It holds `-`, `.`, `=` and the `"`.
+/// It contains `-`, `.`, `=` and the `"`.
 fn is_link_text(c: char) -> bool {
     matches!(c, '!'..='\'' | '*'..='/' | ':' | '<'..='?' | '['..='^' | '`')
         || is_word(c)
@@ -27,7 +27,7 @@ fn is_link_text(c: char) -> bool {
 }
 
 /// `[!#-'*+,./:;<>?\\^_\w\s]`: the text of a node or a link's label.
-/// It holds neither `-` nor `=`.
+/// It contains neither `-` nor `=`.
 fn is_label(c: char) -> bool {
     matches!(
         c,
@@ -38,7 +38,7 @@ fn is_label(c: char) -> bool {
 }
 
 /// ``[!#-'*-/:<-?\\^`\w\s]``: the title of a subgraph in brackets.
-/// It holds neither `"` nor `]`.
+/// It contains neither `"` nor `]`.
 fn is_subgraph_title(c: char) -> bool {
     matches!(c, '!' | '#'..='\'' | '*'..='/' | ':' | '<'..='?' | '\\' | '^' | '`')
         || is_word(c)
@@ -74,7 +74,7 @@ fn descending(low: usize, top: Option<usize>) -> impl Iterator<Item = usize> {
 impl Lexer<'_> {
     /// `(?i)^\s*(subgraph)\s+(\w+)(\[)("?[…]*"?)(])`: a subgraph with a title
     /// in brackets.
-    /// The title's class holds no `"` and no `]`.
+    /// The title's class contains no `"` and no `]`.
     /// So each `"?` takes a quote when it can, and giving one back never
     /// lets `]` follow.
     pub(super) fn subgraph_titled(&mut self, p: usize) -> Option<usize> {
@@ -103,7 +103,7 @@ impl Lexer<'_> {
     }
 
     /// `^\s*(subgraph)\s+([ 0-9<>\p{L}]+)`: a subgraph and its title.
-    /// The title's class holds the space, so the spaces before it can give
+    /// The title's class contains the space, so the spaces before it can give
     /// one back.
     pub(super) fn subgraph(&mut self, p: usize) -> Option<usize> {
         if p != 0 {
@@ -282,7 +282,7 @@ impl Lexer<'_> {
     ///
     /// The text is ``(?:(?!--|==)[!-'*-/:<-?\[-^`\w\s])*``, which stops before
     /// `--` and `==`.
-    /// Its class holds `-`, `.` and `=`.
+    /// Its class contains `-`, `.` and `=`.
     /// So it gives back one character at a time until a closing line
     /// follows.
     fn link_text(&self, open: usize) -> Option<(usize, usize)> {
@@ -333,7 +333,7 @@ impl Lexer<'_> {
 
     /// `\s+\b(C+)` from `p`, for a class `C` whose first character must be a
     /// word character: the span of the group.
-    /// The spaces are greedy; `\b` holds after them only before a word
+    /// The spaces are greedy; `\b` contains after them only before a word
     /// character, and inside them never.
     fn word_led(&self, p: usize, class: impl Fn(char) -> bool) -> Option<(usize, usize)> {
         let start = self.ws1(p)?;
@@ -373,7 +373,7 @@ impl Lexer<'_> {
     /// handler.
     ///
     /// This backtracks for real.
-    /// - The name gives back characters until `\b` holds after it.
+    /// - The name gives back characters until `\b` contains after it.
     /// - Its spaces give back one at a time.
     /// - At each place the callback is taken when a white space follows it, and
     ///   skipped otherwise.
@@ -414,8 +414,8 @@ impl Lexer<'_> {
     }
 
     /// The part of a click handler after its name, from `p`.
-    /// It holds the end of the name's spaces, the callback's span and where the
-    /// tooltip starts.
+    /// It contains the end of the name's spaces, the callback's span and where
+    /// the tooltip starts.
     fn click_rest(&self, p: usize) -> Option<ClickRest> {
         let mut spaces = self.ws(p);
         loop {

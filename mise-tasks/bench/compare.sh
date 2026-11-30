@@ -7,6 +7,7 @@
 # The comparators also build C (bench/compare/README.md).
 # It writes Shiki's reference colours and github-dark as a Zed theme for
 # @pierre/highlights, then runs the harness.
+#
 # `bun bench/compare/shiki.ts time` times Shiki and Pierre themselves.
 # Arguments go to the harness, such as `--tier large rust`.
 # giallo joins only on the bench box, with

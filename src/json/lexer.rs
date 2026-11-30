@@ -14,7 +14,7 @@ use crate::utf8::char_at;
 /// Lexes one line.
 /// `pos` is the end of the last token.
 /// The bytes between it and the cursor are plain text of the current context.
-/// Its mode `H` says whether it stops where the halts of a language that
+/// Its mode `H` shows whether it stops where the halts of a language that
 /// embeds JSON hold (see [`super::lex_until`]).
 /// [`NoHalts`] has no size, and its tests compile out.
 pub(crate) struct Lexer<'a, H> {

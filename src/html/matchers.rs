@@ -1,5 +1,5 @@
 //! Where the grammar's patterns match.
-//! The module holds byte-level matchers for each rule's end and patterns, in
+//! The module contains byte-level matchers for each rule's end and patterns, in
 //! the grammar's order.
 //! It also finds the candidate positions the search visits.
 
@@ -636,6 +636,7 @@ impl Lexer<'_> {
     /// The patterns of `rule` at `p`, in the grammar's order.
     /// The rule of the tags the grammar does not know is compiled first from
     /// inside the `math` rules.
+    ///
     /// Its `#attribute` is therefore the `math` list wherever the rule is
     /// used.
     /// In an html-derivative document the grammar's own tag rule compiles
@@ -1383,7 +1384,7 @@ impl Lexer<'_> {
     }
 
     /// An element's tag at `p` that opens a rule, with the attributes of
-    /// the start tag when the line holds it whole: `(?:(attrs)(>))?`.
+    /// the start tag when the line contains it whole: `(?:(attrs)(>))?`.
     fn element_open(
         &self,
         p: usize,

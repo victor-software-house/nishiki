@@ -36,8 +36,8 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 /// While no rule of html-derivative is open, the line halts at the first of
 /// these places:
 ///
-/// - where `end` holds before the root's patterns;
-/// - where `after` holds and none of them matches.
+/// - where `end` applies before the root's patterns;
+/// - where `after` applies and none of them matches.
 ///
 /// The second value is where.
 #[inline]

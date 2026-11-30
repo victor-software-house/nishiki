@@ -149,7 +149,7 @@ impl fmt::Debug for Grammar {
 /// An include of a whole grammar resolves in this order:
 ///
 /// 1. a language named with [`Grammars::hand_off`], whose lexer takes the
-///    region, even when the set holds its grammar;
+///    region, even when the set contains its grammar;
 /// 2. a grammar in the set;
 /// 3. with no language named, a language nishiki lexes by hand, such as
 ///    [`Language::Css`] for `source.css`, when its feature is on;
@@ -203,7 +203,7 @@ impl Grammars {
         }
     }
 
-    /// The grammar whose root scope is `scope`, if the set holds one.
+    /// The grammar whose root scope is `scope`, if the set contains one.
     #[must_use]
     pub fn get(&self, scope: &str) -> Option<Grammar> {
         self.grammars
@@ -353,7 +353,7 @@ static LINKED_TABLES: LazyLock<Mutex<HashMap<LinkKey, LinkedTable>>> =
 /// keeps no memory.
 ///
 /// - It removes the entry only while it is still the one the link held.
-/// - It takes the shared lock while it holds the key's own. No thread takes
+/// - It takes the shared lock while it contains the key's own. No thread takes
 ///   them the other way round, so they cannot deadlock.
 fn linked_table(
     root: Grammar,

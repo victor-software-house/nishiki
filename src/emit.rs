@@ -2,7 +2,7 @@
 //!
 //! A lexer keeps its open contexts as frames of the arena and appends tokens
 //! as it goes.
-//! [`Emitter`] holds the arena, the token buffer, the report, the current
+//! [`Emitter`] contains the arena, the token buffer, the report, the current
 //! state and the end of the last token.
 //! Each lexer therefore only maps its own scope enum onto [`Scope`] and its
 //! context enum onto a code.

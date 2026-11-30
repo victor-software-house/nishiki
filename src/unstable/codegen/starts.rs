@@ -1,6 +1,6 @@
 //! Where a match of a pattern can start: the bytes, and the places in a line.
 //!
-//! A rule-engine grammar's `Pattern::start` table holds the result for each
+//! A rule-engine grammar's `Pattern::start` table contains the result for each
 //! pattern.
 //! The scan then tries a pattern only where a match of it can start.
 //!
@@ -298,7 +298,7 @@ fn blank_free(node: &Node) -> bool {
     }
 }
 
-/// Whether `node` repeats a group's text, calls a group, or holds `\G`.
+/// Whether `node` repeats a group's text, calls a group, or contains `\G`.
 /// A match of such a pattern cannot move to an earlier start unchanged.
 fn repeats_or_calls(node: &Node) -> bool {
     match node {
@@ -361,7 +361,7 @@ impl Bytes {
     /// Every byte above ASCII.
     const WIDE: Bytes = Bytes([0, 0, u64::MAX, u64::MAX]);
 
-    /// The set holding `b` alone.
+    /// The set containing `b` alone.
     fn of(b: u8) -> Bytes {
         let mut bytes = Bytes::NONE;
         bytes.add(b);
@@ -392,7 +392,7 @@ impl Bytes {
         }
     }
 
-    /// Whether the set holds `b`.
+    /// Whether the set contains `b`.
     fn has(self, b: u8) -> bool {
         self.0
             .get(usize::from(b >> 6))
@@ -419,7 +419,7 @@ impl Bytes {
         self == Bytes::NONE
     }
 
-    /// Whether the set holds every byte.
+    /// Whether the set contains every byte.
     fn is_all(self) -> bool {
         self == Bytes::ALL
     }
@@ -440,7 +440,7 @@ struct Analysis {
     /// Whether a match that starts inside a word is impossible or can start
     /// earlier; when none, it follows from `set` and `kept`.
     safe: Option<bool>,
-    /// Whether `safe` holds only because a run of a class with every ASCII
+    /// Whether `safe` contains only because a run of a class with every ASCII
     /// word character can move a match's start back to the word's start.
     moves: Option<bool>,
 }
@@ -478,7 +478,7 @@ impl Analysis {
             .unwrap_or(self.kept.out_of_words || self.set.intersect(Bytes::ascii_word()).is_none())
     }
 
-    /// Whether the piece can match empty only where a condition holds, beside
+    /// Whether the piece can match empty only where a condition applies, beside
     /// paths that take a character.
     fn conditioned_empty(&self) -> bool {
         self.empty.is_some_and(|empty| {
@@ -530,7 +530,7 @@ struct Reader {
     backref: BackrefStart,
     /// Which reading the reader makes.
     reading: Reading,
-    /// Whether the pattern repeats a group's text, calls a group, or holds
+    /// Whether the pattern repeats a group's text, calls a group, or contains
     /// `\G`.
     refs: bool,
     /// Whether the pattern turns on `(?i)` anywhere.
@@ -606,7 +606,7 @@ impl Reader {
     ///
     /// A zero-width part ends the move of a match's start back to the word's
     /// start.
-    /// A lookaround or an anchor that holds inside the word need not hold at
+    /// A lookaround or an anchor that applies inside the word need not hold at
     /// its start.
     fn sequence<'n>(self, items: impl IntoIterator<Item = &'n Node>) -> Analysis {
         let mut out = Analysis::zero_width(Kept::NONE, false);
@@ -649,7 +649,7 @@ impl Reader {
 
     /// A node and the repeats around it.
     ///
-    /// A run of a class that holds every ASCII word character can take the
+    /// A run of a class that contains every ASCII word character can take the
     /// word characters before it too.
     /// A match inside a word can then start at the word's start, with the
     /// same groups unless the pattern repeats one.
@@ -828,7 +828,7 @@ impl Reader {
     /// last.
     /// A lead byte never falls as the code point rises, so the run covers
     /// every lead byte of the range.
-    /// Under `(?i)`, an orbit partner adds none here: [`folded`] adds it.
+    /// Under `(?i)`, a partner in the orbit adds none: [`folded`] adds it.
     fn member_lead_bytes(self, member: &Member) -> Bytes {
         match member {
             Member::Range(first, last) => {
@@ -904,7 +904,7 @@ fn one_char_behind(node: &Node) -> bool {
     }
 }
 
-/// Whether `node` is `\w`, or a class that holds `\w` among its members.
+/// Whether `node` is `\w`, or a class that contains `\w` among its members.
 ///
 /// Under `(?i)`, the parser reads such a class as folds.
 /// Their first alternative is the class itself.
@@ -929,8 +929,8 @@ fn holds_word_class(node: &Node) -> bool {
     }
 }
 
-/// Whether `member` is `\w`: a set that holds letters, digits and `_`, and no
-/// other ASCII character.
+/// Whether `member` is `\w`: a set that contains letters, digits and `_`, and
+/// no other ASCII character.
 fn is_word_member(member: &Member) -> bool {
     match member {
         Member::Property(property, Polarity::Positive) => {

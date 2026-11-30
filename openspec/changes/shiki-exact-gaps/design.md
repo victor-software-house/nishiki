@@ -28,7 +28,7 @@ The fix follows vscode-textmate and the TextMate engine:
 - When one of them wins, the embedder's rule opens as a frame on the shared stack.
 - When the grammar is the document, the slot is its own root, as now.
 
-The rule engine holds the slot's runtime part.
+The rule engine contains the slot's runtime part.
 `oracle/rule-generator.ts` only emits the slot, so the port to `codegen/` stays mechanical.
 The pull request records the runtime design.
 It also records the cost to languages with no `$base`, which stays at today's.

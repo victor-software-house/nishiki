@@ -30,12 +30,12 @@ An invalid byte sequence SHALL become U+FFFD.
 #### Scenario: A character split across two deltas
 
 - **WHEN** the bytes of `é` arrive in two deltas
-- **THEN** the text holds `é` once, and no line holds a partial character
+- **THEN** the text contains `é` once, and no line contains a partial character
 
 #### Scenario: An invalid sequence
 
-- **WHEN** a delta holds a byte that cannot start or continue a UTF-8 character
-- **THEN** the text holds U+FFFD in its place
+- **WHEN** a delta contains a byte that cannot start or continue a UTF-8 character
+- **THEN** the text contains U+FFFD in its place
 
 ### Requirement: A completed line is lexed once
 
@@ -64,7 +64,7 @@ Its `Freshness` SHALL give the byte where its last token starts.
 
 #### Scenario: A keyword still being written
 
-- **WHEN** the provisional line holds `in` and the next delta adds `t`
+- **WHEN** the provisional line contains `in` and the next delta adds `t`
 - **THEN** each render gives the line's tokens and the start of its last token
 
 #### Scenario: Finishing the stream
@@ -111,13 +111,13 @@ A stale line SHALL keep the tokens it had, and its `Freshness` SHALL mark it sta
 
 ### Requirement: The document reports what changed
 
-`take_changes` SHALL return one span of lines, before and after, that holds every line whose text or tokens changed since the last call.
+`take_changes` SHALL return one span of lines, before and after, that contains every line whose text or tokens changed since the last call.
 It SHALL return nothing when no line changed.
 
 #### Scenario: Several deltas between two renders
 
 - **WHEN** three deltas arrive between two calls
-- **THEN** the second call returns one span that holds every line the three deltas changed
+- **THEN** the second call returns one span that contains every line the three deltas changed
 
 ### Requirement: Edits never panic
 

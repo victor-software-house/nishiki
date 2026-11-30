@@ -16,7 +16,7 @@ const DIR: &str = "tests/engine/grammars";
 pub(crate) struct Source {
     /// The grammar's file name, without `.json`.
     pub(crate) name: &'static str,
-    /// The grammar's rules, as its JSON holds them.
+    /// The grammar's rules, as its JSON contains them.
     grammar: &'static UnlinkedGrammar,
 }
 
@@ -69,7 +69,7 @@ impl Source {
             .collect()
     }
 
-    /// The grammar's rules, as its JSON holds them.
+    /// The grammar's rules, as its JSON contains them.
     pub(crate) fn grammar(self) -> &'static UnlinkedGrammar {
         self.grammar
     }

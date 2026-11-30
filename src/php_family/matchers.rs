@@ -3,7 +3,7 @@
 //! Scopes come from each grammar's tables, so a matcher is shared even where
 //! the grammars name its match differently.
 //!
-//! This file holds what PHP and Hack share.
+//! This file contains what PHP and Hack share.
 //! The submodules hold PHP's matchers for the expressions that Blade's copy
 //! of PHP spells the same way.
 
@@ -221,7 +221,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
 
     /// `'(?=((\\')|[^"'])*("|$))` and its kin: a quote `quote` inside a SQL
     /// string whose own quote is `own`.
-    /// It matches when the rest of the string holds no unescaped `quote`
+    /// It matches when the rest of the string contains no unescaped `quote`
     /// before its end or the line's.
     pub(crate) fn sql_quote(&self, p: usize, quote: u8, own: u8) -> Option<usize> {
         if self.at(p) != quote || p >= self.lim() {

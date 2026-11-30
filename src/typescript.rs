@@ -175,7 +175,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// whose text sits on `base`.
 /// It is one context with `source.js` on top of it, as HTML's grammar names
 /// it.
-/// The state also holds the two comment rules HTML puts before JavaScript's.
+/// The state also contains the two comment rules HTML puts before JavaScript's.
 /// HTML lexes it with [`lex_until`] and an end at `</script`.
 #[cfg(any(
     feature = "lang-html",
@@ -198,7 +198,7 @@ pub(crate) fn start_script(arena: &mut Arena, base: u32) -> u32 {
 
 /// The state at the start of a TypeScript expression that another grammar
 /// embeds, as Vue's directive values include `source.ts#expression`.
-/// Its text sits on `base`, which holds the embedding's own scope.
+/// Its text sits on `base`, which contains the embedding's own scope.
 /// The context runs the `expression` patterns only, with no statements.
 #[cfg(feature = "lang-vue")]
 pub(crate) fn start_expression(arena: &mut Arena, base: u32) -> u32 {
@@ -210,7 +210,7 @@ pub(crate) fn start_expression(arena: &mut Arena, base: u32) -> u32 {
 /// The state at the start of TypeScript that another grammar embeds at one
 /// entry of TypeScript's grammar, as Svelte does.
 /// It is a context that runs that entry's patterns only.
-/// Its text sits on `base`, which holds the embedding's own scope.
+/// Its text sits on `base`, which contains the embedding's own scope.
 #[cfg(any(
     feature = "lang-svelte",
     feature = "lang-vue",
@@ -469,9 +469,9 @@ pub(crate) fn lex_capture_svelte(
 /// Both tests apply only while no context of the code is open beyond the
 /// one the embedding started:
 ///
-/// - `end` holds the embedding rule's patterns listed before this grammar's. It
-///   is tried at each place before this grammar's rules.
-/// - `after` holds those listed after it. It is tried where none of this
+/// - `end` contains the embedding rule's patterns listed before this grammar's.
+///   It is tried at each place before this grammar's rules.
+/// - `after` contains those listed after it. It is tried where none of this
 ///   grammar's rules matches.
 ///
 /// A match that starts before a place and covers it wins.

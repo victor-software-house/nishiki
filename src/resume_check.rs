@@ -72,7 +72,7 @@ fn assert_same_tokens_under(language: crate::Language, text: &str, limits: crate
 /// A script can close on the line where the node limit keeps one of its
 /// contexts out of the arena.
 /// It still hands the line back to Svelte.
-/// The line after it then holds no script scope, at every limit from 1 to
+/// The line after it then contains no script scope, at every limit from 1 to
 /// 400 (Kody, [pull request 618]).
 ///
 /// [pull request 618]: https://github.com/victor-software-house/nishiki-archive/pull/618
@@ -131,7 +131,7 @@ fn ruby_heredoc_calls_take_their_rules_over() {
 
 /// Svelte lines that end inside a style or a script hand their rules on
 /// unchanged.
-/// That holds even where the node limit keeps the embedding rule's new state
+/// That contains even where the node limit keeps the embedding rule's new state
 /// out of the arena.
 /// Each limit from 1 to 400 stops the arena at another place in each
 /// document.

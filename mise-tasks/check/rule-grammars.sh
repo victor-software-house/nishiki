@@ -2,15 +2,18 @@
 #MISE description="Each rule-engine language's tables match its oracle/<language>-grammar.ts"
 #MISE tools={bun="1.4.4"}
 # Runs every rule-engine generator, oracle/<language>-grammar.ts.
-# oracle/rule-grammar.ts is the library they share, not a generator.
-# oracle/php-family-grammar.ts is the one PHP's and Hack's generators share.
+# oracle/rule-grammar.ts is the library every generator shares, so it is skipped.
+# oracle/php-family-grammar.ts is the library PHP's and Hack's generators share.
+#
 # Its tests in oracle/rule-grammar.test.ts run first.
 # Each generator regenerates its language's tables under src/ in place.
 # It formats them as `mise run format` does.
 # Each also writes its patterns to codegen/patterns/<language>.json.
+#
 # Most read their start sets from codegen/starts/<language>.json.
 # `mise run codegen` writes those from the patterns.
 # PHP's, Blade's, Hack's and Julia's compute their own.
+#
 # The check fails when a file under src/ or codegen/patterns/ then differs from the committed one.
 # The generators and their output cannot drift apart.
 # Bun fetches Shiki from npm.

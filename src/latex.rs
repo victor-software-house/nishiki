@@ -3,7 +3,7 @@
 //!
 //! The lexer runs the grammar's begin/end rules on the shared rule engine, in
 //! the `engine` module.
-//! The tables in `grammar` are generated from the grammar, and `words` holds
+//! The tables in `grammar` are generated from the grammar, and `words` contains
 //! its long word list.
 //!
 //! The grammar includes the TeX grammar, whose expressions TeX's matchers
@@ -53,10 +53,10 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 }
 
 /// Lexes `line` like [`lex`], for LaTeX that another language embeds.
-/// The line halts where `end` holds before LaTeX's patterns are tried,
-/// and also where `after` holds and the patterns fail.
+/// The line halts where `end` applies before LaTeX's patterns are tried,
+/// and also where `after` applies and the patterns fail.
 /// Both apply only while no LaTeX rule is open.
-/// The second value holds where the line stopped, and why.
+/// The second value contains where the line stopped, and why.
 #[inline]
 pub(crate) fn lex_until(
     cx: &mut Context<'_>,

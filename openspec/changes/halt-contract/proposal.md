@@ -15,15 +15,17 @@ This change was part of the `engine-handoff` change until that change was split 
 
 ## Changes
 
-- One halt contract, `Halts`, holds three tests:
+- One halt contract, `Halts`, contains three tests:
   - `before`: the embedding rule's end and the patterns listed before the include;
   - `after`: the patterns listed after the include;
   - `any`: an injection at any depth, as ERB's `<%`.
 
   Each test is a closure.
   An engine end with back-references can then halt a hand lexer.
+
 - `Language::lex_until`, which [#159][pr159] adds, takes `&Halts`.
   Every language whose row sets `halts: true` honours all three tests.
+
 - An embedded language can be entered at its root or at an entry it offers.
   An example is TypeScript's `expression`, for Vue.
 

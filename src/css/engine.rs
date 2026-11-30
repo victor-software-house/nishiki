@@ -1,5 +1,5 @@
 //! CSS on the shared rule engine ([`crate::rules`]).
-//! The module holds the grammar's types and the answers its lookaheads keep
+//! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
 
@@ -38,7 +38,7 @@ pub(crate) fn unit_name_case(prefix: &'static str) -> NameCase {
 
 /// A grammar that runs CSS's matchers on its lines: CSS, and SCSS.
 /// SCSS's grammar includes CSS's rules.
-/// The grammar's per-line memory holds CSS's.
+/// The grammar's per-line memory contains CSS's.
 pub(crate) trait CssLike: Grammar {
     /// The CSS matchers' memory within the grammar's.
     fn css_extra(extra: &Self::Extra) -> &Extra;

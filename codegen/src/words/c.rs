@@ -16,7 +16,7 @@ const STORAGE: Cut = Cut::After("(?:", r")(?!\w))");
 /// The words a rule excludes before a call's `(`.
 const EXCLUSION: Cut = Cut::Until("(?!(?:", r")\s*\()");
 
-/// Each table: its name, the repository entry whose pattern holds it, the
+/// Each table: its name, the repository entry whose pattern contains it, the
 /// path to that pattern under the entry, and where the list sits.
 /// An empty path names the entry itself.
 const LISTS: &[(&str, &str, &[usize], Cut)] = &[

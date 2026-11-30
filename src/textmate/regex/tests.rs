@@ -334,7 +334,7 @@ fn differential_against_oniguruma() {
 
 /// Under `(?i)`, a character matches the characters and strings its case
 /// folds join it to.
-/// This holds in literal runs, classes, lookbehinds and back-references, as
+/// This contains in literal runs, classes, lookbehinds and back-references, as
 /// Oniguruma decides.
 /// The cases are in tests/engine/case-folds, written by
 /// `oracle/case-fold-probe.ts`.
@@ -407,7 +407,7 @@ fn callouts_are_refused() {
 /// `ss` or `ﬁ` and `fi`.
 /// The character that folds to it matches the string as a literal and as a
 /// class.
-/// A class that also holds `\w` first tries only the string's first
+/// A class that also contains `\w` first tries only the string's first
 /// character, and still matches the string through its fold strings.
 #[test]
 fn every_fold_string_passes_the_guards() {
@@ -600,8 +600,8 @@ fn every_lead_byte_classifies() {
     }
 }
 
-/// A line is full exactly when it holds a character beyond ASCII, from one of
-/// two orbit kinds, as `MULTI` lists them:
+/// A line is full exactly when it contains a character beyond ASCII, from one
+/// of two orbit kinds, as `MULTI` lists them:
 ///
 /// - the orbit of a character that folds to a string;
 /// - the orbit of a character of such a string.

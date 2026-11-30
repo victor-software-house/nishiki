@@ -1,4 +1,4 @@
-//! Checks that lexing a line allocates nothing once the arena holds the
+//! Checks that lexing a line allocates nothing once the arena contains the
 //! states and stacks a document uses (`CODING_STANDARDS.md` 2.1).
 //!
 //! Each oracle fixture is lexed twice by one highlighter.

@@ -1,7 +1,7 @@
-// Writes src/hack/scope.rs, src/hack/grammar.rs and src/hack/words.rs from the
-// `hack` grammar that Shiki 4.6.0 bundles (slackhq/vscode-hack, MIT, converted
-// from hhvm/atom-ide-hack, MIT), with the generator that
-// oracle/php-family-grammar.ts shares with PHP.
+// Writes src/hack/scope.rs, src/hack/grammar.rs, and src/hack/words.rs from
+// the `hack` grammar bundled in Shiki 4.6.0 (slackhq/vscode-hack, MIT,
+// converted from hhvm/atom-ide-hack, MIT).
+// It uses the generator that oracle/php-family-grammar.ts shares with PHP.
 //
 // The grammar's root lists HTML first and Hack's patterns after it.
 // That list is the rule `Document`, opened above the root, which keeps Hack's

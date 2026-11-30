@@ -22,21 +22,21 @@ async function inputText(input: Input): Promise<string> {
   return text.replaceAll("\r\n", "\n");
 }
 
-/** Themes that exercise every part of rule matching: github-dark, the
- * default; one-light, with descendant and `>` selectors; catppuccin-mocha,
- * with many font styles. */
+/** Themes exercising every part of rule matching.
+ * `github-dark` is the default, `one-light` uses descendant and `>`
+ * selectors, and `catppuccin-mocha` covers font styles. */
 const themes = ["github-dark", "one-light", "catppuccin-mocha"] as const;
 
 // `ORACLE_LANG=<id>` writes the fixtures of one language only.
 const only = Bun.env["ORACLE_LANG"];
 const selected = only === undefined ? inputs : inputs.filter((input) => input.lang === only);
-/** A highlighter on every input language, also under `ORACLE_LANG`, so
- * one language's fixtures come out as a full run writes them. The run makes
- * one per input language and disposes it after that language. Disposing it
- * frees the scanners the language compiled in Oniguruma's memory. One
- * highlighter for every language kept all of them. Once the process held
- * about 2.3 GB, Shiki gave each later line one token with only the root
- * scope. */
+/** Creates a highlighter over all input languages, even under `ORACLE_LANG`,
+ * so single-language runs match full runs.
+ * Each input language gets its own highlighter and disposes it afterward to
+ * free compiled Oniguruma scanners.
+ *
+ * Sharing one highlighter across every language kept all scanners resident.
+ * Around 2.3 GB, Shiki started returning one root-scope token per line. */
 const newHighlighter = () => createHighlighter({ langs: grammars, themes: [...themes] });
 const encoder = new TextEncoder();
 

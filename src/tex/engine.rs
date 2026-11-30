@@ -104,7 +104,7 @@ impl rules::Embeds for Tex {
     }
 }
 
-/// A halt that never holds: the generated `Rule::end_halt` of a rule that
+/// A halt that never contains: the generated `Rule::end_halt` of a rule that
 /// embeds no language.
 pub(super) fn never(_: &[u8], _: usize) -> bool {
     false

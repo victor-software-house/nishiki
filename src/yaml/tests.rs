@@ -161,7 +161,7 @@ fn a_block_header_takes_one_indicator_and_a_comment() {
 }
 
 /// The `u` is added apart.
-/// This source then holds no unicode escape.
+/// This source then contains no unicode escape.
 /// The letter in `\x4a` ends that escape.
 /// `\q` is no escape.
 #[test]
@@ -337,7 +337,7 @@ fn a_directive_word_after_a_no_break_space_is_a_mistake() {
 }
 
 /// The spaces before a directive's comment or line end lie outside the
-/// directive, as its end `(?=$|[\t ]+($|#))` says.
+/// directive, as its end `(?=$|[\t ]+($|#))` shows.
 /// A no-break space before them stays inside it.
 ///
 /// Each expected row is Shiki's, without the `.yaml` suffixes.
@@ -517,7 +517,7 @@ fn ruby_halts(lines: &[&str]) -> Vec<Option<usize>> {
 
 /// Shiki hands an indented `#{` back to Ruby nowhere.
 /// After blanks, the comment rule begins at the blanks before it.
-/// Elsewhere, a plain scalar or a string holds it.
+/// Elsewhere, a plain scalar or a string contains it.
 #[test]
 fn an_indented_ruby_interpolation_in_yaml_stays_yaml() {
     assert_eq!(

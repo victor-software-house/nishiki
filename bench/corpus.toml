@@ -1,12 +1,11 @@
 # The benchmark corpus (bench/AGENTS.md; openspec bench-methodology,
 # design decision 2). Each file under bench/corpus/ has one row here, and
-# `mise run check:corpus` fails when a file and its row disagree.
+# `mise run check:corpus` fails when a file and its row diverge.
 #
-# - tier: small (1 to 4 KiB), medium (16 to 64 KiB), large (200 KiB to
-#   1 MiB, for the languages the comparison covers), reply (a Markdown
-#   reply with code blocks in several languages), or grammar (a TextMate
-#   grammar in Shiki's JSON form, 1 KiB to 1 MiB, which the cold-start
-#   program loads).
+# - tier: small (1 to 4 KiB), medium (16 to 64 KiB), or large (200 KiB to
+#   1 MiB, for the languages the comparison covers).
+#   Also reply (a Markdown reply with code blocks in several languages) and
+#   grammar (a Shiki JSON TextMate grammar, 1 KiB to 1 MiB, for cold start).
 # - origin: neutral (no measured engine was tuned on it), oracle (nishiki's
 #   oracle uses it too), or shared (another engine's benchmark uses it).
 # - source is the file at a pinned commit; licence is read at
@@ -14,10 +13,11 @@
 #
 # Changing a file, or adding or removing one, raises version: figures from
 # two versions are never compared.
+#
 # It also changes digest, the SHA-256 of each file's path and SHA-256, sorted
 # by path; `mise run check:corpus` prints the new value.
 # Two pull requests that raise version to the same number write different
-# digests, so their merge conflicts here instead of passing silently.
+# digests, so their merge conflicts here instead of passing without notice.
 version = 27
 digest = "b4be8bde914c59d20b32e2c2859d3fdc9e028b5c5511a47e171e0ecb3b336e56"
 

@@ -14,7 +14,7 @@ pub(crate) const INDENT: &str = "    ";
 /// Appends `items` to `text`, each followed by a comma, in lines indented by
 /// [`INDENT`].
 ///
-/// Each line holds as many items as fit in [`WIDTH`] columns.
+/// Each line contains as many items as fit in [`WIDTH`] columns.
 /// An item wider than that takes a line of its own.
 pub(crate) fn fill(text: &mut String, items: impl IntoIterator<Item = String>) {
     fill_at(text, items, INDENT);

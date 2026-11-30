@@ -66,7 +66,7 @@ impl Lexer<'_> {
         })
     }
 
-    /// Whether the lookahead after a conditional directive holds at `e`.
+    /// Whether the lookahead after a conditional directive contains at `e`.
     fn look_ahead(&self, e: usize, look: Look) -> bool {
         if look == Look::No {
             return true;

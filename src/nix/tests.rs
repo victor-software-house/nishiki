@@ -34,7 +34,7 @@ fn a_let_binds_names_until_its_in() {
     );
 }
 
-/// A brace whose content holds a `,` or a `?` opens a function head.
+/// A brace whose content contains a `,` or a `?` opens a function head.
 /// The blank after `...` stays in the operator.
 #[test]
 fn a_brace_with_parameters_opens_a_function_head() {
@@ -150,7 +150,7 @@ mod probe {
 
     /// Answers the cases of `oracle/onig.ts` with Nix's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.
-    /// `\A` then holds at its first byte, as it does for Oniguruma.
+    /// `\A` then contains at its first byte, as it does for Oniguruma.
     #[test]
     #[ignore = "a tool: it needs a cases file"]
     fn matchers_answer_the_probe_cases() {

@@ -65,7 +65,7 @@ const fn base(tag: u16) -> u32 {
 }
 
 /// Registers each language's scope table, one row per language.
-/// A row holds the constant that names the table's base, and the language's
+/// A row contains the constant that names the table's base, and the language's
 /// module.
 /// The constant is also the name of the language's frame tag.
 /// A row is on only when its language's feature is.
@@ -248,9 +248,9 @@ const _: () = {
 };
 
 /// The scope table of a language whose names are one list.
-/// It holds the enum of scopes and the table of their names in Shiki's
+/// It contains the enum of scopes and the table of their names in Shiki's
 /// spelling.
-/// It also holds the conversion to a [`Scope`] numbered from the language's
+/// It also contains the conversion to a [`Scope`] numbered from the language's
 /// base.
 ///
 /// The marker `keyed` before the base adds the scope codes and the empty

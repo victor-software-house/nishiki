@@ -2,7 +2,7 @@
 //!
 //! The `json`, `jsonc` and `jsonl` grammars differ only in the suffix of
 //! their names.
-//! One table therefore holds the three spellings one after another.
+//! One table therefore contains the three spellings one after another.
 //! A scope's number is its index plus a whole table's length for each dialect
 //! before its own.
 

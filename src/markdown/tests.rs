@@ -297,7 +297,7 @@ fn shell_text_after_a_containers_indent_is_not_at_the_start_of_the_line() {
 
 #[test]
 fn a_shell_function_body_survives_a_line_of_only_container_indent() {
-    // The line holding only the list item's indent is read whole by the
+    // The line containing only the list item's indent is read whole by the
     // containers. Shiki's shell rules still see its line feed there. The
     // function's `{ ... }` stays open across it.
     let text = indoc! {"
@@ -781,7 +781,7 @@ fn innermost(row: &[(String, Vec<String>)]) -> Vec<(&str, &str)> {
 
 /// A `$base` slot of an Objective-C fence tries Markdown's root patterns, as
 /// vscode-textmate resolves `$base` to the root grammar of the document.
-/// After `(`, where `\G` holds, a link definition and then a paragraph open
+/// After `(`, where `\G` applies, a link definition and then a paragraph open
 /// inside the parameters.
 /// The definition only matches, so the parameters stay open on the next
 /// line.
@@ -1099,7 +1099,7 @@ fn go_state_continues_across_the_lines_of_a_fence() {
     assert_eq!(stack_of(text, "b ")[3], "comment.block.go");
 }
 
-/// `\G` holds where the list's indent ends.
+/// `\G` contains where the list's indent ends.
 /// So `\G()$` keeps the continuation open there on a line of nothing but the
 /// indent. It closes at the end of that line, and the quote after it opens a
 /// string, as in Shiki.
@@ -2336,8 +2336,8 @@ fn a_vue_fence_opens_in_an_html_block_and_in_front_matter() {
 
 /// In an HTML block's `<script>` or `<style>`, a `vue` fence opens on the
 /// scopes of the innermost text, the script's or the style's.
-/// That holds where the tag starts the block, a raw block, and where it sits in
-/// a `<div>` block.
+/// That contains where the tag starts the block, a raw block, and where it sits
+/// in a `<div>` block.
 /// The cases come from Shiki's dumps.
 #[cfg(all(
     feature = "lang-vue",
@@ -2645,7 +2645,7 @@ fn a_vue_fence_anchors_the_lines_its_own_rule_starts() {
 }
 
 /// A `vue` fence opens mid-line where a TypeScript or JSX rule's begin
-/// match ends, since `\G` holds there.
+/// match ends, since `\G` contains there.
 /// It sits on the scopes of that rule, and Vue lexes its body.
 /// The outer fence's `while` rule closes both at the next fence line.
 #[cfg(feature = "lang-vue")]

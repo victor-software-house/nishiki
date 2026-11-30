@@ -4,7 +4,7 @@
 # oracle/case-folds.ts writes its fact file in place.
 # The check fails when it then differs from the committed file.
 # codegen/ writes src/textmate/regex/folds.rs from the facts, and verify's
-# `mise run codegen -- --check` holds the table to them.
+# `mise run codegen -- --check` contains the table to them.
 # Bun fetches Shiki from npm.
 # The check is therefore not part of the offline verify.
 set -euo pipefail

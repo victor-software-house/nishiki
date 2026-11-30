@@ -42,7 +42,7 @@ fn leaf(text: &str, token: &str) -> String {
         .unwrap_or_default()
 }
 
-/// The innermost scope of the token that holds byte `at` of `text`'s first
+/// The innermost scope of the token that contains byte `at` of `text`'s first
 /// line.
 fn scope_at(text: &str, at: usize) -> String {
     let mut start = 0;

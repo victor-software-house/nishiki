@@ -4,6 +4,7 @@
 //
 // It runs only on the reference host class, as bench/record.ts does, and on a
 // clean tree at one commit.
+//
 // It runs every engine of the comparison on the medium and large tiers:
 // the Rust harness's engines through `compare --tsv`, and Shiki's two engines
 // and @pierre/highlights through `shiki.ts time --tsv`.

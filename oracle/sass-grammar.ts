@@ -1,6 +1,7 @@
 // Writes src/sass/scope.rs and src/sass/grammar.rs from the `sass` grammar that
 // Shiki 4.6.0 bundles (TheRealSyler/vscode-sass-indented, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // The matchers that decide whether a pattern matches are written by hand in src/sass/matchers.

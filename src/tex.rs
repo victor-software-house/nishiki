@@ -3,7 +3,7 @@
 //!
 //! The lexer runs the grammar's begin/end rules on the shared rule engine, in
 //! the `engine` module.
-//! The tables in `grammar` are generated from the grammar, and `words` holds
+//! The tables in `grammar` are generated from the grammar, and `words` contains
 //! its long word lists.
 //! Its `matchers` decide where each regular expression matches.
 //! LaTeX's lexer reaches the same matchers for the TeX rules its grammar

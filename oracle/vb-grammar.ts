@@ -2,6 +2,7 @@
 // Shiki 4.6.0 bundles (textmate/asp.vb.net.tmbundle, through VS Code, under
 // the TextMate bundle licence).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the
 // patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.

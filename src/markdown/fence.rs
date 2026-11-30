@@ -473,7 +473,7 @@ const fn leads_with_dot(word: &str) -> bool {
     word.as_bytes()[0] == b'.'
 }
 
-/// How many words [`NAMES`] holds that start with a letter, and how many
+/// How many words [`NAMES`] contains that start with a letter, and how many
 /// start with a dot.
 const COUNTS: (usize, usize) = {
     let mut counts = (0, 0);
@@ -576,6 +576,7 @@ const AFTER_ANY: [Entry; COUNTS.1] = {
 /// An ASCII first byte other than `{` can only start a word of its own
 /// letter. The folds that match more than ASCII case all start with a
 /// non-ASCII byte.
+///
 /// It therefore tries only the words of its group in [`BY_FIRST`].
 /// Then it tries the words that start with a dot, in [`AFTER_ANY`], when
 /// the second byte can match theirs.

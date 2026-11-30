@@ -3,15 +3,18 @@
 #MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code"}
 # verify depends on check:features. Clippy runs on each language and each
 # tier with nothing else on, and denies every warning but dead code.
-# Clippy does the work of cargo check, and it also catches a lint that holds
+#
+# Clippy does the work of cargo check, and it also catches a lint that contains
 # only in a reduced set, such as unused_self on a stub.
 # Dead code stays allowed: a language built without the ones that embed it
 # leaves some of their helpers unused, which no set can avoid.
+#
 # An unused import or an unreachable pattern is a bug.
 # The empty set has no language, so `Language` has no variants.
 # The code only languages use sits behind the private `_language` feature,
 # so the empty set warns of nothing, dead code included.
-# So does `json`, which is the theme files feature, not the JSON language.
+#
+# So does `json`, which enables JSON theme file loading.
 # So does `textmate`, the engine alone: code only the hand-written lexers use
 # carries an expectation under `not(feature = "_hand-lexers")`.
 set -euo pipefail

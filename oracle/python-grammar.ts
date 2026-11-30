@@ -1,8 +1,11 @@
 // Writes src/python/scope.rs and src/python/grammar.rs from the `python`
-// grammar that Shiki 4.6.0 bundles (MagicPython, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/python/matchers.
+// grammar bundled in Shiki 4.6.0 (MagicPython, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/python/matchers decide whether each pattern
+// matches.
 //
 // Run with `bun run oracle/python-grammar.ts` and commit the result; the
 // output is generated, do not edit it.

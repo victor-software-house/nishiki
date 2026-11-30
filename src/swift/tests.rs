@@ -198,7 +198,7 @@ fn an_empty_line_keeps_the_state() {
 }
 
 /// A capture lexed again has no line feed after it.
-/// `\z` therefore holds at its end.
+/// `\z` therefore contains at its end.
 /// An operator there is postfix, and a prefix operator is not.
 #[test]
 fn an_operator_that_ends_a_capture_lexed_again_is_postfix() {

@@ -1,9 +1,10 @@
-//! A pattern whose scope name holds a group's text, as one pattern for each
+//! A pattern whose scope name contains a group's text, as one pattern for each
 //! alternative of that group.
 //!
 //! The grammar names such a pattern after the text a group matched.
 //! `storage.modifier.$1.java` for `\b(extends|super)\b` names group 1.
 //! `meta.at-rule.${3:/downcase}.css` names group 3, in lower case.
+//!
 //! Each alternative becomes its own pattern, with a fixed scope name.
 //! Together the patterns match the same text as the one pattern.
 //! The patterns take its place, in the group's order.
@@ -25,10 +26,10 @@ pub(super) struct Variant {
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
-/// `names`, becomes, or `None` when no name holds a group's text.
+/// `names`, becomes, or `None` when no name contains a group's text.
 /// A begin passes its `end`, or its `while`.
 ///
-/// A name holds group `n`'s text as `$n` or as `${n:/downcase}`.
+/// A name contains group `n`'s text as `$n` or as `${n:/downcase}`.
 /// Group `n` is the `n`th group that captures, as [`group`] counts them.
 /// Each of its alternatives at its own level gives one pattern, so
 /// `\b(class(?!\s+(?:func|var)\b)|struct)\b` gives two.
@@ -43,9 +44,9 @@ pub(super) struct Variant {
 ///   dropping the group would change that group's number;
 /// - `split` is [`Split::DropsGroup`] and `end` repeats the group, since the
 ///   begins of the split hold no such group;
-/// - the group holds an inner capturing group, since splitting alternatives can
-///   shift later group numbers;
-/// - the group holds a bare inline option such as `(?i)`, since splitting
+/// - the group contains an inner capturing group, since splitting alternatives
+///   can shift later group numbers;
+/// - the group contains a bare inline option such as `(?i)`, since splitting
 ///   changes whether it applies to later alternatives.
 pub(super) fn alternatives<'n>(
     regex: &str,
@@ -113,7 +114,7 @@ pub(super) fn alternatives<'n>(
 /// [`GenerateError::Split`], naming `id` and `regex`, when:
 ///
 /// - the names hold several groups;
-/// - no optional group holds the named one;
+/// - no optional group contains the named one;
 /// - the innermost one is lazy or possessive, `(?:…)??` or `(?:…)?+`, since the
 ///   split reads only a plain `?`;
 /// - a group between them has several alternatives, or a `?`, `*` or `{` after

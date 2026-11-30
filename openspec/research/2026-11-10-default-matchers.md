@@ -22,15 +22,19 @@ The regex machine run per pattern costs 2.56 to 4.54 times.
 1. The prototype is the branch `research/default-matchers`, pinned at [5df96cd8][prototype].
    It is pushed with no pull request, so no CI runs.
    Its code is written from scratch for the prototype.
+
 2. A grammar script dumps each pattern's expression into the language's `defaults.rs`.
    Each language's `matcher` tries, in order:
    - the generated matcher, from `generated.rs`;
    - the regex machine on the expression, `src/textmate/regex`, compiled once on first use;
    - the hand matcher.
+
 3. The first measurement ran the regex machine alone, at [dd19ee98][vm-commit].
    It gives the line feed at the end of a line, and records every group below the grammar's group count.
+
 4. [`emit.rs`][emit] writes `generated.rs` from the parsed tree of each expression.
    An ignored test runs it, then rustfmt formats the output.
+
 5. Every generated matcher must match exactly what Oniguruma matches, because Shiki-exact output gates the release.
    A repeat is written in one of five ways, and the code never recurses once per turn:
 
@@ -43,6 +47,7 @@ The regex machine run per pattern costs 2.56 to 4.54 times.
    | the same, when what follows can start like the body | a loop, then turns given back from an explicit stack | the turns are proven unique, so giving one back is the only choice left |
 
    Any other repeat sends the whole pattern to the regex machine.
+
 6. The analysis proves a node unique given what follows it:
    - one character, an anchor, a lookaround or an atomic group has one match;
    - a sequence is unique when each part is, given what follows that part;
@@ -51,13 +56,16 @@ The regex machine run per pattern costs 2.56 to 4.54 times.
 
    The sets are code points, from the class definitions.
    On lead bytes, `\w` and `\s` share every non-ASCII lead byte, which sent Protocol Buffers' `OptionStmt` to the regex machine at [c9bf3336][byte-commit].
+
 7. A differential test compares each generated matcher with the regex machine on the same expression:
    - at every character of every line of the language's oracle fixtures;
    - with `\G` holding too, for an expression that holds `\G`;
    - on 2,000 fuzzed lines: half drawn from the fixtures' characters, half fixture lines with ranges deleted, repeated or reversed.
 
    It fails at the first differing end or group.
+
 8. Callgrind counts each language's oracle fixtures with `mise run callgrind` against base [851351f0][base], at one codegen unit (`bench/AGENTS.md` rule 12), with valgrind 3.27.1.
+
 9. The feature costs are clean release builds of nishiki with each feature set, with `cargo build --timings`.
 
 ## Results

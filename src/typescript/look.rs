@@ -19,7 +19,7 @@ pub(crate) enum Annotation {
     OrValue,
 }
 
-/// The call lookahead that holds, as [`Lexer::call_lookahead`] reports it.
+/// The call lookahead that applies, as [`Lexer::call_lookahead`] reports it.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum CallLookahead {
     /// A call on this line.
@@ -735,7 +735,7 @@ impl<const D: u8> Lexer<'_, D> {
             || (self.prev_char(i) == Some(')') && open_at(i))
     }
 
-    /// Which call lookahead holds at `i`, if either.
+    /// Which call lookahead applies at `i`, if either.
     /// Both read the name chain, and it is scanned once.
     pub(crate) fn call_lookahead(&self, i: usize) -> Option<CallLookahead> {
         if !self.has_open_after(i) {

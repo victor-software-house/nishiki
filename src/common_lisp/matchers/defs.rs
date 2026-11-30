@@ -2,8 +2,8 @@
 //! name it defines.
 //!
 //! Each starts with `(?i)(?<=^|[(\s])(word)\s+`.
-//! No word holds a delimiter, so the word is the run before the next one, and
-//! that delimiter must be a blank.
+//! No word contains a delimiter, so the word is the run before the next one,
+//! and that delimiter must be a blank.
 //! Giving back a blank of `\s+` would start what follows at a blank, which
 //! none of them takes.
 

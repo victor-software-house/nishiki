@@ -105,7 +105,7 @@ impl Lexer<'_> {
         self.long_bracket(open, 1)
     }
 
-    /// `--\[(=*)\[@@@`: a long comment that holds Lua code.
+    /// `--\[(=*)\[@@@`: a long comment that contains Lua code.
     pub(super) fn code_comment_open(&mut self, p: usize) -> Option<usize> {
         let end = self.long_comment_open(p)?;
         self.lit(end, b"@@@")

@@ -51,7 +51,7 @@ fn table(name: &'static str) -> &'static Grammar {
 ///
 /// The Rust compiler links it from the Shiki grammars in
 /// `tests/engine/grammars/`, which `oracle/engine-grammars.ts` writes.
-/// The table names the languages it hands regions to.
+/// The table lists the languages it hands regions to.
 /// So an include of any other language's whole grammar matches nothing.
 fn link_table(name: &str) -> &'static Grammar {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/grammars");
@@ -208,7 +208,7 @@ fn reachable_rules(grammar: &Grammar) -> Vec<bool> {
 
 /// Where the block of `lines` that starts at line `at` ends: the first line
 /// past it.
-/// `inside` says whether a line sits in a fence or front matter.
+/// `inside` shows whether a line sits in a fence or front matter.
 ///
 /// A block runs over blank lines, which Shiki gives no scopes.
 /// It ends after the line that closes its fence, so the next fence starts a
@@ -237,15 +237,15 @@ fn block_end(lines: &[Line], at: usize, inside: impl Fn(&Line) -> bool) -> usize
 ///
 /// A block is of such a language in either of two cases:
 /// - Shiki gives it a scope the tables never name;
-/// - no list holds the rule that embeds the language, because the tables left
-///   the rule out with the language.
+/// - no list contains the rule that embeds the language, because the tables
+///   left the rule out with the language.
 ///
 /// Either of two signs shows the missing rule:
 /// - a `meta.embedded.block.*` scope in the block that no rule reachable from
 ///   the root gives its contents;
 /// - a fence line that Shiki names `fenced_code.block.language.markdown`, a
 ///   language's own fence rule. No reachable rule that names its language so
-///   has a begin that matches the line. A body that ends at once holds no
+///   has a begin that matches the line. A body that ends at once contains no
 ///   embedded scope, as a Less body popped by its first character does. Only
 ///   this sign shows it.
 ///
@@ -597,7 +597,7 @@ fn markdown_grammar_matches_shiki() {
 }
 
 /// Shiki's lines for a `less` fence whose body `)` pops at once.
-/// The body holds no `meta.embedded.block.less`.
+/// The body contains no `meta.embedded.block.less`.
 const POPPED_LESS_FENCE: &str = indoc! {"
     L ```less
     T 3 text.html.markdown markup.fenced_code.block.markdown punctuation.definition.markdown
@@ -628,7 +628,7 @@ fn a_fence_of_a_dropped_language_is_left_out_without_an_embedded_scope() {
     );
 }
 
-/// Shiki's lines for a popped `less` fence whose body holds a blank line,
+/// Shiki's lines for a popped `less` fence whose body contains a blank line,
 /// then a blank line and an empty `css` fence.
 const POPPED_LESS_FENCE_WITH_BLANK: &str = indoc! {"
     L ```less
@@ -664,7 +664,8 @@ fn a_dropped_fence_is_left_out_past_a_blank_line() {
 }
 
 /// The Markdown tables keep the `css` fence rule.
-/// An empty `css` fence holds no embedded scope either, and is still compared.
+/// An empty `css` fence contains no embedded scope either, and is still
+/// compared.
 #[test]
 fn an_empty_fence_of_a_kept_language_is_compared() {
     let lines = parse_text(EMPTY_CSS_FENCE, "an empty css fence");
@@ -979,7 +980,7 @@ fn every_match(regex: &Regex, text: &[u8]) -> Vec<Vec<Option<(usize, usize)>>> {
 }
 
 /// Lean and full programs find the same matches and groups on a line that
-/// holds no wide fold character.
+/// contains no wide fold character.
 ///
 /// The test covers every pattern of every shipped engine grammar whose lean
 /// program differs.
@@ -1055,7 +1056,7 @@ fn every_table() -> Vec<&'static Grammar> {
     grammars
 }
 
-/// Each list that holds a hand-off, with the hand-off's index in
+/// Each list that contains a hand-off, with the hand-off's index in
 /// [`Grammar::hand_offs`].
 fn hand_off_lists(grammar: &Grammar) -> Vec<(usize, usize)> {
     grammar
@@ -1067,7 +1068,7 @@ fn hand_off_lists(grammar: &Grammar) -> Vec<(usize, usize)> {
 }
 
 /// A grammar that hands off names a hand-off or none for every list. Exactly
-/// one list names each hand-off. It holds the rules of the hand-off's
+/// one list names each hand-off. It contains the rules of the hand-off's
 /// `before` list, then the rules of its `after` list. Neither part is the
 /// list of a hand-off.
 #[test]
@@ -1590,7 +1591,7 @@ fn nested_captures_stop_at_their_bound() {
     assert_eq!(out.last().map(|token| token.end), Some(line.len()));
 }
 
-/// A grammar whose block, `{` to `}`, holds `x`, and whose injection,
+/// A grammar whose block, `{` to `}`, contains `x`, and whose injection,
 /// `L:meta.block.test`, tries its own `x` in any context under the block.
 /// Outside the block, `x` is the grammar's own.
 mod injected {
@@ -1726,17 +1727,17 @@ mod halts {
     use crate::language::{Context, Halt, Line};
     use crate::limits::{Limit, Limits, LineReport, Steps, Work};
 
-    /// Whether `s` holds `%>` at `p`, as ERB's end would.
+    /// Whether `s` contains `%>` at `p`, as ERB's end would.
     fn at_erb_close(s: &[u8], p: usize) -> bool {
         s.get(p..).is_some_and(|rest| rest.starts_with(b"%>"))
     }
 
-    /// Whether `s` holds a backtick at `p`, which no Rust pattern matches.
+    /// Whether `s` contains a backtick at `p`, which no Rust pattern matches.
     fn at_backtick(s: &[u8], p: usize) -> bool {
         s.get(p) == Some(&b'`')
     }
 
-    /// Whether `s` holds `=` at `p`, which a Rust pattern matches.
+    /// Whether `s` contains `=` at `p`, which a Rust pattern matches.
     fn at_equals(s: &[u8], p: usize) -> bool {
         s.get(p) == Some(&b'=')
     }
@@ -1750,7 +1751,7 @@ mod halts {
     /// embedded language.
     ///
     /// The language halts where `end` or `after` returns true.
-    /// The result holds where it halted, and the ends of its tokens.
+    /// The result contains where it halted, and the ends of its tokens.
     fn halting(
         lines: &[&str],
         end: &dyn Halt,
@@ -1915,7 +1916,7 @@ mod halts {
 /// Its candidates would then change the work a line spends.
 ///
 /// An `end` or `while` pattern can refer to its begin's groups.
-/// It compiles only once the tokenizer fills those in, and no list holds it.
+/// It compiles only once the tokenizer fills those in, and no list contains it.
 #[test]
 fn every_listed_pattern_that_parses_compiles() {
     let mut failures = Vec::new();
@@ -2280,7 +2281,7 @@ mod hand_offs {
     }
 
     /// With two steps left on the host line, a HAML line stops within them.
-    /// The rule holds whichever language lexes the costly part:
+    /// The rule contains whichever language lexes the costly part:
     ///
     /// - Ruby on a line of code;
     /// - JavaScript in a filter;

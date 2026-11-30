@@ -26,8 +26,8 @@ impl Lexer<'_> {
     ///
     /// Of the flags, each end from the longest is tried.
     /// The blanks after them cannot end early.
-    /// No alternative after them starts with a blank, and `$` holds at the end
-    /// of the blanks whenever it holds within them.
+    /// No alternative after them starts with a blank, and `$` contains at the
+    /// end of the blanks whenever it contains within them.
     pub(in crate::ruby) fn regexp_start(&mut self, p: usize) -> Option<usize> {
         let refused_before = self.word_before(p) || self.prev_is(p, b')');
         if refused_before || !self.byte_in(p, |b| b == b'/') {

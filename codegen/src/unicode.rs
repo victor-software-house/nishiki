@@ -1,8 +1,8 @@
 //! The Unicode set tables: `src/textmate/regex/unicode.rs`.
 //!
-//! `oracle/unicode-tables.ts` asks Oniguruma, as Shiki bundles it, which code
-//! points each `\p{..}` and `[[:..:]]` set holds, and records the sets in
-//! `oracle/facts/unicode-sets.json`.
+//! `oracle/unicode-tables.ts` queries Oniguruma, as Shiki bundles it, for the
+//! code points each `\p{..}` and `[[:..:]]` set contains, and records the sets
+//! in `oracle/facts/unicode-sets.json`.
 //! This module writes one table per set, and the sorted list of the names a
 //! pattern looks the sets up by.
 //! `ast::property_named` searches that list by hand.

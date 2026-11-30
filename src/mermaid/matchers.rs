@@ -261,7 +261,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// The end of the run of characters `class` holds from `p`.
+    /// The end of the run of characters `class` contains from `p`.
     fn class_run(&self, p: usize, class: impl Fn(char) -> bool) -> usize {
         let mut q = p;
         while let Some((c, end)) = self.ch(q)
@@ -279,7 +279,7 @@ impl Lexer<'_> {
         (q > p).then_some(q)
     }
 
-    /// The end of the character at `p` when `class` holds it.
+    /// The end of the character at `p` when `class` contains it.
     fn one(&self, p: usize, class: impl Fn(char) -> bool) -> Option<usize> {
         let (c, end) = self.ch(p)?;
         class(c).then_some(end)
@@ -345,8 +345,8 @@ impl Lexer<'_> {
         (self.at(close) == b'"' && close < self.lim()).then_some(close + 1)
     }
 
-    /// `\s*(C+)` or `\s+(C+)` at `p`, for a class `C` that holds white space:
-    /// the span of the group.
+    /// `\s*(C+)` or `\s+(C+)` at `p`, for a class `C` that contains white
+    /// space: the span of the group.
     /// The spaces are greedy, so the group starts after them.
     /// Where no character of `C` follows them, the spaces give back the last
     /// one that `C` holds.

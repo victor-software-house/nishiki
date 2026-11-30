@@ -2,7 +2,7 @@
 //!
 //! A line that would cost more than the default work ends at the work limit,
 //! with tokens that cover it, rather than running on.
-//! The same holds for the HTML that `~H` and `~L` sigils hand over.
+//! The same applies for the HTML that `~H` and `~L` sigils hand over.
 
 use nishiki::{Highlighter, Language, Limit};
 

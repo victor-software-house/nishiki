@@ -2,6 +2,7 @@
 
 `mise run oracle` reads each input below at its pinned commit and writes Shiki's scopes for it to `<language>/<name>.txt`.
 It reads third-party inputs from the public mirror [victor-software-house/nishiki-sources](https://github.com/victor-software-house/nishiki-sources), never from upstream.
+
 Each fixture repeats its input's text line by line.
 The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published crate.
 [`COVERAGE.md`](COVERAGE.md) shows how much of each hand-lexed grammar these inputs exercise; an input added to close a gap is listed here like any other.
@@ -346,7 +347,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `javascript/tsc-await-using-declarations-11` | [`awaitUsingDeclarations.11.ts`][tsc-await-using-declarations-11] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `javascript/tsc-check-merged-global-umdsymbol` | [`checkMergedGlobalUMDSymbol.ts`][tsc-check-merged-global-umdsymbol] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `javascript/tsc-contextual-type-caching` | [`contextualTypeCaching.ts`][tsc-contextual-type-caching] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `javascript/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-only-inference-from-annotated-function-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `javascript/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `javascript/tsc-declaration-emit-higher-order-retained-generics` | [`declarationEmitHigherOrderRetainedGenerics.ts`][tsc-declaration-emit-higher-order-retained-generics] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `javascript/tsc-divergent-accessors-types7` | [`divergentAccessorsTypes7.ts`][tsc-divergent-accessors-types7] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `javascript/tsc-fix-signature-caching` | [`fixSignatureCaching.ts`][tsc-fix-signature-caching] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
@@ -389,7 +390,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jsx/tsc-await-using-declarations-1` | [`awaitUsingDeclarations.1.ts`][tsc-await-using-declarations-1] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `jsx/tsc-checker-initialization-crash` | [`checkerInitializationCrash.ts`][tsc-checker-initialization-crash] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `jsx/tsc-computed-property-names-contextual-type6-es5` | [`computedPropertyNamesContextualType6_ES5.ts`][tsc-computed-property-names-contextual-type6-es5] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `jsx/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-only-inference-from-annotated-function-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `jsx/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `jsx/tsc-control-flow-optional-chain` | [`controlFlowOptionalChain.ts`][tsc-control-flow-optional-chain] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `jsx/tsc-correlated-unions` | [`correlatedUnions.ts`][tsc-correlated-unions] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `jsx/tsc-declaration-emit-binding-patterns-unused` | [`declarationEmitBindingPatternsUnused.ts`][tsc-declaration-emit-binding-patterns-unused] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
@@ -798,7 +799,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `swift/swift-test-expr-expressions` | [`test/expr/expressions.swift`][swift-test-expr-expressions] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-expr-primary-selector-selector` | [`test/expr/primary/selector/selector.swift`][swift-test-expr-primary-selector-selector] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-expr-unary-async-await` | [`test/expr/unary/async_await.swift`][swift-test-expr-unary-async-await] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
-| `swift/swift-test-parse-conditionalcompilation-basicparseerrors` | [`test/Parse/ConditionalCompilation/basicParseErrors.swift`][swift-test-parse-conditionalcompilation-basicparseerrors] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
+| `swift/swift-test-parse-conditionalcompilation-basicparseerrors` | [`test/Parse/ConditionalCompilation/basicParseErrors.swift`][swift-test-parse-cond] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-parse-escaped-identifiers` | [`test/Parse/escaped_identifiers.swift`][swift-test-parse-escaped-identifiers] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-parse-operator-decl` | [`test/Parse/operator_decl.swift`][swift-test-parse-operator-decl] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
 | `swift/swift-test-parse-raw-string` | [`test/Parse/raw_string.swift`][swift-test-parse-raw-string] in swiftlang/swift | [Apache-2.0 with the Runtime Library Exception][swift-licence] |
@@ -834,7 +835,7 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `tsx/tsc-co-and-contra-variant-inferences3` | [`coAndContraVariantInferences3.ts`][tsc-co-and-contra-variant-inferences3] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `tsx/tsc-conflicting-declarations-import-from-namespace2` | [`conflictingDeclarationsImportFromNamespace2.ts`][tsc-conflicting-declarations-import-from-namespace2] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `tsx/tsc-contextual-type-caching` | [`contextualTypeCaching.ts`][tsc-contextual-type-caching] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `tsx/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-only-inference-from-annotated-function-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `tsx/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `tsx/tsc-declaration-emit-higher-order-retained-generics` | [`declarationEmitHigherOrderRetainedGenerics.ts`][tsc-declaration-emit-higher-order-retained-generics] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `tsx/tsc-dependent-destructured-variables-from-nested-patterns` | [`dependentDestructuredVariablesFromNestedPatterns.ts`][tsc-dependent-destructured-variables-from-nested-patterns] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `tsx/tsc-divergent-accessors-types7` | [`divergentAccessorsTypes7.ts`][tsc-divergent-accessors-types7] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
@@ -855,10 +856,10 @@ The fixtures are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `typescript/tsc-check-merged-global-umdsymbol` | [`checkMergedGlobalUMDSymbol.ts`][tsc-check-merged-global-umdsymbol] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-const-assertions` | [`constAssertions.ts`][tsc-const-assertions] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-constructor-with-incomplete-type-annotation` | [`constructorWithIncompleteTypeAnnotation.ts`][tsc-constructor-with-incomplete-type-annotation] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `typescript/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-only-inference-from-annotated-function-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `typescript/tsc-contravariant-only-inference-from-annotated-function-js` | [`contravariantOnlyInferenceFromAnnotatedFunctionJs.ts`][tsc-contravariant-js] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-declaration-emit-higher-order-retained-generics` | [`declarationEmitHigherOrderRetainedGenerics.ts`][tsc-declaration-emit-higher-order-retained-generics] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `typescript/tsc-declaration-emit-mapped-type-preserves-type-parameter-constraint` | [`declarationEmitMappedTypePreservesTypeParameterConstraint.ts`][tsc-declaration-emit-mapped-type-preserves-type-parameter-constraint] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
-| `typescript/tsc-duplicate-identifier-binding-element-in-parameter-declaration1` | [`duplicateIdentifierBindingElementInParameterDeclaration1.ts`][tsc-duplicate-identifier-binding-element-in-parameter-declaration1] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `typescript/tsc-declaration-emit-mapped-type-preserves-type-parameter-constraint` | [`declarationEmitMappedTypePreservesTypeParameterConstraint.ts`][tsc-declaration-emit-map] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
+| `typescript/tsc-duplicate-identifier-binding-element-in-parameter-declaration1` | [`duplicateIdentifierBindingElementInParameterDeclaration1.ts`][tsc-dup-param] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-erasable-syntax-only` | [`erasableSyntaxOnly.ts`][tsc-erasable-syntax-only] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-fix-signature-caching` | [`fixSignatureCaching.ts`][tsc-fix-signature-caching] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
 | `typescript/tsc-intra-expression-inferences` | [`intraExpressionInferences.ts`][tsc-intra-expression-inferences] in microsoft/TypeScript | [Apache-2.0][typescript-tests-licence] |
@@ -944,123 +945,196 @@ Each fixture also has one `.colors` file per theme below: Shiki's colour and fon
 | `themes/catppuccin-mocha` | [catppuccin/vscode][catppuccin], through `@shikijs/themes` 4.6.0 | [MIT][catppuccin-licence] |
 
 `ripgrep-searcher` and `serde-de` are held out: they were not among the inputs the Rust lexer was written against.
+
 `core-macros` and `coverage` are held out too: they were added to exercise the rest of the `rust` grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/book-ownership`, `markdown/book-strings` and `markdown/clap-readme` are held out in the same way: they were added after the other Markdown inputs passed.
+
 `markdown/ky-readme` and `markdown/zod-api` are held out for the TypeScript fences, and `markdown/zod-readme` is the development input for them.
 `zod-classic-schemas` and `ky-core` are held out for the TypeScript lexer the same way.
+
 The `tsc-*` and `coverage` inputs of `javascript`, `jsx`, `tsx` and `typescript` are held out: they were added to exercise the rest of those grammars, as [`COVERAGE.md`](COVERAGE.md) counts them.
-Their test cases are pinned at TypeScript's `v5.9.3` tag, the release they were picked from, because microsoft/TypeScript's main branch now holds the Go port and no longer has `tests/cases`.
+
+Their test cases are pinned at TypeScript's `v5.9.3` tag, the release they were picked from.
+microsoft/TypeScript's main branch now contains the Go port without `tests/cases`.
+
 `ruby-build` and `pyenv-init` are held out for shell, for the same reason.
+
 `shellscript/unicode-words` puts combining marks in names, where `\w` decides a token, because no other input has one.
 The `bats-core-*`, `docker-install`, `homebrew-uninstall`, `ohmyzsh-alias-finder-test` and `coverage` inputs of `shellscript` are held out: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 `python/sample`, `python/requests-models` and `python/black-strings` are the development inputs for Python.
 `python/flask-helpers`, `python/rich-console`, `python/fastapi-routing` and `python/pytest-python` are held out.
+
 The `black-*`, `ruff-class` and `coverage` inputs of `python` are held out too: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/fastapi-readme` is the development input for Python fences and `markdown/rich-readme` is held out.
+
 The `markdownlint-*` and `coverage` inputs of `markdown` are held out: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 `markdown/coverage` opens a fence in each language the grammar names, and ends with HTML blocks, because in the oracle a block-level HTML tag carries on to the end of the document.
 `markdown/nvm-readme` is the development input for shell fences and `markdown/pyenv-readme` is held out.
+
 `json/sample`, `json/vue-package`, `jsonc/sample`, `jsonl/sample` and `jsonl/rag-output` are the development inputs for JSON.
 `json/zod-package`, `json/vscode-typescript-grammar`, `jsonc/vscode-launch` and `jsonl/rag-output-50` are held out.
+
 `json/coverage`, `jsonc/coverage` and `jsonl/coverage` are held out too: they were added to exercise the rest of the grammars, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/eslint-no-restricted-imports` is the development input for JSON fences and `markdown/eslint-mcp` is held out.
+
 No input has a `jsonc` or `jsonl` fence, so those two spellings are covered by unit tests only.
 `sql/sample`, `sql/postgres-select`, `sql/postgres-create-table` and `sql/ssms-create-table` are the development inputs for SQL.
 `sql/postgres-with` and `sql/northwind-pubs` are held out.
+
 `sql/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/pgvector-readme` is the development input for `sql` fences, and `markdown/typeorm-indexes` and `markdown/knex-schema-builder` are held out.
-The YAML lexer was written from the YAML 1.2 specification and from Shiki's output alone, as invariant 2 allows for a grammar with no licence, and it was checked against a local set of YAML files and fuzzed against Shiki before these inputs were added.
+
+The YAML lexer was written from the YAML 1.2 specification and from Shiki's output alone, as invariant 2 allows for a grammar with no licence.
+It was checked against a local set of YAML files and fuzzed against Shiki before these inputs were added.
+
 `yaml/sample`, `yaml/checkout-test` and `yaml/petstore-openapi` are its development inputs, and `markdown/jekyll-front-matter` is the development input for front matter and YAML fences.
+
 `yaml/airflow-compose`, `yaml/ripgrep-ci`, `yaml/prometheus-config` and `markdown/traefik-docker` are held out.
+
 The `yaml-test-suite-*` and `coverage` inputs of `yaml`, and the `toml-test-*` and `coverage` inputs of `toml`, are held out too: they were added to exercise the rest of each grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 The YAML test suite keeps its test files on its `data` branch, generated from its `main` branch, whose licence covers them.
-Their first scores, before any fix, were 100% for the three YAML files and 64 of 3,517 bytes different for `traefik-docker`, all of them on the line after a `\` in a shell fence, which the fix for shell fences (nishiki-archive#54) makes match.
+
+Their first scores, before any fix, were 100% for the three YAML files and 64 of 3,517 bytes different for `traefik-docker`.
+Every difference fell on a shell-fence line following a `\`, which an earlier shell-fence fix resolved.
+
 `make/sample`, `make/nvm`, `make/cjson` and `make/prometheus-common` are the development inputs for Makefiles.
+
 `make/node`, `make/minikube`, `make/moby`, `make/zlib` and `make/helm` are held out.
 `make/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 `markdown/click-man-readme` and `markdown/httparser-readme` are the development inputs for `makefile` fences, and `markdown/latexrun-readme` and `markdown/device-virtual-readme` are held out.
 `diff/sample`, `diff/cranelift-stdarch-sve`, `diff/cranelift-stdlib-atomics` and `diff/mir-opt-gvn-cast` are the development inputs for diff.
 `diff/cranelift-sysroot-tests`, `diff/mir-opt-gvn-slices` and `diff/vscode-foundry-local-sdk` are held out.
+
 `diff/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/vitest-migration-jest` is the development input for diff fences, and `markdown/vite-ssr` and `markdown/prettier-plugins` are held out.
+
 `graphql/sample`, `graphql/graphql-js-kitchen-sink`, `graphql/graphiql-schema-kitchen-sink` and `graphql/codegen-apollo-tooling` are the development inputs for GraphQL.
 `graphql/graphiql-kitchen-sink`, `graphql/graphiql-star-wars` and `graphql/graphiql-merged-query` are held out.
+
 `graphql/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
-Their first scores, before any fix, were 351 of 709, 6,316 of 6,338 and 12 of 708 bytes different, all from one cause, a `\s*\n` rule that matched nothing at the end of the text and so closed the rule it sat in.
+
+Their first scores, before any fix, were 351 of 709, 6,316 of 6,338, and 12 of 708 bytes different.
+All three came from one cause: a `\s*\n` rule matched nothing at the end of the text and closed its enclosing rule.
+
 `docker/sample`, `docker/python-slim-bookworm`, `docker/next-with-docker` and `docker/prometheus` are the development inputs for Dockerfiles.
+
 `docker/moby`, `docker/postgres-bookworm` and `docker/buildx` are held out.
 `docker/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 `markdown/fastapi-docker` is the development input for `dockerfile` fences, and `markdown/next-with-docker-readme` and `markdown/next-with-docker-export-readme` are held out.
 The lexer matched every input on its first run, held-out ones included.
+
 `xml/sample`, `xml/ant-build`, `xml/commons-lang-pom`, `xml/views-lots-of-cards`, `xml/ant-junit-frames`, `xml/rome-slashdot`, `xml/xerces-design` and `xml/xerces-xni-config` are the development inputs for XML.
 They cover an Ant build, a Maven POM, an Android layout, two XSLT stylesheets, an RSS 1.0 feed, and DOCTYPE declarations with and without an internal subset.
+
 `xml/foundation-keyed-archive`, `xml/bootstrap-logo`, `xml/xerces-schedule`, `xml/ant-checkstyle-frames`, `xml/rome-at`, `xml/rome-yahoo-top-songs`, `xml/ant-junit-noframes` and `xml/views-activity-entrance` are held out.
 `xml/coverage` and `xml/coverage-jsp-comment` are held out too: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 Each ends in a rule the grammar never closes, `--` in a comment and `<%--`, so they are two inputs.
 They cover a property list, an SVG file, entity declarations, CDATA sections and namespaces.
+
 The lexer matched every input on its first run, held-out ones included.
 The Markdown fixtures `markdown/gson-user-guide` and `markdown/javapoet-readme` hold `xml` fences, and were regenerated once the `xml` grammar was loaded, because Shiki's Markdown grammar embeds it.
 
 `c/sample`, `c/cjson` and `c/linenoise` are the development inputs for C, and `markdown/cjson-readme` is the development input for C fences.
+
 `c/libuv-core`, `c/jq-print`, `c/lua-vm`, `c/zlib-inflate`, `markdown/unity-assertions` and `markdown/unity-getting-started` are held out.
-Their first scores, before any fix, were 115 of 39,696 bytes different for `libuv-core` and 48 of 9,496 for `jq-print`, from one bug in where a macro's line ends and one in how often the lexer scanned a word, and none for the other two C files or the two Markdown files.
+
+Their first scores, before any fix, were 115 of 39,696 bytes different for `libuv-core`, 48 of 9,496 for `jq-print`, and none for the other two C files or the two Markdown files.
+Two bugs caused those differences: one in macro line endings and one in word scanning frequency.
+
 `cpp/sample`, `cpp/leveldb-version-set`, `cpp/rapidjson-reader` and `cpp/spdlog-logger` are the development inputs for C++, and `markdown/catch2-tutorial` is the development input for C++ fences.
+
 `cpp/absl-str-split`, `cpp/benchmark-core`, `cpp/fmt-ranges` and `markdown/benchmark-user-guide` are held out.
 Their first scores, before any fix, were 239 of 18,266 bytes different for `absl-str-split`, 327 of 28,465 for `benchmark-core`, 2,762 of 23,892 for `fmt-ranges` and 14,391 of 52,094 for `benchmark-user-guide`.
-They came from six bugs: the generator cut a rule's or a capture's pattern list short at a list being expanded above it, `$0` in a scope name was empty, the first-byte table read the quantifier `{1,0}` as required, an alias whose line ends after `=` did not give back the line feed, captures nested at most 8 deep, and C++ in a Markdown fence lacked `source.cpp`.
+
+Six bugs caused those differences:
+
+- The generator cut a rule's or capture's pattern list short when expanding a parent list.
+- `$0` in a scope name was empty.
+- The first-byte table treated `{1,0}` as required.
+- An alias whose line ended after `=` kept the line feed.
+- Captures nested at most 8 deep.
+- C++ in a Markdown fence lacked `source.cpp`.
+
 `ini/sample`, `ini/pytest-tox`, `ini/kafka-server` and `ini/black-tox` are the development inputs for INI.
 `ini/django-tox`, `ini/sqlalchemy-tox`, `ini/tomcat-catalina` and `ini/kafka-consumer` are held out.
+
 `ini/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/black-other-tools` is the development input for `ini` fences, and `markdown/poetry-faq` is held out.
 The lexer matched every input on its first run, held-out ones included.
 
 `kotlin/sample`, `kotlin/coroutines-state-flow`, `kotlin/okhttp-cookie`, `kotlin/exposed-op` and `kotlin/serialization-json` are the development inputs for Kotlin.
+
 `kotlin/coroutines-produce`, `kotlin/okhttp-request`, `kotlin/moshi-util`, `kotlin/turbine-flow-test`, `kotlin/ktor-logging` and `kotlin/okhttp-build` (a Gradle script, which Shiki lexes as Kotlin) are held out.
 The `google-java-format-*` and `coverage` inputs of `java` are held out: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 `kotlin/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 Shiki's Markdown grammar has no rule that embeds Kotlin, so no Markdown input has a Kotlin fence.
 The lexer matched every input on its first run, held-out ones included.
+
 `swift/sample`, `swift/argument-parser-argument`, `swift/algorithms-chunked`, `swift/alamofire-af-error`, `swift/composable-store` and `swift/string-processing-algorithms-tests` are the development inputs for Swift.
 The last one is full of regex literals.
 `swift/argument-parser-command-parser`, `swift/nio-codec`, `swift/string-processing-custom-tests`, `swift/testing-runner-tests`, `swift/kingfisher-image-processor` and `swift/snapshot-assert-snapshot` are held out.
+
 Their first score, before any fix, was 2 of 27,734 non-whitespace bytes different for `kingfisher-image-processor` and none for the other five: a name that two capture groups of the operator declaration cover got its scope twice.
+
 The `swift-test-*` and `coverage` inputs of `swift` are held out too: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 The swiftlang/swift files are parser tests, some of them invalid Swift on purpose.
 
 `tex/sample`, `tex/latex-basics-iffalse`, `tex/latex-basics-math-envs` and `tex/latex-basics-maths-inline` are the development inputs for TeX.
 `tex/latex-basics-skeleton` and `tex/latex-basics-subeqn` are held out: they were added after the development inputs passed.
 `tex/coverage` was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
+
 The vscode-latex-basics files are LaTeX, which the TeX grammar lexes as TeX.
 `markdown/argument-parser-declaring-arguments` is the development input for `swift` fences, and `markdown/kingfisher-common-tasks-cache` and `markdown/argument-parser-getting-started` are held out.
+
 Their first scores, before any fix, were 538 of 17,090 non-whitespace bytes different for `argument-parser-declaring-arguments` and 276 of 8,936 for `argument-parser-getting-started`; the score of `kingfisher-common-tasks-cache` was not recorded.
-Two causes made them differ: `\G` holds at the start of every line in a fence, which the lexer did not apply to Swift, and the first-byte table of the enum case list's end left out letters, so a case list that a fence's `\G` kept open did not close.
+
+Two causes made them differ.
+First, `\G` matches at every fence line's start, and the lexer had skipped that rule for Swift.
+Second, the enum case list's end table omitted letters, so a case list kept open by `\G` stayed open.
 
 `go/sample`, `go/go-sort`, `go/cobra-command`, `go/gin-context` and `go/testify-assertions` are the development inputs for Go.
 `go/go-slices`, `go/go-json-decode`, `go/kubernetes-sets`, `go/zap-logger`, `go/viper-viper` and `go/prometheus-storage` are held out.
 `markdown/gin-readme` is the development input for `go` fences and `markdown/cobra-user-guide` is held out; `markdown/httparser-readme` has a `go` fence too.
+
 `powershell/sample`, `powershell/install-powershell` and `powershell/coverage` are PowerShell's development inputs, and `markdown/powershell-windows-build` is the development input for PowerShell fences.
 `powershell/dotnet-install`, `powershell/set-release-tag` and `markdown/powershell-releasing` are held out.
 `scala/sample` and `scala/scala3-boundary` are Scala's development inputs, and `markdown/scala3-givens` is the development input for Scala fences.
 `scala/scala3-source-position`, `scala/circe-json`, `scala/circe-build` and `markdown/scala3-enums` are held out.
+
 `scala/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `zig/sample`, `zig/std-allocator` and `zig/coverage` are Zig's development inputs, and `zig/std-fmt`, `zig/zls-offsets` and `zig/zls-build` are held out.
+
 Shiki's Markdown grammar has no Zig fence, so no Markdown input embeds Zig.
 `cmake/sample`, `cmake/json-lists` and `cmake/coverage` are CMake's development inputs, and `cmake/googletest-utils` and `cmake/catch2-lists` are held out.
+
 Shiki's Markdown grammar has no CMake fence, so no Markdown input embeds CMake.
 `proto/sample`, `proto/googleapis-http` and `proto/coverage` are Protobuf's development inputs, and `proto/googleapis-operations` and `proto/grpc-route-guide` are held out.
+
 Shiki's Markdown grammar has no Protobuf fence, so no Markdown input embeds Protobuf.
 `sass/sample`, `sass/bulma-functions` and `sass/coverage` are Sass's development inputs, and `sass/bulma-generic`, `sass/bulma-mixins` and `sass/bulma-navbar` are held out.
+
 Shiki's Markdown grammar has no Sass fence, so no Markdown input embeds Sass.
 `bat/sample` and `bat/gradlew` are Batch's development inputs, and `bat/tomcat-catalina` and `bat/tomcat-setclasspath` are held out.
 `bat/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
-Shiki's Markdown grammar embeds Batch in `bat` and `batch` fences, and no Markdown input holds one yet.
+
+Shiki's Markdown grammar embeds Batch in `bat` and `batch` fences, and no Markdown input contains one yet.
 `nix/sample`, `nix/nixpkgs-ripgrep` and `nix/coverage` are Nix's development inputs, and `nix/nixpkgs-lists`, `nix/home-manager-tmux` and `nix/home-manager-flake` are held out.
+
 Shiki's Markdown grammar has no Nix fence, so no Markdown input embeds Nix.
 `dart/sample`, `dart/http-client` and `dart/coverage` are Dart's development inputs, and `markdown/dart-http-readme` is the development input for Dart fences.
+
 `dart/http-base-request`, `dart/collection-algorithms` and `markdown/dart-args-readme` are held out.
 `julia/sample`, `julia/base-abstractset` and `julia/coverage` are Julia's development inputs, and `markdown/julia-functions` is the development input for Julia fences.
 `julia/base-sort`, `julia/strings-util` and `markdown/julia-strings` are held out.
 None of them has an `R` string macro, whose contents Shiki lexes as R and nishiki leaves plain.
+
 `coffee/sample`, `coffee/coffeescript-helpers`, `coffee/coffeescript-javascript-literals`, `coffee/coffeescript-browser` and `coffee/coverage` are CoffeeScript's development inputs, and `markdown/coffeescript-classes` is the development input for CoffeeScript fences.
 `coffee/coffeescript-cake`, `coffee/coffeescript-optparse`, `coffee/coffeescript-repl` and `markdown/coffeescript-super-this` are held out.
 `pascal/sample`, `pascal/horse-commons`, `pascal/horse-http2-framing` and `pascal/coverage` are Pascal's development inputs.
@@ -1068,16 +1142,22 @@ None of them has an `R` string macro, whose contents Shiki lexes as R and nishik
 
 `html/sample`, `html/h5bp-index`, `html/todomvc-backbone`, `html/three-animation-keyframes`, `html/mathjax-mml-chtml`, `html/three-css3d-periodictable` and `html/jquery-qunit-fixture` are the development inputs for HTML.
 `html/todomvc-polymer`, `html/h5bp-404`, `html/todomvc-lit`, `html/three-geometry-colors`, `html/mathjax-tex-mml`, `html/three-loader-gltf`, `html/bootstrap3-visual-modal`, `html/jquery-delegatetest`, `html/todomvc-knockoutjs` and `html/todomvc-jquery` are held out.
+
 The held-out ones cover `<style>` CSS, classic and module `<script>` JavaScript, a Polymer `<template>`, and character entities; the MathML of `html/mathjax-mml-chtml` is a development input.
-TodoMVC's `license.md` puts the repository under MIT unless a file says otherwise, and its Polymer example carries its own BSD-3-Clause `LICENSE`.
+TodoMVC's `license.md` puts the repository under MIT unless a file shows otherwise, and its Polymer example carries its own BSD-3-Clause `LICENSE`.
+
 `html/coverage`, `html-derivative/coverage` and the eleven `html/wpt-*` inputs are held out too.
 They were added to exercise the rest of the two grammars, as [`COVERAGE.md`](COVERAGE.md) counts them.
+
 The `wpt-*` inputs are HTML parsing, SVG and script tests from web-platform-tests, which the repository's `LICENSE.md` puts under BSD-3-Clause.
 `mermaid/sample`, `mermaid/flowchart-code-flow` and `mermaid/coverage` are its development inputs, and `mermaid/api-sequence` and `mermaid/mindmap-sequence` are held out.
+
 Shiki's Markdown grammar has no Mermaid fence, so no Markdown input embeds Mermaid.
 `haskell/sample` and `haskell/aeson-github` are Haskell's development inputs, and `haskell/aeson-builder` and `haskell/aeson-decoding-text` are held out.
+
 `haskell/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 Shiki's Markdown grammar has no Haskell fence, so no Markdown input embeds Haskell.
+
 `hcl/sample`, `hcl/terraform-aws-vpc-main`, `hcl/terraform-aws-vpc-outputs`, `hcl/terraform-aws-vpc-flow-logs`, `hcl/terragrunt-read-config` and `hcl/coverage` are HCL's development inputs.
 `hcl/terraform-aws-vpc-variables` and `hcl/terragrunt-stack-deps-tree` are held out.
 Shiki's HCL grammar is MPL-2.0, and no HashiCorp source under MPL-2.0 or BUSL-1.1 is an input.
@@ -1085,19 +1165,27 @@ Shiki's Markdown grammar has no HCL fence, so no Markdown input embeds HCL.
 
 `erb/sample`, `erb/rails-welcome`, `erb/rails-routes-table`, `erb/rails-rescues-source`, `erb/devise-registrations-edit` and `erb/rails-scaffold-form` are the development inputs for ERB.
 `erb/rails-mailer-email`, `erb/rails-rescues-diagnostics`, `erb/rails-info-notes`, `erb/rails-app-layout`, `erb/rails-pwa-offline`, `erb/devise-shared-links`, `erb/devise-confirmation-instructions`, `erb/devise-sessions-new` and `erb/devise-error-messages` are held out.
+
 `erb/coverage` is held out too: it was added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
-They cover code inside quoted values and `<style>` and `<script>` blocks, `-%>`, and the `<%%` of the generators' Thor templates; none has an ERB comment, which the unit tests and the mutation differential cover.
+
+They cover code inside quoted values and `<style>` and `<script>` blocks, `-%>`, and the `<%%` of the generators' Thor templates.
+None has an ERB comment; the unit tests and the mutation differential verify them instead.
+
 Rails licenses each of its gems by the `MIT-LICENSE` at the gem's root, `railties/` and `actionpack/` here.
 
-`lua/sample`, `lua/inspect`, `lua/lume`, `lua/luals-string` and `lua/lua-literals` are the development inputs for Lua; `lua/lua-literals` holds long strings and a long comment at several levels, across lines.
+`lua/sample`, `lua/inspect`, `lua/lume`, `lua/luals-string` and `lua/lua-literals` are the development inputs for Lua; `lua/lua-literals` contains long strings and a long comment at several levels, across lines.
 `lua/json`, `lua/penlight-stringx`, `lua/luarocks-util` and `lua/luals-table` are held out.
+
 The `coverage`, `lua-locals` and `luals-basic` inputs of `lua` are held out too: they were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it, `luals-basic` for its annotations.
+
 `less/sample`, `less/bootstrap3-variables`, `less/bootstrap3-mixins-buttons`, `less/bootstrap3-mixins-grid-framework`, `less/antd-button-mixin` and `less/antd-customize` are the development inputs for Less.
-`less/bootstrap3-forms`, `less/bootstrap3-navbar`, `less/bootstrap3-mixins-gradients`, `less/antd-compact-item` and `less/antd-color-palette` are held out; `less/antd-color-palette` holds JavaScript in backticks.
+`less/bootstrap3-forms`, `less/bootstrap3-navbar`, `less/bootstrap3-mixins-gradients`, `less/antd-compact-item` and `less/antd-color-palette` are held out; `less/antd-color-palette` contains JavaScript in backticks.
 
 `scss/sample`, `scss/bootstrap-functions`, `scss/bootstrap-button`, `scss/bootstrap-mixins-grid` and `scss/bulma-mixins` are the development inputs for SCSS.
 `scss/bootstrap-utilities`, `scss/bootstrap-navbar`, `scss/bootstrap-root`, `scss/bulma-functions` and `scss/bulma-button` are held out.
+
 The `lessjs-*`, `angular-menu`, `bootstrap-mixins-form-validation`, `coverage` and `charset-*` inputs of `css`, `less` and `scss` are held out: they were added to exercise the rest of those grammars, as [`COVERAGE.md`](COVERAGE.md) counts them.
+
 The three `css/charset-*` inputs are one line each, because the grammar's `@charset` rule begins only at the start of a document, and each of its error forms needs a document of its own.
 
 `html-derivative/vue-todomvc`, `html-derivative/vue-grid`, `html-derivative/vue-svg`, `html-derivative/vue-modal` and `html-derivative/vue-tree` are the development inputs for html-derivative.
@@ -1107,6 +1195,7 @@ They are Vue's examples: HTML with custom elements and components at the top lev
 `vue/sample`, `vue/playground-app`, `vue/playground-header`, `vue/vitepress-badge`, `vue/vitepress-nav-menu-group` and `vue/vitepress-switch` are the development inputs for Vue.
 The other `vue` inputs are held out, and `vue/coverage` and `vue/coverage-blocks` were added to exercise the rest of the grammar, as [`COVERAGE.md`](COVERAGE.md) counts it.
 `markdown/vitepress-runtime-api` is the development input for `vue` fences in Markdown.
+
 `markdown/vue-fence` was added to exercise the rest of the `markdown-vue` grammar.
 `vue/md-one-line` and `vue/ts-end-tag` pin two blocks that Shiki runs past their end tags.
 They have inputs of their own, so the rest of the document they take is short.
@@ -1121,6 +1210,7 @@ They have inputs of their own, so the rest of the document they take is short.
 
 `common-lisp/sample`, `common-lisp/grammar-demo`, `common-lisp/grammar-format-strings`, `common-lisp/split-sequence-list`, `common-lisp/cl-ppcre-scanner` and `common-lisp/coverage` are the development inputs for Common Lisp.
 `common-lisp/cl-ppcre-optimize`, `common-lisp/quicklisp-http` and `common-lisp/woo-response` are held out: they were added after the development inputs passed on the `TextMate` engine.
+
 `common-lisp/cl-ppcre-regex-class`, `common-lisp/quicklisp-dist`, `common-lisp/split-sequence-vector` and `common-lisp/woo-main` are held out from the hand lexer: they were added after its development inputs passed.
 `svelte/sample`, `svelte/kit-root`, `svelte/site-kit-nav`, `svelte/site-kit-search-box`, `svelte/tests-const-tag-component` and `svelte/tests-form-default-value` are the development inputs for Svelte.
 The other `svelte` inputs are held out.
@@ -1982,7 +2072,7 @@ Its scopes are written to `target/fidelity/` on each run and never committed.
 [swift-test-expr-expressions]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/expr/expressions.swift
 [swift-test-expr-primary-selector-selector]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/expr/primary/selector/selector.swift
 [swift-test-expr-unary-async-await]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/expr/unary/async_await.swift
-[swift-test-parse-conditionalcompilation-basicparseerrors]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/Parse/ConditionalCompilation/basicParseErrors.swift
+[swift-test-parse-cond]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/Parse/ConditionalCompilation/basicParseErrors.swift
 [swift-test-parse-escaped-identifiers]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/Parse/escaped_identifiers.swift
 [swift-test-parse-operator-decl]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/Parse/operator_decl.swift
 [swift-test-parse-raw-string]: https://github.com/swiftlang/swift/blob/f21f2c19ef734859c366829e0d23927813040968/test/Parse/raw_string.swift
@@ -2045,15 +2135,15 @@ Its scopes are written to `target/fidelity/` on each run and never committed.
 [tsc-const-assertions]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/expressions/typeAssertions/constAssertions.ts
 [tsc-constructor-with-incomplete-type-annotation]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/constructorWithIncompleteTypeAnnotation.ts
 [tsc-contextual-type-caching]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/contextualTypeCaching.ts
-[tsc-contravariant-only-inference-from-annotated-function-js]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/contravariantOnlyInferenceFromAnnotatedFunctionJs.ts
+[tsc-contravariant-js]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/contravariantOnlyInferenceFromAnnotatedFunctionJs.ts
 [tsc-control-flow-optional-chain]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/controlFlow/controlFlowOptionalChain.ts
 [tsc-correlated-unions]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/correlatedUnions.ts
 [tsc-declaration-emit-binding-patterns-unused]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/declarationEmitBindingPatternsUnused.ts
 [tsc-declaration-emit-higher-order-retained-generics]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/declarationEmitHigherOrderRetainedGenerics.ts
-[tsc-declaration-emit-mapped-type-preserves-type-parameter-constraint]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/declarationEmitMappedTypePreservesTypeParameterConstraint.ts
+[tsc-declaration-emit-map]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/declarationEmitMappedTypePreservesTypeParameterConstraint.ts
 [tsc-dependent-destructured-variables-from-nested-patterns]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/controlFlow/dependentDestructuredVariablesFromNestedPatterns.ts
 [tsc-divergent-accessors-types7]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/divergentAccessorsTypes7.ts
-[tsc-duplicate-identifier-binding-element-in-parameter-declaration1]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/duplicateIdentifierBindingElementInParameterDeclaration1.ts
+[tsc-dup-param]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/duplicateIdentifierBindingElementInParameterDeclaration1.ts
 [tsc-erasable-syntax-only]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/compiler/erasableSyntaxOnly.ts
 [tsc-fix-signature-caching]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/fixSignatureCaching.ts
 [tsc-intra-expression-inferences]: https://github.com/microsoft/TypeScript/blob/c63de15a992d37f0d6cec03ac7631872838602cb/tests/cases/conformance/types/typeRelationships/typeInference/intraExpressionInferences.ts

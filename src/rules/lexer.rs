@@ -14,8 +14,8 @@
 //! depends on them:
 //!
 //! - `\G` matches only where the enclosing begin ended.
-//! - A rule that opens or closes without advancing stops the line. That holds
-//!   where an embedded language hands the line back too.
+//! - A rule that opens or closes without advancing stops the line. That
+//!   contains where an embedded language hands the line back too.
 
 #[cfg(feature = "_embedding")]
 use super::Embedding;
@@ -63,7 +63,7 @@ struct Frame<G: Grammar> {
 /// The slot comes from the list's key ([`Keyed`](crate::scope::Keyed)), not its
 /// address.
 /// A change to another language's tables then cannot move it, and the entry
-/// holds the address of the list's key.
+/// contains the address of the list's key.
 /// Every list is a static with its own key, so that address names one list.
 /// A thin reference keeps the entry at 16 bytes.
 #[derive(Clone, Copy, Debug)]
@@ -126,7 +126,7 @@ struct Flags {
 ///
 /// Lexing a line then allocates nothing once it has grown, and the hot
 /// lookups of the arena are not repeated.
-/// It belongs to one arena: every id it holds names a node that arena made
+/// It belongs to one arena: every id it contains names a node that arena made
 /// and never removes.
 #[derive(Debug)]
 pub(crate) struct Scratch<G: Grammar> {
@@ -271,7 +271,7 @@ impl<G: Grammar> Default for Scratch<G> {
 
 /// The carried value of a frame whose begin match took the line feed.
 ///
-/// `\G` then holds at the start of the next line, as in vscode-textmate.
+/// `\G` then contains at the start of the next line, as in vscode-textmate.
 /// Only a grammar with [`Grammar::CAPTURED_EOL`] keeps it.
 const CAPTURED_EOL: u32 = 1;
 
@@ -387,7 +387,7 @@ pub struct Lexer<'a, G: Grammar> {
     /// rule's own patterns are tried there before the text goes back to it.
     host: bool,
     /// Where the line stopped for the embedded language, the language, and
-    /// whether `\G` holds there.
+    /// whether `\G` contains there.
     yielded: Option<(usize, Language, bool)>,
 }
 
@@ -500,8 +500,8 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         }
     }
 
-    /// Ends the line where the first of `halts` holds before the patterns.
-    /// It also ends the line where the second holds and no pattern matches.
+    /// Ends the line where the first of `halts` applies before the patterns.
+    /// It also ends the line where the second applies and no pattern matches.
     /// Both apply only while the root rule alone is open.
     /// The patterns still see the whole line, and a lookahead reads past the
     /// halt, as the grammar's does.
@@ -1043,7 +1043,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
 
     /// [`Lexer::pass_char`] at a byte that may start a wide space.
     ///
-    /// Kept out of line: the scan's loop holds its call only.
+    /// Kept out of line: the scan's loop contains its call only.
     #[cfg(feature = "_rule-tables")]
     #[inline(never)]
     fn pass_wide_space(&self, i: usize, mixed: bool) -> usize {
@@ -1840,7 +1840,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// Lexes `start..end` again with the patterns of `rule`, in a stack whose
     /// innermost scopes are `node`. Whatever it opens is dropped at `end`.
     ///
-    /// A rule it opens that embeds a language holds the rest of the text in
+    /// A rule it opens that embeds a language contains the rest of the text in
     /// its content scopes, as plain text: the embedded language is not lexed.
     /// Afterwards the groups are the inner matches', and the spans of the
     /// match being emitted are still recorded, so the next try clears both.
@@ -1967,11 +1967,11 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         }
     }
 
-    /// Tries the `while` pattern of each open rule that has one, from the
-    /// root up, at the start of the line, as vscode-textmate does. A match
-    /// names its text under that rule's content scopes, not those of the rules
-    /// above it, and moves the cursor and `\G` past it. The first rule whose
-    /// pattern fails closes, with every rule above it.
+    /// Tries each open rule's `while` pattern from the root up at the line's
+    /// start, matching vscode-textmate. A match emits its text under that
+    /// rule's content scopes, excluding rules above it, and advances the
+    /// cursor and `\G`. The first failing rule closes along with every rule
+    /// above it.
     ///
     /// Out of line, it cost a call once a line.
     #[expect(
@@ -2032,6 +2032,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
 
     /// Links the frames with a `while` pattern for the next line.
     /// The links run from the root up.
+    ///
     /// A link past the last frame is left for the next line to stop at, so a
     /// line that only closed rules relinks nothing.
     /// Where the links below `low`, the lowest frame the line pushed, hold,
@@ -2160,6 +2161,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// Runs after a rule that embeds `language` opened with a begin match
     /// ending at `end`. A grammar with the per-step test
     /// ([`Grammar::EMBEDS`]) does nothing here.
+    ///
     /// On an embedding line, it hands the line to `language` past the match and
     /// returns true, to stop the line.
     /// On another line, it notes the language and the line goes on.
@@ -2250,8 +2252,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     }
 }
 
-/// Pushes `text` onto `name` without its leading dots, spelled as `case`
-/// says.
+/// Pushes `text` onto `name` without its leading dots, following `case`.
 /// Inlined, so a grammar that spells every name as written pushes the text
 /// directly, as before names could be lowered.
 #[inline]
@@ -2266,7 +2267,7 @@ fn push_spelled(name: &mut String, text: &str, case: NameCase) {
 /// Pushes `text` onto `name` lowered, as `${1:/downcase}` does.
 ///
 /// The text lowers one character at a time, with no allocation.
-/// A text that holds a `Σ` goes to [`lower_with_final_sigma`].
+/// A text that contains a `Σ` goes to [`lower_with_final_sigma`].
 ///
 /// This is out of line.
 /// Inlined into `emit_match`, the loop raised CSS's count by 0.22% and
@@ -2282,12 +2283,13 @@ fn push_lowered(name: &mut String, text: &str) {
 }
 
 /// Pushes `text` onto `name` lowered as JavaScript's `toLowerCase` does, for a
-/// text that holds a `Σ`.
+/// text that contains a `Σ`.
 ///
 /// JavaScript lowers a `Σ` that ends a word to the final sigma `ς`.
 /// It lowers every other `Σ` to `σ`.
 /// `char::to_lowercase` sees one character at a time, so it gives `σ` for
 /// every `Σ`.
+///
 /// `str::to_lowercase` applies the final-sigma rule.
 /// std has no public test for the cased and case-ignorable letters that the
 /// rule needs, so the lexer cannot apply it in place.
@@ -2706,9 +2708,9 @@ mod tests {
     }
 
     /// The halt of the rules of [`Named`] that embed.
-    /// For [`Rule::Inner`] and [`Rule::Held`] it holds where the embedded
+    /// For [`Rule::Inner`] and [`Rule::Held`] it applies where the embedded
     /// text starts, so the language halts before it lexes anything.
-    /// For [`Rule::Mixed`] it holds nowhere.
+    /// For [`Rule::Mixed`] it contains nowhere.
     #[cfg(feature = "_embedding")]
     struct AtOnce {
         at: usize,
@@ -3251,7 +3253,7 @@ mod tests {
             .expect("the slot holds Named's buffers")
     }
 
-    /// `@@1 x @@2` holds two groups that JavaScript lexes again, deferred to
+    /// `@@1 x @@2` contains two groups that JavaScript lexes again, deferred to
     /// where the line hands control back.
     /// Each group's tokens take its placeholder's place, the second group's
     /// first, so the tokens still end in order and cover the line.
@@ -3313,7 +3315,7 @@ mod tests {
     }
 
     /// `%%` opens a rule that embeds JavaScript at the end of its line.
-    /// That line stops with `\G` holding where JavaScript starts.
+    /// That line stops with `\G` containing where JavaScript starts.
     /// The next line stops at its start, where no match has ended, so `\G`
     /// does not hold there.
     #[cfg(all(feature = "_embedding", feature = "lang-javascript"))]
@@ -3331,7 +3333,7 @@ mod tests {
 
     /// JavaScript halts before it lexes anything after `%%`.
     /// So no match has ended since the one that opened the rule, and `\G`
-    /// still holds where the grammar goes on: the `!` is named.
+    /// still contains where the grammar goes on: the `!` is named.
     /// The engine tries [`Named`] first ([`Embeds::lex_embedded_until`]).
     /// It declines, and JavaScript's own `lex_until` halts.
     #[cfg(all(feature = "_embedding", feature = "lang-javascript"))]
@@ -3366,11 +3368,11 @@ mod tests {
     }
 
     /// `%%` ends the line, so the hand-over leaves no text for JavaScript.
-    /// [`Rule::Held`]'s end halt holds at the line's end.
-    /// So the engine stops there without asking a language.
-    /// It tries the grammar's own patterns at that place, as vscode-textmate
-    /// tries a rule's end there.
-    /// No pattern of the rule matches, and the line ends inside it.
+    /// [`Rule::Held`]'s end halt applies at the line's end, so the engine
+    /// stops there without calling a language.
+    /// It tries the grammar's own patterns there, as vscode-textmate tries a
+    /// rule's end.
+    /// No pattern matches, and the line ends inside the rule.
     #[cfg(all(feature = "_embedding", feature = "lang-javascript"))]
     #[test]
     fn a_hand_over_that_leaves_no_text_stops_where_its_end_holds() {
@@ -3399,8 +3401,8 @@ mod tests {
     }
 
     /// An end that reads its parent's text is asked at character starts only.
-    /// In `aé`, the end holds at byte 2, inside `é`, and is never found there.
-    /// It is found at byte 1, where `é` starts.
+    /// In `aé`, the end contains at byte 2, inside `é`, and is never found
+    /// there. It is found at byte 1, where `é` starts.
     #[cfg(feature = "_embedding")]
     #[test]
     fn an_end_that_reads_parent_text_holds_at_character_starts_only() {

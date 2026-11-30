@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #MISE description="The engine's test grammars are what oracle/engine-grammars.ts writes"
 #MISE tools={bun="1.4.4"}
-# oracle/engine-grammars.ts writes tests/engine/grammars/ in place.
-# It writes each grammar as indented JSON, the tables it links and the sources.
-# The check fails when a file there then differs from the committed one.
-# Bun fetches Shiki from npm.
-# The check is therefore not part of the offline verify.
+# oracle/engine-grammars.ts writes tests/engine/grammars/ in place: each
+# grammar as indented JSON, its linked tables, and its sources.
+# The check fails if any written file differs from the committed version.
+#
+# Because Bun fetches Shiki from npm, this check sits outside offline verify.
 set -euo pipefail
 
 bun oracle/engine-grammars.ts >/dev/null

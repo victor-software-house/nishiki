@@ -14,7 +14,7 @@
 //! A frame packs three things into its carried value:
 //!
 //! - its rule;
-//! - the interned text of an `end` or `while` pattern that holds
+//! - the interned text of an `end` or `while` pattern that contains
 //!   back-references;
 //! - whether the rule opened at the end of its line.
 //!
@@ -109,7 +109,7 @@ enum Entry {
 }
 
 /// Where the loop goes on after a language lexed by hand lexed part of the
-/// line. It holds the cursor, the place where `\G` matches, whether `\A` may
+/// line. It contains the cursor, the place where `\G` matches, whether `\A` may
 /// match, and what the language halted for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Resume {
@@ -196,7 +196,7 @@ impl Halting for Whole {
 
 /// A line of a grammar that another language embeds.
 /// It halts where that language takes it back, at the first place where
-/// either test holds with only the root rule open (see [`Halt`]):
+/// either test contains with only the root rule open (see [`Halt`]):
 ///
 /// - `end`, tried before the root's patterns;
 /// - `after`, where none of the root's patterns match.
@@ -836,7 +836,7 @@ pub(crate) fn line(
 /// that embeds the grammar takes the line back.
 ///
 /// The tokens then end at the halt, and the second value is where. The state
-/// at a halt is the root's, since a halt holds only with the root rule open.
+/// at a halt is the root's, since a halt applies only with the root rule open.
 #[cfg_attr(
     not(any(test, feature = "json")),
     expect(
@@ -1757,7 +1757,7 @@ impl Tokenizer<'_> {
         found
     }
 
-    /// Returns how the run stopped. It stops at `end` or where `halt` says
+    /// Returns how the run stopped. It stops at `end` or where `halt` shows
     /// the embedding language takes the line back.
     fn tokenize_string<H: Halting>(
         &mut self,
@@ -1833,10 +1833,10 @@ impl Tokenizer<'_> {
 
     /// One step of the loop. The match that starts first wins, and a match of
     /// the `end` pattern closes the open rule. With only the root rule open,
-    /// the line halts first where `halt` says the embedding language takes
+    /// the line halts first where `halt` shows the embedding language takes
     /// it back, before the root's next match.
     ///
-    /// A match kept from an earlier search holds no groups, so it is found
+    /// A match kept from an earlier search contains no groups, so it is found
     /// again from where it starts.
     ///
     /// In a hand-off region, the language lexes first at each place it has not
@@ -1941,7 +1941,7 @@ impl Tokenizer<'_> {
 
     /// The part of a hand-off a step scans, or `None` when the open rule hands
     /// nothing off. The first step of a region pushes the hand-off frame. It
-    /// holds the state of the language lexed by hand. Design section 14.4 of
+    /// contains the state of the language lexed by hand. Design section 14.4 of
     /// `openspec/changes/engine-handoff` has the steps.
     #[cold]
     #[inline(never)]

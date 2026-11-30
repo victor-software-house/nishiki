@@ -1,7 +1,7 @@
 name: Release
 
 # verctl's reusable release workflow, on every push to main and on demand.
-# It releases, from HEAD, each version HEAD holds whose release is incomplete,
+# It releases, from HEAD, each version HEAD contains whose release is incomplete,
 # then opens or updates the Version PR on verctl/release/main. The operator
 # merges the Version PR; merging it publishes to crates.io.
 on:
@@ -23,7 +23,7 @@ jobs:
       id-token: write # crates.io trusted publishing
     uses: victor-software-house/verctl/.github/workflows/release.yml@e06503d01ceb0b04ba50e2d234583f002db22951 # v0.8.6-rc.5
     with:
-      mise-version: 2026.11.6
+      mise-version: 2026.11.15
       mise-env: ci,release
       # A public repository: the plan, publish and propose jobs run on
       # GitHub-hosted runners, as its CI does.

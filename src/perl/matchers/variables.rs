@@ -6,7 +6,7 @@ use crate::classes::is_ascii_word;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
-    /// Whether no `[0-9A-Z_a-z]` stands at `p`, as `(?![0-9A-Z_a-z])` asks.
+    /// Whether no `[0-9A-Z_a-z]` stands at `p`, matching `(?![0-9A-Z_a-z])`.
     fn no_ascii_word(&self, p: usize) -> bool {
         !(p < self.lim() && is_ascii_word(self.at(p)))
     }

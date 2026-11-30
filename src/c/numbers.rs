@@ -120,7 +120,7 @@ impl Lexer<'_> {
             || (matches!(c, b'-' | b'+') && matches!(self.prev(i), Some(b'E' | b'P' | b'e' | b'p')))
     }
 
-    /// Whether `i` holds `'` between two hex digits: `(?<=\h)'(?=\h)`.
+    /// Whether `i` contains `'` between two hex digits: `(?<=\h)'(?=\h)`.
     pub(super) fn digit_separator(&self, i: usize) -> bool {
         self.b(i) == b'\''
             && i + 1 < self.lim()

@@ -152,7 +152,7 @@
 //!
 //! - [`Grammar::from_json`] compiles a grammar in the JSON form Shiki and VS
 //!   Code use, such as a file of Shiki's `tm-grammars` package.
-//! - [`Grammars`] holds the grammars an include can name.
+//! - [`Grammars`] contains the grammars an include can name.
 //! - [`Highlighter::for_grammar`] links a grammar with a set into a
 //!   `Highlighter<Grammar>`. Its [`line`](Highlighter::line),
 //!   [`scopes`](Highlighter::scopes) and [`style`](Highlighter::style) work as
@@ -202,7 +202,7 @@
 //! bytes that are cut short or crafted.
 //!
 //! With the `format` feature, the build script can instead write
-//! `Grammar::to_rust`, a Rust file that holds the grammar in a `static`.
+//! `Grammar::to_rust`, a Rust file that contains the grammar in a `static`.
 //! The crate includes it in a module with `include!` and uses its `GRAMMAR`.
 //! Loading it takes no work at run time.
 //! A nishiki with another token format fails to compile the file.
@@ -588,7 +588,7 @@ pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRul
 
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 ///
-/// A program that holds such tokens in a `static` compiles them against
+/// A program that contains such tokens in a `static` compiles them against
 /// these names, without the `codegen` feature.
 /// They are not part of the API and change in any release.
 #[cfg(feature = "textmate")]

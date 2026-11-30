@@ -4,7 +4,7 @@ What Shiki and Oniguruma answer, as JSON indented two spaces.
 A Rust writer reads these files and writes the tables under `src/`.
 Until it does, each script also writes its Rust table.
 
-| File | Script | Holds |
+| File | Script | Contains |
 |:--|:--|:--|
 | `unicode-sets.json` | [`unicode-tables.ts`](../unicode-tables.ts) | the sets that `\p{..}`, `[[:..:]]`, `\w`, `\d` and `\s` match, as ranges |
 | `case-folds.json` | [`case-folds.ts`](../case-folds.ts) | the orbits of `(?i)`, and the folds of more than one character |

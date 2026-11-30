@@ -3,7 +3,7 @@
 ## Purpose
 
 Every generated Rust file comes from a Rust writer, `codegen/`, that reads grammars and recorded facts.
-So one parser and one layout serve every table, and CI holds each file to its inputs.
+So one parser and one layout serve every table, and CI contains each file to its inputs.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ A script under `oracle/` SHALL only record facts from Shiki or Oniguruma, as for
 - **THEN** its script writes a new fact file
 - **AND** `mise run codegen` writes the Rust table from that file
 
-### Requirement: CI holds every generated file to the inputs
+### Requirement: CI contains every generated file to the inputs
 
 CI SHALL run `mise run codegen -- --check` and fail when a generated file differs from what the writer produces.
 The failure SHALL name the command that regenerates the files.

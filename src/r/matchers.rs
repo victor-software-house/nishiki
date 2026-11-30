@@ -25,7 +25,7 @@ use crate::rules::Chars;
 const BRACKETS: [u8; 6] = *b"]()[{}";
 
 /// The operators of the six raw-string forms, in the grammar's order.
-/// Each holds the quote, the bracket after the dashes and the bracket before
+/// Each contains the quote, the bracket after the dashes and the bracket before
 /// them at the end.
 const RAW: [(u8, u8, u8); 6] = [
     (b'"', b'{', b'}'),

@@ -2,6 +2,7 @@
 // (onig.ts): pieces of HLSL to build documents from, texts to insert, the
 // info strings of Markdown fences, and the texts the harness probes
 // expressions with.
+//
 // The semantic snippets put zero, one and two blanks after a `:`, and the
 // number snippets put a word character after each place a `\b` is tried.
 

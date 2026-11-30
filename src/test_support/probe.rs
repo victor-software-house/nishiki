@@ -10,7 +10,7 @@ use crate::language::Parts;
 use crate::limits::{Limits, LineReport};
 use crate::rules::{Grammar, Lexer, Scratch, Text};
 
-/// Whether `\G` holds where a matcher is tried.
+/// Whether `\G` contains where a matcher is tried.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Anchor {
     #[cfg(any(feature = "json", feature = "lang-swift", feature = "_textmate"))]
@@ -83,11 +83,11 @@ pub(crate) fn lexer_under<G: Grammar, R>(
 }
 
 /// Runs `answer` on the cases in the file that `PROBE_IN` names.
-/// That file holds one JSON object per line, with these fields:
+/// That file contains one JSON object per line, with these fields:
 /// - `rx`, the name of one of `patterns`, as `Debug` prints it;
 /// - `text`;
 /// - `p`, the byte it is tried at;
-/// - `g`, whether `\G` holds there, false when absent;
+/// - `g`, whether `\G` contains there, false when absent;
 /// - `nl`, whether the line feed follows the text, true when absent.
 ///
 /// It writes the answers to the file `PROBE_OUT` names, one per line.

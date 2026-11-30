@@ -152,7 +152,7 @@ const LOOK_AHEAD_PLAIN_STEPS: u32 = 128;
 const LINE_END_SLACK: u32 = 32;
 
 /// The steps a line's last look-aheads miss.
-/// Look-aheads near the line's end take fewer plain steps than the rest.
+/// Near the line's end, look-aheads spend fewer plain steps than earlier ones.
 /// That shortfall is a fixed term per line, below the plain steps squared.
 const NEAR_END_SHORTFALL: u32 = LOOK_AHEAD_PLAIN_STEPS * LOOK_AHEAD_PLAIN_STEPS;
 

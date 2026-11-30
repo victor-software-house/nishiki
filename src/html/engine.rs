@@ -216,8 +216,8 @@ pub(crate) enum GiveBack<'a> {
     /// tag is tried, after the patterns.
     #[cfg(feature = "lang-markdown")]
     AfterTag,
-    /// At the root, where `end` holds before the root's patterns at a place,
-    /// or `after` holds where none of them matches.
+    /// At the root, where `end` applies before the root's patterns at a place,
+    /// or `after` contains where none of them matches.
     /// These are the embedding rule's patterns listed before and after the
     /// grammar (see [`Halt`]), such as the interpolation and escapes of a
     /// Ruby here document.
@@ -285,7 +285,7 @@ pub(super) struct Frame {
 #[derive(Debug, Default)]
 pub(crate) struct Scratch {
     frames: Vec<Frame>,
-    /// Buffers of frames for HTML lexers that run while another holds
+    /// Buffers of frames for HTML lexers that run while another contains
     /// `frames`, one for each level of nesting.
     /// One such lexer runs a heredoc's HTML inside a Blade document's PHP.
     /// Another runs the HTML of a Markdown block in a Vue component.
@@ -298,7 +298,7 @@ pub(crate) struct Scratch {
 
 #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
 impl Scratch {
-    /// A spare buffer for an HTML lexer that starts while another holds
+    /// A spare buffer for an HTML lexer that starts while another contains
     /// `frames`.
     #[cold]
     #[inline(never)]
@@ -351,7 +351,7 @@ pub(super) struct Lexer<'a> {
     /// The open rules, the root first.
     frames: Vec<Frame>,
     /// A search's last answer, as the position searched from and the place
-    /// found. It holds only for the text it was found in.
+    /// found. It contains only for the text it was found in.
     /// A region, which ends the text early, forgets it on the way in and out.
     /// It caches one of two searches, by document:
     /// - in an HTML or html-derivative document, the next `<` where the
@@ -1170,7 +1170,7 @@ impl<'a> Lexer<'a> {
     /// `eventName` in `v-on:[eventName]`, as a TypeScript expression on
     /// `base`.
     ///
-    /// The grammar's capture holds `source.ts#expression`.
+    /// The grammar's capture contains `source.ts#expression`.
     /// `TextMate` lexes such a capture as a line of its own that ends at `to`.
     /// So the expression lexes the line cut at `to`, from a fresh state, and
     /// whatever it leaves open closes there.
@@ -1818,7 +1818,7 @@ fn vue_start(arena: &mut Arena, lexed: vue_rules::Lexed, base: u32) -> u32 {
 }
 
 /// Lexes the text of a Vue body or directive value with `lexed`, from
-/// `state`, up to where `end` holds while the lexer has no rule open.
+/// `state`, up to where `end` contains while the lexer has no rule open.
 #[cfg(feature = "lang-vue")]
 fn vue_lex(
     cx: &mut Context<'_>,
@@ -1888,7 +1888,7 @@ fn engine_until(
 }
 
 /// Where the HTML goes on after a language it embeds in a `<style>`,
-/// `<script>` or ERB body stopped as `stopped` says: where a halt held.
+/// `<script>` or ERB body stopped as `stopped` shows: where a halt held.
 /// A language that popped the body lexed the rest of the line, as one that
 /// did not stop did.
 fn resumes_at(stopped: Option<Stopped>) -> Option<usize> {

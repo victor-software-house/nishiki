@@ -4,10 +4,10 @@
 //
 // `bun bench/traces.ts write` writes every trace into bench/traces/.
 // `bun bench/traces.ts check`, run by `mise run check:traces`, fails when a
-// trace and its source disagree.
+// trace and its source diverge.
 // An edit trace's source is the file at its `to` commit.
 // Where the clone lacks that commit, as CI's shallow clone does, the check
-// says so and holds the trace to the `sha256` that `write` read from git.
+// shows so and contains the trace to the `sha256` that `write` read from git.
 //
 // A trace has one of three origins:
 //
@@ -21,6 +21,7 @@
 // A header line is a key, a space and a value.
 // An append trace ends its header with `deltas`, then the byte length of each
 // delta, 32 to a line.
+//
 // An edit trace ends its header with `base <bytes>`, then that many bytes of
 // text and a line feed.
 // Each replacement follows as `replace <start> <end> <bytes>`, then that many
@@ -186,8 +187,8 @@ function lineOffset(lines: string[], index: number): number {
   return offset;
 }
 
-/** An edit trace of one nishiki file: its first version, then one
- * replacement per hunk, in order, each with offsets into the text before it. */
+/** An edit trace for one nishiki file: its first version, then ordered
+ * hunk replacements whose offsets refer to the preceding text. */
 async function editTrace(path: string, language: string): Promise<string> {
   const commits = (
     await $`git -C ${root} log --format=%H --reverse ${HISTORY_END} -- ${path}`.text()
@@ -326,7 +327,7 @@ async function write() {
   console.log(`wrote ${all.size} traces`);
 }
 
-/** Whether the clone holds `commit`. */
+/** Whether the clone contains `commit`. */
 async function holds(commit: string): Promise<boolean> {
   const object = `${commit}^{commit}`;
   return (await $`git -C ${root} cat-file -e ${object}`.nothrow().quiet()).exitCode === 0;
@@ -414,10 +415,11 @@ export type Trace = {
 
 /** The pushes that an append trace's body, `rest`, makes of its source's
  * `bytes`.
- * The deltas must add up to the source, as `bench/src/traces.rs` requires.
- * Otherwise a replay would stream a prefix and score it against the whole file.
- * A delta is digits, with an optional `+`, as `usize::parse` in the Rust reader takes it.
- * A delta that splits a character fails in the fatal decoder. */
+ * The deltas must add up to the source, as `bench/src/traces.rs` requires,
+ * or a replay would score only a prefix against the whole file.
+ *
+ * Each delta is digits with an optional `+`, matching Rust's `usize::parse`.
+ * A delta that splits a UTF-8 character fails in the fatal decoder. */
 export function pushes(name: string, bytes: Uint8Array, rest: string): Step[] {
   const steps: Step[] = [];
   let at = 0;

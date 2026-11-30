@@ -1,7 +1,7 @@
 // Writes src/haml/scope.rs and src/haml/grammar.rs from the `haml` grammar
 // that Shiki 4.6.0 bundles (karuna/haml-vscode, MIT).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // A pattern or rule that repeats another, with the same scopes, is the same
@@ -11,15 +11,16 @@
 // - the filters, such as `:ruby`, `:javascript` and `:markdown`;
 // - the Ruby of a line that starts with `-`, `=` or `~`, of a tag's
 //   attribute hash and object, and of an interpolation.
-// Some of them list patterns of their own before or after the grammar.
+// Some list extra HAML patterns before or after the embedded grammar.
 // `engine::End` stops the language where a pattern before it starts.
 // `Embeds::embeds_after_own` stops it where a pattern after it starts.
 //
-// A filter's end repeats the indent its begin read.
-// The language it embeds keeps a state, and a frame carries one value.
-// The include therefore becomes a rule of its own inside the filter.
-// That rule adds no scope and embeds the language.
-// Its end reads the indent from the filter's frame.
+// A filter's end repeats its opening indent, while the embedded language also
+// needs per-frame state.
+// Because each frame stores only one value, the include becomes an inner rule
+// with no scope of its own.
+// That inner rule embeds the language and reads the indent from the outer
+// filter frame.
 //
 // The includes of grammars that Shiki's `haml` does not load are dropped, as
 // vscode-textmate drops them: `source.scss`, `text.plain` and
@@ -538,11 +539,12 @@ await writeRust(`${root_dir}src/haml/scope.rs`, scopeFile("haml-grammar.ts", "HA
 // matchers answer for it. An end that repeats a group of its begin is left
 // out, since a case cannot supply that group's text, and so are the patterns
 // the generator made.
-// The block opener's matcher stops before the line feed its `$\n*` takes:
-// the line feed holds no token, and the engine tries the Ruby line's end at
-// the line's end, as vscode-textmate does after the match. The probe asks
-// for the expression without the line feed: `\s*` takes no line feed, and
-// `\n*` is gone.
+//
+// The block opener's matcher stops before the line feed matched by `$\n*`.
+// That line feed emits no token, and the engine tries the Ruby line's end at
+// line end, matching vscode-textmate.
+// The probe checks the expression without the line feed: `\s*` skips line
+// feeds, and `\n*` is removed.
 const probeRegex: Record<string, string> = { RubylineAt5: "([,<|]|do|\\{)(?:(?!\\n)\\s)*(#.*)?$" };
 if (Bun.env["RX_DUMP"]) {
   const probed = patternList.filter(

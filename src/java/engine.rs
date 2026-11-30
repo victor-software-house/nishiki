@@ -1,5 +1,5 @@
 //! Java on the shared rule engine ([`crate::rules`]).
-//! The module holds the grammar's types and the answers its lookaheads keep
+//! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
 
@@ -21,7 +21,7 @@ pub(crate) struct Java;
 
 /// A run of the line and the lookahead's answer for it.
 /// It is kept for the searches that start inside the run.
-/// It holds where the run starts and ends, and the place that answers them,
+/// It contains where the run starts and ends, and the place that answers them,
 /// the last one in the run.
 pub(crate) type RunMemo = Cell<(usize, usize, Option<usize>)>;
 
@@ -37,8 +37,8 @@ pub(crate) struct Memo {
     pub(crate) names: RunMemo,
     /// For a variable's generic arguments: the run of characters they may be
     /// made of.
-    /// It also holds the last `>` in that run that the rest of the definition
-    /// follows.
+    /// It also contains the last `>` in that run that the rest of the
+    /// definition follows.
     pub(crate) generics: RunMemo,
     /// For an annotation: the last run of characters that are not `(` or
     /// white space, where it starts and ends.

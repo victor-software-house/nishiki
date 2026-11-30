@@ -508,9 +508,8 @@ impl Lexer<'_> {
 
     /// `^\s*else(?=\s)\s*(ifeq|ifneq|ifdef|ifndef)*(?=\s)`
     ///
-    /// The repetition takes as many conditional words as it can.
-    /// It gives them back one at a time.
-    /// `\s*` gives back its characters the same way.
+    /// The repetition takes as many conditional words as it can, then gives
+    /// them back one at a time while `\s*` gives back its characters.
     /// The last end that white space follows therefore wins.
     /// One pass keeps it, with nothing collected.
     fn else_line(&self, p: usize) -> Option<Hit> {

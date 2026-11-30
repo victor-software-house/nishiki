@@ -15,7 +15,7 @@ use crate::{Grammar, Grammars, Highlighter, Limits};
 /// Checks the fixtures of `language` against a highlighter for the grammar
 /// whose root scope is `root`.
 ///
-/// The set holds only the grammars `names` lists, from
+/// The set contains only the grammars `names` lists, from
 /// `tests/engine/grammars/<name>.json`.
 /// A block of a language that neither the set nor a hand lexer covers is
 /// left out, as [`unknown_fences`] finds it.

@@ -7,7 +7,7 @@ export function commentText(line: string): string {
   return line.trim().replace(/^(\/\/[/!]?|#|\*)\s?/, "");
 }
 
-/** The Bun script a generated Rust file names as its writer, when its header says not to edit it. */
+/** The Bun script named as writer by a generated Rust file's do-not-edit header. */
 export function writerOf(text: string): string | undefined {
   const header = text.split("\n").slice(0, 12).map(commentText).join(" ");
   if (!/do not edit|regenerate with/i.test(header)) return undefined;
@@ -15,9 +15,10 @@ export function writerOf(text: string): string | undefined {
 }
 
 /**
- * The files to leave alone, out of `texts`, which maps each tracked file to its text:
- * each Bun script a generated file names in its header or that calls `writeRust`,
- * and each Rust file such a script writes.
+ * Returns the files to leave alone from `texts` (a map of tracked paths to
+ * file contents).
+ * Includes each Bun script named in a generated file's header or calling
+ * `writeRust`, plus each Rust file such a script writes.
  */
 export function rustWriterFiles(texts: Map<string, string>): Set<string> {
   const found = new Set<string>();

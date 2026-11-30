@@ -5,7 +5,7 @@
 //
 // Each line is searched with a newline after it, from its start and from its
 // third character. Positions are UTF-8 offsets. A case whose answer is
-// ambiguous, as `oniguruma-answer.ts` says, is left out.
+// ambiguous, as `oniguruma-answer.ts` shows, is left out.
 //
 // Usage: bun oracle/absent-probe.ts
 import { createOnigurumaEngine } from "shiki@4.6.0/engine/oniguruma";

@@ -232,7 +232,7 @@ pub(crate) struct Scratch {
     /// The open containers: after a line, those of `resume`, with no saved
     /// anchors, and otherwise the buffer the next line builds them in.
     frames: Vec<Frame>,
-    /// The state `frames` holds the containers of.
+    /// The state `frames` contains the containers of.
     resume: Option<u32>,
     /// The paragraph last opened: the state it opened in, the stack of its
     /// text, and the state it made.
@@ -255,7 +255,8 @@ pub(crate) struct Scratch {
     slot: Option<Slot>,
     /// The match of the last link definition that took a slot.
     /// It is boxed, since a link definition takes a slot rarely and the
-    /// scratch of every language holds this one.
+    /// scratch of every language contains this one.
+    ///
     /// The first such line allocates the box, and later ones overwrite it,
     /// so a scratch allocates for this once in its life.
     /// It is read only where `slot` names a link definition, which
@@ -274,7 +275,7 @@ pub(crate) struct Scratch {
 pub(crate) enum Start {
     #[default]
     Document,
-    /// `stop` when the end of the embedding rule holds at the start, so the
+    /// `stop` when the end of the embedding rule applies at the start, so the
     /// line stops there once no container is left open.
     /// `before` is the character before the start
     /// ([`LineFacts::before_start`]).
@@ -856,7 +857,7 @@ impl<'a> Lexer<'a> {
     // Matches.
 
     /// Applies a match: closes, opens or scopes.
-    /// `captures` holds the match's capture groups.
+    /// `captures` contains the match's capture groups.
     /// The rules that a group hands text to fill groups of their own, in
     /// [`Lexer::subrun`], so `captures` stays as the match left it.
     fn apply(&mut self, hit: &Hit, captures: &Captures) {
@@ -1635,7 +1636,7 @@ impl<'a> Lexer<'a> {
     ///
     /// - The slot's test read the whole line and its line feed, as
     ///   [`Lexer::try_rule`] does in a fence's body.
-    /// - `^` or `\G` holds at `at` here where it held for the slot's test.
+    /// - `^` or `\G` contains at `at` here where it held for the slot's test.
     /// - Of the root patterns, only a link definition reads the line's work,
     ///   which the first try spent. Its match comes as `definition` and is
     ///   applied as it is.
@@ -1817,7 +1818,7 @@ const fn halts_at_vue_fence(lang: Language) -> bool {
 
 /// The `vue` fence of Shiki's `markdown-vue` injection, as a halt of the
 /// fence's language.
-/// It holds only where a rule of the language has begun
+/// It contains only where a rule of the language has begun
 /// ([`Halt::anchored`]).
 #[cfg(feature = "lang-vue")]
 struct VueFence<'a> {
@@ -1886,7 +1887,7 @@ fn lex_to_vue_fence(
 /// root patterns ([`RootPatterns`]).
 ///
 /// It returns where Objective-C gave the line back.
-/// Where a slot took the line, the scratch holds the root pattern that
+/// Where a slot took the line, the scratch contains the root pattern that
 /// matched there, for [`Lexer::hand_back`].
 /// The halt stops the scan only at the place the last query gave, so that
 /// query's pattern is the one that took the line.
@@ -1972,6 +1973,7 @@ fn lex_popping(
 /// It reads only the rule's container and builds no `Language`.
 /// `step` tests it before every match.
 /// Its lowering must not depend on the `Language` table.
+///
 /// With `embedded_language` there, one `Language` row's flags could change
 /// that lowering.
 /// Batch's row turned the bit mask into a copy of the frame and a jump table.
@@ -2252,7 +2254,7 @@ mod tests {
         }
 
         /// One to three spaces and a tab, then a tag, after `(`, where `\G`
-        /// holds: an HTML block opens there, as in Shiki.
+        /// contains: an HTML block opens there, as in Shiki.
         #[cfg(feature = "lang-html-derivative")]
         #[test]
         fn a_tag_after_blanks_and_a_tab_opens_an_html_block() {

@@ -55,7 +55,7 @@ pub(crate) enum Rule {
     BodyJs,
     /// A `<script>` whose `type` is an HTML template.
     ScriptTemplateOuter,
-    /// The start tag of a `<script>` that holds a template or another type.
+    /// The start tag of a `<script>` that contains a template or another type.
     OpenScript,
     /// The HTML of a template.
     BodyTemplate,
@@ -335,7 +335,7 @@ impl Rule {
     }
 
     /// Whether a template's injection applies inside the rule, opened where
-    /// it applies as `parent` says: not under a `comment` scope.
+    /// it applies as `parent` shows: not under a `comment` scope.
     /// It reads [`ERB_SHUT_OUT`] by the rule's discriminant.
     pub(crate) fn injection(self, parent: Injection) -> Injection {
         if ERB_SHUT_OUT[usize::from(self.code() & 0xff)] {
@@ -437,7 +437,7 @@ impl Rule {
 
 /// [`Rule::erb_shuts_out`] by the rule's discriminant, the low byte of its
 /// code.
-/// A load replaces a `match` over more rules than a 64-bit mask holds,
+/// A load replaces a `match` over more rules than a 64-bit mask contains,
 /// which LLVM lowers to a jump table on every frame push.
 /// Every byte indexes it, so the read needs no bounds check.
 const ERB_SHUT_OUT: [bool; 256] = {
@@ -452,7 +452,7 @@ const ERB_SHUT_OUT: [bool; 256] = {
 
 impl Rule {
     /// Whether Blade's injection applies inside the rule, opened where it
-    /// applies as `parent` says, and how it ranks there.
+    /// applies as `parent` shows, and how it ranks there.
     ///
     /// The injection has two selectors:
     /// - `text.html.php.blade - (meta.embedded | meta.tag |
@@ -609,6 +609,7 @@ pub(crate) const ROOT_SVELTE: u32 = 3;
 /// `<<<BLADE`, in Blade's PHP.
 /// The heredoc's patterns are `text.html.basic` and then Blade's own rules,
 /// without the PHP tags that only Blade's injection holds.
+///
 /// Its `meta.embedded.blade` scope shuts the injection out of every rule it
 /// opens but the tags, where the injection's `L:` selector still leads.
 /// The document is lexed as [`Document::Blade`].

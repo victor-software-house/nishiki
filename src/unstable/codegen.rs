@@ -6,7 +6,7 @@
 //! compiles with.
 //!
 //! [`flatten`] walks a grammar's rules into [`tables::Tables`], as a
-//! language's [`tables::RuleTables`] says.
+//! language's [`tables::RuleTables`] shows.
 
 pub mod blank_runs;
 mod error;

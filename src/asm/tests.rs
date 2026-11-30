@@ -30,7 +30,7 @@ fn lex(text: &str) -> Vec<Row> {
     rows
 }
 
-/// The innermost scope of the token that holds byte `at` of `text`'s first
+/// The innermost scope of the token that contains byte `at` of `text`'s first
 /// line.
 fn scope_at(text: &str, at: usize) -> String {
     let mut start = 0;
@@ -109,7 +109,7 @@ fn a_continued_directive_still_ends_with_its_line() {
 
 /// Oniguruma folds `ß` or a ligature to its letters only inside one literal
 /// string of the expression.
-/// `\b(f(i?(ld|stp?)|…))\b` holds `st` in one piece but not `fi`.
+/// `\b(f(i?(ld|stp?)|…))\b` contains `st` in one piece but not `fi`.
 #[test]
 fn a_ligature_matches_only_where_the_expression_spells_its_letters() {
     let fpu = "keyword.operator.word.mnemonic.fpu.data-transfer.other";

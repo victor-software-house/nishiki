@@ -418,8 +418,8 @@ impl Lexer<'_> {
 
     /// The end of the run from `i` of characters that are not one of `stop`,
     /// as `[^…]*` takes it.
-    /// The run takes the line feed when it reaches it and `stop` holds no line
-    /// feed.
+    /// The run takes the line feed when it reaches it and `stop` contains no
+    /// line feed.
     fn not_run(&self, i: usize, stop: &[u8]) -> usize {
         let end = self.skip(i, |b| !stop.contains(&b));
         if self.line_feed_at(end) && !stop.contains(&b'\n') {
@@ -882,6 +882,7 @@ impl Lexer<'_> {
     /// The first token of the arguments' first shape, at `a`.
     /// The token is a character that is no operator, a quote, or an operator
     /// with what may follow it.
+    ///
     /// It can also be a `.` with a character that keeps it from a field or an
     /// operator.
     /// Where the token ends; the rest of the line up to a `%` follows it.

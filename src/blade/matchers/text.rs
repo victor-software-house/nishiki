@@ -129,8 +129,8 @@ impl Lexer<'_> {
         (self.at(p) == b'\\' || self.name_starts(p)).then(|| self.qualified_end(p))
     }
 
-    /// `(^\s+)?(?=#)`: where a `#` comment opens, and group 1 holds the spaces
-    /// before it at the line's start.
+    /// `(^\s+)?(?=#)`: where a `#` comment opens, and group 1 contains the
+    /// spaces before it at the line's start.
     pub(super) fn hash_comment(&mut self, p: usize) -> Option<usize> {
         if p == 0 {
             let end = self.space_end(0);
@@ -329,8 +329,8 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(?<=^|\s)(#)\s(?=[-\t !,.0-9?_a-z\x7F-ÿ[^\x00-\x7F]]*$)`: a
-    /// comment in a regular expression's heredoc, whose rest of the line holds
-    /// only such characters.
+    /// comment in a regular expression's heredoc, whose rest of the line
+    /// contains only such characters.
     pub(super) fn regex_comment(&mut self, p: usize) -> Option<usize> {
         if self.at(p) != b'#' || p >= self.lim() {
             return None;

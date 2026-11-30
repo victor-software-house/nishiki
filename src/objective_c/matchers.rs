@@ -1057,7 +1057,7 @@ where
     }
 
     /// What follows `%` up to the length modifier: `(\d+\$)?[- #'+0]*`, then
-    /// `[,:;_]?` when `separator` holds, then a width and a precision.
+    /// `[,:;_]?` when `separator` contains, then a width and a precision.
     fn format_spec(&self, p: usize, separator: bool) -> usize {
         let mut i = p;
         let digits = self.digit_end(i);

@@ -1,7 +1,10 @@
 // Writes src/less/scope.rs and src/less/grammar.rs from the `less` grammar
-// that Shiki 4.6.0 bundles (microsoft/vscode, from radium-v/Better-Less, MIT):
-// the scope names, and for every rule the scopes it adds, how it ends and the
-// patterns it tries, in the grammar's order with its `include`s flattened.
+// bundled in Shiki 4.6.0 (microsoft/vscode, from radium-v/Better-Less, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+//
 // The matchers that decide whether a pattern matches are written by hand in
 // src/less/matchers. The grammar includes no other grammar.
 //
@@ -57,8 +60,8 @@ const abbreviations: Record<string, string> = {
   meta: "Meta",
 };
 
-/** The scope's identifier: its parts in Pascal case, without `.less`; a
- * `.css` name keeps a `Css` suffix, so that the two never share one. */
+/** Scope identifier in Pascal case without `.less`.
+ * Names ending in `.css` keep a `Css` suffix so they never collide. */
 function scopeIdent(name: string): string {
   const parts = name.split(".");
   let suffix = "";

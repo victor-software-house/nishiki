@@ -37,7 +37,7 @@ nishiki never reads it as a grammar source (invariant 1).
 4. Every engine does the full work: Shiki's and Pierre's line limits are off, and the run stops if nishiki reports a limit reached.
 5. Every Rust engine builds with the default release profile and the same rustc.
 6. TypeScript's tree-sitter query is joined to JavaScript's, and C++'s to C's, because each extends its base.
-7. Each row holds the engine's token count and its fidelity to Shiki.
+7. Each row contains the engine's token count and its fidelity to Shiki.
    Fidelity is the share of non-whitespace bytes whose colour matches Shiki's.
 8. The engine order rotates every round, five rounds at least, and the median counts.
 9. Shiki and Pierre run in Bun.
@@ -118,8 +118,7 @@ bun bench/compare/shiki.ts stream-reference # Shiki's colours for each trace's f
 bun bench/compare/shiki.ts stream           # Shiki and Pierre on the stream traces
 ```
 
-`bench:compare` first writes Shiki's reference colours to `target/compare/shiki/`.
-It also writes Pierre's theme to `target/compare/pierre-theme.json`.
+`bench:compare` writes Shiki's reference colours to `target/compare/shiki/` and Pierre's theme to `target/compare/pierre-theme.json`.
 `shiki.ts time` needs both.
 Its rows carry tokens and fidelity as the harness's rows do.
 The Oniguruma engine reads 100% fidelity, because it wrote the reference.
@@ -127,6 +126,7 @@ The Oniguruma engine reads 100% fidelity, because it wrote the reference.
 The comparison workspace builds C for Oniguruma and the tree-sitter grammars.
 It is not part of `verify`.
 The Bench job runs `bench:check` on a pull request labelled `bench`.
+
 `bench:check` checks this workspace's formatting and runs clippy on it without giallo.
 That keeps it building.
 A recorded comparison runs on the reference host, under the rules in [`../AGENTS.md`](../AGENTS.md).

@@ -1,6 +1,6 @@
 //! The check of `Language::pops_host` in `src/language.rs`.
 //!
-//! A grammar whose root holds a `match` that can match the empty text can stop
+//! A grammar whose root contains a `match` that can match the empty text can stop
 //! there without advancing.
 //! vscode-textmate then pops the innermost rule, which in a Markdown fence is
 //! the fence's body.
@@ -150,7 +150,7 @@ fn stops_at_root(source: Source) -> Result<bool, Error> {
 
 /// Whether one of `ids` is a `match` that can match the empty text, or leads
 /// to one through an include of the grammar's own rules.
-/// `seen` holds the rules already tried.
+/// `seen` contains the rules already tried.
 fn stops(source: Source, ids: &[RuleId], seen: &mut BTreeSet<RuleId>) -> Result<bool, Error> {
     for &id in ids {
         if !seen.insert(id) {

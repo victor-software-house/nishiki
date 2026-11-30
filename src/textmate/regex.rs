@@ -82,10 +82,10 @@ enum Prefilter {
 /// They match the same on that line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Programs {
-    /// The line holds none of those characters.
+    /// The line contains none of those characters.
     #[default]
     Lean,
-    /// The line holds one of them.
+    /// The line contains one of them.
     Full,
 }
 
@@ -111,7 +111,7 @@ impl Programs {
         Programs::beyond_ascii(line.get(start..).unwrap_or_default())
     }
 
-    /// The programs `line` runs, when it holds a byte beyond ASCII.
+    /// The programs `line` runs, when it contains a byte beyond ASCII.
     ///
     /// Only a lead byte, one with its top two bits set, can start such a
     /// character.
@@ -292,7 +292,7 @@ impl Regex {
     /// the sketch kept.
     ///
     /// The tree is taken, so the sketch is left without it.
-    /// The sketch's lock is poisoned if a thread panicked while holding it.
+    /// The sketch's lock is poisoned if a thread panicked while containing it.
     /// A poisoned lock and an empty slot both mean `pattern` is parsed again.
     /// Neither one panics.
     pub(crate) fn from_sketch(
@@ -393,9 +393,9 @@ impl Regex {
     /// When it reaches zero, the search gives up.
     ///
     /// An anchored pattern is tried only at the start of the document when the
-    /// text holds no newline before its last byte.
+    /// text contains no newline before its last byte.
     /// `^` can also start a match after a newline inside the text.
-    /// A line holds no such newline.
+    /// A line contains no such newline.
     pub(crate) fn find(
         &self,
         scratch: &mut Scratch,

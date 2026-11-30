@@ -129,7 +129,7 @@ impl Lexer<'_> {
     ///
     /// When the `\b` fails after the fraction, giving back its digits leaves
     /// a digit before a digit, where no `\b` stands, until none is left.
-    /// Then the `\b` holds between the `.` and the first digit, so `1.5x`
+    /// Then the `\b` contains between the `.` and the first digit, so `1.5x`
     /// matches `1.`.
     ///
     /// With no fraction digits, giving back the `.` leaves a `\b` between the
@@ -224,6 +224,7 @@ impl Lexer<'_> {
     ///
     /// Inside a run of ASCII `\w`, no `\b` stands, so no word, number, name or
     /// block pattern can start there.
+    ///
     /// A reference and an attribute start at a `[`, a comment and a string at
     /// a mark, and an attribute's name right after its `[`.
     /// The block ends and Unity's words need a `\b` too, and a comment's `$`

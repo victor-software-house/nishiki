@@ -186,7 +186,7 @@ impl Lexer<'_> {
     }
 
     /// `(\{field(:)[^\n"'{}]*(?:\{[^\n"'}]*?}[^\n"'{}]*)*})`: a `{}`
-    /// placeholder whose format spec holds `{…}`, with the `:` as group 4.
+    /// placeholder whose format spec contains `{…}`, with the `:` as group 4.
     ///
     /// `[^\n"'}]*?` stops at the first `}`, the only one it can reach.
     /// The runs stop at a `{` or a `}`, which only the next part takes.

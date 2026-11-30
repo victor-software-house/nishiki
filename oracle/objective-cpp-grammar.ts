@@ -3,10 +3,11 @@
 // `extensions/objective-c`, MIT, from jeff-hykin/better-objcpp-syntax).
 // It runs the generator in `oracle/rule-generator.ts`.
 //
-// The grammar repeats every expression of the `objective-c` grammar.
-// The Objective-C matchers answer those, so `Pattern::expr` sends them to `crate::objective_c::Rx`.
-// The rest come from the grammar's `cpp_lang` entry and are this module's own `Rx`.
-// The root never reaches `cpp_lang_newish`.
+// Every expression from the `objective-c` grammar repeats here.
+// Objective-C matchers handle those, so `Pattern::expr` forwards them to
+// `crate::objective_c::Rx`.
+// Remaining expressions come from `cpp_lang` and live in this module's `Rx`.
+// `cpp_lang_newish` is unreachable from the root.
 //
 // The `c_lang`, `cpp_lang` and `cpp_lang_newish` entries carry repositories of their own.
 // An include inside one looks in its repository first, as vscode-textmate's does.

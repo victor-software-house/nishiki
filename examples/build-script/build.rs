@@ -1,6 +1,6 @@
 //! Compiles the example grammars and writes them to `OUT_DIR`.
 //!
-//! - `demo.grammar` holds `Grammar::to_bytes` of `demo.json`.
+//! - `demo.grammar` contains `Grammar::to_bytes` of `demo.json`.
 //!   `nishiki-build-script` loads it with `include_bytes!`.
 //! - `demo.rs` and `full.rs` hold `Grammar::to_rust` of `demo.json` and
 //!   `full.json`. `nishiki-build-script-rust` includes them with `include!`.

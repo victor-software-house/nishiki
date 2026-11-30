@@ -1,7 +1,7 @@
 //! Highlights standard input with a grammar its build script wrote as Rust.
 //!
-//! `build.rs` compiles `demo.json` with `Grammar::from_json`.
-//! It writes the result of `Grammar::to_rust` to `OUT_DIR`.
+//! `build.rs` compiles `demo.json` with `Grammar::from_json` and writes the
+//! `Grammar::to_rust` output to `OUT_DIR`.
 //! This program includes that file, so the grammar is a `static`.
 //! Loading it takes no work at run time.
 //! It prints each token's text and its innermost scope, one token a line.

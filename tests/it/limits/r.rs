@@ -58,7 +58,7 @@ fn hostile_r_lines_finish_within_the_default_limits() {
     }
 }
 
-/// A fence that a roxygen comment never closes holds every line after it.
+/// A fence that a roxygen comment never closes contains every line after it.
 #[test]
 fn an_unclosed_roxygen_fence_runs_on_across_many_lines_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::R);

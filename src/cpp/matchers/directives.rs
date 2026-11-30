@@ -218,8 +218,8 @@ impl Lexer<'_> {
             .or_else(|| self.ahead_qualifier_end(pos).then_some(pos))
     }
 
-    /// `(?=\s*[\n\r;={])`: white space that holds a line break, or `;`, `=` or
-    /// `{` after it.
+    /// `(?=\s*[\n\r;={])`: white space that contains a line break, or `;`, `=`
+    /// or `{` after it.
     pub(super) fn ahead_qualifier_end_pub(&self, pos: usize) -> bool {
         self.ahead_qualifier_end(pos)
     }

@@ -280,7 +280,7 @@ fn a_ruby_heredoc_lexes_its_lines_as_ruby() {
 
 /// In `expect(<<~RUBY)` the here document takes the `)`.
 /// The call's rule therefore stays open after it ends, as in Shiki.
-/// A long spec file holds one such rule per call.
+/// A long spec file contains one such rule per call.
 /// The default limits keep 300 of them open.
 #[test]
 fn a_call_whose_paren_a_heredoc_takes_stays_open() {

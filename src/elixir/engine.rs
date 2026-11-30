@@ -1,5 +1,5 @@
 //! Elixir on the shared rule engine ([`crate::rules`]).
-//! The module holds the grammar's types, what its matchers remember about a
+//! The module contains the grammar's types, what its matchers remember about a
 //! line, and where HTML in a sigil hands the line back.
 
 use std::cell::Cell;
@@ -29,7 +29,7 @@ pub(crate) struct Elixir;
 pub(crate) struct Extra {
     /// Where the line's last `->` starts, for the length of the text it was
     /// found in.
-    /// `fn` asks whether a `->` follows it, so a line of many `fn` would read
+    /// `fn` tests whether a `->` follows it, so a line of many `fn` would read
     /// the rest of the line at each.
     /// It is `(usize::MAX, _)` until a matcher first reads it.
     pub(super) last_arrow: Cell<(usize, Option<usize>)>,

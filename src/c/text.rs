@@ -87,7 +87,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// The end of the run that starts at `i` and holds the characters
+    /// The end of the run that starts at `i` and contains the characters
     /// `width_of` accepts.
     /// Each run is found once.
     /// `cache` keeps the last run.

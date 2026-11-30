@@ -196,9 +196,8 @@ impl<'a, const D: u8> Lexer<'a, D> {
         self.last_open.is_some_and(|at| at >= p)
     }
 
-    /// The first `]` at or after `i` on the line. A run of `[` asks at each
-    /// one, so the answer is kept while it still holds, and the line is
-    /// scanned once.
+    /// The first `]` at or after `i` on the line. A run of `[` checks at each
+    /// one, so the cached result stays valid and the line is scanned once.
     pub(crate) fn bracket_from(&self, i: usize) -> Option<usize> {
         let (from, found) = self.next_bracket.get();
         if from <= i && found.is_none_or(|at| at >= i) {
@@ -279,7 +278,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         self.flush(self.halt.unwrap_or(self.len));
     }
 
-    /// Stops the line at `p` when `test` holds there while no context of the
+    /// Stops the line at `p` when `test` contains there while no context of the
     /// code is open beyond the one the embedding started.
     /// `test` is one of the embedding language's halts.
     pub(crate) fn halt_if(&mut self, p: usize, test: Option<&dyn Halt>) -> bool {
@@ -370,7 +369,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         if p < last { next.min(last) } else { step }
     }
 
-    /// Where the plain text of a comment or string that holds `p` ends: the
+    /// Where the plain text of a comment or string that contains `p` ends: the
     /// next position a rule of that context can match at, after `step`.
     ///
     /// A line comment has no rule before the line's end. A block comment

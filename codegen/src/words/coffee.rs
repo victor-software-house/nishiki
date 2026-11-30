@@ -34,7 +34,7 @@ struct List {
     name: &'static str,
     /// The table's doc line.
     doc: &'static str,
-    /// The pattern list that holds its rule.
+    /// The pattern list that contains its rule.
     patterns: Patterns,
     /// The rule's scope, which no other rule of the list has.
     scope: &'static str,
@@ -49,7 +49,7 @@ struct List {
 /// A list that is the whole of `\b(…)\b`.
 const PLAIN: Cut = Cut::Inside(r"\b(", r")\b");
 
-/// The tables, in the order the file holds them.
+/// The tables, in the order the file contains them.
 const LISTS: &[List] = &[
     List {
         name: "KEYWORD_CONTROL",

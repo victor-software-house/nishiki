@@ -1,23 +1,28 @@
 // Writes src/asm/scope.rs, src/asm/grammar.rs and src/asm/words.rs from the
 // `asm` grammar that Shiki 4.6.0 bundles (13xforever/x86_64-assembly-vscode,
 // MIT).
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
+//
 // The patterns keep the grammar's order, with its `include`s flattened.
-// words.rs holds the words of the grammar's word alternations.
+// words.rs contains the words of the grammar's word alternations.
 // The matchers that decide whether a pattern matches are written by hand in
 // src/asm/matchers.
 //
 // The root starts with 222 patterns, the registers and then the mnemonics.
 // Each is `(?i)\b(…)\b` over a finite list of words made of ASCII `\w`.
-// Such a pattern matches at a place only where `\b` holds before it and the
+//
+// Such a pattern matches at a place only where `\b` applies before it and the
 // whole run of `\w` from there is one of its words: a shorter word would end
 // before a `\w`, where no `\b` stands.
-// Nothing comes before them, so at a run's start the first of them that holds
+//
+// Nothing comes before them, so at a run's start the first of them that contains
 // the run is the pattern that wins, as in a `TextMate` engine.
+//
 // The generator therefore merges them into one pattern, `Word`.
 // One sorted table maps each word to the first pattern that lists it, its
 // owner, and the matcher scopes the match with the owner's name.
+//
 // The generator checks each of these conditions and fails when a grammar
 // update breaks one.
 // The 222 expressions stay in `Rx`, for the probe, which checks each alone.
@@ -26,11 +31,13 @@
 // letters only inside one literal string of the expression.
 // `\b(?:fild|fist)\b` takes `ﬁld`, but `\bf(i?(ld|stp?))\b` does not, since
 // the `f` and the `i` stand in different parts of it.
+//
 // So whether a spelling with `ß` or a ligature matches depends on how each
 // expression is written, and no fold of the word alone can tell.
-// The generator asks Oniguruma instead: it tries every spelling of each
-// listed word that puts `ß` or a ligature in place of its letters, against
-// each expression that folds case, and keeps the spellings it accepts.
+//
+// The generator checks each case-folding expression with Oniguruma instead.
+// For each listed word, it tries every spelling that replaces letters with
+// `ß` or a ligature, and keeps the accepted spellings.
 //
 // Run with `bun run oracle/asm-grammar.ts` and commit the result.
 // The output is generated; do not edit it.
@@ -478,8 +485,8 @@ const ligatures: [string, string[]][] = [
 ];
 const kept = (spelling: string) => spelling.replaceAll("ẞ", "ß").replaceAll("ﬅ", "ﬆ");
 
-/** Each spelling of the lowercase `word` that puts `ß` or a ligature in
- * place of some of its letters, by the form the tables keep. */
+/** Each spelling of the lowercase `word` that replaces letters with `ß` or a
+ * ligature, keyed by the form the tables keep. */
 function spellings(word: string): Map<string, string[]> {
   const out = new Map<string, string[]>();
   const go = (at: number, acc: string, changed: boolean) => {
@@ -593,14 +600,16 @@ pub(super) const SPELLINGS_ALSO_IN: &[(&[u8], u8)] = &[${sortedSpellings
   .join(", ")}];
 `;
 
-/** The literal list of a support pattern, and how the matcher reads it:
- * between `\b` and `\b` (`word`), after `..` (`dots`) or inside `{…}`
+/** The literal list of a support pattern and how the matcher reads it:
+ * between `\b` and `\b` (`word`), after `..` (`dots`), or inside `{…}`
  * (`brace`).
  * A pattern that ignores case gets lowercase words.
- * `undefined` for a pattern of another shape, such as `\b__\?USE_\w+\?__\b`.
- * Between two `\b`, no word of a list may be a prefix of another that a
- * character other than `\w` follows there: both could then match, and the
- * alternation's order, which the list does not keep, would decide. */
+ * Returns `undefined` for other shapes, such as `\b__\?USE_\w+\?__\b`.
+ *
+ * Between two `\b`, no word may prefix another followed by a non-`\w`
+ * character.
+ * Otherwise both could match, and the alternation order would decide.
+ * The sorted list does not keep that order. */
 function supportList(regex: string): { form: string; words: string[] } | undefined {
   const forms: [string, RegExp][] = [
     ["word", /^(\(\?i\))?\\b((?:[\w|()?:\[\]-]|\\\?)*)\\b$/],
@@ -638,11 +647,11 @@ for (const id of supportIds) {
     w += `\n/// The spellings of the \`${id}\` pattern's words with \`ß\` or a Latin ligature that Oniguruma accepts, as [\`SPELLINGS\`] keeps them.\npub(super) const ${constName(id)}_SPELLINGS: &[&[u8]] = &[${accepted.map(utf8).join(", ")}];\n`;
   }
 }
-/** The directive words of a preprocessor rule, as written: the group after
- * `^\\s*[#%]\\s*`, which `\\b` follows, or the function names after `%`,
- * which `\\s*\\(` follows.
- * Each list's words are made of `\\w`, so the word is the whole run of `\\w`
- * before the next character. */
+/** The directive words of a preprocessor rule, as written.
+ * Each pattern matches either the group between `^\\s*[#%]\\s*` and `\\b`,
+ * or the function names between `%` and `\\s*\\(`.
+ * Every word uses only `\\w`, so it spans the whole run of `\\w` before the
+ * next character. */
 const directives: [string, RegExp][] = [
   ["PreprocessorAt0", /^\^\\s\*\[#%\]\\s\*\((.*)\)\\b$/],
   ["PreprocessorAt1", /^\^\\s\*\[#%\]\\s\*\((.*)\)\\b\\s\+$/],

@@ -41,11 +41,14 @@ impl Halt for fn(&[u8], usize) -> bool { /* today's per-place loop */ }
 ```
 
 1. Lexers take `&dyn Halt` where they take `Halt` today; `halt_before` calls `first`, and a lexer that tests one place, as YAML does, calls `holds`.
+
 2. Today's halts are `fn` items, which keep working through the blanket impl: one indirect call per place, as now.
+
 3. The engine's halt holds the places where its end and `before` rules start on the line.
    The engine finds them before the target runs (section 4 point 3).
    The halt answers `first` from them.
    The answer depends only on the bytes and the place (the [`halt-contract` design][contract], section 4, rule 1).
+
 4. csharp's Lua halt, which needs the `]=*]` level its begin read, is the same shape: a struct holding the level.
    One change of `Halt` serves both (lead, 2026-11-04):
    - csharp makes it in its Lua cdef PR, with the `]=*]` halt as its first stateful user;
@@ -53,7 +56,9 @@ impl Halt for fn(&[u8], usize) -> bool { /* today's per-place loop */ }
 
    The blanket impl stays, so today's halts compile unchanged.
    No `&dyn` call lands on the plain path of a lexer that does not halt; Callgrind on the hand lexers checks it.
+
 5. The `before`, `after` and `any` of the [`halt-contract` design][contract]'s section 4 become three `Option<&dyn Halt>` when `Halts` lands; nothing here depends on the struct.
+
 6. csharp and the engine agreed on three points for the trait (2026-11-04):
    - Within one `lex_until` call, `s` is the whole line.
      Places count from its start.
@@ -63,6 +68,7 @@ impl Halt for fn(&[u8], usize) -> bool { /* today's per-place loop */ }
      The bytes it passed stay the embedded lexer's charge.
    - The owner of a stateful halt charges the halt's own search after the call.
      The trait has no work parameter.
+
 7. A halt holds no `RefCell`, because a second borrow could panic (lead, 2026-11-04).
    The engine's halt holds no regex scratch at all (section 4 point 3).
 
@@ -105,15 +111,19 @@ impl Halt for fn(&[u8], usize) -> bool { /* today's per-place loop */ }
    - An include of one of their whole grammars becomes a hand-off.
    - An include of one of their repository rules compiles into the table as today (the [`halt-contract` design][contract], section 1.3) when the grammar is loaded.
      It is dropped when the grammar is not loaded.
+
 3. The table does not say where the halts can start.
    The tokenizer finds them on each line before the target runs (section 4 point 3).
    A line with no halt left goes to the target whole.
+
 4. A list has one hand-off at most.
    The generator fails on a second.
    It drops Vue's redundant second include first (the [`halt-contract` design][contract], section 2).
+
 5. Until the tokenizer hands off (section 4), a list with a hand-off lexes as a list without the include.
    Shiki does the same for a grammar it has not loaded.
    No shipped table holds a hand-off yet.
+
 6. A language whose table holds a hand-off needs its target's feature.
    `lang-haml` turns on `lang-ruby`, `lang-javascript`, `lang-css` and `lang-markdown`.
 

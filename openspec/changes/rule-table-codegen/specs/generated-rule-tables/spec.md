@@ -31,7 +31,7 @@ It SHALL NOT append a pattern's whole path.
 
 - **WHEN** Swift's rename slice runs the writer, after its byte-identical port
 - **THEN** no generated Swift name passes 40 characters
-- **AND** no line that holds one passes 100 columns
+- **AND** no line that contains one passes 100 columns
 
 #### Scenario: A derived name is too long
 

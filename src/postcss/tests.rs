@@ -49,7 +49,7 @@ fn variables_and_includes_take_their_scopes() {
     );
 }
 
-/// The property-value rule's name holds a comma, which vscode-textmate keeps
+/// The property-value rule's name contains a comma, which vscode-textmate keeps
 /// in the first of its two scopes.
 #[test]
 fn a_property_value_keeps_the_comma_in_its_first_scope() {
@@ -97,7 +97,7 @@ mod probe {
 
     /// Answers the cases of `oracle/onig.ts` with PostCSS's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.
-    /// `\A` then holds at its first byte, as it does for Oniguruma.
+    /// `\A` then contains at its first byte, as it does for Oniguruma.
     #[test]
     #[ignore = "a tool: it needs a cases file"]
     fn matchers_answer_the_probe_cases() {

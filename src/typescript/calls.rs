@@ -230,7 +230,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// `(?<=[(,=])\s*(async)?(?=…)`: a parenthesis that the line leaves open,
     /// which may be arrow parameters.
     ///
-    /// The byte before `p` tells which of the rule's lookbehinds can hold: `(`,
+    /// The byte before `p` shows which of the rule's lookbehinds can hold: `(`,
     /// `,` and `=`, the `>` of `=>`, the `n` of `return`, and the `)` of a
     /// return type.
     /// Any other byte, anywhere but the line's start, rules them all out.

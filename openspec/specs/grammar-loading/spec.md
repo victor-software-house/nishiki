@@ -44,7 +44,7 @@ The crate SHALL ship no TextMate grammar a caller can load, and SHALL read no gr
 #### Scenario: The package is inspected
 
 - **WHEN** the published package is listed
-- **THEN** it holds no grammar file
+- **THEN** it contains no grammar file
 
 ### Requirement: A build script writes a grammar as Rust
 

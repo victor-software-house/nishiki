@@ -15,7 +15,7 @@
 /// The steps a look-ahead takes before it uses the memo.
 /// Most look-aheads stop sooner and never touch it.
 /// Past this many steps, every position is walked at most once.
-/// Look-aheads near the line's end take fewer steps than this, and that
+/// Near the line's end, a look-ahead takes fewer steps than this, and that
 /// shortfall is a fixed term per line, below this number squared.
 ///
 /// Each opener can take this many plain steps.

@@ -184,7 +184,7 @@ impl Lexer<'_> {
         word
     }
 
-    /// Whether `text` holds `ß`, `ẞ` or a Latin ligature, the characters
+    /// Whether `text` contains `ß`, `ẞ` or a Latin ligature, the characters
     /// that fold to more than one letter.
     #[cold]
     fn spelling(text: &[u8]) -> Spelling {
@@ -202,7 +202,7 @@ impl Lexer<'_> {
     /// The run of `\w` from `p` to `end` as the generated spellings keep it,
     /// written into `buf`: ASCII letters lowercase, `ſ` as `s`, the Kelvin
     /// sign as `k`, `ẞ` as `ß` and `ﬅ` as `ﬆ`.
-    /// `None` when the run holds another character above ASCII that `(?i)`
+    /// `None` when the run contains another character above ASCII that `(?i)`
     /// folds to no ASCII letters, or does not fit.
     #[cold]
     fn kept<'b>(
@@ -264,7 +264,7 @@ impl Lexer<'_> {
     }
 
     /// The end of the run of `\w` at `p` and its owner, when the merged word
-    /// list holds it.
+    /// list contains it.
     pub(super) fn word_owner(&self, p: usize) -> Option<(usize, u8)> {
         if self.word_before(p) {
             return None;
@@ -288,7 +288,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// `\b(?:…)\b` for the alternation `words`, compared as `case` says:
+    /// `\b(?:…)\b` for the alternation `words`, compared as `case` shows:
     /// the end of the run of `\w` at `p` when it is one of them.
     fn listed(&self, p: usize, words: &[&[u8]], case: Case) -> Option<usize> {
         debug_assert!(
@@ -349,7 +349,8 @@ impl Lexer<'_> {
     /// A word can end only where a `\w` stands before and none after.
     /// The generator checks that no word of a list is another followed by
     /// such a place.
-    /// So the first word that the list holds is the match.
+    ///
+    /// So the first word that the list contains is the match.
     /// The search stops past the list's longest word, so a long run of
     /// `__?` costs no more than that at each place.
     fn literal(&self, p: usize, words: &[&[u8]]) -> Option<usize> {

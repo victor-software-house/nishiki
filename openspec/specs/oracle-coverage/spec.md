@@ -25,11 +25,11 @@ A unit is an expression (`match`, `begin`, `end` or `while`) or a capture group 
 ### Requirement: Exercised means Shiki matched the unit on a fixture
 
 An expression SHALL count as exercised when Shiki, tokenizing a fixture, takes its match at least once.
-A capture SHALL count as exercised when its group takes part in such a match and holds at least one non-whitespace byte.
+A capture SHALL count as exercised when its group takes part in such a match and contains at least one non-whitespace byte.
 
 #### Scenario: A capture of blanks alone
 
-- **WHEN** a capture group only ever holds whitespace on the fixtures
+- **WHEN** a capture group only ever contains whitespace on the fixtures
 - **THEN** the capture is reported as not exercised
 
 ### Requirement: The measure leaves Shiki's output unchanged

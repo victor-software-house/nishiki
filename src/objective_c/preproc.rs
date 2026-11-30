@@ -14,7 +14,7 @@ pub(super) const ELSE_ENDIF: &[&[u8]] = &[b"else", b"endif"];
 /// The words `e(?:lse|lif|ndif)` accepts.
 pub(super) const ELSE_ELIF_ENDIF: &[&[u8]] = &[b"else", b"elif", b"endif"];
 
-/// Whether a run of zeros ends in a one (`0*1`) or holds only zeros (`0+`).
+/// Whether a run of zeros ends in a one (`0*1`) or contains only zeros (`0+`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Truth {
     /// `0*1`.

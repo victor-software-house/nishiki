@@ -1,6 +1,7 @@
 // Writes src/jinja/scope.rs and src/jinja/grammar.rs from the `jinja` grammar
 // that Shiki 4.6.0 bundles (samuelcolvin/jinjahtml-vscode, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the
 // patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.

@@ -168,7 +168,7 @@ where
         pattern(self, p, b).then_some(b)
     }
 
-    /// Whether `i` holds `'` between two hex digits: `(?<=\h)'(?=\h)`.
+    /// Whether `i` contains `'` between two hex digits: `(?<=\h)'(?=\h)`.
     pub(super) fn digit_sep(&self, i: usize) -> bool {
         self.at(i) == b'\''
             && i + 1 < self.lim()

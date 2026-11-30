@@ -15,7 +15,7 @@ const NOT_AFTER_DOT: &str = r"(?<!\.)";
 const BOUNDED: Cut = Cut::Inside(r"\b", r"\b");
 
 /// Each table: its name, its doc line, the repository entry whose pattern
-/// holds it, and the pattern's path under that entry.
+/// contains it, and the pattern's path under that entry.
 const LISTS: &[(&str, &str, &str, &[usize])] = &[
     (
         "BUILTIN_FUNCTIONS",

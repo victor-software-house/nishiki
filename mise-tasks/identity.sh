@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="Compare the tokens of edited oracle fixtures with another commit"
-# For a change that must not change output, such as a refactor or a speed
-# change: `mise run identity [base]`, base `origin/main` by default. Both
-# commits lex this tree's fixtures and the same edited copies of them
-# (examples/identity.rs); the task prints the documents whose tokens differ
-# and fails when there are any. A language the base lacks shows up as added
-# lines only, and passes.
+# Checks that a refactor or speed change keeps token output identical:
+# `mise run identity [base]`, with `origin/main` as the default base.
+#
+# Both commits lex this tree's fixtures and the same edited copies of them
+# via `examples/identity.rs`.
+# The task prints any documents whose tokens differ and fails on mismatches.
+# A language absent from the base appears as added lines only and passes.
 #
 # A change that means to change output names its languages in
 # IDENTITY_CHANGES, such as `IDENTITY_CHANGES="python java"`: documents of

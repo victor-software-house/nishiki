@@ -14,8 +14,8 @@
 //! `(?i)` compares words through [`crate::case_fold`], so `ſ` and the Kelvin
 //! sign match `s` and `k`.
 //!
-//! The grammar's name class, `[_a-z\x7F-\x{10FFFF}]` under `(?i)`, holds every
-//! character past ASCII.
+//! The grammar's name class, `[_a-z\x7F-\x{10FFFF}]` under `(?i)`, contains
+//! every character past ASCII.
 //! So a name is read by byte: every byte of such a character is at least
 //! `0x80`.
 //!

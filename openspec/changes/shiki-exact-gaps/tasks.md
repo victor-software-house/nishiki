@@ -1,7 +1,7 @@
 # Tasks
 
 Each fix is measured as design section 1 says: on a box, at seeds 1, 2 and 3.
-The [research note][note] holds the numbers each task starts from.
+The [research note][note] contains the numbers each task starts from.
 
 ## 1. `$base`
 
@@ -50,8 +50,8 @@ The [research note][note] holds the numbers each task starts from.
 ## 4. Svelte and seed 2
 
 - [x] 4.1 Svelte lexes `{#each items as item, $i}{/each}` within the default work limit, as Shiki does.
-  → verify: a test holds the line with Shiki's scopes, and no Svelte `win` document stops or differs at any seed
-  - 2026-11-12: at [98bb9820][base], Svelte's `win` corpus at seed 2 holds the line in documents 2, 17, 76 and 91.
+  → verify: a test contains the line with Shiki's scopes, and no Svelte `win` document stops or differs at any seed
+  - 2026-11-12: at [98bb9820][base], Svelte's `win` corpus at seed 2 contains the line in documents 2, 17, 76 and 91.
     The corpus test stops at document 17, where the line reaches the work limit.
   - 2026-11-12: the line stops only after `{#each items as item, i{/each}`, which leaves the tag open.
     Any line that starts with `{` stops there.
@@ -72,7 +72,7 @@ The [research note][note] holds the numbers each task starts from.
     No gated row reads over 1.0039.
 - [x] 4.2 After `<script lang=">let one: number = 1;</script>`, Svelte enters the embedded script where Shiki does.
   So do the `<script lang="coffee">` lines after it.
-  → verify: a test holds the case with Shiki's scopes, and no Svelte `win` document differs at any seed
+  → verify: a test contains the case with Shiki's scopes, and no Svelte `win` document differs at any seed
   - 2026-11-12: at [98bb9820][base], Svelte's `win` corpus at seed 3 shows it.
     Shiki enters `meta.embedded.block.svelte source.js`.
     nishiki stays in `string.quoted.svelte`.
@@ -102,14 +102,14 @@ The [research note][note] holds the numbers each task starts from.
     nishiki keeps the literal open to line 9, where Shiki closes it at the end of line 3.
     That is task 5.1's case.
   - 2026-11-12: Vue's document 78 differs by 12 bytes, at `<styl/> c` and the `</st` after it.
-    Task 6.3 holds it.
+    Task 6.3 contains it.
 
 ## 5. Ruby and Mermaid
 
 - [x] 5.1 A `%w` or `%W` at the end of a line opens a percent literal that ends with the next line, as in Shiki.
   → verify: at every seed, no document differs in Ruby's `win` corpus, and the research note's document 296 matches
   - 2026-11-12: Shiki 4.6.0 reads the line's newline as the literal's delimiter.
-    In `a = %W`, then `b c`, then `d = 1`, the string holds `b c`.
+    In `a = %W`, then `b c`, then `d = 1`, the string contains `b c`.
     `d` is `variable.ruby`.
     `%w` gives the same, with `string.quoted.other.ruby`.
   - 2026-11-12: Ruby's `win` corpus at seed 2 shows it with `%W`, in document 76 (task 4.3).
@@ -154,13 +154,13 @@ The [research note][note] holds the numbers each task starts from.
 - [x] 5.3 In a fence, the text after a line's second here document opener gets the embed Shiki gives it.
   → verify: at every seed, no document differs in Ruby's `mdw` corpus
   - 2026-11-12: bare Ruby shows it too, in `pair = [<<~YAM>L, <<~SQL]`.
-    `<<~YAM` opens the grammar's general here document, whose group 7 holds the rest of the line.
+    `<<~YAM` opens the grammar's general here document, whose group 7 contains the rest of the line.
     The grammar lexes that group as Ruby, and there `<<~SQL` opens the SQL here document.
     So Shiki gives the `]` after it `source.sql`.
   - 2026-11-12: nishiki lexed the group again, and stopped where the SQL rule handed its text over.
     The rest of the group kept Ruby's scopes.
     It now takes the embedding rule's content scopes.
-  - 2026-11-12: one test holds the line with Shiki's scopes.
+  - 2026-11-12: one test contains the line with Shiki's scopes.
     On a box, it fails before the fix and passes after it.
   - 2026-11-12: SQL is not lexed in that rest of the group.
     In `x = [<<~A>1, <<~SQL] SELECT 1`, Shiki gives `SELECT` `keyword.other.DML.sql`, and nishiki gives `source.sql`.
@@ -173,18 +173,18 @@ The [research note][note] holds the numbers each task starts from.
 - [x] 5.4 Mermaid leaves a backslash after a closed string plain, as Shiki does.
   → verify: at every seed, no document differs in Mermaid's `win` and `mdw` corpora and its differential
   - 2026-11-12: at [98bb9820][base], Mermaid's `win` corpus at seed 1 shows it, at line 38, column 32.
-    The line holds `click B "https://example.com"\` after two blanks.
+    The line contains `click B "https://example.com"\` after two blanks.
     Shiki gives `markdown.mermaid.codeblock`, and nishiki adds `string`.
   - 2026-11-12: the click rule's tooltip is `("*.*")`, and its closing `"` is literal.
     So the string ends at the line's last `"`, and a click with no `"` after its name does not match.
     nishiki's matcher read `"*.*` and ran the string to the end of the line.
-  - 2026-11-12: `a_clicks_tooltip_ends_at_its_last_quote` holds four click lines with Shiki's scopes.
+  - 2026-11-12: `a_clicks_tooltip_ends_at_its_last_quote` contains four click lines with Shiki's scopes.
     On a box, it fails on the base and passes with the fix.
   - 2026-11-12: Mermaid's corpora on a box, at seeds 1, 2 and 3: 300 `win`, 100 `mdw`, and 100 bare and 100 fenced differential documents per seed.
     Before, seed 1's `win` corpus had one that differs, document 94, by 1 byte.
     After, none differs in any corpus at any seed.
 - [ ] 5.5 After a second here document opener, the embedded language lexes the rest of the line, as in Shiki.
-  → verify: a test holds `x = [<<~A>1, <<~SQL] SELECT 1` with Shiki's scopes, and no Ruby document differs at any seed
+  → verify: a test contains `x = [<<~A>1, <<~SQL] SELECT 1` with Shiki's scopes, and no Ruby document differs at any seed
 
 ## 6. Vue
 
@@ -202,7 +202,7 @@ The [research note][note] holds the numbers each task starts from.
     It took the slice's start for `^`.
   - 2026-11-12: third cause: Vue's `markdown-vue` fence injection opens inside other embedded languages, such as JSX children or a TypeScript string.
     nishiki tries it only where a Vue body's line starts.
-    Task 6.4 holds it.
+    Task 6.4 contains it.
 - [x] 6.2 Text that another language embeds from the middle of its line has no `^` at its start, as in Shiki.
   → verify: a Shiki probe of each language that nishiki lexes from a slice of the line matches but for task 6.5's case, and at every seed only task 6.4's documents differ in Vue's `mdw` corpus
   - 2026-11-12: nishiki lexes HCL, JSON, Markdown, Rust, TOML and YAML from a slice of the line.
@@ -220,9 +220,8 @@ The [research note][note] holds the numbers each task starts from.
   - 2026-11-12: on a box, 21 probes: the three that differ are task 6.5's case.
   - 2026-11-12: Vue's `mdw` corpora on a box, at seeds 1, 2 and 3: 1, 2 and 6 documents differ, from 6, 7 and 10.
     They are task 6.4's nine.
-  - 2026-11-12: the `win` and `mdw` corpora of Markdown, Svelte, Haml, TOML and Vue at seeds 1 and 3, and seed 2's `win` corpora of the 73 languages.
-    Only Vue's task 6.4 documents differ, plus three Markdown documents at seed 3, which differ at the base too.
-    Those three are `vue` fences nested in other fences, task 6.4's kind.
+  - 2026-11-12: ran `win` and `mdw` corpora for Markdown, Svelte, Haml, TOML and Vue (seeds 1 and 3), plus seed 2 `win` corpora for all 73 languages.
+    Only Vue's task 6.4 documents differ, plus three seed 3 Markdown documents that already differ at base (nested `vue` fences, task 6.4's kind).
   - 2026-11-12: Identity changes no fixture.
   - 2026-11-12: Callgrind against the base, one build per side, reads Markdown at 1.0018 for lexing.
     No gated row reads over that.
@@ -236,7 +235,7 @@ The [research note][note] holds the numbers each task starts from.
     Vue's seed 3 has document 280, task 6.3's U+00A0 case.
     No other corpus has one.
 - [x] 6.3 Vue gives `<styl/>` and the `</st` after it Shiki's scopes.
-  → verify: a test holds the case with Shiki's scopes, and no Vue `win` document differs at any seed
+  → verify: a test contains the case with Shiki's scopes, and no Vue `win` document differs at any seed
   - 2026-11-12: Vue's `win` corpus at seed 2 shows it in document 78, at [98bb9820][base] and at [d36a1da6][s2-head].
     At line 9, column 1, Shiki gives `self-closing-tag punctuation.definition.tag.begin.html.vue`.
     nishiki gives no `self-closing-tag`.
@@ -248,11 +247,11 @@ The [research note][note] holds the numbers each task starts from.
     That letter reads as an unrecognized attribute.
   - 2026-11-12: nishiki needed a byte after the whole name, so it opened a block tag.
     `<a/>` has no letter to give back, and both read it as a block tag.
-  - 2026-11-12: `a_vue_name_that_runs_into_its_slash_closes_the_tag` holds the two lines with Shiki's scopes.
+  - 2026-11-12: `a_vue_name_that_runs_into_its_slash_closes_the_tag` contains the two lines with Shiki's scopes.
     On a box, it fails on the base and passes with the fix.
   - 2026-11-12: Vue's `win` corpus, on a box, 300 documents at seeds 1 to 3.
     With the fix, seed 3 had one, document 280, by 256 bytes, at `</style` and a U+00A0 before its `>`.
-    Shiki's end tag takes Oniguruma's `\s` after the name, which holds U+00A0.
+    Shiki's end tag takes Oniguruma's `\s` after the name, which contains U+00A0.
     nishiki took only ASCII white space there.
   - 2026-11-12: Oniguruma 6.9.8's `\s` is its `Space` set, in `src/unicode_property_data.c`.
     It is the `posix_space` set in `oracle/facts/unicode-sets.json`, which `crate::classes::is_space` holds.
@@ -266,10 +265,10 @@ The [research note][note] holds the numbers each task starts from.
     - `^(?!\s*</script[>\s])`, the `while` rule of a Vue body.
   - 2026-11-12: four tests hold these cases with Shiki's scopes, at U+00A0 and U+3000.
     They are `a_vue_end_tag_closes_with_unicode_white_space`, `a_vue_lang_attribute_takes_unicode_white_space_around_its_equals`, `a_bare_vue_directive_value_ends_at_unicode_white_space` and `a_vue_comment_tag_takes_unicode_white_space_before_its_at`.
-- [x] 6.4 A `vue` fence opens where a line starts in any fence's body, as Shiki's `markdown-vue` injection opens it.
-  → verify: a Shiki probe settles where `\G` sits after a quote's `>`, and tests hold the case.
-  A sweep of every fenced language matches Shiki but for the cases [`shiki-exact-fence-gaps`][fence-gaps] holds.
-  In Vue's `mdw` corpus, only tasks 6.6 to 6.8's documents differ.
+- [x] 6.4 A `vue` fence opens at line start in any fence body, matching Shiki's `markdown-vue` injection.
+  → verify: a Shiki probe settles `\G` after `>`, with tests for it.
+  Every fenced language matches Shiki except [`shiki-exact-fence-gaps`][fence-gaps].
+  In Vue's `mdw` corpus, only tasks 6.6 to 6.8 differ.
   - 2026-11-12: Shiki probes show where the `vue` fence opens in a quote.
     It opens after `> `, after `>` and after `>    `.
   - 2026-11-12: in a JavaScript, TypeScript or Python fence, a Shiki probe opens the `vue` fence where a line starts.
@@ -281,7 +280,7 @@ The [research note][note] holds the numbers each task starts from.
     - It opens in an HTML block.
       The block runs past a blank line, and so does the fence.
     - Four spaces into a paragraph's line, it opens too, [`shiki-exact-fence-gaps`][fence-gaps] task 1.1's case.
-  - 2026-11-12: the injection's begin rule applies wherever the stack holds `text.html.markdown`.
+  - 2026-11-12: the injection's begin rule applies wherever the stack contains `text.html.markdown`.
     nishiki tried it only where a Vue body's line starts.
     Now every fence body, front matter and HTML block tries it at the start of a line.
     The rule is apart from Markdown's own fence rule, which opens fences of every language.
@@ -291,13 +290,13 @@ The [research note][note] holds the numbers each task starts from.
     The injection's fence is now a rule of its own, and the slot has none again.
   - 2026-11-12: five tests hold the cases with Shiki's scopes.
     On a box, four fail on the tests alone and all pass with the fix.
-    The fifth holds Objective-C's slot.
+    The fifth contains Objective-C's slot.
   - 2026-11-12: a sweep covers the 73 languages with oracle fixtures, 8 documents each.
     Each document puts a `vue` fence inside a fence of its language.
     Before, 566 of the 584 differ.
     After, 10 differ.
     Six are C#'s, and the other four are PHP's, Ruby's, Pascal's and R's.
-    [`shiki-exact-fence-gaps`][fence-gaps] section 2 holds them.
+    [`shiki-exact-fence-gaps`][fence-gaps] section 2 contains them.
   - 2026-11-12: the `win` corpora on a box, 300 documents per seed, at seeds 1, 2 and 3.
     Those of Markdown, Svelte, Haml, TOML and Vue match.
     The one exception is Vue's seed 3 document 280, task 6.3's U+00A0 case.
@@ -309,7 +308,7 @@ The [research note][note] holds the numbers each task starts from.
     [`shiki-exact-fence-gaps`][fence-gaps] sections 4 and 5 hold the ones outside Vue.
     Svelte's bare differential at seed 2 has document 46, that change's task 3.1.
 - [ ] 6.5 On a line whose containers took all its text, such as `>` alone in a quote, the `while` rules of the languages embedded below run, as in Shiki.
-  → verify: a test holds a list in a Vue `lang="md"` block in a quote, ended by a `>` line, with Shiki's scopes
+  → verify: a test contains a list in a Vue `lang="md"` block in a quote, ended by a `>` line, with Shiki's scopes
   - 2026-11-12: a Shiki probe shows it, in task 6.2's work.
     Shiki runs the inner list's `while` rule after the `>`, where its bare `^` fails, so the list ends.
   - 2026-11-12: nishiki skips the line at each layer.
@@ -330,22 +329,22 @@ The [research note][note] holds the numbers each task starts from.
     In each, TypeScript or JavaScript in a Vue `<script>` reaches a quote's `vue` fence line.
     Vue lexes that script, so they are task 7.5 of [fence-gaps].
 - [ ] 6.7 A whitespace-only line ends a `vue` fence that opened in a one-line `lang="md"` block, as in Shiki.
-  → verify: a Shiki probe names the rule whose `while` fails there, and a test holds the case
+  → verify: a Shiki probe names the rule whose `while` fails there, and a test contains the case
   - 2026-11-12: Vue's `mdw` corpus shows it in documents 21 at seed 2, and 3, 83 and 94 at seed 3.
 - [ ] 6.8 A `<style lang="less">)` in a `vue` fence that opened in TypeScript ends where Shiki ends it.
-  → verify: a Shiki probe shows the case, a test holds it, and at every seed no document differs in Vue's `mdw` corpus
+  → verify: a Shiki probe shows the case, a test contains it, and at every seed no document differs in Vue's `mdw` corpus
   - 2026-11-12: Vue's `mdw` corpus shows it in document 53 at seed 3.
 
 ## 7. Go and LaTeX
 
 - [ ] 7.1 After a struct or interface field that ends in text such as `interface{&=`, Go leaves Shiki's state for the next line.
-  → verify: a test holds the case with Shiki's scopes, and no Go document differs at any seed
+  → verify: a test contains the case with Shiki's scopes, and no Go document differs at any seed
 - [ ] 7.2 A non-ASCII character earlier in a line leaves Go matching the expression Shiki's engine matches.
-  → verify: a test holds the case with Shiki's scopes, and no Go document differs at any seed
+  → verify: a test contains the case with Shiki's scopes, and no Go document differs at any seed
 - [ ] 7.3 On a long line of many words, Go stops an expression where Oniguruma's retry limit stops it.
-  → verify: the limit is measured on Shiki's engine and recorded, a test holds the case, and no Go document differs at any seed
+  → verify: the limit is measured on Shiki's engine and recorded, a test contains the case, and no Go document differs at any seed
 - [ ] 7.4 Haskell, Java, Julia, Rust and Scala code in a LaTeX braced argument ends where Shiki ends it.
-  → verify: a test holds a `}` inside a string of each, with Shiki's scopes, and no LaTeX document differs at any seed
+  → verify: a test contains a `}` inside a string of each, with Shiki's scopes, and no LaTeX document differs at any seed
 - [ ] 7.5 Go's and LaTeX's docs list no difference from Shiki.
   → verify: each fixed case leaves "Differences from Shiki", or moves to "Behaviour kept from Shiki"
 

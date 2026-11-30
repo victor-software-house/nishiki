@@ -300,7 +300,7 @@ fn every_shiki_grammar_matches_shiki() {
 ///
 /// HTML's grammar, loaded from its JSON, hands each `<style>` to the CSS
 /// lexer.
-/// The `h5bp-404` fixture holds CSS in a `<style>` element and no script.
+/// The `h5bp-404` fixture contains CSS in a `<style>` element and no script.
 /// Shiki lexed that CSS with CSS's grammar.
 /// Every non-whitespace byte must still get Shiki's stack.
 #[cfg(feature = "lang-css")]

@@ -394,7 +394,7 @@ fn running_out_of_work_leaves_the_rest_of_the_line_in_the_open_rules() {
 }
 
 /// The matchers binary-search the word tables.
-/// That works only while each table is sorted and holds no word twice.
+/// That works only while each table is sorted and contains no word twice.
 #[test]
 fn word_tables_are_sorted() {
     use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};

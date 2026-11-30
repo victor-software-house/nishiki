@@ -7,9 +7,10 @@
 //! would.
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or what giving them back leaves to test.
+//!
 //! `\w`, `\s` and `\d` take non-ASCII characters, as in Oniguruma, through
 //! [`Chars`].
-//! `^` holds only at the start of the line, since Shiki tokenizes each line
+//! `^` contains only at the start of the line, since Shiki tokenizes each line
 //! alone.
 
 mod lines;

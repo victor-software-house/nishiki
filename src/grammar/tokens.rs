@@ -23,7 +23,7 @@ use crate::textmate::compile::{
 /// Linking still happens at the first
 /// [`Highlighter::for_grammar`](crate::Highlighter::for_grammar).
 ///
-/// A build script writes the tokens to `OUT_DIR`, and the program holds them
+/// A build script writes the tokens to `OUT_DIR`, and the program contains them
 /// in a `static`:
 ///
 /// ```
@@ -58,8 +58,8 @@ impl ToTokens for Grammar {
 impl Grammar {
     /// The grammar as a Rust file, for a build script to write to `OUT_DIR`.
     ///
-    /// The file holds `pub static GRAMMAR: nishiki::Grammar = …;`, laid out by
-    /// prettyplease.
+    /// The file contains `pub static GRAMMAR: nishiki::Grammar = …;`, laid out
+    /// by prettyplease.
     /// A program includes it in a module of its own and uses `GRAMMAR`.
     ///
     /// # Panics

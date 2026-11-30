@@ -4,22 +4,28 @@
 //   RX_DUMP=<file> bun run oracle/<lang>-grammar.ts
 //   bun run oracle/onig.ts <lang> <file> <cases per expression> [ids...]
 //
-// The grammar script writes each expression as a JSON line: its id, its
-// source and the capture groups the grammar names; it leaves out an end that
-// repeats a group of its begin, whose text a case cannot supply. For each
-// expression this script draws texts and positions from the language's oracle
-// fixtures, or from the development inputs that `probe.corpus` in
-// oracle/fuzz/<lang>.ts names, mutated with the snippets there, until it has
-// as many matches as misses, or gives up. A position where the expression
-// does not match also yields the match that Oniguruma finds after it. It runs
-// the language's ignored test `matchers_answer_the_probe_cases` on the cases,
-// which reads them from the file PROBE_IN names and writes its answers to
-// PROBE_OUT, and lists every expression whose answer differs from
-// Oniguruma's in where the match ends or in a group the grammar names.
-// Oniguruma counts UTF-16 code units and the matchers count bytes, so every
-// position is converted; a text with a character outside the BMP is skipped,
-// since a position could fall inside it. With DEEP set, it adds the
-// language's nested texts at depths around Oniguruma's bound on recursion.
+// The grammar script writes one JSON line per expression with its id, source,
+// and named capture groups.
+// End patterns that repeat a begin capture are omitted because a single-line
+// case cannot supply that text.
+//
+// For each expression, this script picks texts and positions from the oracle
+// fixtures, or from development inputs listed by `probe.corpus` in
+// oracle/fuzz/<lang>.ts, mutated with its snippets.
+// Sampling continues until matches and misses balance or attempts run out.
+// Each non-matching position also contributes the next match Oniguruma finds.
+//
+// Next, it runs the language's ignored `matchers_answer_the_probe_cases` test.
+// That test reads cases from `PROBE_IN` and writes results to `PROBE_OUT`.
+// Any expression whose match end or captured groups differ from Oniguruma's
+// is reported.
+//
+// Oniguruma counts UTF-16 code units while matchers count bytes, so positions
+// are converted between the two.
+// Texts containing non-BMP characters are skipped so offsets never land
+// inside a surrogate pair.
+// When `DEEP` is set, nested texts near Oniguruma's recursion limit are
+// included as well.
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";

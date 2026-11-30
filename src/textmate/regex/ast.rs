@@ -164,7 +164,7 @@ impl Property {
         self.0.get(at).is_some_and(|&(first, _)| first <= code)
     }
 
-    /// Whether the set holds a character above ASCII.
+    /// Whether the set contains a character above ASCII.
     #[cfg(all(nishiki_unstable, feature = "_rule-engine"))]
     pub(crate) fn wide(self) -> bool {
         self.0.last().is_some_and(|&(_, last)| last >= 0x80)
@@ -768,7 +768,7 @@ impl Class {
     }
 
     /// The class as `(?i)` reads it, as Oniguruma does.
-    /// The characters it holds before its negation take in the rest of their
+    /// The characters it applies before its negation take in the rest of their
     /// orbits.
     /// Its negation applies after.
     /// For example, `(?i)[^k]` refuses the Kelvin sign.
@@ -859,7 +859,7 @@ pub enum Node {
     /// reads them.
     /// Each is compiled to a split that reads the next byte first.
     /// The split tries only the alternatives that can start with that byte.
-    /// A fold therefore costs next to nothing where the text holds none.
+    /// A fold therefore costs next to nothing where the text contains none.
     Folds(Vec<Node>),
     /// A node repeated between `min` and `max` times.
     Repeat {

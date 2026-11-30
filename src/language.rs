@@ -10,6 +10,7 @@
 //! Each arm of [`Language::start`] and [`Language::lex_embedded`] therefore
 //! calls a nested function of its own, whose one caller is that arm.
 //! Inside the nested function, the wrapper sits on a warm path.
+//!
 //! LLVM then decides it as it did at fewer languages.
 //! The nested function itself may stay a call.
 //! Each arm then costs at most one call, whatever the number of languages.
@@ -41,7 +42,7 @@ use crate::scratch::Scratch;
 /// Each closure gets its own copy of `lex_from_start`, with one caller.
 ///
 /// A small hand-written lexer marks `inlined: true`.
-/// Its arm of [`Language::lex`] holds the lexer inline.
+/// Its arm of [`Language::lex`] contains the lexer inline.
 /// Every other arm calls a `lex_arm` of its own, which has that one caller.
 ///
 /// A new hand-written language is wired in with:
@@ -260,7 +261,7 @@ macro_rules! languages {
             /// line's own language, which needs no count back.
             ///
             /// The rows marked `inlined` lex here.
-            /// Every other arm calls a function that holds its lexer.
+            /// Every other arm calls a function that contains its lexer.
             #[cfg_attr(
                 not(any($(feature = $feature),*)),
                 expect(
@@ -332,11 +333,11 @@ macro_rules! languages {
 
             /// Lexes `line` like [`Language::lex`], for a language that
             /// another one embeds.
-            /// The line halts at the first place where `end` holds that the
+            /// The line halts at the first place where `end` contains that the
             /// code reaches with only the language's root open.
-            /// It also halts where `after` holds and nothing of the language
+            /// It also halts where `after` applies and nothing of the language
             /// matches.
-            /// The second value holds where and why it stopped ([`Stopped`]).
+            /// The second value contains where and why it stopped ([`Stopped`]).
             /// `None` for a language that cannot halt.
             #[cfg_attr(
                 not(any(feature = "_embedding", feature = "_textmate", feature = "lang-markdown")),
@@ -598,7 +599,7 @@ languages! {
     ///   - an exponent needs its sign;
     ///   - `y` and `n` are booleans, as keys too.
     /// - Each line is read on its own, so a plain scalar on several lines is scoped line by line.
-    /// - A comment whose text holds a tab is not a comment.
+    /// - A comment whose text contains a tab is not a comment.
     /// - Front matter starts only on the first line of a Markdown document.
     ///   The state of a document's first line therefore differs from the states after it.
     /// - A line of a block scalar is text up to the first line indented less than the scalar's
@@ -886,7 +887,7 @@ languages! {
     ///   The grammar's rule for the data after `__END__` comes after the rule for constants,
     ///   so it never matches.
     /// - A percent literal such as `%w` at the end of a line takes the line feed as its delimiter.
-    ///   It holds the next line, and that line's line feed closes it.
+    ///   It contains the next line, and that line's line feed closes it.
     /// - A here document's `while` rule leaves `\G` where each of its lines starts.
     ///   In a shell here document, a line after one that ends in `\` therefore starts with a
     ///   command name.
@@ -944,7 +945,7 @@ languages! {
     ///   so `a="b"c="d"` has one.
     ///   An attribute's name takes the white space before it and stops short of the `=`.
     /// - A `&` that does not start an entity, as in `&a b`, is an illegal ampersand.
-    /// - A tag whose first line holds its closing tag, as in `<a b></a>`, is one rule,
+    /// - A tag whose first line contains its closing tag, as in `<a b></a>`, is one rule,
     ///   and the closing tag must repeat the name.
     /// - `<% ... %>` is Java, lexed by the Java lexer.
     ///   A `%>` ends the code only when Java has no context open, so one inside a string,
@@ -958,14 +959,14 @@ languages! {
     ///
     /// - An operator in an expression is a custom operator, the known ones included:
     ///   `=`, `==`, `??` and `+` get `keyword.operator.custom.infix`.
-    ///   The grammar's patterns for the known operators start with `\G`.
-    ///   In Shiki's engine, `\G` does not hold at the start of a capture group's own patterns.
-    ///   A pattern that matches the operator directly names it,
+    ///   The grammar's patterns for known operators start with `\G`,
+    ///   which fails at the start of a capture group's own patterns in Shiki's engine.
+    /// - A pattern that matches an operator directly still names it,
     ///   as with the `=` of a default argument in a parameter clause.
     /// - `\p{L}`, `\p{N}` and `\p{M}` for non-ASCII characters come from tables measured on Shiki's
     ///   engine (`oracle/classes.ts`).
     /// - A Markdown fence names the language `swift`.
-    ///   In a fence, `\G` holds at the start of every line, as Shiki's fence rule leaves it:
+    ///   In a fence, `\G` contains at the start of every line, as Shiki's fence rule leaves it:
     ///   - the lines of a `"""` string after its opening line are
     ///     `invalid.illegal.content-after-opening-delimiter`;
     ///   - a `}` that starts a line does not end an enum's case list,
@@ -980,7 +981,7 @@ languages! {
     ///   and plain text after it.
     /// - A number followed by a letter ends at its dot: `1.x` is the number `1.` and `x`.
     /// - In a double-quoted string, `$a.Count` names `$a` only, and `.Count` is text.
-    ///   A `$(...)` substatement in the string holds code, members included.
+    ///   A `$(...)` substatement in the string contains code, members included.
     /// - Keywords, commands and operators match without regard to case, and `ſ`, the Kelvin sign,
     ///   `ß` and the Latin ligatures match the letters they fold to.
     /// - `\w`, `\s`, `\d`, `\p{L}` and `\p{N}` for non-ASCII characters come from tables measured
@@ -1019,7 +1020,7 @@ languages! {
     ///   Such a run gets a scope built from its text,
     ///   such as `meta.attribute.unrecognized.fooBar.html`.
     /// - `svg` and `math` elements have rules of their own,
-    ///   and read the attributes of a start tag that the line holds whole on that text alone.
+    ///   and read the attributes of a start tag that the line contains whole on that text alone.
     /// - An invalid tag, such as `<foo>`, reads one of two attribute lists.
     ///   With MathML's, `close` is a known attribute and `for` is not; with HTML's, the reverse.
     ///   - The list depends on the document's grammar, the outermost scope of the stack.
@@ -1044,7 +1045,7 @@ languages! {
     ///     So a `</style>` inside an open CSS block is CSS.
     ///   - The grammar's own `//` and `/* */` rules in a script
     ///     end at a lower-case `</script` only.
-    /// - A `<script>` whose `type` is an HTML template holds HTML,
+    /// - A `<script>` whose `type` is an HTML template contains HTML,
     ///   and one of any other type that is not JavaScript is `source.unknown`.
     /// - A line stops after `MAX_STALLED` (4,096) steps in a row that do not advance,
     ///   and the rest of it keeps the innermost rule's scope.
@@ -1279,7 +1280,7 @@ languages! {
     ///
     /// - A declaration such as `class` or `data` runs on while the lines after it are indented
     ///   further than it, blank, or only a comment.
-    /// - `^` holds only at the start of a line,
+    /// - `^` contains only at the start of a line,
     ///   so a line comment after code never continues a Haddock comment.
     /// - Pragmas match without regard to case,
     ///   and `ſ`, the Kelvin sign, `ß` and the Latin ligatures match the letters they fold to.
@@ -1319,10 +1320,10 @@ languages! {
     ///   Each such rule includes only a grammar that Shiki's `haml` does not load,
     ///   so vscode-textmate skips the rule.
     /// - A `:sass`, `:style` or `:styles` filter that ends its line scopes only that line. Its end,
-    ///   `^(?=\1\s+|$\n*)`, holds at the next indented or empty line, so its body lexes as HAML.
+    ///   `^(?=\1\s+|$\n*)`, contains at the next indented or empty line, so its body lexes as HAML.
     /// - Every `:ruby` filter is `source.ruby.embedded.filter.haml`.
     ///   The first `:ruby` rule needs no `$` after the name, so the later ones never match.
-    /// - A comment block, `-#` or `/`, holds HAML: the grammar includes itself there.
+    /// - A comment block, `-#` or `/`, contains HAML: the grammar includes itself there.
     /// - In a tag, any `{` on a line with its line feed opens an attribute hash.
     ///   The hash closes at a `}` that no `,`, `|` or `#{…}` follows.
     /// - A tag's object, `[…]`, closes at the line's last `]`.
@@ -1397,7 +1398,7 @@ languages! {
     /// - A Markdown fence named `h` embeds C, not Objective-C: the grammar's C fence comes first.
     /// - In a Markdown fence, each `$base` include of the grammar tries Markdown's root patterns,
     ///   since vscode-textmate resolves `$base` to the root grammar of the document.
-    ///   After `(`, where `\G` holds, a paragraph, an HTML block or a link definition can open
+    ///   After `(`, where `\G` applies, a paragraph, an HTML block or a link definition can open
     ///   inside the parentheses.
     ///   Where Objective-C is the document, `$base` is its own root.
     /// - A member name after `.` or `->` that starts with a C type, such as `integer` or `int8_t`,
@@ -1461,15 +1462,15 @@ languages! {
     /// # Behaviour kept from Shiki
     ///
     /// - The HTML lexer runs Vue.
-    ///   Its root holds Vue's comments, block tags, and tags that their line closes with `/>`.
+    ///   Its root contains Vue's comments, block tags, and tags that their line closes with `/>`.
     /// - A block's `lang` attribute picks the lexer of its body: CSS, SCSS, Less, JavaScript,
     ///   TypeScript, JSX, TSX, YAML, GraphQL, Markdown, JSON, JSONC, TOML or Vue.
-    /// - A block in `lang="vue"` holds a component of its own, under a second `text.html.vue`.
+    /// - A block in `lang="vue"` contains a component of its own, under a second `text.html.vue`.
     ///   It runs on the stack of the component around it, as in Shiki.
     ///   So [`Limits::depth`] counts the contexts of every level.
     /// - A block in Pug, Stylus, `PostCSS` or JSON5 opens no body, and its text stays the block's.
     ///   Shiki loads none of their grammars, so vscode-textmate drops the block's rule.
-    ///   The same holds for a language whose feature is off, such as Markdown without
+    ///   The same applies for a language whose feature is off, such as Markdown without
     ///   `lang-markdown`.
     /// - A one-line `ts` or `tsx` script block whose code ends without `;` runs past
     ///   `</script>`.
@@ -1477,20 +1478,20 @@ languages! {
     /// - A one-line Markdown block runs to the end of the document.
     ///   Markdown's paragraph is still open at the end tag.
     ///   It reads `</docs>` as an inline HTML tag.
-    /// - A comment that starts `<!-- @name` holds JSON, which the JSON lexer reads.
+    /// - A comment that starts `<!-- @name` contains JSON, which the JSON lexer reads.
     ///   It ends at a `-->` outside every JSON object, array and string.
     ///   Without `lang-json` it is a plain comment.
-    /// - A `<template>` holds html-derivative,
+    /// - A `<template>` contains html-derivative,
     ///   with Vue's rules for a nested `<template>` and for a tag whose name starts with a capital.
     /// - Directives such as `v-if`, `:prop` and `@event` count only in Vue's own tags.
     ///   On an HTML tag they read as HTML attributes, and `{{ x }}` is text,
     ///   because Shiki does not apply Vue's injection grammars.
     /// - A directive's value is a TypeScript expression, which the TypeScript lexer reads.
-    /// - A dynamic argument such as `:[key]` holds a TypeScript expression.
+    /// - A dynamic argument such as `:[key]` contains a TypeScript expression.
     ///   It is lexed as a line of its own that ends before the `]`.
-    /// - In Vue's tags, `generic` holds TypeScript type parameters.
+    /// - In Vue's tags, `generic` contains TypeScript type parameters.
     ///   `extends`, `in` and `out` are modifiers there, and `const` is not.
-    /// - In Vue's tags, `style` holds CSS declarations.
+    /// - In Vue's tags, `style` contains CSS declarations.
     ///   A property's value ends before a quote, not before `)` or `}`.
     /// - `generic` and `style` end only right after a quote.
     ///   An unquoted value runs on as plain text to the next quote, which opens the string.
@@ -1516,7 +1517,7 @@ languages! {
     ///
     /// # Behaviour kept from Shiki
     ///
-    /// - A register or a mnemonic is a whole word that one of the grammar's lists holds,
+    /// - A register or a mnemonic is a whole word that one of the grammar's lists contains,
     ///   without regard to case.
     ///   The registers' lists come first, then the mnemonics' in the grammar's order.
     /// - `ſ` and the Kelvin sign match the letters they fold to.
@@ -1549,7 +1550,7 @@ languages! {
     ///   so `Else If` is the two keywords `Else` and `If`.
     /// - A string's end comes before `""`, so `"a""b"` is two strings.
     /// - A number gives digits back to a bare `.` when a `\w` follows it,
-    ///   so `1.5é` holds the number `1.`.
+    ///   so `1.5é` contains the number `1.`.
     Vb {
         feature: "lang-vb",
         names: ["vb"],
@@ -1562,7 +1563,7 @@ languages! {
     /// # Behaviour kept from Shiki
     ///
     /// - A quote right after a name, `)`, `]` or `}` is a transpose.
-    ///   After a blank or an operator it opens a string, so `[a ' b']` holds a string.
+    ///   After a blank or an operator it opens a string, so `[a ' b']` contains a string.
     /// - A line that starts with a name and a blank, such as `hold on`, is a command.
     ///   Its arguments read as one interpolated string.
     ///   `ans`, `eps`, `i`, `j`, `inf`, `NaN`, `nargin`, `nargout` and `pi` never start one.
@@ -1595,7 +1596,7 @@ languages! {
     /// - A number's first branch, `\b\d+`, has no `\b` after it,
     ///   so `12ab` starts with the number `12`.
     ///   Its second, `\d*\.\d+`, has none before it,
-    ///   so `x1.5` holds the number `1.5`.
+    ///   so `x1.5` contains the number `1.5`.
     /// - Words match without regard to case,
     ///   and `ſ`, the Kelvin sign, `ß` and the Latin ligatures match the letters they fold to.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
@@ -1608,7 +1609,7 @@ languages! {
     ///
     /// - A bare node path such as `$Node` does not start right after a `/` and any blanks,
     ///   as the grammar's `(?<!/\s*)` requires.
-    ///   This holds although Oniguruma rarely accepts a lookbehind of varying length.
+    ///   This contains although Oniguruma rarely accepts a lookbehind of varying length.
     /// - A line continuation, `\` at the end of a line,
     ///   goes on only while the next line opens a string.
     GdScript {
@@ -1652,7 +1653,7 @@ languages! {
     /// - `(defun (foo) …)` names `o`:
     ///   the list form's head gives back its last character when no name follows it.
     /// - A `'` parameter of a `format` directive takes the next character, a `"` too,
-    ///   so `"~'"a"` holds the directive `~'"a` and the string goes on.
+    ///   so `"~'"a"` contains the directive `~'"a` and the string goes on.
     /// - `#|…|#` comments nest.
     /// - `\s` for non-ASCII characters comes from the table measured for JSON
     ///   (`oracle/classes.ts`).
@@ -1694,6 +1695,7 @@ languages! {
     /// Its expressions and `<script>` bodies are lexed by the TypeScript and
     /// JavaScript lexers, and its `<style>` bodies by the CSS, PostCSS, SCSS,
     /// Less and Sass lexers.
+    ///
     /// A `lang="coffee"` body goes to the CoffeeScript lexer when `lang-coffee` is on.
     /// An `@component` doc comment goes to the Markdown lexer when `lang-markdown` is on.
     /// Without its feature, each is plain text.
@@ -1724,13 +1726,12 @@ languages! {
     ///   The body closes at the next `</`, and the attribute value goes on.
     ///   A `>` at the end of that line opens the body again, so the lines after it stay in it.
     /// - Svelte's `$` prefixes reach its own TypeScript, JavaScript and CoffeeScript,
-    ///   as Shiki's injection `L:(source.ts, source.js, source.coffee)` does.
-    ///   That includes a `<script>` in the HTML of an `@component` comment's Markdown.
-    ///   In CoffeeScript they reach comments,
-    ///   `#{}` interpolations and the JavaScript between backticks too.
-    ///   A Markdown fence names its code `meta.embedded.block.javascript` with no `source.js`,
-    ///   so a fence takes none.
-    ///   An event-handler attribute's JavaScript takes none either, as in Shiki.
+    ///   matching Shiki's `L:(source.ts, source.js, source.coffee)` injection.
+    ///   That includes `<script>` in the HTML of an `@component` comment's Markdown,
+    ///   plus CoffeeScript comments, `#{}` interpolations and backtick JavaScript.
+    /// - Markdown fences and event-handler attributes take no Svelte `$` prefixes.
+    ///   A fence gives its code `meta.embedded.block.javascript` with no `source.js`,
+    ///   so neither gets the injection, as in Shiki.
     Svelte { feature: "lang-svelte", names: ["svelte"], scope: "source.svelte", module: svelte }
     /// R, with the scopes of Shiki's `r` grammar.
     ///
@@ -1761,7 +1762,7 @@ languages! {
     ///
     /// - The text between tags is plain, as the grammar reads it:
     ///   Shiki's `jinja` is the only Jinja language a user can name.
-    /// - A name, `[A-Z_a-z][0-9A-Z_a-z]*`, needs no `\b` before it, so `1abc` holds the name `abc`.
+    /// - A name, `[A-Z_a-z][0-9A-Z_a-z]*`, needs no `\b` before it, so `1abc` has the name `abc`.
     /// - The name after `{%` or `{%-` that no `,` or `=` follows is the tag's keyword,
     ///   as `endfor` is.
     Jinja { feature: "lang-jinja", names: ["jinja"], scope: "source.jinja", module: jinja }
@@ -1825,7 +1826,7 @@ languages! {
     ///
     /// - Haskell, Java, Julia, Rust and Scala code in a braced argument,
     ///   such as `\cacheMeCode[java]{…}`, ends at its first `}`.
-    ///   That holds even for a `}` inside a string, as those lexers have no halts of their own.
+    ///   That contains even for a `}` inside a string, as those lexers have no halts of their own.
     Latex {
         feature: "lang-latex",
         names: ["latex"],
@@ -1849,7 +1850,7 @@ languages! {
     /// - XHP starts only after `(`, `,`, `[`, `{`, `:`, `=`, `?`, `&&`, `||`, `=>`,
     ///   `return` or at a line's start.
     /// - A name is `[A-Z_a-z\x7F-ÿ]` and the digits: the class stops at U+00FF.
-    /// - `Gender\Gender` in the list of built-in classes holds the anchor `\G`,
+    /// - `Gender\Gender` in the list of built-in classes contains the anchor `\G`,
     ///   so it never matches.
     /// - `\d`, `\w`, `\s`, `\p{L}`, `\p{Nl}`, `[\p{Mn}\p{Mc}]` and `\p{Pc}`
     ///   for non-ASCII characters come from the tables measured on Shiki's engine
@@ -1871,7 +1872,7 @@ languages! {
     ///   even one inside a quoted attribute value, such as `<script x="a>b">`.
     /// - A `<script` or `<style` right after a `>`, as in `</p><script>`,
     ///   is lexed as the start of its own body.
-    ///   That is because the injection holds while Shiki lexes the tag's capture again.
+    ///   That is because the injection contains while Shiki lexes the tag's capture again.
     ///   The result is JavaScript's `<` and a name, or plain CSS.
     /// - Any `</` where the embedded language's root is open ends a body,
     ///   as well as the tag's own closing tag.
@@ -1902,7 +1903,7 @@ languages! {
     ///   Only the directive is scoped; the rest of its line lexes as code.
     /// - A float's fraction may be empty, and the `\b` after it may fall between the `.` and a
     ///   digit, so `1.5x` starts with the number `1.`.
-    ///   A fraction needs no `\b` before its `.`, so `a.5` holds the number `.5`.
+    ///   A fraction needs no `\b` before its `.`, so `a.5` contains the number `.5`.
     /// - `true` and `false` are case-sensitive, and `TRUE`, `FALSE` and `NULL` are FX constants.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
     ///   (`oracle/classes.ts`).
@@ -1945,9 +1946,9 @@ languages! {
     /// - Blade's echoes and directives open inside the PHP of another echo or directive,
     ///   at any depth, even inside a PHP string, as in `{{ "a {{ b }} c" }}`.
     /// - Between tags, a PHP rule that starts at the same place wins:
-    ///   `@if(@isset($x))` holds PHP's `@` operator instead of the directive `@isset`.
-    /// - Inside a tag, Blade wins that tie, so `<div @click="x">` holds the directive `@click`.
-    /// - A `<script>` or `<style>` body holds no Blade.
+    ///   `@if(@isset($x))` contains PHP's `@` operator instead of the directive `@isset`.
+    /// - Inside a tag, Blade wins that tie, so `<div @click="x">` contains the directive `@click`.
+    /// - A `<script>` or `<style>` body contains no Blade.
     /// - A PHP name is `[_a-z\x7F-ÿ]` and the digits, ignoring case: the class stops at U+00FF.
     Blade { feature: "lang-blade", names: ["blade"], scope: "text.html.php.blade", module: blade }
 }
@@ -2180,11 +2181,11 @@ impl Stopped {
 /// embedded grammar is open, before the embedded patterns.
 /// A match that starts before it thus still wins, and one that starts at it
 /// loses.
-/// It never holds at a space or tab, because the rule engine's scan skips
+/// It never contains at a space or tab, because the rule engine's scan skips
 /// runs of them.
 ///
 /// Within one call of a lexer's `lex_until`, `s` is the whole line.
-/// It holds the same bytes on every call.
+/// It contains the same bytes on every call.
 /// Places count from the line's start.
 /// A halt may keep context, such as the level of a long bracket, but its
 /// answer still depends only on the bytes and the place.
@@ -2193,7 +2194,7 @@ pub(crate) trait Halt {
     /// The first character start in `from..=to` where the halt holds.
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize>;
 
-    /// Whether the halt holds at `p`.
+    /// Whether the halt applies at `p`.
     #[cfg_attr(
         all(not(feature = "_hand-lexers"), not(test)),
         expect(
@@ -2205,13 +2206,14 @@ pub(crate) trait Halt {
         self.first(s, p, p) == Some(p)
     }
 
-    /// The halt that holds at any depth of the embedded language, and not
+    /// The halt that applies at any depth of the embedded language, and not
     /// only while none of its rules is open.
     ///
     /// It stands for an `L:` injection of the embedding grammar, such as
     /// Svelte's template body.
     /// vscode-textmate tries one in every rule whose scopes its selector
     /// matches.
+    ///
     /// So it does not hold under an embedded source, a `source` scope inside a
     /// `meta` scope, which the selector shuts out.
     /// Most halts have none, and a language that does not read it ignores it.
@@ -2221,8 +2223,8 @@ pub(crate) trait Halt {
     }
 
     /// Whether [`Halt::deep`] loses a tie with the embedded patterns.
-    /// It then holds only where none of them matches, as an injection without
-    /// `L:` does, such as Blade's between tags.
+    /// It then contains only where none of them matches, as an injection
+    /// without `L:` does, such as Blade's between tags.
     #[cfg(feature = "_rule-tables")]
     fn deep_loses_ties(&self) -> bool {
         false
@@ -2258,16 +2260,16 @@ pub(crate) trait Halt {
 pub(crate) trait RootStart {
     /// The first place in `from..` where one of the root patterns matches.
     ///
-    /// `s` is the whole line, without its line feed, and `nl` says whether one
+    /// `s` is the whole line, without its line feed, and `nl` shows whether one
     /// follows.
-    /// `\G` holds only at `anchor`, and `^` only at 0.
+    /// `\G` contains only at `anchor`, and `^` only at 0.
     /// A match's start is where its expression starts.
     /// A pattern that leads with blanks starts at its first blank, and never
     /// before `from`.
     fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize>;
 }
 
-/// Places in order, as a halt that holds at each of them, such as the starts
+/// Places in order, as a halt that applies at each of them, such as the starts
 /// of an embedding rule's own patterns (`Embeds::embeds_after_own`).
 #[cfg(feature = "_embedding")]
 pub(crate) struct Places<'a>(pub(crate) &'a [usize]);
@@ -2338,8 +2340,9 @@ impl<F: Fn(&[u8], usize) -> bool> Halt for F {
 /// The place lies before the embedded language's next match, which starts at
 /// `to`.
 ///
-/// - `end` holds up to and at `to`, since `end` is tried before the patterns.
-/// - `after` holds only before it, since a match at a place beats `after`
+/// - `end` contains up to and at `to`, since `end` is tried before the
+///   patterns.
+/// - `after` contains only before it, since a match at a place beats `after`
 ///   there.
 ///
 /// With no match ahead, `to` is `lim`, the end of the text, which is tested
@@ -2397,7 +2400,7 @@ pub(crate) struct Line<'a> {
     /// rule leaves it in Shiki.
     /// A rule-engine rule that embeds the language leaves it there too, where
     /// its `while` pattern or its begin match ended.
-    /// It holds whatever contexts of the language are open.
+    /// It contains whatever contexts of the language are open.
     #[cfg(any(
         feature = "_rule-engine",
         feature = "_textmate",
@@ -2572,12 +2575,12 @@ mod tests {
     }
 
     /// A halt without context.
-    /// It holds at a `<`.
+    /// It contains at a `<`.
     fn at_lt(s: &[u8], p: usize) -> bool {
         s.get(p) == Some(&b'<')
     }
 
-    /// Where `halt` first holds in `s`.
+    /// Where `halt` first contains in `s`.
     /// Both kinds of halt pass through this one `&dyn Halt` parameter.
     fn first_of(halt: &dyn Halt, s: &[u8]) -> Option<usize> {
         halt.first(s, 0, s.len())
@@ -2594,7 +2597,7 @@ mod tests {
     }
 
     /// A cut at the end of the host's last token drops the embedded tokens.
-    /// `out` holds an earlier line's token, then the host's token to byte 3,
+    /// `out` contains an earlier line's token, then the host's token to byte 3,
     /// then an embedded token to byte 8.
     /// Read from the line's first token, the host's token bounds the cut,
     /// and no empty token stays.

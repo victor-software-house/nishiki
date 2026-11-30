@@ -18,7 +18,7 @@ crate::tag::frame_rules! {
         /// It closes right after the comment.
         CommentDash,
         /// The outer rule of a `#` comment.
-        /// It holds nothing and closes at once.
+        /// It contains nothing and closes at once.
         CommentHash,
         /// `--` up to the line feed.
         LineComment,

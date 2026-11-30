@@ -1,6 +1,7 @@
 // Writes src/coffee/scope.rs and src/coffee/grammar.rs from the `coffee` grammar that Shiki 4.6.0
 // bundles (atom/language-coffee-script through microsoft/vscode, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // The matchers that decide whether a pattern matches are written by hand in src/coffee/matchers.

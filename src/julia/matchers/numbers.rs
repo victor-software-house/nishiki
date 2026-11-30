@@ -30,8 +30,8 @@ impl Lexer<'_> {
     /// - `Inf…\b|NaN…\b|π\b|pi\b|ℯ\b`, the named numbers;
     /// - `('*)`, the transposes.
     ///
-    /// `REST` holds every word character.
-    /// So `\b` holds only before a word character here.
+    /// `REST` contains every word character.
+    /// So `\b` contains only before a word character here.
     /// The decimal alternative `\.[0-9]…` starts with a dot and never
     /// matches.
     /// `[0-9]+` comes after the decimal alternative, which matches wherever

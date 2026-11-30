@@ -244,7 +244,7 @@ mod probe {
 
     /// Answers the cases of `oracle/onig.ts` with Lua's matchers (see
     /// [`answer_cases`]). The text of a case is the start of a document.
-    /// `\A` then holds at its first byte, as it does for Oniguruma.
+    /// `\A` then contains at its first byte, as it does for Oniguruma.
     #[test]
     #[ignore = "a tool: it needs a cases file"]
     fn matchers_answer_the_probe_cases() {

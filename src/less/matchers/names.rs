@@ -269,7 +269,7 @@ impl Lexer<'_> {
     }
 
     /// The last `}` of the line that `[-\w]*?\s*:[^(;{]*(?=[);}])` follows.
-    /// A value that fails holds no `}`, so the values read do not overlap.
+    /// A value that fails contains no `}`, so the values read do not overlap.
     fn last_property_close(&self) -> Option<usize> {
         let mut close = self.lim();
         while close > 0 {

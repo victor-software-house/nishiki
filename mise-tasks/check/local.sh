@@ -23,7 +23,7 @@ for file in README.md LICENSE-APACHE LICENSE-MIT THIRD-PARTY-NOTICES.md; do
   fi
 done
 
-# The crate holds src/ and the root's own files, and no grammar.
+# The crate contains src/ and the root's own files, and no grammar.
 # Grammars and the other test data stay in the repository, under licences
 # the crate's own do not cover.
 # Cargo adds Cargo.toml.orig, Cargo.lock and .cargo_vcs_info.json itself.

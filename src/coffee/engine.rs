@@ -45,13 +45,13 @@ pub(crate) struct Extra {
 }
 
 /// A run found in a line's text.
-/// It holds the text's end, and where the run starts and ends.
+/// It contains the text's end, and where the run starts and ends.
 /// Lexing a capture group's text again moves the text's end.
 #[derive(Debug, Default)]
 pub(crate) struct Run(Cell<(usize, usize, usize)>);
 
 impl Run {
-    /// The end of the run that holds `p`, when it was found in a text that
+    /// The end of the run that contains `p`, when it was found in a text that
     /// ends at `end`.
     pub(super) fn get(&self, end: usize, p: usize) -> Option<usize> {
         let (key, from, to) = self.0.get();

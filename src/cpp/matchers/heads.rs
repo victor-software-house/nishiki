@@ -110,7 +110,7 @@ impl Lexer<'_> {
     /// pass it before their enumeration of ways.
     ///
     /// It holds when the first word is followed by another word, or by what
-    /// continues a type, a pointer mark as `pointers` says.
+    /// continues a type, a pointer mark as `pointers` shows.
     /// An attribute or a comment may come first, and any of them passes.
     pub(super) fn may_start_declaration(&self, at: usize, pointers: Pointers) -> bool {
         let lead = self.skip_space(at);

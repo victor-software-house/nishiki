@@ -7,7 +7,7 @@
  *   `dedent` measures every line that is not blank, the first included.
  * - `dedent` also measures a closing backtick on a line of its own, as Java's text blocks do.
  *
- * - The first line is dropped when it holds only blanks.
+ * - The first line is dropped when it applies only blanks.
  * - Every line loses the indentation all its lines share.
  *   A closing backtick on a line of its own counts as a line here.
  *   It sits at the text's indentation.
@@ -17,15 +17,15 @@
  *   The text therefore ends with a line break only when one is written before
  *   the backtick.
  * - A line of blanks alone becomes empty and sets no indentation.
- * - An interpolated value goes in as it is.
- *   A value that starts a line counts that line's blanks as indentation.
- *   So does a value that only blanks and empty values come before on its line.
- *   Each later non-empty line of the value gets the same indentation, once the margin is removed.
- *   It drops that indentation when it puts nothing on the line:
- *   - its first line is empty, and it holds a line break;
- *   - or it is empty, and only blanks or other empty values follow it on the line.
+ * - An interpolated value goes in unchanged.
+ *   A value starting a line, or preceded only by blanks and empty values,
+ *   gives each later non-empty line of the value that line's post-margin
+ *   indentation.
+ * - That indentation is dropped when the value puts nothing on the line:
+ *   - its first line is empty, and it contains a line break;
+ *   - or it is empty, and only blanks or other empty values follow it.
  *
- *   The line then holds only the blanks written after the value.
+ *   The line then contains only the blanks written after the value.
  *   Text after an empty value on its line, written or interpolated, keeps the indentation.
  *   An empty prefix such as `${""}fn` therefore leaves `fn` where it is.
  * - It throws when one line's indentation does not start with the shortest one,
@@ -75,11 +75,11 @@ export function dedentPieces(pieces: readonly string[], values: Values): string 
   });
 }
 
-/** Where a value sits on its line. */
+/** Position and indentation of a value on its line. */
 type Place = {
   /** The blanks that start each later non-empty line of the value. */
   indent: string;
-  /** The blanks written just before the value, which a value that leaves its line empty drops. */
+  /** Leading blanks directly before the value, dropped if the value leaves its line empty. */
   written: string;
   /** Whether only blanks and empty values come before the value on its line. */
   leadsLine: boolean;
@@ -171,7 +171,8 @@ function dedented(fragment: Fragment, margin: string): string {
   return fragment.text;
 }
 
-/** The indentation every line shares: the shortest, which every other must start with. */
+/** The common indentation shared by every line.
+ * It is the shortest indent, and every other indent must start with it. */
 function commonMargin(indents: readonly string[]): string {
   if (indents.length === 0) return "";
   const shortest = indents.reduce((least, indent) =>
@@ -185,7 +186,7 @@ function commonMargin(indents: readonly string[]): string {
 
 /**
  * Whether only blanks follow a value's start to the end of its line.
- * The value's first line is empty, and the value holds a line break or `rest` is blank.
+ * The value's first line is empty, and the value contains a line break or `rest` is blank.
  */
 function blankToLineEnd(value: string, rest: string): boolean {
   const [first, ...later] = value.split("\n");
@@ -200,7 +201,7 @@ function indented(value: string, indent: string): string {
     .join("\n");
 }
 
-/** Whether a line holds only blanks. */
+/** Whether a line applies only blanks. */
 function isBlank(text: string): boolean {
   return /^[ \t]*$/.test(text);
 }

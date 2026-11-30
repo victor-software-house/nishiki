@@ -34,10 +34,12 @@ The shared files are [`oracle/rule-grammar.ts`][rule-grammar] (994 lines), [`ora
 ### 2.1 Model and parser
 
 - `unstable::codegen` reads `compile::UnlinkedGrammar`, which `compile::compile` builds from the JSON once.
-  It holds rules, includes, captures, `while`, `applyEndPatternLast` and nested repositories as typed values.
+  It contains rules, includes, captures, `while`, `applyEndPatternLast` and nested repositories as typed values.
   No second JSON reader is written.
+
 - It reads each expression with the crate's parser, `regex::parse::parse`, and its tree, `regex::ast::Node`.
   Both are `pub(crate)` since [grammar-to-rust][grammar-to-rust] task 2.1.
+
 - Its modules each do one job:
 
   | Module | Job |
@@ -51,6 +53,7 @@ The shared files are [`oracle/rule-grammar.ts`][rule-grammar] (994 lines), [`ora
   | one writer per output file | its file |
 
 - An act is `Match`, `Begin`, `End` or `While`, each with its own data, and every match on it is exhaustive.
+
 - `CarriedState` is what a rule carries from line to line: nothing, the text of a begin group its end repeats, or an embedded language's state.
   [unstable-rule-engine][unstable-rule-engine] task 1.1 renamed it from `Payload` when it became public.
 
@@ -58,7 +61,7 @@ The shared files are [`oracle/rule-grammar.ts`][rule-grammar] (994 lines), [`ora
 
 What a nishiki language needs beyond its grammar is one `RuleTables` value, in `codegen/src/languages/<language>.rs`:
 
-| Field | Holds | Today |
+| Field | Contains | Today |
 |:--|:--|:--|
 | `language`, `grammar` | the grammar file's name and scope name | each script's import |
 | `module`, `engine`, `table` | the module path, the engine type and the scope table | the template's strings |
@@ -75,7 +78,7 @@ What a nishiki language needs beyond its grammar is one `RuleTables` value, in `
 - The values are Rust, so the compiler checks every field, and no second file format exists.
 - The six one-off outputs stay with their languages: C#'s `How` table, Swift's `dispatch.rs`, and C++'s, Julia's, Svelte's and CoffeeScript's.
   Each is a function that reads the typed model and returns tokens.
-  The writer holds no branch on a language's name.
+  The writer contains no branch on a language's name.
 - A caller's `RuleTables` is the same type, from `nishiki::unstable::codegen`.
 
 ### 2.3 The first-byte analysis
@@ -117,10 +120,8 @@ Swift's script breaks both today:
    A longer name is an error (section 3), and the language's `RuleTables` gives that pattern a name in `names`.
    A `names` entry for a pattern the grammar lacks is an error too, as is one that breaks rule 3.9 or passes 40 characters.
 5. Every name is unique within the language.
-   After rules 1 to 4, and after `names`, a check compares all of them.
-   Two equal names are an error that names both pattern ids (section 3).
-   It catches a name that rule 2 or 3 changed but that still equals another pattern's name.
-   It also catches a `names` entry that equals a derived name.
+   After rules 1 to 4 and `names`, a check compares all names and errors on duplicates, naming both pattern ids (section 3).
+   It catches collisions from rules 2 and 3, and any `names` entry matching a derived name.
 
 The same rule names every generated identifier, such as a frame's `Rule` variant.
 A hand matcher takes the name of its pattern, so a move renames the hand-written function too.
@@ -130,7 +131,7 @@ That slice proves the rule:
 
 - it renames Swift's matchers and their hand-written overrides;
 - it maps each old name to its new one by pattern id, and compares the tokens after that with `syn`;
-- no generated Swift name passes 40 characters, and no line that holds one passes 100 columns.
+- no generated Swift name passes 40 characters, and no line that contains one passes 100 columns.
 
 The readability exemption for Swift's generated names ends with that pull request.
 
@@ -171,7 +172,7 @@ Every slice proves byte-identical output against its base commit (lead, 2026-11-
 ## 5. The slices
 
 Each slice puts its logic in `unstable::codegen` from the start (section 2.1).
-The `codegen/` binary drives it, and `codegen/src/languages/` holds each language's `RuleTables` value.
+The `codegen/` binary drives it, and `codegen/src/languages/` contains each language's `RuleTables` value.
 
 1. The analyses.
    - `starts.rs` ports `startOf`, `canMatchEmpty` and `takesOneBlank` over the parser's tree.
@@ -187,7 +188,7 @@ The `codegen/` binary drives it, and `codegen/src/languages/` holds each languag
      A new pattern then takes three steps: run the script, `mise run codegen`, then the script again.
    - PHP's, Blade's, Hack's and Julia's scripts rewrite each expression before the TypeScript reader reads it.
      They keep that reader until their family slices.
-   - Proof: the diff holds only the listed sets, with Callgrind rows and Identity.
+   - Proof: the diff contains only the listed sets, with Callgrind rows and Identity.
 3. The model.
    - `flatten.rs` and `split.rs` build each language's pattern list from its grammar in `tests/engine/grammars/` and its `RuleTables` value.
    - codegen's check compares that list with `codegen/patterns/<language>.json`, byte for byte, for each of the 34 languages whose grammar is there.
@@ -204,9 +205,9 @@ The `codegen/` binary drives it, and `codegen/src/languages/` holds each languag
    - The third slice split in two, and Assembly and Swift moved to the fifth (lead, 2026-11-12).
      Assembly and Swift each have logic of their own in their scripts.
    - CoffeeScript and HAML moved from the fourth to the fifth (2026-11-12).
-     CoffeeScript's script drops an entry that holds only `source.js.regexp`, names capture-list rules after their key, and appends Svelte's injected patterns.
+     CoffeeScript's script drops an entry that applies only `source.js.regexp`, names capture-list rules after their key, and appends Svelte's injected patterns.
      HAML's script keys patterns by their JSON, drops a begin whose patterns are all missing, and takes a pattern from Ruby's grammar.
-   - A pattern that another grammar holds is read from that grammar, never copied as text (lead, 2026-11-12).
+   - A pattern that another grammar contains is read from that grammar, never copied as text (lead, 2026-11-12).
      - A copy would go stale once task 2.5 deletes the scripts and `codegen/patterns/`.
      - HAML's tables name Ruby's escape pattern by grammar and key, and codegen passes `ruby.json` to the walk.
      - CoffeeScript's Svelte patterns follow the same rule.
@@ -228,7 +229,7 @@ The `codegen/` binary drives it, and `codegen/src/languages/` holds each languag
      4. the other short scripts, a few to a slice;
      5. one slice each for C#, Astro, Perl, Swift, Svelte with CoffeeScript, C++ and Julia, with their added outputs (section 2.2);
      6. Swift's shorter names (section 2.4), after Swift's port.
-        Proof: the diff holds only the renames, with Callgrind rows and Identity.
+        Proof: the diff contains only the renames, with Callgrind rows and Identity.
 5. The last slice deletes `oracle/rule-grammar.ts`, `oracle/rule-generator.ts`, `codegen/patterns/`, `codegen/starts/` and `check:rule-grammars`.
    - Proof: no `oracle/*-grammar.ts` or `oracle/rule-generator.ts` remains, and no generated file changes.
 

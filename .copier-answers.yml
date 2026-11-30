@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; edit with `copier update --data`.
-_commit: v0.0.111
+_commit: v0.0.156
 _src_path: https://github.com/victor-software-house/templates.git
 build_os: linux
 cargo_min_publish_age: 3 days
@@ -22,13 +22,13 @@ generated_paths:
 - src/textmate/regex/folds.rs
 - src/textmate/regex/unicode.rs
 github_owner: victor-software-house
+layer: whole
 layout: crate
 library: true
 linux_image: ubuntu-26.04
 max_width: 100
 merge_queue: true
 merge_queue_cancel_lower: true
-mise_version: 2026.11.6
 nightly_fmt: true
 pieces:
 - hooks
@@ -55,6 +55,7 @@ platforms:
 project: rust-crate
 prose_fail_level: warning
 published: true
+repository_id: 0
 repository_visibility: public
 rust_nightly: nightly-2026-11-01
 rust_version: 1.100.0

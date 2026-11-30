@@ -3,7 +3,7 @@
 //! and where the match ends.
 //!
 //! Each is written from the pattern's parsed tree ([`writer`]).
-//! [`shape`] holds the analysis that lets a matcher skip giving characters
+//! [`shape`] contains the analysis that lets a matcher skip giving characters
 //! back.
 //! [`patterns`] names the patterns as the language's `Pattern` enum does.
 
@@ -246,7 +246,7 @@ impl Tables {
 ///
 /// It counts each line that is not blank, from the body's opening brace to
 /// its closing one.
-/// The written code holds no comments, so no line is a comment alone.
+/// The written code contains no comments, so no line is a comment alone.
 fn long_functions(text: &str) -> BTreeSet<String> {
     let mut long = BTreeSet::new();
     let lines = text.lines().collect::<Vec<_>>();

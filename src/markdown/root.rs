@@ -26,7 +26,7 @@ type Test = fn(&Cx<'_>, usize, &mut Captures) -> Option<usize>;
 /// same order.
 /// The test `the_slot_tests_follow_the_root_patterns` checks that.
 /// Front matter is left out.
-/// Its `\A` holds only on the document's first line, at Markdown's root, so
+/// Its `\A` contains only on the document's first line, at Markdown's root, so
 /// never inside a fence.
 ///
 /// Every test reads only the line, through `&Cx`.

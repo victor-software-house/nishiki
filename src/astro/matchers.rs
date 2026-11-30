@@ -376,7 +376,7 @@ impl Lexer<'_> {
         Body::Plain
     }
 
-    /// `(?<=>)(?!</)`, where some injection's selector holds: a body opens.
+    /// `(?<=>)(?!</)`, where some injection's selector applies: a body opens.
     fn body_opens(&self, p: usize) -> bool {
         self.prev_is(p, b'>') && !self.starts(p, b"</") && self.body() != Body::Plain
     }
@@ -455,7 +455,7 @@ impl Lexer<'_> {
         Some(end)
     }
 
-    /// `<([^!/<>?\s]+)(?=[^>]+is:raw).*?`: a tag whose start holds `is:raw`
+    /// `<([^!/<>?\s]+)(?=[^>]+is:raw).*?`: a tag whose start contains `is:raw`
     /// before its first `>`, with its name as group 1.
     ///
     /// The name gives characters back until an `is:raw` starts at least one
@@ -649,7 +649,7 @@ impl Lexer<'_> {
     /// `(on(…))(?![-:\\w])`: `on` and one of html's event names, with the
     /// name and `on` as group 1.
     ///
-    /// The lookahead's class escapes its backslash, so it holds `-`, `:`,
+    /// The lookahead's class escapes its backslash, so it contains `-`, `:`,
     /// `\` and `w`.
     /// Its optional tails are greedy, so the alternation tries longer names
     /// first.

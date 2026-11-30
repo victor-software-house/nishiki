@@ -246,9 +246,9 @@ impl Lexer<'_> {
     /// `(?!new)(?=[<\w].*\s+)(?=([^/=]|/(?!/))+\()` for a method and
     /// `(?!new)(?=[<\w].*\s+)(?=([^(/=]|/(?!/))+(?=\{))` for a record's
     /// constructor.
-    /// The run from `p` that has no `=` or `//` holds a `(` after its first
+    /// The run from `p` that has no `=` or `//` contains a `(` after its first
     /// character.
-    /// For a constructor, that run has no `(` either, and it holds a `{`
+    /// For a constructor, that run has no `(` either, and it contains a `{`
     /// instead.
     pub(super) fn method_ahead(&self, p: usize, callable: Callable) -> Option<usize> {
         if self.starts(p, b"new") || p >= self.lim() {

@@ -1,7 +1,8 @@
-// Writes src/blade/scope.rs, src/blade/grammar.rs and src/blade/words.rs from
-// the PHP that the `blade` grammar of Shiki 4.6.0 holds
-// (laravel/vs-code-extension, MIT), with the generator that
-// oracle/php-family-grammar.ts shares with PHP and Hack.
+// Writes src/blade/scope.rs, src/blade/grammar.rs, and src/blade/words.rs
+// from the PHP portion of Shiki 4.6.0's `blade` grammar
+// (laravel/vs-code-extension, MIT).
+// It uses the generator that oracle/php-family-grammar.ts shares with PHP
+// and Hack.
 //
 // Blade's grammar carries its own copy of PHP's rules, the `language` entry,
 // which differs from Shiki's `php` grammar.
@@ -11,11 +12,14 @@
 // A `<<<BLADE` heredoc lists HTML and then Blade's own rules.
 // Those rules are the Blade language's, so the heredoc embeds Blade.
 //
-// `support` holds `(?i)\b(isset|unset|eval|empty|list)\b` as a begin with no end.
-// vscode-textmate gives such a rule the end `\uFFFF`, and so does this script.
-// The rule splits `support`'s word lists, so each part is a table:
-// `support_head` before it, `support_output` for `print|echo`, which the
-// root also holds alone, and `support_tail` after that.
+// `support` contains `(?i)\b(isset|unset|eval|empty|list)\b` as a begin with
+// no end.
+// vscode-textmate gives such a rule the end `\uFFFF`, and so does this
+// script.
+//
+// That rule splits `support`'s word lists into three tables: `support_head`
+// before it, `support_output` for `print|echo`, and `support_tail` after.
+// The root also includes `support_output` on its own.
 //
 // The matchers that decide whether a pattern matches are written by hand in
 // src/blade/matchers.
@@ -97,11 +101,12 @@ await generate({
   htmlFirst: null,
 });
 
-/** Blade's own expressions that `blade::tests::probe` answers through
- * src/html/blade.rs, by the path of their rule in the `blade` entry: the
- * indices of its nested `patterns`, then the role. An id spells the path, so
- * `BladeAt0At0End` is `#blade.patterns[0].patterns[0].end`. The injection's
- * rules repeat two of them, `BladeAt0At0` and `BladeAt0At2At0`. */
+/** Blade's own expressions that `blade::tests::probe` checks through
+ * src/html/blade.rs, keyed by each rule's path inside `#blade`: its nested
+ * `patterns` indices and role.
+ * Each id spells that path, so `BladeAt0At0End` maps to
+ * `#blade.patterns[0].patterns[0].end`.
+ * The injection repeats two of them, `BladeAt0At0` and `BladeAt0At2At0`. */
 const own: [indices: number[], role: "begin" | "end" | "match"][] = [
   [[0, 0], "begin"],
   [[0, 0], "end"],

@@ -22,7 +22,7 @@ impl Lexer<'_> {
     }
 
     /// `\b([a-z](?:CHAR)*-(?:CHAR)*)\b`: a custom element's name.
-    /// Of the ends after its first `-` where `\b` holds, the backtracking
+    /// Of the ends after its first `-` where `\b` applies, the backtracking
     /// matcher takes the last.
     /// That is the last end of the run where `\b` holds, when a `-` comes
     /// before it.

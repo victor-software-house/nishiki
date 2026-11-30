@@ -2,7 +2,7 @@
 // the `perl` grammar that Shiki 4.6.0 bundles (textmate/perl.tmbundle
 // through microsoft/vscode, MIT).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // A pattern or rule that repeats another, with the same scopes, is the same
@@ -15,7 +15,8 @@
 // label.
 // Each heredoc pattern becomes two, one with the `~` and one without, so the
 // end repeats the label alone.
-// A heredoc tagged HTML, XML, CSS, JAVASCRIPT or SQL holds a rule that opens
+//
+// A heredoc tagged HTML, XML, CSS, JAVASCRIPT or SQL contains a rule that opens
 // at each line's start, ends at its line feed and embeds that language
 // (`CarriedState::Embed`).
 // A heredoc tagged POSTSCRIPT includes a grammar that Shiki lacks, so its
@@ -118,7 +119,7 @@ function scopeList(name: string | undefined): string[] {
 // Word lists.
 
 /** Expands a regex made of literals, groups, alternations, `?`, `??` and
- * simple classes into the words it matches, or `null` where it holds anything
+ * simple classes into the words it matches, or `null` where it contains anything
  * else. Order is dropped: between `\b` and `\b` a lazy `?` matches the same
  * words. */
 function expandWords(src: string): string[] | null {
@@ -233,8 +234,8 @@ type Rule = {
   /** The nishiki `Language` and its cargo feature, when the rule's patterns
    * include another grammar that nishiki lexes. */
   embed: [string, string] | null;
-  /** Whether the end is tried after the rule's patterns, as
-   * `applyEndPatternLast` asks: it is then the last of them. */
+  /** Whether the end runs after the rule's patterns (`applyEndPatternLast`),
+   * placing it last in the list. */
   endLast: boolean;
   patterns: string[];
 };
@@ -412,6 +413,7 @@ function flatten(list: Node[], context: string): string[] {
  * vscode-textmate writes a group's text into the end, or nothing where the
  * group took no part.
  * With the `~`, the end allows the closing line's indentation.
+ *
  * Without it, `(?!)` allows none.
  * The form with the `~` comes first, as `(~)?` tries it first.
  * The label stays a back-reference, unless the begin names it, as `(HTML)`
@@ -606,6 +608,7 @@ await writeRust(`${root_dir}src/perl/scope.rs`, scopeFile("perl-grammar.ts", "PE
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts, as the
 // matchers answer for it.
+//
 // An end that repeats a group of its begin is left out, since a case cannot
 // supply that group's text.
 // So is `\z`, which vscode-textmate rewrites so that it never matches a

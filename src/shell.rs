@@ -4,6 +4,7 @@
 //! bytes, in the `engine` module.
 //! The rules left open at the end of a line are frames of the highlighter's
 //! interned state.
+//!
 //! Strings, here-documents, `if` blocks and statements continued by a
 //! backslash are such rules.
 //! A here-document's delimiter is the frame's carried value, an interned
@@ -99,8 +100,8 @@ pub(crate) fn line(cx: &mut crate::language::Context<'_>, line: Text<'_>, state:
 mod tests;
 
 /// Lexes `line` like [`lex`], for shell that another language embeds.
-/// The line halts at the first place where `end` holds before shell's
-/// patterns, or `after` holds once they fail, while no shell rule is open.
+/// The line halts at the first place where `end` applies before shell's
+/// patterns, or `after` contains once they fail, while no shell rule is open.
 /// The second value is where it halted.
 pub(crate) fn lex_until(
     cx: &mut crate::language::Context<'_>,

@@ -58,6 +58,7 @@ impl Lexer<'_> {
     /// and the loop given back one step at a time.
     /// It finds the first way for which `rest` matches what follows.
     /// It returns what `rest` found.
+    ///
     /// The loop is followed forward, and the last end that `rest` accepts is
     /// kept.
     /// That is the end the longest-first search stops at, with no list of
@@ -531,7 +532,7 @@ impl Lexer<'_> {
     }
 
     /// `(CHAIN)(NAME)\b(?<!…)GAP((TEMPLATE)\s*+)?(\()` for calls of functions
-    /// named as `callee` says.
+    /// named as `callee` shows.
     pub(super) fn function_call_head(&mut self, p: usize, callee: Callee) -> Option<usize> {
         let (chain, name, gap, open, template) = self.find_scope_chain(p, |lexer, chain| {
             let at = chain.end;

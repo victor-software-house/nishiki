@@ -1,6 +1,7 @@
 // Writes src/svelte/scope.rs and src/svelte/grammar.rs from the `svelte`
 // grammar that Shiki 4.6.0 bundles (sveltejs/language-tools, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // The matchers that decide whether a pattern matches are written by hand in src/svelte/matchers.rs.
@@ -66,8 +67,9 @@ const grammar = (svelte as unknown as Grammar[]).find(
 const repository = grammar.repository;
 
 // `generics="…"` embeds TypeScript and ends at a repeat of its quote, group 3.
-// An embedding rule's carried value holds the embedded language's state, so it
-// cannot also hold the quote: the rule becomes one rule per quote.
+// Because an embedding frame stores the embedded state, it cannot also store
+// the quote.
+// Splitting produces one rule per quote.
 {
   const generics = repository["attributes-generics"]!;
   if (generics.begin !== "(generics)(=)([\"'])" || generics.end !== "(\\3)") {
@@ -446,14 +448,17 @@ function expand(node: Node, id: string): Member[] {
 // The injections: the bodies of the language tags.
 // vscode-textmate tries an `L:` injection before the rule's own patterns,
 // in every rule whose scopes its selector matches.
+//
 // Inside a language tag's start, those are the rules that tag opens, such as
 // an attribute's string.
 // A `>` in that string opens the body, as in Shiki.
 // Each body becomes a rule.
+//
 // Those rules try all the bodies first, as one pattern, `Body`.
 // Its matcher walks the open rules to the tag, for the tag and its `lang`
 // value, which stand for the selectors.
-// At most one body holds there, so the scan names it in place of `Body`.
+//
+// At most one body contains there, so the scan names it in place of `Body`.
 // The nine bodies as nine more patterns at every byte of an attribute cost
 // Svelte 2.9% more instructions.
 // As one, `Body` costs what `BodyTemplate` cost there before.
@@ -541,10 +546,11 @@ for (const id of tagRules) {
 }
 
 // The template body's selector, `L:meta.template.svelte - meta.lang - (meta
-// source)`, holds in every rule inside a template without `lang`.
+// source)`, contains in every rule inside a template without `lang`.
 // `meta.template.svelte` is a `meta` scope below all of them.
 // So a rule hides the template from it when one of its own scopes is a
 // `source` or a `meta.lang` scope.
+//
 // Every other rule tries the template body first; its matcher walks the
 // open rules to the template.
 // A rule that tries `Body` tries the template body there.
@@ -742,9 +748,9 @@ await writeRust(`${root_dir}src/svelte/grammar.rs`, g);
 const scopeText = scopeFile("svelte-grammar.ts", "SVELTE", scopes);
 await writeRust(`${root_dir}src/svelte/scope.rs`, scopeText);
 
-// With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
-// that repeats a group of its begin is left out: its text comes from the
-// line that opened the rule, which a probe case does not have.
+// When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
+// Ends that repeat a begin capture are omitted.
+// Their text comes from the opening line, so a single-line probe lacks it.
 if (Bun.env["RX_DUMP"]) {
   await Bun.write(
     Bun.env["RX_DUMP"],

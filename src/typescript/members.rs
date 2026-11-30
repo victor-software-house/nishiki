@@ -7,7 +7,7 @@ use super::state::Rule;
 use crate::classes;
 
 /// The captures of a method's modifiers, kept inline.
-/// A prefix holds at most the four modifiers the grammar lists.
+/// A prefix contains at most the four modifiers the grammar lists.
 /// The lookahead builds one at every word of a class body.
 struct CaptureList {
     len: usize,

@@ -6,7 +6,7 @@ use crate::rules::Chars;
 
 /// The functions of `constant_sass_functions`, its alternatives spelled out.
 /// The expression takes the first alternative that a `(` follows.
-/// No word of it holds a `(`.
+/// No word of it contains a `(`.
 /// The text before the next `(` therefore decides.
 const SASS_FUNCTIONS: &[&[u8]] = &[
     b"headings",

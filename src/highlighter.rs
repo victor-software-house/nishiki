@@ -28,7 +28,7 @@ pub(crate) trait Sealed: Sized {
 
     /// The buffers the syntax keeps beside the highlighter's scratch.
     ///
-    /// The scratch holds a field per language, so a language needs none.
+    /// The scratch contains a field per language, so a language needs none.
     /// A grammar a caller brings to the rule engine has no field there, and
     /// keeps its buffers here.
     type Buffers: Debug + Default;
@@ -126,7 +126,7 @@ struct Styles {
 
 impl Styles {
     /// Makes `theme` the current slot.
-    /// The previous slot becomes current when it holds `theme`.
+    /// The previous slot becomes current when it contains `theme`.
     /// Otherwise the older slot is emptied for `theme`.
     fn switch(&mut self, theme: u64) {
         std::mem::swap(&mut self.current, &mut self.previous);
@@ -268,7 +268,7 @@ impl<S: Syntax> Highlighter<S> {
 
     /// The style [`Highlighter::style`] keeps for `stack` under `theme`.
     ///
-    /// It reads whichever slot holds `theme`.
+    /// It reads whichever slot contains `theme`.
     /// It is `None` for a stack not styled yet, and for a theme in neither
     /// slot, so no caller reads a style left from another theme.
     pub(crate) fn cached_style(&self, theme: &Theme, stack: Stack) -> Option<Style> {

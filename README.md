@@ -54,7 +54,7 @@ The API docs are on [docs.rs](https://docs.rs/nishiki):
 Each language is a cargo feature.
 The Tier column names the tier that turns each one on.
 Tier `all` is on by default.
-The opt-in `textmate` tier holds no language now.
+The opt-in `textmate` tier contains no language now.
 
 Any other language takes a TextMate grammar, such as a file of Shiki's `tm-grammars` package.
 With the `textmate` feature, `Grammar` loads it at run time from its JSON,

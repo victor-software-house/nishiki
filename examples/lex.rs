@@ -12,11 +12,11 @@
 //! - [`colour_pass`] lexes and styles every token with github-dark through
 //!   [`Highlighter::style`], as a renderer does.
 //!
-//! The first pass holds the work a process does once, such as building each
+//! The first pass contains the work a process does once, such as building each
 //! rule's pattern tables.
-//! That work is done before [`measured`], which holds lexing alone.
+//! That work is done before [`measured`], which contains lexing alone.
 //!
-//! Each fixture is split into its lines before any pass, so no count holds
+//! Each fixture is split into its lines before any pass, so no count contains
 //! the splitting.
 //!
 //! Usage: `lex <fixtures> <language>`, such as `lex tests/oracle python`.

@@ -37,7 +37,7 @@ impl Lexer<'_> {
         Some(self.word_end(first))
     }
 
-    /// The end of the word at `i` when `\b` holds before it and the word is
+    /// The end of the word at `i` when `\b` contains before it and the word is
     /// one of `list`, a sorted list of words.
     pub(in crate::python) fn word_in(&self, i: usize, list: &[&[u8]]) -> Option<usize> {
         debug_assert!(list.is_sorted(), "word list not sorted: {list:?}");
@@ -48,7 +48,7 @@ impl Lexer<'_> {
         list.binary_search(&self.text(i, end)).ok().map(|_| end)
     }
 
-    /// The end of the word at `i` when `\b` holds before it and one of the
+    /// The end of the word at `i` when `\b` contains before it and one of the
     /// word lists in `bits` has the word.
     pub(in crate::python) fn word_listed(&self, i: usize, bits: u8) -> Option<usize> {
         if !self.boundary(i) {

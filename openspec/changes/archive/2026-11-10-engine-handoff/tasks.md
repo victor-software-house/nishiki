@@ -25,12 +25,14 @@ Items 2 to 4 landed on 2026-11-04 (UTC):
 
 - [x] 1.0 core-fix's shared line budget, `Context { steps }`, with depth per language (the [`halt-contract` design][contract], section 9), has landed → verify: its PR cited here
   - 2026-11-04: [#228][pr228] merged as 2102df71, adding `Steps::lend` and `Finished`, with depth per language.
+
 - [x] 1.1 The generator's list of hand-lexed grammars, a spec's `>` languages, and each list's hand-off (design section 3).
   → verify: regenerating every other engine table adds only `hand_offs: &[]`.
   HAML's test table splits each list at its hand-off (`a_hand_off_splits_its_list_in_two`).
   - 2026-11-04: [#365][pr365] merged as f4ac6d41.
     Regenerating the 11 shipped tables and the 9 other test tables added one line to each, `hand_offs: &[]`.
     `a_hand_off_splits_its_list_in_two` runs on every table and passed in [CI][ci365].
+
 - [x] 1.2 The hand-off frame and the resume at a halt (design section 4).
   → verify:
   - On HAML's test table, a filter goes to its language a line at a time.
@@ -56,6 +58,7 @@ Items 2 to 4 landed on 2026-11-04 (UTC):
     - every engine language's product of the two rows is under 1.000.
     No single run measured [#368][pr368]'s head against [#366][pr366]'s base.
     CI's Callgrind gate passed on [#366][cg366] and [#368][cg368].
+
 - [x] 1.3 Limits through the hand-off → verify: hostile lines inside an embedded region end at the work limit
   - [#377][pr377], merged on 2026-11-04 as fddcbdd0.
     `a_hand_off_spends_only_what_the_host_line_has_left` lexes three HAML documents as an embedded language.
@@ -133,14 +136,17 @@ Items 2 to 4 landed on 2026-11-04 (UTC):
   → verify: the halt and budget tests in `src/textmate/tests.rs`, and Callgrind at one codegen unit with every engine language at or under 1.000.
   - [#325][pr325], merged on 2026-11-04 as 45d62854.
     The halt and budget tests pass in [CI][ci325].
+
   - [Callgrind][cg325] at one codegen unit reads every engine language at or under 1.000.
     Nix reads 0.9912.
+
   - ERB, which does not run the engine, read 1.0011 on that run.
     Reruns of the same binaries on one machine showed it as noise:
     - base: 14,695,552 to 14,701,102 instructions;
     - head: 14,694,314 to 14,707,830.
 
     No nishiki function's self cost or call count changed beyond the arena's hash maps.
+
 - [x] 3.2 Ruby's `<<~HAML` heredoc embeds HAML through it → verify: a Ruby fixture with a HAML heredoc matches Shiki
   - 2026-11-04: [#376][pr376] merged as 3cdfc138.
     In `ruby/coverage.txt`, three lines of the `<<~HAML` heredoc take HAML's scopes, and the oracle check passed in [CI][ci376].

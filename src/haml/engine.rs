@@ -107,7 +107,7 @@ pub(crate) enum Filter {
     /// The Sass and plain filters end so, at their first body line.
     Indented,
     /// `(?m:(?<=\n)(?!\1\s+|$\n*))`: never, since only the line feed's end
-    /// follows a line feed, and `$` holds there.
+    /// follows a line feed, and `$` contains there.
     AfterLineFeed,
 }
 
@@ -133,7 +133,7 @@ pub(crate) enum End {
 }
 
 impl End {
-    /// Whether the end holds at `p` of `s`, for a filter whose indent is
+    /// Whether the end contains at `p` of `s`, for a filter whose indent is
     /// `indent`.
     pub(crate) fn holds_at(self, indent: &[u8], s: &[u8], p: usize) -> bool {
         match self {

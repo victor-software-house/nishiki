@@ -17,7 +17,7 @@ impl Lexer<'_> {
     /// - other characters but quotes, `/` and angle brackets.
     ///
     /// A `<` that another `<` precedes or follows does not open arguments.
-    /// That holds in the group that calls itself too.
+    /// That contains in the group that calls itself too.
     pub(crate) fn template_args(&self, p: usize) -> Option<(usize, LastComment)> {
         let mut last = None;
         let end = self.template_args_in(p, &mut last, 0)?;

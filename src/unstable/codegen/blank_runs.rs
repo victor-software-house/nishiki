@@ -4,7 +4,7 @@
 //!
 //! The scan of a grammar on `BlankRuns::Skip` passes a run of spaces and tabs
 //! in one step.
-//! The scan can pass a run that also holds wide spaces when every pattern
+//! The scan can pass a run that also contains wide spaces when every pattern
 //! treats a wide space as it treats a space.
 //! Then each pattern reads the run as it reads a run of spaces and tabs.
 //!
@@ -37,10 +37,10 @@ static ALIKE: LazyLock<Vec<char>> = LazyLock::new(|| {
 /// Each character it can read there must match the space and every wide
 /// space, or none of them.
 ///
-/// - A lookbehind can read back into the run from anywhere, so the same holds
+/// - A lookbehind can read back into the run from anywhere, so the same applies
 ///   for every character inside one.
 /// - A back reference passes only when it repeats a group of its own pattern
-///   that closed before it and holds no space and no wide space.
+///   that closed before it and contains no space and no wide space.
 /// - In a pattern that repeats its begin's text, an end or a while, `\N`
 ///   repeats the begin's text, so it fails.
 /// - A call passes only once the match has left the run, outside a lookbehind.
@@ -88,7 +88,7 @@ struct Walk<'p> {
 impl Walk<'_> {
     /// Walks `node` from a position inside the run when `in_run` holds.
     /// Returns whether the match may still be inside the run after it.
-    /// `strict` holds inside a lookbehind, whose characters can read the run
+    /// `strict` contains inside a lookbehind, whose characters can read the run
     /// from anywhere in the match.
     fn node(&mut self, node: &Node, in_run: bool, strict: bool) -> Result<bool, Unproven> {
         match node {
@@ -162,7 +162,7 @@ impl Walk<'_> {
     }
 
     /// A back reference to group `index`.
-    /// It repeats text that holds no space and no wide space only when its
+    /// It repeats text that contains no space and no wide space only when its
     /// group closed before it and can hold neither.
     /// Then the repeated text matches a run of spaces where it matches a
     /// mixed run.
@@ -193,7 +193,7 @@ impl Walk<'_> {
 ///
 /// - A lookbehind passes after a wide space when its body can read one, or when
 ///   it is negative.
-/// - `\B` holds between two wide spaces, so it counts as such a lookbehind.
+/// - `\B` contains between two wide spaces, so it counts as such a lookbehind.
 /// - A start can be a wide space when the match can start at a byte that leads
 ///   one ([`super::starts::start`]).
 /// - A pattern nishiki's parser refuses counts.
@@ -211,8 +211,8 @@ pub fn looks_behind_at_a_wide_space(regex: &str) -> bool {
     starts_at_one && looks_behind(&parsed.root, false)
 }
 
-/// Whether `node` holds a lookbehind that can pass after a wide space.
-/// `behind` holds inside a positive lookbehind's body.
+/// Whether `node` contains a lookbehind that can pass after a wide space.
+/// `behind` contains inside a positive lookbehind's body.
 fn looks_behind(node: &Node, behind: bool) -> bool {
     match node {
         Node::Empty => false,
@@ -238,7 +238,7 @@ fn looks_behind(node: &Node, behind: bool) -> bool {
     }
 }
 
-/// Whether a character set, which `member` tests, holds a wide space.
+/// Whether a character set, which `member` tests, contains a wide space.
 fn reads_a_wide_space(member: impl Fn(char) -> bool) -> bool {
     ALIKE.iter().any(|&c| c != ' ' && member(c))
 }

@@ -35,8 +35,8 @@ impl Lexer<'_> {
     /// of `[-0-:A-Z_a-z]`.
     ///
     /// The namespace comes first: its run must end at a `:`.
-    /// The local name's class holds the namespace's and `:`, so both forms end
-    /// at the same place.
+    /// The local name's class contains the namespace's and `:`, so both forms
+    /// end at the same place.
     fn tag_name(&self, i: usize, rest_ns: fn(u8) -> bool) -> Option<TagName> {
         if !is_tag_word(self.at(i)) || i >= self.lim() {
             return None;

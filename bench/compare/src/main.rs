@@ -262,7 +262,7 @@ impl Row {
     }
 }
 
-/// Prints the head of the table or of the TSV rows, as `--tsv` asks.
+/// Prints the table header, or the TSV header when `--tsv` is set.
 fn print_head(options: &Options) {
     match options.output {
         Output::Table => {

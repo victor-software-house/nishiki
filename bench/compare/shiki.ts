@@ -1,23 +1,26 @@
 // Shiki's side of the comparison (bench/compare/README.md).
 //
 // `bun bench/compare/shiki.ts reference` writes Shiki's github-dark colours
-// for every corpus file whose language Shiki has.
-// They go to target/compare/shiki/<language>/<tier>/<file>.colors.
+// for every corpus file whose language Shiki has, under
+// target/compare/shiki/<language>/<tier>/<file>.colors.
 // Each row is one line, and each token is `<byte end>:<colour>`.
 // Shiki's per-line limits are off.
-// The Rust harness reads them to score every engine's fidelity to Shiki.
+// The Rust harness reads these files to score every engine's fidelity.
 //
 // `bun bench/compare/shiki.ts time [--rounds N] [--cold N] [--tier T]... [--tsv]`
 // times Shiki and Pierre themselves on the same files.
 // By default it runs 5 rounds and one cold process on every tier.
+//
 // It needs the reference colours that `reference` writes.
 // It times both engines: Oniguruma in WebAssembly and the JavaScript engine.
 // Setup and warm throughput are separate figures.
 // Fresh Bun processes give the setup and first-document times.
+//
 // Rows are tab-separated: engine, file, setup ms, first document ms, warm
 // MiB/s, tokens, fidelity, each time a median.
 // With `--tsv`, rows follow the Rust harness's `--tsv` columns instead.
 // They hold every cold sample and every round, for bench/compare/record.ts.
+//
 // Tokens are the tokens one call returns.
 // Fidelity is the share of non-whitespace bytes whose colour matches the
 // reference, in percent.
@@ -27,9 +30,11 @@
 // the text each trace of bench/traces/ ends with, to
 // target/compare/shiki/traces/<origin>/<file>.colors.
 // `bench:stream` scores nishiki against them.
+//
 // `bun bench/compare/shiki.ts stream [--passes N]` replays every trace with
 // Shiki's `ShikiStreamTokenizer` and Pierre's `StreamTokenizer` and
 // `LiveTokenizer`, each as its users drive it.
+//
 // An engine with no edit API skips the edit traces.
 // Rows are tab-separated: engine, trace, deltas, setup ms, first delta µs,
 // steady p50, p99 and maximum µs, and the final colours' fidelity.
@@ -51,7 +56,7 @@ const limitsOff = { tokenizeMaxLineLength: 0, tokenizeTimeLimit: 0 } as const;
 type File = { lang: string; path: string; name: string };
 
 /** Every corpus document whose language Shiki bundles, as `<language>/<tier>/<file>`.
- * The grammar tier holds TextMate grammars, not documents, so it is skipped
+ * The grammar tier contains TextMate grammars, not documents, so it is skipped
  * (bench/corpus/README.md). */
 function files(): File[] {
   const found: File[] = [];
@@ -78,7 +83,7 @@ function langsFor(file: File): string[] {
   return langsOf(file.lang);
 }
 
-/** The grammars a highlighter for `lang` loads, as `langsFor` says. */
+/** The grammars a highlighter for `lang` loads, as `langsFor` shows. */
 function langsOf(lang: string): string[] {
   return lang === "markdown" ? [...new Set(files().map((each) => each.lang))] : [lang];
 }
@@ -128,7 +133,7 @@ async function coloursAt(path: string): Promise<Colours> {
     );
 }
 
-/** The colour of each byte of a line of `length` bytes, from its spans. */
+/** Per-byte colours for a `length`-byte line, expanded from its spans. */
 function perByte(spans: Colours[number], length: number): string[] {
   const colours: string[] = new Array(length).fill("");
   let start = 0;

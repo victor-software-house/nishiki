@@ -15,8 +15,8 @@ It reads the fixtures below in place, and its archive leaves them out.
 | [`limits.rs`](it/limits.rs) | Each limit, reached and not reached, through the public API. |
 | [`limits/`](it/limits) | Each language's hostile lines finish within the default limits, one file a language. |
 | [`fuzz.rs`](it/fuzz.rs) | Every lexer finishes arbitrary lines within the default limits. |
-| [`alloc.rs`](it/alloc.rs) | Lexing a line allocates nothing once the arena holds its stacks. |
-| [`notices.rs`](it/notices.rs) | `THIRD-PARTY-NOTICES.md` ships, and holds every bundled grammar's licence. |
+| [`alloc.rs`](it/alloc.rs) | Lexing a line allocates nothing once the arena contains its stacks. |
+| [`notices.rs`](it/notices.rs) | `THIRD-PARTY-NOTICES.md` ships, and contains every bundled grammar's licence. |
 | [`sorted.rs`](it/sorted.rs) | The lists a new language adds a row to stay sorted. |
 
 ## `oracle/`: Shiki's answers

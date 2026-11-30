@@ -1,5 +1,5 @@
 // The line bound of check:line-width and the sorts of lines exempt from it.
-// CODING_STANDARDS 3.10 sets the bound and its kinds.
+// CODING_STANDARDS 3.10 sets the bound and its exemptions.
 // A line counts its characters, not its bytes.
 import { commentText } from "./rust-writers.ts";
 
@@ -16,7 +16,7 @@ type LongLine = {
   inMatcherDocCode: boolean;
 };
 
-/** A sort of line that cannot break, by what it holds. */
+/** A sort of line that cannot break, by what it applies. */
 type Unbreakable = { name: string; holds: (line: LongLine) => boolean };
 
 const unbreakable: Unbreakable[] = [

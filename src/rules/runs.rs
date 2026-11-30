@@ -27,7 +27,7 @@ impl Default for Runs {
     }
 }
 
-/// A grammar's per-line memory that holds [`Runs`].
+/// A grammar's per-line memory that contains [`Runs`].
 pub(crate) trait HasRuns {
     /// The runs found on this line.
     fn runs(&self) -> &Runs;

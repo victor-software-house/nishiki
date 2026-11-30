@@ -224,7 +224,7 @@ fn nesting_past_the_limit_is_plain_text() {
 
 #[test]
 fn a_lookahead_is_bounded_by_the_work_limit() {
-    // Every `(` asks whether an arrow function follows, and the answer needs
+    // Every `(` checks whether an arrow function follows, and the answer needs
     // the rest of the line, so a small work limit ends the line early.
     let limits = Limits {
         work: Some(crate::Work {
@@ -266,7 +266,7 @@ fn long_blanks_are_linear() {
 #[test]
 fn a_rule_that_consumes_the_newline_still_lets_an_end_fire_at_the_line_end() {
     // `as` takes the blanks after it, which include the newline, and the
-    // object member that holds it ends at that line end all the same.
+    // object member that contains it ends at that line end all the same.
     let text = indoc! {"
         x = {
           a = b as
@@ -841,7 +841,7 @@ fn a_script_carries_its_state_to_the_next_line() {
     assert_eq!(rows[0].0, None);
     assert_eq!(rows[1].0, Some(6));
     // The `if` statement around a block ends at `;`, `}` or the line's end,
-    // not at the block's `}`, so it holds the rest of that line.
+    // not at the block's `}`, so it contains the rest of that line.
     let rows = script(&["if (a) {", "  // b </script>", "}</script>", "</script>"]);
     assert_eq!(rows[0].0, None);
     assert_eq!(rows[1].0, None, "a comment of the block is JavaScript's");

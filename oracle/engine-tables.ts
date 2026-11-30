@@ -1,14 +1,16 @@
-// Compiles Shiki's grammar for a language into the tables of nishiki's
-// TextMate engine, as JSON. It is the oracle for the Rust compiler, which
-// writes every table the engine runs.
+// Compiles a Shiki language grammar to JSON tables for nishiki's TextMate
+// engine.
+// It is the oracle for the Rust compiler, which writes every table the engine
+// runs.
 //
 // Usage: bun oracle/engine-tables.ts [--every] <out dir> <spec>...
 //
 // It writes `<id>.json`, the tables as data.
-// Beside it, `<id>.sources.jsonl` holds the grammars the tables came from:
+// Beside it, `<id>.sources.jsonl` contains the grammars the tables came from:
 // a header line with the root scope and the handed languages, then one
 // grammar a line. The Rust compiler's comparison test links them and checks
 // its tables equal these (`mod survey` in src/textmate/compile/tests.rs).
+//
 // A spec it refuses writes `<id>.error` and the run goes on.
 // `--every` adds every language Shiki bundles to the specs.
 //
@@ -26,10 +28,12 @@
 //
 // `>` followed by a language id hands that language a region, as in
 // `haml>ruby>javascript`. `oracle/hand-lexed.ts` lists the languages it takes.
-// An include of the language's whole grammar becomes a hand-off. The grammar
-// is neither loaded nor compiled. The list the include stood in holds the
-// rules before the include, then the rules after it. The hand-off names that
-// list. It also names the two parts as lists of their own.
+//
+// Including a handed language's whole grammar turns into a hand-off without
+// loading or compiling that grammar.
+// The enclosing list keeps the rules before and after the include.
+// The hand-off stores that combined list alongside separate lists for both
+// halves.
 //
 // The tables hold what the engine needs and nothing it can work out later:
 // - the rules, with their includes already followed;
@@ -126,7 +130,7 @@ class Builder {
 
   constructor(
     private docs: Map<string, Json>,
-    /** The handed grammars, for an include of one of their rules. */
+    /** Handed grammars for resolving single-rule includes. */
     private fragments: Map<string, Json>,
     private base: string,
     /** The `Language` variant of each handed grammar, by root scope. */
@@ -305,7 +309,7 @@ class Builder {
       }
     }
     if (matching !== "Match") {
-      // A rule with no patterns, match or begin and an include holds the
+      // A rule with no patterns, match or begin and an include contains the
       // include as its one pattern, as vscode-textmate reads it.
       const fallback =
         matching === "Container" && !container && typeof value.include === "string" && value.include
@@ -435,9 +439,10 @@ async function write(id: string) {
   type PendingHandOff = { list: number; variant: string; before: number; after: number };
   const handOffRows: PendingHandOff[] = [];
   const handOffIds = new Map<string, number>();
-  // A list with a hand-off holds the rules before it, then the rules after it.
+  // A list with a hand-off contains the rules before it, then the rules after it.
   // It stays apart from a plain list with the same rules. The hand-off names
   // the list and its two parts.
+  //
   // A list that includes several handed grammars hands its region to the
   // language that reads all the others, else to the first. The other
   // includes match nothing.
@@ -509,7 +514,7 @@ async function write(id: string) {
     .filter(reaches)
     .sort((a, b) => a - b);
   // The tokenizer looks a list's hand-off up by the list's index, one load a
-  // step. A `u8` holds the index, so a grammar has at most 256 hand-offs.
+  // step. A `u8` contains the index, so a grammar has at most 256 hand-offs.
   if (handOffRows.length > 256) throw new Error(`${id}: more than 256 hand-offs`);
   const none = (n: number) => (n === NONE ? -1 : n);
   const cap = (c: Capture) => ({

@@ -21,7 +21,7 @@ fn a_pattern_that_takes_spaces_only_fails_on_a_wide_space() {
     assert!(!alike(" {2,}$"));
 }
 
-/// A class that holds only some wide spaces fails on the others.
+/// A class that applies only some wide spaces fails on the others.
 #[test]
 fn a_class_that_holds_only_some_wide_spaces_fails_on_the_others() {
     assert!(!alike(r"[^\x00-\x7F]+"));

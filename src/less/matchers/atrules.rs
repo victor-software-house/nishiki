@@ -14,7 +14,7 @@ pub(super) enum Tail {
 }
 
 impl Lexer<'_> {
-    /// Whether `(?=\{|$)` holds at `p`: a `{` follows, or the line ends,
+    /// Whether `(?=\{|$)` contains at `p`: a `{` follows, or the line ends,
     /// its line feed taken or not.
     fn block_or_eol(&self, p: usize) -> bool {
         p >= self.lim() || self.at(p) == b'{'
@@ -163,7 +163,7 @@ impl Lexer<'_> {
     }
 
     /// `\s*(?:(from|to)|((?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(%)))\s*,?\s*`: group
-    /// 2 holds the `%` as well as the number.
+    /// 2 contains the `%` as well as the number.
     pub(super) fn keyframe_selector(&mut self, p: usize) -> Option<usize> {
         let at = self.spaces(p);
         let end = if let Some(end) = self.first_of(at, &[b"from", b"to"]) {

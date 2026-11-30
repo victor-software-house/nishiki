@@ -71,9 +71,9 @@ enum Prefixes {
 /// A list of literals keeps `regex-automata`'s own extraction.
 /// Every other list takes a prefilter nishiki extracts, with at most
 /// [`LITERALS`] literals.
-/// `regex-automata`'s own extraction keeps up to 250 literals.
-/// On CMake's first token that extraction cost 29 million instructions.
-/// The lazy DFA's cache holds at most `dfa_cache` bytes, the grammar's
+/// `regex-automata`'s own extraction keeps up to 250 literals, which cost 29
+/// million instructions on CMake's first token.
+/// The lazy DFA's cache contains at most `dfa_cache` bytes, the grammar's
 /// [`Grammar::dfa_cache`](super::grammar::Grammar::dfa_cache).
 fn compile(hirs: &[&Hir], dfa_cache: usize) -> Result<meta::Regex, Box<meta::BuildError>> {
     let config = meta::Config::new()

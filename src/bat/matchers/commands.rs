@@ -81,7 +81,7 @@ impl Lexer<'_> {
     /// Extensions|DelayedExpansion))(?=\s*$))`, with group 1 around `setlocal`
     /// and group 2 around the option.
     ///
-    /// `\s*$` holds only where the blanks reach the end of the line.
+    /// `\s*$` contains only where the blanks reach the end of the line.
     /// Giving blanks back leaves `$` before a blank, where it fails.
     pub(super) fn setlocal(&mut self, p: usize) -> Option<usize> {
         if !self.after_command_start(p) {

@@ -491,7 +491,7 @@ enum FlagsEnd {
 enum Tilde {
     /// `<<~`: the closing line may be indented.
     Yes,
-    /// `<<`: the closing line holds the label alone.
+    /// `<<`: the closing line contains the label alone.
     No,
 }
 

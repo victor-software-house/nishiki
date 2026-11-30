@@ -41,4 +41,4 @@ The fixtures SHALL stay out of the published crate.
 #### Scenario: A language adds an input
 
 - **WHEN** an input is added to the oracle
-- **THEN** its source and licence are listed beside the fixtures, and the packaged crate holds no fixture
+- **THEN** its source and licence are listed beside the fixtures, and the packaged crate contains no fixture

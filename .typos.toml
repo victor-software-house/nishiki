@@ -1,20 +1,28 @@
 # Spelling, checked by `mise run lint:typos`.
+[default]
+# A changelog links each entry to its commit as [`abc1234`](…).
+# A hash is not a word, yet a short one can spell a typo, such as 71c9abd.
+extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]"]
+
 [files]
 # src/html/words.rs and src/html_words.rs are generated from the html
 # grammar's word lists, whose attribute, entity and event names (`ofr`,
 # `pluse`, `seeked`) are not English, and
 # src/less/words.rs spells out `[ensw]{1,4}-resize`, as `nees-resize`.
+#
 # src/php/words.rs, src/hack/words.rs and src/blade/words.rs hold their
 # grammars' constant names, such as `EXITT`, and src/php/scope.rs and
 # src/blade/scope.rs their scope names, which spell `repitition`.
+#
 # src/asm/scope.rs and src/asm/words.rs are generated from the asm grammar,
 # whose scope names spell `supplimental`.
 # src/shaderlab/words.rs spells out ColorMask's `[ABGR]{1,3}`, such as `ba`.
+#
 # Each src/<language>/grammar.rs listed here is generated from that
 # language's grammar and keeps the grammar's own words.
-# tests/engine/grammars/ holds Shiki's grammars as Shiki ships them.
-# codegen/patterns/ holds each rule grammar's patterns as its grammar spells them.
-# oracle/facts/ holds code points in hex, such as `AADB..AADD`.
+# tests/engine/grammars/ contains Shiki's grammars as Shiki ships them.
+# codegen/patterns/ contains each rule grammar's patterns as its grammar spells them.
+# oracle/facts/ contains code points in hex, such as `AADB..AADD`.
 extend-exclude = [
   "*.lock",
   "codegen/patterns/",
