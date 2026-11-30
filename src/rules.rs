@@ -80,26 +80,22 @@ mod tables;
     feature = "lang-astro"
 ))]
 pub(crate) use chars::Chars;
-#[cfg(all(feature = "_embedding", any(test, feature = "lang-haml")))]
+#[cfg(feature = "lang-haml")]
 pub(crate) use embed::EndText;
-#[cfg(all(
-    feature = "_embedding",
-    any(
-        test,
-        feature = "lang-astro",
-        feature = "lang-coffee",
-        feature = "lang-graphql",
-        feature = "lang-hack",
-        feature = "lang-haml",
-        feature = "lang-julia",
-        feature = "lang-latex",
-        feature = "lang-perl",
-        feature = "lang-php",
-        feature = "lang-ruby",
-        feature = "lang-shaderlab",
-        feature = "lang-svelte",
-        feature = "lang-tex"
-    )
+#[cfg(any(
+    feature = "lang-astro",
+    feature = "lang-coffee",
+    feature = "lang-graphql",
+    feature = "lang-hack",
+    feature = "lang-haml",
+    feature = "lang-julia",
+    feature = "lang-latex",
+    feature = "lang-perl",
+    feature = "lang-php",
+    feature = "lang-ruby",
+    feature = "lang-shaderlab",
+    feature = "lang-svelte",
+    feature = "lang-tex"
 ))]
 pub(crate) use embed::lex_embedding;
 #[cfg(any(
