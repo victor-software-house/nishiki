@@ -15,10 +15,10 @@
 ### Requirement: Public types satisfy Rust API interoperability guarantees
 
 Growable public enums and option structs SHALL be marked `#[non_exhaustive]`.
-Public iterators SHALL return named types, `Language` and `Color` SHALL implement `FromStr` and `Display`, and public types SHALL be `Send` (checked at compile time).
+Public iterators SHALL return named types, `Language` and `Color` SHALL implement `FromStr` and `Display`, and public types SHALL be `Send`, plus `Sync` where applicable (checked at compile time).
 An opt-in `serde` feature SHALL derive `Serialize` and `Deserialize` on passive public data types.
 
 #### Scenario: Compile-time trait guarantees hold
 
 - **WHEN** the library builds with default features and with `--features serde`
-- **THEN** all `Send`, `FromStr`, `Display`, `FontStyle` flag, and `serde` round-trip tests pass
+- **THEN** all `Send`, applicable `Sync`, `FromStr`, `Display`, `FontStyle` flag, and `serde` round-trip tests pass
