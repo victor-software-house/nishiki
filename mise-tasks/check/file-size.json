@@ -1,12 +1,7 @@
 {
   "codegen/src/matchers/shape.rs": 794,
-<<<<<<< HEAD
-  "codegen/src/matchers/writer.rs": 1492,
-  "codegen/src/pattern_lists/tests.rs": 1750,
-=======
   "codegen/src/matchers/writer.rs": 1493,
   "codegen/src/pattern_lists/tests.rs": 1750,
->>>>>>> ad4d379d (chore(template): update Copier template to v0.0.156 and clear hakkiri)
   "src/astro/matchers.rs": 723,
   "src/blade/matchers/declarations.rs": 749,
   "src/c/lists.rs": 1152,
@@ -85,7 +80,7 @@
   "src/typescript/scope.rs": 1450,
   "src/typescript/tests.rs": 1058,
   "src/typescript/types.rs": 676,
-  "src/unstable/codegen/flatten.rs": 1336,
+  "src/unstable/codegen/flatten.rs": 1333,
   "src/unstable/codegen/starts.rs": 946,
   "src/yaml/lexer.rs": 1161,
   "tests/it/stream.rs": 625

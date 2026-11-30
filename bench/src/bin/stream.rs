@@ -17,8 +17,9 @@
 //! - An edit trace loads its first text before timing; each replacement is a
 //!   delta.
 //! - After each pass the document is finished and lexed. Its lines must equal
-//!   lexing the text line by line, which the oracle contains to Shiki. The `exact`
-//!   column shows whether they do, and the program fails when they do not.
+//!   lexing the text line by line, which the oracle contains to Shiki. The
+//!   `exact` column shows whether they do, and the program fails when they do
+//!   not.
 //! - `fidelity` is the share of the final text's non-blank bytes coloured as
 //!   Shiki colours them, from the references `bun bench/compare/shiki.ts
 //!   stream-reference` writes. It reads `n/a` when they are missing.

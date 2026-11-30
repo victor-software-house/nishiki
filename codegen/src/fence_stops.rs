@@ -1,7 +1,7 @@
 //! The check of `Language::pops_host` in `src/language.rs`.
 //!
-//! A grammar whose root contains a `match` that can match the empty text can stop
-//! there without advancing.
+//! A grammar whose root contains a `match` that can match the empty text can
+//! stop there without advancing.
 //! vscode-textmate then pops the innermost rule, which in a Markdown fence is
 //! the fence's body.
 //!
