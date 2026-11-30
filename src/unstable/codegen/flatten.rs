@@ -950,10 +950,7 @@ impl<'a> Walk<'a> {
             self.tables.patterns.len() >= opened + 2,
             "begin and end written"
         );
-        debug_assert!(
-            self.tables.rules.len() >= rule + 1,
-            "the begin's rule written"
-        );
+        debug_assert!(self.tables.rules.len() > rule, "the begin's rule written");
         self.tables.patterns.truncate(opened);
         self.tables.rules.truncate(rule);
         self.patterns.retain(|_, &mut index| index < opened);
