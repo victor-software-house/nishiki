@@ -90,12 +90,12 @@ fn the_feature_checks_are_sorted() {
     let text = read("mise-tasks/check/features.sh");
     let languages: Vec<&str> = text
         .lines()
-        .filter(|line| line.contains("--features lang-"))
+        .filter(|line| line.starts_with("cargo clippy") && line.contains("--features lang-"))
         .collect();
     assert_sorted("check/features.sh's languages", &languages);
     let tiers: Vec<&str> = text
         .lines()
-        .filter(|line| line.starts_with("cargo check"))
+        .filter(|line| line.starts_with("cargo clippy"))
         .filter_map(|line| line.rsplit_once("--features ").map(|(_, set)| set))
         .filter(|set| ["config", "docs", "systems", "textmate", "web"].contains(set))
         .collect();
