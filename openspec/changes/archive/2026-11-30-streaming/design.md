@@ -273,7 +273,7 @@ A long-lived document under many edits can fill it to `Limits::nodes`.
 - Whether `take_changes` should also report a span per edit for diff views.
   The single merged span is enough for every trace here.
 
-[note]: ../../research/2026-11-05-streaming.md
+[note]: ../../../research/2026-11-05-streaming.md
 [main]: https://github.com/victor-software-house/nishiki-archive/commit/68620d9ef4c7eb99a91c30f3a3d6788a2c4aaebf
 [line]: https://github.com/victor-software-house/nishiki-archive/blob/68620d9ef4c7eb99a91c30f3a3d6788a2c4aaebf/src/highlighter.rs#L67-L100
 [resume]: https://github.com/victor-software-house/nishiki-archive/blob/68620d9ef4c7eb99a91c30f3a3d6788a2c4aaebf/src/resume_check.rs
@@ -282,4 +282,4 @@ A long-lived document under many edits can fill it to `Limits::nodes`.
 [vt-api]: https://github.com/shikijs/vscode-textmate/blob/5c67b2bf36852688c3d3d4a5e26f3b8f2d90be7f/src/index.ts#L221
 [vt-newline]: https://github.com/shikijs/vscode-textmate/blob/5c67b2bf36852688c3d3d4a5e26f3b8f2d90be7f/src/grammar/grammar.ts#L374
 [setext]: https://github.com/shikijs/textmate-grammars-themes/blob/8f1828ebccc57930cf0adde9b35ae929584fe191/packages/tm-grammars/grammars/markdown.json#L2543-L2554
-[styles-design]: ../document-styles/design.md
+[styles-design]: ../2026-11-30-document-styles/design.md

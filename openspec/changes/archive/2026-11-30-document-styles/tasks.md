@@ -22,6 +22,6 @@ These tasks were task 3.4 of the [`streaming` change][streaming] until that chan
 
 ## 2. Archive
 
-- [ ] 2.1 `openspec archive document-styles -y`, after the `streaming` change is archived → verify: `mise run specs` passes
+- [x] 2.1 `openspec archive document-styles -y`, after the `streaming` change is archived → verify: `mise run specs` passes
 
-[streaming]: ../streaming/tasks.md
+[streaming]: ../2026-11-30-streaming/tasks.md

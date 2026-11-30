@@ -37,5 +37,5 @@ None.
   The change is additive, so the release is a patch (invariant 6).
 - npm stays closed (invariant 8).
 
-[streaming]: ../streaming/proposal.md
+[streaming]: ../2026-11-30-streaming/proposal.md
 [throughput]: https://github.com/victor-software-house/nishiki-archive/blob/99416359c42a215e43d27db1e9a950fe2b21fe25/openspec/changes/throughput/proposal.md

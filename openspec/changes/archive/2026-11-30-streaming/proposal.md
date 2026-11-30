@@ -62,8 +62,8 @@ The research note behind it is [2026-11-05-streaming][note].
 
 [highlighter]: https://github.com/victor-software-house/nishiki-archive/blob/68620d9ef4c7eb99a91c30f3a3d6788a2c4aaebf/src/highlighter.rs#L67-L100
 [shiki-stream]: https://www.npmjs.com/package/@shikijs/stream/v/4.6.0
-[latency]: ../../research/2026-11-05-streaming/latency-cold-68620d9e.txt
-[styles]: ../document-styles/proposal.md
-[bench]: ../stream-benchmarks/proposal.md
-[note]: ../../research/2026-11-05-streaming.md
-[fidelity]: ../../specs/shiki-fidelity/spec.md
+[latency]: ../../../research/2026-11-05-streaming/latency-cold-68620d9e.txt
+[styles]: ../2026-11-30-document-styles/proposal.md
+[bench]: ../../stream-benchmarks/proposal.md
+[note]: ../../../research/2026-11-05-streaming.md
+[fidelity]: ../../../specs/shiki-fidelity/spec.md

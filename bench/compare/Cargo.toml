@@ -48,7 +48,8 @@ tree-sitter-yaml = "0.7.2"
 giallo = { version = "0.5.2", optional = true, features = ["dump"] }
 
 [lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
 rust_2018_idioms = { level = "deny", priority = -1 }
 
 [lints.clippy]

@@ -60,7 +60,7 @@ These tasks were tasks 1.2, 2, 5 and 6 of the [`streaming` change][streaming] un
 
 - [ ] 5.1 `openspec archive stream-benchmarks -y` → verify: `mise run specs` passes
 
-[streaming]: ../streaming/tasks.md
+[streaming]: ../archive/2026-11-30-streaming/tasks.md
 [#588]: https://github.com/victor-software-house/nishiki-archive/pull/588
 [#615]: https://github.com/victor-software-house/nishiki-archive/pull/615
 [#619]: https://github.com/victor-software-house/nishiki-archive/pull/619

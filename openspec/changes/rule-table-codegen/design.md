@@ -233,7 +233,7 @@ The `codegen/` binary drives it, and `codegen/src/languages/` holds each languag
    - Proof: no `oracle/*-grammar.ts` or `oracle/rule-generator.ts` remains, and no generated file changes.
 
 [default-matchers]: ../default-matchers/proposal.md
-[grammar-to-rust]: ../grammar-to-rust/proposal.md
+[grammar-to-rust]: ../archive/2026-11-30-grammar-to-rust/proposal.md
 [proposal]: proposal.md
 [rule-generator]: ../../../oracle/rule-generator.ts
 [rule-grammar]: ../../../oracle/rule-grammar.ts

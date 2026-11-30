@@ -5,6 +5,7 @@
 #MISE   "check:bun-imports",
 #MISE   "check:corpus",
 #MISE   "check:feature-lines",
+#MISE   "check:file-size",
 #MISE   "check:layout",
 #MISE   "check:literals",
 #MISE   "check:tiers",

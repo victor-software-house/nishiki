@@ -180,7 +180,7 @@ Fresh process, small tier, in µs:
 - Box: one `4x8` build microVM on a build host, about 25 minutes, unbilled.
 - Locally: Bun, about 20 minutes over three runs of the probe.
 
-[design]: ../changes/streaming/design.md
+[design]: ../changes/archive/2026-11-30-streaming/design.md
 [probe]: 2026-11-05-streaming/probe.ts
 [log]: 2026-11-05-streaming/latency-cold-68620d9e.txt
 [flicker]: 2026-11-05-streaming/flicker.tsv
