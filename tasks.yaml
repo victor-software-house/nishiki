@@ -1,0 +1,248 @@
+# yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
+schema_version: 6
+prefix: NSK
+active: null
+queue:
+  - id: NSK-001
+    title: Rescue and merge Stack 53 plus local PHP budget fix
+    scope: stack-53
+    outcome: Stack 53 and local commit a8edc5e7 are merged on main.
+    blocked_by: []
+    acceptance:
+      - CI passes on the rebased top PR with zero unresolved Kody threads.
+      - Stack 53 is merged and the dead-code-sets worktree is removed.
+    notes:
+      - 2026-11-30, covers PRs 51 through 83 and worktree commit a8edc5e7.
+
+  - id: NSK-002
+    title: Archive completed grammar-to-rust change
+    scope: openspec
+    outcome: The grammar-to-rust change is archived under openspec/changes/archive.
+    blocked_by:
+      - NSK-001
+    acceptance:
+      - All tasks are checked off and openspec validate passes.
+    plan: openspec/changes/grammar-to-rust/proposal.md
+
+  - id: NSK-003
+    title: Archive completed streaming change
+    scope: openspec
+    outcome: The streaming change is archived under openspec/changes/archive.
+    blocked_by:
+      - NSK-001
+    acceptance:
+      - The streaming spec purpose is written and openspec validate passes.
+    plan: openspec/changes/streaming/proposal.md
+
+  - id: NSK-004
+    title: Archive completed document-styles change
+    scope: openspec
+    outcome: The document-styles change is archived after streaming.
+    blocked_by:
+      - NSK-003
+    acceptance:
+      - Both streaming and document-styles live in archive and specs pass.
+    plan: openspec/changes/document-styles/proposal.md
+
+  - id: NSK-005
+    title: Fix manifest TOML order, workspace lints, and coding standards
+    scope: manifests
+    outcome: All manifests follow workspace lint inheritance and valid TOML order.
+    blocked_by:
+      - NSK-001
+    acceptance:
+      - Cargo.toml places profile.dev after workspace tables with zero Tombi warnings.
+      - nishiki-alloc-count inherits workspace lints and tooling crates deny unsafe.
+
+  - id: NSK-006
+    title: Update Copier template to v0.0.154 and clear hakkiri alerts
+    scope: template
+    outcome: The repo runs template v0.0.154, mounted qctl, and hakkiri prose checks.
+    blocked_by:
+      - NSK-005
+    acceptance:
+      - Template check, lint:prose under hakkiri, and verify pass in CI.
+    links:
+      - https://github.com/victor-software-house/nishiki/issues/85
+
+  - id: NSK-007
+    title: Restore absolute_paths deny, strict lints, and rc release lane
+    scope: lints
+    outcome: All clippy and rustdoc lints are denied and verctl runs on prerelease rc.
+    blocked_by:
+      - NSK-006
+    acceptance:
+      - clippy::absolute_paths and clippy::panic are denied across the workspace.
+      - verctl sets prerelease rc and Renovate updates pass cargo deny.
+    links:
+      - https://github.com/victor-software-house/nishiki/issues/86
+      - https://github.com/victor-software-house/nishiki/issues/89
+
+  - id: NSK-008
+    title: Restructure into virtual Cargo workspace and split large files
+    scope: workspace
+    outcome: nishiki builds as a ctl-core-style virtual workspace with clean crate edges.
+    blocked_by:
+      - NSK-007
+    acceptance:
+      - Core files sit under 800 lines and crate boundaries pass check:tree.
+      - All crates carry AGENTS.md, README.md, and passing docs across feature sets.
+    plan: openspec/changes/workspace-restructure/proposal.md
+
+  - id: NSK-009
+    title: Close remaining shiki-exact-gaps and fuzz 242 TextMate grammars
+    scope: fidelity
+    outcome: Every hand lexer and all 242 TextMate grammars match Shiki across 3 seeds.
+    blocked_by:
+      - NSK-008
+    acceptance:
+      - No Differences from Shiki heading remains in Language docs.
+      - Multi-seed fuzzing of all 242 grammars reports zero differing documents.
+    plan: openspec/changes/shiki-exact-gaps/proposal.md
+
+  - id: NSK-010
+    title: Land 0.2.0 Beautiful Rust API overhaul and publish 0.2.0-rc.1
+    scope: api
+    outcome: Public API follows Rust API Guidelines and 0.2.0-rc.1 is on crates.io.
+    blocked_by:
+      - NSK-009
+    acceptance:
+      - Growable types are non_exhaustive, Document is generic, Limits uses builder.
+      - docs.rs builds 0.2.0-rc.1 and a clean consumer compiles against it.
+    plan: openspec/changes/v02-api-overhaul/proposal.md
+
+  - id: NSK-011
+    title: Build nishiki-render sans-IO ANSI and HTML renderers
+    scope: nishiki-render
+    outcome: nishiki ships fast sans-IO ANSI and HTML renderers with dual themes.
+    blocked_by:
+      - NSK-010
+    acceptance:
+      - ANSI supports 16, 256, and truecolor with zero warm allocations.
+      - HTML supports inline, CSS classes, light-dark, Shiki preset, and hooks.
+
+  - id: NSK-012
+    title: Build nishiki-detect for filenames, shebangs, content, and shell
+    scope: nishiki-detect
+    outcome: Callers detect languages from paths, shebangs, modelines, content, and shell.
+    blocked_by:
+      - NSK-010
+    acceptance:
+      - Every Shiki extension and filename resolves and held-out accuracy is recorded.
+    plan: openspec/changes/language-detection/proposal.md
+
+  - id: NSK-013
+    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
+    scope: assets
+    outcome: Optional crates bundle 65 themes and ~170 grammars; a and rawr drop syntect.
+    blocked_by:
+      - NSK-011
+      - NSK-012
+    acceptance:
+      - All bundled themes and grammars pass license audits and 100% Shiki fidelity.
+      - a and rawr build cleanly on nishiki 0.2.0-rc.2 with syntect removed.
+
+  - id: NSK-014
+    title: Port field-pattern-fixes into codegen
+    scope: codegen
+    outcome: Arm drop and start skipping live in codegen with zero regressions.
+    blocked_by:
+      - NSK-008
+    acceptance:
+      - Protocol Buffers field lines finish uncut in debug and release builds.
+    plan: openspec/changes/field-pattern-fixes/proposal.md
+
+  - id: NSK-015
+    title: Finish default-matchers backref fallback and retry cap
+    scope: codegen
+    outcome: Generated matchers cover back-referenced ends and cap retries.
+    blocked_by:
+      - NSK-014
+    acceptance:
+      - Lua has no hand-only matcher path and differential tests show 0 diffs.
+    plan: openspec/changes/default-matchers/proposal.md
+
+  - id: NSK-016
+    title: Finish rule-table-codegen and delete TS grammar scripts
+    scope: codegen
+    outcome: All 50 oracle grammar TS scripts are deleted and Rust writes every table.
+    blocked_by:
+      - NSK-015
+    acceptance:
+      - No oracle/*-grammar.ts remains, Identity passes, and line-width exemptions drop.
+    plan: openspec/changes/rule-table-codegen/proposal.md
+
+  - id: NSK-017
+    title: Land unified halt-contract and ERB any-depth injection
+    scope: halts
+    outcome: All lexers share one Halts and Entry contract with ERB any-depth support.
+    blocked_by:
+      - NSK-016
+    acceptance:
+      - Identity and Callgrind pass and ERB inside JS strings halts cleanly.
+    plan: openspec/changes/halt-contract/proposal.md
+
+  - id: NSK-018
+    title: Land textmate-first-line optimizations and ship 0.2.0-rc.3
+    scope: textmate
+    outcome: Two-stage parsing and automaton optimizations cut TextMate first-line cost.
+    blocked_by:
+      - NSK-017
+    acceptance:
+      - First-token instruction counts fall with no steady-state regression.
+      - 0.2.0-rc.3 is published on crates.io.
+    plan: openspec/changes/textmate-first-line/proposal.md
+
+  - id: NSK-019
+    title: Finish throughput levers, SIMD scans, and fused render emission
+    scope: perf
+    outcome: Hot lexers hit sub-100 us first line and close throughput gap to Pierre.
+    blocked_by:
+      - NSK-013
+      - NSK-018
+    acceptance:
+      - All throughput tasks pass Callgrind at or below 1.000 with 0 fidelity diffs.
+    plan: openspec/changes/throughput/proposal.md
+
+  - id: NSK-020
+    title: Finish stream-benchmarks traces and reference-host record
+    scope: bench
+    outcome: Stream traces count frame rebuilds and carry a fresh reference record.
+    blocked_by:
+      - NSK-019
+    acceptance:
+      - check:bench-report passes on the recorded stream benchmark results.
+    plan: openspec/changes/stream-benchmarks/proposal.md
+
+  - id: NSK-021
+    title: Refresh SOTA compare benchmarks and ship 0.2.0-rc.4
+    scope: bench
+    outcome: Benchmarks cover hostile lines, per-lang sizes, and late-2026 contenders.
+    blocked_by:
+      - NSK-020
+    acceptance:
+      - compare includes irosashi, ferriki, giallo 0.6, pierre 0.6, lumis, arborium.
+      - check:bench-report passes and 0.2.0-rc.4 is published on crates.io.
+    plan: openspec/changes/bench-later-questions/proposal.md
+
+  - id: NSK-022
+    title: Build nishiki-cli, JS/TS bindings, and prepare stable 0.2.0
+    scope: multi-runtime
+    outcome: CLI, N-API, lean WASM, and CSS Custom Highlight API ship for stable 0.2.0.
+    blocked_by:
+      - NSK-021
+    acceptance:
+      - Document supports mid-line preemption and UTF-16 offsets.
+      - nishiki-cli, @nishiki/core N-API, and WASM packages pass end-to-end tests.
+      - Operator approves dropping prerelease rc to cut stable 0.2.0.
+archive: []
+horizon:
+  - id: NSK-023
+    title: Direct arena calls under nishiki_unstable
+    scope: unstable
+    outcome: Unstable cfg builds call Arena directly at 1.000 Callgrind parity.
+    reason: deferred
+    open: Stable rustc stabilizes default symbol visibility or relaxed ELF relocations.
+    plan: openspec/changes/unstable-rule-engine/proposal.md
+    links:
+      - https://github.com/rust-lang/rust/issues/131090
