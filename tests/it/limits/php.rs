@@ -41,3 +41,28 @@ fn hostile_php_lines_finish_within_the_default_limits() {
         );
     }
 }
+
+/// A long run of U+00A0 after a `?` type gives its spaces back one at a
+/// time, and each try reads the type to the run's end.
+/// The line's work budget ends the search.
+#[test]
+fn a_long_run_of_wide_spaces_before_a_name_finishes_within_the_default_limits() {
+    let mut highlighter = Highlighter::new(Language::Php);
+    let spaces = "\u{a0}".repeat(100_000);
+    for line in [
+        format!("function f(?{spaces})"),
+        format!("class A {{ const ?{spaces};"),
+        format!("fn(?{spaces}) => 1;"),
+    ] {
+        let (rows, _) = lex(&mut highlighter, &[&line]);
+        let report = rows[0].1;
+        assert!(
+            report
+                .limits()
+                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+            "{:?} reached {:?}",
+            line.chars().take(8).collect::<String>(),
+            report.limits().collect::<Vec<_>>()
+        );
+    }
+}

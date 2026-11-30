@@ -60,3 +60,27 @@ fn a_heredoc_line_of_tags_finishes_within_the_default_work() {
         "the heredoc line reached a limit"
     );
 }
+
+/// A long run of U+00A0 after a trait's `as` gives its spaces back one at a
+/// time, and each try reads a name to the run's end.
+/// The line's work budget ends the search.
+#[test]
+fn a_long_run_of_wide_spaces_before_a_name_finishes_within_the_default_limits() {
+    let mut highlighter = Highlighter::new(Language::Blade);
+    let spaces = "\u{a0}".repeat(100_000);
+    for line in [
+        format!("<?php use A {{ b as public{spaces};"),
+        format!("<?php use A {{ b as{spaces};"),
+    ] {
+        let (rows, _) = lex(&mut highlighter, &[&line]);
+        let report = rows[0].1;
+        assert!(
+            report
+                .limits()
+                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+            "{:?} reached {:?}",
+            line.chars().take(8).collect::<String>(),
+            report.limits().collect::<Vec<_>>()
+        );
+    }
+}
