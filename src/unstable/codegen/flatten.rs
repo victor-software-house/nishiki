@@ -67,7 +67,7 @@ use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
-    MergedWords, Pattern, Reentry, Rule, RuleTables, SplitIds, Tables,
+    MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
 use crate::textmate::compile::{
     Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
