@@ -8,6 +8,7 @@ Read [README.md](README.md) for what it is.
 Each directory below has a README that says what it holds, and an `AGENTS.md` with the rules for working there.
 
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): the numbered coding rules.
+- [tasks.yaml](tasks.yaml): the repository work queue (`NSK-###`, managed by `qctl`).
 - [src/](src/README.md): the crate, by module.
 - [openspec/](openspec/README.md): specs, changes in flight and research notes, with [their rules](openspec/AGENTS.md).
 - [oracle/](oracle/README.md): the Bun scripts that run Shiki, with [their rules](oracle/AGENTS.md).
@@ -48,8 +49,9 @@ This guide and `openspec/` hold what they decided.
    - at run time, from its JSON;
    - at build time, from bytes a build script compiled.
 
-   The caller brings each grammar.
-   The crate bundles none for this and fetches none.
+   The caller brings each grammar for the core crate.
+   The core crate bundles no grammar or theme and fetches none.
+   Separate opt-in workspace crates (`nishiki-themes` and `nishiki-grammars`) may bundle permissive VS Code themes and long-tail Shiki TextMate grammars once the virtual workspace lands (operator, 2026-11-30).
    Including the engine adds about 1.7 MB once (operator, 2026-11-03).
 5. **Nothing private ships.**
    The repository and the crate's published source on crates.io are public.
@@ -58,10 +60,8 @@ This guide and `openspec/` hold what they decided.
    - Conventional Commits; the first release was `0.0.1`.
    - Versions follow semver but never take a major.
      A release is a patch by default (operator, 2026-11-02).
-   - A change that breaks the public API is a minor,
-     unless the previous release was itself a minor shortly before.
-     Two minors within hours or days make no sense,
-     so later breaks ride on the pending or recent minor as patches.
+   - A breaking overhaul uses `verctl`'s `prerelease: rc` and stays on `0.2.0-rc.*` release candidates until the full overhaul completes (operator, 2026-11-30).
+     Stable `0.2.0` waits for explicit operator approval.
    - `0.1.0` (2026-11-02) was the one exception,
      published by an automation slip after an almost empty `0.0.1`.
    - Items under `nishiki::unstable` are exempt from semver and never force a minor.
@@ -69,8 +69,9 @@ This guide and `openspec/` hold what they decided.
    - No AI attribution in commits, pull requests or comments.
 7. **One guide file.**
    `AGENTS.md` is the only guide file; add no `CLAUDE.md`.
-8. **No npm or PyPI yet.**
-   Nothing is published there until nishiki ships something real for them.
+8. **Distribution order.**
+   Rust crates and renderers ship first, followed by `nishiki-cli` and JS/TS bindings (N-API and lean WASM with CSS Custom Highlight API) once the Rust overhaul settles (operator, 2026-11-30).
+   PyPI stays out of scope until nishiki ships something real for it.
 
 ## Working here
 

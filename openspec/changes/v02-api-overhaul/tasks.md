@@ -1,0 +1,30 @@
+# Tasks
+
+Each slice is one pull request in a `gh stack` on top of [workspace-restructure][workspace].
+
+## 1. `Limits` and `#[non_exhaustive]`
+
+- [ ] 1.1 Mark growable public types `#[non_exhaustive]` (`Limits`, `Limit`, `Language`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, `Budget`) and sort `Language` variants alphabetically.
+  → verify: `verify`, `test:doc`, and `check:docs` pass, and a `minor` changeset fragment records the break.
+- [ ] 1.2 Add `Limits::new()` and `Limits::builder()`, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
+  → verify: every bound has a unit test for the default, override, and disable paths; `Callgrind` reads at or below 1.000.
+
+## 2. Generic `Document<S>` and Rust API Guidelines traits
+
+- [ ] 2.1 Generalize `Document<S: Syntax = Language>`, accept `impl RangeBounds<usize>` in `Document::replace`, and return named iterators `StyledTokens<'a>` and `ReachedLimits`.
+  → verify: tests stream and edit a loaded TextMate `Grammar` through `Document<Grammar>` and match one-shot lexing.
+- [ ] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add opt-in `serde` derives, and add compile-time `Send + Sync` assertions on all public types.
+  → verify: `verify`, `check:features` (with and without `serde`), and `test:doc` pass.
+
+## 3. Non-hex CSS colors in `Theme`
+
+- [ ] 3.1 Preserve non-hex CSS color values (`var(--...)`, Display P3) in `Theme` while keeping hex styling allocation-free and Shiki-exact.
+  → verify: unit tests cover CSS-variable themes, oracle colour tests pass unchanged, and `Callgrind` colour rows stay at or below 1.000.
+
+## 4. Release candidate
+
+- [ ] 4.1 Publish `0.2.0-rc.1` through the `verctl` Version PR once this change and [shiki-exact-gaps][gaps] land.
+  → verify: `docs.rs` builds `0.2.0-rc.1` cleanly and a clean consumer crate compiles against `nishiki = "=0.2.0-rc.1"`.
+
+[gaps]: ../shiki-exact-gaps/tasks.md
+[workspace]: ../workspace-restructure/tasks.md
