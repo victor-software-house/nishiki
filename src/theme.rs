@@ -11,6 +11,7 @@
 //! Shiki's.
 
 use std::fmt;
+use std::ops::BitOr;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 #[cfg(feature = "json")]
@@ -137,7 +138,7 @@ impl FontStyle {
     }
 }
 
-impl std::ops::BitOr for FontStyle {
+impl BitOr for FontStyle {
     type Output = FontStyle;
 
     fn bitor(self, other: FontStyle) -> FontStyle {
@@ -397,6 +398,8 @@ impl Theme {
 
 #[cfg(test)]
 mod tests {
+    use std::iter;
+
     use super::*;
 
     fn rule(scope: &str, foreground: &str) -> ThemeRule {
@@ -475,7 +478,7 @@ mod tests {
             rule("source.rust string", "#222222"),
         ]);
         let mut deep = vec!["string.quoted"];
-        deep.extend(std::iter::repeat_n("meta.block", INLINE_SCOPES + 5));
+        deep.extend(iter::repeat_n("meta.block", INLINE_SCOPES + 5));
         deep.push("source.rust");
         assert_eq!(fg(&theme, &deep), "#222222");
         assert_eq!(fg(&theme, &deep[..INLINE_SCOPES]), "#111111");

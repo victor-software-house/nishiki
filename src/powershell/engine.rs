@@ -4,7 +4,7 @@
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The PowerShell lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, PowerShell>;
@@ -26,7 +26,7 @@ impl Grammar for PowerShell {
 
     const NAME: &'static str = "PowerShell";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 7;
     const NESTED_SPANS: bool = true;
 

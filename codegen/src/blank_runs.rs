@@ -93,19 +93,25 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             mixed &= treats_wide_spaces_as_spaces(regex, repeats_begin);
             looks_behind |= looks_behind_at_a_wide_space(regex);
         }
-        let grammar = grammar_type(root, language)?;
+        let (generics, import_path, ty) = grammar_type(root, language)?;
         let feature = language.replace('_', "-");
         let name = language.to_uppercase();
+        let (import_line, impl_ty) = match ty.strip_prefix(name.as_str()) {
+            Some(rest) if rest.is_empty() || rest.starts_with('<') => (
+                format!("use {import_path} as {name}Engine;"),
+                format!("{name}Engine{rest}"),
+            ),
+            _ => (format!("use {import_path};"), ty),
+        };
         for line in [
             String::new(),
             format!("#[cfg(feature = \"lang-{feature}\")]"),
             format!("pub(crate) const {name}: bool = {mixed};"),
             String::new(),
             format!("#[cfg(feature = \"lang-{feature}\")]"),
-            format!(
-                "impl{} super::WideSpaceLookbehind for {} {{",
-                grammar.0, grammar.1
-            ),
+            import_line,
+            format!("#[cfg(feature = \"lang-{feature}\")]"),
+            format!("impl{generics} super::WideSpaceLookbehind for {impl_ty} {{"),
             format!("    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = {looks_behind};"),
             "}".to_owned(),
         ] {
@@ -173,7 +179,7 @@ fn variants(root: &Path, language: &str) -> Result<BTreeSet<String>, Error> {
 /// The type is defined in `src/<language>/engine.rs`.
 /// A type with const parameters, as `Coffee<const D: u8>`, gets them in both
 /// parts, so one impl covers each of its dialects.
-fn grammar_type(root: &Path, language: &str) -> Result<(String, String), Error> {
+fn grammar_type(root: &Path, language: &str) -> Result<(String, String, String), Error> {
     let path = format!("src/{language}/grammar.rs");
     let name = parse(root, &path)?
         .items
@@ -222,7 +228,7 @@ fn impl_parts(
     language: &str,
     name: &str,
     generics: &syn::Generics,
-) -> Result<(String, String), Error> {
+) -> Result<(String, String, String), Error> {
     if generics.type_params().next().is_some() || generics.lifetimes().next().is_some() {
         return Err(Error::Shape(format!(
             "{path}: {name} takes a type or a lifetime parameter"
@@ -240,9 +246,9 @@ fn impl_parts(
             ty.ok_or_else(|| Error::Shape(format!("{path}: {name} takes a const of no type")))?;
         params.push((param.ident.to_string(), ty));
     }
-    let ty = format!("crate::{language}::engine::{name}");
+    let import_path = format!("crate::{language}::engine::{name}");
     if params.is_empty() {
-        return Ok((String::new(), ty));
+        return Ok((String::new(), import_path, name.to_owned()));
     }
     let declared = params
         .iter()
@@ -254,7 +260,8 @@ fn impl_parts(
         .collect::<Vec<_>>();
     Ok((
         format!("<{}>", declared.join(", ")),
-        format!("{ty}<{}>", used.join(", ")),
+        import_path,
+        format!("{name}<{}>", used.join(", ")),
     ))
 }
 

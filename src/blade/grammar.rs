@@ -11,7 +11,7 @@
 use super::engine::{Blade, End, embedded};
 use super::scope::S;
 use crate::rules;
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
 
 pub(crate) type Act = rules::Act<Blade>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Blade>;
@@ -45,7 +45,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A rule of the grammar that can be open at the end of a line.
@@ -8727,13 +8727,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::BLADE | self as u16
+        use crate::tag;
+
+        tag::BLADE | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::BLADE {
+        use crate::tag;
+
+        if code & 0xff00 != tag::BLADE {
             return Rule::Root;
         }
         Rule::ALL
@@ -8752,8 +8756,10 @@ impl rules::Tabled for Blade {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Blade>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Blade>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -8764,6 +8770,6 @@ impl rules::Tabled for Blade {
 }
 
 const _: () = assert!(
-    12 <= <super::engine::Blade as crate::rules::Grammar>::GROUPS,
+    12 <= <Blade as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

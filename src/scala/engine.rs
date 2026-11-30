@@ -3,7 +3,7 @@
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Scala lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Scala>;
@@ -25,7 +25,7 @@ impl Grammar for Scala {
 
     const NAME: &'static str = "Scala";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 8;
     const CAPTURED_EOL: bool = true;
     /// `\s(as)\s` in an import and ` …=` before an XML attribute take one

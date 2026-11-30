@@ -16,9 +16,10 @@
 //! The check writes `report.md` there, one row per input.
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::Duration;
+use std::{env, fs, panic, thread};
 
 use indoc::formatdoc;
 use serde_json::Value;
@@ -51,7 +52,7 @@ fn highlighter(
     let mut grammars = Grammars::new();
     for name in names {
         let path = dir.join("grammars").join(format!("{name}.json"));
-        grammars.insert(Grammar::from_json(&std::fs::read_to_string(path).unwrap())?);
+        grammars.insert(Grammar::from_json(&fs::read_to_string(path).unwrap())?);
     }
     let root = grammars.get(scope).unwrap();
     Highlighter::for_grammar_with_limits(root, &grammars, Limits::unlimited())
@@ -107,10 +108,10 @@ fn outcome(dir: &Path, entry: &Value) -> (Outcome, Vec<(&'static str, String)>) 
         .collect();
     let scope = entry["scope"].as_str().unwrap().to_owned();
     let sample = entry["sample"].as_str().unwrap().to_owned();
-    std::thread::Builder::new()
+    thread::Builder::new()
         .stack_size(STACK)
         .spawn(move || {
-            let found = std::panic::catch_unwind(|| {
+            let found = panic::catch_unwind(|| {
                 let lines = parse(&dir.join("samples").join(format!("{sample}.txt")));
                 match highlighter(&dir, &names, &scope) {
                     Ok(highlighter) => {
@@ -199,7 +200,7 @@ fn write_report(dir: &Path, summary: &str, rows: &str) {
         | {headings} |
         |{alignments}|
         {rows}"};
-    std::fs::write(dir.join("report.md"), page).unwrap();
+    fs::write(dir.join("report.md"), page).unwrap();
 }
 
 /// Fails on a difference, a panic, a grammar that does not load or link, or a
@@ -214,13 +215,12 @@ fn write_report(dir: &Path, summary: &str, rows: &str) {
 #[test]
 #[ignore = "needs the directory oracle/fidelity.ts writes"]
 fn every_shiki_grammar_matches_shiki() {
-    let Some(dir) = std::env::var_os("NISHIKI_FIDELITY") else {
+    let Some(dir) = env::var_os("NISHIKI_FIDELITY") else {
         return;
     };
-    let dir = std::path::PathBuf::from(dir);
+    let dir = PathBuf::from(dir);
     let languages: Value =
-        serde_json::from_str(&std::fs::read_to_string(dir.join("languages.json")).unwrap())
-            .unwrap();
+        serde_json::from_str(&fs::read_to_string(dir.join("languages.json")).unwrap()).unwrap();
     let mut rows = String::new();
     let mut details = String::new();
     let (mut equal, mut measured) = (0, 0);
@@ -307,7 +307,7 @@ fn every_shiki_grammar_matches_shiki() {
 #[test]
 fn html_from_json_hands_its_style_to_the_css_lexer() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let json = std::fs::read_to_string(root.join("tests/engine/grammars/html.json")).unwrap();
+    let json = fs::read_to_string(root.join("tests/engine/grammars/html.json")).unwrap();
     let html = Grammar::from_json(&json).unwrap();
     let mut grammars = Grammars::new();
     grammars.hand_off(Language::Css);

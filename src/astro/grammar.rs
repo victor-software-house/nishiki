@@ -13,8 +13,10 @@
 
 use super::engine::Astro;
 use super::scope::S;
+use crate::arena::Arena;
 use crate::rules::{self, embedded};
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
+use crate::typescript;
 
 pub(crate) type Act = rules::Act<Astro>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Astro>;
@@ -48,15 +50,14 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// The start function of a TSX entry, when TSX is built.
 macro_rules! entry {
     ($start:ident) => {{
         #[cfg(feature = "lang-tsx")]
-        let start: Option<fn(&mut crate::arena::Arena, u32) -> u32> =
-            Some(crate::typescript::$start);
+        let start: Option<fn(&mut Arena, u32) -> u32> = Some(typescript::$start);
         #[cfg(not(feature = "lang-tsx"))]
         let start = None;
         start
@@ -794,7 +795,7 @@ impl Rule {
     }
 
     /// The TSX entry an embedding rule starts at; none for a language's root.
-    pub(crate) fn embed_start(self) -> Option<fn(&mut crate::arena::Arena, u32) -> u32> {
+    pub(crate) fn embed_start(self) -> Option<fn(&mut Arena, u32) -> u32> {
         match self {
             Rule::BodyJavaScript
             | Rule::BodyJson
@@ -949,7 +950,7 @@ impl Rule {
     }
 
     /// The static name scopes after that name scope.
-    pub(crate) fn name_after(self) -> crate::scope::Scopes<Sc> {
+    pub(crate) fn name_after(self) -> Scopes<Sc> {
         match self {
             Rule::BodyJavaScript
             | Rule::BodyJson
@@ -2250,7 +2251,7 @@ impl Pattern {
 }
 
 const _: () = assert!(
-    5 <= <super::engine::Astro as crate::rules::Grammar>::GROUPS,
+    5 <= <Astro as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );
 
@@ -2262,13 +2263,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::ASTRO | self as u16
+        use crate::tag;
+
+        tag::ASTRO | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::ASTRO {
+        use crate::tag;
+
+        if code & 0xff00 != tag::ASTRO {
             return Rule::Root;
         }
         Rule::ALL
@@ -2287,8 +2292,10 @@ impl rules::Tabled for Astro {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Astro>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Astro>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"

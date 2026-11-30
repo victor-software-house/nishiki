@@ -39,11 +39,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
+use crate::rules;
 
 /// The state at the start of a C document whose scopes sit on the stack
 /// `base`: one rule with `source.c` on top of it.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start::<engine::C>(arena, base)
+    rules::start::<engine::C>(arena, base)
 }
 
 /// The state at the start of the C lines of a fenced code block.
@@ -51,13 +52,13 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// Shiki's embedding.
 #[cfg(feature = "_start-embedded")]
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start_embedded::<engine::C>(arena, base)
+    rules::start_embedded::<engine::C>(arena, base)
 }
 
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::rules::lex::<engine::C>(cx, line, state, |scratch| &mut scratch.c)
+    rules::lex::<engine::C>(cx, line, state, |scratch| &mut scratch.c)
 }
 
 /// Lexes `line` like [`lex`], for C that another language embeds, up to
@@ -70,7 +71,7 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    crate::rules::lex_until::<engine::C>(cx, line, state, |scratch| &mut scratch.c, end, after)
+    rules::lex_until::<engine::C>(cx, line, state, |scratch| &mut scratch.c, end, after)
 }
 
 #[cfg(test)]

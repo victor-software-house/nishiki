@@ -3,12 +3,13 @@
 //!
 //! The engine tries only those where a byte stands.
 
+use std::iter;
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use std::ops::ControlFlow;
 
 use super::{Act, BlankRuns, Lexer, RuleDefinition, Start, Tabled, WideSpaceLookbehind};
 use crate::fnv::FnvMap;
-use crate::language::Halt;
+use crate::language::{Halt, NO_HALTS};
 
 /// Where a position lies, for the patterns that need a word boundary or the
 /// start of the line.
@@ -227,7 +228,7 @@ fn candidate_lists(starts: &[Start]) -> (Vec<usize>, Vec<(usize, usize)>) {
 /// position `64 * w + i`, in increasing order.
 fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
     words.iter().enumerate().flat_map(|(word, &bits)| {
-        std::iter::successors(Some(bits), |&left| Some(left & left.wrapping_sub(1)))
+        iter::successors(Some(bits), |&left| Some(left & left.wrapping_sub(1)))
             .take_while(|&left| left != 0)
             .map(move |left| word * 64 + usize::try_from(left.trailing_zeros()).unwrap_or(0))
     })
@@ -273,13 +274,13 @@ pub(crate) fn table_scan<G: Tabled + WideSpaceLookbehind>(
             && let Some((deep, loses_ties)) = lexer.deep_halt() =>
         {
             if loses_ties {
-                scan::<G, true>(lexer, crate::language::NO_HALTS.0, Some(deep))
+                scan::<G, true>(lexer, NO_HALTS.0, Some(deep))
             } else {
                 scan::<G, true>(lexer, deep, None)
             }
         }
         None if G::BASE_SLOTS && lexer.base_root().is_some() => {
-            scan::<G, true>(lexer, crate::language::NO_HALTS.0, None)
+            scan::<G, true>(lexer, NO_HALTS.0, None)
         }
         None => scan::<G, false>(lexer, &|_: &[u8], _: usize| false, None),
     }

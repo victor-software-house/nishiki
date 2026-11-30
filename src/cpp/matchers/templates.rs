@@ -1,5 +1,7 @@
 //! Template arguments between angle brackets, which nest.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use super::super::limits::MAX_CALL_DEPTH;
 
@@ -45,7 +47,7 @@ impl Lexer<'_> {
                 return None;
             }
             if self.starts(pos, b"/*") {
-                let at = memchr::memmem::find(&self.s[pos + 2..], b"*/")?;
+                let at = memmem::find(&self.s[pos + 2..], b"*/")?;
                 let close = pos + 2 + at;
                 *last = Some([(pos, pos + 2), (pos + 2, close + 2), (close, close + 2)]);
                 pos = close + 2;

@@ -141,7 +141,7 @@ fn the_css_selector_begin_looks_behind_at_a_wide_space() {
 }
 
 /// The impl parts for the struct `source`, named `T`, in a made-up `lang`.
-fn parts(source: &str) -> Result<(String, String), String> {
+fn parts(source: &str) -> Result<(String, String, String), String> {
     let item = syn::parse_str::<syn::ItemStruct>(source).map_err(|error| error.to_string())?;
     impl_parts("engine.rs", "lang", "T", &item.generics).map_err(|error| error.to_string())
 }
@@ -152,13 +152,18 @@ fn parts(source: &str) -> Result<(String, String), String> {
 fn an_impl_takes_const_parameters_and_refuses_the_others() {
     assert_eq!(
         parts("struct T;"),
-        Ok((String::new(), "crate::lang::engine::T".to_owned()))
+        Ok((
+            String::new(),
+            "crate::lang::engine::T".to_owned(),
+            "T".to_owned()
+        ))
     );
     assert_eq!(
         parts("struct T<const D: u8>;"),
         Ok((
             "<const D: u8>".to_owned(),
-            "crate::lang::engine::T<D>".to_owned()
+            "crate::lang::engine::T".to_owned(),
+            "T<D>".to_owned()
         ))
     );
     assert!(parts("struct T<U>(U);").is_err());

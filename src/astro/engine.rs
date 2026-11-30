@@ -1,10 +1,11 @@
 //! Astro on the shared rule engine ([`crate::rules`]): the grammar's types,
 //! and where each embedding rule takes its line back.
 
+use std::str;
+
 use super::grammar::{Pattern, Rule, Sc};
 use super::matchers::{Body, body_of};
 use super::scope::S;
-use crate::Language;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line};
 use crate::limits::Finished;
@@ -12,7 +13,8 @@ use crate::rules::{
     self, Act, Captures, CarriedState, Deferrals, Embedding, Embeds, FnHalt, Grammar, ScopeName,
     table_scan,
 };
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
+use crate::{Language, classes, typescript};
 
 /// The Astro lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Astro>;
@@ -37,7 +39,7 @@ impl Grammar for Astro {
 
     const NAME: &'static str = "Astro";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 5;
     /// A `//` comment in a quoted event handler value ends at the line
     /// feed, `(?=")|\n`, and takes it.
@@ -173,8 +175,8 @@ impl Embeds for Astro {
         line: Line<'_>,
         base: u32,
     ) -> Option<Finished> {
-        let state = crate::typescript::start_embedded(cx.arena, base);
-        Some(crate::typescript::lex_capture(cx, line, state))
+        let state = typescript::start_embedded(cx.arena, base);
+        Some(typescript::lex_capture(cx, line, state))
     }
 
     /// The end of the embedding rule, and the patterns it lists before the
@@ -301,7 +303,7 @@ fn opens_body(arena: &Arena, base: u32) -> bool {
 
 /// `\s*$`: blanks to the line's end.
 fn blank_to_end(rest: &[u8]) -> bool {
-    std::str::from_utf8(rest).is_ok_and(|text| text.chars().all(crate::classes::is_space))
+    str::from_utf8(rest).is_ok_and(|text| text.chars().all(classes::is_space))
 }
 
 /// `\s*(?=\{)`: blanks, then a `{`.

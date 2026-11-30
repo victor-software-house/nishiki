@@ -4,10 +4,12 @@
 use super::grammar::{Pattern, Rule, Sc};
 use super::scope::S;
 use crate::arena::Arena;
+use crate::language::Halt;
+use crate::php_family::PhpFamily;
 use crate::php_family::halts::{quoted_to, sql_common};
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Hack lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Hack>;
@@ -29,7 +31,7 @@ impl Grammar for Hack {
 
     const NAME: &'static str = "Hack";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     /// A doc comment's begin, `/\*\*(?:#@\+)?\s*$`, and a heredoc's take the
     /// line feed.
     const CAPTURED_EOL: bool = true;
@@ -114,7 +116,7 @@ pub(crate) enum End {
     Never,
 }
 
-impl crate::language::Halt for End {
+impl Halt for End {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         (from..=to).find(|&p| self.holds(s, p))
     }
@@ -137,7 +139,7 @@ impl crate::language::Halt for End {
     }
 }
 
-impl crate::php_family::PhpFamily for Hack {}
+impl PhpFamily for Hack {}
 
 impl rules::Embeds for Hack {
     type End = End;

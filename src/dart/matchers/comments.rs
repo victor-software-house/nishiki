@@ -1,5 +1,7 @@
 //! Comments and the dartdoc inside documentation comments.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use crate::rules::Chars;
 
@@ -145,7 +147,7 @@ impl Lexer<'_> {
             return None;
         }
         let end = match self.s.get(code..) {
-            Some(rest) => memchr::memmem::find(rest, b"*/").map_or(self.lim(), |at| code + at),
+            Some(rest) => memmem::find(rest, b"*/").map_or(self.lim(), |at| code + at),
             None => code,
         };
         self.spend(end.saturating_sub(code));

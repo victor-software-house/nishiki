@@ -2,9 +2,10 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of YAML's.
-const TAG: u16 = crate::tag::YAML;
+const TAG: u16 = tag::YAML;
 
 crate::tag::frame_rules! {
     /// An open context.

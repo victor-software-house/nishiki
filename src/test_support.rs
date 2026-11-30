@@ -45,8 +45,11 @@ pub(crate) mod probe;
 /// The text of every oracle fixture, with its language.
 #[cfg(any(feature = "_rule-engine", feature = "lang-shell", feature = "all"))]
 pub(crate) fn oracle_documents() -> Vec<(crate::Language, String)> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/oracle");
-    let mut dirs: Vec<_> = std::fs::read_dir(&root)
+    use std::fs;
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/oracle");
+    let mut dirs: Vec<_> = fs::read_dir(&root)
         .expect("tests/oracle is readable")
         .filter_map(Result::ok)
         .map(|entry| entry.path())
@@ -61,7 +64,7 @@ pub(crate) fn oracle_documents() -> Vec<(crate::Language, String)> {
         else {
             continue;
         };
-        let mut files: Vec<_> = std::fs::read_dir(&dir)
+        let mut files: Vec<_> = fs::read_dir(&dir)
             .expect("a fixture directory is readable")
             .filter_map(Result::ok)
             .map(|entry| entry.path())
@@ -69,7 +72,7 @@ pub(crate) fn oracle_documents() -> Vec<(crate::Language, String)> {
             .collect();
         files.sort();
         for file in files {
-            let text = std::fs::read_to_string(&file).expect("a fixture is readable");
+            let text = fs::read_to_string(&file).expect("a fixture is readable");
             let lines: Vec<&str> = text
                 .lines()
                 .filter_map(|record| record.strip_prefix("L ").or((record == "L").then_some("")))

@@ -1,5 +1,7 @@
 //! The short expressions: operators, escapes, comment markers and the like.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use super::RAW_DELIMITER_MAX;
 use super::chars::{is_space, is_word};
@@ -361,7 +363,7 @@ impl Lexer<'_> {
         if !self.starts(p, b"/*") {
             return None;
         }
-        let at = memchr::memmem::find(&self.s[p + 2..], b"*/")?;
+        let at = memmem::find(&self.s[p + 2..], b"*/")?;
         let close = p + 2 + at;
         self.capture(1, p, p + 2);
         self.capture(2, p + 2, close + 2);
@@ -391,7 +393,7 @@ impl Lexer<'_> {
             return None;
         }
         let body = self.s.get(marker..)?;
-        let at = memchr::memmem::rfind(body, b"*/")?;
+        let at = memmem::rfind(body, b"*/")?;
         let close = marker + at;
         if close == marker {
             return None;

@@ -4,6 +4,10 @@
 //! The fixtures are Shiki's output for the whole text, so a document whose
 //! final lines match them matches Shiki however its deltas were cut.
 
+use std::fs;
+use std::ops::Range;
+use std::path::Path;
+
 use nishiki::{Document, Freshness, Language, Tail, Theme, ThemeSource, Until};
 
 use crate::oracle::{Line, Tokens, compare, every_language, fixtures, parse, report};
@@ -262,7 +266,7 @@ fn boundary(text: &str, rng: &mut Rng) -> usize {
 
 /// A random edit of `text`: a range of up to 40 bytes and a piece of `source`
 /// of up to 40 bytes to put there.
-fn random_edit(text: &str, source: &str, rng: &mut Rng) -> (std::ops::Range<usize>, String) {
+fn random_edit(text: &str, source: &str, rng: &mut Rng) -> (Range<usize>, String) {
     let start = boundary(text, rng);
     let mut end = (start + rng.below(41)).min(text.len());
     while !text.is_char_boundary(end) {
@@ -383,7 +387,7 @@ fn a_bad_range_leaves_the_document_unchanged() {
         document.replace(3..20, "x"),
         Err(nishiki::EditError::OutOfBounds)
     );
-    let reversed = std::ops::Range { start: 5, end: 4 };
+    let reversed = Range { start: 5, end: 4 };
     assert_eq!(
         document.replace(reversed, "x"),
         Err(nishiki::EditError::OutOfBounds)
@@ -529,8 +533,8 @@ fn a_deferred_lex_reports_the_last_line_changed() {
 /// Every theme of the oracle, sorted by file name.
 #[cfg(feature = "json")]
 fn oracle_themes() -> Vec<Theme> {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle/themes");
-    let mut paths: Vec<_> = std::fs::read_dir(dir)
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("oracle/themes");
+    let mut paths: Vec<_> = fs::read_dir(dir)
         .expect("the themes directory exists")
         .map(|entry| entry.expect("a readable directory entry").path())
         .collect();
@@ -538,7 +542,7 @@ fn oracle_themes() -> Vec<Theme> {
     paths
         .iter()
         .map(|path| {
-            let json = std::fs::read_to_string(path).expect("a readable theme");
+            let json = fs::read_to_string(path).expect("a readable theme");
             Theme::from_json(&json).expect("a theme Shiki loads")
         })
         .collect()

@@ -7,10 +7,14 @@ use super::grammar::{Pattern, Rule, Sc};
 use super::matchers::{name_char_at, name_start_at};
 use super::scope::S;
 use crate::arena::Arena;
+use crate::language::{Context, Halt, Line, Stopped};
+use crate::limits::Finished;
+use crate::php_family::PhpFamily;
 use crate::php_family::halts::{quoted_to, sql_common};
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
+use crate::{classes, html, utf8};
 
 /// The lexer of Blade's PHP for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Blade>;
@@ -35,7 +39,7 @@ impl Grammar for Blade {
 
     const NAME: &'static str = "Blade";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     /// A heredoc's begin, `(<<<)\s*("?)(HTML)(\2)(\s*)$`, takes the line feed.
     const CAPTURED_EOL: bool = true;
     /// Blade's injection contains inside the PHP of an echo at every depth.
@@ -176,7 +180,7 @@ pub(crate) enum End {
     Never,
 }
 
-impl crate::language::Halt for End {
+impl Halt for End {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         (from..=to).find(|&p| self.holds(s, p))
     }
@@ -202,7 +206,7 @@ impl crate::language::Halt for End {
     }
 }
 
-impl crate::php_family::PhpFamily for Blade {}
+impl PhpFamily for Blade {}
 
 /// The place `at` of an open rule, which is never 0 for a rule above the
 /// root.
@@ -255,16 +259,13 @@ impl rules::Embeds for Blade {
     fn lex_embedded_until(
         _: Rule,
         language: crate::Language,
-        cx: &mut crate::language::Context<'_>,
-        line: crate::language::Line<'_>,
+        cx: &mut Context<'_>,
+        line: Line<'_>,
         state: u32,
-        (end, after): (
-            &dyn crate::language::Halt,
-            Option<&dyn crate::language::Halt>,
-        ),
-    ) -> Option<(crate::limits::Finished, Option<crate::language::Stopped>)> {
+        (end, after): (&dyn Halt, Option<&dyn Halt>),
+    ) -> Option<(Finished, Option<Stopped>)> {
         (language == crate::Language::Blade)
-            .then(|| crate::html::lex_blade_until(cx, line, state, end, after))
+            .then(|| html::lex_blade_until(cx, line, state, end, after))
     }
 }
 
@@ -282,7 +283,7 @@ fn closes(s: &[u8], p: usize, label: &[u8]) -> bool {
 
 /// Whether a word character, `\w`, stands at `i` of `s`.
 fn word_at(s: &[u8], i: usize) -> bool {
-    crate::utf8::char_at(s, i).is_some_and(|(c, _)| crate::classes::is_word(c))
+    utf8::char_at(s, i).is_some_and(|(c, _)| classes::is_word(c))
 }
 
 /// The patterns of `#interpolation`, in a heredoc or a double-quoted string:
@@ -336,8 +337,8 @@ fn interpolation(s: &[u8], p: usize) -> bool {
 /// [`crate::classes::is_space`] contains it.
 fn blanks_end(s: &[u8]) -> usize {
     let mut at = 0;
-    while let Some((c, n)) = crate::utf8::char_at(s, at)
-        && crate::classes::is_space(c)
+    while let Some((c, n)) = utf8::char_at(s, at)
+        && classes::is_space(c)
     {
         at += n;
     }

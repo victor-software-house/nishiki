@@ -10,6 +10,7 @@
 //! A backslash with `\h{1,6}` stops at no end that this misses.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::Chars;
 
 /// The sigil before a selector name.
@@ -267,7 +268,7 @@ impl Lexer<'_> {
     /// `(?:(?<=\d)n|\b(n|even|odd))\b`.
     pub(super) fn selector_pseudo_class_at0_at2(&mut self, p: usize) -> Option<usize> {
         if self.at(p) == b'n'
-            && self.char_before(p).is_some_and(crate::classes::is_digit)
+            && self.char_before(p).is_some_and(classes::is_digit)
             && self.word_at(p + 1).is_none()
         {
             return Some(p + 1);

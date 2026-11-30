@@ -9,6 +9,7 @@
 
 use super::engine::ObjcMemory;
 use crate::rules::{Chars, Grammar, Lexer};
+use crate::{bytes, classes};
 
 /// The suffixes an integer pattern takes: the grammar's alternation, spelled
 /// out.
@@ -120,10 +121,7 @@ where
         if self.word_before(p) {
             return None;
         }
-        let digit = |i: usize| {
-            self.char_at(i)
-                .is_some_and(|(c, _)| crate::classes::is_digit(c))
-        };
+        let digit = |i: usize| self.char_at(i).is_some_and(|(c, _)| classes::is_digit(c));
         (digit(p) || (self.at(p) == b'.' && digit(p + 1))).then_some(p)
     }
 
@@ -261,7 +259,7 @@ where
         let rest = self.text(i, b);
         let listed = match suffix {
             Suffix::Float => matches!(rest, [b'F' | b'L' | b'f' | b'l']),
-            Suffix::Int => crate::bytes::contains(INT_SUFFIXES, rest),
+            Suffix::Int => bytes::contains(INT_SUFFIXES, rest),
         };
         i == b || (listed && self.word_at(b).is_none())
     }

@@ -7,9 +7,9 @@ use std::cell::Cell;
 
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
-use crate::css::CssLike;
+use crate::css::{self, CssLike};
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The SCSS lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Scss>;
@@ -20,7 +20,7 @@ pub(crate) type Scratch = rules::Scratch<Scss>;
 #[derive(Debug)]
 pub(crate) struct Extra {
     /// CSS's, for the patterns `source.css#…` brings in.
-    pub(crate) css: crate::css::Extra,
+    pub(crate) css: css::Extra,
     /// The last chain of a custom element's parts read: where it was read
     /// from, where it ends, and the last end the lookahead accepted.
     /// A match from a later part of the chain ends there too, when it can.
@@ -39,7 +39,7 @@ pub(crate) struct Extra {
 impl Default for Extra {
     fn default() -> Self {
         Extra {
-            css: crate::css::Extra::default(),
+            css: css::Extra::default(),
             custom: Cell::new((usize::MAX, 0, None)),
             name: Cell::new((0, usize::MAX, 0, None)),
             variable: Cell::new((usize::MAX, 0, None)),
@@ -63,7 +63,7 @@ impl Grammar for Scss {
 
     const NAME: &'static str = "SCSS";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 14;
     const CAPTURED_EOL: bool = true;
 
@@ -72,7 +72,7 @@ impl Grammar for Scss {
     }
 
     fn dyn_name_case(prefix: &'static str) -> NameCase {
-        crate::css::unit_name_case(prefix)
+        css::unit_name_case(prefix)
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -137,11 +137,11 @@ impl CssLike for Scss {
     const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
 
     #[inline]
-    fn css_extra(extra: &Extra) -> &crate::css::Extra {
+    fn css_extra(extra: &Extra) -> &css::Extra {
         &extra.css
     }
 
-    fn css_path(lexer: &mut Lexer<'_>, base: u32, scopes: Scopes<crate::css::S>) -> u32 {
+    fn css_path(lexer: &mut Lexer<'_>, base: u32, scopes: Scopes<css::S>) -> u32 {
         scopes
             .list
             .iter()

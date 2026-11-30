@@ -1,12 +1,15 @@
 //! Characters, runs and the zero-width assertions the expressions use.
 
+use std::cell::Cell;
+use std::str;
+
 use super::super::engine::Lexer;
 use super::super::limits::MAX_LOOPS;
 pub(crate) use crate::classes::{is_digit, is_space, is_word};
 use crate::rules::Chars;
 
 /// Marks a matcher as one level deeper into such a loop until it is dropped.
-pub(crate) struct LoopGuard<'a>(&'a std::cell::Cell<u32>);
+pub(crate) struct LoopGuard<'a>(&'a Cell<u32>);
 
 impl Drop for LoopGuard<'_> {
     fn drop(&mut self) {
@@ -38,7 +41,7 @@ impl Lexer<'_> {
             return Some((char::from(b), i + 1));
         }
         let end = self.char_end(i);
-        let text = std::str::from_utf8(self.s.get(i..end)?).ok()?;
+        let text = str::from_utf8(self.s.get(i..end)?).ok()?;
         Some((text.chars().next()?, end))
     }
 

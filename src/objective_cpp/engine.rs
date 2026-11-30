@@ -5,7 +5,7 @@ use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
 use super::scope::S;
 use crate::objective_c::{Memory, ObjcMemory};
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Objective-C++ lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, ObjectiveCpp>;
@@ -50,7 +50,7 @@ impl Grammar for ObjectiveCpp {
 
     const NAME: &'static str = "Objective-C++";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 13;
     const CAPTURED_EOL: bool = true;
     /// A parameter name, `(?<=[0-9A-Z_a-z] |…)\s*([A-Z_a-z]\w*)`, can start

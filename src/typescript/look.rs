@@ -8,6 +8,10 @@
 //! type arguments starts.
 //! Every scan stays within [`Lexer::window`].
 
+use std::iter;
+
+use memchr::memmem;
+
 use super::lexer::Lexer;
 
 /// Which annotations make a name a function in [`Lexer::colon_function_ahead`].
@@ -99,7 +103,7 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let rest = self.bytes.get(i + 2..)?;
-        let end = memchr::memmem::find(rest, b"*/");
+        let end = memmem::find(rest, b"*/");
         self.spend(end.map_or(rest.len(), |at| at + 2));
         end.map(|at| i + 2 + at + 2)
     }
@@ -385,18 +389,16 @@ impl<const D: u8> Lexer<'_, D> {
         let after_async = async_end
             .filter(|&a| self.space_at(a) || a >= self.len)
             .map(|a| self.ws(a));
-        for j in std::iter::once(i).chain(after_async) {
+        for j in iter::once(i).chain(after_async) {
             if self.function_keyword_head(j)
                 || self.ident(j).is_some_and(|e| self.starts(self.ws(e), "=>"))
             {
                 return true;
             }
         }
-        std::iter::once(i)
-            .chain(async_end.map(|a| self.ws(a)))
-            .any(|j| {
-                self.function_open_ahead(j) || self.arrow_typed_ahead(j) || self.arrow_ahead(j)
-            })
+        iter::once(i).chain(async_end.map(|a| self.ws(a))).any(|j| {
+            self.function_open_ahead(j) || self.arrow_typed_ahead(j) || self.arrow_ahead(j)
+        })
     }
 
     /// `function\s*[(*<]` or `function\s+` at `i`.

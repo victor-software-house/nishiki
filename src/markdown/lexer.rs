@@ -11,6 +11,10 @@
 //! among matches that start together the rule listed first. A match opens a
 //! container, closes one, or only scopes text.
 
+use std::mem;
+#[cfg(feature = "lang-html-derivative")]
+use std::str;
+
 use super::captures::{Captures, NESTING};
 #[cfg(feature = "lang-html-derivative")]
 use super::html;
@@ -24,11 +28,17 @@ use super::state::{Container, Fence};
 use super::text::{Cx, LineFacts};
 use super::{block, inline};
 use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
+#[cfg(feature = "lang-html-derivative")]
+use crate::html::{self as html_lexer, GiveBack, Span};
 #[cfg(feature = "lang-vue")]
 use crate::language::Halt;
-use crate::language::{Context, Line, Parts, StopReason, Stopped};
+use crate::language::{Context, Line, NO_HALTS, Parts, StopReason, Stopped, cut_tokens};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Language, Stack, Token};
+#[cfg(feature = "lang-objective-c")]
+use crate::objective_c;
+#[cfg(feature = "lang-vue")]
+use crate::vue;
+use crate::{Language, Stack, Token, scratch};
 
 /// The window on the line that the rules see, built from the fields it needs.
 /// A rule can then borrow other fields, such as the runs, while it is held.
@@ -216,7 +226,7 @@ pub(crate) struct Lexer<'a> {
     /// The fence the last match of the fence rule opened.
     opened: Option<block::FenceOpen>,
     /// What the highlighter keeps from line to line.
-    scratch: &'a mut crate::scratch::Scratch,
+    scratch: &'a mut scratch::Scratch,
     /// Whether this is the first line of the document, where `\A` matches.
     /// The document's own state is its root with a carried value of 1.
     /// After the first line the root has none, so `\A` matches on one line
@@ -290,13 +300,13 @@ impl<'a> Lexer<'a> {
             out,
             report,
         }: Parts<'a>,
-        scratch: &'a mut crate::scratch::Scratch,
+        scratch: &'a mut scratch::Scratch,
         line: &'a str,
         state: u32,
     ) -> Self {
         let first_token = out.len();
         scratch.markdown.runs.reset();
-        let mut frames = std::mem::take(&mut scratch.markdown.frames);
+        let mut frames = mem::take(&mut scratch.markdown.frames);
         if scratch.markdown.resume != Some(state) {
             frames.clear();
             let mut at = state;
@@ -1218,11 +1228,11 @@ impl<'a> Lexer<'a> {
 
     /// Whether the text the rules see is a line or a capture group.
     #[cfg(feature = "lang-html-derivative")]
-    fn span(&self) -> crate::html::Span {
+    fn span(&self) -> Span {
         if self.limit > self.line.len() {
-            crate::html::Span::Line
+            Span::Line
         } else {
-            crate::html::Span::Capture
+            Span::Capture
         }
     }
 
@@ -1234,7 +1244,7 @@ impl<'a> Lexer<'a> {
         }
         let span = self.span();
         let text = &self.line[..self.limit.min(self.line.len())];
-        let state = crate::html::start_embedded(self.arena, ROOT);
+        let state = html_lexer::start_embedded(self.arena, ROOT);
         let lent = self.facts.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
@@ -1245,7 +1255,7 @@ impl<'a> Lexer<'a> {
         )
         .with_first_token(self.first_token);
         let line = Line::new(text, start).with_anchor(true);
-        let (opens, spent) = crate::html::derivative_opens_at(&mut cx, line, state, span);
+        let (opens, spent) = html_lexer::derivative_opens_at(&mut cx, line, state, span);
         self.facts.steps.add(spent);
         opens
     }
@@ -1290,7 +1300,7 @@ impl<'a> Lexer<'a> {
         }
         let [_, (text, close), _, _, (name, name_end), _] = groups;
         if text < close {
-            let state = crate::html::start_embedded(self.arena, base);
+            let state = html_lexer::start_embedded(self.arena, base);
             let lent = self.facts.steps.lend(self.limits);
             let mut cx = Context::new(
                 &mut *self.scratch,
@@ -1301,13 +1311,8 @@ impl<'a> Lexer<'a> {
             )
             .with_first_token(self.first_token);
             let line = Line::new(&self.line[..close], text);
-            let (finished, _) = crate::html::lex_derivative_until(
-                &mut cx,
-                line,
-                state,
-                crate::html::Span::Capture,
-                None,
-            );
+            let (finished, _) =
+                html_lexer::lex_derivative_until(&mut cx, line, state, Span::Capture, None);
             self.facts.steps.take_back(finished);
             self.last = self.last.max(close);
         }
@@ -1323,7 +1328,7 @@ impl<'a> Lexer<'a> {
                 }
             }
         }
-        let named = std::str::from_utf8(&buffer[..len])
+        let named = str::from_utf8(&buffer[..len])
             .ok()
             .and_then(|scope| self.arena.named_scope(scope));
         let tag_stack = named
@@ -1399,12 +1404,12 @@ impl<'a> Lexer<'a> {
         }
         let state = self.frames[body].carried;
         self.frames[body].content = match lang {
-            Language::Vue => crate::vue::innermost_stack(self.arena, state),
+            Language::Vue => vue::innermost_stack(self.arena, state),
             #[cfg(feature = "lang-html")]
-            Language::Html => crate::html::innermost_stack(self.arena, state),
+            Language::Html => html_lexer::innermost_stack(self.arena, state),
             #[cfg(feature = "lang-html-derivative")]
             Language::HtmlDerivative if state != ROOT => {
-                crate::html::innermost_stack(self.arena, state)
+                html_lexer::innermost_stack(self.arena, state)
             }
             _ if state == ROOT => self.frames[body].content,
             _ => self.arena.frame(state).stack,
@@ -1497,13 +1502,8 @@ impl<'a> Lexer<'a> {
         #[cfg(feature = "lang-html-derivative")]
         let ((state, popped), back) = match html_give_back(container) {
             Some(give_back) => {
-                let (state, back) = crate::html::lex_derivative_until(
-                    &mut cx,
-                    line,
-                    carried,
-                    span,
-                    Some(give_back),
-                );
+                let (state, back) =
+                    html_lexer::lex_derivative_until(&mut cx, line, carried, span, Some(give_back));
                 ((state, None), back)
             }
             None => (lex_fence(&mut cx, lang, line, carried, &self.facts), None),
@@ -1598,7 +1598,7 @@ impl<'a> Lexer<'a> {
     )]
     fn hand_back(&mut self, at: usize, end: usize, state: u32) {
         #[cfg(feature = "lang-vue")]
-        if std::mem::take(&mut self.scratch.markdown.vue_fence) {
+        if mem::take(&mut self.scratch.markdown.vue_fence) {
             self.open_vue_fence_at(at, state);
             return;
         }
@@ -1694,7 +1694,7 @@ impl<'a> Lexer<'a> {
     #[cold]
     #[inline(never)]
     fn pop_body(&mut self, at: usize, end: usize) {
-        crate::language::cut_tokens(self.out, self.first_token, at);
+        cut_tokens(self.out, self.first_token, at);
         self.last = at;
         if let Some(frame) = self.frames.pop() {
             self.anchor = frame.saved_anchor;
@@ -1904,7 +1904,7 @@ fn lex_with_root(
     facts: &LineFacts,
 ) -> (Finished, Option<usize>) {
     let root = RootPatterns::new(facts);
-    match crate::objective_c::lex_until(cx, line, state, &root, None) {
+    match objective_c::lex_until(cx, line, state, &root, None) {
         (
             finished,
             Some(Stopped {
@@ -1945,7 +1945,7 @@ fn lex_popping(
     line: Line<'_>,
     state: u32,
 ) -> (Finished, Option<usize>) {
-    let (never, _) = crate::language::NO_HALTS;
+    let (never, _) = NO_HALTS;
     match lang.lex_until(cx, line, state, never, None) {
         #[cfg(feature = "_rule-engine")]
         Some((
@@ -2020,10 +2020,10 @@ fn embedded_language(rule: Rule) -> Option<Language> {
 /// Where html-derivative gives the line back inside `container`:
 /// none where it takes whole lines.
 #[cfg(feature = "lang-html-derivative")]
-fn html_give_back(container: Container) -> Option<crate::html::GiveBack<'static>> {
+fn html_give_back(container: Container) -> Option<GiveBack<'static>> {
     match container {
-        Container::HtmlInline => Some(crate::html::GiveBack::AtRoot),
-        Container::HtmlWrap => Some(crate::html::GiveBack::AfterTag),
+        Container::HtmlInline => Some(GiveBack::AtRoot),
+        Container::HtmlWrap => Some(GiveBack::AfterTag),
         Container::Base
         | Container::Quote
         | Container::ListBullet
@@ -2085,18 +2085,18 @@ fn vue_body_line(
     let carried = body.carried;
     let anchored = frames.last().is_some_and(|top| {
         matches!(top.rule, Rule::Open(Container::Body(Language::Vue)))
-            && crate::vue::at_root(arena, top.carried)
+            && vue::at_root(arena, top.carried)
     });
     if anchored && anchor.is_none() {
         *anchor = Some(pos);
     }
     if index + 1 < frames.len() {
-        if !crate::vue::while_holds(arena, carried, cx.line, pos) {
+        if !vue::while_holds(arena, carried, cx.line, pos) {
             frames.truncate(index + 1);
         }
         return true;
     }
-    if !crate::vue::at_root(arena, carried) {
+    if !vue::at_root(arena, carried) {
         return true;
     }
     let fence = index
@@ -2172,7 +2172,7 @@ mod tests {
     /// the same place where Markdown's root patterns first match.
     #[cfg(feature = "lang-objective-c")]
     mod root_slot {
-        use super::super::{Captures, Container, Lexer, Pattern, rules};
+        use super::super::{Captures, Container, Lexer, Pattern, rules, scratch};
         use crate::arena::{Arena, ROOT};
         use crate::language::{Parts, RootStart};
         use crate::limits::{Limits, LineReport, Steps};
@@ -2192,7 +2192,7 @@ mod tests {
             let limits = Limits::default();
             let mut out = Vec::new();
             let mut report = LineReport::default();
-            let mut scratch = crate::scratch::Scratch::default();
+            let mut scratch = scratch::Scratch::default();
             let parts = Parts {
                 arena: &mut arena,
                 limits: &limits,

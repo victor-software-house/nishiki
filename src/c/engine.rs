@@ -18,7 +18,7 @@ use super::scope::S;
 use super::state::Rule;
 use crate::language::{Halts, NO_HALTS};
 use crate::rules::{self, Act, Captures, Grammar, ScopeName};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The C lexer for one line.
 pub(super) type Lexer<'a> = rules::Lexer<'a, C>;
@@ -160,7 +160,7 @@ impl Grammar for C {
     type Kept = ();
 
     const NAME: &'static str = "C";
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const ROOT: Rule = Rule::Top;
     const GROUPS: usize = 1;
     const CAPTURED_EOL: bool = true;

@@ -632,7 +632,7 @@ export async function generate(cfg: Family): Promise<void> {
   use super::engine::{End, ${cfg.engine}, embedded};
   use super::scope::S;
   use crate::rules;
-  use crate::scope::scopes;
+  use crate::scope::{Keyed, Scopes, scopes};
 
   pub(crate) type Act = rules::Act<${cfg.engine}>;
   pub(crate) type PatternDefinition = rules::PatternDefinition<${cfg.engine}>;
@@ -664,7 +664,7 @@ export async function generate(cfg: Family): Promise<void> {
       }
 
       /// The empty scope list.
-      pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+      pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
   }
 
   `;

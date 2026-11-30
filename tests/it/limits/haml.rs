@@ -5,6 +5,8 @@
 //! The same applies for the lines HAML hands to the Ruby, JavaScript, CSS and
 //! Markdown lexers.
 
+use std::iter;
+
 use nishiki::{Highlighter, Language, Limit};
 
 use super::lex;
@@ -67,7 +69,7 @@ fn a_long_filter_body_and_nested_comment_blocks_finish_within_the_default_limits
     let mut highlighter = Highlighter::new(Language::Haml);
     let body = "  var a = 1;";
     let mut lines = vec![":javascript"];
-    lines.extend(std::iter::repeat_n(body, 2_000));
+    lines.extend(iter::repeat_n(body, 2_000));
     let (rows, _) = lex(&mut highlighter, &lines);
     assert!(rows.iter().all(|(_, report)| report.is_complete()));
     let nested: Vec<String> = (0..500)

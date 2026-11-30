@@ -12,7 +12,7 @@ use crate::classes::is_space;
 use crate::language::Halt;
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, BlankRuns, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 use crate::utf8::multibyte_at;
 
 /// The Elixir lexer for one line.
@@ -54,7 +54,7 @@ impl Grammar for Elixir {
 
     const NAME: &'static str = "Elixir";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 5;
     /// A comment's `\n` and a `def` head's `\s*` take the line feed.
     const CAPTURED_EOL: bool = true;

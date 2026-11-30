@@ -29,6 +29,7 @@ fn lex(text: &str) -> Vec<Vec<(String, Vec<String>)>> {
 }
 
 /// The innermost scope of the first token of `text` that reads `token`.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn scope_of(text: &str, token: &str) -> String {
     let lines = lex(text);
     let found = lines.iter().flatten().find(|(t, _)| t == token);
@@ -37,6 +38,7 @@ fn scope_of(text: &str, token: &str) -> String {
 }
 
 /// The full scope stack of the first token of `text` that reads `token`.
+#[expect(clippy::panic, reason = "test helper fails on a missing token")]
 fn stack_of(text: &str, token: &str) -> Vec<String> {
     let lines = lex(text);
     let found = lines.iter().flatten().find(|(t, _)| t == token);
@@ -2781,16 +2783,20 @@ fn never(_: &[u8], _: usize) -> bool {
 /// since no word character follows it either.
 #[test]
 fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
-    let mut arena = crate::arena::Arena::new(None);
-    let state = super::start_embedded(&mut arena, crate::arena::ROOT);
-    let mut scratch = crate::scratch::Scratch::default();
+    use crate::arena::{Arena, ROOT};
+    use crate::language::{Context, Line};
+    use crate::limits::LineReport;
+    use crate::scratch::Scratch;
+
+    let mut arena = Arena::new(None);
+    let state = super::start_embedded(&mut arena, ROOT);
+    let mut scratch = Scratch::default();
     scratch.start_line();
-    let limits = crate::limits::Limits::default();
+    let limits = Limits::default();
     let mut out = Vec::new();
-    let mut report = crate::limits::LineReport::default();
-    let mut cx =
-        crate::language::Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
-    let line = crate::language::Line::new("@component*{x}* ", 10);
+    let mut report = LineReport::default();
+    let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
+    let line = Line::new("@component*{x}* ", 10);
     let (_, halt) = super::lex_until(&mut cx, line, state, &never, None);
     assert_eq!(halt, None);
     let italic = out.iter().any(|token| {

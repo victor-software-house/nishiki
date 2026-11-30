@@ -32,11 +32,12 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
+use crate::rules as rule_engine;
 
 /// The state at the start of a SQL document whose scopes sit on the stack
 /// `base`: one rule with `source.sql` on top of it.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start::<engine::Sql>(arena, base)
+    rule_engine::start::<engine::Sql>(arena, base)
 }
 
 /// The state at the start of the SQL lines of a fenced code block.
@@ -44,7 +45,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// as in Shiki's embedding.
 #[cfg(feature = "_start-embedded")]
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start_embedded::<engine::Sql>(arena, base)
+    rule_engine::start_embedded::<engine::Sql>(arena, base)
 }
 
 /// Lexes one line under the crate's lexer contract.
@@ -53,7 +54,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// A SQL document has no such rule.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::rules::lex::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql)
+    rule_engine::lex::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql)
 }
 
 /// Lexes `line` like [`lex`], for SQL that another language embeds, up to
@@ -66,7 +67,7 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    crate::rules::lex_until::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql, end, after)
+    rule_engine::lex_until::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql, end, after)
 }
 
 #[cfg(test)]

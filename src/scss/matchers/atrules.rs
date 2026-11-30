@@ -3,6 +3,7 @@
 //! rules.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::Chars;
 
 /// What follows an at-rule's keyword in its expression.
@@ -307,10 +308,7 @@ impl Lexer<'_> {
         if self.word_before(p) {
             return None;
         }
-        let digit = |q: usize| {
-            self.char_at(q)
-                .filter(|&(c, _)| crate::classes::is_digit(c))
-        };
+        let digit = |q: usize| self.char_at(q).filter(|&(c, _)| classes::is_digit(c));
         let mut candidates = [None; 5];
         candidates[0] = self.lit(p, b"100").and_then(|end| self.lit(end, b"%"));
         if matches!(self.at(p), b'1'..=b'9') {

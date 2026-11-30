@@ -5,6 +5,8 @@
 //! `Onig`'s `\s`, `\S` and `\w` read non-ASCII characters.
 //! Those classes go through the table the JSON lexer measured on Shiki.
 
+use std::str;
+
 use memchr::memchr;
 
 use super::engine::{CaptureName, Hit, Lexer};
@@ -29,7 +31,7 @@ impl Lexer<'_> {
             return None;
         }
         let width = char_len(self.s[i]);
-        let text = std::str::from_utf8(self.s.get(i..i + width)?).ok()?;
+        let text = str::from_utf8(self.s.get(i..i + width)?).ok()?;
         Some((text.chars().next()?, width))
     }
 

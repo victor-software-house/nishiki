@@ -21,16 +21,17 @@ mod scope;
 
 use engine::Julia;
 pub(crate) use engine::Scratch;
+use memchr::memmem;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line};
 use crate::limits::Finished;
-use crate::rules;
+use crate::{rules, scratch};
 
 /// Julia's buffers in the highlighter's scratch.
 /// The first Julia line allocates them.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.julia.get_or_insert_with(Box::default)
 }
 
@@ -83,7 +84,7 @@ pub(crate) enum Close {
 
 impl Halt for Close {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
-        let quotes = from + memchr::memmem::find(s.get(from..)?, b"\"\"\"")?;
+        let quotes = from + memmem::find(s.get(from..)?, b"\"\"\"")?;
         let start = match self {
             Close::Quotes => quotes,
             Close::Python => chars::space_or_word_start(s, from, quotes),

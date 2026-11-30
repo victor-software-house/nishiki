@@ -2,6 +2,8 @@
 //! alternatives a matcher tries.
 //! Trying them then allocates nothing.
 
+use std::array;
+use std::iter::Take;
 use std::ops::Deref;
 
 /// At most `N` items, in the order they were pushed.
@@ -60,7 +62,7 @@ impl<T: Copy, const N: usize> Deref for Few<T, N> {
 
 impl<T: Copy, const N: usize> IntoIterator for Few<T, N> {
     type Item = T;
-    type IntoIter = std::iter::Take<std::array::IntoIter<T, N>>;
+    type IntoIter = Take<array::IntoIter<T, N>>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.items.into_iter().take(self.len)

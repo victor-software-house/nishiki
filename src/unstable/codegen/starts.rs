@@ -10,6 +10,8 @@
 //! `oracle/rule-grammar.ts`, and gives the same answers where that script reads
 //! a pattern as the tree does.
 
+use std::{array, iter};
+
 use crate::textmate::regex::ast::{Anchor, Class, Member, Node, Polarity};
 use crate::textmate::regex::parse::{Dialect, parse};
 
@@ -401,12 +403,12 @@ impl Bytes {
 
     /// The bytes in either set.
     fn union(self, other: Bytes) -> Bytes {
-        Bytes(std::array::from_fn(|i| self.0[i] | other.0[i]))
+        Bytes(array::from_fn(|i| self.0[i] | other.0[i]))
     }
 
     /// The bytes in both sets.
     fn intersect(self, other: Bytes) -> Bytes {
-        Bytes(std::array::from_fn(|i| self.0[i] & other.0[i]))
+        Bytes(array::from_fn(|i| self.0[i] & other.0[i]))
     }
 
     /// The bytes outside the set.
@@ -570,7 +572,7 @@ impl Reader {
             | Node::NamedBackReference(..)
             | Node::Subroutine(_)
             | Node::NamedSubroutine(_)
-            | Node::Anchor(_) => return self.sequence(std::iter::once(node)),
+            | Node::Anchor(_) => return self.sequence(iter::once(node)),
         };
         let parts: Vec<Analysis> = branches
             .iter()
@@ -694,7 +696,7 @@ impl Reader {
     /// One node, read as a single part of a sequence.
     fn atom(self, node: &Node) -> Analysis {
         match node {
-            Node::Empty => self.sequence(std::iter::empty()),
+            Node::Empty => self.sequence(iter::empty()),
             Node::Char(c) => Analysis::taking(self.char_bytes(*c)),
             Node::Any { .. } => Analysis::taking(Bytes::of(b'\n').complement()),
             Node::Class(class) => Analysis::taking(self.class_bytes(class)),

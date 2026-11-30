@@ -9,7 +9,7 @@ use super::ahead::Ahead;
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The CSS lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Css>;
@@ -113,7 +113,7 @@ impl Grammar for Css {
     const NAME: &'static str = "CSS";
     const ROOT: Rule = Rule::Root;
     const MARKS_FIRST_LINE: bool = true;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 8;
     const CAPTURED_EOL: bool = true;
 

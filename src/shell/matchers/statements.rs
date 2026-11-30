@@ -1,5 +1,7 @@
 //! Statements, commands, arguments, options and assignments.
 
+use std::mem;
+
 use super::{is_blank, is_command_name, is_unquoted};
 use crate::scope::{Scopes, scopes};
 use crate::shell::engine::{Lazy, Lexer};
@@ -585,7 +587,7 @@ impl Lexer<'_> {
             return None;
         }
         let options_start = self.blanks(a + 5);
-        let mut ends = std::mem::take(&mut self.ends);
+        let mut ends = mem::take(&mut self.ends);
         ends.clear();
         ends.push(options_start);
         let mut q = options_start;

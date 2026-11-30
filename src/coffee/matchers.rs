@@ -24,6 +24,7 @@ use super::engine::{Coffee, Dialect, Lexer};
 use super::grammar::{Pattern, Rule};
 use super::words;
 use crate::rules::Chars;
+use crate::{bytes, classes};
 
 /// Whether `b` is in the grammar's `[$A-Z_a-z]`.
 fn is_ident_start(b: u8) -> bool {
@@ -240,7 +241,7 @@ where
             Some(&b) if b < 0x80 => b == b'_' || b.is_ascii_alphabetic(),
             Some(_) => self
                 .char_at(p + 1)
-                .is_some_and(|(c, _)| crate::classes::is_alpha(c)),
+                .is_some_and(|(c, _)| classes::is_alpha(c)),
             None => false,
         };
         name.then_some(p + 1)
@@ -273,7 +274,7 @@ where
                 !(b.is_ascii_alphanumeric()
                     || matches!(b, b'"' | b'$' | b'\'' | b'.' | b'/' | b'_'))
             }
-            Some(_) => !self.char_before(p).is_some_and(crate::classes::is_alnum),
+            Some(_) => !self.char_before(p).is_some_and(classes::is_alnum),
         }
     }
 
@@ -288,7 +289,7 @@ where
         let end = self.name_word_end(p);
         let text = self.text(p, end);
         words
-            .binary_search_by(|word| crate::bytes::order(word, text))
+            .binary_search_by(|word| bytes::order(word, text))
             .is_ok()
             .then_some(end)
     }
@@ -386,7 +387,7 @@ where
 
     /// Whether `\s` stands before `p`, or `p` starts the line: `(?<=\s|^)`.
     fn after_space(&self, p: usize) -> bool {
-        p == 0 || self.char_before(p).is_some_and(crate::classes::is_space)
+        p == 0 || self.char_before(p).is_some_and(classes::is_space)
     }
 
     /// The end of the run of the byte `byte` from `i`.

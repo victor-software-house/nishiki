@@ -11,7 +11,7 @@
 use super::engine::Matlab;
 use super::scope::S;
 use crate::rules;
-use crate::scope::scopes;
+use crate::scope::{Keyed, Scopes, scopes};
 
 pub(crate) type Act = rules::Act<Matlab>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Matlab>;
@@ -41,7 +41,7 @@ impl Sc {
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: crate::scope::Scopes<Sc> = &crate::scope::Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
 }
 
 /// A capture group whose text the patterns of a rule tokenize again, under
@@ -51,7 +51,7 @@ pub(crate) struct Nested {
     /// The rule whose patterns tokenize the text, which has no end.
     pub(crate) rule: Rule,
     /// The scopes of the group.
-    pub(crate) scopes: crate::scope::Scopes<Sc>,
+    pub(crate) scopes: Scopes<Sc>,
 }
 
 /// A rule of the grammar.
@@ -3192,13 +3192,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::MATLAB | self as u16
+        use crate::tag;
+
+        tag::MATLAB | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::MATLAB {
+        use crate::tag;
+
+        if code & 0xff00 != tag::MATLAB {
             return Rule::Root;
         }
         Rule::ALL
@@ -3217,8 +3221,10 @@ impl rules::Tabled for Matlab {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Matlab>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Matlab>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -3229,6 +3235,6 @@ impl rules::Tabled for Matlab {
 }
 
 const _: () = assert!(
-    29 <= <super::engine::Matlab as crate::rules::Grammar>::GROUPS,
+    29 <= <Matlab as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

@@ -26,10 +26,10 @@ use scope::S;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, LineReport, Steps};
-use crate::{Stack, Token};
+use crate::{Stack, Token, tag};
 
 /// The high byte that marks a frame as one of the diff lexer's.
-const TAG: u16 = crate::tag::DIFF;
+const TAG: u16 = tag::DIFF;
 
 /// The state at the start of a diff document whose scopes sit on the stack
 /// `base`: one context with `source.diff` on top.

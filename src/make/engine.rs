@@ -7,7 +7,7 @@ use super::scope::S;
 use super::state::Rule;
 use crate::language::{Halts, NO_HALTS};
 use crate::rules::{self, Act, Captures, DynName, Grammar, ScopeName};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 use crate::utf8::char_len;
 
 /// The Makefile lexer for one line.
@@ -155,7 +155,7 @@ impl Grammar for Make {
 
     const NAME: &'static str = "Makefile";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

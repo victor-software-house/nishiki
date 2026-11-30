@@ -2,6 +2,8 @@
 //! declarations: a head (storage, type, pointer marks), a name, and what
 //! follows it.
 
+use std::iter;
+
 use super::super::engine::Lexer;
 use super::directives::Reference;
 use super::gaps::{Gap, GapForm};
@@ -575,7 +577,7 @@ impl Lexer<'_> {
                         .rev()
                         .map(move |after| (d, Some(e), after))
                 })
-                .chain(std::iter::once((d, None, d)))
+                .chain(iter::once((d, None, d)))
         })
     }
 

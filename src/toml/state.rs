@@ -2,11 +2,12 @@
 //! Each is a frame of the interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of TOML's.
-const TAG: u16 = crate::tag::TOML;
+const TAG: u16 = tag::TOML;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// An open context.
     pub(crate) enum Rule: TAG {
         /// Outside every context: a table of key/value pairs.

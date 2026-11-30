@@ -22,6 +22,8 @@
 //! ERB document ERB's injection takes its place, and opens Ruby code there.
 
 use std::cell::Cell;
+use std::cmp::Ordering;
+use std::mem;
 
 use memchr::memchr;
 
@@ -33,13 +35,24 @@ use super::state::{self, Injection, ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, ROOT_S
 use super::vue as vue_rules;
 #[cfg(feature = "lang-vue")]
 use super::vue::VuePattern;
-use crate::arena::{Arena, ROOT};
+use crate::arena::{self, Arena, ROOT};
+#[cfg(all(feature = "lang-vue", feature = "lang-json"))]
+use crate::json;
 #[cfg(feature = "lang-vue")]
 use crate::language::cut_tokens;
-use crate::language::{Context, Halt, Line, StopReason, Stopped};
+use crate::language::{self, Context, Halt, Line, StopReason, Stopped};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
+#[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
+use crate::markdown;
+#[cfg(all(feature = "lang-vue", feature = "lang-sass"))]
+use crate::sass;
 use crate::scratch::Scratch as AllScratch;
-use crate::{Stack, Token, case_fold};
+#[cfg(all(feature = "lang-vue", feature = "lang-toml"))]
+use crate::toml;
+use crate::typescript::{self, Dialect};
+use crate::{Stack, Token, case_fold, css, utf8};
+#[cfg(feature = "lang-vue")]
+use crate::{graphql, less, scss, yaml};
 
 /// A piece of a scope name built at run time.
 #[derive(Clone, Copy)]
@@ -221,7 +234,7 @@ pub(crate) enum GiveBack<'a> {
     /// These are the embedding rule's patterns listed before and after the
     /// grammar (see [`Halt`]), such as the interpolation and escapes of a
     /// Ruby here document.
-    Halts(&'a crate::language::Halts<'a>),
+    Halts(&'a language::Halts<'a>),
 }
 
 /// A match: the bytes `start..end`, and the positions and bits that the
@@ -291,7 +304,7 @@ pub(crate) struct Scratch {
     /// Another runs the HTML of a Markdown block in a Vue component.
     #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
     spare: Vec<Vec<Frame>>,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, arena::Frame)>,
     /// The text of a scope name being built.
     name: String,
 }
@@ -389,7 +402,7 @@ impl<'a> Lexer<'a> {
     ) -> Self {
         let s = line.text.as_bytes();
         let steps = Steps::new(cx.limits, s.len());
-        let mut frames = std::mem::take(&mut cx.scratch.html.frames);
+        let mut frames = mem::take(&mut cx.scratch.html.frames);
         #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
         if frames.capacity() == 0 {
             frames = cx.scratch.html.spare_frames();
@@ -418,7 +431,7 @@ impl<'a> Lexer<'a> {
             applied: false,
             given_back: None,
         };
-        let mut chain = std::mem::take(&mut lexer.scratch.html.chain);
+        let mut chain = mem::take(&mut lexer.scratch.html.chain);
         chain.clear();
         let mut id = state;
         loop {
@@ -514,7 +527,7 @@ impl<'a> Lexer<'a> {
     /// Where an HTML lexer that ran inside this one gave its own back first,
     /// this one goes to the spares.
     fn keep_frames(&mut self) {
-        let frames = std::mem::take(&mut self.frames);
+        let frames = mem::take(&mut self.frames);
         #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
         if self.scratch.html.frames.capacity() != 0 {
             self.scratch.html.keep_spare(frames);
@@ -529,9 +542,9 @@ impl<'a> Lexer<'a> {
     /// or 0 where no character stands.
     pub(super) fn at(&self, i: usize) -> u8 {
         match i.cmp(&self.lim) {
-            std::cmp::Ordering::Less => self.s[i],
-            std::cmp::Ordering::Equal if self.lf => b'\n',
-            std::cmp::Ordering::Equal | std::cmp::Ordering::Greater => 0,
+            Ordering::Less => self.s[i],
+            Ordering::Equal if self.lf => b'\n',
+            Ordering::Equal | Ordering::Greater => 0,
         }
     }
 
@@ -683,7 +696,7 @@ impl<'a> Lexer<'a> {
     /// The stack `base` with the scope `meta.tag.…` and the like on top,
     /// named by `parts` joined: made at run time from the text matched.
     pub(super) fn dynamic(&mut self, base: u32, parts: &[Part<'_>]) -> u32 {
-        let mut buffer = std::mem::take(&mut self.scratch.html.name);
+        let mut buffer = mem::take(&mut self.scratch.html.name);
         buffer.clear();
         for part in parts {
             match *part {
@@ -954,8 +967,7 @@ impl<'a> Lexer<'a> {
             return None;
         }
         let to = found.map_or(self.lim, |hit| hit.start);
-        let (halted, scanned) =
-            crate::language::halt_before(self.s, self.pos, to, self.lim, end, after);
+        let (halted, scanned) = language::halt_before(self.s, self.pos, to, self.lim, end, after);
         self.spend(scanned);
         halted
     }
@@ -1005,7 +1017,7 @@ impl<'a> Lexer<'a> {
             if let Some(hit) = self.match_at(rule, p) {
                 return Some(hit);
             }
-            p += crate::utf8::char_len(self.at(p)).min(self.lim.saturating_sub(p).max(1));
+            p += utf8::char_len(self.at(p)).min(self.lim.saturating_sub(p).max(1));
         }
         inject.and_then(|at| self.injection(at))
     }
@@ -1035,9 +1047,9 @@ impl<'a> Lexer<'a> {
         let css = top.rule == Rule::BodyCss;
         if inner == 0 {
             inner = if css {
-                crate::css::start_embedded(self.arena, top.content)
+                css::start_embedded(self.arena, top.content)
             } else {
-                crate::typescript::start_script(self.arena, top.content)
+                typescript::start_script(self.arena, top.content)
             };
         }
         if pos >= self.lim {
@@ -1183,7 +1195,7 @@ impl<'a> Lexer<'a> {
         }
         self.tok(base, from);
         let stack = self.path(base, &[S::TsEmbedded]);
-        let state = crate::typescript::start_expression(self.arena, stack);
+        let state = typescript::start_expression(self.arena, stack);
         let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
@@ -1194,9 +1206,9 @@ impl<'a> Lexer<'a> {
         )
         .with_first_token(self.first_token);
         let line = Line::new(self.text.get(..to).unwrap_or(self.text), from);
-        let (next, _) = crate::typescript::lex_until(
+        let (next, _) = typescript::lex_until(
             &mut cx,
-            crate::typescript::Dialect::TypeScript,
+            Dialect::TypeScript,
             line,
             state,
             &vue_rules::never,
@@ -1268,9 +1280,9 @@ impl<'a> Lexer<'a> {
         in_erb: bool,
     ) -> (Finished, Option<usize>) {
         let (next, stopped) = if in_erb {
-            crate::css::lex_until(cx, line, state, &style_end_or_erb, None)
+            css::lex_until(cx, line, state, &style_end_or_erb, None)
         } else {
-            crate::css::lex_until(cx, line, state, &style_end, None)
+            css::lex_until(cx, line, state, &style_end, None)
         };
         (next, resumes_at(stopped))
     }
@@ -1285,27 +1297,18 @@ impl<'a> Lexer<'a> {
         state: u32,
         script: Script,
     ) -> (Finished, Option<usize>) {
-        let dialect = crate::typescript::Dialect::JavaScript;
+        let dialect = Dialect::JavaScript;
         let (next, stopped) = match script {
-            Script::Plain => {
-                crate::typescript::lex_until(cx, dialect, line, state, &script_end, None)
+            Script::Plain => typescript::lex_until(cx, dialect, line, state, &script_end, None),
+            Script::Erb => {
+                typescript::lex_until(cx, dialect, line, state, &script_end, Some(&erb::begins))
             }
-            Script::Erb => crate::typescript::lex_until(
-                cx,
-                dialect,
-                line,
-                state,
-                &script_end,
-                Some(&erb::begins),
-            ),
             #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
             Script::Svelte => {
-                crate::typescript::lex_until_svelte(cx, dialect, line, state, &script_end, None)
+                typescript::lex_until_svelte(cx, dialect, line, state, &script_end, None)
             }
             #[cfg(not(any(feature = "lang-svelte", feature = "_textmate")))]
-            Script::Svelte => {
-                crate::typescript::lex_until(cx, dialect, line, state, &script_end, None)
-            }
+            Script::Svelte => typescript::lex_until(cx, dialect, line, state, &script_end, None),
         };
         (next, resumes_at(stopped))
     }
@@ -1563,7 +1566,7 @@ impl<'a> Lexer<'a> {
             let next = if hit.end > hit.start {
                 hit.end
             } else {
-                hit.start + crate::utf8::char_len(self.at(hit.start))
+                hit.start + utf8::char_len(self.at(hit.start))
             };
             let next = next.min(self.lim);
             self.tok(top.content, next);
@@ -1766,7 +1769,7 @@ impl<'a> Lexer<'a> {
         }
         self.tok(base, from);
         self.spend(to - from);
-        let state = crate::typescript::start_embedded(self.arena, base);
+        let state = typescript::start_embedded(self.arena, base);
         let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
@@ -1778,7 +1781,7 @@ impl<'a> Lexer<'a> {
         .with_first_token(self.first_token);
         let text = self.text.get(..to).unwrap_or(self.text);
         let line = Line::new(text, from);
-        let finished = crate::typescript::lex_capture(&mut cx, line, state);
+        let finished = typescript::lex_capture(&mut cx, line, state);
         self.steps.take_back(finished);
         self.last = self.last.max(to);
     }
@@ -1790,30 +1793,27 @@ impl<'a> Lexer<'a> {
 fn vue_start(arena: &mut Arena, lexed: vue_rules::Lexed, base: u32) -> u32 {
     use vue_rules::Lexed;
     match lexed {
-        Lexed::Css => crate::css::start_embedded(arena, base),
-        Lexed::Scss => crate::scss::start_embedded(arena, base),
-        Lexed::Less => crate::less::start_embedded(arena, base),
-        Lexed::Script(
-            crate::typescript::Dialect::JavaScript
-            | crate::typescript::Dialect::TypeScript
-            | crate::typescript::Dialect::Jsx
-            | crate::typescript::Dialect::Tsx,
-        ) => crate::typescript::start_embedded(arena, base),
-        Lexed::Yaml => crate::yaml::start_embedded(arena, base),
-        Lexed::Graphql => crate::graphql::start_embedded(arena, base),
+        Lexed::Css => css::start_embedded(arena, base),
+        Lexed::Scss => scss::start_embedded(arena, base),
+        Lexed::Less => less::start_embedded(arena, base),
+        Lexed::Script(Dialect::JavaScript | Dialect::TypeScript | Dialect::Jsx | Dialect::Tsx) => {
+            typescript::start_embedded(arena, base)
+        }
+        Lexed::Yaml => yaml::start_embedded(arena, base),
+        Lexed::Graphql => graphql::start_embedded(arena, base),
         #[cfg(feature = "lang-sass")]
-        Lexed::Sass => crate::sass::start_embedded(arena, base),
+        Lexed::Sass => sass::start_embedded(arena, base),
         #[cfg(feature = "lang-coffee")]
         Lexed::Coffee => crate::Language::CoffeeScript.start_embedded(arena, base),
         #[cfg(feature = "lang-markdown")]
-        Lexed::Markdown => crate::markdown::start_embedded(arena, base),
+        Lexed::Markdown => markdown::start_embedded(arena, base),
         #[cfg(feature = "lang-json")]
-        Lexed::Json(_) => crate::json::start_embedded(arena, base),
+        Lexed::Json(_) => json::start_embedded(arena, base),
         #[cfg(feature = "lang-toml")]
-        Lexed::Toml => crate::toml::start_embedded(arena, base),
-        Lexed::Expression => crate::typescript::start_expression(arena, base),
-        Lexed::TypeParameters => crate::typescript::start_generic_attribute(arena, base),
-        Lexed::StyleAttribute => crate::css::start_vue_style_attribute(arena, base),
+        Lexed::Toml => toml::start_embedded(arena, base),
+        Lexed::Expression => typescript::start_expression(arena, base),
+        Lexed::TypeParameters => typescript::start_generic_attribute(arena, base),
+        Lexed::StyleAttribute => css::start_vue_style_attribute(arena, base),
     }
 }
 
@@ -1829,41 +1829,29 @@ fn vue_lex(
 ) -> (Finished, Option<Stopped>) {
     use vue_rules::Lexed;
     match lexed {
-        Lexed::Css => crate::css::lex_until(cx, line, state, &end, None),
-        Lexed::Scss => crate::scss::lex_until(cx, line, state, &end, None),
-        Lexed::Less => crate::less::lex_until(cx, line, state, &end, None),
-        Lexed::Script(dialect) => {
-            crate::typescript::lex_until(cx, dialect, line, state, &end, None)
+        Lexed::Css => css::lex_until(cx, line, state, &end, None),
+        Lexed::Scss => scss::lex_until(cx, line, state, &end, None),
+        Lexed::Less => less::lex_until(cx, line, state, &end, None),
+        Lexed::Script(dialect) => typescript::lex_until(cx, dialect, line, state, &end, None),
+        Lexed::Expression => {
+            typescript::lex_until(cx, Dialect::TypeScript, line, state, &end, None)
         }
-        Lexed::Expression => crate::typescript::lex_until(
-            cx,
-            crate::typescript::Dialect::TypeScript,
-            line,
-            state,
-            &end,
-            None,
-        ),
-        Lexed::Yaml => crate::yaml::lex_until(cx, line, state, &end, None),
-        Lexed::Graphql => crate::graphql::lex_until(cx, line, state, &end, None),
+        Lexed::Yaml => yaml::lex_until(cx, line, state, &end, None),
+        Lexed::Graphql => graphql::lex_until(cx, line, state, &end, None),
         #[cfg(feature = "lang-sass")]
         Lexed::Sass => engine_until(cx, crate::Language::Sass, line, state, &end),
         #[cfg(feature = "lang-coffee")]
         Lexed::Coffee => engine_until(cx, crate::Language::CoffeeScript, line, state, &end),
         #[cfg(feature = "lang-markdown")]
-        Lexed::Markdown => crate::markdown::lex_until(cx, line, state, &end, None),
+        Lexed::Markdown => markdown::lex_until(cx, line, state, &end, None),
         #[cfg(feature = "lang-json")]
-        Lexed::Json(dialect) => crate::json::lex_until(cx, dialect, line, state, &end, None),
+        Lexed::Json(dialect) => json::lex_until(cx, dialect, line, state, &end, None),
         #[cfg(feature = "lang-toml")]
-        Lexed::Toml => crate::toml::lex_until(cx, line, state, &end),
-        Lexed::TypeParameters => crate::typescript::lex_until(
-            cx,
-            crate::typescript::Dialect::TypeScript,
-            line,
-            state,
-            &end,
-            None,
-        ),
-        Lexed::StyleAttribute => crate::css::lex_until(cx, line, state, &end, None),
+        Lexed::Toml => toml::lex_until(cx, line, state, &end),
+        Lexed::TypeParameters => {
+            typescript::lex_until(cx, Dialect::TypeScript, line, state, &end, None)
+        }
+        Lexed::StyleAttribute => css::lex_until(cx, line, state, &end, None),
     }
 }
 

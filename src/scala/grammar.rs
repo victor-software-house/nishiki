@@ -2438,13 +2438,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::SCALA | self as u16
+        use crate::tag;
+
+        tag::SCALA | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::SCALA {
+        use crate::tag;
+
+        if code & 0xff00 != tag::SCALA {
             return Rule::Root;
         }
         Rule::ALL
@@ -2463,8 +2467,10 @@ impl rules::Tabled for Scala {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Scala>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Scala>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"
@@ -2475,6 +2481,6 @@ impl rules::Tabled for Scala {
 }
 
 const _: () = assert!(
-    8 <= <super::engine::Scala as crate::rules::Grammar>::GROUPS,
+    8 <= <Scala as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );

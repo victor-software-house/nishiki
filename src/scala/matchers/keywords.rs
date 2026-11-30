@@ -1,5 +1,7 @@
 //! Keywords, the `end` markers, operators and punctuation.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use super::names::{is_op, is_upper_start};
 use crate::rules::Chars;
@@ -34,11 +36,7 @@ impl Lexer<'_> {
     /// Whether a `*/` from `i` on has a character after it that is not a
     /// blank, before the end of the line.
     fn closed_before_text(&self, mut i: usize) -> bool {
-        while let Some(found) = self
-            .s
-            .get(i..)
-            .and_then(|rest| memchr::memmem::find(rest, b"*/"))
-        {
+        while let Some(found) = self.s.get(i..).and_then(|rest| memmem::find(rest, b"*/")) {
             let close = i + found + 2;
             let text = self.non_blank_at(close);
             if text {

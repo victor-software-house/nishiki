@@ -5,9 +5,10 @@ use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::arena::Arena;
 use crate::classes::{is_ascii_word, is_word};
+use crate::language::Halt;
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 use crate::utf8::{char_at, char_start};
 
 /// The Perl lexer for one line.
@@ -44,7 +45,7 @@ impl Grammar for Perl {
 
     const NAME: &'static str = "Perl";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     /// A heredoc's begin, `(.*)\n?` after its label, takes the line feed.
     const CAPTURED_EOL: bool = true;
 
@@ -128,7 +129,7 @@ pub(crate) enum End {
     Never,
 }
 
-impl crate::language::Halt for End {
+impl Halt for End {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         match *self {
             End::LineFeed | End::Interpolated => (from..=to).find(|&p| self.holds(s, p)),

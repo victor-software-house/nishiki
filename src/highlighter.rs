@@ -2,7 +2,21 @@
 //! limits.
 
 use std::fmt::Debug;
+use std::mem;
 
+#[cfg(all(
+    test,
+    any(
+        feature = "lang-rust",
+        all(
+            feature = "lang-typescript",
+            feature = "lang-javascript",
+            feature = "lang-jsx",
+            feature = "lang-tsx"
+        )
+    )
+))]
+use crate::arena::Frame;
 use crate::arena::{Arena, ROOT, Scopes};
 use crate::language::{Context, Line};
 use crate::limits::{Limit, Limits, LineReport};
@@ -129,7 +143,7 @@ impl Styles {
     /// The previous slot becomes current when it contains `theme`.
     /// Otherwise the older slot is emptied for `theme`.
     fn switch(&mut self, theme: u64) {
-        std::mem::swap(&mut self.current, &mut self.previous);
+        mem::swap(&mut self.current, &mut self.previous);
         if self.current.theme != Some(theme) {
             self.current.theme = Some(theme);
             self.current.by_stack.clear();
@@ -293,7 +307,7 @@ impl<S: Syntax> Highlighter<S> {
             feature = "lang-tsx"
         )
     ))]
-    pub(crate) fn frame(&self, state: State) -> crate::arena::Frame {
+    pub(crate) fn frame(&self, state: State) -> Frame {
         self.store.arena.frame(if state.0 == ROOT {
             self.store.start
         } else {

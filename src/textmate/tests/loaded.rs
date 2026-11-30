@@ -7,6 +7,7 @@
 //! The output must match the fixtures, which Shiki wrote with every grammar
 //! loaded.
 
+use std::fs;
 use std::path::Path;
 
 use super::{Embedding, compare, fixtures, parse, unknown_fences};
@@ -24,7 +25,7 @@ fn matches_shiki(names: &[&str], root: &str, language: &str) {
     let grammars: Grammars = names
         .iter()
         .map(|name| {
-            let json = std::fs::read_to_string(dir.join(format!("{name}.json"))).unwrap();
+            let json = fs::read_to_string(dir.join(format!("{name}.json"))).unwrap();
             Grammar::from_json(&json).unwrap()
         })
         .collect();

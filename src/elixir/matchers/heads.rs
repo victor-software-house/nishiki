@@ -1,5 +1,7 @@
 //! Anonymous functions and their clauses, module and `def` heads, and calls.
 
+use memchr::memmem;
+
 use super::super::engine::Lexer;
 use crate::rules::Chars;
 
@@ -26,7 +28,7 @@ impl Lexer<'_> {
         let last = if seen == len {
             last
         } else {
-            let found = memchr::memmem::rfind(self.text(0, len), b"->");
+            let found = memmem::rfind(self.text(0, len), b"->");
             self.x.last_arrow.set((len, found));
             found
         };
@@ -92,7 +94,7 @@ impl Lexer<'_> {
     /// after its first `->`.
     fn fn_allows(&self, s: &[u8], first_arrow: usize) -> bool {
         let mut last_fn = None;
-        for at in memchr::memmem::find_iter(s, b"fn") {
+        for at in memmem::find_iter(s, b"fn") {
             if self.boundary(at) && self.boundary(at + 2) {
                 last_fn = Some(at);
             }
@@ -338,7 +340,7 @@ fn quotes_allow(s: &[u8]) -> bool {
     let quoted_arrow = |quote: usize| {
         let rest = s.get(quote + 1..).unwrap_or_default();
         let close = memchr::memchr2(b'"', b'\'', rest).unwrap_or(rest.len());
-        memchr::memmem::find(rest.get(..close).unwrap_or_default(), b"->").is_some()
+        memmem::find(rest.get(..close).unwrap_or_default(), b"->").is_some()
     };
     let next_quote = |from: usize| {
         s.get(from..)
@@ -352,7 +354,7 @@ fn quotes_allow(s: &[u8]) -> bool {
         return true;
     }
     let mut tried = None;
-    for arrow in memchr::memmem::find_iter(s, b"->") {
+    for arrow in memmem::find_iter(s, b"->") {
         let Some(quote) = next_quote(arrow + 2) else {
             break;
         };

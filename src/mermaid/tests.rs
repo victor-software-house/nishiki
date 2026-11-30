@@ -1,3 +1,5 @@
+use std::iter;
+
 use indoc::indoc;
 
 use crate::{Highlighter, Language, State};
@@ -145,7 +147,7 @@ fn a_click_gives_the_space_before_its_tooltip_back() {
 /// The innermost scope of each byte of `row`, as `lex` gives it.
 fn byte_leaves(row: &[(String, String)]) -> Vec<&str> {
     row.iter()
-        .flat_map(|(text, leaf)| std::iter::repeat_n(leaf.as_str(), text.len()))
+        .flat_map(|(text, leaf)| iter::repeat_n(leaf.as_str(), text.len()))
         .collect()
 }
 
@@ -202,7 +204,7 @@ fn a_clicks_tooltip_ends_at_its_last_quote() {
     for (row, want) in rows[1..].iter().zip(want) {
         let want: Vec<&str> = want
             .iter()
-            .flat_map(|(text, leaf)| std::iter::repeat_n(*leaf, text.len()))
+            .flat_map(|(text, leaf)| iter::repeat_n(*leaf, text.len()))
             .collect();
         assert_eq!(byte_leaves(row), want, "{row:?}");
     }

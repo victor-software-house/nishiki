@@ -3,10 +3,12 @@
 
 use std::cell::Cell;
 
+use memchr::memmem;
+
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Python lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Python>;
@@ -127,8 +129,8 @@ impl Lexer<'_> {
             Ahead::CloseBrace => memchr::memrchr(b'}', self.s),
             Ahead::OpenBrace => memchr::memrchr(b'{', self.s),
             Ahead::CloseBracket => memchr::memrchr(b']', self.s),
-            Ahead::Import => memchr::memmem::rfind(self.s, b"import"),
-            Ahead::PercentBrace => memchr::memmem::rfind(self.s, b"%}"),
+            Ahead::Import => memmem::rfind(self.s, b"import"),
+            Ahead::PercentBrace => memmem::rfind(self.s, b"%}"),
             Ahead::ColonOrBackslash => {
                 memchr::memrchr(b':', self.s).max(memchr::memrchr(b'\\', self.s))
             }
@@ -170,7 +172,7 @@ impl Grammar for Python {
 
     const NAME: &'static str = "Python";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 7;
 
     fn scope(scope: S) -> ScopeName {

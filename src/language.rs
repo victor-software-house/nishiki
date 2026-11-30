@@ -15,10 +15,23 @@
 //! The nested function itself may stay a call.
 //! Each arm then costs at most one call, whatever the number of languages.
 
+use std::fmt;
+
 use crate::Token;
 use crate::arena::Arena;
+#[cfg(feature = "lang-json")]
+use crate::json::Dialect as JsonDialect;
 use crate::limits::{Finished, Limits, LineReport};
 use crate::scratch::Scratch;
+#[cfg(any(
+    feature = "lang-typescript",
+    feature = "lang-javascript",
+    feature = "lang-jsx",
+    feature = "lang-tsx"
+))]
+use crate::typescript::Dialect as TypeScriptDialect;
+#[cfg(any(feature = "lang-html", feature = "lang-xml", feature = "_textmate"))]
+use crate::utf8;
 
 /// The language list, and with it every function that has one arm per
 /// language: [`Language`], [`Language::ALL`], [`Language::id`], the names
@@ -474,7 +487,7 @@ languages! {
         names: ["typescript", "ts", "cts", "mts"],
         scope: "source.ts",
         module: typescript,
-        dialect: crate::typescript::Dialect::TypeScript,
+        dialect: TypeScriptDialect::TypeScript,
         halts: true,
     }
     /// `JavaScript`, with the scopes of Shiki's `javascript` grammar.
@@ -485,7 +498,7 @@ languages! {
         names: ["javascript", "js", "cjs", "mjs"],
         scope: "source.js",
         module: typescript,
-        dialect: crate::typescript::Dialect::JavaScript,
+        dialect: TypeScriptDialect::JavaScript,
         halts: true,
     }
     /// `JSX`, with the scopes of Shiki's `jsx` grammar.
@@ -496,7 +509,7 @@ languages! {
         names: ["jsx"],
         scope: "source.js.jsx",
         module: typescript,
-        dialect: crate::typescript::Dialect::Jsx,
+        dialect: TypeScriptDialect::Jsx,
         halts: true,
     }
     /// `TSX`, with the scopes of Shiki's `tsx` grammar.
@@ -507,7 +520,7 @@ languages! {
         names: ["tsx"],
         scope: "source.tsx",
         module: typescript,
-        dialect: crate::typescript::Dialect::Tsx,
+        dialect: TypeScriptDialect::Tsx,
         halts: true,
     }
     /// Shell, with the scopes of Shiki's `shellscript` grammar.
@@ -543,7 +556,7 @@ languages! {
         names: ["json"],
         scope: "source.json",
         module: json,
-        dialect: crate::json::Dialect::Json,
+        dialect: JsonDialect::Json,
         halts: true,
         inlined: true,
     }
@@ -555,7 +568,7 @@ languages! {
         names: ["jsonc"],
         scope: "source.json.comments",
         module: json,
-        dialect: crate::json::Dialect::Jsonc,
+        dialect: JsonDialect::Jsonc,
         halts: true,
         inlined: true,
     }
@@ -567,7 +580,7 @@ languages! {
         names: ["jsonl"],
         scope: "source.json.lines",
         module: json,
-        dialect: crate::json::Dialect::Jsonl,
+        dialect: JsonDialect::Jsonl,
         halts: true,
         inlined: true,
     }
@@ -2307,8 +2320,8 @@ fn never(_: &[u8], _: usize) -> bool {
     false
 }
 
-impl std::fmt::Debug for dyn Halt + '_ {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Debug for dyn Halt + '_ {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("Halt")
     }
 }
@@ -2375,7 +2388,7 @@ pub(crate) fn halt_before(
     };
     let passed = match halted {
         Some(p) => p,
-        None if to < lim => to + crate::utf8::char_len(s[to]),
+        None if to < lim => to + utf8::char_len(s[to]),
         None => lim,
     };
     (halted, passed - from)

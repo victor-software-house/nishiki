@@ -3,6 +3,8 @@
 //! the grammar's order.
 //! It also finds the candidate positions the search visits.
 
+use std::str;
+
 use memchr::{memchr, memchr2, memchr3};
 
 use super::engine::{Document, Hit, Lexer, Pattern};
@@ -12,8 +14,8 @@ use super::state::{
 #[cfg(feature = "lang-vue")]
 use super::vue;
 use super::words;
-use crate::classes::{is_space, is_word};
-use crate::{bytes, case_fold, html_words};
+use crate::classes::{is_ascii_space, is_space, is_word};
+use crate::{bytes, case_fold, html_words, utf8};
 
 /// How a tag's category is told apart from the list that names it.
 #[derive(Clone, Copy)]
@@ -54,7 +56,7 @@ fn lowered<'b>(word: &[u8], buffer: &'b mut [u8; MAX_NAME]) -> Option<&'b str> {
     let slot = buffer.get_mut(..word.len())?;
     slot.copy_from_slice(word);
     slot.make_ascii_lowercase();
-    std::str::from_utf8(slot).ok()
+    str::from_utf8(slot).ok()
 }
 
 /// Which side of an element a tag stands on.
@@ -123,7 +125,7 @@ impl Lexer<'_> {
         }
         let b = self.s[i];
         if b < 0x80 {
-            return usize::from(crate::classes::is_ascii_space(b));
+            return usize::from(is_ascii_space(b));
         }
         match self.text.get(i..self.lim).and_then(|t| t.chars().next()) {
             Some(c) if is_space(c) => c.len_utf8(),
@@ -137,7 +139,7 @@ impl Lexer<'_> {
     /// U+00A0 included.
     pub(super) fn skip_ascii_ws(&self, mut i: usize) -> usize {
         let from = i;
-        while i < self.lim && crate::classes::is_ascii_space(self.s[i]) {
+        while i < self.lim && is_ascii_space(self.s[i]) {
             i += 1;
         }
         self.spend((i - from) / 8 + 1);
@@ -291,7 +293,7 @@ impl Lexer<'_> {
                     TagRule::Unrecognized | TagRule::Derivative
                 ) {
                     while q < self.lim
-                        && crate::classes::is_ascii_space(self.s[q])
+                        && is_ascii_space(self.s[q])
                         && !(self.s[q] == b' ' && self.starts(q + 1, b"/>"))
                     {
                         q += 1;
@@ -675,7 +677,7 @@ impl Lexer<'_> {
                 if p < self.lim && self.ws_len(p) == 0 && b != b'>' {
                     let mut q = p;
                     while q < self.lim && self.ws_len(q) == 0 && self.at(q) != b'>' {
-                        q += crate::utf8::char_len(self.at(q));
+                        q += utf8::char_len(self.at(q));
                     }
                     self.spend((q - p) / 8);
                     return Some(Hit::new(Pattern::DoctypeWord, p, q.min(self.lim)));
@@ -903,9 +905,9 @@ impl Lexer<'_> {
                     if self.ws_len(q) > 0 {
                         break;
                     }
-                    q += crate::utf8::char_len(self.s[q]);
+                    q += utf8::char_len(self.s[q]);
                 }
-                b if crate::classes::is_ascii_space(b) => break,
+                b if is_ascii_space(b) => break,
                 _ => q += 1,
             }
         }
@@ -926,7 +928,7 @@ impl Lexer<'_> {
             if b == b'/' && matches!(self.at(q + 1), b'*' | b'/') {
                 break;
             }
-            q += crate::utf8::char_len(b);
+            q += utf8::char_len(b);
         }
         self.spend((q - p) / 8);
         if q > p {
@@ -1110,7 +1112,7 @@ impl Lexer<'_> {
                 }
                 return Some(TagName::Wide);
             }
-            if crate::classes::is_ascii_space(b) || b == b'/' || b == b'>' {
+            if is_ascii_space(b) || b == b'/' || b == b'>' {
                 break;
             }
             q += 1;
@@ -1156,7 +1158,7 @@ impl Lexer<'_> {
                 q += width;
                 continue;
             }
-            if crate::classes::is_ascii_space(b) || b == b'/' || b == b'>' {
+            if is_ascii_space(b) || b == b'/' || b == b'>' {
                 break;
             }
             q += 1;
@@ -1169,7 +1171,7 @@ impl Lexer<'_> {
             return None;
         }
         let len = case_fold::lower_into(self.s.get(start..q)?, buffer)?;
-        let name = std::str::from_utf8(buffer.get(..len)?).ok()?;
+        let name = str::from_utf8(buffer.get(..len)?).ok()?;
         Some((start, q, side, name))
     }
 
@@ -1347,7 +1349,7 @@ impl Lexer<'_> {
             && self.s[q] != b'>'
             && !(derivative && self.s[q] == b'<')
         {
-            q += crate::utf8::char_len(self.s[q]);
+            q += utf8::char_len(self.s[q]);
         }
         let mut q = q.min(self.lim);
         self.spend((q - start) / 8);
@@ -1538,7 +1540,7 @@ impl Lexer<'_> {
         let first = self.word_len(start)?;
         let mut q = start + first;
         while q < self.lim && self.ws_len(q) == 0 && self.s[q] != b'>' {
-            q += crate::utf8::char_len(self.s[q]);
+            q += utf8::char_len(self.s[q]);
         }
         let q = q.min(self.lim);
         (follows(q) && (q < self.lim || self.lf)).then(|| self.element_open(p, start, q, class))
@@ -1551,7 +1553,7 @@ impl Lexer<'_> {
     /// at `p`, as the lookahead after the name requires.
     /// Any other name is `[^>\s]+`.
     fn attribute_patterns(&self, p: usize, which: Attributes) -> Option<Hit> {
-        if p >= self.lim || crate::classes::is_ascii_space(self.s[p]) || self.s[p] == b'>' {
+        if p >= self.lim || is_ascii_space(self.s[p]) || self.s[p] == b'>' {
             return None;
         }
         let mut run = p;
@@ -1613,7 +1615,7 @@ impl Lexer<'_> {
         }
         let mut q = p;
         while q < self.lim && self.ws_len(q) == 0 && self.s[q] != b'>' {
-            q += crate::utf8::char_len(self.s[q]);
+            q += utf8::char_len(self.s[q]);
         }
         self.spend((q - p) / 8);
         Some(Hit::new(Pattern::AttributeIllegal, p, q.min(self.lim)))

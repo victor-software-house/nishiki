@@ -7,8 +7,8 @@
 //! colour changes.
 
 use std::fmt::Write as _;
-use std::fs;
 use std::path::{Path, PathBuf};
+use std::{env, fs, thread};
 
 use nishiki::{Highlighter, Language, State};
 
@@ -285,7 +285,7 @@ fn colour_failures(language: Language) -> Vec<String> {
 
 /// Runs `failures` for every language at once and fails with every report.
 pub(crate) fn every_language(failures: fn(Language) -> Vec<String>) {
-    let reports: Vec<String> = std::thread::scope(|scope| {
+    let reports: Vec<String> = thread::scope(|scope| {
         let runs: Vec<_> = Language::ALL
             .iter()
             .map(|&language| scope.spawn(move || failures(language)))
@@ -348,7 +348,7 @@ fn every_language_colours_match_shiki() {
 #[test]
 #[ignore = "a tool: it needs a corpus from oracle/fuzz.ts in ORACLE_CORPUS"]
 fn the_corpus_matches_shiki() {
-    let dir = std::env::var("ORACLE_CORPUS").expect("ORACLE_CORPUS names a directory");
+    let dir = env::var("ORACLE_CORPUS").expect("ORACLE_CORPUS names a directory");
     let mut paths: Vec<PathBuf> = fs::read_dir(&dir)
         .expect("a readable corpus directory")
         .map(|entry| entry.expect("a readable directory entry").path())

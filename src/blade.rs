@@ -27,18 +27,18 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halts, Line, Stopped};
 use crate::limits::Finished;
-use crate::rules;
+use crate::{html, rules, scratch};
 
 /// The buffers of Blade's PHP in the highlighter's scratch.
 /// The first line of PHP allocates them.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.blade.get_or_insert_with(Box::default)
 }
 
 /// The state at the start of a Blade document whose scopes sit on the stack
 /// `base`.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::html::start_blade(arena, base)
+    html::start_blade(arena, base)
 }
 
 /// The state at the start of Blade when another language embeds it.
@@ -46,13 +46,13 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// Only Blade's own heredocs, `<<<BLADE`, embed it: Shiki's Markdown has no
 /// Blade fence, and no other grammar includes Blade.
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::html::start_blade_heredoc(arena, base)
+    html::start_blade_heredoc(arena, base)
 }
 
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::html::lex_blade(cx, line, state)
+    html::lex_blade(cx, line, state)
 }
 
 /// The state at the start of a Blade rule's PHP, whose text sits on

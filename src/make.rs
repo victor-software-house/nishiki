@@ -28,23 +28,24 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Line};
 use crate::limits::Finished;
+use crate::rules as rule_engine;
 
 /// The state at the start of a Makefile whose scopes sit on the stack
 /// `base`.
 pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start::<Make>(arena, base)
+    rule_engine::start::<Make>(arena, base)
 }
 
 /// The state at the start of the Makefile lines of a fenced code block.
 #[cfg(feature = "_start-embedded")]
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
-    crate::rules::start_embedded::<Make>(arena, base)
+    rule_engine::start_embedded::<Make>(arena, base)
 }
 
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    crate::rules::lex::<Make>(cx, line, state, |scratch| &mut scratch.make)
+    rule_engine::lex::<Make>(cx, line, state, |scratch| &mut scratch.make)
 }
 
 #[cfg(test)]

@@ -1,5 +1,6 @@
 use indoc::indoc;
 
+use crate::test_support::embedded::{self, Embedded};
 use crate::test_support::rows::Row;
 use crate::{Highlighter, Language, Limit, Limits, State, test_support};
 
@@ -494,7 +495,7 @@ fn unicode_spaces_separate_as_blanks_where_the_grammar_reads_them() {
 }
 
 /// YAML as another language embeds it.
-const EMBEDDED: crate::test_support::embedded::Embedded = crate::test_support::embedded::Embedded {
+const EMBEDDED: Embedded = Embedded {
     start: super::start_embedded,
     lex: super::lex,
     lex_until: super::lex_until,
@@ -509,9 +510,7 @@ const RUBY_HEREDOC: [&str; 3] = ["source.ruby", "meta.embedded.block.yaml", "sou
 fn ruby_halts(lines: &[&str]) -> Vec<Option<usize>> {
     lines
         .iter()
-        .flat_map(|line| {
-            crate::test_support::embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, &[line])
-        })
+        .flat_map(|line| embedded::ruby_heredoc_halts(EMBEDDED, &RUBY_HEREDOC, &[line]))
         .collect()
 }
 

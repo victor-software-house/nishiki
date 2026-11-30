@@ -35,11 +35,11 @@ pub(crate) use scope::NAMES;
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
-use crate::rules;
+use crate::{rules, scratch};
 
 /// CoffeeScript's buffers in the highlighter's scratch.
 /// The first CoffeeScript line allocates them.
-fn buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch {
+fn buffers(scratch: &mut scratch::Scratch) -> &mut Scratch {
     scratch.coffee.get_or_insert_with(Box::default)
 }
 
@@ -92,7 +92,7 @@ pub(crate) fn lex_until_svelte(
 
 /// The buffers of the CoffeeScript that Svelte embeds.
 #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-fn svelte_buffers(scratch: &mut crate::scratch::Scratch) -> &mut Scratch<SVELTE> {
+fn svelte_buffers(scratch: &mut scratch::Scratch) -> &mut Scratch<SVELTE> {
     scratch.coffee_svelte.get_or_insert_with(Box::default)
 }
 
@@ -140,10 +140,10 @@ impl rules::Embeds for Coffee<SVELTE> {
         line: Line<'_>,
         base: u32,
     ) -> Option<Finished> {
+        use crate::typescript::{self, Dialect};
         let state = language.start_embedded(cx.arena, base);
-        let dialect = crate::typescript::Dialect::JavaScript;
-        let (finished, _) =
-            crate::typescript::lex_until_svelte(cx, dialect, line, state, &no_end, None);
+        let dialect = Dialect::JavaScript;
+        let (finished, _) = typescript::lex_until_svelte(cx, dialect, line, state, &no_end, None);
         Some(finished)
     }
 }

@@ -370,26 +370,24 @@ impl Scope {
 #[cfg(all(test, feature = "all"))]
 mod tests {
     use super::*;
+    use crate::{css, markdown, rust, typescript};
 
     #[test]
     fn names_resolve_through_their_table() {
-        assert_eq!(Scope::new(RUST, 0).name(), crate::rust::NAMES[0]);
-        assert_eq!(Scope::new(MARKDOWN, 0).name(), crate::markdown::NAMES[0]);
-        assert_eq!(
-            Scope::new(TYPESCRIPT, 0).name(),
-            crate::typescript::NAMES[0]
-        );
-        assert_eq!(Scope::new(CSS, 0).name(), crate::css::NAMES[0]);
+        assert_eq!(Scope::new(RUST, 0).name(), rust::NAMES[0]);
+        assert_eq!(Scope::new(MARKDOWN, 0).name(), markdown::NAMES[0]);
+        assert_eq!(Scope::new(TYPESCRIPT, 0).name(), typescript::NAMES[0]);
+        assert_eq!(Scope::new(CSS, 0).name(), css::NAMES[0]);
         assert_eq!(Scope::NONE.name(), "");
     }
 
     #[test]
     fn the_last_name_of_a_table_resolves_and_the_next_index_does_not() {
-        let last = crate::typescript::NAMES.len() - 1;
+        let last = typescript::NAMES.len() - 1;
         let last = u16::try_from(last).unwrap_or(u16::MAX);
         assert_eq!(
             Scope::new(TYPESCRIPT, last).name(),
-            crate::typescript::NAMES[usize::from(last)]
+            typescript::NAMES[usize::from(last)]
         );
         assert_eq!(Scope::new(TYPESCRIPT, last + 1).name(), "");
     }

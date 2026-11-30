@@ -9,6 +9,8 @@
 
 mod table;
 
+use std::cmp::Ordering;
+
 #[cfg(feature = "_class-widths")]
 use crate::utf8::char_start;
 #[cfg(any(
@@ -27,11 +29,11 @@ fn contains(table: &[(u32, u32)], c: char) -> bool {
     table
         .binary_search_by(|&(lo, hi)| {
             if hi < c {
-                std::cmp::Ordering::Less
+                Ordering::Less
             } else if lo > c {
-                std::cmp::Ordering::Greater
+                Ordering::Greater
             } else {
-                std::cmp::Ordering::Equal
+                Ordering::Equal
             }
         })
         .is_ok()

@@ -6,6 +6,7 @@
 //! counted.
 
 use std::collections::HashMap;
+use std::{array, mem, slice};
 
 use super::analysis::{first_bytes, second_bytes};
 use super::ast::{Anchor, Case, Class, Greediness, Member, Node};
@@ -115,7 +116,7 @@ impl Lead {
 
     /// The bytes either branch can start with.
     fn union(&self, other: &Lead) -> Lead {
-        let or = |a: &[u64; 4], b: &[u64; 4]| std::array::from_fn(|i| a[i] | b[i]);
+        let or = |a: &[u64; 4], b: &[u64; 4]| array::from_fn(|i| a[i] | b[i]);
         Lead {
             first: or(&self.first, &other.first),
             empty: self.empty || other.empty,
@@ -385,7 +386,7 @@ impl Compiler<'_> {
     fn node(&mut self, node: &Node) -> Result<(), Error> {
         match node {
             Node::Empty => Ok(()),
-            Node::Char(..) => self.seq(std::slice::from_ref(node)),
+            Node::Char(..) => self.seq(slice::from_ref(node)),
             Node::Any { newline } => self.push(Instruction::Any(*newline)).map(drop),
             Node::Class(class) => {
                 let id = self.class_table((**class).clone());
@@ -472,7 +473,7 @@ impl Compiler<'_> {
 
     fn flush(&mut self, literal: &mut Vec<u8>) -> Result<(), Error> {
         if !literal.is_empty() {
-            self.push(Instruction::Lit(std::mem::take(literal).into_boxed_slice()))?;
+            self.push(Instruction::Lit(mem::take(literal).into_boxed_slice()))?;
         }
         Ok(())
     }

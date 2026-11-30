@@ -3,7 +3,7 @@
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Dart lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Dart>;
@@ -25,7 +25,7 @@ impl Grammar for Dart {
 
     const NAME: &'static str = "Dart";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 3;
 
     fn scope(scope: S) -> ScopeName {

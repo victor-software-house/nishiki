@@ -6,7 +6,12 @@
 //! - [`differential`]: the test that compares each generated matcher with the
 //!   regex engine.
 
+#[cfg(feature = "_textmate")]
+use std::fmt;
+
 use crate::rules::{Act, CarriedState, Grammar, ScopeName};
+#[cfg(feature = "_textmate")]
+use crate::textmate::regex::Regex;
 
 /// One pattern's expression and the groups its generated matcher records.
 #[derive(Debug)]
@@ -119,8 +124,11 @@ pub(crate) fn read_groups<G: Grammar>(pattern: G::Pattern) -> Vec<usize> {
 /// - fixture lines with ranges deleted, repeated or reversed.
 #[cfg(feature = "_textmate")]
 fn lines(language: &str) -> Vec<(String, bool)> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut files = std::fs::read_dir(root.join("tests/oracle").join(language))
+    use std::fs;
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = fs::read_dir(root.join("tests/oracle").join(language))
         .expect("the language's oracle fixtures")
         .filter_map(|entry| Some(entry.ok()?.path()))
         .filter(|path| path.extension().is_some_and(|extension| extension == "txt"))
@@ -128,7 +136,7 @@ fn lines(language: &str) -> Vec<(String, bool)> {
     files.sort();
     let mut lines = Vec::new();
     for file in &files {
-        let text = std::fs::read_to_string(file).expect("a fixture");
+        let text = fs::read_to_string(file).expect("a fixture");
         let mut pieces = text.split('\n').collect::<Vec<_>>();
         let last = pieces.pop().unwrap_or_default();
         lines.extend(pieces.into_iter().map(|line| (line.to_owned(), true)));
@@ -183,15 +191,15 @@ fn lines(language: &str) -> Vec<(String, bool)> {
 /// One expression compiled by the regex engine for both kinds of line.
 #[cfg(feature = "_textmate")]
 struct Engine {
-    lean: crate::textmate::regex::Regex,
-    full: crate::textmate::regex::Regex,
+    lean: Regex,
+    full: Regex,
 }
 
 #[cfg(feature = "_textmate")]
 impl Engine {
     /// `regex` of the pattern `pattern`, compiled for both kinds of line.
-    fn new(pattern: &dyn std::fmt::Debug, regex: &str) -> Engine {
-        use crate::textmate::regex::{Programs, Regex};
+    fn new(pattern: &dyn fmt::Debug, regex: &str) -> Engine {
+        use crate::textmate::regex::Programs;
 
         let compile = |programs| {
             Regex::for_grammar(regex, programs).unwrap_or_else(|error| {

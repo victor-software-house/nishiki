@@ -7,7 +7,7 @@ use super::grammar::{Pattern, Rule};
 use super::matchers::{Class, Escape};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Less lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Less>;
@@ -73,7 +73,7 @@ impl Grammar for Less {
 
     const NAME: &'static str = "Less";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::SourceCss.scope();
+    const SOURCE: Scope = S::SourceCss.scope();
     const GROUPS: usize = 5;
     const CAPTURED_EOL: bool = true;
 

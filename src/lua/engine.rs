@@ -8,7 +8,7 @@ pub(crate) use crate::rules::embedded;
 use crate::rules::{
     self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan,
 };
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Lua lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Lua>;
@@ -43,7 +43,7 @@ impl Grammar for Lua {
 
     const NAME: &'static str = "Lua";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 4;
     const CAPTURED_EOL: bool = true;
     const MARKS_FIRST_LINE: bool = true;

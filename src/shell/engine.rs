@@ -14,13 +14,17 @@
 //! A rule that opens or closes without advancing stops the line.
 
 use std::cell::Cell;
+use std::{mem, ptr, str};
 
+use super::matchers;
 use super::rules::{Act, Pattern, rule_definition};
 use super::scope::S;
 use super::state::Rule;
-use crate::arena::{Arena, ROOT};
+use crate::arena::{self, Arena, ROOT};
 use crate::language::{Halt, Halts, Parts};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
+#[cfg(test)]
+use crate::resume_check;
 use crate::scope::{PATH_SLOTS, Scopes, path_slot};
 use crate::utf8::char_len;
 use crate::{Stack, Token};
@@ -223,7 +227,7 @@ const MIX_CODE: usize = 31;
 pub(crate) struct Scratch {
     frames: Vec<Frame>,
     spans: Vec<Span>,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, arena::Frame)>,
     ends: Vec<usize>,
     name: String,
     /// The state the last line ended in, when `frames` still contains its open
@@ -284,7 +288,7 @@ pub(crate) struct Lexer<'a> {
     pub(crate) chosen: Rule,
     /// The string number of the delimiter a here-document begin matched.
     carried: u32,
-    chain: Vec<(u32, crate::arena::Frame)>,
+    chain: Vec<(u32, arena::Frame)>,
     /// Where each option of an `alias` statement, or each unit of a `select`
     /// word, ends, for backtracking.
     pub(crate) ends: Vec<usize>,
@@ -343,14 +347,14 @@ impl<'a> Lexer<'a> {
         let (s, start) = (text.bytes, text.start);
         let anchor = text.anchored.then_some(start);
         let steps = Steps::new(limits, s.len());
-        let mut frames = std::mem::take(&mut scratch.frames);
+        let mut frames = mem::take(&mut scratch.frames);
         let resume = scratch.resume == Some(state);
         if !resume {
             frames.clear();
         }
-        let mut spans = std::mem::take(&mut scratch.spans);
+        let mut spans = mem::take(&mut scratch.spans);
         spans.clear();
-        let mut chain = std::mem::take(&mut scratch.chain);
+        let mut chain = mem::take(&mut scratch.chain);
         if scratch.paths.is_empty() {
             scratch.paths.resize(PATH_SLOTS, None);
         }
@@ -373,10 +377,10 @@ impl<'a> Lexer<'a> {
             chosen: Rule::Root,
             carried: 0,
             chain: Vec::new(),
-            ends: std::mem::take(&mut scratch.ends),
-            name: std::mem::take(&mut scratch.name),
-            paths: std::mem::take(&mut scratch.paths),
-            pushes: std::mem::take(&mut scratch.pushes),
+            ends: mem::take(&mut scratch.ends),
+            name: mem::take(&mut scratch.name),
+            paths: mem::take(&mut scratch.paths),
+            pushes: mem::take(&mut scratch.pushes),
             flags: Flags::default(),
             low: usize::MAX,
             finds: Finds::new(),
@@ -474,7 +478,7 @@ impl<'a> Lexer<'a> {
         let state = self.top().state;
         let exact = !self.flags.shared;
         #[cfg(test)]
-        let exact = exact && !crate::resume_check::rebuilds();
+        let exact = exact && !resume_check::rebuilds();
         scratch.resume = exact.then_some(state);
         if exact {
             if self.flags.kept
@@ -558,7 +562,7 @@ impl<'a> Lexer<'a> {
     #[inline]
     pub(crate) fn blanks(&self, i: usize) -> usize {
         if i < self.lim && matches!(self.s[i], b' ' | b'\t') {
-            self.skip(i, crate::shell::matchers::is_blank)
+            self.skip(i, matchers::is_blank)
         } else {
             i
         }
@@ -698,7 +702,7 @@ impl<'a> Lexer<'a> {
         let slot = path_slot(base, scopes.key);
         if let Some(entry) = self.paths[slot]
             && entry.base == base
-            && std::ptr::eq(entry.key, &raw const scopes.key)
+            && ptr::eq(entry.key, &raw const scopes.key)
         {
             return entry.node;
         }
@@ -739,7 +743,7 @@ impl<'a> Lexer<'a> {
     /// The stack `base` with the scopes the name in `self.name` spells out
     /// on top, a scope per word.
     fn spelled_path(&mut self, base: u32) -> u32 {
-        let name = std::mem::take(&mut self.name);
+        let name = mem::take(&mut self.name);
         let mut stack = base;
         for part in name.split(' ') {
             let child = self
@@ -1210,7 +1214,7 @@ impl<'a> Lexer<'a> {
     /// It is `None` when the node limit keeps it from being interned.
     pub(crate) fn set_delimiter(&mut self, start: usize, end: usize) -> Option<()> {
         let s = self.s;
-        let text = std::str::from_utf8(&s[start..end]).ok()?;
+        let text = str::from_utf8(&s[start..end]).ok()?;
         if let Some(id) = self.arena.intern(text) {
             self.carried = id;
             Some(())

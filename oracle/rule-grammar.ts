@@ -1089,13 +1089,17 @@ impl Rule {
         reason = "a fieldless \`repr(${repr})\` enum has no \`From\` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::${tag} | self as u16
+        use crate::tag;
+
+        tag::${tag} | self as u16
     }
 
     /// The rule a frame's code names; [\`Rule::Root\`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & ${hex(0xffff & ~low)} != crate::tag::${tag} {
+        use crate::tag;
+
+        if code & ${hex(0xffff & ~low)} != tag::${tag} {
             return Rule::Root;
         }
         Rule::ALL
@@ -1114,8 +1118,10 @@ impl rules::Tabled for ${engine} {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<${engine}>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<${engine}>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless \`repr(${repr})\` enum has no \`From\` impl"
@@ -1136,8 +1142,10 @@ const baseTables = (engine: string, repr: string) => `
     }
 
     fn base_tables(rule: Rule) -> Option<&'static rules::Tables<Self>> {
-        static TABLES: [std::sync::OnceLock<Option<rules::Tables<${engine}>>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<Option<rules::Tables<${engine}>>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless \`repr(${repr})\` enum has no \`From\` impl"
@@ -1156,7 +1164,7 @@ export function groupsCheck(engine: string, groups: number[]): string {
   const needed = Math.max(0, ...groups) + 1;
   return `
 const _: () = assert!(
-    ${needed} <= <super::engine::${engine} as crate::rules::Grammar>::GROUPS,
+    ${needed} <= <${engine} as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );
 `;

@@ -13,8 +13,8 @@ use blocks::{Follow, Heredoc};
 use super::engine::{Lexer, NameAnswer};
 use super::rules::Pattern;
 use super::scope::S;
-use crate::classes;
 use crate::scope::{Scopes, scopes};
+use crate::{classes, utf8};
 
 pub(super) fn is_blank(b: u8) -> bool {
     matches!(b, b' ' | b'\t')
@@ -303,7 +303,7 @@ impl Lexer<'_> {
         if i == self.lim {
             return Some('\n');
         }
-        crate::utf8::char_at(self.s.get(..self.lim)?, i).map(|(c, _)| c)
+        utf8::char_at(self.s.get(..self.lim)?, i).map(|(c, _)| c)
     }
 
     /// The character that ends at `p`.

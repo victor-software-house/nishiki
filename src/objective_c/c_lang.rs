@@ -6,6 +6,7 @@ use std::cmp::Ordering;
 
 use super::engine::ObjcMemory;
 use super::words;
+use crate::classes;
 use crate::rules::{Chars, Grammar, Lexer};
 
 /// The words before `(` that the Objective-C call pattern `CFunctionsAt1`
@@ -498,7 +499,7 @@ where
         while start > 0 {
             let before = self.char_start_before(start);
             match self.char_at(before) {
-                Some((c, _)) if crate::classes::is_space(c) => start = before,
+                Some((c, _)) if classes::is_space(c) => start = before,
                 _ => break,
             }
         }

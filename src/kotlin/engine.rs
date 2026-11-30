@@ -5,7 +5,7 @@ use std::cell::{Cell, OnceCell};
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Kotlin lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Kotlin>;
@@ -44,7 +44,7 @@ impl Grammar for Kotlin {
 
     const NAME: &'static str = "Kotlin";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 6;
     const CAPTURED_EOL: bool = true;
 

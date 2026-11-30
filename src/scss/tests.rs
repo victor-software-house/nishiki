@@ -1,5 +1,5 @@
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Language, test_support};
+use crate::{Language, css, test_support};
 
 fn lex(line: &str) -> LeafRow {
     merge_by_leaf(test_support::rows::lex(Language::Scss, line)).remove(0)
@@ -131,7 +131,7 @@ fn a_unit_spelled_with_a_fold_is_named_from_its_text_lowered() {
 /// Every CSS unit is named in SCSS through SCSS's own unit scopes.
 #[test]
 fn every_css_unit_is_named() {
-    for unit in crate::css::UNITS {
+    for unit in css::UNITS {
         let line = format!("$a: 1{unit};");
         assert_eq!(
             leaf_in(&lex(&line), unit),

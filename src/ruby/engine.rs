@@ -8,7 +8,7 @@ pub(crate) use crate::rules::embedded;
 use crate::rules::{
     self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan,
 };
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Ruby lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Ruby>;
@@ -47,7 +47,7 @@ impl Grammar for Ruby {
 
     const NAME: &'static str = "Ruby";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 16;
     const CAPTURED_EOL: bool = true;
 

@@ -4,9 +4,10 @@
 
 use super::scope::S;
 use crate::scope::Scopes;
+use crate::tag;
 
 /// The high byte that marks a frame as one of C's.
-const TAG: u16 = crate::tag::C;
+const TAG: u16 = tag::C;
 
 macro_rules! rules {
     (@scopes []) => {

@@ -4,6 +4,7 @@
 //! ([`super::ast::Node`]).
 
 use std::collections::HashMap;
+use std::{error, fmt, mem, result};
 
 use super::ast::{
     Anchor, Case, Class, Greediness, Member, Node, Polarity, Property, builtin, insensitive_run,
@@ -21,15 +22,15 @@ pub struct Error(
     pub(crate) String,
 );
 
-impl std::fmt::Display for Error {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
     }
 }
 
-impl std::error::Error for Error {}
+impl error::Error for Error {}
 
-type Result<T> = std::result::Result<T, Error>;
+type Result<T> = result::Result<T, Error>;
 
 fn err<T>(message: impl Into<String>) -> Result<T> {
     Err(Error(message.into()))
@@ -79,7 +80,7 @@ pub enum Dialect {
     not(all(nishiki_unstable, feature = "_rule-engine")),
     expect(unreachable_pub, reason = "public only through nishiki::unstable")
 )]
-pub fn parse(pattern: &str, dialect: Dialect) -> std::result::Result<ParsedPattern, Error> {
+pub fn parse(pattern: &str, dialect: Dialect) -> result::Result<ParsedPattern, Error> {
     let mut parser = Parser {
         dialect,
         chars: pattern.chars().collect(),
@@ -201,8 +202,8 @@ impl Parser {
                 }
             }
             let Some(atom) = self.atom()? else {
-                if std::mem::take(&mut self.isolated) {
-                    items.extend(insensitive_run(&std::mem::take(&mut run), self.lookbehind));
+                if mem::take(&mut self.isolated) {
+                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
                     items.push(self.alternation()?);
                     break;
                 }
@@ -211,7 +212,7 @@ impl Parser {
             match atom {
                 Atom::Folded(c) if !self.quantifier_follows() => run.push(c),
                 Atom::Folded(c) => {
-                    items.extend(insensitive_run(&std::mem::take(&mut run), self.lookbehind));
+                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
                     let single = insensitive_run(&[c], self.lookbehind);
                     let node = match <[Node; 1]>::try_from(single) {
                         Ok([node]) => node,
@@ -220,7 +221,7 @@ impl Parser {
                     items.push(self.quantified(node)?);
                 }
                 Atom::Node(node) => {
-                    items.extend(insensitive_run(&std::mem::take(&mut run), self.lookbehind));
+                    items.extend(insensitive_run(&mem::take(&mut run), self.lookbehind));
                     items.push(self.quantified(node)?);
                 }
             }
@@ -456,7 +457,7 @@ impl Parser {
                 Some('<') if matches!(self.chars.get(self.at + 1), Some('=' | '!')) => {
                     let negative = self.chars[self.at + 1] == '!';
                     self.at += 2;
-                    let outer_lookbehind = std::mem::replace(&mut self.lookbehind, true);
+                    let outer_lookbehind = mem::replace(&mut self.lookbehind, true);
                     let inner = self.alternation();
                     self.lookbehind = outer_lookbehind;
                     let inner = inner?;

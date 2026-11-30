@@ -3,7 +3,7 @@
 use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Haskell lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Haskell>;
@@ -25,7 +25,7 @@ impl Grammar for Haskell {
 
     const NAME: &'static str = "Haskell";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 16;
     const CAPTURED_EOL: bool = true;
 

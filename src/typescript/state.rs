@@ -3,9 +3,10 @@
 //! Each is a frame of the highlighter's interned state.
 
 use super::scope::S;
+use crate::tag;
 
 /// The high byte that marks a frame as one of TypeScript's.
-const TAG: u16 = crate::tag::TYPESCRIPT;
+const TAG: u16 = tag::TYPESCRIPT;
 
 macro_rules! rules {
     ($($id:ident [$($name:expr),*] [$($content:expr),*];)*) => {

@@ -25,6 +25,7 @@ mod json;
 pub(crate) mod link;
 
 use std::borrow::Cow;
+use std::{error, fmt};
 
 use json::Json;
 
@@ -133,8 +134,8 @@ pub(crate) enum CompileError {
     NoScope,
 }
 
-impl std::fmt::Display for CompileError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl fmt::Display for CompileError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             CompileError::Json(error) => write!(f, "the grammar is not JSON: {error}"),
             CompileError::NoScope => f.write_str("the grammar has no string scopeName"),
@@ -142,8 +143,8 @@ impl std::fmt::Display for CompileError {
     }
 }
 
-impl std::error::Error for CompileError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+impl error::Error for CompileError {
+    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
             CompileError::Json(error) => Some(error),
             CompileError::NoScope => None,

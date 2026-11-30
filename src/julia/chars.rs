@@ -2,6 +2,8 @@
 //! line.
 //! The tables in `classes` are measured on Shiki.
 
+use std::cmp::Ordering;
+
 use super::classes;
 use crate::classes::{is_space, is_word};
 use crate::utf8::{char_at, char_start};
@@ -16,11 +18,11 @@ fn contains(ascii: u128, table: &[(u32, u32)], c: char) -> bool {
     table
         .binary_search_by(|&(lo, hi)| {
             if hi < c {
-                std::cmp::Ordering::Less
+                Ordering::Less
             } else if lo > c {
-                std::cmp::Ordering::Greater
+                Ordering::Greater
             } else {
-                std::cmp::Ordering::Equal
+                Ordering::Equal
             }
         })
         .is_ok()

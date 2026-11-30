@@ -1,11 +1,15 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use std::{env, fs, iter};
 
+use regex_automata::meta;
 use regex_syntax::hir::Hir;
 
 use super::ast::orbit;
 use super::folds::{MULTI, UNFOLD};
 use super::parse::{self, Dialect};
 use super::{Context, Programs, Regex, Scratch, Sketch};
+use crate::textmate::tests::lines_beyond_ascii;
 
 /// The whole match and the groups of the first match in `text`, from `from`,
 /// with `\G` at `search` and `\A` at the start.
@@ -247,10 +251,10 @@ fn oniguruma_escapes_for_line_breaks_and_any_character() {
 #[test]
 #[ignore = "a survey over a scratch file"]
 fn survey_every_bundled_pattern() {
-    let Some(path) = std::env::var_os("NISHIKI_PATTERNS") else {
+    let Some(path) = env::var_os("NISHIKI_PATTERNS") else {
         return;
     };
-    let text = std::fs::read_to_string(path).unwrap();
+    let text = fs::read_to_string(path).unwrap();
     let mut refused: Vec<String> = Vec::new();
     let mut total = 0;
     for line in text.lines() {
@@ -278,12 +282,11 @@ fn survey_every_bundled_pattern() {
 #[test]
 #[ignore = "a survey over a scratch file"]
 fn survey_refusals_by_language() {
-    let Some(path) = std::env::var_os("NISHIKI_BYLANG") else {
+    let Some(path) = env::var_os("NISHIKI_BYLANG") else {
         return;
     };
-    let text = std::fs::read_to_string(path).unwrap();
-    let mut by: std::collections::BTreeMap<String, (usize, usize)> =
-        std::collections::BTreeMap::new();
+    let text = fs::read_to_string(path).unwrap();
+    let mut by: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     for line in text.lines() {
         let (id, hex) = line.split_once('\t').unwrap();
         let bytes: Vec<u8> = (0..hex.len() / 2)
@@ -322,10 +325,10 @@ fn debug_ruby_lookahead() {
 #[test]
 #[ignore = "a survey over a scratch directory"]
 fn differential_against_oniguruma() {
-    let Some(dir) = std::env::var_os("NISHIKI_DIFF") else {
+    let Some(dir) = env::var_os("NISHIKI_DIFF") else {
         return;
     };
-    let differ = differential(std::path::Path::new(&dir));
+    let differ = differential(Path::new(&dir));
     for case in differ.iter().take(50) {
         eprintln!("{}", case.chars().take(400).collect::<String>());
     }
@@ -343,7 +346,7 @@ fn differential_against_oniguruma() {
 /// One of them is the lean program the engine runs on that line.
 #[test]
 fn case_insensitive_matching_answers_as_oniguruma() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/case-folds");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/case-folds");
     let differ = differential(&dir);
     assert!(
         differ.is_empty(),
@@ -359,7 +362,7 @@ fn case_insensitive_matching_answers_as_oniguruma() {
 /// They are in tests/engine/absent, written by `oracle/absent-probe.ts`.
 #[test]
 fn absent_operator_answers_as_oniguruma() {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/absent");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/engine/absent");
     let differ = differential(&dir);
     assert!(
         differ.is_empty(),
@@ -446,8 +449,8 @@ fn every_fold_string_passes_the_guards() {
 /// A case also differs when the scanner's automaton finds nothing where
 /// Oniguruma matches.
 /// The scanner skips such text.
-fn differential(dir: &std::path::Path) -> Vec<String> {
-    let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
+fn differential(dir: &Path) -> Vec<String> {
+    let read = |name: &str| fs::read_to_string(dir.join(name)).unwrap();
     let unhex = |hex: &str| -> String {
         let bytes: Vec<u8> = (0..hex.len() / 2)
             .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap())
@@ -484,7 +487,7 @@ fn differential(dir: &std::path::Path) -> Vec<String> {
             };
             if want != "-"
                 && let Some(relaxed) = relaxed
-                && !regex_automata::meta::Regex::builder()
+                && !meta::Regex::builder()
                     .build_from_hir(relaxed)
                     .is_ok_and(|automaton| automaton.is_match(&text.as_bytes()[from..]))
             {
@@ -568,7 +571,7 @@ fn a_failed_attempt_leaves_no_group_behind() {
 fn wide_characters() -> BTreeSet<char> {
     let mut wide = BTreeSet::new();
     for &(code, fold) in MULTI {
-        for c in std::iter::once(code)
+        for c in iter::once(code)
             .chain(fold.iter().copied())
             .filter_map(char::from_u32)
         {
@@ -577,7 +580,7 @@ fn wide_characters() -> BTreeSet<char> {
                     .members()
                     .iter()
                     .copied()
-                    .chain(std::iter::once(c))
+                    .chain(iter::once(c))
                     .filter(|m| !m.is_ascii()),
             );
         }
@@ -590,7 +593,7 @@ fn wide_characters() -> BTreeSet<char> {
 #[test]
 fn every_lead_byte_classifies() {
     let wide = wide_characters();
-    for line in crate::textmate::tests::lines_beyond_ascii() {
+    for line in lines_beyond_ascii() {
         let expected = if line.chars().any(|c| wide.contains(&c)) {
             Programs::Full
         } else {
@@ -673,7 +676,7 @@ fn the_relaxed_form_ends_with_the_first_positive_lookahead() {
     for (pattern, matched, missed) in cases {
         let relaxed =
             relaxed_of(pattern).unwrap_or_else(|| panic!("{pattern} has no relaxed form"));
-        let automaton = regex_automata::meta::Regex::builder()
+        let automaton = meta::Regex::builder()
             .build_from_hir(&relaxed)
             .unwrap_or_else(|e| panic!("{pattern}: {e}"));
         assert!(automaton.is_match(matched), "{pattern} misses {matched}");

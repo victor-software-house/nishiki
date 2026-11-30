@@ -9,6 +9,8 @@
 //! So each rule here tries [`Pattern::SVELTE`] first, then its end pattern,
 //! then its own patterns.
 
+use std::sync::OnceLock;
+
 use super::engine::{Coffee, SVELTE};
 use super::grammar::{Pattern, Rule};
 use crate::rules;
@@ -22,8 +24,8 @@ impl rules::Tabled for Coffee<SVELTE> {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Coffee<SVELTE>>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        static TABLES: [OnceLock<rules::Tables<Coffee<SVELTE>>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         let index = usize::from(rule.code() & 0xff);
         TABLES[index].get_or_init(move || rules::Tables::build(injected(rule)))
     }

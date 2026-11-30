@@ -5,7 +5,7 @@ use super::grammar::{Nested, Pattern, Rule};
 use super::matchers;
 use super::scope::S;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The Swift lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, Swift>;
@@ -41,7 +41,7 @@ impl Grammar for Swift {
     const NAME: &'static str = "Swift";
     const ROOT: Rule = Rule::Root;
     const MARKS_FIRST_LINE: bool = true;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 32;
     const CAPTURED_EOL: bool = true;
 

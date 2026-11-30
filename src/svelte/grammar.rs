@@ -13,8 +13,10 @@
 
 use super::engine::Svelte;
 use super::scope::S;
+use crate::arena::Arena;
 use crate::rules::{self, embedded};
-use crate::scope::scopes;
+use crate::scope::{Scopes, scopes};
+use crate::typescript;
 
 pub(crate) type Act = rules::Act<Svelte>;
 pub(crate) type PatternDefinition = rules::PatternDefinition<Svelte>;
@@ -25,8 +27,7 @@ pub(crate) use crate::rules::Start;
 macro_rules! entry {
     ($start:ident) => {{
         #[cfg(feature = "lang-typescript")]
-        let start: Option<fn(&mut crate::arena::Arena, u32) -> u32> =
-            Some(crate::typescript::$start);
+        let start: Option<fn(&mut Arena, u32) -> u32> = Some(typescript::$start);
         #[cfg(not(feature = "lang-typescript"))]
         let start = None;
         start
@@ -1041,7 +1042,7 @@ impl Rule {
     }
 
     /// The TypeScript entry an embedding rule starts at; none for the root.
-    pub(crate) fn embed_start(self) -> Option<fn(&mut crate::arena::Arena, u32) -> u32> {
+    pub(crate) fn embed_start(self) -> Option<fn(&mut Arena, u32) -> u32> {
         match self {
             Rule::BodyJavaScript
             | Rule::BodyTypeScriptLine
@@ -1269,7 +1270,7 @@ impl Rule {
     }
 
     /// The static name scopes after that name scope.
-    pub(crate) fn name_after(self) -> crate::scope::Scopes<S> {
+    pub(crate) fn name_after(self) -> Scopes<S> {
         match self {
             Rule::BodyJavaScript
             | Rule::BodyTypeScriptLine
@@ -3221,7 +3222,7 @@ impl Pattern {
 }
 
 const _: () = assert!(
-    6 <= <super::engine::Svelte as crate::rules::Grammar>::GROUPS,
+    6 <= <Svelte as rules::Grammar>::GROUPS,
     "a pattern's table names a capture group past the grammar's GROUPS"
 );
 
@@ -3233,13 +3234,17 @@ impl Rule {
         reason = "a fieldless `repr(u8)` enum has no `From` impl for its discriminant"
     )]
     pub(crate) const fn code(self) -> u16 {
-        crate::tag::SVELTE | self as u16
+        use crate::tag;
+
+        tag::SVELTE | self as u16
     }
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
     pub(crate) fn from_code(code: u16) -> Rule {
-        if code & 0xff00 != crate::tag::SVELTE {
+        use crate::tag;
+
+        if code & 0xff00 != tag::SVELTE {
             return Rule::Root;
         }
         Rule::ALL
@@ -3258,8 +3263,10 @@ impl rules::Tabled for Svelte {
     }
 
     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
-        static TABLES: [std::sync::OnceLock<rules::Tables<Svelte>>; Rule::ALL.len()] =
-            [const { std::sync::OnceLock::new() }; Rule::ALL.len()];
+        use std::sync::OnceLock;
+
+        static TABLES: [OnceLock<rules::Tables<Svelte>>; Rule::ALL.len()] =
+            [const { OnceLock::new() }; Rule::ALL.len()];
         #[expect(
             clippy::as_conversions,
             reason = "a fieldless `repr(u8)` enum has no `From` impl"

@@ -9,7 +9,7 @@ use super::scope::S;
 use crate::arena::Arena;
 use crate::classes::{word_before, word_width};
 use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
-use crate::scope::Scopes;
+use crate::scope::{Scope, Scopes};
 
 /// The ShaderLab lexer for one line.
 pub(crate) type Lexer<'a> = rules::Lexer<'a, ShaderLab>;
@@ -61,7 +61,7 @@ impl Grammar for ShaderLab {
 
     const NAME: &'static str = "ShaderLab";
     const ROOT: Rule = Rule::Root;
-    const SOURCE: crate::scope::Scope = S::Source.scope();
+    const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 2;
     /// A Unity word that matches inside a block gives the line back to the
     /// block mid-line, which hands it to HLSL again.
