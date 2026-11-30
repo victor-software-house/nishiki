@@ -9,13 +9,10 @@
 /// of a loop grow without bound.
 pub(crate) const MAX_LOOPS: u32 = 64;
 
-/// The deepest the groups that call themselves (`\g<3>`) nest, as in
-/// Oniguruma.
-/// Oniguruma lets a group call itself 19 times inside the group that defines
-/// it.
+/// The deepest that self-calling groups (`\g<3>`) nest, as in Oniguruma.
+/// Oniguruma lets a group call itself 19 times inside its own definition.
 /// 20 levels of `<` or `[` therefore match, and a 21st fails.
-/// It is a fact of the regex engine Shiki runs, which the lexer must follow.
-/// It also bounds the matchers' recursion.
+/// That limit of Shiki's regex engine also bounds the matchers' recursion.
 pub(crate) const MAX_CALL_DEPTH: usize = 20;
 
 /// How many ends of an attribute (`[[…]]`, `__attribute__((…))`,

@@ -2,7 +2,7 @@
 //!
 //! A line that would cost more than the default work ends at the work limit,
 //! with tokens that cover it, rather than running on.
-//! The same holds for the JavaScript between backticks, which the JavaScript
+//! The same applies for the JavaScript between backticks, which the JavaScript
 //! lexer lexes.
 
 use nishiki::{Highlighter, Language, Limit};

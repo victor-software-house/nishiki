@@ -29,17 +29,16 @@ const leftOut = new Set(
 );
 type Rule = { include?: string; patterns?: Rule[]; repository?: Record<string, Rule> };
 /** The oracle's one grammar edit.
- * C++'s raw strings `R"re(`, `R"_r(`, `R"regex(`, `R"glsl(` and `R"GLSL(`
- * have rules whose only pattern includes the regex or GLSL grammar.
- * nishiki does not lex those grammars.
- * vscode-textmate skips a rule whose patterns include only missing grammars.
- * With those grammars left out, it would read these strings as other raw
- * strings.
- * Shiki with its bundled grammars keeps the rules.
- * nishiki lexes them with their rules and plain text inside, as the C++
- * variant's documentation says.
- * So in C++'s `string_context`, an include of a grammar left out becomes no
- * pattern at all. */
+ * C++ raw strings (`R"re(`, `R"_r(`, `R"regex(`, `R"glsl(`, and `R"GLSL(`)
+ * have rules whose sole pattern includes the regex or GLSL grammar, which
+ * nishiki does not lex.
+ * Because vscode-textmate skips rules that only include missing grammars,
+ * omitting them would treat these as ordinary raw strings.
+ *
+ * Full Shiki keeps those rules, and nishiki lexes them with plain text
+ * inside, as the C++ variant docs describe.
+ * In C++'s `string_context`, this drops includes of omitted grammars so each
+ * rule stays active with an empty pattern list. */
 function keepRawStringRules(grammar: Rule & { name: string }): Rule & { name: string } {
   const context = grammar.repository?.string_context;
   if (!(grammar.name === "cpp" || grammar.name === "cpp-macro") || context === undefined)

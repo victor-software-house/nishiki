@@ -9,7 +9,7 @@ use std::{error, fmt};
 pub enum GenerateError {
     /// An include names another grammar.
     Include {
-        /// The id of the rule whose list holds the include.
+        /// The id of the rule whose list contains the include.
         rule: String,
         /// The include, such as `source.css`.
         include: String,
@@ -29,9 +29,9 @@ pub enum GenerateError {
         /// The pattern's expression.
         regex: String,
     },
-    /// A pattern of a split named by its word, as
-    /// [`super::tables::SplitIds::Words`] says, whose alternative starts with
-    /// no letter.
+    /// A pattern of a split named by its word, under
+    /// [`super::tables::SplitIds::Words`], whose alternative starts with no
+    /// letter.
     NoWord {
         /// The id of the split pattern.
         id: String,
@@ -68,7 +68,7 @@ pub enum GenerateError {
         /// The added rule's id, such as `VueStyleAttribute`.
         id: String,
     },
-    /// A begin whose own list holds only missing grammars has end captures
+    /// A begin whose own list contains only missing grammars has end captures
     /// that add rules.
     /// The walk drops only a begin, its end and its rule.
     DroppedBeginCaptures {

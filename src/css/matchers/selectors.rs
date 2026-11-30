@@ -220,9 +220,9 @@ impl<G: CssLike> Lexer<'_, G> {
     /// The bad identifier: `(?<![-@\w])([#.])`, then one of:
     /// - a digit;
     /// - a lone `-`;
-    /// - a run of identifier characters and escapes that holds a bad character.
-    ///   A bad character is one of `]!"%'(*;<?@^|}`, a backtick, `/` not before
-    ///   `*`, or `&` before an identifier character.
+    /// - a run of identifier characters and escapes that contains a bad
+    ///   character. A bad character is one of `]!"%'(*;<?@^|}`, a backtick, `/`
+    ///   not before `*`, or `&` before an identifier character.
     ///
     /// After `#` or `.`, the arms match `-?[0-9]`, then
     /// `(?:identchar|escape)*(?:bad)+`.
@@ -537,7 +537,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// `(?:-(?:ah|apple|...)|(?:mso|prince))-[-a-z]+` at `p`, without regard
-    /// to case in the prefix, and in the tail as `tail` says, and its end.
+    /// to case in the prefix, and in the tail as `tail` shows, and its end.
     pub(in crate::css) fn vendor_prefixed(&self, p: usize, tail: Tail) -> Option<usize> {
         let dash = self.at(p) == b'-';
         let start = if dash { p + 1 } else { p };

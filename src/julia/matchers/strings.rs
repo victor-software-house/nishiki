@@ -84,7 +84,7 @@ impl Lexer<'_> {
         })
     }
 
-    /// The end of up to `most` characters `\d` holds from `p`.
+    /// The end of up to `most` characters `\d` contains from `p`.
     fn digits(&self, mut p: usize, most: usize) -> usize {
         for _ in 0..most {
             match self.char_at(p) {

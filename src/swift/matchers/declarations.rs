@@ -413,7 +413,7 @@ impl Lexer<'_> {
     /// ```
     ///
     /// `\s*` takes every blank.
-    /// `(?!\s)` therefore holds where it stops.
+    /// `(?!\s)` therefore contains where it stops.
     pub(in crate::swift) fn rx_declarations_parameter_list_at_2(
         &mut self,
         p: usize,

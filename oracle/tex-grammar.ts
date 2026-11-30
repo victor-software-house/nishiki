@@ -1,8 +1,11 @@
-// Writes src/tex/scope.rs and src/tex/grammar.rs from the `tex` grammar that Shiki 4.6.0 bundles
-// (microsoft/vscode `extensions/latex`, MIT, from jlelong/vscode-latex-basics).
+// Writes src/tex/scope.rs and src/tex/grammar.rs from the `tex` grammar
+// bundled in Shiki 4.6.0 (microsoft/vscode `extensions/latex`, MIT, from
+// jlelong/vscode-latex-basics).
+//
 // It runs the generator in `oracle/rule-generator.ts`.
-// The matchers that decide whether a pattern matches are written by hand in src/tex.
-// LaTeX's grammar includes this one, and its generator reads TeX's expressions from here.
+// Hand-written matchers in src/tex decide whether each pattern matches.
+// LaTeX's grammar includes this one, and its generator reads TeX's
+// expressions from here.
 //
 // Run with `bun run oracle/tex-grammar.ts` and commit the result.
 // The output is generated; do not edit it.

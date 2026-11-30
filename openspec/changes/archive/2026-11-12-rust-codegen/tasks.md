@@ -8,6 +8,7 @@ Task 1.3's word tables create `codegen/`, ahead of [rule-table-codegen][rule-tab
   → verify: review
   - 2026-11-12: [pull request #35][pr-35] adds `CODING_STANDARDS.md` 3.11, with the steps the seven word scripts took to move.
     Reviewed by the lead, 2026-11-12, [#35][pr-35].
+
 - [x] 1.2 Unicode sets, case folds and classes are written from `oracle/facts/`.
   → verify: `codegen --compare` shows equal tokens for the three files
   - 2026-11-11: `codegen/src/classes.rs` writes `src/classes/table.rs` from `classes.json` and `unicode-sets.json`.
@@ -22,6 +23,7 @@ Task 1.3's word tables create `codegen/`, ahead of [rule-table-codegen][rule-tab
   - 2026-11-11: `codegen/src/unicode.rs` writes `src/textmate/regex/unicode.rs` from `unicode-sets.json`, with the same tables.
     The `lookup` match becomes `NAMES`, a sorted list of each name with its set, which `ast::property_named` searches by hand.
     On a box, each file's tables hold the tokens the Bun scripts wrote.
+
 - [x] 1.3 The word scripts and `fence-stops.ts` move into `codegen/`.
   `numbers.rs` fills each word table into lines of up to 100 columns, with no backslash line continuation.
   → verify: each `words.rs` keeps its entries in order, and the size example's `.text` and `.rodata` keep their hashes.
@@ -36,11 +38,13 @@ Task 1.3's word tables create `codegen/`, ahead of [rule-table-codegen][rule-tab
     The other `words.rs` files come from the `oracle/<language>-grammar.ts` scripts, which the families of [rule-table-codegen][rule-table-codegen] move.
     The verify waits for them: until then `check:literals` and `check:line-width` still leave those scripts alone.
   - 2026-11-12: the checks still open move to [rule-table-codegen][rule-table-codegen] task 2.5, whose slice deletes those scripts (lead, 2026-11-12).
+
 - [x] 1.4 The library `codegen/` builds, `textmate` and `lang-c` with `--cfg nishiki_unstable`, warns of nothing, and so does `lang-vue` with `lang-markdown`.
   Each item those builds left unused takes a cfg gate at its source, named for the features whose modules use it.
   → verify: `check:features` builds both libraries with warnings denied, dead code included.
   - 2026-11-10: the private features `_class-widths`, `_blank-runs-to-last` and `_capture-names` hold the helpers that one set of languages shares.
     On a box, `check:features`, lint, `check:unstable`, `codegen:lint`, `codegen:test` and the tests pass.
+
 - [x] 1.5 An item compiles only under the features of the language, engine, embedding or test code that uses it.
   [Design section 6.3][design-gates] holds the rule.
   Shared helpers stay ungated, and `check:features` keeps `-A dead_code`.
@@ -51,6 +55,7 @@ Task 1.3's word tables create `codegen/`, ahead of [rule-table-codegen][rule-tab
     All 86 built, with 752 dead-code warnings.
     Each names a shared helper of `src/rules/`, `src/classes/`, `src/limits.rs` or `src/test_support/probe.rs`.
     Two or more languages call each one, or another shared helper does.
+
 - [x] 1.6 `check:test-gates` builds each test gate of two or more features, one line per gate.
   Before it, only `--all-features` compiled that test code.
   A narrower gate inside it then went unbuilt.

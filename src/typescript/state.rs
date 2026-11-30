@@ -1,4 +1,4 @@
-//! The contexts of the grammar: each begin/end rule that holds state across
+//! The contexts of the grammar: each begin/end rule that contains state across
 //! tokens, with the scopes it adds.
 //! Each is a frame of the highlighter's interned state.
 

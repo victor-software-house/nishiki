@@ -8,7 +8,7 @@
 use super::ast::{Anchor, Case, is_word, orbit};
 use super::program::{ClassTable, Instruction, Program};
 
-/// A capture slot that holds no position.
+/// A capture slot that contains no position.
 pub(super) const UNSET: u32 = u32::MAX;
 
 /// How deep subroutine calls may nest before the match fails.
@@ -139,7 +139,7 @@ fn decode_before(text: &[u8], pos: usize) -> Option<(u32, usize)> {
     decode(text, start).map(|(code, _)| (code, start))
 }
 
-/// Whether `text` holds `bytes` at `pos`.
+/// Whether `text` contains `bytes` at `pos`.
 ///
 /// The first byte is compared before the rest.
 /// Most literals fail on their first byte.
@@ -540,14 +540,14 @@ impl Machine<'_> {
 
     /// Where the text the group matched ends when it repeats at `pos`.
     ///
-    /// As in Oniguruma, the repeat is read within as many bytes as the group
+    /// As in Oniguruma, the repeat scans within as many bytes as the group
     /// took.
-    /// Under `(?i)`, each character of the group matches one of its orbit
-    /// there.
-    /// The repeat ends where the group's characters run out, which may be
-    /// before that window ends.
-    /// For example, `(?i)(ſ)\1` takes `ſs`.
-    /// `(?i)(s)\1` refuses `sſ`, whose `ſ` does not fit in one byte.
+    /// Under `(?i)`, each group character matches a member of its orbit there.
+    /// The repeat ends once the group's characters run out, even before that
+    /// window ends.
+    ///
+    /// For example, `(?i)(ſ)\1` takes `ſs`, while `(?i)(s)\1` rejects `sſ`
+    /// since `ſ` exceeds one byte.
     fn backref(&self, group: usize, case: Case, pos: usize) -> Option<usize> {
         let start = *self.scratch.slots.get(group * 2)?;
         let end = *self.scratch.slots.get(group * 2 + 1)?;

@@ -1,13 +1,16 @@
-// Writes src/lua/scope.rs and src/lua/grammar.rs from the `lua` grammar that
-// Shiki 4.6.0 bundles (sumneko/lua.tmbundle through microsoft/vscode, MIT):
-// the scope names, and for every rule the scopes it adds, how it ends and the
-// patterns it tries, in the grammar's order with its `include`s flattened. The
-// matchers that decide whether a pattern matches are written by hand in
-// src/lua/matchers.
+// Writes src/lua/scope.rs and src/lua/grammar.rs from the `lua` grammar
+// bundled in Shiki 4.6.0 (sumneko/lua.tmbundle through microsoft/vscode, MIT).
 //
-// The body of `ffi.cdef[[...]]` includes `source.c`.
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/lua/matchers decide whether each pattern
+// matches.
+//
+// `ffi.cdef[[...]]` bodies include `source.c`.
 // The cdef rule's end repeats the `=` level its begin read.
-// The C it embeds keeps a state.
+// Embedded C also maintains its own state.
+//
 // A frame carries only one value.
 // The include therefore becomes a rule of its own inside the cdef rule.
 // That rule adds no scope and embeds C (`CarriedState::Embed`).

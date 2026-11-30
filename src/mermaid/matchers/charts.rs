@@ -1,7 +1,7 @@
 //! The other diagrams: architecture, entity relationship, Gantt, Git graph,
 //! mind map, pie, quadrant, requirement, user journey and XY charts.
 //!
-//! Most of their patterns end in optional parts or in a class that holds
+//! Most of their patterns end in optional parts or in a class that contains
 //! white space, so their greedy reading is the match.
 //! The doc comments name the few that give characters back.
 
@@ -499,7 +499,7 @@ impl Lexer<'_> {
 
     /// `(?i)^\s*(WORD)\s+(\s*[!-/:-?\\^\w\s]*)`, or `\s*` in place of `\s+`
     /// for [`Gap::Any`]: a title or a section.
-    /// The text's class holds white space, so the group starts after the
+    /// The text's class contains white space, so the group starts after the
     /// spaces.
     pub(super) fn titled(&mut self, p: usize, words: &[&[u8]], gap: Gap) -> Option<usize> {
         if p != 0 {
@@ -519,7 +519,7 @@ impl Lexer<'_> {
 
     /// `(?i)^\s*(excludes)\s+((?:[-,\d\s]|DAY)+)`: the days a Gantt chart
     /// leaves out.
-    /// The repetition holds white space.
+    /// The repetition contains white space.
     /// Where nothing it takes follows the spaces, they give back their last
     /// one.
     pub(super) fn excludes(&mut self, p: usize) -> Option<usize> {
@@ -711,7 +711,7 @@ impl Lexer<'_> {
 
     /// `(?i)(\s*::icon)(\s*\()(\s*[!-$\&'*-/;-?\\^\w\s]*)(\s*\))`: a mind map
     /// icon.
-    /// The name's class holds white space but not `)`.
+    /// The name's class contains white space but not `)`.
     /// So the name stops at `)` or nowhere useful, and giving back never
     /// helps.
     pub(super) fn mindmap_icon(&mut self, p: usize) -> Option<usize> {
@@ -730,7 +730,7 @@ impl Lexer<'_> {
     ///
     /// The open shape is `\s*\({1,2}|\){1,2}|\{\{|\[` and the close one
     /// `\s*\){1,2}|\({1,2}|}}|]`.
-    /// The text's class holds white space but no bracket.
+    /// The text's class contains white space but no bracket.
     /// So each text stops at a bracket, and only the open shape gives
     /// back: `((` becomes `(`, so that the second `(` can close the node.
     pub(super) fn mindmap_shape(&mut self, p: usize) -> Option<usize> {
@@ -836,7 +836,7 @@ impl Lexer<'_> {
 
     /// `(?i)\s*(TEXT)\s*(:)\s*(\[)\s*(\d\.\d+)\s*(,)\s*(\d\.\d+)\s*(])`: a
     /// point of a quadrant chart.
-    /// The text's class holds white space but not the colon, so it stops at
+    /// The text's class contains white space but not the colon, so it stops at
     /// the colon or nowhere useful.
     pub(super) fn point(&mut self, p: usize) -> Option<usize> {
         let text = self.ws(p);
@@ -868,7 +868,7 @@ impl Lexer<'_> {
 
     /// `(?i)^\s*(WORD)\s*([!-/:-?\\^\w\s]*)\s*(\{)` at `p` once `WORD` has
     /// ended at `word`: a requirement's or an element's head.
-    /// The text's class holds white space but not `{`.
+    /// The text's class contains white space but not `{`.
     /// So it stops at the brace or nowhere useful.
     fn block_head(&mut self, start: usize, word: usize) -> Option<usize> {
         let text = self.ws(word);
@@ -918,7 +918,7 @@ impl Lexer<'_> {
         self.block_head(start, word)
     }
 
-    /// `(?i)\s*(NAME)\s*(C+)`, for a class `C` that holds white space: a
+    /// `(?i)\s*(NAME)\s*(C+)`, for a class `C` that contains white space: a
     /// requirement's property.
     pub(super) fn property(
         &mut self,
@@ -985,7 +985,7 @@ impl Lexer<'_> {
 
     /// `(?i)\s*([!"$-/<-?\\^\w\s]*)\s*(:)\s*(\d+)\s*(:)`: a journey task and
     /// its score.
-    /// The task's class holds white space but not the colon.
+    /// The task's class contains white space but not the colon.
     pub(super) fn journey_task(&mut self, p: usize) -> Option<usize> {
         let task = self.ws(p);
         let task_end = self.class_run(task, is_journey_task);
@@ -1006,7 +1006,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\s*,?\s*([^\n#,]+)`: an actor of a journey task.
-    /// The name's class holds white space.
+    /// The name's class contains white space.
     /// So where none of it follows the spaces, they give back their last
     /// one, and then the comma gives way.
     pub(super) fn journey_actor(&mut self, p: usize) -> Option<usize> {

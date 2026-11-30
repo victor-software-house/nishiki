@@ -1,9 +1,9 @@
 //! The benchmark corpus, as the benchmarks read it.
 //!
 //! Each file of `bench/corpus/` sits at `<language>/<tier>/<file>`.
-//! `mise run check:corpus` holds it to its row in `bench/corpus.toml`. The
+//! `mise run check:corpus` contains it to its row in `bench/corpus.toml`. The
 //! language and the tier then come from the path. A document's lines are
-//! split once, before any timing, as an editor holds them.
+//! split once, before any timing, as an editor contains them.
 
 use std::path::Path;
 use std::{fmt, fs};
@@ -88,7 +88,7 @@ impl Document {
 
 /// Every document of the corpus whose language is built in, sorted by path.
 ///
-/// The grammar tier holds no document, so it is left out.
+/// The grammar tier contains no document, so it is left out.
 ///
 /// # Errors
 ///

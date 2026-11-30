@@ -79,7 +79,7 @@ fn hostile(head: &str, unit: &str, tail: &str, count: usize) -> String {
 /// It is a fixed term per line.
 const LINE_END_SLACK: u32 = 64;
 
-/// The number of the grammar's `__` word lists, such as the one that holds
+/// The number of the grammar's `__` word lists, such as the one that contains
 /// `__?FILE?__`, which read on past each `?` that ends a run of `\w`.
 const MARKED_LISTS: u32 = 14;
 

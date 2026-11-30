@@ -46,7 +46,7 @@ fn spaces(cx: &Cx<'_>, p: usize, max: usize) -> usize {
     i
 }
 
-/// `(?:^|\G) {0,3}(#{1,6}\s+(.*?)(\s+#{1,6})?\s*)$`: group 1 holds the
+/// `(?:^|\G) {0,3}(#{1,6}\s+(.*?)(\s+#{1,6})?\s*)$`: group 1 contains the
 /// heading, which [`heading_part`] splits up.
 pub(crate) fn heading(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
     if !cx.at_start(p) {
@@ -201,7 +201,7 @@ pub(crate) fn list_while(cx: &Cx<'_>, p: usize) -> Option<usize> {
 pub(crate) struct FenceOpen {
     pub(crate) end: usize,
     pub(crate) fence: Fence,
-    /// What the fence embeds, or none for a fence that only holds text.
+    /// What the fence embeds, or none for a fence that only contains text.
     pub(crate) embed: Option<Embed>,
 }
 
@@ -312,6 +312,7 @@ pub(crate) fn vue_fence_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> 
 /// language begins.
 /// The fence must be the line's last run of backticks or tildes, since its
 /// attributes hold neither.
+///
 /// So the test reads only that run and what follows it.
 /// A rule's begin may end inside the run, so the run counts from `from + 1`
 /// at the earliest.
@@ -407,7 +408,7 @@ pub(crate) fn fence_close(
     Some(cx.end)
 }
 
-/// Whether the line holds nothing but a run of three or more backticks or
+/// Whether the line contains nothing but a run of three or more backticks or
 /// tildes, which ends the lines of an embedded language.
 pub(crate) fn is_fence_line(cx: &Cx<'_>, p: usize) -> bool {
     let start = cx.skip_space(p);

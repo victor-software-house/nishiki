@@ -2,9 +2,11 @@ name: Callgrind
 
 # On a pull request labelled `bench`: instruction counts of every oracle
 # fixture of every language, at the base and the head (mise run callgrind).
+#
 # Three passes each get a table in the job summary: lexing, the first
 # document and colouring. The gate builds both sides with one codegen unit,
 # so the counts move only with the code, not with how it falls across units.
+#
 # It fails when any pass of a language rises more than 0.5%.
 # Columns at the default sixteen units, what users build, are for
 # information only. valgrind comes from the bench mise profile
@@ -48,7 +50,7 @@ jobs:
         timeout-minutes: 5
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
       - name: Restore the build cache
         continue-on-error: true
         timeout-minutes: 7
@@ -66,9 +68,8 @@ jobs:
 
   bench:
     name: Bench
-    # verify does not build the bench workspace, bench/.
-    # This job keeps it building, linted and runnable.
-    # Each benchmark runs once, untimed.
+    # verify does not build the bench workspace, bench/, so this job keeps it
+    # building, linted and runnable by running each benchmark once, untimed.
     # The comparison workspace, bench/compare/, is formatted and linted only.
     # Wall time never gates (bench/AGENTS.md).
     if: >-
@@ -86,7 +87,7 @@ jobs:
         timeout-minutes: 5
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
       - name: Restore the build cache
         continue-on-error: true
         timeout-minutes: 7

@@ -62,7 +62,7 @@ pub(crate) fn php_start(arena: &mut Arena, base: u32) -> u32 {
 }
 
 /// Lexes the PHP of a Blade rule from `line.start` up to one of `halts`.
-/// The first holds the rule's end while no PHP rule is open, and gives
+/// The first contains the rule's end while no PHP rule is open, and gives
 /// Blade's injection at any depth ([`Halt::deep`]).
 pub(crate) fn lex_php_until(
     cx: &mut Context<'_>,

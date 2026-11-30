@@ -2,7 +2,7 @@
 //!
 //! A line that would cost more than the default work ends at the work limit,
 //! with tokens that cover it, rather than running on.
-//! The same holds for the lines HAML hands to the Ruby, JavaScript, CSS and
+//! The same applies for the lines HAML hands to the Ruby, JavaScript, CSS and
 //! Markdown lexers.
 
 use nishiki::{Highlighter, Language, Limit};

@@ -7,6 +7,7 @@
 The first line reaches one rule list.
 [`Scanner::build`][scanner] builds that list's scanner.
 For every begin pattern, `Scanner::build` calls [`Cells::regex`][grammar].
+
 `Cells::regex` fills its cell with [`Regex::for_scanner`][regex].
 `Regex::for_scanner` parses the pattern.
 It applies the lean rewrite for lean lines.
@@ -122,7 +123,7 @@ Alternatives:
   It regressed first lines: Julia small 1.111, Nix medium 1.077, CMake small 1.054.
 - Keep the parsed tree for the process's life.
   That needs no take-once slot.
-  Every pattern then holds its tree for good.
+  Every pattern then contains its tree for good.
   Memory decides between this and the take-once slot.
   The take-once slot is the default.
 
@@ -173,7 +174,7 @@ Its steady state must stay no higher than main for every language.
 ## Risks / Trade-offs
 
 - [Risk] A scanner can sketch a pattern that no search ever tries.
-  That pattern holds its parsed tree for good.
+  That pattern contains its parsed tree for good.
   → `examples/memory.rs` measures every TextMate language against main, three builds per side.
   If the held trees cost more than they save, `Cells` keeps the tree only while `Scanner::build` runs.
 - [Risk] A cheaper automaton reports more false candidates.

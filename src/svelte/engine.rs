@@ -207,7 +207,7 @@ impl Embeds for Svelte {
     /// other language [`Grammar::defers_nested`] names, when the text starts
     /// the line.
     /// Elsewhere it stays plain, as in Shiki: Markdown's block patterns need
-    /// `^` or `\G`, and neither holds inside the line.
+    /// `^` or `\G`, and neither applies inside the line.
     fn lex_nested(
         language: Language,
         cx: &mut Context<'_>,
@@ -255,9 +255,9 @@ fn coffee_until(
 
 /// Where an embedding rule takes its line back from the language it embeds:
 /// its end pattern, or a pattern it lists before the embedded grammar.
-/// `g` is where `\G` holds: where the embedded text starts, when a match
+/// `g` is where `\G` applies: where the embedded text starts, when a match
 /// ended there on this line.
-/// At the start of a line that goes on inside the rule, `\G` holds nowhere.
+/// At the start of a line that goes on inside the rule, `\G` contains nowhere.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct End {
     rule: Rule,

@@ -136,7 +136,7 @@ impl Lexer<'_> {
     ///
     /// The greedy path is explored first, by a nested call.
     /// The other path goes on in this loop.
-    /// `first` says that `from` follows the `<`, where one token is needed.
+    /// `first` shows that `from` follows the `<`, where one token is needed.
     fn type_arguments(&mut self, from: usize, first: bool, depth: usize) -> Option<(usize, usize)> {
         if depth > GENERIC_CHOICES {
             self.record_depth();

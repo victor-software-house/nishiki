@@ -19,6 +19,7 @@ name: Generated tables
 #   codegen/ writes.
 # - tests/engine/grammars/: oracle/engine-grammars.ts writes the engine's
 #   test grammars as indented JSON (`mise run check:engine-grammars`).
+#
 # Bun fetches Shiki from npm.
 # The checks therefore sit outside the offline verify in ci.yml.
 # The template renders ci.yml.
@@ -92,7 +93,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun
@@ -117,7 +118,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun
@@ -142,7 +143,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun
@@ -167,7 +168,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun and the formatting nightly
@@ -192,7 +193,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun

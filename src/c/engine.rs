@@ -1,5 +1,5 @@
 //! C on the shared rule engine ([`crate::rules`]).
-//! The module holds:
+//! The module contains:
 //! - the grammar's rules and patterns, as C's hand-written tables;
 //! - the search that finds the next match;
 //! - what the matchers remember about a line.
@@ -240,9 +240,9 @@ impl Lexer<'_> {
     /// It is `None` when nothing matches or when the work runs out.
     /// When `HALTING`, it is also `None` where a language that embeds C takes
     /// the text back.
-    /// That language takes it back where the first of `halts` holds before
-    /// the patterns at a place, or where the second holds once they fail there.
-    /// Without `HALTING` the tests compile out.
+    /// That language takes it back where the first of `halts` applies before
+    /// the patterns at a place, or where the second contains once they fail
+    /// there. Without `HALTING` the tests compile out.
     ///
     /// A begin of a rule the depth limit keeps closed is tried only to record
     /// the limit.

@@ -152,8 +152,8 @@ impl Lexer<'_> {
     /// The first match from the position.
     ///
     /// The halts apply only while the root rule alone is open.
-    /// Where the line's first halt holds, the line ends before the patterns.
-    /// Where its second holds and nothing matched, the line ends after them.
+    /// Where the line's first halt applies, the line ends before the patterns.
+    /// Where its second contains and nothing matched, the line ends after them.
     ///
     /// A rule the depth limit keeps closed leaves its text plain.
     /// An empty match would match again at the same place, so the search

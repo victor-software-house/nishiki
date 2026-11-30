@@ -35,7 +35,7 @@ enum Failure {
     Generate(GenerateError),
 }
 
-/// The tables of the grammar `json`, read as `language` says.
+/// The tables of the grammar `json`, read as `language` shows.
 fn tables(json: &str, language: &RuleTables) -> Result<Tables, Failure> {
     let grammar = Grammar::from_json(json).map_err(|error| Failure::Grammar(error.to_string()))?;
     flatten(unlinked(grammar), &[], language).map_err(Failure::Generate)
@@ -54,7 +54,7 @@ fn tried(json: &str, language: &RuleTables, id: &str) -> Result<Option<Vec<Strin
 }
 
 /// Each rule's id, in table order, from the grammar `json` read as
-/// `language` says.
+/// `language` shows.
 fn rule_ids(json: &str, language: &RuleTables) -> Result<Vec<String>, Failure> {
     Ok(tables(json, language)?
         .rules
@@ -64,7 +64,7 @@ fn rule_ids(json: &str, language: &RuleTables) -> Result<Vec<String>, Failure> {
 }
 
 /// Each pattern's id and act, in table order, from the grammar `json` read
-/// as `language` says.
+/// as `language` shows.
 fn ids(json: &str, language: &RuleTables) -> Result<Vec<(String, Act)>, Failure> {
     Ok(tables(json, language)?
         .patterns
@@ -154,7 +154,7 @@ fn an_include_of_a_missing_key_adds_nothing() {
     assert_eq!(ids(json, &PLAIN), Ok(expected(&[("RootAt1", Act::Match)])));
 }
 
-/// An include of another grammar names the rule that holds it.
+/// An include of another grammar names the rule that contains it.
 #[test]
 fn an_include_of_another_grammar_is_an_error() {
     let json = r#"{"scopeName": "source.demo", "patterns": [{"include": "source.gone"}]}"#;
@@ -287,7 +287,7 @@ fn names_of_two_groups_do_not_split() {
     );
 }
 
-/// A match whose capture name alone holds a group's text stays one pattern,
+/// A match whose capture name alone contains a group's text stays one pattern,
 /// or splits the optional group around it, as `capture_names` sets.
 #[test]
 fn a_capture_named_after_a_group_splits_its_optional_group() {
@@ -326,7 +326,7 @@ fn a_capture_named_after_a_group_splits_its_optional_group() {
     );
 }
 
-/// A capture named after a group that no optional group holds gives no
+/// A capture named after a group that no optional group contains gives no
 /// split.
 #[test]
 fn a_capture_named_after_a_required_group_does_not_split() {
@@ -365,7 +365,7 @@ fn a_pattern_name_replaces_the_derived_id() {
     );
 }
 
-/// An entry that holds one inline pattern gives it the entry's id under
+/// An entry that contains one inline pattern gives it the entry's id under
 /// `LonePattern::ListId`.
 #[test]
 fn a_lone_pattern_takes_the_entry_id_under_list_id() {
@@ -630,7 +630,7 @@ fn content_identity_keeps_the_first_id_of_equal_patterns() {
     );
 }
 
-/// A begin whose own list holds only a missing grammar is dropped, with its
+/// A begin whose own list contains only a missing grammar is dropped, with its
 /// end and rule, and stays dropped when reached again.
 #[test]
 fn a_begin_with_only_a_missing_grammar_is_dropped() {
@@ -707,7 +707,7 @@ const READS_RUBY: RuleTables = RuleTables {
     ..PLAIN
 };
 
-/// The tables of the grammar `json`, read as [`READS_RUBY`] says, with
+/// The tables of the grammar `json`, read as [`READS_RUBY`] shows, with
 /// `ruby` as the grammar `ruby`.
 fn with_ruby(json: &str, ruby: &str) -> Result<Tables, Failure> {
     let load = |json| {
@@ -810,7 +810,7 @@ const INJECTED: RuleTables = RuleTables {
     ..PLAIN
 };
 
-/// The tables of the grammar `json`, read as [`INJECTED`] says, with
+/// The tables of the grammar `json`, read as [`INJECTED`] shows, with
 /// `svelte` as the grammar `svelte`.
 fn with_svelte(json: &str, svelte: &str) -> Result<Tables, Failure> {
     let load = |json| {
@@ -861,7 +861,7 @@ fn an_injection_of_another_length_is_an_error() {
 }
 
 /// A backslash before a backslash and a digit still repeats a group, as in
-/// vscode-textmate, so an embedding rule whose end holds `\\1` lists a
+/// vscode-textmate, so an embedding rule whose end contains `\\1` lists a
 /// body.
 #[test]
 fn a_backslash_before_a_backreference_still_repeats_its_group() {
@@ -883,7 +883,7 @@ fn a_backslash_before_a_backreference_still_repeats_its_group() {
 }
 
 /// A group number runs over every digit, so `\1` and `\10` are two groups,
-/// and an embedding rule whose end holds both lists no body.
+/// and an embedding rule whose end contains both lists no body.
 #[test]
 fn a_two_digit_backreference_is_its_own_group() {
     let json = r#"{"scopeName": "source.demo", "patterns": [
@@ -902,7 +902,7 @@ fn a_two_digit_backreference_is_its_own_group() {
 }
 
 /// A named backreference, `\k<name>`, repeats a group of the end itself.
-/// An end that holds it beside `\1` repeats one group of the begin, and an
+/// An end that contains it beside `\1` repeats one group of the begin, and an
 /// embedding rule lists a body.
 #[test]
 fn a_named_backreference_repeats_no_begin_group() {
@@ -954,14 +954,14 @@ const ADDS_STYLE: RuleTables = RuleTables {
     ..PLAIN
 };
 
-/// The grammar `host`, whose `style-attr` entry holds a string begin.
+/// The grammar `host`, whose `style-attr` entry contains a string begin.
 /// The string's list includes an entry of the demo grammar.
 const HOST: &str = r#"{"scopeName": "text.host", "patterns": [],
     "repository": {"style-attr": {"begin": "s=", "end": "$", "patterns": [
         {"begin": "'", "end": "'", "patterns": [
             {"include": "source.demo#escapes"}, {"match": "--\\w+"}]}]}}}"#;
 
-/// The tables of the grammar `json`, read as `language` says, with `host`
+/// The tables of the grammar `json`, read as `language` shows, with `host`
 /// as the grammar `host`.
 fn with_host(json: &str, host: &str, language: &RuleTables) -> Result<Tables, Failure> {
     let load = |json| {
@@ -1044,8 +1044,8 @@ struct Merged {
     root: Vec<String>,
 }
 
-/// The tables of the grammar `json` read as `language` says, as
-/// [`Merged`] holds them.
+/// The tables of the grammar `json` read as `language` shows, as
+/// [`Merged`] contains them.
 fn merged(json: &str, language: &RuleTables) -> Result<Merged, Failure> {
     let tables = tables(json, language)?;
     let root = tried(json, language, "Root")?.unwrap_or_default();
@@ -1137,7 +1137,7 @@ fn a_merged_match_in_another_rule_is_an_error() {
 }
 
 /// Each pattern's expression, in table order, from the grammar `json` read
-/// as `language` says.
+/// as `language` shows.
 fn regexes(json: &str, language: &RuleTables) -> Result<Vec<String>, Failure> {
     Ok(tables(json, language)?
         .patterns
@@ -1147,7 +1147,7 @@ fn regexes(json: &str, language: &RuleTables) -> Result<Vec<String>, Failure> {
 }
 
 /// `$0` names the whole match.
-/// No group holds it, so the pattern does not split.
+/// No group contains it, so the pattern does not split.
 #[test]
 fn a_name_of_the_whole_match_does_not_split() {
     let json = r#"{"scopeName": "source.demo", "patterns": [
@@ -1170,7 +1170,7 @@ fn a_named_group_counts_and_a_lookbehind_does_not() {
     );
 }
 
-/// A name that holds a named group's text does not split, as the split
+/// A name that contains a named group's text does not split, as the split
 /// reads only a plain group as words.
 #[test]
 fn a_name_of_a_named_group_is_an_error() {
@@ -1246,7 +1246,7 @@ fn a_lazy_optional_group_is_an_error() {
 }
 
 /// `\01` and `\1` both repeat group 1, as vscode-textmate reads them, so an
-/// embedding rule whose end holds both lists a body.
+/// embedding rule whose end contains both lists a body.
 #[test]
 fn a_leading_zero_names_the_same_group() {
     let json = r#"{"scopeName": "source.demo", "patterns": [
@@ -1521,7 +1521,7 @@ fn dropping_a_group_the_end_repeats_is_an_error() {
 }
 
 /// A group number too large for `usize` names no group a begin has, so an
-/// embedding rule whose end holds only it lists no body.
+/// embedding rule whose end contains only it lists no body.
 #[test]
 fn an_overflowing_group_number_repeats_no_group() {
     let json = r#"{"scopeName": "source.demo", "patterns": [

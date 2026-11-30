@@ -64,6 +64,7 @@ unit = "ns_per_token"
 # A floor is the language's lowest round in the first record, less 11%.
 # The 11% is the reference class's noise bound.
 # Floors are rounded down to 0.1 MiB/s.
+#
 # Source: tag bench/0a58343ad39d593b1565956ed1f7792023043a29, results/namespace-8x16/.
 # That record predates the speed work of 2026-11-04.
 # These floors catch a regression; they are not targets.

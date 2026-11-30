@@ -79,7 +79,7 @@ fn a_keyframe_percentage_holds_its_percent_sign() {
     );
 }
 
-/// A counter style ignores case, and `(?i)` reads a character that folds
+/// Counter styles are case-insensitive, and `(?i)` reads a character that folds
 /// to letters as them: `ſ` as `s` and the Kelvin sign as `k`. Each case is
 /// Shiki's answer on the line.
 #[test]

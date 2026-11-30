@@ -1,7 +1,7 @@
 //! LaTeX on the shared rule engine ([`crate::rules`]).
 //!
-//! It holds the grammar's types, what its matchers remember about a line, and
-//! where an embedded language hands the line back.
+//! It contains the grammar's types, what its matchers remember about a line,
+//! and where an embedded language hands the line back.
 
 use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
 use super::scope::S;
@@ -208,9 +208,10 @@ impl rules::Embeds for Latex {
     /// to the first place where the rule's end holds.
     /// It lexes that text as if the line ended there.
     ///
-    /// The end holds only while the language has no rule open at the start
+    /// The end contains only while the language has no rule open at the start
     /// of the line.
     /// vscode-textmate tries the end only then.
+    ///
     /// So a string that Julia leaves open keeps the next line's `\end{jlcode}`
     /// inside it.
     /// A `}` inside one of its tokens there ends the code early, where Shiki
@@ -261,7 +262,7 @@ impl rules::Embeds for Latex {
     }
 }
 
-/// A halt that never holds: the generated `Rule::end_halt` of a rule that
+/// A halt that never contains: the generated `Rule::end_halt` of a rule that
 /// embeds no language.
 pub(super) fn never(_: &[u8], _: usize) -> bool {
     false

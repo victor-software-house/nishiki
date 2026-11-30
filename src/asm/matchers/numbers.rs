@@ -68,7 +68,7 @@ impl Lexer<'_> {
         self.decimal_digits(sign)
     }
 
-    /// Whether the regex `\b` holds at `i`.
+    /// Whether the regex `\b` contains at `i`.
     fn edge(&self, i: usize) -> bool {
         self.boundary(i)
     }

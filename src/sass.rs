@@ -8,6 +8,7 @@
 //! Its `matchers` decide where each pattern matches.
 //! The rules left open at the end of a line are frames of the highlighter's
 //! interned state.
+//!
 //! A block comment is such a rule: it goes on while the next lines are
 //! indented deeper than its `/*`.
 //! Shiki's Markdown grammar has no Sass fence.

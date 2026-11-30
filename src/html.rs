@@ -18,7 +18,7 @@
 //! - An attribute name is a word of the grammar's lists or any other run of
 //!   characters.
 //! - The `svg` and `math` elements have rules of their own. They read the
-//!   attributes of a start tag that the line holds whole on that text alone.
+//!   attributes of a start tag that the line contains whole on that text alone.
 //! - The CSS and JavaScript of `<style>` and `<script>` elements run on the CSS
 //!   and TypeScript lexers, which halt at the end tag.
 //!
@@ -72,6 +72,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32) -> u32 {
 /// When it is one of [`DERIVATIVE_FIRST`], the root frame records it with
 /// [`ROOT_DERIVATIVE_FIRST`], or with [`ROOT_SVELTE`] for Svelte.
 /// The scopes are compared by name.
+///
 /// A grammar loaded at run time has scopes the arena made, and its
 /// `text.html.markdown` counts as Markdown's, and its `source.svelte` as
 /// Svelte's.
@@ -125,8 +126,8 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 /// [`start_embedded`].
 /// While no rule of HTML is open, the line halts at the first of these
 /// places:
-/// - where `end` holds before the root's patterns;
-/// - where `after` holds and none of them matches.
+/// - where `end` applies before the root's patterns;
+/// - where `after` applies and none of them matches.
 ///
 /// The second value is where.
 #[inline]
@@ -315,7 +316,7 @@ pub(crate) fn at_root(arena: &Arena, state: u32) -> bool {
     arena.frame(state).rule == Rule::Root.code()
 }
 
-/// Whether the `while` rule of a Vue body on top of `state` holds at `p` of
+/// Whether the `while` rule of a Vue body on top of `state` contains at `p` of
 /// `s`: `^(?!\s*</script[>\s])`.
 /// A state with no such body on top has no `while` rule to fail.
 #[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
@@ -326,7 +327,7 @@ pub(crate) fn vue_while_holds(arena: &Arena, state: u32, s: &[u8], p: usize) -> 
 
 /// The scope stack of the innermost text in `state`.
 /// Where the innermost rule embeds another language, that language's state
-/// holds it.
+/// contains it.
 #[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
 pub(crate) fn innermost_stack(arena: &Arena, state: u32) -> u32 {
     let frame = arena.frame(state);

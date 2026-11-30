@@ -3,7 +3,7 @@
 //!
 //! `mise run check:size` builds this program once per tier in
 //! `[workspace.metadata.size]` of the root `Cargo.toml`.
-//! It holds the size of each build's sections to the tier's budgets.
+//! It contains the size of each build's sections to the tier's budgets.
 //!
 //! The program reads its text at run time and styles every token.
 //! The linker then keeps every lexer, its tables and the styling code.

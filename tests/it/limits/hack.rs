@@ -1,7 +1,7 @@
 //! Hostile lines for Hack under the default limits.
 //!
 //! A line that would cost more than the default work ends at the work limit,
-//! with tokens that cover it, rather than running on. The same holds for the
+//! with tokens that cover it, rather than running on. The same applies for the
 //! HTML and SQL that Hack hands its document and strings to.
 
 use nishiki::{Highlighter, Language, Limit};

@@ -1,11 +1,14 @@
-// Writes src/go/scope.rs and src/go/grammar.rs from the `go` grammar that Shiki 4.6.0 bundles
-// (worlpaker/go-syntax through microsoft/vscode, MIT): the scope names,
-// and for every rule the scopes it adds, how it ends and the patterns it tries,
-// in the grammar's order with its `include`s flattened.
-// The matchers that decide whether a pattern matches are written by hand in src/go/matchers.
+// Writes src/go/scope.rs and src/go/grammar.rs from the `go` grammar bundled
+// in Shiki 4.6.0 (worlpaker/go-syntax through microsoft/vscode, MIT).
 //
-// Run with `bun run oracle/go-grammar.ts` and commit the result; the output is generated,
-// do not edit it.
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/go/matchers decide whether each pattern
+// matches.
+//
+// Run with `bun run oracle/go-grammar.ts` and commit the result.
+// The output is generated; do not edit it.
 import go from "@shikijs/langs@4.6.0/go";
 import {
   arms,

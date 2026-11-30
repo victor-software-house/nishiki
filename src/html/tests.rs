@@ -454,7 +454,7 @@ fn the_derivative_first_names_are_the_lexers_documents() {
 
 /// A Vue tag whose name runs into `/>` is self-closing, as in Shiki.
 /// The rule's name `[-0-:A-Za-z]+` gives its last letter back, so the
-/// lookahead's `[^>]+` holds before the `/>`.
+/// lookahead's `[^>]+` contains before the `/>`.
 /// That letter reads as an attribute, and the next line is outside the tag.
 #[cfg(feature = "lang-vue")]
 #[test]

@@ -839,10 +839,11 @@ impl Parser {
 /// Oniguruma documents the operator as the longest string with no match of
 /// `X` inside it.
 /// Its answers follow this reading instead.
+///
 /// On 2026-11-10, Shiki 4.6.0's Oniguruma gave the same spans for both forms
 /// on 124,800 random cases.
 /// They put 26 bodies in 16 surrounding patterns, none of them nested.
-/// `tests/engine/absent/` holds its answers for the regex tests.
+/// `tests/engine/absent/` contains its answers for the regex tests.
 fn absent(body: Node) -> Node {
     Node::Repeat {
         node: Box::new(Node::Sequence(vec![

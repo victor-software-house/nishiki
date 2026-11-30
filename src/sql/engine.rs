@@ -237,9 +237,9 @@ impl Lexer<'_> {
     /// the search goes on one character later instead.
     ///
     /// When `HALTING`, a language that embeds SQL takes the text back at a
-    /// place where `halt` holds before the patterns.
-    /// It also takes it back where `after` holds once the patterns fail there.
-    /// Only the root is open then.
+    /// place where `halt` applies before the patterns.
+    /// It also takes it back where `after` contains once the patterns fail
+    /// there. Only the root is open then.
     /// Without `HALTING` the tests compile out.
     /// SQL that nothing embeds pays nothing for them.
     fn search<const HALTING: bool>(

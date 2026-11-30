@@ -1,6 +1,7 @@
 // Writes src/astro/scope.rs and src/astro/grammar.rs from the `astro`
 // grammar that Shiki 4.6.0 bundles (withastro/language-tools, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // The matchers that decide whether a pattern matches are written by hand in src/astro/matchers.rs.
@@ -17,14 +18,14 @@
 // 3. A capture group with patterns of its own is a nested list.
 //    A group whose one pattern includes `source.js` is lexed again by the
 //    JavaScript lexer.
-// 4. The grammar's injections add the bodies of `<script>` and `<style>`.
-//    The generator writes them as rules of their own.
-//    Every rule that can be open inside a `<script>` or `<style>` tag tries
-//    them first, as vscode-textmate tries an `L:` injection first.
-//    An injection whose grammar nishiki does not lex, Stylus, gets no rule,
-//    as vscode-textmate skips it when that grammar is not loaded.
+// 4. The grammar's injections add `<script>` and `<style>` bodies as rules.
+//    Every rule open inside those tags tries them first, matching `L:`
+//    injections in vscode-textmate.
+// 5. An injection for a grammar nishiki does not lex, such as Stylus, gets
+//    no rule.
+//    vscode-textmate skips it when that grammar is not loaded.
 //
-// The grammar is edited in five places before it is read; each edit says why.
+// The grammar is edited in five places before it is read; each edit shows why.
 //
 // Run with `bun run oracle/astro-grammar.ts` and commit the result.
 // The output is generated; do not edit it.
@@ -76,7 +77,7 @@ const htmlRepository = (html as unknown as Grammar[]).find(
   const events = repository["attributes-events"]!.begin!;
   const htmlEvents = htmlRepository["attribute"]!.patterns![2]!.begin!;
   const htmlBody = htmlEvents.slice(0, htmlEvents.lastIndexOf("(?!"));
-  // Astro's lookahead escapes its backslash: `[-:\\w]` holds `\` and `w`, not `\w`.
+  // Astro's lookahead escapes its backslash: `[-:\\w]` contains `\` and `w`, not `\w`.
   if (events !== `(${htmlBody})(?![-:\\\\w])`)
     throw new Error("attributes-events no longer spells html's event names");
   const entity = repository["entities"]!.patterns![0]!;
@@ -127,6 +128,7 @@ const htmlRepository = (html as unknown as Grammar[]).find(
 // capture again. In `tags-lang`'s begin capture, `<script` or `<style`, the
 // tag's rule is open and no mode is yet, so the body of a tag without `lang`
 // opens there when a `>` stands before the capture.
+//
 // The body then lexes the rest of the capture, which is always the same text:
 // JavaScript reads `<script` as `<` and a name, and CSS reads `<style` as
 // plain text.
@@ -548,9 +550,10 @@ function expand(node: Node, id: string): Member[] {
   throw new Error(`${id}: empty rule`);
 }
 
-// The injections: the bodies of `<script>` and `<style>`.
-// Each body becomes a rule; its matcher checks the tag and the `lang` value
-// of the open rules, which stand for the selector.
+// The injections define the bodies of `<script>` and `<style>`.
+// Each body becomes a rule.
+// Its matcher checks the tag and the `lang` value of the open rules instead
+// of running the selector.
 
 /** Each body rule and the selectors it stands for. */
 const bodies = new Map<string, string[]>();
@@ -596,11 +599,11 @@ while (queue.length > 0) {
     if (act.role === "begin") queue.push(act.rule);
   }
 }
-/** The rules that try the bodies first: those inside a language tag whose
- * text no `source` scope of their own hides from the selectors.
- * Those are the rules that lex Astro's own patterns, and the backtick value,
- * which embeds TSX's template body with no `source` scope; its halts hold
- * where a body opens. */
+/** Rules inside a language tag with no `source` scope to hide the selectors.
+ * They try the body rules first.
+ * This covers Astro's own rules and the backtick value.
+ * That value embeds TSX's template body with no `source` scope, and its
+ * halts match where a body opens. */
 const tryBodies = [...inside].filter((id) => !bodies.has(id) && !hides(id));
 if (tryBodies.some((id) => rules.get(id)!.embed !== null && id !== "AttributeLiteral")) {
   throw new Error("an embedding rule other than the backtick value would try the bodies");
@@ -609,8 +612,8 @@ for (const id of tryBodies) {
   const rule = rules.get(id)!;
   rule.patterns = [...bodies.keys(), ...rule.patterns];
 }
-/** The end patterns that give way to a body: an `L:` injection wins a tie
- * with the rule's end, which the engine tries first. */
+/** End patterns that yield to a body rule.
+ * The engine tries the rule's end first, but an `L:` injection wins a tie. */
 const yieldsToBodies = new Set(
   tryBodies.map((id) => rules.get(id)!.end).filter((end) => end !== ""),
 );
@@ -827,9 +830,9 @@ await writeRust(`${root_dir}src/astro/grammar.rs`, g);
 const scopeText = scopeFile("astro-grammar.ts", "ASTRO", scopes, "", false);
 await writeRust(`${root_dir}src/astro/scope.rs`, scopeText);
 
-// With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
-// that repeats a group of its begin is left out: its text comes from the
-// line that opened the rule, which a probe case does not have.
+// When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
+// Ends that repeat a begin capture are omitted.
+// Their text comes from the opening line, so a single-line probe lacks it.
 if (Bun.env["RX_DUMP"]) {
   await Bun.write(
     Bun.env["RX_DUMP"],

@@ -3,6 +3,7 @@
 //! The grammar has three rules that start with `^`: a `FROM ... AS` line, an
 //! instruction keyword and a comment.
 //! It also has two string rules that run across lines.
+//!
 //! The lexer tries the first three at the start of a line, in the grammar's
 //! order, and then scans for quotes and backslashes.
 //! An open string is the one frame the lexer pushes.

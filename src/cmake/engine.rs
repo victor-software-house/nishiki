@@ -18,7 +18,7 @@ pub(super) const LONGEST_WORD: usize = 64;
 
 /// The word at a place, as the word lists compare it: where it ends, and its
 /// letters as `(?i)` reads them.
-/// The letters are `None` when the word holds a character above ASCII that
+/// The letters are `None` when the word contains a character above ASCII that
 /// folds to no ASCII letters, or is longer than [`LONGEST_WORD`].
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Lowered {

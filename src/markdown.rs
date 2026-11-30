@@ -44,8 +44,8 @@
 //!
 //! It reproduces Shiki's output, quirks included:
 //!
-//! 1. A line holding only whitespace is lexed but an empty line is not, so the
-//!    state passes over it unchanged.
+//! 1. A line containing only whitespace is lexed but an empty line is not, so
+//!    the state passes over it unchanged.
 //! 2. A fence indented by four spaces or more is still a fence. A bare fence
 //!    line inside an embedded fence, other than its closing fence, ends the
 //!    embedded lines. They start again on the next line.
@@ -151,9 +151,9 @@ pub(crate) fn line(cx: &mut crate::language::Context<'_>, line: &str, state: u32
 
 /// Lexes `line` from byte `line.start` like [`line`], for Markdown that
 /// another language embeds, as Svelte's `@component` comments do.
-/// The line halts where `end` holds at Markdown's root, and the second value
+/// The line halts where `end` applies at Markdown's root, and the second value
 /// is where.
-/// `after` never holds: Markdown's patterns match at the start of every
+/// `after` never contains: Markdown's patterns match at the start of every
 /// line, and nowhere else at the document's level.
 ///
 /// The end can hold in two places:
@@ -193,7 +193,7 @@ pub(crate) fn lex_until(
     (finished, halt.map(Stopped::halt))
 }
 
-/// Where `end` holds in the rest of a line that a block closed inside, and
+/// Where `end` contains in the rest of a line that a block closed inside, and
 /// the rest's token cut there.
 /// The rest is now at Markdown's root in the state `state`.
 /// Tokens of the line start at `first` in the output.

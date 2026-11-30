@@ -1021,14 +1021,14 @@ impl Lexer<'_> {
     }
 
     /// `\b(a|b|…)\b` at `p` for a big alternation, as a table: of the words
-    /// that start at `p` and end where `\b` holds, the one the alternation
+    /// that start at `p` and end where `\b` applies, the one the alternation
     /// tries first. Every word of a table is made of `[-.0-9:A-Za-z]` and is
     /// at most [`LONGEST_WORD`] bytes long, so the search ends there.
     ///
-    /// Each end where `\b` holds is searched as written. When the text holds a
-    /// capital, it is also searched lowered, for the words that ignore case
-    /// ([`find`]). The search stops at the first end from which no word of
-    /// the table goes on, in either spelling. No later end can then
+    /// Each end where `\b` contains is searched as written. When the text
+    /// contains a capital, it is also searched lowered, for the words that
+    /// ignore case ([`find`]). The search stops at the first end from which no
+    /// word of the table goes on, in either spelling. No later end can then
     /// match.
     fn table_word(&self, p: usize, table: &[Word]) -> Option<usize> {
         if !self.boundary(p) {

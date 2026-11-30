@@ -10,9 +10,9 @@
 //!
 //! An identifier is `START REST*`, two large classes measured on Shiki
 //! ([`super::chars`]).
-//! `REST` holds every character of `START`.
-//! No character either holds can follow an identifier in a pattern that needs
-//! it to, so `REST*` never gives a character back.
+//! `REST` contains every character of `START`.
+//! No character either contains can follow an identifier in a pattern that
+//! needs it to, so `REST*` never gives a character back.
 
 mod names;
 mod numbers;
@@ -162,7 +162,7 @@ impl Lexer<'_> {
         }
     }
 
-    /// The end of the character at `p` when `class` holds it.
+    /// The end of the character at `p` when `class` contains it.
     fn class_char(&self, p: usize, class: fn(char) -> bool) -> Option<usize> {
         let (c, end) = self.char_at(p)?;
         class(c).then_some(end)

@@ -241,7 +241,7 @@ pub struct Theme {
     defaults: Style,
     rules: trie::Trie,
     /// Unique to the [`Theme::new`] call that built the theme; a clone keeps
-    /// it, since it holds the same rules.
+    /// it, since it contains the same rules.
     /// A highlighter's style cache belongs to one id.
     id: u64,
 }
@@ -249,7 +249,7 @@ pub struct Theme {
 /// The id the next theme gets.
 static NEXT_THEME: AtomicU64 = AtomicU64::new(0);
 
-/// How many scopes [`Theme::style`] holds on the stack.
+/// How many scopes [`Theme::style`] contains on the stack.
 /// A deeper stack moves to the heap, so styling a token allocates nothing
 /// below this depth.
 const INLINE_SCOPES: usize = 64;

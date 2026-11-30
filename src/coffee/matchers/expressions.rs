@@ -238,7 +238,7 @@ where
             || self.at_eol(at)
     }
 
-    /// `(?=(@|@?[$\w]+|[-=]>|-\d|["'\[{]))` at `p`, where `lone` says whether
+    /// `(?=(@|@?[$\w]+|[-=]>|-\d|["'\[{]))` at `p`, where `lone` shows whether
     /// the first branch, a lone `@`, is there.
     pub(super) fn argument_ahead(&self, p: usize, lone: LoneAt) -> bool {
         match self.at(p) {
@@ -313,7 +313,7 @@ where
         self.number_end(from, end)
     }
 
-    /// `end` when the digits `from..end` are some, `\b` holds at `end` and
+    /// `end` when the digits `from..end` are some, `\b` contains at `end` and
     /// no `$` stands there.
     fn number_end(&self, from: usize, end: usize) -> Option<usize> {
         (end > from && self.boundary(end) && self.at(end) != b'$').then_some(end)

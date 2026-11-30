@@ -40,7 +40,7 @@ Lexing ratios against the hand matchers, at one codegen unit:
 | Step | Protocol Buffers | Zig | Lua |
 |:--|--:|--:|--:|
 | generated, before the steps | 1.2568 | 1.1746 | 1.5374 |
-| 1. a node that holds only ASCII tests one byte | 1.2418 | 1.0748 | 1.4057 |
+| 1. a node that applies only ASCII tests one byte | 1.2418 | 1.0748 | 1.4057 |
 | 2. steps spent at each byte read | 1.2556 | 1.2468 | 1.6277 |
 | 2b. steps spent in loops, replacing 2 | 1.2604 | 1.1062 | 1.4450 |
 | hand matchers out of line, on 2 | 1.2565 | 1.2500 | 1.6189 |
@@ -89,7 +89,7 @@ Lexing ratios against the hand matchers, at one codegen unit:
 - Step 12 marks a pattern's function `#[inline]` when its code has no loop and no lookbehind and is at most 256 bytes ([0647d46a][step-12]).
   Section 2.6 has the reason.
 - Step 13 reads a `\s` run that gives back nothing with the lexer's `space_end` ([0ecbda47][step-13]).
-  It applies only when the class holds exactly the characters `space_end` takes.
+  It applies only when the class contains exactly the characters `space_end` takes.
 - Step 14 tests one side of a `\b` or `\B` when the writer knows the other ([88bcd18c][step-14]).
   The known side is the node before, or the first character of what follows.
 - Fix 2 is measured against step 14 at [30390626][fix-2].

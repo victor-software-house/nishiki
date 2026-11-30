@@ -6,11 +6,11 @@
 //! The other twelve hold Unicode categories and unions of them, as
 //! `oracle/unicode-tables.ts` measures them on Oniguruma, in
 //! `oracle/facts/unicode-sets.json`.
-//! Each table holds its set's characters among the points `classes.json`
+//! Each table contains its set's characters among the points `classes.json`
 //! lists, as sorted inclusive ranges, one to a line.
 //!
-//! The file holds data only.
-//! Each lookup is one call of `contains`, which `src/classes.rs` holds by
+//! The file contains data only.
+//! Each lookup is one call of `contains`, which `src/classes.rs` contains by
 //! hand.
 
 use std::path::Path;
@@ -227,7 +227,7 @@ const TABLES: &[Class] = &[
     },
 ];
 
-/// The sets of a facts file, by key, as its `sets` array holds them.
+/// The sets of a facts file, by key, as its `sets` array contains them.
 struct Sets(Vec<(String, Vec<Range>)>);
 
 impl Sets {

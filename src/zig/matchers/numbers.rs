@@ -1,6 +1,6 @@
 //! The number patterns.
 //!
-//! Every run they take holds only ASCII word characters.
+//! Every run they take contains only ASCII word characters.
 //! A run that gives a character back leaves a word character on both sides
 //! of the `\b` that ends the pattern, so that `\b` fails.
 //! Only the optional parts, and the pairs of an exponent sign, change where a

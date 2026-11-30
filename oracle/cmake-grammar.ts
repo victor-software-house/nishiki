@@ -1,9 +1,10 @@
 // Writes src/cmake/scope.rs, src/cmake/grammar.rs and src/cmake/words.rs from
 // the `cmake` grammar that Shiki 4.6.0 bundles (twxs/vs.language.cmake, MIT).
 // The grammar has no repository: its root lists every pattern.
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+//
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries, in the grammar's order.
-// words.rs holds the words of the grammar's `\b(?i:…)\b` alternations.
+// words.rs contains the words of the grammar's `\b(?i:…)\b` alternations.
 // The matchers that decide whether a pattern matches are written by hand in
 // src/cmake/matchers.
 //

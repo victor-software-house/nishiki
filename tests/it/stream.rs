@@ -74,7 +74,7 @@ fn byte_ends(len: usize, seed: u64) -> Vec<usize> {
     ends
 }
 
-/// `text` streamed into a document of `language` as `cut` says, finished and
+/// `text` streamed into a document of `language` as `cut` shows, finished and
 /// lexed to its end.
 fn streamed(language: Language, text: &str, cut: Cut) -> Document {
     let mut document = Document::new(language, Theme::new(ThemeSource::default()));

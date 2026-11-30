@@ -1,7 +1,7 @@
 //! Hostile lines for Blade under the default limits.
 //!
 //! A line that would cost more than the default work ends at the work limit,
-//! with tokens that cover it, rather than running on. The same holds for the
+//! with tokens that cover it, rather than running on. The same applies for the
 //! PHP of Blade's echoes and directives, and for the echoes that open inside
 //! that PHP.
 

@@ -707,7 +707,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)\s*(?=[$0-9\\_a-z]+(::)…)`: the rest of the lookahead is
-    /// optional, so it holds wherever `::` follows the run.
+    /// optional, so it contains wherever `::` follows the run.
     pub(super) fn ahead_static_access(&self, p: usize) -> Option<usize> {
         let at = self.space_end(p);
         let end = self.chars_while(at, |c| c == '$' || is_ipath(c));

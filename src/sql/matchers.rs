@@ -1,7 +1,7 @@
 //! The grammar's regular expressions as hand-written matchers.
 //!
-//! Each matcher answers what its expression would at a position.
-//! That includes where its backtracking lands.
+//! Each matcher reproduces its expression at a position, including where its
+//! backtracking lands.
 //! `Onig`'s `\s`, `\d` and `\w` read non-ASCII characters.
 //! Those classes go through the table the JSON lexer measured on Shiki.
 //! The keyword rules are case-insensitive for ASCII words.

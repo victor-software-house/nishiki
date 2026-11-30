@@ -2,7 +2,7 @@
 
 ### Requirement: An injection halts at any depth
 
-A language embedded with an `any` halt SHALL stop where the halt holds and none of its current context's patterns match.
+A language embedded with an `any` halt SHALL stop where the halt applies and none of its current context's patterns match.
 This SHALL hold at any depth outside its comments.
 The language SHALL return a state from which it resumes inside the same contexts.
 

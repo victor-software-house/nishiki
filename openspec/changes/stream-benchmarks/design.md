@@ -36,7 +36,7 @@ Each goes to the [throughput change][throughput] (owner perf-34), not into this 
 | Cheap first contact for every language | first line 100 to 530 µs on the rule engine, 966 µs to 1.75 ms in shell | a first line under 100 µs, so a fence's first line lands in the frame it arrives in |
 | A cold first document | 4.9 ms for shell's small file | the same cause as above, measured by `bench:cold` |
 | The `textmate` tier measured | not built by the bench | Assembly and HAML in `bench:latency` and `bench:cold` |
-| Line work linear in line length | not measured on long partial lines | a probe that lexes one long line at every prefix length, so the bound of the `streaming` design's decision 4 holds |
+| Line work linear in line length | not measured on long partial lines | a probe that lexes one long line at every prefix length, so the bound of the `streaming` design's decision 4 contains |
 | The resume path on a line lexed again | the tail starts from the same state each delta, so the engines rebuild its frames | count it on the stream traces, and keep the frames when it shows |
 
 ## Risks / Trade-offs

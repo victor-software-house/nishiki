@@ -8,11 +8,14 @@ See [proposal.md](proposal.md) for why.
 - The oracle writes one fixture per pinned input ([`oracle/generate.ts`][generate]).
   Each fixture holds the input's lines and Shiki's scope stacks.
   The [oracle test][oracle-test] fails when nishiki gives any non-whitespace byte a different stack.
+
 - [`oracle/fuzz.ts`][fuzz] writes a mutated corpus in the same format.
   The ignored test `the_corpus_matches_shiki` compares it, run by hand.
+
 - [`oracle/onig.ts`][onig] compares a lexer's matchers with Oniguruma, one expression at a time.
   It applies to C++, C#, Lua and Swift.
   Their matchers follow the grammar's patterns one for one.
+
 - The hand lexers on main, and the Shiki grammars they follow:
 
   | Lexer | Grammars |

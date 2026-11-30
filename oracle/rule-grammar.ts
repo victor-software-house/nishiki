@@ -1,7 +1,7 @@
-// The pieces every generator of a rule-engine grammar shares: the analysis of
-// the bytes a pattern's match can start at, the tables of those bytes, the
-// match arms that group equal table rows, the scope file, and the check that
-// a grammar's `GROUPS` holds every capture group its tables name.
+// Shared utilities for rule-engine grammar generators.
+// This module provides start-byte analysis, lookup tables, grouped match
+// arms, scope-file generation, and the check that `GROUPS` covers every
+// capture group in the tables.
 //
 // Each `oracle/<language>-grammar.ts` imports these and keeps only what its
 // grammar needs of its own.
@@ -73,11 +73,12 @@ const range = (lo: number, hi: number): Set => {
 const complement = (a: Set): Set => a.map((w) => ~w & 0xffffffffffffffffn);
 
 /** The analysis of a regex fragment.
- * `safe` says that a match of the fragment cannot start inside a word, or, if
- * it does, can start one byte earlier, so a scan that reaches the word's
- * start first never needs it. Left out, it follows from `set` and `wb`.
- * `moves` says that `safe` holds only because a run of a class with every
- * ASCII word character can move a match's start back to the word's start. */
+ * `safe` marks fragments that cannot start inside a word, or that can start
+ * one byte earlier so a scan hitting the word start first never needs them.
+ * When omitted, `safe` follows from `set` and `wb`.
+ *
+ * `moves` marks cases where `safe` applies only because a run covering every
+ * ASCII word character shifts a match back to the word start. */
 type Analysis = {
   set: Set;
   empty: Set | null;
@@ -91,11 +92,11 @@ type Analysis = {
 
 /** Whether a match of `fragment` that starts inside a word is impossible or can
  * start earlier: the fragment consumes no ASCII word character first, or passes
- * a word boundary before, or says so itself. */
+ * a word boundary before, or shows so itself. */
 const safeInWord = (fragment: Analysis): boolean =>
   fragment.safe ?? (fragment.wb || intersect(fragment.set, ASCII_WORD()).every((w) => w === 0n));
 
-/** Whether `fragment` can match empty only where a condition holds, beside paths
+/** Whether `fragment` can match empty only where a condition applies, beside paths
  * that consume: a lookaround, an anchor or `\b` on its empty path, as in
  * `(?:(?=b)|-)` or `-?(?=b)` (Kody, nishiki-archive#632).
  * The flags may come from a consuming path too, which only makes the answer
@@ -133,16 +134,17 @@ const ASCII_WORD = () =>
 const SPACE = () => union(union(single(32), range(9, 13)), nonAscii());
 const DIGIT = () => union(range(48, 57), nonAscii());
 
-/** What a backreference repeats, for the bytes it can start with: a quote,
- * as in the grammars whose backreferences close strings, or anything, as in
- * Ruby's, which repeat a heredoc's name or a percent literal's delimiter. */
+/** Bytes a backreference may start with.
+ * `"quote"` fits grammars whose backreferences close strings.
+ * `"any"` fits grammars like Ruby's, where backreferences repeat heredoc
+ * names or percent-literal delimiters. */
 export type Backref = "quote" | "any";
 
 class RegexParser {
   pos = 0;
   groups = 0;
-  /** Whether the pattern repeats a group's text, calls a group, or is
-   * anchored with `\G`, so a match cannot simply start earlier. */
+  /** Whether the pattern repeats a group, calls a group, or anchors with `\G`,
+   * preventing a match from starting earlier. */
   readonly refs: boolean;
   constructor(
     readonly src: string,
@@ -151,7 +153,7 @@ class RegexParser {
      * string, as it can when the group it names does. */
     readonly refsMayBeEmpty = false,
     /** Whether a match inside a word could start earlier, at the word's
-     * start, which holds past the scan's first position only. */
+     * start, which contains past the scan's first position only. */
     readonly runsStartEarlier = true,
   ) {
     this.refs = /\\(?:[1-9]|[kg]<|G)/.test(src);
@@ -198,26 +200,22 @@ class RegexParser {
     };
   }
 
-  /** A run of parts.
-   * A lookbehind counts toward `behind` only while no part before it can
-   * consume a byte.
-   * In `x?(?<=x)y` a match can start at `x`, where the lookbehind does not
-   * apply.
-   * A `\b` or a lookbehind counts toward `wb` only while every part before it
-   * is safe inside a word (`safeInWord`).
-   * Inside a word the next byte is a word character, so `\s*` in `\s*\bx`
-   * must match empty there.
-   * In `(?:[-\w]*\\)?\bx` a match inside a word can start at the word's
-   * start instead.
-   * That move fails after a zero-width part, which consumes nothing: a
-   * lookaround or an anchor that holds at the match's start inside the word
-   * need not hold at the word's start, as `(?=b)` in `(?=b)\w*\b-` does
-   * not on "ab-".
-   * A `\G` counts toward `any` only while every part before it can match
-   * empty.
-   * A match starts at or after the search start, so a `\G` after a consumed
-   * byte never holds: Hack's class list writes `Gender\Gender` with one
-   * backslash. */
+  /** Analyzes a sequence of parts.
+   * A lookbehind counts toward `behind` only while no preceding part can
+   * consume a byte; in `x?(?<=x)y`, a match can start at `x` without it.
+   *
+   * A `\b` or lookbehind counts toward `wb` only while every preceding part is
+   * `safeInWord`.
+   * Inside a word, `\s*` in `\s*\bx` must match empty, while
+   * `(?:[-\w]*\\)?\bx` can start at the word start instead.
+   *
+   * That shift fails after a zero-width part.
+   * A lookaround or anchor that applies inside a word may fail at the word
+   * start, as `(?=b)` in `(?=b)\w*\b-` fails on "ab-".
+   *
+   * A `\G` counts toward `any` only while every preceding part can match empty.
+   * Since matches begin at or after the search start, `\G` after a consumed
+   * byte never matches, as in Hack's `Gender\Gender`. */
   sequence(): Analysis {
     let set = EMPTY();
     let empty: Set | null = FULL(); // the empty path's constraint, while it lasts
@@ -282,7 +280,7 @@ class RegexParser {
       // Lazy and possessive suffixes.
       if (this.src[this.pos] === "?" || this.src[this.pos] === "+") this.pos++;
     }
-    // A run of a class that holds every ASCII word character can take the
+    // A run of a class that contains every ASCII word character can take the
     // word characters before it too, so a match inside a word can start at
     // the word's start, with the same groups unless the pattern repeats one.
     const covers = intersect(ASCII_WORD(), complement(atom.set)).every((w) => w === 0n);
@@ -423,7 +421,7 @@ class RegexParser {
       case "t":
         return analysis(single(9));
       case "g": {
-        // A call of a named group, which recurses: any byte can start it.
+        // Named-group call; recursion means any byte can start it.
         const m = /^<\w+>/.exec(this.src.slice(this.pos));
         if (!m) throw new Error(`regex ${this.src}: \\g`);
         this.pos += m[0].length;
@@ -581,11 +579,12 @@ class RegexParser {
   }
 }
 
-/** The text and code point of a `\x` or `\u` escape at the start of `rest`, after the letter.
- * `\x` takes a braced number, or at most two digits, as Oniguruma's `\xHH` does.
- * `\u` takes exactly four digits, as Oniguruma's `\uHHHH` does.
- * Oniguruma refuses a pattern with fewer, so this throws.
- * A `\u` that ends the pattern is a literal `u`, so this gives null. */
+/** Parses a `\x` or `\u` escape at the start of `rest` (after the letter).
+ * `\x` takes a braced hex number or up to two digits (`\xHH`).
+ *
+ * `\u` requires four hex digits (`\uHHHH`) and throws on fewer, matching
+ * Oniguruma.
+ * A trailing `\u` at pattern end is a literal `u`, returning null. */
 function hexEscape(letter: string, rest: string): { text: string; code: number } | null {
   if (letter === "u") {
     if (rest === "") return null;
@@ -692,6 +691,7 @@ export function startOf(
   // A match where no byte follows takes the empty path, and none of its
   // lookaheads may need a byte, so that path's constraint is every byte.
   // A back reference or a call can match empty, so that parse lets them.
+  //
   // Both parses run the same parser and differ only in how a reference
   // counts as empty, so this one cannot fail where the first passed.
   // Syntax handled only here would lose that, and its failure would escape
@@ -819,12 +819,12 @@ function blankStart(regex: string, backref: Backref): boolean {
   return any || has(0x20) || has(0x09);
 }
 
-/** The length of the unit at the start of `regex` that takes one blank, and
- * only one character, when it starts at a blank; 0 when there is none.
- * The unit is a single atom that can match a blank, such as `\s`, `.` or
- * `[ \t]`.
- * It can also be a group, such as `(?:.|\\.)`, whose alternatives that can
- * start at a blank are each a single atom. */
+/** Length of a leading unit in `regex` that matches exactly one character when
+ * starting at a blank, or 0 if none exists.
+ *
+ * This unit is either a single blank-matching atom (such as `\s`, `.`, or
+ * `[ \t]`) or a group (such as `(?:.|\\.)`) whose blank-starting alternatives
+ * are each a single atom. */
 function oneBlankUnit(regex: string, backref: Backref): number {
   const atom = atomLength(regex);
   if (atom > 0) return blankStart(regex.slice(0, atom), backref) ? atom : 0;
@@ -852,18 +852,18 @@ export function canMatchEmpty(regex: string): boolean {
   }
 }
 
-/** Whether some alternative of `regex` takes exactly one blank and then
- * requires a character that is not a blank:
- * one unquantified unit that takes one blank (`oneBlankUnit`),
- * then a rest whose first byte cannot be a space or a tab.
- * A negative lookbehind before the unit is stepped over when its body has no atom that can match a
- * blank, as in MATLAB's `(?<!\.\.\.).\n`.
- * At a blank that follows another blank, such a lookbehind always passes.
- * So it cannot let the pattern fail at the last blank of a run and match at an earlier one.
- * A body that can match a blank, as in `(?<! )` or `(?<!\s\s)`, could do that,
- * so the alternative does not count.
- * Such a pattern can match at the last blank of a run and nowhere before it.
- * A `BlankRuns::ToLast` grammar tries only these patterns there.
+/** Whether any alternative of `regex` matches one unquantified blank unit
+ * (`oneBlankUnit`) followed by a required non-blank byte.
+ * Such patterns can match at the final blank of a run and nowhere earlier.
+ * `BlankRuns::ToLast` grammars try only these patterns there.
+ *
+ * Leading negative lookbehinds are skipped when their body contains no
+ * blank-matching atom, as in MATLAB's `(?<!\.\.\.).\n`.
+ * After an earlier blank, such a lookbehind always passes, so it cannot
+ * reject the final blank while accepting an earlier one.
+ *
+ * Lookbehinds whose body can match a blank (such as `(?<! )` or `(?<!\s\s)`)
+ * could cause that mismatch, so those alternatives do not count.
  */
 export function takesOneBlank(regex: string, backref: Backref = "quote"): boolean {
   return alternatives(regex.startsWith("(?i)") ? regex.slice(4) : regex).some((whole) => {
@@ -961,7 +961,7 @@ export function arms(entries: [string, string][], type: string): string {
   return out;
 }
 
-/** The attribute a generated table function carries. */
+/** Attribute attached to each generated table function. */
 export const tooLong = `    #[expect(clippy::too_many_lines, reason = "a generated table")]\n`;
 
 const hex = (w: bigint) => {
@@ -1047,7 +1047,7 @@ ${tooLong}    pub(crate) fn start(self) -> Start {
   starts += arms(
     rows.map(([id, row]): [string, string] => {
       // The scan counts its first position inside a word as away from words,
-      // which is sound only while Away holds every pattern InWord holds.
+      // which is sound only while Away contains every pattern InWord holds.
       if (row.places.includes("InWord") && !row.places.includes("Away")) {
         throw new Error(`${id}: a pattern tried inside words must be tried away from them`);
       }
@@ -1066,13 +1066,15 @@ ${tooLong}    pub(crate) fn start(self) -> Start {
   return starts;
 }
 
-/** How a `Rule` of the grammar `engine` (such as `Css`) is stored as a frame
- * of the interned state: its language's tag, the constant `tag` of
- * `src/tag.rs`, in the high bits, and its position in `Rule::ALL` in the low
- * `bits`, 8 unless the grammar has more rules than a byte numbers (C++, whose
- * tag claims a wider range). Then its `Tabled` implementation, which serves
- * the pattern tables above to `rules::table_scan`.
- * With `baseSlots`, it also serves the tables of `Rule::base_definition`. */
+/** Generates frame encoding and `Tabled` impl for `engine`'s `Rule` enum.
+ * Each frame packs the `src/tag.rs` language `tag` into the high bits and
+ * the rule's `Rule::ALL` index into the low `bits` (default 8; wider for
+ * large grammars like C++).
+ *
+ * The `Tabled` impl exposes the generated pattern tables to
+ * `rules::table_scan`.
+ * When `baseSlots` is true, it also exposes the `Rule::base_definition`
+ * tables. */
 export function ruleCodes(engine: string, tag: string, bits = 8, baseSlots = false): string {
   const low = (1 << bits) - 1;
   const hex = (n: number) => `0x${n.toString(16)}`;
@@ -1148,7 +1150,7 @@ const baseTables = (engine: string, repr: string) => `
 `;
 
 /** A compile-time check that `GROUPS` of the grammar `engine` (such as
- * `Css`) holds the highest capture group its tables name: an index past it
+ * `Css`) contains the highest capture group its tables name: an index past it
  * would panic when the engine records or reads the group. */
 export function groupsCheck(engine: string, groups: number[]): string {
   const needed = Math.max(0, ...groups) + 1;

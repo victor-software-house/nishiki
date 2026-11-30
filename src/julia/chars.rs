@@ -55,13 +55,13 @@ pub(super) fn is_relation(c: char) -> bool {
 }
 
 /// Whether `c` is in the first class of `keyword.operator.arithmetic`, which
-/// holds `-`, `*`, `+` and `|`.
+/// contains `-`, `*`, `+` and `|`.
 pub(super) fn is_plus(c: char) -> bool {
     contains(classes::PLUS_ASCII, classes::PLUS, c)
 }
 
 /// Whether `c` is in the second class of `keyword.operator.arithmetic`,
-/// which holds `%`, `&`, `\` and `^`.
+/// which contains `%`, `&`, `\` and `^`.
 pub(super) fn is_times(c: char) -> bool {
     contains(classes::TIMES_ASCII, classes::TIMES, c)
 }

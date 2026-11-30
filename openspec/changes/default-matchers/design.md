@@ -1,7 +1,7 @@
 # Design
 
 This change gives every pattern of a rule-engine grammar a matcher written from its regular expression.
-[Its research][research] holds the prototype's measurements.
+[Its research][research] contains the prototype's measurements.
 [The proposal][proposal] links the four changes split from `rust-codegen` with it.
 
 ## 1. Default matchers
@@ -106,7 +106,7 @@ A language that moves to generated matchers keeps that check: its oracle test ru
 A differential test guards every generated language:
 
 - It runs each generated matcher and the regex engine on the same expression.
-- It tries every character of every oracle fixture line, with `\G` holding too where the expression holds it.
+- It tries every character of every oracle fixture line, with `\G` containing too where the expression contains it.
 - It adds fuzzed lines: random ones from the fixtures' characters, and fixture lines with ranges deleted, repeated or reversed.
 - It runs with no work limit, since the two count steps in different units.
 - It fails at the first differing end or group.
@@ -129,7 +129,7 @@ The prototype's tests still accept `Limit::Work` on a bound line, and the tests 
 Each pattern whose work grows faster than the line gets a limit line of its own.
 That line shows the limit cuts real superlinear work, such as the Protocol Buffers field line of section 2.5.
 
-A retry line holds only at fixture length:
+A retry line applies only at fixture length:
 
 - A retry at every start of an `L`-byte run takes about `L − p` bytes at start `p`, then gives them back: about `L²` steps.
 - The default budget is `64L + 4,096` steps, so such a retry fits only while `L² ≤ 64L + 4,096`, up to about 100 bytes.
@@ -148,7 +148,7 @@ It is recorded with the pattern, the line and a plan to fix it.
 
 The first finding is Protocol Buffers' field pattern.
 The generated matcher cuts a 101-byte field line that the hand matcher lexes whole.
-[`field-pattern-fixes`][field-pattern-fixes] holds the finding and its two fixes.
+[`field-pattern-fixes`][field-pattern-fixes] contains the finding and its two fixes.
 Protocol Buffers moves to generated matchers only after them.
 
 [field-pattern-fixes]: ../field-pattern-fixes/design.md

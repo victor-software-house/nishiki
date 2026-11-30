@@ -9,9 +9,10 @@
 //! cannot matter, or how the matcher gives them back.
 //!
 //! Most patterns sit between a lookbehind and the lookahead `(?=([()\s]))`.
-//! No word of their alternations holds `(`, `)` or a blank.
+//! No word of their alternations contains `(`, `)` or a blank.
 //! So a match is the whole run of characters up to the next of those, which
 //! [`Lexer::run_end`] measures once for every pattern that asks.
+//!
 //! `(?i)` compares words through [`crate::case_fold`].
 //! Under `(?i)`, a symbol class takes `ſ` for `s` and the Kelvin sign for `k`.
 //! `\s` reads Unicode, through [`crate::classes`].
@@ -64,7 +65,7 @@ fn package_byte(b: u8) -> bool {
     )
 }
 
-/// Whether `c`, a character above ASCII, is in a `(?i)` class that holds
+/// Whether `c`, a character above ASCII, is in a `(?i)` class that contains
 /// every ASCII letter: `ſ` and the Kelvin sign, which fold to one letter.
 fn folds_to_letter(c: char) -> bool {
     matches!(case_fold::letters(c), Some([_]))
@@ -225,11 +226,11 @@ impl Lexer<'_> {
         word
     }
 
-    /// The end of the run at `p` when a delimiter ends it and `words` holds
+    /// The end of the run at `p` when a delimiter ends it and `words` contains
     /// it: `(?i)(?:…)(?=([()\s]))` for the alternation `words`, after a
-    /// lookbehind that `behind` says holds.
+    /// lookbehind that `behind` shows holds.
     ///
-    /// No word holds a delimiter, so an alternative can only match the whole
+    /// No word contains a delimiter, so an alternative can only match the whole
     /// run.
     pub(super) fn listed(&self, p: usize, behind: bool, words: &[&[u8]]) -> Option<usize> {
         debug_assert!(
@@ -287,14 +288,14 @@ impl Lexer<'_> {
     /// `[]!#-\&*+\--:<-\[^_a-{}~]+?(?=([()\s]))` at `i`: the end of a symbol
     /// that a delimiter ends.
     ///
-    /// The class holds no delimiter, so the lazy `+?` takes the whole run.
+    /// The class contains no delimiter, so the lazy `+?` takes the whole run.
     pub(super) fn delimited_symbol(&self, i: usize) -> Option<usize> {
         let end = self.symbol_end(i);
         (end > i && self.delimiter(end)).then_some(end)
     }
 
     /// `&` or `:` as `mark`, then a delimited symbol, after the lookbehind
-    /// that `behind` says holds: `LambdaList` and `PunctuationAt1`.
+    /// that `behind` shows contains: `LambdaList` and `PunctuationAt1`.
     ///
     /// The lambda list's words after its `[…]+?` branch are symbols too, so
     /// that branch decides.
@@ -362,6 +363,7 @@ impl Lexer<'_> {
     /// Outside the root, every byte may start a pattern.
     /// In the root, a pattern starts at `"`, `;`, `#` or `(`, or at the start
     /// of the line.
+    ///
     /// It also starts after a byte that one of the lookbehinds reads.
     /// Those bytes are `(`, a blank, `,`, `@`, `.`, `'`, `:`, or a byte above
     /// ASCII, which may end a `\s`.

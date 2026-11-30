@@ -1,21 +1,23 @@
 #!/usr/bin/env bun
 //MISE description="No multiline text as escaped line feeds, and no literal broken by a backslash"
 //MISE tools={bun="1.4.4"}
-// CODING_STANDARDS 3.10: multiline text is an indoc! or formatdoc! document in Rust,
-// and a dedent template in the Bun scripts.
-// It is never a literal with two or more escaped line feeds.
-// No Rust string literal continues on the next line through a backslash line break either:
-// a reason or message fits on one line, and multiline text is a document
-// (mise-tasks/lib/rust-literals.ts).
-// A literal of line feeds alone, such as a "\n\n" separator, holds no text and passes.
-// So does a template's interpolation: `${rows.join("\n")}\n` holds one line feed of its own.
-// The pre-commit hook runs this when a commit touches a Rust file, as check:local does in CI.
-// bench/corpus, oracle/inputs and oracle/fuzz hold language text,
-// and tests/oracle holds the oracle's output.
-// dedent's own tests write escaped line feeds on purpose, to test how it reads them.
-// The Bun scripts that write Rust build it from templates with escaped line feeds,
-// so they are left alone until rule-table-codegen moves them to codegen/.
-// The Rust files they write are checked like any other.
+
+// CODING_STANDARDS 3.10: multiline text uses `indoc!` or `formatdoc!` in Rust,
+// and `dedent` in Bun scripts, never a literal with two or more escaped line feeds.
+// No Rust string literal continues across lines with a backslash either;
+// see `mise-tasks/lib/rust-literals.ts`.
+//
+// A literal of line feeds alone (such as `"\n\n"`) contains no text and passes.
+// A template interpolation like `${rows.join("\n")}\n` has only one own line feed.
+// The pre-commit hook runs this on Rust changes, and `check:local` runs it in CI.
+//
+// `bench/corpus`, `oracle/inputs`, and `oracle/fuzz` contain language text,
+// and `tests/oracle` contains oracle output.
+// `dedent`'s own tests include escaped line feeds on purpose to test parsing.
+//
+// The Bun scripts that generate Rust still use templates with escaped line feeds,
+// so they stay exempt until `rule-table-codegen` moves them to `codegen/`.
+// The Rust files they generate are still checked like any other.
 import { $ } from "bun";
 import { continuedLiterals } from "../lib/rust-literals.ts";
 import { rustWriterFiles } from "../lib/rust-writers.ts";

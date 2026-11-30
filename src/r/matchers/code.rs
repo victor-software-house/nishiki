@@ -97,7 +97,7 @@ impl Lexer<'_> {
     }
 
     /// `(?:\\|function|if|else|in|break|next|repeat|for|while)\b`.
-    /// Only a boundary after the word is asked, so `xif` holds `if`.
+    /// Only a boundary after the word is asked, so `xif` contains `if`.
     pub(super) fn control_keyword(&self, p: usize) -> Option<usize> {
         if self.at(p) == b'\\' {
             return self.boundary(p + 1).then_some(p + 1);

@@ -152,7 +152,7 @@ impl<const D: u8> Lexer<'_, D> {
         }
     }
 
-    /// `(?:[^S]|\*[^/])*` where `S` is the star and what `stop` holds at a
+    /// `(?:[^S]|\*[^/])*` where `S` is the star and what `stop` applies at a
     /// position, run from `i`.
     fn doc_run(&self, i: usize, stop: impl Fn(usize) -> bool) -> usize {
         let mut j = i;

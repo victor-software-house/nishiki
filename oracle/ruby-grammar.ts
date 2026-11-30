@@ -1,8 +1,11 @@
 // Writes src/ruby/scope.rs and src/ruby/grammar.rs from the `ruby` grammar
-// that Shiki 4.6.0 bundles (Shopify/ruby-lsp through microsoft/vscode, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/ruby/matchers.
+// bundled in Shiki 4.6.0 (Shopify/ruby-lsp through microsoft/vscode, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/ruby/matchers decide whether each pattern
+// matches.
 //
 // Run with `bun run oracle/ruby-grammar.ts` and commit the result; the
 // output is generated, do not edit it.

@@ -319,7 +319,7 @@ fn every_unit_of_the_table_is_named() {
 
 /// `numeric_unit` takes a unit's text for ASCII when it is as long as the
 /// unit.
-/// That holds while no unit has letters that a fold of the same length
+/// That contains while no unit has letters that a fold of the same length
 /// spells.
 /// Those folds are `ss` for `ß`, `ffi` for `ﬃ` and `ffl` for `ﬄ`.
 #[test]

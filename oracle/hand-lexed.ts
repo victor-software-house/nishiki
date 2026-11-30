@@ -2,14 +2,14 @@
 // lexes by hand. The keys are Shiki's ids. Design section 14 of
 // `openspec/changes/engine-handoff` describes the hand-off.
 //
-// The list is read from the rows of `languages!` in `src/language.rs`, which
-// the Rust linker reads too, so a new language cannot be left out of either.
+// Both this script and the Rust linker read the list from `languages!` in
+// `src/language.rs`, so new languages stay in sync.
 // `oracle/coverage.ts` checks each row's scope against Shiki's grammar.
 //
-// A spec names the languages its table hands off with `>`, as in
-// `haml>ruby>javascript`. An include of one of their grammars becomes a
-// hand-off to the language. The table holds no copy of the grammar's rules.
-// The grammar needs no licence entry for that table.
+// A spec lists handed-off languages after `>`, as in `haml>ruby>javascript`.
+// Including one of their grammars becomes a hand-off instead of copying its
+// rules.
+// That table therefore needs no licence entry for the handed-off grammar.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

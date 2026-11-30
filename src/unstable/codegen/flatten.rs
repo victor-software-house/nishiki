@@ -18,12 +18,13 @@
 //!   for each alternative of the group, each in its own place;
 //! - their ids follow [`RuleTables::split_ids`];
 //! - [`RuleTables::capture_names`] sets what a match becomes when only a
-//!   capture's name holds a group's text.
+//!   capture's name contains a group's text.
 //!
 //! A rule a begin opens takes the begin's id, and lists its own patterns.
 //! An entry with patterns and no expression adds its patterns in its place.
 //! `$self`, or the grammar's own scope name, adds the top-level patterns.
-//! An include of another grammar adds what [`RuleTables::externals`] says.
+//!
+//! An include of another grammar adds what [`RuleTables::externals`] shows.
 //! A list being expanded, `Root` included, adds nothing when it is reached
 //! again.
 //!
@@ -31,6 +32,7 @@
 //! every other pattern.
 //! [`RuleTables::merged_words`] merges the matches at the start of `Root`
 //! into one, which follows those.
+//!
 //! A rule of [`RuleTables::added_rules`] tries the patterns of a list in
 //! another grammar, walked after `Root`'s list.
 //! An include of the language's own scope with a key, such as
@@ -44,7 +46,7 @@
 //! A list reached again while it is being expanded adds nothing there.
 //! When `Root` takes its patterns, the top-level list counts as being
 //! expanded, so a `$self` in it adds nothing.
-//! [`RuleTables::reentry`] sets whether that holds within one rule's list
+//! [`RuleTables::reentry`] sets whether that contains within one rule's list
 //! or in the whole walk.
 //!
 //! An include of a repository key the grammar lacks adds nothing, as
@@ -58,7 +60,7 @@
 //!
 //! The walk ports the copies of `flatten`, `expand` and `register` in the
 //! `oracle/<language>-grammar.ts` scripts.
-//! [`RuleTables`] holds what each copy does differently.
+//! [`RuleTables`] contains what each copy does differently.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -73,9 +75,9 @@ use crate::textmate::compile::{
     Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
 
-/// The tables of `grammar`, read as `language` says.
+/// The tables of `grammar`, read as `language` shows.
 ///
-/// `others` holds each grammar that an [`External::Pattern`], the
+/// `others` contains each grammar that an [`External::Pattern`], the
 /// [`Injection`] or an [`AddedRule`] of `language` names, by file name.
 ///
 /// # Errors
@@ -179,14 +181,14 @@ struct Walk<'a> {
     /// collide.
     nested_ids: HashMap<(usize, RuleId), String>,
     /// The own repositories of the rule objects being walked, innermost
-    /// last, each with the grammar that holds it and its enclosing id.
+    /// last, each with the grammar that contains it and its enclosing id.
     /// An include of a key resolves in those of the grammar being walked,
     /// innermost first, before that grammar's top-level repository, as the
     /// engine's link does.
     repositories: Vec<Scope<'a>>,
 }
 
-/// A rule object's own repository, with the grammar that holds it and the id
+/// A rule object's own repository, with the grammar that contains it and the id
 /// of its enclosing rule.
 type Scope<'a> = (&'a UnlinkedGrammar, &'a Repository, String);
 
@@ -196,7 +198,7 @@ type Scope<'a> = (&'a UnlinkedGrammar, &'a Repository, String);
 struct Opened<'a> {
     /// The rule's index in the tables.
     rule: usize,
-    /// The grammar that holds its pattern list.
+    /// The grammar that contains its pattern list.
     grammar: &'a UnlinkedGrammar,
     /// Its pattern list.
     list: &'a [RuleId],
@@ -597,7 +599,7 @@ impl<'a> Walk<'a> {
     ///
     /// A rule named after a group gives one pattern for each alternative,
     /// as a list of them would.
-    /// They take the ids [`RuleTables::split_ids`] says.
+    /// They take the ids [`RuleTables::split_ids`] shows.
     fn acting(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
         let Some(variants) = self.variants(rule, id)? else {
             return Ok(self.register(rule, id, None)?.into_iter().collect());
@@ -621,10 +623,10 @@ impl<'a> Walk<'a> {
     }
 
     /// The expression of each pattern that `rule` becomes when its name or
-    /// content name holds a group's text, or `None`.
+    /// content name contains a group's text, or `None`.
     ///
     /// A match whose capture names alone hold one becomes what
-    /// [`RuleTables::capture_names`] says.
+    /// [`RuleTables::capture_names`] shows.
     ///
     /// # Errors
     ///
@@ -844,9 +846,9 @@ impl<'a> Walk<'a> {
     /// The begin, its end and its rule are then written before the lists
     /// return, and the begin returns that index.
     ///
-    /// A rule whose own list holds an [`External::Embeds`] include can then
+    /// A rule whose own list contains an [`External::Embeds`] include can then
     /// list a body.
-    /// One whose own list holds an [`External::Missing`] include can be
+    /// One whose own list contains an [`External::Missing`] include can be
     /// dropped.
     ///
     /// `variant`, when given, replaces the rule's match or begin, for one

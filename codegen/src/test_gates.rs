@@ -432,7 +432,7 @@ fn inner_attribute_at(trees: &[TokenTree], at: usize) -> bool {
 
 /// The gate an attribute's bracketed `contents` spell, if it is a `#[cfg]`.
 /// A `#[cfg]` in a macro's template, such as `feature = $feature`, gives
-/// none: only the expanded code holds its features.
+/// none: only the expanded code contains its features.
 fn gate(contents: &Group) -> Option<Cfg> {
     let Ok(Meta::List(list)) = syn::parse2::<Meta>(contents.stream()) else {
         return None;

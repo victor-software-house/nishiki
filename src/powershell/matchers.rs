@@ -27,7 +27,7 @@ use crate::case_fold;
 use crate::classes::{is_digit, is_letter};
 use crate::rules::Chars;
 
-/// The longest word a case-insensitive word list holds, with room for the
+/// The longest word a case-insensitive word list contains, with room for the
 /// letters a ligature folds to.
 const LONGEST_WORD: usize = 48;
 
@@ -175,7 +175,7 @@ impl Lexer<'_> {
     /// `\w` from `i`, when it folds to one of them.
     ///
     /// No word is cut short.
-    /// The `(?!\w)` after it holds only where the run ends.
+    /// The `(?!\w)` after it applies only where the run ends.
     fn folded_word(&self, i: usize, words: &[&[u8]]) -> Option<usize> {
         let end = self.word_end(i);
         if end == i {

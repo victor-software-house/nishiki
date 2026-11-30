@@ -1,17 +1,21 @@
 // Measures the characters that Oniguruma's `\d`, `\w`, `\s`, `[[:alpha:]]` and `\p{upper}`
 // match beyond ASCII, as Shiki 4.6.0 uses them in the `json`, `typescript` and `python`
 // grammars.
-// Rust's `char` methods differ from them (`\d` is only the decimal digits, `\w` includes marks,
-// `[[:alpha:]]` follows an older Unicode), so the sets are measured rather than derived:
-// one line per character, tokenized by the grammar, and read back from its scopes.
 //
-//   `[1X]`     X is a digit when `1X` is one number token (`\d`);
-//   `[trueX]`  X is a word character when `true` is not a constant (`\w`);
-//   `[X]`      X is white space when no invalid scope covers it (`\s`);
-//   `let Xa;`  X is a letter when it starts the variable's name (`[[:alpha:]]`,
-//              in `typescript`; the `a` keeps a capital from naming a constant);
-//   `XX`       X is a capital when the pair is a constant name (`\p{upper}`, in
-//              `python`).
+// Rust's `char` methods differ from Oniguruma's classes: `\d` covers only
+// decimal digits, `\w` includes marks, and `[[:alpha:]]` follows an older
+// Unicode version.
+// Instead of deriving the sets, this script measures them.
+// It tokenizes one line per character and reads back the resulting scopes:
+//
+// - `[1X]`: X is a digit when `1X` is one number token (`\d`).
+// - `[trueX]`: X is a word character when `true` is not a constant (`\w`).
+// - `[X]`: X is white space when no invalid scope covers it (`\s`).
+// - `let Xa;`: X is a letter when it starts the variable name (`[[:alpha:]]`
+//   in `typescript`).
+//   The `a` stops a capital from becoming a constant.
+// - `XX`: X is a capital when the pair is a constant name (`\p{upper}` in
+//   `python`).
 //
 // It records those five sets and the points it probed in oracle/facts/classes.json.
 // codegen/src/classes.rs writes src/classes/table.rs from them, and from the

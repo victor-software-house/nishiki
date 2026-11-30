@@ -46,7 +46,7 @@ fn a_mode_reads_the_whole_line_before_the_tag() {
     assert_eq!(leaf_in(&row, "b"), "variable.other.readwrite.ts");
 }
 
-/// An `{#each}` tag left open holds the next line's `{c}` as destructuring.
+/// An `{#each}` tag left open contains the next line's `{c}` as destructuring.
 /// After its `}`, the destructuring rule opens at `{/each}` and closes there
 /// without advancing, so the rest of the line keeps its scopes, as in Shiki.
 /// The next line goes on inside it.
@@ -83,7 +83,7 @@ fn destructuring_that_closes_without_advancing_stops_the_line() {
     }
 }
 
-/// The scopes of the token that holds byte `at` of line `row`.
+/// The scopes of the token that contains byte `at` of line `row`.
 fn scopes_at(rows: &[test_support::rows::Row], row: usize, at: usize) -> &[String] {
     let mut end = 0;
     let (_, scopes) = rows[row]

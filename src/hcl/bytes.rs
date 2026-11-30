@@ -40,7 +40,7 @@ impl<'a> Lexer<'a> {
         word_width(self.s, i) > 0
     }
 
-    /// Whether `\b` holds at `i`.
+    /// Whether `\b` contains at `i`.
     pub(super) fn boundary(&self, i: usize) -> bool {
         word_before(self.s, i) != self.word_at(i)
     }
@@ -65,7 +65,7 @@ impl<'a> Lexer<'a> {
 
     /// The end of the run of white space other than `\r` that starts at `i`:
     /// `[^\n\r\S]*`.
-    /// A line holds no `\n`.
+    /// A line contains no `\n`.
     pub(super) fn skip_blanks(&self, i: usize) -> usize {
         self.run_of(i, |lexer, at| {
             if lexer.at(at) == b'\r' {
@@ -108,7 +108,7 @@ impl<'a> Lexer<'a> {
         self.run_of(i, |lexer, at| crate::classes::digit_width(lexer.s, at))
     }
 
-    /// The last byte after `start` and up to `end` where `\b` holds: where a
+    /// The last byte after `start` and up to `end` where `\b` applies: where a
     /// run that a trailing `\b` follows ends once the regex backtracks.
     pub(super) fn trim(&self, start: usize, end: usize) -> Option<usize> {
         let mut e = end;

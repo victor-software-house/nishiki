@@ -68,7 +68,7 @@ fn an_attribute_needs_white_space_before_it() {
     );
 }
 
-/// A tag whose line holds its closing tag is one rule, and the closing name
+/// A tag whose line contains its closing tag is one rule, and the closing name
 /// must repeat the opening one.
 #[test]
 fn an_element_with_no_content_is_one_rule() {

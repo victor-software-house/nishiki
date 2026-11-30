@@ -1,7 +1,7 @@
 //! The start tables of the rule-engine grammars, from
 //! `nishiki::unstable::codegen::starts`.
 //!
-//! Each `src/<language>/grammar.rs` holds `Pattern::start`, which its
+//! Each `src/<language>/grammar.rs` contains `Pattern::start`, which its
 //! `oracle/<language>-grammar.ts` writes.
 //! This module computes each pattern's start from `codegen/patterns/`.
 //!
@@ -48,7 +48,7 @@ const ANY_BACKREF: [&str; 20] = [
     "perl", "php", "postcss", "proto", "r", "ruby", "sass", "tex", "vb", "zig",
 ];
 
-/// A pattern's start as its grammar's table holds it.
+/// A pattern's start as its grammar's table contains it.
 #[derive(Debug, PartialEq, Eq)]
 struct Row {
     /// The bytes, four words.
@@ -126,7 +126,7 @@ impl Computed {
 
 /// The start file of each grammar outside [`REWRITTEN`].
 ///
-/// It fails when `codegen/starts/` holds a file for another grammar.
+/// It fails when `codegen/starts/` contains a file for another grammar.
 pub(crate) fn files(root: &Path, languages: &BTreeSet<String>) -> Result<Vec<File>, Error> {
     let written = languages
         .iter()
@@ -246,7 +246,7 @@ pub(crate) fn differences(root: &Path, languages: &BTreeSet<String>) -> Result<V
     Ok(found)
 }
 
-/// What a grammar's `grammar.rs` holds of its starts.
+/// What a grammar's `grammar.rs` contains of its starts.
 #[derive(Debug)]
 struct Table {
     /// Each pattern's row, by id.

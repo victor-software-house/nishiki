@@ -1,8 +1,10 @@
 // Writes tests/engine/case-folds/: Oniguruma's answers, as Shiki bundles it,
 // for patterns under `(?i)` on the characters and strings its case folds join,
 // which `case_insensitive_matching_answers_as_oniguruma` in
-// src/textmate/regex/tests.rs checks the engine against. Each line is searched
-// from its start with a newline after it, and positions are UTF-8 offsets.
+// src/textmate/regex/tests.rs checks the engine against.
+// Each line has a trailing newline and is searched from its start.
+// Positions are UTF-8 offsets.
+//
 // The script fails on an answer `oniguruma-answer.ts` calls ambiguous, so no
 // chosen case is lost.
 //
@@ -14,7 +16,7 @@ import { answer } from "./oniguruma-answer.ts";
 
 const engine = await createOnigurumaEngine(wasm as any);
 
-// Each pattern with the lines it is asked about. A line holds one character
+// Each pattern with the lines it is asked about. A line contains one character
 // unless it tests where a match starts or what a back-reference repeats.
 const probes: [string, string[]][] = [
   ["(?i)s", ["ſ", "S", "x"]],

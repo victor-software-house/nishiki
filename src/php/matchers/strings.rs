@@ -7,7 +7,7 @@ use crate::rules::Chars;
 
 impl Lexer<'_> {
     /// `(?i)(?<=^|\s)(#)\s(?=[-\t !,.0-9?_a-z\x7F-\x{10FFFF}[^\x00-\x7F]]*$)`:
-    /// a comment in a heredoc's regular expression, whose text holds only
+    /// a comment in a heredoc's regular expression, whose text contains only
     /// words, digits, blanks and light punctuation.
     pub(super) fn regex_comment(&mut self, p: usize) -> Option<usize> {
         if self.at(p) != b'#' || p >= self.lim() {

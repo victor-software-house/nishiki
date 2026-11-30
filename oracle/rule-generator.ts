@@ -3,6 +3,7 @@
 // (`oracle/objective-cpp-grammar.ts`).
 // For a grammar Shiki bundles, `generate` writes the module's `scope.rs`,
 // `grammar.rs` and `words.rs`.
+//
 // It writes the scope names.
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
@@ -10,13 +11,16 @@
 //
 // An entry that carries a repository of its own resolves an include inside it there first,
 // as vscode-textmate's does.
+//
 // `$self` names the root of the grammar a rule belongs to, and `$base` this grammar's root.
 // An include of another grammar is that grammar's rules, when the config lists it in `grammars`.
+//
 // Otherwise it is a language that another lexer handles, listed in `externals`.
 // A rule that includes one embeds that language,
 // and a capture group's list that includes one defers the group to it.
+//
 // A rule that vscode-textmate would drop, because its list lost every entry, is left out.
-// A `Config` says what differs between the grammars.
+// A `Config` shows what differs between the grammars.
 import { expand as alternatives } from "./alternation.ts";
 import {
   arms,
@@ -75,7 +79,7 @@ export type WordList = { name: string; doc: string; body: string };
 
 /** Reads the text of a pattern's expression, for the word lists. */
 export type Reader = {
-  /** The text between `open` and the first `close` after it in the expression of `id`. */
+  /** The text inside `id`'s expression between `open` and the next `close`. */
   between(id: string, open: string, close: string): string;
   /** The whole expression of `id` between `head` and `tail`, which it must start and end with. */
   inside(id: string, head: string, tail: string): string;
@@ -97,7 +101,7 @@ export type Config = {
   engine: string;
   /** The grammar's table name in `scope_table!` and its frame tag constant. */
   table: string;
-  /** The prefix of the ids of the entries of a nested repository, by its key. */
+  /** Id prefix for each nested repository's entries, keyed by repository name. */
   prefixes: Record<string, string>;
   /** The scope names whose `$N` names a group the expression lacks.
    * vscode-textmate leaves such a `$N` as written, so these become fixed scopes. */
@@ -139,13 +143,14 @@ export type Config = {
   /** What a back-reference can start with, for the start table: a quote by default.
    * TeX's math ends at a repeat of `$` or `$$`, so it takes `"any"`. */
   backrefStart?: Backref;
-  /** Whether each `$base` include is a slot, [`Pattern::Base`].
-   * There the root patterns of the document that embeds the grammar compete,
-   * as vscode-textmate resolves `$base` to the document's root grammar.
-   * The rule keeps a second list with the slot, for a line another document embeds.
-   * Its first list keeps the grammar's own root in place of the slot, for a document.
-   * Without it, `$base` names the grammar's own root alone.
-   * A capture group's list that includes `$base` fails the generator. */
+  /** Whether each `$base` include emits a [`Pattern::Base`] slot.
+   * That slot lets an embedding document's root patterns compete, matching how
+   * vscode-textmate resolves `$base` to the document root.
+   *
+   * Rules keep one list with the slot for embedded lines and another with this
+   * grammar's root for standalone documents.
+   * When false, `$base` resolves only to this grammar's root.
+   * Including `$base` inside a capture group's list fails the generator. */
   baseSlots?: boolean;
   /** The word lists, read from the expressions. */
   words(read: Reader): WordList[];
@@ -420,7 +425,7 @@ export async function generate(cfg: Config, write = true): Promise<Map<string, s
     };
   }
 
-  /** The prefix of the ids of the entries of `key`'s own repository. */
+  /** Id prefix for entries in `key`'s own repository. */
   function prefixOf(key: string): string {
     const prefix = cfg.prefixes[key];
     if (prefix === undefined) throw new Error(`${key}: a repository with no prefix`);
@@ -467,13 +472,14 @@ export async function generate(cfg: Config, write = true): Promise<Map<string, s
     throw new Error(`external include ${include}`);
   }
 
-  /** Whether vscode-textmate drops `node` where a list includes it.
-   * It drops a begin/end rule, or a bare list,
-   * whose list had an entry it could not keep and kept none.
-   * An entry is lost when its include resolves to nothing or to such a rule,
-   * so a drop goes up through the rules that hold it.
-   * A list that includes itself is kept,
-   * as a rule whose patterns vscode-textmate has not compiled yet is.
+  /** Whether vscode-textmate drops `node` when a list includes it.
+   * A begin/end rule or bare list is dropped if it loses an entry and keeps
+   * none.
+   *
+   * An entry is lost when its include resolves to nothing or to a dropped
+   * rule, propagating drops upward.
+   * Self-including lists are kept, matching rules whose patterns
+   * vscode-textmate has not compiled yet.
    */
   function dropped(sc: Scope, node: Node, seen = new Set<Node>()): boolean {
     const list = node.patterns ?? [];
@@ -496,7 +502,7 @@ export async function generate(cfg: Config, write = true): Promise<Map<string, s
     return target === null || ("node" in target && dropped(target.sc, target.node, seen));
   }
 
-  /** The mark a list holds where it includes a language that takes the text. */
+  /** The mark a list contains where it includes a language that takes the text. */
   const embedMark = (embed: Embed) => `@${embed.lang}@${embed.feature}`;
   /** The language a mark stands for. */
   const markEmbed = (mark: string): Embed | null => {
@@ -582,7 +588,7 @@ export async function generate(cfg: Config, write = true): Promise<Map<string, s
   }
 
   // A `$base` include left its root patterns between two marks.
-  // The rule's own list keeps them, and its second list holds the slot in their place.
+  // The rule's own list keeps them, and its second list contains the slot in their place.
   for (const r of rules.values()) {
     if (!r.patterns.includes(BASE_OPEN)) continue;
     if (r.end === "") throw new Error(`${r.id}: a capture group's list includes $base`);
@@ -684,10 +690,12 @@ pub(crate) struct Nested {
   const patternList = [...patternById.values()];
   if (ruleList.length > 256) throw new Error(`${ruleList.length} rules do not fit one byte`);
 
-  // A rule that includes another language hands its text to that language.
-  // A capture group's list that includes one defers the group to it.
-  // A list can reach one language through several includes.
-  // The first mark counts: the later ones repeat patterns it already tries.
+  // Rules that include another language hand their text to that language.
+  // A capture group's list that includes another language defers the group to
+  // it.
+  // Several includes in one list can reach the same language.
+  // Only the first mark counts because later marks repeat patterns already
+  // tried.
   /** What each rule embeds, and whether its own patterns come after the language. */
   const embeds = new Map<string, { embed: Embed; afterOwn: boolean }>();
   /** The language each capture group's list defers its group to. */
@@ -1013,7 +1021,7 @@ function wordFile(generator: string, wordLists: WordList[]): string {
     return `0x${digits.slice(0, 4)}_${digits.slice(4)}`;
   };
   // The words go end to end in one byte string, with where each ends, so the
-  // table holds no pointer per word. `concat!` joins one literal per line of
+  // table contains no pointer per word. `concat!` joins one literal per line of
   // whole words, so no literal continues through a backslash line break.
   // rule-table-codegen moves this writer to codegen/ (CODING_STANDARDS 3.10).
   const blob = sorted.map(([word]) => word).join("");

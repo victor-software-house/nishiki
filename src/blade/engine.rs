@@ -17,7 +17,7 @@ pub(crate) type Lexer<'a> = rules::Lexer<'a, Blade>;
 /// What a highlighter keeps from line to line.
 pub(crate) type Scratch = rules::Scratch<Blade>;
 
-/// The PHP that Shiki's `blade` grammar holds, its `language` entry.
+/// The PHP that Shiki's `blade` grammar contains, its `language` entry.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Blade;
 
@@ -38,7 +38,7 @@ impl Grammar for Blade {
     const SOURCE: crate::scope::Scope = S::Source.scope();
     /// A heredoc's begin, `(<<<)\s*("?)(HTML)(\2)(\s*)$`, takes the line feed.
     const CAPTURED_EOL: bool = true;
-    /// Blade's injection holds inside the PHP of an echo at every depth.
+    /// Blade's injection contains inside the PHP of an echo at every depth.
     const DEPTH_HALTS: bool = true;
     const WATCHES_FRAMES: bool = true;
 
@@ -96,7 +96,7 @@ impl Grammar for Blade {
     }
 
     /// The scan of the pattern tables.
-    /// A match of a word table's head is the list that holds the word first.
+    /// A match of a word table's head is the list that contains the word first.
     fn scan(lexer: &mut Lexer<'_>) -> Option<(usize, Pattern, usize)> {
         let (start, pattern, end) = table_scan(lexer)?;
         match pattern.words() {
@@ -210,7 +210,7 @@ fn place(at: usize) -> Option<NonZeroU32> {
     u32::try_from(at).ok().and_then(NonZeroU32::new)
 }
 
-/// Whether `rule` shuts Blade's injection out: its name holds
+/// Whether `rule` shuts Blade's injection out: its name contains
 /// `meta.embedded`, as the heredocs and nowdocs named for a language do.
 fn shuts_out(rule: Rule) -> bool {
     matches!(
@@ -333,7 +333,7 @@ fn interpolation(s: &[u8], p: usize) -> bool {
 
 /// The end of the `\s*` that starts `s`.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] holds it.
+/// [`crate::classes::is_space`] contains it.
 fn blanks_end(s: &[u8]) -> usize {
     let mut at = 0;
     while let Some((c, n)) = crate::utf8::char_at(s, at)

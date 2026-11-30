@@ -43,7 +43,7 @@ pub(super) enum Blade {
     EchoRaw,
     /// 5: `@{{`.
     EchoEscaped,
-    /// 6: a directive whose `(…)` holds PHP. The value is where `(` stands.
+    /// 6: a directive whose `(…)` contains PHP. The value is where `(` stands.
     Directive(usize),
     /// 7 and 11: a directive whose `(…)` is a comment. The value is where `(`
     /// stands; `ends_php` is set for `@endphp(`.
@@ -84,7 +84,7 @@ pub(super) enum Blade {
     ArgsText,
 }
 
-/// The directives whose `(…)` holds PHP, lowered: `(?i:auth|break|…)`.
+/// The directives whose `(…)` contains PHP, lowered: `(?i:auth|break|…)`.
 const ARGS_PHP: [&[u8]; 71] = [
     b"auth",
     b"aware",
@@ -679,7 +679,7 @@ pub(super) fn begins(s: &[u8], p: usize) -> bool {
 
 /// The halts of the PHP of a Blade rule.
 pub(super) struct PhpHalt {
-    /// The rule that holds the PHP.
+    /// The rule that contains the PHP.
     pub(super) rule: BladeRule,
     /// How the injection applies to the rule's text.
     pub(super) injection: Injection,

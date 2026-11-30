@@ -30,7 +30,7 @@ pub(crate) fn at_root(arena: &Arena, state: u32) -> bool {
     crate::html::at_root(arena, state)
 }
 
-/// Whether the `while` rule of a Vue `<script>` body in `state` holds at
+/// Whether the `while` rule of a Vue `<script>` body in `state` contains at
 /// `p` of `s`.
 /// Where it fails, a Markdown fence open inside that body closes too.
 #[cfg(feature = "lang-markdown")]

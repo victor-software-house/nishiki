@@ -8,7 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or how the matcher gives them back.
 //!
-//! `^` holds only at the start of the line: Shiki's engine does not match it
+//! `^` contains only at the start of the line: Shiki's engine does not match it
 //! after the line feed that ends the line.
 //! `(?i)` compares words through [`crate::case_fold`], so `ſ`, the Kelvin sign,
 //! `ß` and the Latin ligatures match the letters they fold to.
@@ -351,7 +351,7 @@ impl Lexer<'_> {
     /// In it, `x` stands for the quotes `before` the word must not follow.
     /// `\1` is the declaration's own indentation.
     ///
-    /// The last alternative holds at the start of a line that is neither
+    /// The last alternative contains at the start of a line that is neither
     /// indented past the declaration, nor blank, nor only a comment.
     fn declaration_end(&self, p: usize, word: Option<&[u8]>, before: &[u8]) -> Option<usize> {
         if let Some(word) = word

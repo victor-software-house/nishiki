@@ -2,6 +2,7 @@
 // (onig.ts): pieces of ShaderLab to build documents from, texts to insert,
 // the info strings of Markdown fences, and the texts the harness probes
 // expressions with.
+//
 // The block pieces put Unity's names before a `(`, after digits and beside
 // HLSL's comments and strings, and end blocks on lines that hold code.
 

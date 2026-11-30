@@ -69,7 +69,7 @@ pub(crate) const DIGIT: Bytes = Bytes::range(b'0', b'9');
 pub(crate) const HIGH: Bytes = Bytes::range(0x80, 0xff);
 
 /// What `\s` reads, with the line's newline.
-/// It also holds the first bytes of the Unicode spaces `\s` reads:
+/// It also contains the first bytes of the Unicode spaces `\s` reads:
 /// - U+0085, U+00A0 and U+1680;
 /// - U+2000 to U+200A;
 /// - U+2028, U+2029, U+202F, U+205F and U+3000.

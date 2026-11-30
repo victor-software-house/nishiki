@@ -529,7 +529,7 @@ fn title_close(open: u8) -> u8 {
 }
 
 /// Which grammar rule a destination belongs to.
-/// The link rule takes any title that holds no closing byte.
+/// The link rule takes any title that contains no closing byte.
 /// The image rule takes the first one that the closing parenthesis follows.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Destination {
@@ -641,8 +641,8 @@ fn destination_tail(
 ///
 /// A newline or the end of the text right after the opening byte stops it
 /// there.
-/// Otherwise the scan starts one byte later, since a title holds at least one
-/// byte.
+/// Otherwise the scan starts one byte later, since a title contains at least
+/// one byte.
 /// It stops at a newline, at the end of the text, or at a `shut` byte that
 /// `\s*\)` follows.
 ///

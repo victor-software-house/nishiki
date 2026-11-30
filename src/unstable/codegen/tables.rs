@@ -1,6 +1,6 @@
 //! The rule-engine tables of one language, as a code generator builds them.
 //!
-//! [`RuleTables`] holds what a language needs beyond its grammar.
+//! [`RuleTables`] contains what a language needs beyond its grammar.
 //! [`super::flatten::flatten`] reads the grammar with it and returns
 //! [`Tables`]: every pattern once, and every rule with the patterns it tries.
 
@@ -24,7 +24,7 @@ pub struct RuleTables {
     pub split: Split,
     /// The id each pattern of a split takes.
     pub split_ids: SplitIds,
-    /// What a match becomes when only a capture's name holds a group's text.
+    /// What a match becomes when only a capture's name contains a group's text.
     pub capture_names: CaptureNames,
     /// The id of a list entry's one inline pattern.
     pub lone_pattern: LonePattern,
@@ -54,7 +54,7 @@ pub struct RuleTables {
 /// Each such match is `(?i)\b(…)\b` over plain words, made of ASCII `\w`:
 ///
 /// - it matches where the whole run of `\w` from a `\b` is one of its words;
-/// - at a run's start, the first of them that holds the run wins.
+/// - at a run's start, the first of them that contains the run wins.
 ///
 /// So one match of all their words, in their order, matches the same text,
 /// and the language's code names that text by the first match that lists
@@ -143,7 +143,7 @@ pub enum External {
         key: &'static str,
     },
     /// Nothing in the list.
-    /// The rule whose own list holds the include embeds the grammar.
+    /// The rule whose own list contains the include embeds the grammar.
     ///
     /// When the rule's end repeats one group of its begin, the rule lists
     /// one begin, `<rule>Body`, and nothing else.
@@ -152,7 +152,7 @@ pub enum External {
     Embeds,
     /// Nothing, from a grammar Shiki does not load, or from a repository
     /// key the grammar lacks.
-    /// A rule whose own list holds the include is dropped when it lists no
+    /// A rule whose own list contains the include is dropped when it lists no
     /// pattern and embeds no grammar, as vscode-textmate drops it.
     Missing,
     /// Nothing, from a grammar Shiki does not load.
@@ -182,7 +182,7 @@ pub enum Reentry {
     WithinWalk,
 }
 
-/// How a match or begin whose scope name holds a group's text, such as
+/// How a match or begin whose scope name contains a group's text, such as
 /// `$1`, becomes one pattern for each alternative of that group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Split {
@@ -214,7 +214,7 @@ pub enum SplitIds {
     Words,
 }
 
-/// What a match becomes when only a capture's scope name holds a group's
+/// What a match becomes when only a capture's scope name contains a group's
 /// text, as `keyword.other.unit.${2:/downcase}.css` does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CaptureNames {
@@ -233,7 +233,7 @@ pub enum CaptureNames {
 }
 
 /// The id of the one pattern of a list entry that has no expression of its
-/// own and holds one inline pattern.
+/// own and contains one inline pattern.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LonePattern {
     /// It takes its place in the entry's list, such as `StringAt0`.

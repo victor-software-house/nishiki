@@ -1,6 +1,7 @@
 // Writes src/proto/scope.rs and src/proto/grammar.rs from the `proto` grammar that
 // Shiki 4.6.0 bundles (zxh0/vscode-proto3, MIT).
 // It writes the scope names.
+//
 // For every rule it writes the scopes the rule adds, how it ends and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // codegen/ writes the matchers that decide whether a pattern matches, in src/proto/matchers.rs.

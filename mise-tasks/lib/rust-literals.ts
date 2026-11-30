@@ -1,6 +1,7 @@
 // Where a Rust string literal continues on the next line through a backslash line break.
 // CODING_STANDARDS 3.10: a reason or message fits on one line, and multiline text is an
-// indoc! or raw string block.
+// `indoc!` or raw string block.
+//
 // The scan walks the file once, so a backslash in a comment, a raw string or a char
 // literal is not read as a string's.
 

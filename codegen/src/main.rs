@@ -5,6 +5,7 @@
 //! change.
 //! Both also check `Language::pops_host` against the grammars, in
 //! [`fence_stops`].
+//!
 //! [`starts`] writes the start sets each `oracle/<language>-grammar.ts`
 //! reads, to `codegen/starts/`.
 //! Both list each start set in a `grammar.rs` that differs from the one
@@ -16,6 +17,7 @@
 //! `oracle/engine-grammars.ts` writes, and the facts in `oracle/facts/`.
 //! They read each grammar through `nishiki::unstable`, the surface a caller has
 //! (openspec rust-codegen, design section 3).
+//!
 //! [`test_gates`] reads the `#[cfg]`s of `src/` and writes the builds of
 //! `check:test-gates`.
 //! The word writers write text.
@@ -140,7 +142,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     Ok(stale)
 }
 
-/// The repository root: the directory that holds `codegen/`.
+/// The repository root: the directory that contains `codegen/`.
 fn root() -> Result<PathBuf, Error> {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     manifest

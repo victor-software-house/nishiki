@@ -374,7 +374,7 @@ impl<G: Grammar> Lexer<'_, G> {
 /// alternations; 0 for a word in none.
 ///
 /// The table is a generated `words` module.
-/// `bytes` holds its words end to end, `ends` where each ends, and `lists`
+/// `bytes` contains its words end to end, `ends` where each ends, and `lists`
 /// the lists of each.
 /// LaTeX reads its own table with it.
 /// The arrays' length `N` is a constant: taking the tables as slices cost

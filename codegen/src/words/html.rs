@@ -1,8 +1,8 @@
 //! `src/html/words.rs` and `src/html_words.rs`: the words of the `html`
 //! grammar's big alternations, sorted.
 //!
-//! `src/html/words.rs` holds the tag names and attribute names.
-//! `src/html_words.rs` holds the event handler names and the character
+//! `src/html/words.rs` contains the tag names and attribute names.
+//! `src/html_words.rs` contains the event handler names and the character
 //! entity names, which other grammars spell the same way.
 //! Tag names are matched without regard to case, so they are in lower case.
 //! The other names are matched as written.
@@ -37,7 +37,7 @@ struct Tags {
     end: Option<usize>,
 }
 
-/// The tables of `tags-valid`, in the order the file holds them.
+/// The tables of `tags-valid`, in the order the file contains them.
 const VALID: &[Tags] = &[
     Tags {
         name: "METADATA_VOID",

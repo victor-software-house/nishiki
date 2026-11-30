@@ -17,14 +17,14 @@ pub(crate) enum Error {
         /// What the system reported.
         source: io::Error,
     },
-    /// A grammar file holds no grammar nishiki reads.
+    /// A grammar file contains no grammar nishiki reads.
     Grammar {
         /// The grammar file.
         path: PathBuf,
         /// What nishiki reported.
         source: GrammarError,
     },
-    /// A facts file holds no JSON.
+    /// A facts file contains no JSON.
     Json {
         /// The facts file.
         path: PathBuf,

@@ -24,6 +24,7 @@ So task 3.2 has four gaps, all from one regex feature.
    - every grammar the language loads, as Shiki ships it;
    - Shiki's scopes for the language's input, with Shiki's per-line limits off, in the oracle's fixture format;
    - the engine's tables, from `oracle/engine-tables.ts --json`.
+
 2. A language's input is Shiki's sample, from `shikijs/textmate-grammars-themes` at [8f1828eb][samples].
    Shiki has no sample for four languages.
    Each gets a stand-in, listed with its licence in [`tests/oracle/SOURCES.md`][sources]:
@@ -36,8 +37,10 @@ So task 3.2 has four gaps, all from one regex feature.
    | `nextflow-groovy` | `test.groovy` from the same fixtures |
 
 3. Each language loads only its own grammar and the grammars it embeds, in Shiki and in the engine.
+
 4. [`every_shiki_grammar_matches_shiki`][check] loads each language's tables through the survey's loader.
    It lexes the input with `Limits::unlimited()`, compares every line, and skips no block.
+
 5. `mise run check:fidelity` runs both steps.
    It ran on a box, a `4x8` build microVM, at [bb582b95][head].
    That commit adds the check on top of [e4609498][base], where the engine lexes through a `Highlighter`.

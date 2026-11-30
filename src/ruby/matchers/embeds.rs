@@ -1,6 +1,6 @@
 //! The here documents whose name gives the language their lines are in,
 //! such as `<<~SQL`.
-//! The module holds their openers, the `while` line test that keeps them
+//! The module contains their openers, the `while` line test that keeps them
 //! open, and the line that closes them.
 
 use super::super::engine::Lexer;
@@ -107,7 +107,7 @@ impl Lexer<'_> {
     }
 
     /// `^(?!\s*((?:[_\w]+_|)NAME)\s*$)`: the here document's lines go on
-    /// until one holds only its name.
+    /// until one applies only its name.
     #[inline(never)]
     pub(in crate::ruby) fn embedded_heredoc_goes_on(
         &mut self,

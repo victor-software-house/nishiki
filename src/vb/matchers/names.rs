@@ -43,7 +43,7 @@ impl Lexer<'_> {
 
     /// The end of `[7A-Z_a-z][0-9A-Z_a-z]*?\b` at `p`.
     ///
-    /// Every character the class takes is `\w`, so `\b` holds only where the
+    /// Every character the class takes is `\w`, so `\b` contains only where the
     /// class run ends, before a character that is not `\w`.
     /// The lazy run therefore ends with the class run.
     /// A `\w` that the class does not take, such as `é`, ends the run where

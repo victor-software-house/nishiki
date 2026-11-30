@@ -1,12 +1,15 @@
 name: Oracle coverage
 
-# Measures how much of each hand-lexed grammar the oracle fixtures exercise,
-# and fails when tests/oracle/COVERAGE.md differs from the measure, when a
-# waiver in oracle/coverage-waivers.ts is wrong, or when a grammar listed
-# complete there has a gap (`mise run check:oracle-coverage`). Coverage
-# depends only on the grammars and the oracle's inputs, so lexer changes do
-# not trigger it. Bun fetches Shiki from npm, so the check sits outside the
-# offline verify in ci.yml, as tables.yml does.
+# Measures how much of each hand-lexed grammar the oracle fixtures exercise
+# (`mise run check:oracle-coverage`).
+# The check fails when tests/oracle/COVERAGE.md differs from the measure,
+# when a waiver in oracle/coverage-waivers.ts is wrong, or when a complete
+# grammar has a gap.
+#
+# Coverage depends only on the grammars and the oracle's inputs, so lexer
+# changes do not trigger it.
+# Bun fetches Shiki from npm, so this check sits outside the offline verify
+# in ci.yml, as tables.yml does.
 
 on:
   pull_request:
@@ -31,7 +34,8 @@ concurrency:
 
 env:
   MISE_ENV: ci
-  # Only bun, which the check pins, is installed; the Rust toolchain stays out.
+  # Only the pinned bun version is installed.
+  # The Rust toolchain stays out.
   MISE_TASK_RUN_AUTO_INSTALL: "false"
 
 jobs:
@@ -50,7 +54,7 @@ jobs:
         timeout-minutes: 3
         uses: jdx/mise-action@6612f0ef07ed2a736cd1e00a94a065522dd41195 # v5.2.5
         with:
-          version: 2026.11.6
+          version: 2026.11.15
           install: false
           cache: false
       - name: Install bun

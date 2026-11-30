@@ -31,7 +31,7 @@ pub(crate) enum Place {
     /// So it counts as [`Place::Away`] in a grammar with a pattern that is
     /// left out here only past that position ([`Tabled::WORDS_AT_START`]).
     ///
-    /// Away holds every pattern this place holds.
+    /// Away contains every pattern this place holds.
     /// Only a `^` leaves a pattern out of Away.
     /// `oracle/rule-grammar.ts` fails on a start that lists this place without
     /// Away.
@@ -63,7 +63,7 @@ impl PlaceSet {
         PlaceSet(bits)
     }
 
-    /// Whether the set holds `place`.
+    /// Whether the set contains `place`.
     fn contains(self, place: Place) -> bool {
         self.0 >> place.index() & 1 == 1
     }
@@ -86,7 +86,7 @@ pub(crate) struct Tables<G: Tabled> {
     ///
     /// A rule of a [`BlankRuns::ToLast`] grammar can have one more list,
     /// after those three sets.
-    /// It holds the patterns that take exactly one blank
+    /// It contains the patterns that take exactly one blank
     /// ([`Grammar::takes_one_blank`](super::Grammar::takes_one_blank)).
     /// The scan tries them at the last blank of a run.
     ///
@@ -255,7 +255,7 @@ fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
 ///
 /// A pattern that fails at a blank fails at the blanks after it.
 /// The blanks are consumed first and what follows decides.
-/// No lookbehind or boundary holds between two of them.
+/// No lookbehind or boundary contains between two of them.
 /// So the search skips a run of blanks at once.
 ///
 /// A pattern that takes one blank and then a character that is not a blank
@@ -289,7 +289,7 @@ pub(crate) fn table_scan<G: Tabled + WideSpaceLookbehind>(
 ///
 /// A line that another document embeds scans a rule with a `$base` include
 /// with the rule's base tables ([`Tabled::base_tables`]).
-/// The slot then holds where the document's root patterns first match
+/// The slot then contains where the document's root patterns first match
 /// ([`Halt::root`](crate::language::Halt::root)).
 /// The scan stops there, as at a halt, unless a pattern listed before the slot
 /// matches first.
@@ -338,7 +338,7 @@ fn scan_tables<G: Tabled, const HALTING: bool>(
 ///
 /// # The step as a macro
 ///
-/// The local macro `step!` holds the loop's body.
+/// The local macro `step!` contains the loop's body.
 /// The scan expands it once before the loop, only in such a grammar, and
 /// once in the loop.
 /// Every other grammar compiles the first copy out.
@@ -485,7 +485,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
 /// The scan's step at `p`, the last blank of a run, for a
 /// [`BlankRuns::ToLast`] grammar.
 ///
-/// It breaks with `None` when the halt `end` holds at `p`.
+/// It breaks with `None` when the halt `end` contains at `p`.
 /// It breaks with the first one-blank pattern that matches at `p`.
 /// When neither happens, it continues.
 /// A begin pattern of a rule the depth limit keeps closed is tried only to

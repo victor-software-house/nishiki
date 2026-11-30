@@ -9,7 +9,7 @@ The rule engine's API still changes with each language that moves to it, so it c
 ## Changes
 
 - The rule engine becomes public under `--cfg nishiki_unstable`, as tokio does with `tokio_unstable`.
-- `nishiki::unstable` holds the engine's grammar trait, its tables and its code writer.
+- `nishiki::unstable` contains the engine's grammar trait, its tables and its code writer.
 - Its items are exempt from semver, and the semver check runs without the cfg.
 - The engine's `Payload` becomes `CarriedState` as it becomes public.
 

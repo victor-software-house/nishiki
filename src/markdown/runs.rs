@@ -60,7 +60,7 @@ pub(crate) struct Open {
 }
 
 /// A span.
-/// It holds the length of the opening run and the span of the closing run.
+/// It contains the length of the opening run and the span of the closing run.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Span {
     pub(crate) open_len: usize,
@@ -95,7 +95,7 @@ impl Run {
 /// That scan is exact, and it costs only the bytes up to the closing run.
 /// A delimiter's table is built the first time such a scan misses on a line.
 ///
-/// The box also holds emphasis's memo of stops and the image rule's memo of
+/// The box also contains emphasis's memo of stops and the image rule's memo of
 /// title scans.
 ///
 /// The tables are boxed and allocated on the first miss.
@@ -168,10 +168,10 @@ impl Runs {
     }
 
     /// Where a long emphasis look-ahead that `step` takes stops, from `start`.
-    /// The memo of stops shares the tables' box, so one reset forgets both.
-    /// The memo leaves the box during the walk.
-    /// `step` then gets the runs, for the code spans it steps over.
-    /// None means the line ran out of work.
+    /// The memo of stops shares the tables' box, so one reset clears both.
+    /// The memo leaves the box during the walk so `step` can read the runs for
+    /// code spans.
+    /// `None` means the line ran out of work.
     #[cold]
     #[inline(never)]
     pub(crate) fn walk_long(
@@ -190,6 +190,7 @@ impl Runs {
     /// The span that opens at `open`.
     /// It also returns the steps it took, for the caller to spend.
     /// `at` checks runs in the text the rule sees.
+    ///
     /// `full` checks runs in the text running to the end of the line.
     /// It is never inlined, and neither is its scan.
     /// Inlined, it pushed functions it does not call out of line.
@@ -340,6 +341,7 @@ impl Table {
     ///
     /// The table assumes the text runs to the end of the line, so a run that
     /// ends past `open.line_end` does not count.
+    ///
     /// When the closing run found is such a run, the lookup tries the next
     /// shorter length.
     /// The one run that reaches `open.line_end` is checked separately.

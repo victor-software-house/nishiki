@@ -88,7 +88,7 @@ impl Lexer<'_> {
     }
 
     /// The greedy repeated name group from `start` followed by `ahead`: the
-    /// last unit end where `ahead` holds, as the group gives units back.
+    /// last unit end where `ahead` applies, as the group gives units back.
     /// `units` is left at the end of the units.
     fn name_greedy(
         &self,
@@ -134,7 +134,7 @@ impl Lexer<'_> {
     /// The class, id and placeholder names: the sigil, then the name group,
     /// then each one's lookahead.
     ///
-    /// A name read from an earlier sigil holds this one as `.$`.
+    /// A name read from an earlier sigil contains this one as `.$`.
     /// Its units go on from here as they did, and so does its match.
     pub(super) fn selector_name(&mut self, p: usize, sigil: Sigil) -> Option<usize> {
         let byte = match sigil {
@@ -205,7 +205,7 @@ impl Lexer<'_> {
     /// lookahead holds.
     /// The first part cannot, because a dash must follow it.
     ///
-    /// A `\b` holds at the start of every part.
+    /// A `\b` contains at the start of every part.
     /// A chain read from its first part therefore answers for the later ones.
     /// Their match ends at the same place, when that lies past their own first
     /// part.

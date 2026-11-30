@@ -71,7 +71,7 @@ impl Lexer<'_> {
     /// \s*(?<=</)(\2)(>)|(/>)|((?<=</)[ \S]*?)>
     /// ```
     ///
-    /// The lookbehind of the first branch holds only where `\s*` takes
+    /// The lookbehind of the first branch contains only where `\s*` takes
     /// nothing.
     pub(super) fn xhp_tag_end(&mut self, p: usize) -> Option<usize> {
         let after_close = p >= 2 && self.text(p - 2, p) == b"</";
@@ -184,7 +184,7 @@ impl Lexer<'_> {
     /// (?<!\S)([_\p{L}](?:[-\p{L}\p{Mn}\p{Mc}\d\p{Nl}\p{Pc}](?<!\.\.))*+)(?<!\.)(?=//|/\*|[=>\s]|/>)
     /// ```
     ///
-    /// The class holds no `.`, so neither lookbehind for one can fail.
+    /// The class contains no `.`, so neither lookbehind for one can fail.
     pub(super) fn xhp_attribute_name(&self, p: usize) -> Option<usize> {
         if p > 0 && !self.char_before(p).is_some_and(is_space) {
             return None;

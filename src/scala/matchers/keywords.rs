@@ -117,7 +117,7 @@ impl Lexer<'_> {
     }
 
     /// The end of the run of keyword operator characters at `i`, and how many
-    /// characters it holds, up to three.
+    /// characters it applies, up to three.
     fn keyword_ops(&self, i: usize) -> (usize, usize) {
         let mut end = i;
         let mut count = 0;

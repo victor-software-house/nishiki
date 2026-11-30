@@ -59,7 +59,7 @@ fn exponent(t: &[u8], markers: &[u8]) -> bool {
 /// `#[Bb][-+/01]+`, `#[Oo][-+/0-7]+`, `#[Xx][-+/\h]+` or
 /// `#[0-9]+[Rr]?[-+/0-9A-Za-z]+`.
 ///
-/// The last branch's class takes digits and `R`, so it holds exactly when a
+/// The last branch's class takes digits and `R`, so it contains exactly when a
 /// digit follows the `#` and at least one class character follows that.
 fn rational(t: &[u8]) -> bool {
     if let [b'#', radix, rest @ ..] = t {
@@ -123,8 +123,8 @@ impl Lexer<'_> {
     /// `ConstantAt1` or `ConstantAt3`, after `(?<=^|[(\s]|,@|,\.?)` and
     /// before `(?=([)\s]))`.
     ///
-    /// No branch holds a delimiter, so a match is the run up to the next one,
-    /// and that delimiter must not be `(`.
+    /// No branch contains a delimiter, so a match is the run up to the next
+    /// one, and that delimiter must not be `(`.
     /// Every branch then reads the same text, so their order cannot matter.
     pub(super) fn number(&self, p: usize, number: Number) -> Option<usize> {
         if !self.after_form(p) {

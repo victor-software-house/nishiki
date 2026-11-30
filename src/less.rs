@@ -5,6 +5,7 @@
 //! over bytes (see the `engine` module).
 //! The tables in `grammar` are generated from the grammar, and its
 //! `matchers` decide where each pattern matches.
+//!
 //! Rules left open at the end of a line are frames of the highlighter's
 //! interned state.
 //! Rule lists, at-rules, function calls, comments and strings are such rules.

@@ -22,9 +22,9 @@ Each proves byte-identical output, as design section 4 says.
   codegen's check compares the start sets with every `grammar.rs`.
   → verify: no file changes, and the check lists each start set that differs
 - [ ] 2.2 The scripts take the start sets from codegen, if 2.1 lists any that differ.
-  → verify: the diff holds only the listed sets, with Callgrind rows, and Identity passes
+  → verify: the diff contains only the listed sets, with Callgrind rows, and Identity passes
 - [ ] 2.3 `flatten.rs` and `split.rs` build each pattern list, and codegen's check compares it with `codegen/patterns/`.
-  → verify: no file changes, and the check passes for the 34 languages whose grammar `tests/engine/grammars/` holds
+  → verify: no file changes, and the check passes for the 34 languages whose grammar `tests/engine/grammars/` contains
   - [ ] 2.3.1 The model in `tables.rs`, `flatten.rs`, and the check for Go, Protocol Buffers, Python, Sass and Scala.
     → verify: the check passes for those five
   - [ ] 2.3.2 `split.rs`, and the names a language gives its patterns: Java, Dart, PowerShell, VB and Jinja.

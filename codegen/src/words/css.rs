@@ -20,7 +20,7 @@ const KEYWORDS: Cut = Cut::After(r"(?<![-\w])(", r")(?![-\w])");
 /// A function's name after `(?<![-\w])(`, which ends before its `(`.
 const FUNCTION: Cut = Cut::After(r"(?<![-\w])(", r")(\()");
 
-/// Each list: its name, the repository entry whose pattern holds it, the
+/// Each list: its name, the repository entry whose pattern contains it, the
 /// pattern's path under that entry, and where the list sits.
 /// A list's bit is `1 << ` its place here.
 const LISTS: &[(&str, &str, &[usize], Cut)] = &[

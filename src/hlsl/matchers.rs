@@ -34,7 +34,7 @@ fn bits_of(table: &[(&[u8], u64)], word: &[u8]) -> u64 {
         .map_or(0, |&(_, bits)| bits)
 }
 
-/// Whether the sorted list `words` holds `word`.
+/// Whether the sorted list `words` contains `word`.
 fn holds(words: &[&[u8]], word: &[u8]) -> bool {
     words
         .binary_search_by(|listed| bytes::order(listed, word))
@@ -157,7 +157,7 @@ impl Lexer<'_> {
     ///
     /// When the suffix fails, giving back digits of the fraction leaves a
     /// digit before a digit, where no `\b` stands, until none is left.
-    /// Then the `\b` holds between the `.` and the first digit, so `1.5x`
+    /// Then the `\b` contains between the `.` and the first digit, so `1.5x`
     /// matches `1.`.
     /// Giving back digits before the `.` would put a digit where the `.` must
     /// stand.

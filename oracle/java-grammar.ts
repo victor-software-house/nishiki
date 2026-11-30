@@ -1,8 +1,11 @@
 // Writes src/java/scope.rs and src/java/grammar.rs from the `java` grammar
-// that Shiki 4.6.0 bundles (redhat-developer/vscode-java, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/java/matchers.
+// bundled in Shiki 4.6.0 (redhat-developer/vscode-java, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/java/matchers decide whether each pattern
+// matches.
 //
 // Run with `bun run oracle/java-grammar.ts` and commit the result; the
 // output is generated, do not edit it.
@@ -35,9 +38,9 @@ type CaptureNode = { name?: string; patterns?: Node[] };
 
 const grammar = (java as unknown as { repository: Record<string, Node>; patterns: Node[] }[])[0]!;
 const repository = grammar.repository;
-// The grammar names two keywords with one pattern and a back reference,
-// \`storage.modifier.$1.java\`; each keyword gets its own pattern here, which
-// matches the same text.
+// The grammar covers both keywords with one back-referenced scope,
+// \`storage.modifier.$1.java\`.
+// Expanding each keyword into its own pattern matches the same text.
 repository["generics"]!.patterns = repository["generics"]!.patterns!.flatMap((node) =>
   node.name === "storage.modifier.$1.java"
     ? ["extends", "super"].map((word) => ({

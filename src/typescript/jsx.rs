@@ -3,7 +3,7 @@
 //! The `javascript`, `jsx` and `tsx` grammars read `<` after an operator or
 //! a keyword that takes a value as the start of a tag.
 //! A tag is lexed as the grammar's contexts.
-//! They are an expression that holds tags, a tag with or without attributes,
+//! They are an expression that contains tags, a tag with or without attributes,
 //! its attributes, its children and the `{…}` code inside them.
 
 use super::bytes::Bytes;
@@ -59,7 +59,7 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     /// `(?:(ns)(:))?(tag)` at `i`, with the tag optional or required as
-    /// `tag` says: the pieces, and where the name ends.
+    /// `tag` shows: the pieces, and where the name ends.
     fn tag_name(&self, i: usize, tag: TagPart) -> Option<TagName> {
         let optional = matches!(tag, TagPart::Optional);
         if let Some(ns_end) = self.tag_run(i)

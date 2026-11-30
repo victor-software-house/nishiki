@@ -2,7 +2,7 @@
 //!
 //! A line that would cost more than the default work ends at the work limit,
 //! with tokens that cover it, rather than running on.
-//! The same holds for the HTML, SQL and other languages a heredoc hands its
+//! The same applies for the HTML, SQL and other languages a heredoc hands its
 //! lines to.
 
 use nishiki::{Highlighter, Language, Limit};

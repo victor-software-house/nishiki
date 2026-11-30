@@ -147,7 +147,7 @@ impl Lexer<'_> {
 
     /// `\b(?<!')(forall|∀)\b(?!')`, with group 1 around the word.
     ///
-    /// `∀` is no word character, so `\b` holds around it only between word
+    /// `∀` is no word character, so `\b` contains around it only between word
     /// characters.
     pub(super) fn forall(&mut self, p: usize) -> Option<usize> {
         if !self.boundary(p) || self.prev_is(p, b'\'') {
@@ -200,8 +200,8 @@ impl Lexer<'_> {
         self.lit(end, b"'")
     }
 
-    /// Whether `(?<=[]",;\[{}\s])` holds at `p`: what may stand before a type
-    /// application's `@`.
+    /// Whether `(?<=[]",;\[{}\s])` contains at `p`: what may stand before a
+    /// type application's `@`.
     fn application_before(&self, p: usize) -> bool {
         if p == 0 {
             return false;

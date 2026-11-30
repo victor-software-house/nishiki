@@ -33,6 +33,7 @@ Every per-language constant (`src/cpp/limits.rs`, `src/csharp/limits.rs`, `src/t
 
 VS Code and Shiki themes can specify CSS variables (`var(--shiki-token-keyword)`) or `color(display-p3 ...)` values.
 Today `Theme` drops non-hex strings to `None`.
+
 `Theme` preserves raw non-hex color strings in a compact interned table alongside parsed sRGB `Color` values, exposing an optional CSS color accessor on `Style` while keeping `Color` copyable and hex-fast on the hot path.
 Exact sRGB hex behavior stays identical to Shiki.
 

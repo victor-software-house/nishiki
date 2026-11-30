@@ -213,8 +213,8 @@ type Answer = Option<(usize, Vec<Option<(usize, usize)>>)>;
 /// pattern's expression, and panics at the first difference.
 ///
 /// It tries every pattern at each character of the lines [`lines`] gives.
-/// A pattern whose expression holds `\G` is tried with `\G` holding and not.
-/// The match end and every group the lexer reads ([`read_groups`]) must be
+/// A pattern whose expression contains `\G` is tried with `\G` containing and
+/// not. The match end and every group the lexer reads ([`read_groups`]) must be
 /// equal.
 /// The lexer has no work limit, because the two sides count steps in
 /// different units.

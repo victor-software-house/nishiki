@@ -67,7 +67,7 @@ impl Walk {
     }
 
     /// Names `rule` as `name`, or the patterns it holds.
-    /// A scope of the rule that holds `$N` is an error.
+    /// A scope of the rule that contains `$N` is an error.
     fn rule(&mut self, rule: &'static UnlinkedRule, name: &str) -> Result<(), Error> {
         if rule
             .name
@@ -133,7 +133,7 @@ impl Walk {
     ///
     /// The writer covers patterns whose lexer reads only the captures with
     /// scopes.
-    /// A capture with patterns of its own, or with a scope that holds `$N`,
+    /// A capture with patterns of its own, or with a scope that contains `$N`,
     /// is an error.
     fn add(
         &mut self,
@@ -170,7 +170,7 @@ impl Walk {
     }
 }
 
-/// Whether `regex` holds a back-reference `\1` to `\9`.
+/// Whether `regex` contains a back-reference `\1` to `\9`.
 fn back_reference(regex: &str) -> bool {
     let bytes = regex.as_bytes();
     let mut index = 0;

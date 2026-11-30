@@ -2,7 +2,7 @@
 //!
 //! The code passes the match on in continuation style.
 //! Each node's code ends by running what follows it, from `pos` and `caps`.
-//! `caps` holds two slots per recorded group: its start and its end.
+//! `caps` contains two slots per recorded group: its start and its end.
 
 use std::collections::HashSet;
 
@@ -130,7 +130,7 @@ struct Writer {
     function: Ident,
     /// The most costly way the pattern takes a repeat of a whole group.
     path: Path,
-    /// Whether the pattern holds a lookbehind.
+    /// Whether the pattern contains a lookbehind.
     lookbehind: bool,
     /// The groups a back-reference may read: each takes exactly one
     /// character.
@@ -181,7 +181,7 @@ fn bound(max: Option<u32>) -> TokenStream {
 
 /// Why a pattern with a text anchor, such as `\A`, has no matcher.
 ///
-/// The lexer reads one line, and holds no mark of the first line.
+/// The lexer reads one line, and contains no mark of the first line.
 /// The regex engine matches `\A` only at the start of the first line.
 /// A grammar's `\z` parses as a lookahead, not as a text anchor.
 fn text_anchor() -> Refusal {
@@ -224,11 +224,11 @@ fn fail() -> TokenStream {
     exit(&quote!(None))
 }
 
-/// The name of the placeholder macro that binds what an option holds, or
-/// leaves the context with no match when it holds nothing.
+/// The name of the placeholder macro that binds what an option contains, or
+/// leaves the context with no match when it contains nothing.
 const EXIT_UNLESS: &str = "exit_unless";
 
-/// The statement that binds `pattern` to what `option` holds, or leaves the
+/// The statement that binds `pattern` to what `option` contains, or leaves the
 /// current context with no match.
 ///
 /// It stays a placeholder until [`resolve`] reads the context.
@@ -288,7 +288,7 @@ fn resolve(code: TokenStream, label: Option<&TokenStream>) -> TokenStream {
     out
 }
 
-/// Whether `code` holds an exit placeholder.
+/// Whether `code` contains an exit placeholder.
 fn has_exit(code: &TokenStream) -> bool {
     code.clone().into_iter().any(|tree| match tree {
         TokenTree::Ident(ident) => ident == EXIT || ident == EXIT_UNLESS,
@@ -297,7 +297,7 @@ fn has_exit(code: &TokenStream) -> bool {
     })
 }
 
-/// Whether `code` holds a statement outside its groups: a `;`.
+/// Whether `code` contains a statement outside its groups: a `;`.
 fn has_statements(code: &TokenStream) -> bool {
     code.clone()
         .into_iter()
@@ -583,7 +583,7 @@ impl Writer {
     ///
     /// Code that can fail runs in a labelled block, and fails out of that
     /// block.
-    /// Code with no exit stays as it is, in braces when it holds statements.
+    /// Code with no exit stays as it is, in braces when it contains statements.
     fn attempt(&mut self, code: TokenStream) -> TokenStream {
         if has_exit(&code) {
             let label = label(&self.name("attempt"));
@@ -1363,7 +1363,7 @@ fn padded(stream: TokenStream, digits: usize) -> TokenStream {
         .collect()
 }
 
-/// How many tokens `stream` holds, counting into its groups.
+/// How many tokens `stream` contains, counting into its groups.
 fn tokens(stream: &TokenStream) -> usize {
     stream
         .clone()
@@ -1392,15 +1392,16 @@ pub(super) struct Matcher {
 /// Writes the matcher of `regex` as the function `function`, or says why it
 /// has none.
 ///
-/// `reads` holds the groups the lexer reads after a match.
+/// `reads` contains the groups the lexer reads after a match.
 /// The matcher records them, and the groups a back-reference reads.
 ///
 /// `skips` is the path from a matcher's lexer to the pattern's field of the
 /// language's `Skips`, such as `lx.x.kv`, when the language keeps scan skips.
+///
 /// When the pattern earns a [`ScanSkip`], the matcher keeps its last failure
 /// in that field.
 /// It keeps a failure only when the run is longer than `k + 1` bytes.
-/// A shorter run holds no start the skip could pass.
+/// A shorter run contains no start the skip could pass.
 pub(super) fn matcher(
     regex: &str,
     function: &Ident,

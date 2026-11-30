@@ -80,8 +80,8 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 }
 
 /// Lexes `line` like [`lex`], for GraphQL that another language embeds.
-/// The line halts where `end` holds before GraphQL's patterns are tried,
-/// and also where `after` holds and the patterns fail.
+/// The line halts where `end` applies before GraphQL's patterns are tried,
+/// and also where `after` applies and the patterns fail.
 /// Both apply only while no GraphQL rule is open.
 /// The second value is where the line halted.
 pub(crate) fn lex_until(

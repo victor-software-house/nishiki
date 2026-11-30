@@ -14,24 +14,29 @@
 // `<grammar>` that neither the fixtures nor an earlier pick exercise. It
 // prints each pick with the units it adds, then the units still left.
 //
-// A unit is an expression (`match`, `begin`, `end` or `while`), or a capture
-// group of one that the grammar names or gives patterns. Every expression of a
-// hand-lexed grammar is tagged with an Oniguruma comment, `(?#u<n>)`, which
-// matches nothing, and Shiki runs on an engine that wraps its own Oniguruma
-// engine and reads the tag of each match the scanner returns. The script
-// tokenizes the text of every fixture, and fails when a scope stack differs
-// from the fixture's, so the tags provably change nothing. Where a grammar has
-// injections, it counts only the match vscode-textmate keeps. It measures a
-// fixed fuzz corpus from oracle/fuzz-texts.ts the same way, and writes, per
-// hand-lexed grammar, the reachable expressions and captures the fixtures
-// exercise, those only the fuzz corpus exercises, and the units no root
-// reaches, to tests/oracle/COVERAGE.md. Every loaded grammar must be listed
-// as hand-lexed, so a new hand lexer cannot drop out of the count. Each row of
-// `languages!` in src/language.rs must name the root scope of Shiki's grammar
-// for its id, since the linker hands an include of that scope to the row's
-// lexer. The run fails after writing the report when a waiver in
-// oracle/coverage-waivers.ts is wrong, or when a grammar listed complete there
-// has a unit that neither a fixture nor a waiver covers.
+// A unit is an expression (`match`, `begin`, `end`, or `while`) or a capture
+// group with a scope name or nested patterns.
+// Each expression of a hand-lexed grammar gets a zero-width Oniguruma comment
+// tag, `(?#u<n>)`.
+// Shiki runs on a wrapper around its Oniguruma engine that records each
+// matched tag.
+//
+// The script tokenizes every fixture and fails if any scope stack differs
+// from the fixture, proving the tags change nothing.
+// When a grammar uses injections, it counts only the match vscode-textmate
+// keeps.
+//
+// It measures the fixed fuzz corpus from oracle/fuzz-texts.ts the same way.
+// For each hand-lexed grammar, it writes tests/oracle/COVERAGE.md with three
+// groups: units exercised by fixtures, units hit only by fuzzing, and
+// unreachable units.
+//
+// Every loaded grammar must be listed as hand-lexed so new lexers stay in the
+// count.
+// Each `languages!` row in src/language.rs must match its Shiki grammar's
+// root scope so the linker can route includes.
+// After writing the report, the run fails on any invalid waiver in
+// oracle/coverage-waivers.ts or any uncovered unit in a complete grammar.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createHighlighter, type RegexEngine } from "shiki@4.6.0";
@@ -167,9 +172,10 @@ type Place = { grammar: Grammar; repositories: Record<string, Rule>[] };
 const roles = ["match", "begin", "end", "while"] as const;
 const captureKeys = ["captures", "beginCaptures", "endCaptures", "whileCaptures"] as const;
 
-/** The groups of `captures` with their rules. vscode-textmate reads only
- * numbered keys; XML's grammar holds a `captures` with `begin`, `end` and
- * `name` keys, which it ignores. */
+/** The groups of `captures` with their rules.
+ * vscode-textmate reads only numbered keys.
+ * XML's grammar has a `captures` object with `begin`, `end`, and `name` keys
+ * that it ignores. */
 const groupsIn = (captures: Captures | undefined): [number, Rule][] =>
   Object.entries(captures ?? {}).flatMap(([key, rule]) =>
     /^\d+$/.test(key) && typeof rule === "object" ? [[Number(key), rule]] : [],
@@ -185,7 +191,7 @@ const capturesOf = (rule: Rule, role: (typeof roles)[number]): Captures | undefi
   })[role];
 
 const expressions: Expression[] = [];
-/** The expressions each rule holds, by unit number. */
+/** The expressions each rule applies, by unit number. */
 const unitsOf = new Map<Rule, number[]>();
 const places = new Map<Rule, Place>();
 
@@ -391,13 +397,15 @@ const engine: RegexEngine = {
     };
   },
 };
-/** A highlighter on the tagged grammars. The run makes one per input
- * language. It disposes the highlighter after that language. Disposing it
- * frees the scanners the language compiled. One highlighter for every
- * language kept all of them, and the run outgrew the 4 GB Coverage runner.
- * The run also collects garbage after each fixture and each fuzz batch.
- * Bun's collector runs late, and the garbage of several large fixtures piled
- * up before it ran. */
+/** Creates a highlighter over the tagged grammars.
+ * Each input language gets its own highlighter and disposes it afterward to
+ * free compiled scanners.
+ * Sharing one highlighter across all languages kept every scanner alive and
+ * outgrew the 4 GB Coverage runner.
+ *
+ * The run also triggers garbage collection after each fixture and fuzz batch.
+ * Bun's collector runs late, so garbage from several large fixtures otherwise
+ * piled up first. */
 const newHighlighter = () =>
   createHighlighter({
     langs: loaded as unknown as typeof grammars,
@@ -418,7 +426,7 @@ function textOf(records: string): string {
   return lines.join("\n");
 }
 /** Tokenizes `text` as `lang` on the tagged grammars and counts what it
- * exercises. It tells whether the scopes equal `committed`. It compares one
+ * exercises. It shows whether the scopes equal `committed`. It compares one
  * part at a time. */
 function agrees(highlighter: Highlighter, text: string, lang: string, committed: string): boolean {
   let at = 0;
@@ -573,8 +581,8 @@ const WIDTH = 100;
 /** A line's width in characters. */
 const width = (line: string) => [...line].length;
 /**
- * A note under a listing entry, broken at spaces into lines of at most `WIDTH` characters.
- * Its first line is indented two spaces, the rest four.
+ * Wraps a listing note at spaces so each line fits within `WIDTH` characters.
+ * The first line indents two spaces, and continuation lines indent four.
  */
 function noteLines(note: string): string[] {
   const lines: string[] = [];

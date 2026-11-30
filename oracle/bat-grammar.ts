@@ -1,11 +1,14 @@
 // Writes src/bat/scope.rs and src/bat/grammar.rs from the `bat` grammar
-// that Shiki 4.6.0 bundles (mmims/language-batchfile, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/bat/matchers.
+// bundled in Shiki 4.6.0 (mmims/language-batchfile, MIT).
 //
-// Run with `bun run oracle/bat-grammar.ts` and commit the result; the
-// output is generated, do not edit it.
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/bat/matchers decide whether each pattern
+// matches.
+//
+// Run with `bun run oracle/bat-grammar.ts` and commit the result.
+// The output is generated; do not edit it.
 import bat from "@shikijs/langs@4.6.0/bat";
 import { expand as spell } from "./alternation.ts";
 import {
@@ -193,9 +196,11 @@ rules.set("Root", { id: "Root", name: [], content: [], end: "", patterns: rootPa
 // own patterns and its end.
 // The rule engine has no injections, so the `for` rule and every rule it can
 // open get the pattern first in their lists.
-// Those rules opened outside a `for` line keep their plain lists, so each one
-// the `for` rule reaches gets a copy, named with `InFor`, which the copies'
-// begin patterns open.
+//
+// Outside a `for` line, those rules keep their plain lists.
+// Each rule reachable from the `for` rule gets an `InFor` copy instead.
+// The copies' begin patterns open those `InFor` rules.
+//
 // Each copy's end is a pattern of its own, `…EndInFor`, whose matcher fails
 // where `#repeatParameter` matches, since the injection wins a tie with the end.
 const injection = (grammar as unknown as { injections: Record<string, Node> }).injections;
@@ -304,7 +309,7 @@ g += arms(
 g += `        }\n    }\n}\n\n`;
 
 g += `/// A pattern of the grammar.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n#[repr(u16)]\npub(crate) enum Pattern {\n`;
-// A regex that holds a word cut in two by an alternation is elided too: the
+// A regex that contains a word cut in two by an alternation is elided too: the
 // spelling check reads the second half as a typo.
 const docs = (s: string) => {
   const one = s.replace(/\n/g, "\\n");

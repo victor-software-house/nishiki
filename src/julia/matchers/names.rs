@@ -50,7 +50,7 @@ const DECLARED: &[(&[u8], Option<&[u8]>)] = &[
 ];
 
 /// A function's name after `function` or `macro`.
-/// It holds the dot after its module, the name, and the end of the type
+/// It contains the dot after its module, the name, and the end of the type
 /// parameters in braces after it.
 /// That end is the name's end when the name has no type parameters.
 struct Name {
@@ -323,7 +323,7 @@ impl Lexer<'_> {
     /// - `(\s*(<:)\s*IDENT(?:\{.*})?)?`, the supertype.
     ///
     /// Its leading `!:_` is literal, so the grammar's rule matches only text
-    /// that holds it.
+    /// that contains it.
     /// Group 1 is the name, group 2 the supertype with its operator, which is
     /// group 3.
     pub(super) fn type_decl(&mut self, p: usize) -> Option<usize> {

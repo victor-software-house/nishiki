@@ -6,7 +6,7 @@ use crate::rules::Chars;
 
 impl Lexer<'_> {
     /// `\s*~L"""` or `\s*~H"""`, `opening` after the spaces: a sigil that
-    /// holds HTML.
+    /// contains HTML.
     pub(super) fn html_sigil(&self, p: usize, opening: &[u8]) -> Option<usize> {
         self.lit(self.space_end(p), opening)
     }
@@ -240,7 +240,7 @@ impl Lexer<'_> {
     /// `(?<!\w)\?(\\(x\h{1,2}(?!\h)\b|[^CMx])|[^\\\s])`: a character
     /// literal.
     ///
-    /// After `\x`, `\h{1,2}` holds only when one or two hexadecimal digits
+    /// After `\x`, `\h{1,2}` contains only when one or two hexadecimal digits
     /// follow and no third: a third fails `(?!\h)` at either length.
     /// The negated class matches the line feed.
     /// When the escape fails, `[^\\\s]` fails at the backslash.

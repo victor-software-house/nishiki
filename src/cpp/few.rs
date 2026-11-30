@@ -33,7 +33,7 @@ impl<T: Copy, const N: usize> Few<T, N> {
         }
     }
 
-    /// Whether the list holds `N` items.
+    /// Whether the list contains `N` items.
     pub(crate) fn is_full(&self) -> bool {
         self.len == N
     }

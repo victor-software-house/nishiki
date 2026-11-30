@@ -13,7 +13,7 @@ Its sweep and corpora found twelve more cases that differ from Shiki.
   A `vue` fence in a Vue body in a quote's fence sits on Shiki's scopes.
 - A `vue` fence in C#, PHP and Ruby fences sits where Shiki puts it.
   The fence ends where Shiki ends it.
-- Vue reads an attribute name that holds a `.` as a directive.
+- Vue reads an attribute name that contains a `.` as a directive.
 - Svelte opens a block in a TypeScript template string.
 - Lua in LaTeX's `\verb` gives its words Shiki's scopes.
 - Bat, Python and YAML give four cases in fences Shiki's scopes.
@@ -22,7 +22,7 @@ Its sweep and corpora found twelve more cases that differ from Shiki.
 
 ## Out of scope
 
-The cases `shiki-exact-gaps` already holds, such as its tasks 6.5 to 6.8.
+The cases `shiki-exact-gaps` already contains, such as its tasks 6.5 to 6.8.
 
 ## Capabilities
 

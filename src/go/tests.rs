@@ -28,7 +28,7 @@ fn a_package_clause_names_its_package() {
 }
 
 /// The begin takes the line feed.
-/// `\G` then holds at the start of the next line, where the end `(?!\G)`
+/// `\G` then contains at the start of the next line, where the end `(?!\G)`
 /// cannot match.
 #[test]
 fn a_package_name_on_the_next_line_is_still_the_package() {

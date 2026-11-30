@@ -280,7 +280,7 @@ fn a_range_above_ascii_starts_with_its_own_lead_bytes() {
     assert_eq!(names.bytes[3], (1 << (0xf5 - 0xc0)) - (1 << (0xc2 - 0xc0)));
 }
 
-/// Under `(?i)`, a lookbehind class that holds `\w` still keeps the match
+/// Under `(?i)`, a lookbehind class that contains `\w` still keeps the match
 /// out of words.
 #[test]
 fn an_insensitive_lookbehind_that_holds_a_word_class_keeps_out_of_words() {

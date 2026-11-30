@@ -389,7 +389,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Whether a `#` at `p` starts a comment.
-    /// The grammar does not take a comment whose text holds a tab.
+    /// The grammar does not take a comment whose text contains a tab.
     fn comment_at(&self, p: usize) -> bool {
         self.s[p] == b'#'
             && if p == 0 {
@@ -405,7 +405,7 @@ impl<'a> Lexer<'a> {
     /// A quoted scalar at `p`.
     ///
     /// The text stays plain when a limit keeps its context closed.
-    /// No context then holds the string.
+    /// No context then contains the string.
     fn quoted(&mut self, p: usize) -> usize {
         let double = self.s[p] == b'"';
         self.gap(p);
@@ -641,9 +641,10 @@ impl<'a> Lexer<'a> {
     /// The grammar tags a key only when the colons that end it pair up,
     /// counting the one that follows it directly.
     /// When they do not, the grammar's lookahead goes on past that `:`.
+    ///
     /// It tags the key when a later `:` before a blank ends a key on the line,
     /// as in `a:: b: c`.
-    /// A pair's value holds no key of its own.
+    /// A pair's value contains no key of its own.
     fn plain(&mut self, p: usize) -> usize {
         let flow = self.in_flow();
         let (end, key) = self.scan_plain(p, flow);
@@ -759,7 +760,7 @@ impl<'a> Lexer<'a> {
     /// Whether the line goes back to the embedding language at `p`, where a
     /// step begins.
     /// It can only while the top context alone is open.
-    /// It goes back where `end` holds, or where `after` holds and the step at
+    /// It goes back where `end` holds, or where `after` applies and the step at
     /// `p` is no YAML token.
     ///
     /// A comment after blanks is the exception to `end`.

@@ -24,7 +24,7 @@ struct Tag {
 
 /// Claims each lexer's range, one row per language.
 ///
-/// A row holds the constant and its value.
+/// A row contains the constant and its value.
 /// A lexer that claims a wider range for flag bits adds the mask that covers
 /// it.
 /// Each language's row is on only when its feature is.

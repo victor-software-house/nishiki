@@ -10,7 +10,7 @@ The rule engine becomes public under a cfg, as tokio does with `tokio_unstable`:
 - Cargo features unify across a dependency graph, so a cfg is the opt-in.
   In [tokio's docs][tokio-unstable-docs], the flag is how a caller opts in to APIs that may break semver.
 - `nishiki::unstable` compiles only with `--cfg nishiki_unstable`.
-  It holds the rule engine's `Grammar` trait and every type its signatures name, such as `Act`, `CarriedState` and `Lexer`.
+  It contains the rule engine's `Grammar` trait and every type its signatures name, such as `Act`, `CarriedState` and `Lexer`.
   `RuleSyntax<G>` runs such a grammar in a `Highlighter` (section 2).
   `unstable::codegen` is part of `rule-table-codegen` task 1.1, not of this change.
 - Its module docs state that it is exempt from semver and may change in any patch release.
@@ -60,7 +60,7 @@ The rule engine keeps per-line buffers, `rules::Scratch<G>`, for each grammar.
 A language finds its buffers in a field of the highlighter's scratch, through a function that picks the field.
 A caller's grammar has no field there, so its buffers need another home:
 
-- `Sealed` gains an associated type, `Buffers`, and `Highlighter<S>` holds one beside its store.
+- `Sealed` gains an associated type, `Buffers`, and `Highlighter<S>` contains one beside its store.
   - `RuleSyntax<G>` sets it to `rules::Scratch<G>`.
   - `Language` and `Grammar` set it to `()`, so their highlighters keep their size.
 - `lex_line` hands the buffers to the syntax's lexer, beside the context.

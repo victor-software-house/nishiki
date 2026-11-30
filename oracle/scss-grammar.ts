@@ -1,14 +1,17 @@
 // Writes src/scss/scope.rs and src/scss/grammar.rs from the `scss` grammar
-// that Shiki 4.6.0 bundles (microsoft/vscode, from atom/language-sass, MIT):
-// the scope names, and for every rule the scopes it adds, how it ends and the
-// patterns it tries, in the grammar's order with its `include`s flattened.
+// bundled in Shiki 4.6.0 (microsoft/vscode, from atom/language-sass, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+//
 // The matchers that decide whether a pattern matches are written by hand in
 // src/scss/matchers.
 //
-// The grammar includes rules of the `css` grammar (`source.css#…`). Those
-// come from oracle/css-grammar.ts, with the ids it gives them prefixed by
-// `Css`, so that each maps to the CSS pattern whose matcher decides it; a
-// rule CSS opens there lists CSS's patterns, as the grammar does.
+// The grammar includes rules from `css` (`source.css#…`), sourced via
+// oracle/css-grammar.ts with `Css`-prefixed ids so each maps to its CSS
+// matcher.
+// Any rule opened by CSS keeps CSS's pattern list, matching the grammar.
 //
 // `source.sassdoc` is not bundled: a rule whose only patterns include it is
 // dropped, as vscode-textmate drops a rule whose patterns are all missing.
@@ -66,8 +69,8 @@ const abbreviations: Record<string, string> = {
   meta: "Meta",
 };
 
-/** The scope's identifier: its parts in Pascal case, without `.scss`; a
- * `.css` name keeps a `Css` suffix, so that the two never share one. */
+/** Scope identifier in Pascal case without `.scss`.
+ * Names ending in `.css` keep a `Css` suffix so they never collide. */
 function scopeIdent(name: string): string {
   const parts = name.split(".");
   let suffix = "";

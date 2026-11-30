@@ -5,6 +5,7 @@
 # list to its all list.
 # Its README row's Tier moves from `textmate` to `all`.
 # Its name leaves the `textmate` row of the tier table in src/lib.rs.
+#
 # Nothing else ties the three.
 # A row can then keep its old tier unseen.
 # This check fails on each README row whose Tier differs from Cargo.toml.

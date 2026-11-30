@@ -66,7 +66,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)(?:(namespace)|NAME)?(\\)(?=.*?[^0-9\\_a-z\x7F-ÿ])`.
-    /// The lookahead holds where any character after the backslash is not a
+    /// The lookahead applies where any character after the backslash is not a
     /// name character, the line feed included.
     pub(super) fn namespace_part(&mut self, p: usize) -> Option<usize> {
         let slash = if let Some(end) = self.ilit(p, b"namespace")
@@ -332,7 +332,7 @@ impl Lexer<'_> {
     /// `(?i)(array|callable)\s+(VARIABLE)(?:\s*(=)\s*(?:(null)|(\[)(…)(])|(\S*?
     /// \(\)|\S*?)))?\s*(?=[),]|/[*/]|#|$)`.
     ///
-    /// The default tries these in order, each until what follows holds:
+    /// The default tries these in order, each until what follows matches:
     /// - `null`;
     /// - a bracketed array;
     /// - the shortest run of non-spaces ending in `()`;

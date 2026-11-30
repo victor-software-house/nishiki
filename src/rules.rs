@@ -129,13 +129,13 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     type Rule: Copy + Debug + PartialEq + 'static;
     /// One regular expression of the grammar.
     type Pattern: Copy + Debug + 'static;
-    /// What a capture group holds that the grammar tokenizes with patterns
+    /// What a capture group contains that the grammar tokenizes with patterns
     /// of its own.
     type Nested: Copy + Debug + 'static;
     /// What the language's matchers remember about the line being lexed.
     type Extra: Default;
     /// What the matchers keep from one line to the next, such as a buffer
-    /// whose capacity is worth keeping. The highlighter's scratch holds it,
+    /// whose capacity is worth keeping. The highlighter's scratch contains it,
     /// so it is `Send` and `Sync` as the highlighter is.
     type Kept: Default + Debug + Send + Sync;
 
@@ -215,11 +215,11 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     fn takes_one_blank(_pattern: Self::Pattern) -> bool {
         false
     }
-    /// Whether the loop tests at each step whether the innermost rule embeds
-    /// another language ([`CarriedState::Embed`]). A rule that embeds hands its
-    /// line over when it opens, without this test. The test is for a grammar
-    /// whose line can come back into such a rule mid-line. Ruby needs it: an
-    /// interpolation can close inside a heredoc, and an escape resumes it.
+    /// Whether the loop checks each step if the innermost rule embeds another
+    /// language ([`CarriedState::Embed`]). Embedding rules hand off the line
+    /// when opened, without this test. It serves grammars returning to such a
+    /// rule mid-line. Ruby needs it: an interpolation can close in a heredoc,
+    /// and an escape resumes it.
     const EMBEDS: bool = false;
     /// Whether the grammar lexes each line without its embedded languages first
     /// (`lex_on_demand`). Such a grammar has no per-step test.
@@ -273,13 +273,13 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     /// grammar tokenizes with patterns of their own.
     fn pattern_captures(pattern: Self::Pattern) -> Captures<Self>;
     /// Both answers about `pattern` that the engine needs for each match; a
-    /// grammar whose table holds them together answers with one lookup.
+    /// grammar whose table contains them together answers with one lookup.
     fn pattern_definition(pattern: Self::Pattern) -> (Act<Self>, Captures<Self>) {
         (Self::pattern_act(pattern), Self::pattern_captures(pattern))
     }
     /// The first pattern of the innermost rule that matches at or after the
     /// cursor, with where its match starts and ends. At the first place where
-    /// `Lexer::root_halts` holds it calls `Lexer::halt_here` and returns
+    /// `Lexer::root_halts` contains it calls `Lexer::halt_here` and returns
     /// `None`. A language that keeps the candidate tables of `Tabled` calls
     /// `table_scan`.
     fn scan(lexer: &mut Lexer<'_, Self>) -> Option<(usize, Self::Pattern, usize)>;
@@ -329,8 +329,8 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
 
     /// Whether the halts of the language that embeds the grammar can hold
     /// below its root, through `Halt::deep`.
-    /// Blade's injection holds inside the PHP of an echo at every depth, even
-    /// inside a string.
+    /// Blade's injection contains inside the PHP of an echo at every depth,
+    /// even inside a string.
     ///
     /// A grammar that sets it keeps in its [`Grammar::Extra`] whether an open
     /// rule shuts the deep halt out.
@@ -346,8 +346,8 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     /// Read only where [`Grammar::DEPTH_HALTS`] holds.
     fn frames_popped(_lexer: &mut Lexer<'_, Self>) {}
 
-    /// Whether the deep halt holds with the rules open now: no open rule shuts
-    /// it out.
+    /// Whether the deep halt contains with the rules open now: no open rule
+    /// shuts it out.
     /// Read only where [`Grammar::DEPTH_HALTS`] holds.
     #[cfg(any(nishiki_unstable, feature = "_rule-tables"))]
     fn deep_halts_open(_lexer: &Lexer<'_, Self>) -> bool {
@@ -392,7 +392,7 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     /// Off, it goes on at the next character.
     #[cfg(any(nishiki_unstable, feature = "_rule-tables"))]
     const SKIPS_PLACES: bool = false;
-    /// Where the scan goes on after no pattern matched at `p`, which holds a
+    /// Where the scan goes on after no pattern matched at `p`, which contains a
     /// byte of the text, when [`Grammar::SKIPS_PLACES`] is on.
     /// The grammar skips only places where it is certain no pattern matches.
     #[cfg(any(nishiki_unstable, feature = "_rule-tables"))]
@@ -495,13 +495,13 @@ pub(crate) fn lex_with<G: Grammar>(
 
 /// Lexes `line` like [`lex`], for grammar `G` that another grammar embeds up
 /// to its end.
-/// The line halts at the first place where `end` holds that the scan reaches
+/// The line halts at the first place where `end` contains that the scan reaches
 /// with only the root rule open.
-/// It also halts where `after` holds there and no pattern matches (see
+/// It also halts where `after` applies there and no pattern matches (see
 /// [`Halt`]).
 ///
-/// The second value holds where the line halted.
-/// It also holds where a pattern matched an empty text at the root without
+/// The second value contains where the line halted.
+/// It also contains where a pattern matched an empty text at the root without
 /// advancing ([`StopReason::PopHost`]); the grammar lexes the rest of the line.
 /// Without one, the state resumes on the next line.
 #[inline]
@@ -611,12 +611,12 @@ pub(crate) trait Embeds: Grammar {
     type End: Halt;
 
     /// Whether another grammar embeds this one with halts
-    /// ([`lex_embedding_until`]).
-    /// Such a grammar resumes after its own embedded language halting too.
-    /// `hand_over` then tests the halts at run time, so the grammar has one
-    /// copy of it.
-    /// A second copy took `resume_at` and `Lexer::resume_embedding` out of
-    /// both.
+    /// ([`lex_embedding_until`]), resuming after its own embedded language
+    /// halts too.
+    /// `hand_over` then tests the halts at run time so the grammar keeps one
+    /// copy.
+    /// A second copy kept `resume_at` and `Lexer::resume_embedding` out of
+    /// line.
     /// By default, none does, and the test compiles out.
     const HALTS: bool = false;
 
@@ -656,7 +656,7 @@ pub(crate) trait Embeds: Grammar {
     /// By default, the line's bytes only, and nothing is copied.
     const END_TEXT: EndText = EndText::Own;
 
-    /// Whether `end` holds at `p` of `s`.
+    /// Whether `end` contains at `p` of `s`.
     /// `parent_text` is the begin text of the embedding rule's parent.
     /// The engine calls this instead of `end` itself only when
     /// [`Embeds::END_TEXT`] is [`EndText::ParentBeginText`].
@@ -862,7 +862,7 @@ pub(crate) fn lex_embedding<G: Embeds>(
 
 /// Lexes `line` like [`lex_embedding`], for grammar `G` that another grammar
 /// embeds in turn.
-/// The line also halts where `outer` holds while only `G`'s root rule is
+/// The line also halts where `outer` contains while only `G`'s root rule is
 /// open, as in [`lex_until`], and the second value is where.
 /// A line with no text from its start leaves the state as it is.
 #[cfg(feature = "_halting-embedding")]
@@ -1028,9 +1028,9 @@ fn lex_again<G: Embeds>(
 /// Out of line, since most lines embed nothing.
 ///
 /// Where the language halts before it lexed anything, the grammar goes on
-/// with `\G` still holding there, if it held where the language started.
+/// with `\G` still containing there, if it held where the language started.
 /// No match has ended anywhere else since the one the embedding started
-/// after, so `\G` holds as it would in a `TextMate` engine.
+/// after, so `\G` contains as it would in a `TextMate` engine.
 ///
 /// At the start of a later line inside the rule, no match has ended on the
 /// line, so `\G` does not hold there.
@@ -1183,8 +1183,9 @@ fn hand_over<G: Embeds>(
 }
 
 /// Whether the hand-over of `embedding` leaves no text on `line`, and the
-/// rule's end halt holds at the line's end.
+/// rule's end halt applies at the line's end.
 /// The language then lexes nothing, and the rule's end is tried there.
+///
 /// vscode-textmate tries it there too, after a match that reaches the line's
 /// end.
 /// A Ruby line in HAML that ends with `# comment` or a bare `-` ends so.
@@ -1450,9 +1451,10 @@ pub(crate) trait Tabled: Grammar {
 /// At a run of one repeated wide space, such a pattern can match at a later
 /// space of the run and not at its first.
 /// Only the later space has a wide space behind it.
+///
 /// CSS's selector begin is one: `(?<=[^:]\s)` with a start of `[^\x00-\x7F]`.
 /// So the scan of a [`BlankRuns::Skip`] grammar tries each wide space of a run
-/// when this holds ([`Lexer::pass_char`]).
+/// when this contains ([`Lexer::pass_char`]).
 ///
 /// `codegen/src/blank_runs.rs` decides it per grammar with
 /// `nishiki::unstable::codegen::blank_runs::looks_behind_at_a_wide_space`.
@@ -1546,15 +1548,15 @@ pub(crate) enum Stop {
 }
 
 /// Where a line stopped for an embedded language.
-/// It holds the cursor, the language and its state (0 before it lexed
+/// It contains the cursor, the language and its state (0 before it lexed
 /// anything), and the scope stack the language's text sits on.
-/// It also holds the carried value of the embedding rule's parent frame, such
-/// as the outer rule's begin text.
+/// It also contains the carried value of the embedding rule's parent frame,
+/// such as the outer rule's begin text.
 #[cfg(feature = "_embedding")]
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Embedding {
     pub(crate) at: usize,
-    /// Whether `\G` holds at `at`: a match ended there on this line.
+    /// Whether `\G` contains at `at`: a match ended there on this line.
     /// At the start of a line that goes on inside the rule, it does not.
     pub(crate) anchored: bool,
     pub(crate) language: crate::Language,

@@ -24,7 +24,7 @@ An include in an engine grammar is one of three kinds:
 A grammar whose rules are only reached through hand-offs is not compiled into the table.
 It needs no licence entry for bundling: the hand lexer's own notice covers its scopes.
 
-## 2. What the table holds
+## 2. What the table contains
 
 A hand-off is one more `RuleKind`, `HandOff`, standing where the include stood in its list, with:
 
@@ -40,7 +40,7 @@ Two hand-offs in one list are ordered like any other patterns.
 The second is tried only where the first did not match, so it sits in the first's `after`.
 
 Vue's second include, `text.html.basic` after html-derivative, is redundant.
-html-derivative holds all of HTML's root patterns but `tags-invalid`.
+html-derivative contains all of HTML's root patterns but `tags-invalid`.
 Its own tag rule matches wherever `tags-invalid` would (xml-html).
 Julia's `py"""` rule keeps `#string_dollar_sign_interpolate` as an `after` pattern.
 
@@ -209,6 +209,7 @@ Two lines that reach the same embedded state reach the same engine state.
      It changes nothing about how a lexer is entered or how work and depth are counted.
    - Nothing of theirs is open in the rule engine.
    - `&dyn Fn` halts under rules 1, 2, 3 and 5 of section 4.
+
 2. xml-html (2026-11-03):
    - `any` with injection priority and the comment skip;
    - the full stack at an `any` halt, and the test at place 0;
@@ -219,10 +220,12 @@ Two lines that reach the same embedded state reach the same engine state.
    - ERB moves onto `Halts` in its second PR.
 
    xml-html read the design at 5ff6726a and confirmed sections 4 and 5 for ERB.
+
 3. primitives (2026-11-03):
    - the GraphQL port's `lex_embedding_until` maps onto `Halts`, and its internal `Stop` stays the rule engine's;
    - nested hand-offs pass only the embedding rule's own `before` and `after` and forward the outer `any`;
    - halts per rule from the grammar.
+
 4. go-lexer (2026-11-03):
    - [#159][pr159]'s dispatch, `None` arm and `scan::<G, HALTING>` carry over;
    - halts on the `Lexer`, with `any` only in the halting instance;
@@ -230,6 +233,7 @@ Two lines that reach the same embedded state reach the same engine state.
    - Ruby's heredocs through `lex_embedding_until`;
    - `#[inline]` on the dispatch;
    - the shared work budget waits on core-fix.
+
 5. The operator's lead (2026-11-03): depth stays per language, and only the work budget is shared.
 
 ## 11. Order of work

@@ -31,6 +31,7 @@ impl Grammar for Scala {
     /// `\s(as)\s` in an import and ` …=` before an XML attribute take one
     /// blank and then require a character that is not a blank
     /// ([`Pattern::takes_one_blank`]).
+    ///
     /// They match only at the last blank of a run.
     /// In a character literal, `(?<!')[^']` can match at the second blank.
     /// `[^']{2,}`, before it in the same list, matches at the first blank of

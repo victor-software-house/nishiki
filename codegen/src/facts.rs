@@ -25,7 +25,7 @@ pub(crate) fn read(root: &Path, path: &str) -> Result<Value, Error> {
     serde_json::from_str(&text).map_err(|source| Error::Json { path: file, source })
 }
 
-/// The array `value` holds at `key`.
+/// The array `value` contains at `key`.
 pub(crate) fn array<'a>(path: &str, value: &'a Value, key: &str) -> Result<&'a [Value], Error> {
     value
         .get(key)
@@ -54,7 +54,7 @@ pub(crate) fn points(path: &str, values: &[Value]) -> Result<Vec<u32>, Error> {
         .collect()
 }
 
-/// The text of `value`, which a facts file holds as a string.
+/// The text of `value`, which a facts file contains as a string.
 pub(crate) fn string<'a>(path: &str, value: &'a Value) -> Result<&'a str, Error> {
     value
         .as_str()

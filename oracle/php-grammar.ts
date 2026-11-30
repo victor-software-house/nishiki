@@ -1,7 +1,7 @@
-// Writes src/php/scope.rs, src/php/grammar.rs and src/php/words.rs from the
-// `php` grammar that Shiki 4.6.0 bundles (KapitanOczywisty/language-php
-// through microsoft/vscode, MIT), with the generator that
-// oracle/php-family-grammar.ts shares with Hack.
+// Writes src/php/scope.rs, src/php/grammar.rs, and src/php/words.rs from the
+// `php` grammar bundled in Shiki 4.6.0 (KapitanOczywisty/language-php
+// through microsoft/vscode, MIT).
+// It uses the generator that oracle/php-family-grammar.ts shares with Hack.
 //
 // The rules that include another grammar embed it (`CarriedState::Embed`):
 // the heredocs and nowdocs tagged HTML, XML, SQL, JS, JSON or CSS, and the

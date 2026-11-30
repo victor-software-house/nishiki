@@ -88,7 +88,7 @@ impl Grammar for Php {
     }
 
     /// The scan of the pattern tables.
-    /// A match of a word table's head is the list that holds the word first.
+    /// A match of a word table's head is the list that contains the word first.
     fn scan(lexer: &mut Lexer<'_>) -> Option<(usize, Pattern, usize)> {
         let (start, pattern, end) = table_scan(lexer)?;
         match pattern.words() {
@@ -231,7 +231,7 @@ fn interpolation(s: &[u8], p: usize) -> bool {
 
 /// The end of the `\s*` that starts `s`.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] holds it.
+/// [`crate::classes::is_space`] contains it.
 fn blanks_end(s: &[u8]) -> usize {
     let mut at = 0;
     while let Some((c, n)) = crate::utf8::char_at(s, at)

@@ -1,6 +1,6 @@
 //! The type expressions: the `chan` prefixes, type arguments and bracketed
 //! lists that the grammar's long expressions repeat.
-//! The module also holds the matchers of the type declarations built from
+//! The module also contains the matchers of the type declarations built from
 //! them.
 //!
 //! A `chan` prefix is `(?:\s*CH)+{0,1}` or `(?:CH)+{0,1}`, where CH is
@@ -125,6 +125,7 @@ impl Lexer<'_> {
     /// The matcher takes each unit with its arrow, and as many units as it
     /// can.
     /// It gives them back from the last.
+    ///
     /// A unit's ends without its arrow, and with less of its white space,
     /// lead `rest` to the places the longer ends did.
     /// The exception is the end before the arrow.
@@ -164,7 +165,7 @@ impl Lexer<'_> {
         })
     }
 
-    /// Whether `(?!B\b(?:words)\b)` holds at `p`, with B the marks.
+    /// Whether `(?!B\b(?:words)\b)` contains at `p`, with B the marks.
     pub(in crate::go) fn not_marked_word(&self, p: usize, words: &[&[u8]]) -> bool {
         self.word_in(self.marks(p), words).is_none()
     }

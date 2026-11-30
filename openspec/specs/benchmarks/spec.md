@@ -14,7 +14,7 @@ Every published benchmark figure SHALL belong to a named question and state its 
 #### Scenario: A reader looks up a figure
 
 - **WHEN** a reader finds a figure in a record or in the bench README
-- **THEN** the record names the question it answers, its unit, its statistic and the program that produced it
+- **THEN** the record lists the question it answers, its unit, its statistic and the program that produced it
 
 ### Requirement: The corpus is pinned and licensed
 
@@ -45,9 +45,9 @@ A record SHALL name the corpus version it ran on, and a regression or speed clai
 
 A language's throughput in a tier SHALL be its files' total bytes over their total time, instead of the mean of per-file speeds.
 
-#### Scenario: A tier holds a small and a large file
+#### Scenario: A tier contains a small and a large file
 
-- **WHEN** a tier holds a 2 KB file and a 400 KB file of one language
+- **WHEN** a tier contains a 2 KB file and a 400 KB file of one language
 - **THEN** the language's figure for that tier is 402 KB over the sum of both files' times
 
 ### Requirement: Per-line latency is measured over repeated passes

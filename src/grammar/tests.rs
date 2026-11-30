@@ -221,7 +221,7 @@ fn links_of_one_set_on_many_threads_end_with_one_table() {
     assert!(tables.iter().all(|&table| std::ptr::eq(table, tables[0])));
 }
 
-/// A link in progress for one key, made by holding that key's lock, must
+/// A link in progress for one key, made by containing that key's lock, must
 /// not hold up a link of another key.
 #[test]
 fn a_link_waits_only_for_links_of_its_own_key() {
@@ -377,7 +377,7 @@ fn a_reversed_interval_repeats_at_most_once() {
 
 /// The innermost scope of the first `$` in `line`, lexed by a loaded grammar
 /// named `source.svelte` that hands its `<script>` to `script`.
-/// The grammar holds the injection that adds Svelte's `$` prefixes, with
+/// The grammar contains the injection that adds Svelte's `$` prefixes, with
 /// Svelte's selector.
 #[cfg(feature = "lang-javascript")]
 fn svelte_dollar(script: &str, line: &str) -> Option<String> {

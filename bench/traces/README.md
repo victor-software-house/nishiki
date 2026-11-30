@@ -1,10 +1,10 @@
 # Delta traces
 
 The deltas the stream benchmarks replay, as a model or a tool would send them.
-[`../traces.ts`](../traces.ts) writes them, and `mise run check:traces` holds them to their sources.
+[`../traces.ts`](../traces.ts) writes them, and `mise run check:traces` contains them to their sources.
 The reasons are in design decision 10 of the `streaming` change under `openspec/changes/`.
 
-| Folder | Holds | Source |
+| Folder | Contains | Source |
 |:--|:--|:--|
 | `reply/` | each reply-tier corpus file, in token-sized deltas | `bench/corpus/`, licences in [`../corpus.toml`](../corpus.toml) |
 | `tool-write/` | the first medium-tier corpus file of 13 languages, in token-sized deltas | the same |
@@ -34,12 +34,13 @@ Plain text, so the bench workspace reads it with the standard library alone.
 
 ```sh
 bun bench/traces.ts write   # write every trace again
-mise run check:traces       # fail when a trace and its source disagree
+mise run check:traces       # fail when a trace and its source diverge
 ```
 
 `check:traces` writes the append traces again and compares the bytes.
 It replays each edit trace and compares the result with the trace's `sha256`.
-It also compares the result with the source file at the trace's `to` commit, where the clone holds that commit.
+
+It also compares the result with the source file at the trace's `to` commit, where the clone contains that commit.
 CI's shallow clone does not.
 There the check prints the traces whose `to` commit the clone lacks, and relies on the `sha256`.
 

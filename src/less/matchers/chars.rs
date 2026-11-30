@@ -213,7 +213,7 @@ impl Lexer<'_> {
         Some(self.units_end(head, rest.0, rest.1))
     }
 
-    /// The last `k` in `from + 1..=to` where `\b` holds: where a run of
+    /// The last `k` in `from + 1..=to` where `\b` applies: where a run of
     /// `from..to` that a `\b` follows ends, the run giving characters back
     /// until one does.
     pub(super) fn boundary_back(&self, from: usize, to: usize) -> Option<usize> {

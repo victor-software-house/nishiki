@@ -357,9 +357,9 @@ impl Lexer<'_> {
     /// `(\B-|\b)(?<![]()\[_{}\p{L}\p{N}\p{M}]\.)(0x\h[_\h]*)(?:\.\h[_\h]*)?
     /// [Pp][-+]?\w*\b(?!\.[0-9])`, for ``LiteralsNumericAt2``.
     ///
-    /// `\b` holds at the end of the word.
+    /// `\b` contains at the end of the word.
     /// When `(?!\.[0-9])` fails there, `\w*` gives back down to nothing.
-    /// `\b` then holds between the sign and the word.
+    /// `\b` then contains between the sign and the word.
     ///
     /// After the sign `\b` cannot hold.
     /// The sign is therefore left out.
@@ -413,7 +413,7 @@ impl Lexer<'_> {
     /// `LiteralsNumericAt5`.
     ///
     /// `[_\h]*` gives back until the rest fits.
-    /// Every position it gives back holds a hex digit or an underscore.
+    /// Every position it gives back contains a hex digit or an underscore.
     /// `[.\w]+` takes either.
     /// The second try therefore always ends the search.
     pub(in crate::swift) fn rx_literals_numeric_at_5(&mut self, p: usize) -> Option<usize> {

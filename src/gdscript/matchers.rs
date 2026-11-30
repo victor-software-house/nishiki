@@ -8,7 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or how the matcher gives them back.
 //!
-//! `^` holds only at the start of the line: Shiki's engine does not match it
+//! `^` contains only at the start of the line: Shiki's engine does not match it
 //! after the line feed that ends the line.
 //! `.` matches any character but the line feed, and a negated class matches
 //! the line feed too.

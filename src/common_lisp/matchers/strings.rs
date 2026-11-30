@@ -170,7 +170,7 @@ impl Lexer<'_> {
     /// between slashes, as groups 10 to 12.
     ///
     /// The lazy `+?` ends at the first `/` after one symbol character.
-    /// The class holds `/`, so the first character may be one.
+    /// The class contains `/`, so the first character may be one.
     /// Every character before that `/` must be a symbol character.
     /// The search finds the `/` first, so it reads no further than the match.
     fn call(&mut self, m: usize) -> Option<usize> {

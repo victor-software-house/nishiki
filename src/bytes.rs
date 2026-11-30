@@ -52,7 +52,7 @@ pub(crate) fn ends_with(a: &[u8], suffix: &[u8]) -> bool {
         .is_some_and(|tail| same(tail, suffix))
 }
 
-/// Whether `list` holds `word`, as `contains` on a list of byte slices does.
+/// Whether `list` contains `word`, as `contains` on a list of byte slices does.
 #[cfg(any(feature = "lang-coffee", feature = "lang-objective-c"))]
 pub(crate) fn contains(list: &[&[u8]], word: &[u8]) -> bool {
     list.iter().any(|entry| same(entry, word))

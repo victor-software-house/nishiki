@@ -7,6 +7,7 @@
 //! and the style variable injection) do not apply in Shiki's output.
 //! So `{{ x }}` in a template is text, and a directive on an HTML tag is an
 //! HTML attribute.
+//!
 //! Directives apply only in the tags of Vue's own rules.
 //! Those are a block's start tag, a nested `<template>`, and a tag whose name
 //! starts with a capital.
@@ -208,9 +209,9 @@ pub(crate) enum Directive {
     Control,
     /// Any other `v-` name, or `:`, `.`, `@` or `#`.
     Original,
-    /// `generic`, whose string holds TypeScript type parameters.
+    /// `generic`, whose string contains TypeScript type parameters.
     Generic,
-    /// `style`, whose string holds CSS.
+    /// `style`, whose string contains CSS.
     Style,
 }
 
@@ -237,7 +238,8 @@ impl Directive {
 }
 
 /// Whose value a quoted string of Vue's holds.
-/// A string's carried value holds its quote in the low byte, and this above it.
+/// A string's carried value contains its quote in the low byte, and this above
+/// it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum StringOf {
     /// A directive's: a TypeScript expression.
@@ -258,7 +260,7 @@ impl StringOf {
         }
     }
 
-    /// The carried value of a string that `quote` opens, holding this value.
+    /// The carried value of a string that `quote` opens, containing this value.
     pub(crate) fn carried(self, quote: u8) -> u32 {
         let owner = match self {
             StringOf::Directive => 0,
@@ -276,11 +278,11 @@ pub(crate) fn string_quote(carried: u32) -> u8 {
 
 /// A match of one of Vue's patterns.
 ///
-/// It holds no data, so `Pattern` keeps a plain tag byte.
+/// It contains no data, so `Pattern` keeps a plain tag byte.
 /// The block, language or template tag of a match is in its `Hit::bits`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum VuePattern {
-    /// `<!-- @name`: a comment that holds JSON.
+    /// `<!-- @name`: a comment that contains JSON.
     CommentKv,
     /// `<!--`.
     Comment,
@@ -290,8 +292,8 @@ pub(crate) enum VuePattern {
     Block,
     /// A block's tag name; its bits are the `Block`'s.
     Element,
-    /// The `lang` attribute of a block whose start tag spans lines; its bits
-    /// are the `Lang`'s.
+    /// The `lang` attribute of a block whose start tag runs across lines; its
+    /// bits are the `Lang`'s.
     LangGroup,
     /// `<template` of a nested template; its bits are the `TemplateTag`'s.
     TemplateTag,
@@ -304,7 +306,7 @@ pub(crate) enum VuePattern {
     /// `v-if`.
     DirectiveControl,
     /// The name of any other directive.
-    /// Its hit's fifth slot holds the [`Argument`]'s code.
+    /// Its hit's fifth slot contains the [`Argument`]'s code.
     DirectiveOriginal,
     /// `.name`: a directive's modifier.
     Modifier,
@@ -336,7 +338,7 @@ pub(super) enum Argument {
 }
 
 impl Argument {
-    /// The argument as a [`Hit`] slot holds it.
+    /// The argument as a [`Hit`] slot contains it.
     pub(super) const fn code(self) -> usize {
         match self {
             Argument::Absent => 0,
@@ -408,7 +410,7 @@ fn boundary(s: &[u8], i: usize) -> bool {
 
 /// The length of the `\s` character at `i` of `s`, or 0 where none stands.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] holds it.
+/// [`crate::classes::is_space`] contains it.
 fn space_len(s: &[u8], i: usize) -> usize {
     crate::utf8::char_at(s, i)
         .filter(|&(c, _)| crate::classes::is_space(c))

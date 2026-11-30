@@ -25,9 +25,9 @@
 //! [`Scopes`] here is a static scope list.
 //! It differs from [`crate::Scopes`], which walks a token's scope stack.
 //!
-//! [`grammar`] holds a grammar's rules as its JSON reads.
-//! [`regex`] holds the parser the engine compiles patterns with.
-//! [`codegen`] holds the analyses a code generator runs on a grammar's
+//! [`grammar`] contains a grammar's rules as its JSON reads.
+//! [`regex`] contains the parser the engine compiles patterns with.
+//! [`codegen`] contains the analyses a code generator runs on a grammar's
 //! patterns.
 //! [`is_space`] and [`is_word`] are the classes `\s` and `\w` as Shiki reads
 //! them.

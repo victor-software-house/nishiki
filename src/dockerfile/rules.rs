@@ -4,7 +4,7 @@
 //! instruction keywords, and the comment.
 //! Only the first byte of a line can start them, so a line is tried against
 //! them once.
-//! The rest of the line holds strings and escapes, which `super::line` scans
+//! The rest of the line contains strings and escapes, which `super::line` scans
 //! for.
 //! Each matcher answers what its regular expression would, including where
 //! backtracking lands.

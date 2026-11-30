@@ -1,4 +1,4 @@
-//! The compiler and the linker on small grammars, and the survey that holds
+//! The compiler and the linker on small grammars, and the survey that contains
 //! the linker to `oracle/engine-tables.ts` on every grammar Shiki bundles.
 
 use indoc::{formatdoc, indoc};

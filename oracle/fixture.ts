@@ -1,6 +1,6 @@
 // The oracle's fixture format, shared by the scripts that write fixtures.
 //
-// A fixture holds, per source line, `L <text>` and then one
+// A fixture contains, per source line, `L <text>` and then one
 // `T <byte end> <scope> <scope> ...` per TextMate token, outermost scope first.
 // Byte ends are UTF-8 offsets into the line, as nishiki's tokens report them.
 import type { createHighlighter, GrammarState } from "shiki@4.6.0";
@@ -17,7 +17,7 @@ const encoder = new TextEncoder();
 const blockLines = 1000;
 
 /** Shiki's scopes for `text` in `lang` as a fixture, one block of lines at
- * a time. Shiki's per-line limits are off. Each part holds whole records and
+ * a time. Shiki's per-line limits are off. Each part contains whole records and
  * ends with a newline. The parts joined are the fixture. `text` has LF line
  * ends. */
 export function* fixtureParts(

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="The character classes' facts are what oracle/classes.ts measures"
 #MISE tools={bun="1.4.4"}
-# oracle/classes.ts writes its fact file in place.
-# The check fails when it then differs from the committed file.
-# codegen/ writes src/classes/table.rs from the facts, and verify's
-# `mise run codegen -- --check` holds the table to them.
-# Bun fetches Shiki from npm.
-# The check is therefore not part of the offline verify.
+# oracle/classes.ts writes its fact file in place, and the check fails if the
+# result differs from the committed file.
+# codegen/ builds src/classes/table.rs from those facts, which verify checks
+# via `mise run codegen -- --check`.
+#
+# Because Bun fetches Shiki from npm, this check sits outside offline verify.
 set -euo pipefail
 
 files=(oracle/facts/classes.json)

@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
-//MISE description="No line past 100 characters, outside the kinds that cannot break"
+//MISE description="No line past 100 characters, outside exempt line forms"
 //MISE tools={bun="1.4.4"}
-// mise-tasks/lib/line-width.ts holds the bound and the kinds exempt from it.
-// bench/corpus, oracle/inputs and tests/oracle hold third-party text and the oracle's output.
+
+// mise-tasks/lib/line-width.ts defines the bound and the exempt line forms.
+// bench/corpus, oracle/inputs, and tests/oracle contain third-party text and oracle output.
 import { $ } from "bun";
 import { longLines, WIDTH } from "../lib/line-width.ts";
 import { rustWriterFiles } from "../lib/rust-writers.ts";

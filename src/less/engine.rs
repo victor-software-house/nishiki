@@ -33,7 +33,7 @@ pub(crate) struct Extra {
     pub(in crate::less) dash_words: Cell<(usize, usize)>,
     /// The last custom element's run read: where it was read from and where
     /// it ends.
-    /// It also holds the last end in the run where `\b` holds, and the last
+    /// It also contains the last end in the run where `\b` holds, and the last
     /// `-` before that end.
     pub(in crate::less) custom: Cell<(usize, usize, Option<usize>, Option<usize>)>,
     /// The last `{` of the line, once looked for.

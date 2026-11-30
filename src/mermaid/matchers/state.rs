@@ -37,7 +37,7 @@ impl Lexer<'_> {
     }
 
     /// `(?i)([-\w]+)\s*(:)\s*(\s*[^:]+)`: a state and its description.
-    /// The text's class holds white space and the line feed.
+    /// The text's class contains white space and the line feed.
     /// So where a colon follows the spaces, they give back their last one
     /// to the text.
     pub(super) fn state_description(&mut self, p: usize) -> Option<usize> {
@@ -196,7 +196,7 @@ impl Lexer<'_> {
 
     /// `(?i)^\s*(note (?:left|right) of)\s+([-\w]+)\s*(:)\s*([^\n:]+)`: a
     /// note on one line.
-    /// The text's class holds white space but not the line feed.
+    /// The text's class contains white space but not the line feed.
     /// So where the spaces reach a colon or the line feed, they give back
     /// their last one to the text.
     pub(super) fn state_note(&mut self, p: usize) -> Option<usize> {

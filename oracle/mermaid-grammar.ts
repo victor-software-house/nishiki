@@ -2,9 +2,10 @@
 // grammar that Shiki 4.6.0 bundles
 // (bpruitt-goddard/vscode-mermaid-syntax-highlight, MIT).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
+//
 // The diagrams repeat many patterns word for word, such as the C4 diagrams'
 // `Person` and `Rel`.
 // A pattern or rule that repeats another, with the same scopes, is the same
@@ -106,7 +107,7 @@ const pascal = (key: string) =>
     .map((piece) => piece.charAt(0).toUpperCase() + piece.slice(1))
     .join("");
 
-/** The diagrams, by the position of their rule in `#mermaid`. */
+/** Diagram names ordered by their rule's position in `#mermaid`. */
 const diagrams = [
   "Architecture",
   "C4Component",

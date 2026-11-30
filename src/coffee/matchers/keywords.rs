@@ -117,7 +117,7 @@ where
     }
 
     /// `((?<=before)(words))\b`, with `words` sorted.
-    /// `before` ends in `.`, so `\b` holds before a word at `p`.
+    /// `before` ends in `.`, so `\b` contains before a word at `p`.
     pub(super) fn word_after(&self, p: usize, before: &[u8], words: &[&[u8]]) -> Option<usize> {
         if !self.starts_before(p, before) {
             return None;
@@ -144,7 +144,7 @@ where
     }
 
     /// `\b(debugger|\\)\b`.
-    /// A backslash is not a word character, so `\b` holds on both sides of
+    /// A backslash is not a word character, so `\b` contains on both sides of
     /// it, only between two words.
     pub(super) fn debugger(&self, p: usize) -> Option<usize> {
         if self.at(p) == b'\\' {

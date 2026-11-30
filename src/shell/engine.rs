@@ -175,7 +175,7 @@ fn is_plain_word(word: &[u8]) -> bool {
 }
 
 /// A cached `path`: the stack `node` that a list makes on `base`.
-/// The entry holds the address of the list's key.
+/// The entry contains the address of the list's key.
 /// Every list is a static with its own key, so that address names one list.
 #[derive(Clone, Copy, Debug)]
 struct PathEntry {
@@ -218,7 +218,7 @@ const MIX_CODE: usize = 31;
 /// Lexing a line then allocates nothing once it has grown, and the hot
 /// lookups of the arena are not repeated.
 /// It belongs to one arena.
-/// Every id it holds names a node that arena made and never removes.
+/// Every id it contains names a node that arena made and never removes.
 #[derive(Debug)]
 pub(crate) struct Scratch {
     frames: Vec<Frame>,
@@ -226,7 +226,7 @@ pub(crate) struct Scratch {
     chain: Vec<(u32, crate::arena::Frame)>,
     ends: Vec<usize>,
     name: String,
-    /// The state the last line ended in, when `frames` still holds its open
+    /// The state the last line ended in, when `frames` still contains its open
     /// rules.
     /// The next line starts from those rules when it continues that state.
     resume: Option<u32>,
@@ -435,8 +435,9 @@ impl<'a> Lexer<'a> {
         lexer
     }
 
-    /// Ends the line at the first place where `end` holds before shell's
-    /// patterns, or `after` holds once they fail, while only the root is open.
+    /// Ends the line at the first place where `end` applies before shell's
+    /// patterns, or `after` contains once they fail, while only the root is
+    /// open.
     pub(crate) fn halting(mut self, halts: &'a Halts<'a>) -> Self {
         self.halts = Some(halts);
         self
@@ -569,7 +570,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// The first position from `from` to the end of the text where `test`
-    /// holds, stepping a character at a time.
+    /// applies, stepping a character at a time.
     ///
     /// A pattern with a lazy `.+?` scans ahead like this.
     /// A line made of such tokens would scan to its end for each.
@@ -1115,9 +1116,9 @@ impl<'a> Lexer<'a> {
     /// A match starts at the start of a character.
     ///
     /// When `HALTING`, a language that embeds shell takes the text back at a
-    /// place where `halt` holds before the patterns.
-    /// It also takes it back where `after` holds once the patterns fail there.
-    /// Only the root is open then.
+    /// place where `halt` applies before the patterns.
+    /// It also takes it back where `after` contains once the patterns fail
+    /// there. Only the root is open then.
     /// Without `HALTING` the tests compile out.
     /// Shell that nothing embeds pays nothing for them.
     fn scan_positions<const HALTING: bool>(

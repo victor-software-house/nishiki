@@ -3,7 +3,7 @@
 //
 // It writes src/<dir>/scope.rs, src/<dir>/grammar.rs and src/<dir>/words.rs.
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // A pattern or rule that repeats another, with the same scopes, is the same
@@ -175,7 +175,7 @@ export async function generate(cfg: Family): Promise<void> {
   // Word lists.
 
   /** Expands a regex made of literals, groups, alternations, `?`, `??` and
-   * simple classes into the words it matches, or `null` where it holds anything
+   * simple classes into the words it matches, or `null` where it contains anything
    * else. Order is dropped: between `\b` and `\b` a lazy `?` matches the same
    * words. */
   function expandWords(src: string): string[] | null {
@@ -219,7 +219,7 @@ export async function generate(cfg: Family): Promise<void> {
         } else if (src[i] === "\\") {
           const c = src[i + 1]!;
           if (c === "G") {
-            // `\G` after a word's first letters never holds, so the branch holds no word.
+            // `\G` after a word's first letters never holds, so the branch contains no word.
             atom = [];
           } else if (/[A-Za-z0-9]/.test(c)) return null;
           else atom = [c];
@@ -288,7 +288,7 @@ export async function generate(cfg: Family): Promise<void> {
     name: string[];
     content: string[];
     end: string;
-    /** Whether the end is tried after the rule's patterns, as `applyEndPatternLast` asks. */
+    /** Whether `applyEndPatternLast` runs the end after the rule's patterns. */
     endLast: boolean;
     /** The begin capture group that the end pattern repeats, when it does. */
     backref: number | null;
@@ -451,8 +451,9 @@ export async function generate(cfg: Family): Promise<void> {
   /** A heredoc or nowdoc that embeds a language, one per label it names.
    *
    * Its end repeats its label, as `^\s*(\3)(?!…)`.
-   * Its carried value holds the embedded language's state, so it cannot hold the
+   * Its carried value contains the embedded language's state, so it cannot hold the
    * label too.
+   *
    * Each label, such as `SQL` and `DQL` for `[DS]QL`, becomes a rule of its
    * own, whose end names the label.
    * The labels of one pattern share no text, so the patterns match where the
@@ -550,12 +551,15 @@ export async function generate(cfg: Family): Promise<void> {
   if (cfg.supportAllLists && support !== tables[0]!.lists.length)
     throw new Error(`Support: ${tables[0]!.lists.length} of ${support} patterns are word lists`);
 
-  // A table answers for its lists as one pattern, its head, the first list:
-  // the first list that holds the word at a position. A rule that holds the
-  // lists holds all of them, in order, in a row, and the row collapses to the
-  // head. Another rule may hold one list that is not the head alone, as the
-  // root holds `print` and `echo`; then that list is the first to hold each
-  // of its words, so the table finds it.
+  // A table acts as one pattern via its head (the first list), returning the
+  // first list containing the word at a position.
+  // When a rule includes the table's lists, it includes all of them
+  // consecutively in order, so the sequence collapses to the head.
+  //
+  // Another rule may include a non-head list alone, as the root includes
+  // `print` and `echo`.
+  // In that case, that list is the first to contain each of its words, so the
+  // table still selects it.
   for (const table of tables) {
     const ids = table.lists.map((p) => p.id);
     const head = ids[0]!;
@@ -798,7 +802,7 @@ export async function generate(cfg: Family): Promise<void> {
 
   // Output: the words.
 
-  /** A table's words, sorted, each with the first list that holds it. */
+  /** A table's words, sorted, each with the first list that contains it. */
   function wordTable(lists: Pattern[]): [string, number][] {
     const first = new Map<string, number>();
     lists.forEach((p, k) => {
@@ -865,8 +869,8 @@ export async function generate(cfg: Family): Promise<void> {
   //   cannot supply that group's text;
   // - a table's head answers for every list of the table, so its expression is
   //   the union of the lists;
-  // - a list that no rule holds alone is never tried, and is left out;
-  // - a group that a dynamic scope name reads counts as named.
+  // - a list that no rule contains alone is never tried, and is left out;
+  // - any capture group referenced by a dynamic scope name counts as named.
   if (Bun.env["RX_DUMP"]) {
     const held = new Set(ruleList.flatMap((r) => r.patterns));
     const dynamic = (ids: string[]) =>

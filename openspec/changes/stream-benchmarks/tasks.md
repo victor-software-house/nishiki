@@ -17,6 +17,7 @@ These tasks were tasks 1.2, 2, 5 and 6 of the [`streaming` change][streaming] un
 
   2026-11-05 UTC: in [#588].
   Locally, `bun bench/traces.ts write` run twice left `bench/traces/` unchanged, 22 traces.
+
 - [x] 2.2 A trace check fails when a trace and its source differ, and runs in `check:local`.
   → verify: it fails on an edited trace and passes on the written ones
 
@@ -31,13 +32,16 @@ These tasks were tasks 1.2, 2, 5 and 6 of the [`streaming` change][streaming] un
   2026-11-05 UTC: in [#619].
   On a box, the `bench:check` line replays one reply, one tool-write and one edit trace twice.
   All 22 traces replay exact with 100.00% fidelity.
+
 - [ ] 3.2 The stream bench counts how often a tail lexed again rebuilds its frames, instead of taking over the last line's.
   This is design decision 2, need 5.
   → verify: the count is recorded here, and sent to perf-34 if it shows in the per-delta time.
+
 - [x] 3.3 `bench/compare/shiki.ts stream` times Shiki and Pierre on the same traces → verify: a local run prints every engine's rows, with Shiki's fidelity at 100%
 
   2026-11-05 UTC: in [#620].
   Locally, the comparison printed rows for `shiki-stream`, `pierre-stream` and `pierre-live` on every trace, with `shiki-stream` at 100% fidelity.
+
 - [ ] 3.4 A recorded run on the reference host class, rendered by `bench:report` → verify: `check:bench-report` passes on the record
 
 ## 4. Hand-offs

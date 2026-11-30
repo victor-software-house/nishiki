@@ -4,14 +4,15 @@
 // oracle/facts/case-folds.json.
 // codegen/src/folds.rs writes src/textmate/regex/folds.rs from them.
 //
-// The candidates are the code points whose lower or upper case differs from
-// themselves, which every member of a case fold has. For each candidate the
-// orbit is the candidates that `(?i)` followed by that character matches, one
-// character long. folds.rs lists every member of an orbit of more than one
-// with the next member, so an orbit is one cycle and any member finds the
-// others. The orbits are Unicode's simple case folds, the C and S lines of
-// CaseFolding.txt, as Oniguruma applies them: those of Unicode 14 and 15, none
-// of 16.
+// Candidates are code points whose lowercase or uppercase form differs from
+// themselves, a property of every case-fold member.
+// Each candidate's orbit is the single-character candidates that `(?i)` plus
+// that character matches.
+//
+// folds.rs links each member of a multi-character orbit to the next, forming
+// a cycle so any member finds the others.
+// These orbits match Unicode's simple case folds (the C and S lines of
+// CaseFolding.txt) as Oniguruma applies them: Unicode 14 and 15, not 16.
 //
 // Usage: bun oracle/case-folds.ts
 // `mise run check:case-folds` runs it and fails when a file it writes changes.

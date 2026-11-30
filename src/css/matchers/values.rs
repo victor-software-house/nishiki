@@ -435,7 +435,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// Every fold that matches a unit's letters is longer than they are, as
     /// `ſ` for `s` or `ﬆ` for `st`.
     /// Only `ß` for `ss`, `ﬃ` for `ffi` and `ﬄ` for `ffl` keep the length.
-    /// No unit holds those letters, and a test checks it.
+    /// No unit contains those letters, and a test checks it.
     pub(in crate::css) fn numeric_unit(&mut self, p: usize) -> Option<usize> {
         let number = self.number_end(p)?;
         let (end, unit) = self.unit_after(number);
@@ -452,7 +452,7 @@ impl<G: CssLike> Lexer<'_, G> {
     }
 
     /// Names the unit `number..end` from its text lowered.
-    /// The unit holds a character above ASCII.
+    /// The unit contains a character above ASCII.
     /// This is [`Lexer::numeric_unit`]'s rare case.
     /// It is out of line, so the unit patterns' common path stays small.
     #[cold]
@@ -563,7 +563,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// The names that need a check on what follows them.
     /// The selector rule begins when `words` has one at `p` that is not
     /// followed by what a property would be.
-    /// `list` says which lookahead follows a `:`.
+    /// `list` shows which lookahead follows a `:`.
     fn shared_name(&mut self, p: usize, words: &[&str], list: SharedList) -> Option<usize> {
         if !self.shared_behind(p) {
             return None;

@@ -60,7 +60,7 @@ fn a_tag_names_its_keyword_after_either_opener() {
     assert_eq!(leaf(text, "endfor"), "keyword.control.jinja");
 }
 
-/// A name needs no `\b` before it, so `1abc` holds the name `abc`.
+/// A name needs no `\b` before it, so `1abc` contains the name `abc`.
 #[test]
 fn a_name_may_follow_a_digit() {
     assert_eq!(leaf("{{ 1abc }}", "abc"), "variable.other.jinja");

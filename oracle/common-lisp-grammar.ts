@@ -1,12 +1,14 @@
 // Writes src/common_lisp/scope.rs, src/common_lisp/grammar.rs and
 // src/common_lisp/words.rs from the `common-lisp` grammar that Shiki 4.6.0
 // bundles (qingpeng9802/vscode-common-lisp, MIT).
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
+//
 // The patterns keep the grammar's order, with its `include`s flattened.
 // A capture group that the grammar tokenizes with patterns of its own gets a
 // rule with no end, named in `Nested`.
-// words.rs holds the words of the grammar's word alternations.
+//
+// words.rs contains the words of the grammar's word alternations.
 // The matchers that decide whether a pattern matches are written by hand in
 // src/common_lisp/matchers.rs.
 //
@@ -259,12 +261,12 @@ for (const p of patternById.values()) {
 const lookbehinds = ["(?<=^|[(\\s])", "(?<=^|[(\\s]|,@|,\\.?)", "(?<=^|[(\\s]|#')"];
 /** The lookahead every word pattern ends with. */
 const delimiter = "(?=([()\\s]))";
-/** The characters no word holds: the delimiters, and what ends a symbol. */
+/** The characters no word contains: the delimiters, and what ends a symbol. */
 const outside = /[()\s"';`,|\\]/;
 
 /** The lowercase words of a `(?i)`, a lookbehind, an alternation and the
  * delimiter lookahead, sorted.
- * No word holds a delimiter, so the alternation matches only the whole run of
+ * No word contains a delimiter, so the alternation matches only the whole run of
  * characters up to the next delimiter. */
 function wordList(id: string, regex: string): string[] {
   const head = lookbehinds.find((lb) => regex.startsWith(`(?i)${lb}`));

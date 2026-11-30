@@ -1,8 +1,11 @@
 // Writes src/scala/scope.rs and src/scala/grammar.rs from the `scala` grammar
-// that Shiki 4.6.0 bundles (scala/vscode-scala-syntax, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/scala/matchers.
+// bundled in Shiki 4.6.0 (scala/vscode-scala-syntax, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/scala/matchers decide whether each pattern
+// matches.
 //
 // Run with `bun run oracle/scala-grammar.ts` and commit the result; the
 // output is generated, do not edit it.
@@ -286,7 +289,7 @@ g += arms(
 g += `        }\n    }\n}\n\n`;
 
 g += `/// A pattern of the grammar.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n#[repr(u16)]\npub(crate) enum Pattern {\n`;
-// A regex that holds a word cut in two by an alternation is elided too: the
+// A regex that contains a word cut in two by an alternation is elided too: the
 // spelling check reads the second half as a typo.
 const docs = (s: string) => {
   const one = s.replace(/\n/g, "\\n");

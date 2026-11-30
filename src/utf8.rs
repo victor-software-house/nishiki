@@ -27,7 +27,7 @@ pub(crate) const fn is_continuation(b: u8) -> bool {
     b & 0xc0 == 0x80
 }
 
-/// The start of the character that holds byte `i` of `s`: `i` itself unless
+/// The start of the character that contains byte `i` of `s`: `i` itself unless
 /// it continues a character, and never before 0.
 #[cfg(any(
     test,

@@ -1,0 +1,51 @@
+# Prose style, checked by `mise run lint:prose`.
+# The rules come from the ProseStyle package, which hakkiri downloads on its
+# first run and checks against the hash below. Every alert level is shown,
+# and an alert at fail_level or above fails the check.
+level: suggestion
+fail_level: warning
+# The pre-push hook passes every pushed file, and a file no glob selects is
+# not prose, so it draws no warning.
+on_unmatched: ignore
+packages:
+  - url: https://github.com/victor-software-house/prose-style/releases/download/v0.0.20/ProseStyle.zip
+    sha256: dd25b21c9cd134a6a1aaacdd41823b01430d1649f9ecfc89e39b393be4d7bc48
+files:
+  # Copier writes this file; nobody edits it by hand.
+  .copier-answers.yml: {styles: []}
+  # A tool writes target/**; nobody edits it by hand.
+  "target/**": {styles: []}
+  # A tool writes CHANGELOG.md; nobody edits it by hand.
+  "CHANGELOG.md": {styles: []}
+  # A tool writes tests/engine/*.rs; nobody edits it by hand.
+  "tests/engine/*.rs": {styles: []}
+  # A tool writes src/csharp/grammar.rs; nobody edits it by hand.
+  "src/csharp/grammar.rs": {styles: []}
+  # A tool writes src/blade/words.rs; nobody edits it by hand.
+  "src/blade/words.rs": {styles: []}
+  # A tool writes src/hack/words.rs; nobody edits it by hand.
+  "src/hack/words.rs": {styles: []}
+  # A tool writes src/php/words.rs; nobody edits it by hand.
+  "src/php/words.rs": {styles: []}
+  # A tool writes src/textmate/regex/folds.rs; nobody edits it by hand.
+  "src/textmate/regex/folds.rs": {styles: []}
+  # A tool writes src/textmate/regex/unicode.rs; nobody edits it by hand.
+  "src/textmate/regex/unicode.rs": {styles: []}
+  # Generated grammar tables, word tables, blank-run tables, and coverage report.
+  "src/*/grammar.rs": {styles: []}
+  "src/*/words.rs": {styles: []}
+  "src/cpp/types.rs": {styles: []}
+  "src/classes/table.rs": {styles: []}
+  "src/rules/blank_runs.rs": {styles: []}
+  "tests/oracle/COVERAGE.md": {styles: []}
+  # Third-party text that nishiki measures or quotes as written: the benchmark
+  # corpus, the oracle's inputs and fixtures, and the licence texts.
+  "bench/corpus/**": {styles: []}
+  "oracle/inputs/**": {styles: []}
+  "tests/oracle/*/**": {styles: []}
+  "THIRD-PARTY-NOTICES.md": {styles: []}
+  # Frozen records: archived changes, recorded bench runs, and research notes.
+  "openspec/changes/archive/**": {styles: []}
+  "bench/results/**": {styles: []}
+  "bench/compare/results/**": {styles: []}
+  "openspec/research/**": {styles: []}

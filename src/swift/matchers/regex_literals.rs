@@ -60,7 +60,7 @@ impl Memo {
 
 /// The outcome of the last scan of a literal's contents that was long enough
 /// to remember.
-/// It holds the key, where the scan started, and what it found.
+/// It contains the key, where the scan started, and what it found.
 /// The key is the `#` count plus one.
 #[derive(Clone, Copy, Debug)]
 struct Scan {

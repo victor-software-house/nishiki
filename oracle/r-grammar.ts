@@ -1,7 +1,7 @@
 // Writes src/r/scope.rs and src/r/grammar.rs from the `r` grammar that Shiki
 // 4.6.0 bundles (posit-dev/positron, `extensions/positron-r/syntaxes`, MIT).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries.
 // The patterns keep the grammar's order, with its `include`s flattened.
 // A pattern or rule that repeats another, with the same scopes, is the same

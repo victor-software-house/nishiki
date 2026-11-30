@@ -1,6 +1,6 @@
 //! The sequence diagram.
 //!
-//! Its actors are runs of `[!-*./<-?\\^\w\s]`, which holds white space.
+//! Its actors are runs of `[!-*./<-?\\^\w\s]`, which contains white space.
 //! A run ends where `\b` holds, so the matchers give characters back to
 //! reach one.
 //! [`Lexer::sequence_actor`] and [`Lexer::spaces_then`] try every end in the
@@ -34,7 +34,7 @@ pub(super) const BLOCKS: &[&[u8]] = &[
 ];
 
 /// `[!-*./<-?\\^\w\s]`: a character of an actor's name.
-/// It holds `(`, `)`, `>` and white space, but no `-`, `+`, `,` or `:`.
+/// It contains `(`, `)`, `>` and white space, but no `-`, `+`, `,` or `:`.
 fn is_actor(c: char) -> bool {
     matches!(c, '!'..='*' | '.' | '/' | '<'..='?' | '\\' | '^') || is_word(c) || is_space(c)
 }
@@ -133,7 +133,7 @@ impl Lexer<'_> {
 
     /// `[!-*./<-?\\^\w\s]+\b\)?` from `p`, an actor, and then `then`.
     /// The run gives back one character at a time; at each end where `\b`
-    /// holds, `\)?` takes a `)` first and then none.
+    /// applies, `\)?` takes a `)` first and then none.
     /// It returns the actor's end and what `then` found after it.
     fn sequence_actor<T>(&self, p: usize, then: impl Fn(usize) -> Option<T>) -> Option<(usize, T)> {
         let greedy = self.class_run(p, is_actor);
@@ -199,7 +199,7 @@ impl Lexer<'_> {
     ///
     /// Each actor is tried at each of its ends, and then its spaces at each
     /// of theirs, until a colon follows.
-    /// No actor holds `,`, so the comma is taken where it stands.
+    /// No actor contains `,`, so the comma is taken where it stands.
     pub(super) fn note(&mut self, p: usize) -> Option<usize> {
         let start = self.ws(p);
         let word = self.ci(start, b"Note")?;

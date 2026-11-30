@@ -2,6 +2,7 @@
 
 Bun scripts that run Shiki, the reference nishiki matches, and write what the tests and the generated tables compare against.
 They need Bun and the network, so they run by hand or in their own workflows, never in the offline `mise run verify`.
+
 The repository's [`package.json`](../package.json) and [`bun.lock`](../bun.lock) pin the npm packages they import, down to every dependency.
 The rules for working here are in [AGENTS.md](AGENTS.md).
 
@@ -40,7 +41,7 @@ The file it writes marks itself as generated in its first line; edit the script,
 
 | Script | Writes |
 |:--|:--|
-| `<language>-grammar.ts` | `src/<language>/scope.rs` and `grammar.rs` for a language on the rule engine. [`rule-grammar.ts`](rule-grammar.ts) holds what they share, and [`rule-grammar.test.ts`](rule-grammar.test.ts) tests its pattern analysis. |
+| `<language>-grammar.ts` | `src/<language>/scope.rs` and `grammar.rs` for a language on the rule engine. [`rule-grammar.ts`](rule-grammar.ts) contains what they share, and [`rule-grammar.test.ts`](rule-grammar.test.ts) tests its pattern analysis. |
 | [`engine-grammars.ts`](engine-grammars.ts) | `tests/engine/grammars/`: the Shiki grammars the engine's tests link into tables, with what each table links and where each grammar comes from. |
 | [`classes.ts`](classes.ts) | `facts/classes.json`: the five classes it reads by tokenizing, over the points it probes. `codegen/src/classes.rs` writes `src/classes/table.rs` from it and `facts/unicode-sets.json`. |
 | [`unicode-tables.ts`](unicode-tables.ts) | `facts/unicode-sets.json`: Oniguruma's Unicode sets. |
@@ -58,7 +59,7 @@ It reads the grammars that `engine-grammars.ts` writes.
 
 ## Fact files
 
-[`facts/`](facts/README.md) holds what Shiki and Oniguruma answer, as JSON, for a Rust writer to read.
+[`facts/`](facts/README.md) contains what Shiki and Oniguruma answer, as JSON, for a Rust writer to read.
 
 ## Shared helpers
 

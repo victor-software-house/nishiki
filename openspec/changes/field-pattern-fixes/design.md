@@ -73,19 +73,19 @@ The pattern is a prefix `P`, then `R`, the `[.\w]+` that takes a run, then a suf
 `codegen/` writes the skip only when the expression meets four conditions, and writes none otherwise:
 
 - `P` has an empty path with no assertion and no back-reference on it, so it matches empty at every start.
-  - An assertion is `\b`, `^`, `$`, `\G` or a lookaround: each holds at some positions only.
+  - An assertion is `\b`, `^`, `$`, `\G` or a lookaround: each applies at some positions only.
     With `P` of `(?!a)`, `P` has no empty match before an `a`, so `R` never starts there.
-  - A back-reference such as `\1` fails on an empty path when group 1 is unset or holds text.
+  - A back-reference such as `\1` fails on an empty path when group 1 is unset or contains text.
   - The field pattern's `\s*(…)?\s*` has such a path.
-- `P` holds no lookbehind.
+- `P` contains no lookbehind.
   With one, the run bytes that begin a match of `P` depend on the bytes before the start, and so does `k`.
 - `R` is one class under a `+` that gives back: greedy or lazy, not possessive, and not inside an atomic group.
-- `S` holds no back-reference and no conditional `(?(n)…)` on a group of `P` or `R`.
-  The same holds for every group `S` reaches through calls, directly or through other calls.
+- `S` contains no back-reference and no conditional `(?(n)…)` on a group of `P` or `R`.
+  The same applies for every group `S` reaches through calls, directly or through other calls.
   `\g<0>` reruns the whole pattern, so it reaches every group.
 
 The check is in `codegen/`'s skip test as well as the writer's fallback.
-It refuses the skip when `S` reaches a call, so it holds even once the writer learns calls.
+It refuses the skip when `S` reaches a call, so it contains even once the writer learns calls.
 The parser refuses callouts such as `(*COUNT)` ([#720][pr-720]), so no callout carries state from one try to the next.
 
 ### 3.2 Why the skip is exact
@@ -105,7 +105,7 @@ A call reruns a group's pattern and reads no captured text.
 
 A lookbehind and `\b` read only the line, which is the same for every start.
 One search has one start, so `\G` gives the same answer at each position from `p` and from every skipped `q`.
-A `(?<=\G…)` in `S` can hold, and it holds alike from both.
+A `(?<=\G…)` in `S` can hold, and it contains alike from both.
 
 ### 3.3 Where the scan goes on
 
@@ -138,7 +138,7 @@ With the skip, the 12,001-byte line no longer reaches the limit, and the pattern
 
 Fix 2 is prototyped in the writer of `research/matchers-on-main`, on main [6a4ce168][main-base], at [30390626][fix-2-prototype].
 Its rows are measured against step 14 of [`default-matchers`][dm-research], [dbcea536][step-14-base].
-`research/default-matchers` holds fix 2 on the old base, at [e5280db7][fix-2-old-base], unmeasured.
+`research/default-matchers` contains fix 2 on the old base, at [e5280db7][fix-2-old-base], unmeasured.
 
 The writer adds three rules to section 3.1:
 
@@ -146,7 +146,7 @@ The writer adds three rules to section 3.1:
   The scan already passes the later blanks of a run of spaces and tabs.
   On Protocol Buffers, four such skips cost about 65,000 instructions.
 - A failure is kept only when its run is longer than `k + 1` bytes.
-  A shorter run holds no start the skip could pass.
+  A shorter run contains no start the skip could pass.
 - `k` counts bytes, as section 3.3 defines it.
   The skip's end is then the run's end less `k`, with no walk back over characters.
 

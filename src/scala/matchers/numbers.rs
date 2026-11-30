@@ -1,7 +1,7 @@
 //! Numbers.
 //!
 //! Each number ends with `\b`.
-//! The digits, `_` and letters a number holds are all `\w`, so no position
+//! The digits, `_` and letters a number contains are all `\w`, so no position
 //! inside a run of them has a `\b`.
 //! A matcher therefore tries only the ends of its runs, in the order the
 //! regular expression would backtrack through them.

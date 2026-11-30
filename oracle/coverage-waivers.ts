@@ -29,14 +29,14 @@ export type Waiver = {
 /** The TypeScript family's grammars. They share their units' paths. */
 const typescriptFamily = ["javascript", "jsx", "tsx", "typescript"];
 
-/** The reason for a group that holds only blanks. */
+/** The reason for a group that applies only blanks. */
 const blanks = "the group matches only blanks, and the oracle compares no blank";
 
-/** The reason for a group that holds only the line feed that ends a line. */
+/** The reason for a group that applies only the line feed that ends a line. */
 const lineFeed =
   "the group matches only the line feed at the end of the line, and the oracle compares no blank";
 
-/** The reason for a group that is a lookahead. */
+/** Waiver reason for a lookahead group. */
 const lookahead = "the group is a lookahead, so it never holds text";
 
 /** The reason for a group that the grammar names but its expression, with
@@ -45,7 +45,7 @@ const missing = (groups: number) =>
   `the grammar names the group, but the expression has ` +
   `${["no groups", "one group", "two groups", "three groups"][groups]}`;
 
-/** The path of Blade's one injection, which holds its `<?php` rules. */
+/** The path of Blade's one injection, which contains its `<?php` rules. */
 const bladeInjection =
   "injections[text.html.php.blade - (meta.embedded | meta.tag | comment.block.blade), " +
   "L:(text.html.php.blade meta.tag - (comment.block.blade | meta.embedded.block.blade)), " +
@@ -78,15 +78,15 @@ const unloadedFences = [
 ] as const;
 
 /** A group of a gap that opens its expression.
- * Such a gap holds a comment only when the match starts at the comment.
+ * Such a gap contains a comment only when the match starts at the comment.
  * `#block_comment` or `#inline_comment` also starts there.
- * One of them comes first in every list that holds the expression. */
+ * One of them comes first in every list that contains the expression. */
 const leadingGap =
   "the gap opens the expression, so a comment there starts a comment rule at the same place, " +
   "and such a rule comes before the expression in every list that holds it";
 
 /** A group of the gap that opens `#member_access` or `#method_access`.
- * A comment rule comes first in every list that holds them, with one
+ * A comment rule comes first in every list that contains them, with one
  * exception.
  * The exception is their own chain captures, `#member_access.captures[11]`
  * and `#method_access.beginCaptures[13]`.
@@ -96,7 +96,7 @@ const leadingGapChain =
   "chain captures of `#member_access` and `#method_access`, whose text holds no comment";
 
 /** A group of the gap that opens `#typename`. A comment rule comes first in
- * every list that holds it except the patterns of type captures. In a type
+ * every list that contains it except the patterns of type captures. In a type
  * capture, names and scopes exclude the keyword, and template arguments go to
  * `#template_call_range`, which starts at the `<` and lists a comment rule
  * first. */
@@ -107,13 +107,12 @@ const leadingGapTypename =
 
 /** An expression that only scans one group of its owner.
  * That group is a gap that opens the owner's expression.
- * The group never holds a comment for it to scan. */
+ * The group never contains a comment for it to scan. */
 const scansLeading =
   "it scans only a gap that opens its owner's expression, and that gap never holds a comment";
 
-/** An expression that only scans group 9 of `#over_qualified_types`.
- * Group 9 is a gap that follows the gap of group 5 with nothing between
- * them. */
+/** An expression that scans only group 9 of `#over_qualified_types`.
+ * Group 9 is a gap directly following group 5's gap. */
 const scansAdjacent =
   "it scans only group 9, a gap that the gap just before it leaves without a comment";
 
@@ -122,7 +121,7 @@ const scansAdjacent =
 const scansNeverMatching = "it scans a group of an expression that never matches";
 
 /** An expression that scans group 16 of `#simple_constructor_call`.
- * Group 16 sits in a lookahead after the end of the match. */
+ * Group 16 appears in a lookahead after the match ends. */
 const pastMatchEnd =
   "it scans group 16, which sits in a lookahead past the end of the match, " +
   "and vscode-textmate applies no capture that starts after the match ends";
@@ -179,7 +178,7 @@ const operatorShadow =
   "`patterns[8]` (`<<|>>`) and `patterns[11]` (`[&^|~]`) match the first characters of each of " +
   "its alternatives at the same place, earlier in the same list";
 
-/** The pattern of `#assembly` for a line that holds only a gap, in a macro
+/** The pattern of `#assembly` for a line that applies only a gap, in a macro
  * body. */
 const macroAsmLine =
   "in a macro body a `\\` or the macro's end follows `asm`, " +

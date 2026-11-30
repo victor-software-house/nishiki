@@ -37,14 +37,14 @@ pub(crate) enum Backslash {
 }
 
 /// A table of words: their text, each word's end in it, and the list that
-/// holds the word first.
+/// contains the word first.
 /// A word is a run of word bytes, or two runs joined by `\` or `-`.
 pub(crate) struct Words {
     /// The words, one after another, sorted.
     pub(crate) text: &'static str,
     /// Where each word ends in `text`.
     pub(crate) ends: &'static [u16],
-    /// The list that holds each word first.
+    /// The list that contains each word first.
     pub(crate) lists: &'static [u8],
     /// How the table compares a word.
     pub(crate) case: Case,
@@ -53,7 +53,7 @@ pub(crate) struct Words {
 }
 
 impl Words {
-    /// The first list that holds `word` as the table spells it: lowercase
+    /// The first list that contains `word` as the table spells it: lowercase
     /// for a folded table.
     fn list(&self, word: &[u8]) -> Option<u8> {
         let (mut low, mut high) = (0, self.ends.len());
@@ -85,7 +85,7 @@ impl Words {
     expect(private_bounds, reason = "the bound and the methods are crate-private")
 )]
 impl<G: PhpFamily> Lexer<'_, G> {
-    /// The list of `words` that holds the word at `p` first, and the end of
+    /// The list of `words` that contains the word at `p` first, and the end of
     /// its match.
     /// A table whose lists take a backslash reads one at `p` before the word.
     pub(crate) fn table_word(&self, words: &Words, p: usize) -> Option<(u8, usize)> {
@@ -130,7 +130,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
     }
 }
 
-/// The list of `words` that holds the text `start..end` first.
+/// The list of `words` that contains the text `start..end` first.
 fn lookup<G: Grammar>(lexer: &Lexer<'_, G>, words: &Words, start: usize, end: usize) -> Option<u8> {
     let text = lexer.text(start, end);
     match words.case {

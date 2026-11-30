@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
 #MISE description="Instructions to lex and colour the oracle fixtures, against another commit"
 #MISE tools = { taplo = "0.10.0" }
-# `mise run callgrind [base] [languages...]`, base `origin/main` by default,
-# languages every one with oracle fixtures by default, built with the
-# `textmate` tier and `json`. Both commits run examples/lex.rs under callgrind, whose
-# counts do not depend on the machine's load, over the same files: this
-# tree's fixtures that the base has too. A language the base has no fixtures
-# for is listed as new. The runs go in parallel, one valgrind per core.
+# Usage: `mise run callgrind [base] [languages...]`.
+# The base defaults to `origin/main`, and languages default to every language
+# with oracle fixtures.
+# Both commits build with the `textmate` tier and `json`.
 #
-# The gate builds both with one codegen unit, so a change that only moves
-# code between units, which shifts counts by up to a few percent, does not
-# read as a change: the counts are a review signal. The tables also show
-# both at the default sixteen units, the layout users get, for information
-# only: they never fail the task.
+# Both commits run examples/lex.rs under callgrind over the fixtures present
+# in both trees.
+# Callgrind counts are independent of machine load.
+# A language missing from the base is listed as new.
+# Runs execute in parallel, one valgrind per core.
+#
+# The gate builds both sides with one codegen unit.
+# Moving code between units can shift counts by a few percent, so a single
+# unit keeps the counts stable as a review signal.
+# The tables also include the default sixteen-unit layout for information
+# only; those columns never fail the task.
 #
 # One callgrind run per build and language counts the harness's three passes,
 # each on its own.
 # - Lexing: the second pass, lexing alone, after the one-time work.
 # - First document: the first pass of the process, lexing and styling.
-#   It holds the one-time work, such as building each rule's pattern tables.
+#   It contains the one-time work, such as building each rule's pattern tables.
 # - Colour: a warm pass that lexes and styles every token with github-dark.
 #
 # Prints a Markdown table of millions of instructions and head/base for each
@@ -26,6 +30,7 @@
 # CALLGRIND_TOLERANCE_PCT (0.5).
 # Then prints, for information, what one pass over each language's fixtures
 # allocates on each side (examples/memory.rs).
+#
 # Needs valgrind from the bench profile.
 # That is MISE_ENV=ci,bench in CI and MISE_ENV=dev,bench locally (Linux only).
 # The task stops when the valgrind on PATH is not the version mise.bench.toml
@@ -36,7 +41,7 @@ base="${1:-origin/main}"
 shift || true
 languages=("$@")
 # Every directory of fixtures is a language, named as `Language::from_name`
-# reads it; `themes/` holds no fixtures.
+# reads it; `themes/` contains no fixtures.
 if [ "${#languages[@]}" -eq 0 ]; then
   for language_dir in tests/oracle/*/; do
     language=$(basename "$language_dir")
@@ -70,8 +75,8 @@ cp examples/lex.rs "$dir/base/examples/lex.rs"
 cp examples/memory.rs "$dir/base/examples/memory.rs"
 rm -rf "$dir/base/nishiki-alloc-count/src"
 cp -R nishiki-alloc-count/src "$dir/base/nishiki-alloc-count/src"
-# Both binaries lex the same files: this tree's fixtures that the base has
-# too, so inputs a pull request adds do not count as a change of code.
+# Both binaries lex only the fixtures present in both this tree and the base.
+# New inputs added by a pull request therefore do not skew the counts.
 fixtures="$dir/fixtures"
 rm -rf "$fixtures"
 for language in "${languages[@]}"; do
@@ -82,9 +87,9 @@ for language in "${languages[@]}"; do
     fi
   done
 done
-# The TextMate engine's languages need the `textmate` tier, which a base
-# from before it lacks; its languages are then new there.
-# The harness styles with github-dark, which loads through `json`.
+# The TextMate engine's languages need the `textmate` tier.
+# Older bases lack that tier, so those languages appear as new there.
+# The harness styles tokens with github-dark via the `json` feature.
 head_features=(--features textmate --features json)
 base_features=(--features json)
 if grep -q '^textmate = ' "$dir/base/Cargo.toml"; then
@@ -116,13 +121,16 @@ done
 # Counts one build (base-1, head-1, base-16 or head-16) on one language.
 # It writes counts/<build>.<language>.<pass>, for the passes first, lex and
 # colour.
+#
 # Collection is on only inside the three passes.
 # Each pass's count is its function's inclusive cost, from callgrind_annotate.
 # The lexing count read this way is within 0.01% of a run that collects that
 # pass alone (Python, 2026-11-05).
+#
 # callgrind's --dump-before and --dump-after split the passes wrongly here.
 # valgrind runs one thread, so the runs go in parallel, one per core.
 # callgrind's counts do not depend on the load.
+#
 # valgrind's output stays in counts/<build>.<language>.log.
 # A run that fails prints the log's tail, and xargs then exits non-zero.
 # The child shells set -euo pipefail themselves.

@@ -1,10 +1,12 @@
-// Writes src/cpp/scope.rs and src/cpp/grammar.rs from the `cpp` grammar that
-// Shiki 4.6.0 bundles (microsoft/vscode `extensions/cpp`, MIT) and the grammars
-// it embeds: `cpp-macro` for the bodies of `#define`, and the regular
-// expression and GLSL grammars of raw strings. The output holds the scope
-// names and, for every rule, the scopes it adds, how it ends and the patterns
-// it tries, in the grammar's order with its `include`s flattened. The matchers
-// that decide whether a pattern matches are written by hand in src/cpp.
+// Writes src/cpp/scope.rs and src/cpp/grammar.rs from Shiki 4.6.0's `cpp`
+// grammar (microsoft/vscode `extensions/cpp`, MIT) and its embedded grammars.
+// Those include `cpp-macro` for `#define` bodies, plus the regex and GLSL
+// grammars for raw strings.
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/cpp decide whether each pattern matches.
 //
 // Run with `bun run oracle/cpp-grammar.ts` and commit the result; the output
 // is generated, do not edit it. With RX_DUMP set to a file, it also writes the
@@ -317,12 +319,14 @@ root.patterns = flatten(cpp, cpp.patterns, "Root");
 
 // The first pass stopped a list at a bare list that was being expanded above
 // it, which left a rule or a capture's context short of patterns it includes.
-// Every pattern a list can reach has its id by now, because the first pass
-// visited them in grammar order, so a second pass gives each list in full
-// without renaming a pattern. A rule or context that only this pass reaches
-// is expanded in turn. Contexts are shared by equal lists again, and a
-// context keeps the name the first pass gave it where its list is still its
-// own.
+//
+// Every reachable pattern already has its id from the first pass in grammar
+// order.
+// A second pass therefore builds each full list without renaming any pattern,
+// expanding each reached rule or context in turn.
+//
+// Equal lists share contexts again.
+// A context keeps its first-pass name wherever its list remains unique.
 const claimed = new Map<string, string>();
 const fullContexts = new Map<string, Rule>();
 for (let i = 0, j = 0; i < sources.length || j < captureSources.length;) {
@@ -437,8 +441,8 @@ g += `        }\n    }\n}\n\n`;
 
 g += `/// A pattern of the grammar.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n#[repr(u16)]\npub(crate) enum Pattern {\n`;
 const docs = (s: string) => {
-  // The grammar factors the access words as `p(?:rotected|rivate|ub` + `lic)`;
-  // the documentation spells the alternation out, which matches the same text.
+  // The grammar factors access words as `p(?:rotected|rivate|ub` + `lic)`.
+  // Doc comments spell out the full alternation, which matches the same text.
   const one = s
     .replace(/\n/g, "\\n")
     .replaceAll("p(?:rotected|rivate|ub" + "lic)", "(?:protected|private|public)");

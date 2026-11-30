@@ -4,6 +4,7 @@
 # check:features runs clippy on each language alone, one line per feature.
 # A new language joins the all list in Cargo.toml.
 # Nothing ties that list to the lines of check:features.
+#
 # A language can then miss its line unseen.
 # The languages of the textmate tier share one engine.
 # check:features runs clippy on them together, through the textmate tier.

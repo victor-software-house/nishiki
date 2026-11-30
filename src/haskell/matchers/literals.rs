@@ -45,7 +45,7 @@ impl Lexer<'_> {
     /// )|(0[Bb]_*[01][01_]*))\b(?!')`, with a group around the number in each
     /// base.
     ///
-    /// No digit given back helps: `\b` never holds between two of them.
+    /// No digit given back helps: `\b` never contains between two of them.
     pub(super) fn integer(&mut self, p: usize) -> Option<usize> {
         if !self.number_start(p) {
             return None;

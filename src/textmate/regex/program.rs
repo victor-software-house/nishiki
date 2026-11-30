@@ -59,7 +59,7 @@ pub(super) enum Instruction {
     Match,
     /// One character of the class at `class`, as [`Instruction::Class`].
     /// Before it, the machine leaves `secondary` to try on failure, when the
-    /// lead at `lead` says that branch can start here.
+    /// lead at `lead` shows that branch can start here.
     /// The branches are the alternatives a case fold adds.
     /// The first runs inline, and the rest out of line.
     ClassOr {
@@ -123,7 +123,7 @@ impl Lead {
         }
     }
 
-    /// Whether the branch can start where the text holds `byte`, or at its
+    /// Whether the branch can start where the text contains `byte`, or at its
     /// end when there is none.
     /// `next` gives the lead byte of the character after.
     /// It is read only when the second character is known.

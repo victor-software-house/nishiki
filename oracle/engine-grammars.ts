@@ -12,19 +12,23 @@
 // It also writes the grammars that `codegen/` reads and no table links: the
 // grammars it reads word lists and matchers from, and the grammars of Markdown's fences.
 //
-// A table is a Shiki language id, with the languages it may embed joined by
-// `+`, then the languages it hands regions to, each after `>`. A table loads
-// the grammars Shiki registers for each language joined by `+`. A handed
-// language's grammar is loaded too, without the grammars it registers. Its
-// rules then serve includes of one of its rules, such as HAML's
+// Each table spec starts with a Shiki language id, joins embedded languages
+// with `+`, and appends handed languages after `>`.
+// Shiki's registered grammars load for every `+`-joined language.
+//
+// Each handed language's own grammar loads without its dependencies.
+// Its rules resolve partial includes, such as HAML's
 // `source.ruby#escaped_char`.
 //
-// A grammar that `oracle/licences.ts` refuses stays out of the repository,
-// tests included. A handed language's refused grammar is left out, so an
-// include of one of its rules matches nothing. The run fails on any other
-// grammar that `oracle/licences.ts` refuses or lacks. A table or a word list
-// reads only grammars that `allowed` lists: a grammar in `testData` may be
-// committed for a check, never compiled into a table the crate ships.
+// Grammars refused by `oracle/licences.ts` stay out of the repository, tests
+// included.
+// For a handed language, a refused grammar is omitted, so partial includes
+// into it match nothing.
+// Any other grammar refused or missing in `oracle/licences.ts` fails the run.
+//
+// Tables and word lists read only `allowed` grammars.
+// Grammars in `testData` may be committed for checks, never compiled into
+// shipped crate tables.
 import { bundledLanguages } from "shiki@4.6.0";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -15,7 +15,7 @@ pub(crate) type Lexer<'a> = rules::Lexer<'a, Asm>;
 pub(crate) type Scratch = rules::Scratch<Asm>;
 
 /// The run of `\w` characters last lowered.
-/// It holds where the run starts and ends, the length of the text it was
+/// It contains where the run starts and ends, the length of the text it was
 /// read in, and its letters as `(?i)` reads them.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Lowered {
@@ -26,12 +26,12 @@ pub(super) struct Lowered {
     /// The length of the text.
     pub(super) text: usize,
     /// How many of `letters` it fills.
-    /// It is `None` when the run holds a character above ASCII that folds to
+    /// It is `None` when the run contains a character above ASCII that folds to
     /// no ASCII letters, or is longer than every word.
     pub(super) len: Option<usize>,
     /// The letters, lowercase.
     pub(super) letters: [u8; LONGEST],
-    /// Whether the run holds `ß`, `ẞ` or a Latin ligature.
+    /// Whether the run contains `ß`, `ẞ` or a Latin ligature.
     pub(super) spelling: Spelling,
 }
 
@@ -39,7 +39,7 @@ pub(super) struct Lowered {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Spelling {
     /// Without `ß`, `ẞ` or a Latin ligature: its lowered letters decide
-    /// whether a list holds it.
+    /// whether a list contains it.
     Letters,
     /// With one of them.
     /// Oniguruma folds such a character to its letters only inside one

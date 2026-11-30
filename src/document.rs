@@ -85,7 +85,7 @@ struct Counts {
 
 /// A completed line.
 ///
-/// It holds:
+/// It contains:
 ///
 /// - where its text ends and where the next line starts;
 /// - where its run of tokens starts in [`Document::tokens`], and how long it
@@ -115,7 +115,7 @@ struct LastLine {
 
 /// What the last line was lexed from.
 ///
-/// It holds:
+/// It contains:
 ///
 /// - the byte where the line starts and the bytes lexed;
 /// - the bytes it held when lexing last ran or chose not to;
@@ -165,6 +165,7 @@ struct Dirty {
 /// grown by `1 / growth` since its last lexing.
 /// Past its first `short` bytes, a line then costs at most `growth + 1`
 /// times its length.
+///
 /// The bytes past the last lexing have no tokens until the next one.
 /// Both numbers count bytes, never time, so the same input gives the same
 /// tokens on every machine.
@@ -604,7 +605,7 @@ impl Document {
         self.mark(0, self.line_count());
     }
 
-    /// The index of the line that holds byte `offset`; the last line for the
+    /// The index of the line that contains byte `offset`; the last line for the
     /// text's end.
     fn line_of(&self, offset: usize) -> usize {
         self.lines.partition_point(|line| line.next <= offset)
@@ -669,7 +670,7 @@ impl Document {
         }
     }
 
-    /// Appends text that holds no unfinished character.
+    /// Appends text that contains no unfinished character.
     fn append(&mut self, delta: &str) {
         if delta.is_empty() {
             return;

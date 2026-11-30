@@ -20,7 +20,7 @@ impl Lexer<'_> {
     /// none of `stops`, with `stops` free of `,` and `?`.
     ///
     /// The run is greedy and gives bytes back until `[,?]` follows it.
-    /// That happens when the run holds a `,` or a `?`.
+    /// That happens when the run contains a `,` or a `?`.
     fn run_holds(&self, p: usize, stops: &[u8], wanted: &[u8]) -> bool {
         let end = self.run_until(p, stops);
         (p..end).any(|i| wanted.contains(&self.at(i)))
@@ -32,7 +32,7 @@ impl Lexer<'_> {
     /// The first branch: a name, then `:` or `@`.
     /// Second: a brace, a run free of quotes and braces, its `}` and a `:`.
     /// Third: a brace and a run free of quotes, `#`, `/`, `=` and `}` that
-    /// holds a `,` or a `?`.
+    /// contains a `,` or a `?`.
     pub(super) fn function_ahead(&self, p: usize) -> Option<usize> {
         if let Some(end) = self.name(p) {
             let next = self.space_end(end);
@@ -53,7 +53,7 @@ impl Lexer<'_> {
     /// `(?=\{\s*(}|[^,?]*([;=])))`.
     ///
     /// After the brace and its blanks: a `}`, or a run free of `,` and `?`
-    /// that holds a `;` or a `=`.
+    /// that contains a `;` or a `=`.
     /// The blanks the `\s*` gives back fall in that run too.
     pub(super) fn attrset_for_sure(&self, p: usize) -> Option<usize> {
         if self.at(p) != b'{' {
@@ -68,7 +68,7 @@ impl Lexer<'_> {
     /// `(?=(\s*}|"|\binherit\b|\$\{|\b[A-Z_a-z][-'0-9A-Z_a-z]*(\s*\.|\s*
     /// =[^=])))`.
     ///
-    /// Inside a brace, what an attribute set holds and a function head does
+    /// Inside a brace, what an attribute set contains and a function head does
     /// not.
     /// That is a closing brace, a string, `inherit`, an interpolation, or a
     /// name before a `.` or a `=` that is not `==`.
@@ -91,7 +91,7 @@ impl Lexer<'_> {
     }
 
     /// `(?=(\.\.\.|\b[A-Z_a-z][-'0-9A-Z_a-z]*\s*[,?]))`: what only a function
-    /// head holds, `...` or a parameter before a `,` or a `?`.
+    /// head contains, `...` or a parameter before a `,` or a `?`.
     pub(super) fn parameters_ahead(&self, p: usize) -> Option<usize> {
         if self.starts(p, b"...") {
             return Some(p);

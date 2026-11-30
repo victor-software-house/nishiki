@@ -328,10 +328,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
-  // The repository's root licence is the Elastic License 2.0, with no
-  // exception for this folder. The grammar's own folder, at the commit Shiki
-  // bundles, holds an MIT licence from the same holder, and its README states
-  // that the code in the folder is under MIT. The folder's licence is read as the grammar's.
+  // The repository's root licence is Elastic License 2.0, with no exception for
+  // this folder.
+  // At the commit Shiki bundles, the grammar folder itself contains an MIT
+  // licence from the same holder, and its README marks the folder's code as
+  // MIT.
+  // The folder's MIT licence therefore applies to this grammar.
   r: {
     bundled: "posit-dev/positron@c4d6bab60dd914427a2d47a4b64e75e025d94059",
     origin: "posit-dev/positron",

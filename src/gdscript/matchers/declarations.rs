@@ -605,7 +605,7 @@ impl Lexer<'_> {
     }
 
     /// `(\\)\s*$\n?`: a line continuation.
-    /// `\s*` takes the line feed, and `$` holds after it.
+    /// `\s*` takes the line feed, and `$` contains after it.
     pub(super) fn continuation(&mut self, p: usize) -> Option<usize> {
         let after = self.lit(p, b"\\")?;
         let end = self.space_end(after);
@@ -619,9 +619,9 @@ impl Lexer<'_> {
     /// `(?=^\s*$)|(?!(\s*[Rr]?('''|"""|["']))|\G()$)`: what ends a line
     /// continuation.
     ///
-    /// The first branch holds on a line of blanks.
-    /// The second holds where no string opens after blanks and `\G()$` fails.
-    /// So the rule goes on only while the next line opens a string.
+    /// The first branch contains on a line of blanks.
+    /// The second contains where no string opens after blanks and `\G()$`
+    /// fails. So the rule goes on only while the next line opens a string.
     pub(super) fn continuation_end(&self, p: usize) -> Option<usize> {
         if p == 0 && self.space_end(0) >= self.lim() {
             return Some(p);

@@ -136,7 +136,7 @@ Empty lists are rare in the busiest languages.
 The cost is failed tries: each hit follows 17 to 42 patterns that failed.
 
 A second counter run counted tries and hits per pattern.
-Failures spread over many patterns: Go's most failing pattern holds 4.9% of its failures, C++'s 3.3%.
+Failures spread over many patterns: Go's most failing pattern contains 4.9% of its failures, C++'s 3.3%.
 Python's `DocstringPrompt` is the exception, with 27.4% of Python's failures.
 Only 7% to 15% of failures in Go, C++ and Python happen at a word start.
 

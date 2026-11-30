@@ -156,7 +156,7 @@ const KEY: &[u8] = b"-.:_";
 /// The punctuation of a label, `[!*,-/:^_\p{Alphabetic}\p{N}]`.
 const LABEL: &[u8] = b"!*,-./:^_";
 
-/// What one code argument of an inline code command holds: a delimited
+/// What one code argument of an inline code command contains: a delimited
 /// body, or a braced one.
 #[derive(Clone, Copy)]
 enum Body {
@@ -1120,7 +1120,7 @@ impl Lexer<'_> {
 
     /// `(?:\[[^\[]*?]){0,max}` at `i` and then a `{`: where the `{` stands.
     /// A group ends at the first `]` that a `[` or the `{` follows, since its
-    /// text holds no `[`.
+    /// text contains no `[`.
     fn lazy_brackets_to_brace(&self, mut i: usize, max: usize) -> Option<usize> {
         let lim = self.lim();
         let mut groups = 0;
@@ -1207,7 +1207,7 @@ impl Lexer<'_> {
         i
     }
 
-    /// [`Lexer::label_run`] when it holds one character or more.
+    /// [`Lexer::label_run`] when it contains one character or more.
     fn nonempty_run(&self, i: usize, punct: &[u8]) -> Option<usize> {
         let end = self.label_run(i, punct);
         (end > i).then_some(end)
@@ -1674,6 +1674,7 @@ impl Lexer<'_> {
     ///
     /// Each group takes its text up to the last `]` before the next `[`.
     /// A group whose last `]` a `[` follows can be followed by another.
+    ///
     /// When `rest` fails, the last group gives back to its earlier `]`s, from
     /// the right; then the group before it does, and then no group is tried.
     /// The first value is the last group's span.

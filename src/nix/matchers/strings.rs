@@ -90,7 +90,7 @@ impl Lexer<'_> {
     }
 
     /// `/\*([^*]|\*[^/])*`: the start of a block comment, with as much of
-    /// its text as holds no `*/`.
+    /// its text as contains no `*/`.
     ///
     /// The run can take a `*` before another `*`, so `/* a **/` runs on past
     /// its `*/`, as in Shiki.

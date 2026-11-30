@@ -5,7 +5,7 @@
 //   bun run oracle/sources.ts check <mirror>
 //
 // The mirror, victor-software-house/nishiki-sources, is public.
-// It holds each pinned file at its raw URL's path without the host,
+// It contains each pinned file at its raw URL's path without the host,
 // `<owner>/<repo>/<commit>/<path>`, byte for byte.
 // Each file's licence texts sit at their own paths beside it.
 // `manifest.toml` has one row per file: its source, licence, size and SHA-256.

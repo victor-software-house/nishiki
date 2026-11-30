@@ -233,7 +233,7 @@ pub(super) fn uses_context(node: &Node) -> bool {
     }
 }
 
-/// A byte every match of `node` holds at or after its start.
+/// A byte every match of `node` contains at or after its start.
 /// It is the rarest ASCII character the pattern needs.
 /// A search can give up on text without it.
 pub(super) fn required_byte(node: &Node) -> Option<u8> {

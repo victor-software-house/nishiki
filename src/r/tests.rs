@@ -72,7 +72,7 @@ fn a_raw_string_ends_at_its_dashes() {
     );
 }
 
-/// A fence that a roxygen comment opens holds the lines after it as plain
+/// A fence that a roxygen comment opens contains the lines after it as plain
 /// text, R code included, until its backticks come again.
 #[test]
 fn a_roxygen_fence_holds_the_lines_after_it() {

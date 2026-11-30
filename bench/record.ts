@@ -14,6 +14,7 @@
 //
 // It writes the record, bench/results/<class>/<date>-<sha8>.json.
 // The harness output goes beside it as .txt.
+//
 // A session whose anchor moves more than the class's measured drift bound
 // writes no record and fails. Rerun it.
 // The host cannot know its own bill.
@@ -101,9 +102,9 @@ export type BenchRecord = {
 const ANCHOR = "lex/python/medium";
 
 /**
- * The reference host class: the shape and marker that identify it, and the
- * anchor bound, its measured first-to-last drift (90th percentile over
- * languages, rounded up) in the probe of
+ * The reference host class, with the shape and marker that identify it.
+ * Its anchor bound is the 90th-percentile first-to-last drift across
+ * languages, rounded up; see
  * openspec/research/2026-11-04-bench-host-probe-criterion.md.
  */
 export const REFERENCE = {

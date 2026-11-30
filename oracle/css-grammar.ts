@@ -1,8 +1,11 @@
 // Writes src/css/scope.rs and src/css/grammar.rs from the `css` grammar
-// that Shiki 4.6.0 bundles (microsoft/vscode, MIT): the scope names, and
-// for every rule the scopes it adds, how it ends and the patterns it tries, in
-// the grammar's order with its `include`s flattened. The matchers that decide
-// whether a pattern matches are written by hand in src/css/matchers.
+// bundled in Shiki 4.6.0 (microsoft/vscode, MIT).
+//
+// `scope.rs` defines the scope names.
+// `grammar.rs` lists each rule's scopes, end pattern, and candidate patterns
+// in grammar order with `include`s flattened.
+// Hand-written matchers in src/css/matchers decide whether each pattern
+// matches.
 //
 // One more rule comes from the `vue` grammar (vuejs/language-tools, MIT):
 // the string of Vue's `style` attribute, whose patterns include this grammar's.
@@ -49,10 +52,11 @@ const downcase = (name: string | undefined, group: number, word: string) =>
 export let units: string[] = [];
 
 /**
- * The grammar names a scope after the text a group matched, as in
+ * Some grammar scopes embed matched text, as in
  * \`keyword.other.unit.${2:/downcase}.css\`.
- * The at-rule keywords of \`font-features\` become one pattern each, with its own name.
- * The expansion keeps the grammar's order.
+ * Each at-rule keyword in \`font-features\` becomes its own pattern with a
+ * static scope name.
+ * Expanding them preserves the grammar's order.
  *
  * The numeric units stay one pattern, with no fixed name for the unit.
  * Its matcher names the unit from the table of units and their scopes.

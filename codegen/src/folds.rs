@@ -1,6 +1,6 @@
 //! The case fold tables: `src/textmate/regex/folds.rs`.
 //!
-//! `oracle/case-folds.ts` asks Oniguruma, as Shiki bundles it, which
+//! `oracle/case-folds.ts` queries Oniguruma, as Shiki bundles it, for which
 //! characters `(?i)` takes as one, and records each orbit and each fold of
 //! more than one character in `oracle/facts/case-folds.json`.
 //! This module derives the tables the regex engine reads from them.

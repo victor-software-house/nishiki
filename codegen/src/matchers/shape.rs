@@ -305,7 +305,7 @@ pub(super) fn unique(node: &Node, follow: &Follow) -> bool {
 }
 
 /// Makes every capturing group outside `reads` a plain group.
-/// `reads` holds the groups the lexer reads and the groups a
+/// `reads` contains the groups the lexer reads and the groups a
 /// back-reference reads.
 pub(super) fn keep_read_groups(node: &mut Node, reads: &[usize]) {
     match node {
@@ -657,7 +657,7 @@ impl Reach {
 /// The reach of `node`, a part of the prefix `P`, over a run of `set`.
 /// It gives `None` for a node the skip refuses in `P`:
 ///
-/// - an assertion or a lookaround, which holds at some starts only;
+/// - an assertion or a lookaround, which applies at some starts only;
 /// - an atomic group or a possessive repeat, which can refuse the empty path;
 /// - a back-reference or a call;
 /// - a repeat with no upper bound of run characters, which makes `k` unbounded.

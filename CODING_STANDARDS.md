@@ -3,7 +3,7 @@
 Numbered rules for nishiki's code.
 Reviews cite the number.
 
-- `AGENTS.md` holds the invariants these rules serve.
+- `AGENTS.md` contains the invariants these rules serve.
 - The lints in `Cargo.toml` and `clippy.toml` enforce what a machine can check, each with its reason.
 - This file states only what nishiki adds or decides.
   The general rules come from:
@@ -34,14 +34,14 @@ An embedding language can therefore pass a fence line whole, and `^` still match
 
 - Token ends count from the start of the whole line.
 - `Context::lex_from_start` moves them there, for a lexer that counts from its own start.
-- `Scratch` (`src/scratch.rs`) holds one field per language:
+- `Scratch` (`src/scratch.rs`) contains one field per language:
   buffers and caches the `Highlighter` owns and keeps across lines, cleared rather than reallocated.
   A language uses its own field and those of the languages it embeds.
 
-`src/language.rs` holds one `languages!` table, a row per language.
+`src/language.rs` contains one `languages!` table, a row per language.
 The table generates `Language`, `Language::ALL`, `Language::id`, the names `Language::from_name` reads, and `Language::start`, `Language::start_embedded` and `Language::lex`, each with one arm per language that calls the module's function.
 The `Highlighter` and the Markdown fences both call `Language::lex`.
-A row names the language's module, and a dialect when one module serves several languages.
+A row lists the language's module, and a dialect when one module serves several languages.
 
 A new language is wired in with:
 
@@ -133,7 +133,7 @@ A language embedded in another, such as Rust in a Markdown fence, runs on the em
   - The embedding lexer adds that to its own count (`Steps::take_back`).
 - It counts only its own contexts against the depth limit.
   A pinned depth then gives it the same output wherever it is embedded.
-- A fence's `Container` holds the embedded `Language`.
+- A fence's `Container` contains the embedded `Language`.
   Markdown numbers the `Container` codes of fences from `Language::ALL`.
   Adding a fence language is one entry in the fence table and its embedded scope in `rules::content_name`.
 
@@ -142,7 +142,7 @@ A language embedded in another, such as Rust in a Markdown fence, runs on the em
 ### 2.1 The hot path allocates nothing
 
 - Lexing a line allocates nothing per token,
-  and nothing per line once the arena holds the stacks the document uses.
+  and nothing per line once the arena contains the stacks the document uses.
 - Buffers that live across lines belong to the highlighter.
   A lexer reuses them rather than building them anew each line.
 
@@ -174,7 +174,7 @@ A language embedded in another, such as Rust in a Markdown fence, runs on the em
 
 ### 2.6 State on the hot path has no `Drop` impl
 
-- A value a lexer holds while it lexes a line, such as its `Steps`, has no `Drop` impl.
+- A value a lexer contains while it lexes a line, such as its `Steps`, has no `Drop` impl.
   Drop glue turns every call made while the value is alive into an unwinding call with a cleanup path.
   That path grows the caller and changes what LLVM inlines into it.
 - Work that must happen when the value is done goes in one consuming method.
@@ -291,7 +291,7 @@ This holds for types, variants, fields, functions, locals, modules, files and te
 - A name never uses a coined word, or a rare word where a common one does.
 - To name a set of variants or fields, ask what they have in common, and name that.
   - `LineKind` became `Freshness`: its variants mark whether a line's tokens are final or may still change.
-  - `TagInfo` became `TagClass`: it holds the category and the rule the HTML grammar gives a tag.
+  - `TagInfo` became `TagClass`: it contains the category and the rule the HTML grammar gives a tag.
 - One concept keeps one word across languages.
   Every language's frame enum is its `Rule`, and a frame's field is `rule`.
 - Names other crates and Shiki spell stay as they are, such as `HirKind` or a scope name.
@@ -313,7 +313,7 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
   - The pre-commit hook runs it when a commit touches a Rust file, and `check:local` runs it in CI.
 - A file the repository writes is formatted by its writer.
   A check compares the committed file with the writer's output, as `check:engine-grammars` does for the grammar JSON.
-- A line holds at most 100 characters in `.rs`, `.ts`, `.sh`, `.toml`, `.yml`, `.yaml` and `.json` files.
+- A line applies at most 100 characters in `.rs`, `.ts`, `.sh`, `.toml`, `.yml`, `.yaml` and `.json` files.
   `check:line-width` counts characters, and `verify` runs it.
   - rustfmt formats the Rust, and oxfmt the TypeScript, both at 100 columns.
     `mise run format:ts` checks the TypeScript, with the settings in `.oxfmtrc.json`.
@@ -321,7 +321,7 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
   - Neither formatter breaks a long string or comment.
     A comment is broken by hand, one sentence per line.
     A long string is shortened, split into separate strings, or written as a document.
-- A line that cannot break is exempt by what it holds, never by a list of files:
+- A line that cannot break is exempt by what it applies, never by a list of files:
   - a URL, or an action pinned to a commit;
   - an import or a regex literal in TypeScript;
   - a Markdown table row;
@@ -366,7 +366,7 @@ A generator moves to `codegen/` in one pull request, as the seven word scripts d
    The diff keeps every entry and token, in order; only the layout and the header change.
 4. The language's `mod` line gains `#[rustfmt::skip]`.
 5. The same pull request deletes the script and every check, workflow job and README row that ran it.
-6. `codegen:check` then holds the file in `verify`.
+6. `codegen:check` then contains the file in `verify`.
 
 ### 3.12 File size and module cohesion
 

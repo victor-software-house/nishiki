@@ -63,7 +63,7 @@ impl Lexer<'_> {
     }
 
     /// A directive line whose word is one of `words`, as group 1, followed as
-    /// `after` says.
+    /// `after` shows.
     pub(super) fn directive_line(
         &mut self,
         p: usize,
@@ -104,7 +104,7 @@ impl Lexer<'_> {
     /// `(?>\\\s*\n)`: a backslash, blanks and the line feed, which keeps the
     /// directive open on the next line.
     ///
-    /// The atomic group holds the whole expression, so `\s*` may still give
+    /// The atomic group contains the whole expression, so `\s*` may still give
     /// back the line feed inside it.
     pub(super) fn continuation(&self, p: usize) -> Option<usize> {
         let blanks = self.lit(p, b"\\")?;

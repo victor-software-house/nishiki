@@ -205,7 +205,7 @@ pub(crate) struct Fence {
 }
 
 impl Fence {
-    /// An indent that holds a tab or more than 254 bytes.
+    /// An indent that contains a tab or more than 254 bytes.
     /// No closing fence is taken to repeat it.
     pub(crate) const MIXED: u8 = u8::MAX;
 

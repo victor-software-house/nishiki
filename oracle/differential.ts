@@ -4,9 +4,11 @@
 // usage: bun run oracle/differential.ts <lang> <seed> <documents> <lines> <out dir> [fence]
 // With `fence`, each document sits in a Markdown fence of the language and the
 // fixtures are Markdown's, which tests the language as Markdown embeds it.
+//
 // Compare each `<out dir>/<seed>-<n>.txt` with the lexer the way
 // tests/it/oracle.rs compares a fixture (write a small example that reads the
 // `L`/`T` records, or point a copy of the oracle test at the directory).
+//
 // Shiki loads every input grammar, as generate.ts does.
 // An injection such as Svelte's SCSS body then applies as in the fixtures.
 import { createHighlighter } from "shiki@4.6.0";

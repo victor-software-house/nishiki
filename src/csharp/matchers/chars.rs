@@ -134,10 +134,10 @@ impl Lexer<'_> {
     /// take for a member name. The end of the word.
     ///
     /// Always inlined, as `Chars::keyword` is.
-    /// It holds that body, and without the mark it went out of line.
+    /// It contains that body, and without the mark it went out of line.
     ///
     /// Out of line, it cost a call per word pattern.
-    /// The count holds at one and at sixteen codegen units.
+    /// The count contains at one and at sixteen codegen units.
     #[expect(
         clippy::inline_always,
         reason = "holding keyword's body, it went out of try_match"
@@ -163,7 +163,7 @@ impl Lexer<'_> {
     /// The end of the group that opens at `open_at`.
     /// The group is the grammar's `(?:[^<>]|\g<group>)+` closed by `close`, or
     /// its `*` kin as `body` selects.
-    /// Its body holds anything but the two brackets, and nested groups.
+    /// Its body contains anything but the two brackets, and nested groups.
     /// A body may hold the line feed after the line, which no group closes.
     ///
     /// Bit `d` of a word records whether the group open at depth `d` has an

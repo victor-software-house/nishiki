@@ -195,11 +195,11 @@ impl Embeds for Astro {
 
 /// Where an embedding rule takes its line back from the language it embeds:
 /// its end pattern, or a pattern it lists before the embedded grammar.
-/// `g` is where `\G` holds: where the embedded text starts, when a match
+/// `g` is where `\G` applies: where the embedded text starts, when a match
 /// ended there on this line.
 ///
-/// At the start of a line that goes on inside the rule, `\G` holds nowhere.
-/// `body` says whether an injection's selector holds on the rule's text, so
+/// At the start of a line that goes on inside the rule, `\G` contains nowhere.
+/// `body` shows whether an injection's selector contains on the rule's text, so
 /// that a body opens after a `>`.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct End {
@@ -276,7 +276,7 @@ impl End {
     }
 }
 
-/// Whether a body's injection holds on text whose scopes are the stack
+/// Whether a body's injection contains on text whose scopes are the stack
 /// `base`.
 /// A `meta.script.astro` or `meta.style.astro` scope names a body, with the
 /// `meta.lang.<lang>.astro` inside it when there is one.

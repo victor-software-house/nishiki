@@ -4,7 +4,7 @@
 // Usage: bun oracle/fidelity.ts <out dir> [<language id>...]
 //
 // With no language id, it writes every language in Shiki's
-// `bundledLanguagesInfo`. The out directory then holds:
+// `bundledLanguagesInfo`. The out directory then contains:
 // - `grammars/<name>.json`: each grammar Shiki loads, as Shiki ships it;
 // - `samples/<sample>.txt`: Shiki's scopes for each input, in the fixture
 //   format of `fixture.ts`;
@@ -43,7 +43,7 @@ type CheckedInput = {
 
 /** Inputs beyond each language's own, by language.
  * Each is a path in this repository.
- * - `csharp-coverage.cs` holds C# documentation comments that open with `/**`, which Shiki's
+ * - `csharp-coverage.cs` contains C# documentation comments that open with `/**`, which Shiki's
  *   C# sample lacks. Their rule needs the absent operator `(?~…)`. */
 const extraInputs: Record<string, string[]> = {
   csharp: ["oracle/inputs/csharp-coverage.cs"],

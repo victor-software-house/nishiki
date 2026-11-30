@@ -488,7 +488,7 @@ impl Lexer<'_> {
     /// `lang` value (`meta.lang.$3`), when it has one.
     /// The walk reads both from the open rules' begin texts.
     /// A rule between them that hides the bodies ([`Rule::hides_template`])
-    /// keeps the selectors from holding.
+    /// keeps the selectors from containing.
     fn body(&self) -> Body {
         let mut lang = None;
         let tag = self.open_rules().find_map(|(index, rule)| {

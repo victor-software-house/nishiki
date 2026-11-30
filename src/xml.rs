@@ -48,7 +48,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
     arena.push(ROOT, Rule::Root.code(), 0, base).unwrap_or(ROOT)
 }
 
-/// Lexes `line` from its start, as [`Language::lex`](crate::Language) asks,
+/// Lexes `line` from its start, following [`Language::lex`](crate::Language),
 /// with token ends counted from the start of the whole line, and returns the
 /// state after it.
 ///
@@ -68,8 +68,8 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 /// [`start_embedded`].
 /// While no rule of XML is open, the line halts at the first such place:
 ///
-/// - where `end` holds before the root's patterns;
-/// - or where `after` holds and none of them matches.
+/// - where `end` applies before the root's patterns;
+/// - or where `after` applies and none of them matches.
 ///
 /// The second value is where.
 #[inline]

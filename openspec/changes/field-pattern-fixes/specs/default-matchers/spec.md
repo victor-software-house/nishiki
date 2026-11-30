@@ -19,6 +19,7 @@ For a pattern of a prefix `P`, a run `R` and a suffix `S`, `codegen/` SHALL writ
 
 After a failure at `p` in a run that ends at `r`, the scan SHALL go on at `r − k`, or at `p + 1` when that is later.
 `k` SHALL be the length of the longest string of run bytes that begins a match of `P`.
+
 `codegen/` SHALL write no skip when `k` has no bound.
 No skip SHALL follow a try that ended at the work limit.
 

@@ -20,7 +20,7 @@ impl Lexer<'_> {
     ///
     /// The group takes white space and the rest of the line when no backtick
     /// or tilde stands in it.
-    /// Then `$` holds at the end, past the line feed.
+    /// Then `$` contains at the end, past the line feed.
     /// Otherwise `$` must hold right after `mermaid`.
     pub(super) fn code_block(&self, p: usize, fence: Fence) -> Option<usize> {
         if p == 0 || !matches!(self.at(p - 1), b'`' | b'~') {

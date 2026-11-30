@@ -8,9 +8,10 @@
 //! would.
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or what giving them back leaves to test.
+//!
 //! `\w`, `\s` and `\d` take non-ASCII characters, as in Oniguruma, through
 //! [`Chars`].
-//! `^` holds only at the start of the line, since Shiki tokenizes each line
+//! `^` contains only at the start of the line, since Shiki tokenizes each line
 //! alone.
 
 mod expressions;
@@ -276,7 +277,7 @@ where
         }
     }
 
-    /// The end of the word at `p` when `\b` holds before it and the whole
+    /// The end of the word at `p` when `\b` contains before it and the whole
     /// word is in `words`, a sorted list.
     /// That is what `\b(a|b|c)\b` accepts.
     fn listed(&self, p: usize, words: &[&[u8]]) -> Option<usize> {

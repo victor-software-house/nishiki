@@ -2,14 +2,14 @@
 //! apply.
 //! An example: `L:(meta.script.svelte | meta.style.svelte) - (meta source)`.
 //!
-//! A selector holds these parts:
+//! A selector contains these parts:
 //!
 //! - scope paths, such as `a b`;
 //! - groups in parentheses;
 //! - `|` or `,` between alternatives;
 //! - `-` before an operand it excludes.
 //!
-//! The path `a b` matches a stack that holds a scope named `a`.
+//! The path `a b` matches a stack that contains a scope named `a`.
 //! Further in, the stack must hold a scope named `b`.
 //!
 //! A selector name matches a scope name equal to it.

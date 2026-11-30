@@ -1,10 +1,10 @@
 # Rule grammar patterns
 
-Each file holds one rule-engine grammar's patterns, as its `src/<language>/grammar.rs` lists them.
+Each file contains one rule-engine grammar's patterns, as its `src/<language>/grammar.rs` lists them.
 A file is named for the grammar's directory under `src/`, such as `common_lisp.json`.
 
 - Each key is a `Pattern` variant.
-- Each value holds the pattern's `role`, one of `match`, `begin`, `end` and `while`, and its `regex`.
+- Each value contains the pattern's `role`, one of `match`, `begin`, `end` and `while`, and its `regex`.
 
 ## Writer
 

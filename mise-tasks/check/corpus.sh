@@ -14,8 +14,9 @@
 #
 # The digest stands for the corpus version.
 # Two pull requests that each add files both raise version from N to N+1.
-# Git takes that identical line without a conflict, so the version alone
-# merged silently four times on 2026-11-05.
+#
+# Git merges identical lines without warning, so the version alone
+# merged without a conflict four times on 2026-11-05.
 # Each pull request writes a different digest on the line below it, so the
 # same merge now conflicts there.
 set -euo pipefail

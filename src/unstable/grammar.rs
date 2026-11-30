@@ -1,4 +1,4 @@
-//! A grammar's rules as its JSON holds them, for a caller that reads a
+//! A grammar's rules as its JSON contains them, for a caller that reads a
 //! grammar rather than runs it.
 //!
 //! [`Grammar::from_json`] reads a grammar with the reader the engine uses.
@@ -24,7 +24,7 @@ pub use crate::textmate::compile::{
     List, Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
 
-/// The rules `grammar` was read from, as its JSON holds them.
+/// The rules `grammar` was read from, as its JSON contains them.
 #[must_use]
 pub fn unlinked(grammar: Grammar) -> &'static UnlinkedGrammar {
     grammar.unlinked()

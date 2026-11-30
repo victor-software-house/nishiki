@@ -101,7 +101,7 @@ pub(crate) fn record<G: Grammar, const W: usize>(
 /// One lexer reads one line, or a prefix of it while it tokenizes again.
 ///
 /// Each field takes 32 bits, so a skip takes 12 bytes.
-/// The lexer holds one per skipping pattern.
+/// The lexer contains one per skipping pattern.
 /// With seven 32-byte skips, Protocol Buffers' `lex` gained 2,211 calls to
 /// `memcpy`.
 #[derive(Clone, Copy, Debug, Default)]

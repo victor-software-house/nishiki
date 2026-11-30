@@ -2,7 +2,7 @@
 // src/shaderlab/words.rs from the `shaderlab` grammar that Shiki 4.6.0
 // bundles (microsoft/vscode, converted from tgjones/shaders-tmLanguage).
 //
-// grammar.rs holds the scopes each rule and pattern adds, how each rule ends
+// grammar.rs contains the scopes each rule and pattern adds, how each rule ends
 // and the patterns it tries, in the grammar's order.
 // The grammar's two `include`s of `#numbers` become one `Pattern`.
 //
@@ -13,7 +13,7 @@
 // HLSL then halts where a Unity pattern starts and none of its own matches,
 // as vscode-textmate tries the patterns after an include.
 //
-// words.rs holds the words of the grammar's `\b(…)\b` and `\b(?i:…)\b`
+// words.rs contains the words of the grammar's `\b(…)\b` and `\b(?i:…)\b`
 // alternations.
 // The matchers that decide whether a pattern matches are written by hand in
 // src/shaderlab/matchers.rs.

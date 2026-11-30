@@ -11,9 +11,11 @@ It informs the decision; it does not make it.
 ## Answer
 
 1. No shape tried does.
+
 2. The hot loop is the capture loop, not the span loop.
    It holds no code of `dynamic_path`.
    It shares one function with the span loop, where `dynamic_path` is inlined.
+
 3. Each shape either costs CSS more, or moves cost to other grammars:
 
    | Shape | Change | css | scss | csharp | Rejected because |

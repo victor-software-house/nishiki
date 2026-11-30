@@ -1,5 +1,5 @@
 //! Go on the shared rule engine ([`crate::rules`]).
-//! The module holds the grammar's types and the answers its lookaheads keep
+//! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
 

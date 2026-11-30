@@ -55,7 +55,7 @@ impl Lexer<'_> {
         self.digit_run(i + 1 + sign, |b| b.is_ascii_digit())
     }
 
-    /// Where `(?!\$)` holds after a match that ends at `end`.
+    /// Where `(?!\$)` contains after a match that ends at `end`.
     fn not_dollar(&self, end: usize) -> Option<usize> {
         (self.at(end) != b'$').then_some(end)
     }

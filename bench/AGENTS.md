@@ -4,9 +4,10 @@ Rules for measuring nishiki, beside the root guide's invariants.
 [README.md](README.md) says what each figure answers and how to run it.
 `mise run bench` runs the bench workspace's Criterion benchmarks on `corpus/`.
 `mise run bench:latency` gives per-line latency.
+
 `mise run bench:cold` gives cold start.
-`targets.toml` holds what results are judged against.
-`results/` holds recorded runs.
+`targets.toml` contains what results are judged against.
+`results/` contains recorded runs.
 The reasons for these rules are in the [`bench-methodology` design](../openspec/changes/archive/2026-11-04-bench-methodology/design.md).
 
 1. Wall time never gates CI (design decision 10).
@@ -18,19 +19,23 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
    - No host class keeps two runs of one build within 2%.
      Recorded wall-clock figures are therefore indicative, and speed decisions rest on Callgrind instruction counts.
    - A box for a measurement is created for the run and deleted by the run's own script, pass or fail.
+
 2. Before a paid run, estimate its minutes and cost.
    A run expected to cost more than about $15 waits for the operator's approval.
+
 3. A recorded run is data first (design decision 12).
    - `mise run bench:record` writes `results/<host class>/<date>-<sha8>.json`.
    - The raw harness output stays beside it, unchanged, as `<date>-<sha8>.txt`.
    - `mise run bench:report` renders the record's page, `<date>-<sha8>.md`, and the summary in `README.md`.
    - Nobody writes a record, its page or the summary by hand.
      `check:bench-report` fails when either differs from its JSON.
-   - The record names the commit, the corpus version, the host, the toolchain, the anchor drift and its bound, and the compute.
+   - The record stores the commit, the corpus version, the host, the toolchain, the anchor drift and its bound, and the compute.
      Every figure carries its rounds, median, minimum, maximum and spread.
+
 4. Keep the commit a record cites reachable.
    Push the tag `bench/<full sha>` when the record is committed.
    A squash or a restack can leave the commit on no branch.
+
 5. A pull request that claims a speed change shows two things, in this order (design decision 17).
    - First, the Callgrind job's table at one codegen unit, which decides.
    - Second, when wall time matters, Criterion on the reference host.
@@ -40,22 +45,29 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
    - Build each side in its own clean target directory.
      A tree from `git archive` keeps the commit's file times, so cargo can reuse an older build.
      On 2026-11-02 a stale before-build turned a 1.05 gain into a reported 1.3.
+
 6. A result regresses when the statistic its target names is worse than the last recorded result on the same host class.
    It must be worse by more than `tolerance_pct`, and by at least the unit's floor.
    A regression blocks the change unless its pull request states why it is accepted.
+
 7. A target in `targets.toml` changes only by a dated decision.
    The comment beside the target cites it.
    A target not set yet is listed with the reason.
+
 8. Every comparison with another engine runs in `bench/compare/` (design decisions 3 and 13).
    It is a workspace of its own and is never published.
    No comparator becomes a dependency of the crate or of `bench/`.
+
 9. A speed change never changes output.
    The oracle, colour, fuzz and limit tests stay green, and the run's report records it.
+
 10. Termination on hostile input is a test (`tests/it/limits/<language>.rs`) and no benchmark.
     Each language's generated hostile lines must finish within the default limits.
+
 11. `mise run bench` builds with Cargo's default release profile on purpose.
     A downstream binary builds nishiki that way, so the figures are what it sees.
     Do not add LTO or `codegen-units` to the root profile to improve them.
+
 12. `mise run callgrind` gates on instructions with both sides built at one codegen unit.
     - The Callgrind workflow runs it on a pull request labelled `bench`.
     - The task alone sets `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1`.
@@ -74,6 +86,7 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
       On 2026-11-03, Python moved +0.6% and Go −6% on a change that measured ±0.05% at one unit.
       A gate that trips on layout alone gets ignored.
     - The wall-clock figures of rule 11 keep the default profile, because that layout is what users get.
+
 13. A language on `crate::rules` marks `#[inline]` the dispatch its scan calls in another module.
     That covers the function that tries a pattern, and the matchers that table calls at every position.
     - The engine's methods on `Lexer<G>` are generic.
@@ -86,6 +99,7 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
     - The Callgrind job prints a note when a language's head runs more than 3% more instructions at sixteen units than at one.
       The note never fails the job.
       It is the sign this rule was missed.
+
 14. A port onto `crate::rules` passes on three conditions.
     - Identity is clean.
     - Its own instructions at one codegen unit (rule 12) are at parity with the lexer it replaces, or better.
@@ -94,9 +108,11 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
     The pull request also records the instructions at sixteen units and the wall time in the default profile.
     They do not decide, because they follow layout across codegen units.
     Rule 13 is how a port closes that gap.
+
 15. `mise run callgrind` counts every language with oracle fixtures.
     It reads the language list from the directories under `tests/oracle/`.
     A new language is counted without editing any list.
+
 16. Instruction counts of one build are not exactly repeatable.
     The arena's map of interned strings keeps std's seeded hasher (lead, 2026-11-04).
     Its keys come from the text being lexed.
@@ -116,19 +132,22 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
     The other engine languages intern through the same map and were not measured.
     A move of 0.1% or less in these languages is within that spread.
     The 0.5% gate sits five times above the largest.
+
 17. Below its instruction table, `mise run callgrind` prints what one pass over each language's fixtures allocates on each side.
     It prints allocations, KiB and the most KiB one document held (`examples/memory.rs`).
     The counts are exact and never fail the job.
     Zero allocations on a second pass stays a test (`tests/it/alloc.rs`).
+
 18. The wall-clock benchmarks and the comparison read `bench/corpus/`, never the oracle fixtures.
     Its README states what each tier stands for.
     A file enters only with its row in `bench/corpus.toml` and a permissive licence read at its source.
-    `mise run check:corpus` holds the files and the rows together.
+    `mise run check:corpus` contains the files and the rows together.
 
-    Changing the corpus raises its `version`, and a record names the version it ran on.
+    Changing the corpus raises its `version`, and a record stores the version it ran on.
     It also updates the `digest` line below `version`, which `check:corpus` prints when it differs.
     Two pull requests that raise `version` to the same number then conflict on `digest`.
     The second to land raises `version` again and takes the digest of the merged files.
+
 19. The bench workspace (`Cargo.toml`, `src/`, `benches/`) is its own Cargo workspace, with its own `Cargo.lock`.
     The root workspace excludes it.
     `verify` does not build it.
@@ -139,6 +158,7 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
     `bench:check` checks its formatting and runs clippy on it without giallo.
     It never runs the comparison.
     Label a pull request that changes the public API, so the benchmarks keep building.
+
 20. A Callgrind A/B on a box runs through `MISE_ENV=dev,bench mise run callgrind`.
     - That loads valgrind 3.27.1, the version `mise.bench.toml` pins, as CI does.
     - Run it as written, with mise's task auto-install on.

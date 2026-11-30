@@ -41,7 +41,7 @@ impl Lexer<'_> {
 
     /// `(\*/)|^(?!\s\1)`: the comment closes at `*/`, or at the start of a line
     /// that is not a blank and the comment's indent.
-    /// An empty line holds its line feed, a blank, so it keeps an unindented
+    /// An empty line contains its line feed, a blank, so it keeps an unindented
     /// comment open.
     pub(super) fn block_comment_end(&self, p: usize) -> Option<usize> {
         if let Some(end) = self.lit(p, b"*/") {
@@ -133,7 +133,7 @@ impl Lexer<'_> {
     ///
     /// The lazy group grows a character at a time.
     /// Before each, ` as` takes the rest of the line, or `$` ends the match.
-    /// So group 1 runs to the first ` as`, and group 2 holds the rest.
+    /// So group 1 runs to the first ` as`, and group 2 contains the rest.
     pub(super) fn import(&mut self, p: usize) -> Option<usize> {
         if p != 0 {
             return None;

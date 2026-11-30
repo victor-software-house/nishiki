@@ -30,7 +30,7 @@ fn lex(text: &str) -> Vec<Row> {
     rows
 }
 
-/// The scopes, outermost first, of the token that holds the first byte of
+/// The scopes, outermost first, of the token that contains the first byte of
 /// the first `needle` in `text`.
 fn scopes(text: &str, needle: &str) -> Vec<String> {
     let (line, at) = text

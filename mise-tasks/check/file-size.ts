@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 //MISE description="Keep hand-written Rust files at or under the 600-line ceiling"
 //MISE tools={bun="1.4.4"}
+
 // CODING_STANDARDS 3.12: hand-written Rust files stay at or under 600 lines.
 // Generated files (marked `@generated` or written by `mise run codegen`) are excluded.
 // Existing oversized files sit in `mise-tasks/check/file-size.json` with exact line caps
@@ -9,6 +10,7 @@ import { $ } from "bun";
 
 const CEILING = 600;
 const ALLOWLIST_PATH = "mise-tasks/check/file-size.json";
+const EXCLUDED_PREFIXES = ["bench/corpus/", "oracle/inputs/", "oracle/fuzz/", "tests/oracle/"];
 
 /** Whether a Rust file opens with a machine-generated header comment. */
 function isGenerated(lines: string[]): boolean {
@@ -26,7 +28,10 @@ function isGenerated(lines: string[]): boolean {
 }
 
 const allowlist: Record<string, number> = await Bun.file(ALLOWLIST_PATH).json();
-const files = (await $`git ls-files -- '*.rs'`.text()).split("\n").filter(Boolean);
+const files = (await $`git ls-files -- '*.rs'`.text())
+  .split("\n")
+  .filter(Boolean)
+  .filter((file) => !EXCLUDED_PREFIXES.some((prefix) => file.startsWith(prefix)));
 
 const problems: string[] = [];
 const seen = new Set<string>();

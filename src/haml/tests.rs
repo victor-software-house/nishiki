@@ -236,7 +236,7 @@ fn a_ruby_line_closes_after_a_comment_a_pipe_or_do() {
     }
 }
 
-/// The same holds in a Ruby here document that embeds HAML.
+/// The same applies in a Ruby here document that embeds HAML.
 #[test]
 fn a_ruby_line_in_a_ruby_here_document_closes_the_same_way() {
     let rows = lex_in(

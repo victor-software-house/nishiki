@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #MISE description="Both bench workspaces are formatted and linted, and each benchmark runs once"
 #MISE env={CARGO_TARGET_DIR = "target/bench"}
-# verify does not build bench/, which is its own workspace.
-# The Callgrind workflow's Bench job runs this on a pull request labelled
-# `bench`.
-# Criterion's --test runs each benchmark once, without timing it.
-# Nothing here is timed against a bound.
-# Wall time cannot fail the job.
+# verify skips bench/, which is its own workspace.
+# The Callgrind workflow's Bench job runs this check on any pull request
+# labelled `bench`.
+#
+# Criterion's --test runs each benchmark once without timing it, so wall time
+# cannot fail the job.
 set -euo pipefail
 cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path bench/Cargo.toml -- --check
 cargo clippy --locked --manifest-path bench/Cargo.toml --all-targets -- -D warnings

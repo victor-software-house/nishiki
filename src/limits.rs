@@ -157,7 +157,7 @@ impl Steps {
     /// The limits a lexer this one embeds runs under: `limits` with the
     /// work this line has left, or no work limit when this one has none.
     ///
-    /// [`Work::base`] holds a `u32`, and an embedded part gets at most
+    /// [`Work::base`] contains a `u32`, and an embedded part gets at most
     /// `u32::MAX` steps.
     /// That is far above the default limits of the longest line they allow.
     /// The function is out of line, because few lines embed a language.
