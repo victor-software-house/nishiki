@@ -818,10 +818,6 @@ bin = "nishiki-build-script-rust"
 text = 8162339
 data = 2550644
 
-# Line tables keep backtraces readable at a fraction of full debug info.
-[profile.dev]
-debug = "line-tables-only"
-
 [workspace.lints.rust]
 # deny instead of forbid, because forbid refuses the item-level
 # #[expect(unsafe_code, reason = "...")] that a justified exception carries.
@@ -912,6 +908,10 @@ print_stderr = "deny"
 # Duplicate versions come from transitive dependencies the crate does not
 # control; cargo-deny fails on them (`bans.multiple-versions`).
 multiple_crate_versions = "allow"
+
+# Line tables keep backtraces readable at a fraction of full debug info.
+[profile.dev]
+debug = "line-tables-only"
 
 # nishiki keeps Cargo's default release profile, unlike the template's
 # size-tuned one.
