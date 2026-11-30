@@ -286,7 +286,7 @@ fn repeats(end: &str, number: usize) -> bool {
 /// `$2` and `${2:/downcase}` each give 2.
 /// A `$` before no digit gives nothing.
 /// So does `$0`, the whole match, which no group holds.
-fn references(name: &str) -> impl Iterator<Item = usize> + '_ {
+pub(super) fn references(name: &str) -> impl Iterator<Item = usize> + '_ {
     name.match_indices('$').filter_map(|(at, _)| {
         let rest = &name[at + 1..];
         let rest = rest.strip_prefix('{').unwrap_or(rest);
