@@ -217,6 +217,18 @@ fn lex_to_vue_fence(
     }
 }
 
+/// What [`vue_body_line`] returns for a Vue body frame during `check_whiles`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum VueLine {
+    /// Keep the body open without changing the cursor or anchor.
+    Keep,
+    /// A `while` rule inside the Vue state matched up to this offset; advance
+    /// the cursor and `\G` anchor together.
+    Advance(usize),
+    /// The closing fence matched at Vue's root, so close the body frame.
+    Close,
+}
+
 /// Whether the Vue body at `index` of `frames` goes on at `pos`.
 /// When it does not, the fence's closing rule matches there.
 /// It sets `anchor` to `pos` when `\G` is there.
@@ -228,7 +240,8 @@ fn lex_to_vue_fence(
 ///   a line that starts with the fence's rule on top, where Vue is outside
 ///   every rule. The `while` rules of the containers outside move it.
 /// - With a container open inside the body, only the `while` rule of a Vue
-///   script body can end it, and the containers inside close with it.
+///   script body or an embedded Markdown container can end it, and the
+///   containers inside close with it.
 /// - Otherwise the fence's closing rule ends the body where Vue is outside
 ///   every rule.
 ///
@@ -244,9 +257,9 @@ pub(super) fn vue_body_line(
     anchor: &mut Option<usize>,
     index: usize,
     pos: usize,
-) -> bool {
+) -> VueLine {
     let Some(body) = frames.get_mut(index) else {
-        return true;
+        return VueLine::Keep;
     };
     body.content = body.name;
     let carried = body.carried;
@@ -258,23 +271,28 @@ pub(super) fn vue_body_line(
         *anchor = Some(pos);
     }
     if index + 1 < frames.len() {
-        match vue_state_while(cx, arena, carried, pos) {
-            WhileOutcome::None => {}
-            WhileOutcome::Matched(at) if at == pos => *anchor = Some(at),
-            WhileOutcome::Matched(_) => {}
-            WhileOutcome::Failed => frames.truncate(index + 1),
-        }
-        return true;
+        return match vue_state_while(cx, arena, carried, pos) {
+            WhileOutcome::None => VueLine::Keep,
+            WhileOutcome::Matched(at) => VueLine::Advance(at),
+            WhileOutcome::Failed => {
+                frames.truncate(index + 1);
+                VueLine::Keep
+            }
+        };
     }
     if !vue::at_root(arena, carried) {
-        return true;
+        return VueLine::Keep;
     }
     let fence = index
         .checked_sub(1)
         .and_then(|outer| frames.get(outer))
         .map_or(0, |outer| outer.carried);
     let mut captures = Captures::new();
-    block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none()
+    if block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none() {
+        VueLine::Keep
+    } else {
+        VueLine::Close
+    }
 }
 
 /// Outcome of checking the `while` rules of a Vue state beneath a nested

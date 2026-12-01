@@ -9,7 +9,7 @@ use super::super::state::Container;
 use super::super::text::Cx;
 use super::embed::embeds;
 #[cfg(feature = "lang-vue")]
-use super::vue::vue_body_line;
+use super::vue::{VueLine, vue_body_line};
 use super::{Frame, Hit, Lexer, Rule};
 #[cfg(feature = "lang-vue")]
 use crate::Language;
@@ -43,7 +43,7 @@ impl Lexer<'_> {
                 }
                 #[cfg(feature = "lang-vue")]
                 Container::Body(Language::Vue) => {
-                    if vue_body_line(
+                    match vue_body_line(
                         &cx,
                         self.arena,
                         &mut self.frames,
@@ -51,10 +51,13 @@ impl Lexer<'_> {
                         index,
                         pos,
                     ) {
-                        index += 1;
-                        continue;
+                        VueLine::Keep => {
+                            index += 1;
+                            continue;
+                        }
+                        VueLine::Advance(end) => Some(end),
+                        VueLine::Close => None,
                     }
-                    None
                 }
                 Container::Body(_) => {
                     (cx.at_start(pos) && !block::is_fence_line(&cx, pos)).then_some(pos)
