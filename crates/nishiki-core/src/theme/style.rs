@@ -5,7 +5,7 @@ use std::str::FromStr;
 use std::{error, fmt};
 
 #[cfg(feature = "serde")]
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, de};
 
 /// Error returned when [`Color::from_str`] cannot parse a hex colour string.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -111,10 +111,10 @@ pub struct FontStyle(u8);
 
 #[cfg(feature = "serde")]
 impl<'de> Deserialize<'de> for FontStyle {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let bits = u8::deserialize(deserializer)?;
         if bits & !0x0f != 0 {
-            return Err(serde::de::Error::custom("unknown font style bits"));
+            return Err(de::Error::custom("unknown font style bits"));
         }
         Ok(FontStyle(bits))
     }
