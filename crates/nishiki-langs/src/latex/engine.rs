@@ -163,7 +163,7 @@ impl Grammar for Latex {
     /// keeps the group's scopes alone and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         let inner = lexer.path(base, nested.scopes);
-        if lexer.type_depth_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
+        if lexer.nested_capture_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, inner);
             return;
         }

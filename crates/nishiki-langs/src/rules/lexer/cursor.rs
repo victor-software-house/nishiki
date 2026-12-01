@@ -26,6 +26,24 @@ use crate::limits::Limits;
 use crate::scope::Scopes;
 use crate::utf8;
 
+/// Hard stack-safety ceiling for recursive call sites when a caller sets
+/// `Limits::max_type_depth` to `None`.
+#[cfg(any(
+    feature = "lang-cpp",
+    feature = "lang-csharp",
+    feature = "lang-latex",
+    feature = "lang-matlab",
+    feature = "lang-objective-c",
+    feature = "lang-objective-cpp",
+    feature = "lang-perl"
+))]
+const HARD_RECURSION_DEPTH: usize = 256;
+
+/// Hard stack-safety ceiling for recursive matcher loops when a caller sets
+/// `Limits::max_loop_iterations` to `None`.
+#[cfg(feature = "lang-cpp")]
+const HARD_LOOP_ITERATIONS: usize = 512;
+
 impl<'a, G: Grammar> Lexer<'a, G> {
     // Bytes.
 
@@ -107,15 +125,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
 
     /// Whether `depth` reached [`Limits::max_type_depth`], recording
     /// [`Limit::TypeDepth`] when it did.
-    #[cfg(any(
-        feature = "lang-cpp",
-        feature = "lang-csharp",
-        feature = "lang-latex",
-        feature = "lang-matlab",
-        feature = "lang-objective-c",
-        feature = "lang-objective-cpp",
-        feature = "lang-perl"
-    ))]
+    #[cfg(feature = "lang-csharp")]
     #[inline]
     pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
         if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
@@ -143,8 +153,32 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         }
     }
 
-    /// Whether `iterations` reached [`Limits::max_loop_iterations`],
-    /// recording [`Limit::LoopIterations`] when it did.
+    /// Whether `depth` reached [`Limits::max_type_depth`] (or the hard
+    /// stack-safety ceiling when disabled) for recursive capture lexing.
+    #[cfg(any(
+        feature = "lang-cpp",
+        feature = "lang-csharp",
+        feature = "lang-latex",
+        feature = "lang-matlab",
+        feature = "lang-objective-c",
+        feature = "lang-objective-cpp",
+        feature = "lang-perl"
+    ))]
+    #[inline]
+    pub(crate) fn nested_capture_reached(&self, depth: usize) -> bool {
+        if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+            self.record_limit(Limit::TypeDepth);
+            true
+        } else if depth >= HARD_RECURSION_DEPTH {
+            self.record_limit(Limit::Depth);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `iterations` reached [`Limits::max_loop_iterations`] (or the
+    /// hard stack-safety ceiling when disabled).
     #[cfg(feature = "lang-cpp")]
     #[inline]
     pub(crate) fn loop_iterations_reached(&self, iterations: usize) -> bool {
@@ -156,7 +190,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             self.record_limit(Limit::LoopIterations);
             true
         } else {
-            false
+            iterations >= HARD_LOOP_ITERATIONS
         }
     }
 

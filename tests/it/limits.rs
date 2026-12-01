@@ -231,8 +231,8 @@ fn max_qualified_segments_supports_default_override_and_disable() {
 
 #[test]
 fn max_loop_iterations_supports_default_override_and_disable() {
-    let short = format!("int {}x;", "*".repeat(5));
-    let long = format!("int {}x;", "*".repeat(70));
+    let short = format!("{}Foo() {{}}", "inline ".repeat(5));
+    let long = format!("{}Foo() {{}}", "inline ".repeat(70));
 
     let mut default_hl = Highlighter::new(Language::Cpp);
     let (rows, _) = lex(&mut default_hl, &[&short]);

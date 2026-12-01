@@ -142,18 +142,28 @@ impl Tokenizer<'_> {
         fill_backrefs(slot.source, &self.s.text, caps, &mut filled);
         let interned = self.arena.intern(&filled);
         self.s.filled = filled;
-        let max_end = self.limits.max_end_patterns.map_or(MAX_END, |limit| {
-            u32::try_from(limit).unwrap_or(MAX_END).min(MAX_END)
-        });
         match interned {
             None => {
                 self.report.record(Limit::Nodes);
                 0
             }
-            Some(id) if id > FIRST && id <= MAX_END && id - FIRST <= max_end => id,
-            Some(_) => {
+            Some(id) if id <= FIRST || id > MAX_END => {
                 self.report.record(Limit::EndPatterns);
                 0
+            }
+            Some(id) => {
+                if !self.s.end_pattern_ids.contains_key(&id) {
+                    if self
+                        .limits
+                        .max_end_patterns
+                        .is_some_and(|max| self.s.end_pattern_ids.len() >= max)
+                    {
+                        self.report.record(Limit::EndPatterns);
+                        return 0;
+                    }
+                    self.s.end_pattern_ids.insert(id, ());
+                }
+                id
             }
         }
     }
@@ -165,7 +175,7 @@ impl Tokenizer<'_> {
     #[inline(never)]
     fn ensure_over_limit(&mut self, index: usize) -> (usize, u8) {
         let key = (index, u8::from(self.cells.programs == Programs::Full));
-        if self.s.over_limit.contains_key(&key) {
+        if self.s.current.over_limit.contains_key(&key) {
             return key;
         }
         let slot = match self.grammar.patterns.get(index) {
@@ -182,7 +192,7 @@ impl Tokenizer<'_> {
             }
             None => CompiledSlot::Other,
         };
-        self.s.over_limit.insert(key, slot);
+        self.s.current.over_limit.insert(key, slot);
         key
     }
 
@@ -219,7 +229,7 @@ impl Tokenizer<'_> {
                     let Some(text) = self.s.text.get(..end) else {
                         return false;
                     };
-                    match self.s.over_limit.get(&key) {
+                    match self.s.current.over_limit.get(&key) {
                         Some(CompiledSlot::Compiled(regex)) => {
                             regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
                         }
@@ -538,7 +548,7 @@ impl Tokenizer<'_> {
                     let Some(text) = self.s.text.get(..end) else {
                         return false;
                     };
-                    match self.s.over_limit.get(&key) {
+                    match self.s.current.over_limit.get(&key) {
                         Some(CompiledSlot::Compiled(regex)) => {
                             regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
                         }

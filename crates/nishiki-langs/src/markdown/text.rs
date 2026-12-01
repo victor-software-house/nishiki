@@ -61,14 +61,15 @@ impl LineFacts {
         }
     }
 
-    /// Whether `depth` reached `max_type_depth`, recording the hit when true.
+    /// Whether `depth` reached `max_type_depth` (or the hard stack-safety
+    /// ceiling when disabled), recording the hit when `max_type_depth` fired.
     #[inline]
     pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
         if self.max_type_depth.is_some_and(|max| depth >= max) {
             self.hit_type_depth.set(true);
             true
         } else {
-            false
+            depth >= 256
         }
     }
 }

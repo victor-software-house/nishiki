@@ -14,6 +14,13 @@ use super::step::Entry;
 use super::{DocStart, GroupSpans, Handing, Tokenizer, Whole};
 use crate::table::{Capture, DYNAMIC_NAME, NONE};
 
+/// Hard stack-safety ceiling on nested capture retokenization on a single line.
+///
+/// Every oracle fixture lexes the same under this bound, and a hostile line
+/// under [`Limits::unlimited`](nishiki_core::Limits::unlimited) still cannot
+/// overflow the thread stack.
+pub(super) const MAX_NESTED_CAPTURES: usize = 256;
+
 /// Writes `source` into `out` with each back-reference replaced by the
 /// escaped text of its group, reusing `out`'s buffer.
 ///
@@ -239,17 +246,8 @@ impl Tokenizer<'_> {
             self.produce(inside, s);
             if capture.retokenize != NONE {
                 let named = self.push_names(base, capture.name, caps);
-                if self.limits.depth_reached(frames.len()) {
+                if self.limits.depth_reached(frames.len()) || self.nested >= MAX_NESTED_CAPTURES {
                     self.report.record(Limit::Depth);
-                    self.produce(named, e);
-                    continue;
-                }
-                if self
-                    .limits
-                    .max_type_depth
-                    .is_some_and(|max| self.nested >= max)
-                {
-                    self.report.record(Limit::TypeDepth);
                     self.produce(named, e);
                     continue;
                 }

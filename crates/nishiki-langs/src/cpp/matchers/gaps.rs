@@ -210,10 +210,8 @@ impl<'a> Lexer<'a> {
         if !self.starts(spaces, b"/*") {
             return (spaces, 0);
         }
-        let cap = self
-            .limits()
-            .max_qualified_segments
-            .map_or(MAX_COMMENT_RUNS, |max| max.min(MAX_COMMENT_RUNS));
+        let configured = self.limits().max_qualified_segments;
+        let cap = configured.map_or(MAX_COMMENT_RUNS, |max| max.min(MAX_COMMENT_RUNS));
         if cap == 0 {
             self.record_limit(Limit::QualifiedSegments);
             return (spaces, 0);
@@ -228,7 +226,7 @@ impl<'a> Lexer<'a> {
             found += 1;
             q = self.skip_space(self.skip_space(close + 2));
         }
-        if found > cap {
+        if found > cap && configured.is_some_and(|max| max <= MAX_COMMENT_RUNS) {
             self.record_limit(Limit::QualifiedSegments);
         }
         (opens[found % cap], found.min(cap))

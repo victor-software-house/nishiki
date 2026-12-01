@@ -17,11 +17,11 @@ impl Drop for LoopGuard<'_> {
 }
 
 impl Lexer<'_> {
-    /// Whether a recursive `<` or `[` call exceeded `Limits::max_type_depth`
-    /// or Shiki's Oniguruma `\g<3>` call-depth bound.
+    /// Whether a recursive `<` or `[` call exceeded `Limits::max_type_depth`,
+    /// Shiki's Oniguruma `\g<3>` call-depth bound, or the stack-safety ceiling.
     #[inline]
     pub(crate) fn call_depth_reached(&self, depth: usize) -> bool {
-        self.type_depth_reached(depth)
+        self.nested_capture_reached(depth)
             || (self.limits().max_type_depth.is_some()
                 && depth >= super::super::limits::MAX_CALL_DEPTH)
     }

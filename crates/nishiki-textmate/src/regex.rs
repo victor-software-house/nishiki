@@ -473,6 +473,7 @@ impl Regex {
         context: Context,
         steps: &mut u64,
     ) -> bool {
+        scratch.clear_call_limit_hit();
         if let Some(byte) = self.required
             && text
                 .get(from..)

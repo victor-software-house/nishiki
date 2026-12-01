@@ -93,7 +93,7 @@ impl Grammar for Perl {
     /// Past `Limits::max_type_depth` groups lexed again around it, the text
     /// keeps the scopes around it and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Rule, from: usize, to: usize, base: u32) {
-        if lexer.type_depth_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
+        if lexer.nested_capture_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, base);
             return;
         }

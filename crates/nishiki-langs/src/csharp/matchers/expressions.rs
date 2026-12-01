@@ -66,7 +66,7 @@ impl Lexer<'_> {
     /// `<(?<type_args>[^()<>]|\(...\)|<\g<type_args>*>)*>` at `i`: the end of
     /// the angle brackets of a call's type arguments.
     fn call_type_arguments(&self, i: usize, depth: usize) -> Option<usize> {
-        if self.at(i) != b'<' || i >= self.lim() || self.type_depth_reached(depth) {
+        if self.at(i) != b'<' || i >= self.lim() || self.nested_capture_reached(depth) {
             return None;
         }
         let mut j = i + 1;

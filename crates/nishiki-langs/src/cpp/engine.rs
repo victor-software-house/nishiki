@@ -106,10 +106,8 @@ impl Lexer<'_> {
     /// `NEEDS[need]` lies.
     pub(crate) fn occurrences(&self, need: usize, from: usize) -> Few<usize, MAX_ENDS> {
         let text = NEEDS[need];
-        let cap = self
-            .limits()
-            .max_qualified_segments
-            .map_or(MAX_ENDS, |max| max.min(MAX_ENDS));
+        let configured = self.limits().max_qualified_segments;
+        let cap = configured.map_or(MAX_ENDS, |max| max.min(MAX_ENDS));
         let mut ends = Few::new();
         let mut at = from;
         while let Some(q) = self.next_need(need, at) {
@@ -117,7 +115,9 @@ impl Lexer<'_> {
                 break;
             }
             if ends.len() >= cap {
-                self.record_limit(Limit::QualifiedSegments);
+                if configured.is_some_and(|max| max <= MAX_ENDS) {
+                    self.record_limit(Limit::QualifiedSegments);
+                }
                 break;
             }
             ends.push(q);
@@ -227,7 +227,7 @@ impl Grammar for Cpp {
     /// keeps the group's scopes alone and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         let inner = lexer.path(base, nested.scopes);
-        if lexer.type_depth_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
+        if lexer.nested_capture_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, inner);
             return;
         }

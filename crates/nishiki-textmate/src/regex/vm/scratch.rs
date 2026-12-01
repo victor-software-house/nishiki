@@ -34,6 +34,12 @@ impl Scratch {
         self.max_calls = max_calls;
     }
 
+    /// Clears the subroutine-call-limit flag before a search begins.
+    #[inline]
+    pub(crate) fn clear_call_limit_hit(&mut self) {
+        self.call_limit_hit = false;
+    }
+
     /// Whether the most recent search exceeded the subroutine call depth limit.
     #[inline]
     #[must_use]

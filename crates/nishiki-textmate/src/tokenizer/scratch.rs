@@ -142,6 +142,9 @@ pub(super) struct GrammarCaches {
     pub(super) injected: Vec<Injected>,
     /// Per scope stack, the injections whose selector it satisfies.
     pub(super) injected_at: IdMap<u32, Vec<usize>>,
+    /// Static table patterns recompiled under a raised or disabled
+    /// `max_regex_instructions` bound, keyed by `(pattern_index, programs)`.
+    pub(super) over_limit: IdMap<(usize, u8), CompiledSlot>,
 }
 
 impl GrammarCaches {
@@ -177,6 +180,7 @@ impl GrammarCaches {
         self.list_found.clear();
         self.list_found
             .resize(grammar.lists.len(), (0, NO_MATCH, 0));
+        self.over_limit.clear();
         self.meta_caches.clear();
         self.meta_caches.resize_with(grammar.lists.len(), || None);
         self.caches_programs = Programs::Lean;
@@ -334,9 +338,9 @@ pub struct Scratch {
     pub(super) dynamic: Vec<CompiledSlot>,
     /// The place in `dynamic` of each interned pattern number.
     pub(super) dynamic_ids: IdMap<u32, usize>,
-    /// Static table patterns recompiled under a raised or disabled
-    /// `max_regex_instructions` bound, keyed by `(pattern_index, programs)`.
-    pub(super) over_limit: IdMap<(usize, u8), CompiledSlot>,
+    /// Distinct dynamic back-referenced end/while pattern ids admitted under
+    /// `Limits::max_end_patterns`.
+    pub(super) end_pattern_ids: IdMap<u32, ()>,
     /// The injections that apply at the cursor, reused.
     pub(super) hits: Vec<usize>,
     /// The caches of every other grammar this scratch has lexed.
