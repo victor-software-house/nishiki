@@ -53,3 +53,11 @@ pub(crate) use nishiki_core::__internal::fnv;
 pub(crate) use nishiki_core::__internal::space;
 #[cfg(feature = "_utf8")]
 pub(crate) use nishiki_core::__internal::utf8;
+
+/// Streaming multi-line document, defaulting to built-in [`crate::Language`]
+/// syntaxes.
+pub type Document<S = crate::Language> = nishiki_core::Document<S>;
+
+/// Line-by-line highlighter, defaulting to built-in [`crate::Language`]
+/// syntaxes.
+pub type Highlighter<S = crate::Language> = nishiki_core::Highlighter<S>;

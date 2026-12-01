@@ -373,10 +373,7 @@
     doc = "[`Language::Markdown`]: crate#cargo-features"
 )]
 
-/// Counts the allocations of the library's own tests, per thread. Some tests
-/// check that lexing a line again allocates nothing. Only the library reaches
-/// some of that code, such as a grammar that hands off but is not yet a
-/// language.
+/// Counts allocations of library unit tests per thread.
 #[cfg(test)]
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
@@ -569,15 +566,16 @@ mod yaml;
 #[cfg(feature = "lang-zig")]
 mod zig;
 
+pub use core_shims::{Document, Highlighter};
 #[cfg(feature = "textmate")]
 pub use grammar::{Grammar, GrammarError, Grammars};
 pub use language::Language;
 #[cfg(feature = "json")]
 pub use nishiki_core::ThemeError;
 pub use nishiki_core::{
-    Budget, Changes, Color, ColorScheme, Document, DocumentLine, EditError, FontStyle, Freshness,
-    HandOff, HandOffTarget, Highlighter, Limit, Limits, LineReport, RuleScope, Scopes, Stack,
-    State, Style, Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+    Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
+    HandOffTarget, Limit, Limits, LineReport, RuleScope, Scopes, Stack, State, Style, Syntax,
+    SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
 
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
