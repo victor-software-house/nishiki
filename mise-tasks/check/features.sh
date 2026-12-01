@@ -3,6 +3,7 @@
 #MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code"}
 # verify depends on check:features (and CI shards it via SHARD=i/N).
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
+#
 # Each of the 73 individual languages compiles with cargo check (full clippy
 # runs in lint with --all-features --all-targets).
 # Dead code stays allowed on single languages: a language built without the
