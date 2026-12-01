@@ -109,7 +109,10 @@ mod survey {
                 .iter()
                 .map(|h| {
                     json!({
-                        "language": format!("{:?}", Language::from_name(h.target.identity.id).unwrap()),
+                        "language": format!(
+                            "{:?}",
+                            Language::from_name(h.target.identity.id).unwrap()
+                        ),
                         "before": h.before,
                         "after": h.after,
                     })
