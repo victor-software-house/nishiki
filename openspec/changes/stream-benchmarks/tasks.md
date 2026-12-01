@@ -44,6 +44,11 @@ These tasks were tasks 1.2, 2, 5 and 6 of the [`streaming` change][streaming] un
 
 - [ ] 3.4 A recorded run on the reference host class, rendered by `bench:report` → verify: `check:bench-report` passes on the record
 
+- [ ] 3.5 Add deterministic transcript scrubbing for realistic public streaming traces (preserving
+  line lengths, escapes, fences, and UTF-8 widths without private prose) plus cross-line
+  recolor-wave flicker probes (opening `/*`, wrapping links, untagged fence lock-in).
+  → verify: scrubbed traces pass `check:traces` and cross-line flicker counts are recorded.
+
 ## 4. Hand-offs
 
 - [x] 4.1 Design decision 2's five needs are sent to perf-34 for the throughput change.

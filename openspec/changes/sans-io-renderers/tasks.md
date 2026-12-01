@@ -1,0 +1,37 @@
+# Tasks
+
+Each slice is one pull request in a `gh stack` on top of [v02-api-overhaul][api].
+
+## 1. Crate scaffold and per-stack cache
+
+- [ ] 1.1 Create `crates/nishiki-render/` depending only on `nishiki-core` and `memchr`, with
+  `AGENTS.md`, `README.md`, `ReadmeDoctests`, `wasm32-unknown-unknown` check, and `check:tree`
+  boundary rules.
+  → verify: `verify`, `check:tree`, and `cargo check -p nishiki-render --target wasm32-unknown-unknown` pass.
+- [ ] 1.2 Implement the shared per-`Stack(u32)` packed buffer cache and adjacent same-`Style`
+  coalescing iterator with zero warm allocations.
+  → verify: `nishiki-alloc-count` confirms 0 warm allocations on a second pass over a multi-line
+  document.
+
+## 2. HTML renderer
+
+- [ ] 2.1 Implement `HtmlRenderer`, `HtmlOptions`, `HtmlOptionsBuilder`, `HtmlWrapper`,
+  `memchr3` HTML escaping, inline styles, CSS classes, `render_css`, and `render_css_vars`.
+  → verify: unit tests cover escaping, wrappers, classes, and coalesced span reduction; warm
+  `highlight_into` allocates 0 bytes.
+- [ ] 2.2 Add dual light/dark themes (`light-dark()`), Shiki-compatible line preset, line numbers,
+  element hooks, and `Freshness::Provisional` tail styling.
+  → verify: tests verify dual-theme output, custom hooks, and provisional tail classes.
+
+## 3. ANSI renderer
+
+- [ ] 3.1 Implement `AnsiRenderer`, `AnsiOptions`, `AnsiOptionsBuilder`, 16/256/truecolor
+  profiles, SGR delta minimization, `\x1b[K` background fill, `DEC 2026` framing helpers, and
+  provisional tail dimming.
+  → verify: tests verify exact escape sequences across all three color depths and 0 warm
+  allocations on `highlight_into`.
+- [ ] 3.2 Re-export `nishiki-render` behind additive `html` and `ansi` features on `crates/nishiki/`
+  and add end-to-end HTML/ANSI throughput benchmarks in `bench/`.
+  → verify: `verify`, `check:features`, `check:size`, and `bench:check` pass.
+
+[api]: ../v02-api-overhaul/proposal.md

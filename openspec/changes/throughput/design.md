@@ -249,6 +249,29 @@ Review is stricter: every row at or below 1.000, and a per-function split for a 
   The figures here are instruction counts; the comparison host moves by up to 11% between runs.
 - The projections in section 6 are arithmetic on the profile, not runs.
 
+## 9. Later verified levers and rejected trials (2026-11-30)
+
+Zen 5 Callgrind and alignment-locked (`-align-all-functions=6`, one codegen unit) trials verified
+four zero-regression levers:
+
+- **`#[inline(never)]` 64-entry `Arena::child` cache:** `-4.4%` Ir (`+14%` wall) on JSON, `+12%`
+  wall on YAML, `-2.4%` Ir on Rust, and `0.00%` regression everywhere.
+- **Compact 1.5 KiB `Tables` (`Box<[u16; 768]>`) with `in_word_skip` and `any_place_skip`:** cuts
+  per-rule L1 footprint 8x and drops Go `-4.4%`, Python `-3.6%`, and Java `-5.3%` Ir.
+- **Hot-lexer fast paths:** JSON closed-string fast path (`-14.7%` Ir / `+36.9%` wall), Rust
+  direct byte dispatch (`-5.5%` Ir / `+7.6%` wall), and Go 1-byte `after_control_behind`
+  (`-9.8%` Ir).
+  TypeScript `has_backtick_after` plus merged `ws` guards and cached `last_char_start` cut `-5.3%`
+  Ir, and C++ 1-byte/2-byte `memchr` replaced per-call `memmem::find`.
+- **Length-bitmask word table:** a `[u32; 256]` mask with packed 32-bit tags ran `7.9x` faster
+  than linear scans and `16.3x` faster than binary search on Go identifiers.
+
+Tried and rejected (do not repeat):
+
+- **Inlining `Arena::child`:** bloated callers (`-3.5%` to `-4.8%` wall on TypeScript, HTML, SQL).
+- **Inline multi-word capture dirty bitmask (`try_pattern`):** regressed Go `+3.6%`, Python
+  `+4.7%`, Java `+3.5%`, and C++ `+1.3%` Ir because over 90% of tries leave `dirty` false.
+
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/b22d35b4
 [theme]: https://github.com/victor-software-house/nishiki-archive/blob/b22d35b4/src/theme.rs#L346-L354
 [trie]: https://github.com/victor-software-house/nishiki-archive/blob/b22d35b4/src/theme/trie.rs#L281-L301
