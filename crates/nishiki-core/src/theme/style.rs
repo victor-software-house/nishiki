@@ -279,6 +279,14 @@ impl CssPair {
 }
 
 /// The style a theme gives a token.
+///
+/// With the `serde` feature enabled, serialization covers the sRGB
+/// `foreground`, `background`, and `font` fields; theme-local non-hex CSS
+/// handles are skipped because they depend on the [`Theme`](super::Theme) that
+/// interned them. Serialize resolved strings through
+/// [`Theme::foreground_css`](super::Theme::foreground_css) and
+/// [`Theme::background_css`](super::Theme::background_css) when preserving
+/// CSS colour values across processes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
