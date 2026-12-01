@@ -346,7 +346,7 @@ pub(crate) fn innermost_stack(arena: &Arena, state: u32) -> u32 {
 /// root.
 #[cfg(feature = "lang-vue")]
 pub(crate) fn lex_vue(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    if line.text.len() <= line.start {
+    if line.text.is_empty() || line.text.len() < line.start {
         return Finished::unspent(state);
     }
     engine::Lexer::new(cx, line, state, engine::Document::Vue).run()

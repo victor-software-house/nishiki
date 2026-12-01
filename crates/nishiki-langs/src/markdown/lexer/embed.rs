@@ -73,6 +73,8 @@ impl Lexer<'_> {
         let end = self.limit.min(self.line.len());
         #[cfg(feature = "lang-vue")]
         let vue = matches!(lang, Language::Vue);
+        #[cfg(not(feature = "lang-vue"))]
+        let vue = false;
         #[cfg(feature = "lang-vue")]
         if end.saturating_sub(start) >= 6
             && self
@@ -86,7 +88,7 @@ impl Lexer<'_> {
         {
             return false;
         }
-        if start >= end && !lang.reads_line_feed() {
+        if start >= end && !lang.reads_line_feed() && !(start > 0 && vue) {
             return true;
         }
         let start = start.min(end);

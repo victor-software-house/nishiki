@@ -216,6 +216,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-markdown,lang-sql
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-markdown,lang-vue
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-postcss,lang-xml
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-postcss,lang-yaml

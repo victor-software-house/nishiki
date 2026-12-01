@@ -145,7 +145,10 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// after it. An empty line appends none and leaves the state as it was, as it
 /// does in Shiki.
 pub(crate) fn line(cx: &mut Context<'_>, line: &str, state: u32) -> Finished {
-    if line.is_empty() {
+    if line.is_empty()
+        && (matches!(cx.scratch.markdown.start, lexer::Start::Document)
+            || cx.arena.frame(state).parent == ROOT)
+    {
         return Finished::unspent(state);
     }
     let (parts, scratch) = cx.parts();

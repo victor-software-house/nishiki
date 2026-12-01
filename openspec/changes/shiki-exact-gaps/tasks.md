@@ -311,13 +311,18 @@ The [research note][note] contains the numbers each task starts from.
     Bat, LaTeX, Python, YAML and Vue have documents that differ, and they differ at the base too.
     [`shiki-exact-fence-gaps`][fence-gaps] sections 4 and 5 hold the ones outside Vue.
     Svelte's bare differential at seed 2 has document 46, that change's task 3.1.
-- [ ] 6.5 On a line whose containers took all its text, such as `>` alone in a quote, the `while` rules of the languages embedded below run, as in Shiki.
+- [x] 6.5 On a line whose containers took all its text, such as `>` alone in a quote, the `while` rules of the languages embedded below run, as in Shiki.
   → verify: a test contains a list in a Vue `lang="md"` block in a quote, ended by a `>` line, with Shiki's scopes
   - 2026-11-12: a Shiki probe shows it, in task 6.2's work.
     Shiki runs the inner list's `while` rule after the `>`, where its bare `^` fails, so the list ends.
   - 2026-11-12: nishiki skips the line at each layer.
     The outer Markdown, `html::lex_vue` and `markdown::line` each return early when nothing is left of the line.
     Changing two of the three left the case as it was.
+  - 2026-12-01: removed the four early returns in `markdown/lexer/embed.rs`, `html.rs`, `html/engine/vue.rs`, and `markdown.rs`.
+    `markdown/lexer.rs` runs `check_whiles` before returning on an embedded empty remainder.
+  - 2026-12-01: `a_bare_quote_line_closes_a_list_in_a_vue_markdown_template` in `crates/nishiki-langs/src/vue.rs` verifies the case.
+    Vue's `win` (300) corpora at seeds 1, 2 and 3 have 0 differing documents.
+    `mdw` retains only the 9 documents of tasks 6.6 to 6.8.
 - [ ] 6.6 A `vue` fence opens in the middle of a line where an embedded language's begin rule leaves `\G`, as in Shiki.
   → verify: tests hold a JSX `>` and a template string's opening backtick before a `vue` fence, and a probe sweep of every other language either matches Shiki or names the task of each language that differs
   - 2026-11-12: Vue's `mdw` corpus shows it in documents 16 at seed 1, 25 at seed 2, and 17 and 76 at seed 3.
