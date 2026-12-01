@@ -12,7 +12,11 @@
 set -euo pipefail
 
 all=$(taplo get -f crates/nishiki/Cargo.toml features.all)
-lines=$(sed -n 's/^cargo clippy .* --features \(lang-[a-z-]*\)$/\1/p' mise-tasks/check/features.sh)
+lines=$(
+  sed -nE \
+    's/.*--features (lang-[a-z-]+)$/\1/p' \
+    mise-tasks/check/features.sh
+)
 
 status=0
 while read -r feature; do

@@ -532,7 +532,7 @@ fn script(entries: &[(&str, BTreeSet<BTreeSet<String>>)]) -> String {
     let mut text = String::from("#!/usr/bin/env bash\n");
     text.push_str(r#"#MISE description="Each test gate of two or more features compiles"#);
     text.push_str(" with only those features\"\n");
-    text.push_str(r#"#MISE env={CARGO_TARGET_DIR = "target/features", "#);
+    text.push_str(r#"#MISE env={CARGO_TARGET_DIR = "target/test-gates", "#);
     text.push_str(r#"RUSTFLAGS = "-D warnings -A dead_code"}"#);
     text.push('\n');
     for line in [
@@ -540,7 +540,34 @@ fn script(entries: &[(&str, BTreeSet<BTreeSet<String>>)]) -> String {
         "# Regenerate with `mise run codegen`; do not edit.",
         "# check:features builds each language alone.",
         "# The test code under these gates compiles only here and with --all-features.",
+        "# Set SHARD=i/N (1-based) to run one round-robin shard in CI.",
         "set -euo pipefail",
+        r#"export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/test-gates}""#,
+        r#"export RUSTFLAGS="${RUSTFLAGS:--D warnings -A dead_code}""#,
+        "",
+        "shard_index=0",
+        "shard_total=0",
+        r#"if [[ -n "${SHARD:-}" ]]; then"#,
+        r#"  if [[ ! "${SHARD}" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then"#,
+        r#"    echo "invalid SHARD=${SHARD}; expected i/N (1-based)" >&2"#,
+        "    exit 2",
+        "  fi",
+        r#"  shard_index="${SHARD%/*}""#,
+        r#"  shard_total="${SHARD#*/}""#,
+        "  if ((shard_index > shard_total)); then",
+        r#"    echo "invalid SHARD=${SHARD}; index exceeds total" >&2"#,
+        "    exit 2",
+        "  fi",
+        "fi",
+        "step_idx=0",
+        "run_shard() {",
+        "  step_idx=$((step_idx + 1))",
+        "  if ((shard_total > 0 && (step_idx - 1) % shard_total + 1 != shard_index)); then",
+        "    return 0",
+        "  fi",
+        r#"  "$@""#,
+        "}",
+        "",
     ] {
         text.push_str(line);
         text.push('\n');
@@ -548,8 +575,9 @@ fn script(entries: &[(&str, BTreeSet<BTreeSet<String>>)]) -> String {
     for (package, sets) in entries {
         for set in sets {
             let features = set.iter().map(String::as_str).collect::<Vec<_>>().join(",");
-            let command =
-                format!("cargo check --locked -p {package} --tests --no-default-features");
+            let command = format!(
+                "run_shard cargo check --locked -p {package} --tests --no-default-features"
+            );
             let line = format!("{command} --features {features}");
             if line.len() <= WIDTH {
                 text.push_str(&line);

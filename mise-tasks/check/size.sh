@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Fail when a size program's sections at a tier grow past its budgets"
-#MISE wait_for=["lint"]
-#MISE env={CARGO_BUILD_JOBS = "1"}
 # Builds one release program per tier listed in `[workspace.metadata.size]`
 # of the root Cargo.toml.
 # Each tier either names a package and binary or builds the `size` example of
@@ -12,10 +10,6 @@
 # A tier fails when either section exceeds its budget by more than
 # `tolerance-percent`.
 # Because the budgets are linux-x64 numbers, other platforms skip this check.
-#
-# When verify runs, this task waits for lint so full-crate builds do not
-# overlap, and runs beside test with one job (see `mise.toml` beside
-# `test:doc`).
 set -euo pipefail
 platform="$(uname -s)-$(uname -m)"
 if [[ "${platform}" != "Linux-x86_64" ]]; then

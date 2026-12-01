@@ -48,101 +48,125 @@ CARGO_TRUSTED_OWNERS = "any-victor"
 # specs:budget reads the word budget of each file kind from here.
 OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 research=2500"
 
-# The one gate, composed from the pieces this repository keeps. deny:advisories
-# and semver need the network, so they run as their own CI steps.
+# The one offline gate locally; CI fans out verify:static and the build shards
+# across parallel runners via verify_tasks in .copier-answers.yml.
+# deny:advisories and semver need the network, so they run as their own CI steps.
 [tasks.verify]
 description = "Every offline check this repository runs"
 depends = [
-  "check:toolchain",
-  "format",
-  "format:ts",
-  "check:line-width",
-  "lint",
+  "verify:static",
+  "verify:test",
+  "verify:docs",
+  "verify:size",
   "check:features",
   "check:test-gates",
-  "check:size",
+]
+
+# Zero-compile checks, run once in CI's Static checks job so parallel build
+# shards do not repeat them and formatting issues fail in under a minute.
+[tasks."verify:static"]
+description = "Every zero-compile check, run once in Static checks"
+depends = [
+  "check:toolchain",
+  "format",
+  "codegen:format",
+  "format:ts",
+  "check:line-width",
+  "check:docs",
+  "deny",
+  "deny:codegen",
+  "deps",
+  "check:repo",
+]
+
+[tasks."verify:test"]
+description = "Lint, workspace tests, doctests, Miri, wasm, versions, and script tests"
+depends = [
+  "lint",
   "test",
   "test:doc",
+  "test:miri",
+  "check:wasm",
+  "check:versions",
+  "test:scripts",
+]
+
+[tasks."verify:docs"]
+description = "Rustdoc builds, unstable checks, and codegen checks"
+depends = [
+  "doc",
+  "doc:default-features",
+  "doc:no-default-features",
   "check:unstable",
   "codegen:lint",
   "codegen:check",
   "codegen:test",
-  "test:miri",
-  "doc",
-  "doc:default-features",
-  "doc:no-default-features",
-  "check:docs",
-  "check:wasm",
-  "deny",
-  "deny:codegen",
-  "deps",
-  "check:versions",
-  "check:repo",
-  "test:scripts",
 ]
 
-# Each compile of the whole crate takes about 2 GiB.
-# verify ran four at once, which overran the 8 GiB CI runner.
-# The shared catalog defines lint, test and test:doc.
-# mise merges each table below into the catalog's task, so its run, env and
-# timeout stay the catalog's.
-#
-# lint and test share target/, so cargo's lock already keeps their compiles
-# apart.
-# Each still compiled three copies at once: the library, its unit tests, and
-# the library again as the build-script example's build dependency.
-# Two jobs keep that to two.
-[tasks.lint]
-env = { CARGO_BUILD_JOBS = "2" }
+[tasks."verify:size"]
+description = "Binary size budgets per tier"
+depends = ["check:size"]
 
-[tasks.test]
-env = { CARGO_BUILD_JOBS = "2" }
+[tasks."verify:features:1"]
+description = "Feature isolation shard 1 of 3"
+run = "bash mise-tasks/check/features.sh"
+env = { SHARD = "1/3" }
 
-# A chain of tasks runs beside test, one after another: check:size, test:doc,
-# check:unstable, codegen:lint and codegen:check.
-# check:size waits for lint, in its own file, and each later task waits for
-# the one before.
-#
-# test's integration binary, `it`, contains up to 3.3 GiB while it runs.
-# With two jobs, a task of the chain compiled two copies of the crate beside
-# it, which overran the 8 GiB CI runner.
-# One job keeps a single compile beside it.
-[tasks."test:doc"]
-wait_for = ["check:size"]
-env = { CARGO_BUILD_JOBS = "1" }
+[tasks."verify:features:2"]
+description = "Feature isolation shard 2 of 3"
+run = "bash mise-tasks/check/features.sh"
+env = { SHARD = "2/3" }
+
+[tasks."verify:features:3"]
+description = "Feature isolation shard 3 of 3"
+run = "bash mise-tasks/check/features.sh"
+env = { SHARD = "3/3" }
+
+[tasks."verify:gates:1"]
+description = "Test-gate compilation shard 1 of 3"
+run = "bash mise-tasks/check/test-gates.sh"
+env = { SHARD = "1/3" }
+
+[tasks."verify:gates:2"]
+description = "Test-gate compilation shard 2 of 3"
+run = "bash mise-tasks/check/test-gates.sh"
+env = { SHARD = "2/3" }
+
+[tasks."verify:gates:3"]
+description = "Test-gate compilation shard 3 of 3"
+run = "bash mise-tasks/check/test-gates.sh"
+env = { SHARD = "3/3" }
 
 # nishiki::unstable compiles only with --cfg nishiki_unstable, so this task
 # lints every target with the cfg and runs the module's doctests.
 # The full suite runs once, in test, without the cfg.
 # Its own target directory keeps the cfg's builds from replacing lint's.
-# It waits for test:doc, so it compiles beside test only.
 [tasks."check:unstable"]
 description = "Lint with nishiki::unstable, and run its doctests"
-wait_for = ["test:doc"]
 run = [
   "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
   "cargo test --locked --package nishiki --doc --all-features --no-fail-fast -- unstable",
 ]
 
 [tasks."check:unstable".env]
-CARGO_BUILD_JOBS = "1"
 CARGO_TARGET_DIR = "target/unstable"
 RUSTFLAGS = "--cfg nishiki_unstable"
 RUSTDOCFLAGS = "--cfg nishiki_unstable"
 
+[tasks."codegen:format"]
+description = "codegen/ is formatted"
+run = "cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path codegen/Cargo.toml -- --check"
+
 # codegen/ writes the generated Rust files (mise-tasks/codegen.sh).
 # Its builds compile nishiki once more, in target/codegen.
-# They wait for check:unstable, so they compile beside test only.
 [tasks."codegen:lint"]
 description = "codegen/ is formatted and linted"
-wait_for = ["check:unstable"]
 run = [
   "cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path codegen/Cargo.toml -- --check",
   "cargo clippy --locked --manifest-path codegen/Cargo.toml --all-targets -- -D warnings",
 ]
 
 [tasks."codegen:lint".env]
-CARGO_BUILD_JOBS = "1"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -150,7 +174,6 @@ RUSTFLAGS = "--cfg nishiki_unstable"
 description = "Each generated Rust file is what codegen/ writes"
 wait_for = ["codegen:lint"]
 run = "mise run codegen -- --check"
-env = { CARGO_BUILD_JOBS = "1" }
 
 [tasks."codegen:test"]
 description = "codegen/'s tests pass"
@@ -158,7 +181,6 @@ wait_for = ["codegen:check"]
 run = "cargo test --locked --manifest-path codegen/Cargo.toml"
 
 [tasks."codegen:test".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -177,13 +199,11 @@ run = [
 ]
 
 [tasks.doc.env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
 [tasks."doc:default-features"]
 description = "Build published crate rustdoc with default features"
-wait_for = ["doc"]
 run = [
   "mkdir -p target/rustdoc-default/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
   """cargo +${RUST_NIGHTLY} doc --locked --no-deps \
@@ -191,13 +211,11 @@ run = [
 ]
 
 [tasks."doc:default-features".env]
-CARGO_BUILD_JOBS = "1"
 CARGO_TARGET_DIR = "target/rustdoc-default"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
 [tasks."doc:no-default-features"]
 description = "Build published crate rustdoc with no default features"
-wait_for = ["doc:default-features"]
 run = [
   "mkdir -p target/rustdoc-minimal/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
   """cargo +${RUST_NIGHTLY} doc --locked --no-deps --no-default-features \
@@ -205,7 +223,6 @@ run = [
 ]
 
 [tasks."doc:no-default-features".env]
-CARGO_BUILD_JOBS = "1"
 CARGO_TARGET_DIR = "target/rustdoc-minimal"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
