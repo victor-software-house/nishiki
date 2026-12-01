@@ -28,7 +28,6 @@ fn contains(table: &[(u32, u32)], c: char) -> bool {
 }
 
 /// The regex `\s` for a character: the table measured on Shiki.
-#[inline]
 #[must_use]
 pub fn is_space(c: char) -> bool {
     if c.is_ascii() {
@@ -39,7 +38,6 @@ pub fn is_space(c: char) -> bool {
 }
 
 /// The regex `\w` for a character, from the same measured table.
-#[inline]
 #[must_use]
 pub fn is_word(c: char) -> bool {
     if c.is_ascii() {
@@ -50,7 +48,6 @@ pub fn is_word(c: char) -> bool {
 }
 
 /// The regex `[[:alpha:]]` for a character, from the same measured table.
-#[inline]
 #[must_use]
 pub fn is_alpha(c: char) -> bool {
     if c.is_ascii() {
@@ -61,7 +58,6 @@ pub fn is_alpha(c: char) -> bool {
 }
 
 /// The regex `\d` for a character, from the same measured table.
-#[inline]
 #[must_use]
 pub fn is_digit(c: char) -> bool {
     if c.is_ascii() {
@@ -72,7 +68,6 @@ pub fn is_digit(c: char) -> bool {
 }
 
 /// The regex `\p{upper}` for a character, from the same measured tables.
-#[inline]
 #[must_use]
 pub fn is_upper(c: char) -> bool {
     if c.is_ascii() {
@@ -83,7 +78,6 @@ pub fn is_upper(c: char) -> bool {
 }
 
 /// The regex `\p{alnum}` for a character: `[[:alpha:]]` or `\d`.
-#[inline]
 #[must_use]
 pub fn is_alnum(c: char) -> bool {
     is_alpha(c) || is_digit(c)
@@ -108,7 +102,6 @@ const WORD_BYTES: [bool; 256] = {
 };
 
 /// The regex `\p{L}` for a character: a letter.
-#[inline]
 #[must_use]
 pub fn is_letter(c: char) -> bool {
     if c.is_ascii() {
@@ -119,7 +112,6 @@ pub fn is_letter(c: char) -> bool {
 }
 
 /// The regex `\p{N}` for a character: a number.
-#[inline]
 #[must_use]
 pub fn is_number(c: char) -> bool {
     if c.is_ascii() {
@@ -130,7 +122,6 @@ pub fn is_number(c: char) -> bool {
 }
 
 /// The regex `\p{M}` for a character: a combining mark.
-#[inline]
 #[must_use]
 pub fn is_mark(c: char) -> bool {
     !c.is_ascii() && table::is_mark(c)
@@ -138,7 +129,6 @@ pub fn is_mark(c: char) -> bool {
 
 /// The regex `[\p{Lt}\p{Lu}]` for a character: a title-case or upper-case
 /// letter.
-#[inline]
 #[must_use]
 pub fn is_title_or_upper(c: char) -> bool {
     if c.is_ascii() {
@@ -149,7 +139,6 @@ pub fn is_title_or_upper(c: char) -> bool {
 }
 
 /// The regex `[\p{Lo}\p{Nl}\p{Ll}]` for a character.
-#[inline]
 #[must_use]
 pub fn is_lower_or_other_letter(c: char) -> bool {
     if c.is_ascii() {
@@ -160,7 +149,6 @@ pub fn is_lower_or_other_letter(c: char) -> bool {
 }
 
 /// The regex `[\p{Sm}\p{So}]` for a character: a math or other symbol.
-#[inline]
 #[must_use]
 pub fn is_symbol(c: char) -> bool {
     if c.is_ascii() {
@@ -171,7 +159,6 @@ pub fn is_symbol(c: char) -> bool {
 }
 
 /// The regex `\p{Ll}` for a character: a lower-case letter.
-#[inline]
 #[must_use]
 pub fn is_lower(c: char) -> bool {
     if c.is_ascii() {
@@ -182,14 +169,12 @@ pub fn is_lower(c: char) -> bool {
 }
 
 /// The regex `\p{Lt}` for a character: a title-case letter.
-#[inline]
 #[must_use]
 pub fn is_title(c: char) -> bool {
     !c.is_ascii() && table::is_title(c)
 }
 
 /// The regex `[\p{S}\p{P}]` for a character: a symbol or punctuation mark.
-#[inline]
 #[must_use]
 pub fn is_symbol_or_punctuation(c: char) -> bool {
     if c.is_ascii() {
@@ -200,21 +185,18 @@ pub fn is_symbol_or_punctuation(c: char) -> bool {
 }
 
 /// The regex `\p{Nl}` for a character: a letter number.
-#[inline]
 #[must_use]
 pub fn is_letter_number(c: char) -> bool {
     !c.is_ascii() && table::is_letter_number(c)
 }
 
 /// The regex `[\p{Mn}\p{Mc}]` for a character: a non-enclosing combining mark.
-#[inline]
 #[must_use]
 pub fn is_nonenclosing_mark(c: char) -> bool {
     !c.is_ascii() && table::is_nonenclosing_mark(c)
 }
 
 /// The regex `\p{Pc}` for a character: a connector punctuation mark.
-#[inline]
 #[must_use]
 pub fn is_connector(c: char) -> bool {
     if c.is_ascii() {
@@ -231,14 +213,20 @@ pub fn is_ascii_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
+#[cold]
+#[inline(never)]
+fn multibyte_width(s: &[u8], i: usize, lead: u8, class: fn(char) -> bool) -> usize {
+    multibyte_at(s, i, lead)
+        .filter(|&(c, _)| class(c))
+        .map_or(0, |(_, width)| width)
+}
+
 #[inline]
-fn width_if(s: &[u8], i: usize, ascii: fn(u8) -> bool, class: fn(char) -> bool) -> usize {
+fn width_if(s: &[u8], i: usize, ascii: impl FnOnce(u8) -> bool, class: fn(char) -> bool) -> usize {
     match s.get(i) {
         None => 0,
         Some(&b) if b < 0x80 => usize::from(ascii(b)),
-        Some(&lead) => multibyte_at(s, i, lead)
-            .filter(|&(c, _)| class(c))
-            .map_or(0, |(_, width)| width),
+        Some(&lead) => multibyte_width(s, i, lead, class),
     }
 }
 
@@ -270,8 +258,11 @@ pub fn digit_width(s: &[u8], i: usize) -> usize {
 #[inline]
 #[must_use]
 pub fn word_before(s: &[u8], i: usize) -> bool {
-    i.checked_sub(1)
-        .is_some_and(|last| word_width(s, char_start(s, last)) > 0)
+    match i.checked_sub(1).and_then(|last| s.get(last)) {
+        None => false,
+        Some(&b) if b < 0x80 => is_ascii_word(b),
+        Some(_) => word_width(s, char_start(s, i - 1)) > 0,
+    }
 }
 
 #[cfg(test)]

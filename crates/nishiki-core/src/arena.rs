@@ -26,24 +26,29 @@ pub struct IdHasher(u64);
 const SEED: u64 = 0x51_7c_c1_b7_27_22_0a_95;
 
 impl Hasher for IdHasher {
+    #[inline]
     fn finish(&self) -> u64 {
         self.0
     }
 
+    #[inline]
     fn write(&mut self, bytes: &[u8]) {
         for &byte in bytes {
             self.write_u64(u64::from(byte));
         }
     }
 
+    #[inline]
     fn write_u64(&mut self, word: u64) {
         self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(SEED);
     }
 
+    #[inline]
     fn write_u16(&mut self, word: u16) {
         self.write_u64(u64::from(word));
     }
 
+    #[inline]
     fn write_u32(&mut self, word: u32) {
         self.write_u64(u64::from(word));
     }
@@ -103,7 +108,6 @@ pub struct Arena {
 impl Arena {
     /// Creates an arena bounded by `limit` and resolving static scopes through
     /// `scope_tables`.
-    #[inline]
     #[must_use]
     pub fn new(limit: Option<usize>, scope_tables: &'static [&'static [&'static str]]) -> Self {
         let root = Frame {

@@ -323,7 +323,8 @@ pub enum Limit {
 impl Limit {
     const ALL: [Limit; 4] = [Limit::LineBytes, Limit::Work, Limit::Depth, Limit::Nodes];
 
-    fn bit(self) -> u8 {
+    #[inline]
+    const fn bit(self) -> u8 {
         match self {
             Limit::LineBytes => 1,
             Limit::Work => 2,

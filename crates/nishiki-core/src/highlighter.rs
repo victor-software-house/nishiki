@@ -229,7 +229,6 @@ impl<S: LinkableSyntax> Highlighter<S> {
 impl<S: Syntax> Highlighter<S> {
     /// A highlighter that lexes with `lexer` under `limits`.
     #[doc(hidden)]
-    #[inline]
     #[must_use]
     pub fn with_lexer(lexer: S::Lexer, limits: Limits) -> Self {
         let mut arena = Arena::new(limits.nodes, S::scope_tables(lexer));
@@ -276,7 +275,6 @@ impl<S: Syntax> Highlighter<S> {
     /// An empty line appends none.
     /// It leaves in `state` the state for the next line.
     /// It reports the limits the line reached.
-    #[inline]
     pub fn line(&mut self, line: &str, state: &mut State, out: &mut Vec<Token>) -> LineReport {
         S::line(self, line, state, out)
     }
@@ -333,7 +331,7 @@ impl<S: Syntax> Highlighter<S> {
 /// Each [`SealedSyntax::line`] calls it with its own `lex`, and is its one
 /// caller for that syntax, so LLVM inlines it there.
 #[doc(hidden)]
-#[inline]
+#[inline(always)]
 pub fn lex_line<S: Syntax>(
     highlighter: &mut Highlighter<S>,
     line: &str,

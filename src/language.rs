@@ -2080,12 +2080,10 @@ impl SealedSyntax for Language {
         &TABLES
     }
 
-    #[inline]
     fn start(lexer: Language, arena: &mut Arena, base: u32) -> u32 {
         lexer.start(arena, base)
     }
 
-    #[inline]
     fn line(
         highlighter: &mut Highlighter<Language>,
         line: &str,
