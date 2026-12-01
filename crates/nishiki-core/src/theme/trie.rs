@@ -92,15 +92,22 @@ fn ends_with_url_ident(prefix: &str) -> bool {
             .is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'-')
 }
 
+/// Maximum accepted byte length of a non-hex CSS colour string.
+const MAX_CSS_COLOR_LEN: usize = 256;
+
 /// Whether `text` is a supported non-hex CSS colour value: a CSS functional
 /// notation (`var(--...)`, `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`,
 /// `light-dark(...)`, etc.) or a CSS colour keyword (`transparent`,
 /// `currentColor`).
 ///
-/// Rejects `url(...)` (top-level or nested), CSS/HTML injection delimiters,
-/// comment markers, control characters, and unbalanced or trailing tokens
-/// outside the outermost parentheses.
+/// Rejects values over [`MAX_CSS_COLOR_LEN`] bytes, `url(...)` (top-level or
+/// nested), CSS/HTML injection delimiters, comment markers, control
+/// characters, and unbalanced or trailing tokens outside the outermost
+/// parentheses.
 fn is_css_color(text: &str) -> bool {
+    if text.len() > MAX_CSS_COLOR_LEN {
+        return false;
+    }
     if text.eq_ignore_ascii_case("transparent") || text.eq_ignore_ascii_case("currentcolor") {
         return true;
     }

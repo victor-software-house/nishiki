@@ -213,10 +213,12 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
         "rgb(1 2 3) rgb(4 5 6)",
         "var(--a))(",
         "rgb(1 2 3 /* comment */)",
+        "var(--a/*x*/)",
         "var(--a\n)",
         "var(--a\"onload=1)",
     ];
-    let rules = rejected
+    let oversized = format!("var(--{})", "a".repeat(260));
+    let mut rules: Vec<ThemeRule> = rejected
         .iter()
         .enumerate()
         .map(|(idx, value)| {
@@ -225,6 +227,11 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
                 .with_foreground(*value)
         })
         .collect();
+    rules.push(
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("meta.oversized".into()))
+            .with_foreground(oversized),
+    );
     let theme = Theme::new(
         ThemeSource::new()
             .with_editor_foreground("var(--shiki-fg)")
@@ -239,6 +246,11 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
             "expected rejected value {value:?} to fall back to inherited colour"
         );
     }
+    let oversized_style = theme.style(["meta.oversized", "source.rust"]);
+    assert_eq!(
+        theme.foreground_css(oversized_style),
+        Some("var(--shiki-fg)")
+    );
 
     let nested = Theme::new(ThemeSource::new().with_rules(vec![
         ThemeRule::new()
@@ -257,7 +269,7 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
 #[test]
 fn hex_only_theme_keeps_css_table_empty() {
     let t = theme(vec![rule("keyword", "#112233"), rule("string", "#445566")]);
-    assert!(t.css_colors.is_empty());
+    assert_eq!(t.css_colors, Vec::<String>::new());
     let s = t.style(["keyword", "source.rust"]);
     assert_eq!(s.foreground.to_string(), "#112233");
     assert!(!s.has_css_foreground());
