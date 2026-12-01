@@ -207,8 +207,9 @@ fn empty(node: &Node) -> bool {
     }
 }
 
-/// The languages `Language::pops_host` in `crates/nishiki-langs/src/language.rs` under `root`
-/// names, as Shiki names their grammars, sorted.
+/// The languages `Language::pops_host` in
+/// `crates/nishiki-langs/src/language.rs` under `root` names, as Shiki names
+/// their grammars, sorted.
 fn pops_host(root: &Path) -> Result<Vec<String>, Error> {
     let path = root.join("crates/nishiki-langs/src/language.rs");
     let text = fs::read_to_string(&path).map_err(|source| Error::Io {

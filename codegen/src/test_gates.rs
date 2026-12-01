@@ -272,8 +272,8 @@ impl Features {
     }
 }
 
-/// The test-gate build file, from the module trees of `crates/nishiki-langs/src/`
-/// and `crates/nishiki/src/` under `root`.
+/// The test-gate build file, from the module trees of
+/// `crates/nishiki-langs/src/` and `crates/nishiki/src/` under `root`.
 pub(crate) fn file(root: &Path) -> Result<File, Error> {
     let read = |path: &Path| {
         fs::read_to_string(root.join(path)).map_err(|source| Error::Io {
@@ -283,7 +283,10 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
     };
     let mut entries = Vec::new();
     for (package, lib) in [
-        ("nishiki-langs", Path::new("crates/nishiki-langs/src/lib.rs")),
+        (
+            "nishiki-langs",
+            Path::new("crates/nishiki-langs/src/lib.rs"),
+        ),
         ("nishiki", Path::new("crates/nishiki/src/lib.rs")),
     ] {
         let features = Features::read(root, package)?;
