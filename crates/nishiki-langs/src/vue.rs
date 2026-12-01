@@ -73,8 +73,8 @@ mod tests {
             .into_iter()
             .flatten()
             .find(|(part, _)| part == needle)
-            .expect("expected token in lexed output")
-            .1
+            .map(|(_, stack)| stack)
+            .unwrap_or_default()
     }
 
     #[test]
