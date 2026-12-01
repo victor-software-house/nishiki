@@ -148,7 +148,7 @@ fn classify_root_scope(scope: &str) -> Option<ActiveLang> {
     if is_scope_prefix(scope, "text.html.markdown") || is_scope_prefix(scope, "text.md") {
         return Some(ActiveLang::Markdown);
     }
-    if scope.starts_with("text.html.") || is_scope_prefix(scope, "text.xml") {
+    if is_scope_prefix(scope, "text.html") || is_scope_prefix(scope, "text.xml") {
         return Some(ActiveLang::Html);
     }
     if is_scope_prefix(scope, "source.ts")
@@ -323,7 +323,7 @@ fn unclosed_markdown_inline(text: &str) -> Option<usize> {
     // ignored.
     let mut code_open: Option<(usize, usize)> = None;
     let mut link_open: Option<usize> = None;
-    let mut star_open: Option<usize> = None;
+    let mut star_open: Option<(usize, usize)> = None;
     let leading_spaces = bytes
         .iter()
         .take(3)
@@ -373,10 +373,15 @@ fn unclosed_markdown_inline(text: &str) -> Option<usize> {
                 while bytes.get(i) == Some(&b'*') {
                     i += 1;
                 }
+                let width = i - start;
                 let is_list_bullet =
-                    start == leading_spaces && i - start == 1 && bytes.get(i) == Some(&b' ');
+                    start == leading_spaces && width == 1 && bytes.get(i) == Some(&b' ');
                 if !is_list_bullet {
-                    star_open = star_open.is_none().then_some(start);
+                    match star_open {
+                        Some((_, open_width)) if open_width == width => star_open = None,
+                        Some(_) => {}
+                        None => star_open = Some((start, width)),
+                    }
                 }
                 continue;
             }
@@ -385,9 +390,13 @@ fn unclosed_markdown_inline(text: &str) -> Option<usize> {
         i += 1;
     }
 
-    for candidate in [code_open.map(|(at, _)| at), link_open, star_open]
-        .into_iter()
-        .flatten()
+    for candidate in [
+        code_open.map(|(at, _)| at),
+        link_open,
+        star_open.map(|(at, _)| at),
+    ]
+    .into_iter()
+    .flatten()
     {
         earliest = Some(earliest.map_or(candidate, |best| best.min(candidate)));
     }

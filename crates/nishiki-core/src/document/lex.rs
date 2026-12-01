@@ -338,9 +338,8 @@ impl<S: Syntax> Document<S> {
             self.body.counts.tail_bytes += cp_text.len() + rem_text.len();
         }
         *state = tail_state;
-        if !rem_report.is_complete() {
-            *report = rem_report;
-        }
+        report.merge(cp_report);
+        report.merge(rem_report);
     }
 }
 

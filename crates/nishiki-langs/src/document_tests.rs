@@ -414,6 +414,23 @@ fn stability_modes_control_provisional_deferral() {
         json_stable > "{\"a\":\"<div".len(),
         "JSON strings containing `<div` must not clamp stability as HTML, got {json_stable}"
     );
+
+    let mut md = Document::new(Language::Markdown, theme());
+    md.push_str("**bold*");
+    md.lex(Until::End);
+    assert_eq!(
+        md.line(0).expect("line 0").freshness(),
+        Freshness::Provisional { stable: 0 },
+        "single `*` must not prematurely close `**` emphasis"
+    );
+    md.push_str("* rest");
+    md.lex(Until::End);
+    let md_stable =
+        provisional_stable(md.line(0).expect("line 0").freshness()).expect("provisional");
+    assert!(
+        md_stable >= "**bold**".len(),
+        "closed `**bold**` should commit once matching `**` arrives, got {md_stable}"
+    );
 }
 
 #[test]
