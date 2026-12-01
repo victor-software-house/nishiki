@@ -247,7 +247,8 @@ archive:
     plan: openspec/changes/archive/2026-12-01-shiki-exact-gaps/proposal.md
     completed: 2026-12-01T20:09:17
     evidence:
-      - 'Closed all shiki-exact-gaps tasks in PRs #119, #121, #122, #123, #125, #126, and #128; 242/242 TextMate grammars equal across 108,900 docs (72.36 MB) at seeds 1-3.'
+      - Closed shiki-exact-gaps in PRs 119, 121, 122, 123, 125, 126, and 128.
+      - 242/242 TextMate grammars equal across 108,900 docs at seeds 1 to 3.
     disposition: completed
 
   - id: NSK-008
