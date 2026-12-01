@@ -1,0 +1,48 @@
+[package]
+name = "nishiki-textmate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "TextMate grammar compiler, regex engine, linker, and tokenizer for nishiki"
+license.workspace = true
+repository.workspace = true
+keywords = ["syntax", "highlighting", "lexer", "textmate"]
+categories = ["text-processing", "parser-implementations"]
+autotests = false
+autoexamples = false
+include = [
+  "src/**",
+  "/Cargo.toml",
+  "/LICENSE-APACHE",
+  "/LICENSE-MIT",
+  "/README.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustc-args = ["--cfg", "nishiki_unstable"]
+rustdoc-args = ["--cap-lints", "warn", "--cfg", "nishiki_unstable"]
+
+[features]
+# `quote::ToTokens` for `Grammar`, for build scripts that emit static grammars.
+codegen = ["dep:proc-macro2", "dep:quote"]
+# `Grammar::to_rust`, which lays out generated grammar code with prettyplease.
+format = ["codegen", "dep:prettyplease", "dep:syn"]
+
+[dependencies]
+memchr = { workspace = true }
+nishiki-core = { workspace = true }
+prettyplease = { workspace = true, optional = true }
+proc-macro2 = { workspace = true, optional = true }
+quote = { workspace = true, optional = true }
+regex-automata = { workspace = true }
+regex-syntax = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true, optional = true }
+
+[dev-dependencies]
+indoc = { workspace = true }
+
+[lints]
+workspace = true

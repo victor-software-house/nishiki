@@ -135,6 +135,9 @@ pub struct HandOffTarget {
     /// Static identity metadata without function or table pointers.
     pub identity: SyntaxIdentity,
     /// Static scope tables needed by [`Arena`] to resolve this lexer's scopes.
+    ///
+    /// An empty slice means the target emits only dynamic scopes and never
+    /// indexes into static scope tables.
     pub scope_tables: &'static [&'static [&'static str]],
     /// Creates the initial embedded state on top of `base` stack.
     pub start_embedded: fn(&mut Arena, u32) -> u32,

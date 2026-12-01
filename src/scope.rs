@@ -1,7 +1,7 @@
 //! Scope tables of every compiled language, numbered in one space shared with
 //! `nishiki-core`.
 
-#[cfg(any(feature = "_hand-lexers", feature = "_textmate"))]
+#[cfg(feature = "_hand-lexers")]
 pub(crate) use nishiki_core::__internal::scope::Scope;
 #[cfg(any(feature = "_rule-engine", feature = "lang-shell"))]
 pub(crate) use nishiki_core::__internal::scope::{Keyed, PATH_SLOTS, Scopes, path_slot};

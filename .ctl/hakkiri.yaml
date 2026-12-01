@@ -27,15 +27,15 @@ files:
   "src/hack/words.rs": {styles: []}
   # A tool writes src/php/words.rs; nobody edits it by hand.
   "src/php/words.rs": {styles: []}
-  # A tool writes src/textmate/regex/folds.rs; nobody edits it by hand.
-  "src/textmate/regex/folds.rs": {styles: []}
-  # A tool writes src/textmate/regex/unicode.rs; nobody edits it by hand.
-  "src/textmate/regex/unicode.rs": {styles: []}
+  # A tool writes crates/nishiki-textmate/src/regex/folds.rs; nobody edits it by hand.
+  "crates/nishiki-textmate/src/regex/folds.rs": {styles: []}
+  # A tool writes crates/nishiki-textmate/src/regex/unicode.rs; nobody edits it by hand.
+  "crates/nishiki-textmate/src/regex/unicode.rs": {styles: []}
   # Generated grammar tables, word tables, blank-run tables, and coverage report.
   "src/*/grammar.rs": {styles: []}
   "src/*/words.rs": {styles: []}
   "src/cpp/types.rs": {styles: []}
-  "src/classes/table.rs": {styles: []}
+  "crates/nishiki-core/src/classes/table.rs": {styles: []}
   "src/rules/blank_runs.rs": {styles: []}
   "tests/oracle/COVERAGE.md": {styles: []}
   # Third-party text that nishiki measures or quotes as written: the benchmark

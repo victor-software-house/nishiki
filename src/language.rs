@@ -15,13 +15,21 @@
 //! The nested function itself may stay a call.
 //! Each arm then costs at most one call, whatever the number of languages.
 
+mod syntax;
+
 use nishiki_core::__internal::context::Context as CoreContext;
+#[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
+use nishiki_core::__internal::hand_off::HandOffCall;
+#[cfg(feature = "_textmate")]
+use nishiki_core::HandOffTarget;
+#[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
+use nishiki_core::SyntaxIdentity;
 
 use crate::arena::Arena;
-use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
 #[cfg(feature = "lang-json")]
 use crate::json::Dialect as JsonDialect;
-use crate::limits::{Finished, LineReport};
+use crate::limits::Finished;
+#[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
 use crate::scope::TABLES;
 use crate::scratch::Scratch;
 #[cfg(any(
@@ -31,7 +39,6 @@ use crate::scratch::Scratch;
     feature = "lang-tsx"
 ))]
 use crate::typescript::Dialect as TypeScriptDialect;
-use crate::{Highlighter, State, Syntax, Token};
 
 /// The language list, and with it every function that has one arm per
 /// language: [`Language`], [`Language::ALL`], [`Language::id`], the names
@@ -161,43 +168,54 @@ macro_rules! languages {
                 }
             }
 
-            /// The root scope of Shiki's grammar for the language, such as
-            /// `"source.rust"`.
-            /// A grammar loaded from JSON hands an include of that scope to the
-            /// language's lexer.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn grammar_scope(self) -> &'static str {
+            /// Root scope of Shiki's grammar for the language, such as `"source.rust"`.
+            #[cfg(all(
+                feature = "_textmate",
+                any(
+                    all(test, feature = "json"),
+                    feature = "lang-html-derivative",
+                    feature = "lang-php"
+                )
+            ))]
+            pub(crate) const fn grammar_scope(self) -> &'static str {
                 match self {
                     $(#[cfg(feature = $feature)] Language::$variant => $scope,)*
                 }
             }
 
-            /// The languages whose text this language's lexer also lexes, such
-            /// as HTML around PHP's code.
-            /// Where one list of a grammar includes the grammars of several
-            /// languages, the language that reads all the others takes the
-            /// region.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn reads(self) -> &'static [Language] {
+            /// Static hand-off descriptor for this language.
+            #[cfg(feature = "_textmate")]
+            pub(crate) const fn hand_off_target(self) -> HandOffTarget {
                 match self {
-                    $(
-                        #[cfg(feature = $feature)]
-                        Language::$variant => &[$($(Language::$reads),+)?],
-                    )*
+                    $(#[cfg(feature = $feature)] Language::$variant => {
+                        const READS: &[&str] = &[$($(Language::$reads.grammar_scope()),+)?];
+                        fn start(arena: &mut Arena, base: u32) -> u32 {
+                            Language::$variant.start_embedded(arena, base)
+                        }
+                        fn lex(call: HandOffCall<'_>) -> (Finished, Option<Stopped>) {
+                            crate::hand_off::lex_handed(Language::$variant, call)
+                        }
+                        HandOffTarget {
+                            identity: SyntaxIdentity {
+                                id: $id,
+                                grammar_scope: $scope,
+                                halts: languages!(@halts [$($halts)?]),
+                                pops_host: Language::$variant.pops_host(),
+                                reads_scopes: READS,
+                            },
+                            scope_tables: &TABLES,
+                            start_embedded: start,
+                            lex_handed: lex,
+                        }
+                    })*
                 }
             }
 
-            /// Whether this language's lexer can halt where a grammar that
-            /// hands it a region takes the line back.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn halts(self) -> bool {
-                match self {
-                    $(
-                        #[cfg(feature = $feature)]
-                        Language::$variant => languages!(@halts [$($halts)?]),
-                    )*
-                }
-            }
+            /// Hand-off descriptors for every enabled compiled language.
+            #[cfg(feature = "_textmate")]
+            pub(crate) const HAND_OFF_TARGETS: &[HandOffTarget] = &[
+                $(#[cfg(feature = $feature)] Language::$variant.hand_off_target()),*
+            ];
 
             /// The id and aliases, as Shiki lists them.
             fn names(self) -> &'static [&'static str] {
@@ -253,6 +271,10 @@ macro_rules! languages {
             /// language's own, as in Shiki's embedding.
             #[cfg(feature = "_start-embedded")]
             #[cfg_attr(
+                not(feature = "_hand-lexers"),
+                expect(dead_code, reason = "no language arm calls start_embedded")
+            )]
+            #[cfg_attr(
                 not(any($(feature = $feature),*)),
                 expect(
                     unused_variables,
@@ -306,7 +328,11 @@ macro_rules! languages {
             /// The lexers inline into [`Language::lex`] and its out-of-line
             /// arms alone, and the count stays off the highlighter's path.
             #[cfg_attr(
-                not(any(feature = "lang-markdown", feature = "_embedding", feature = "_textmate")),
+                not(any(
+                    feature = "lang-markdown",
+                    feature = "_embedding",
+                    all(feature = "_textmate", feature = "_hand-lexers")
+                )),
                 expect(
                     dead_code,
                     reason = "only Markdown and the two engines embed through the dispatch"
@@ -353,7 +379,11 @@ macro_rules! languages {
             /// The second value contains where and why it stopped ([`Stopped`]).
             /// `None` for a language that cannot halt.
             #[cfg_attr(
-                not(any(feature = "_embedding", feature = "_textmate", feature = "lang-markdown")),
+                not(any(
+                    feature = "_embedding",
+                    all(feature = "_textmate", feature = "_hand-lexers"),
+                    feature = "lang-markdown"
+                )),
                 expect(
                     dead_code,
                     reason = "only Markdown and the two engines embed other languages"
@@ -2004,7 +2034,10 @@ impl Language {
     /// include. It fails when the list differs, which keeps it true.
     /// It is one comparison instead of a `match`, so no row's flag reaches the
     /// lowering of Markdown's `step`.
-    #[cfg(any(feature = "lang-markdown", feature = "_textmate"))]
+    #[cfg(any(
+        feature = "lang-markdown",
+        all(feature = "_textmate", feature = "_hand-lexers")
+    ))]
     pub(crate) const fn pops_host(self) -> bool {
         #[cfg(feature = "lang-less")]
         {
@@ -2043,7 +2076,6 @@ pub(crate) use nishiki_core::__internal::context::Places;
 pub(crate) use nishiki_core::__internal::context::RootStart;
 #[cfg(any(
     feature = "_rule-engine",
-    feature = "_textmate",
     feature = "lang-html",
     feature = "lang-xml",
     feature = "lang-markdown",
@@ -2060,52 +2092,10 @@ pub(crate) use nishiki_core::__internal::context::RootStart;
 pub(crate) use nishiki_core::__internal::context::StopReason;
 #[cfg(any(
     feature = "_embedding",
-    feature = "_textmate",
     feature = "lang-vue",
     feature = "lang-markdown"
 ))]
 pub(crate) use nishiki_core::__internal::context::cut_tokens;
-#[cfg(any(feature = "lang-html", feature = "lang-xml", feature = "_textmate"))]
+#[cfg(any(feature = "lang-html", feature = "lang-xml"))]
 pub(crate) use nishiki_core::__internal::context::halt_before;
 pub(crate) use nishiki_core::__internal::context::{Halt, Line, Stopped};
-
-impl Syntax for Language {}
-
-impl SealedSyntax for Language {
-    type Lexer = Language;
-    type Scratch = Scratch;
-
-    #[inline]
-    fn scope_tables(_: Language) -> &'static [&'static [&'static str]] {
-        &TABLES
-    }
-
-    fn start(lexer: Language, arena: &mut Arena, base: u32) -> u32 {
-        lexer.start(arena, base)
-    }
-
-    fn line(
-        highlighter: &mut Highlighter<Language>,
-        line: &str,
-        state: &mut State,
-        out: &mut Vec<Token>,
-    ) -> LineReport {
-        lex_line(highlighter, line, state, out, |language, cx, text, from| {
-            language.lex(cx, text, from)
-        })
-    }
-}
-
-impl DirectSyntax for Language {
-    #[inline]
-    fn into_lexer(self) -> Language {
-        self
-    }
-
-    #[inline]
-    fn from_lexer(lexer: Language) -> Language {
-        lexer
-    }
-}
-
-impl LanguageSyntax for Language {}

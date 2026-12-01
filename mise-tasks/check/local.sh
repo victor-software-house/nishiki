@@ -47,16 +47,18 @@ if [[ -n "$packaged" ]]; then
   exit 1
 fi
 
-core_listed=$(cargo package --list --locked --allow-dirty -p nishiki-core)
-for file in README.md LICENSE-APACHE LICENSE-MIT; do
-  if ! grep -qxF "$file" <<<"$core_listed"; then
-    echo "nishiki-core lacks $file; add it to include in crates/nishiki-core/Cargo.toml" >&2
-    exit 1
-  fi
-done
-for licence in LICENSE-APACHE LICENSE-MIT; do
-  if ! cmp -s "$licence" "crates/nishiki-core/$licence"; then
-    echo "crates/nishiki-core/$licence differs from $licence" >&2
-    exit 1
-  fi
+for crate in nishiki-core nishiki-textmate; do
+  crate_listed=$(cargo package --list --locked --allow-dirty -p "$crate")
+  for file in README.md LICENSE-APACHE LICENSE-MIT; do
+    if ! grep -qxF "$file" <<<"$crate_listed"; then
+      echo "$crate lacks $file; add it to include in crates/$crate/Cargo.toml" >&2
+      exit 1
+    fi
+  done
+  for licence in LICENSE-APACHE LICENSE-MIT; do
+    if ! cmp -s "$licence" "crates/$crate/$licence"; then
+      echo "crates/$crate/$licence differs from $licence" >&2
+      exit 1
+    fi
+  done
 done

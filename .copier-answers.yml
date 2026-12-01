@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; edit with `copier update --data`.
-_commit: v0.0.156
+_commit: v0.0.157
 _src_path: https://github.com/victor-software-house/templates.git
 build_os: linux
 cargo_min_publish_age: 3 days
@@ -19,8 +19,8 @@ generated_paths:
 - src/blade/words.rs
 - src/hack/words.rs
 - src/php/words.rs
-- src/textmate/regex/folds.rs
-- src/textmate/regex/unicode.rs
+- crates/nishiki-textmate/src/regex/folds.rs
+- crates/nishiki-textmate/src/regex/unicode.rs
 github_owner: victor-software-house
 layer: whole
 layout: crate

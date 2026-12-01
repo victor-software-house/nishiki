@@ -12,8 +12,8 @@
 
 use std::{array, iter};
 
-use crate::textmate::regex::ast::{Anchor, Class, Member, Node, Polarity};
-use crate::textmate::regex::parse::{Dialect, parse};
+use nishiki_textmate::__internal::regex::ast::{Anchor, Class, Member, Node, Polarity};
+use nishiki_textmate::__internal::regex::parse::{Dialect, parse};
 
 /// The bytes a back reference can start with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

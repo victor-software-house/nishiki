@@ -1,6 +1,7 @@
 //! The highlighter: what it lexes, its interned stacks and states, and its
 //! limits.
 
+use std::borrow::Borrow;
 use std::fmt::Debug;
 use std::mem;
 
@@ -200,7 +201,10 @@ impl<S: LinkableSyntax> Highlighter<S> {
     /// # Errors
     ///
     /// Returns [`LinkableSyntax::Error`] when linking fails.
-    pub fn for_grammar(grammar: S, grammars: &S::Set) -> Result<Self, S::Error> {
+    pub fn for_grammar<G: Borrow<S::Set> + ?Sized>(
+        grammar: S,
+        grammars: &G,
+    ) -> Result<Self, S::Error> {
         Self::for_grammar_with_limits(grammar, grammars, Limits::default())
     }
 
@@ -210,12 +214,12 @@ impl<S: LinkableSyntax> Highlighter<S> {
     /// # Errors
     ///
     /// Returns [`LinkableSyntax::Error`] when linking fails.
-    pub fn for_grammar_with_limits(
+    pub fn for_grammar_with_limits<G: Borrow<S::Set> + ?Sized>(
         grammar: S,
-        grammars: &S::Set,
+        grammars: &G,
         limits: Limits,
     ) -> Result<Self, S::Error> {
-        let lexer = grammar.link(grammars)?;
+        let lexer = grammar.link(grammars.borrow())?;
         Ok(Self::with_lexer(lexer, limits))
     }
 
