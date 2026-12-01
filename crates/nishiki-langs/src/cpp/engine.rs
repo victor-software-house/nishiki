@@ -10,6 +10,7 @@ use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::limits::MAX_ENDS;
 use super::matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX};
 use super::scope::S;
+use crate::limits::Limit;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 
@@ -116,7 +117,7 @@ impl Lexer<'_> {
                 break;
             }
             if ends.len() >= cap {
-                self.record_limit(crate::limits::Limit::QualifiedSegments);
+                self.record_limit(Limit::QualifiedSegments);
                 break;
             }
             ends.push(q);

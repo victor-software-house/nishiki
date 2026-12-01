@@ -4,6 +4,8 @@
 use std::cell::Cell;
 
 use crate::classes::{self, is_space, is_word};
+#[cfg(test)]
+use crate::limits::Limits;
 use crate::limits::Steps;
 use crate::utf8;
 
@@ -47,6 +49,18 @@ pub(crate) struct LineFacts {
 }
 
 impl LineFacts {
+    /// Builds default test facts for a line of `len` bytes.
+    #[cfg(test)]
+    pub(crate) fn for_test(len: usize) -> Self {
+        let limits = Limits::default();
+        Self {
+            steps: Steps::new(&limits, len),
+            before_start: None,
+            max_type_depth: limits.max_type_depth,
+            hit_type_depth: Cell::new(false),
+        }
+    }
+
     /// Whether `depth` reached `max_type_depth`, recording the hit when true.
     #[inline]
     pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {

@@ -61,7 +61,7 @@ impl Scratch {
     }
 
     /// Readies the buffers for a pattern.
-    pub(crate) fn reset(&mut self, program: &Program) {
+    pub(in crate::regex) fn reset(&mut self, program: &Program) {
         self.slots.clear();
         self.slots.resize((program.groups + 1) * 2, UNSET);
         self.regs.clear();

@@ -898,7 +898,6 @@ pub(crate) fn link_reference_shortcut(
 #[cfg(test)]
 mod tests {
     use super::{Emphasis, emphasis_atom, emphasis_open_after};
-    use crate::limits::{Limits, Steps};
     use crate::markdown::captures::Captures;
     use crate::markdown::runs::Runs;
     use crate::markdown::text::{Cx, LineFacts};
@@ -954,10 +953,7 @@ mod tests {
         let mut fresh = Runs::default();
         let mut kept = Runs::default();
         for line in &lines {
-            let facts = LineFacts {
-                steps: Steps::new(&Limits::default(), line.len()),
-                before_start: None,
-            };
+            let facts = LineFacts::for_test(line.len());
             kept.reset();
             for end in 1..=line.len() + 1 {
                 for p in 0..line.len().min(end) {

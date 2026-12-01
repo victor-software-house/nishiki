@@ -10,6 +10,18 @@ use crate::classes::is_space;
 #[cfg(feature = "_rule-tables")]
 use crate::language::{Halt, RootStart};
 use crate::language::{Halts, StopReason, Stopped};
+#[cfg(any(
+    feature = "lang-cpp",
+    feature = "lang-csharp",
+    feature = "lang-latex",
+    feature = "lang-matlab",
+    feature = "lang-objective-c",
+    feature = "lang-objective-cpp",
+    feature = "lang-perl"
+))]
+use crate::limits::Limit;
+#[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+use crate::limits::Limits;
 #[cfg(any(feature = "lang-asm", feature = "lang-c"))]
 use crate::scope::Scopes;
 use crate::utf8;
@@ -71,7 +83,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// The line's configured limits.
     #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
     #[inline]
-    pub(crate) fn limits(&self) -> &'a crate::limits::Limits {
+    pub(crate) fn limits(&self) -> &'a Limits {
         self.limits
     }
 
@@ -87,7 +99,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     ))]
     #[cold]
     #[inline(never)]
-    pub(crate) fn record_limit(&self, limit: crate::limits::Limit) {
+    pub(crate) fn record_limit(&self, limit: Limit) {
         let mut hits = self.limit_hits.get();
         hits.record(limit);
         self.limit_hits.set(hits);
@@ -107,7 +119,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[inline]
     pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
         if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
-            self.record_limit(crate::limits::Limit::TypeDepth);
+            self.record_limit(Limit::TypeDepth);
             true
         } else {
             false
@@ -124,7 +136,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             .max_qualified_segments
             .is_some_and(|max| segments >= max)
         {
-            self.record_limit(crate::limits::Limit::QualifiedSegments);
+            self.record_limit(Limit::QualifiedSegments);
             true
         } else {
             false
@@ -141,7 +153,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             .max_loop_iterations
             .is_some_and(|max| iterations >= max)
         {
-            self.record_limit(crate::limits::Limit::LoopIterations);
+            self.record_limit(Limit::LoopIterations);
             true
         } else {
             false

@@ -416,7 +416,6 @@ impl Table {
 #[cfg(test)]
 mod tests {
     use super::Runs;
-    use crate::limits::{Limits, Steps};
     use crate::markdown::captures::Captures;
     use crate::markdown::inline::{code_span, strikethrough};
     use crate::markdown::text::{Cx, LineFacts};
@@ -534,10 +533,7 @@ mod tests {
         let mut fresh = Runs::default();
         let mut kept = Runs::default();
         for line in lines(alphabet, max) {
-            let facts = LineFacts {
-                steps: Steps::new(&Limits::default(), line.len()),
-                before_start: None,
-            };
+            let facts = LineFacts::for_test(line.len());
             kept.reset();
             for end in 1..=line.len() + 1 {
                 for p in (0..line.len().min(end)).filter(|&p| line[p] == delim) {

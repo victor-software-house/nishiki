@@ -17,6 +17,7 @@ use super::super::few::Few;
 use super::super::limits::MAX_COMMENT_RUNS;
 use super::chars::{is_space, is_word};
 use crate::classes::{is_ascii_word, space_width};
+use crate::limits::Limit;
 use crate::rules::Chars;
 
 /// One way the block matches at a position.
@@ -214,7 +215,7 @@ impl<'a> Lexer<'a> {
             .max_qualified_segments
             .map_or(MAX_COMMENT_RUNS, |max| max.min(MAX_COMMENT_RUNS));
         if cap == 0 {
-            self.record_limit(crate::limits::Limit::QualifiedSegments);
+            self.record_limit(Limit::QualifiedSegments);
             return (spaces, 0);
         }
         let mut opens = [spaces; MAX_COMMENT_RUNS];
@@ -228,7 +229,7 @@ impl<'a> Lexer<'a> {
             q = self.skip_space(self.skip_space(close + 2));
         }
         if found > cap {
-            self.record_limit(crate::limits::Limit::QualifiedSegments);
+            self.record_limit(Limit::QualifiedSegments);
         }
         (opens[found % cap], found.min(cap))
     }
