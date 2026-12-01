@@ -6,8 +6,7 @@ use std::str;
 use super::super::engine::Lexer;
 use super::super::limits::MAX_CALL_DEPTH;
 pub(crate) use crate::classes::{is_digit, is_space, is_word};
-use crate::limits::Limit;
-use crate::rules::{Chars, HARD_RECURSION_DEPTH};
+use crate::rules::Chars;
 
 /// Marks a matcher as one level deeper into such a loop until it is dropped.
 pub(crate) struct LoopGuard<'a>(&'a Cell<u32>);
@@ -23,20 +22,7 @@ impl Lexer<'_> {
     /// Shiki's Oniguruma `\g<3>` call-depth bound, or the stack-safety ceiling.
     #[inline]
     pub(crate) fn call_depth_reached(&self, depth: usize) -> bool {
-        let cap = self
-            .limits()
-            .max_type_depth
-            .map_or(HARD_RECURSION_DEPTH, |max| max.min(MAX_CALL_DEPTH));
-        if depth >= cap {
-            if self.limits().max_type_depth.is_some_and(|max| depth >= max) {
-                self.record_limit(Limit::TypeDepth);
-            } else if self.limits().max_type_depth.is_none() {
-                self.record_limit(Limit::Depth);
-            }
-            true
-        } else {
-            false
-        }
+        self.call_depth_reached_with(depth, MAX_CALL_DEPTH)
     }
 
     /// One level deeper into a loop written as recursion, or `None` where the

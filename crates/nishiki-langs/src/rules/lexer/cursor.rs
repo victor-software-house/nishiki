@@ -179,6 +179,28 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         }
     }
 
+    /// Whether `depth` reached [`Limits::max_type_depth`], `max_call` while
+    /// `max_type_depth` is enabled, or the hard stack-safety ceiling when
+    /// disabled.
+    #[cfg(feature = "lang-cpp")]
+    #[inline]
+    pub(crate) fn call_depth_reached_with(&self, depth: usize, max_call: usize) -> bool {
+        let cap = self
+            .limits
+            .max_type_depth
+            .map_or(HARD_RECURSION_DEPTH, |max| max.min(max_call));
+        if depth >= cap {
+            if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+                self.record_limit(Limit::TypeDepth);
+            } else if self.limits.max_type_depth.is_none() {
+                self.record_limit(Limit::Depth);
+            }
+            true
+        } else {
+            false
+        }
+    }
+
     /// Whether `iterations` reached [`Limits::max_loop_iterations`] (or the
     /// hard stack-safety ceiling when disabled).
     #[cfg(feature = "lang-cpp")]
