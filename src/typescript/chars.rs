@@ -93,8 +93,8 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// At every position inside a blank run, rules need the run's end.
     /// So the last run found is remembered, and a long run costs one scan.
     pub(crate) fn ws(&self, i: usize) -> usize {
-        let b = self.byte(i);
-        if b < 0x80 && !is_ascii_space(b) {
+        let first = self.byte(i);
+        if first < 0x80 && !is_ascii_space(first) {
             self.spend(1);
             return i;
         }
@@ -104,9 +104,9 @@ impl<'a, const D: u8> Lexer<'a, D> {
         }
         let mut j = i;
         loop {
-            let c = self.byte(j);
-            if c < 0x80 {
-                if is_ascii_space(c) {
+            let byte = self.byte(j);
+            if byte < 0x80 {
+                if is_ascii_space(byte) {
                     j += 1;
                     continue;
                 }
@@ -114,7 +114,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             }
             match space::len(self.bytes.get(j..).unwrap_or_default()) {
                 0 => break,
-                n => j += n,
+                width => j += width,
             }
         }
         self.spend(j - i + 1);
