@@ -24,7 +24,7 @@ jobs:
       attestations: write # packslip provenance check required by reusable workflow
     uses: victor-software-house/verctl/.github/workflows/release.yml@0fda47cc2d9b60f4b12eceeacc428dded540d82e # v0.8.6-rc.17
     with:
-      mise-version: 2026.11.15
+      mise-version: 2026.11.16
       mise-env: ci,release
       # A public repository: the plan, publish and propose jobs run on
       # GitHub-hosted runners, as its CI does.
