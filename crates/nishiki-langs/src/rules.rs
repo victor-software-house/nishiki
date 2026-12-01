@@ -230,7 +230,10 @@ pub(crate) fn lex_until<G: Grammar>(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    if line.text.len() <= line.start {
+    if line.text.is_empty()
+        || line.text.len() < line.start
+        || (line.text.len() == line.start && end.root().is_none())
+    {
         return (Finished::unspent(state), None);
     }
     let text = Text {

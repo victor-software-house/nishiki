@@ -88,7 +88,7 @@ fn lex_handed_in(
         }
         None => {}
     }
-    let halting = if no_halts && !language.pops_host() {
+    let halting = if no_halts && !language.pops_host() && before.root().is_none() {
         None
     } else {
         language.lex_until(cx, line, state, before, Some(after))

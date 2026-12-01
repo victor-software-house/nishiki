@@ -25,7 +25,7 @@ use indoc::formatdoc;
 use serde_json::Value;
 
 use super::{Comparison, Sketch, compare, parse};
-#[cfg(feature = "lang-css")]
+#[cfg(any(feature = "lang-css", feature = "lang-objective-c"))]
 use crate::Language;
 use crate::{Grammar, GrammarError, Grammars, Highlighter, Limits};
 
@@ -322,5 +322,175 @@ fn html_from_json_hands_its_style_to_the_css_lexer() {
         comparison.missed,
         comparison.checked,
         comparison.message
+    );
+}
+
+/// Task 8.3 of `openspec/changes/shiki-exact-gaps`.
+///
+/// A `TextMate` grammar that hands off `source.objc` to the hand-written
+/// Objective-C lexer answers Objective-C's `$base` slots with the embedder's
+/// own root patterns, opening both match and begin/end root rules inside
+/// Objective-C's current scopes.
+#[cfg(feature = "lang-objective-c")]
+#[test]
+fn a_textmate_grammar_answers_objective_c_base_slots() {
+    let host_json = r##"{
+        "scopeName": "text.host",
+        "patterns": [
+            {
+                "name": "markup.heading.host",
+                "match": "^= .*$"
+            },
+            {
+                "name": "variable.other.hash.host",
+                "match": "#[a-z]+"
+            },
+            {
+                "name": "markup.quote.host",
+                "begin": "(?:^|\\G)> ",
+                "end": "$"
+            },
+            {
+                "name": "markup.code.objc.host",
+                "begin": "^```objc$",
+                "end": "^```$",
+                "patterns": [
+                    { "include": "source.objc" }
+                ]
+            }
+        ]
+    }"##;
+    let host = Grammar::from_json(host_json).unwrap();
+    let mut grammars = Grammars::new();
+    grammars.hand_off(Language::ObjectiveC);
+    let mut highlighter =
+        Highlighter::for_grammar_with_limits(host, &grammars, Limits::unlimited()).unwrap();
+    let lines = [
+        "```objc",
+        "int f() {",
+        "= Heading",
+        "> quoted",
+        "}",
+        "#define STR(x) #x",
+        "#define CHR 'c'",
+        "```",
+    ];
+    let mut state = crate::State::default();
+    let mut tokens = Vec::new();
+    let mut rows: Vec<Vec<(String, Vec<String>)>> = Vec::new();
+    for line in lines {
+        tokens.clear();
+        let _ = highlighter.line(line, &mut state, &mut tokens);
+        let mut start = 0;
+        let mut row = Vec::new();
+        for token in &tokens {
+            let scopes = highlighter
+                .scopes(token.stack())
+                .map(ToOwned::to_owned)
+                .collect();
+            row.push((line[start..token.end()].to_owned(), scopes));
+            start = token.end();
+        }
+        rows.push(row);
+    }
+    assert!(
+        rows[2].iter().any(|(text, scopes)| text == "= Heading"
+            && scopes.iter().any(|s| s == "meta.block.objc")
+            && scopes.iter().any(|s| s == "markup.heading.host")),
+        "expected root heading inside Objective-C block scopes: {:?}",
+        rows[2]
+    );
+    assert!(
+        rows[3].iter().any(|(text, scopes)| text.contains("quoted")
+            && scopes.iter().any(|s| s == "meta.block.objc")
+            && scopes.iter().any(|s| s == "markup.quote.host")),
+        "expected root begin/end quote inside Objective-C block scopes: {:?}",
+        rows[3]
+    );
+    assert!(
+        rows[4].iter().any(|(text, scopes)| text == "}"
+            && scopes
+                .iter()
+                .any(|s| s == "punctuation.section.block.end.bracket.curly.objc")),
+        "expected Objective-C block to close cleanly after root rules: {:?}",
+        rows[4]
+    );
+    assert!(
+        rows[5].iter().any(|(text, scopes)| text == "#x"
+            && scopes.iter().any(|s| s == "meta.preprocessor.macro.objc")
+            && scopes.iter().any(|s| s == "variable.other.hash.host")),
+        "expected root match inside Objective-C macro: {:?}",
+        rows[5]
+    );
+    assert!(
+        rows[6].iter().any(|(text, scopes)| text == "define"
+            && scopes
+                .iter()
+                .any(|s| s == "keyword.control.directive.define.objc")),
+        "expected Objective-C macro to close at line end after root match: {:?}",
+        rows[6]
+    );
+}
+
+/// Compares a directory of `TextMate`-embedded Objective-C corpora (each
+/// grammar loaded with `Language::ObjectiveC` handed off) against Shiki.
+#[cfg(feature = "lang-objective-c")]
+#[test]
+#[ignore = "needs NISHIKI_OBJC_BASE directory with grammars/, samples/, languages.json"]
+fn textmate_embedders_of_objective_c_match_shiki() {
+    let Some(dir) = env::var_os("NISHIKI_OBJC_BASE") else {
+        return;
+    };
+    let dir = PathBuf::from(dir);
+    let entries: Value =
+        serde_json::from_str(&fs::read_to_string(dir.join("languages.json")).unwrap()).unwrap();
+    let mut diffs = Vec::new();
+    let mut total_docs = 0_usize;
+    let mut total_bytes = 0_usize;
+    for entry in entries.as_array().unwrap() {
+        let names: Vec<String> = entry["grammars"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|name| name.as_str().unwrap().to_owned())
+            .collect();
+        let scope = entry["scope"].as_str().unwrap();
+        let sample = entry["sample"].as_str().unwrap();
+        let mut grammars = Grammars::new();
+        for name in &names {
+            if name == "objective-c" {
+                continue;
+            }
+            let path = dir.join("grammars").join(format!("{name}.json"));
+            grammars.insert(Grammar::from_json(&fs::read_to_string(path).unwrap()).unwrap());
+        }
+        grammars.hand_off(Language::ObjectiveC);
+        let root = grammars.get(scope).unwrap();
+        let highlighter =
+            Highlighter::for_grammar_with_limits(root, &grammars, Limits::unlimited()).unwrap();
+        let lines = parse(&dir.join("samples").join(format!("{sample}.txt")));
+        let comparison = compare(highlighter, &lines, &[]);
+        total_docs += 1;
+        total_bytes += comparison.missed;
+        if comparison.first.is_some() {
+            diffs.push(format!(
+                "{sample}: {} of {} bytes differ{}",
+                comparison.missed, comparison.checked, comparison.message
+            ));
+        }
+    }
+    eprintln!(
+        "{total_docs} documents, {} differ, {total_bytes} bytes differ",
+        diffs.len()
+    );
+    assert!(
+        diffs.is_empty(),
+        "{}",
+        diffs
+            .iter()
+            .take(20)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("\n")
     );
 }
