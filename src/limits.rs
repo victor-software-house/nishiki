@@ -2,13 +2,19 @@
 //! reference each item inside this crate.
 
 pub(crate) use nishiki_core::__internal::limits::Finished;
-#[cfg(feature = "_language")]
+#[cfg(any(
+    feature = "_language",
+    all(test, feature = "_textmate", feature = "json")
+))]
 pub(crate) use nishiki_core::__internal::limits::Steps;
-#[cfg(feature = "_language")]
+#[cfg(any(
+    feature = "_language",
+    all(test, feature = "_textmate", feature = "json")
+))]
 pub(crate) use nishiki_core::Limit;
 #[cfg(any(
     feature = "_rule-engine",
-    feature = "_textmate",
+    all(test, feature = "_textmate", feature = "json"),
     feature = "lang-dockerfile",
     feature = "lang-html",
     feature = "lang-ini",
@@ -23,5 +29,5 @@ pub(crate) use nishiki_core::Limit;
 ))]
 pub(crate) use nishiki_core::Limits;
 pub(crate) use nishiki_core::LineReport;
-#[cfg(all(test, feature = "_textmate"))]
+#[cfg(all(test, feature = "_textmate", feature = "json"))]
 pub(crate) use nishiki_core::Work;

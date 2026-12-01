@@ -438,7 +438,7 @@ mod graphql;
 mod hack;
 #[cfg(feature = "lang-haml")]
 mod haml;
-#[cfg(feature = "_textmate")]
+#[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
 mod hand_off;
 #[cfg(feature = "lang-haskell")]
 mod haskell;
