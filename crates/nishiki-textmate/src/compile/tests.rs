@@ -483,6 +483,7 @@ mod hand_offs {
 
     #[test]
     fn all_empty_scope_tables_keep_the_empty_slice() {
+        const EMPTY: &[&[&str]] = &[];
         let root = grammar(indoc! {r#"
             {
               "scopeName": "source.mix",
@@ -492,7 +493,6 @@ mod hand_offs {
               ]
             }
         "#});
-        const EMPTY: &[&[&str]] = &[];
         let tables = link(&root, &[], Some(&[CSS, HTML]), &[]).unwrap();
         assert_eq!(tables.scope_tables, EMPTY);
     }
