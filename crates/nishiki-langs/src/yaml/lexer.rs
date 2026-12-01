@@ -139,7 +139,7 @@ impl<'a> Lexer<'a> {
         text_start: TextStart,
         state: u32,
     ) -> Self {
-        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
+        let steps = Steps::new(cx.limits, s.len());
         let lead_spaces = s.iter().take_while(|&&b| b == b' ').count();
         let lead_blanks = s.iter().take_while(|&&b| is_blank(b)).count();
         Lexer {

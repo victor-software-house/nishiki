@@ -122,7 +122,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
     /// At the default sixteen codegen units they were called out of line.
     #[inline]
     pub(crate) fn new(cx: &'a mut Context<'_>, s: &'a [u8], state: u32, mode: H) -> Self {
-        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
+        let steps = Steps::new(cx.limits, s.len());
         let mut lexer = Lexer {
             s,
             em: Emitter::new(cx, state, 0),

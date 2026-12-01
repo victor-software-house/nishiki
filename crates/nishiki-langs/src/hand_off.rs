@@ -48,7 +48,6 @@ pub(crate) fn lex_handed(language: Language, call: HandOffCall<'_>) -> (Finished
         out,
         report,
         first_token,
-        work_remaining: u64::MAX,
     };
     let result = lex_handed_in(
         language, &mut cx, host_scope, line, state, before, after, no_halts,

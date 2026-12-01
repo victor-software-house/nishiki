@@ -202,7 +202,6 @@ impl<'a> Lexer<'a> {
             limits,
             out,
             report,
-            work_remaining,
         }: Parts<'a>,
         scratch: &'a mut scratch::Scratch,
         line: &'a str,
@@ -255,7 +254,7 @@ impl<'a> Lexer<'a> {
             limit: line.len() + 1,
             last: 0,
             facts: LineFacts {
-                steps: Steps::from_remaining(limits, work_remaining, line.len()),
+                steps: Steps::new(limits, line.len()),
                 before_start,
                 max_type_depth: limits.max_type_depth,
                 hit_type_depth: Cell::new(false),

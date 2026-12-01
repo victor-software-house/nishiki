@@ -128,37 +128,6 @@ impl Steps {
         }
     }
 
-    /// Nothing spent yet on a text of `len` bytes, using a precomputed or lent
-    /// `work_remaining` allowance (`u64::MAX` means compute from `limits`).
-    #[inline]
-    pub fn from_remaining(limits: &Limits, work_remaining: u64, len: usize) -> Self {
-        let limit = if work_remaining != u64::MAX {
-            work_remaining
-        } else if let Some(work) = limits.work {
-            work.steps(len)
-        } else {
-            u64::MAX
-        };
-        Steps {
-            spent: Cell::new(0),
-            limit,
-        }
-    }
-
-    /// The work steps this line still has left (`u64::MAX` when `limits` sets
-    /// no work limit).
-    #[inline]
-    #[must_use]
-    pub fn remaining(&self, limits: &Limits) -> u64 {
-        if limits.work.is_some() {
-            self.limit
-                .saturating_sub(self.spent.get())
-                .min(u64::MAX - 1)
-        } else {
-            u64::MAX
-        }
-    }
-
     /// Counts `steps` more.
     #[inline]
     pub fn spend(&self, steps: usize) {
@@ -180,6 +149,34 @@ impl Steps {
     #[must_use]
     pub fn exhausted(&self) -> bool {
         self.spent.get() > self.limit
+    }
+
+    /// The [`Work`] allowance an embedded lexer runs under: whatever steps
+    /// this line still has left, or `None` when `work` is `None`.
+    #[inline]
+    #[must_use]
+    pub fn lent_work(&self, work: Option<Work>) -> Option<Work> {
+        work.map(|_| {
+            let left = self.limit.saturating_sub(self.spent.get());
+            Work {
+                per_byte: 0,
+                base: u32::try_from(left).unwrap_or(u32::MAX),
+            }
+        })
+    }
+
+    /// A fresh counter capped to the steps this line still has left under
+    /// `limits`, without copying [`Limits`].
+    #[inline]
+    pub fn fork(&self, limits: &Limits) -> Self {
+        Steps {
+            spent: Cell::new(0),
+            limit: if limits.work.is_some() {
+                self.limit.saturating_sub(self.spent.get())
+            } else {
+                u64::MAX
+            },
+        }
     }
 
     /// The limits a lexer this one embeds runs under: `limits` with the

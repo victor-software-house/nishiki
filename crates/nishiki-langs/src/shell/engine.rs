@@ -341,7 +341,6 @@ impl<'a> Lexer<'a> {
             limits,
             out,
             report,
-            work_remaining,
         }: Parts<'a>,
         text: super::Text<'a>,
         state: u32,
@@ -349,7 +348,7 @@ impl<'a> Lexer<'a> {
     ) -> Self {
         let (s, start) = (text.bytes, text.start);
         let anchor = text.anchored.then_some(start);
-        let steps = Steps::from_remaining(limits, work_remaining, s.len());
+        let steps = Steps::new(limits, s.len());
         let mut frames = mem::take(&mut scratch.frames);
         let resume = scratch.resume == Some(state);
         if !resume {

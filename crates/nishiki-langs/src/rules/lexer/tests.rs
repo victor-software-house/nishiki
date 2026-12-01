@@ -172,7 +172,6 @@ fn a_nested_hook_keeps_the_groups_of_the_matches_around_it() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: u64::MAX,
     };
     let _ = Lexer::new(parts, text, ROOT, &mut scratch).run();
     let innermost: Vec<(usize, &str)> = tokens
@@ -214,7 +213,6 @@ fn a_group_past_the_end_of_the_line_has_no_text() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: u64::MAX,
     };
     let mut lexer = Lexer::new(parts, text, ROOT, &mut scratch);
     lexer.captures[1] = Some((1, 3));
@@ -248,7 +246,6 @@ fn a_mixed_pass_goes_over_every_blank_but_a_plain_one_over_one_character() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: u64::MAX,
     };
     let line = "\u{a0}\u{a0} \t\u{3000}\u{b}x";
     let text = Text {
@@ -277,7 +274,6 @@ fn an_empty_literal_matches_anywhere_in_the_line() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: u64::MAX,
     };
     let lexer = ab_lexer(parts, &mut scratch);
     assert_eq!(lexer.lit(0, b""), Some(0));
@@ -299,7 +295,6 @@ fn starts_refuses_an_empty_needle() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: u64::MAX,
     };
     let lexer = ab_lexer(parts, &mut scratch);
     let _ = lexer.starts(0, b"");

@@ -91,15 +91,15 @@ impl Lexer<'_> {
         if pos >= self.lim && !runs_when_empty {
             return None;
         }
+        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            self.limits,
+            &lent,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token)
-        .with_work_remaining(self.steps.remaining(self.limits));
+        .with_first_token(self.first_token);
         let line = Line::new(self.text, pos);
         let (next, stopped) = vue_lex(&mut cx, lexed, line, inner, end);
         let next = self.steps.take_back(next);
@@ -146,15 +146,15 @@ impl Lexer<'_> {
         self.tok(base, from);
         let stack = self.path(base, &[S::TsEmbedded]);
         let state = typescript::start_expression(self.arena, stack);
+        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            self.limits,
+            &lent,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token)
-        .with_work_remaining(self.steps.remaining(self.limits));
+        .with_first_token(self.first_token);
         let line = Line::new(self.text.get(..to).unwrap_or(self.text), from);
         let (next, _) = typescript::lex_until(
             &mut cx,

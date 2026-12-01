@@ -42,14 +42,13 @@ impl<'a> Lexer<'a> {
     pub(crate) fn new(
         arena: &'a mut Arena,
         limits: &'a Limits,
-        work_remaining: u64,
         s: &'a [u8],
         out: &'a mut Vec<Token>,
         state: u32,
         report: &'a mut LineReport,
     ) -> Self {
         let frame = arena.frame(state);
-        let steps = Steps::from_remaining(limits, work_remaining, s.len());
+        let steps = Steps::new(limits, s.len());
         Lexer {
             s,
             out,

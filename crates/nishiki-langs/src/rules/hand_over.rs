@@ -32,7 +32,7 @@ pub(super) fn settle_deferred<G: Embeds>(
     if !G::DEFERS_NESTED || !has_deferred(scratch(cx.scratch)) {
         return finished;
     }
-    let steps = Steps::from_remaining(cx.limits, cx.work_remaining, line.text.len());
+    let steps = Steps::new(cx.limits, line.text.len());
     let state = steps.take_back(finished);
     lex_deferred(cx, line, scratch, &steps);
     steps.finish(state)
@@ -61,16 +61,17 @@ fn lex_deferred<G: Embeds>(
         return;
     };
     let Deferrals { groups, tokens } = &mut *deferrals;
+    let mut lent = *cx.limits;
     for group in groups.iter().rev() {
         tokens.clear();
+        lent.work = steps.lent_work(cx.limits.work);
         let mut part_cx = Context::new(
             &mut *cx.scratch,
             &mut *cx.arena,
-            cx.limits,
+            &lent,
             &mut *tokens,
             &mut *cx.report,
-        )
-        .with_work_remaining(steps.remaining(cx.limits));
+        );
         let part = Line::new(line.text.get(..group.to).unwrap_or(line.text), group.from);
         let finished = if let Some(embedded) = group.embedded {
             let embedding = Embedding {
@@ -184,9 +185,10 @@ pub(super) fn hand_over<G: Embeds>(
         outer.is_none() || G::HALTS,
         "a grammar embedded with halts sets Embeds::HALTS"
     );
-    let steps = Steps::from_remaining(cx.limits, cx.work_remaining, line.text.len());
+    let steps = Steps::new(cx.limits, line.text.len());
     let mut next = steps.take_back(first);
     let mut starts: Option<(u16, Vec<usize>)> = None;
+    let mut lent = *cx.limits;
     let (state, halted) = loop {
         if embedding.at > line.text.len() {
             break (next, None);
@@ -225,15 +227,15 @@ pub(super) fn hand_over<G: Embeds>(
             })
         };
         let ends = ends_at_line_end::<G>(cx.arena, line, &end, &embedding);
+        lent.work = steps.lent_work(cx.limits.work);
         let mut part_cx = Context::new(
             &mut *cx.scratch,
             &mut *cx.arena,
-            cx.limits,
+            &lent,
             &mut *cx.out,
             &mut *cx.report,
         )
-        .with_first_token(cx.first_token)
-        .with_work_remaining(steps.remaining(cx.limits));
+        .with_first_token(cx.first_token);
         let halted = if ends {
             let at = embedding.at;
             Some((
@@ -275,9 +277,14 @@ pub(super) fn hand_over<G: Embeds>(
             limits: cx.limits,
             out: &mut *cx.out,
             report: &mut *cx.report,
-            work_remaining: steps.remaining(cx.limits),
         };
-        let lexer = Lexer::new(parts, text, state, scratch(&mut *cx.scratch));
+        let lexer = Lexer::with_steps(
+            parts,
+            text,
+            state,
+            scratch(&mut *cx.scratch),
+            steps.fork(cx.limits),
+        );
         let (finished, found) = match outer {
             Some(halts) if G::HALTS => resume_halting(lexer, halts),
             Some(_) | None => {
@@ -468,10 +475,15 @@ fn own_starts<G: Embeds>(
         limits: cx.limits,
         out: &mut *cx.out,
         report: &mut *cx.report,
-        work_remaining: steps.remaining(cx.limits),
     };
-    let found =
-        Lexer::new(parts, text, state, scratch(&mut *cx.scratch)).pattern_starts(&mut starts);
+    let found = Lexer::with_steps(
+        parts,
+        text,
+        state,
+        scratch(&mut *cx.scratch),
+        steps.fork(cx.limits),
+    )
+    .pattern_starts(&mut starts);
     steps.take_back(found);
     starts
 }

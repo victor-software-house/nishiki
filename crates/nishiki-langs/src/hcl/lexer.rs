@@ -59,7 +59,7 @@ impl<'a> Lexer<'a> {
     /// The lexer of one line, from `state`.
     #[inline]
     pub(crate) fn new(cx: &'a mut Context<'_>, s: &'a [u8], state: u32) -> Self {
-        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
+        let steps = Steps::new(cx.limits, s.len());
         Lexer {
             s,
             em: Emitter::new(cx, state, 0),

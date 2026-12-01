@@ -78,7 +78,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     if bytes.len() <= start {
         return Finished::unspent(state);
     }
-    let steps = Steps::from_remaining(cx.limits, cx.work_remaining, bytes.len() - start);
+    let steps = Steps::new(cx.limits, bytes.len() - start);
     let frame = cx.arena.frame(state);
     let mut lexer = Lexer {
         arena: cx.arena,

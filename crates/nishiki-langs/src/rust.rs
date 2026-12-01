@@ -48,13 +48,12 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 pub(crate) fn line(
     arena: &mut Arena,
     limits: &Limits,
-    work_remaining: u64,
     line: &[u8],
     state: u32,
     out: &mut Vec<Token>,
     report: &mut LineReport,
 ) -> Finished {
-    let mut lexer = lexer::Lexer::new(arena, limits, work_remaining, line, out, state, report);
+    let mut lexer = lexer::Lexer::new(arena, limits, line, out, state, report);
     lexer.run();
     lexer.finish_line()
 }
@@ -73,7 +72,6 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
         self::line(
             cx.arena,
             cx.limits,
-            cx.work_remaining,
             rest.as_bytes(),
             state,
             cx.out,
@@ -99,7 +97,6 @@ pub(crate) fn lex_until(
         let mut lexer = lexer::Lexer::new(
             cx.arena,
             cx.limits,
-            cx.work_remaining,
             rest.as_bytes(),
             cx.out,
             state,

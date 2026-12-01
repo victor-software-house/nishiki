@@ -177,19 +177,33 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     )]
     #[inline(always)]
     pub(crate) fn new(
+        parts: Parts<'a>,
+        text: Text<'a>,
+        state: u32,
+        scratch: &'a mut Scratch<G>,
+    ) -> Self {
+        let steps = Steps::new(parts.limits, text.bytes.len());
+        Self::with_steps(parts, text, state, scratch, steps)
+    }
+
+    #[expect(
+        clippy::inline_always,
+        reason = "shared constructor with `Lexer::new` for resumed host lines"
+    )]
+    #[inline(always)]
+    pub(crate) fn with_steps(
         Parts {
             arena,
             limits,
             out,
             report,
-            work_remaining,
         }: Parts<'a>,
         text: Text<'a>,
         state: u32,
         scratch: &'a mut Scratch<G>,
+        steps: Steps,
     ) -> Self {
         let (s, start) = (text.bytes, text.start);
-        let steps = Steps::from_remaining(limits, work_remaining, s.len());
         let mut frames = mem::take(&mut scratch.frames);
         let resumed = scratch.resume == Some(state);
         if resumed {

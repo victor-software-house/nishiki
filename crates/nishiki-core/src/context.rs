@@ -79,9 +79,6 @@ pub struct Context<'a, B> {
     /// A host that embeds another language sets this so a cut-back never
     /// touches earlier lines' tokens.
     pub first_token: usize,
-    /// Remaining work steps precomputed for this line or lent by an embedding
-    /// host (`u64::MAX` means compute from `limits`).
-    pub work_remaining: u64,
 }
 
 impl<'a, B> Context<'a, B> {
@@ -102,7 +99,6 @@ impl<'a, B> Context<'a, B> {
             out,
             report,
             first_token,
-            work_remaining: u64::MAX,
         }
     }
 
@@ -111,14 +107,6 @@ impl<'a, B> Context<'a, B> {
     #[must_use]
     pub const fn with_first_token(mut self, first_token: usize) -> Self {
         self.first_token = first_token;
-        self
-    }
-
-    /// Sets the remaining work steps for this line.
-    #[inline]
-    #[must_use]
-    pub const fn with_work_remaining(mut self, work_remaining: u64) -> Self {
-        self.work_remaining = work_remaining;
         self
     }
 
@@ -131,7 +119,6 @@ impl<'a, B> Context<'a, B> {
             limits: self.limits,
             out: &mut *self.out,
             report: &mut *self.report,
-            work_remaining: self.work_remaining,
         };
         (parts, &mut *self.scratch)
     }
@@ -182,9 +169,6 @@ pub struct Parts<'a> {
     pub out: &'a mut Vec<Token>,
     /// Limits reached on this line.
     pub report: &'a mut LineReport,
-    /// Remaining work steps precomputed for this line or lent by an embedding
-    /// host (`u64::MAX` means compute from `limits`).
-    pub work_remaining: u64,
 }
 
 /// Where a line that another language embeds stopped, and why.

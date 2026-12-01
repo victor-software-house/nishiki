@@ -29,15 +29,15 @@ impl Lexer<'_> {
         let span = self.span();
         let text = &self.line[..self.limit.min(self.line.len())];
         let state = html_lexer::start_embedded(self.arena, ROOT);
+        let lent = self.facts.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            self.limits,
+            &lent,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token)
-        .with_work_remaining(self.facts.steps.remaining(self.limits));
+        .with_first_token(self.first_token);
         let line = Line::new(text, start).with_anchor(true);
         let (opens, spent) = html_lexer::derivative_opens_at(&mut cx, line, state, span);
         self.facts.steps.add(spent);
@@ -83,15 +83,15 @@ impl Lexer<'_> {
         let [_, (text, close), _, _, (name, name_end), _] = groups;
         if text < close {
             let state = html_lexer::start_embedded(self.arena, base);
+            let lent = self.facts.steps.lend(self.limits);
             let mut cx = Context::new(
                 &mut *self.scratch,
                 &mut *self.arena,
-                self.limits,
+                &lent,
                 &mut *self.out,
                 &mut *self.report,
             )
-            .with_first_token(self.first_token)
-            .with_work_remaining(self.facts.steps.remaining(self.limits));
+            .with_first_token(self.first_token);
             let line = Line::new(&self.line[..close], text);
             let (finished, _) =
                 html_lexer::lex_derivative_until(&mut cx, line, state, Span::Capture, None);
