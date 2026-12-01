@@ -42,11 +42,10 @@ cargo check --locked --tests --no-default-features --features json,lang-zig
 cargo check --locked --tests --no-default-features --features lang-bat,lang-diff
 cargo check --locked --tests --no-default-features --features lang-bat,lang-diff,textmate
 cargo check --locked --tests --no-default-features --features lang-bat,lang-javascript
-cargo check --locked --tests --no-default-features --features lang-bat,lang-json
 cargo check --locked --tests --no-default-features --features lang-bat,lang-ruby
 cargo check --locked --tests --no-default-features --features lang-bat,lang-rust
+cargo check --locked --tests --no-default-features --features lang-bat,lang-shell
 cargo check --locked --tests --no-default-features --features lang-bat,lang-toml
-cargo check --locked --tests --no-default-features --features lang-bat,lang-yaml
 cargo check --locked --tests --no-default-features --features lang-c,lang-diff
 cargo check --locked --tests --no-default-features --features lang-c,lang-lua
 cargo check --locked --tests --no-default-features --features lang-c,lang-markdown
