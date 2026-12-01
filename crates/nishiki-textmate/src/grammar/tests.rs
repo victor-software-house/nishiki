@@ -7,7 +7,7 @@ use nishiki_core::__internal::arena::Arena;
 use nishiki_core::__internal::context::Stopped;
 use nishiki_core::__internal::hand_off::HandOffCall;
 use nishiki_core::__internal::limits::Finished;
-use nishiki_core::{HandOffTarget, Highlighter, State, SyntaxIdentity};
+use nishiki_core::{HandOffTarget, Highlighter, Stack, State, SyntaxIdentity, Token};
 
 use super::{
     Grammar, Grammars, LINKED_TABLES, LinkKey, Reason, bytes, linked_table, static_grammar,
@@ -260,7 +260,7 @@ fn a_link_waits_only_for_links_of_its_own_key() {
         root: busy,
         set: Vec::new(),
         handed: None,
-        default_handed: &[],
+        default_handed: Vec::new(),
     };
     let slot = Arc::clone(
         LINKED_TABLES
@@ -507,4 +507,86 @@ fn an_unchecked_static_grammar_links_without_a_panic() {
         failed.unwrap_err().0,
         Reason::Link(LinkError::TooDeep)
     ));
+}
+
+/// Two custom hand-off targets with the same identity but different lexers do
+/// not collide in the linked-grammar cache.
+#[test]
+fn distinct_hand_off_callbacks_with_same_identity_do_not_collide() {
+    fn start(_: &mut Arena, base: u32) -> u32 {
+        base
+    }
+
+    fn emit_scope(call: HandOffCall<'_>, name: &str) -> (Finished, Option<Stopped>) {
+        let HandOffCall {
+            line,
+            state,
+            arena,
+            out,
+            ..
+        } = call;
+        let stack = arena
+            .named_scope(name)
+            .and_then(|scope| arena.child(state, scope))
+            .unwrap_or(state);
+        out.push(Token::from_parts(line.text.len(), Stack::from_raw(stack)));
+        (Finished::unspent(state), None)
+    }
+
+    fn lex_alpha(call: HandOffCall<'_>) -> (Finished, Option<Stopped>) {
+        emit_scope(call, "custom.alpha")
+    }
+
+    fn lex_beta(call: HandOffCall<'_>) -> (Finished, Option<Stopped>) {
+        emit_scope(call, "custom.beta")
+    }
+
+    let identity = SyntaxIdentity {
+        id: "custom",
+        grammar_scope: "source.custom",
+        halts: true,
+        pops_host: false,
+        reads_scopes: &[],
+    };
+    let alpha = HandOffTarget {
+        identity,
+        scope_tables: &[],
+        start_embedded: start,
+        lex_handed: lex_alpha,
+    };
+    let beta = HandOffTarget {
+        identity,
+        scope_tables: &[],
+        start_embedded: start,
+        lex_handed: lex_beta,
+    };
+    let root = Grammar::from_json(indoc! {r#"
+        {
+          "scopeName": "source.host",
+          "patterns": [
+            { "begin": "^---$", "while": "^", "patterns": [{ "include": "source.custom" }] }
+          ]
+        }
+    "#})
+    .unwrap();
+    let mut set_alpha = Grammars::new();
+    set_alpha.hand_off(alpha);
+    let mut set_beta = Grammars::new();
+    set_beta.hand_off(beta);
+    let mut hi_alpha = Highlighter::for_grammar(root, &set_alpha).unwrap();
+    let mut hi_beta = Highlighter::for_grammar(root, &set_beta).unwrap();
+    assert_eq!(
+        document_tokens(&mut hi_alpha, &["---", "hello"])[1],
+        [(
+            "hello".to_owned(),
+            vec!["custom.alpha".to_owned(), "source.host".to_owned()]
+        )]
+    );
+    assert_eq!(
+        document_tokens(&mut hi_beta, &["---", "hello"])[1],
+        [(
+            "hello".to_owned(),
+            vec!["custom.beta".to_owned(), "source.host".to_owned()]
+        )]
+    );
 }
