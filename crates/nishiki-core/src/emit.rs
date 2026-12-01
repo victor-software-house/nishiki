@@ -56,6 +56,38 @@ impl<'a> Emitter<'a> {
         self.pos = to;
     }
 
+    /// Emits the bytes up to `to` with `stack`; nothing when `to` is not past
+    /// the last token.
+    #[inline]
+    pub fn push_token(&mut self, to: usize, stack: u32) {
+        if to <= self.pos {
+            return;
+        }
+        self.out.push(Token {
+            end: to,
+            stack: Stack(stack),
+        });
+        self.pos = to;
+    }
+
+    /// Emits the bytes up to `to` with `scope` pushed onto `base`; nothing
+    /// when `to` is not past the last token.
+    #[inline]
+    pub fn tok_from(&mut self, to: usize, base: u32, scope: Scope) {
+        if to <= self.pos {
+            return;
+        }
+        let stack = self.arena.child(base, scope).unwrap_or_else(|| {
+            self.report.record(Limit::Nodes);
+            base
+        });
+        self.out.push(Token {
+            end: to,
+            stack: Stack(stack),
+        });
+        self.pos = to;
+    }
+
     /// Opens the context whose rule is `code`, with `carried`, whose text
     /// carries `scopes` on top of the current stack.
     /// It returns false when the depth or node limit keeps it closed, which

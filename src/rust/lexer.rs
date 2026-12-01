@@ -309,24 +309,146 @@ impl<'a> Lexer<'a> {
         if let Some(end) = self.end_of_context(p, b) {
             return end;
         }
-        if is_ascii_word(b) {
-            self.scan_word(p);
-        }
         let rule = self.top();
+        match b {
+            b'0'..=b'9' | b'A'..=b'Z' | b'_' | b'a'..=b'z' => self.in_word(rule, p, b),
+            b',' | b'{' | b'(' | b';' | b'[' => self.punctuation(p, b).unwrap_or(p + 1),
+            b':' | b'.' | b'=' | b'+' | b'-' | b'*' | b'!' | b'|' | b'^' | b'%' | b'?' | b'@' => {
+                if rule != Rule::AngleSquare
+                    && let Some(end) = self.keywords(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            0xc2..=0xff => {
+                if matches!(rule, Rule::Top | Rule::FunctionDefinition | Rule::Call)
+                    && let Some(end) = self.constants(p, b)
+                {
+                    return end;
+                }
+                p + utf8::char_len(b)
+            }
+            _ => self.in_special(rule, p, b),
+        }
+    }
+
+    /// Dispatches symbols that may open comments, strings, lifetimes,
+    /// attributes, comparisons, or macro metavariables.
+    fn in_special(&mut self, rule: Rule, p: usize, b: u8) -> usize {
+        match b {
+            b')' | b']' | b'}' => {
+                if rule != Rule::AngleSquare
+                    && let Some(end) = self.comparison(p)
+                {
+                    return end;
+                }
+                self.punctuation(p, b).unwrap_or(p + 1)
+            }
+            b'/' => self
+                .block_comment_start(p)
+                .or_else(|| self.line_comment(p))
+                .or_else(|| {
+                    (rule != Rule::AngleSquare)
+                        .then(|| self.keywords(p, b))
+                        .flatten()
+                })
+                .unwrap_or(p + 1),
+            b'"' => {
+                if matches!(
+                    rule,
+                    Rule::Top | Rule::FunctionDefinition | Rule::Call | Rule::Attribute
+                ) && let Some(end) = self.string_start(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            b'\'' => {
+                if !matches!(rule, Rule::Use | Rule::Import)
+                    && let Some(end) = self.lifetime(p, b)
+                {
+                    return end;
+                }
+                if matches!(
+                    rule,
+                    Rule::Top | Rule::FunctionDefinition | Rule::Call | Rule::Attribute
+                ) && let Some(end) = self.string_start(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            b'&' => {
+                if rule != Rule::AngleSquare
+                    && let Some(end) = self.keywords(p, b)
+                {
+                    return end;
+                }
+                if !matches!(rule, Rule::Use | Rule::Import)
+                    && let Some(end) = self.lifetime(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            b'#' => {
+                if matches!(rule, Rule::Top | Rule::Call)
+                    && let Some(end) = self.attribute(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            b'<' | b'>' => {
+                if rule == Rule::Top
+                    && b == b'<'
+                    && let Some(end) = self.top_rules(p, b)
+                {
+                    return end;
+                }
+                if rule != Rule::AngleSquare
+                    && let Some(end) = self.keywords(p, b)
+                {
+                    return end;
+                }
+                self.punctuation(p, b).unwrap_or(p + 1)
+            }
+            b'$' => {
+                if rule == Rule::Top
+                    && let Some(end) = self.top_rules(p, b)
+                {
+                    return end;
+                }
+                if rule != Rule::AngleSquare
+                    && let Some(end) = self.keywords(p, b)
+                {
+                    return end;
+                }
+                p + 1
+            }
+            _ => p + utf8::char_len(b),
+        }
+    }
+
+    /// Dispatches an ASCII word byte `b` at `p` against `rule`'s word groups.
+    fn in_word(&mut self, rule: Rule, p: usize, b: u8) -> usize {
+        self.scan_word(p);
         if rule == Rule::Top
+            && matches!(b, b'm' | b'e' | b'u')
             && let Some(end) = self.top_rules(p, b)
         {
             return end;
         }
-        for &group in super::code::groups(rule) {
+        for &group in super::code::word_groups(rule) {
             if !group.can_start(b) {
                 continue;
             }
-            if let Some(end) = self.group(group, p, b) {
+            if let Some(end) = self.word_group(group, p, b) {
                 return end;
             }
         }
-        p + utf8::char_len(b)
+        p + 1
     }
 
     /// Skips blanks.
@@ -334,7 +456,7 @@ impl<'a> Lexer<'a> {
     fn whitespace(&mut self, p: usize) -> usize {
         if p > 0
             && self.word_before(p)
-            && super::code::groups(self.top()).contains(&super::code::Group::Keywords)
+            && self.top() != Rule::AngleSquare
             && let Some(end) = self.comparison(p)
         {
             return end;

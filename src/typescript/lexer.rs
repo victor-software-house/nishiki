@@ -72,6 +72,8 @@ pub(crate) struct Lexer<'a, const D: u8> {
     arrow_at_end: Option<usize>,
     /// The last search for a `]`: where it started and the `]` it found.
     next_bracket: Cell<(usize, Option<usize>)>,
+    /// Start byte of the line's last UTF-8 character, or 0 for an empty line.
+    last_char_start: usize,
 }
 
 /// The tests of the language that embeds this one, on the line: `end`
@@ -163,6 +165,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
             last_tick,
             last_open,
             next_bracket: Cell::new((usize::MAX, None)),
+            last_char_start: super::chars::last_char_start(src),
             arrow_at_end: {
                 let text = src.trim_end_matches(classes::is_space);
                 text.ends_with("=>").then(|| text.len() - 2)
@@ -366,7 +369,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         } else {
             return step;
         };
-        let last = self.src.char_indices().next_back().map_or(0, |(i, _)| i);
+        let last = self.last_char_start;
         if p < last { next.min(last) } else { step }
     }
 
@@ -404,8 +407,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         };
         let mut target = step + found;
         if matches!(rule, Rule::StringSingle | Rule::StringDouble) {
-            let last = self.src.char_indices().next_back().map_or(0, |(i, _)| i);
-            target = target.min(last);
+            target = target.min(self.last_char_start);
         }
         (target > step).then_some(target)
     }

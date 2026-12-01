@@ -270,6 +270,39 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         end
     }
 
+    /// Emits a string or key that opens at `p`, contains no escapes, and
+    /// closes on the same line without pushing or popping a context frame.
+    /// Falls back to [`Lexer::begin`] for escapes, multi-line strings, or when
+    /// a depth or node limit applies.
+    fn quoted(&mut self, p: usize, rule: Rule, open_leaf: S, close_leaf: S) -> usize {
+        let open = usize::try_from(self.em.frame.depth.saturating_sub(1)).unwrap_or(usize::MAX);
+        if self.em.limits.depth_reached(open) {
+            return self.begin(p, p + 1, rule, open_leaf);
+        }
+        let body = p + 1;
+        let Some(offset) = memchr2(b'"', b'\\', &self.s[body..]) else {
+            return self.begin(p, body, rule, open_leaf);
+        };
+        let q = body + offset;
+        if self.s[q] != b'"' {
+            return self.begin(p, body, rule, open_leaf);
+        }
+        let mut inner = Some(self.em.frame.stack);
+        for &scope in rule.scopes() {
+            inner = inner.and_then(|stack| self.em.arena.child(stack, scope.scope(self.dialect)));
+        }
+        let Some(inner) = inner else {
+            return self.begin(p, body, rule, open_leaf);
+        };
+        self.gap(p);
+        self.em.tok_from(body, inner, open_leaf.scope(self.dialect));
+        self.em.push_token(q, inner);
+        self.em
+            .tok_from(q + 1, inner, close_leaf.scope(self.dialect));
+        self.steps.spend(offset + 1);
+        q + 1
+    }
+
     // Code.
 
     /// Takes the next match at or after `p` in an array, object, value or
@@ -339,7 +372,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     fn in_object(&mut self, p: usize, b: u8) -> usize {
         match b {
             b'}' => self.finish(p, p + 1, S::PunctDictEnd),
-            b'"' => self.begin(p, p + 1, Rule::Key, S::PunctKeyBegin),
+            b'"' => self.quoted(p, Rule::Key, S::PunctKeyBegin, S::PunctKeyEnd),
             b'/' => self
                 .comment(p)
                 .unwrap_or_else(|| self.invalid(p, S::InvalidDictSep)),
@@ -367,7 +400,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
     /// string, array, object or comment.
     fn value(&mut self, p: usize, b: u8) -> Option<usize> {
         match b {
-            b'"' => Some(self.begin(p, p + 1, Rule::String, S::PunctStrBegin)),
+            b'"' => Some(self.quoted(p, Rule::String, S::PunctStrBegin, S::PunctStrEnd)),
             b'[' => Some(self.begin(p, p + 1, Rule::Array, S::PunctArrayBegin)),
             b'{' => Some(self.begin(p, p + 1, Rule::Object, S::PunctDictBegin)),
             b'/' => self.comment(p),

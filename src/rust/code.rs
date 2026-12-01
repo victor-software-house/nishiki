@@ -7,144 +7,59 @@ use super::state::Rule;
 use crate::classes::is_ascii_word;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Group {
-    BlockComments,
-    Comments,
-    Attributes,
+pub(crate) enum WordGroup {
     Lvariables,
     Constants,
     Gtypes,
     Functions,
     Types,
     Keywords,
-    Lifetimes,
     Macros,
     Namespaces,
-    Punctuation,
     Strings,
     Variables,
 }
 
-use Group::{
-    Attributes, BlockComments, Comments, Constants, Functions, Gtypes, Keywords, Lifetimes,
-    Lvariables, Macros, Namespaces, Punctuation, Strings, Types, Variables,
+use WordGroup::{
+    Constants, Functions, Gtypes, Keywords, Lvariables, Macros, Namespaces, Strings, Types,
+    Variables,
 };
 
-impl Group {
-    /// Whether the rules of the group can match at a byte `b`.
+impl WordGroup {
+    /// Whether the rules of the group can match at an ASCII word byte `b`.
     /// The lexer then asks only the groups that can.
     /// Every rule begins by testing this byte.
     /// A group that answers false would have declined anyway.
+    #[inline]
     pub(crate) fn can_start(self, b: u8) -> bool {
         match self {
-            BlockComments | Comments => b == b'/',
-            Attributes => b == b'#',
-            Lvariables | Gtypes | Functions | Types | Namespaces | Variables => is_ascii_word(b),
-            Constants => is_ascii_word(b) || b >= 0xc2,
-            Macros => b.is_ascii_alphabetic() || b == b'_',
-            Lifetimes => matches!(b, b'\'' | b'&'),
-            Strings => matches!(b, b'"' | b'\'' | b'b' | b'r'),
-            Punctuation => matches!(
-                b,
-                b',' | b'{' | b'}' | b'(' | b')' | b';' | b'[' | b']' | b'<' | b'>'
-            ),
-            Keywords => true,
+            Lvariables => matches!(b, b's' | b'S'),
+            Gtypes => matches!(b, b'S' | b'N' | b'O' | b'E'),
+            Keywords => b.is_ascii_lowercase(),
+            Macros => !b.is_ascii_digit(),
+            Strings => matches!(b, b'b' | b'r'),
+            Constants | Functions | Types | Namespaces | Variables => true,
         }
     }
 }
 
-/// The rules active in a context, in the grammar's priority order.
-pub(crate) fn groups(rule: Rule) -> &'static [Group] {
+/// The word-starting rule groups active in a context, in the grammar's
+/// priority order.
+pub(crate) fn word_groups(rule: Rule) -> &'static [WordGroup] {
     match rule {
         Rule::Top => &[
-            BlockComments,
-            Comments,
-            Attributes,
-            Lvariables,
-            Constants,
-            Gtypes,
-            Functions,
-            Types,
-            Keywords,
-            Lifetimes,
-            Macros,
-            Namespaces,
-            Punctuation,
-            Strings,
+            Lvariables, Constants, Gtypes, Functions, Types, Keywords, Macros, Namespaces, Strings,
             Variables,
         ],
-        Rule::FunctionDefinition => &[
-            BlockComments,
-            Comments,
-            Keywords,
-            Lvariables,
-            Constants,
-            Gtypes,
-            Functions,
-            Lifetimes,
-            Macros,
-            Namespaces,
-            Punctuation,
-            Strings,
-            Types,
+        Rule::FunctionDefinition | Rule::Call => &[
+            Keywords, Lvariables, Constants, Gtypes, Functions, Macros, Namespaces, Strings, Types,
             Variables,
         ],
-        Rule::Call => &[
-            BlockComments,
-            Comments,
-            Attributes,
-            Keywords,
-            Lvariables,
-            Constants,
-            Gtypes,
-            Functions,
-            Lifetimes,
-            Macros,
-            Namespaces,
-            Punctuation,
-            Strings,
-            Types,
-            Variables,
-        ],
-        Rule::Generic => &[
-            BlockComments,
-            Comments,
-            Keywords,
-            Lvariables,
-            Lifetimes,
-            Punctuation,
-            Types,
-            Variables,
-        ],
-        Rule::AngleSquare => &[
-            BlockComments,
-            Comments,
-            Gtypes,
-            Lvariables,
-            Lifetimes,
-            Punctuation,
-            Types,
-        ],
-        Rule::Attribute => &[
-            BlockComments,
-            Comments,
-            Keywords,
-            Lifetimes,
-            Punctuation,
-            Strings,
-            Gtypes,
-            Types,
-        ],
-        Rule::Use => &[
-            BlockComments,
-            Comments,
-            Keywords,
-            Namespaces,
-            Punctuation,
-            Types,
-            Lvariables,
-        ],
-        Rule::Import => &[BlockComments, Comments, Keywords, Punctuation],
+        Rule::Generic => &[Keywords, Lvariables, Types, Variables],
+        Rule::AngleSquare => &[Gtypes, Lvariables, Types],
+        Rule::Attribute => &[Keywords, Strings, Gtypes, Types],
+        Rule::Use => &[Keywords, Namespaces, Types, Lvariables],
+        Rule::Import => &[Keywords],
         Rule::String | Rule::Raw | Rule::Char | Rule::Block | Rule::Doc => &[],
     }
 }
@@ -168,21 +83,16 @@ const SPECIFIERS: [&[u8]; 15] = [
 ];
 
 impl Lexer<'_> {
-    pub(crate) fn group(&mut self, group: Group, p: usize, b: u8) -> Option<usize> {
+    pub(crate) fn word_group(&mut self, group: WordGroup, p: usize, b: u8) -> Option<usize> {
         match group {
-            BlockComments => self.block_comment_start(p),
-            Comments => self.line_comment(p),
-            Attributes => self.attribute(p, b),
             Lvariables => self.language_variable(p),
             Constants => self.constants(p, b),
             Gtypes => self.gtypes(p),
             Functions => self.functions(p, b),
             Types => self.types(p, b),
             Keywords => self.keywords(p, b),
-            Lifetimes => self.lifetime(p, b),
             Macros => self.macro_call(p, b),
             Namespaces => self.namespace(p, b),
-            Punctuation => self.punctuation(p, b),
             Strings => self.string_start(p, b),
             Variables => self.variable(p, b),
         }
@@ -410,7 +320,7 @@ impl Lexer<'_> {
         Some(end)
     }
 
-    fn lifetime(&mut self, p: usize, b: u8) -> Option<usize> {
+    pub(crate) fn lifetime(&mut self, p: usize, b: u8) -> Option<usize> {
         let quote = match b {
             b'\'' => p,
             b'&' => p + 1,
@@ -463,7 +373,7 @@ impl Lexer<'_> {
         Some(end + 2)
     }
 
-    fn punctuation(&mut self, p: usize, b: u8) -> Option<usize> {
+    pub(crate) fn punctuation(&mut self, p: usize, b: u8) -> Option<usize> {
         let scope = match b {
             b',' => S::Comma,
             b'{' | b'}' => S::Curly,
@@ -478,7 +388,7 @@ impl Lexer<'_> {
         Some(p + 1)
     }
 
-    fn attribute(&mut self, p: usize, b: u8) -> Option<usize> {
+    pub(crate) fn attribute(&mut self, p: usize, b: u8) -> Option<usize> {
         if b != b'#' {
             return None;
         }
@@ -498,7 +408,7 @@ impl Lexer<'_> {
 
     // Constants and numbers.
 
-    fn constants(&mut self, p: usize, b: u8) -> Option<usize> {
+    pub(crate) fn constants(&mut self, p: usize, b: u8) -> Option<usize> {
         if b >= 0x80 {
             return self.decimal(p);
         }
