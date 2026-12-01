@@ -5,6 +5,9 @@ min_version = "2026.11.16"
 # Every tool comes from the locks, whether a config file, a task or the command
 # line needs it. A tool with no entry fails instead of being looked up.
 locked = true
+# mise loads monorepo task discovery, git:: task includes, and [deps] providers
+# only in experimental mode.
+experimental = true
 lockfile = true
 # The platforms CI and contributors use, from the platforms answer. Without
 # it, mise install fills every tool up to the platforms any tool already
@@ -310,6 +313,12 @@ run = '''
 bun run oracle/sources.ts fill \
   "${NISHIKI_SOURCES:?set NISHIKI_SOURCES to a checkout of victor-software-house/nishiki-sources}"
 '''
+
+# Run check:registry through nishiki's pinned verctl v0.8.6-rc.17 so Release
+# freeze warns instead of failing on workspace crates awaiting bootstrap.
+[tasks."check:registry"]
+description = "Registry state and the release freeze (network)"
+run = "mise run ver check registry"
 
 # mise-tasks/ contains this repository's task fragments and file tasks.
 # An includes list replaces the default task dirs, so mise-tasks comes first.

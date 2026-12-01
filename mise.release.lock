@@ -49,6 +49,21 @@ checksum = "sha256:c240d7f0ccb90c263a849fcdb09b7ee62630d921348ed6aafda86b9d577bc
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-darwin-aarch64.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/665260236"
 
+[[tools.packslip]]
+version = "1.11.5"
+backend = "packslip:packslip.dev"
+specifiers = ["1.11.5"]
+
+[tools.packslip."platforms.linux-x64"]
+checksum = "sha256:8f69db2646f31a59ccbee65ffd907bd5d0fb7edca772fcdb416d69359ce8630f"
+url = "https://packslip.dev/v1.11.5/packslip-v1.11.5-linux-x64.tar.xz"
+signer = "sigstore-oidc:https://github.com/jdx/packslip/.github/workflows/release.yml"
+
+[tools.packslip."platforms.macos-arm64"]
+checksum = "sha256:ec9f6b799030f5db24429f8e467a9fc3ed246097262ca9390feca93075b91123"
+url = "https://packslip.dev/v1.11.5/packslip-v1.11.5-darwin-arm64.tar.xz"
+signer = "sigstore-oidc:https://github.com/jdx/packslip/.github/workflows/release.yml"
+
 [[tools."packslip:victor-software-house/verctl"]]
 version = "0.8.6-rc.17"
 backend = "packslip:victor-software-house/verctl"

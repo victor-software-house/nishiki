@@ -46,7 +46,7 @@ linux_image: ubuntu-26.04
 max_width: 100
 merge_queue: true
 merge_queue_cancel_lower: true
-mise_experimental: false
+mise_experimental: true
 nightly_fmt: true
 pieces:
 - hooks
