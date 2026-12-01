@@ -7,11 +7,17 @@ use crate::classes;
 use crate::rules::{CachedRuns, Chars};
 
 /// The characters of `[-\]!%*+./:<=>\[_[:alnum:]]`.
+#[inline]
 fn control_char(c: char) -> bool {
-    matches!(
-        c,
-        '-' | ']' | '!' | '%' | '*' | '+' | '.' | '/' | ':' | '<' | '=' | '>' | '[' | '_'
-    ) || classes::is_alnum(c)
+    if c.is_ascii() {
+        c.is_ascii_alphanumeric()
+            || matches!(
+                c,
+                '-' | ']' | '!' | '%' | '*' | '+' | '.' | '/' | ':' | '<' | '=' | '>' | '[' | '_'
+            )
+    } else {
+        classes::is_alnum(c)
+    }
 }
 
 impl Lexer<'_> {

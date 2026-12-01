@@ -373,7 +373,7 @@ The [research note][note] contains the numbers each task starts from.
 - [x] 7.3 On a long line of many words, Go stops an expression where Oniguruma's retry limit stops it.
   → verify: the limit is measured on Shiki's engine and recorded, a test contains the case, and no Go document differs at any seed
   - 2026-12-01: measured Shiki 4.6.0's Oniguruma retry limit at `10,000,000` (`10,000,001` leaves succeed; `10,000,002` abort the scanner and leave the rest of the line plain).
-  - 2026-12-01: added a stack-allocated backward retry counter in `struct_variables_types_fields_at3` (`ONIGURUMA_RETRY_LIMIT`) and abort flag on `Go::Extra`.
+  - 2026-12-01: added a stack-allocated backward retry counter in `struct_variables_types_fields_at3` (`ONIGURUMA_RETRY_LIMIT`) with a zero-length sentinel caught in `Go::scan`.
     Matches Shiki on 22 of 22 boundary cases, `inline_struct_fields_stop_at_oniguruma_retry_limit`, and 2,000 junk-mutated Go docs (0 differ).
 - [x] 7.4 Haskell, Java, Julia, Rust and Scala code in a LaTeX braced argument ends where Shiki ends it.
   → verify: a test contains a `}` inside a string of each, with Shiki's scopes, and no LaTeX document differs at any seed

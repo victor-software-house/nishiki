@@ -188,7 +188,6 @@ impl Lexer<'_> {
             }
         };
         if needs_retry_check && self.exceeds_retry_limit(p, stop, close) {
-            self.x.retry_aborted.set(true);
             return Some(p);
         }
         let close = close?;

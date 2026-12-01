@@ -51,14 +51,22 @@ impl Lexer<'_> {
     ///
     /// Oniguruma's bare `\w` includes the six Latin-1 `No` characters
     /// (`²`, `³`, `¹`, `¼`, `½`, `¾`), while `[\w]` excludes them.
+    #[inline]
     pub(in crate::go) fn class_word_at(&self, p: usize) -> bool {
         if p >= self.lim() {
             return false;
         }
         let b = self.at(p);
         if b < 0x80 {
-            return b.is_ascii_alphanumeric() || b == b'_';
+            return classes::is_ascii_word(b);
         }
+        self.class_word_wide(p)
+    }
+
+    /// Non-ASCII branch of [`Lexer::class_word_at`], kept out of line.
+    #[cold]
+    #[inline(never)]
+    fn class_word_wide(&self, p: usize) -> bool {
         self.char_at(p).is_some_and(|(c, _)| {
             !matches!(c, '²' | '³' | '¹' | '¼' | '½' | '¾') && classes::is_word(c)
         })
@@ -75,7 +83,7 @@ impl Lexer<'_> {
                     break;
                 }
                 i += 1;
-            } else if self.class_word_at(i) {
+            } else if self.class_word_wide(i) {
                 i = self.char_end(i);
             } else {
                 break;
