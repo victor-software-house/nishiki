@@ -3,7 +3,9 @@
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use std::ops::ControlFlow;
 
-use super::{Place, Tables, TablesData, WORD_BYTE, is_word_byte};
+#[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
+use super::TablesData;
+use super::{Place, Tables, WORD_BYTE, is_word_byte};
 use crate::language::{Halt, NO_HALTS};
 use crate::rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind};
 
