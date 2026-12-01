@@ -30,6 +30,7 @@ The rules for working here are in [AGENTS.md](AGENTS.md).
   [`coverage-waivers.ts`](coverage-waivers.ts) lists the waivers and the complete grammars.
 - [`fidelity.ts`](fidelity.ts): writes every grammar Shiki bundles, and Shiki's scopes for its sample and for a few extra inputs, into `target/fidelity/`.
   `mise run check:fidelity` compares the engine with Shiki there, and the Shiki fidelity workflow runs it on every pull request.
+- [`fidelity-fuzz.ts`](fidelity-fuzz.ts): writes `win` and `mdw` mutated corpora for every grammar Shiki bundles, for `every_shiki_grammar_fuzz_matches_shiki` to compare with the `TextMate` engine.
 - [`engine-tables.ts`](engine-tables.ts): writes the engine's tables for Shiki's grammars as JSON, the oracle for the Rust compiler.
   `link_survey` in `src/textmate/compile/tests.rs` checks that the compiler writes the same tables.
   [`hand-lexed.ts`](hand-lexed.ts) lists the hand-lexed languages a table can hand a region to.

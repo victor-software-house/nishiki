@@ -114,10 +114,10 @@ fn outcome(dir: &Path, entry: &Value) -> (Outcome, Vec<(&'static str, String)>) 
             let found = panic::catch_unwind(|| {
                 let lines = parse(&dir.join("samples").join(format!("{sample}.txt")));
                 match highlighter(&dir, &names, &scope) {
-                    Ok(highlighter) => {
+                    Ok(mut highlighter) => {
                         let refusals = refused(highlighter.lexer().table);
                         (
-                            Outcome::Compared(compare(highlighter, &lines, &[])),
+                            Outcome::Compared(compare(&mut highlighter, &lines, &[])),
                             refusals,
                         )
                     }
@@ -311,10 +311,10 @@ fn html_from_json_hands_its_style_to_the_css_lexer() {
     let html = Grammar::from_json(&json).unwrap();
     let mut grammars = Grammars::new();
     grammars.hand_off(Language::Css);
-    let highlighter =
+    let mut highlighter =
         Highlighter::for_grammar_with_limits(html, &grammars, Limits::unlimited()).unwrap();
     let lines = parse(&root.join("tests/oracle/html/h5bp-404.txt"));
-    let comparison = compare(highlighter, &lines, &[]);
+    let comparison = compare(&mut highlighter, &lines, &[]);
     assert!(comparison.checked > 0);
     assert!(
         comparison.first.is_none(),
@@ -466,10 +466,10 @@ fn textmate_embedders_of_objective_c_match_shiki() {
         }
         grammars.hand_off(Language::ObjectiveC);
         let root = grammars.get(scope).unwrap();
-        let highlighter =
+        let mut highlighter =
             Highlighter::for_grammar_with_limits(root, &grammars, Limits::unlimited()).unwrap();
         let lines = parse(&dir.join("samples").join(format!("{sample}.txt")));
-        let comparison = compare(highlighter, &lines, &[]);
+        let comparison = compare(&mut highlighter, &lines, &[]);
         total_docs += 1;
         total_bytes += comparison.missed;
         if comparison.first.is_some() {

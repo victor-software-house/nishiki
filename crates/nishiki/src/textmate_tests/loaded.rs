@@ -32,10 +32,10 @@ fn matches_shiki(names: &[&str], root: &str, language: &str) {
     let mut failures = Vec::new();
     for path in fixtures(language) {
         let lines = parse(&path);
-        let highlighter =
+        let mut highlighter =
             Highlighter::for_grammar_with_limits(root, &grammars, Limits::unlimited()).unwrap();
         let skip = unknown_fences(highlighter.lexer().table, &lines, Embedding::Lexers);
-        let found = compare(highlighter, &lines, &skip);
+        let found = compare(&mut highlighter, &lines, &skip);
         if found.missed > 0 {
             failures.push(format!(
                 "{}: {} of {} bytes differ{}",

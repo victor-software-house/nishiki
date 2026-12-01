@@ -329,7 +329,7 @@ fn run(grammar: &'static Grammar, lines: &[Line], scanners: Scanners) -> (usize,
     let mut highlighter = Highlighter::<Table>::with_lexer(Table(grammar), Limits::unlimited());
     highlighter.scratch_mut().engine.no_scanner = scanners == Scanners::Off;
     let found = compare(
-        highlighter,
+        &mut highlighter,
         lines,
         &unknown_fences(grammar, lines, Embedding::Tables),
     );
@@ -363,7 +363,7 @@ struct Comparison {
 /// with Shiki's stack.
 /// A line that `skip` marks is lexed but not compared.
 fn compare<S: Syntax>(
-    mut highlighter: Highlighter<S>,
+    highlighter: &mut Highlighter<S>,
     lines: &[Line],
     skip: &[bool],
 ) -> Comparison {
@@ -1368,6 +1368,8 @@ fn work_per_line() {
 
 #[cfg(feature = "json")]
 mod fidelity;
+#[cfg(feature = "json")]
+mod fuzz;
 #[cfg(all(feature = "json", feature = "lang-javascript", feature = "lang-css"))]
 mod loaded;
 
