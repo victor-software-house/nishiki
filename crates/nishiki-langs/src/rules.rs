@@ -230,6 +230,35 @@ pub(crate) fn lex_until<G: Grammar>(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
+    if line.text.len() <= line.start {
+        return (Finished::unspent(state), None);
+    }
+    let text = Text {
+        bytes: line.text.as_bytes(),
+        start: line.start,
+        anchored: line.embedded,
+        anchored_at_root: line.anchored_at_root,
+    };
+    let halts = (end, after);
+    let (parts, buffers) = cx.parts();
+    let (finished, halt) = Lexer::new(parts, text, state, scratch(buffers))
+        .halting(&halts)
+        .run_halting();
+    (finished, halt)
+}
+
+/// Like [`lex_until`], for grammars with `$base` slots whose end-of-line rules
+/// may still close after a host root match reaches the end of a non-empty line.
+#[cfg(any(feature = "lang-objective-c", feature = "lang-objective-cpp"))]
+#[inline]
+pub(crate) fn lex_until_base<G: Grammar>(
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    state: u32,
+    scratch: fn(&mut scratch::Scratch) -> &mut Scratch<G>,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
+) -> (Finished, Option<Stopped>) {
     if line.text.is_empty()
         || line.text.len() < line.start
         || (line.text.len() == line.start && end.root().is_none())

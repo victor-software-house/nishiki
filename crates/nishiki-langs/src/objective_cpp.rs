@@ -63,7 +63,7 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<ObjectiveCpp>(cx, line, state, buffers, end, after)
+    rules::lex_until_base::<ObjectiveCpp>(cx, line, state, buffers, end, after)
 }
 
 #[cfg(test)]
