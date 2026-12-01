@@ -36,6 +36,8 @@ struct CssInterner<'a> {
 }
 
 impl<'a> CssInterner<'a> {
+    #[cold]
+    #[inline(never)]
     fn intern(&mut self, text: &'a str) -> Option<NonZeroU16> {
         if let Some(&id) = self.by_text.get(&(0, text)) {
             return u16::try_from(id).ok().and_then(NonZeroU16::new);
@@ -68,6 +70,13 @@ enum RuleColor {
 
 const _: () = assert!(size_of::<Option<RuleColor>>() == 5);
 
+/// Foreground and background colours parsed from one theme rule.
+#[derive(Clone, Copy, Debug, Default)]
+struct RuleColors {
+    foreground: Option<RuleColor>,
+    background: Option<RuleColor>,
+}
+
 /// Whether `text` is a supported non-hex CSS colour value: a CSS functional
 /// notation (`var(--...)`, `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`,
 /// `light-dark(...)`, etc.) or a CSS colour keyword (`transparent`,
@@ -93,6 +102,7 @@ fn is_css_color(text: &str) -> bool {
 /// Malformed `#...` strings, blank strings, and unrecognised bare tokens such
 /// as `"foo"` or `"none"` produce `None` so inherited parent colours stay
 /// intact.
+#[inline(never)]
 fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a>) -> Option<RuleColor> {
     if let Some(color) = Color::from_hex(text) {
         return Some(RuleColor::Hex(color));
@@ -114,18 +124,13 @@ struct Rule {
     /// one the direct parent.
     parents: Vec<String>,
     font_style: Option<FontStyle>,
-    foreground: Option<RuleColor>,
-    background: Option<RuleColor>,
+    colors: RuleColors,
 }
 
 #[cold]
 #[inline(never)]
-fn apply_rule_colors(
-    foreground: Option<RuleColor>,
-    background: Option<RuleColor>,
-    style: &mut Style,
-) {
-    match foreground {
+fn apply_rule_colors(colors: &RuleColors, style: &mut Style) {
+    match colors.foreground {
         Some(RuleColor::Hex(color)) => style.set_foreground_hex(color),
         Some(RuleColor::Css(bytes)) => {
             if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
@@ -134,7 +139,7 @@ fn apply_rule_colors(
         }
         None => {}
     }
-    match background {
+    match colors.background {
         Some(RuleColor::Hex(color)) => style.set_background_hex(color),
         Some(RuleColor::Css(bytes)) => {
             if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
@@ -150,8 +155,8 @@ impl Rule {
     fn overwrite(&mut self, depth: u32, other: &Parsed) {
         self.depth = self.depth.max(depth);
         self.font_style = other.font_style.or(self.font_style);
-        self.foreground = other.foreground.or(self.foreground);
-        self.background = other.background.or(self.background);
+        self.colors.foreground = other.colors.foreground.or(self.colors.foreground);
+        self.colors.background = other.colors.background.or(self.colors.background);
     }
     /// Whether the enclosing scopes, innermost first, satisfy the rule's
     /// parent selectors.
@@ -241,8 +246,7 @@ struct Parsed {
     parents: Option<Vec<String>>,
     index: usize,
     font_style: Option<FontStyle>,
-    foreground: Option<RuleColor>,
-    background: Option<RuleColor>,
+    colors: RuleColors,
 }
 
 /// The selectors a rule's scope names, after VS Code.
@@ -265,14 +269,16 @@ fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a>) -> Vec<Parsed> {
     let mut parsed = Vec::new();
     for (index, rule) in rules.iter().enumerate() {
         let font_style = rule.font_style.as_deref().map(FontStyle::parse);
-        let foreground = rule
-            .foreground
-            .as_deref()
-            .and_then(|text| parse_color(text, css));
-        let background = rule
-            .background
-            .as_deref()
-            .and_then(|text| parse_color(text, css));
+        let colors = RuleColors {
+            foreground: rule
+                .foreground
+                .as_deref()
+                .and_then(|text| parse_color(text, css)),
+            background: rule
+                .background
+                .as_deref()
+                .and_then(|text| parse_color(text, css)),
+        };
         for selector in selectors(&rule.scope) {
             let mut parts: Vec<String> =
                 selector.trim().split(' ').map(ToOwned::to_owned).collect();
@@ -286,8 +292,7 @@ fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a>) -> Vec<Parsed> {
                 parents,
                 index,
                 font_style,
-                foreground,
-                background,
+                colors,
             });
         }
     }
@@ -334,14 +339,13 @@ impl Trie {
         let mut defaults = Style::new(fallback_foreground, fallback_background, FontStyle::NONE);
         while let Some(rule) = rules.next_if(|rule| rule.scope.is_empty()) {
             defaults.font = rule.font_style.unwrap_or(defaults.font);
-            apply_rule_colors(rule.foreground, rule.background, &mut defaults);
+            apply_rule_colors(&rule.colors, &mut defaults);
         }
         let empty = Rule {
             depth: 0,
             parents: Vec::new(),
             font_style: None,
-            foreground: None,
-            background: None,
+            colors: RuleColors::default(),
         };
         let mut build_nodes = vec![BuildNode {
             main: empty,
@@ -415,8 +419,10 @@ impl Trie {
             depth,
             parents: parents.clone(),
             font_style: rule.font_style.or(target.main.font_style),
-            foreground: rule.foreground.or(target.main.foreground),
-            background: rule.background.or(target.main.background),
+            colors: RuleColors {
+                foreground: rule.colors.foreground.or(target.main.colors.foreground),
+                background: rule.colors.background.or(target.main.colors.background),
+            },
         });
     }
 
@@ -492,12 +498,12 @@ impl Trie {
         if let Some(rule) = matched {
             style.font = rule.font_style.unwrap_or(style.font);
             if self.has_css {
-                apply_rule_colors(rule.foreground, rule.background, style);
+                apply_rule_colors(&rule.colors, style);
             } else {
-                if let Some(RuleColor::Hex(color)) = rule.foreground {
+                if let Some(RuleColor::Hex(color)) = rule.colors.foreground {
                     style.foreground = color;
                 }
-                if let Some(RuleColor::Hex(color)) = rule.background {
+                if let Some(RuleColor::Hex(color)) = rule.colors.background {
                     style.background = color;
                 }
             }
