@@ -165,23 +165,7 @@ impl<G: Tabled> Tables<G> {
         } else {
             &[]
         };
-        let mut in_word_skip = [false; 256];
-        let mut any_place_skip = [false; 256];
-        let allow_blank_skip = matches!(G::BLANK_RUNS, BlankRuns::Skip);
-        for byte in 0..256 {
-            let in_word_empty = byte_class[Place::InWord.index() * 256 + byte] == 0;
-            let away_empty = byte_class[Place::Away.index() * 256 + byte] == 0;
-            if WORD_BYTE[byte] && in_word_empty {
-                in_word_skip[byte] = true;
-            }
-            if byte < 128
-                && away_empty
-                && in_word_empty
-                && (allow_blank_skip || !matches!(byte, 32 | 9))
-            {
-                any_place_skip[byte] = true;
-            }
-        }
+        let (in_word_skip, any_place_skip) = build_skip_tables(&byte_class, G::BLANK_RUNS);
         Tables {
             all: all
                 .iter()
@@ -283,6 +267,36 @@ fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
             .take_while(|&left| left != 0)
             .map(move |left| word * 64 + usize::try_from(left.trailing_zeros()).unwrap_or(0))
     })
+}
+
+/// Builds the `in_word_skip` and `any_place_skip` lookup tables from
+/// `byte_class` and the grammar's `blank_runs` policy.
+///
+/// In a [`BlankRuns::Skip`] grammar, spaces and tabs enter `any_place_skip`
+/// only when both bytes have empty `Place::Away` lists.
+/// Otherwise a leading space could be skipped before a tab in the same run,
+/// violating the rule that a blank run is decided at its first blank.
+fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 256], [bool; 256]) {
+    let mut in_word_skip = [false; 256];
+    let mut any_place_skip = [false; 256];
+    let allow_blank_skip = matches!(blank_runs, BlankRuns::Skip)
+        && byte_class[Place::Away.index() * 256 + usize::from(b' ')] == 0
+        && byte_class[Place::Away.index() * 256 + usize::from(b'\t')] == 0;
+    for byte in 0..256 {
+        let in_word_empty = byte_class[Place::InWord.index() * 256 + byte] == 0;
+        let away_empty = byte_class[Place::Away.index() * 256 + byte] == 0;
+        if WORD_BYTE[byte] && in_word_empty {
+            in_word_skip[byte] = true;
+        }
+        if byte < 128
+            && away_empty
+            && in_word_empty
+            && (allow_blank_skip || !matches!(byte, 32 | 9))
+        {
+            any_place_skip[byte] = true;
+        }
+    }
+    (in_word_skip, any_place_skip)
 }
 
 /// Whether `byte` is an ASCII word character.

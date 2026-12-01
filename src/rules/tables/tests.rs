@@ -85,3 +85,22 @@ fn word_byte_table_matches_ascii_word_definition() {
         assert_eq!(is_word_byte(byte), expected, "mismatch at byte {byte}");
     }
 }
+
+#[test]
+fn any_place_skip_holds_back_blanks_when_either_space_or_tab_has_candidates() {
+    let mut byte_class = [0_u16; 768];
+    let (_, both_empty) = build_skip_tables(&byte_class, BlankRuns::Skip);
+    assert!(both_empty[usize::from(b' ')]);
+    assert!(both_empty[usize::from(b'\t')]);
+
+    byte_class[Place::Away.index() * 256 + usize::from(b'\t')] = 1;
+    let (_, tab_has_candidate) = build_skip_tables(&byte_class, BlankRuns::Skip);
+    assert!(!tab_has_candidate[usize::from(b' ')]);
+    assert!(!tab_has_candidate[usize::from(b'\t')]);
+
+    byte_class[Place::Away.index() * 256 + usize::from(b'\t')] = 0;
+    byte_class[Place::Away.index() * 256 + usize::from(b' ')] = 1;
+    let (_, space_has_candidate) = build_skip_tables(&byte_class, BlankRuns::Skip);
+    assert!(!space_has_candidate[usize::from(b' ')]);
+    assert!(!space_has_candidate[usize::from(b'\t')]);
+}
