@@ -326,6 +326,9 @@ impl<'a> Lexer<'a> {
             self.scratch.markdown.stopped = true;
             return;
         }
+        if self.line.is_empty() {
+            return;
+        }
         while self.step(&mut captures) {}
         if self.facts.steps.exhausted() {
             self.report.record(Limit::Work);

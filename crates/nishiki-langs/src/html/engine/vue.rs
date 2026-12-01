@@ -84,7 +84,11 @@ impl Lexer<'_> {
         if inner == 0 {
             inner = vue_start(self.arena, lexed, top.content);
         }
-        if pos >= self.lim {
+        #[cfg(feature = "lang-markdown")]
+        let runs_when_empty = matches!(lexed, Lexed::Markdown);
+        #[cfg(not(feature = "lang-markdown"))]
+        let runs_when_empty = false;
+        if pos >= self.lim && !runs_when_empty {
             return None;
         }
         let lent = self.steps.lend(self.limits);
