@@ -240,6 +240,44 @@ pub enum ColorScheme {
     Dark,
 }
 
+/// Packed 12-bit 1-based handles into [`Theme`](super::Theme)'s non-hex CSS
+/// colour table (`0` means hex / none, `1..=4095` indexes `id - 1`), keeping
+/// [`Style`] at 12 bytes with alignment 1.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) struct CssPair([u8; 3]);
+
+impl CssPair {
+    pub(super) const NONE: Self = Self([0; 3]);
+    pub(super) const MAX_ID: u16 = 0x0fff;
+
+    #[inline]
+    pub(super) const fn foreground(self) -> Option<NonZeroU16> {
+        NonZeroU16::new(u16::from_le_bytes([self.0[0], self.0[1] & 0x0f]))
+    }
+
+    #[inline]
+    pub(super) const fn background(self) -> Option<NonZeroU16> {
+        NonZeroU16::new(u16::from_le_bytes([
+            (self.0[1] >> 4) | (self.0[2] << 4),
+            self.0[2] >> 4,
+        ]))
+    }
+
+    #[inline]
+    pub(super) fn set_foreground(&mut self, id: Option<NonZeroU16>) {
+        let [low, high] = id.map_or(0, NonZeroU16::get).to_le_bytes();
+        self.0[0] = low;
+        self.0[1] = (self.0[1] & 0xf0) | (high & 0x0f);
+    }
+
+    #[inline]
+    pub(super) fn set_background(&mut self, id: Option<NonZeroU16>) {
+        let [low, high] = id.map_or(0, NonZeroU16::get).to_le_bytes();
+        self.0[1] = (self.0[1] & 0x0f) | (low << 4);
+        self.0[2] = (low >> 4) | (high << 4);
+    }
+}
+
 /// The style a theme gives a token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
@@ -251,19 +289,13 @@ pub struct Style {
     pub background: Color,
     /// Italic, bold, underline and strikethrough.
     pub font: FontStyle,
-    /// Interned index (+1) into [`Theme`](super::Theme)'s non-hex CSS colour
-    /// table for foreground, or `None` when the foreground is an sRGB hex
-    /// colour.
+    /// Packed 12-bit 1-based handles into [`Theme`](super::Theme)'s non-hex
+    /// CSS colour table (zero when the channel came from sRGB hex).
     #[cfg_attr(feature = "serde", serde(skip))]
-    foreground_css: Option<NonZeroU16>,
-    /// Interned index (+1) into [`Theme`](super::Theme)'s non-hex CSS colour
-    /// table for background, or `None` when the background is an sRGB hex
-    /// colour.
-    #[cfg_attr(feature = "serde", serde(skip))]
-    background_css: Option<NonZeroU16>,
+    css: CssPair,
 }
 
-const _: () = assert!(size_of::<Style>() <= 16);
+const _: () = assert!(size_of::<Style>() <= 12);
 
 impl Style {
     /// Creates a style from explicit foreground, background, and font flags.
@@ -274,8 +306,7 @@ impl Style {
             foreground,
             background,
             font,
-            foreground_css: None,
-            background_css: None,
+            css: CssPair::NONE,
         }
     }
 
@@ -284,7 +315,7 @@ impl Style {
     #[inline]
     #[must_use]
     pub const fn has_css_foreground(self) -> bool {
-        self.foreground_css.is_some()
+        self.css.foreground().is_some()
     }
 
     /// Whether this style carries a non-hex CSS background colour resolved via
@@ -292,38 +323,38 @@ impl Style {
     #[inline]
     #[must_use]
     pub const fn has_css_background(self) -> bool {
-        self.background_css.is_some()
+        self.css.background().is_some()
     }
 
     #[inline]
     pub(super) const fn foreground_css_id(self) -> Option<NonZeroU16> {
-        self.foreground_css
+        self.css.foreground()
     }
 
     #[inline]
     pub(super) const fn background_css_id(self) -> Option<NonZeroU16> {
-        self.background_css
+        self.css.background()
     }
 
     #[inline]
     pub(super) fn set_foreground_hex(&mut self, color: Color) {
         self.foreground = color;
-        self.foreground_css = None;
+        self.css.set_foreground(None);
     }
 
     #[inline]
     pub(super) fn set_background_hex(&mut self, color: Color) {
         self.background = color;
-        self.background_css = None;
+        self.css.set_background(None);
     }
 
     #[inline]
     pub(super) fn set_foreground_css(&mut self, id: NonZeroU16) {
-        self.foreground_css = Some(id);
+        self.css.set_foreground(Some(id));
     }
 
     #[inline]
     pub(super) fn set_background_css(&mut self, id: NonZeroU16) {
-        self.background_css = Some(id);
+        self.css.set_background(Some(id));
     }
 }

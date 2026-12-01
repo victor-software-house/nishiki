@@ -14,6 +14,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::num::NonZeroU16;
 
+use super::style::CssPair;
 use super::{Color, FontStyle, RuleScope, Style, ThemeRule};
 use crate::bytes;
 
@@ -37,6 +38,9 @@ impl CssInterner {
             return Some(id);
         }
         let next = u16::try_from(self.list.len().checked_add(1)?).ok()?;
+        if next > CssPair::MAX_ID {
+            return None;
+        }
         let id = NonZeroU16::new(next)?;
         let owned: Box<str> = text.into();
         self.list.push(owned.clone());
