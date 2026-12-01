@@ -325,10 +325,15 @@ fn every_shiki_grammar_fuzz_matches_shiki() {
         }
     }
     let count = entries.len();
-    let summary = format!(concat!(
-        "{equal_langs} of {count} languages equal across {total_docs} documents ",
+    let mut summary = String::new();
+    let _ = write!(
+        summary,
+        "{equal_langs} of {count} languages equal across {total_docs} documents "
+    );
+    let _ = write!(
+        summary,
         "({total_diff_docs} documents, {total_diff_bytes} bytes differ)."
-    ));
+    );
     write_reports(&dir, &summary, &rows, &tsv);
     eprintln!("{details}{summary}");
     assert_eq!(
