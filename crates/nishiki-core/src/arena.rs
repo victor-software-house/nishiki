@@ -103,6 +103,7 @@ pub struct Arena {
 impl Arena {
     /// Creates an arena bounded by `limit` and resolving static scopes through
     /// `scope_tables`.
+    #[inline]
     #[must_use]
     pub fn new(limit: Option<usize>, scope_tables: &'static [&'static [&'static str]]) -> Self {
         let root = Frame {
@@ -162,6 +163,7 @@ impl Arena {
     }
 
     /// The stack `base` with `scopes` on top, in order.
+    #[inline]
     pub fn path(
         &mut self,
         base: u32,
@@ -192,6 +194,7 @@ impl Arena {
 
     /// The text of string `id`.
     /// It is empty for a number this arena never made.
+    #[inline]
     #[must_use]
     pub fn string(&self, id: u32) -> &str {
         usize::try_from(id)
@@ -209,6 +212,7 @@ impl Arena {
 
     /// The stack `stack` without its top scope.
     /// It is the empty stack for an id this arena never made.
+    #[inline]
     #[must_use]
     pub fn parent(&self, stack: u32) -> u32 {
         usize::try_from(stack)
@@ -219,6 +223,7 @@ impl Arena {
 
     /// The outermost scope of `stack`, which names the document's grammar.
     /// It is `None` for the empty stack and for an id this arena never made.
+    #[inline]
     #[must_use]
     pub fn outermost(&self, stack: u32) -> Option<Scope> {
         if stack == ROOT {
@@ -242,6 +247,7 @@ impl Arena {
     }
 
     /// How many stacks this arena made, the empty one included.
+    #[inline]
     #[must_use]
     pub fn stack_count(&self) -> usize {
         self.scopes.len()
@@ -249,6 +255,7 @@ impl Arena {
 
     /// The scopes of `stack`, innermost first.
     /// They are empty for an id this arena never made.
+    #[inline]
     #[must_use]
     pub fn scopes(&self, stack: u32) -> Scopes<'_> {
         let valid = usize::try_from(stack).is_ok_and(|index| index < self.scopes.len());
@@ -343,6 +350,7 @@ impl<'a> Iterator for Scopes<'a> {
     type Item = &'a str;
 
     /// Reads the name in place, not through `Arena::scope_name`.
+    #[inline]
     fn next(&mut self) -> Option<&'a str> {
         if self.node == ROOT {
             return None;

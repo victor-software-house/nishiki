@@ -153,6 +153,7 @@ impl Styles {
         self.previous.by_stack.clear();
     }
 
+    #[inline]
     fn cached(&self, stack: u32) -> Option<Style> {
         usize::try_from(stack)
             .ok()
@@ -170,12 +171,14 @@ struct ThemeStyles {
 
 impl<S: DirectSyntax> Highlighter<S> {
     /// A highlighter for `syntax` with [`Limits::default`].
+    #[inline]
     #[must_use]
     pub fn new(syntax: S) -> Self {
         Self::new_with_limits(syntax, Limits::default())
     }
 
     /// A highlighter for `syntax` with `limits`.
+    #[inline]
     #[must_use]
     pub fn new_with_limits(syntax: S, limits: Limits) -> Self {
         Self::with_lexer(syntax.into_lexer(), limits)
@@ -226,6 +229,7 @@ impl<S: LinkableSyntax> Highlighter<S> {
 impl<S: Syntax> Highlighter<S> {
     /// A highlighter that lexes with `lexer` under `limits`.
     #[doc(hidden)]
+    #[inline]
     #[must_use]
     pub fn with_lexer(lexer: S::Lexer, limits: Limits) -> Self {
         let mut arena = Arena::new(limits.nodes, S::scope_tables(lexer));
@@ -272,12 +276,14 @@ impl<S: Syntax> Highlighter<S> {
     /// An empty line appends none.
     /// It leaves in `state` the state for the next line.
     /// It reports the limits the line reached.
+    #[inline]
     pub fn line(&mut self, line: &str, state: &mut State, out: &mut Vec<Token>) -> LineReport {
         S::line(self, line, state, out)
     }
 
     /// The scope names of `stack`, innermost first, such as
     /// `"string.quoted.double.rust"` then `"source.rust"`.
+    #[inline]
     #[must_use]
     pub fn scopes(&self, stack: Stack) -> Scopes<'_> {
         self.store.scopes(stack)
@@ -286,6 +292,7 @@ impl<S: Syntax> Highlighter<S> {
     /// The style `theme` gives `stack`.
     ///
     /// The highlighter caches styles for the last two themes used.
+    #[inline]
     #[must_use]
     pub fn style(&mut self, theme: &Theme, stack: Stack) -> Style {
         self.store.style(theme, stack)
@@ -363,10 +370,12 @@ pub fn lex_line<S: Syntax>(
 }
 
 impl Store {
+    #[inline]
     pub(crate) fn scopes(&self, stack: Stack) -> Scopes<'_> {
         self.arena.scopes(stack.0)
     }
 
+    #[inline]
     pub(crate) fn cached_style(&self, theme: &Theme, stack: Stack) -> Option<Style> {
         let slot = [&self.styles.current, &self.styles.previous]
             .into_iter()
@@ -379,6 +388,7 @@ impl Store {
     }
 
     /// [`Highlighter::style`].
+    #[inline]
     fn style(&mut self, theme: &Theme, stack: Stack) -> Style {
         if self.styles.current.theme != Some(theme.id()) {
             return self.style_switch(theme, stack.0);

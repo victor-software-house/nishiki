@@ -24,7 +24,7 @@
   "src/html/state.rs": 861,
   "src/html/tests.rs": 704,
   "src/html/vue.rs": 1516,
-  "src/language.rs": 2108,
+  "src/language.rs": 2113,
   "src/latex/matchers.rs": 1809,
   "src/less/matchers.rs": 1195,
   "src/make/matchers.rs": 654,

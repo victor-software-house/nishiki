@@ -14,10 +14,12 @@ pub type FnvMap<K, V> = HashMap<K, V, BuildHasherDefault<Fnv>>;
 pub struct Fnv(u64);
 
 impl Hasher for Fnv {
+    #[inline]
     fn finish(&self) -> u64 {
         self.0
     }
 
+    #[inline]
     fn write(&mut self, bytes: &[u8]) {
         let mut hash = if self.0 == 0 {
             0xcbf2_9ce4_8422_2325

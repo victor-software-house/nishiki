@@ -2075,14 +2075,17 @@ impl SealedSyntax for Language {
     type Lexer = Language;
     type Scratch = Scratch;
 
+    #[inline]
     fn scope_tables(_: Language) -> &'static [&'static [&'static str]] {
         &TABLES
     }
 
+    #[inline]
     fn start(lexer: Language, arena: &mut Arena, base: u32) -> u32 {
         lexer.start(arena, base)
     }
 
+    #[inline]
     fn line(
         highlighter: &mut Highlighter<Language>,
         line: &str,
@@ -2096,10 +2099,12 @@ impl SealedSyntax for Language {
 }
 
 impl DirectSyntax for Language {
+    #[inline]
     fn into_lexer(self) -> Language {
         self
     }
 
+    #[inline]
     fn from_lexer(lexer: Language) -> Language {
         lexer
     }

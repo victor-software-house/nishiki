@@ -67,6 +67,7 @@ pub struct Work {
 impl Work {
     /// The steps allowed for a line of `len` bytes.
     #[doc(hidden)]
+    #[inline]
     #[must_use]
     pub fn steps(self, len: usize) -> u64 {
         let len = u64::try_from(len).unwrap_or(u64::MAX);
@@ -340,12 +341,14 @@ pub struct LineReport(u8);
 
 impl LineReport {
     /// Whether the line was lexed in full, reaching no limit.
+    #[inline]
     #[must_use]
     pub fn is_complete(self) -> bool {
         self.0 == 0
     }
 
     /// Whether the line reached `limit`.
+    #[inline]
     #[must_use]
     pub fn reached(self, limit: Limit) -> bool {
         self.0 & limit.bit() != 0

@@ -60,6 +60,7 @@ impl<'a> Emitter<'a> {
     /// carries `scopes` on top of the current stack.
     /// It returns false when the depth or node limit keeps it closed, which
     /// the report records.
+    #[inline]
     pub fn push(
         &mut self,
         code: u16,

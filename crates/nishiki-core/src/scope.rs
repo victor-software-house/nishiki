@@ -26,6 +26,7 @@ pub const SLOTS: usize = 0x100;
     clippy::as_conversions,
     reason = "`usize::from` is not const, and a `u16` widens without loss"
 )]
+#[inline]
 #[must_use]
 pub const fn slot(tag: u16) -> usize {
     (tag >> 8) as usize
@@ -36,6 +37,7 @@ pub const fn slot(tag: u16) -> usize {
     clippy::as_conversions,
     reason = "`u32::from` is not const, and a `u16` widens without loss"
 )]
+#[inline]
 #[must_use]
 pub const fn base(tag: u16) -> u32 {
     ((tag >> 8) as u32) << 16
@@ -50,6 +52,7 @@ impl Scope {
         clippy::as_conversions,
         reason = "`u32::from` is not const, and a `u16` widens without loss"
     )]
+    #[inline]
     #[must_use]
     pub const fn new(base: u32, index: u16) -> Scope {
         Scope(base + index as u32)
@@ -60,6 +63,7 @@ impl Scope {
         clippy::as_conversions,
         reason = "`u32::from` is not const, and a `u16` widens without loss"
     )]
+    #[inline]
     #[must_use]
     pub const fn dynamic(index: u16) -> Scope {
         Scope(DYNAMIC + index as u32)
@@ -102,6 +106,7 @@ impl Scope {
         clippy::cast_possible_truncation,
         reason = "a key only spreads lists over slots, so the high half may be dropped"
     )]
+    #[inline]
     #[must_use]
     pub const fn code(self) -> u16 {
         self.0 as u16

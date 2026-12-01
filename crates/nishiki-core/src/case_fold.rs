@@ -5,6 +5,7 @@
 use crate::utf8::char_at;
 
 /// The ASCII letters that `c`, a character above ASCII, matches under `(?i)`.
+#[inline]
 #[must_use]
 pub fn letters(c: char) -> Option<&'static [u8]> {
     match c {

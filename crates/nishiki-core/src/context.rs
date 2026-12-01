@@ -208,6 +208,7 @@ impl Stopped {
 /// embeds a language ([`StopReason::PopHost`]).
 ///
 /// The line's tokens start at `first` in `out` ([`Context::first_token`]).
+#[inline]
 pub fn cut_tokens(out: &mut Vec<Token>, first: usize, at: usize) {
     let line = out.get(first..).unwrap_or_default();
     let keep = first + line.partition_point(|token| token.end <= at);
@@ -277,6 +278,7 @@ pub trait RootStart {
 pub struct Places<'a>(pub &'a [usize]);
 
 impl Halt for Places<'_> {
+    #[inline]
     fn first(&self, _: &[u8], from: usize, to: usize) -> Option<usize> {
         let at = self.0.partition_point(|&start| start < from);
         self.0.get(at).copied().filter(|&start| start <= to)
