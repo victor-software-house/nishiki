@@ -4,10 +4,12 @@ use std::path::Path;
 use super::{Features, sets};
 use crate::error::Error;
 
-/// The features of a small crate: `lang-b` turns on `_engine`.
+/// The features of a small crate: `lang-b` turns on `_engine`, and
+/// `_standalone` has no public wrapper in this crate.
 fn features() -> Features {
     let lists = BTreeMap::from([
         ("_engine".to_owned(), vec![]),
+        ("_standalone".to_owned(), vec![]),
         ("json".to_owned(), vec!["dep:serde_json".to_owned()]),
         ("lang-a".to_owned(), vec![]),
         ("lang-b".to_owned(), vec!["_engine".to_owned()]),
@@ -137,4 +139,18 @@ fn an_inner_gate_covers_the_rest_of_its_module() {
         ),
     ]);
     assert_eq!(found, BTreeSet::from([set(&["json", "lang-a"])]));
+}
+
+/// A defined private feature with no public wrapper in the crate is kept, while
+/// an undefined private feature is dropped.
+#[test]
+fn a_defined_private_feature_without_public_wrapper_is_kept() {
+    let found = sets_of(&[(
+        "src/lib.rs",
+        &[
+            r#"#[cfg(all(test, feature = "lang-a", feature = "_standalone"))] fn kept() {}"#,
+            r#"#[cfg(all(test, feature = "lang-a", feature = "_undefined"))] fn dropped() {}"#,
+        ],
+    )]);
+    assert_eq!(found, BTreeSet::from([set(&["_standalone", "lang-a"])]));
 }

@@ -240,14 +240,16 @@ impl Features {
             .collect()
     }
 
-    /// The public features of the fewest build that turns on all of
-    /// `features`, or none when a private feature has no public one that
-    /// turns it on.
+    /// The minimal build features that turn on all of `features`, or none when
+    /// a private feature is neither enabled by a public feature nor defined in
+    /// this crate.
     ///
     /// A private `_…` feature groups code that several languages share.
-    /// No caller turns one on alone, so each is replaced by the public
-    /// feature that turns it on with the fewest features, as `_textmate` by
-    /// `textmate`.
+    /// Each is replaced by the public feature of this crate that turns it on
+    /// with the fewest features, as `_textmate` by `textmate`.
+    /// When no public feature of this crate turns it on, such as `_textmate`
+    /// in `nishiki-langs`, a defined private feature is kept so its test gates
+    /// still compile.
     fn public(&self, features: &BTreeSet<String>) -> Option<BTreeSet<String>> {
         let public = self
             .fewest(features)
@@ -263,6 +265,7 @@ impl Features {
                     })
                     .min_by_key(|(name, on)| (on.len(), *name))
                     .map(|(name, _)| name.clone())
+                    .or_else(|| self.turned_on.contains_key(&feature).then_some(feature))
             })
             .collect::<Option<BTreeSet<_>>>()?;
         Some(self.fewest(&public))

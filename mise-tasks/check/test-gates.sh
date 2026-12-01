@@ -6,6 +6,14 @@
 # check:features builds each language alone.
 # The test code under these gates compiles only here and with --all-features.
 set -euo pipefail
+cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features _textmate,json,lang-bat,lang-diff
+cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features _textmate,json,lang-coffee
+cargo check --locked -p nishiki-langs --tests --no-default-features --features _textmate,lang-csharp
+cargo check --locked -p nishiki-langs --tests --no-default-features --features _textmate,lang-html
+cargo check --locked -p nishiki-langs --tests --no-default-features --features _textmate,lang-proto
+cargo check --locked -p nishiki-langs --tests --no-default-features --features _textmate,lang-swift
 cargo check --locked -p nishiki-langs --tests --no-default-features --features json,lang-asm
 cargo check --locked -p nishiki-langs --tests --no-default-features --features json,lang-astro
 cargo check --locked -p nishiki-langs --tests --no-default-features \

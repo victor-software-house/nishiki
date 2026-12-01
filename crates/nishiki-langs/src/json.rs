@@ -62,6 +62,7 @@ pub(crate) fn start(arena: &mut Arena, base: u32, dialect: Dialect) -> u32 {
 /// The state at the start of the JSON lines of a fenced code block.
 /// The block's text sits on the stack `base` with no `source.json` of its
 /// own, as in Shiki's embedding.
+#[cfg(any(test, feature = "_start-embedded", feature = "lang-vue"))]
 pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
     arena.push(ROOT, Rule::Top.code(), 0, base).unwrap_or(ROOT)
 }

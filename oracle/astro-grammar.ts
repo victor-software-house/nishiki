@@ -715,17 +715,19 @@ g += arms(
   ]),
   "Rule",
 );
-/** The features Cargo.toml defines: an embedded language whose feature is
- * not there yet embeds nothing. */
+/** The features crates/nishiki-langs/Cargo.toml defines: an embedded language
+ * whose feature is not there yet embeds nothing. */
 const features = new Set(
-  [...(await Bun.file(`${root_dir}Cargo.toml`).text()).matchAll(/^([a-z_-]+) = /gm)].map(
-    (m) => m[1]!,
-  ),
+  [
+    ...(await Bun.file(`${root_dir}crates/nishiki-langs/Cargo.toml`).text()).matchAll(
+      /^([a-z_-]+) = /gm,
+    ),
+  ].map((m) => m[1]!),
 );
 for (const r of ruleList) {
   if (r.embed !== null && !features.has(r.embed.feature)) {
     console.warn(
-      `${r.id}: no feature ${r.embed.feature} in Cargo.toml yet; the rule embeds nothing`,
+      `${r.id}: no feature ${r.embed.feature} in crates/nishiki-langs/Cargo.toml yet; the rule embeds nothing`,
     );
   }
 }
