@@ -1,24 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-008
+active: NSK-009
 queue:
-  - id: NSK-008
-    title: Restructure into virtual Cargo workspace and split large files
-    scope: workspace
-    outcome: nishiki builds as a ctl-core-style virtual workspace with clean crate edges.
-    blocked_by: []
-    acceptance:
-      - Core files sit under 800 lines and crate boundaries pass check:tree.
-      - All crates carry AGENTS.md, README.md, and passing docs across feature sets.
-    plan: openspec/changes/workspace-restructure/proposal.md
-
   - id: NSK-009
     title: Close remaining shiki-exact-gaps and fuzz 242 TextMate grammars
     scope: fidelity
     outcome: Every hand lexer and all 242 TextMate grammars match Shiki across 3 seeds.
-    blocked_by:
-      - NSK-008
+    blocked_by: []
     acceptance:
       - No Differences from Shiki heading remains in Language docs.
       - Multi-seed fuzzing of all 242 grammars reports zero differing documents.
@@ -106,8 +95,7 @@ queue:
     title: Port field-pattern-fixes into codegen
     scope: codegen
     outcome: Arm drop and start skipping live in codegen with zero regressions.
-    blocked_by:
-      - NSK-008
+    blocked_by: []
     acceptance:
       - Protocol Buffers field lines finish uncut in debug and release builds.
     plan: openspec/changes/field-pattern-fixes/proposal.md
@@ -219,8 +207,7 @@ queue:
     title: Close remaining shiki-exact-fence-gaps across embedded fences
     scope: fidelity
     outcome: Embedded fences match Shiki on unicode whitespace and mid-line injections.
-    blocked_by:
-      - NSK-008
+    blocked_by: []
     acceptance:
       - All tasks in shiki-exact-fence-gaps are checked and archived.
     plan: openspec/changes/shiki-exact-fence-gaps/proposal.md
@@ -231,11 +218,10 @@ queue:
     outcome: >-
       Every hand-written Rust file sits at or below 600 lines with zero allowlist
       entries.
-    blocked_by:
-      - NSK-008
+    blocked_by: []
     acceptance:
       - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
-    plan: openspec/changes/workspace-restructure/proposal.md
+    plan: openspec/specs/workspace-layout/spec.md
 
   - id: NSK-026
     title: Clear all warnings across Rust, docs, prose, and workflows
@@ -265,6 +251,18 @@ queue:
         Covers 10 RsUnnecessaryParentheses, 1 RsLift, 59 RsSortImplTraitMembers,
         129 RsUnnecessaryQualifications, and high-value DuplicatedCode hotspots.
 archive:
+  - id: NSK-008
+    title: Restructure into virtual Cargo workspace and split large files
+    scope: workspace
+    outcome: nishiki builds as a ctl-core-style virtual workspace with clean crate edges.
+    plan: openspec/changes/archive/2026-12-01-workspace-restructure/proposal.md
+    completed: 2026-12-01T07:53:22
+    evidence:
+      - >-
+        Virtual workspace, crate splits, boundary checks, and parallel verify
+        landed in PRs #96, #98, #100, #104, #111, and #112.
+    disposition: completed
+
   - id: NSK-007
     title: Restore absolute_paths deny, strict lints, and rc release lane
     scope: lints

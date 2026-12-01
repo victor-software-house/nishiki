@@ -45,4 +45,4 @@ Exact sRGB hex behavior stays identical to Shiki.
   `Style` stays small and `Copy`, storing an optional interned handle or keeping hex styles allocation-free.
 
 [agents]: ../../../AGENTS.md
-[workspace]: ../workspace-restructure/proposal.md
+[workspace]: ../archive/2026-12-01-workspace-restructure/proposal.md
