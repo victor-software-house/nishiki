@@ -274,7 +274,7 @@ fn measure_committed_flickers(language: Language, text: &str, stability: Stabili
             let stable = match line.freshness() {
                 Freshness::Exact => line.text().len(),
                 Freshness::Provisional { stable } => stable,
-                Freshness::Stale => 0,
+                _ => 0,
             };
             if committed.len() <= index {
                 committed.push(Vec::new());
@@ -364,9 +364,10 @@ fn balanced_stability_eliminates_lookahead_flicker_in_code_and_fences() {
 }
 
 fn provisional_stable(freshness: Freshness) -> Option<usize> {
-    match freshness {
-        Freshness::Provisional { stable } => Some(stable),
-        Freshness::Exact | Freshness::Stale => None,
+    if let Freshness::Provisional { stable } = freshness {
+        Some(stable)
+    } else {
+        None
     }
 }
 
