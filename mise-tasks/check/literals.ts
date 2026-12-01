@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 //MISE description="No multiline text as escaped line feeds, and no literal broken by a backslash"
+//MISE tags=["check"]
 //MISE tools={bun="1.4.4"}
 
 // CODING_STANDARDS 3.10: multiline text uses `indoc!` or `formatdoc!` in Rust,

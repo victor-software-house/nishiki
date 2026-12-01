@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Verify crate dependency boundaries stay acyclic and minimal"
+#MISE tags=["check"]
 # Ensures:
 # - nishiki-core stays free of regex-automata and nishiki-langs;
 # - nishiki-langs stays free of serde by default, and free of serde_json,

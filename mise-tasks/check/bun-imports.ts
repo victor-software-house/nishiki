@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 //MISE description="Each npm import in a Bun script names the version package.json pins"
+//MISE tags=["check"]
 //MISE tools={bun="1.4.4"}
 
 // Bun's auto-install reads a package version from its import specifier, such
