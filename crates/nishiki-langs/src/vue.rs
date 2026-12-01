@@ -31,12 +31,21 @@ pub(crate) fn at_root(arena: &Arena, state: u32) -> bool {
     html::at_root(arena, state)
 }
 
-/// Whether the `while` rule of a Vue `<script>` body in `state` contains at
-/// `p` of `s`.
-/// Where it fails, a Markdown fence open inside that body closes too.
 #[cfg(feature = "lang-markdown")]
-pub(crate) fn while_holds(arena: &Arena, state: u32, s: &[u8], p: usize) -> bool {
-    html::vue_while_holds(arena, state, s, p)
+pub(crate) use crate::html::VueWhile;
+
+/// Classifies the `while`-bearing rule on top of Vue's `state`.
+/// Where a `while` rule fails, a Markdown fence open inside that body closes
+/// too; where it matches, `\G` moves to its end.
+#[cfg(feature = "lang-markdown")]
+pub(crate) fn while_state(arena: &Arena, state: u32) -> VueWhile {
+    html::vue_while_state(arena, state)
+}
+
+/// Whether the `while` rule of a Vue `<script>` body matches at `p` of `s`.
+#[cfg(feature = "lang-markdown")]
+pub(crate) fn script_while_holds(s: &[u8], p: usize) -> bool {
+    html::vue_script_while_holds(s, p)
 }
 
 /// The scope stack of the innermost text in `state`, inside the language
@@ -91,6 +100,81 @@ mod tests {
                 .iter()
                 .any(|scope| scope == "meta.paragraph.markdown"),
             "after should be a plain paragraph: {:?}",
+            after.1
+        );
+    }
+
+    #[test]
+    fn a_whitespace_line_closes_a_vue_fence_inside_an_html_block_of_a_lang_md_body() {
+        let doc = [
+            "```vue",
+            r#"<docs lang="md">one line</docs>"#,
+            "<template>",
+            "  <p>a</p>",
+            "",
+            "1. item",
+            "   ~~~vue",
+            "   <script setup>",
+            "   const x = 1",
+            "   ",
+            "   const y = 2",
+            "```",
+        ]
+        .join("\n");
+        let rows = test_support::rows::lex(Language::Markdown, &doc);
+        let const_y = rows[10]
+            .iter()
+            .find(|(text, _)| text.contains("const y"))
+            .expect("const y token on line 10");
+        assert!(
+            const_y
+                .1
+                .iter()
+                .any(|scope| scope == "meta.paragraph.markdown"),
+            "vue fence should have closed on the whitespace-only line: {:?}",
+            const_y.1
+        );
+        assert!(
+            !const_y.1.iter().any(|scope| scope == "source.js"),
+            "nested script stayed open past the whitespace-only line: {:?}",
+            const_y.1
+        );
+    }
+
+    #[test]
+    fn a_less_pop_in_a_vue_fence_inside_a_ts_script_reopens_tag_stuff_at_g() {
+        let rows = test_support::rows::lex(
+            Language::Markdown,
+            indoc! {r#"
+                ```vue
+                <script setup lang="ts">
+                const x = {
+                ```vue
+                <style lang="less">)
+                */ x
+                </style>
+                <template><p>after</p></template>
+                ```
+            "#},
+        );
+        let star = rows[5]
+            .iter()
+            .find(|(text, _)| text == "*")
+            .expect("star token on line 5");
+        assert!(
+            star.1
+                .iter()
+                .any(|scope| scope == "meta.attribute.unrecognized.*.html"),
+            "expected meta.tag-stuff attribute scope after VueBodyWhile set \\G: {:?}",
+            star.1
+        );
+        let after = rows[7]
+            .iter()
+            .find(|(text, _)| text.contains("after"))
+            .expect("after token on line 7");
+        assert!(
+            after.1.iter().any(|scope| scope == "source.css.less"),
+            "expected Less body to reopen after </style> tag-stuff close: {:?}",
             after.1
         );
     }

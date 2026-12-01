@@ -88,7 +88,7 @@ impl Lexer<'_> {
         {
             return false;
         }
-        if start >= end && !lang.reads_line_feed() && !(start > 0 && vue) {
+        if start >= end && !lang.reads_line_feed() && !(start == end && start > 0 && vue) {
             return true;
         }
         let start = start.min(end);

@@ -337,12 +337,20 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-11-12: Vue's `mdw` documents above still differ.
     In each, TypeScript or JavaScript in a Vue `<script>` reaches a quote's `vue` fence line.
     Vue lexes that script, so they are task 7.5 of [fence-gaps].
-- [ ] 6.7 A whitespace-only line ends a `vue` fence that opened in a one-line `lang="md"` block, as in Shiki.
+- [x] 6.7 A whitespace-only line ends a `vue` fence that opened in a one-line `lang="md"` block, as in Shiki.
   → verify: a Shiki probe names the rule whose `while` fails there, and a test contains the case
   - 2026-11-12: Vue's `mdw` corpus shows it in documents 21 at seed 2, and 3, 83 and 94 at seed 3.
-- [ ] 6.8 A `<style lang="less">)` in a `vue` fence that opened in TypeScript ends where Shiki ends it.
+  - 2026-12-01: Shiki probes show `Container::HtmlBlock`'s `while` rule `^(?!\s*$)` inside the `lang="md"` body fails on the whitespace-only line, closing the HTML block and the nested `vue` fence inside it.
+    `vue_body_line` now inspects open `lang="md"` container `while` rules through `html::vue_while_state` and `markdown_state_while`, and `embed.rs` skips re-entering Vue once a fence close consumed the line feed (`start == end`).
+  - 2026-12-01: `a_whitespace_line_closes_a_vue_fence_inside_an_html_block_of_a_lang_md_body` in `crates/nishiki-langs/src/vue.rs` covers the case.
+    Vue's `win` (300) corpora at seeds 1, 2 and 3 have 0 differing documents, and `mdw2-00021`, `mdw3-00003`, `mdw3-00083` and `mdw3-00094` now match Shiki on every byte.
+- [x] 6.8 A `<style lang="less">)` in a `vue` fence that opened in TypeScript ends where Shiki ends it.
   → verify: a Shiki probe shows the case, a test contains it, and at every seed no document differs in Vue's `mdw` corpus
   - 2026-11-12: Vue's `mdw` corpus shows it in document 53 at seed 3.
+  - 2026-12-01: Shiki probes show `Rule::VueBodyWhile`'s `^(?!\s*</script[>\s])` `while` rule places `\G` at the line start when it succeeds, so after Less pops `VueBody` at `)`, `VueLangGroup`'s `\G` rule reopens `meta.tag-stuff` on the next line.
+    `vue_body_line` now updates `*anchor = Some(at)` whenever a Vue or embedded Markdown `while` rule matches.
+  - 2026-12-01: `a_less_pop_in_a_vue_fence_inside_a_ts_script_reopens_tag_stuff_at_g` in `crates/nishiki-langs/src/vue.rs` covers the case.
+    `mdw3-00053` now matches Shiki on every byte; Vue's `mdw` corpora across seeds 1, 2 and 3 retain only the four `shiki-exact-fence-gaps` task 7.5 documents (`mdw1-00016`, `mdw2-00025`, `mdw3-00017`, `mdw3-00076`).
 
 ## 7. Go and LaTeX
 
