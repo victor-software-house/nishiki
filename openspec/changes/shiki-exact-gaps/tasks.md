@@ -388,10 +388,20 @@ The [research note][note] contains the numbers each task starts from.
 
 ## 8. The textmate tier
 
-- [ ] 8.1 A tool runs `win` and `mdw` corpora through the TextMate engine with every grammar Shiki loads.
+- [x] 8.1 A tool runs `win` and `mdw` corpora through the TextMate engine with every grammar Shiki loads.
   → verify: it reports, for each language, the documents and bytes that differ
-- [ ] 8.2 The textmate tier's differences are measured at seeds 1, 2 and 3.
+  - 2026-12-01: added `oracle/fidelity-fuzz.ts` to generate `win` and `mdw` corpora for all 242 grammars in Shiki 4.6.0.
+    Added `every_shiki_grammar_fuzz_matches_shiki` in `crates/nishiki/src/textmate_tests/fuzz.rs`, writing per-language document and byte counts to `report.md` and `report.tsv`.
+  - 2026-12-01: the runner loads grammars into `nishiki_textmate::Grammars::new()` so default hand-offs to built-in lexers never fill scopes Shiki left unloaded.
+- [x] 8.2 The textmate tier's differences are measured at seeds 1, 2 and 3.
   → verify: the numbers are recorded here, and each difference gets a task or a fix
+  - 2026-12-01: ran `oracle/fidelity-fuzz.ts` and `every_shiki_grammar_fuzz_matches_shiki` on a box across all 242 Shiki 4.6.0 grammars at seeds 1, 2 and 3.
+    Each seed ran 100 `win` documents (24,200 per seed) and 50 `mdw` documents (12,100 per seed).
+    In total, the sweep checked 108,900 documents and 72,362,474 non-whitespace bytes.
+  - 2026-12-01: `win` corpora across seeds 1 to 3 (24,200 docs per seed) all reported 242 of 242 equal, 0 differ.
+    Checked bytes: 11,518,782 (seed 1), 11,791,645 (seed 2), and 12,076,111 (seed 3).
+  - 2026-12-01: `mdw` corpora across seeds 1 to 3 (12,100 docs per seed) all reported 242 of 242 equal, 0 differ.
+    Checked bytes: 12,574,875 (seed 1), 12,639,206 (seed 2), and 11,761,855 (seed 3).
 - [x] 8.3 Five textmate-tier grammars embed Objective-C: asciidoc, mdx, org, typst and wikitext.
   In each, Objective-C's `$base` slot tries the embedder's root patterns.
   The TextMate engine answers the slot's query, as Markdown does once task 1.1 lands.
