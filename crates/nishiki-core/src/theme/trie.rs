@@ -29,13 +29,12 @@ use children::Children;
 /// `Found<'a>` map type (`HashMap<(usize, &'a str), usize>`) already compiled
 /// for [`Trie::build`] keeps lookups O(1) and hash-flood safe without adding a
 /// second `HashMap` monomorphization to minimal builds.
-#[derive(Default)]
-struct CssInterner<'a> {
-    list: Vec<String>,
-    by_text: Found<'a>,
+struct CssInterner<'a, 'b> {
+    list: Vec<Box<str>>,
+    by_text: &'b mut Found<'a>,
 }
 
-impl<'a> CssInterner<'a> {
+impl<'a> CssInterner<'a, '_> {
     #[cold]
     #[inline(never)]
     fn intern(&mut self, text: &'a str) -> Option<NonZeroU16> {
@@ -48,12 +47,12 @@ impl<'a> CssInterner<'a> {
             return None;
         }
         let id = NonZeroU16::new(next_u16)?;
-        self.list.push(text.to_owned());
+        self.list.push(text.into());
         self.by_text.insert((0, text), next);
         Some(id)
     }
 
-    fn finish(self) -> Vec<String> {
+    fn finish(self) -> Vec<Box<str>> {
         self.list
     }
 }
@@ -77,59 +76,79 @@ struct RuleColors {
     background: Option<RuleColor>,
 }
 
-/// Whether the identifier immediately before `(` in `prefix` is the CSS `url`
-/// function (case-insensitive).
-fn ends_with_url_ident(prefix: &str) -> bool {
-    let trimmed = prefix.trim_end();
-    let bytes = trimmed.as_bytes();
-    let Some(start) = bytes.len().checked_sub(3) else {
-        return false;
-    };
-    bytes[start..].eq_ignore_ascii_case(b"url")
-        && start
-            .checked_sub(1)
-            .and_then(|idx| bytes.get(idx))
-            .is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'-')
+/// CSS colour, variable, and math functions permitted inside non-hex theme
+/// values (outermost and nested), NUL-separated to avoid pointer tables in
+/// `.data.rel.ro`.
+const ALLOWED_CSS_FUNCTIONS: &[u8] =
+    b"var\0rgb\0rgba\0hsl\0hsla\0hwb\0lab\0lch\0oklab\0oklch\0color\0color-mix\0light-dark\0calc\0min\0max\0clamp";
+
+fn is_allowed_css_fn(name: &[u8]) -> bool {
+    ALLOWED_CSS_FUNCTIONS
+        .split(|&byte| byte == 0)
+        .any(|allowed| name.eq_ignore_ascii_case(allowed))
+}
+
+/// Returns the identifier immediately preceding `(` in `prefix` (after trimming
+/// trailing ASCII whitespace), or `None` when `(` starts a grouping expression.
+fn trailing_css_fn(prefix: &[u8]) -> Option<&[u8]> {
+    let mut end = prefix.len();
+    while end > 0 && prefix.get(end - 1).is_some_and(u8::is_ascii_whitespace) {
+        end -= 1;
+    }
+    let mut start = end;
+    while start > 0
+        && prefix
+            .get(start - 1)
+            .is_some_and(|&b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        start -= 1;
+    }
+    (start < end).then(|| prefix.get(start..end).unwrap_or_default())
 }
 
 /// Maximum accepted byte length of a non-hex CSS colour string.
 const MAX_CSS_COLOR_LEN: usize = 256;
 
-/// Whether `text` is a supported non-hex CSS colour value: a CSS functional
-/// notation (`var(--...)`, `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`,
-/// `light-dark(...)`, etc.) or a CSS colour keyword (`transparent`,
-/// `currentColor`).
+/// Whether `text` is a supported non-hex CSS colour value: an allowlisted CSS
+/// colour/variable/math function (`var(--...)`, `color(display-p3 ...)`,
+/// `oklch(...)`, `rgb(...)`, `color-mix(...)`, `light-dark(...)`, etc.) or a
+/// CSS colour keyword (`transparent`, `currentColor`).
 ///
-/// Rejects values over [`MAX_CSS_COLOR_LEN`] bytes, `url(...)` (top-level or
+/// Rejects values over [`MAX_CSS_COLOR_LEN`] bytes, non-allowlisted functions
+/// such as `url(...)`, `expression(...)`, or `attr(...)` (top-level or
 /// nested), CSS/HTML injection delimiters, comment markers, control
 /// characters, and unbalanced or trailing tokens outside the outermost
 /// parentheses.
 fn is_css_color(text: &str) -> bool {
-    if text.len() > MAX_CSS_COLOR_LEN {
+    let bytes = text.as_bytes();
+    if bytes.len() > MAX_CSS_COLOR_LEN {
         return false;
     }
-    if text.eq_ignore_ascii_case("transparent") || text.eq_ignore_ascii_case("currentcolor") {
+    if bytes.eq_ignore_ascii_case(b"transparent") || bytes.eq_ignore_ascii_case(b"currentcolor") {
         return true;
     }
-    let Some(open) = text.find('(') else {
+    let Some(open) = bytes.iter().position(|&b| b == b'(') else {
         return false;
     };
-    let name = &text[..open];
-    if name.is_empty()
-        || name.eq_ignore_ascii_case("url")
-        || !name
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
-    {
+    let Some(name) = bytes.get(..open) else {
+        return false;
+    };
+    if !is_allowed_css_fn(name) {
         return false;
     }
-    let rest = &text[open..];
     let mut depth = 0_u32;
     let mut prev = 0_u8;
-    for (index, byte) in rest.bytes().enumerate() {
+    let Some(rest) = bytes.get(open..) else {
+        return false;
+    };
+    for (index, &byte) in rest.iter().enumerate() {
         match byte {
             b'(' => {
-                if index > 0 && ends_with_url_ident(&text[..open + index]) {
+                if index > 0
+                    && let Some(prefix) = bytes.get(..open + index)
+                    && let Some(ident) = trailing_css_fn(prefix)
+                    && !is_allowed_css_fn(ident)
+                {
                     return false;
                 }
                 depth += 1;
@@ -162,7 +181,7 @@ fn is_css_color(text: &str) -> bool {
 /// unrecognised bare words such as `"foo"`, `"none"`, or CSS named colours
 /// (`"red"`) produce `None` so inherited parent colours stay intact.
 #[inline(never)]
-fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a>) -> Option<RuleColor> {
+fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a, '_>) -> Option<RuleColor> {
     if let Some(color) = Color::from_hex(text) {
         return Some(RuleColor::Hex(color));
     }
@@ -324,7 +343,7 @@ fn selectors(scope: &RuleScope) -> Vec<String> {
     }
 }
 
-fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a>) -> Vec<Parsed> {
+fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a, '_>) -> Vec<Parsed> {
     let mut parsed = Vec::new();
     for (index, rule) in rules.iter().enumerate() {
         let font_style = rule.font_style.as_deref().map(FontStyle::parse);
@@ -391,9 +410,17 @@ impl Trie {
         rules: &[ThemeRule],
         fallback_foreground: Color,
         fallback_background: Color,
-    ) -> (Style, Trie, Vec<String>) {
-        let mut css = CssInterner::default();
-        let parsed = parse(rules, &mut css);
+    ) -> (Style, Trie, Vec<Box<str>>) {
+        let mut found = HashMap::new();
+        let (parsed, css_colors) = {
+            let mut css = CssInterner {
+                list: Vec::new(),
+                by_text: &mut found,
+            };
+            let parsed = parse(rules, &mut css);
+            (parsed, css.finish())
+        };
+        found.clear();
         let mut rules = parsed.iter().peekable();
         let mut defaults = Style::new(fallback_foreground, fallback_background, FontStyle::NONE);
         while let Some(rule) = rules.next_if(|rule| rule.scope.is_empty()) {
@@ -411,7 +438,6 @@ impl Trie {
             with_parents: Vec::new(),
             part: Box::default(),
         }];
-        let mut found = HashMap::new();
         for rule in rules {
             Self::insert(&mut build_nodes, &mut found, rule);
         }
@@ -437,7 +463,6 @@ impl Trie {
                 }
             })
             .collect();
-        let css_colors = css.finish();
         let has_css = !css_colors.is_empty();
         (
             defaults,

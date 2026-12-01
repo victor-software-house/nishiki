@@ -210,6 +210,9 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
         "url(//attacker/x.png)",
         "URL(https://attacker.example/x)",
         "var(--a, url(evil.png))",
+        "expression(alert(1))",
+        "var(--a, expression(1))",
+        "attr(data-color)",
         "rgb(1 2 3) rgb(4 5 6)",
         "var(--a))(",
         "rgb(1 2 3 /* comment */)",
@@ -269,7 +272,7 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
 #[test]
 fn hex_only_theme_keeps_css_table_empty() {
     let t = theme(vec![rule("keyword", "#112233"), rule("string", "#445566")]);
-    assert_eq!(t.css_colors, Vec::<String>::new());
+    assert_eq!(t.css_colors, Vec::<Box<str>>::new());
     let s = t.style(["keyword", "source.rust"]);
     assert_eq!(s.foreground.to_string(), "#112233");
     assert!(!s.has_css_foreground());
