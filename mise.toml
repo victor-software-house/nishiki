@@ -61,6 +61,7 @@ depends = [
   "verify:size",
   "check:features",
   "check:test-gates",
+  "check:versions",
 ]
 
 # Zero-compile checks, run once in CI's Static checks job so parallel build
@@ -81,15 +82,8 @@ depends = [
 ]
 
 [tasks."verify:lint"]
-description = "Clippy, doctests, Miri, wasm, versions, and script tests"
-depends = [
-  "lint",
-  "test:doc",
-  "test:miri",
-  "check:wasm",
-  "check:versions",
-  "test:scripts",
-]
+description = "Clippy, doctests, Miri, wasm, and script tests"
+depends = ["lint", "test:doc", "test:miri", "check:wasm", "test:scripts"]
 
 [tasks."verify:test:unit"]
 description = "Workspace unit and crate tests outside nishiki-tests"

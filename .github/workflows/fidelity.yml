@@ -47,6 +47,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      pull-requests: read
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -55,7 +56,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'merge_group' && '0' || '2' }}
+      - name: Classify changed scope
+        id: scope
+        uses: victor-software-house/actions/build-scope@9db48db2d5c03716ec99a01af245911df6c78dfb # main, 2026-12-01
+        with:
+          rust: true
+          published: true
+      - name: Skip on non-code scope
+        if: steps.scope.outputs.build == 'false'
+        timeout-minutes: 1
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: >-
+          echo "Skipped Shiki fidelity for scope=$SCOPE (no code or oracle inputs changed)."
+          >> "$GITHUB_STEP_SUMMARY"
       - name: Install locked toolchain
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 5
         uses: victor-software-house/actions/mise@b5a0d5335a4a2e52701b70a23ed460f4333d37dc # main, 2026-11-30
         with:
@@ -63,6 +80,7 @@ jobs:
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.15
       - name: Cache builds with mbx
+        if: steps.scope.outputs.build != 'false'
         continue-on-error: true
         timeout-minutes: 3
         uses: victor-software-house/actions/mbx-cache@d8af44646aff824db77d455f4fc05e0d6d6c6b97 # main, 2026-11-30
@@ -71,9 +89,11 @@ jobs:
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           ttl-minutes: 60
       - name: Install bun
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 3
         run: mise install --locked bun@1.4.4
       - name: Check out the pinned sources mirror
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 3
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,10 +102,11 @@ jobs:
           path: target/sources
           persist-credentials: false
       - name: Compare every Shiki grammar's input with Shiki
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 12
         run: mise run check:fidelity
       - name: Add the report to the job summary
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.build != 'false' }}
         timeout-minutes: 1
         run: |
           if [ -f target/fidelity/report.md ]; then
