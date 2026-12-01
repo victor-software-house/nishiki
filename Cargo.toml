@@ -717,7 +717,6 @@ _space = []
 # nishiki's own TextMate engine, which runs bundled grammars.
 _textmate = [
   "dep:nishiki-textmate",
-  "_language",
   "_start-embedded",
   "_stopped-halt",
   "_context-first-token",
