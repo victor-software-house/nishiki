@@ -474,7 +474,7 @@ languages! {
     ///   there.
     ///   A Vue `lang="md"` block in a list item's or a quote's fence is one.
     ///   Its HTML blocks, setext underlines and blank list lines match nowhere at that start.
-    /// - A label or link destination nested deeper than 32 brackets ends there.
+    /// - A label or link destination nested deeper than 32 brackets or parentheses ends there.
     /// - The grammar's backtracking is followed where it matters in practice, not everywhere.
     ///   A code span gives back backticks,
     ///   but an escaped `>` does not end an angle-bracket destination.
@@ -1868,6 +1868,8 @@ languages! {
     /// - `\begin{markdown}` is an ordinary environment.
     ///   Its rule includes a grammar Shiki does not load, so the rule drops.
     /// - A Markdown `tex` fence is LaTeX, not TeX: the grammar embeds LaTeX for both names.
+    /// - Capture groups lexed again inside one another stop after 64 levels (`MAX_NESTED`),
+    ///   where deeper text keeps its own scopes and the line records the depth limit.
     Latex {
         feature: "lang-latex",
         names: ["latex"],
