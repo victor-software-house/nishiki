@@ -148,6 +148,7 @@ impl DocumentBody {
         }
         let end = first + added;
         self.lexed = self.lexed.min(first);
+        self.tail.checkpoint = None;
         if last >= count {
             self.tail.lexed = None;
             self.tail.tokens.clear();

@@ -1,6 +1,8 @@
 //! What the oracle comparison in `tests/it/stream.rs` cannot see: how often
 //! a document lexes each line, and what streaming allocates.
 
+use std::collections::HashSet;
+use std::fmt::Write as _;
 use std::ops::Range;
 use std::path::Path;
 use std::{fs, str};
@@ -8,7 +10,10 @@ use std::{fs, str};
 use nishiki_alloc_count::count;
 
 use crate::test_support::oracle_documents;
-use crate::{Document, Language, Limits, Theme, ThemeSource, Until};
+use crate::{
+    Document, Freshness, Highlighter, Language, Limits, RuleScope, Stability, State, Tail, Theme,
+    ThemeRule, ThemeSource, Token, Until,
+};
 
 fn theme() -> Theme {
     Theme::new(ThemeSource::default())
@@ -249,4 +254,233 @@ fn a_lex_keeps_every_token_style() {
             );
         }
     }
+}
+
+/// Counts committed-prefix scope changes while streaming `text` one character
+/// at a time under `stability`.
+fn measure_committed_flickers(language: Language, text: &str, stability: Stability) -> usize {
+    let mut document = Document::new(language, theme());
+    document.set_tail(Tail::EveryDelta);
+    document.set_stability(stability);
+    let mut committed: Vec<Vec<Vec<String>>> = Vec::new();
+    let mut flickers = 0_usize;
+
+    for ch in text.chars() {
+        let mut buf = [0_u8; 4];
+        document.push_str(ch.encode_utf8(&mut buf));
+        document.lex(Until::End);
+        for index in 0..document.line_count() {
+            let line = document.line(index).expect("a line");
+            let stable = match line.freshness() {
+                Freshness::Exact => line.text().len(),
+                Freshness::Provisional { stable } => stable,
+                Freshness::Stale => 0,
+            };
+            if committed.len() <= index {
+                committed.push(Vec::new());
+            }
+            let per_byte = &mut committed[index];
+            let mut from = 0;
+            for token in line.tokens() {
+                let end = token.end().min(stable);
+                if end > from {
+                    let scopes: Vec<String> = document
+                        .highlighter()
+                        .scopes(token.stack())
+                        .map(str::to_owned)
+                        .collect();
+                    for at in from..end {
+                        if at < per_byte.len() {
+                            if per_byte[at] != scopes {
+                                flickers += 1;
+                                per_byte[at].clone_from(&scopes);
+                            }
+                        } else {
+                            per_byte.push(scopes.clone());
+                        }
+                    }
+                }
+                from = token.end();
+                if from >= stable {
+                    break;
+                }
+            }
+        }
+    }
+    document.finish();
+    document.lex(Until::End);
+    flickers
+}
+
+#[test]
+fn balanced_stability_eliminates_lookahead_flicker_in_code_and_fences() {
+    let cases = [
+        (
+            Language::Rust,
+            indoc::indoc! {"
+                use alloc::vec::Vec;
+                fn main() {
+                    let x = a < b;
+                }
+            "},
+        ),
+        (
+            Language::Go,
+            indoc::indoc! {"
+                package main
+                func run(x int) {
+                    fmt.Println(x)
+                }
+            "},
+        ),
+        (
+            Language::Python,
+            indoc::indoc! {"
+                def compute(value):
+                    return value + 1
+            "},
+        ),
+        (
+            Language::Html,
+            "<div><span class=\"hi\">text</span></div>\n",
+        ),
+        (
+            Language::Markdown,
+            indoc::indoc! {"
+                See `code` and [link](https://example.com)
+                ```rust
+                use alloc::vec::Vec;
+                ```
+            "},
+        ),
+    ];
+    for (language, text) in cases {
+        let flickers = measure_committed_flickers(language, text, Stability::Balanced);
+        assert_eq!(
+            flickers, 0,
+            "{language:?} had {flickers} committed flickers"
+        );
+    }
+}
+
+fn provisional_stable(freshness: Freshness) -> Option<usize> {
+    match freshness {
+        Freshness::Provisional { stable } => Some(stable),
+        Freshness::Exact | Freshness::Stale => None,
+    }
+}
+
+#[test]
+fn stability_modes_control_provisional_deferral() {
+    let mut rust = Document::new(Language::Rust, theme());
+    rust.push_str("use alloc::");
+    rust.lex(Until::End);
+    let balanced =
+        provisional_stable(rust.line(0).expect("line 0").freshness()).expect("provisional");
+    rust.set_stability(Stability::Fast);
+    let fast = provisional_stable(rust.line(0).expect("line 0").freshness()).expect("provisional");
+    assert!(
+        balanced < fast,
+        "Balanced ({balanced}) should defer more than Fast ({fast}) on `use alloc::`"
+    );
+
+    let mut ts = Document::new(Language::TypeScript, theme());
+    ts.set_stability(Stability::ZeroFlicker);
+    ts.push_str("export async function foo");
+    ts.lex(Until::End);
+    assert_eq!(
+        ts.line(0).expect("line 0").freshness(),
+        Freshness::Provisional { stable: 0 }
+    );
+}
+
+#[test]
+fn long_json_line_checkpoints_stay_linear_and_match_one_shot() {
+    let mut line = String::from("{");
+    let mut index = 0_usize;
+    while line.len() < 16 * 1024 {
+        if index > 0 {
+            line.push(',');
+        }
+        let _ = write!(line, "\"k{index}\":\"a,b,{index}\"");
+        index += 1;
+    }
+    line.push('}');
+
+    let mut document = Document::new(Language::Json, theme());
+    document.set_tail(Tail::EveryDelta);
+    for chunk in line.as_bytes().chunks(8) {
+        document.push(chunk);
+        document.lex(Until::End);
+        let tail = document.line(0).expect("line 0");
+        assert_eq!(
+            tail.tokens().last().copied().map(Token::end),
+            Some(tail.text().len()),
+            "every streamed byte must be highlighted"
+        );
+    }
+    document.finish();
+    document.lex(Until::End);
+
+    let mut one_shot = Highlighter::new(Language::Json);
+    let mut state = State::default();
+    let mut expected: Vec<Token> = Vec::new();
+    let _ = one_shot.line(&line, &mut state, &mut expected);
+
+    let actual = document.line(0).expect("finished line 0");
+    assert_eq!(actual.tokens().len(), expected.len());
+    for (got, want) in actual.tokens().iter().zip(&expected) {
+        assert_eq!(got.end(), want.end());
+        let got_scopes: Vec<&str> = document.highlighter().scopes(got.stack()).collect();
+        let want_scopes: Vec<&str> = one_shot.scopes(want.stack()).collect();
+        assert_eq!(got_scopes, want_scopes);
+    }
+
+    let tail_bytes = document.lex_counts().tail_bytes;
+    assert!(
+        tail_bytes <= 8 * line.len(),
+        "expected linear checkpointed tail_bytes <= {}, got {tail_bytes}",
+        8 * line.len()
+    );
+}
+
+#[test]
+fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
+    let mut document = Document::new(Language::Rust, theme());
+    document.push_str("let x = 1;\n");
+    document.lex(Until::End);
+
+    let first: Vec<_> = document.take_style_deltas().collect();
+    assert!(!first.is_empty());
+    let first_stacks: HashSet<_> = first.iter().map(|&(stack, _)| stack).collect();
+    assert_eq!(first_stacks.len(), first.len());
+    assert!(document.take_style_deltas().next().is_none());
+
+    document.push_str(indoc::indoc! {"
+        // comment
+        \"string\"
+    "});
+    document.lex(Until::End);
+    let second: Vec<_> = document.take_style_deltas().collect();
+    assert!(!second.is_empty());
+    for (stack, _) in &second {
+        assert!(!first_stacks.contains(stack));
+    }
+    assert!(document.take_style_deltas().next().is_none());
+
+    let custom = Theme::new(ThemeSource {
+        name: Some("custom".into()),
+        editor_foreground: Some("#112233".into()),
+        editor_background: Some("#eeeeee".into()),
+        rules: vec![ThemeRule {
+            scope: RuleScope::Selectors("comment".into()),
+            foreground: Some("#aabbcc".into()),
+            ..ThemeRule::default()
+        }],
+        ..ThemeSource::default()
+    });
+    document.set_theme(custom);
+    let after_theme: Vec<_> = document.take_style_deltas().collect();
+    assert!(after_theme.len() >= first.len() + second.len());
+    assert!(document.take_style_deltas().next().is_none());
 }

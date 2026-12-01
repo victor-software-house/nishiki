@@ -577,8 +577,8 @@ pub use language::Language;
 pub use nishiki_core::ThemeError;
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
-    HandOffTarget, Limit, Limits, LineReport, RuleScope, Scopes, Stack, State, Style, Syntax,
-    SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+    HandOffTarget, Limit, Limits, LineReport, RuleScope, Scopes, Stability, Stack, State, Style,
+    Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 #[cfg(feature = "textmate")]
