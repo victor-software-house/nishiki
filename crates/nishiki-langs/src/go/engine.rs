@@ -36,6 +36,9 @@ pub(crate) struct Extra {
     /// The last run found of each class the hot matchers scan, kept the same
     /// way: `\w` and `[*.\w]` items, the comma lists of both, and `[.\w]`.
     pub(crate) runs: [Cell<(usize, usize)>; 5],
+    /// Whether `struct_variables_types_fields_at3` exceeded Oniguruma's
+    /// retry limit on this step, so the scan stops the line like Shiki.
+    pub(crate) retry_aborted: Cell<bool>,
 }
 
 impl Default for Extra {
@@ -45,6 +48,7 @@ impl Default for Extra {
             word: Runs::default(),
             space_run: Cell::new((usize::MAX, 0)),
             runs: [const { Cell::new((usize::MAX, 0)) }; 5],
+            retry_aborted: Cell::new(false),
         }
     }
 }
@@ -111,7 +115,12 @@ impl Grammar for Go {
     }
 
     fn scan(lexer: &mut Lexer<'_>) -> Option<(usize, Pattern, usize)> {
-        table_scan(lexer)
+        let hit = table_scan(lexer);
+        if lexer.x.retry_aborted.get() {
+            lexer.x.retry_aborted.set(false);
+            return None;
+        }
+        hit
     }
 
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {

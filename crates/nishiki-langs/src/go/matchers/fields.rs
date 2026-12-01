@@ -6,6 +6,28 @@ use super::params::Commas;
 use super::types::Lead;
 use crate::rules::Chars;
 
+/// Oniguruma's default `retry_limit_in_match` as Shiki 4.6.0 bundles it.
+///
+/// When `struct_variables_types_fields_at3` exceeds this limit on a failing
+/// backtracking suffix, Shiki's Oniguruma scanner aborts the scan and leaves
+/// the rest of the line plain.
+pub(crate) const ONIGURUMA_RETRY_LIMIT: u64 = 10_000_000;
+
+/// Non-space node capacity for [`Lexer::exceeds_retry_limit`].
+///
+/// Any failing tail past 64 non-space characters exceeds
+/// [`ONIGURUMA_RETRY_LIMIT`] (the smallest growth is Fibonacci, `F(64) >
+/// 10^13`), so 96 slots cover any suffix plus up to 32 nodes before an earlier
+/// `}`.
+const MAX_RETRY_NODES: usize = 96;
+
+/// Trailing non-space nodes after an earlier `}` past which retries always
+/// exceed [`ONIGURUMA_RETRY_LIMIT`].
+const MAX_RETRY_TAIL: usize = 64;
+
+/// Leading non-space nodes kept before an earlier `}` in the retry window.
+const MAX_RETRY_PREFIX: usize = MAX_RETRY_NODES - MAX_RETRY_TAIL;
+
 impl Lexer<'_> {
     /// `\b(\w+(?:,\s*\b\w+)*(?:\s*CH)+{0,1}\s*B)\b(struct)\b\s*(\{)`
     pub(in crate::go) fn struct_variable_types_fields_multi_at0(
@@ -139,6 +161,12 @@ impl Lexer<'_> {
     /// A backtracking matcher reaches the rightmost end before a `}` first.
     /// That is the last `}` before a character the type cannot take, less
     /// the blanks before it.
+    ///
+    /// When a `}` exists on the line past non-space text before a stopper
+    /// (`"`, `/` or `` ` ``), Oniguruma backtracks through every partition of
+    /// that text.
+    /// Past [`ONIGURUMA_RETRY_LIMIT`] retries, Shiki's scanner aborts and
+    /// leaves the rest of the line plain.
     pub(in crate::go) fn struct_variables_types_fields_at3(&mut self, p: usize) -> Option<usize> {
         if !self.after_open_curly(p) {
             return None;
@@ -148,7 +176,22 @@ impl Lexer<'_> {
             stop += 1;
         }
         self.spend(stop - p + 1);
-        let close = p + self.text(p, stop).iter().rposition(|&b| b == b'}')?;
+        let close = self
+            .text(p, stop)
+            .iter()
+            .rposition(|&b| b == b'}')
+            .map(|at| p + at);
+        let needs_retry_check = match close {
+            Some(close) => self.spaces(close + 1).min(stop) < stop,
+            None => {
+                stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some()
+            }
+        };
+        if needs_retry_check && self.exceeds_retry_limit(p, stop, close) {
+            self.x.retry_aborted.set(true);
+            return Some(p);
+        }
+        let close = close?;
         let mut end = close;
         while end > p && self.space_at(self.char_start_before(end)) > 0 {
             end = self.char_start_before(end);
@@ -158,6 +201,209 @@ impl Lexer<'_> {
         }
         self.capture(1, p, end);
         Some(close)
+    }
+
+    /// Start byte of the retry-limit DP window in `p..stop`, or `None` when
+    /// the tail past `close` alone has at least [`MAX_RETRY_TAIL`] non-space
+    /// characters and therefore always exceeds [`ONIGURUMA_RETRY_LIMIT`].
+    fn retry_window_start(&self, p: usize, stop: usize, close: Option<usize>) -> Option<usize> {
+        let Some(close_pos) = close else {
+            return Some(p);
+        };
+        let mut tail_nodes = 0_usize;
+        let mut cur = close_pos + 1;
+        while cur < stop {
+            let space = self.space_at(cur);
+            if space > 0 {
+                cur += space;
+            } else {
+                tail_nodes += 1;
+                if tail_nodes >= MAX_RETRY_TAIL {
+                    return None;
+                }
+                cur = self.char_end(cur);
+            }
+        }
+        let mut prefix = 0_usize;
+        let mut back = close_pos;
+        while back > p && prefix < MAX_RETRY_PREFIX {
+            let prev = self.char_start_before(back);
+            if self.space_at(prev) == 0 {
+                prefix += 1;
+            }
+            back = prev;
+        }
+        Some(back)
+    }
+
+    /// Collects non-space node offsets and leading space counts in
+    /// `win_start..stop` into fixed stack arrays, returning `None` if more
+    /// than [`MAX_RETRY_NODES`] non-space characters appear.
+    fn collect_retry_nodes(
+        &self,
+        win_start: usize,
+        stop: usize,
+        pos: &mut [usize; MAX_RETRY_NODES + 1],
+        lead_spaces: &mut [u32; MAX_RETRY_NODES + 1],
+    ) -> Option<usize> {
+        let mut count = 0_usize;
+        let mut cur = win_start;
+        let mut spaces = 0_u32;
+        while cur < stop {
+            let space = self.space_at(cur);
+            if space > 0 {
+                spaces = spaces.saturating_add(1);
+                cur += space;
+            } else {
+                if count >= MAX_RETRY_NODES {
+                    return None;
+                }
+                pos[count] = cur;
+                lead_spaces[count] = spaces;
+                spaces = 0;
+                count += 1;
+                cur = self.char_end(cur);
+            }
+        }
+        pos[count] = stop;
+        lead_spaces[count] = spaces;
+        Some(count)
+    }
+
+    /// Computes contiguous non-space (`atom_end`) and word (`word_end`) run
+    /// ends over the collected retry nodes, plus the node index of `close`.
+    fn retry_runs(
+        &self,
+        pos: &[usize; MAX_RETRY_NODES + 1],
+        lead_spaces: &[u32; MAX_RETRY_NODES + 1],
+        count: usize,
+        close: Option<usize>,
+    ) -> (
+        [usize; MAX_RETRY_NODES + 1],
+        [usize; MAX_RETRY_NODES + 1],
+        Option<usize>,
+    ) {
+        let mut atom_end = [0_usize; MAX_RETRY_NODES + 1];
+        let mut word_end = [0_usize; MAX_RETRY_NODES + 1];
+        atom_end[count] = count;
+        word_end[count] = count;
+        let mut close_idx = None;
+        for i in (0..count).rev() {
+            if close == Some(pos[i]) {
+                close_idx = Some(i);
+            }
+            atom_end[i] = if i + 1 < count && lead_spaces[i + 1] == 0 {
+                atom_end[i + 1]
+            } else {
+                i + 1
+            };
+            word_end[i] = if self.word_at(pos[i]).is_some() {
+                if i + 1 < count && lead_spaces[i + 1] == 0 {
+                    word_end[i + 1]
+                } else {
+                    i + 1
+                }
+            } else {
+                i
+            };
+        }
+        (atom_end, word_end, close_idx)
+    }
+
+    /// Whether Oniguruma exceeds [`ONIGURUMA_RETRY_LIMIT`] while backtracking
+    /// `struct_variables_types_fields_at3` across `p..stop`.
+    ///
+    /// Counts retries over compressed non-space nodes on the stack with a
+    /// backward dynamic program, stopping once retries pass the limit.
+    #[cold]
+    #[inline(never)]
+    fn exceeds_retry_limit(&self, p: usize, stop: usize, close: Option<usize>) -> bool {
+        let Some(win_start) = self.retry_window_start(p, stop, close) else {
+            return true;
+        };
+        let mut pos = [0_usize; MAX_RETRY_NODES + 1];
+        let mut lead_spaces = [0_u32; MAX_RETRY_NODES + 1];
+        let Some(count) = self.collect_retry_nodes(win_start, stop, &mut pos, &mut lead_spaces)
+        else {
+            return true;
+        };
+        if count == 0 {
+            return false;
+        }
+        let (atom_end, word_end, close_idx) = self.retry_runs(&pos, &lead_spaces, count, close);
+        let mut s_cost = [0_u64; MAX_RETRY_NODES + 1];
+        let mut s_matched = [false; MAX_RETRY_NODES + 1];
+        s_cost[count] = 11;
+
+        for i in (0..count).rev() {
+            let mut cost = 0_u64;
+            let mut matched = false;
+            let eval_atom = |q: usize, cost: &mut u64, matched: &mut bool| {
+                let ae = atom_end[q];
+                for j in (q + 1..=ae).rev() {
+                    *cost = cost.saturating_add(s_cost[j]);
+                    if *cost > ONIGURUMA_RETRY_LIMIT {
+                        *cost = ONIGURUMA_RETRY_LIMIT + 1;
+                        return;
+                    }
+                    if s_matched[j] || close_idx == Some(j) {
+                        *matched = true;
+                        return;
+                    }
+                    if j < ae && self.at(pos[j]) == b';' {
+                        *cost = cost.saturating_add(s_cost[j + 1]);
+                        if *cost > ONIGURUMA_RETRY_LIMIT {
+                            *cost = ONIGURUMA_RETRY_LIMIT + 1;
+                            return;
+                        }
+                        if s_matched[j + 1] || close_idx == Some(j + 1) {
+                            *matched = true;
+                            return;
+                        }
+                    }
+                }
+            };
+
+            let we = word_end[i];
+            if we > i {
+                let mut name_ends = [0_usize; MAX_RETRY_NODES];
+                let mut name_len = 0_usize;
+                let mut cursor = i;
+                while cursor < count && word_end[cursor] > cursor {
+                    let w = word_end[cursor];
+                    if w < count && lead_spaces[w] > 0 {
+                        name_ends[name_len] = w;
+                        name_len += 1;
+                    }
+                    if w < atom_end[cursor] && self.at(pos[w]) == b',' {
+                        cursor = w + 1;
+                    } else {
+                        break;
+                    }
+                }
+                for &after_name in name_ends[..name_len].iter().rev() {
+                    eval_atom(after_name, &mut cost, &mut matched);
+                    if matched || cost > ONIGURUMA_RETRY_LIMIT {
+                        break;
+                    }
+                    cost = cost.saturating_add(5);
+                }
+                if !matched && name_len == 0 {
+                    cost = cost.saturating_add(3);
+                }
+            }
+            if !matched && cost <= ONIGURUMA_RETRY_LIMIT {
+                eval_atom(i, &mut cost, &mut matched);
+            }
+            if !matched {
+                cost = cost
+                    .saturating_add(11)
+                    .saturating_add(u64::from(lead_spaces[i]).saturating_mul(10));
+            }
+            s_cost[i] = cost.min(ONIGURUMA_RETRY_LIMIT + 1);
+            s_matched[i] = matched && cost <= ONIGURUMA_RETRY_LIMIT;
+        }
+        !s_matched[0] && s_cost[0] > ONIGURUMA_RETRY_LIMIT
     }
 
     /// `` ((?:\s*CH)+{0,1}[*.\w]+\s*)(?:(?=["/`])|$) ``

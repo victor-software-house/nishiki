@@ -903,16 +903,9 @@ languages! {
     /// - A line that opens a struct many times, such as `type T struct {` repeated,
     ///   may run into the work limit.
     ///   The grammar's expressions scan from each opener, and so does the lexer.
-    /// - Three cases differ from Shiki, all found by mutating the inputs,
-    ///   never in the inputs themselves:
-    ///   - after a struct or interface field that ends in text such as `interface{&=`,
-    ///     Shiki leaves a different state for the next line;
-    ///   - a non-ASCII character earlier in a line
-    ///     can change which expression Shiki's engine matches;
-    ///   - on a long line of many words,
-    ///     Shiki's engine stops an expression at its retry limit
-    ///     and leaves the rest of the line plain.
-    ///     nishiki lexes that rest of the line.
+    /// - A list of inline struct fields whose backtracking retries past a later `}`
+    ///   exceed Oniguruma's `10,000,000` retry limit (`ONIGURUMA_RETRY_LIMIT`)
+    ///   leaves the rest of the line plain, as Shiki's engine does.
     /// - A Markdown fence names the language `go` or `golang`.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
     ///   (`oracle/classes.ts`).

@@ -3,6 +3,7 @@
 //! [`Chars`].
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::Chars;
 
 impl Lexer<'_> {
@@ -45,7 +46,25 @@ impl Lexer<'_> {
         p < self.lim() && self.at(p).is_ascii_hexdigit()
     }
 
-    /// The end of the run from `p` of `\w` characters and the ASCII bytes
+    /// Whether the character at `p` matches `\w` inside a character class
+    /// (`[\w]`), as Oniguruma 6.9.8 reads it.
+    ///
+    /// Oniguruma's bare `\w` includes the six Latin-1 `No` characters
+    /// (`²`, `³`, `¹`, `¼`, `½`, `¾`), while `[\w]` excludes them.
+    pub(in crate::go) fn class_word_at(&self, p: usize) -> bool {
+        if p >= self.lim() {
+            return false;
+        }
+        let b = self.at(p);
+        if b < 0x80 {
+            return b.is_ascii_alphanumeric() || b == b'_';
+        }
+        self.char_at(p).is_some_and(|(c, _)| {
+            !matches!(c, '²' | '³' | '¹' | '¼' | '½' | '¾') && classes::is_word(c)
+        })
+    }
+
+    /// The end of the run from `p` of `[\w]` characters and the ASCII bytes
     /// `extra` accepts: a class such as `[*.\w]`.
     pub(in crate::go) fn words_and(&self, p: usize, extra: impl Fn(u8) -> bool) -> usize {
         let mut i = p;
@@ -56,7 +75,7 @@ impl Lexer<'_> {
                     break;
                 }
                 i += 1;
-            } else if self.word_at(i).is_some() {
+            } else if self.class_word_at(i) {
                 i = self.char_end(i);
             } else {
                 break;

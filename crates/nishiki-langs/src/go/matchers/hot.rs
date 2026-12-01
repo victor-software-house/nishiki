@@ -3,6 +3,7 @@
 //! They start at every word or every position of a line.
 
 use super::super::engine::Lexer;
+use crate::classes;
 use crate::rules::{CachedRuns, Chars};
 
 /// The characters of `[-\]!%*+./:<=>\[_[:alnum:]]`.
@@ -10,7 +11,7 @@ fn control_char(c: char) -> bool {
     matches!(
         c,
         '-' | ']' | '!' | '%' | '*' | '+' | '.' | '/' | ':' | '<' | '=' | '>' | '[' | '_'
-    ) || c.is_alphanumeric()
+    ) || classes::is_alnum(c)
 }
 
 impl Lexer<'_> {
@@ -30,10 +31,6 @@ impl Lexer<'_> {
         };
         let before = |back: usize| p.checked_sub(back).map(|i| self.at(i));
         let sign = |b: Option<u8>| matches!(b, Some(b'-' | b'%' | b'*' | b'+' | b'/'));
-        let word_at_back = |back: usize| {
-            p.checked_sub(back)
-                .is_some_and(|i| self.word_at(i).is_some() && i < self.lim())
-        };
         match self.at(prev_idx) {
             b';' | b'<' | b'>' => true,
             b'e' => self.word_ends_at(p, b"range"),
@@ -41,9 +38,10 @@ impl Lexer<'_> {
             b'r' => self.word_ends_at(p, b"for"),
             b'=' => {
                 matches!(before(2), Some(b'<' | b'>' | b'=' | b'!'))
-                    || (sign(before(2)) && word_at_back(3))
+                    || p.checked_sub(2)
+                        .is_some_and(|at| sign(Some(self.at(at))) && self.word_before(at))
             }
-            b'-' | b'%' | b'*' | b'+' | b'/' => word_at_back(2),
+            b'-' | b'%' | b'*' | b'+' | b'/' => self.word_before(prev_idx),
             b'|' => before(2) == Some(b'|'),
             b'&' => before(2) == Some(b'&'),
             _ => false,
@@ -112,7 +110,7 @@ impl Lexer<'_> {
         if self.word_before(p) == self.word_at(p).is_some() {
             return None;
         }
-        let end = self.run_of(4, p, |lx, i| lx.at(i) == b'.' || lx.word_at(i).is_some());
+        let end = self.run_of(4, p, |lx, i| lx.at(i) == b'.' || lx.class_word_at(i));
         if end == p {
             return None;
         }
@@ -216,8 +214,7 @@ impl Lexer<'_> {
 
     /// `\b[*.\w]+(?:,\s*[*.\w]+)*(?=\s*=(?!=))`
     pub(in crate::go) fn variable_assignment_at1(&mut self, p: usize) -> Option<usize> {
-        let in_class =
-            |lx: &Self, i: usize| matches!(lx.at(i), b'*' | b'.') || lx.word_at(i).is_some();
+        let in_class = |lx: &Self, i: usize| matches!(lx.at(i), b'*' | b'.') || lx.class_word_at(i);
         if self.word_before(p) == self.word_at(p).is_some() || p >= self.lim() || !in_class(self, p)
         {
             return None;
@@ -229,7 +226,7 @@ impl Lexer<'_> {
 
     /// `\b([.\w]+:(?!=))`
     pub(in crate::go) fn property_variables(&mut self, p: usize) -> Option<usize> {
-        let in_class = |lx: &Self, i: usize| lx.at(i) == b'.' || lx.word_at(i).is_some();
+        let in_class = |lx: &Self, i: usize| lx.at(i) == b'.' || lx.class_word_at(i);
         if self.word_before(p) == self.word_at(p).is_some() || p >= self.lim() || !in_class(self, p)
         {
             return None;
