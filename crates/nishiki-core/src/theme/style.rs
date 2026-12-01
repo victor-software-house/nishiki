@@ -1,6 +1,6 @@
 //! Resolved colours and font styles for [`Theme`](super::Theme).
 
-use std::num::NonZeroU16;
+use std::num::{NonZeroU8, NonZeroU16};
 use std::ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign};
 use std::str::FromStr;
 use std::{error, fmt};
@@ -106,13 +106,29 @@ impl FromStr for Color {
 }
 
 /// A set of font styles.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub struct FontStyle(u8);
+///
+/// Internally sets bit 7 (`0x80`) inside [`NonZeroU8`] so `Option<Style>` uses
+/// the zero niche and stays 12 bytes with no extra discriminant byte.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FontStyle(NonZeroU8);
+
+impl Default for FontStyle {
+    #[inline]
+    fn default() -> Self {
+        FontStyle::NONE
+    }
+}
+
+impl fmt::Debug for FontStyle {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_tuple("FontStyle").field(&self.bits()).finish()
+    }
+}
 
 #[cfg(feature = "serde")]
 impl Serialize for FontStyle {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_u8(self.0)
+        serializer.serialize_u8(self.bits())
     }
 }
 
@@ -123,21 +139,28 @@ impl<'de> Deserialize<'de> for FontStyle {
         if bits & !0x0f != 0 {
             return Err(de::Error::custom("unknown font style bits"));
         }
-        Ok(FontStyle(bits))
+        Ok(FontStyle::from_bits(bits))
     }
 }
 
 impl FontStyle {
+    const PRESENT: u8 = 0x80;
+
     /// No style.
-    pub const NONE: FontStyle = FontStyle(0);
+    pub const NONE: FontStyle = FontStyle::from_bits(0);
     /// Italic.
-    pub const ITALIC: FontStyle = FontStyle(1);
+    pub const ITALIC: FontStyle = FontStyle::from_bits(1);
     /// Bold.
-    pub const BOLD: FontStyle = FontStyle(2);
+    pub const BOLD: FontStyle = FontStyle::from_bits(2);
     /// Underline.
-    pub const UNDERLINE: FontStyle = FontStyle(4);
+    pub const UNDERLINE: FontStyle = FontStyle::from_bits(4);
     /// Strikethrough.
-    pub const STRIKETHROUGH: FontStyle = FontStyle(8);
+    pub const STRIKETHROUGH: FontStyle = FontStyle::from_bits(8);
+
+    #[inline]
+    const fn from_bits(bits: u8) -> FontStyle {
+        FontStyle(NonZeroU8::MIN.saturating_add((Self::PRESENT - 1) + (bits & 0x0f)))
+    }
 
     /// The styles a theme's `fontStyle` names, such as `"italic bold"`;
     /// unknown words are ignored and `""` is no style.
@@ -157,14 +180,14 @@ impl FontStyle {
     #[inline]
     #[must_use]
     pub const fn is_empty(self) -> bool {
-        self.0 == 0
+        self.0.get() == Self::PRESENT
     }
 
     /// Whether every style in `other` is in `self`.
     #[inline]
     #[must_use]
     pub fn contains(self, other: FontStyle) -> bool {
-        self.0 & other.0 == other.0
+        self.0.get() & other.0.get() == other.0.get()
     }
 
     /// The styles as Shiki numbers them: italic 1, bold 2, underline 4,
@@ -172,7 +195,7 @@ impl FontStyle {
     #[inline]
     #[must_use]
     pub fn bits(self) -> u8 {
-        self.0
+        self.0.get() & 0x0f
     }
 }
 
@@ -197,38 +220,38 @@ impl BitAnd for FontStyle {
 
     #[inline]
     fn bitand(self, other: FontStyle) -> FontStyle {
-        FontStyle(self.0 & other.0)
+        FontStyle::from_bits(self.0.get() & other.0.get())
     }
 }
 
 impl BitAndAssign for FontStyle {
     #[inline]
     fn bitand_assign(&mut self, other: FontStyle) {
-        self.0 &= other.0;
+        *self = *self & other;
     }
 }
 
 impl fmt::LowerHex for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::LowerHex::fmt(&self.0, f)
+        fmt::LowerHex::fmt(&self.bits(), f)
     }
 }
 
 impl fmt::UpperHex for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::UpperHex::fmt(&self.0, f)
+        fmt::UpperHex::fmt(&self.bits(), f)
     }
 }
 
 impl fmt::Octal for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Octal::fmt(&self.0, f)
+        fmt::Octal::fmt(&self.bits(), f)
     }
 }
 
 impl fmt::Binary for FontStyle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Binary::fmt(&self.0, f)
+        fmt::Binary::fmt(&self.bits(), f)
     }
 }
 
@@ -310,6 +333,7 @@ pub struct Style {
 }
 
 const _: () = assert!(size_of::<Style>() <= 12);
+const _: () = assert!(size_of::<Option<Style>>() <= 12);
 
 impl Style {
     /// Creates a style from explicit foreground, background, and font flags.
