@@ -1,7 +1,7 @@
 //! Tests that streaming, range edits, named iterators, and tight limits match
 //! one-shot lexing.
 
-use std::ops::Bound;
+use std::ops::{Bound, Range};
 
 use indoc::indoc;
 use nishiki::{
@@ -213,7 +213,8 @@ fn replace_accepts_every_range_bounds_kind() {
         doc.replace((Bound::Excluded(usize::MAX), Bound::Unbounded), "x"),
         Err(EditError::OutOfBounds)
     );
-    assert_eq!(doc.replace(5..2, "x"), Err(EditError::OutOfBounds));
+    let reversed = Range { start: 5, end: 2 };
+    assert_eq!(doc.replace(reversed, "x"), Err(EditError::OutOfBounds));
 }
 
 #[test]
@@ -224,9 +225,10 @@ fn named_iterators_implement_exact_size_double_ended_and_fused() {
     doc.lex(Until::End);
 
     let deltas: StyleDeltas<'_> = doc.take_style_deltas();
-    assert_ne!(deltas.len(), 0);
+    let delta_count = deltas.len();
+    assert_ne!(delta_count, 0);
     let drained: Vec<_> = deltas.collect();
-    assert!(!drained.is_empty());
+    assert_eq!(drained.len(), delta_count);
 
     let line = doc.line(0).unwrap();
     let styled: StyledTokens<'_> = line.styled();
