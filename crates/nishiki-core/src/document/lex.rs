@@ -1,10 +1,29 @@
 //! Incremental lexing and token compaction for a [`Document`].
 
-use super::{Document, DocumentBody, Lexed, Stream, keep_styles};
-use crate::Syntax;
+use super::{Checkpoint, Document, DocumentBody, Lexed, Stream, record_styles};
+use crate::highlighter::Store;
+use crate::{LineReport, State, Syntax, Token};
 
 /// The garbage tokens below which [`Document`] never packs its token runs.
 const COMPACT_FLOOR: usize = 4096;
+
+/// Provisional line length in bytes at which mid-line safe checkpoints enable.
+const CHECKPOINT_THRESHOLD: usize = 512;
+
+/// Minimum bytes past the current checkpoint before sealing a newer one when
+/// the safe separator is not at the very end of the line.
+const CHECKPOINT_STRIDE: usize = 16;
+
+/// Bounds for sealing a mid-line checkpoint on the tail line.
+#[derive(Clone, Copy)]
+struct CheckpointSpan {
+    start: usize,
+    from: State,
+    base_state: State,
+    base_offset: usize,
+    base_tokens: usize,
+    len: usize,
+}
 
 /// When a long last line is lexed again as it grows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -130,9 +149,11 @@ impl<S: Syntax> Document<S> {
                 (state, report)
             }
         };
-        keep_styles(
+        record_styles(
             &mut self.highlighter,
             &self.theme,
+            &mut self.body.emitted_styles,
+            &mut self.body.pending_styles,
             self.body.tokens.get(first_token..).unwrap_or_default(),
         );
         if self
@@ -142,6 +163,7 @@ impl<S: Syntax> Document<S> {
             .is_some_and(|lexed| lexed.start == start)
         {
             self.body.tail.lexed = None;
+            self.body.tail.checkpoint = None;
             self.body.tail.tokens.clear();
         }
         self.body.garbage += entry.token_count;
@@ -161,12 +183,30 @@ impl<S: Syntax> Document<S> {
         let start = self.body.start_of(index);
         let len = self.body.tail_len();
         let from = self.body.state_before(index);
+        let over_line_bytes = self
+            .highlighter
+            .limits()
+            .line_bytes
+            .is_some_and(|max| len > max);
+        let cp = if over_line_bytes {
+            None
+        } else {
+            self.body
+                .tail
+                .checkpoint
+                .filter(|cp| cp.start == start && cp.from == from && cp.offset <= len)
+        };
+        let cp_offset = cp.map_or(0, |cp| cp.offset);
         if let Some(lexed) = self
             .body
             .tail
             .lexed
             .filter(|lexed| lexed.start == start && lexed.from == from)
-            && (lexed.len == len || self.body.defers(lexed.len, len))
+            && (lexed.len == len
+                || self.body.defers(
+                    lexed.len.saturating_sub(cp_offset),
+                    len.saturating_sub(cp_offset),
+                ))
         {
             if lexed.seen != len {
                 self.body.tail.lexed = Some(Lexed { seen: len, ..lexed });
@@ -174,18 +214,51 @@ impl<S: Syntax> Document<S> {
             }
             return;
         }
-        self.body.tail.tokens.clear();
-        let mut state = from;
-        let text = self.body.text.get(start..start + len).unwrap_or_default();
-        let report = self
+        let (base_state, base_offset, base_tokens) = match cp {
+            Some(cp) => (cp.state, cp.offset, cp.token_count),
+            None => {
+                self.body.tail.checkpoint = None;
+                (from, 0, 0)
+            }
+        };
+        self.body.tail.tokens.truncate(base_tokens);
+        let mut state = base_state;
+        let suffix = self
+            .body
+            .text
+            .get(start + base_offset..start + len)
+            .unwrap_or_default();
+        let mut report = self
             .highlighter
-            .line(text, &mut state, &mut self.body.tail.tokens);
-        keep_styles(&mut self.highlighter, &self.theme, &self.body.tail.tokens);
+            .line(suffix, &mut state, &mut self.body.tail.tokens);
+        shift_ends(&mut self.body.tail.tokens, base_tokens, base_offset);
         #[cfg(feature = "_test-counts")]
         {
             self.body.counts.tail += 1;
-            self.body.counts.tail_bytes += len;
+            self.body.counts.tail_bytes += suffix.len();
         }
+        if self.body.stream == Stream::Open
+            && !over_line_bytes
+            && report.is_complete()
+            && len >= CHECKPOINT_THRESHOLD
+        {
+            let span = CheckpointSpan {
+                start,
+                from,
+                base_state,
+                base_offset,
+                base_tokens,
+                len,
+            };
+            self.maybe_checkpoint(span, &mut state, &mut report);
+        }
+        record_styles(
+            &mut self.highlighter,
+            &self.theme,
+            &mut self.body.emitted_styles,
+            &mut self.body.pending_styles,
+            self.body.tail.tokens.get(base_tokens..).unwrap_or_default(),
+        );
         self.body.tail.lexed = Some(Lexed {
             start,
             len,
@@ -196,4 +269,123 @@ impl<S: Syntax> Document<S> {
         });
         self.body.mark(index, index + 1);
     }
+
+    fn maybe_checkpoint(
+        &mut self,
+        span: CheckpointSpan,
+        state: &mut State,
+        report: &mut LineReport,
+    ) {
+        let Some(split_at) = last_safe_checkpoint_offset(
+            &self.body.tail.tokens,
+            span.base_tokens,
+            self.highlighter.store(),
+        ) else {
+            return;
+        };
+        if split_at <= span.base_offset {
+            return;
+        }
+        if split_at == span.len {
+            self.body.tail.checkpoint = Some(Checkpoint {
+                start: span.start,
+                from: span.from,
+                offset: span.len,
+                state: *state,
+                token_count: self.body.tail.tokens.len(),
+            });
+            return;
+        }
+        if split_at - span.base_offset < CHECKPOINT_STRIDE {
+            return;
+        }
+        self.body.tail.tokens.truncate(span.base_tokens);
+        let mut cp_state = span.base_state;
+        let cp_text = self
+            .body
+            .text
+            .get(span.start + span.base_offset..span.start + split_at)
+            .unwrap_or_default();
+        let cp_report = self
+            .highlighter
+            .line(cp_text, &mut cp_state, &mut self.body.tail.tokens);
+        shift_ends(
+            &mut self.body.tail.tokens,
+            span.base_tokens,
+            span.base_offset,
+        );
+        let cp_tokens = self.body.tail.tokens.len();
+        if cp_report.is_complete() {
+            self.body.tail.checkpoint = Some(Checkpoint {
+                start: span.start,
+                from: span.from,
+                offset: split_at,
+                state: cp_state,
+                token_count: cp_tokens,
+            });
+        }
+        let mut tail_state = cp_state;
+        let rem_text = self
+            .body
+            .text
+            .get(span.start + split_at..span.start + span.len)
+            .unwrap_or_default();
+        let rem_report =
+            self.highlighter
+                .line(rem_text, &mut tail_state, &mut self.body.tail.tokens);
+        shift_ends(&mut self.body.tail.tokens, cp_tokens, split_at);
+        #[cfg(feature = "_test-counts")]
+        {
+            self.body.counts.tail_bytes += cp_text.len() + rem_text.len();
+        }
+        *state = tail_state;
+        if !rem_report.is_complete() {
+            *report = rem_report;
+        }
+    }
+}
+
+/// Shifts token end offsets from `from_index` onward by `offset`.
+#[inline]
+fn shift_ends(tokens: &mut [Token], from_index: usize, offset: usize) {
+    if offset == 0 {
+        return;
+    }
+    for token in tokens.get_mut(from_index..).unwrap_or_default() {
+        token.set_end(token.end() + offset);
+    }
+}
+
+/// Returns the end byte of the last lookbehind-free JSON separator token at or
+/// after `base_tokens`, if this line belongs to a standalone JSON syntax.
+fn last_safe_checkpoint_offset(
+    all_tokens: &[Token],
+    base_tokens: usize,
+    store: &Store,
+) -> Option<usize> {
+    let first = all_tokens.first()?;
+    let root = store.scopes(first.stack()).last()?;
+    if !matches!(
+        root,
+        "source.json" | "source.json.comments" | "source.json.lines"
+    ) {
+        return None;
+    }
+    for token in all_tokens.get(base_tokens..)?.iter().rev() {
+        let Some(innermost) = store.scopes(token.stack()).next() else {
+            continue;
+        };
+        if matches!(
+            innermost,
+            "punctuation.separator.array.json"
+                | "punctuation.separator.array.json.comments"
+                | "punctuation.separator.array.json.lines"
+                | "punctuation.separator.dictionary.pair.json"
+                | "punctuation.separator.dictionary.pair.json.comments"
+                | "punctuation.separator.dictionary.pair.json.lines"
+        ) {
+            return Some(token.end());
+        }
+    }
+    None
 }

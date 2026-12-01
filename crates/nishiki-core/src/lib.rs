@@ -36,7 +36,7 @@ pub mod unstable;
 mod utf8;
 
 pub use arena::Scopes;
-pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Tail, Until};
+pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Stability, Tail, Until};
 pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
 pub use highlighter::{Highlighter, Syntax};
 pub use limits::{Budget, Limit, Limits, LineReport, Work};

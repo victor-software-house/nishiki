@@ -13,13 +13,15 @@
 mod edit;
 mod lex;
 mod line;
+mod stability;
 
 pub use edit::EditError;
 pub use lex::{Tail, Until};
 pub use line::{DocumentLine, Freshness};
+pub use stability::Stability;
 
 use crate::highlighter::DirectSyntax;
-use crate::{Highlighter, Limits, LineReport, State, Syntax, Theme, Token};
+use crate::{Highlighter, Limits, LineReport, Stack, State, Style, Syntax, Theme, Token};
 
 /// Sentinel value in [`Entry::from`] marking a line that has not been lexed
 /// since it was created or edited.
@@ -63,11 +65,19 @@ pub(crate) struct DocumentBody {
     tail: LastLine,
     /// When a long last line is lexed again.
     tail_rule: Tail,
+    /// How conservatively provisional tail bytes are held back.
+    stability: Stability,
     stream: Stream,
     /// The lines changed since the last [`Document::take_changes`].
     dirty: Option<Dirty>,
     /// The line count at the last [`Document::take_changes`].
     taken_lines: usize,
+    /// Stacks whose styles were already queued for
+    /// [`Document::take_style_deltas`].
+    emitted_styles: Vec<bool>,
+    /// Resolved `(Stack, Style)` pairs waiting for
+    /// [`Document::take_style_deltas`].
+    pending_styles: Vec<(Stack, Style)>,
     /// How many completed lines and last lines were lexed, enabled only in
     /// workspace test builds via `_test-counts`.
     #[cfg(feature = "_test-counts")]
@@ -119,6 +129,17 @@ const _: () = assert!(size_of::<Entry>() <= 48);
 struct LastLine {
     tokens: Vec<Token>,
     lexed: Option<Lexed>,
+    checkpoint: Option<Checkpoint>,
+}
+
+/// Saved mid-line lex state at a safe separator on a long provisional line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Checkpoint {
+    start: usize,
+    from: State,
+    offset: usize,
+    state: State,
+    token_count: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -173,9 +194,12 @@ impl DocumentBody {
             lexed: 0,
             tail: LastLine::default(),
             tail_rule: Tail::default(),
+            stability: Stability::default(),
             stream: Stream::Open,
             dirty: None,
             taken_lines: 1,
+            emitted_styles: Vec::new(),
+            pending_styles: Vec::new(),
             #[cfg(feature = "_test-counts")]
             counts: Counts::default(),
         }
@@ -191,7 +215,10 @@ impl DocumentBody {
         }
         self.lexed = 0;
         self.tail.lexed = None;
+        self.tail.checkpoint = None;
         self.tail.tokens.clear();
+        self.emitted_styles.clear();
+        self.pending_styles.clear();
         self.mark(0, self.line_count());
     }
 
@@ -259,10 +286,14 @@ impl DocumentBody {
         self.lexed = 0;
         self.tail.tokens.clear();
         self.tail.lexed = None;
+        self.tail.checkpoint = None;
         self.tail_rule = Tail::default();
+        self.stability = Stability::default();
         self.stream = Stream::Open;
         self.dirty = None;
         self.taken_lines = 1;
+        self.emitted_styles.fill(false);
+        self.pending_styles.clear();
         #[cfg(feature = "_test-counts")]
         {
             self.counts = Counts::default();
@@ -336,6 +367,34 @@ impl<S: Syntax> Document<S> {
         self.body.tail_rule = tail;
     }
 
+    /// How conservatively provisional tail bytes are held back.
+    #[inline]
+    #[must_use]
+    pub fn stability(&self) -> Stability {
+        self.body.stability
+    }
+
+    /// Sets how conservatively provisional tail bytes are held back.
+    #[inline]
+    pub fn set_stability(&mut self, stability: Stability) {
+        if self.body.stability != stability {
+            self.body.stability = stability;
+            if self.body.stream == Stream::Open {
+                self.body
+                    .mark(self.body.lines.len(), self.body.line_count());
+            }
+        }
+    }
+
+    /// Yields each unseen `(Stack, Style)` pair resolved since the previous
+    /// call.
+    ///
+    /// Resets when [`Document::set_theme`] or [`Document::reset`] runs.
+    #[inline]
+    pub fn take_style_deltas(&mut self) -> impl Iterator<Item = (Stack, Style)> + '_ {
+        self.body.pending_styles.drain(..)
+    }
+
     /// The theme the document is styled with.
     #[inline]
     #[must_use]
@@ -346,15 +405,29 @@ impl<S: Syntax> Document<S> {
     /// Styles the document with `theme` from now on.
     pub fn set_theme(&mut self, theme: Theme) {
         self.theme = theme;
+        self.body.emitted_styles.fill(false);
+        self.body.pending_styles.clear();
         for line in &self.body.lines {
             let run = self
                 .body
                 .tokens
                 .get(line.first_token..line.first_token + line.token_count)
                 .unwrap_or_default();
-            keep_styles(&mut self.highlighter, &self.theme, run);
+            record_styles(
+                &mut self.highlighter,
+                &self.theme,
+                &mut self.body.emitted_styles,
+                &mut self.body.pending_styles,
+                run,
+            );
         }
-        keep_styles(&mut self.highlighter, &self.theme, &self.body.tail.tokens);
+        record_styles(
+            &mut self.highlighter,
+            &self.theme,
+            &mut self.body.emitted_styles,
+            &mut self.body.pending_styles,
+            &self.body.tail.tokens,
+        );
         self.body.mark(0, self.body.line_count());
     }
 
@@ -393,9 +466,29 @@ impl<S: Syntax> Document<S> {
 }
 
 /// Keeps each token's style in `highlighter`, so [`DocumentLine::styled`]
-/// finds it with one lookup.
-fn keep_styles<S: Syntax>(highlighter: &mut Highlighter<S>, theme: &Theme, tokens: &[Token]) {
+/// finds it with one lookup, and queues unseen `(Stack, Style)` pairs for
+/// [`Document::take_style_deltas`].
+fn record_styles<S: Syntax>(
+    highlighter: &mut Highlighter<S>,
+    theme: &Theme,
+    emitted: &mut Vec<bool>,
+    pending: &mut Vec<(Stack, Style)>,
+    tokens: &[Token],
+) {
     for token in tokens {
-        let _ = highlighter.style(theme, token.stack());
+        let stack = token.stack();
+        let style = highlighter.style(theme, stack);
+        let Ok(index) = usize::try_from(stack.raw()) else {
+            continue;
+        };
+        if index >= emitted.len() {
+            emitted.resize(index + 1, false);
+        }
+        if let Some(seen) = emitted.get_mut(index)
+            && !*seen
+        {
+            *seen = true;
+            pending.push((stack, style));
+        }
     }
 }

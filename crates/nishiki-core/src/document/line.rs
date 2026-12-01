@@ -1,6 +1,6 @@
 //! Read-only line views and token freshness for a [`Document`].
 
-use super::{Document, DocumentBody, Stream};
+use super::{Document, DocumentBody, Stream, stability};
 use crate::highlighter::Store;
 use crate::{LineReport, Style, Syntax, Theme, Token};
 
@@ -12,7 +12,8 @@ pub enum Freshness {
     Exact,
     /// The last line of an open document, lexed as if it ended there.
     Provisional {
-        /// The byte where the line's last token starts.
+        /// The byte up to which the line's tokens are considered stable under
+        /// the document's [`Stability`](crate::Stability) mode.
         stable: usize,
     },
     /// Not lexed since its text changed.
@@ -151,11 +152,7 @@ impl DocumentBody {
             }
             (true, Stream::Finished, true) => Freshness::Exact,
             (true, Stream::Open, _) => Freshness::Provisional {
-                stable: tokens
-                    .len()
-                    .checked_sub(2)
-                    .and_then(|before| tokens.get(before))
-                    .map_or(0, |token| token.end()),
+                stable: stability::stable_boundary(text, tokens, store, self.stability),
             },
         };
         DocumentLine {
