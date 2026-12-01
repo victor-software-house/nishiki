@@ -260,7 +260,8 @@ pub(super) fn vue_body_line(
     if index + 1 < frames.len() {
         match vue_state_while(cx, arena, carried, pos) {
             WhileOutcome::None => {}
-            WhileOutcome::Matched(at) => *anchor = Some(at),
+            WhileOutcome::Matched(at) if at == pos => *anchor = Some(at),
+            WhileOutcome::Matched(_) => {}
             WhileOutcome::Failed => frames.truncate(index + 1),
         }
         return true;
