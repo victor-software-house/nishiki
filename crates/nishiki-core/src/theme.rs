@@ -41,8 +41,10 @@ pub enum RuleScope {
 
 /// One rule of a theme, as a theme file writes it.
 ///
-/// Colours and font styles stay as text: a colour that is not hex sets no
-/// colour, as in VS Code.
+/// Hex colours parse into [`Color`].
+/// Non-hex CSS colour strings such as `var(--...)` or `color(display-p3 ...)`
+/// are preserved and read through [`Theme::foreground_css`] and
+/// [`Theme::background_css`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
@@ -190,6 +192,10 @@ pub struct Theme {
     color_scheme: ColorScheme,
     defaults: Style,
     rules: trie::Trie,
+    /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
+    /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
+    /// hex-only themes.
+    css_colors: Box<[Box<str>]>,
     /// Unique to the [`Theme::new`] call that built the theme; a clone keeps
     /// it, since it contains the same rules.
     /// A highlighter's style cache belongs to one id.
@@ -208,6 +214,34 @@ const INLINE_SCOPES: usize = 64;
 /// none.
 const FALLBACK_LIGHT: (&str, &str) = ("#333333", "#fffffe");
 const FALLBACK_DARK: (&str, &str) = ("#bbbbbb", "#1e1e1e");
+const FALLBACK_LIGHT_COLORS: (Color, Color) = (
+    Color {
+        r: 0x33,
+        g: 0x33,
+        b: 0x33,
+        a: 0xff,
+    },
+    Color {
+        r: 0xff,
+        g: 0xff,
+        b: 0xfe,
+        a: 0xff,
+    },
+);
+const FALLBACK_DARK_COLORS: (Color, Color) = (
+    Color {
+        r: 0xbb,
+        g: 0xbb,
+        b: 0xbb,
+        a: 0xff,
+    },
+    Color {
+        r: 0x1e,
+        g: 0x1e,
+        b: 0x1e,
+        a: 0xff,
+    },
+);
 
 impl RuleScope {
     /// Whether Shiki reads the scope as absent: none, or an empty string.
@@ -235,9 +269,9 @@ impl Theme {
             .rules
             .iter()
             .find(|rule| rule.name.as_deref().is_none_or(str::is_empty) && rule.scope.is_absent());
-        let fallback = match color_scheme {
-            ColorScheme::Light => FALLBACK_LIGHT,
-            ColorScheme::Dark => FALLBACK_DARK,
+        let (fallback, fallback_colors) = match color_scheme {
+            ColorScheme::Light => (FALLBACK_LIGHT, FALLBACK_LIGHT_COLORS),
+            ColorScheme::Dark => (FALLBACK_DARK, FALLBACK_DARK_COLORS),
         };
         let pick = |from_rule: Option<&String>, editor: Option<&String>, fallback: &str| {
             from_rule
@@ -266,12 +300,14 @@ impl Theme {
                 },
             );
         }
-        let (defaults, rules) = trie::Trie::build(&rules);
+        let (defaults, rules, css_colors) =
+            trie::Trie::build(&rules, fallback_colors.0, fallback_colors.1);
         Theme {
             name: source.name,
             color_scheme,
             defaults,
             rules,
+            css_colors,
             id: NEXT_THEME.fetch_add(1, Ordering::Relaxed),
         }
     }
@@ -306,6 +342,30 @@ impl Theme {
     #[must_use]
     pub fn defaults(&self) -> Style {
         self.defaults
+    }
+
+    /// The raw non-hex CSS foreground colour string (such as `var(--...)` or
+    /// `color(display-p3 ...)`) for `style`, if `style` was produced by `self`
+    /// and its foreground rule specified a non-hex CSS value.
+    ///
+    /// Returns `None` when the foreground is an sRGB hex [`Color`].
+    #[inline]
+    #[must_use]
+    pub fn foreground_css(&self, style: Style) -> Option<&str> {
+        let index = usize::from(style.foreground_css_id()?.get() - 1);
+        self.css_colors.get(index).map(Box::as_ref)
+    }
+
+    /// The raw non-hex CSS background colour string for `style`, if `style`
+    /// was produced by `self` and its background rule specified a non-hex CSS
+    /// value.
+    ///
+    /// Returns `None` when the background is an sRGB hex [`Color`].
+    #[inline]
+    #[must_use]
+    pub fn background_css(&self, style: Style) -> Option<&str> {
+        let index = usize::from(style.background_css_id()?.get() - 1);
+        self.css_colors.get(index).map(Box::as_ref)
     }
 
     /// The id that tells this theme's styles from another's.

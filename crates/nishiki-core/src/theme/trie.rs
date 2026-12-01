@@ -12,6 +12,7 @@
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
+use std::num::NonZeroU16;
 
 use super::{Color, FontStyle, RuleScope, Style, ThemeRule};
 use crate::bytes;
@@ -19,6 +20,49 @@ use crate::bytes;
 mod children;
 
 use children::Children;
+
+/// Interns distinct non-hex CSS colour strings (such as `var(--...)` or
+/// `color(display-p3 ...)`) for a single [`Theme`](super::Theme).
+///
+/// Hex-only themes leave this empty and allocate nothing.
+#[derive(Default)]
+struct CssInterner {
+    list: Vec<Box<str>>,
+    by_text: HashMap<Box<str>, NonZeroU16>,
+}
+
+impl CssInterner {
+    fn intern(&mut self, text: &str) -> Option<NonZeroU16> {
+        if let Some(&id) = self.by_text.get(text) {
+            return Some(id);
+        }
+        let next = u16::try_from(self.list.len().checked_add(1)?).ok()?;
+        let id = NonZeroU16::new(next)?;
+        let owned: Box<str> = text.into();
+        self.list.push(owned.clone());
+        self.by_text.insert(owned, id);
+        Some(id)
+    }
+
+    fn finish(self) -> Box<[Box<str>]> {
+        self.list.into_boxed_slice()
+    }
+}
+
+/// Parses one theme colour string as either an sRGB hex [`Color`] or an
+/// interned non-hex CSS colour string.
+///
+/// Malformed `#...` strings and blank strings produce `(None, None)`.
+fn parse_color(text: &str, css: &mut CssInterner) -> (Option<Color>, Option<NonZeroU16>) {
+    if let Some(color) = Color::from_hex(text) {
+        return (Some(color), None);
+    }
+    let trimmed = text.trim();
+    if trimmed.is_empty() || trimmed.starts_with('#') {
+        return (None, None);
+    }
+    (None, css.intern(trimmed))
+}
 
 /// One resolved rule: its specificity and the attributes it sets.
 #[derive(Clone, Debug)]
@@ -31,6 +75,8 @@ struct Rule {
     font_style: Option<FontStyle>,
     foreground: Option<Color>,
     background: Option<Color>,
+    foreground_css: Option<NonZeroU16>,
+    background_css: Option<NonZeroU16>,
 }
 
 impl Rule {
@@ -38,8 +84,36 @@ impl Rule {
     fn overwrite(&mut self, depth: u32, other: &Parsed) {
         self.depth = self.depth.max(depth);
         self.font_style = other.font_style.or(self.font_style);
-        self.foreground = other.foreground.or(self.foreground);
-        self.background = other.background.or(self.background);
+        if other.foreground_css.is_some() {
+            self.foreground = None;
+            self.foreground_css = other.foreground_css;
+        } else if other.foreground.is_some() {
+            self.foreground = other.foreground;
+            self.foreground_css = None;
+        }
+        if other.background_css.is_some() {
+            self.background = None;
+            self.background_css = other.background_css;
+        } else if other.background.is_some() {
+            self.background = other.background;
+            self.background_css = None;
+        }
+    }
+
+    /// Applies colour overrides for a theme that contains at least one
+    /// non-hex CSS colour.
+    #[cold]
+    fn apply_colors_css(&self, style: &mut Style) {
+        if let Some(id) = self.foreground_css {
+            style.set_foreground_css(id);
+        } else if let Some(color) = self.foreground {
+            style.set_foreground_hex(color);
+        }
+        if let Some(id) = self.background_css {
+            style.set_background_css(id);
+        } else if let Some(color) = self.background {
+            style.set_background_hex(color);
+        }
     }
 
     /// Whether the enclosing scopes, innermost first, satisfy the rule's
@@ -130,6 +204,8 @@ struct Parsed {
     font_style: Option<FontStyle>,
     foreground: Option<Color>,
     background: Option<Color>,
+    foreground_css: Option<NonZeroU16>,
+    background_css: Option<NonZeroU16>,
 }
 
 /// The selectors a rule's scope names, after VS Code.
@@ -148,12 +224,18 @@ fn selectors(scope: &RuleScope) -> Vec<String> {
     }
 }
 
-fn parse(rules: &[ThemeRule]) -> Vec<Parsed> {
+fn parse(rules: &[ThemeRule], css: &mut CssInterner) -> Vec<Parsed> {
     let mut parsed = Vec::new();
     for (index, rule) in rules.iter().enumerate() {
         let font_style = rule.font_style.as_deref().map(FontStyle::parse);
-        let foreground = rule.foreground.as_deref().and_then(Color::from_hex);
-        let background = rule.background.as_deref().and_then(Color::from_hex);
+        let (foreground, foreground_css) = rule
+            .foreground
+            .as_deref()
+            .map_or((None, None), |text| parse_color(text, css));
+        let (background, background_css) = rule
+            .background
+            .as_deref()
+            .map_or((None, None), |text| parse_color(text, css));
         for selector in selectors(&rule.scope) {
             let mut parts: Vec<String> =
                 selector.trim().split(' ').map(ToOwned::to_owned).collect();
@@ -169,6 +251,8 @@ fn parse(rules: &[ThemeRule]) -> Vec<Parsed> {
                 font_style,
                 foreground,
                 background,
+                foreground_css,
+                background_css,
             });
         }
     }
@@ -194,6 +278,7 @@ fn parse(rules: &[ThemeRule]) -> Vec<Parsed> {
 pub(super) struct Trie {
     nodes: Box<[Node]>,
     children: Children,
+    has_css: bool,
 }
 
 /// The child built for each parent and part while a trie is built.
@@ -201,30 +286,29 @@ pub(super) struct Trie {
 type Found<'a> = HashMap<(usize, &'a str), usize>;
 
 impl Trie {
-    /// The theme's default style and its trie, from rules whose first entry
-    /// sets the defaults.
-    pub(super) fn build(rules: &[ThemeRule]) -> (Style, Trie) {
-        let parsed = parse(rules);
+    /// The theme's default style, its trie, and its interned non-hex CSS
+    /// colour table, from rules whose first entry sets the defaults.
+    pub(super) fn build(
+        rules: &[ThemeRule],
+        fallback_foreground: Color,
+        fallback_background: Color,
+    ) -> (Style, Trie, Box<[Box<str>]>) {
+        let mut css = CssInterner::default();
+        let parsed = parse(rules, &mut css);
         let mut rules = parsed.iter().peekable();
-        let mut defaults = Style {
-            foreground: Color {
-                r: 0,
-                g: 0,
-                b: 0,
-                a: 255,
-            },
-            background: Color {
-                r: 255,
-                g: 255,
-                b: 255,
-                a: 255,
-            },
-            font: FontStyle::NONE,
-        };
+        let mut defaults = Style::new(fallback_foreground, fallback_background, FontStyle::NONE);
         while let Some(rule) = rules.next_if(|rule| rule.scope.is_empty()) {
             defaults.font = rule.font_style.unwrap_or(defaults.font);
-            defaults.foreground = rule.foreground.unwrap_or(defaults.foreground);
-            defaults.background = rule.background.unwrap_or(defaults.background);
+            if let Some(id) = rule.foreground_css {
+                defaults.set_foreground_css(id);
+            } else if let Some(color) = rule.foreground {
+                defaults.set_foreground_hex(color);
+            }
+            if let Some(id) = rule.background_css {
+                defaults.set_background_css(id);
+            } else if let Some(color) = rule.background {
+                defaults.set_background_hex(color);
+            }
         }
         let empty = Rule {
             depth: 0,
@@ -232,6 +316,8 @@ impl Trie {
             font_style: None,
             foreground: None,
             background: None,
+            foreground_css: None,
+            background_css: None,
         };
         let mut build_nodes = vec![BuildNode {
             main: empty,
@@ -264,7 +350,17 @@ impl Trie {
                 }
             })
             .collect();
-        (defaults, Trie { nodes, children })
+        let css_colors = css.finish();
+        let has_css = !css_colors.is_empty();
+        (
+            defaults,
+            Trie {
+                nodes,
+                children,
+                has_css,
+            },
+            css_colors,
+        )
     }
 
     /// Adds `rule`'s scope to `nodes`.
@@ -291,12 +387,28 @@ impl Trie {
             existing.overwrite(depth, rule);
             return;
         }
+        let (foreground, foreground_css) = if rule.foreground_css.is_some() {
+            (None, rule.foreground_css)
+        } else if rule.foreground.is_some() {
+            (rule.foreground, None)
+        } else {
+            (target.main.foreground, target.main.foreground_css)
+        };
+        let (background, background_css) = if rule.background_css.is_some() {
+            (None, rule.background_css)
+        } else if rule.background.is_some() {
+            (rule.background, None)
+        } else {
+            (target.main.background, target.main.background_css)
+        };
         target.with_parents.push(Rule {
             depth,
             parents: parents.clone(),
             font_style: rule.font_style.or(target.main.font_style),
-            foreground: rule.foreground.or(target.main.foreground),
-            background: rule.background.or(target.main.background),
+            foreground,
+            background,
+            foreground_css,
+            background_css,
         });
     }
 
@@ -371,8 +483,12 @@ impl Trie {
         };
         if let Some(rule) = matched {
             style.font = rule.font_style.unwrap_or(style.font);
-            style.foreground = rule.foreground.unwrap_or(style.foreground);
-            style.background = rule.background.unwrap_or(style.background);
+            if self.has_css {
+                rule.apply_colors_css(style);
+            } else {
+                style.foreground = rule.foreground.unwrap_or(style.foreground);
+                style.background = rule.background.unwrap_or(style.background);
+            }
         }
     }
 }

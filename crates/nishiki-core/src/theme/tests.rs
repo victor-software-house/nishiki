@@ -110,3 +110,106 @@ fn defaults_follow_shiki_when_a_theme_names_no_colours() {
     let dark = Theme::new(ThemeSource::default());
     assert_eq!(dark.defaults().foreground.to_string(), "#BBBBBB");
 }
+
+#[test]
+fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
+    let theme = Theme::new(
+        ThemeSource::new()
+            .with_editor_foreground("var(--shiki-foreground)")
+            .with_editor_background("var(--shiki-background)")
+            .with_rules(vec![
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("keyword".into()))
+                    .with_foreground("var(--shiki-token-keyword)")
+                    .with_font_style("bold"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("keyword.control".into()))
+                    .with_foreground("#ff00aa"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("string".into()))
+                    .with_foreground("color(display-p3 1 0.5 0)")
+                    .with_background("oklch(0.2 0.03 260)"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("source.rust string".into()))
+                    .with_foreground("var(--shiki-rust-string)"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("comment".into()))
+                    .with_foreground("#invalidhex"),
+            ]),
+    );
+
+    let defaults = theme.defaults();
+    assert_eq!(defaults.foreground.to_string(), "#BBBBBB");
+    assert_eq!(defaults.background.to_string(), "#1E1E1E");
+    assert!(defaults.has_css_foreground());
+    assert!(defaults.has_css_background());
+    assert_eq!(
+        theme.foreground_css(defaults),
+        Some("var(--shiki-foreground)")
+    );
+    assert_eq!(
+        theme.background_css(defaults),
+        Some("var(--shiki-background)")
+    );
+
+    let kw = theme.style(["keyword.operator", "source.rust"]);
+    assert_eq!(theme.foreground_css(kw), Some("var(--shiki-token-keyword)"));
+    assert!(kw.font.contains(FontStyle::BOLD));
+    assert_ne!(kw, defaults);
+
+    let kw_ctrl = theme.style(["keyword.control.flow", "source.rust"]);
+    assert_eq!(kw_ctrl.foreground.to_string(), "#FF00AA");
+    assert_eq!(theme.foreground_css(kw_ctrl), None);
+    assert!(!kw_ctrl.has_css_foreground());
+    assert!(kw_ctrl.font.contains(FontStyle::BOLD));
+
+    let str_style = theme.style(["string.quoted", "source.js"]);
+    assert_eq!(
+        theme.foreground_css(str_style),
+        Some("color(display-p3 1 0.5 0)")
+    );
+    assert_eq!(theme.background_css(str_style), Some("oklch(0.2 0.03 260)"));
+
+    let rust_str = theme.style(["string.quoted", "source.rust"]);
+    assert_eq!(
+        theme.foreground_css(rust_str),
+        Some("var(--shiki-rust-string)")
+    );
+    assert_eq!(theme.background_css(rust_str), Some("oklch(0.2 0.03 260)"));
+    assert_ne!(rust_str, str_style);
+
+    let bad = theme.style(["comment.line", "source.rust"]);
+    assert_eq!(theme.foreground_css(bad), Some("var(--shiki-foreground)"));
+}
+
+#[test]
+fn hex_only_theme_keeps_css_table_empty() {
+    let t = theme(vec![rule("keyword", "#112233"), rule("string", "#445566")]);
+    assert!(t.css_colors.is_empty());
+    let s = t.style(["keyword", "source.rust"]);
+    assert_eq!(s.foreground.to_string(), "#112233");
+    assert!(!s.has_css_foreground());
+    assert_eq!(t.foreground_css(s), None);
+    assert_eq!(t.background_css(s), None);
+}
+
+#[test]
+fn same_selector_hex_and_css_rules_override_in_order() {
+    let t = Theme::new(
+        ThemeSource::new()
+            .with_editor_foreground("#111111")
+            .with_editor_background("#222222")
+            .with_rules(vec![
+                rule("entity.name", "var(--first)"),
+                rule("entity.name", "#abcdef"),
+                rule("variable", "#fedcba"),
+                rule("variable", "var(--second)"),
+            ]),
+    );
+    let entity = t.style(["entity.name"]);
+    assert_eq!(entity.foreground.to_string(), "#ABCDEF");
+    assert_eq!(t.foreground_css(entity), None);
+
+    let var = t.style(["variable"]);
+    assert_eq!(t.foreground_css(var), Some("var(--second)"));
+}

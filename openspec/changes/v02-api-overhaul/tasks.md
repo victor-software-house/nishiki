@@ -27,8 +27,10 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 
 ## 3. Non-hex CSS colors in `Theme`
 
-- [ ] 3.1 Preserve non-hex CSS color values (`var(--...)`, Display P3) in `Theme` while keeping hex styling allocation-free and Shiki-exact.
+- [x] 3.1 Preserve non-hex CSS color values (`var(--...)`, Display P3) in `Theme` while keeping hex styling allocation-free and Shiki-exact.
   → verify: unit tests cover CSS-variable themes, oracle colour tests pass unchanged, and `Callgrind` colour rows stay at or below 1.000.
+  - 2026-12-01: added interned non-hex CSS colour table to `Theme` (`Theme::foreground_css`, `Theme::background_css`) and compact `Option<NonZeroU16>` handles on `Style` (`Style::has_css_foreground`, `Style::has_css_background`, keeping `Style` `Copy` and `<= 16` bytes), with zero allocations and unchanged hot path for hex-only themes.
+  - 2026-12-01: added unit tests covering CSS variables, Display P3, `oklch(...)`, parent-selector inheritance, hex/CSS override ordering, malformed `#...` rejection, and empty CSS table on hex-only themes.
 
 ## 4. Release candidate
 
