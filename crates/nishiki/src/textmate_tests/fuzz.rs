@@ -53,6 +53,7 @@ struct LangResult {
     diff_bytes: usize,
     checked_bytes: usize,
     status: String,
+    stalled: bool,
     first_doc: String,
     first_loc: String,
     first_expected: String,
@@ -62,7 +63,14 @@ struct LangResult {
 
 impl LangResult {
     /// Result row for a grammar load failure, panic, or timeout.
-    fn failed(id: String, mode: String, seed: u64, total_docs: usize, status: String) -> Self {
+    fn failed(
+        id: String,
+        mode: String,
+        seed: u64,
+        total_docs: usize,
+        status: String,
+        stalled: bool,
+    ) -> Self {
         Self {
             id,
             mode,
@@ -72,6 +80,7 @@ impl LangResult {
             diff_bytes: 0,
             checked_bytes: 0,
             status,
+            stalled,
             first_doc: String::new(),
             first_loc: String::new(),
             first_expected: String::new(),
@@ -95,7 +104,14 @@ fn eval_docs(
     let mut highlighter = match build_highlighter(dir, names, scope) {
         Ok(hl) => hl,
         Err(error) => {
-            return LangResult::failed(id, mode, seed, total_docs, format!("no grammar: {error}"));
+            return LangResult::failed(
+                id,
+                mode,
+                seed,
+                total_docs,
+                format!("no grammar: {error}"),
+                false,
+            );
         }
     };
     let (mut diff_docs, mut diff_bytes, mut checked_bytes) = (0, 0, 0);
@@ -139,6 +155,7 @@ fn eval_docs(
         diff_bytes,
         checked_bytes,
         status,
+        stalled: false,
         first_doc,
         first_loc: first_pos,
         first_expected,
@@ -191,7 +208,7 @@ fn run_entry(dir: &Path, entry: &Value) -> LangResult {
                         .map(|text| (*text).to_owned())
                 })
                 .unwrap_or_default();
-            LangResult::failed(id, mode, seed, total_docs, format!("panic: {text}"))
+            LangResult::failed(id, mode, seed, total_docs, format!("panic: {text}"), false)
         }
         Err(_) => LangResult::failed(
             id,
@@ -199,6 +216,7 @@ fn run_entry(dir: &Path, entry: &Value) -> LangResult {
             seed,
             total_docs,
             format!("stalled past {} s", STALL.as_secs()),
+            true,
         ),
     }
 }
@@ -208,8 +226,25 @@ fn cell(text: &str) -> String {
     text.replace('|', "\\|")
 }
 
+/// Writes `report.md` and `report.tsv` into `dir`.
+fn write_reports(dir: &Path, summary: &str, rows: &str, tsv: &str) {
+    let page = formatdoc! {"
+        # TextMate fuzz fidelity
+
+        {summary}
+
+        | Language | Mode | Seed | Documents that differ | Bytes that differ | First difference | Shiki | nishiki |
+        |:--|:--|--:|--:|--:|:--|:--|:--|
+        {rows}"};
+    fs::write(dir.join("report.md"), page).unwrap();
+    fs::write(dir.join("report.tsv"), tsv).unwrap();
+}
+
 /// Runs every language corpus written by `oracle/fidelity-fuzz.ts`, writes
 /// `report.md` and `report.tsv`, and fails if any document differs from Shiki.
+///
+/// A stall stops the run at once: its thread still runs, and would slow every
+/// language after it.
 #[test]
 #[ignore = "needs the directory oracle/fidelity-fuzz.ts writes"]
 fn every_shiki_grammar_fuzz_matches_shiki() {
@@ -221,9 +256,20 @@ fn every_shiki_grammar_fuzz_matches_shiki() {
         serde_json::from_str(&fs::read_to_string(dir.join("manifest.json")).unwrap()).unwrap();
     let entries = manifest.as_array().unwrap();
     let mut rows = String::new();
-    let mut tsv = String::from(
-        "id\tmode\tseed\tdocs\tdiff_docs\tdiff_bytes\tchecked_bytes\tstatus\tfirst_doc\tfirst_loc\n",
-    );
+    let mut tsv = [
+        "id",
+        "mode",
+        "seed",
+        "docs",
+        "diff_docs",
+        "diff_bytes",
+        "checked_bytes",
+        "status",
+        "first_doc",
+        "first_loc",
+    ]
+    .join("\t");
+    tsv.push('\n');
     let mut details = String::new();
     let (mut equal_langs, mut total_docs, mut total_diff_docs, mut total_diff_bytes) = (0, 0, 0, 0);
     for entry in entries {
@@ -265,21 +311,22 @@ fn every_shiki_grammar_fuzz_matches_shiki() {
             );
             details.push_str(&res.detail);
         }
+        if res.stalled {
+            let summary = format!(
+                "The run stopped at {}, which stalled past {} s.",
+                res.id,
+                STALL.as_secs()
+            );
+            write_reports(&dir, &summary, &rows, &tsv);
+            panic!("{summary} See report.md and report.tsv.");
+        }
     }
     let count = entries.len();
-    let summary = format!(
-        "{equal_langs} of {count} languages equal across {total_docs} documents ({total_diff_docs} documents, {total_diff_bytes} bytes differ)."
-    );
-    let page = formatdoc! {"
-        # TextMate fuzz fidelity
-
-        {summary}
-
-        | Language | Mode | Seed | Documents that differ | Bytes that differ | First difference | Shiki | nishiki |
-        |:--|:--|--:|--:|--:|:--|:--|:--|
-        {rows}"};
-    fs::write(dir.join("report.md"), page).unwrap();
-    fs::write(dir.join("report.tsv"), tsv).unwrap();
+    let summary = format!(concat!(
+        "{equal_langs} of {count} languages equal across {total_docs} documents ",
+        "({total_diff_docs} documents, {total_diff_bytes} bytes differ)."
+    ));
+    write_reports(&dir, &summary, &rows, &tsv);
     eprintln!("{details}{summary}");
     assert_eq!(
         total_diff_docs, 0,
