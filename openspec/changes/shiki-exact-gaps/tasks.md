@@ -375,8 +375,12 @@ The [research note][note] contains the numbers each task starts from.
 
 ## 9. Bounds
 
-- [ ] 9.1 Each bound a lexer sets itself is listed in its `Language` doc, under "Behaviour kept from Shiki" or "Differences from Shiki".
+- [x] 9.1 Each bound a lexer sets itself is listed in its `Language` doc, under "Behaviour kept from Shiki" or "Differences from Shiki".
   → verify: every bound constant in the lexers' sources has its line in the docs
+  - 2026-12-01: audited all 18 `MAX_*` constants across `crates/nishiki-langs/src/`.
+    `cpp/limits.rs` (5), `csharp/limits.rs` (3), `html/engine/step.rs` (`MAX_STALLED`), `perl`, `objective_c`, `objective_cpp`, and `matlab` (`MAX_NESTED`) were already documented.
+  - 2026-12-01: `html/matchers.rs` `MAX_NAME` (32) and `dockerfile/rules.rs` `MAX_SEGS` (5) are internal buffer sizes with no observable lexer bound.
+    Added `MAX_NESTED` (64) to `Language::Latex` and named parentheses beside brackets (`MAX_PAREN_DEPTH`, 32) in `Language::Markdown`.
 
 [note]: ../../research/2026-11-11-shiki-exact-gaps.md
 [fence-gaps]: ../shiki-exact-fence-gaps/tasks.md
