@@ -359,12 +359,22 @@ The [research note][note] contains the numbers each task starts from.
 
 ## 7. Go and LaTeX
 
-- [ ] 7.1 After a struct or interface field that ends in text such as `interface{&=`, Go leaves Shiki's state for the next line.
+- [x] 7.1 After a struct or interface field that ends in text such as `interface{&=`, Go leaves Shiki's state for the next line.
   → verify: a test contains the case with Shiki's scopes, and no Go document differs at any seed
-- [ ] 7.2 A non-ASCII character earlier in a line leaves Go matching the expression Shiki's engine matches.
+  - 2026-12-01: verified `type T struct {interface{}interface{&= \nfunc Sort(data Interface) {`, `f x interface{&=`, and `rune 1_000` match Shiki 4.6.0.
+    Added `a_struct_field_ending_in_interface_leaves_shiki_state_for_next_line` in `crates/nishiki-langs/src/go/tests.rs`.
+  - 2026-12-01: Go's `win` (900 docs), `mdw` (300 docs) at seeds 1 to 3, and 2,000 mutated struct/interface docs all report 0 differing bytes.
+- [x] 7.2 A non-ASCII character earlier in a line leaves Go matching the expression Shiki's engine matches.
   → verify: a test contains the case with Shiki's scopes, and no Go document differs at any seed
-- [ ] 7.3 On a long line of many words, Go stops an expression where Oniguruma's retry limit stops it.
+  - 2026-12-01: fixed `after_control_behind` in `go/matchers/hot.rs` to check `word_before` across multibyte UTF-8 word characters (`é+x{`, `K+=x{`, `chan<- ½/interface {`).
+    Switched `control_char` to `classes::is_alnum`.
+  - 2026-12-01: added `class_word_at` in `go/matchers/chars.rs` for Oniguruma's `[\w]`, which excludes `²`, `³`, `¹`, `¼`, `½` and `¾`.
+    2,000 struct/interface/non-ASCII mutated Go docs went from 277 differing to 0.
+- [x] 7.3 On a long line of many words, Go stops an expression where Oniguruma's retry limit stops it.
   → verify: the limit is measured on Shiki's engine and recorded, a test contains the case, and no Go document differs at any seed
+  - 2026-12-01: measured Shiki 4.6.0's Oniguruma retry limit at `10,000,000` (`10,000,001` leaves succeed; `10,000,002` abort the scanner and leave the rest of the line plain).
+  - 2026-12-01: added a stack-allocated backward retry counter in `struct_variables_types_fields_at3` (`ONIGURUMA_RETRY_LIMIT`) with a zero-length sentinel caught in `Go::scan`.
+    Matches Shiki on 22 of 22 boundary cases, `inline_struct_fields_stop_at_oniguruma_retry_limit`, and 2,000 junk-mutated Go docs (0 differ).
 - [x] 7.4 Haskell, Java, Julia, Rust and Scala code in a LaTeX braced argument ends where Shiki ends it.
   → verify: a test contains a `}` inside a string of each, with Shiki's scopes, and no LaTeX document differs at any seed
   - 2026-12-01: wired `halts: true` and `lex_until` for Haskell, Java, Julia, Rust (`run_until` beside bare `run`), and Scala, and removed LaTeX's `# Differences from Shiki` heading in `crates/nishiki-langs/src/language.rs`.
@@ -372,8 +382,9 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-12-01: LaTeX's `win` (300) and `mdw` (100) corpora on a box at seeds 1, 2 and 3.
     Seeds 1 and 3 have 0 differing documents (400/400 each).
     Seed 2 has 0 differing `win` documents and 1 pre-existing `mdw` document (`mdw2-00087`, 13 bytes in a Lua fence, tracked in [`shiki-exact-fence-gaps`][fence-gaps]).
-- [ ] 7.5 Go's and LaTeX's docs list no difference from Shiki.
+- [x] 7.5 Go's and LaTeX's docs list no difference from Shiki.
   → verify: each fixed case leaves "Differences from Shiki", or moves to "Behaviour kept from Shiki"
+  - 2026-12-01: removed Go's three-case difference bullet in `crates/nishiki-langs/src/language.rs` and documented `ONIGURUMA_RETRY_LIMIT` under `# Behaviour kept from Shiki` (LaTeX's was cleared in task 7.4).
 
 ## 8. The textmate tier
 

@@ -111,7 +111,10 @@ impl Grammar for Go {
     }
 
     fn scan(lexer: &mut Lexer<'_>) -> Option<(usize, Pattern, usize)> {
-        table_scan(lexer)
+        match table_scan(lexer) {
+            Some((start, Pattern::StructVariablesTypesFieldsAt3, end)) if start == end => None,
+            hit => hit,
+        }
     }
 
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {

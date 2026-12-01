@@ -123,7 +123,7 @@ impl Lexer<'_> {
                     || b == b'_'
                     || self.space_at(run) > 0
             } else {
-                self.word_at(run).is_some() || self.space_at(run) > 0
+                self.class_word_at(run) || self.space_at(run) > 0
             };
             if !takes {
                 break;

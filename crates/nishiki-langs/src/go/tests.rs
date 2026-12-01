@@ -124,3 +124,60 @@ fn a_label_and_a_goto_name_their_target() {
     assert_eq!(leaf_in(&rows[0], "loop"), "variable.other.label.go");
     assert_eq!(leaf_in(&rows[1], "loop"), "variable.other.label.go");
 }
+
+#[test]
+fn a_struct_field_ending_in_interface_leaves_shiki_state_for_next_line() {
+    let rows = lex_lines(&[
+        "type T struct {interface{}interface{&= ",
+        "func Sort(data Interface) {",
+    ]);
+    assert_eq!(leaf_in(&rows[1], "Sort"), "entity.name.function.support.go");
+
+    let rows = lex_lines(&[
+        "type T struct {",
+        "\tf x interface{&=",
+        "\tNext string",
+        "}",
+    ]);
+    assert_eq!(leaf_in(&rows[2], "Next"), "variable.other.property.go");
+    assert_eq!(leaf_in(&rows[2], "string"), "storage.type.string.go");
+}
+
+#[test]
+fn non_ascii_word_chars_match_shiki_lookbehind_and_class_word_rules() {
+    let row = lex("é+x{");
+    assert_eq!(leaf_in(&row, "x"), "variable.other.go");
+
+    let row = lex("\u{212a}+=x{");
+    assert_eq!(leaf_in(&row, "x"), "variable.other.go");
+
+    let rows = lex_lines(&["type I interface {", "²", "any²", "}"]);
+    assert_eq!(leaf_in(&rows[1], "²"), "variable.other.go");
+    assert_eq!(leaf_in(&rows[2], "any"), "entity.name.type.any.go");
+    assert_eq!(leaf_in(&rows[2], "²"), "variable.other.go");
+
+    let rows = lex_lines(&[
+        "chan<- ½/interface {",
+        "package runetype T struct {for (int",
+    ]);
+    assert_eq!(leaf_in(&rows[1], "package"), "keyword.package.go");
+}
+
+#[test]
+fn inline_struct_fields_stop_at_oniguruma_retry_limit() {
+    let under_chars = format!("type S struct {{{}\"}}", "a".repeat(19));
+    let over_chars = format!("type S struct {{{}\"}}", "a".repeat(20));
+    assert_eq!(leaf_in(&lex(&under_chars), "}"), "string.quoted.double.go");
+    assert_eq!(
+        leaf_in(&lex(&over_chars), "aaaaaaaaaaaaaaaaaaaa\"}"),
+        "source.go"
+    );
+
+    let under_words = format!("type S struct {{{} \"}}", " a".repeat(25));
+    let over_words = format!("type S struct {{{} \"}}", " a".repeat(26));
+    assert_eq!(leaf_in(&lex(&under_words), "}"), "string.quoted.double.go");
+    assert_eq!(
+        leaf_in(&lex(&over_words), &format!("{} \"}}", " a".repeat(26))),
+        "source.go"
+    );
+}

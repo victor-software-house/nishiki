@@ -160,7 +160,7 @@ impl Lexer<'_> {
         let alias_start = self.spaces(p);
         let mut alias_end = alias_start;
         while alias_end < self.lim()
-            && (self.at(alias_end) == b'.' || self.word_at(alias_end).is_some())
+            && (self.at(alias_end) == b'.' || self.class_word_at(alias_end))
         {
             alias_end = self.char_end(alias_end);
         }
@@ -420,7 +420,7 @@ impl Lexer<'_> {
             return None;
         }
         let ahead = matches!(self.at(end), b']' | b'[') && end < self.lim()
-            || self.word_at(end).is_some()
+            || self.class_word_at(end)
             || self.starts(end, b"<-");
         ahead.then_some(end)
     }
