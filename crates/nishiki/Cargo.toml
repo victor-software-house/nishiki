@@ -142,7 +142,7 @@ web = [
   "lang-vue",
 ]
 textmate = ["_textmate", "json"]
-codegen = ["_textmate", "nishiki-textmate/codegen"]
+codegen = ["textmate", "nishiki-textmate/codegen"]
 format = ["codegen", "nishiki-textmate/format"]
 json = ["nishiki-core/json", "nishiki-langs/json"]
 _textmate = ["dep:nishiki-textmate", "nishiki-langs/_textmate"]

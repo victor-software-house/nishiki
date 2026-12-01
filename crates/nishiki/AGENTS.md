@@ -10,6 +10,6 @@ Public facade crate for `nishiki`.
 
 ## Rules
 
-- Every public re-export from sibling crates carries `#[doc(inline)]` and is covered by the facade re-export parity test in `src/lib.rs`.
+- Every public re-export from sibling crates uses `#[doc(inline)]` and is covered by the facade re-export parity test in `src/lib.rs`.
 - Keep `README.md`, `LICENSE-APACHE`, `LICENSE-MIT`, and `THIRD-PARTY-NOTICES.md` byte-identical to the repository root copies (`mise run check:local`).
 - Keep `src/lib.rs`'s feature tier table synchronized with `Cargo.toml` and root `README.md` (`mise run check:tiers`).

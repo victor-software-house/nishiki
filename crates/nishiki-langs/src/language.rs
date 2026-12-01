@@ -1997,10 +1997,13 @@ impl Language {
     /// such as `"rust"` or `"rs"`; ASCII case is ignored.
     ///
     /// ```
-    /// use nishiki::Language;
+    /// use nishiki_langs::Language;
     ///
+    /// # #[cfg(all(feature = "lang-rust", feature = "lang-markdown"))]
+    /// # {
     /// assert_eq!(Language::from_name("RS"), Some(Language::Rust));
     /// assert_eq!(Language::from_name("MD"), Some(Language::Markdown));
+    /// # }
     /// assert_eq!(Language::from_name("cobol"), None);
     /// ```
     #[must_use]

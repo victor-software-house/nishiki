@@ -20,7 +20,7 @@ macro_rules! tables {
         )*
 
         /// Every compiled language's scope names, by slot.
-        pub(crate) const TABLES: [&[&str]; SLOTS] = {
+        pub const TABLES: [&[&str]; SLOTS] = {
             let tables: [&[&str]; SLOTS] = [&[]; SLOTS];
             $(
                 $(#[cfg($($cfg)*)])*

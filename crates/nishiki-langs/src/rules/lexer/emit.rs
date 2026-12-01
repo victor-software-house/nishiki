@@ -1,5 +1,7 @@
 //! Token emission, capture group and span dispatch, and nested retokenisation.
 
+use nishiki_core::Stack;
+
 use super::super::{Captures, Grammar};
 use super::Lexer;
 use super::frames::NameSource;
@@ -8,8 +10,8 @@ use super::scratch::Deferred;
 use super::scratch::Frame;
 #[cfg(feature = "_embedding")]
 use crate::Language;
+use crate::Token;
 use crate::limits::Limit;
-use crate::{Stack, Token};
 
 /// The deepest the capture groups of one match nest.
 const NEST: usize = 12;

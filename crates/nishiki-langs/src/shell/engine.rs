@@ -16,10 +16,13 @@
 use std::cell::Cell;
 use std::{mem, ptr, str};
 
+use nishiki_core::Stack;
+
 use super::matchers;
 use super::rules::{Act, Pattern, rule_definition};
 use super::scope::S;
 use super::state::Rule;
+use crate::Token;
 use crate::arena::{self, Arena, ROOT};
 use crate::language::{Halt, Halts, Parts};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
@@ -27,7 +30,6 @@ use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::resume_check;
 use crate::scope::{PATH_SLOTS, Scopes, path_slot};
 use crate::utf8::char_len;
-use crate::{Stack, Token};
 
 /// A scope whose name ends in text of the line, such as the digits of `2>`.
 #[derive(Clone, Copy, Debug)]

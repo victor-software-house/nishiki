@@ -3,13 +3,14 @@
 use std::cell::OnceCell;
 
 use memchr::memmem;
+use nishiki_core::Stack;
 
 use super::scope::S;
 use super::state::Rule;
 use crate::arena::{Arena, Frame};
 use crate::classes::{self, is_ascii_space, is_ascii_word};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Stack, Token, space, utf8};
+use crate::{Token, space, utf8};
 
 /// Lexes one line.
 /// `pos` is the end of the last token, and `s` is scanned ahead of it.

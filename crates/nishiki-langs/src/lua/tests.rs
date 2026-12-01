@@ -3,7 +3,9 @@ use indoc::indoc;
 use nishiki_core::{Limit, Limits, Work};
 
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
-use crate::{Highlighter, Language, State, test_support};
+#[cfg(feature = "lang-c")]
+use crate::{Highlighter, State};
+use crate::{Language, test_support};
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<LeafRow> {

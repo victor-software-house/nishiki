@@ -37,16 +37,10 @@ path = "rust.rs"
 # beside the path. `cargo package --workspace` packages nishiki first and
 # resolves this requirement to that package.
 [build-dependencies]
-nishiki = { path = "../../crates/nishiki", version = "0.1", default-features = false, features = [
-  "default",
-  "format",
-] }
+nishiki = { workspace = true, features = ["default", "format"] }
 
 [dependencies]
-nishiki = { path = "../../crates/nishiki", version = "0.1", default-features = false, features = [
-  "default",
-  "textmate",
-] }
+nishiki = { workspace = true, features = ["default", "textmate"] }
 
 [dev-dependencies]
 indoc = { workspace = true }

@@ -24,6 +24,7 @@ mod rules;
 mod scope;
 
 use memchr::{memchr, memchr2};
+use nishiki_core::Stack;
 use rules::{CommentMark, Hit, Quote};
 pub(crate) use scope::NAMES;
 use scope::S;
@@ -32,7 +33,7 @@ use crate::arena::{Arena, Frame, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::utf8::char_len;
-use crate::{Stack, Token, tag};
+use crate::{Token, tag};
 
 /// The high byte that marks a frame as one of the INI lexer's.
 const TAG: u16 = tag::INI;

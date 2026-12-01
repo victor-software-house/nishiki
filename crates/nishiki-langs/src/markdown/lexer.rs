@@ -40,6 +40,8 @@ mod tests;
 
 use std::mem;
 
+use nishiki_core::Stack;
+
 use super::block;
 use super::captures::Captures;
 #[cfg(feature = "lang-objective-c")]
@@ -52,7 +54,7 @@ use super::text::LineFacts;
 use crate::arena::{Arena, Frame as ArenaFrame, ROOT};
 use crate::language::Parts;
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Stack, Token, scratch};
+use crate::{Token, scratch};
 
 /// What a frame on the context stack is.
 #[derive(Clone, Copy, Debug)]

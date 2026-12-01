@@ -1,5 +1,5 @@
 # Pure virtual workspace manifest for nishiki.
-# Each published crate lives under crates/<name>/ and inherits [workspace.lints].
+# Each published crate is under crates/<name>/ and inherits [workspace.lints].
 [workspace]
 members = [
   "crates/nishiki",
@@ -50,7 +50,7 @@ nishiki-langs = { path = "crates/nishiki-langs", version = "=0.1.1", default-fea
 nishiki-textmate = { path = "crates/nishiki-textmate", version = "=0.1.1" }
 # nishiki itself, for the test and example members, declared once.
 # Both entries are paths only, so cargo drops them from published manifests.
-nishiki = { path = "crates/nishiki", default-features = false }
+nishiki = { path = "crates/nishiki", version = "=0.1.1", default-features = false }
 nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
 
 [workspace.lints.rust]

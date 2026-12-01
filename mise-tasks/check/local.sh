@@ -12,7 +12,7 @@
 #MISE   "check:traces",
 #MISE   "check:tree",
 #MISE ]
-# Each published crate carries its README and licence texts, and stays free of
+# Each published crate includes its README and licence texts, and stays free of
 # bundled grammars outside nishiki-grammars.
 set -euo pipefail
 

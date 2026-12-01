@@ -20,13 +20,14 @@
 mod rules;
 mod scope;
 
+use nishiki_core::Stack;
 pub(crate) use scope::NAMES;
 use scope::S;
 
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, LineReport, Steps};
-use crate::{Stack, Token, tag};
+use crate::{Token, tag};
 
 /// The high byte that marks a frame as one of the diff lexer's.
 const TAG: u16 = tag::DIFF;

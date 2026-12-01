@@ -18,7 +18,8 @@
 //! embedded scope in `rules::content_name`.
 //!
 //! ```
-//! use nishiki::{Highlighter, Language, State};
+//! use nishiki_core::State;
+//! use nishiki_langs::{Highlighter, Language};
 //!
 //! let mut highlighter = Highlighter::new(Language::Markdown);
 //! let mut state = State::default();

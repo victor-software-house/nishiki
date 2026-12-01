@@ -7,13 +7,15 @@
 use std::mem;
 use std::ops::ControlFlow;
 
+use nishiki_core::Stack;
+
 use super::embed::{Embedding, Embeds, EndText, Stop};
 use super::lexer::with_carried;
 use super::{Deferrals, Grammar, Lexer, Scratch, Text};
 use crate::arena::Arena;
 use crate::language::{Context, Halt, Halts, Line, Parts, Places, StopReason, Stopped, cut_tokens};
 use crate::limits::{Finished, Limit, Steps};
-use crate::{Stack, Token, scratch};
+use crate::{Token, scratch};
 
 /// Lexes the capture groups that the last run of the grammar deferred
 /// ([`Grammar::defers_nested`]).

@@ -34,16 +34,17 @@ use std::mem;
 
 pub(crate) use frames::Scratch;
 pub(super) use frames::{Frame, packed};
+use nishiki_core::Stack;
 pub(super) use pattern::{Document, Hit, Part, Pattern};
 pub(crate) use search::GiveBack;
 
 use super::scope::S;
 use super::state::{self, Injection, ROOT_DERIVATIVE_FIRST, ROOT_EMBEDDED, ROOT_SVELTE, Rule};
+use crate::Token;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Line};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::scratch::Scratch as AllScratch;
-use crate::{Stack, Token};
 
 /// Lexes one line.
 pub(super) struct Lexer<'a> {

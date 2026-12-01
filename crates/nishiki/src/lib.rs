@@ -355,6 +355,7 @@
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![cfg_attr(
     not(feature = "textmate"),
+    doc = "",
     doc = "[`Grammar`]: crate#cargo-features",
     doc = "[`Grammar::from_json`]: crate#cargo-features",
     doc = "[`Grammar::from_bytes`]: crate#cargo-features",
@@ -366,10 +367,12 @@
 )]
 #![cfg_attr(
     not(feature = "json"),
+    doc = "",
     doc = "[`Theme::from_json`]: crate#cargo-features"
 )]
 #![cfg_attr(
     not(feature = "lang-markdown"),
+    doc = "",
     doc = "[`Language::Markdown`]: crate#cargo-features"
 )]
 

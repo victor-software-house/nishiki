@@ -25,14 +25,12 @@
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "_hand-lexers"))]
 use std::path::Path;
 
 #[cfg(feature = "_classes")]
 pub(crate) use nishiki_core::__internal::classes;
 pub(crate) use nishiki_core::__internal::{arena, highlighter};
-#[cfg(feature = "_hand-lexers")]
-pub(crate) use nishiki_core::Stack;
 pub(crate) use nishiki_core::{State, Syntax, Token};
 
 #[cfg(feature = "lang-asm")]
@@ -245,7 +243,7 @@ pub mod __internal {
 
 /// Repository root resolved from `NISHIKI_WORKSPACE_ROOT` (set by
 /// `.cargo/config.toml`).
-#[cfg(test)]
+#[cfg(all(test, feature = "_hand-lexers"))]
 pub(crate) fn workspace_root() -> &'static Path {
     Path::new(option_env!("NISHIKI_WORKSPACE_ROOT").unwrap_or(env!("CARGO_MANIFEST_DIR")))
 }

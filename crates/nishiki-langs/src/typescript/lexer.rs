@@ -4,6 +4,8 @@
 use std::cell::Cell;
 use std::cmp::Ordering;
 
+use nishiki_core::Stack;
+
 use super::Dialect;
 use super::bytes::Bytes;
 use super::chars::is_alpha_char;
@@ -13,7 +15,7 @@ use crate::arena::{Arena, Frame};
 use crate::classes::is_ascii_space;
 use crate::language::{Context, Halt};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
-use crate::{Stack, Token, classes};
+use crate::{Token, classes};
 
 /// Lexes one line. `pos` is the end of the last token emitted; the bytes
 /// between it and a rule's match are plain text of the current context.

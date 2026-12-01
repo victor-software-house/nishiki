@@ -13,6 +13,8 @@ use std::cell::Cell;
 use std::cmp::Ordering;
 use std::mem;
 
+use nishiki_core::Stack;
+
 use super::rules::{Pattern, next_start, patterns};
 use super::scope::S;
 use super::state::Rule;
@@ -20,7 +22,7 @@ use crate::arena::{self, Arena, ROOT};
 use crate::language::{self, Context, Halts, Line, StopReason, Stopped};
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::scratch::Scratch;
-use crate::{Stack, Token, java};
+use crate::{Token, java};
 
 /// The most capture groups a match carries.
 /// The end of an empty tag has a three-part name between
