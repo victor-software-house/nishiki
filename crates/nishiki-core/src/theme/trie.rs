@@ -25,26 +25,26 @@ use children::Children;
 /// Interns distinct non-hex CSS colour strings (such as `var(--...)` or
 /// `color(display-p3 ...)`) for a single [`Theme`](super::Theme).
 ///
-/// Hex-only themes leave this empty and allocate nothing.
+/// Hex-only themes leave this empty and allocate nothing. A linear scan avoids
+/// a `HashMap<Box<str>, NonZeroU16>` monomorphization in minimal builds while
+/// staying sub-microsecond for typical CSS-variable themes.
 #[derive(Default)]
 struct CssInterner {
     list: Vec<Box<str>>,
-    by_text: HashMap<Box<str>, NonZeroU16>,
 }
 
 impl CssInterner {
     fn intern(&mut self, text: &str) -> Option<NonZeroU16> {
-        if let Some(&id) = self.by_text.get(text) {
-            return Some(id);
+        if let Some(pos) = self.list.iter().position(|existing| &**existing == text) {
+            let one_based = u16::try_from(pos.checked_add(1)?).ok()?;
+            return NonZeroU16::new(one_based);
         }
         let next = u16::try_from(self.list.len().checked_add(1)?).ok()?;
         if next > CssPair::MAX_ID {
             return None;
         }
         let id = NonZeroU16::new(next)?;
-        let owned: Box<str> = text.into();
-        self.list.push(owned.clone());
-        self.by_text.insert(owned, id);
+        self.list.push(text.into());
         Some(id)
     }
 
