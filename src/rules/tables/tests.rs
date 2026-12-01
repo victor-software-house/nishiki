@@ -17,10 +17,10 @@ fn start(bytes: &[u8], places: &[Place]) -> Start {
 }
 
 /// The list of `place` and `byte`.
-fn list(tables: &(Vec<usize>, Vec<(usize, usize)>), place: Place, byte: u8) -> &[usize] {
-    let (lists, spans) = tables;
-    let (first, len) = spans[place.index() * 256 + usize::from(byte)];
-    &lists[first..first + len]
+fn list(tables: &CandidateLists, place: Place, byte: u8) -> &[usize] {
+    let class = usize::from(tables.byte_class[place.index() * 256 + usize::from(byte)]);
+    let (first, len) = tables.spans[class];
+    &tables.picks[first..first + len]
 }
 
 #[test]
@@ -52,9 +52,12 @@ fn a_position_between_two_word_bytes_is_inside_a_word() {
 #[test]
 fn equal_lists_are_stored_once() {
     let starts = [start(b"xy", ANYWHERE)];
-    let (lists, spans) = candidate_lists(&starts);
-    assert_eq!(lists, [0]);
-    assert_eq!(spans[usize::from(b'x')], spans[usize::from(b'y')]);
+    let tables = candidate_lists(&starts);
+    assert_eq!(tables.picks, [0]);
+    assert_eq!(
+        tables.byte_class[usize::from(b'x')],
+        tables.byte_class[usize::from(b'y')]
+    );
 }
 
 #[test]
