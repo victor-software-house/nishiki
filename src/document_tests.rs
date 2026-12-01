@@ -274,7 +274,7 @@ fn measure_committed_flickers(language: Language, text: &str, stability: Stabili
             let stable = match line.freshness() {
                 Freshness::Exact => line.text().len(),
                 Freshness::Provisional { stable } => stable,
-                _ => 0,
+                Freshness::Stale | _ => 0,
             };
             if committed.len() <= index {
                 committed.push(Vec::new());
@@ -472,7 +472,7 @@ fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
     document.lex(Until::End);
 
     let first: Vec<_> = document.take_style_deltas().collect();
-    assert!(!first.is_empty());
+    assert_ne!(first.len(), 0);
     let first_stacks: HashSet<_> = first.iter().map(|&(stack, _)| stack).collect();
     assert_eq!(first_stacks.len(), first.len());
     assert!(document.take_style_deltas().next().is_none());
@@ -483,7 +483,7 @@ fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
     "});
     document.lex(Until::End);
     let second: Vec<_> = document.take_style_deltas().collect();
-    assert!(!second.is_empty());
+    assert_ne!(second.len(), 0);
     for (stack, _) in &second {
         assert!(!first_stacks.contains(stack));
     }
