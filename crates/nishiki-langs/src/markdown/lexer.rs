@@ -40,6 +40,7 @@ pub(super) use vue::emit_vue_fence_capture;
 #[cfg(test)]
 mod tests;
 
+use std::cell::Cell;
 use std::mem;
 
 use nishiki_core::Stack;
@@ -255,6 +256,8 @@ impl<'a> Lexer<'a> {
             facts: LineFacts {
                 steps: Steps::new(limits, line.len()),
                 before_start,
+                max_type_depth: limits.max_type_depth,
+                hit_type_depth: Cell::new(false),
             },
             opened: None,
             scratch,
@@ -334,6 +337,9 @@ impl<'a> Lexer<'a> {
         while self.step(&mut captures) {}
         if self.facts.steps.exhausted() {
             self.report.record(Limit::Work);
+        }
+        if self.facts.hit_type_depth.get() {
+            self.report.record(Limit::TypeDepth);
         }
         let node = self.content();
         self.emit(self.line.len(), node);

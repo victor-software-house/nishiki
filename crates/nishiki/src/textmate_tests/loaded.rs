@@ -106,3 +106,140 @@ fn vue_with_its_included_grammars_matches_shiki() {
 fn graphql_alone_matches_shiki() {
     matches_shiki(&["graphql"], "source.graphql", "graphql");
 }
+
+#[test]
+fn max_end_patterns_supports_default_override_and_disable() {
+    let json = r#"{
+        "scopeName": "source.endlimit",
+        "patterns": [{
+            "name": "string.quoted.block",
+            "begin": "\\[(=*)\\[",
+            "end": "\\]\\1\\]"
+        }]
+    }"#;
+    let grammar = crate::Grammar::from_json(json).unwrap();
+    let grammars = crate::Grammars::new();
+    let line = "[=[a]=] [==[b]==] [===[c]===]";
+
+    let mut default_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, crate::Limits::new())
+            .unwrap();
+    let mut tokens = Vec::new();
+    let report = default_hl.line(line, &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+
+    let lower = crate::Limits::builder().max_end_patterns(Some(1)).build();
+    let mut lower_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, lower).unwrap();
+    tokens.clear();
+    let report = lower_hl.line(line, &mut crate::State::default(), &mut tokens);
+    assert!(report.reached(crate::Limit::EndPatterns));
+
+    let disabled = crate::Limits::builder().max_end_patterns(None).build();
+    let mut open_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, disabled).unwrap();
+    tokens.clear();
+    let report = open_hl.line(line, &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+}
+
+#[test]
+fn max_regex_instructions_supports_default_override_and_disable() {
+    let small_json = r#"{
+        "scopeName": "source.instsmall",
+        "patterns": [{ "name": "keyword.a", "match": "a{1,20}" }]
+    }"#;
+    let huge_json = r#"{
+        "scopeName": "source.insthuge",
+        "patterns": [{ "name": "keyword.huge", "match": "a{1,45000}" }]
+    }"#;
+    let small = crate::Grammar::from_json(small_json).unwrap();
+    let huge = crate::Grammar::from_json(huge_json).unwrap();
+    let grammars = crate::Grammars::new();
+
+    let mut default_small =
+        crate::Highlighter::for_grammar_with_limits(small, &grammars, crate::Limits::new())
+            .unwrap();
+    let mut tokens = Vec::new();
+    let report = default_small.line("aaaaa", &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+
+    let lower = crate::Limits::builder()
+        .max_regex_instructions(Some(5))
+        .build();
+    let mut lower_small =
+        crate::Highlighter::for_grammar_with_limits(small, &grammars, lower).unwrap();
+    tokens.clear();
+    let report = lower_small.line("aaaaa", &mut crate::State::default(), &mut tokens);
+    assert!(report.reached(crate::Limit::RegexInstructions));
+
+    let mut default_huge =
+        crate::Highlighter::for_grammar_with_limits(huge, &grammars, crate::Limits::new()).unwrap();
+    tokens.clear();
+    let report = default_huge.line("a", &mut crate::State::default(), &mut tokens);
+    assert!(report.reached(crate::Limit::RegexInstructions));
+
+    let disabled = crate::Limits::builder()
+        .max_regex_instructions(None)
+        .work(None)
+        .build();
+    let mut open_huge =
+        crate::Highlighter::for_grammar_with_limits(huge, &grammars, disabled).unwrap();
+    tokens.clear();
+    let report = open_huge.line("a", &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+    assert!(
+        open_huge
+            .scopes(tokens[0].stack())
+            .any(|scope| scope == "keyword.huge")
+    );
+}
+
+#[test]
+fn max_regex_calls_supports_default_override_and_disable() {
+    let json = r#"{
+        "scopeName": "source.calllimit",
+        "patterns": [{
+            "name": "meta.parens",
+            "match": "(?<p>\\((?:[^()]|\\g<p>)*\\))"
+        }]
+    }"#;
+    let grammar = crate::Grammar::from_json(json).unwrap();
+    let grammars = crate::Grammars::new();
+    let shallow = format!("{}x{}", "(".repeat(5), ")".repeat(5));
+    let deep = format!("{}x{}", "(".repeat(280), ")".repeat(280));
+
+    let mut default_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, crate::Limits::new())
+            .unwrap();
+    let mut tokens = Vec::new();
+    let report = default_hl.line(&shallow, &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+    assert!(
+        default_hl
+            .scopes(tokens[0].stack())
+            .any(|scope| scope == "meta.parens")
+    );
+
+    let lower = crate::Limits::builder().max_regex_calls(Some(2)).build();
+    let mut lower_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, lower).unwrap();
+    tokens.clear();
+    let report = lower_hl.line(&shallow, &mut crate::State::default(), &mut tokens);
+    assert!(report.reached(crate::Limit::RegexCalls));
+
+    let disabled = crate::Limits::builder()
+        .max_regex_calls(None)
+        .work(None)
+        .build();
+    let mut open_hl =
+        crate::Highlighter::for_grammar_with_limits(grammar, &grammars, disabled).unwrap();
+    tokens.clear();
+    let report = open_hl.line(&deep, &mut crate::State::default(), &mut tokens);
+    assert!(report.is_complete());
+    assert!(
+        open_hl
+            .scopes(tokens[0].stack())
+            .any(|scope| scope == "meta.parens")
+    );
+}

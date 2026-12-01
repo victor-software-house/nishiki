@@ -209,17 +209,28 @@ impl<'a> Lexer<'a> {
         if !self.starts(spaces, b"/*") {
             return (spaces, 0);
         }
+        let cap = self
+            .limits()
+            .max_qualified_segments
+            .map_or(MAX_COMMENT_RUNS, |max| max.min(MAX_COMMENT_RUNS));
+        if cap == 0 {
+            self.record_limit(crate::limits::Limit::QualifiedSegments);
+            return (spaces, 0);
+        }
         let mut opens = [spaces; MAX_COMMENT_RUNS];
         let mut found = 0;
         let mut q = spaces;
         while self.starts(q, b"/*")
             && let Some(close) = comment_close(self.s, q)
         {
-            opens[found % MAX_COMMENT_RUNS] = q;
+            opens[found % cap] = q;
             found += 1;
             q = self.skip_space(self.skip_space(close + 2));
         }
-        (opens[found % MAX_COMMENT_RUNS], found.min(MAX_COMMENT_RUNS))
+        if found > cap {
+            self.record_limit(crate::limits::Limit::QualifiedSegments);
+        }
+        (opens[found % cap], found.min(cap))
     }
 
     /// Records a way the block matched, as the groups from `base`, in the form

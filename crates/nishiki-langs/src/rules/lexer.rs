@@ -27,6 +27,7 @@ mod step;
 #[cfg(test)]
 mod tests;
 
+use std::cell::Cell;
 use std::{fmt, mem};
 
 #[cfg(feature = "_embedding")]
@@ -86,6 +87,8 @@ pub struct Lexer<'a, G: Grammar> {
     arena: &'a mut Arena,
     limits: &'a Limits,
     report: &'a mut LineReport,
+    /// Limits hit inside `&self` matchers, merged into `report` on line exit.
+    limit_hits: Cell<LineReport>,
     /// Steps spent on this line, counted in `&self` scans too.
     steps: Steps,
     /// End of the last token.
@@ -216,6 +219,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             arena,
             limits,
             report,
+            limit_hits: Cell::new(LineReport::default()),
             steps,
             last: start,
             pos: start,
@@ -442,6 +446,7 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         self.scratch.spans = self.spans;
         self.scratch.captures = self.captures;
         self.scratch.kept = G::keep(self.x);
+        self.report.merge(self.limit_hits.get());
         self.steps.finish(state)
     }
 }

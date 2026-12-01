@@ -68,6 +68,86 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         self.s.len()
     }
 
+    /// The line's configured limits.
+    #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+    #[inline]
+    pub(crate) fn limits(&self) -> &'a crate::limits::Limits {
+        self.limits
+    }
+
+    /// Records a limit reached inside a matcher that only borrows `&self`.
+    #[cfg(any(
+        feature = "lang-cpp",
+        feature = "lang-csharp",
+        feature = "lang-latex",
+        feature = "lang-matlab",
+        feature = "lang-objective-c",
+        feature = "lang-objective-cpp",
+        feature = "lang-perl"
+    ))]
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn record_limit(&self, limit: crate::limits::Limit) {
+        let mut hits = self.limit_hits.get();
+        hits.record(limit);
+        self.limit_hits.set(hits);
+    }
+
+    /// Whether `depth` reached [`Limits::max_type_depth`], recording
+    /// [`Limit::TypeDepth`] when it did.
+    #[cfg(any(
+        feature = "lang-cpp",
+        feature = "lang-csharp",
+        feature = "lang-latex",
+        feature = "lang-matlab",
+        feature = "lang-objective-c",
+        feature = "lang-objective-cpp",
+        feature = "lang-perl"
+    ))]
+    #[inline]
+    pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
+        if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+            self.record_limit(crate::limits::Limit::TypeDepth);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `segments` reached [`Limits::max_qualified_segments`],
+    /// recording [`Limit::QualifiedSegments`] when it did.
+    #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+    #[inline]
+    pub(crate) fn qualified_segments_reached(&self, segments: usize) -> bool {
+        if self
+            .limits
+            .max_qualified_segments
+            .is_some_and(|max| segments >= max)
+        {
+            self.record_limit(crate::limits::Limit::QualifiedSegments);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `iterations` reached [`Limits::max_loop_iterations`],
+    /// recording [`Limit::LoopIterations`] when it did.
+    #[cfg(feature = "lang-cpp")]
+    #[inline]
+    pub(crate) fn loop_iterations_reached(&self, iterations: usize) -> bool {
+        if self
+            .limits
+            .max_loop_iterations
+            .is_some_and(|max| iterations >= max)
+        {
+            self.record_limit(crate::limits::Limit::LoopIterations);
+            true
+        } else {
+            false
+        }
+    }
+
     /// The line's halts while only the root rule is open, and `None` otherwise.
     /// A scan opens and closes no rules.
     /// A scan calls it once.

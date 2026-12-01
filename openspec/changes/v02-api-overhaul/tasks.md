@@ -8,8 +8,10 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
   → verify: `verify`, `test:doc`, and `check:docs` pass, and a `minor` changeset fragment records the break.
   - 2026-12-01: marked `Limits`, `Limit`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, and `Budget` `#[non_exhaustive]` (with `Language` already marked) and documented why `Color`, `Token`, `Stack`, `State`, and `ColorScheme` stay closed.
   - 2026-12-01: added `Limits::new`, `Limits::builder`, `Limits::to_builder`, `LimitsBuilder`, `Work::new`, `Budget::new`, `ThemeRule::new`, `ThemeSource::new`, and `Style::new`, sorted all 73 `Language` rows alphabetically matching `README.md`, and added `.changeset/v02-api-overhaul.md` (`nishiki: minor`).
-- [ ] 1.2 Add `const fn` `Limits::new()`, `Limits::builder()`, and `LimitsBuilder` setters, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
+- [x] 1.2 Add `const fn` `Limits::new()`, `Limits::builder()`, and `LimitsBuilder` setters, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
   → verify: every bound has a unit test for the default, override, and disable paths; `Callgrind` reads at or below 1.000.
+  - 2026-12-01: added `max_end_patterns`, `max_regex_instructions`, `max_regex_calls`, `max_type_depth`, `max_qualified_segments`, and `max_loop_iterations` to `Limits`, `LimitsBuilder`, and `Limit` (widening `LineReport` to `u16` while keeping `Entry <= 48` bytes).
+  - 2026-12-01: wired TextMate (`search.rs`, `vm.rs`, `program.rs`, `captures.rs`) and hand lexers (`cpp`, `csharp`, `markdown`, `html`, `perl`, `objective_c`, `objective_cpp`, `matlab`, `latex`), with default/override/disable tests for all six bounds.
 
 ## 2. Generic `Document<S>` and Rust API Guidelines traits
 

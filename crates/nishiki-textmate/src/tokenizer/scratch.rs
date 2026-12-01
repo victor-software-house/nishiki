@@ -288,6 +288,14 @@ pub(super) struct KeptFrames {
     pub(super) state: u32,
 }
 
+/// Outcome of compiling a dynamic or over-limit grammar pattern.
+#[derive(Debug)]
+pub(super) enum CompiledSlot {
+    Compiled(Regex),
+    TooLarge,
+    Other,
+}
+
 /// The buffers and caches the tokenizer keeps between lines.
 #[derive(Debug, Default)]
 pub struct Scratch {
@@ -323,9 +331,12 @@ pub struct Scratch {
     /// Each filled pattern, compiled once: its text is interned in the arena,
     /// so the arena's node limit and [`MAX_END`](super::frames::MAX_END) bound
     /// how many there are.
-    pub(super) dynamic: Vec<Option<Regex>>,
+    pub(super) dynamic: Vec<CompiledSlot>,
     /// The place in `dynamic` of each interned pattern number.
     pub(super) dynamic_ids: IdMap<u32, usize>,
+    /// Static table patterns recompiled under a raised or disabled
+    /// `max_regex_instructions` bound, keyed by `(pattern_index, programs)`.
+    pub(super) over_limit: IdMap<(usize, u8), CompiledSlot>,
     /// The injections that apply at the cursor, reused.
     pub(super) hits: Vec<usize>,
     /// The caches of every other grammar this scratch has lexed.

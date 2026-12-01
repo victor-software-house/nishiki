@@ -7,7 +7,6 @@
 use memchr::{memchr, memrchr2};
 
 use super::super::engine::Lexer;
-use super::super::limits::MAX_NESTING;
 use crate::classes::{is_digit, is_space};
 use crate::rules::Chars;
 
@@ -197,8 +196,11 @@ impl Lexer<'_> {
             if self.s[at] == open {
                 items |= 1 << depth;
                 depth += 1;
-                if depth >= MAX_NESTING {
+                if self.type_depth_reached(usize::try_from(depth).unwrap_or(usize::MAX)) {
                     return None;
+                }
+                if depth >= 64 {
+                    return self.balanced_deep(open_at, open, close, body);
                 }
                 match body {
                     Body::MayBeEmpty => items |= 1 << depth,
@@ -212,6 +214,49 @@ impl Lexer<'_> {
                 return Some(at + 1);
             } else {
                 depth -= 1;
+            }
+            i = at + 1;
+        }
+    }
+
+    /// Cold fallback for [`balanced`] when a caller raised or disabled
+    /// `Limits::max_type_depth` past the 64-bit fast-path mask.
+    #[cold]
+    #[inline(never)]
+    fn balanced_deep(&self, open_at: usize, open: u8, close: u8, body: Body) -> Option<usize> {
+        let mut items = vec![body == Body::MayBeEmpty];
+        let mut i = open_at + 1;
+        let lim = self.lim();
+        loop {
+            let Some(found) = self.s[i.min(lim)..lim]
+                .iter()
+                .position(|&b| b == open || b == close)
+            else {
+                self.spend(lim - open_at);
+                return None;
+            };
+            let at = i + found;
+            if at > i
+                && let Some(slot) = items.last_mut()
+            {
+                *slot = true;
+            }
+            if self.s[at] == open {
+                if let Some(slot) = items.last_mut() {
+                    *slot = true;
+                }
+                if self.type_depth_reached(items.len()) {
+                    return None;
+                }
+                items.push(body == Body::MayBeEmpty);
+            } else if items.last() != Some(&true) {
+                self.spend(at - open_at);
+                return None;
+            } else if items.len() == 1 {
+                self.spend(at - open_at);
+                return Some(at + 1);
+            } else {
+                items.pop();
             }
             i = at + 1;
         }

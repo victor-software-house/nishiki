@@ -17,14 +17,6 @@ pub(crate) type Lexer<'a> = rules::Lexer<'a, Latex>;
 /// What a highlighter keeps from line to line.
 pub(crate) type Scratch = rules::Scratch<Latex>;
 
-/// How many capture groups can be lexed again inside one another.
-/// A macro's arguments lex their text again, and those lex their own, so
-/// the depth stays small.
-/// The bound only stops a runaway.
-/// Past it, a group keeps its own scopes, and the line reports the depth
-/// limit.
-pub(crate) const MAX_NESTED: u32 = 64;
-
 /// The `latex` grammar that Shiki bundles.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Latex;
@@ -167,13 +159,11 @@ impl Grammar for Latex {
 
     /// Lexes the group again with its rule, under the stack the engine
     /// gives and the group's own scopes.
-    /// Past [`MAX_NESTED`] groups lexed again around it, the text keeps the
-    /// group's scopes alone.
-    /// The line then reports the depth limit.
+    /// Past `Limits::max_type_depth` groups lexed again around it, the text
+    /// keeps the group's scopes alone and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         let inner = lexer.path(base, nested.scopes);
-        if lexer.x.nested >= MAX_NESTED {
-            lexer.record_depth();
+        if lexer.type_depth_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, inner);
             return;
         }

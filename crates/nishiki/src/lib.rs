@@ -257,15 +257,17 @@
 //! assert_eq!(highlighter.limits().depth, None);
 //! ```
 //!
-//! nishiki's own `TextMate` engine adds fixed bounds:
+//! [`Limits`] also configures `TextMate` and per-language recursion bounds,
+//! each overridable or disableable (`None`) through [`Limits::builder`]:
 //!
-//! | Constant | Bounds | Past it |
-//! |:--|:--|:--|
-//! | `MAX_END` (32,767) | The back-referenced `end` and `while` patterns a highlighter fills in from their `begin` matches. | The rule closes on its grammar's own pattern, and the report names the node limit. |
-//! | `MAX_INSTRUCTIONS` (40,000) | The instructions one pattern compiles to. | The pattern never matches. |
-//! | `MAX_CALLS` (256) | The subroutine calls nested in one match. | The match fails. |
-//!
-//! A language's own bounds are listed on its [`Language`] variant.
+//! | Field | Default | Bounds |
+//! |:--|--:|:--|
+//! | [`Limits::max_end_patterns`] | 32,767 | Dynamic back-referenced `end` and `while` patterns a `TextMate` highlighter interns. |
+//! | [`Limits::max_regex_instructions`] | 40,000 | Bytecode instructions a `TextMate` pattern may compile to. |
+//! | [`Limits::max_regex_calls`] | 256 | Subroutine calls nested in one `TextMate` match. |
+//! | [`Limits::max_type_depth`] | 64 | Nested type, bracket, parenthesis, or retokenized-capture depth. |
+//! | [`Limits::max_qualified_segments`] | 64 | Qualified-name, type-part, attribute-end, or comment-run segments. |
+//! | [`Limits::max_loop_iterations`] | 64 | Matcher loop or zero-advance stall iterations. |
 //!
 //! # Cargo features
 //!

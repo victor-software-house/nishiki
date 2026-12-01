@@ -1,8 +1,12 @@
 //! Bounds on the work and memory one line may cost, and the report of which
 //! bounds a line reached.
 
+mod builder;
+
 use std::cell::Cell;
 use std::time::Duration;
+
+pub use builder::LimitsBuilder;
 
 /// The limits a highlighter applies to every line.
 ///
@@ -46,80 +50,24 @@ pub struct Limits {
     /// Most scope stacks, and most states, a highlighter interns.
     /// A token whose stack would be new gets its context's stack instead.
     pub nodes: Option<usize>,
-}
-
-/// Builder for [`Limits`].
-///
-/// Starts from [`Limits::new`] (the defaults) when constructed via
-/// [`Limits::builder`] or [`LimitsBuilder::default`], or from no limits via
-/// [`LimitsBuilder::unlimited`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct LimitsBuilder {
-    limits: Limits,
-}
-
-impl LimitsBuilder {
-    /// Starts a builder from [`Limits::new`].
-    #[must_use]
-    pub const fn new() -> Self {
-        Self {
-            limits: Limits::new(),
-        }
-    }
-
-    /// Starts a builder from [`Limits::unlimited`].
-    #[must_use]
-    pub const fn unlimited() -> Self {
-        Self {
-            limits: Limits::unlimited(),
-        }
-    }
-
-    /// Sets [`Limits::line_bytes`].
-    #[must_use]
-    pub const fn line_bytes(mut self, line_bytes: Option<usize>) -> Self {
-        self.limits.line_bytes = line_bytes;
-        self
-    }
-
-    /// Sets [`Limits::work`].
-    #[must_use]
-    pub const fn work(mut self, work: Option<Work>) -> Self {
-        self.limits.work = work;
-        self
-    }
-
-    /// Sets [`Limits::depth`].
-    #[must_use]
-    pub const fn depth(mut self, depth: Option<usize>) -> Self {
-        self.limits.depth = depth;
-        self
-    }
-
-    /// Sets [`Limits::nodes`].
-    #[must_use]
-    pub const fn nodes(mut self, nodes: Option<usize>) -> Self {
-        self.limits.nodes = nodes;
-        self
-    }
-
-    /// Finishes the builder and returns [`Limits`].
-    #[must_use]
-    pub const fn build(self) -> Limits {
-        self.limits
-    }
-}
-
-impl Default for LimitsBuilder {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl From<Limits> for LimitsBuilder {
-    fn from(limits: Limits) -> Self {
-        Self { limits }
-    }
+    /// Most dynamic back-referenced `end` and `while` patterns a `TextMate`
+    /// highlighter interns (up to the 15-bit storage ceiling of 32,767).
+    pub max_end_patterns: Option<usize>,
+    /// Most bytecode instructions a `TextMate` regular expression may compile
+    /// to before matching stops.
+    pub max_regex_instructions: Option<usize>,
+    /// Deepest subroutine call nesting (`\g<name>`) a `TextMate` regular
+    /// expression may enter during one match.
+    pub max_regex_calls: Option<usize>,
+    /// Deepest nested type, bracket, parenthesis, or retokenized-capture
+    /// recursion a lexer follows before stopping.
+    pub max_type_depth: Option<usize>,
+    /// Most qualified-name, type-part, attribute-end, or comment-run segments
+    /// a matcher inspects before stopping.
+    pub max_qualified_segments: Option<usize>,
+    /// Most matcher loop or zero-advance stall iterations a lexer follows
+    /// before stopping.
+    pub max_loop_iterations: Option<usize>,
 }
 
 /// The step budget of one line: `per_byte` steps for each of its bytes, plus
@@ -356,6 +304,12 @@ impl Limits {
             }),
             depth: Some(4_096),
             nodes: Some(1 << 20),
+            max_end_patterns: Some(32_767),
+            max_regex_instructions: Some(40_000),
+            max_regex_calls: Some(256),
+            max_type_depth: Some(64),
+            max_qualified_segments: Some(64),
+            max_loop_iterations: Some(64),
         }
     }
 
@@ -390,6 +344,12 @@ impl Limits {
             work: None,
             depth: None,
             nodes: None,
+            max_end_patterns: None,
+            max_regex_instructions: None,
+            max_regex_calls: None,
+            max_type_depth: None,
+            max_qualified_segments: None,
+            max_loop_iterations: None,
         }
     }
 
@@ -444,18 +404,47 @@ pub enum Limit {
     Depth,
     /// [`Limits::nodes`].
     Nodes,
+    /// [`Limits::max_end_patterns`].
+    EndPatterns,
+    /// [`Limits::max_regex_instructions`].
+    RegexInstructions,
+    /// [`Limits::max_regex_calls`].
+    RegexCalls,
+    /// [`Limits::max_type_depth`].
+    TypeDepth,
+    /// [`Limits::max_qualified_segments`].
+    QualifiedSegments,
+    /// [`Limits::max_loop_iterations`].
+    LoopIterations,
 }
 
 impl Limit {
-    const ALL: [Limit; 4] = [Limit::LineBytes, Limit::Work, Limit::Depth, Limit::Nodes];
+    const ALL: [Limit; 10] = [
+        Limit::LineBytes,
+        Limit::Work,
+        Limit::Depth,
+        Limit::Nodes,
+        Limit::EndPatterns,
+        Limit::RegexInstructions,
+        Limit::RegexCalls,
+        Limit::TypeDepth,
+        Limit::QualifiedSegments,
+        Limit::LoopIterations,
+    ];
 
     #[inline]
-    const fn bit(self) -> u8 {
+    const fn bit(self) -> u16 {
         match self {
-            Limit::LineBytes => 1,
-            Limit::Work => 2,
-            Limit::Depth => 4,
-            Limit::Nodes => 8,
+            Limit::LineBytes => 1 << 0,
+            Limit::Work => 1 << 1,
+            Limit::Depth => 1 << 2,
+            Limit::Nodes => 1 << 3,
+            Limit::EndPatterns => 1 << 4,
+            Limit::RegexInstructions => 1 << 5,
+            Limit::RegexCalls => 1 << 6,
+            Limit::TypeDepth => 1 << 7,
+            Limit::QualifiedSegments => 1 << 8,
+            Limit::LoopIterations => 1 << 9,
         }
     }
 }
@@ -464,7 +453,7 @@ impl Limit {
 /// It is empty for a line lexed in full.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[must_use]
-pub struct LineReport(u8);
+pub struct LineReport(u16);
 
 impl LineReport {
     /// Whether the line was lexed in full, reaching no limit.
@@ -494,94 +483,12 @@ impl LineReport {
         self.0 |= limit.bit();
     }
 
+    #[doc(hidden)]
     #[inline]
-    pub(crate) fn merge(&mut self, other: Self) {
+    pub fn merge(&mut self, other: Self) {
         self.0 |= other.0;
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_report_names_what_it_records() {
-        let mut report = LineReport::default();
-        assert!(report.is_complete());
-        report.record(Limit::Depth);
-        report.record(Limit::Work);
-        assert!(!report.is_complete());
-        assert_eq!(
-            report.limits().collect::<Vec<_>>(),
-            [Limit::Work, Limit::Depth]
-        );
-        let mut merged = LineReport::default();
-        merged.record(Limit::Nodes);
-        merged.merge(report);
-        assert_eq!(
-            merged.limits().collect::<Vec<_>>(),
-            [Limit::Work, Limit::Depth, Limit::Nodes]
-        );
-    }
-
-    #[test]
-    fn work_saturates() {
-        assert_eq!(
-            Work {
-                per_byte: u32::MAX,
-                base: 1
-            }
-            .steps(usize::MAX),
-            u64::MAX
-        );
-        assert_eq!(
-            Work {
-                per_byte: 2,
-                base: 3
-            }
-            .steps(5),
-            13
-        );
-    }
-
-    #[test]
-    fn depth_counts_the_contexts_above_the_root() {
-        let limits = Limits {
-            depth: Some(2),
-            ..Limits::unlimited()
-        };
-        assert!(!limits.depth_reached(1));
-        assert!(limits.depth_reached(2));
-        assert!(!Limits::unlimited().depth_reached(usize::MAX));
-        let none = Limits {
-            depth: Some(0),
-            ..Limits::unlimited()
-        };
-        assert!(none.depth_reached(0));
-    }
-
-    #[test]
-    fn a_budget_sets_only_what_it_names() {
-        let limits = Limits::for_budget(Budget::new().with_memory(Some(6_400)));
-        assert_eq!(limits.nodes, Some(100));
-        assert_eq!(limits.work, Limits::default().work);
-    }
-
-    #[test]
-    fn builder_constructs_and_overrides_limits() {
-        assert_eq!(Limits::builder().build(), Limits::new());
-        assert_eq!(LimitsBuilder::unlimited().build(), Limits::unlimited());
-        let custom = Limits::unlimited()
-            .to_builder()
-            .line_bytes(Some(128))
-            .work(Some(Work::new(4, 16)))
-            .depth(Some(8))
-            .nodes(Some(32))
-            .build();
-        assert_eq!(custom.line_bytes, Some(128));
-        assert_eq!(custom.work, Some(Work::new(4, 16)));
-        assert_eq!(custom.depth, Some(8));
-        assert_eq!(custom.nodes, Some(32));
-        assert_eq!(LimitsBuilder::from(custom).build(), custom);
-    }
-}
+mod tests;

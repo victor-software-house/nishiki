@@ -16,13 +16,6 @@ pub(crate) type Lexer<'a> = rules::Lexer<'a, Perl>;
 /// What a highlighter keeps from line to line.
 pub(crate) type Scratch = rules::Scratch<Perl>;
 
-/// How many capture groups can be lexed again inside one another.
-/// A heredoc's opener lexes the rest of its line again, and that rest can
-/// hold another opener, so the depth follows the text.
-/// Past it, a group keeps the scopes around it, and the line reports the
-/// depth limit.
-pub(crate) const MAX_NESTED: u32 = 64;
-
 /// What a line of Perl keeps while it is lexed.
 #[derive(Debug, Default)]
 pub(crate) struct Extra {
@@ -97,12 +90,10 @@ impl Grammar for Perl {
         lexer.matcher(pattern, p)
     }
 
-    /// Past [`MAX_NESTED`] groups lexed again around it, the text keeps the
-    /// scopes around it.
-    /// The line then reports the depth limit.
+    /// Past `Limits::max_type_depth` groups lexed again around it, the text
+    /// keeps the scopes around it and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Rule, from: usize, to: usize, base: u32) {
-        if lexer.x.nested >= MAX_NESTED {
-            lexer.record_depth();
+        if lexer.type_depth_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, base);
             return;
         }

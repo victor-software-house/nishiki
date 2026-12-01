@@ -15,7 +15,6 @@
 //! the blanks after it ([`Ty`]), and decides.
 
 use super::super::engine::Lexer;
-use super::super::limits::MAX_TYPE_PARTS;
 use super::chars::Body;
 use crate::rules::Chars;
 
@@ -233,7 +232,10 @@ impl<'a> Lexer<'a> {
         parts: u32,
         k: Cont<'_, 'a>,
     ) -> Option<usize> {
-        if parts < MAX_TYPE_PARTS && self.at(end) == b'.' && end < self.lim() {
+        if self.at(end) == b'.'
+            && end < self.lim()
+            && !self.qualified_segments_reached(usize::try_from(parts).unwrap_or(usize::MAX))
+        {
             let next = self.blanks(end + 1);
             if let found @ Some(_) = self.name(start, next, shape, parts + 1, k) {
                 return found;
@@ -257,7 +259,11 @@ impl<'a> Lexer<'a> {
         k: Cont<'_, 'a>,
     ) -> Option<usize> {
         let look = self.blanks(end);
-        if shape.pointers && parts < MAX_TYPE_PARTS && self.at(look) == b'*' && look < self.lim() {
+        if shape.pointers
+            && self.at(look) == b'*'
+            && look < self.lim()
+            && !self.qualified_segments_reached(usize::try_from(parts).unwrap_or(usize::MAX))
+        {
             let next = self.blanks(look + 1);
             if let found @ Some(_) = self.pointers(start, look + 1, next, shape, parts + 1, k) {
                 return found;
@@ -315,7 +321,10 @@ impl<'a> Lexer<'a> {
         k: Cont<'_, 'a>,
     ) -> Option<usize> {
         let look = self.blanks(end);
-        if parts < MAX_TYPE_PARTS && self.at(look) == b'[' && look < self.lim() {
+        if self.at(look) == b'['
+            && look < self.lim()
+            && !self.qualified_segments_reached(usize::try_from(parts).unwrap_or(usize::MAX))
+        {
             let parts = parts + 1;
             let std = shape.tail == Tail::Std;
             let mut i = if std { look + 1 } else { self.blanks(look + 1) };

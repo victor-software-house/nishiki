@@ -8,7 +8,6 @@
 //! the same order.
 
 use super::captures::Captures;
-use super::limits::{MAX_BRACKET_DEPTH, MAX_PAREN_DEPTH};
 use super::runs::{Closer, Delim, Open, Runs, Span};
 use super::stops::{Opener, PLAIN_STEPS, Step};
 use super::text::Cx;
@@ -401,7 +400,7 @@ fn label_end(cx: &Cx<'_>, mut i: usize, depth: usize) -> usize {
         match b {
             b']' => break,
             b'[' => {
-                if depth >= MAX_BRACKET_DEPTH {
+                if cx.facts.type_depth_reached(depth) {
                     break;
                 }
                 let inner = label_end(cx, i + 1, depth + 1);
@@ -432,7 +431,7 @@ fn destination_end(cx: &Cx<'_>, mut i: usize, depth: usize) -> usize {
         }
         match b {
             b'(' => {
-                if depth >= MAX_PAREN_DEPTH {
+                if cx.facts.type_depth_reached(depth) {
                     break;
                 }
                 let inner = destination_end(cx, i + 1, depth + 1);

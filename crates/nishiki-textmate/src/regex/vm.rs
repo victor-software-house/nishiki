@@ -5,7 +5,11 @@
 //! lookarounds and atomic groups the pattern itself has.
 //! Every instruction costs a step from the caller's budget.
 
+mod scratch;
+
 use std::str;
+
+pub use scratch::Scratch;
 
 use super::ast::{Anchor, Case, is_word, orbit};
 use super::program::{ClassTable, Instruction, Program};
@@ -13,8 +17,8 @@ use super::program::{ClassTable, Instruction, Program};
 /// A capture slot that contains no position.
 pub(super) const UNSET: u32 = u32::MAX;
 
-/// How deep subroutine calls may nest before the match fails.
-const MAX_CALLS: usize = 256;
+/// How deep subroutine calls may nest by default before the match fails.
+pub(crate) const MAX_CALLS: usize = 256;
 
 /// What the machine can undo when it backtracks.
 #[derive(Clone, Copy, Debug)]
@@ -33,55 +37,6 @@ pub struct Context {
     pub search: Option<usize>,
     /// Whether `\A` matches at the start of the text.
     pub text_start: bool,
-}
-
-/// Reusable search buffers; once grown, searches allocate nothing.
-#[derive(Debug, Default)]
-pub struct Scratch {
-    pub(super) slots: Vec<u32>,
-    regs: Vec<u32>,
-    stack: Vec<Entry>,
-    calls: Vec<(u32, u32)>,
-}
-
-impl Scratch {
-    /// How many groups the last pattern run had, the whole match included.
-    #[must_use]
-    pub fn group_count(&self) -> usize {
-        self.slots.len() / 2
-    }
-
-    /// The bytes group `index` matched in the last successful search.
-    #[must_use]
-    pub fn group(&self, index: usize) -> Option<(usize, usize)> {
-        let start = *self.slots.get(index * 2)?;
-        let end = *self.slots.get(index * 2 + 1)?;
-        (start != UNSET && end != UNSET).then(|| {
-            (
-                usize::try_from(start).unwrap_or(usize::MAX),
-                usize::try_from(end).unwrap_or(usize::MAX),
-            )
-        })
-    }
-
-    /// Readies the buffers for a pattern.
-    pub(super) fn reset(&mut self, program: &Program) {
-        self.slots.clear();
-        self.slots.resize((program.groups + 1) * 2, UNSET);
-        self.regs.clear();
-        self.regs.resize(program.regs, UNSET);
-        self.stack.clear();
-        self.calls.clear();
-    }
-
-    /// Whether the buffers are as [`Scratch::reset`] leaves them: what an
-    /// attempt at one position needs, and what a failed one restores.
-    pub(super) fn is_clear(&self) -> bool {
-        self.slots.iter().all(|&slot| slot == UNSET)
-            && self.regs.iter().all(|&reg| reg == UNSET)
-            && self.stack.is_empty()
-            && self.calls.is_empty()
-    }
 }
 
 /// What an instruction decided.
@@ -359,12 +314,16 @@ impl Machine<'_> {
             Instruction::Call { group } => {
                 let start = self.program.group_start.get(as_usize(*group)).copied();
                 match start {
-                    Some(start) if self.scratch.calls.len() < MAX_CALLS => {
+                    Some(start) if self.scratch.calls.len() < self.scratch.max_calls => {
                         self.scratch.calls.push((*group, as_u32(pc + 1)));
                         self.scratch.stack.push(Entry::Called);
                         Flow::Go(as_usize(start), pos)
                     }
-                    _ => Flow::Fail,
+                    Some(_) => {
+                        self.scratch.call_limit_hit = true;
+                        Flow::Fail
+                    }
+                    None => Flow::Fail,
                 }
             }
             Instruction::GroupEnd { group } => match self.scratch.calls.last().copied() {

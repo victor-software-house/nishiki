@@ -4,7 +4,6 @@ use std::cell::Cell;
 use std::str;
 
 use super::super::engine::Lexer;
-use super::super::limits::MAX_LOOPS;
 pub(crate) use crate::classes::{is_digit, is_space, is_word};
 use crate::rules::Chars;
 
@@ -18,11 +17,20 @@ impl Drop for LoopGuard<'_> {
 }
 
 impl Lexer<'_> {
+    /// Whether a recursive `<` or `[` call exceeded `Limits::max_type_depth`
+    /// or Shiki's Oniguruma `\g<3>` call-depth bound.
+    #[inline]
+    pub(crate) fn call_depth_reached(&self, depth: usize) -> bool {
+        self.type_depth_reached(depth)
+            || (self.limits().max_type_depth.is_some()
+                && depth >= super::super::limits::MAX_CALL_DEPTH)
+    }
+
     /// One level deeper into a loop written as recursion, or `None` where the
     /// loop may not go on.
     pub(crate) fn deeper(&self) -> Option<LoopGuard<'_>> {
         let depth = self.x.loops.get();
-        if depth >= MAX_LOOPS {
+        if self.loop_iterations_reached(usize::try_from(depth).unwrap_or(usize::MAX)) {
             return None;
         }
         self.x.loops.set(depth + 1);

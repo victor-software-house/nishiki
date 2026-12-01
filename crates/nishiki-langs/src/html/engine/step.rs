@@ -11,13 +11,6 @@ use super::{Frame, Hit, Lexer, Pattern};
 use crate::limits::Limit;
 use crate::utf8;
 
-/// The most steps in a row that do not advance.
-/// Each opens or closes a rule at one byte, and a rule that repeats stops the
-/// line.
-/// A run is thus at most an open and a close per rule of the grammar, far
-/// below this.
-const MAX_STALLED: u32 = 4096;
-
 impl Lexer<'_> {
     /// Takes matches until nothing matches at or after the position, as
     /// `TextMate` does, or a guard against a loop that does not advance stops
@@ -148,12 +141,12 @@ impl Lexer<'_> {
                 stalled = 0;
             } else {
                 stalled += 1;
-                debug_assert!(
-                    stalled < MAX_STALLED,
-                    "the HTML lexer made no progress at byte {}",
-                    self.pos
-                );
-                if stalled >= MAX_STALLED {
+                if self
+                    .limits
+                    .max_loop_iterations
+                    .is_some_and(|max| usize::try_from(stalled).unwrap_or(usize::MAX) >= max)
+                {
+                    self.report.record(Limit::LoopIterations);
                     self.finish();
                     return;
                 }

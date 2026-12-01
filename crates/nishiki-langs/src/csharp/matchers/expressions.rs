@@ -2,7 +2,7 @@
 //! queries.
 
 use super::super::engine::Lexer;
-use super::super::limits::{MAX_CALL_NAMES, MAX_NESTING};
+use super::super::limits::CallEnds;
 use super::chars::Body;
 use super::types::{Shape, Ty};
 use crate::rules::Chars;
@@ -65,8 +65,8 @@ impl Lexer<'_> {
 
     /// `<(?<type_args>[^()<>]|\(...\)|<\g<type_args>*>)*>` at `i`: the end of
     /// the angle brackets of a call's type arguments.
-    fn call_type_arguments(&self, i: usize, depth: u32) -> Option<usize> {
-        if self.at(i) != b'<' || i >= self.lim() || depth >= MAX_NESTING {
+    fn call_type_arguments(&self, i: usize, depth: usize) -> Option<usize> {
+        if self.at(i) != b'<' || i >= self.lim() || self.type_depth_reached(depth) {
             return None;
         }
         let mut j = i + 1;
@@ -173,22 +173,21 @@ impl Lexer<'_> {
     /// A shorter run can then be tried when the rest fails.
     /// Groups 1 and 2 hold the last iteration kept, as in Oniguruma.
     pub(in crate::csharp) fn call_head(&mut self, p: usize) -> Option<usize> {
-        let mut ends = [p; MAX_CALL_NAMES + 1];
-        let mut count = 0;
+        let mut collected = CallEnds::new(p);
         let mut at = p;
-        while count < MAX_CALL_NAMES {
-            let Some(name_end) = self.ident(at) else {
-                break;
-            };
+        while let Some(name_end) = self.ident(at) {
             let dot = self.blanks(name_end);
-            if self.at(dot) != b'.' || dot >= self.lim() {
+            if self.at(dot) != b'.'
+                || dot >= self.lim()
+                || self.qualified_segments_reached(collected.count())
+            {
                 break;
             }
             at = dot + 1;
-            count += 1;
-            ends[count] = at;
+            collected.push(at);
         }
-        for used in (0..=count).rev() {
+        let ends = collected.as_slice();
+        for used in (0..=collected.count()).rev() {
             let start = ends[used];
             let Some(name_end) = self.ident(start) else {
                 continue;
