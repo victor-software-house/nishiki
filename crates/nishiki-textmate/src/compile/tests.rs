@@ -493,6 +493,6 @@ mod hand_offs {
             }
         "#});
         let tables = link(&root, &[], Some(&[CSS, HTML]), &[]).unwrap();
-        assert!(tables.scope_tables.is_empty());
+        assert_eq!(tables.scope_tables, []);
     }
 }
