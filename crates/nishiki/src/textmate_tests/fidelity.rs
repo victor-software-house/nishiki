@@ -325,7 +325,7 @@ fn html_from_json_hands_its_style_to_the_css_lexer() {
     );
 }
 
-/// Task 8.3 of `openspec/changes/shiki-exact-gaps`.
+/// Task 8.3 of `openspec/changes/archive/2026-12-01-shiki-exact-gaps`.
 ///
 /// A `TextMate` grammar that hands off `source.objc` to the hand-written
 /// Objective-C lexer answers Objective-C's `$base` slots with the embedder's

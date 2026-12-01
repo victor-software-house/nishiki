@@ -420,7 +420,7 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-12-01: `html/matchers.rs` `MAX_NAME` (32) and `dockerfile/rules.rs` `MAX_SEGS` (5) are internal buffer sizes with no observable lexer bound.
     Added `MAX_NESTED` (64) to `Language::Latex` and named parentheses beside brackets (`MAX_PAREN_DEPTH`, 32) in `Language::Markdown`.
 
-[note]: ../../research/2026-11-11-shiki-exact-gaps.md
-[fence-gaps]: ../shiki-exact-fence-gaps/tasks.md
+[note]: ../../../research/2026-11-11-shiki-exact-gaps.md
+[fence-gaps]: ../../shiki-exact-fence-gaps/tasks.md
 [base]: https://github.com/victor-software-house/nishiki/commit/98bb9820
 [s2-head]: https://github.com/victor-software-house/nishiki/commit/d36a1da6

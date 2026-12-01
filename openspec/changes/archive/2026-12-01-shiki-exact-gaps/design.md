@@ -97,4 +97,4 @@ The next minor release moves them into `Limits`.
 They get no fidelity task (lead, 2026-11-11).
 Each bound's `Language` doc lists it under "Behaviour kept from Shiki" or "Differences from Shiki".
 
-[note]: ../../research/2026-11-11-shiki-exact-gaps.md
+[note]: ../../../research/2026-11-11-shiki-exact-gaps.md
