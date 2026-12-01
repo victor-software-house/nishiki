@@ -283,8 +283,8 @@ fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
 ///
 /// In a [`BlankRuns::Skip`] grammar, spaces and tabs enter `any_place_skip`
 /// only when both bytes have empty `Place::Away` lists.
-/// Otherwise a leading space could be skipped before a tab in the same run,
-/// violating the rule that a blank run is decided at its first blank.
+/// Otherwise a space could skip ahead into a tab in the same run.
+/// That would break the rule that a blank run is decided at its first blank.
 fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 256], [bool; 256]) {
     let mut in_word_skip = [false; 256];
     let mut any_place_skip = [false; 256];

@@ -416,9 +416,9 @@ impl Store {
 
     /// Out of line, so a hit saves no registers for the miss.
     ///
-    /// Walks back to the deepest ancestor already cached in `by_stack` and
-    /// applies the theme trie only for the uncached suffix, caching each
-    /// intermediate ancestor along the way.
+    /// Walks back to the deepest cached ancestor in `by_stack` and applies the
+    /// theme trie only to the uncached suffix.
+    /// Each intermediate ancestor is cached along the way.
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
         let Store { arena, styles, .. } = self;
