@@ -465,6 +465,12 @@ struct ReadmeDoctests;
 ///         Limit::Work => 1,
 ///         Limit::Depth => 2,
 ///         Limit::Nodes => 3,
+///         Limit::EndPatterns => 4,
+///         Limit::RegexInstructions => 5,
+///         Limit::RegexCalls => 6,
+///         Limit::TypeDepth => 7,
+///         Limit::QualifiedSegments => 8,
+///         Limit::LoopIterations => 9,
 ///     }
 /// }
 /// ```

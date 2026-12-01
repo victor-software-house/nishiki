@@ -106,8 +106,19 @@ impl FromStr for Color {
 
 /// A set of font styles.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
+#[cfg_attr(feature = "serde", derive(Serialize))]
 pub struct FontStyle(u8);
+
+#[cfg(feature = "serde")]
+impl<'de> Deserialize<'de> for FontStyle {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let bits = u8::deserialize(deserializer)?;
+        if bits & !0x0f != 0 {
+            return Err(serde::de::Error::custom("unknown font style bits"));
+        }
+        Ok(FontStyle(bits))
+    }
+}
 
 impl FontStyle {
     /// No style.

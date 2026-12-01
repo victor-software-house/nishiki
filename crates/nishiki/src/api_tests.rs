@@ -88,7 +88,7 @@ fn color_from_str_and_display_round_trip() {
 
     let err = Color::from_str("not-a-color").unwrap_err();
     assert_eq!(err, ParseColorError);
-    assert!(!err.to_string().is_empty());
+    assert_ne!(err.to_string(), "");
 }
 
 #[test]
