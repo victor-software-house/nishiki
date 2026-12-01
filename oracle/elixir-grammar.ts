@@ -380,8 +380,8 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/elixir/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/elixir/grammar.rs`, g);
 
 const s = scopeFile("elixir-grammar.ts", "ELIXIR", scopes);
-await writeRust(`${root_dir}src/elixir/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/elixir/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

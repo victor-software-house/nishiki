@@ -522,7 +522,7 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/haml/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/haml/grammar.rs`, g);
 // A dropped rule's scopes are emitted by no pattern, so the table leaves them
 // out.
 const used = new Set<string>(["Text"]);
@@ -533,7 +533,10 @@ for (const pattern of patternById.values()) {
   for (const [, list] of pattern.captures) for (const ident of list) used.add(ident);
 }
 const emitted = new Map([...scopes].filter(([ident]) => used.has(ident)));
-await writeRust(`${root_dir}src/haml/scope.rs`, scopeFile("haml-grammar.ts", "HAML", emitted));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/haml/scope.rs`,
+  scopeFile("haml-grammar.ts", "HAML", emitted),
+);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts, as the
 // matchers answer for it. An end that repeats a group of its begin is left

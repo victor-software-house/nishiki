@@ -182,7 +182,8 @@ fn keeps_an_arm_the_run_does_not_cover() {
 #[test]
 fn every_written_line_fits_the_width() {
     let root = crate::root().expect("the repository root");
-    let file = language(&root, "proto", "src/proto/matchers.rs").expect("the matchers");
+    let file = language(&root, "proto", "crates/nishiki-langs/src/proto/matchers.rs")
+        .expect("the matchers");
     let long = file
         .text
         .lines()

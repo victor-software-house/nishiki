@@ -31,6 +31,27 @@ highlight = "all"
 deny = [
     { crate = "openssl", reason = "TLS is rustls" },
     { crate = "native-tls", reason = "TLS is rustls" },
+    {
+        crate = "regex-automata",
+        wrappers = ["nishiki-textmate"],
+        reason = "only nishiki-textmate runs TextMate regex engines",
+    },
+    {
+        crate = "regex-syntax",
+        wrappers = ["nishiki-textmate", "regex-automata"],
+        reason = "only nishiki-textmate parses TextMate regex patterns",
+    },
+    {
+        crate = "nishiki-alloc-count",
+        wrappers = [
+            "nishiki-core",
+            "nishiki-langs",
+            "nishiki",
+            "nishiki-tests",
+            "nishiki-examples",
+        ],
+        reason = "nishiki-alloc-count holds the single unsafe allocator wrapper",
+    },
 ]
 
 # Declarations repeated outside [workspace.dependencies], and unused entries.

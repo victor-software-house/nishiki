@@ -297,10 +297,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Proto", "PROTO");
 
-await writeRust(`${root_dir}src/proto/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/proto/grammar.rs`, g);
 
 const s = scopeFile("proto-grammar.ts", "PROTO", scopes);
-await writeRust(`${root_dir}src/proto/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/proto/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
 // that repeats a group of its begin, as `]\1]` does, is left out: its text

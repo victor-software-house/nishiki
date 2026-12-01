@@ -489,8 +489,8 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/haskell/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/haskell/grammar.rs`, g);
 
 const s = scopeFile("haskell-grammar.ts", "HASKELL", scopes, "", false);
-await writeRust(`${root_dir}src/haskell/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/haskell/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

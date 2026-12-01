@@ -51,7 +51,9 @@ const unbreakable: Unbreakable[] = [
   {
     name: "a Swift matcher name",
     // It stays until the Swift generator moves to codegen/ (rule-table-codegen design 2.4).
-    holds: ({ file, text }) => file.startsWith("src/swift/") && /\brx_\w{40,}/.test(text),
+    holds: ({ file, text }) =>
+      (file.startsWith("crates/nishiki-langs/src/swift/") || file.startsWith("src/swift/")) &&
+      /\brx_\w{40,}/.test(text),
   },
 ];
 
@@ -61,7 +63,7 @@ const DOC_FENCE = /^\s*\/\/[/!]\s*(`{3,})(\S*)\s*$/;
 /** The lines of `text` past `WIDTH` that can break, as `file:line: width` problems. */
 export function longLines(file: string, text: string): string[] {
   const rust = file.endsWith(".rs");
-  const matchers = /^src\/\w+\/matchers(\.rs$|\/)/.test(file);
+  const matchers = /^(?:crates\/nishiki-langs\/)?src\/\w+\/matchers(\.rs$|\/)/.test(file);
   const found: string[] = [];
   let fence: { ticks: string; text: boolean } | undefined;
   let inSpan = false;

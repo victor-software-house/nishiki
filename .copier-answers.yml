@@ -9,22 +9,39 @@ ci_runner: github-hosted
 clippy_disallowed_methods: []
 clippy_disallowed_types: []
 default_branch: main
-deny_bans: []
+deny_bans:
+-   crate: regex-automata
+    reason: only nishiki-textmate runs TextMate regex engines
+    wrappers:
+    - nishiki-textmate
+-   crate: regex-syntax
+    reason: only nishiki-textmate parses TextMate regex patterns
+    wrappers:
+    - nishiki-textmate
+    - regex-automata
+-   crate: nishiki-alloc-count
+    reason: nishiki-alloc-count holds the single unsafe allocator wrapper for tests
+        and benchmarks
+    wrappers:
+    - nishiki-core
+    - nishiki-langs
+    - nishiki
+    - nishiki-tests
+    - nishiki-examples
 deny_ignore: []
 deny_licenses: []
 feature_sets: []
 generated_paths:
 - tests/engine/*.rs
-- src/csharp/grammar.rs
-- src/blade/words.rs
-- src/hack/words.rs
-- src/php/words.rs
+- crates/nishiki-langs/src/csharp/grammar.rs
+- crates/nishiki-langs/src/blade/words.rs
+- crates/nishiki-langs/src/hack/words.rs
+- crates/nishiki-langs/src/php/words.rs
 - crates/nishiki-textmate/src/regex/folds.rs
 - crates/nishiki-textmate/src/regex/unicode.rs
 github_owner: victor-software-house
 layer: whole
-layout: crate
-library: true
+layout: workspace
 linux_image: ubuntu-26.04
 max_width: 100
 merge_queue: true

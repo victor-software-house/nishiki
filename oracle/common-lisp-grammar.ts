@@ -409,7 +409,7 @@ g += groupsCheck(
   "CommonLisp",
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
-await writeRust(`${root_dir}src/common_lisp/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/common_lisp/grammar.rs`, g);
 
 const bytes = (word: string) => `b"${word.replaceAll("\\", "\\\\")}"`;
 let w = `//! The words of the grammar's word alternations, lowercase and sorted.
@@ -422,10 +422,10 @@ pub(super) const LONGEST: usize = ${longest};
 for (const [name, [id, list]] of words) {
   w += `\n/// The words of the \`${id}\` pattern.\npub(super) const ${name}: &[&[u8]] = &[${list.map(bytes).join(", ")}];\n`;
 }
-await writeRust(`${root_dir}src/common_lisp/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/common_lisp/words.rs`, w);
 
 await writeRust(
-  `${root_dir}src/common_lisp/scope.rs`,
+  `${root_dir}crates/nishiki-langs/src/common_lisp/scope.rs`,
   scopeFile("common-lisp-grammar.ts", "COMMON_LISP", scopes),
 );
 

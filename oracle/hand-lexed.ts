@@ -25,7 +25,10 @@ type HandLexed = {
   halts: boolean;
 };
 
-const rows = readFileSync(fileURLToPath(new URL("../src/language.rs", import.meta.url)), "utf8");
+const rows = readFileSync(
+  fileURLToPath(new URL("../crates/nishiki-langs/src/language.rs", import.meta.url)),
+  "utf8",
+);
 const table = rows.slice(rows.search(/^languages! \{/m));
 const row = new RegExp(
   [

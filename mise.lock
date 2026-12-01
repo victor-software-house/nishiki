@@ -276,6 +276,7 @@ specifiers = ["1.100.0"]
 [tools.rust.options]
 components = "clippy"
 profile = "minimal"
+targets = "wasm32-unknown-unknown"
 
 [[tools.rust]]
 version = "nightly-2026-11-01"

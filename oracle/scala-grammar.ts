@@ -328,9 +328,9 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/scala/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/scala/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("scala-grammar.ts", "SCALA", scopes);
-await writeRust(`${root_dir}src/scala/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/scala/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

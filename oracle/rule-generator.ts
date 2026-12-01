@@ -864,13 +864,16 @@ pub(crate) struct Nested {
   const wordLists = cfg.words(read);
 
   if (write) {
-    await writeRust(`${root_dir}src/${cfg.dir}/grammar.rs`, g);
+    await writeRust(`${root_dir}crates/nishiki-langs/src/${cfg.dir}/grammar.rs`, g);
     await writeRust(
-      `${root_dir}src/${cfg.dir}/scope.rs`,
+      `${root_dir}crates/nishiki-langs/src/${cfg.dir}/scope.rs`,
       scopeFile(cfg.generator, cfg.table, scopes, "", false),
     );
     if (wordLists.length)
-      await writeRust(`${root_dir}src/${cfg.dir}/words.rs`, wordFile(cfg.generator, wordLists));
+      await writeRust(
+        `${root_dir}crates/nishiki-langs/src/${cfg.dir}/words.rs`,
+        wordFile(cfg.generator, wordLists),
+      );
   }
 
   // With RX_DUMP set to a file, writes each expression for oracle/onig.ts.

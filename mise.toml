@@ -22,8 +22,10 @@ locked = true
 # MISE_ENV=ci. The stable pin equals rust-toolchain.toml and rust-version.
 [tools]
 rust = [
-  # Pinned stable: build, lint, test.
-  { version = "1.100.0", profile = "minimal", components = "clippy", mr_boxington = true },
+  # Pinned stable: build, lint, test, and wasm32 check on nishiki-core.
+  { version = "1.100.0", profile = "minimal", components = "clippy", targets = [
+    "wasm32-unknown-unknown",
+  ], mr_boxington = true },
   # rustfmt's unstable options, rustdoc as docs.rs builds it, and Miri.
   { version = "nightly-2026-11-01", profile = "minimal", components = "rustfmt,miri,rust-src" },
 ]
@@ -67,7 +69,10 @@ depends = [
   "codegen:test",
   "test:miri",
   "doc",
+  "doc:default-features",
+  "doc:no-default-features",
   "check:docs",
+  "check:wasm",
   "deny",
   "deny:codegen",
   "deps",
@@ -162,6 +167,48 @@ RUSTFLAGS = "--cfg nishiki_unstable"
 description = "codegen/'s dependencies pass the deny rules"
 run = "cargo deny --locked --manifest-path codegen/Cargo.toml check licenses bans sources"
 
+# Pre-create per-crate doc directories so parallel workspace rustdoc builds do
+# not race creating them.
+[tasks.doc]
+description = "Build workspace rustdoc with all features and deny warnings"
+run = [
+  "mkdir -p target/rustdoc/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
+  "cargo +${RUST_NIGHTLY} doc --workspace --no-deps --all-features --locked",
+]
+
+[tasks.doc.env]
+CARGO_BUILD_JOBS = "2"
+CARGO_TARGET_DIR = "target/rustdoc"
+RUSTDOCFLAGS = "--cfg docsrs -D warnings"
+
+[tasks."doc:default-features"]
+description = "Build published crate rustdoc with default features"
+wait_for = ["doc"]
+run = [
+  "mkdir -p target/rustdoc-default/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
+  """cargo +${RUST_NIGHTLY} doc --locked --no-deps \
+    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+]
+
+[tasks."doc:default-features".env]
+CARGO_BUILD_JOBS = "1"
+CARGO_TARGET_DIR = "target/rustdoc-default"
+RUSTDOCFLAGS = "--cfg docsrs -D warnings"
+
+[tasks."doc:no-default-features"]
+description = "Build published crate rustdoc with no default features"
+wait_for = ["doc:default-features"]
+run = [
+  "mkdir -p target/rustdoc-minimal/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
+  """cargo +${RUST_NIGHTLY} doc --locked --no-deps --no-default-features \
+    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+]
+
+[tasks."doc:no-default-features".env]
+CARGO_BUILD_JOBS = "1"
+CARGO_TARGET_DIR = "target/rustdoc-minimal"
+RUSTDOCFLAGS = "--cfg docsrs -D warnings"
+
 # A version bump leaves every Cargo.lock that records nishiki stale.
 # codegen/, bench/ and bench/compare/ are workspaces of their own, each with its
 # own lock, and their tasks pass --locked.
@@ -170,9 +217,12 @@ run = "cargo deny --locked --manifest-path codegen/Cargo.toml check licenses ban
 description = "Every Cargo.lock records nishiki's current version"
 run = [
   "cargo update --workspace",
-  "cargo update --manifest-path codegen/Cargo.toml --package nishiki",
-  "cargo update --manifest-path bench/Cargo.toml --package nishiki",
-  "cargo update --manifest-path bench/compare/Cargo.toml --package nishiki",
+  """cargo update --manifest-path codegen/Cargo.toml \
+    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+  """cargo update --manifest-path bench/Cargo.toml \
+    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+  """cargo update --manifest-path bench/compare/Cargo.toml \
+    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
 ]
 
 # The tests of the Bun scripts under oracle/, bench/ and mise-tasks/.

@@ -260,7 +260,10 @@ struct Table {
 impl Table {
     /// The table in `src/<language>/grammar.rs`.
     fn read(root: &Path, language: &str) -> Result<Table, Error> {
-        let path = root.join("src").join(language).join("grammar.rs");
+        let path = root
+            .join("crates/nishiki-langs/src")
+            .join(language)
+            .join("grammar.rs");
         let shape = |what: &str| Error::Shape(format!("{}: {what}", path.display()));
         let text = fs::read_to_string(&path).map_err(|source| Error::Io {
             path: path.clone(),

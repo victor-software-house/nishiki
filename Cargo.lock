@@ -37,9 +37,9 @@ name = "nishiki"
 version = "0.1.1"
 dependencies = [
  "indoc",
- "memchr",
  "nishiki-alloc-count",
  "nishiki-core",
+ "nishiki-langs",
  "nishiki-textmate",
  "serde_json",
 ]
@@ -71,6 +71,18 @@ version = "0.0.0"
 dependencies = [
  "nishiki",
  "nishiki-alloc-count",
+]
+
+[[package]]
+name = "nishiki-langs"
+version = "0.1.1"
+dependencies = [
+ "indoc",
+ "memchr",
+ "nishiki-alloc-count",
+ "nishiki-core",
+ "nishiki-textmate",
+ "serde_json",
 ]
 
 [[package]]

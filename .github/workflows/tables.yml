@@ -48,10 +48,10 @@ on:
       - oracle/*-grammar.ts
       - oracle/rule-generator.ts
       - oracle/rule-grammar.test.ts
-      - src/*/grammar.rs
-      - src/*/scope.rs
-      - src/cpp/types.rs
-      - src/swift/dispatch.rs
+      - crates/nishiki-langs/src/*/grammar.rs
+      - crates/nishiki-langs/src/*/scope.rs
+      - crates/nishiki-langs/src/cpp/types.rs
+      - crates/nishiki-langs/src/swift/dispatch.rs
       - codegen/patterns/**
       - codegen/starts/**
       - mise-tasks/check/rule-grammars.sh

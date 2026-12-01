@@ -449,8 +449,8 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/ruby/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/ruby/grammar.rs`, g);
 
 const s = scopeFile("ruby-grammar.ts", "RUBY", scopes);
-await writeRust(`${root_dir}src/ruby/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/ruby/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

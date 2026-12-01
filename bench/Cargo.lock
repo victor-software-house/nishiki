@@ -205,10 +205,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 name = "nishiki"
 version = "0.1.1"
 dependencies = [
- "memchr",
  "nishiki-core",
+ "nishiki-langs",
  "nishiki-textmate",
- "serde_json",
 ]
 
 [[package]]
@@ -225,6 +224,14 @@ version = "0.1.1"
 dependencies = [
  "memchr",
  "serde_json",
+]
+
+[[package]]
+name = "nishiki-langs"
+version = "0.1.1"
+dependencies = [
+ "memchr",
+ "nishiki-core",
 ]
 
 [[package]]

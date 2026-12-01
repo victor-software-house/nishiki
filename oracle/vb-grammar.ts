@@ -418,8 +418,8 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/vb/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/vb/grammar.rs`, g);
 
 const s = scopeFile("vb-grammar.ts", "VB", scopes);
-await writeRust(`${root_dir}src/vb/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/vb/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

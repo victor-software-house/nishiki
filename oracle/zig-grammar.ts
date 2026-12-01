@@ -295,10 +295,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Zig", "ZIG");
 
-await writeRust(`${root_dir}src/zig/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/zig/grammar.rs`, g);
 
 const s = scopeFile("zig-grammar.ts", "ZIG", scopes);
-await writeRust(`${root_dir}src/zig/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/zig/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
 // that repeats a group of its begin, as `]\1]` does, is left out: its text

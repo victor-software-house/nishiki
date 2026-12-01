@@ -303,8 +303,8 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/dart/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/dart/grammar.rs`, g);
 
 const s = scopeFile("dart-grammar.ts", "DART", scopes);
-await writeRust(`${root_dir}src/dart/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/dart/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

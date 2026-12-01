@@ -9,6 +9,8 @@ prepare:
     - bench/Cargo.lock
     - bench/compare/Cargo.lock
 
+owners: [any-victor]
+
 packages:
   - name: nishiki
     path: Cargo.toml
@@ -23,15 +25,29 @@ patterns:
       default-features = false }
     occurrences: once
     whole_line: true
+  nishiki-langs-requirement:
+    match: >-
+      nishiki-langs = { path = "crates/nishiki-langs", version = "={version}",
+      default-features = false }
+    occurrences: once
+    whole_line: true
   nishiki-textmate-requirement:
     match: 'nishiki-textmate = { path = "crates/nishiki-textmate", version = "={version}" }'
+    occurrences: once
+    whole_line: true
+  nishiki-requirement:
+    match: 'nishiki = { path = "crates/nishiki", version = "={version}", default-features = false }'
     occurrences: once
     whole_line: true
 
 pins:
   - file: Cargo.toml
     package: nishiki
-    patterns: [nishiki-core-requirement, nishiki-textmate-requirement]
+    patterns:
+      - nishiki-core-requirement
+      - nishiki-langs-requirement
+      - nishiki-textmate-requirement
+      - nishiki-requirement
 
 # Maintainers and Apps a changelog never credits.
 changelog:

@@ -24,7 +24,7 @@ bench = false
 
 [dependencies]
 # Every language, the TextMate tier included, and themes from Shiki's JSON.
-nishiki = { path = "..", features = ["textmate", "json"] }
+nishiki = { path = "../crates/nishiki", features = ["textmate", "json"] }
 
 [dev-dependencies]
 # Default features off: no rayon and no plotters (operator, 2026-11-03;
@@ -45,6 +45,21 @@ harness = false
 unsafe_code = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 rust_2018_idioms = { level = "deny", priority = -1 }
+
+[lints.rustdoc]
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "deny"
+invalid_html_tags = "deny"
+invalid_codeblock_attributes = "deny"
+invalid_rust_codeblocks = "deny"
+bare_urls = "deny"
+unescaped_backticks = "deny"
+invalid_markdown_table = "deny"
+
+[lints.cargo]
+style = { level = "deny", priority = -1 }
+suspicious = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

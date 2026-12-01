@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Verify nishiki-core compiles for wasm32-unknown-unknown"
+#MISE env={CARGO_TARGET_DIR = "target/wasm"}
+set -euo pipefail
+
+cargo check --locked -p nishiki-core --target wasm32-unknown-unknown --no-default-features
+cargo check --locked -p nishiki-core --target wasm32-unknown-unknown --all-features

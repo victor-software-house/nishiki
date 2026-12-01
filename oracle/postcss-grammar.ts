@@ -305,10 +305,10 @@ g += groupsCheck(
 );
 g += ruleCodes("PostCss", "POSTCSS");
 
-await writeRust(`${root_dir}src/postcss/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/postcss/grammar.rs`, g);
 
 const s = scopeFile("postcss-grammar.ts", "POSTCSS", scopes);
-await writeRust(`${root_dir}src/postcss/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/postcss/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
 // that repeats a group of its begin, as `]\1]` does, is left out: its text

@@ -9,8 +9,8 @@ use std::path::Path;
 
 /// The text of `path`, relative to the repository root.
 fn read(path: &str) -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(path))
-        .unwrap_or_else(|error| panic!("{path}: {error}"))
+    let root = option_env!("NISHIKI_WORKSPACE_ROOT").unwrap_or(env!("CARGO_MANIFEST_DIR"));
+    fs::read_to_string(Path::new(root).join(path)).unwrap_or_else(|error| panic!("{path}: {error}"))
 }
 
 /// The lines of `text` between the line `open` and the next line `close`.
@@ -60,16 +60,39 @@ fn toml_names(text: &str, list: &str) -> Vec<String> {
 
 #[test]
 fn cargo_features_are_sorted() {
-    let text = read("Cargo.toml");
+    let facade = read("crates/nishiki/Cargo.toml");
     for list in ["all", "config", "docs", "systems", "textmate", "web"] {
-        assert_sorted(&format!("Cargo.toml's {list}"), &toml_names(&text, list));
+        assert_sorted(
+            &format!("crates/nishiki/Cargo.toml's {list}"),
+            &toml_names(&facade, list),
+        );
     }
-    let features: Vec<&str> = text
+    let facade_features: Vec<&str> = facade
         .lines()
         .filter(|line| line.starts_with("lang-"))
         .filter_map(|line| line.split_once(" = ").map(|(feature, _)| feature))
         .collect();
-    assert_sorted("Cargo.toml's lang-* features", &features);
+    assert_sorted(
+        "crates/nishiki/Cargo.toml's lang-* features",
+        &facade_features,
+    );
+
+    let langs = read("crates/nishiki-langs/Cargo.toml");
+    for list in ["all", "config", "docs", "systems", "web"] {
+        assert_sorted(
+            &format!("crates/nishiki-langs/Cargo.toml's {list}"),
+            &toml_names(&langs, list),
+        );
+    }
+    let langs_features: Vec<&str> = langs
+        .lines()
+        .filter(|line| line.starts_with("lang-"))
+        .filter_map(|line| line.split_once(" = ").map(|(feature, _)| feature))
+        .collect();
+    assert_sorted(
+        "crates/nishiki-langs/Cargo.toml's lang-* features",
+        &langs_features,
+    );
 }
 
 #[test]
@@ -104,36 +127,39 @@ fn the_feature_checks_are_sorted() {
 
 #[test]
 fn the_frame_tags_are_sorted() {
-    let text = read("src/tag.rs");
+    let text = read("crates/nishiki-langs/src/tag.rs");
     let tags: Vec<&str> = block(&text, "tags! {", "}")
         .into_iter()
         .filter_map(|line| line.strip_prefix("    "))
         .filter_map(|line| line.split_once(" = 0x").map(|(tag, _)| tag))
         .collect();
-    assert_sorted("src/tag.rs's tags", &tags);
+    assert_sorted("crates/nishiki-langs/src/tag.rs's tags", &tags);
 }
 
 #[test]
 fn the_scope_tables_are_sorted() {
-    let text = read("src/scope.rs");
+    let text = read("crates/nishiki-langs/src/scope.rs");
     let tables: Vec<&str> = block(&text, "tables! {", "}")
         .into_iter()
         .filter(|line| line.ends_with(';'))
         .filter_map(|line| line.trim().split_once(" = ").map(|(table, _)| table))
         .collect();
-    assert_sorted("src/scope.rs's tables", &tables);
+    assert_sorted("crates/nishiki-langs/src/scope.rs's tables", &tables);
 }
 
 /// Markdown's fence languages, in `EMBEDDED`, are sorted by variant.
 #[test]
 fn the_markdown_embedded_languages_are_sorted() {
-    let text = read("src/markdown/rules.rs");
+    let text = read("crates/nishiki-langs/src/markdown/rules.rs");
     let languages: Vec<String> = block(&text, "const EMBEDDED: &[(Language, &[S])] = &[", "];")
         .into_iter()
         .filter(|line| line.trim_start().starts_with("(Language::"))
         .map(|line| between(line, "Language::", ",").to_ascii_lowercase())
         .collect();
-    assert_sorted("src/markdown/rules.rs's EMBEDDED", &languages);
+    assert_sorted(
+        "crates/nishiki-langs/src/markdown/rules.rs's EMBEDDED",
+        &languages,
+    );
 }
 
 /// Markdown's fence scopes are sorted by name.
@@ -141,7 +167,7 @@ fn the_markdown_embedded_languages_are_sorted() {
 /// fence scope.
 #[test]
 fn the_markdown_embedded_scopes_are_sorted() {
-    let text = read("src/markdown/scope.rs");
+    let text = read("crates/nishiki-langs/src/markdown/scope.rs");
     let scopes: Vec<String> = text
         .lines()
         .filter(|line| {
@@ -150,7 +176,10 @@ fn the_markdown_embedded_scopes_are_sorted() {
         .filter_map(|line| line.split_whitespace().next())
         .map(str::to_ascii_lowercase)
         .collect();
-    assert_sorted("src/markdown/scope.rs's fence scopes", &scopes);
+    assert_sorted(
+        "crates/nishiki-langs/src/markdown/scope.rs's fence scopes",
+        &scopes,
+    );
 }
 
 /// THIRD-PARTY-NOTICES.md has one section per language, sorted by heading.
@@ -168,13 +197,13 @@ fn the_third_party_notices_are_sorted() {
 
 #[test]
 fn the_scratch_fields_are_sorted() {
-    let text = read("src/scratch.rs");
+    let text = read("crates/nishiki-langs/src/scratch.rs");
     let fields: Vec<&str> = block(&text, "pub struct Scratch {", "}")
         .into_iter()
         .filter_map(|line| line.strip_prefix("    pub(crate) "))
         .filter_map(|line| line.split_once(':').map(|(field, _)| field))
         .collect();
-    assert_sorted("src/scratch.rs's fields", &fields);
+    assert_sorted("crates/nishiki-langs/src/scratch.rs's fields", &fields);
 }
 
 #[test]

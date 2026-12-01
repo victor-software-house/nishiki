@@ -855,11 +855,11 @@ export async function generate(cfg: Family): Promise<void> {
     .split(GROUP_ARM)
     .join(captured ? groupArm : "");
   await writePatterns(cfg.dir, patternList);
-  await writeRust(`${root_dir}src/${cfg.dir}/grammar.rs`, g);
-  await dropShortExpects(`${root_dir}src/${cfg.dir}/grammar.rs`);
-  await writeRust(`${root_dir}src/${cfg.dir}/words.rs`, w);
+  await writeRust(`${root_dir}crates/nishiki-langs/src/${cfg.dir}/grammar.rs`, g);
+  await dropShortExpects(`${root_dir}crates/nishiki-langs/src/${cfg.dir}/grammar.rs`);
+  await writeRust(`${root_dir}crates/nishiki-langs/src/${cfg.dir}/words.rs`, w);
   await writeRust(
-    `${root_dir}src/${cfg.dir}/scope.rs`,
+    `${root_dir}crates/nishiki-langs/src/${cfg.dir}/scope.rs`,
     scopeFile(cfg.script, cfg.display, scopes, "", false),
   );
 

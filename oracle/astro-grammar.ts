@@ -715,17 +715,19 @@ g += arms(
   ]),
   "Rule",
 );
-/** The features Cargo.toml defines: an embedded language whose feature is
- * not there yet embeds nothing. */
+/** The features crates/nishiki-langs/Cargo.toml defines: an embedded language
+ * whose feature is not there yet embeds nothing. */
 const features = new Set(
-  [...(await Bun.file(`${root_dir}Cargo.toml`).text()).matchAll(/^([a-z_-]+) = /gm)].map(
-    (m) => m[1]!,
-  ),
+  [
+    ...(await Bun.file(`${root_dir}crates/nishiki-langs/Cargo.toml`).text()).matchAll(
+      /^([a-z_-]+) = /gm,
+    ),
+  ].map((m) => m[1]!),
 );
 for (const r of ruleList) {
   if (r.embed !== null && !features.has(r.embed.feature)) {
     console.warn(
-      `${r.id}: no feature ${r.embed.feature} in Cargo.toml yet; the rule embeds nothing`,
+      `${r.id}: no feature ${r.embed.feature} in crates/nishiki-langs/Cargo.toml yet; the rule embeds nothing`,
     );
   }
 }
@@ -827,10 +829,10 @@ g += await startTableFromCodegen("astro", patternList);
 g += groupsCheck("Astro", patternList.flatMap(groupsOf));
 g += ruleCodes("Astro", "ASTRO");
 
-await writeRust(`${root_dir}src/astro/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/astro/grammar.rs`, g);
 
 const scopeText = scopeFile("astro-grammar.ts", "ASTRO", scopes, "", false);
-await writeRust(`${root_dir}src/astro/scope.rs`, scopeText);
+await writeRust(`${root_dir}crates/nishiki-langs/src/astro/scope.rs`, scopeText);
 
 // When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
 // Ends that repeat a begin capture are omitted.

@@ -536,7 +536,7 @@ g += groupsCheck(
 );
 g += ruleCodes("Coffee", "COFFEE");
 
-await writeRust(`${root_dir}src/coffee/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/coffee/grammar.rs`, g);
 
 for (const ident of svelteScopes)
   if (g.split(`S::${ident}]`).length !== 2) throw new Error(`${ident} is not only Svelte's`);
@@ -544,7 +544,7 @@ const s = svelteScopes.reduce(
   (file, ident) => file.replace(`\n    ${ident} "`, `\n    ${svelteGate}\n    ${ident} "`),
   scopeFile("coffee-grammar.ts", "COFFEE", scopes),
 );
-await writeRust(`${root_dir}src/coffee/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/coffee/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts.
 if (Bun.env["RX_DUMP"]) {

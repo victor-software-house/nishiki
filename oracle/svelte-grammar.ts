@@ -648,17 +648,20 @@ g += arms(
   ruleList.map((r): [string, string] => [r.id, r.while ? `Some(Pattern::${r.while})` : "None"]),
   "Rule",
 );
-/** The features Cargo.toml defines: an embedded language whose feature is
- * not there yet, such as PostCSS before its lexer lands, embeds nothing. */
+/** The features crates/nishiki-langs/Cargo.toml defines: an embedded language
+ * whose feature is not there yet, such as PostCSS before its lexer lands,
+ * embeds nothing. */
 const features = new Set(
-  [...(await Bun.file(`${root_dir}Cargo.toml`).text()).matchAll(/^([a-z_-]+) = /gm)].map(
-    (m) => m[1]!,
-  ),
+  [
+    ...(await Bun.file(`${root_dir}crates/nishiki-langs/Cargo.toml`).text()).matchAll(
+      /^([a-z_-]+) = /gm,
+    ),
+  ].map((m) => m[1]!),
 );
 for (const r of ruleList) {
   if (r.embed !== null && !features.has(r.embed.feature)) {
     console.warn(
-      `${r.id}: no feature ${r.embed.feature} in Cargo.toml yet; the rule embeds nothing`,
+      `${r.id}: no feature ${r.embed.feature} in crates/nishiki-langs/Cargo.toml yet; the rule embeds nothing`,
     );
   }
 }
@@ -745,10 +748,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Svelte", "SVELTE");
 
-await writeRust(`${root_dir}src/svelte/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/svelte/grammar.rs`, g);
 
 const scopeText = scopeFile("svelte-grammar.ts", "SVELTE", scopes);
-await writeRust(`${root_dir}src/svelte/scope.rs`, scopeText);
+await writeRust(`${root_dir}crates/nishiki-langs/src/svelte/scope.rs`, scopeText);
 
 // When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
 // Ends that repeat a begin capture are omitted.

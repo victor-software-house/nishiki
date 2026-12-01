@@ -13,23 +13,25 @@ Each slice is one pull request in a `gh stack` and leaves lexing output unchange
 
 ## 2. Virtual workspace extraction under `crates/`
 
-- [ ] 2.1 Move `nishiki-alloc-count` into `crates/nishiki-alloc-count/` and extract core types into `crates/nishiki-core/`.
+- [x] 2.1 Move `nishiki-alloc-count` into `crates/nishiki-alloc-count/` and extract core types into `crates/nishiki-core/`.
   De-monomorphize `Document<S>` via non-generic `DocumentBody`, gate test counters behind `_test-counts`, split `SyntaxIdentity` from `HandOffTarget`, add `const` size pins, and run Miri under strict provenance and tree borrows.
-  → verify: `verify`, `check:features`, `doc`, `doc:default-features`, `doc:no-default-features`, `test:miri`, `Identity`, and `Callgrind` pass.
-- [ ] 2.2 Extract the TextMate engine into `crates/nishiki-textmate/`, depending only on `nishiki-core` through `HandOff`.
-  → verify: `verify`, `check:features`, `Shiki fidelity`, `Identity`, and `Callgrind` pass.
-- [ ] 2.3 Extract the 73 compiled lexers and shared `rules` engine into `crates/nishiki-langs/` and move the facade into `crates/nishiki/`.
+  → verify: `verify`, `check:features`, `doc`, `doc:default-features`, `doc:no-default-features`, `test:miri`, `Identity`, and `Callgrind` pass ([extract nishiki-core][pr-100]).
+- [x] 2.2 Extract the TextMate engine into `crates/nishiki-textmate/`, depending only on `nishiki-core` through `HandOff`.
+  → verify: `verify`, `check:features`, `Shiki fidelity`, `Identity`, and `Callgrind` pass ([extract nishiki-textmate][pr-104]).
+- [x] 2.3 Extract the 73 compiled lexers and shared `rules` engine into `crates/nishiki-langs/` and move the facade into `crates/nishiki/`.
   Switch root `Cargo.toml` to a pure virtual workspace (`layout: workspace`) with no root `src/`.
   → verify: `verify`, `check:size`, `Identity`, `Shiki fidelity`, and `Callgrind` pass.
-- [ ] 2.4 Add `#[doc(inline)]` facade re-exports, a facade re-export parity test, updated `codegen/` and `bench/` manifests, and per-crate `AGENTS.md` and `README.md` with `ReadmeDoctests`.
+- [x] 2.4 Add `#[doc(inline)]` facade re-exports, a facade re-export parity test, updated `codegen/` and `bench/` manifests, and per-crate `AGENTS.md` and `README.md` with `ReadmeDoctests`.
   → verify: `verify`, `codegen:test`, `bench:check`, and `check:layout` pass.
 
 ## 3. Boundary checks and release configuration
 
-- [ ] 3.1 Add `check:tree`, `doc:default-features`, `doc:no-default-features`, pre-created `target/doc/<crate>` directories for parallel workspace docs, `wasm32-unknown-unknown` checks on `nishiki-core`, and `deny.toml` `wrappers`.
+- [x] 3.1 Add `check:tree`, `doc:default-features`, `doc:no-default-features`, pre-created `target/doc/<crate>` directories for parallel workspace docs, `wasm32-unknown-unknown` checks on `nishiki-core`, and `deny.toml` `wrappers`.
   → verify: `verify` passes and a planted forbidden edge fails `check:tree`.
-- [ ] 3.2 Configure `.ctl/ver.yaml` with `prerelease: rc`, internal `={version}` pin patterns for all published crates under `crates/`, and workspace lock updates.
+- [x] 3.2 Configure `.ctl/ver.yaml` with `prerelease: rc`, internal `={version}` pin patterns for all published crates under `crates/`, and workspace lock updates.
   → verify: `mise run ver check` and `cargo package --workspace --locked` pass.
 
 [pr-96]: https://github.com/victor-software-house/nishiki/pull/96
 [pr-98]: https://github.com/victor-software-house/nishiki/pull/98
+[pr-100]: https://github.com/victor-software-house/nishiki/pull/100
+[pr-104]: https://github.com/victor-software-house/nishiki/pull/104

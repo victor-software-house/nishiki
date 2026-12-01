@@ -318,9 +318,9 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/kotlin/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/kotlin/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("kotlin-grammar.ts", "KOTLIN", scopes);
-await writeRust(`${root_dir}src/kotlin/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/kotlin/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

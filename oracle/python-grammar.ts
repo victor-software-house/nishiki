@@ -347,9 +347,9 @@ g += groupsCheck("Python", [
   ...ruleList.flatMap((r) => (r.backref === null ? [] : [r.backref])),
 ]);
 
-await writeRust(`${root_dir}src/python/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/python/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("python-grammar.ts", "PYTHON", scopes);
-await writeRust(`${root_dir}src/python/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/python/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

@@ -299,10 +299,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Sass", "SASS");
 
-await writeRust(`${root_dir}src/sass/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/sass/grammar.rs`, g);
 
 const s = scopeFile("sass-grammar.ts", "SASS", scopes);
-await writeRust(`${root_dir}src/sass/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/sass/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
 // that repeats a group of its begin, as `]\1]` does, is left out: its text

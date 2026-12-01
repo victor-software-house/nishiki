@@ -602,9 +602,12 @@ pub(crate) const FUNCTIONS: &str = ${JSON.stringify(text)};
 pub(crate) static FUNCTION_ENDS: [u16; ${ends.length}] = [${ends.join(", ")}];
 `;
 
-await writeRust(`${root_dir}src/perl/grammar.rs`, g);
-await writeRust(`${root_dir}src/perl/words.rs`, w);
-await writeRust(`${root_dir}src/perl/scope.rs`, scopeFile("perl-grammar.ts", "PERL", scopes));
+await writeRust(`${root_dir}crates/nishiki-langs/src/perl/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/perl/words.rs`, w);
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/perl/scope.rs`,
+  scopeFile("perl-grammar.ts", "PERL", scopes),
+);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts, as the
 // matchers answer for it.

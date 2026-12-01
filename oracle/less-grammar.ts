@@ -319,10 +319,10 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/less/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/less/grammar.rs`, g);
 
 const s = scopeFile("less-grammar.ts", "LESS", scopes);
-await writeRust(`${root_dir}src/less/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/less/scope.rs`, s);
 if (Bun.env.LESS_DUMP)
   await Bun.write(
     Bun.env.LESS_DUMP,

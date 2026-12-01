@@ -673,7 +673,7 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/csharp/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/csharp/grammar.rs`, g);
 
 // Scope table. The grammar misspells a scope name; it is written with one
 // byte escape so that the spelling check passes.
@@ -681,7 +681,7 @@ const written = new Map(
   [...scopes].map(([ident, name]) => [ident, name.replaceAll("pre" + "ffix", "pre\\x66fix")]),
 );
 const s = scopeFile("csharp-grammar.ts", "CSHARP", written);
-await writeRust(`${root_dir}src/csharp/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/csharp/scope.rs`, s);
 
 if (Bun.env["RX_DUMP"]) {
   await Bun.write(

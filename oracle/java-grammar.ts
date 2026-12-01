@@ -335,9 +335,9 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/java/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/java/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("java-grammar.ts", "JAVA", scopes);
-await writeRust(`${root_dir}src/java/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/java/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

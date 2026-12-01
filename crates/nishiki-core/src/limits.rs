@@ -367,6 +367,11 @@ impl LineReport {
     pub fn record(&mut self, limit: Limit) {
         self.0 |= limit.bit();
     }
+
+    #[inline]
+    pub(crate) fn merge(&mut self, other: Self) {
+        self.0 |= other.0;
+    }
 }
 
 #[cfg(test)]
@@ -383,6 +388,13 @@ mod tests {
         assert_eq!(
             report.limits().collect::<Vec<_>>(),
             [Limit::Work, Limit::Depth]
+        );
+        let mut merged = LineReport::default();
+        merged.record(Limit::Nodes);
+        merged.merge(report);
+        assert_eq!(
+            merged.limits().collect::<Vec<_>>(),
+            [Limit::Work, Limit::Depth, Limit::Nodes]
         );
     }
 
