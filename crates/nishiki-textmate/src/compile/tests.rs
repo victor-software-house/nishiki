@@ -492,7 +492,8 @@ mod hand_offs {
               ]
             }
         "#});
+        const EMPTY: &[&[&str]] = &[];
         let tables = link(&root, &[], Some(&[CSS, HTML]), &[]).unwrap();
-        assert_eq!(tables.scope_tables, []);
+        assert_eq!(tables.scope_tables, EMPTY);
     }
 }
