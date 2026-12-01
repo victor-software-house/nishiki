@@ -3,10 +3,12 @@
 //! [`Scratch`] owns the working buffers and per-grammar caches that a
 //! highlighter reuses from line to line.
 
+use std::collections::HashSet;
+use std::hash::BuildHasherDefault;
 use std::sync::OnceLock;
 use std::{mem, ptr};
 
-use nishiki_core::__internal::arena::{Arena, IdMap};
+use nishiki_core::__internal::arena::{Arena, IdHasher, IdMap};
 use nishiki_core::__internal::scope::Scope;
 use regex_automata::meta::Cache;
 
@@ -340,7 +342,7 @@ pub struct Scratch {
     pub(super) dynamic_ids: IdMap<u32, usize>,
     /// Distinct dynamic back-referenced end/while pattern ids admitted under
     /// `Limits::max_end_patterns`.
-    pub(super) end_pattern_ids: IdMap<u32, ()>,
+    pub(super) end_pattern_ids: HashSet<u32, BuildHasherDefault<IdHasher>>,
     /// The injections that apply at the cursor, reused.
     pub(super) hits: Vec<usize>,
     /// The caches of every other grammar this scratch has lexed.

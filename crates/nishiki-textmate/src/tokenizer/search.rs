@@ -152,7 +152,7 @@ impl Tokenizer<'_> {
                 0
             }
             Some(id) => {
-                if !self.s.end_pattern_ids.contains_key(&id) {
+                if !self.s.end_pattern_ids.contains(&id) {
                     if self
                         .limits
                         .max_end_patterns
@@ -161,7 +161,7 @@ impl Tokenizer<'_> {
                         self.report.record(Limit::EndPatterns);
                         return 0;
                     }
-                    self.s.end_pattern_ids.insert(id, ());
+                    self.s.end_pattern_ids.insert(id);
                 }
                 id
             }
