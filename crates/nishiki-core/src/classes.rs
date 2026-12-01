@@ -258,10 +258,13 @@ pub fn digit_width(s: &[u8], i: usize) -> usize {
 #[inline]
 #[must_use]
 pub fn word_before(s: &[u8], i: usize) -> bool {
-    match i.checked_sub(1).and_then(|last| s.get(last)) {
+    let Some(last) = i.checked_sub(1) else {
+        return false;
+    };
+    match s.get(last) {
         None => false,
         Some(&b) if b < 0x80 => is_ascii_word(b),
-        Some(_) => word_width(s, char_start(s, i - 1)) > 0,
+        Some(_) => word_width(s, char_start(s, last)) > 0,
     }
 }
 

@@ -331,7 +331,7 @@ impl<S: Syntax> Highlighter<S> {
 /// Each [`SealedSyntax::line`] calls it with its own `lex`, and is its one
 /// caller for that syntax, so LLVM inlines it there.
 #[doc(hidden)]
-#[inline(always)]
+#[inline]
 pub fn lex_line<S: Syntax>(
     highlighter: &mut Highlighter<S>,
     line: &str,
