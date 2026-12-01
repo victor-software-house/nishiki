@@ -233,6 +233,7 @@ impl Tokenizer<'_> {
                 allow_a,
                 steps: self.steps,
                 stopped: self.stopped,
+                last_origin: 0,
             }),
         };
         let after_starts = TrackedStarts {
@@ -466,16 +467,14 @@ impl Tokenizer<'_> {
 /// stopped at `at`.
 fn resume_from(at: usize, from: Resume, before: &[usize], root_hits: Option<RootHits>) -> Resume {
     let (part, anchor) = if let Some((hit_before, hit_after, hit_root)) = root_hits {
-        if hit_before == Some(at) {
+        if hit_before == Some(at) || before.binary_search(&at).is_ok() {
             (Part::Before, from.anchor)
         } else if hit_after == Some(at) {
             (Part::After, from.anchor)
+        } else if let Some((_, root_anchor)) = hit_root.filter(|&(root_at, _)| root_at == at) {
+            (Part::Root, root_anchor.unwrap_or(usize::MAX))
         } else {
-            let root_anchor = hit_root
-                .filter(|&(root_at, _)| root_at == at)
-                .and_then(|(_, anchor)| anchor)
-                .unwrap_or(usize::MAX);
-            (Part::Root, root_anchor)
+            (Part::After, from.anchor)
         }
     } else {
         let part = if before.binary_search(&at).is_ok() {
@@ -494,5 +493,39 @@ fn resume_from(at: usize, from: Resume, before: &[usize], root_hits: Option<Root
             from.allow_a
         },
         part,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resume_from_classifies_before_after_and_root_halts() {
+        let from = Resume {
+            at: 0,
+            anchor: 0,
+            allow_a: DocStart::Open,
+            part: Part::Fresh,
+        };
+        // Unrecorded before halt still resumes Part::Before via binary search.
+        let before_resume = resume_from(4, from, &[4, 9], Some((None, None, Some((4, Some(4))))));
+        assert_eq!(before_resume.part, Part::Before);
+        assert_eq!(before_resume.anchor, 0);
+
+        // Unrecorded after halt without a matching hit_root resumes
+        // Part::After, not Part::Root.
+        let after_resume = resume_from(7, from, &[4], Some((None, None, Some((9, Some(9))))));
+        assert_eq!(after_resume.part, Part::After);
+
+        // Recorded after halt takes precedence over a stale hit_root at the
+        // same offset.
+        let after_wins = resume_from(7, from, &[], Some((None, Some(7), Some((7, Some(7))))));
+        assert_eq!(after_wins.part, Part::After);
+
+        // Matching root halt resumes Part::Root with its recorded anchor.
+        let root_resume = resume_from(7, from, &[], Some((None, None, Some((7, Some(3))))));
+        assert_eq!(root_resume.part, Part::Root);
+        assert_eq!(root_resume.anchor, 3);
     }
 }

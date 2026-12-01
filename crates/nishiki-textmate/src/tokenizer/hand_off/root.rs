@@ -27,7 +27,7 @@ impl Halt for TrackedStarts<'_> {
     fn first(&self, _: &[u8], from: usize, to: usize) -> Option<usize> {
         let at = self.starts.partition_point(|&start| start < from);
         let found = self.starts.get(at).copied().filter(|&start| start <= to);
-        if found == Some(from) {
+        if found.is_some() {
             self.hit.set(found);
         }
         found
@@ -44,6 +44,11 @@ pub(super) struct RootQuery<'a> {
     pub(super) allow_a: DocStart,
     pub(super) steps: u64,
     pub(super) stopped: bool,
+    /// Greatest `from` searched in the current cache epoch.
+    /// Every cached result in the current epoch was searched from an origin
+    /// `<= last_origin`, so a smaller `from` invalidates the epoch before
+    /// reading or writing cache entries.
+    pub(super) last_origin: usize,
 }
 
 impl RootQuery<'_> {
@@ -63,6 +68,12 @@ impl RootQuery<'_> {
         } else {
             s.len().min(self.s.text.len())
         };
+        if text_end == self.s.text.len() {
+            if from < self.last_origin {
+                self.s.current.next_epoch();
+            }
+            self.last_origin = from;
+        }
         let allow_a = if from == 0 && nl && s.len() == self.line_len {
             self.allow_a
         } else {
@@ -276,7 +287,7 @@ impl Halt for RootStarts<'_> {
     fn first(&self, _: &[u8], from: usize, to: usize) -> Option<usize> {
         let at = self.before.partition_point(|&start| start < from);
         let found = self.before.get(at).copied().filter(|&start| start <= to);
-        if found == Some(from) {
+        if found.is_some() {
             self.hit_before.set(found);
         }
         found
@@ -295,5 +306,57 @@ impl RootStart for RootStarts<'_> {
             .first_root_start(s, nl, from, anchor);
         self.hit_root.set(found.map(|at| (at, anchor)));
         found
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::compile::compile;
+    use crate::compile::link::link;
+
+    #[test]
+    fn range_queries_record_before_and_after_hits() {
+        let starts = [5, 12];
+        let tracked = TrackedStarts {
+            starts: &starts,
+            hit: Cell::new(None),
+        };
+        assert_eq!(tracked.first(b"0123456789abcdef", 0, 10), Some(5));
+        assert_eq!(tracked.hit.get(), Some(5));
+    }
+
+    #[test]
+    fn root_query_invalidates_cache_when_from_moves_backward() {
+        let json = r#"{
+            "scopeName": "text.host",
+            "patterns": [
+                { "name": "markup.tag.host", "match": "TAG" }
+            ]
+        }"#;
+        let unlinked = Box::leak(Box::new(compile(json).unwrap()));
+        let grammar = link(unlinked, &[], None, &[]).unwrap();
+        let mut scratch = Scratch::default();
+        let line = "xxTAGyyyyyyyyyy";
+        let cells = scratch.open_line(grammar, line.as_bytes());
+        let mut query = RootQuery {
+            grammar,
+            cells,
+            s: &mut scratch,
+            line_len: line.len(),
+            end: line.len() + 1,
+            allow_a: DocStart::Open,
+            steps: 10_000,
+            stopped: false,
+            last_origin: 0,
+        };
+        assert_eq!(
+            query.first_root_start(line.as_bytes(), true, 10, None),
+            None
+        );
+        assert_eq!(
+            query.first_root_start(line.as_bytes(), true, 0, None),
+            Some(2)
+        );
     }
 }
