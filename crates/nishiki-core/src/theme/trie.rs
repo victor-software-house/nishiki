@@ -101,18 +101,25 @@ fn scope_matches(scope: &str, selector: &str) -> bool {
         && scope.get(selector.len()).is_none_or(|&byte| byte == b'.')
 }
 
-/// One node: its own rule, the rules that need parent scopes, and where it
-/// sits under its parent.
-#[derive(Clone, Debug)]
-struct Node {
+/// Temporary node used while inserting theme rules in [`Trie::build`].
+struct BuildNode {
     main: Rule,
     with_parents: Vec<Rule>,
-    /// `with_parents` and `main` in specificity order, filled once the trie
-    /// is built.
-    ordered: Vec<Rule>,
+    part: Box<str>,
+}
+
+/// One finalized trie node: its specificity-ordered rules and the dot-separated
+/// scope part that leads here from its parent.
+#[derive(Clone, Debug)]
+struct Node {
+    /// `with_parents` and `main` in specificity order.
+    ordered: Box<[Rule]>,
     /// The dot-separated part that leads here from the parent.
     part: Box<str>,
 }
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<Node>() == 32);
 
 /// A rule as a theme file states it, one per selector.
 struct Parsed {
@@ -185,7 +192,7 @@ fn parse(rules: &[ThemeRule]) -> Vec<Parsed> {
 /// read a bounded number of slots whatever the theme.
 #[derive(Clone, Debug)]
 pub(super) struct Trie {
-    nodes: Vec<Node>,
+    nodes: Box<[Node]>,
     children: Children,
 }
 
@@ -226,46 +233,52 @@ impl Trie {
             foreground: None,
             background: None,
         };
-        let mut trie = Trie {
-            nodes: vec![Node {
-                main: empty,
-                with_parents: Vec::new(),
-                ordered: Vec::new(),
-                part: Box::default(),
-            }],
-            children: Children::build(&[]),
-        };
+        let mut build_nodes = vec![BuildNode {
+            main: empty,
+            with_parents: Vec::new(),
+            part: Box::default(),
+        }];
         let mut found = HashMap::new();
         for rule in rules {
-            trie.insert(&mut found, rule);
+            Self::insert(&mut build_nodes, &mut found, rule);
         }
         let mut entries: Vec<(usize, &str, usize)> = found
             .into_iter()
             .map(|((parent, part), child)| (parent, part, child))
             .collect();
         entries.sort_unstable_by_key(|&(_, _, child)| child);
-        trie.children = Children::build(&entries);
-        for node in &mut trie.nodes {
-            let mut ordered = node.with_parents.clone();
-            ordered.push(node.main.clone());
-            ordered.sort_by(Rule::specificity);
-            node.ordered = ordered;
-        }
-        (defaults, trie)
+        let children = Children::build(&entries);
+        let nodes: Box<[Node]> = build_nodes
+            .into_iter()
+            .map(|mut node| {
+                let ordered = if node.with_parents.is_empty() {
+                    Box::from([node.main])
+                } else {
+                    node.with_parents.push(node.main);
+                    node.with_parents.sort_by(Rule::specificity);
+                    node.with_parents.into_boxed_slice()
+                };
+                Node {
+                    ordered,
+                    part: node.part,
+                }
+            })
+            .collect();
+        (defaults, Trie { nodes, children })
     }
 
-    /// Adds `rule`'s scope to the trie.
+    /// Adds `rule`'s scope to `nodes`.
     /// `found` maps a parent and a part to the child built for them.
-    fn insert<'a>(&mut self, found: &mut Found<'a>, rule: &'a Parsed) {
+    fn insert<'a>(nodes: &mut Vec<BuildNode>, found: &mut Found<'a>, rule: &'a Parsed) {
         let mut node = 0;
         let mut depth = 0;
         if !rule.scope.is_empty() {
             for part in rule.scope.split('.') {
                 depth += 1;
-                node = self.child(found, node, part);
+                node = Self::child(nodes, found, node, part);
             }
         }
-        let target = &mut self.nodes[node];
+        let target = &mut nodes[node];
         let Some(parents) = &rule.parents else {
             target.main.overwrite(depth, rule);
             return;
@@ -289,20 +302,24 @@ impl Trie {
 
     /// The child of `node` for `part`, created from a copy of `node`'s rules
     /// when it does not exist yet.
-    fn child<'a>(&mut self, found: &mut Found<'a>, node: usize, part: &'a str) -> usize {
+    fn child<'a>(
+        nodes: &mut Vec<BuildNode>,
+        found: &mut Found<'a>,
+        node: usize,
+        part: &'a str,
+    ) -> usize {
         if let Some(&child) = found.get(&(node, part)) {
             return child;
         }
-        let child = self.nodes.len();
+        let child = nodes.len();
         found.insert((node, part), child);
-        let parent = &self.nodes[node];
-        let copy = Node {
+        let parent = &nodes[node];
+        let copy = BuildNode {
             main: parent.main.clone(),
             with_parents: parent.with_parents.clone(),
-            ordered: Vec::new(),
             part: part.into(),
         };
-        self.nodes.push(copy);
+        nodes.push(copy);
         child
     }
 
@@ -346,11 +363,13 @@ impl Trie {
                 None => break,
             }
         }
-        if let Some(rule) = self.nodes[index]
-            .ordered
-            .iter()
-            .find(|rule| rule.matches(outer.iter().rev().copied()))
-        {
+        let matched = match &*self.nodes[index].ordered {
+            [only] if only.parents.is_empty() => Some(only),
+            rules => rules
+                .iter()
+                .find(|rule| rule.matches(outer.iter().rev().copied())),
+        };
+        if let Some(rule) = matched {
             style.font = rule.font_style.unwrap_or(style.font);
             style.foreground = rule.foreground.unwrap_or(style.foreground);
             style.background = rule.background.unwrap_or(style.background);
