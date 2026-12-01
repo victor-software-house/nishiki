@@ -35,13 +35,7 @@ fn a_raw_string_takes_any_number_of_hashes() {
 
 #[test]
 fn a_markdown_fence_runs_its_rust_lines_under_the_same_limits() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let rust = format!("let s = \"{}\"; let t = 1;", r"\n".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```rust", &rust, "```"]);

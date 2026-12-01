@@ -73,14 +73,11 @@
 //! ```
 //! use nishiki::{Highlighter, Language, RuleScope, State, Theme, ThemeRule, ThemeSource};
 //!
-//! let theme = Theme::new(ThemeSource {
-//!     rules: vec![ThemeRule {
-//!         scope: RuleScope::Selectors("storage.type".into()),
-//!         foreground: Some("#f97583".into()),
-//!         ..ThemeRule::default()
-//!     }],
-//!     ..ThemeSource::default()
-//! });
+//! let theme = Theme::new(ThemeSource::new().with_rules(vec![
+//!     ThemeRule::new()
+//!         .with_scope(RuleScope::Selectors("storage.type".into()))
+//!         .with_foreground("#f97583"),
+//! ]));
 //! let mut highlighter = Highlighter::new(Language::Rust);
 //! let mut tokens = Vec::new();
 //! let _ = highlighter.line("let x = 42;", &mut State::default(), &mut tokens);
@@ -255,10 +252,7 @@
 //! ```
 //! use nishiki::{Highlighter, Language, Limits};
 //!
-//! let limits = Limits {
-//!     depth: None,
-//!     ..Limits::default()
-//! };
+//! let limits = Limits::builder().depth(None).build();
 //! let highlighter = Highlighter::new_with_limits(Language::Rust, limits);
 //! assert_eq!(highlighter.limits().depth, None);
 //! ```
@@ -402,8 +396,8 @@ pub use nishiki_core::ThemeError;
 #[doc(inline)]
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
-    HandOffTarget, Limit, Limits, LineReport, RuleScope, Scopes, Stability, Stack, State, Style,
-    Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+    HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, RuleScope, Scopes, Stability, Stack,
+    State, Style, Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
 #[doc(inline)]
 pub use nishiki_langs::{Document, Highlighter, Language};
@@ -447,6 +441,7 @@ mod facade_parity {
         same_type::<crate::HandOffTarget, nishiki_core::HandOffTarget>();
         same_type::<crate::Limit, nishiki_core::Limit>();
         same_type::<crate::Limits, nishiki_core::Limits>();
+        same_type::<crate::LimitsBuilder, nishiki_core::LimitsBuilder>();
         same_type::<crate::LineReport, nishiki_core::LineReport>();
         same_type::<crate::RuleScope, nishiki_core::RuleScope>();
         same_type::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
@@ -474,5 +469,16 @@ mod facade_parity {
             same_type::<crate::GrammarError, nishiki_textmate::GrammarError>();
             assert_syntax::<crate::Grammar>();
         }
+    }
+
+    #[test]
+    fn language_variants_are_sorted_alphabetically() {
+        let names: Vec<String> = crate::Language::ALL
+            .iter()
+            .map(|language| format!("{language:?}").to_ascii_lowercase())
+            .collect();
+        let mut sorted = names.clone();
+        sorted.sort();
+        assert_eq!(names, sorted);
     }
 }

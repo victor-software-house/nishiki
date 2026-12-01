@@ -1880,13 +1880,7 @@ mod halts {
     #[test]
     fn the_engine_spends_only_what_the_host_line_has_left() {
         let line = "let a = b + c * d - e / f; let g = h % i; let j = k && l || m;";
-        let tight = Limits {
-            work: Some(Work {
-                per_byte: 0,
-                base: 2,
-            }),
-            ..Limits::default()
-        };
+        let tight = Limits::builder().work(Some(Work::new(0, 2))).build();
         let (_, free, _) = counted(line, &Limits::default());
         assert!(free > 2, "the line spends {free} steps");
         let (host, engine, ran_out) = counted(line, &tight);
@@ -2278,13 +2272,7 @@ mod hand_offs {
     /// Under the default limits each line spends more.
     #[test]
     fn a_hand_off_spends_only_what_the_host_line_has_left() {
-        let tight = Limits {
-            work: Some(Work {
-                per_byte: 0,
-                base: 2,
-            }),
-            ..Limits::default()
-        };
+        let tight = Limits::builder().work(Some(Work::new(0, 2))).build();
         let ruby = format!("= {}", "a + b * c - d / e % f && g || h; ".repeat(40));
         let javascript = format!("  {}", "let a = b + c * d - e / f; ".repeat(40));
         let objective_c = format!("  {}", "a = b + c * d - e / f; ".repeat(40));

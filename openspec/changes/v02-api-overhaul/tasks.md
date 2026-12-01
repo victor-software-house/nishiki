@@ -4,8 +4,10 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 
 ## 1. `Limits` and `#[non_exhaustive]`
 
-- [ ] 1.1 Mark growable public types `#[non_exhaustive]` (`Limits`, `Limit`, `Language`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, `Budget`) and sort `Language` variants alphabetically.
+- [x] 1.1 Mark growable public types `#[non_exhaustive]` (`Limits`, `Limit`, `Language`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, `Budget`) and sort `Language` variants alphabetically.
   → verify: `verify`, `test:doc`, and `check:docs` pass, and a `minor` changeset fragment records the break.
+  - 2026-12-01: marked `Limits`, `Limit`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, and `Budget` `#[non_exhaustive]` (with `Language` already marked) and documented why `Color`, `Token`, `Stack`, `State`, and `ColorScheme` stay closed.
+  - 2026-12-01: added `Limits::new`, `Limits::builder`, `Limits::to_builder`, `LimitsBuilder`, `Work::new`, `Budget::new`, `ThemeRule::new`, `ThemeSource::new`, and `Style::new`, sorted all 73 `Language` rows alphabetically matching `README.md`, and added `.changeset/v02-api-overhaul.md` (`nishiki: minor`).
 - [ ] 1.2 Add `const fn` `Limits::new()`, `Limits::builder()`, and `LimitsBuilder` setters, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
   → verify: every bound has a unit test for the default, override, and disable paths; `Callgrind` reads at or below 1.000.
 

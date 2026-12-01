@@ -337,13 +337,7 @@ fn a_fence_inside_a_quote_gets_no_anchored_rule() {
 
 #[test]
 fn running_out_of_work_leaves_the_rest_of_the_line_plain() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 4,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 4))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Diff, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

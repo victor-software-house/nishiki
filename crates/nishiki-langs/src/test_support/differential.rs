@@ -254,10 +254,7 @@ pub(crate) fn differential<G: Grammar>(
         })
         .collect::<Vec<_>>();
     let mut arena = Arena::new(None, &TABLES);
-    let unlimited = Limits {
-        work: None,
-        ..Limits::default()
-    };
+    let unlimited = Limits::builder().work(None).build();
     let mut scratch = Scratch::default();
     let mut compared = 0;
     for (text, nl) in &lines {

@@ -316,13 +316,15 @@ impl Tokenizer<'_> {
         let cut = text.len();
         let before = mem::take(&mut self.s.starts_before);
         let after = mem::take(&mut self.s.starts_after);
-        let lent = Limits {
-            work: self.limits.work.map(|_| Work {
-                per_byte: 0,
-                base: u32::try_from(self.steps / STEP).unwrap_or(u32::MAX),
-            }),
-            ..*self.limits
-        };
+        let lent = self
+            .limits
+            .to_builder()
+            .work(
+                self.limits
+                    .work
+                    .map(|_| Work::new(0, u32::try_from(self.steps / STEP).unwrap_or(u32::MAX))),
+            )
+            .build();
         let part = Line {
             text,
             start: from.at.min(cut),

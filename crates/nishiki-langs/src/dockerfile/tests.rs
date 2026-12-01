@@ -160,10 +160,7 @@ fn a_fence_inside_a_quote_loses_its_line_start_anchors() {
 
 #[test]
 fn a_depth_limit_keeps_a_string_closed() {
-    let limits = Limits {
-        depth: Some(0),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(0)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Dockerfile, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
@@ -174,13 +171,7 @@ fn a_depth_limit_keeps_a_string_closed() {
 
 #[test]
 fn a_spent_work_budget_ends_the_line() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 4,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 4))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Dockerfile, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

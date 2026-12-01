@@ -324,10 +324,7 @@ fn a_fence_line_of_containers_alone_still_ends_a_macro() {
 
 #[test]
 fn contexts_past_the_depth_limit_are_not_opened() {
-    let limits = Limits {
-        depth: Some(4),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(4)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::C, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

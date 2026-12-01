@@ -7,22 +7,20 @@ use std::time::Duration;
 /// The limits a highlighter applies to every line.
 ///
 /// Each field is `None` for no limit.
-/// Build from [`Limits::default`], [`Limits::unlimited`] or
-/// [`Limits::for_budget`], then override any field:
+/// Build from [`Limits::builder`], [`Limits::new`], [`Limits::unlimited`], or
+/// [`Limits::for_budget`]:
 ///
 /// ```
 /// use nishiki_core::Limits;
 ///
-/// let limits = Limits {
-///     depth: Some(1_000),
-///     ..Limits::default()
-/// };
+/// let limits = Limits::builder().depth(Some(1_000)).build();
 /// assert_eq!(limits.depth, Some(1_000));
 /// ```
 ///
 /// Limits count bytes and lexer steps, never time.
 /// The same input and limits therefore give the same tokens on every machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Limits {
     /// Longest line lexed, in bytes.
     /// A longer line is one token under the current scope stack.
@@ -50,6 +48,80 @@ pub struct Limits {
     pub nodes: Option<usize>,
 }
 
+/// Builder for [`Limits`].
+///
+/// Starts from [`Limits::new`] (the defaults) when constructed via
+/// [`Limits::builder`] or [`LimitsBuilder::default`], or from no limits via
+/// [`LimitsBuilder::unlimited`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct LimitsBuilder {
+    limits: Limits,
+}
+
+impl LimitsBuilder {
+    /// Starts a builder from [`Limits::new`].
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            limits: Limits::new(),
+        }
+    }
+
+    /// Starts a builder from [`Limits::unlimited`].
+    #[must_use]
+    pub const fn unlimited() -> Self {
+        Self {
+            limits: Limits::unlimited(),
+        }
+    }
+
+    /// Sets [`Limits::line_bytes`].
+    #[must_use]
+    pub const fn line_bytes(mut self, line_bytes: Option<usize>) -> Self {
+        self.limits.line_bytes = line_bytes;
+        self
+    }
+
+    /// Sets [`Limits::work`].
+    #[must_use]
+    pub const fn work(mut self, work: Option<Work>) -> Self {
+        self.limits.work = work;
+        self
+    }
+
+    /// Sets [`Limits::depth`].
+    #[must_use]
+    pub const fn depth(mut self, depth: Option<usize>) -> Self {
+        self.limits.depth = depth;
+        self
+    }
+
+    /// Sets [`Limits::nodes`].
+    #[must_use]
+    pub const fn nodes(mut self, nodes: Option<usize>) -> Self {
+        self.limits.nodes = nodes;
+        self
+    }
+
+    /// Finishes the builder and returns [`Limits`].
+    #[must_use]
+    pub const fn build(self) -> Limits {
+        self.limits
+    }
+}
+
+impl Default for LimitsBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl From<Limits> for LimitsBuilder {
+    fn from(limits: Limits) -> Self {
+        Self { limits }
+    }
+}
+
 /// The step budget of one line: `per_byte` steps for each of its bytes, plus
 /// `base`.
 ///
@@ -57,6 +129,7 @@ pub struct Limits {
 /// A linear lexer spends a few steps per byte.
 /// Any superlinear path runs into the limit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Work {
     /// Steps allowed per byte of the line.
     pub per_byte: u32,
@@ -65,6 +138,13 @@ pub struct Work {
 }
 
 impl Work {
+    /// Creates a step budget of `per_byte` steps per byte plus `base`.
+    #[inline]
+    #[must_use]
+    pub const fn new(per_byte: u32, base: u32) -> Self {
+        Self { per_byte, base }
+    }
+
     /// The steps allowed for a line of `len` bytes.
     #[doc(hidden)]
     #[inline]
@@ -200,6 +280,7 @@ impl Finished {
 /// Resources a caller grants a highlighter, from which
 /// [`Limits::for_budget`] derives the limits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Budget {
     /// Memory for interned scope stacks and states, in bytes.
     pub memory: Option<usize>,
@@ -216,15 +297,43 @@ impl Budget {
     /// An estimate of the steps per second of one core of a 2026 laptop,
     /// used when the caller has not measured its own.
     pub const REFERENCE_STEPS_PER_SECOND: u64 = 200_000_000;
-}
 
-impl Default for Budget {
-    fn default() -> Self {
+    /// Creates a budget with no resource overrides and
+    /// [`Budget::REFERENCE_STEPS_PER_SECOND`].
+    #[must_use]
+    pub const fn new() -> Self {
         Budget {
             memory: None,
             line_time: None,
             steps_per_second: Self::REFERENCE_STEPS_PER_SECOND,
         }
+    }
+
+    /// Sets [`Budget::memory`].
+    #[must_use]
+    pub const fn with_memory(mut self, memory: Option<usize>) -> Self {
+        self.memory = memory;
+        self
+    }
+
+    /// Sets [`Budget::line_time`].
+    #[must_use]
+    pub const fn with_line_time(mut self, line_time: Option<Duration>) -> Self {
+        self.line_time = line_time;
+        self
+    }
+
+    /// Sets [`Budget::steps_per_second`].
+    #[must_use]
+    pub const fn with_steps_per_second(mut self, steps_per_second: u64) -> Self {
+        self.steps_per_second = steps_per_second;
+        self
+    }
+}
+
+impl Default for Budget {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -233,6 +342,35 @@ impl Default for Budget {
 const NODE_BYTES: usize = 64;
 
 impl Limits {
+    /// Default limits that no line of nishiki's oracle fixtures comes near.
+    ///
+    /// They allow 1 MiB lines, 64 steps per byte plus 4,096, 4,096 open
+    /// contexts and a million nodes.
+    #[must_use]
+    pub const fn new() -> Self {
+        Limits {
+            line_bytes: Some(1 << 20),
+            work: Some(Work {
+                per_byte: 64,
+                base: 4_096,
+            }),
+            depth: Some(4_096),
+            nodes: Some(1 << 20),
+        }
+    }
+
+    /// Starts a [`LimitsBuilder`] initialized from [`Limits::new`].
+    #[must_use]
+    pub const fn builder() -> LimitsBuilder {
+        LimitsBuilder::new()
+    }
+
+    /// Starts a [`LimitsBuilder`] initialized from `self`.
+    #[must_use]
+    pub const fn to_builder(self) -> LimitsBuilder {
+        LimitsBuilder { limits: self }
+    }
+
     /// Whether [`Limits::depth`] keeps one more context from opening where
     /// `open` contexts are open above the language's root.
     /// Every lexer checks here, so a pinned depth means the same in every
@@ -263,11 +401,9 @@ impl Limits {
     ///
     /// use nishiki_core::{Budget, Limits};
     ///
-    /// let budget = Budget {
-    ///     line_time: Some(Duration::from_millis(4)),
-    ///     steps_per_second: 100_000_000,
-    ///     ..Budget::default()
-    /// };
+    /// let budget = Budget::new()
+    ///     .with_line_time(Some(Duration::from_millis(4)))
+    ///     .with_steps_per_second(100_000_000);
     /// let limits = Limits::for_budget(budget);
     /// assert_eq!(limits.work.map(|work| work.base), Some(400_000));
     /// ```
@@ -290,25 +426,15 @@ impl Limits {
 }
 
 impl Default for Limits {
-    /// Limits no line of nishiki's oracle fixtures comes near.
-    ///
-    /// They allow 1 MiB lines, 64 steps per byte plus 4,096, 4,096 open
-    /// contexts and a million nodes.
+    /// Calls [`Limits::new`].
     fn default() -> Self {
-        Limits {
-            line_bytes: Some(1 << 20),
-            work: Some(Work {
-                per_byte: 64,
-                base: 4_096,
-            }),
-            depth: Some(4_096),
-            nodes: Some(1 << 20),
-        }
+        Self::new()
     }
 }
 
 /// One limit of [`Limits`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Limit {
     /// [`Limits::line_bytes`].
     LineBytes,
@@ -436,11 +562,26 @@ mod tests {
 
     #[test]
     fn a_budget_sets_only_what_it_names() {
-        let limits = Limits::for_budget(Budget {
-            memory: Some(6_400),
-            ..Budget::default()
-        });
+        let limits = Limits::for_budget(Budget::new().with_memory(Some(6_400)));
         assert_eq!(limits.nodes, Some(100));
         assert_eq!(limits.work, Limits::default().work);
+    }
+
+    #[test]
+    fn builder_constructs_and_overrides_limits() {
+        assert_eq!(Limits::builder().build(), Limits::new());
+        assert_eq!(LimitsBuilder::unlimited().build(), Limits::unlimited());
+        let custom = Limits::unlimited()
+            .to_builder()
+            .line_bytes(Some(128))
+            .work(Some(Work::new(4, 16)))
+            .depth(Some(8))
+            .nodes(Some(32))
+            .build();
+        assert_eq!(custom.line_bytes, Some(128));
+        assert_eq!(custom.work, Some(Work::new(4, 16)));
+        assert_eq!(custom.depth, Some(8));
+        assert_eq!(custom.nodes, Some(32));
+        assert_eq!(LimitsBuilder::from(custom).build(), custom);
     }
 }
