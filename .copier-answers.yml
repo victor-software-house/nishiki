@@ -79,7 +79,10 @@ rust_version: 1.100.0
 test_profiles: []
 tokio: false
 verify_tasks:
-- verify:test
+- verify:lint
+- verify:test:unit
+- verify:test:limits
+- verify:test:stream
 - verify:docs
 - verify:size
 - verify:features:1
