@@ -11,9 +11,30 @@ use serde_json::{Map, Value};
 
 use super::{ColorScheme, RuleScope, ThemeRule, ThemeSource};
 
+/// Coarse category of a [`ThemeError`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ThemeErrorKind {
+    /// The input is not valid JSON.
+    InvalidJson,
+    /// The top-level JSON value is not an object.
+    NotAnObject,
+}
+
 /// A theme file that could not be read.
 #[derive(Debug)]
 pub struct ThemeError(Reason);
+
+impl ThemeError {
+    /// Coarse category describing why theme loading failed.
+    #[must_use]
+    pub fn kind(&self) -> ThemeErrorKind {
+        match &self.0 {
+            Reason::Json(_) => ThemeErrorKind::InvalidJson,
+            Reason::NotAnObject => ThemeErrorKind::NotAnObject,
+        }
+    }
+}
 
 #[derive(Debug)]
 enum Reason {

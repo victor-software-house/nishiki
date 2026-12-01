@@ -145,6 +145,7 @@ textmate = ["_textmate", "json"]
 codegen = ["textmate", "nishiki-textmate/codegen"]
 format = ["codegen", "nishiki-textmate/format"]
 json = ["nishiki-core/json", "nishiki-langs/json"]
+serde = ["nishiki-core/serde", "nishiki-langs/serde"]
 _textmate = ["dep:nishiki-textmate", "nishiki-langs/_textmate"]
 _rule-engine = ["nishiki-langs/_rule-engine"]
 _embedding = ["_rule-engine", "nishiki-langs/_embedding"]
@@ -317,6 +318,7 @@ nishiki-textmate = { workspace = true, optional = true }
 [dev-dependencies]
 indoc = { workspace = true }
 nishiki-alloc-count = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
 
 [lints]

@@ -3,6 +3,9 @@
 use std::iter::FusedIterator;
 use std::slice;
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 use super::{Document, DocumentBody, Stream, stability};
 use crate::highlighter::Store;
 use crate::{LineReport, Style, Syntax, Theme, Token};
@@ -59,6 +62,7 @@ impl FusedIterator for StyledTokens<'_> {}
 
 /// How final a line's tokens are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub enum Freshness {
     /// Lexed from the exact state before it: final unless an edit reaches it.

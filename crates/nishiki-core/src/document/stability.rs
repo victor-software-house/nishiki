@@ -9,12 +9,16 @@
 //! Callers can commit earlier bytes without flicker while final tokens stay
 //! exact.
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 use crate::Token;
 use crate::highlighter::Store;
 
 /// How conservatively [`Freshness::Provisional`](crate::Freshness::Provisional)
 /// defers trailing bytes of an incomplete line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub enum Stability {
     /// Defer only the line's last token (`hold-last`).

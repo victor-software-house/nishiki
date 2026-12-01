@@ -60,6 +60,10 @@ run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki \
 # Markdown alone: its own tests, which need no other language.
 run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki \
   --tests --no-default-features --features json
+run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki \
+  --tests --no-default-features --features serde
+run_shard env RUSTFLAGS="-D warnings" cargo clippy --locked -p nishiki \
+  --tests --no-default-features --features serde,lang-rust
 run_shard cargo clippy --locked -p nishiki --tests --no-default-features --features config
 run_shard cargo clippy --locked -p nishiki --tests --no-default-features --features docs
 # Two libraries warn of nothing, dead code included: the engine with C and

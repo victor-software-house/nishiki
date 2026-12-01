@@ -256,11 +256,39 @@ impl Extend<Grammar> for Grammars {
     }
 }
 
+/// Coarse category of a [`GrammarError`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum GrammarErrorKind {
+    /// The JSON grammar could not be compiled.
+    Compile,
+    /// The input bytes do not start with the compiled-grammar magic header.
+    InvalidFormat,
+    /// The input bytes were produced by an incompatible format version.
+    UnsupportedVersion,
+    /// The input bytes are truncated or hold an out-of-range value.
+    Malformed,
+    /// Linking the grammar against the grammar set failed.
+    Link,
+}
+
 /// A grammar that could not be loaded or linked.
 #[derive(Debug)]
 pub struct GrammarError(Reason);
 
 impl GrammarError {
+    /// Coarse category describing why grammar loading or linking failed.
+    #[must_use]
+    pub fn kind(&self) -> GrammarErrorKind {
+        match &self.0 {
+            Reason::Compile(_) => GrammarErrorKind::Compile,
+            Reason::NotGrammarBytes => GrammarErrorKind::InvalidFormat,
+            Reason::Version { .. } => GrammarErrorKind::UnsupportedVersion,
+            Reason::Malformed { .. } => GrammarErrorKind::Malformed,
+            Reason::Link(_) => GrammarErrorKind::Link,
+        }
+    }
+
     /// Internal failure reason, for workspace tests.
     #[doc(hidden)]
     #[must_use]
