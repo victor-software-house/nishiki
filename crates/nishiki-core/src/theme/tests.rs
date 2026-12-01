@@ -138,6 +138,10 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
                 ThemeRule::new()
                     .with_scope(RuleScope::Selectors("meta.bogus".into()))
                     .with_foreground("none"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("markup.ghost".into()))
+                    .with_foreground("currentColor")
+                    .with_background("transparent"),
             ]),
     );
 
@@ -190,6 +194,10 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
         Some("var(--shiki-token-keyword)"),
         "invalid bare tokens must not override inherited CSS colours"
     );
+
+    let ghost = theme.style(["markup.ghost", "source.rust"]);
+    assert_eq!(theme.foreground_css(ghost), Some("currentColor"));
+    assert_eq!(theme.background_css(ghost), Some("transparent"));
 }
 
 #[test]

@@ -153,12 +153,6 @@ impl Styles {
         self.current.by_stack.clear();
         self.previous.by_stack.clear();
     }
-
-    #[inline]
-    fn cached(&self, stack: u32) -> Option<Style> {
-        let style = self.current.by_stack.get(usize::try_from(stack).ok()?)?;
-        style.is_cached().then_some(*style)
-    }
 }
 
 #[derive(Debug, Default)]
@@ -392,20 +386,28 @@ impl Store {
         if self.styles.current.theme != Some(theme.id()) {
             return self.style_switch(theme, stack.0);
         }
-        match self.styles.cached(stack.0) {
-            Some(style) => style,
-            None => self.style_miss(theme, stack.0),
+        if let Some(&style) = usize::try_from(stack.0)
+            .ok()
+            .and_then(|index| self.styles.current.by_stack.get(index))
+            && style.is_cached()
+        {
+            return style;
         }
+        self.style_miss(theme, stack.0)
     }
 
     /// Out of line, so a call with the current theme saves no registers.
     #[inline(never)]
     fn style_switch(&mut self, theme: &Theme, stack: u32) -> Style {
         self.styles.switch(theme.id());
-        match self.styles.cached(stack) {
-            Some(style) => style,
-            None => self.style_miss(theme, stack),
+        if let Some(&style) = usize::try_from(stack)
+            .ok()
+            .and_then(|index| self.styles.current.by_stack.get(index))
+            && style.is_cached()
+        {
+            return style;
         }
+        self.style_miss(theme, stack)
     }
 
     /// Out of line, so a hit saves no registers for the miss.

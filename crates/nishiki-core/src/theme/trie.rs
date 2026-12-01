@@ -68,9 +68,14 @@ enum RuleColor {
 
 const _: () = assert!(size_of::<Option<RuleColor>>() == 5);
 
-/// Whether `text` is a CSS functional colour notation such as `var(--...)`,
-/// `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`, or `light-dark(...)`.
-fn is_css_color_function(text: &str) -> bool {
+/// Whether `text` is a supported non-hex CSS colour value: a CSS functional
+/// notation (`var(--...)`, `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`,
+/// `light-dark(...)`, etc.) or a CSS colour keyword (`transparent`,
+/// `currentColor`).
+fn is_css_color(text: &str) -> bool {
+    if text.eq_ignore_ascii_case("transparent") || text.eq_ignore_ascii_case("currentcolor") {
+        return true;
+    }
     let Some(open) = text.find('(') else {
         return false;
     };
@@ -83,7 +88,7 @@ fn is_css_color_function(text: &str) -> bool {
 }
 
 /// Parses one theme colour string as either an sRGB hex [`Color`] or an
-/// interned non-hex CSS functional colour string.
+/// interned non-hex CSS colour string.
 ///
 /// Malformed `#...` strings, blank strings, and unrecognised bare tokens such
 /// as `"foo"` or `"none"` produce `None` so inherited parent colours stay
@@ -93,7 +98,7 @@ fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a>) -> Option<RuleColor
         return Some(RuleColor::Hex(color));
     }
     let trimmed = text.trim();
-    if !is_css_color_function(trimmed) {
+    if !is_css_color(trimmed) {
         return None;
     }
     css.intern(trimmed)
@@ -114,8 +119,13 @@ struct Rule {
 }
 
 #[cold]
-fn apply_colors_css(rule: &Rule, style: &mut Style) {
-    match rule.foreground {
+#[inline(never)]
+fn apply_rule_colors(
+    foreground: Option<RuleColor>,
+    background: Option<RuleColor>,
+    style: &mut Style,
+) {
+    match foreground {
         Some(RuleColor::Hex(color)) => style.set_foreground_hex(color),
         Some(RuleColor::Css(bytes)) => {
             if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
@@ -124,7 +134,7 @@ fn apply_colors_css(rule: &Rule, style: &mut Style) {
         }
         None => {}
     }
-    match rule.background {
+    match background {
         Some(RuleColor::Hex(color)) => style.set_background_hex(color),
         Some(RuleColor::Css(bytes)) => {
             if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
@@ -324,24 +334,7 @@ impl Trie {
         let mut defaults = Style::new(fallback_foreground, fallback_background, FontStyle::NONE);
         while let Some(rule) = rules.next_if(|rule| rule.scope.is_empty()) {
             defaults.font = rule.font_style.unwrap_or(defaults.font);
-            match rule.foreground {
-                Some(RuleColor::Hex(color)) => defaults.set_foreground_hex(color),
-                Some(RuleColor::Css(bytes)) => {
-                    if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
-                        defaults.set_foreground_css(id);
-                    }
-                }
-                None => {}
-            }
-            match rule.background {
-                Some(RuleColor::Hex(color)) => defaults.set_background_hex(color),
-                Some(RuleColor::Css(bytes)) => {
-                    if let Some(id) = NonZeroU16::new(u16::from_le_bytes(bytes)) {
-                        defaults.set_background_css(id);
-                    }
-                }
-                None => {}
-            }
+            apply_rule_colors(rule.foreground, rule.background, &mut defaults);
         }
         let empty = Rule {
             depth: 0,
@@ -499,7 +492,7 @@ impl Trie {
         if let Some(rule) = matched {
             style.font = rule.font_style.unwrap_or(style.font);
             if self.has_css {
-                apply_colors_css(rule, style);
+                apply_rule_colors(rule.foreground, rule.background, style);
             } else {
                 if let Some(RuleColor::Hex(color)) = rule.foreground {
                     style.foreground = color;
