@@ -4,7 +4,7 @@
 //! Unfinished bytes wait in `Carry` until more bytes arrive.
 //! In-place edits update line offsets and mark affected lines stale.
 
-use std::ops::Range;
+use std::ops::{Bound, Range, RangeBounds};
 use std::{error, fmt, str};
 
 use super::{Carry, Document, DocumentBody, Entry, Lexed, Stream, UNLEXED};
@@ -67,9 +67,28 @@ impl<S: Syntax> Document<S> {
     /// falls inside a character.
     /// The document is unchanged then.
     #[inline]
-    pub fn replace(&mut self, range: Range<usize>, text: &str) -> Result<(), EditError> {
+    pub fn replace(&mut self, range: impl RangeBounds<usize>, text: &str) -> Result<(), EditError> {
+        let range = resolve_range(self.body.text.len(), range)?;
         self.body.replace(range, text)
     }
+}
+
+/// Resolves any [`RangeBounds<usize>`] against a buffer of `len` bytes.
+fn resolve_range(len: usize, range: impl RangeBounds<usize>) -> Result<Range<usize>, EditError> {
+    let start = match range.start_bound() {
+        Bound::Included(&n) => n,
+        Bound::Excluded(&n) => n.checked_add(1).ok_or(EditError::OutOfBounds)?,
+        Bound::Unbounded => 0,
+    };
+    let end = match range.end_bound() {
+        Bound::Included(&n) => n.checked_add(1).ok_or(EditError::OutOfBounds)?,
+        Bound::Excluded(&n) => n,
+        Bound::Unbounded => len,
+    };
+    if start > end || end > len {
+        return Err(EditError::OutOfBounds);
+    }
+    Ok(start..end)
 }
 
 impl DocumentBody {

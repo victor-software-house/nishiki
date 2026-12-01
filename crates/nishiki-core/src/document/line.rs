@@ -1,8 +1,61 @@
 //! Read-only line views and token freshness for a [`Document`].
 
+use std::iter::FusedIterator;
+use std::slice;
+
 use super::{Document, DocumentBody, Stream, stability};
 use crate::highlighter::Store;
 use crate::{LineReport, Style, Syntax, Theme, Token};
+
+/// Iterator over a [`DocumentLine`]'s `(end_byte, Style)` pairs, returned by
+/// [`DocumentLine::styled`].
+#[derive(Clone, Debug)]
+pub struct StyledTokens<'a> {
+    tokens: slice::Iter<'a, Token>,
+    store: &'a Store,
+    theme: &'a Theme,
+}
+
+impl StyledTokens<'_> {
+    #[inline]
+    fn resolve(&self, token: &Token) -> (usize, Style) {
+        let style = self
+            .store
+            .cached_style(self.theme, token.stack())
+            .unwrap_or_else(|| self.theme.style(self.store.scopes(token.stack())));
+        (token.end(), style)
+    }
+}
+
+impl Iterator for StyledTokens<'_> {
+    type Item = (usize, Style);
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        self.tokens.next().map(|token| self.resolve(token))
+    }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.tokens.size_hint()
+    }
+}
+
+impl DoubleEndedIterator for StyledTokens<'_> {
+    #[inline]
+    fn next_back(&mut self) -> Option<Self::Item> {
+        self.tokens.next_back().map(|token| self.resolve(token))
+    }
+}
+
+impl ExactSizeIterator for StyledTokens<'_> {
+    #[inline]
+    fn len(&self) -> usize {
+        self.tokens.len()
+    }
+}
+
+impl FusedIterator for StyledTokens<'_> {}
 
 /// How final a line's tokens are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -58,15 +111,14 @@ impl<'a> DocumentLine<'a> {
 
     /// Each token's end, a byte offset in [`DocumentLine::text`], and the
     /// style the document's theme gives it.
-    pub fn styled(&self) -> impl Iterator<Item = (usize, Style)> + '_ {
-        let store = self.store;
-        let theme = self.theme;
-        self.tokens.iter().map(move |token| {
-            let style = store
-                .cached_style(theme, token.stack())
-                .unwrap_or_else(|| theme.style(store.scopes(token.stack())));
-            (token.end(), style)
-        })
+    #[inline]
+    #[must_use]
+    pub fn styled(&self) -> StyledTokens<'a> {
+        StyledTokens {
+            tokens: self.tokens.iter(),
+            store: self.store,
+            theme: self.theme,
+        }
     }
 }
 
