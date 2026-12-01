@@ -45,7 +45,22 @@ jobs:
           persist-credentials: false
           # The whole history, so the base commit is local.
           fetch-depth: 0
+      - name: Classify changed scope
+        id: scope
+        uses: victor-software-house/actions/build-scope@9db48db2d5c03716ec99a01af245911df6c78dfb # main, 2026-12-01
+        with:
+          rust: true
+          published: true
+      - name: Skip on non-code scope
+        if: steps.scope.outputs.build == 'false'
+        timeout-minutes: 1
+        env:
+          SCOPE: ${{ steps.scope.outputs.scope }}
+        run: >-
+          echo "Skipped Identity for scope=$SCOPE (no code or fixtures changed)."
+          >> "$GITHUB_STEP_SUMMARY"
       - name: Install locked toolchain
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 5
         uses: victor-software-house/actions/mise@b5a0d5335a4a2e52701b70a23ed460f4333d37dc # main, 2026-11-30
         with:
@@ -53,6 +68,7 @@ jobs:
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.15
       - name: Cache builds with mbx
+        if: steps.scope.outputs.build != 'false'
         continue-on-error: true
         timeout-minutes: 3
         uses: victor-software-house/actions/mbx-cache@d8af44646aff824db77d455f4fc05e0d6d6c6b97 # main, 2026-11-30
@@ -61,6 +77,7 @@ jobs:
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           ttl-minutes: 60
       - name: Compare with the base
+        if: steps.scope.outputs.build != 'false'
         timeout-minutes: 8
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
