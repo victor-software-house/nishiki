@@ -371,6 +371,9 @@ pub fn lex_line<S: Syntax>(
     report
 }
 
+/// Stack depth kept inline when folding a theme's rules over a scope chain.
+const INLINE_SCOPES: usize = 64;
+
 impl Store {
     #[inline]
     pub(crate) fn scopes(&self, stack: Stack) -> Scopes<'_> {
@@ -412,19 +415,155 @@ impl Store {
     }
 
     /// Out of line, so a hit saves no registers for the miss.
+    ///
+    /// Walks back to the deepest ancestor already cached in `by_stack` and
+    /// applies the theme trie only for the uncached suffix, caching each
+    /// intermediate ancestor along the way.
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
-        let count = self.arena.stack_count();
-        let style = theme.style(self.arena.scopes(stack));
-        if let Some(index) = usize::try_from(stack).ok().filter(|&index| index < count) {
-            let by_stack = &mut self.styles.current.by_stack;
-            if by_stack.len() < count {
-                by_stack.resize(count, None);
+        let Store { arena, styles, .. } = self;
+        let count = arena.stack_count();
+        let Some(target) = usize::try_from(stack).ok().filter(|&index| index < count) else {
+            return theme.defaults();
+        };
+        let by_stack = &mut styles.current.by_stack;
+        if by_stack.len() < count {
+            by_stack.resize(count, None);
+        }
+        if stack == ROOT {
+            let style = theme.defaults();
+            if let Some(slot) = by_stack.get_mut(target) {
+                *slot = Some(style);
             }
-            if let Some(slot) = by_stack.get_mut(index) {
+            return style;
+        }
+        let mut inline_ids = [0_u32; INLINE_SCOPES];
+        let mut inline_names = [""; INLINE_SCOPES];
+        let mut spilled_ids = Vec::new();
+        let mut spilled_names = Vec::new();
+        let mut len = 0_usize;
+        for (id, name) in arena.scope_entries(stack) {
+            if let (Some(id_slot), Some(name_slot)) =
+                (inline_ids.get_mut(len), inline_names.get_mut(len))
+            {
+                *id_slot = id;
+                *name_slot = name;
+            } else {
+                if spilled_ids.is_empty() {
+                    spilled_ids.extend_from_slice(&inline_ids);
+                    spilled_names.extend_from_slice(&inline_names);
+                }
+                spilled_ids.push(id);
+                spilled_names.push(name);
+            }
+            len += 1;
+        }
+        let (ids, names) = if spilled_ids.is_empty() {
+            (
+                inline_ids.get_mut(..len).unwrap_or_default(),
+                inline_names.get_mut(..len).unwrap_or_default(),
+            )
+        } else {
+            (spilled_ids.as_mut_slice(), spilled_names.as_mut_slice())
+        };
+        ids.reverse();
+        names.reverse();
+        let mut start_depth = 0_usize;
+        let mut style = theme.defaults();
+        for depth in (1..len).rev() {
+            if let Some(cached) = usize::try_from(ids[depth - 1])
+                .ok()
+                .and_then(|index| by_stack.get(index))
+                .copied()
+                .flatten()
+            {
+                style = cached;
+                start_depth = depth;
+                break;
+            }
+        }
+        for depth in (start_depth + 1)..=len {
+            if let Some(prefix) = names.get(..depth) {
+                theme.apply_step(prefix, &mut style);
+            }
+            if let Some(slot) = usize::try_from(ids[depth - 1])
+                .ok()
+                .and_then(|index| by_stack.get_mut(index))
+            {
                 *slot = Some(style);
             }
         }
         style
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scope::Scope;
+    use crate::{RuleScope, ThemeRule, ThemeSource};
+
+    const DEMO_BASE: u32 = 1 << 16;
+    const DEMO_SCOPES: &[&str] = &[
+        "source.demo",
+        "meta.block.demo",
+        "string.quoted.demo",
+        "keyword.control.demo",
+    ];
+    const DEMO_TABLES: &[&[&str]] = &[&[], DEMO_SCOPES];
+
+    #[test]
+    fn incremental_parent_style_cache_matches_full_theme_style() {
+        let mut arena = Arena::new(None, DEMO_TABLES);
+        let root_scope = arena
+            .child(ROOT, Scope::new(DEMO_BASE, 0))
+            .expect("root scope");
+        let block = arena
+            .child(root_scope, Scope::new(DEMO_BASE, 1))
+            .expect("block scope");
+        let string = arena
+            .child(block, Scope::new(DEMO_BASE, 2))
+            .expect("string scope");
+        let keyword = arena
+            .child(block, Scope::new(DEMO_BASE, 3))
+            .expect("keyword scope");
+        let mut store = Store {
+            limits: Limits::default(),
+            arena,
+            start: ROOT,
+            styles: Styles::default(),
+        };
+        let theme = Theme::new(ThemeSource {
+            editor_foreground: Some("#111111".into()),
+            editor_background: Some("#ffffff".into()),
+            rules: vec![
+                ThemeRule {
+                    scope: RuleScope::Selectors("meta.block".into()),
+                    foreground: Some("#222222".into()),
+                    font_style: Some("italic".into()),
+                    ..ThemeRule::default()
+                },
+                ThemeRule {
+                    scope: RuleScope::Selectors("source.demo meta.block string".into()),
+                    foreground: Some("#333333".into()),
+                    ..ThemeRule::default()
+                },
+                ThemeRule {
+                    scope: RuleScope::Selectors("keyword".into()),
+                    foreground: Some("#444444".into()),
+                    font_style: Some("bold".into()),
+                    ..ThemeRule::default()
+                },
+            ],
+            ..ThemeSource::default()
+        });
+
+        for id in [string, keyword, block, root_scope, ROOT] {
+            let stack = Stack(id);
+            let got = store.style(&theme, stack);
+            let want = theme.style(store.scopes(stack));
+            assert_eq!(got, want, "mismatch on stack {id}");
+            assert_eq!(store.cached_style(&theme, stack), Some(want));
+        }
     }
 }

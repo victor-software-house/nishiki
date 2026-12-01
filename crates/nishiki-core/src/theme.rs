@@ -367,6 +367,13 @@ impl Theme {
     pub(crate) fn id(&self) -> u64 {
         self.id
     }
+
+    /// Applies the rules for the innermost scope of `path` (outermost first)
+    /// onto `style`.
+    #[inline]
+    pub(crate) fn apply_step(&self, path: &[&str], style: &mut Style) {
+        self.rules.apply(path, style);
+    }
     /// The style of a token whose scope stack is `scopes`, innermost first,
     /// as [`Highlighter::scopes`](crate::Highlighter::scopes) lists them.
     ///
