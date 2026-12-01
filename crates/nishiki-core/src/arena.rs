@@ -86,11 +86,20 @@ pub struct Frame {
     pub depth: u32,
 }
 
+/// Number of slots in [`Arena`]'s direct-mapped [`Arena::child`] cache.
+const CHILD_CACHE_SLOTS: usize = 64;
+
+/// Empty key sentinel for [`Arena`]'s direct-mapped child cache.
+/// Neither a valid stack id nor a valid [`Scope`] id equals `u32::MAX`.
+const EMPTY_CACHE_KEY: u64 = u64::MAX;
+
 /// The scope stacks and states of one highlighter.
 #[derive(Debug)]
 pub struct Arena {
     scopes: Vec<ScopeNode>,
     scope_ids: IdMap<ScopeKey>,
+    /// Direct-mapped cache for hot `(parent, scope.id()) -> child_id` lookups.
+    child_cache: [(u64, u32); CHILD_CACHE_SLOTS],
     frames: Vec<Frame>,
     frame_ids: IdMap<FrameKey>,
     /// Strings lexers intern: begin texts such as a here-document's
@@ -123,6 +132,7 @@ impl Arena {
                 scope: Scope::NONE,
             }],
             scope_ids: IdMap::default(),
+            child_cache: [(EMPTY_CACHE_KEY, 0); CHILD_CACHE_SLOTS],
             frames: vec![root],
             frame_ids: IdMap::default(),
             strings: vec![Box::from("")],
@@ -134,13 +144,34 @@ impl Arena {
 
     /// The stack `parent` with `scope` on top, or `None` when the node limit
     /// keeps a new stack from being made.
+    ///
+    /// Kept out of line so callers do not absorb the cache check into hot
+    /// loops, which regressed caller instruction cache on larger lexers.
     #[inline(never)]
     pub fn child(&mut self, parent: u32, scope: Scope) -> Option<u32> {
-        let key = (parent, scope.id());
-        if let Some(&id) = self.scope_ids.get(&key) {
-            return Some(id);
+        let scope_id = scope.id();
+        let packed = (u64::from(parent) << 32) | u64::from(scope_id);
+        let hash = parent.wrapping_mul(0x9e37_79b1) ^ scope_id.wrapping_mul(0x85eb_ca77);
+        let slot = usize::from(u8::try_from(hash >> 26).unwrap_or(0));
+        let entry = self.child_cache[slot];
+        if entry.0 == packed {
+            return Some(entry.1);
         }
-        self.new_child(key, scope)
+        self.child_miss(parent, scope, packed, slot)
+    }
+
+    /// Resolves a [`child`](Self::child) cache miss through `scope_ids` and
+    /// populates `slot`.
+    #[inline(never)]
+    fn child_miss(&mut self, parent: u32, scope: Scope, packed: u64, slot: usize) -> Option<u32> {
+        let key = (parent, scope.id());
+        let id = if let Some(&id) = self.scope_ids.get(&key) {
+            id
+        } else {
+            self.new_child(key, scope)?
+        };
+        self.child_cache[slot] = (packed, id);
+        Some(id)
     }
 
     /// A [`child`](Self::child) the arena does not hold yet: makes the node
@@ -424,5 +455,20 @@ mod tests {
         let a = arena.child(ROOT, Scope::new(1, 0)).unwrap();
         assert_eq!(arena.child(ROOT, Scope::new(1, 0)), Some(a));
         assert_eq!(arena.child(ROOT, Scope::new(1, 1)), None);
+    }
+
+    #[test]
+    fn child_cache_handles_collisions_and_node_limit() {
+        let mut arena = Arena::new(Some(200), &[]);
+        let mut ids = Vec::new();
+        for index in 0..160_u16 {
+            let id = arena.child(ROOT, Scope::new(1, index)).unwrap();
+            ids.push(id);
+        }
+        for (index, &expected) in ids.iter().enumerate() {
+            let scope = Scope::new(1, u16::try_from(index).unwrap());
+            assert_eq!(arena.child(ROOT, scope), Some(expected));
+        }
+        assert_eq!(arena.scopes.len(), 161);
     }
 }
