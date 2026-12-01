@@ -19,24 +19,24 @@ files:
   "CHANGELOG.md": {styles: []}
   # A tool writes tests/engine/*.rs; nobody edits it by hand.
   "tests/engine/*.rs": {styles: []}
-  # A tool writes src/csharp/grammar.rs; nobody edits it by hand.
-  "src/csharp/grammar.rs": {styles: []}
-  # A tool writes src/blade/words.rs; nobody edits it by hand.
-  "src/blade/words.rs": {styles: []}
-  # A tool writes src/hack/words.rs; nobody edits it by hand.
-  "src/hack/words.rs": {styles: []}
-  # A tool writes src/php/words.rs; nobody edits it by hand.
-  "src/php/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/csharp/grammar.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/csharp/grammar.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/blade/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/blade/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/hack/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/hack/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/php/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/php/words.rs": {styles: []}
   # A tool writes crates/nishiki-textmate/src/regex/folds.rs; nobody edits it by hand.
   "crates/nishiki-textmate/src/regex/folds.rs": {styles: []}
   # A tool writes crates/nishiki-textmate/src/regex/unicode.rs; nobody edits it by hand.
   "crates/nishiki-textmate/src/regex/unicode.rs": {styles: []}
   # Generated grammar tables, word tables, blank-run tables, and coverage report.
-  "src/*/grammar.rs": {styles: []}
-  "src/*/words.rs": {styles: []}
-  "src/cpp/types.rs": {styles: []}
+  "crates/nishiki-langs/src/*/grammar.rs": {styles: []}
+  "crates/nishiki-langs/src/*/words.rs": {styles: []}
+  "crates/nishiki-langs/src/cpp/types.rs": {styles: []}
   "crates/nishiki-core/src/classes/table.rs": {styles: []}
-  "src/rules/blank_runs.rs": {styles: []}
+  "crates/nishiki-langs/src/rules/blank_runs.rs": {styles: []}
   "tests/oracle/COVERAGE.md": {styles: []}
   # Third-party text that nishiki measures or quotes as written: the benchmark
   # corpus, the oracle's inputs and fixtures, and the licence texts.
