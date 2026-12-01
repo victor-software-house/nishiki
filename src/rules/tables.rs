@@ -86,8 +86,8 @@ pub(super) const WORD_BYTE: [bool; 256] = {
     table
 };
 
-/// The candidate patterns of one rule.
-pub(crate) struct Tables<G: Tabled> {
+/// Heap-allocated byte lookup tables and candidate slices for one rule.
+pub(super) struct TablesData<G: Tabled> {
     /// The patterns that can match where no byte stands, the end pattern
     /// first.
     /// No byte stands after the line feed, or at the end of a last line
@@ -96,18 +96,58 @@ pub(crate) struct Tables<G: Tabled> {
     /// Compact 1.5 KiB class index for three sets of 256 `(place, byte)` slots
     /// (`Away`, `LineStart`, `InWord`).
     /// Class 0 always refers to the empty candidate slice.
-    byte_class: Box<[u16; 768]>,
-    /// Distinct candidate lists referenced by `byte_class`; entry 0 is empty.
-    distinct: Box<[&'static [G::Pattern]]>,
+    pub(super) byte_class: [u16; 768],
     /// True for ASCII word bytes whose `Place::InWord` candidate list is empty.
     pub(super) in_word_skip: [bool; 256],
     /// True for ASCII bytes whose `Place::Away` and `Place::InWord` candidate
     /// lists are both empty and that are safe to skip in tight loops.
     pub(super) any_place_skip: [bool; 256],
+    /// Distinct candidate lists referenced by `byte_class`; entry 0 is empty.
+    distinct: Box<[&'static [G::Pattern]]>,
     /// The patterns tried at the last blank of a run for [`BlankRuns::ToLast`].
     #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
     one_blank_list: &'static [G::Pattern],
 }
+
+impl<G: Tabled> TablesData<G> {
+    /// The class id for `place` and `byte`; 0 marks an empty candidate list.
+    #[inline]
+    pub(super) fn class(&self, place: Place, byte: u8) -> u16 {
+        self.byte_class[place.index() * 256 + usize::from(byte)]
+    }
+
+    /// The patterns of non-empty class `class`.
+    #[inline]
+    pub(super) fn candidates_by_class(&self, class: u16) -> &[G::Pattern] {
+        self.distinct[usize::from(class)]
+    }
+
+    /// The patterns that can match where no byte stands, the end pattern
+    /// first.
+    pub(super) fn all(&self) -> &[G::Pattern] {
+        &self.all
+    }
+
+    /// The patterns tried at the last blank of a run, the end pattern first
+    /// when it is one of them.
+    /// Empty for a grammar that does not use [`BlankRuns::ToLast`].
+    #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
+    pub(super) fn one_blank(&self) -> &[G::Pattern] {
+        self.one_blank_list
+    }
+
+    /// Whether the rule has patterns to try at the last blank of a run.
+    #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
+    pub(super) fn tries_final_blank(&self) -> bool {
+        !self.one_blank_list.is_empty()
+    }
+}
+
+/// The candidate patterns of one rule.
+///
+/// Stores a single pointer so each `static OnceLock<Tables<G>>` stays 16 bytes
+/// in the binary's data section.
+pub(crate) struct Tables<G: Tabled>(Box<TablesData<G>>);
 
 impl<G: Tabled> Tables<G> {
     /// The tables of the rule that `definition` defines.
@@ -159,52 +199,26 @@ impl<G: Tabled> Tables<G> {
             &[]
         };
         let (in_word_skip, any_place_skip) = build_skip_tables(&byte_class, G::BLANK_RUNS);
-        Tables {
+        Tables(Box::new(TablesData {
             all: all
                 .iter()
                 .zip(&starts)
                 .filter(|(_, start)| start.matches_at_end)
                 .map(|(&pattern, _)| pattern)
                 .collect(),
-            byte_class,
-            distinct,
+            byte_class: *byte_class,
             in_word_skip,
             any_place_skip,
+            distinct,
             #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
             one_blank_list,
-        }
+        }))
     }
 
-    /// The class id for `place` and `byte`; 0 marks an empty candidate list.
+    /// Borrows the heap-allocated rule tables.
     #[inline]
-    pub(crate) fn class(&self, place: Place, byte: u8) -> u16 {
-        self.byte_class[place.index() * 256 + usize::from(byte)]
-    }
-
-    /// The patterns of non-empty class `class`.
-    #[inline]
-    pub(crate) fn candidates_by_class(&self, class: u16) -> &[G::Pattern] {
-        self.distinct[usize::from(class)]
-    }
-
-    /// The patterns that can match where no byte stands, the end pattern
-    /// first.
-    pub(crate) fn all(&self) -> &[G::Pattern] {
-        &self.all
-    }
-
-    /// The patterns tried at the last blank of a run, the end pattern first
-    /// when it is one of them.
-    /// Empty for a grammar that does not use [`BlankRuns::ToLast`].
-    #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
-    pub(crate) fn one_blank(&self) -> &[G::Pattern] {
-        self.one_blank_list
-    }
-
-    /// Whether the rule has patterns to try at the last blank of a run.
-    #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
-    pub(crate) fn tries_final_blank(&self) -> bool {
-        !self.one_blank_list.is_empty()
+    pub(super) fn data(&self) -> &TablesData<G> {
+        &self.0
     }
 }
 
@@ -283,8 +297,8 @@ fn set_bits(words: &[u64]) -> impl Iterator<Item = usize> + '_ {
 ///
 /// In a [`BlankRuns::Skip`] grammar, spaces and tabs enter `any_place_skip`
 /// only when both bytes have empty `Place::Away` lists.
-/// Otherwise a leading space could be skipped before a tab in the same run,
-/// violating the rule that a blank run is decided at its first blank.
+/// Otherwise a space could skip ahead into a tab in the same run.
+/// That would break the rule that a blank run is decided at its first blank.
 fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 256], [bool; 256]) {
     let mut in_word_skip = [false; 256];
     let mut any_place_skip = [false; 256];
@@ -294,12 +308,9 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 
     for byte in 0..128 {
         let in_word_empty = byte_class[Place::InWord.index() * 256 + byte] == 0;
         let away_empty = byte_class[Place::Away.index() * 256 + byte] == 0;
-        if WORD_BYTE[byte] && in_word_empty {
-            in_word_skip[byte] = true;
-        }
-        if away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9)) {
-            any_place_skip[byte] = true;
-        }
+        in_word_skip[byte] = WORD_BYTE[byte] && in_word_empty;
+        any_place_skip[byte] =
+            away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9));
     }
     (in_word_skip, any_place_skip)
 }

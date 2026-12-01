@@ -10,6 +10,7 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::hash::{BuildHasherDefault, Hasher};
+use std::iter;
 
 use crate::limits::{Limit, LineReport};
 use crate::scope::Scope;
@@ -298,6 +299,29 @@ impl Arena {
             arena: self,
             node: if valid { stack } else { ROOT },
         }
+    }
+
+    /// The `(stack_id, scope_name)` pairs of `stack`, innermost first.
+    #[inline]
+    pub(crate) fn scope_entries(&self, stack: u32) -> impl Iterator<Item = (u32, &str)> {
+        let mut node = if usize::try_from(stack).is_ok_and(|index| index < self.scopes.len()) {
+            stack
+        } else {
+            ROOT
+        };
+        iter::from_fn(move || {
+            if node == ROOT {
+                return None;
+            }
+            let current = node;
+            let entry = self.scopes[usize::try_from(current).ok()?];
+            node = entry.parent;
+            let name = match entry.scope.dynamic_index() {
+                Some(index) => self.strings.get(index).map_or("", |text| text),
+                None => entry.scope.name_in(self.scope_tables),
+            };
+            Some((current, name))
+        })
     }
 
     /// The frame of `state`.

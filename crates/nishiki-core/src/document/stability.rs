@@ -1,12 +1,13 @@
-//! Embedded-language-aware provisional stability for streamed lines.
+//! Provisional stability for streamed lines, aware of embedded languages.
 //!
-//! When an incomplete line is lexed on each delta, trailing tokens whose
-//! highlight depends on lookahead can change scope as more bytes arrive.
-//! Examples include identifiers before `(` or `::`, unclosed HTML tags, and
-//! Markdown fence headers.
+//! When an open line is lexed on each delta, trailing tokens can change scope
+//! as more bytes arrive.
+//! Common cases are names before `(` or `::`, open HTML tags, and Markdown
+//! fence headers.
 //!
-//! [`stable_boundary`] walks back past those tails so callers can commit
-//! earlier bytes without flicker while keeping final tokens exact.
+//! [`stable_boundary`] walks back past those tails.
+//! Callers can commit earlier bytes without flicker while final tokens stay
+//! exact.
 
 use crate::Token;
 use crate::highlighter::Store;
@@ -200,11 +201,13 @@ fn is_string_or_comment_body(token: Token, text: &str, store: &Store) -> bool {
     innermost.starts_with("comment.") || innermost.starts_with("string.")
 }
 
-/// Whether `text` is a word, identifier, or numeric literal whose following
-/// token can alter its scope (for example calls, paths, or labels).
+/// Whether `text` is a single word, identifier, or numeric literal (allowing
+/// surrounding horizontal blanks from merged gap tokens) whose following token
+/// can alter its scope.
 fn is_identifier_like(text: &str) -> bool {
-    !text.is_empty()
-        && text
+    let trimmed = text.trim_matches(|ch| matches!(ch, ' ' | '\t'));
+    !trimmed.is_empty()
+        && trimmed
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$'))
 }
