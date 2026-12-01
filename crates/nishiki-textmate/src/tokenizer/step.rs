@@ -202,7 +202,12 @@ impl Tokenizer<'_> {
             self.consider(probed, None, (pat, 1, usize::MAX), &mut best);
         }
         if !self.s.current.injected.is_empty() && !self.stopped {
-            self.scan_injections(top.content, (*pos, end, *anchor, *allow_a), &mut best);
+            let stack = if H::HANDS_OFF && handing.is_some_and(|part| part.root_slot) {
+                self.arena.frame(top.end).stack
+            } else {
+                top.content
+            };
+            self.scan_injections(stack, (*pos, end, *anchor, *allow_a), &mut best);
         }
         if self.stopped {
             return Flow::Done;
@@ -243,7 +248,20 @@ impl Tokenizer<'_> {
             }
             read_caps(&self.s.cur, &mut caps);
         }
+        let saved_root = if H::HANDS_OFF && handing.is_some_and(|part| part.root_slot) {
+            let top_index = frames.len().saturating_sub(1);
+            let saved = frames[top_index].content;
+            frames[top_index].content = self.arena.frame(frames[top_index].end).stack;
+            Some((top_index, saved))
+        } else {
+            None
+        };
         let finished = self.apply(best.rule, &caps, rule, end, (pos, anchor, allow_a), frames);
+        if let Some((top_index, saved)) = saved_root
+            && let Some(frame) = frames.get_mut(top_index)
+        {
+            frame.content = saved;
+        }
         self.s.caps.push(caps);
         if finished { Flow::Done } else { Flow::Next }
     }

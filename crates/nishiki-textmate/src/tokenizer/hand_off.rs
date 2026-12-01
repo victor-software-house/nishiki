@@ -5,14 +5,18 @@
 //! The hand-written lexer runs until one of those starts.
 //! The grammar loop then resumes there.
 
+mod root;
+
+use std::cell::{Cell, RefCell};
 use std::mem;
 
 use nishiki_core::__internal::arena::ROOT;
 use nishiki_core::__internal::context::{CoreScratch, Halt, Line, StopReason, Stopped, cut_tokens};
 use nishiki_core::__internal::hand_off::{HandOffCall, HandOffScratch};
-use nishiki_core::__internal::limits::Steps;
+use nishiki_core::__internal::limits::{Finished, Steps};
 use nishiki_core::__internal::utf8;
-use nishiki_core::{Limit, Limits, Work};
+use nishiki_core::{HandOffTarget, Limit, Limits, Work};
+use root::{RootQuery, RootStarts, TrackedStarts, has_base_slots};
 
 use super::frames::{Frame, HANDED, NEW};
 use super::search::{Best, SearchPattern};
@@ -50,6 +54,9 @@ struct Resume {
     part: Part,
 }
 
+/// Which halt stopped a handed-off language with `$base` slots.
+type RootHits = (Option<usize>, Option<usize>, Option<(usize, Option<usize>)>);
+
 /// What a hand-off's language halted for. The engine applies it at the halt.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(super) enum Part {
@@ -60,6 +67,9 @@ pub(super) enum Part {
     Before,
     /// A rule listed after it.
     After,
+    /// A `$base` slot inside the handed-off language matched a root pattern
+    /// of the embedding grammar.
+    Root,
 }
 
 /// What a step in a hand-off region scans. It replaces the open rule's own
@@ -68,7 +78,7 @@ pub(super) enum Part {
 pub(super) struct HandPart {
     /// The rule that opened the region.
     pub(super) rule: usize,
-    /// The hand-off's `before` or `after` list.
+    /// The hand-off's `before`, `after`, or root list.
     pub(super) list: usize,
     /// The interned end pattern of the rule's frame.
     pub(super) end: u32,
@@ -80,6 +90,9 @@ pub(super) struct HandPart {
     after: usize,
     /// Where the language's halts may start.
     pub(super) from: usize,
+    /// Whether this step opens a root pattern of the embedding grammar for a
+    /// `$base` slot of the handed-off language.
+    pub(super) root_slot: bool,
 }
 
 /// The sorted places on a line where a hand-off's halts start. The engine
@@ -123,22 +136,26 @@ impl Tokenizer<'_> {
         };
         let apply_end_last = self.grammar.rules[embedding.rule].apply_end_last;
         let part = mem::take(&mut self.s.part);
+        let root_slot = part == Part::Root;
         let after = part == Part::After;
         Some(HandPart {
             rule: embedding.rule,
-            list: if after {
+            list: if root_slot {
+                self.grammar.rules[self.grammar.root].list
+            } else if after {
                 hand_off.after
             } else {
                 hand_off.before
             },
             end: embedding.end,
-            with_end: apply_end_last == after,
+            with_end: !root_slot && apply_end_last == after,
             before: hand_off.before,
             after: hand_off.after,
             from: match part {
                 Part::Fresh => pos,
-                Part::Before | Part::After => pos + self.char_len_at(pos),
+                Part::Before | Part::After | Part::Root => pos + self.char_len_at(pos),
             },
+            root_slot,
         })
     }
 
@@ -188,6 +205,71 @@ impl Tokenizer<'_> {
         Flow::Next
     }
 
+    /// Invokes a handed-off language that has `$base` slots, pairing its
+    /// `before` halts with an on-demand root-pattern search of this grammar.
+    #[cold]
+    #[inline(never)]
+    fn call_with_root(
+        &mut self,
+        target: HandOffTarget,
+        lent: &Limits,
+        part: Line<'_>,
+        state: u32,
+        (before, after): (&[usize], &[usize]),
+        (end, allow_a): (usize, DocStart),
+    ) -> Option<(Finished, Option<Stopped>, RootHits)> {
+        let hand = self.hand.as_mut()?;
+        let first_token = hand.first_token;
+        let root_starts = RootStarts {
+            before,
+            hit_before: Cell::new(None),
+            hit_root: Cell::new(None),
+            query: RefCell::new(RootQuery {
+                grammar: self.grammar,
+                cells: self.cells,
+                s: self.s,
+                line_len: self.len,
+                end,
+                allow_a,
+                steps: self.steps,
+                stopped: self.stopped,
+                last_origin: 0,
+            }),
+        };
+        let after_starts = TrackedStarts {
+            starts: after,
+            hit: Cell::new(None),
+        };
+        let (finished, halted) = (target.lex_handed)(HandOffCall {
+            scratch: &mut *hand.scratch,
+            core: &mut *hand.core,
+            arena: &mut *self.arena,
+            limits: lent,
+            out: &mut *self.out,
+            report: &mut *self.report,
+            first_token,
+            host_scope: self.grammar.scope,
+            line: part,
+            state,
+            before: &root_starts,
+            after: &after_starts,
+            no_halts: false,
+        });
+        let hits = (
+            root_starts.hit_before.get(),
+            after_starts.hit.get(),
+            root_starts.hit_root.get(),
+        );
+        let query = root_starts.query.into_inner();
+        self.steps = query.steps;
+        if query.stopped && !self.stopped {
+            self.stopped = true;
+            self.report.record(Limit::Work);
+        }
+        self.s.current.next_epoch();
+        Some((finished, halted, hits))
+    }
+
     /// Lexes the line from `from` with the hand-off's language above
     /// `frames`. The language halts at the starts the step found. Its
     /// state goes into the hand-off frame. Returns where the engine goes on,
@@ -225,10 +307,13 @@ impl Tokenizer<'_> {
         let top = depth.checked_sub(1)?;
         let embedding = frames.get(depth.checked_sub(2)?)?.rule;
         let target = self.hand_off_of(embedding)?.target;
-        let hand = self.hand.as_mut()?;
-        let first_token = hand.first_token;
-        let cut = end.min(hand.line.text.len());
-        let text = hand.line.text.get(..cut)?;
+        let first_token = self.hand.as_ref()?.first_token;
+        let text = {
+            let line_text = self.hand.as_ref()?.line.text;
+            let cut = end.min(line_text.len());
+            line_text.get(..cut)?
+        };
+        let cut = text.len();
         let before = mem::take(&mut self.s.starts_before);
         let after = mem::take(&mut self.s.starts_after);
         let lent = Limits {
@@ -245,21 +330,35 @@ impl Tokenizer<'_> {
             anchored_at_root: from.anchor == from.at && from.anchor == self.root_anchor,
         };
         let state = frames[top].end;
-        let (finished, halted) = (target.lex_handed)(HandOffCall {
-            scratch: &mut *hand.scratch,
-            core: &mut *hand.core,
-            arena: &mut *self.arena,
-            limits: &lent,
-            out: &mut *self.out,
-            report: &mut *self.report,
-            first_token,
-            host_scope: self.grammar.scope,
-            line: part,
-            state,
-            before: &Starts(&before),
-            after: &Starts(&after),
-            no_halts: before.is_empty() && after.is_empty(),
-        });
+        let (finished, halted, resume_kind) = if has_base_slots(target.identity.grammar_scope) {
+            let (finished, halted, hits) = self.call_with_root(
+                target,
+                &lent,
+                part,
+                state,
+                (&before, &after),
+                (end, from.allow_a),
+            )?;
+            (finished, halted, Some(hits))
+        } else {
+            let hand = self.hand.as_mut()?;
+            let (finished, halted) = (target.lex_handed)(HandOffCall {
+                scratch: &mut *hand.scratch,
+                core: &mut *hand.core,
+                arena: &mut *self.arena,
+                limits: &lent,
+                out: &mut *self.out,
+                report: &mut *self.report,
+                first_token,
+                host_scope: self.grammar.scope,
+                line: part,
+                state,
+                before: &Starts(&before),
+                after: &Starts(&after),
+                no_halts: before.is_empty() && after.is_empty(),
+            });
+            (finished, halted, None)
+        };
         let (halted, popped) = match halted {
             Some(Stopped {
                 at,
@@ -285,20 +384,7 @@ impl Tokenizer<'_> {
         if let Some(at) = popped {
             self.pop_host(frames, first_token, at, end);
         }
-        let next = halted.map(|at| Resume {
-            at,
-            anchor: from.anchor,
-            allow_a: if at > from.at {
-                DocStart::Passed
-            } else {
-                from.allow_a
-            },
-            part: if before.binary_search(&at).is_ok() {
-                Part::Before
-            } else {
-                Part::After
-            },
-        });
+        let next = halted.map(|at| resume_from(at, from, &before, resume_kind));
         self.s.starts_before = before;
         self.s.starts_after = after;
         next
@@ -374,5 +460,72 @@ impl Tokenizer<'_> {
     /// The length of the character at `at` in the line, or 1 past its end.
     fn char_len_at(&self, at: usize) -> usize {
         self.s.text.get(at).map_or(1, |&byte| utf8::char_len(byte))
+    }
+}
+
+/// Decides which halt list and `\G` anchor resume after a handed-off language
+/// stopped at `at`.
+fn resume_from(at: usize, from: Resume, before: &[usize], root_hits: Option<RootHits>) -> Resume {
+    let (part, anchor) = if let Some((hit_before, hit_after, hit_root)) = root_hits {
+        if hit_before == Some(at) || before.binary_search(&at).is_ok() {
+            (Part::Before, from.anchor)
+        } else if hit_after == Some(at) {
+            (Part::After, from.anchor)
+        } else if let Some((_, root_anchor)) = hit_root.filter(|&(root_at, _)| root_at == at) {
+            (Part::Root, root_anchor.unwrap_or(usize::MAX))
+        } else {
+            (Part::After, from.anchor)
+        }
+    } else {
+        let part = if before.binary_search(&at).is_ok() {
+            Part::Before
+        } else {
+            Part::After
+        };
+        (part, from.anchor)
+    };
+    Resume {
+        at,
+        anchor,
+        allow_a: if at > from.at {
+            DocStart::Passed
+        } else {
+            from.allow_a
+        },
+        part,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resume_from_classifies_before_after_and_root_halts() {
+        let from = Resume {
+            at: 0,
+            anchor: 0,
+            allow_a: DocStart::Open,
+            part: Part::Fresh,
+        };
+        // Unrecorded before halt still resumes Part::Before via binary search.
+        let before_resume = resume_from(4, from, &[4, 9], Some((None, None, Some((4, Some(4))))));
+        assert_eq!(before_resume.part, Part::Before);
+        assert_eq!(before_resume.anchor, 0);
+
+        // Unrecorded after halt without a matching hit_root resumes
+        // Part::After, not Part::Root.
+        let after_resume = resume_from(7, from, &[4], Some((None, None, Some((9, Some(9))))));
+        assert_eq!(after_resume.part, Part::After);
+
+        // Recorded after halt takes precedence over a stale hit_root at the
+        // same offset.
+        let after_wins = resume_from(7, from, &[], Some((None, Some(7), Some((7, Some(7))))));
+        assert_eq!(after_wins.part, Part::After);
+
+        // Matching root halt resumes Part::Root with its recorded anchor.
+        let root_resume = resume_from(7, from, &[], Some((None, None, Some((7, Some(3))))));
+        assert_eq!(root_resume.part, Part::Root);
+        assert_eq!(root_resume.anchor, 3);
     }
 }

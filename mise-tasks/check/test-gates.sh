@@ -259,4 +259,6 @@ run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-less,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-make,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-objective-c,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-r,textmate

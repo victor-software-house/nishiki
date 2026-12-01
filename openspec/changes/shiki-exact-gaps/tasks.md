@@ -392,10 +392,14 @@ The [research note][note] contains the numbers each task starts from.
   → verify: it reports, for each language, the documents and bytes that differ
 - [ ] 8.2 The textmate tier's differences are measured at seeds 1, 2 and 3.
   → verify: the numbers are recorded here, and each difference gets a task or a fix
-- [ ] 8.3 Five textmate-tier grammars embed Objective-C: asciidoc, mdx, org, typst and wikitext.
+- [x] 8.3 Five textmate-tier grammars embed Objective-C: asciidoc, mdx, org, typst and wikitext.
   In each, Objective-C's `$base` slot tries the embedder's root patterns.
   The TextMate engine answers the slot's query, as Markdown does once task 1.1 lands.
   → verify: at every seed, no document differs in a corpus where each of the five embeds Objective-C
+  - 2026-12-01: added `Part::Root`, `RootStarts`, and `RootQuery` in `crates/nishiki-textmate/src/tokenizer/hand_off/` so Objective-C hand-offs query the embedder's root patterns on demand and open matches inside Objective-C's current scope stack.
+  - 2026-12-01: relaxed `rules::lex_until` to run at `line.start == line.text.len()` on non-empty lines when `end.root().is_some()`, letting end-of-line Objective-C rules close after a root match reaches line end.
+  - 2026-12-01: verified on a box across 1,505 Shiki documents for asciidoc, mdx, org, typst and wikitext.
+    That covers 5 targeted probes plus 100 docs per seed at seeds 1, 2 and 3 per grammar: 0 documents differ, 0 bytes differ.
 
 ## 9. Bounds
 
