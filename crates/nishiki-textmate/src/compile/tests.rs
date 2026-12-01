@@ -242,6 +242,8 @@ fn a_short_chain_compiled_from_its_far_end_links() {
 }
 
 mod hand_offs {
+    use std::ptr;
+
     use indoc::indoc;
     use nishiki_core::__internal::arena::Arena;
     use nishiki_core::__internal::context::Stopped;
@@ -411,6 +413,47 @@ mod hand_offs {
         assert_eq!(
             link(&ended_rust(), &[], Some(&[RUST]), DEFAULTS).err(),
             Some(LinkError::NoHalt("rust"))
+        );
+    }
+
+    #[test]
+    fn empty_scope_table_target_before_static_target_uses_the_static_tables() {
+        const TABLE_A: &[&[&str]] = &[&["source.a"]];
+        let mut with_tables = HTML;
+        with_tables.scope_tables = TABLE_A;
+        let root = grammar(indoc! {r#"
+            {
+              "scopeName": "source.mix",
+              "patterns": [
+                { "begin": "<a>", "end": "</a>", "patterns": [{ "include": "source.css" }] },
+                { "begin": "<b>", "end": "</b>", "patterns": [{ "include": "text.html.basic" }] }
+              ]
+            }
+        "#});
+        let tables = link(&root, &[], Some(&[CSS, with_tables]), &[]).unwrap();
+        assert!(ptr::eq(tables.scope_tables, TABLE_A));
+    }
+
+    #[test]
+    fn distinct_non_empty_scope_tables_are_refused() {
+        const TABLE_A: &[&[&str]] = &[&["source.a"]];
+        const TABLE_B: &[&[&str]] = &[&["source.b"]];
+        let mut first = CSS;
+        first.scope_tables = TABLE_A;
+        let mut second = HTML;
+        second.scope_tables = TABLE_B;
+        let root = grammar(indoc! {r#"
+            {
+              "scopeName": "source.mix",
+              "patterns": [
+                { "begin": "<a>", "end": "</a>", "patterns": [{ "include": "source.css" }] },
+                { "begin": "<b>", "end": "</b>", "patterns": [{ "include": "text.html.basic" }] }
+              ]
+            }
+        "#});
+        assert_eq!(
+            link(&root, &[], Some(&[first, second]), &[]).err(),
+            Some(LinkError::MixedScopeTables)
         );
     }
 }

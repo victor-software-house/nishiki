@@ -1,6 +1,7 @@
 //! Scope, list, and hand-off interning, and leaking the final [`Grammar`].
 
 use std::collections::HashMap;
+use std::ptr;
 use std::sync::OnceLock;
 
 use nishiki_core::HandOffTarget;
@@ -55,6 +56,18 @@ impl Builder<'_> {
         if tables.hand_offs.len() > MAX_HAND_OFFS {
             return Err(LinkError::TooManyHandOffs);
         }
+        let mut scope_tables: &'static [&'static [&'static str]] = &[];
+        for hand_off in &tables.hand_offs {
+            let next = hand_off.target.scope_tables;
+            if next.is_empty() {
+                continue;
+            }
+            if scope_tables.is_empty() {
+                scope_tables = next;
+            } else if !ptr::eq(next, scope_tables) {
+                return Err(LinkError::MixedScopeTables);
+            }
+        }
         let rules = self
             .rules
             .iter()
@@ -81,10 +94,6 @@ impl Builder<'_> {
         } else {
             Folding::Same
         };
-        let scope_tables = tables
-            .hand_offs
-            .first()
-            .map_or(&[][..], |h| h.target.scope_tables);
         let grammar = Grammar {
             scope: leak_str(&self.root.scope),
             names: leak(tables.names.iter().map(|name| leak_str(name)).collect()),

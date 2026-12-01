@@ -82,6 +82,9 @@ pub enum LinkError {
     /// Following the includes visits more than `MAX_FLATTEN_STEPS` entries,
     /// as a long chain of containers does.
     TooLarge,
+    /// Two hand-off targets in the same grammar carry different static scope
+    /// tables.
+    MixedScopeTables,
 }
 
 impl fmt::Display for LinkError {
@@ -105,6 +108,9 @@ impl fmt::Display for LinkError {
                     f,
                     "following the includes visits more than {MAX_FLATTEN_STEPS} entries"
                 )
+            }
+            LinkError::MixedScopeTables => {
+                f.write_str("hand-off targets use different static scope tables")
             }
         }
     }
