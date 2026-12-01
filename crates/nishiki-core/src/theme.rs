@@ -195,7 +195,7 @@ pub struct Theme {
     /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
     /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
     /// hex-only themes.
-    css_colors: Box<[Box<str>]>,
+    css_colors: Vec<String>,
     /// Unique to the [`Theme::new`] call that built the theme; a clone keeps
     /// it, since it contains the same rules.
     /// A highlighter's style cache belongs to one id.
@@ -353,7 +353,7 @@ impl Theme {
     #[must_use]
     pub fn foreground_css(&self, style: Style) -> Option<&str> {
         let index = usize::from(style.foreground_css_id()?.get() - 1);
-        self.css_colors.get(index).map(Box::as_ref)
+        self.css_colors.get(index).map(String::as_str)
     }
 
     /// The raw non-hex CSS background colour string for `style`, if `style`
@@ -365,7 +365,7 @@ impl Theme {
     #[must_use]
     pub fn background_css(&self, style: Style) -> Option<&str> {
         let index = usize::from(style.background_css_id()?.get() - 1);
-        self.css_colors.get(index).map(Box::as_ref)
+        self.css_colors.get(index).map(String::as_str)
     }
 
     /// The id that tells this theme's styles from another's.

@@ -31,7 +31,7 @@ use children::Children;
 /// second `HashMap` monomorphization to minimal builds.
 #[derive(Default)]
 struct CssInterner<'a> {
-    list: Vec<Box<str>>,
+    list: Vec<String>,
     by_text: Found<'a>,
 }
 
@@ -48,13 +48,13 @@ impl<'a> CssInterner<'a> {
             return None;
         }
         let id = NonZeroU16::new(next_u16)?;
-        self.list.push(text.into());
+        self.list.push(text.to_owned());
         self.by_text.insert((0, text), next);
         Some(id)
     }
 
-    fn finish(self) -> Box<[Box<str>]> {
-        self.list.into_boxed_slice()
+    fn finish(self) -> Vec<String> {
+        self.list
     }
 }
 
@@ -77,10 +77,29 @@ struct RuleColors {
     background: Option<RuleColor>,
 }
 
+/// Whether the identifier immediately before `(` in `prefix` is the CSS `url`
+/// function (case-insensitive).
+fn ends_with_url_ident(prefix: &str) -> bool {
+    let trimmed = prefix.trim_end();
+    let bytes = trimmed.as_bytes();
+    let Some(start) = bytes.len().checked_sub(3) else {
+        return false;
+    };
+    bytes[start..].eq_ignore_ascii_case(b"url")
+        && start
+            .checked_sub(1)
+            .and_then(|idx| bytes.get(idx))
+            .is_none_or(|&byte| !byte.is_ascii_alphanumeric() && byte != b'-')
+}
+
 /// Whether `text` is a supported non-hex CSS colour value: a CSS functional
 /// notation (`var(--...)`, `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`,
 /// `light-dark(...)`, etc.) or a CSS colour keyword (`transparent`,
 /// `currentColor`).
+///
+/// Rejects `url(...)` (top-level or nested), CSS/HTML injection delimiters,
+/// comment markers, control characters, and unbalanced or trailing tokens
+/// outside the outermost parentheses.
 fn is_css_color(text: &str) -> bool {
     if text.eq_ignore_ascii_case("transparent") || text.eq_ignore_ascii_case("currentcolor") {
         return true;
@@ -89,19 +108,52 @@ fn is_css_color(text: &str) -> bool {
         return false;
     };
     let name = &text[..open];
-    text.ends_with(')')
-        && !name.is_empty()
-        && name
+    if name.is_empty()
+        || name.eq_ignore_ascii_case("url")
+        || !name
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    {
+        return false;
+    }
+    let rest = &text[open..];
+    let mut depth = 0_u32;
+    let mut prev = 0_u8;
+    for (index, byte) in rest.bytes().enumerate() {
+        match byte {
+            b'(' => {
+                if index > 0 && ends_with_url_ident(&text[..open + index]) {
+                    return false;
+                }
+                depth += 1;
+            }
+            b')' => {
+                let Some(next) = depth.checked_sub(1) else {
+                    return false;
+                };
+                depth = next;
+                if depth == 0 && index + 1 != rest.len() {
+                    return false;
+                }
+            }
+            b';' | b':' | b'{' | b'}' | b'<' | b'>' | b'"' | b'\'' | b'\\' | b'`' | b'&' => {
+                return false;
+            }
+            b if b.is_ascii_control() => return false,
+            b'*' | b'/' if prev == b'/' => return false,
+            _ => {}
+        }
+        prev = byte;
+    }
+    depth == 0
 }
 
 /// Parses one theme colour string as either an sRGB hex [`Color`] or an
 /// interned non-hex CSS colour string.
 ///
-/// Malformed `#...` strings, blank strings, and unrecognised bare tokens such
-/// as `"foo"` or `"none"` produce `None` so inherited parent colours stay
-/// intact.
+/// Malformed `#...` strings, blank strings, unsafe injection payloads, and
+/// unrecognised bare words such as `"foo"`, `"none"`, or CSS named colours
+/// (`"red"`) produce `None` so inherited parent colours stay intact.
 #[inline(never)]
 fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a>) -> Option<RuleColor> {
     if let Some(color) = Color::from_hex(text) {
@@ -332,7 +384,7 @@ impl Trie {
         rules: &[ThemeRule],
         fallback_foreground: Color,
         fallback_background: Color,
-    ) -> (Style, Trie, Box<[Box<str>]>) {
+    ) -> (Style, Trie, Vec<String>) {
         let mut css = CssInterner::default();
         let parsed = parse(rules, &mut css);
         let mut rules = parsed.iter().peekable();
