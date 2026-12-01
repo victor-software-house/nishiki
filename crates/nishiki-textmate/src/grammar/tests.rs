@@ -260,7 +260,7 @@ fn a_link_waits_only_for_links_of_its_own_key() {
         root: busy,
         set: Vec::new(),
         handed: None,
-        default_handed: &[],
+        default_handed: Vec::new(),
     };
     let slot = Arc::clone(
         LINKED_TABLES
