@@ -9,7 +9,7 @@ Each directory below has a README that says what it applies, and an `AGENTS.md` 
 
 - [CODING_STANDARDS.md](CODING_STANDARDS.md): the numbered coding rules.
 - [tasks.yaml](tasks.yaml): the repository work queue (`NSK-###`, managed by `qctl`).
-- [src/](src/README.md): the crate, by module.
+- [crates/](crates/README.md): the workspace crates (`nishiki-core`, `nishiki-langs`, `nishiki-textmate`, `nishiki`, `nishiki-alloc-count`).
 - [openspec/](openspec/README.md): specs, changes in flight and research notes, with [their rules](openspec/AGENTS.md).
 - [oracle/](oracle/README.md): the Bun scripts that run Shiki, with [their rules](oracle/AGENTS.md).
 - [tests/](tests/README.md): the integration tests and fixtures, with [their rules](tests/AGENTS.md).

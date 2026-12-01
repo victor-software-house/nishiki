@@ -30,7 +30,11 @@ use crate::source::Source;
 
 /// Every matcher file, generated.
 pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    Ok(vec![language(root, "proto", "src/proto/matchers.rs")?])
+    Ok(vec![language(
+        root,
+        "proto",
+        "crates/nishiki-langs/src/proto/matchers.rs",
+    )?])
 }
 
 /// The runtime items a matcher file may call, from

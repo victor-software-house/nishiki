@@ -5,8 +5,17 @@
 # (AGENTS.md, Documentation; openspec/changes/archive/2026-11-03-repo-layout).
 set -euo pipefail
 
-both=(bench crates/nishiki-core openspec oracle tests)
-readme_only=(crates src mise-tasks)
+both=(
+  bench
+  crates/nishiki
+  crates/nishiki-core
+  crates/nishiki-langs
+  crates/nishiki-textmate
+  openspec
+  oracle
+  tests
+)
+readme_only=(crates mise-tasks)
 
 missing=()
 for dir in "${both[@]}" "${readme_only[@]}"; do

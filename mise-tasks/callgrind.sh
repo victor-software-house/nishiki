@@ -96,7 +96,8 @@ done
 # The harness styles tokens with github-dark via the `json` feature.
 head_features=(--features textmate --features json)
 base_features=(--features json)
-if grep -q '^textmate = ' "$dir/base/Cargo.toml"; then
+if grep -q '^textmate = ' "$dir/base/Cargo.toml" 2>/dev/null ||
+  grep -q '^textmate = ' "$dir/base/crates/nishiki/Cargo.toml" 2>/dev/null; then
   base_features=(--features textmate --features json)
 fi
 # The examples build in their own package, which a base from before it lacks.

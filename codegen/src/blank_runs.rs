@@ -34,7 +34,7 @@ use crate::facts::read;
 use crate::header::header;
 
 /// The file this module writes, from the repository root.
-const PATH: &str = "src/rules/blank_runs.rs";
+const PATH: &str = "crates/nishiki-langs/src/rules/blank_runs.rs";
 
 /// The directory of the pattern files it reads, from the repository root.
 pub(crate) const PATTERNS: &str = "codegen/patterns";
@@ -143,7 +143,7 @@ pub(crate) fn names(dir: &Path, suffix: &str) -> Result<BTreeSet<String>, Error>
 
 /// The languages whose `src/<language>/grammar.rs` implements `rules::Tabled`.
 pub(crate) fn grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
-    let src = root.join("src");
+    let src = root.join("crates/nishiki-langs/src");
     let mut found = BTreeSet::new();
     for language in names(&src, "")? {
         let path = src.join(&language).join("grammar.rs");
@@ -158,7 +158,7 @@ pub(crate) fn grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
 
 /// The variants of the `Pattern` enum in `src/<language>/grammar.rs`.
 fn variants(root: &Path, language: &str) -> Result<BTreeSet<String>, Error> {
-    let path = format!("src/{language}/grammar.rs");
+    let path = format!("crates/nishiki-langs/src/{language}/grammar.rs");
     for item in &parse(root, &path)?.items {
         if let syn::Item::Enum(pattern) = item
             && pattern.ident == "Pattern"
@@ -180,7 +180,7 @@ fn variants(root: &Path, language: &str) -> Result<BTreeSet<String>, Error> {
 /// A type with const parameters, as `Coffee<const D: u8>`, gets them in both
 /// parts, so one impl covers each of its dialects.
 fn grammar_type(root: &Path, language: &str) -> Result<(String, String, String), Error> {
-    let path = format!("src/{language}/grammar.rs");
+    let path = format!("crates/nishiki-langs/src/{language}/grammar.rs");
     let name = parse(root, &path)?
         .items
         .iter()
@@ -199,7 +199,7 @@ fn grammar_type(root: &Path, language: &str) -> Result<(String, String, String),
             }
         })
         .ok_or_else(|| Error::Shape(format!("{path}: no impl of rules::Tabled")))?;
-    let path = format!("src/{language}/engine.rs");
+    let path = format!("crates/nishiki-langs/src/{language}/engine.rs");
     let generics = parse(root, &path)?
         .items
         .into_iter()

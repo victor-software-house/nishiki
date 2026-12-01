@@ -13,8 +13,8 @@
 # tier's list in Cargo.toml.
 set -euo pipefail
 
-all=$(taplo get -f Cargo.toml features.all)
-textmate=$(taplo get -f Cargo.toml features.textmate)
+all=$(taplo get -f crates/nishiki/Cargo.toml features.all)
+textmate=$(taplo get -f crates/nishiki/Cargo.toml features.textmate)
 
 rows=$(awk '/^\| Language \| Variant \| Feature \| Tier \|/ { table = 1; getline; next }
   table && /^\|/ { print; next }
@@ -52,9 +52,9 @@ done <<<"$rows")
 
 tiers=$(awk '/^\/\/! \| Feature \| Languages \|/ { table = 1; getline; next }
   table && /^\/\/! \|/ { print; next }
-  table { exit }' src/lib.rs)
+  table { exit }' crates/nishiki/src/lib.rs)
 if [ -z "$tiers" ]; then
-  echo "src/lib.rs has no tier table" >&2
+  echo "crates/nishiki/src/lib.rs has no tier table" >&2
   exit 1
 fi
 
@@ -64,7 +64,7 @@ while IFS='|' read -r _ tier languages _; do
   if [ "$tier" = all ]; then
     continue
   fi
-  want=$(taplo get -f Cargo.toml "features.$tier" | sort -u)
+  want=$(taplo get -f crates/nishiki/Cargo.toml "features.$tier" | sort -u)
   # A name in backticks is a feature; any other name is a README language.
   have=$(echo "$languages" | sed 's/ and /, /g' | tr ',' '\n' | while read -r name; do
     name=$(echo "$name" | xargs)

@@ -11,7 +11,7 @@
 # This check fails on each feature of the all list that has no line of its own.
 set -euo pipefail
 
-all=$(taplo get -f Cargo.toml features.all)
+all=$(taplo get -f crates/nishiki/Cargo.toml features.all)
 lines=$(sed -n 's/^cargo clippy .* --features \(lang-[a-z-]*\)$/\1/p' mise-tasks/check/features.sh)
 
 status=0

@@ -245,6 +245,25 @@ queue:
       - NSK-025
     acceptance:
       - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
+
+  - id: NSK-030
+    title: Clean up repository-wide RustRover IntelliSense findings
+    scope: hygiene
+    outcome: >-
+      Unnecessary parentheses, liftable returns, unsorted trait impls, redundant
+      qualifications, and high-value duplicate fragments from the 924-file RustRover sweep
+      are cleaned up.
+    blocked_by: []
+    acceptance:
+      - >-
+        Whole-codebase RustRover lint_files sweep reports zero
+        RsUnnecessaryParentheses, RsLift, RsSortImplTraitMembers, and actionable
+        RsUnnecessaryQualifications; verify, Identity, and Callgrind stay green.
+    notes:
+      - >-
+        Post-Phase 2 follow-up (operator, 2026-11-30).
+        Covers 10 RsUnnecessaryParentheses, 1 RsLift, 59 RsSortImplTraitMembers,
+        129 RsUnnecessaryQualifications, and high-value DuplicatedCode hotspots.
 archive:
   - id: NSK-007
     title: Restore absolute_paths deny, strict lints, and rc release lane
