@@ -71,6 +71,8 @@ impl LangResult {
         status: String,
         stalled: bool,
     ) -> Self {
+        let detail = format!("{id}: {status}\n");
+        let first_loc = status.clone();
         Self {
             id,
             mode,
@@ -82,10 +84,10 @@ impl LangResult {
             status,
             stalled,
             first_doc: String::new(),
-            first_loc: String::new(),
+            first_loc,
             first_expected: String::new(),
             first_actual: String::new(),
-            detail: String::new(),
+            detail,
         }
     }
 }
@@ -305,7 +307,7 @@ fn every_shiki_grammar_fuzz_matches_shiki() {
                 res.total_docs,
                 res.diff_bytes,
                 res.checked_bytes,
-                res.first_loc,
+                cell(&res.first_loc),
                 cell(&res.first_expected),
                 cell(&res.first_actual),
             );
@@ -318,6 +320,7 @@ fn every_shiki_grammar_fuzz_matches_shiki() {
                 STALL.as_secs()
             );
             write_reports(&dir, &summary, &rows, &tsv);
+            eprintln!("{details}{summary}");
             panic!("{summary} See report.md and report.tsv.");
         }
     }
