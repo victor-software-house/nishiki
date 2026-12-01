@@ -129,27 +129,20 @@ impl<G: Tabled> Tables<G> {
             .iter()
             .map(|&pattern| G::pattern_start(pattern))
             .collect();
-        let (picks, spans) = candidate_lists(&starts);
+        let CandidateLists {
+            picks,
+            spans,
+            byte_class,
+        } = candidate_lists(&starts);
         let lists: Vec<G::Pattern> = picks
             .iter()
             .filter_map(|&index| all.get(index).copied())
             .collect();
         let lists: &'static [G::Pattern] = Box::leak(lists.into_boxed_slice());
-        let mut distinct: Vec<&'static [G::Pattern]> = vec![&[]];
-        let mut span_to_id: FnvMap<(usize, usize), u16> = FnvMap::default();
-        let mut byte_class = Box::new([0_u16; 768]);
-        for (slot, (start, len)) in spans.into_iter().enumerate() {
-            if len == 0 {
-                byte_class[slot] = 0;
-            } else {
-                let id = *span_to_id.entry((start, len)).or_insert_with(|| {
-                    let next_id = u16::try_from(distinct.len()).unwrap_or(0);
-                    distinct.push(lists.get(start..start + len).unwrap_or_default());
-                    next_id
-                });
-                byte_class[slot] = id;
-            }
-        }
+        let distinct: Box<[&'static [G::Pattern]]> = spans
+            .into_iter()
+            .map(|(start, len)| lists.get(start..start + len).unwrap_or_default())
+            .collect();
         #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
         let one_blank_list: &'static [G::Pattern] = if matches!(G::BLANK_RUNS, BlankRuns::ToLast) {
             let one_blank: Vec<G::Pattern> = all
@@ -174,7 +167,7 @@ impl<G: Tabled> Tables<G> {
                 .map(|(&pattern, _)| pattern)
                 .collect(),
             byte_class,
-            distinct: distinct.into_boxed_slice(),
+            distinct,
             in_word_skip,
             any_place_skip,
             #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
@@ -215,12 +208,19 @@ impl<G: Tabled> Tables<G> {
     }
 }
 
+/// Deduplicated candidate lists and 768-slot class index for one rule.
+struct CandidateLists {
+    picks: Vec<usize>,
+    spans: Vec<(usize, usize)>,
+    byte_class: Box<[u16; 768]>,
+}
+
 /// For patterns with the starts `starts`, the positions of the candidates
 /// of every place and byte.
 ///
-/// It returns each distinct list once, and where each place and byte's list
-/// lies among them.
-/// It works on positions, so it is built once for every grammar.
+/// It returns the flat pattern indices, one `(start, len)` span per distinct
+/// candidate class (class 0 is empty), and the 768-slot class index.
+/// Empty slots bypass hashing and map straight to class 0.
 ///
 /// Each place and byte gets a bit set of patterns, one bit per position.
 /// A pattern sets its bit only at the bytes its start allows.
@@ -228,7 +228,7 @@ impl<G: Tabled> Tables<G> {
 ///
 /// Equal sets share one list, which lists the positions in increasing order.
 /// So the lists come out in the order a filter over the patterns gives.
-fn candidate_lists(starts: &[Start]) -> (Vec<usize>, Vec<(usize, usize)>) {
+fn candidate_lists(starts: &[Start]) -> CandidateLists {
     let words = starts.len().div_ceil(64).max(1);
     let mut sets = vec![0_u64; 3 * 256 * words];
     for (index, start) in starts.iter().enumerate() {
@@ -244,19 +244,28 @@ fn candidate_lists(starts: &[Start]) -> (Vec<usize>, Vec<(usize, usize)>) {
             }
         }
     }
-    let mut lists = Vec::new();
-    let mut seen: FnvMap<&[u64], (usize, usize)> = FnvMap::default();
-    let spans = sets
-        .chunks_exact(words)
-        .map(|set| {
-            *seen.entry(set).or_insert_with(|| {
-                let first = lists.len();
-                lists.extend(set_bits(set));
-                (first, lists.len() - first)
-            })
-        })
-        .collect();
-    (lists, spans)
+    let mut picks = Vec::new();
+    let mut spans = vec![(0_usize, 0_usize)];
+    let mut seen: FnvMap<&[u64], u16> = FnvMap::default();
+    let mut byte_class = Box::new([0_u16; 768]);
+    for (slot, set) in sets.chunks_exact(words).enumerate() {
+        if set.iter().all(|&word| word == 0) {
+            continue;
+        }
+        let id = *seen.entry(set).or_insert_with(|| {
+            let first = picks.len();
+            picks.extend(set_bits(set));
+            let next_id = u16::try_from(spans.len()).unwrap_or(0);
+            spans.push((first, picks.len() - first));
+            next_id
+        });
+        byte_class[slot] = id;
+    }
+    CandidateLists {
+        picks,
+        spans,
+        byte_class,
+    }
 }
 
 /// The positions of the set bits of `words`, bit `i` of word `w` being
@@ -282,17 +291,13 @@ fn build_skip_tables(byte_class: &[u16; 768], blank_runs: BlankRuns) -> ([bool; 
     let allow_blank_skip = matches!(blank_runs, BlankRuns::Skip)
         && byte_class[Place::Away.index() * 256 + usize::from(b' ')] == 0
         && byte_class[Place::Away.index() * 256 + usize::from(b'\t')] == 0;
-    for byte in 0..256 {
+    for byte in 0..128 {
         let in_word_empty = byte_class[Place::InWord.index() * 256 + byte] == 0;
         let away_empty = byte_class[Place::Away.index() * 256 + byte] == 0;
         if WORD_BYTE[byte] && in_word_empty {
             in_word_skip[byte] = true;
         }
-        if byte < 128
-            && away_empty
-            && in_word_empty
-            && (allow_blank_skip || !matches!(byte, 32 | 9))
-        {
+        if away_empty && in_word_empty && (allow_blank_skip || !matches!(byte, 32 | 9)) {
             any_place_skip[byte] = true;
         }
     }

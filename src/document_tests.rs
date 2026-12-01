@@ -392,6 +392,26 @@ fn stability_modes_control_provisional_deferral() {
         ts.line(0).expect("line 0").freshness(),
         Freshness::Provisional { stable: 0 }
     );
+
+    let mut py = Document::new(Language::Python, theme());
+    py.push_str("return value + 1");
+    py.lex(Until::End);
+    let py_stable =
+        provisional_stable(py.line(0).expect("line 0").freshness()).expect("provisional");
+    assert!(
+        py_stable >= "return".len(),
+        "Balanced should commit `return` before `value + 1`, got {py_stable}"
+    );
+
+    let mut json = Document::new(Language::Json, theme());
+    json.push_str("{\"a\":\"<div\",\"b\":\"ok");
+    json.lex(Until::End);
+    let json_stable =
+        provisional_stable(json.line(0).expect("line 0").freshness()).expect("provisional");
+    assert!(
+        json_stable > "{\"a\":\"<div".len(),
+        "JSON strings containing `<div` must not clamp stability as HTML, got {json_stable}"
+    );
 }
 
 #[test]

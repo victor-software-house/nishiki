@@ -214,12 +214,11 @@ impl<S: Syntax> Document<S> {
             }
             return;
         }
-        let (base_state, base_offset, base_tokens) = match cp {
-            Some(cp) => (cp.state, cp.offset, cp.token_count),
-            None => {
-                self.body.tail.checkpoint = None;
-                (from, 0, 0)
-            }
+        let (base_state, base_offset, base_tokens) = if let Some(cp) = cp {
+            (cp.state, cp.offset, cp.token_count)
+        } else {
+            self.body.tail.checkpoint = None;
+            (from, 0, 0)
         };
         self.body.tail.tokens.truncate(base_tokens);
         let mut state = base_state;
