@@ -55,7 +55,8 @@ OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 resear
 description = "Every offline check this repository runs"
 depends = [
   "verify:static",
-  "verify:test",
+  "verify:lint",
+  "test",
   "verify:docs",
   "verify:size",
   "check:features",
@@ -79,17 +80,30 @@ depends = [
   "check:repo",
 ]
 
-[tasks."verify:test"]
-description = "Lint, workspace tests, doctests, Miri, wasm, versions, and script tests"
+[tasks."verify:lint"]
+description = "Clippy, doctests, Miri, wasm, versions, and script tests"
 depends = [
   "lint",
-  "test",
   "test:doc",
   "test:miri",
   "check:wasm",
   "check:versions",
   "test:scripts",
 ]
+
+[tasks."verify:test:unit"]
+description = "Workspace unit and crate tests outside nishiki-tests"
+run = "cargo test --locked --workspace --exclude nishiki-tests --all-features --no-fail-fast"
+
+[tasks."verify:test:limits"]
+description = "Integration tests excluding oracle and stream suites"
+run = """cargo test --locked -p nishiki-tests --all-features --no-fail-fast \
+  -- --skip oracle:: --skip stream::"""
+
+[tasks."verify:test:stream"]
+description = "Integration oracle and streaming tests"
+run = """cargo test --locked -p nishiki-tests --test it --all-features --no-fail-fast \
+  -- oracle:: stream::"""
 
 [tasks."verify:docs"]
 description = "Rustdoc builds, unstable checks, and codegen checks"

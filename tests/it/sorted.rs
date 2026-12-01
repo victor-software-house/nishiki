@@ -110,16 +110,19 @@ fn the_readme_language_table_is_sorted() {
 
 #[test]
 fn the_feature_checks_are_sorted() {
-    let text = read("mise-tasks/check/features.sh");
+    let text = read("mise-tasks/check/features.sh").replace("\\\n", " ");
     let languages: Vec<&str> = text
         .lines()
-        .filter(|line| line.starts_with("cargo clippy") && line.contains("--features lang-"))
+        .filter(|line| {
+            line.starts_with("run_shard cargo check") && line.contains("--features lang-")
+        })
+        .filter_map(|line| line.rsplit_once("--features ").map(|(_, set)| set.trim()))
         .collect();
     assert_sorted("check/features.sh's languages", &languages);
     let tiers: Vec<&str> = text
         .lines()
-        .filter(|line| line.starts_with("cargo clippy"))
-        .filter_map(|line| line.rsplit_once("--features ").map(|(_, set)| set))
+        .filter(|line| line.starts_with("run_shard cargo clippy"))
+        .filter_map(|line| line.rsplit_once("--features ").map(|(_, set)| set.trim()))
         .filter(|set| ["config", "docs", "systems", "textmate", "web"].contains(set))
         .collect();
     assert_sorted("check/features.sh's tiers", &tiers);
