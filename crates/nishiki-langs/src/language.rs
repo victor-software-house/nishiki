@@ -443,6 +443,7 @@ languages! {
         names: ["rust", "rs"],
         scope: "source.rust",
         module: rust,
+        halts: true,
         inlined: true,
     }
     /// Markdown, with the scopes of Shiki's `markdown` grammar. A fence of
@@ -731,7 +732,13 @@ languages! {
     ///   - a variable is a type, a name and a `:`, `;` or `=`.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
     ///   (`oracle/classes.ts`).
-    Java { feature: "lang-java", names: ["java"], scope: "source.java", module: java }
+    Java {
+        feature: "lang-java",
+        names: ["java"],
+        scope: "source.java",
+        module: java,
+        halts: true,
+    }
     /// C, with the scopes of Shiki's `c` grammar.
     ///
     /// # Behaviour kept from Shiki
@@ -1041,7 +1048,13 @@ languages! {
     /// - Bounds such as `<:`, `>:` and `<%` are operators.
     ///   The grammar's keyword rule comes before its bounds rule and takes every run of two or more
     ///   operator characters.
-    Scala { feature: "lang-scala", names: ["scala"], scope: "source.scala", module: scala }
+    Scala {
+        feature: "lang-scala",
+        names: ["scala"],
+        scope: "source.scala",
+        module: scala,
+        halts: true,
+    }
     /// HTML, with the scopes of Shiki's `html` grammar.
     ///
     /// # Behaviour kept from Shiki
@@ -1266,6 +1279,7 @@ languages! {
         scope: "source.julia",
         module: julia,
         reads_line_feed: true,
+        halts: true,
     }
     /// SCSS, with the scopes of Shiki's `scss` grammar.
     ///
@@ -1323,6 +1337,7 @@ languages! {
         names: ["haskell", "hs"],
         scope: "source.haskell",
         module: haskell,
+        halts: true,
     }
     /// Less, with the scopes of Shiki's `less` grammar.
     ///
@@ -1853,12 +1868,6 @@ languages! {
     /// - `\begin{markdown}` is an ordinary environment.
     ///   Its rule includes a grammar Shiki does not load, so the rule drops.
     /// - A Markdown `tex` fence is LaTeX, not TeX: the grammar embeds LaTeX for both names.
-    ///
-    /// # Differences from Shiki
-    ///
-    /// - Haskell, Java, Julia, Rust and Scala code in a braced argument,
-    ///   such as `\cacheMeCode[java]{…}`, ends at its first `}`.
-    ///   That contains even for a `}` inside a string, as those lexers have no halts of their own.
     Latex {
         feature: "lang-latex",
         names: ["latex"],

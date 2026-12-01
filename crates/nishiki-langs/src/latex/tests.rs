@@ -89,6 +89,67 @@ fn gnuplot_code_is_plain() {
     );
 }
 
+#[cfg(feature = "lang-java")]
+#[test]
+fn a_java_braced_argument_runs_past_a_brace_in_a_string() {
+    let rows = lex(r#"\cacheMeCode[java]{String s = "}"; int x = 1;} after"#);
+    assert_eq!(leaf_in(&rows[0], "}"), "string.quoted.double.java");
+    assert_eq!(leaf_in(&rows[0], "int"), "storage.type.primitive.java");
+    assert_eq!(leaf_in(&rows[0], "1"), "constant.numeric.decimal.java");
+    assert_eq!(leaf_in(&rows[0], " after"), "text.tex.latex");
+}
+
+#[cfg(feature = "lang-rust")]
+#[test]
+fn a_rust_braced_argument_runs_past_braces_in_strings_and_comments() {
+    let rows = lex(r#"\cacheMeCode[rust]{let s = "}"; let x = 1;} after"#);
+    assert_eq!(leaf_in(&rows[0], "}"), "string.quoted.double.rust");
+    assert_eq!(leaf_in(&rows[0], "1"), "constant.numeric.decimal.rust");
+    assert_eq!(leaf_in(&rows[0], " after"), "text.tex.latex");
+
+    let raw = lex(r##"\cacheMeCode[rust]{r#"}"#} after"##);
+    assert_eq!(leaf_in(&raw[0], "}"), "string.quoted.double.rust");
+    assert_eq!(leaf_in(&raw[0], " after"), "text.tex.latex");
+
+    let block = lex(r"\cacheMeCode[rust]{/* } */ let x = 1;} after");
+    assert_eq!(leaf_in(&block[0], "1"), "constant.numeric.decimal.rust");
+    assert_eq!(leaf_in(&block[0], " after"), "text.tex.latex");
+}
+
+#[cfg(feature = "lang-haskell")]
+#[test]
+fn a_haskell_braced_argument_runs_past_a_brace_in_a_string() {
+    let rows = lex(r#"\cacheMeCode[haskell]{s = "}" + 1} after"#);
+    assert_eq!(leaf_in(&rows[0], "}"), "string.quoted.double.haskell");
+    assert_eq!(
+        leaf_in(&rows[0], "1"),
+        "constant.numeric.integral.decimal.haskell"
+    );
+    assert_eq!(leaf_in(&rows[0], " after"), "text.tex.latex");
+}
+
+#[cfg(feature = "lang-julia")]
+#[test]
+fn a_julia_braced_argument_runs_past_a_brace_in_a_string() {
+    let rows = lex(r#"\cacheMeCode[julia]{s = "}"; x = 1} after"#);
+    assert_eq!(leaf_in(&rows[0], "}"), "string.quoted.double.julia");
+    assert_eq!(leaf_in(&rows[0], "1"), "constant.numeric.julia");
+    assert_eq!(leaf_in(&rows[0], " after"), "text.tex.latex");
+}
+
+#[cfg(feature = "lang-scala")]
+#[test]
+fn a_scala_code_environment_halts_at_its_end() {
+    let rows = lex(indoc! {r#"
+        \begin{scalacode}
+        val s = "\end{scalacode}"
+        \end{scalacode}
+        after
+    "#});
+    assert_eq!(leaf_in(&rows[1], "val"), "keyword.declaration.stable.scala");
+    assert_eq!(leaf_in(&rows[3], "after"), "text.tex.latex");
+}
+
 #[cfg(feature = "json")]
 mod probe {
     use crate::latex::engine::Latex;

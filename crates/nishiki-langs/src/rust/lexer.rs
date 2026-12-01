@@ -9,6 +9,7 @@ use super::scope::S;
 use super::state::Rule;
 use crate::arena::{Arena, Frame};
 use crate::classes::{self, is_ascii_space, is_ascii_word};
+use crate::language::Halt;
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::{Token, space, utf8};
 
@@ -96,6 +97,85 @@ impl<'a> Lexer<'a> {
             debug_assert!(p > from, "the Rust lexer made no progress at byte {from}");
         }
         self.gap(len);
+    }
+
+    /// Runs like [`Self::run`], stopping at the first byte of [`Rule::Top`]
+    /// where `end` matches before Rust's own rules or `after` matches where
+    /// Rust emitted no token and kept its state.
+    pub(crate) fn run_until(
+        &mut self,
+        line: &[u8],
+        start: usize,
+        end: &dyn Halt,
+        after: Option<&dyn Halt>,
+    ) -> Option<usize> {
+        let len = self.s.len();
+        let mut p = 0;
+        while p < len {
+            self.spend(1);
+            if self.steps.exhausted() {
+                self.report.record(Limit::Work);
+                break;
+            }
+            let top = self.top();
+            if top == Rule::Top && end.holds(line, start + p) {
+                self.gap(p);
+                return Some(p);
+            }
+            let from = p;
+            let tokens_before = self.out.len();
+            let state_before = self.state;
+            p = match top {
+                Rule::String => self.in_string(p),
+                Rule::Raw => self.in_raw_string(p),
+                Rule::Char => self.in_char(p),
+                Rule::Block | Rule::Doc => self.in_block_comment(p),
+                Rule::Top
+                | Rule::FunctionDefinition
+                | Rule::Call
+                | Rule::Generic
+                | Rule::AngleSquare
+                | Rule::Attribute
+                | Rule::Use
+                | Rule::Import => self.in_code(p),
+            };
+            debug_assert!(p > from, "the Rust lexer made no progress at byte {from}");
+            if top == Rule::Top
+                && self.out.len() == tokens_before
+                && self.state == state_before
+                && let Some(at) = Self::plain_halt(line, start, from, p, end, after)
+            {
+                self.gap(at);
+                return Some(at);
+            }
+        }
+        self.gap(len);
+        None
+    }
+
+    /// Earliest halt inside a plain text or whitespace advance `from..p` at
+    /// [`Rule::Top`]. `end` was already checked at `from`; `after` applies
+    /// from `from` onwards.
+    fn plain_halt(
+        line: &[u8],
+        start: usize,
+        from: usize,
+        to: usize,
+        end: &dyn Halt,
+        after: Option<&dyn Halt>,
+    ) -> Option<usize> {
+        let end_at = (from + 1 < to)
+            .then(|| end.first(line, start + from + 1, start + to))
+            .flatten()
+            .filter(|&at| at < start + to);
+        let after_at = after
+            .and_then(|after| after.first(line, start + from, start + to))
+            .filter(|&at| at < start + to);
+        let chosen = match (end_at, after_at) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        chosen.map(|at| at - start)
     }
 
     // Bytes and boundaries.

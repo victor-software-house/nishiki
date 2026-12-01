@@ -154,6 +154,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-graphql,lang-ruby
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-haskell,lang-latex
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-html,lang-json
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-html,lang-jsx,lang-tsx,lang-typescript
@@ -176,6 +178,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-ini,lang-xml
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-java,lang-latex
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-javascript,lang-jsx,lang-markdown,lang-tsx,lang-typescript
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-javascript,lang-jsx,lang-tsx,lang-typescript
@@ -193,6 +197,12 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-json,lang-yaml
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-jsx,lang-svelte,lang-tsx
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-julia,lang-latex
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-latex,lang-rust
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-latex,lang-scala
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-less,lang-postcss
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
@@ -233,6 +243,7 @@ run_shard cargo check --locked -p nishiki --tests --no-default-features \
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-css,lang-javascript,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-css,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-go,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-haml,lang-objective-c,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
@@ -246,5 +257,3 @@ run_shard cargo check --locked -p nishiki --tests --no-default-features \
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-make,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-r,textmate
-run_shard cargo check --locked -p nishiki --tests --no-default-features \
-  --features lang-rust,textmate

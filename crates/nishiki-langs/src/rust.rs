@@ -25,7 +25,7 @@ use state::Rule;
 
 use crate::Token;
 use crate::arena::{Arena, ROOT};
-use crate::language::{Context, Line};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::{Finished, Limits, LineReport};
 
 /// The state at the start of a Rust document whose scopes sit on the stack
@@ -78,4 +78,34 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
             cx.report,
         )
     })
+}
+
+/// Lexes `line` like [`lex`], for Rust that another language embeds, up to
+/// where `end` or `after` halts it at [`Rule::Top`].
+pub(crate) fn lex_until(
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    state: u32,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
+) -> (Finished, Option<Stopped>) {
+    let mut halted = None;
+    let next = cx.lex_from_start(line, |cx, rest| {
+        if rest.is_empty() {
+            return Finished::unspent(state);
+        }
+        let mut lexer = lexer::Lexer::new(
+            cx.arena,
+            cx.limits,
+            rest.as_bytes(),
+            cx.out,
+            state,
+            cx.report,
+        );
+        halted = lexer
+            .run_until(line.text.as_bytes(), line.start, end, after)
+            .map(|p| line.start + p);
+        lexer.finish_line()
+    });
+    (next, halted.map(Stopped::halt))
 }

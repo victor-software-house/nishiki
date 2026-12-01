@@ -103,6 +103,7 @@ pub(crate) use embed::lex_embedding;
     feature = "lang-elixir",
     feature = "lang-graphql",
     feature = "lang-haml",
+    feature = "lang-julia",
     feature = "lang-latex",
     feature = "lang-perl",
     feature = "lang-php"

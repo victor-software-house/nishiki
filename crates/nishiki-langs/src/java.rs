@@ -48,8 +48,9 @@ pub(crate) fn lex_until(
     line: Line<'_>,
     state: u32,
     end: &dyn Halt,
+    after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<Java>(cx, line, state, |scratch| &mut scratch.java, end, None)
+    rules::lex_until::<Java>(cx, line, state, |scratch| &mut scratch.java, end, after)
 }
 
 #[cfg(test)]

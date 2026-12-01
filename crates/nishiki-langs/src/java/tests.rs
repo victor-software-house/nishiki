@@ -212,9 +212,13 @@ fn until(lines: &[&str]) -> Vec<(Option<usize>, usize)> {
         let mut report = LineReport::default();
         let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
         let line = Line::new(text, 0);
-        let (next, halted) = super::lex_until(&mut cx, line, state, &|s: &[u8], p: usize| {
-            s.get(p..).is_some_and(|rest| rest.starts_with(b"%>"))
-        });
+        let (next, halted) = super::lex_until(
+            &mut cx,
+            line,
+            state,
+            &|s: &[u8], p: usize| s.get(p..).is_some_and(|rest| rest.starts_with(b"%>")),
+            None,
+        );
         state = next.state();
         rows.push((
             halted.map(|stopped| stopped.at),

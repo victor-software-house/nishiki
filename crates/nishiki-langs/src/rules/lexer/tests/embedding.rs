@@ -64,9 +64,9 @@ use crate::scope::TABLES;
 use crate::scratch;
 
 /// The halt of the rules of [`Named`] that embed.
-/// For [`Rule::Inner`] and [`Rule::Held`] it applies where the embedded
-/// text starts, so the language halts before it lexes anything.
-/// For [`Rule::Mixed`] it contains nowhere.
+/// For [`Rule::Held`] it applies where the embedded text starts, so the
+/// language halts before it lexes anything.
+/// For [`Rule::Mixed`] and [`Rule::Inner`] it contains nowhere.
 pub(super) struct AtOnce {
     at: usize,
 }
@@ -99,10 +99,8 @@ impl Embeds for Named {
         arena: &Arena,
     ) -> (AtOnce, Option<FnHalt>) {
         match rule {
-            Rule::Mixed => (AtOnce { at: usize::MAX }, None),
-            Rule::Root | Rule::Quote | Rule::Inner | Rule::Held => {
-                Self::embed_halts(embedding, arena)
-            }
+            Rule::Mixed | Rule::Inner => (AtOnce { at: usize::MAX }, None),
+            Rule::Root | Rule::Quote | Rule::Held => Self::embed_halts(embedding, arena),
         }
     }
 
