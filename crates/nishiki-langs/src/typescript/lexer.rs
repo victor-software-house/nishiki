@@ -1,5 +1,4 @@
-//! The per-line lexer: cursor, token emission, the context stack and the
-//! character classes the grammar's regular expressions spell out.
+//! Per-line lexer: cursor, token emission, context stack, and regex classes.
 
 use std::cell::Cell;
 use std::cmp::Ordering;
