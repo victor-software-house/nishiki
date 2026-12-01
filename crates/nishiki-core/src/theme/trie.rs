@@ -79,12 +79,16 @@ struct RuleColors {
 /// CSS colour, variable, and math functions permitted inside non-hex theme
 /// values (outermost and nested), NUL-separated to avoid pointer tables in
 /// `.data.rel.ro`.
-const ALLOWED_CSS_FUNCTIONS: &[u8] =
-    b"var\0rgb\0rgba\0hsl\0hsla\0hwb\0lab\0lch\0oklab\0oklch\0color\0color-mix\0light-dark\0calc\0min\0max\0clamp";
+const ALLOWED_CSS_FUNCTIONS: [&[u8]; 2] = [
+    b"var\0rgb\0rgba\0hsl\0hsla\0hwb\0lab\0lch\0oklab\0oklch",
+    b"color\0color-mix\0light-dark\0calc\0min\0max\0clamp",
+];
 
+#[inline(never)]
 fn is_allowed_css_fn(name: &[u8]) -> bool {
     ALLOWED_CSS_FUNCTIONS
-        .split(|&byte| byte == 0)
+        .iter()
+        .flat_map(|group| group.split(|&byte| byte == 0))
         .any(|allowed| name.eq_ignore_ascii_case(allowed))
 }
 
@@ -127,26 +131,19 @@ fn is_css_color(text: &str) -> bool {
     if bytes.eq_ignore_ascii_case(b"transparent") || bytes.eq_ignore_ascii_case(b"currentcolor") {
         return true;
     }
-    let Some(open) = bytes.iter().position(|&b| b == b'(') else {
-        return false;
-    };
-    let Some(name) = bytes.get(..open) else {
-        return false;
-    };
-    if !is_allowed_css_fn(name) {
-        return false;
-    }
     let mut depth = 0_u32;
+    let mut seen_open = false;
     let mut prev = 0_u8;
-    let Some(rest) = bytes.get(open..) else {
-        return false;
-    };
-    for (index, &byte) in rest.iter().enumerate() {
+    for (index, &byte) in bytes.iter().enumerate() {
         match byte {
             b'(' => {
-                if index > 0
-                    && let Some(prefix) = bytes.get(..open + index)
-                    && let Some(ident) = trailing_css_fn(prefix)
+                let prefix = bytes.get(..index).unwrap_or_default();
+                if !seen_open {
+                    if !is_allowed_css_fn(prefix) {
+                        return false;
+                    }
+                    seen_open = true;
+                } else if let Some(ident) = trailing_css_fn(prefix)
                     && !is_allowed_css_fn(ident)
                 {
                     return false;
@@ -158,7 +155,7 @@ fn is_css_color(text: &str) -> bool {
                     return false;
                 };
                 depth = next;
-                if depth == 0 && index + 1 != rest.len() {
+                if depth == 0 && index + 1 != bytes.len() {
                     return false;
                 }
             }
@@ -171,7 +168,7 @@ fn is_css_color(text: &str) -> bool {
         }
         prev = byte;
     }
-    depth == 0
+    seen_open && depth == 0
 }
 
 /// Parses one theme colour string as either an sRGB hex [`Color`] or an
