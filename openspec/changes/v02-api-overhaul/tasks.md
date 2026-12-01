@@ -28,4 +28,4 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
   → verify: `docs.rs` builds `0.2.0-rc.1` cleanly and a clean consumer crate compiles against `nishiki = "=0.2.0-rc.1"`.
 
 [gaps]: ../shiki-exact-gaps/tasks.md
-[workspace]: ../workspace-restructure/tasks.md
+[workspace]: ../archive/2026-12-01-workspace-restructure/tasks.md

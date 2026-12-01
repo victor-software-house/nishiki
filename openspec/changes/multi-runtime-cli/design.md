@@ -28,4 +28,4 @@ All heavy lifting lives in `nishiki-core`, `nishiki-langs`, `nishiki-textmate`, 
 - Only after explicit operator approval does `.ctl/ver.yaml` drop `prerelease: rc` to publish
   stable `0.2.0`.
 
-[workspace]: ../workspace-restructure/proposal.md
+[workspace]: ../archive/2026-12-01-workspace-restructure/proposal.md

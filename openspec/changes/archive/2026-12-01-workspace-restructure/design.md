@@ -82,4 +82,4 @@ Each split leaves output unchanged and verifies Callgrind parity at one codegen 
   Hot methods keep `#[inline]`, and Callgrind verifies both 1-CGU and 16-CGU counts against the pre-split base.
 - `check:size` budgets are re-baselined only if a measured difference is explained and justified.
 
-[standards]: ../../../CODING_STANDARDS.md
+[standards]: ../../../../CODING_STANDARDS.md

@@ -48,4 +48,4 @@ multiple embedded code fences) in realistic 3–4 char BPE-like deltas:
 - **Custom asset dropzone:** dropping any `.json` TextMate grammar or VS Code theme loads it live
   through `Grammar::from_json` or `Theme::from_json` in the browser with no server upload.
 
-[workspace]: ../workspace-restructure/proposal.md
+[workspace]: ../archive/2026-12-01-workspace-restructure/proposal.md
