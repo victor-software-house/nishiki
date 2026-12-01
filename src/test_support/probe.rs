@@ -9,6 +9,8 @@ use crate::arena::{Arena, ROOT};
 use crate::language::Parts;
 use crate::limits::{Limits, LineReport};
 use crate::rules::{Grammar, Lexer, Scratch, Text};
+#[cfg(feature = "json")]
+use crate::scope::TABLES;
 
 /// Whether `\G` contains where a matcher is tried.
 #[derive(Clone, Copy, Debug)]
@@ -105,7 +107,7 @@ pub(crate) fn answer_cases<P: Copy + Debug>(
     let input = env::var("PROBE_IN").expect("PROBE_IN");
     let output = env::var("PROBE_OUT").expect("PROBE_OUT");
     let cases = fs::read_to_string(input).expect("cases");
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut out = String::new();
     for line in cases.lines() {
         let fields: Value = serde_json::from_str(line).expect("a case");

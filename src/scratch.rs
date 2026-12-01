@@ -17,6 +17,8 @@
 ))]
 use std::any::Any;
 
+use nishiki_core::__internal::context::{CoreScratch, HasCoreScratch};
+
 #[cfg(feature = "lang-asm")]
 use crate::asm;
 #[cfg(feature = "lang-astro")]
@@ -141,9 +143,7 @@ use crate::zig;
 
 /// Buffers and caches of every lexer that keeps any.
 #[derive(Debug, Default)]
-pub(crate) struct Scratch {
-    /// The number of the current line (see [`Scratch::line`]).
-    line: u64,
+pub struct Scratch {
     /// The Assembly lexer's, for Assembly documents.
     /// It is boxed and allocated by the first Assembly line.
     #[cfg(feature = "lang-asm")]
@@ -185,6 +185,8 @@ pub(crate) struct Scratch {
     /// It is boxed and allocated by the first Common Lisp line.
     #[cfg(feature = "lang-common-lisp")]
     pub(crate) common_lisp: Option<Box<common_lisp::Scratch>>,
+    /// Core scratch counters shared with `nishiki-core`.
+    pub(crate) core: CoreScratch,
     /// The C++ lexer's, for C++ documents and Markdown C++ fences.
     #[cfg(feature = "lang-cpp")]
     pub(crate) cpp: cpp::Scratch,
@@ -324,12 +326,6 @@ pub(crate) struct Scratch {
     /// The Ruby lexer's, for Ruby documents.
     #[cfg(feature = "lang-ruby")]
     pub(crate) ruby: ruby::Scratch,
-    /// The places where an embedding rule's own patterns start on the line,
-    /// for a rule that lists them after the language it embeds
-    /// ([`crate::rules::Embeds::embeds_after_own`]).
-    /// The rule engine fills it once a line, and keeps its room for the next.
-    #[cfg(feature = "_embedding")]
-    pub(crate) rule_starts: Vec<usize>,
     /// The Sass lexer's, for Sass documents, Vue's Sass styles and HAML's Sass
     /// filters.
     /// It is boxed and allocated by the first Sass line, as Dart's is.
@@ -404,10 +400,20 @@ pub(crate) struct Scratch {
     pub(crate) zig: Option<Box<zig::Scratch>>,
 }
 
+impl HasCoreScratch for Scratch {
+    #[inline]
+    fn core(&self) -> &CoreScratch {
+        &self.core
+    }
+
+    #[inline]
+    fn core_mut(&mut self) -> &mut CoreScratch {
+        &mut self.core
+    }
+}
+
 impl Scratch {
-    /// The number of the current line. [`Scratch::start_line`] advances it.
-    /// An embedding language may lex many texts of one line. A lexer that
-    /// keeps an answer for every text of one line keys it by this number.
+    /// The number of the current line.
     #[cfg(any(
         feature = "lang-javascript",
         feature = "lang-jsx",
@@ -415,12 +421,6 @@ impl Scratch {
         feature = "lang-typescript"
     ))]
     pub(crate) fn line(&self) -> u64 {
-        self.line
-    }
-
-    /// Starts the next line, so the lexers forget what they kept for every
-    /// text of the previous line.
-    pub(crate) fn start_line(&mut self) {
-        self.line = self.line.wrapping_add(1);
+        self.core.line()
     }
 }

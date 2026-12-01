@@ -16,5 +16,6 @@ fn a_highlighter_is_send_sync_and_unwind_safe() {
     use std::panic::{RefUnwindSafe, UnwindSafe};
 
     fn auto_traits<T: Send + Sync + UnwindSafe + RefUnwindSafe>() {}
-    auto_traits::<nishiki::Highlighter>();
+    auto_traits::<nishiki::Highlighter<nishiki::Language>>();
+    auto_traits::<nishiki::Document<nishiki::Language>>();
 }

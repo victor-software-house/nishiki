@@ -2,50 +2,27 @@
 //!
 //! A word table or a scope part compares a few bytes at a time.
 //! `Ord` and `==` on byte slices call libc's `memcmp`, which costs more there.
-//! Its count of instructions also follows where the bytes lie.
-//! A change to another language's tables then moved Pascal's and Common
-//! Lisp's rows by up to 1%, at equal call counts.
 
-#[cfg(any(
-    test,
-    feature = "lang-asm",
-    feature = "lang-astro",
-    feature = "lang-cmake",
-    feature = "lang-coffee",
-    feature = "lang-common-lisp",
-    feature = "lang-hlsl",
-    feature = "lang-html",
-    feature = "lang-pascal",
-    feature = "lang-postcss",
-    feature = "lang-shaderlab",
-    feature = "lang-tex"
-))]
 use std::cmp::Ordering;
 
 /// Whether `a` and `b` hold the same bytes, as `==` on byte slices does.
-pub(crate) fn same(a: &[u8], b: &[u8]) -> bool {
+#[inline]
+#[must_use]
+pub fn same(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x == y)
 }
 
 /// Whether `a` starts with `prefix`, as `starts_with` on byte slices does.
-#[cfg(any(
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
-pub(crate) fn starts_with(a: &[u8], prefix: &[u8]) -> bool {
+#[inline]
+#[must_use]
+pub fn starts_with(a: &[u8], prefix: &[u8]) -> bool {
     a.get(..prefix.len()).is_some_and(|head| same(head, prefix))
 }
 
 /// Whether `a` ends with `suffix`, as `ends_with` on byte slices does.
-#[cfg(any(
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
-pub(crate) fn ends_with(a: &[u8], suffix: &[u8]) -> bool {
+#[inline]
+#[must_use]
+pub fn ends_with(a: &[u8], suffix: &[u8]) -> bool {
     a.len()
         .checked_sub(suffix.len())
         .and_then(|start| a.get(start..))
@@ -53,27 +30,16 @@ pub(crate) fn ends_with(a: &[u8], suffix: &[u8]) -> bool {
 }
 
 /// Whether `list` contains `word`, as `contains` on a list of byte slices does.
-#[cfg(any(feature = "lang-coffee", feature = "lang-objective-c"))]
-pub(crate) fn contains(list: &[&[u8]], word: &[u8]) -> bool {
+#[inline]
+#[must_use]
+pub fn contains(list: &[&[u8]], word: &[u8]) -> bool {
     list.iter().any(|entry| same(entry, word))
 }
 
 /// `a` against `b`, in the order `Ord` on byte slices gives.
-#[cfg(any(
-    test,
-    feature = "lang-asm",
-    feature = "lang-astro",
-    feature = "lang-cmake",
-    feature = "lang-coffee",
-    feature = "lang-common-lisp",
-    feature = "lang-hlsl",
-    feature = "lang-html",
-    feature = "lang-pascal",
-    feature = "lang-postcss",
-    feature = "lang-shaderlab",
-    feature = "lang-tex"
-))]
-pub(crate) fn order(a: &[u8], b: &[u8]) -> Ordering {
+#[inline]
+#[must_use]
+pub fn order(a: &[u8], b: &[u8]) -> Ordering {
     for (x, y) in a.iter().zip(b) {
         if x != y {
             return x.cmp(y);
@@ -106,7 +72,6 @@ mod tests {
         }
     }
 
-    #[cfg(any(feature = "lang-coffee", feature = "lang-objective-c"))]
     #[test]
     fn it_finds_words_in_a_list_as_contains_does() {
         let words: [&[u8]; 7] = [b"", b"a", b"an", b"and", b"ant", b"b", b"be"];
@@ -116,12 +81,6 @@ mod tests {
         }
     }
 
-    #[cfg(any(
-        feature = "lang-javascript",
-        feature = "lang-jsx",
-        feature = "lang-tsx",
-        feature = "lang-typescript"
-    ))]
     #[test]
     fn it_finds_heads_and_tails_as_slices_do() {
         let words: [&[u8]; 7] = [b"", b"a", b"an", b"and", b"ant", b"b", b"be"];

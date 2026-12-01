@@ -217,7 +217,7 @@ fn halt_after_block(
     let last = cx.out.len() - 1;
     let rest = cx.out[last];
     let from = cx.out[last - 1].end();
-    if rest.stack().0 != root.stack {
+    if rest.stack().raw() != root.stack {
         return None;
     }
     let halt = end.first(line.text.as_bytes(), from, rest.end())?;
@@ -225,7 +225,7 @@ fn halt_after_block(
         return None;
     }
     if halt > from {
-        cx.out[last].end = halt;
+        cx.out[last].set_end(halt);
     } else {
         cx.out.truncate(last);
     }

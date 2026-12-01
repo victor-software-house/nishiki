@@ -1,0 +1,209 @@
+//! Core types, arena, themes, limits, streaming documents, and shared lexer
+//! primitives for [nishiki](https://github.com/victor-software-house/nishiki).
+//!
+//! Most callers depend on `nishiki`, which re-exports these items alongside
+//! compiled lexers and the `TextMate` engine.
+//! Depend on `nishiki-core` directly when writing a renderer, detector, or
+//! custom syntax integration without pulling in compiled languages or regex
+//! crates.
+
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
+#[cfg(test)]
+#[global_allocator]
+static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
+
+mod arena;
+mod bytes;
+mod case_fold;
+#[cfg(feature = "_classes")]
+mod classes;
+mod context;
+mod document;
+mod emit;
+mod fnv;
+mod hand_off;
+mod highlighter;
+mod limits;
+mod resume_check;
+mod scope;
+mod space;
+mod tag;
+mod theme;
+#[cfg(all(nishiki_unstable, feature = "_classes"))]
+#[cfg_attr(docsrs, doc(cfg(nishiki_unstable)))]
+pub mod unstable;
+mod utf8;
+
+pub use arena::Scopes;
+pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Tail, Until};
+pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
+pub use highlighter::{Highlighter, Syntax};
+pub use limits::{Budget, Limit, Limits, LineReport, Work};
+#[cfg(feature = "json")]
+pub use theme::ThemeError;
+pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
+
+/// Internal building blocks shared with sibling workspace crates
+/// (`nishiki-langs`, `nishiki-textmate`, `nishiki`).
+///
+/// # Invariants
+///
+/// - Items here are either sibling-crate plumbing or internal fast paths.
+/// - Fast-path hooks may improve speed or binary size, never change observable
+///   tokens, scopes, styles, or limit reports.
+/// - Nothing under `__internal` is part of the public API or covered by semver.
+#[doc(hidden)]
+pub mod __internal {
+    pub mod arena {
+        pub use crate::arena::{Arena, Frame, IdHasher, IdMap, ROOT, Scopes};
+    }
+    pub mod bytes {
+        pub use crate::bytes::{contains, ends_with, order, same, starts_with};
+    }
+    pub mod case_fold {
+        pub use crate::case_fold::{letters, literal_at, literal_end, lower_into, reference_end};
+    }
+    #[cfg(feature = "_classes")]
+    pub mod classes {
+        pub use crate::classes::{
+            digit_width, is_alnum, is_alpha, is_ascii_space, is_ascii_word, is_connector, is_digit,
+            is_letter, is_letter_number, is_lower, is_lower_or_other_letter, is_mark,
+            is_nonenclosing_mark, is_number, is_space, is_symbol, is_symbol_or_punctuation,
+            is_title, is_title_or_upper, is_upper, is_word, space_width, word_before, word_width,
+        };
+    }
+    pub mod context {
+        pub use crate::context::{
+            Context, CoreScratch, Halt, Halts, HasCoreScratch, Line, NO_HALTS, Parts, Places,
+            RootStart, StopReason, Stopped, cut_tokens, halt_before,
+        };
+    }
+    #[cfg(feature = "_test-counts")]
+    pub mod document {
+        pub use crate::document::Counts;
+    }
+    pub mod emit {
+        pub use crate::emit::Emitter;
+    }
+    pub mod fnv {
+        pub use crate::fnv::{Fnv, FnvMap};
+    }
+    pub mod hand_off {
+        pub use crate::hand_off::{HandOffCall, HandOffScratch, HandOffTarget, SyntaxIdentity};
+    }
+    pub mod highlighter {
+        pub use crate::highlighter::{
+            DefaultSyntax, DirectSyntax, LanguageSyntax, LinkableSyntax, SealedSyntax, lex_line,
+        };
+    }
+    pub mod limits {
+        pub use crate::limits::{Finished, Steps};
+    }
+    pub mod resume_check {
+        pub use crate::resume_check::rebuilds;
+        #[cfg(feature = "_resume-check")]
+        pub use crate::resume_check::set_rebuilds;
+    }
+    pub mod scope {
+        pub use crate::scope::{
+            DYNAMIC, Keyed, PATH_SLOTS, SLOTS, Scope, Scopes, TABLE_SPAN, base, path_slot, slot,
+        };
+    }
+    pub mod space {
+        pub use crate::space::len;
+    }
+    pub mod tag {
+        pub use crate::tag::{RULE_MASK, TEXTMATE};
+    }
+    pub mod utf8 {
+        pub use crate::utf8::{char_at, char_len, char_start, is_continuation, multibyte_at};
+    }
+}
+
+/// The README's example, compiled and run as a doctest.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+
+/// A run of bytes in one line that shares one scope stack.
+///
+/// A token starts where the previous token of its line ended, or at byte 0,
+/// and ends at [`Token::end`]. The tokens of a line cover it without gaps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Token {
+    /// Exclusive byte offset where the token ends.
+    pub(crate) end: usize,
+    /// Interned scope stack handle.
+    pub(crate) stack: Stack,
+}
+
+impl Token {
+    /// Creates a token ending at `end` with `stack`.
+    #[doc(hidden)]
+    #[inline]
+    #[must_use]
+    pub const fn from_parts(end: usize, stack: Stack) -> Self {
+        Self { end, stack }
+    }
+
+    /// The byte offset in the line where the token ends, exclusive.
+    #[inline]
+    #[must_use]
+    pub const fn end(self) -> usize {
+        self.end
+    }
+
+    /// Mutable access to `end`, used when shifting tokens emitted on slices.
+    #[doc(hidden)]
+    #[inline]
+    pub fn set_end(&mut self, end: usize) {
+        self.end = end;
+    }
+
+    /// The token's scope stack, which [`Highlighter::scopes`] resolves to
+    /// scope names.
+    #[inline]
+    #[must_use]
+    pub const fn stack(self) -> Stack {
+        self.stack
+    }
+}
+
+/// An interned scope stack, which only the highlighter that produced it can
+/// resolve, with [`Highlighter::scopes`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Stack(pub(crate) u32);
+
+impl Stack {
+    /// Wraps an arena stack id.
+    #[doc(hidden)]
+    #[inline]
+    #[must_use]
+    pub const fn from_raw(id: u32) -> Self {
+        Self(id)
+    }
+
+    /// Returns the raw arena stack id.
+    #[doc(hidden)]
+    #[inline]
+    #[must_use]
+    pub const fn raw(self) -> u32 {
+        self.0
+    }
+}
+
+/// A lexer state between two lines: the contexts left open, such as a
+/// string or a comment.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct State(pub(crate) u32);
+
+// Compile-time layout pins for hot value types.
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<Token>() == 16);
+const _: () = assert!(size_of::<Stack>() == 4);
+const _: () = assert!(size_of::<State>() == 4);
+const _: () = assert!(size_of::<Color>() == 4);
+const _: () = assert!(size_of::<FontStyle>() == 1);
+const _: () = assert!(size_of::<Style>() <= 12);
+const _: () = assert!(size_of::<LineReport>() == 1);

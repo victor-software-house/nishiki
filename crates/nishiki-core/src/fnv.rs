@@ -2,26 +2,24 @@
 //! lists.
 //! Its probes are the same in every process, so instruction counts of lexing
 //! are too.
-//!
-//! std's randomly seeded hasher moved them about 0.3% between runs.
-//! Keys that come from the text being lexed keep std's seeded hasher, which
-//! resists inputs crafted to collide.
 
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
 /// A map keyed through [`Fnv`].
-pub(crate) type FnvMap<K, V> = HashMap<K, V, BuildHasherDefault<Fnv>>;
+pub type FnvMap<K, V> = HashMap<K, V, BuildHasherDefault<Fnv>>;
 
 /// FNV-1a over the bytes written.
-#[derive(Default)]
-pub(crate) struct Fnv(u64);
+#[derive(Debug, Default)]
+pub struct Fnv(u64);
 
 impl Hasher for Fnv {
+    #[inline]
     fn finish(&self) -> u64 {
         self.0
     }
 
+    #[inline]
     fn write(&mut self, bytes: &[u8]) {
         let mut hash = if self.0 == 0 {
             0xcbf2_9ce4_8422_2325

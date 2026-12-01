@@ -40,7 +40,7 @@ impl Color {
     /// treats as no colour, as VS Code does.
     ///
     /// ```
-    /// use nishiki::Color;
+    /// use nishiki_core::Color;
     ///
     /// assert_eq!(
     ///     Color::from_hex("#f97583"),
@@ -125,6 +125,7 @@ impl FontStyle {
     }
 
     /// Whether every style in `other` is in `self`.
+    #[inline]
     #[must_use]
     pub fn contains(self, other: FontStyle) -> bool {
         self.0 & other.0 == other.0
@@ -132,6 +133,7 @@ impl FontStyle {
 
     /// The styles as Shiki numbers them: italic 1, bold 2, underline 4,
     /// strikethrough 8.
+    #[inline]
     #[must_use]
     pub fn bits(self) -> u8 {
         self.0
@@ -141,6 +143,7 @@ impl FontStyle {
 impl BitOr for FontStyle {
     type Output = FontStyle;
 
+    #[inline]
     fn bitor(self, other: FontStyle) -> FontStyle {
         FontStyle(self.0 | other.0)
     }
@@ -216,7 +219,7 @@ pub struct ThemeSource {
 /// A resolved theme, ready to style scope stacks.
 ///
 /// ```
-/// use nishiki::{RuleScope, Theme, ThemeRule, ThemeSource};
+/// use nishiki_core::{RuleScope, Theme, ThemeRule, ThemeSource};
 ///
 /// let theme = Theme::new(ThemeSource {
 ///     editor_foreground: Some("#e1e4e8".into()),
@@ -339,24 +342,28 @@ impl Theme {
     }
 
     /// The theme's name.
+    #[inline]
     #[must_use]
     pub fn name(&self) -> Option<&str> {
         self.name.as_deref()
     }
 
     /// Whether the theme is light or dark.
+    #[inline]
     #[must_use]
     pub fn color_scheme(&self) -> ColorScheme {
         self.color_scheme
     }
 
     /// The style of text no rule matches.
+    #[inline]
     #[must_use]
     pub fn defaults(&self) -> Style {
         self.defaults
     }
 
     /// The id that tells this theme's styles from another's.
+    #[inline]
     pub(crate) fn id(&self) -> u64 {
         self.id
     }

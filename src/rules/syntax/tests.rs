@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 use super::RuleSyntax;
 use crate::limits::Limits;
 use crate::rules::{Act, Captures, Grammar, Lexer, ScopeName};
-use crate::scope::{Scope, Scopes, TOML, scopes};
+use crate::scope::{Scope, Scopes, TABLES, TOML, scopes};
 use crate::{Highlighter, State};
 
 /// The scopes the grammar names, borrowed from TOML's table.
@@ -123,7 +123,11 @@ fn tokens(
 #[test]
 fn a_grammar_the_test_defines_highlights_lines() {
     assert_eq!(
-        [SOURCE.name(), KEY.name(), INTEGER.name()],
+        [
+            SOURCE.name_in(&TABLES),
+            KEY.name_in(&TABLES),
+            INTEGER.name_in(&TABLES)
+        ],
         [
             "source.toml",
             "variable.other.key.toml",

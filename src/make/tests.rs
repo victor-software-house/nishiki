@@ -5,7 +5,7 @@ use crate::{Highlighter, Language, Limit, Limits, State, Work, test_support};
 
 /// Lexes `text` with `highlighter`.
 /// Each token's scopes leave out the document's `source.makefile`.
-fn lex_with(highlighter: &mut Highlighter, text: &str) -> Vec<Row> {
+fn lex_with(highlighter: &mut Highlighter<Language>, text: &str) -> Vec<Row> {
     test_support::rows::without_root(test_support::rows::lex_with(highlighter, text))
 }
 

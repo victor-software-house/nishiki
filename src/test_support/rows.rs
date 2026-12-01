@@ -8,7 +8,10 @@ pub(crate) type Row = Vec<(String, Vec<String>)>;
 /// start.
 /// It asserts that no line reaches a limit and that each line's tokens cover
 /// it.
-pub(crate) fn lex_with(highlighter: &mut crate::Highlighter, text: &str) -> Vec<Row> {
+pub(crate) fn lex_with(
+    highlighter: &mut crate::Highlighter<crate::Language>,
+    text: &str,
+) -> Vec<Row> {
     let mut state = crate::State::default();
     let mut rows = Vec::new();
     for line in text.split('\n') {

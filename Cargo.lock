@@ -39,6 +39,7 @@ dependencies = [
  "indoc",
  "memchr",
  "nishiki-alloc-count",
+ "nishiki-core",
  "prettyplease",
  "proc-macro2",
  "quote",
@@ -59,6 +60,15 @@ version = "0.0.0"
 dependencies = [
  "indoc",
  "nishiki",
+]
+
+[[package]]
+name = "nishiki-core"
+version = "0.1.1"
+dependencies = [
+ "memchr",
+ "nishiki-alloc-count",
+ "serde_json",
 ]
 
 [[package]]

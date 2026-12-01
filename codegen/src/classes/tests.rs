@@ -1,25 +1,4 @@
-use super::{gate, within};
-
-/// A gate names one feature alone, two on one line, and more one to a line.
-#[test]
-fn a_gate_lists_more_than_two_features_one_to_a_line() {
-    assert_eq!(gate(&[]), Vec::<String>::new());
-    assert_eq!(gate(&["lang-r"]), [r#"#[cfg(feature = "lang-r")]"#]);
-    assert_eq!(
-        gate(&["lang-r", "lang-swift"]),
-        [r#"#[cfg(any(feature = "lang-r", feature = "lang-swift"))]"#]
-    );
-    assert_eq!(
-        gate(&["lang-r", "lang-swift", "lang-tex"]),
-        [
-            "#[cfg(any(",
-            r#"    feature = "lang-r","#,
-            r#"    feature = "lang-swift","#,
-            r#"    feature = "lang-tex""#,
-            "))]",
-        ]
-    );
-}
+use super::within;
 
 /// The ranges are clipped to the points, sorted, and joined where they touch
 /// or overlap, but not across a gap between points.

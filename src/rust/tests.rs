@@ -3,16 +3,16 @@ use indoc::indoc;
 use super::state::Rule;
 use crate::{Highlighter, Language, State};
 
-fn highlighter() -> Highlighter {
+fn highlighter() -> Highlighter<Language> {
     Highlighter::new(Language::Rust)
 }
 
 /// The innermost open context after a line, and how many are open.
-fn top(h: &Highlighter, state: State) -> Rule {
+fn top(h: &Highlighter<Language>, state: State) -> Rule {
     Rule::from_code(h.frame(state).rule)
 }
 
-fn depth(h: &Highlighter, state: State) -> u32 {
+fn depth(h: &Highlighter<Language>, state: State) -> u32 {
     h.frame(state).depth - 1
 }
 
@@ -25,7 +25,7 @@ fn lex_with_states(text: &str) -> (Vec<Vec<(String, String)>>, Vec<State>) {
     lex_with(&mut highlighter(), text)
 }
 
-fn lex_with(h: &mut Highlighter, text: &str) -> (Vec<Vec<(String, String)>>, Vec<State>) {
+fn lex_with(h: &mut Highlighter<Language>, text: &str) -> (Vec<Vec<(String, String)>>, Vec<State>) {
     let mut state = State::default();
     let (mut lines, mut states) = (Vec::new(), Vec::new());
     for line in text.split('\n') {
@@ -311,7 +311,7 @@ fn a_saved_state_resumes_identically() {
     );
     let mut resumed = Vec::new();
     let _ = h.line(lines[1], &mut saved, &mut resumed);
-    let names = |h: &Highlighter, tokens: &[crate::Token]| -> Vec<(usize, Vec<String>)> {
+    let names = |h: &Highlighter<Language>, tokens: &[crate::Token]| -> Vec<(usize, Vec<String>)> {
         tokens
             .iter()
             .map(|token| {

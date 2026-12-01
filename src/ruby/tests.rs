@@ -5,7 +5,7 @@ use crate::{Highlighter, Language, State};
 /// One lexed line: each token's text and its innermost scope name.
 type Row = Vec<(String, String)>;
 
-fn lex_in(highlighter: &mut Highlighter, state: &mut State, line: &str) -> Row {
+fn lex_in(highlighter: &mut Highlighter<Language>, state: &mut State, line: &str) -> Row {
     let mut tokens = Vec::new();
     let report = highlighter.line(line, state, &mut tokens);
     assert!(report.is_complete(), "{line:?} reached a limit");

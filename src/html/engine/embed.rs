@@ -302,12 +302,11 @@ fn resumes_at(stopped: Option<Stopped>) -> Option<usize> {
             at,
             reason: StopReason::Halt,
         }) => Some(at),
-        #[cfg(feature = "_rule-engine")]
         Some(Stopped {
             reason: StopReason::PopHost,
             ..
-        }) => None,
-        None => None,
+        })
+        | None => None,
     }
 }
 

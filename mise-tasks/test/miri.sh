@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-#MISE description="The unsafe test-support crate's tests under Miri"
-#MISE env={CARGO_TARGET_DIR = "target/miri"}
-# nishiki forbids unsafe code.
-# nishiki-alloc-count contains the one unsafe implementation the tests need,
-# so its tests run under Miri to catch undefined behaviour
-# (CODING_STANDARDS 3.3).
-# Miri runs on the pinned nightly.
-# Miri builds with its own rustc driver, so it ignores a RUSTC_WRAPPER such as
-# CI's build cache, and it warns when one is set.
+#MISE description="Run Miri over the one unsafe crate, nishiki-alloc-count"
+# The library forbids unsafe code everywhere else, so Miri covers the
+# repository's entire unsafe surface under both Stacked Borrows and Tree
+# Borrows with strict provenance.
+#
+# Its target directory stays apart from lint's and test's, because Miri builds
+# its own sysroot.
+# Only the nightly toolchain carries the Miri component (`mise.toml`).
 set -euo pipefail
-unset RUSTC_WRAPPER
-cargo "+${RUST_NIGHTLY}" miri test --locked -p nishiki-alloc-count
+export CARGO_TARGET_DIR=target/miri
+MIRIFLAGS="-Zmiri-strict-provenance" \
+  cargo "+${RUST_NIGHTLY}" miri test --locked -p nishiki-alloc-count
+MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-tree-borrows" \
+  cargo "+${RUST_NIGHTLY}" miri test --locked -p nishiki-alloc-count

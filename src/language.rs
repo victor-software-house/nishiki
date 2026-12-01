@@ -15,13 +15,14 @@
 //! The nested function itself may stay a call.
 //! Each arm then costs at most one call, whatever the number of languages.
 
-use std::fmt;
+use nishiki_core::__internal::context::Context as CoreContext;
 
-use crate::Token;
 use crate::arena::Arena;
+use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
 #[cfg(feature = "lang-json")]
 use crate::json::Dialect as JsonDialect;
-use crate::limits::{Finished, Limits, LineReport};
+use crate::limits::{Finished, LineReport};
+use crate::scope::TABLES;
 use crate::scratch::Scratch;
 #[cfg(any(
     feature = "lang-typescript",
@@ -30,8 +31,7 @@ use crate::scratch::Scratch;
     feature = "lang-tsx"
 ))]
 use crate::typescript::Dialect as TypeScriptDialect;
-#[cfg(any(feature = "lang-html", feature = "lang-xml", feature = "_textmate"))]
-use crate::utf8;
+use crate::{Highlighter, State, Syntax, Token};
 
 /// The language list, and with it every function that has one arm per
 /// language: [`Language`], [`Language::ALL`], [`Language::id`], the names
@@ -1480,7 +1480,7 @@ languages! {
     ///   TypeScript, JSX, TSX, YAML, GraphQL, Markdown, JSON, JSONC, TOML or Vue.
     /// - A block in `lang="vue"` contains a component of its own, under a second `text.html.vue`.
     ///   It runs on the stack of the component around it, as in Shiki.
-    ///   So [`Limits::depth`] counts the contexts of every level.
+    ///   So [`crate::Limits::depth`] counts the contexts of every level.
     /// - A block in Pug, Stylus, `PostCSS` or JSON5 opens no body, and its text stays the block's.
     ///   Shiki loads none of their grammars, so vscode-textmate drops the block's rule.
     ///   The same applies for a language whose feature is off, such as Markdown without
@@ -2018,616 +2018,94 @@ impl Language {
     }
 }
 
-/// What a lexer needs besides the line: the interned stacks and states, the
-/// limits, the reusable buffers, and where its tokens and limits go.
-///
-/// A lexer that embeds another passes it limits whose work is what the line
-/// has left.
-/// It adds what the embedded language spent, which comes back from its `lex`.
-/// So the embedded language spends the line's one work budget
-/// (`CODING_STANDARDS.md` 1.6).
-#[cfg_attr(
-    not(feature = "_language"),
-    expect(
-        dead_code,
-        reason = "with no language, Highlighter::line builds a context that nothing reads"
-    )
-)]
-pub(crate) struct Context<'a> {
-    /// The lexers' reusable buffers, for the lexers that keep some there.
-    #[cfg(feature = "_context-scratch")]
-    pub(crate) scratch: &'a mut Scratch,
-    pub(crate) arena: &'a mut Arena,
-    pub(crate) limits: &'a Limits,
-    pub(crate) out: &'a mut Vec<Token>,
-    pub(crate) report: &'a mut LineReport,
-    /// Where the line's tokens start in `out`.
-    /// A caller of `Highlighter::line` may keep earlier lines' tokens before
-    /// them, so a lexer that cuts tokens back reads only the line's own.
-    ///
-    /// An embedded language gets its host's index instead of the end of `out`.
-    /// A cut then reads the host's tokens of the same line.
-    /// The last of them bounds the token that `cut_tokens` shortens.
-    /// XML passes Java the end of `out`, because Java embeds no language and no
-    /// cut runs inside it.
-    #[cfg(feature = "_context-first-token")]
-    pub(crate) first_token: usize,
-}
+/// Per-line lexing context parameterized by the compiled languages' scratch.
+pub(crate) type Context<'a> = CoreContext<'a, Scratch>;
 
-impl<'a> Context<'a> {
-    /// A context whose line's tokens start at the end of `out`.
-    ///
-    /// Rust takes no `cfg` on a call's argument, so every caller passes the
-    /// scratch.
-    /// A build without `_context-scratch`, whose lexers read no scratch, drops
-    /// it with `let _`, as `Language::pops_host` drops `self`.
-    pub(crate) fn new(
-        scratch: &'a mut Scratch,
-        arena: &'a mut Arena,
-        limits: &'a Limits,
-        out: &'a mut Vec<Token>,
-        report: &'a mut LineReport,
-    ) -> Context<'a> {
-        #[cfg(not(feature = "_context-scratch"))]
-        let _ = scratch;
-        Context {
-            #[cfg(feature = "_context-scratch")]
-            scratch,
-            arena,
-            limits,
-            #[cfg(feature = "_context-first-token")]
-            first_token: out.len(),
-            out,
-            report,
-        }
-    }
-
-    /// The context with its line's tokens starting at `first_token` in
-    /// `out`, as a host passes the start of its own line.
-    ///
-    /// A build whose lexers never cut tokens back drops it with `let _`, as
-    /// [`Context::new`] drops the scratch.
-    ///
-    /// It compiles with its callers: the rule engine's hand-over, HTML and
-    /// Markdown.
-    /// The `TextMate` engine reads the field but never calls the method.
-    /// Markdown passes its fence's line start whatever its fence's language.
-    /// A build of Markdown alone has no lexer that reads the field.
-    #[cfg(any(
-        feature = "_embedding",
-        feature = "lang-html",
-        feature = "lang-markdown"
-    ))]
-    pub(crate) fn with_first_token(self, first_token: usize) -> Context<'a> {
-        #[cfg(not(feature = "_context-first-token"))]
-        let _ = first_token;
-        Context {
-            #[cfg(feature = "_context-first-token")]
-            first_token,
-            ..self
-        }
-    }
-}
-
-/// A [`Context`] without its scratch, for a lexer that keeps its buffers in
-/// one field of the scratch and borrows that field beside these.
+#[cfg(any(
+    feature = "_rule-engine",
+    feature = "lang-shell",
+    feature = "lang-html",
+    feature = "lang-xml",
+    feature = "lang-blade"
+))]
+pub(crate) use nishiki_core::__internal::context::Halts;
+#[cfg(any(feature = "_rule-engine", feature = "lang-markdown"))]
+pub(crate) use nishiki_core::__internal::context::NO_HALTS;
 #[cfg(any(
     feature = "_rule-engine",
     feature = "lang-markdown",
     feature = "lang-shell"
 ))]
-pub(crate) struct Parts<'a> {
-    pub(crate) arena: &'a mut Arena,
-    pub(crate) limits: &'a Limits,
-    pub(crate) out: &'a mut Vec<Token>,
-    pub(crate) report: &'a mut LineReport,
-}
-
-/// Where a line that another language embeds stopped, and why
-/// ([`Language::lex_until`]).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Stopped {
-    /// The byte the line stopped at.
-    pub(crate) at: usize,
-    pub(crate) reason: StopReason,
-}
-
-/// Why a line that another language embeds stopped ([`Stopped`]).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) enum StopReason {
-    /// A halt of the language that embeds it held.
-    /// That language goes on from the byte.
-    #[default]
-    Halt,
-    /// At its root, the language matched an empty text without advancing.
-    /// vscode-textmate then pops the innermost rule, which there is the rule
-    /// that embeds the language, and ends the line.
-    /// The language has lexed the rest of the line as its own, from the byte.
-    #[cfg(feature = "_rule-engine")]
-    PopHost,
-}
-
-/// Cuts the tokens in `out` back to `at`, for a host that pops the rule that
-/// embeds a language ([`StopReason::PopHost`]).
-/// The language lexed the rest of the line from `at` as its own.
-///
-/// The line's tokens start at `first` in `out` ([`Context::first_token`]).
-/// Earlier lines' tokens before them count their ends from those lines'
-/// starts, so only the line's own tokens are searched.
+pub(crate) use nishiki_core::__internal::context::Parts;
+#[cfg(feature = "_embedding")]
+pub(crate) use nishiki_core::__internal::context::Places;
+#[cfg(feature = "_rule-tables")]
+pub(crate) use nishiki_core::__internal::context::RootStart;
+#[cfg(any(
+    feature = "_rule-engine",
+    feature = "_textmate",
+    feature = "lang-html",
+    feature = "lang-xml",
+    feature = "lang-markdown",
+    all(
+        test,
+        any(
+            feature = "lang-json",
+            feature = "lang-less",
+            feature = "lang-postcss",
+            feature = "lang-yaml"
+        )
+    )
+))]
+pub(crate) use nishiki_core::__internal::context::StopReason;
 #[cfg(any(
     feature = "_embedding",
     feature = "_textmate",
     feature = "lang-vue",
     feature = "lang-markdown"
 ))]
-pub(crate) fn cut_tokens(out: &mut Vec<Token>, first: usize, at: usize) {
-    let line = out.get(first..).unwrap_or_default();
-    let keep = first + line.partition_point(|token| token.end <= at);
-    let start = keep
-        .checked_sub(1)
-        .filter(|&last| last >= first)
-        .map_or(0, |last| out[last].end);
-    match out.get_mut(keep) {
-        Some(token) if start < at => {
-            token.end = at;
-            out.truncate(keep + 1);
-        }
-        Some(_) | None => out.truncate(keep),
-    }
-}
-
-impl Stopped {
-    /// A stop at `at` where a halt held.
-    #[cfg(feature = "_stopped-halt")]
-    pub(crate) const fn halt(at: usize) -> Stopped {
-        Stopped {
-            at,
-            reason: StopReason::Halt,
-        }
-    }
-}
-
-/// The end of the rule that embeds a language, as a test of the line's bytes
-/// at a place.
-///
-/// A `TextMate` engine tries that end at each position while no rule of the
-/// embedded grammar is open, before the embedded patterns.
-/// A match that starts before it thus still wins, and one that starts at it
-/// loses.
-/// It never contains at a space or tab, because the rule engine's scan skips
-/// runs of them.
-///
-/// Within one call of a lexer's `lex_until`, `s` is the whole line.
-/// It contains the same bytes on every call.
-/// Places count from the line's start.
-/// A halt may keep context, such as the level of a long bracket, but its
-/// answer still depends only on the bytes and the place.
-/// A function `fn(&[u8], usize) -> bool` is a halt without context.
-pub(crate) trait Halt {
-    /// The first character start in `from..=to` where the halt holds.
-    fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize>;
-
-    /// Whether the halt applies at `p`.
-    #[cfg_attr(
-        all(not(feature = "_hand-lexers"), not(test)),
-        expect(
-            dead_code,
-            reason = "only hand-written lexers and the engine tests use it"
-        )
-    )]
-    fn holds(&self, s: &[u8], p: usize) -> bool {
-        self.first(s, p, p) == Some(p)
-    }
-
-    /// The halt that applies at any depth of the embedded language, and not
-    /// only while none of its rules is open.
-    ///
-    /// It stands for an `L:` injection of the embedding grammar, such as
-    /// Svelte's template body.
-    /// vscode-textmate tries one in every rule whose scopes its selector
-    /// matches.
-    ///
-    /// So it does not hold under an embedded source, a `source` scope inside a
-    /// `meta` scope, which the selector shuts out.
-    /// Most halts have none, and a language that does not read it ignores it.
-    #[cfg(feature = "_rule-tables")]
-    fn deep(&self) -> Option<&dyn Halt> {
-        None
-    }
-
-    /// Whether [`Halt::deep`] loses a tie with the embedded patterns.
-    /// It then contains only where none of them matches, as an injection
-    /// without `L:` does, such as Blade's between tags.
-    #[cfg(feature = "_rule-tables")]
-    fn deep_loses_ties(&self) -> bool {
-        false
-    }
-
-    /// The root patterns of the document that embeds the language, which
-    /// compete at a `$base` slot of the language's rules.
-    ///
-    /// vscode-textmate resolves `$base` to the document's root grammar.
-    /// Markdown answers for its fences of Objective-C.
-    /// Every other halt has none, and the slot is then the language's own root.
-    #[cfg(feature = "_rule-tables")]
-    fn root(&self) -> Option<&dyn RootStart> {
-        None
-    }
-
-    /// Whether the embedding grammar's `L:` injection that needs `\G` opens
-    /// at `p`, where one of the language's rules has begun.
-    ///
-    /// vscode-textmate sets `\G` at the end of each begin match.
-    /// Markdown's `vue` fence opens there at any depth.
-    /// The language stops at `p` and hands the line back.
-    #[cfg(feature = "lang-vue")]
-    fn anchored(&self, s: &[u8], p: usize) -> bool {
-        let _ = (s, p);
-        false
-    }
-}
-
-/// The root patterns of a document that embeds a language with `$base`
-/// slots ([`Halt::root`]).
-#[cfg(feature = "_rule-tables")]
-pub(crate) trait RootStart {
-    /// The first place in `from..` where one of the root patterns matches.
-    ///
-    /// `s` is the whole line, without its line feed, and `nl` shows whether one
-    /// follows.
-    /// `\G` contains only at `anchor`, and `^` only at 0.
-    /// A match's start is where its expression starts.
-    /// A pattern that leads with blanks starts at its first blank, and never
-    /// before `from`.
-    fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize>;
-}
-
-/// Places in order, as a halt that applies at each of them, such as the starts
-/// of an embedding rule's own patterns (`Embeds::embeds_after_own`).
-#[cfg(feature = "_embedding")]
-pub(crate) struct Places<'a>(pub(crate) &'a [usize]);
-
-#[cfg(feature = "_embedding")]
-impl Halt for Places<'_> {
-    fn first(&self, _: &[u8], from: usize, to: usize) -> Option<usize> {
-        let at = self.0.partition_point(|&start| start < from);
-        self.0.get(at).copied().filter(|&start| start <= to)
-    }
-}
-
-/// The halts of a line that another language embeds.
-///
-/// The first is the embedding rule's end, which a lexer tries before the
-/// embedded patterns at each place.
-/// The second stands for the patterns the embedding rule lists after the
-/// embedded grammar. A lexer tries it where none of the embedded patterns
-/// match. A lexer keeps one reference to the caller's pair.
-#[cfg(any(
-    feature = "_rule-engine",
-    feature = "lang-markdown",
-    feature = "lang-shell"
-))]
-pub(crate) type Halts<'a> = (&'a dyn Halt, Option<&'a dyn Halt>);
-
-/// The halts of a scan compiled without halts.
-/// They never hold.
-#[cfg(any(feature = "_rule-engine", feature = "lang-markdown"))]
-pub(crate) const NO_HALTS: Halts<'static> = (&never, None);
-
-/// A halt that never holds.
-#[cfg(any(feature = "_rule-engine", feature = "lang-markdown"))]
-fn never(_: &[u8], _: usize) -> bool {
-    false
-}
-
-impl fmt::Debug for dyn Halt + '_ {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Halt")
-    }
-}
-
-impl<F: Fn(&[u8], usize) -> bool> Halt for F {
-    fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
-        let mut p = from;
-        while p <= to {
-            if self(s, p) {
-                return Some(p);
-            }
-            p += 1;
-            while p < to && s.get(p).is_some_and(|&b| b & 0xc0 == 0x80) {
-                p += 1;
-            }
-        }
-        None
-    }
-
-    #[inline]
-    fn holds(&self, s: &[u8], p: usize) -> bool {
-        self(s, p)
-    }
-}
-
-/// The first character start of `s` from `from` where a language that
-/// embeds another takes the line back.
-///
-/// The place lies before the embedded language's next match, which starts at
-/// `to`.
-///
-/// - `end` contains up to and at `to`, since `end` is tried before the
-///   patterns.
-/// - `after` contains only before it, since a match at a place beats `after`
-///   there.
-///
-/// With no match ahead, `to` is `lim`, the end of the text, which is tested
-/// too.
-/// Returns the place, and how many bytes the scan passed, for the caller's
-/// work budget.
-///
-/// `#[inline]` because the HTML and XML lexers, in other modules, call it
-/// (`bench/AGENTS.md` rule 13).
+pub(crate) use nishiki_core::__internal::context::cut_tokens;
 #[cfg(any(feature = "lang-html", feature = "lang-xml", feature = "_textmate"))]
-#[inline]
-pub(crate) fn halt_before(
-    s: &[u8],
-    from: usize,
-    to: usize,
-    lim: usize,
-    end: &dyn Halt,
-    after: Option<&dyn Halt>,
-) -> (Option<usize>, usize) {
-    if from > to {
-        return (None, 0);
-    }
-    let at_end = end.first(s, from, to);
-    let at_after = after
-        .and_then(|after| after.first(s, from, at_end.unwrap_or(to)))
-        .filter(|&p| p < to);
-    let halted = match (at_end, at_after) {
-        (Some(a), Some(b)) => Some(a.min(b)),
-        (one, None) | (None, one) => one,
-    };
-    let passed = match halted {
-        Some(p) => p,
-        None if to < lim => to + utf8::char_len(s[to]),
-        None => lim,
-    };
-    (halted, passed - from)
-}
+pub(crate) use nishiki_core::__internal::context::halt_before;
+pub(crate) use nishiki_core::__internal::context::{Halt, Line, Stopped};
 
-/// The line a lexer reads: all of it, and the byte where its own text starts.
-///
-/// That byte is past the containers when a Markdown fence embeds the lexer's
-/// language.
-#[derive(Clone, Copy)]
-#[cfg_attr(
-    not(feature = "_language"),
-    expect(
-        dead_code,
-        reason = "with no language, Highlighter::line builds a line that nothing reads"
-    )
-)]
-pub(crate) struct Line<'a> {
-    pub(crate) text: &'a str,
-    pub(crate) start: usize,
-    /// Whether the anchor `\G` sits at `start`, as a Markdown fence's `while`
-    /// rule leaves it in Shiki.
-    /// A rule-engine rule that embeds the language leaves it there too, where
-    /// its `while` pattern or its begin match ended.
-    /// It contains whatever contexts of the language are open.
-    #[cfg(any(
-        feature = "_rule-engine",
-        feature = "_textmate",
-        feature = "lang-shell"
-    ))]
-    pub(crate) embedded: bool,
-    /// Whether `\G` sits at `start` while only the language's root is open.
-    ///
-    /// The engine sets it at the start of a line when the rule that embeds
-    /// the language took the line feed with its begin match.
-    /// vscode-textmate reads that flag from the innermost open rule.
-    /// So when a context of the language is open, that context's begin
-    /// decides instead, as the language tracks it.
-    ///
-    /// Only the rule engine and nishiki's own engine read it.
-    /// The other lexers' grammars have no `\G` at their root that `^` does not
-    /// already match at a line's start.
-    #[cfg(any(feature = "_rule-engine", feature = "_textmate"))]
-    pub(crate) anchored_at_root: bool,
-}
+impl Syntax for Language {}
 
-impl<'a> Line<'a> {
-    /// The line `text`, whose lexer's own text starts at `start`, with `\G`
-    /// at no place.
-    pub(crate) const fn new(text: &'a str, start: usize) -> Line<'a> {
-        Line {
-            text,
-            start,
-            #[cfg(any(
-                feature = "_rule-engine",
-                feature = "_textmate",
-                feature = "lang-shell"
-            ))]
-            embedded: false,
-            #[cfg(any(feature = "_rule-engine", feature = "_textmate"))]
-            anchored_at_root: false,
-        }
-    }
+impl SealedSyntax for Language {
+    type Lexer = Language;
+    type Scratch = Scratch;
 
-    /// The line with `\G` at `start` when `anchored`, whatever contexts of
-    /// the language are open, as a Markdown fence's `while` rule leaves it.
-    /// A rule that embeds the language through the rule engine leaves it so
-    /// too.
-    ///
-    /// A build whose lexers read no `\G` there drops it with `let _`, as
-    /// [`Context::new`] drops the scratch.
-    #[cfg(any(feature = "lang-markdown", feature = "_embedding"))]
-    pub(crate) const fn with_anchor(self, anchored: bool) -> Line<'a> {
-        #[cfg(not(any(
-            feature = "_rule-engine",
-            feature = "_textmate",
-            feature = "lang-shell"
-        )))]
-        let _ = anchored;
-        Line {
-            #[cfg(any(
-                feature = "_rule-engine",
-                feature = "_textmate",
-                feature = "lang-shell"
-            ))]
-            embedded: anchored,
-            ..self
-        }
-    }
-}
-
-#[cfg(feature = "_language")]
-impl Context<'_> {
-    /// The context split into its scratch and the rest.
     #[inline]
-    #[cfg(any(
-        feature = "_rule-engine",
-        feature = "lang-markdown",
-        feature = "lang-shell"
-    ))]
-    pub(crate) fn parts(&mut self) -> (Parts<'_>, &mut Scratch) {
-        let parts = Parts {
-            arena: &mut *self.arena,
-            limits: self.limits,
-            out: &mut *self.out,
-            report: &mut *self.report,
-        };
-        (parts, &mut *self.scratch)
+    fn scope_tables(_: Language) -> &'static [&'static [&'static str]] {
+        &TABLES
     }
 
-    /// Runs `lex` on the line's text from its start, for a lexer that counts
-    /// token ends from there.
-    ///
-    /// It then moves the new tokens' ends to count from the start of the
-    /// whole line, as [`Language::lex`] promises.
-    ///
-    /// A start past the text lexes an empty rest, so no caller can make it
-    /// panic.
-    /// That rest comes from [`past_end`], out of line.
-    /// So the common path keeps the shape a slice had.
-    /// With the rest inline, Rust's lexer ran 0.29% more instructions at one
-    /// codegen unit.
-    ///
-    /// Each caller passes a closure of its own type.
-    /// Each instance then has one caller, so forcing it inline copies nothing.
-    ///
-    /// As a call it ran 1.0039 of main; forced inline, 0.9993.
-    #[expect(
-        clippy::inline_always,
-        reason = "in Markdown's arm of the dispatch it stayed a call at one codegen unit"
-    )]
-    #[inline(always)]
-    #[cfg(any(
-        feature = "lang-hcl",
-        feature = "lang-json",
-        feature = "lang-markdown",
-        feature = "lang-rust",
-        feature = "lang-toml",
-        feature = "lang-yaml"
-    ))]
-    pub(crate) fn lex_from_start(
-        &mut self,
-        line: Line<'_>,
-        lex: impl FnOnce(&mut Self, &str) -> Finished,
-    ) -> Finished {
-        let first = self.out.len();
-        let next = lex(
-            self,
-            line.text.get(line.start..).unwrap_or_else(|| past_end()),
-        );
-        if line.start > 0 {
-            for token in &mut self.out[first..] {
-                token.end += line.start;
-            }
-        }
-        next
+    fn start(lexer: Language, arena: &mut Arena, base: u32) -> u32 {
+        lexer.start(arena, base)
+    }
+
+    fn line(
+        highlighter: &mut Highlighter<Language>,
+        line: &str,
+        state: &mut State,
+        out: &mut Vec<Token>,
+    ) -> LineReport {
+        lex_line(highlighter, line, state, out, |language, cx, text, from| {
+            language.lex(cx, text, from)
+        })
     }
 }
 
-/// The rest of a line whose start lies past its text: nothing.
-/// Cold and out of line, so [`Context::lex_from_start`] keeps the shape a
-/// slice had.
-#[cfg(any(
-    feature = "lang-hcl",
-    feature = "lang-json",
-    feature = "lang-markdown",
-    feature = "lang-rust",
-    feature = "lang-toml",
-    feature = "lang-yaml"
-))]
-#[cold]
-#[inline(never)]
-fn past_end() -> &'static str {
-    ""
-}
-
-#[cfg(test)]
-mod tests {
-    use super::Halt;
-
-    /// A halt with context.
-    /// It finds the close of a long bracket with `level` `=` signs, as Lua's
-    /// `]==]` is.
-    struct Close {
-        level: usize,
+impl DirectSyntax for Language {
+    #[inline]
+    fn into_lexer(self) -> Language {
+        self
     }
 
-    impl Halt for Close {
-        fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
-            (from..=to).find(|&p| {
-                s.get(p) == Some(&b']')
-                    && s.get(p + 1..p + 1 + self.level)
-                        .is_some_and(|run| run.iter().all(|&b| b == b'='))
-                    && s.get(p + 1 + self.level) == Some(&b']')
-            })
-        }
-    }
-
-    /// A halt without context.
-    /// It contains at a `<`.
-    fn at_lt(s: &[u8], p: usize) -> bool {
-        s.get(p) == Some(&b'<')
-    }
-
-    /// Where `halt` first contains in `s`.
-    /// Both kinds of halt pass through this one `&dyn Halt` parameter.
-    fn first_of(halt: &dyn Halt, s: &[u8]) -> Option<usize> {
-        halt.first(s, 0, s.len())
-    }
-
-    #[test]
-    fn a_function_and_a_halt_with_context_pass_as_one_type() {
-        let s = b"a[b[1]] < ]=] ]]";
-        assert_eq!(first_of(&at_lt, s), Some(8));
-        assert_eq!(first_of(&Close { level: 1 }, s), Some(10));
-        assert_eq!(first_of(&Close { level: 0 }, s), Some(5));
-        assert!(Close { level: 1 }.holds(s, 10));
-        assert!(!at_lt.holds(s, 0));
-    }
-
-    /// A cut at the end of the host's last token drops the embedded tokens.
-    /// `out` contains an earlier line's token, then the host's token to byte 3,
-    /// then an embedded token to byte 8.
-    /// Read from the line's first token, the host's token bounds the cut,
-    /// and no empty token stays.
-    #[cfg(any(
-        feature = "_embedding",
-        feature = "lang-vue",
-        feature = "lang-markdown"
-    ))]
-    #[test]
-    fn a_cut_reads_the_host_tokens_of_its_line() {
-        let token = |end| crate::Token {
-            end,
-            stack: crate::Stack(0),
-        };
-        let mut out = vec![token(9), token(3), token(8)];
-        super::cut_tokens(&mut out, 1, 3);
-        let ends: Vec<usize> = out.iter().map(|token| token.end).collect();
-        assert_eq!(ends, [9, 3]);
+    #[inline]
+    fn from_lexer(lexer: Language) -> Language {
+        lexer
     }
 }
+
+impl LanguageSyntax for Language {}

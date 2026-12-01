@@ -25,7 +25,7 @@ static ALLOCATOR: CountingAllocator = CountingAllocator;
 const ALLOCATING: &[&str] = &[];
 
 /// Lexes `lines` as one document from the start.
-fn lex(highlighter: &mut Highlighter, lines: &[String], tokens: &mut Vec<Token>) {
+fn lex(highlighter: &mut Highlighter<Language>, lines: &[String], tokens: &mut Vec<Token>) {
     let mut state = State::default();
     for line in lines {
         tokens.clear();

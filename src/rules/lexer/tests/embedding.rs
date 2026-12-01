@@ -55,6 +55,12 @@ use crate::rules::{Embedding, Embeds, FnHalt, ParentTextEnd};
     feature = "lang-html",
     feature = "lang-rust"
 ))]
+use crate::scope::TABLES;
+#[cfg(any(
+    feature = "lang-javascript",
+    feature = "lang-html",
+    feature = "lang-rust"
+))]
 use crate::scratch;
 
 /// The halt of the rules of [`Named`] that embed.
@@ -147,7 +153,7 @@ impl Embeds for Named {
 fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     use std::ptr;
 
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let limits = Limits::default();
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
@@ -202,18 +208,18 @@ fn named_buffers(scratch: &mut scratch::Scratch) -> &mut Scratch<Named> {
 #[cfg(feature = "lang-javascript")]
 #[test]
 fn deferred_groups_take_the_tokens_of_their_language() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
     let mut scratch = scratch::Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("@@1 x @@2", 0);
-    lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+    let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     let ends: Vec<usize> = out.iter().map(|token| token.end()).collect();
     assert!(ends.windows(2).all(|pair| pair[0] < pair[1]), "{ends:?}");
     assert_eq!(ends.last(), Some(&9), "{ends:?}");
@@ -223,7 +229,7 @@ fn deferred_groups_take_the_tokens_of_their_language() {
             .iter()
             .find(|token| token.end() == end)
             .expect("a token ends after each digit");
-        let names: Vec<&str> = arena.scopes(digit.stack().0).collect();
+        let names: Vec<&str> = arena.scopes(digit.stack().raw()).collect();
         assert!(names.contains(&"constant.numeric.decimal.js"), "{names:?}");
     }
 }
@@ -261,7 +267,7 @@ fn javascript_yield(arena: &mut Arena, bytes: &'static [u8], state: u32) -> (u32
 #[cfg(feature = "lang-javascript")]
 #[test]
 fn a_later_line_stops_for_its_language_without_the_anchor() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let root = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
@@ -279,26 +285,26 @@ fn a_later_line_stops_for_its_language_without_the_anchor() {
 #[cfg(feature = "lang-javascript")]
 #[test]
 fn a_language_that_halts_at_once_leaves_the_anchor_where_it_was() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     assert_eq!(arena.named_scope("after.test"), Some(AFTER));
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
     let mut scratch = scratch::Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("%%!x", 0);
     ASKED.with(|asked| asked.set(0));
-    lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+    let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     assert_ne!(ASKED.with(Cell::get), 0, "the engine asked the grammar");
     let bang = out
         .iter()
         .find(|token| token.end() == 3)
         .expect("a token ends after the `!`");
-    let names: Vec<&str> = arena.scopes(bang.stack().0).collect();
+    let names: Vec<&str> = arena.scopes(bang.stack().raw()).collect();
     assert!(names.contains(&"after.test"), "{names:?}");
 }
 
@@ -311,13 +317,13 @@ fn a_language_that_halts_at_once_leaves_the_anchor_where_it_was() {
 #[cfg(feature = "lang-javascript")]
 #[test]
 fn a_hand_over_that_leaves_no_text_stops_where_its_end_holds() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
     let mut scratch = scratch::Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
@@ -357,7 +363,7 @@ fn an_end_that_reads_parent_text_holds_at_character_starts_only() {
 #[cfg(feature = "lang-rust")]
 #[test]
 fn a_rule_that_takes_the_line_feed_starts_its_language_on_the_next_line() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
@@ -366,7 +372,7 @@ fn a_rule_that_takes_the_line_feed_starts_its_language_on_the_next_line() {
     let mut out = Vec::new();
     let mut report = LineReport::default();
     for text in [">>", "fn"] {
-        scratch.start_line();
+        scratch.core.start_line();
         out.clear();
         let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
         let line = Line::new(text, 0);
@@ -374,7 +380,7 @@ fn a_rule_that_takes_the_line_feed_starts_its_language_on_the_next_line() {
     }
     let rule = Named::rule_from_code(arena.frame(state).rule);
     assert_eq!(Named::rule_code(rule), Named::rule_code(Rule::Inner));
-    let names: Vec<&str> = arena.scopes(out[0].stack().0).collect();
+    let names: Vec<&str> = arena.scopes(out[0].stack().raw()).collect();
     assert!(names.iter().any(|name| name.contains(".rust")), "{names:?}");
 }
 
@@ -385,19 +391,19 @@ fn a_rule_that_takes_the_line_feed_starts_its_language_on_the_next_line() {
 #[cfg(feature = "lang-html")]
 #[test]
 fn an_end_halt_reads_the_parent_begin_text() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
     let mut scratch = scratch::Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("<<ab ##x y", 0);
     PARENT_TEXTS.with_borrow_mut(Vec::clear);
-    lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+    let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     let texts = PARENT_TEXTS.with_borrow(Clone::clone);
     assert!(!texts.is_empty(), "the engine asked the end halt");
     assert!(texts.iter().all(|text| text == b"ab"), "{texts:?}");
@@ -416,23 +422,23 @@ fn an_end_halt_reads_the_parent_begin_text() {
 #[cfg(feature = "lang-html")]
 #[test]
 fn a_rule_that_lists_its_patterns_after_the_language_takes_them_back() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let state = arena
         .push(ROOT, Named::rule_code(Rule::Root), 0, ROOT)
         .unwrap_or(ROOT);
     let limits = Limits::default();
     let mut scratch = scratch::Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let mut out = Vec::new();
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("##a ! b", 0);
-    lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
+    let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     let bang = out
         .iter()
         .find(|token| token.end() == 5)
         .expect("a token ends after the `!`");
-    let names: Vec<&str> = arena.scopes(bang.stack().0).collect();
+    let names: Vec<&str> = arena.scopes(bang.stack().raw()).collect();
     assert!(names.contains(&"mark.!"), "{names:?}");
-    assert_eq!(scratch.rule_starts, [4]);
+    assert_eq!(scratch.core.rule_starts, [4]);
 }

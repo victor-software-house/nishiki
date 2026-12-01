@@ -13,7 +13,7 @@ use crate::arena::{Arena, ROOT};
 use crate::language::Parts;
 use crate::limits::{Limits, LineReport};
 use crate::rules::{Act, Captures, Grammar, ScopeName, Text};
-use crate::scope::{Scope, Scopes, scopes};
+use crate::scope::{Scope, Scopes, TABLES, scopes};
 
 /// Every `\s` character above ASCII starts with a byte that
 /// `starts_wide_space` takes.
@@ -154,7 +154,7 @@ impl Grammar for Brackets {
 
 #[test]
 fn a_nested_hook_keeps_the_groups_of_the_matches_around_it() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let names = ["open.test", "word.test", "close.test"].map(|name| arena.named_scope(name));
     assert_eq!(names, [Some(OPEN), Some(WORD), Some(CLOSE)]);
     let limits = Limits::default();
@@ -179,7 +179,7 @@ fn a_nested_hook_keeps_the_groups_of_the_matches_around_it() {
         .map(|token| {
             (
                 token.end(),
-                arena.scopes(token.stack().0).next().unwrap_or(""),
+                arena.scopes(token.stack().raw()).next().unwrap_or(""),
             )
         })
         .collect();
@@ -197,7 +197,7 @@ fn a_nested_hook_keeps_the_groups_of_the_matches_around_it() {
 
 #[test]
 fn a_group_past_the_end_of_the_line_has_no_text() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let limits = Limits::default();
     let mut tokens = Vec::new();
     let mut report = LineReport::default();
@@ -238,7 +238,8 @@ fn ab_lexer<'a>(parts: Parts<'a>, scratch: &'a mut Scratch<Brackets>) -> Lexer<'
 #[cfg(feature = "_rule-tables")]
 #[test]
 fn a_mixed_pass_goes_over_every_blank_but_a_plain_one_over_one_character() {
-    let (mut arena, limits, mut tokens) = (Arena::new(None), Limits::default(), Vec::new());
+    let (mut arena, limits, mut tokens) =
+        (Arena::new(None, &TABLES), Limits::default(), Vec::new());
     let (mut report, mut scratch) = (LineReport::default(), Scratch::<Brackets>::default());
     let parts = Parts {
         arena: &mut arena,
@@ -265,7 +266,8 @@ fn a_mixed_pass_goes_over_every_blank_but_a_plain_one_over_one_character() {
 #[test]
 fn an_empty_literal_matches_anywhere_in_the_line() {
     use crate::rules::Chars;
-    let (mut arena, limits, mut tokens) = (Arena::new(None), Limits::default(), Vec::new());
+    let (mut arena, limits, mut tokens) =
+        (Arena::new(None, &TABLES), Limits::default(), Vec::new());
     let (mut report, mut scratch) = (LineReport::default(), Scratch::<Brackets>::default());
     let parts = Parts {
         arena: &mut arena,
@@ -285,7 +287,8 @@ fn an_empty_literal_matches_anywhere_in_the_line() {
 #[test]
 #[should_panic(expected = "an empty needle goes through Chars::lit")]
 fn starts_refuses_an_empty_needle() {
-    let (mut arena, limits, mut tokens) = (Arena::new(None), Limits::default(), Vec::new());
+    let (mut arena, limits, mut tokens) =
+        (Arena::new(None, &TABLES), Limits::default(), Vec::new());
     let (mut report, mut scratch) = (LineReport::default(), Scratch::<Brackets>::default());
     let parts = Parts {
         arena: &mut arena,

@@ -14,3 +14,8 @@ Each group is one pull request unless the group states otherwise.
 - [ ] 2.1 The stripped binary size each language feature adds, in recorded runs.
   → verify: a record lists the size of a build with no language.
   It also lists the growth for each language alone.
+
+## 3. Comparison stability and compile-time metrics
+
+- [ ] 3.1 Pin `bench/compare/Cargo.toml` `[profile.release]` to `codegen-units = 1`, validate local wall-clock deltas with `-C llvm-args=-align-all-functions=6`, and record rejected optimization attempts in research notes.
+  → verify: repeated comparison runs show stable comparator baselines and clean `bench:check`.

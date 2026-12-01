@@ -42,12 +42,10 @@ cargo check --locked --tests --no-default-features --features json,lang-zig
 cargo check --locked --tests --no-default-features --features lang-bat,lang-diff
 cargo check --locked --tests --no-default-features --features lang-bat,lang-diff,textmate
 cargo check --locked --tests --no-default-features --features lang-bat,lang-javascript
-cargo check --locked --tests --no-default-features --features lang-bat,lang-json
 cargo check --locked --tests --no-default-features --features lang-bat,lang-ruby
 cargo check --locked --tests --no-default-features --features lang-bat,lang-rust
 cargo check --locked --tests --no-default-features --features lang-bat,lang-shell
 cargo check --locked --tests --no-default-features --features lang-bat,lang-toml
-cargo check --locked --tests --no-default-features --features lang-bat,lang-yaml
 cargo check --locked --tests --no-default-features --features lang-c,lang-diff
 cargo check --locked --tests --no-default-features --features lang-c,lang-lua
 cargo check --locked --tests --no-default-features --features lang-c,lang-markdown
@@ -65,9 +63,7 @@ cargo check --locked --tests --no-default-features --features lang-css,lang-rust
 cargo check --locked --tests --no-default-features --features lang-css,lang-xml
 cargo check --locked --tests --no-default-features --features lang-css,textmate
 cargo check --locked --tests --no-default-features --features lang-diff,lang-dockerfile
-cargo check --locked --tests --no-default-features --features lang-diff,lang-javascript
 cargo check --locked --tests --no-default-features --features lang-diff,lang-markdown
-cargo check --locked --tests --no-default-features --features lang-diff,lang-r
 cargo check --locked --tests --no-default-features --features lang-dockerfile,lang-ini
 cargo check --locked --tests --no-default-features --features lang-dockerfile,lang-markdown
 cargo check --locked --tests --no-default-features --features lang-dockerfile,lang-xml

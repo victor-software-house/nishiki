@@ -1,11 +1,11 @@
 [package]
 name = "nishiki"
-version = "0.1.1"
-edition = "2024"
-rust-version = "1.100.0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 description = "A syntax highlighting engine, written from scratch"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/victor-software-house/nishiki"
+license.workspace = true
+repository.workspace = true
 keywords = ["syntax", "highlighting", "lexer", "textmate"]
 categories = ["text-processing", "parser-implementations"]
 # The integration test and the examples build in tests/ and examples/,
@@ -327,6 +327,7 @@ lang-html = [
   "lang-css",
   "lang-javascript",
   "_classes",
+  "_utf8",
   "_html-words",
   "_test-scopes",
   "_stopped-halt",
@@ -655,8 +656,8 @@ _language = []
 # The hand-written lexers, which every language turns on.
 # The TextMate engine alone leaves the code only they use unused.
 _hand-lexers = ["_language"]
-# The classes read characters through the UTF-8 helpers.
-_classes = ["_utf8"]
+# The character classes live in `nishiki-core`.
+_classes = ["nishiki-core/_classes"]
 # The widths of the `\s` and `\w` characters at a byte, and `\w` before one,
 # for the lexers that read the classes byte by byte.
 _class-widths = ["_classes"]
@@ -701,7 +702,7 @@ _php-family = ["_rule-tables"]
 _scope-table = []
 # tag::frame_rules!, for the lexers that declare their frame rules with it.
 _frame-rules = []
-_rule-engine = ["_classes", "_context-scratch"]
+_rule-engine = ["_classes", "_context-scratch", "_utf8"]
 # The scan's step to the last blank of a run (`BlankRuns::ToLast`), for a
 # grammar with a pattern that takes one blank and then a character that is not
 # one.
@@ -717,6 +718,8 @@ _space = []
 _textmate = [
   "dep:regex-automata",
   "dep:regex-syntax",
+  "dep:serde",
+  "dep:serde_json",
   "_utf8",
   "_language",
   "_start-embedded",
@@ -728,10 +731,11 @@ _utf8 = []
 # Theme::from_json, for theme files in Shiki's JSON format, and with the
 # TextMate engine its grammar compiler. Not the JSON language, which is
 # `lang-json`.
-json = ["dep:serde", "dep:serde_json"]
+json = ["nishiki-core/json", "dep:serde_json"]
 
 [dependencies]
-memchr = "2.8.3"
+memchr = { workspace = true }
+nishiki-core = { workspace = true }
 regex-automata = { version = "0.4.18", optional = true, default-features = false, features = [
   "std",
   "syntax",
@@ -747,10 +751,8 @@ regex-syntax = { version = "0.8.11", optional = true, default-features = false }
 # serde_json's `Value` sorts object keys, and a grammar's injections keep the
 # order of its keys. serde_json already depends on serde, so the build gains no
 # crate.
-serde = { version = "1.0.229", optional = true, default-features = false, features = [
-  "std",
-] }
-serde_json = { version = "1.0.154", optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 # `codegen` writes a grammar as tokens; `format` lays them out as a file.
 # Each takes only the features it uses (CODING_STANDARDS 3.5).
 proc-macro2 = { version = "1.0.107", optional = true, default-features = false }
@@ -764,6 +766,10 @@ syn = { version = "3.0.10", optional = true, default-features = false, features 
 [dev-dependencies]
 indoc = { workspace = true }
 nishiki-alloc-count = { workspace = true }
+nishiki-core = { workspace = true, features = [
+  "_resume-check",
+  "_test-counts",
+] }
 
 # The workspace's lints, which the test and example members share.
 # nishiki-alloc-count keeps its own, for its one unsafe implementation.
@@ -775,20 +781,37 @@ workspace = true
 # tests need (CODING_STANDARDS 3.3). The benchmarks keep a workspace of their
 # own (CODING_STANDARDS 5.3).
 [workspace]
-members = ["examples", "examples/build-script", "nishiki-alloc-count", "tests"]
+members = [
+  "crates/nishiki-alloc-count",
+  "crates/nishiki-core",
+  "examples",
+  "examples/build-script",
+  "tests",
+]
 exclude = ["bench", "codegen"]
 resolver = "3"
 
-# The development dependencies that nishiki and its test members share.
+[workspace.package]
+version = "0.1.1"
+edition = "2024"
+rust-version = "1.100.0"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/victor-software-house/nishiki"
+
+# The dependencies shared across workspace members.
 [workspace.dependencies]
 indoc = "2.0.8"
+memchr = "2.8.3"
+serde = { version = "1.0.229", default-features = false, features = ["std"] }
+serde_json = "1.0.154"
+nishiki-core = { path = "crates/nishiki-core", version = "=0.1.1", default-features = false }
 # nishiki itself, for the test and example members, declared once
 # (Kody, nishiki-archive#609). Both entries are paths only, so cargo drops
 # them from the published manifest.
 # Each member asks for nishiki's default features itself.
 # `check:size` can then build the examples with one tier alone.
 nishiki = { path = ".", default-features = false }
-nishiki-alloc-count = { path = "nishiki-alloc-count" }
+nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
 
 # The budgets `mise run check:size` contains the `size` example to, per tier.
 # `text` is `.text`; `data` is `.rodata`, `.data.rel.ro` and `.data`, where

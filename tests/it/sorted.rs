@@ -169,7 +169,7 @@ fn the_third_party_notices_are_sorted() {
 #[test]
 fn the_scratch_fields_are_sorted() {
     let text = read("src/scratch.rs");
-    let fields: Vec<&str> = block(&text, "pub(crate) struct Scratch {", "}")
+    let fields: Vec<&str> = block(&text, "pub struct Scratch {", "}")
         .into_iter()
         .filter_map(|line| line.strip_prefix("    pub(crate) "))
         .filter_map(|line| line.split_once(':').map(|(field, _)| field))

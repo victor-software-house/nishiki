@@ -16,6 +16,19 @@ packages:
     # overhaul completes (operator, 2026-11-30).
     prerelease: rc
 
+patterns:
+  nishiki-core-requirement:
+    match: >-
+      nishiki-core = { path = "crates/nishiki-core", version = "={version}",
+      default-features = false }
+    occurrences: once
+    whole_line: true
+
+pins:
+  - file: Cargo.toml
+    package: nishiki
+    patterns: [nishiki-core-requirement]
+
 # Maintainers and Apps a changelog never credits.
 changelog:
   internal_authors:

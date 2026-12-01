@@ -1,25 +1,13 @@
 //! The case folds that `Onig`'s `(?i)` applies to characters above ASCII whose
 //! fold is ASCII letters.
 //! The hand lexers use them to match keywords without regard to case.
-//!
-//! A lexer matches a literal with [`literal_end`], whose ASCII loop inlines
-//! into the caller.
-//! Its cold half, [`literal_at`], reads a character above ASCII.
-//! A lexer lowers a word for a list lookup with [`lower_into`].
-//! Each takes the text slice its caller bounds, so a character that runs past
-//! the bound does not match.
 
 use crate::utf8::char_at;
 
 /// The ASCII letters that `c`, a character above ASCII, matches under `(?i)`.
-/// They are:
-/// - `s` for `ſ`;
-/// - `k` for the Kelvin sign;
-/// - `ss` for `ß` and `ẞ`;
-/// - the letters of each Latin ligature from `ﬀ` to `ﬆ`.
-///
-/// It is `None` for any other character.
-pub(crate) fn letters(c: char) -> Option<&'static [u8]> {
+#[inline]
+#[must_use]
+pub fn letters(c: char) -> Option<&'static [u8]> {
     match c {
         'ſ' => Some(b"s"),
         '\u{212a}' => Some(b"k"),
@@ -36,13 +24,9 @@ pub(crate) fn letters(c: char) -> Option<&'static [u8]> {
 
 /// The width of the character at `at` of `text` and how many bytes of `word`
 /// it stands for, when its fold starts `word` without regard to ASCII case.
-///
-/// It is `#[cold]`.
-/// A caller compares ASCII bytes itself and comes here only at a byte above
-/// ASCII.
-/// The caller's own loop then stays small enough to inline.
 #[cold]
-pub(crate) fn literal_at(text: &[u8], at: usize, word: &[u8]) -> Option<(usize, usize)> {
+#[must_use]
+pub fn literal_at(text: &[u8], at: usize, word: &[u8]) -> Option<(usize, usize)> {
     let (c, width) = char_at(text, at)?;
     let folded = letters(c)?;
     word.get(..folded.len())?
@@ -52,11 +36,9 @@ pub(crate) fn literal_at(text: &[u8], at: usize, word: &[u8]) -> Option<(usize, 
 
 /// The end of `word` at `at` of `text`, without regard to ASCII case, a
 /// character above ASCII standing for the letters it folds to.
-///
-/// `#[inline]`, so that the ASCII loop is inlined into each caller and only
-/// [`literal_at`] stays out of line.
 #[inline]
-pub(crate) fn literal_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> {
+#[must_use]
+pub fn literal_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> {
     let mut at = at;
     let mut rest = word;
     while let [expected, tail @ ..] = rest {
@@ -78,10 +60,9 @@ pub(crate) fn literal_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> 
 
 /// `text` lowered into `buf` as `(?i)` reads it, a character above ASCII as
 /// the letters it folds to, and the length written.
-/// It is `None` when a character above ASCII folds to no ASCII letters, or
-/// when `buf` is too short.
 #[inline]
-pub(crate) fn lower_into(text: &[u8], buf: &mut [u8]) -> Option<usize> {
+#[must_use]
+pub fn lower_into(text: &[u8], buf: &mut [u8]) -> Option<usize> {
     let mut len = 0;
     let mut at = 0;
     while let Some(&byte) = text.get(at) {
@@ -103,20 +84,9 @@ pub(crate) fn lower_into(text: &[u8], buf: &mut [u8]) -> Option<usize> {
 
 /// The end of the text at `at` of `text` that `word` matches as a
 /// back-reference does under `(?i)`.
-/// `word` is a text matched before.
-///
-/// - An ASCII letter matches in either case.
-/// - A character above ASCII matches as the letters it folds to.
-/// - Any other character matches itself.
-///
-/// So `ﬁlter` and `FILTER` match each other.
-///
-/// Nearly every end tag equals `word` but for ASCII case.
-/// One slice comparison answers that case.
-/// Only text or a word with a byte above ASCII is read character by
-/// character, in [`folded_reference_end`].
 #[inline]
-pub(crate) fn reference_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> {
+#[must_use]
+pub fn reference_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> {
     let same = text.get(at..at + word.len());
     if same.is_some_and(|same| same.eq_ignore_ascii_case(word)) {
         return Some(at + word.len());
@@ -148,14 +118,9 @@ fn folded_reference_end(text: &[u8], at: usize, word: &[u8]) -> Option<usize> {
     have.pending.is_empty().then_some(at + have.at)
 }
 
-/// The bytes a text compares by under `(?i)`, character by character.
-/// They are an ASCII letter lowered, the letters a character above ASCII
-/// folds to, and the bytes of any other character.
 struct Folded<'t> {
     text: &'t [u8],
-    /// Where the next character starts.
     at: usize,
-    /// The rest of the bytes of the last character read.
     pending: &'t [u8],
 }
 

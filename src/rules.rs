@@ -208,32 +208,6 @@ pub(crate) fn lex<G: Grammar>(
     Lexer::new(parts, text, state, scratch(buffers)).run()
 }
 
-/// Lexes `line` like [`lex`], with buffers the caller keeps.
-///
-/// A grammar that [`RuleSyntax`](syntax::RuleSyntax) runs has no field in the
-/// highlighter's scratch.
-/// Its buffers sit in the highlighter's slot for its syntax instead.
-#[inline]
-#[cfg(any(nishiki_unstable, all(test, feature = "lang-toml")))]
-pub(crate) fn lex_with<G: Grammar>(
-    cx: &mut Context<'_>,
-    line: Line<'_>,
-    state: u32,
-    scratch: &mut Scratch<G>,
-) -> Finished {
-    if line.text.is_empty() {
-        return Finished::unspent(state);
-    }
-    let text = Text {
-        bytes: line.text.as_bytes(),
-        start: line.start,
-        anchored: line.embedded,
-        anchored_at_root: line.anchored_at_root,
-    };
-    let (parts, _) = cx.parts();
-    Lexer::new(parts, text, state, scratch).run()
-}
-
 /// Lexes `line` like [`lex`], for grammar `G` that another grammar embeds up
 /// to its end.
 /// The line halts at the first place where `end` contains that the scan reaches

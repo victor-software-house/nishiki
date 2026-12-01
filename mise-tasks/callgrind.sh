@@ -73,8 +73,12 @@ cp examples/lex.rs "$dir/base/examples/lex.rs"
 # The memory counts use this tree's harness and counter on both sides.
 # A base with an older nishiki-alloc-count then still builds them.
 cp examples/memory.rs "$dir/base/examples/memory.rs"
-rm -rf "$dir/base/nishiki-alloc-count/src"
-cp -R nishiki-alloc-count/src "$dir/base/nishiki-alloc-count/src"
+alloc_base="$dir/base/nishiki-alloc-count"
+if [ -d "$dir/base/crates/nishiki-alloc-count" ]; then
+  alloc_base="$dir/base/crates/nishiki-alloc-count"
+fi
+rm -rf "$alloc_base/src"
+cp -R crates/nishiki-alloc-count/src "$alloc_base/src"
 # Both binaries lex only the fixtures present in both this tree and the base.
 # New inputs added by a pull request therefore do not skew the counts.
 fixtures="$dir/fixtures"

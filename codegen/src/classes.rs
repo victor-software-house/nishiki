@@ -1,4 +1,4 @@
-//! The character class tables: `src/classes/table.rs`.
+//! The character class tables: `nishiki-core/src/classes/table.rs`.
 //!
 //! Five tables hold what Oniguruma's `\d`, `\w`, `\s`, `[[:alpha:]]` and
 //! `\p{upper}` match beyond ASCII, as `oracle/classes.ts` measures them
@@ -10,8 +10,8 @@
 //! lists, as sorted inclusive ranges, one to a line.
 //!
 //! The file contains data only.
-//! Each lookup is one call of `contains`, which `src/classes.rs` contains by
-//! hand.
+//! Each lookup is one call of `contains`, which `nishiki-core/src/classes.rs`
+//! defines by hand.
 
 use std::path::Path;
 
@@ -23,7 +23,7 @@ use crate::facts::{Range, array, ranges, read};
 use crate::header::header;
 
 /// The file this module writes, from the repository root.
-const PATH: &str = "src/classes/table.rs";
+const PATH: &str = "crates/nishiki-core/src/classes/table.rs";
 
 /// The measured sets and the points they cover.
 const CLASSES: &str = "oracle/facts/classes.json";
@@ -59,50 +59,7 @@ struct Class {
     regex: &'static str,
     /// Where its characters come from.
     members: Members,
-    /// The features of which a build needs one to keep the table and its
-    /// lookup, or none when every build keeps them.
-    features: &'static [&'static str],
 }
-
-/// The languages that read `[[:alpha:]]` beyond ASCII.
-const ALPHA: &[&str] = &[
-    "lang-asm",
-    "lang-astro",
-    "lang-coffee",
-    "lang-gdscript",
-    "lang-hcl",
-    "lang-julia",
-    "lang-latex",
-    "lang-python",
-    "lang-svelte",
-    "lang-tex",
-    "lang-javascript",
-    "lang-jsx",
-    "lang-tsx",
-    "lang-typescript",
-];
-
-/// The languages that read `\p{L}` beyond ASCII.
-const LETTER: &[&str] = &[
-    "lang-hack",
-    "lang-julia",
-    "lang-mermaid",
-    "lang-powershell",
-    "lang-r",
-    "lang-swift",
-];
-
-/// The languages that read `\p{N}` beyond ASCII.
-const NUMBER: &[&str] = &["lang-latex", "lang-powershell", "lang-swift"];
-
-/// The tables Scala reads.
-const SCALA: &[&str] = &["lang-scala"];
-
-/// The tables Haskell reads.
-const HASKELL: &[&str] = &["lang-haskell"];
-
-/// The tables the identifiers of `r` and Julia read, behind a private feature.
-const IDENTIFIER: &[&str] = &["_identifier-classes"];
 
 /// Every table, in the file's order.
 const TABLES: &[Class] = &[
@@ -111,119 +68,102 @@ const TABLES: &[Class] = &[
         lookup: "is_digit",
         regex: "\\d",
         members: Members::Measured("digits"),
-        features: &[],
     },
     Class {
         table: "WORDS",
         lookup: "is_word",
         regex: "\\w",
         members: Members::Measured("words"),
-        features: &[],
     },
     Class {
         table: "SPACES",
         lookup: "is_space",
         regex: "\\s",
         members: Members::Measured("spaces"),
-        features: &[],
     },
     Class {
         table: "ALPHAS",
         lookup: "is_alpha",
         regex: "[[:alpha:]]",
         members: Members::Measured("alphas"),
-        features: ALPHA,
     },
     Class {
         table: "UPPERS",
         lookup: "is_upper",
         regex: "\\p{upper}",
         members: Members::Measured("uppers"),
-        features: &["lang-python"],
     },
     Class {
         table: "LETTERS",
         lookup: "is_letter",
         regex: "\\p{L}",
         members: Members::Categories(&["l"]),
-        features: LETTER,
     },
     Class {
         table: "NUMBERS",
         lookup: "is_number",
         regex: "\\p{N}",
         members: Members::Categories(&["n"]),
-        features: NUMBER,
     },
     Class {
         table: "MARKS",
         lookup: "is_mark",
         regex: "\\p{M}",
         members: Members::Categories(&["m"]),
-        features: &["lang-swift"],
     },
     Class {
         table: "TITLE_UPPERS",
         lookup: "is_title_or_upper",
         regex: "[\\p{Lt}\\p{Lu}]",
         members: Members::Categories(&["lt", "lu"]),
-        features: &["lang-scala", "lang-haskell"],
     },
     Class {
         table: "LOWER_OTHERS",
         lookup: "is_lower_or_other_letter",
         regex: "[\\p{Lo}\\p{Nl}\\p{Ll}]",
         members: Members::Categories(&["lo", "nl", "ll"]),
-        features: SCALA,
     },
     Class {
         table: "SYMBOLS",
         lookup: "is_symbol",
         regex: "[\\p{Sm}\\p{So}]",
         members: Members::Categories(&["sm", "so"]),
-        features: SCALA,
     },
     Class {
         table: "LOWERS",
         lookup: "is_lower",
         regex: "\\p{Ll}",
         members: Members::Categories(&["ll"]),
-        features: HASKELL,
     },
     Class {
         table: "TITLES",
         lookup: "is_title",
         regex: "\\p{Lt}",
         members: Members::Categories(&["lt"]),
-        features: HASKELL,
     },
     Class {
         table: "SYMBOLS_OR_PUNCTUATION",
         lookup: "is_symbol_or_punctuation",
         regex: "[\\p{S}\\p{P}]",
         members: Members::Categories(&["s", "p"]),
-        features: HASKELL,
     },
     Class {
         table: "LETTER_NUMBERS",
         lookup: "is_letter_number",
         regex: "\\p{Nl}",
         members: Members::Categories(&["nl"]),
-        features: IDENTIFIER,
     },
     Class {
         table: "NONENCLOSING_MARKS",
         lookup: "is_nonenclosing_mark",
         regex: "[\\p{Mn}\\p{Mc}]",
         members: Members::Categories(&["mn", "mc"]),
-        features: IDENTIFIER,
     },
     Class {
         table: "CONNECTORS",
         lookup: "is_connector",
         regex: "\\p{Pc}",
         members: Members::Categories(&["pc"]),
-        features: IDENTIFIER,
     },
 ];
 
@@ -280,7 +220,6 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             "/// The non-ASCII characters `{}` matches.",
             class.regex
         ));
-        lines.extend(gate(class.features));
         lines.push(format!("const {}: &[(u32, u32)] = &[", class.table));
         for (lo, hi) in within(members, &points) {
             lines.push(format!("    (0x{lo:x}, 0x{hi:x}),"));
@@ -293,7 +232,6 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             "/// The regex `{}` for a non-ASCII character.",
             class.regex
         ));
-        lines.extend(gate(class.features));
         lines.push(format!(
             "pub(super) fn {}(c: char) -> bool {{",
             class.lookup
@@ -310,31 +248,6 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         path: PATH.to_owned(),
         text,
     })
-}
-
-/// The lines of a `cfg` attribute that requires one of `features`.
-/// An empty `features` gives no lines.
-/// More than two features go one to a line.
-fn gate(features: &[&str]) -> Vec<String> {
-    let named: Vec<String> = features
-        .iter()
-        .map(|feature| format!("feature = \"{feature}\""))
-        .collect();
-    match named.as_slice() {
-        [] => Vec::new(),
-        [one] => vec![format!("#[cfg({one})]")],
-        [first, second] => vec![format!("#[cfg(any({first}, {second}))]")],
-        many => {
-            let mut lines = vec!["#[cfg(any(".to_owned()];
-            let last = many.len() - 1;
-            for (index, item) in many.iter().enumerate() {
-                let comma = if index == last { "" } else { "," };
-                lines.push(format!("    {item}{comma}"));
-            }
-            lines.push("))]".to_owned());
-            lines
-        }
-    }
 }
 
 /// The characters of `members` that `points` hold, as sorted ranges, with

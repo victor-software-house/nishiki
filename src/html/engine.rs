@@ -308,10 +308,7 @@ impl<'a> Lexer<'a> {
     pub(super) fn tok(&mut self, stack: u32, to: usize) {
         let to = to.min(self.lim);
         if to > self.last {
-            self.out.push(Token {
-                end: to,
-                stack: Stack(stack),
-            });
+            self.out.push(Token::from_parts(to, Stack::from_raw(stack)));
             self.last = to;
         }
     }

@@ -80,7 +80,7 @@ fn byte_ends(len: usize, seed: u64) -> Vec<usize> {
 
 /// `text` streamed into a document of `language` as `cut` shows, finished and
 /// lexed to its end.
-fn streamed(language: Language, text: &str, cut: Cut) -> Document {
+fn streamed(language: Language, text: &str, cut: Cut) -> Document<Language> {
     let mut document = Document::new(language, Theme::new(ThemeSource::default()));
     let bytes = text.as_bytes();
     let ends = match cut {
@@ -162,7 +162,7 @@ fn stream_failures(language: Language) -> Vec<String> {
 }
 
 /// A line's tokens as the oracle comparison reads them.
-fn tokens_of(document: &Document, line: Option<nishiki::DocumentLine<'_>>) -> Tokens {
+fn tokens_of(document: &Document<Language>, line: Option<nishiki::DocumentLine<'_>>) -> Tokens {
     let Some(line) = line else {
         return Vec::new();
     };
@@ -551,7 +551,7 @@ fn oracle_themes() -> Vec<Theme> {
 /// The lines of `document` whose styles differ from what `theme` gives each
 /// token's scopes, as reports.
 #[cfg(feature = "json")]
-fn style_misses(document: &Document, theme: &Theme, label: &str) -> Vec<String> {
+fn style_misses(document: &Document<Language>, theme: &Theme, label: &str) -> Vec<String> {
     let mut misses = Vec::new();
     for index in 0..document.line_count() {
         let Some(line) = document.line(index) else {

@@ -3,28 +3,51 @@
 use std::marker::PhantomData;
 use std::{any, fmt};
 
+use nishiki_core::__internal::context::{CoreScratch, HasCoreScratch};
+
 use crate::arena::Arena;
-use crate::highlighter::{Highlighter, Sealed, Syntax, lex_line};
-#[cfg(nishiki_unstable)]
-use crate::limits::Limits;
+use crate::highlighter::{DefaultSyntax, SealedSyntax, lex_line};
 use crate::limits::LineReport;
-use crate::rules::{Grammar, Scratch, lex_with, start};
-use crate::{State, Token};
+use crate::rules::{Grammar, Lexer, Scratch, Text, start};
+use crate::scope::TABLES;
+use crate::{Highlighter, State, Syntax, Token};
+
+/// Reusable buffers for [`RuleSyntax`]: core scratch counters plus the rule
+/// engine's own buffers.
+#[derive(Debug)]
+#[cfg_attr(
+    not(nishiki_unstable),
+    expect(
+        unreachable_pub,
+        reason = "associated Scratch type of RuleSyntax under nishiki_unstable"
+    )
+)]
+pub struct RuleScratch<G: Grammar> {
+    core: CoreScratch,
+    buffers: Scratch<G>,
+}
+
+impl<G: Grammar> Default for RuleScratch<G> {
+    fn default() -> Self {
+        Self {
+            core: CoreScratch::default(),
+            buffers: Scratch::default(),
+        }
+    }
+}
+
+impl<G: Grammar> HasCoreScratch for RuleScratch<G> {
+    fn core(&self) -> &CoreScratch {
+        &self.core
+    }
+
+    fn core_mut(&mut self) -> &mut CoreScratch {
+        &mut self.core
+    }
+}
 
 /// The [`Syntax`] of a [`Highlighter`] that runs grammar `G` on the rule
 /// engine.
-///
-/// [`Highlighter::for_rules`] makes such a highlighter.
-/// It lexes as a rule-engine language does.
-/// Its buffers sit in the highlighter's slot for its syntax, because the
-/// highlighter's scratch has no field for `G`.
-///
-/// Its lexer is generic over `G`, so it compiles in the caller's crate.
-/// A [`crate::Language`]'s lexer stays compiled in nishiki.
-///
-/// A crate outside nishiki cannot write a `Grammar` yet: it has no way to
-/// make a `Scope`.
-/// `unstable::codegen` brings that, with the tables a grammar needs.
 #[cfg_attr(
     not(nishiki_unstable),
     expect(unreachable_pub, reason = "public only through nishiki::unstable")
@@ -49,9 +72,13 @@ impl<G> fmt::Debug for RuleSyntax<G> {
 
 impl<G: Grammar> Syntax for RuleSyntax<G> {}
 
-impl<G: Grammar> Sealed for RuleSyntax<G> {
+impl<G: Grammar> SealedSyntax for RuleSyntax<G> {
     type Lexer = RuleSyntax<G>;
-    type Buffers = Scratch<G>;
+    type Scratch = RuleScratch<G>;
+
+    fn scope_tables(_: RuleSyntax<G>) -> &'static [&'static [&'static str]] {
+        &TABLES
+    }
 
     fn start(_: RuleSyntax<G>, arena: &mut Arena, base: u32) -> u32 {
         start::<G>(arena, base)
@@ -63,31 +90,31 @@ impl<G: Grammar> Sealed for RuleSyntax<G> {
         state: &mut State,
         out: &mut Vec<Token>,
     ) -> LineReport {
-        lex_line(
-            highlighter,
-            line,
-            state,
-            out,
-            |_, buffers, cx, text, from| lex_with::<G>(cx, text, from, buffers).state(),
-        )
+        lex_line(highlighter, line, state, out, |_, cx, text, from| {
+            if text.text.is_empty() {
+                return from;
+            }
+            let (parts, scratch) = cx.parts();
+            Lexer::new(
+                parts,
+                Text {
+                    bytes: text.text.as_bytes(),
+                    start: text.start,
+                    anchored: text.embedded,
+                    anchored_at_root: text.anchored_at_root,
+                },
+                from,
+                &mut scratch.buffers,
+            )
+            .run()
+            .state()
+        })
     }
 }
 
-// The constructors exist only with the cfg.
-// Without it, these public methods would make the rule engine's items
-// reachable from outside the crate.
-#[cfg(nishiki_unstable)]
-impl<G: Grammar> Highlighter<RuleSyntax<G>> {
-    /// A highlighter for grammar `G` with [`Limits::default`].
-    #[must_use]
-    pub fn for_rules() -> Self {
-        Self::for_rules_with_limits(Limits::default())
-    }
-
-    /// A highlighter for grammar `G` with `limits`.
-    #[must_use]
-    pub fn for_rules_with_limits(limits: Limits) -> Self {
-        Self::with_lexer(RuleSyntax(PhantomData), limits)
+impl<G: Grammar> DefaultSyntax for RuleSyntax<G> {
+    fn default_lexer() -> RuleSyntax<G> {
+        RuleSyntax(PhantomData)
     }
 }
 
