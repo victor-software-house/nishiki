@@ -218,6 +218,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-ruby,lang-shell
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-ruby,lang-sql
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-sass,lang-vue
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-shell,lang-svelte

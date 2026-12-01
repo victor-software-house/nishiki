@@ -5,9 +5,9 @@ use nishiki_core::Stack;
 use super::super::{Captures, Grammar};
 use super::Lexer;
 use super::frames::NameSource;
-#[cfg(feature = "_embedding")]
-use super::scratch::Deferred;
 use super::scratch::Frame;
+#[cfg(feature = "_embedding")]
+use super::scratch::{Deferred, DeferredEmbed};
 #[cfg(feature = "_embedding")]
 use crate::Language;
 use crate::Token;
@@ -155,6 +155,35 @@ impl<G: Grammar> Lexer<'_, G> {
     #[cfg(feature = "_embedding")]
     #[cold]
     fn defer(&mut self, language: Language, from: usize, to: usize, base: u32) {
+        self.push_deferred(language, from, to, base, None);
+    }
+
+    /// Emits `from..to` as one placeholder token on `base`, and notes the
+    /// opened embedding rule `embedded` to run through `hand_over` after the
+    /// outer pass finishes.
+    #[cfg(feature = "_embedding")]
+    #[cold]
+    fn defer_embedded(
+        &mut self,
+        language: Language,
+        from: usize,
+        to: usize,
+        base: u32,
+        embedded: DeferredEmbed,
+    ) {
+        self.push_deferred(language, from, to, base, Some(embedded));
+    }
+
+    #[cfg(feature = "_embedding")]
+    #[cold]
+    fn push_deferred(
+        &mut self,
+        language: Language,
+        from: usize,
+        to: usize,
+        base: u32,
+        embedded: Option<DeferredEmbed>,
+    ) {
         let token = self.out.len();
         self.emit(to, base);
         if self.out.len() > token
@@ -166,6 +195,7 @@ impl<G: Grammar> Lexer<'_, G> {
                 from,
                 to: to.min(self.s.len()),
                 base,
+                embedded,
             });
         }
     }
@@ -241,8 +271,9 @@ impl<G: Grammar> Lexer<'_, G> {
     /// Lexes `start..end` again with the patterns of `rule`, in a stack whose
     /// innermost scopes are `node`. Whatever it opens is dropped at `end`.
     ///
-    /// A rule it opens that embeds a language contains the rest of the text in
-    /// its content scopes, as plain text: the embedded language is not lexed.
+    /// A rule it opens that embeds a language defers the rest of the text
+    /// through `hand_over` when [`Grammar::DEFERS_NESTED`] is set, and
+    /// otherwise leaves it in the rule's content scopes as plain text.
     /// Afterwards the groups are the inner matches', and the spans of the
     /// match being emitted are still recorded, so the next try clears both.
     pub(crate) fn retokenise(&mut self, rule: G::Rule, start: usize, end: usize, node: u32) {
@@ -276,9 +307,26 @@ impl<G: Grammar> Lexer<'_, G> {
         self.pos = start;
         self.anchor = None;
         self.tokenize();
-        if G::EMBEDS && self.yielded.take().is_some() {
+        if G::EMBEDS
+            && let Some((at, language, anchored)) = self.yielded.take()
+        {
             let node = self.top().content;
-            self.emit(end, node);
+            #[cfg(feature = "_embedding")]
+            if G::DEFERS_NESTED {
+                let embedded = DeferredEmbed {
+                    state: self.top().state,
+                    anchored,
+                    parent: self.frames[self.frames.len() - 2].carried,
+                };
+                self.defer_embedded(language, at, end, node, embedded);
+            } else {
+                self.emit(end, node);
+            }
+            #[cfg(not(feature = "_embedding"))]
+            {
+                let _ = (at, language, anchored);
+                self.emit(end, node);
+            }
         }
         let depth;
         (self.s, self.nl, self.pos, self.anchor, depth) = saved;

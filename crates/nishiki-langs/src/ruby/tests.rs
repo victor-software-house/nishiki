@@ -202,6 +202,47 @@ fn a_second_heredoc_opener_embeds_the_rest_of_its_line() {
     assert_eq!(scope_of(&row, "]"), "source.sql");
 }
 
+#[cfg(feature = "lang-sql")]
+#[test]
+fn a_second_heredoc_opener_lexes_the_rest_of_its_line_in_the_embedded_language() {
+    let rows = lex_lines(indoc! {"
+        x = [<<~A>1, <<~SQL] SELECT 1
+        FROM t
+        A
+    "});
+    assert_eq!(scope_of(&rows[0], "<<~A"), "string.definition.begin.ruby");
+    assert_eq!(scope_of(&rows[0], "<<~SQL"), "string.definition.begin.ruby");
+    assert_eq!(scope_of(&rows[0], "] "), "source.sql");
+    assert_eq!(scope_of(&rows[0], "SELECT"), "keyword.other.DML.sql");
+    assert_eq!(scope_of(&rows[0], "1"), "constant.numeric.ruby");
+    assert_eq!(
+        rows[0].last().expect("trailing sql numeric"),
+        &("1".to_owned(), "constant.numeric.sql".to_owned())
+    );
+    assert_eq!(scope_of(&rows[1], "FROM t"), "string.unquoted.heredoc.ruby");
+    assert_eq!(scope_of(&rows[2], "A"), "string.definition.end.ruby");
+}
+
+#[cfg(feature = "lang-sql")]
+#[test]
+fn a_second_heredoc_opener_keeps_ruby_interpolation_and_escapes() {
+    let interp = lex("x = [<<~A>1, <<~SQL] #{foo} SELECT 1");
+    assert_eq!(
+        scope_of(&interp, "#{"),
+        "punctuation.section.embedded.begin.ruby"
+    );
+    assert_eq!(scope_of(&interp, "foo"), "source.ruby");
+    assert_eq!(
+        scope_of(&interp, "}"),
+        "punctuation.section.embedded.end.ruby"
+    );
+    assert_eq!(scope_of(&interp, "SELECT"), "keyword.other.DML.sql");
+
+    let esc = lex(r"x = [<<~A>1, <<~SQL] \n SELECT 1");
+    assert_eq!(scope_of(&esc, r"\n"), "constant.character.escape.ruby");
+    assert_eq!(scope_of(&esc, "SELECT"), "keyword.other.DML.sql");
+}
+
 #[test]
 fn a_slash_after_a_match_operator_starts_a_regular_expression() {
     let row = lex(r"args.shift if meth && (map[meth] || meth !~ /^\-/)");
