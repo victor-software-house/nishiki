@@ -3,10 +3,12 @@
 //! [`Scratch`] owns the working buffers and per-grammar caches that a
 //! highlighter reuses from line to line.
 
+use std::collections::HashSet;
+use std::hash::BuildHasherDefault;
 use std::sync::OnceLock;
 use std::{mem, ptr};
 
-use nishiki_core::__internal::arena::{Arena, IdMap};
+use nishiki_core::__internal::arena::{Arena, IdHasher, IdMap};
 use nishiki_core::__internal::scope::Scope;
 use regex_automata::meta::Cache;
 
@@ -142,6 +144,9 @@ pub(super) struct GrammarCaches {
     pub(super) injected: Vec<Injected>,
     /// Per scope stack, the injections whose selector it satisfies.
     pub(super) injected_at: IdMap<u32, Vec<usize>>,
+    /// Static table patterns recompiled under a raised or disabled
+    /// `max_regex_instructions` bound, keyed by `(pattern_index, programs)`.
+    pub(super) over_limit: IdMap<(usize, u8), CompiledSlot>,
 }
 
 impl GrammarCaches {
@@ -177,6 +182,7 @@ impl GrammarCaches {
         self.list_found.clear();
         self.list_found
             .resize(grammar.lists.len(), (0, NO_MATCH, 0));
+        self.over_limit.clear();
         self.meta_caches.clear();
         self.meta_caches.resize_with(grammar.lists.len(), || None);
         self.caches_programs = Programs::Lean;
@@ -288,6 +294,14 @@ pub(super) struct KeptFrames {
     pub(super) state: u32,
 }
 
+/// Outcome of compiling a dynamic or over-limit grammar pattern.
+#[derive(Debug)]
+pub(super) enum CompiledSlot {
+    Compiled(Regex),
+    TooLarge,
+    Other,
+}
+
 /// The buffers and caches the tokenizer keeps between lines.
 #[derive(Debug, Default)]
 pub struct Scratch {
@@ -323,9 +337,12 @@ pub struct Scratch {
     /// Each filled pattern, compiled once: its text is interned in the arena,
     /// so the arena's node limit and [`MAX_END`](super::frames::MAX_END) bound
     /// how many there are.
-    pub(super) dynamic: Vec<Option<Regex>>,
+    pub(super) dynamic: Vec<CompiledSlot>,
     /// The place in `dynamic` of each interned pattern number.
     pub(super) dynamic_ids: IdMap<u32, usize>,
+    /// Distinct dynamic back-referenced end/while pattern ids admitted under
+    /// `Limits::max_end_patterns`.
+    pub(super) end_pattern_ids: HashSet<u32, BuildHasherDefault<IdHasher>>,
     /// The injections that apply at the cursor, reused.
     pub(super) hits: Vec<usize>,
     /// The caches of every other grammar this scratch has lexed.

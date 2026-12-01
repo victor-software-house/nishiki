@@ -14,17 +14,11 @@ use super::step::Entry;
 use super::{DocStart, GroupSpans, Handing, Tokenizer, Whole};
 use crate::table::{Capture, DYNAMIC_NAME, NONE};
 
-/// How many capture groups may hand their text to rules inside one another
-/// on a line.
+/// Hard stack-safety ceiling on nested capture retokenization on a single line.
 ///
-/// Each such group runs its rules in a nested call.
-/// A debug build spends kilobytes of stack per level, so the depth limit's
-/// default of 4,096 contexts overflows a 2 MiB thread.
-///
-/// Past this bound, a group gets its own scopes only, as past the depth
-/// limit, and the line reports [`Limit::Depth`].
-/// Shiki has no such bound.
-/// Every oracle fixture lexes the same with this bound.
+/// Every oracle fixture lexes the same under this bound, and a hostile line
+/// under [`Limits::unlimited`](nishiki_core::Limits::unlimited) still cannot
+/// overflow the thread stack.
 pub(super) const MAX_NESTED_CAPTURES: usize = 256;
 
 /// Writes `source` into `out` with each back-reference replaced by the
@@ -203,7 +197,7 @@ impl Tokenizer<'_> {
     ///
     /// Handing text to rules opens a frame for them, and those rules' captures
     /// can do the same.
-    /// The depth limit and [`MAX_NESTED_CAPTURES`] bound how deep it goes.
+    /// The depth limit and `max_type_depth` bound how deep it goes.
     /// Past either, the group's text gets the group's scopes only.
     ///
     /// The frame goes on top of `frames`, and `frames` get back their length

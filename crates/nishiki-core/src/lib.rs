@@ -213,4 +213,4 @@ const _: () = assert!(size_of::<State>() == 4);
 const _: () = assert!(size_of::<Color>() == 4);
 const _: () = assert!(size_of::<FontStyle>() == 1);
 const _: () = assert!(size_of::<Style>() <= 12);
-const _: () = assert!(size_of::<LineReport>() == 1);
+const _: () = assert!(size_of::<LineReport>() == 2);

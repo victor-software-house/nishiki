@@ -67,6 +67,9 @@ pub trait Grammar: Sized + Copy + Debug + 'static {
     /// reads.
     /// C++'s raw strings do this with a delimiter of more than 16 bytes.
     const LONGEST_NAMED_DELIMITER: usize = usize::MAX;
+    /// Whether this grammar's matchers record language-specific limit hits
+    /// through [`Lexer::record_limit`].
+    const TRACKS_LIMIT_HITS: bool = false;
 
     /// The scope in the crate's shared numbering, or the name it makes
     /// from a capture group's text.

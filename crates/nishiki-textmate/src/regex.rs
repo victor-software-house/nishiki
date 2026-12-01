@@ -48,6 +48,12 @@ use memchr::{memchr, memchr2, memchr3, memmem};
 pub use parse::Error;
 use parse::{Dialect, ParsedPattern};
 use program::{Program, compile};
+
+/// The most instructions a pattern may compile to by default.
+pub(crate) const MAX_INSTRUCTIONS: usize = 40_000;
+
+/// Error message used when a pattern exceeds the instruction budget.
+pub(crate) const PATTERN_TOO_LARGE: &str = "pattern too large";
 use regex_syntax::hir::Hir;
 use vm::Machine;
 pub use vm::{Context, Scratch};
@@ -285,7 +291,11 @@ impl Regex {
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     #[cfg(test)]
     pub fn new(pattern: &str) -> Result<Regex, Error> {
-        Regex::compile(parse::parse(pattern, Dialect::Oniguruma)?, Programs::Full)
+        Regex::compile(
+            parse::parse(pattern, Dialect::Oniguruma)?,
+            Programs::Full,
+            Some(MAX_INSTRUCTIONS),
+        )
     }
 
     /// Compiles `pattern` as Oniguruma reads it, for a [`Programs::Lean`]
@@ -296,7 +306,11 @@ impl Regex {
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     #[cfg(test)]
     pub fn lean(pattern: &str) -> Result<Regex, Error> {
-        Regex::compile(parse::parse(pattern, Dialect::Oniguruma)?, Programs::Lean)
+        Regex::compile(
+            parse::parse(pattern, Dialect::Oniguruma)?,
+            Programs::Lean,
+            Some(MAX_INSTRUCTIONS),
+        )
     }
 
     /// Compiles `pattern` of a grammar, where `\z` never matches, as one of
@@ -306,7 +320,36 @@ impl Regex {
     ///
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     pub fn for_grammar(pattern: &str, programs: Programs) -> Result<Regex, Error> {
-        Regex::compile(parse::parse(pattern, Dialect::Grammar)?, programs)
+        Regex::compile(
+            parse::parse(pattern, Dialect::Grammar)?,
+            programs,
+            Some(MAX_INSTRUCTIONS),
+        )
+    }
+
+    /// Compiles `pattern` of a grammar with a custom instruction ceiling.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error`] when `pattern` fails to parse or exceeds
+    /// `max_instructions`.
+    pub(crate) fn for_grammar_with_limit(
+        pattern: &str,
+        programs: Programs,
+        max_instructions: Option<usize>,
+    ) -> Result<Regex, Error> {
+        Regex::compile(
+            parse::parse(pattern, Dialect::Grammar)?,
+            programs,
+            max_instructions,
+        )
+    }
+
+    /// Number of VM instructions in the compiled pattern.
+    #[inline]
+    #[must_use]
+    pub(crate) fn instruction_count(&self) -> usize {
+        self.program.insts.len()
     }
 
     /// Compiles the pattern of `sketch` as one of `programs`, from the tree
@@ -326,10 +369,14 @@ impl Regex {
             Some(tree) => *tree,
             None => parse::parse(pattern, Dialect::Grammar)?,
         };
-        Regex::compile(parsed, programs)
+        Regex::compile(parsed, programs, Some(MAX_INSTRUCTIONS))
     }
 
-    fn compile(mut parsed: ParsedPattern, programs: Programs) -> Result<Regex, Error> {
+    fn compile(
+        mut parsed: ParsedPattern,
+        programs: Programs,
+        max_instructions: Option<usize>,
+    ) -> Result<Regex, Error> {
         match programs {
             Programs::Lean => {
                 if let Some(root) = ast::lean(&parsed.root) {
@@ -338,7 +385,7 @@ impl Regex {
             }
             Programs::Full => {}
         }
-        let program = compile(&parsed)?;
+        let program = compile(&parsed, max_instructions)?;
         let anchored = anchors(&parsed.root);
         let prefix = literal_prefix(&parsed.root);
         let mut set = [false; 256];
@@ -426,6 +473,7 @@ impl Regex {
         context: Context,
         steps: &mut u64,
     ) -> bool {
+        scratch.clear_call_limit_hit();
         if let Some(byte) = self.required
             && text
                 .get(from..)

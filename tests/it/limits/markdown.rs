@@ -41,7 +41,9 @@ fn hostile_markdown_lines_finish_within_the_default_limits() {
         let (rows, _) = lex(&mut highlighter, &[&line]);
         let report = rows[0].1;
         assert!(
-            report.limits().all(|limit| matches!(limit, Limit::Depth)),
+            report
+                .limits()
+                .all(|limit| matches!(limit, Limit::Depth | Limit::TypeDepth)),
             "{unit:?} reached {:?}",
             report.limits().collect::<Vec<_>>()
         );

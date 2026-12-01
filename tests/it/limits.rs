@@ -181,3 +181,75 @@ fn the_node_limit_falls_back_to_the_context_stack() {
     let (rows, _) = lex(&mut highlighter, &["fn main() { let x = \"s\"; }"]);
     assert!(rows[0].1.reached(Limit::Nodes));
 }
+
+#[test]
+fn max_type_depth_supports_default_override_and_disable() {
+    let shallow = format!("{}int{} x;", "List<".repeat(5), ">".repeat(5));
+    let deep = format!("{}int{} x;", "List<".repeat(70), ">".repeat(70));
+
+    let mut default_hl = Highlighter::new(Language::CSharp);
+    let (rows, _) = lex(&mut default_hl, &[&shallow]);
+    assert!(rows[0].1.is_complete());
+    let (rows, _) = lex(&mut default_hl, &[&deep]);
+    assert!(rows[0].1.reached(Limit::TypeDepth));
+
+    let lower = Limits::builder().max_type_depth(Some(3)).build();
+    let mut lower_hl = Highlighter::new_with_limits(Language::CSharp, lower);
+    let (rows, _) = lex(&mut lower_hl, &[&shallow]);
+    assert!(rows[0].1.reached(Limit::TypeDepth));
+
+    let disabled = Limits::builder().max_type_depth(None).work(None).build();
+    let mut open_hl = Highlighter::new_with_limits(Language::CSharp, disabled);
+    let (rows, _) = lex(&mut open_hl, &[&deep]);
+    assert!(!rows[0].1.reached(Limit::TypeDepth));
+}
+
+#[test]
+fn max_qualified_segments_supports_default_override_and_disable() {
+    let short = format!("{}T x;", "A.".repeat(5));
+    let long = format!("{}T x;", "A.".repeat(70));
+
+    let mut default_hl = Highlighter::new(Language::CSharp);
+    let (rows, _) = lex(&mut default_hl, &[&short]);
+    assert!(rows[0].1.is_complete());
+    let (rows, _) = lex(&mut default_hl, &[&long]);
+    assert!(rows[0].1.reached(Limit::QualifiedSegments));
+
+    let lower = Limits::builder().max_qualified_segments(Some(3)).build();
+    let mut lower_hl = Highlighter::new_with_limits(Language::CSharp, lower);
+    let (rows, _) = lex(&mut lower_hl, &[&short]);
+    assert!(rows[0].1.reached(Limit::QualifiedSegments));
+
+    let disabled = Limits::builder()
+        .max_qualified_segments(None)
+        .work(None)
+        .build();
+    let mut open_hl = Highlighter::new_with_limits(Language::CSharp, disabled);
+    let (rows, _) = lex(&mut open_hl, &[&long]);
+    assert!(!rows[0].1.reached(Limit::QualifiedSegments));
+}
+
+#[test]
+fn max_loop_iterations_supports_default_override_and_disable() {
+    let short = format!("{}Foo() {{}}", "inline ".repeat(5));
+    let long = format!("{}Foo() {{}}", "inline ".repeat(70));
+
+    let mut default_hl = Highlighter::new(Language::Cpp);
+    let (rows, _) = lex(&mut default_hl, &[&short]);
+    assert!(rows[0].1.is_complete());
+    let (rows, _) = lex(&mut default_hl, &[&long]);
+    assert!(rows[0].1.reached(Limit::LoopIterations));
+
+    let lower = Limits::builder().max_loop_iterations(Some(3)).build();
+    let mut lower_hl = Highlighter::new_with_limits(Language::Cpp, lower);
+    let (rows, _) = lex(&mut lower_hl, &[&short]);
+    assert!(rows[0].1.reached(Limit::LoopIterations));
+
+    let disabled = Limits::builder()
+        .max_loop_iterations(None)
+        .work(None)
+        .build();
+    let mut open_hl = Highlighter::new_with_limits(Language::Cpp, disabled);
+    let (rows, _) = lex(&mut open_hl, &[&long]);
+    assert!(!rows[0].1.reached(Limit::LoopIterations));
+}

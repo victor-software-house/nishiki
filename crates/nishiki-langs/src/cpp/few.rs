@@ -34,11 +34,6 @@ impl<T: Copy, const N: usize> Few<T, N> {
             self.len += 1;
         }
     }
-
-    /// Whether the list contains `N` items.
-    pub(crate) fn is_full(&self) -> bool {
-        self.len == N
-    }
 }
 
 impl<T: Copy + Default, const N: usize> FromIterator<T> for Few<T, N> {

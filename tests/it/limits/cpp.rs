@@ -94,9 +94,14 @@ fn hostile_cpp_lines_finish_within_the_default_limits() {
         let (rows, _) = lex(&mut highlighter, &[&line]);
         let report = rows[0].1;
         assert!(
-            report
-                .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+            report.limits().all(|limit| matches!(
+                limit,
+                Limit::Depth
+                    | Limit::Work
+                    | Limit::TypeDepth
+                    | Limit::QualifiedSegments
+                    | Limit::LoopIterations
+            )),
             "{:?} reached {:?}",
             &line[..4],
             report.limits().collect::<Vec<_>>()
@@ -110,7 +115,7 @@ fn a_scope_chain_nested_deeper_than_the_lexer_bound_finishes() {
     let limits = Limits::builder().depth(None).work(None).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Cpp, limits);
     let (rows, _) = lex(&mut highlighter, &[&line]);
-    assert!(rows[0].1.reached(Limit::Depth));
+    assert!(rows[0].1.reached(Limit::TypeDepth));
 }
 
 #[test]

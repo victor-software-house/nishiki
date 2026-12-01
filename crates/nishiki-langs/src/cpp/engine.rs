@@ -7,9 +7,10 @@ use memchr::{memchr, memmem};
 
 use super::few::Few;
 use super::grammar::{Nested, Pattern, Rule, Sc};
-use super::limits::{MAX_ENDS, MAX_NESTED};
+use super::limits::MAX_ENDS;
 use super::matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX};
 use super::scope::S;
+use crate::limits::Limit;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 
@@ -105,13 +106,18 @@ impl Lexer<'_> {
     /// `NEEDS[need]` lies.
     pub(crate) fn occurrences(&self, need: usize, from: usize) -> Few<usize, MAX_ENDS> {
         let text = NEEDS[need];
+        let configured = self.limits().max_qualified_segments;
+        let cap = configured.map_or(MAX_ENDS, |max| max.min(MAX_ENDS));
         let mut ends = Few::new();
         let mut at = from;
-        while !ends.is_full() {
-            let Some(q) = self.next_need(need, at) else {
-                break;
-            };
+        while let Some(q) = self.next_need(need, at) {
             if q + text.len() > self.s.len() {
+                break;
+            }
+            if ends.len() >= cap {
+                if configured.is_some_and(|max| max <= MAX_ENDS) {
+                    self.record_limit(Limit::QualifiedSegments);
+                }
                 break;
             }
             ends.push(q);
@@ -149,6 +155,7 @@ impl Grammar for Cpp {
     const GROUPS: usize = 128;
     const CAPTURED_EOL: bool = true;
     const LONGEST_NAMED_DELIMITER: usize = RAW_DELIMITER_MAX;
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -217,13 +224,11 @@ impl Grammar for Cpp {
 
     /// Lexes the group again with its rule, under the stack the engine
     /// gives and the group's own scopes.
-    /// Past [`MAX_NESTED`] groups lexed again around it, the text keeps the
-    /// group's scopes alone.
-    /// The line then reports the depth limit.
+    /// Past `Limits::max_type_depth` groups lexed again around it, the text
+    /// keeps the group's scopes alone and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         let inner = lexer.path(base, nested.scopes);
-        if lexer.x.nested >= MAX_NESTED {
-            lexer.record_depth();
+        if lexer.nested_capture_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, inner);
             return;
         }

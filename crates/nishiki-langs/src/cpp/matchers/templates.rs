@@ -3,7 +3,6 @@
 use memchr::memmem;
 
 use super::super::engine::Lexer;
-use super::super::limits::MAX_CALL_DEPTH;
 
 /// The groups of the last comment seen inside template arguments: its
 /// marker, its text with the end, and the end.
@@ -33,7 +32,7 @@ impl Lexer<'_> {
     /// The body is a possessive run of `[^"'/<>]` and `/[^*]`, and the line
     /// feed is a character the class takes.
     fn template_args_in(&self, p: usize, last: &mut LastComment, depth: usize) -> Option<usize> {
-        if depth >= MAX_CALL_DEPTH || self.at(p) != b'<' || p >= self.lim() {
+        if self.at(p) != b'<' || p >= self.lim() || self.call_depth_reached(depth) {
             return None;
         }
         if self.prev(p) == Some(b'<') || self.at(p + 1) == b'<' {

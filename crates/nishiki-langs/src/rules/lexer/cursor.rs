@@ -10,9 +10,39 @@ use crate::classes::is_space;
 #[cfg(feature = "_rule-tables")]
 use crate::language::{Halt, RootStart};
 use crate::language::{Halts, StopReason, Stopped};
+#[cfg(any(
+    feature = "lang-cpp",
+    feature = "lang-csharp",
+    feature = "lang-latex",
+    feature = "lang-matlab",
+    feature = "lang-objective-c",
+    feature = "lang-objective-cpp",
+    feature = "lang-perl"
+))]
+use crate::limits::Limit;
+#[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+use crate::limits::Limits;
 #[cfg(any(feature = "lang-asm", feature = "lang-c"))]
 use crate::scope::Scopes;
 use crate::utf8;
+
+/// Hard stack-safety ceiling for recursive call sites when a caller sets
+/// `Limits::max_type_depth` to `None`.
+#[cfg(any(
+    feature = "lang-cpp",
+    feature = "lang-csharp",
+    feature = "lang-latex",
+    feature = "lang-matlab",
+    feature = "lang-objective-c",
+    feature = "lang-objective-cpp",
+    feature = "lang-perl"
+))]
+const HARD_RECURSION_DEPTH: usize = 256;
+
+/// Hard stack-safety ceiling for recursive matcher loops when a caller sets
+/// `Limits::max_loop_iterations` to `None`.
+#[cfg(feature = "lang-cpp")]
+const HARD_LOOP_ITERATIONS: usize = 512;
 
 impl<'a, G: Grammar> Lexer<'a, G> {
     // Bytes.
@@ -66,6 +96,128 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     /// The end of the text, where the line feed stands.
     pub(crate) fn lim(&self) -> usize {
         self.s.len()
+    }
+
+    /// The line's configured limits.
+    #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+    #[inline]
+    pub(crate) fn limits(&self) -> &'a Limits {
+        self.limits
+    }
+
+    /// Records a limit reached inside a matcher that only borrows `&self`.
+    #[cfg(any(
+        feature = "lang-cpp",
+        feature = "lang-csharp",
+        feature = "lang-latex",
+        feature = "lang-matlab",
+        feature = "lang-objective-c",
+        feature = "lang-objective-cpp",
+        feature = "lang-perl"
+    ))]
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn record_limit(&self, limit: Limit) {
+        let mut hits = self.limit_hits.get();
+        hits.record(limit);
+        self.limit_hits.set(hits);
+    }
+
+    /// Whether `depth` reached [`Limits::max_type_depth`], recording
+    /// [`Limit::TypeDepth`] when it did.
+    #[cfg(feature = "lang-csharp")]
+    #[inline]
+    pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
+        if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+            self.record_limit(Limit::TypeDepth);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `segments` reached [`Limits::max_qualified_segments`],
+    /// recording [`Limit::QualifiedSegments`] when it did.
+    #[cfg(any(feature = "lang-cpp", feature = "lang-csharp"))]
+    #[inline]
+    pub(crate) fn qualified_segments_reached(&self, segments: usize) -> bool {
+        if self
+            .limits
+            .max_qualified_segments
+            .is_some_and(|max| segments >= max)
+        {
+            self.record_limit(Limit::QualifiedSegments);
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `depth` reached [`Limits::max_type_depth`] (or the hard
+    /// stack-safety ceiling when disabled) for recursive capture lexing.
+    #[cfg(any(
+        feature = "lang-cpp",
+        feature = "lang-csharp",
+        feature = "lang-latex",
+        feature = "lang-matlab",
+        feature = "lang-objective-c",
+        feature = "lang-objective-cpp",
+        feature = "lang-perl"
+    ))]
+    #[inline]
+    pub(crate) fn nested_capture_reached(&self, depth: usize) -> bool {
+        let cap = self.limits.max_type_depth.unwrap_or(HARD_RECURSION_DEPTH);
+        if depth >= cap {
+            self.record_limit(if self.limits.max_type_depth.is_some() {
+                Limit::TypeDepth
+            } else {
+                Limit::Depth
+            });
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `depth` reached [`Limits::max_type_depth`], `max_call` while
+    /// `max_type_depth` is enabled, or the hard stack-safety ceiling when
+    /// disabled.
+    #[cfg(feature = "lang-cpp")]
+    #[inline]
+    pub(crate) fn call_depth_reached_with(&self, depth: usize, max_call: usize) -> bool {
+        let cap = self
+            .limits
+            .max_type_depth
+            .map_or(HARD_RECURSION_DEPTH, |max| max.min(max_call));
+        if depth >= cap {
+            if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
+                self.record_limit(Limit::TypeDepth);
+            } else if self.limits.max_type_depth.is_none() {
+                self.record_limit(Limit::Depth);
+            }
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Whether `iterations` reached [`Limits::max_loop_iterations`] (or the
+    /// hard stack-safety ceiling when disabled).
+    #[cfg(feature = "lang-cpp")]
+    #[inline]
+    pub(crate) fn loop_iterations_reached(&self, iterations: usize) -> bool {
+        let cap = self
+            .limits
+            .max_loop_iterations
+            .unwrap_or(HARD_LOOP_ITERATIONS);
+        if iterations >= cap {
+            if self.limits.max_loop_iterations.is_some() {
+                self.record_limit(Limit::LoopIterations);
+            }
+            true
+        } else {
+            false
+        }
     }
 
     /// The line's halts while only the root rule is open, and `None` otherwise.

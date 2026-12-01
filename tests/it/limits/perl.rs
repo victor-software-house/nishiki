@@ -47,7 +47,7 @@ fn hostile_perl_lines_finish_within_the_default_limits() {
         assert!(
             report
                 .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
             "{:?} reached {:?}",
             line.chars().take(4).collect::<String>(),
             report.limits().collect::<Vec<_>>()
@@ -58,7 +58,7 @@ fn hostile_perl_lines_finish_within_the_default_limits() {
 /// Each heredoc opener lexes the rest of its line again, with the next
 /// opener in it.
 /// Past 64 such levels the rest keeps the scopes around it, and the line
-/// reports the depth limit, where Shiki goes on.
+/// reports `Limit::TypeDepth`, where Shiki goes on.
 #[test]
 fn a_line_of_heredoc_openers_reports_the_depth_limit() {
     let mut highlighter = Highlighter::new(Language::Perl);
@@ -66,7 +66,9 @@ fn a_line_of_heredoc_openers_reports_the_depth_limit() {
     let (rows, _) = lex(&mut highlighter, &[&line]);
     let report = rows[0].1;
     assert!(
-        report.limits().any(|limit| matches!(limit, Limit::Depth)),
+        report
+            .limits()
+            .any(|limit| matches!(limit, Limit::TypeDepth)),
         "{:?}",
         report.limits().collect::<Vec<_>>()
     );

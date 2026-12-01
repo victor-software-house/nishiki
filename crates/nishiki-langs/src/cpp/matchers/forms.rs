@@ -564,10 +564,7 @@ impl Lexer<'_> {
     /// `(?<!\[)\[(?!\[)(?:[^]\[]*+\g<3>?)++]`: where a nested bracket group
     /// at `pos` ends.
     fn nested_brackets(&self, pos: usize, depth: usize) -> Option<usize> {
-        if depth >= super::super::limits::MAX_CALL_DEPTH
-            || self.at(pos) != b'['
-            || pos >= self.lim()
-        {
+        if self.at(pos) != b'[' || pos >= self.lim() || self.call_depth_reached(depth) {
             return None;
         }
         if self.prev(pos) == Some(b'[') || self.at(pos + 1) == b'[' {

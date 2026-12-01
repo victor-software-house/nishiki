@@ -46,7 +46,7 @@ fn hostile_objective_cpp_lines_finish_within_the_default_limits() {
         assert!(
             report
                 .limits()
-                .all(|limit| matches!(limit, Limit::Depth | Limit::Work)),
+                .all(|limit| matches!(limit, Limit::Depth | Limit::Work | Limit::TypeDepth)),
             "{:?} reached {:?}",
             line.chars().take(4).collect::<String>(),
             report.limits().collect::<Vec<_>>()

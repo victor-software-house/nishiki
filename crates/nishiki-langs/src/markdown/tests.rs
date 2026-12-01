@@ -1399,7 +1399,9 @@ fn hostile_lines_are_covered() {
         let mut tokens = Vec::new();
         let report = highlighter.line(&line, &mut state, &mut tokens);
         assert!(
-            report.limits().all(|limit| limit == Limit::Work),
+            report
+                .limits()
+                .all(|limit| matches!(limit, Limit::Work | Limit::TypeDepth)),
             "{unit:?} reached {:?}",
             report.limits().collect::<Vec<_>>()
         );

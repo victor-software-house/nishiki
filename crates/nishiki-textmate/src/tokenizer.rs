@@ -253,6 +253,9 @@ pub fn line_until<H: Halting>(
         return (state, None);
     }
     let cells = scratch.open_line(grammar, line);
+    scratch
+        .cur
+        .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = scratch.take_frames::<H>(grammar, arena, state);
     let steps = limits
         .work
@@ -337,6 +340,9 @@ pub fn line_handing(
         hand_off,
     } = whole;
     let cells = engine.open_line(grammar, bytes);
+    engine
+        .cur
+        .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = engine.take_frames::<Handing<'static>>(grammar, arena, state);
     let steps = limits
         .work
@@ -525,7 +531,7 @@ struct Tokenizer<'a> {
     /// off.
     hand: Option<Hand<'a>>,
     /// How many capture groups are running their rules inside one another,
-    /// bounded by [`MAX_NESTED_CAPTURES`](captures::MAX_NESTED_CAPTURES).
+    /// bounded by [`Limits::max_type_depth`].
     nested: usize,
     /// Where `\G` matches at the line's start only while the hand-off's
     /// language has its root alone open, or `usize::MAX`.

@@ -4,11 +4,11 @@ use std::mem;
 
 use nishiki_core::Limit;
 
-use super::super::regex::{self, Context, Programs, Regex};
+use super::super::regex::{self, Context, PATTERN_TOO_LARGE, Programs, Regex};
 use super::super::scanner::Scanner;
 use super::captures::fill_backrefs;
 use super::frames::{FIRST, MAX_END};
-use super::scratch::NO_MATCH;
+use super::scratch::{CompiledSlot, NO_MATCH};
 use super::{DocStart, GroupSpans, Tokenizer};
 
 /// The match that starts first so far.
@@ -143,12 +143,57 @@ impl Tokenizer<'_> {
         let interned = self.arena.intern(&filled);
         self.s.filled = filled;
         match interned {
-            Some(id) if id > FIRST && id <= MAX_END => id,
-            _ => {
+            None => {
                 self.report.record(Limit::Nodes);
                 0
             }
+            Some(id) if id <= FIRST || id > MAX_END => {
+                self.report.record(Limit::EndPatterns);
+                0
+            }
+            Some(id) => {
+                if !self.s.end_pattern_ids.contains(&id) {
+                    if self
+                        .limits
+                        .max_end_patterns
+                        .is_some_and(|max| self.s.end_pattern_ids.len() >= max)
+                    {
+                        self.report.record(Limit::EndPatterns);
+                        return 0;
+                    }
+                    self.s.end_pattern_ids.insert(id);
+                }
+                id
+            }
         }
+    }
+
+    /// Cold path for a static pattern absent from `Cells`: checks whether it
+    /// failed due to `MAX_INSTRUCTIONS`, and recompiles when the caller raised
+    /// or disabled `max_regex_instructions`.
+    #[cold]
+    #[inline(never)]
+    fn ensure_over_limit(&mut self, index: usize) -> (usize, u8) {
+        let key = (index, u8::from(self.cells.programs == Programs::Full));
+        if self.s.current.over_limit.contains_key(&key) {
+            return key;
+        }
+        let slot = match self.grammar.patterns.get(index) {
+            Some(pattern) => {
+                match Regex::for_grammar_with_limit(
+                    pattern.source,
+                    self.cells.programs,
+                    self.limits.max_regex_instructions,
+                ) {
+                    Ok(regex) => CompiledSlot::Compiled(regex),
+                    Err(error) if error.0 == PATTERN_TOO_LARGE => CompiledSlot::TooLarge,
+                    Err(_) => CompiledSlot::Other,
+                }
+            }
+            None => CompiledSlot::Other,
+        };
+        self.s.current.over_limit.insert(key, slot);
+        key
     }
 
     /// The search of `pat` from `from` in the text up to `end`.
@@ -160,19 +205,61 @@ impl Tokenizer<'_> {
         anchor: usize,
         allow_a: DocStart,
     ) -> bool {
-        let regex = match pat {
-            SearchPattern::Table(index) => self.cells.regex(index),
-            SearchPattern::Built(index) => self.s.dynamic.get(index).and_then(Option::as_ref),
-        };
-        let Some(regex) = regex else { return false };
-        let Some(text) = self.s.text.get(..end) else {
-            return false;
-        };
         let context = Context {
             search: (anchor != usize::MAX).then_some(anchor),
             text_start: allow_a == DocStart::Open,
         };
-        let found = regex.find(&mut self.s.cur, text, from, context, &mut self.steps);
+        let found = match pat {
+            SearchPattern::Table(index) => {
+                if let Some(regex) = self.cells.regex(index) {
+                    if self
+                        .limits
+                        .max_regex_instructions
+                        .is_some_and(|max| regex.instruction_count() > max)
+                    {
+                        self.report.record(Limit::RegexInstructions);
+                        return false;
+                    }
+                    let Some(text) = self.s.text.get(..end) else {
+                        return false;
+                    };
+                    regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
+                } else {
+                    let key = self.ensure_over_limit(index);
+                    let Some(text) = self.s.text.get(..end) else {
+                        return false;
+                    };
+                    match self.s.current.over_limit.get(&key) {
+                        Some(CompiledSlot::Compiled(regex)) => {
+                            regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
+                        }
+                        Some(CompiledSlot::TooLarge) => {
+                            self.report.record(Limit::RegexInstructions);
+                            return false;
+                        }
+                        Some(CompiledSlot::Other) | None => return false,
+                    }
+                }
+            }
+            SearchPattern::Built(index) => {
+                let Some(text) = self.s.text.get(..end) else {
+                    return false;
+                };
+                match self.s.dynamic.get(index) {
+                    Some(CompiledSlot::Compiled(regex)) => {
+                        regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
+                    }
+                    Some(CompiledSlot::TooLarge) => {
+                        self.report.record(Limit::RegexInstructions);
+                        return false;
+                    }
+                    Some(CompiledSlot::Other) | None => return false,
+                }
+            }
+        };
+        if self.s.cur.call_limit_hit() {
+            self.report.record(Limit::RegexCalls);
+        }
         if self.steps == 0 && !found {
             self.stopped = true;
             self.report.record(Limit::Work);
@@ -202,8 +289,16 @@ impl Tokenizer<'_> {
     #[cold]
     #[inline(never)]
     fn build_end(&mut self, end: u32) -> usize {
-        let regex = Regex::for_grammar(self.arena.string(end), Programs::Full).ok();
-        self.s.dynamic.push(regex);
+        let slot = match Regex::for_grammar_with_limit(
+            self.arena.string(end),
+            Programs::Full,
+            self.limits.max_regex_instructions,
+        ) {
+            Ok(regex) => CompiledSlot::Compiled(regex),
+            Err(error) if error.0 == PATTERN_TOO_LARGE => CompiledSlot::TooLarge,
+            Err(_) => CompiledSlot::Other,
+        };
+        self.s.dynamic.push(slot);
         let index = self.s.dynamic.len() - 1;
         self.s.dynamic_ids.insert(end, index);
         index
@@ -429,19 +524,61 @@ impl Tokenizer<'_> {
     /// Whether `pat`, a pattern of the grammar that reads only the text,
     /// matches exactly at `at`, leaving its groups in `cur`.
     fn match_at(&mut self, pat: SearchPattern, at: usize, end: usize) -> bool {
-        let regex = match pat {
-            SearchPattern::Table(index) => self.cells.regex(index),
-            SearchPattern::Built(index) => self.s.dynamic.get(index).and_then(Option::as_ref),
-        };
-        let Some(regex) = regex else { return false };
-        let Some(text) = self.s.text.get(..end) else {
-            return false;
-        };
         let context = Context {
             search: None,
             text_start: false,
         };
-        let found = regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps);
+        let found = match pat {
+            SearchPattern::Table(index) => {
+                if let Some(regex) = self.cells.regex(index) {
+                    if self
+                        .limits
+                        .max_regex_instructions
+                        .is_some_and(|max| regex.instruction_count() > max)
+                    {
+                        self.report.record(Limit::RegexInstructions);
+                        return false;
+                    }
+                    let Some(text) = self.s.text.get(..end) else {
+                        return false;
+                    };
+                    regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
+                } else {
+                    let key = self.ensure_over_limit(index);
+                    let Some(text) = self.s.text.get(..end) else {
+                        return false;
+                    };
+                    match self.s.current.over_limit.get(&key) {
+                        Some(CompiledSlot::Compiled(regex)) => {
+                            regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
+                        }
+                        Some(CompiledSlot::TooLarge) => {
+                            self.report.record(Limit::RegexInstructions);
+                            return false;
+                        }
+                        Some(CompiledSlot::Other) | None => return false,
+                    }
+                }
+            }
+            SearchPattern::Built(index) => {
+                let Some(text) = self.s.text.get(..end) else {
+                    return false;
+                };
+                match self.s.dynamic.get(index) {
+                    Some(CompiledSlot::Compiled(regex)) => {
+                        regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
+                    }
+                    Some(CompiledSlot::TooLarge) => {
+                        self.report.record(Limit::RegexInstructions);
+                        return false;
+                    }
+                    Some(CompiledSlot::Other) | None => return false,
+                }
+            }
+        };
+        if self.s.cur.call_limit_hit() {
+            self.report.record(Limit::RegexCalls);
+        }
         if self.steps == 0 && !found {
             self.stopped = true;
             self.report.record(Limit::Work);

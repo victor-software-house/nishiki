@@ -34,7 +34,7 @@ mod root_slot {
     use super::super::Lexer;
     use crate::arena::{Arena, ROOT};
     use crate::language::{Parts, RootStart};
-    use crate::limits::{Limits, LineReport, Steps};
+    use crate::limits::{Limits, LineReport};
     use crate::markdown::captures::Captures;
     use crate::markdown::root::{RootPatterns, TESTS};
     use crate::markdown::rules::{self, Pattern};
@@ -74,11 +74,7 @@ mod root_slot {
     /// with the pattern it keeps for the hand-back.
     /// The places share the query, and so its kept search.
     fn slot_first(line: &str, places: &[Place]) -> Vec<Found> {
-        let limits = Limits::default();
-        let facts = LineFacts {
-            steps: Steps::new(&limits, line.len()),
-            before_start: None,
-        };
+        let facts = LineFacts::for_test(line.len());
         let root = RootPatterns::new(&facts);
         places
             .iter()

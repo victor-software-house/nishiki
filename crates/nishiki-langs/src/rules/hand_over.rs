@@ -61,9 +61,10 @@ fn lex_deferred<G: Embeds>(
         return;
     };
     let Deferrals { groups, tokens } = &mut *deferrals;
+    let mut lent = *cx.limits;
     for group in groups.iter().rev() {
         tokens.clear();
-        let lent = steps.lend(cx.limits);
+        lent.work = steps.lent_work(cx.limits.work);
         let mut part_cx = Context::new(
             &mut *cx.scratch,
             &mut *cx.arena,
@@ -187,6 +188,7 @@ pub(super) fn hand_over<G: Embeds>(
     let steps = Steps::new(cx.limits, line.text.len());
     let mut next = steps.take_back(first);
     let mut starts: Option<(u16, Vec<usize>)> = None;
+    let mut lent = *cx.limits;
     let (state, halted) = loop {
         if embedding.at > line.text.len() {
             break (next, None);
@@ -225,7 +227,7 @@ pub(super) fn hand_over<G: Embeds>(
             })
         };
         let ends = ends_at_line_end::<G>(cx.arena, line, &end, &embedding);
-        let lent = steps.lend(cx.limits);
+        lent.work = steps.lent_work(cx.limits.work);
         let mut part_cx = Context::new(
             &mut *cx.scratch,
             &mut *cx.arena,
@@ -270,14 +272,19 @@ pub(super) fn hand_over<G: Embeds>(
             anchored: embedding.anchored && at == embedding.at,
             anchored_at_root: false,
         };
-        let lent = steps.lend(cx.limits);
         let parts = Parts {
             arena: &mut *cx.arena,
-            limits: &lent,
+            limits: cx.limits,
             out: &mut *cx.out,
             report: &mut *cx.report,
         };
-        let lexer = Lexer::new(parts, text, state, scratch(&mut *cx.scratch));
+        let lexer = Lexer::with_steps(
+            parts,
+            text,
+            state,
+            scratch(&mut *cx.scratch),
+            steps.fork(cx.limits),
+        );
         let (finished, found) = match outer {
             Some(halts) if G::HALTS => resume_halting(lexer, halts),
             Some(_) | None => {
@@ -463,15 +470,20 @@ fn own_starts<G: Embeds>(
         anchored: true,
         anchored_at_root: false,
     };
-    let lent = steps.lend(cx.limits);
     let parts = Parts {
         arena: &mut *cx.arena,
-        limits: &lent,
+        limits: cx.limits,
         out: &mut *cx.out,
         report: &mut *cx.report,
     };
-    let found =
-        Lexer::new(parts, text, state, scratch(&mut *cx.scratch)).pattern_starts(&mut starts);
+    let found = Lexer::with_steps(
+        parts,
+        text,
+        state,
+        scratch(&mut *cx.scratch),
+        steps.fork(cx.limits),
+    )
+    .pattern_starts(&mut starts);
     steps.take_back(found);
     starts
 }

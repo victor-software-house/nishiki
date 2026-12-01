@@ -1,7 +1,11 @@
 //! The text a rule is matched against, and the character classes of the
 //! grammar's regular expressions.
 
+use std::cell::Cell;
+
 use crate::classes::{self, is_space, is_word};
+#[cfg(test)]
+use crate::limits::Limits;
 use crate::limits::Steps;
 use crate::utf8;
 
@@ -37,6 +41,37 @@ pub(crate) struct LineFacts {
     /// start reads it.
     /// None for a Markdown document.
     pub(crate) before_start: Option<char>,
+    /// Maximum bracket/parenthesis recursion depth for inline link labels and
+    /// destinations (`Limits::max_type_depth`).
+    pub(crate) max_type_depth: Option<usize>,
+    /// Whether an inline scan stopped at `max_type_depth`.
+    pub(crate) hit_type_depth: Cell<bool>,
+}
+
+impl LineFacts {
+    /// Builds default test facts for a line of `len` bytes.
+    #[cfg(test)]
+    pub(crate) fn for_test(len: usize) -> Self {
+        let limits = Limits::default();
+        Self {
+            steps: Steps::new(&limits, len),
+            before_start: None,
+            max_type_depth: limits.max_type_depth,
+            hit_type_depth: Cell::new(false),
+        }
+    }
+
+    /// Whether `depth` reached `max_type_depth` (or the hard stack-safety
+    /// ceiling when disabled), recording the hit when `max_type_depth` fired.
+    #[inline]
+    pub(crate) fn type_depth_reached(&self, depth: usize) -> bool {
+        if self.max_type_depth.is_some_and(|max| depth >= max) {
+            self.hit_type_depth.set(true);
+            true
+        } else {
+            depth >= 256
+        }
+    }
 }
 
 impl Cx<'_> {

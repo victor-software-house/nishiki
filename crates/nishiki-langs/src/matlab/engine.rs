@@ -13,14 +13,6 @@ pub(crate) type Lexer<'a> = rules::Lexer<'a, Matlab>;
 /// What a highlighter keeps from line to line.
 pub(crate) type Scratch = rules::Scratch<Matlab>;
 
-/// How many capture groups can be lexed again inside one another.
-/// A `classdef` line lexes its attributes again, and their strings lex their
-/// own text, so the depth stays small.
-/// The bound only stops a runaway.
-/// Past it, a group keeps its own scopes, and the line reports the depth
-/// limit.
-pub(crate) const MAX_NESTED: u32 = 64;
-
 /// The `matlab` grammar that Shiki bundles.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Matlab;
@@ -61,6 +53,7 @@ impl Grammar for Matlab {
     const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 29;
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
     /// The parens and indexing braces end at `(?<!\.\.\.).\n`, which matches
     /// only at the last blank of a run that ends the line
     /// ([`Pattern::takes_one_blank`]).
@@ -116,13 +109,11 @@ impl Grammar for Matlab {
 
     /// Lexes the group again with its rule, under the stack the engine
     /// gives and the group's own scopes.
-    /// Past [`MAX_NESTED`] groups lexed again around it, the text keeps the
-    /// group's scopes alone.
-    /// The line then reports the depth limit.
+    /// Past `Limits::max_type_depth` groups lexed again around it, the text
+    /// keeps the group's scopes alone and the line reports `Limit::TypeDepth`.
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         let inner = lexer.path(base, nested.scopes);
-        if lexer.x.nested >= MAX_NESTED {
-            lexer.record_depth();
+        if lexer.nested_capture_reached(usize::try_from(lexer.x.nested).unwrap_or(usize::MAX)) {
             lexer.emit(to, inner);
             return;
         }

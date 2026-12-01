@@ -133,8 +133,13 @@ fn hostile_csharp_lines_finish_within_the_default_limits() {
             let (rows, _) = lex(&mut highlighter, &[line]);
             let limits: Vec<Limit> = rows[0].1.limits().collect();
             let start: String = line.chars().take(12).collect();
-            (!limits.iter().all(|&limit| limit == Limit::Depth))
-                .then(|| format!("{start:?} reached {limits:?}"))
+            (!limits.iter().all(|&limit| {
+                matches!(
+                    limit,
+                    Limit::Depth | Limit::TypeDepth | Limit::QualifiedSegments
+                )
+            }))
+            .then(|| format!("{start:?} reached {limits:?}"))
         })
         .collect();
     assert!(failures.is_empty(), "{failures:#?}");

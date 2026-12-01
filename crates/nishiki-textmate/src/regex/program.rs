@@ -8,13 +8,10 @@
 use std::collections::HashMap;
 use std::{array, mem, slice};
 
+use super::PATTERN_TOO_LARGE;
 use super::analysis::{first_bytes, second_bytes};
 use super::ast::{Anchor, Case, Class, Greediness, Member, Node};
 use super::parse::{Error, ParsedPattern};
-
-/// The most instructions a pattern may compile to.
-/// It bounds the cost of unrolling counted repeats.
-const MAX_INSTRUCTIONS: usize = 40_000;
 
 /// One instruction. Jump targets are indexes into the program.
 #[derive(Clone, Debug)]
@@ -247,8 +244,8 @@ pub(super) struct Program {
     pub(super) group_start: Vec<u32>,
 }
 
-/// Compiles a parsed pattern.
-pub(super) fn compile(parsed: &ParsedPattern) -> Result<Program, Error> {
+/// Compiles a parsed pattern, failing when it exceeds `max_insts`.
+pub(super) fn compile(parsed: &ParsedPattern, max_insts: Option<usize>) -> Result<Program, Error> {
     let mut compiler = Compiler {
         insts: Vec::new(),
         classes: Vec::new(),
@@ -259,6 +256,7 @@ pub(super) fn compile(parsed: &ParsedPattern) -> Result<Program, Error> {
         names: &parsed.names,
         groups: parsed.groups,
         calls: has_calls(&parsed.root),
+        max_instructions: max_insts.unwrap_or(usize::MAX),
     };
     compiler.node(&parsed.root)?;
     compiler.push(Instruction::Match)?;
@@ -316,6 +314,7 @@ struct Compiler<'a> {
     names: &'a HashMap<String, usize>,
     groups: usize,
     calls: bool,
+    max_instructions: usize,
 }
 
 fn err<T>(message: &str) -> Result<T, Error> {
@@ -329,8 +328,8 @@ impl Compiler<'_> {
 
     /// Adds an instruction and returns its index.
     fn push(&mut self, inst: Instruction) -> Result<u32, Error> {
-        if self.insts.len() >= MAX_INSTRUCTIONS {
-            return err("pattern too large");
+        if self.insts.len() >= self.max_instructions {
+            return err(PATTERN_TOO_LARGE);
         }
         let at = self.pc();
         self.insts.push(inst);
