@@ -46,6 +46,7 @@ impl Grammar for Latex {
     const GROUPS: usize = 12;
     /// Environments such as `tabular` take the line feed after `\begin{…}`.
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {

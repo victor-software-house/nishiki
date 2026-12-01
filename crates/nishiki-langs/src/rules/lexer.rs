@@ -182,13 +182,14 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             limits,
             out,
             report,
+            work_remaining,
         }: Parts<'a>,
         text: Text<'a>,
         state: u32,
         scratch: &'a mut Scratch<G>,
     ) -> Self {
         let (s, start) = (text.bytes, text.start);
-        let steps = Steps::new(limits, s.len());
+        let steps = Steps::from_remaining(limits, work_remaining, s.len());
         let mut frames = mem::take(&mut scratch.frames);
         let resumed = scratch.resume == Some(state);
         if resumed {
@@ -446,7 +447,9 @@ impl<'a, G: Grammar> Lexer<'a, G> {
         self.scratch.spans = self.spans;
         self.scratch.captures = self.captures;
         self.scratch.kept = G::keep(self.x);
-        self.report.merge(self.limit_hits.get());
+        if G::TRACKS_LIMIT_HITS {
+            self.report.merge(self.limit_hits.get());
+        }
         self.steps.finish(state)
     }
 }

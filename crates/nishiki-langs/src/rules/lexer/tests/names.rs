@@ -35,6 +35,7 @@ fn named_tokens(arena: &mut Arena, lines: &[&[u8]]) -> Vec<Vec<(usize, String)>>
             limits: &limits,
             out: &mut tokens,
             report: &mut report,
+            work_remaining: None,
         };
         state = Lexer::new(parts, text, state, &mut scratch).run().state();
         rows.push(

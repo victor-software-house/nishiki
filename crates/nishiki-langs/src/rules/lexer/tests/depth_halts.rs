@@ -309,6 +309,7 @@ fn lex_from<const DEEP: bool>(
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
+        work_remaining: None,
     };
     let text = Text {
         bytes: line,
@@ -340,6 +341,7 @@ fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<u
             limits: &limits,
             out: &mut tokens,
             report: &mut report,
+            work_remaining: None,
         };
         let text = Text {
             bytes: line,

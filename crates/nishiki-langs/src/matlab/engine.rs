@@ -53,6 +53,7 @@ impl Grammar for Matlab {
     const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 29;
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
     /// The parens and indexing braces end at `(?<!\.\.\.).\n`, which matches
     /// only at the last blank of a run that ends the line
     /// ([`Pattern::takes_one_blank`]).

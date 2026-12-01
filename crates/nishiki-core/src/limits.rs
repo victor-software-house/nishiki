@@ -128,6 +128,27 @@ impl Steps {
         }
     }
 
+    /// Nothing spent yet on a text of `len` bytes, using a lent
+    /// `work_remaining` allowance when present or `limits` otherwise.
+    #[inline]
+    pub fn from_remaining(limits: &Limits, work_remaining: Option<u64>, len: usize) -> Self {
+        Steps {
+            spent: Cell::new(0),
+            limit: work_remaining
+                .unwrap_or_else(|| limits.work.map_or(u64::MAX, |work| work.steps(len))),
+        }
+    }
+
+    /// The work steps this line still has left, or `None` when `limits` sets
+    /// no work limit.
+    #[inline]
+    #[must_use]
+    pub fn remaining(&self, limits: &Limits) -> Option<u64> {
+        limits
+            .work
+            .map(|_| self.limit.saturating_sub(self.spent.get()))
+    }
+
     /// Counts `steps` more.
     #[inline]
     pub fn spend(&self, steps: usize) {

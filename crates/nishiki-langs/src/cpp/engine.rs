@@ -155,6 +155,7 @@ impl Grammar for Cpp {
     const GROUPS: usize = 128;
     const CAPTURED_EOL: bool = true;
     const LONGEST_NAMED_DELIMITER: usize = RAW_DELIMITER_MAX;
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {

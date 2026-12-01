@@ -41,6 +41,7 @@ impl Grammar for Perl {
     const SOURCE: Scope = S::Source.scope();
     /// A heredoc's begin, `(.*)\n?` after its label, takes the line feed.
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

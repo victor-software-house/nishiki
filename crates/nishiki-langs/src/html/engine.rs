@@ -112,7 +112,7 @@ impl<'a> Lexer<'a> {
         document: Document,
     ) -> Self {
         let s = line.text.as_bytes();
-        let steps = Steps::new(cx.limits, s.len());
+        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
         let mut frames = mem::take(&mut cx.scratch.html.frames);
         #[cfg(any(feature = "lang-blade", feature = "lang-vue"))]
         if frames.capacity() == 0 {

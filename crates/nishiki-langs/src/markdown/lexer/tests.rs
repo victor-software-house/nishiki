@@ -62,6 +62,7 @@ mod root_slot {
             limits: &limits,
             out: &mut out,
             report: &mut report,
+            work_remaining: None,
         };
         let mut lexer = Lexer::new(parts, &mut scratch, line, ROOT);
         lexer.pos = from;

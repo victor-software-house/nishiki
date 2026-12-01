@@ -43,15 +43,15 @@ impl Lexer<'_> {
         if pos >= self.lim {
             return None;
         }
-        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.first_token)
+        .with_work_remaining(self.steps.remaining(self.limits));
         let line = Line::new(self.text, pos);
         let script = match self.document {
             Document::Erb => Script::Erb,
@@ -172,15 +172,15 @@ impl Lexer<'_> {
         if pos >= self.lim {
             return None;
         }
-        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.first_token)
+        .with_work_remaining(self.steps.remaining(self.limits));
         let line = Line::new(self.text.get(..self.lim).unwrap_or(self.text), pos);
         let (next, halt) = Self::lex_erb_ruby(&mut cx, line, inner);
         let next = self.steps.take_back(next);
@@ -235,15 +235,15 @@ impl Lexer<'_> {
             }
             inner = blade::php_start(self.arena, top.content);
         }
-        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.first_token)
+        .with_work_remaining(self.steps.remaining(self.limits));
         let line = Line::new(self.text.get(..self.lim).unwrap_or(self.text), pos);
         let (next, halt) = Self::lex_blade_php(&mut cx, line, inner, rule, top.injection);
         let next = self.steps.take_back(next);
@@ -275,15 +275,15 @@ impl Lexer<'_> {
         self.tok(base, from);
         self.spend(to - from);
         let state = typescript::start_embedded(self.arena, base);
-        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.first_token)
+        .with_work_remaining(self.steps.remaining(self.limits));
         let text = self.text.get(..to).unwrap_or(self.text);
         let line = Line::new(text, from);
         let finished = typescript::lex_capture(&mut cx, line, state);

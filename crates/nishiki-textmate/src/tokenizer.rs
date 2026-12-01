@@ -241,6 +241,24 @@ pub fn line_until<H: Halting>(
     report: &mut LineReport,
     halt: H,
 ) -> (u32, Option<usize>) {
+    line_until_remaining(scratch, arena, limits, None, text, state, out, report, halt)
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "line's arguments and the halt; a struct for them would be built on every line"
+)]
+fn line_until_remaining<H: Halting>(
+    scratch: &mut Scratch,
+    arena: &mut Arena,
+    limits: &Limits,
+    work_remaining: Option<u64>,
+    text: Text<'_>,
+    state: u32,
+    out: &mut Vec<Token>,
+    report: &mut LineReport,
+    halt: H,
+) -> (u32, Option<usize>) {
     let Text {
         grammar,
         bytes: line,
@@ -257,9 +275,14 @@ pub fn line_until<H: Halting>(
         .cur
         .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = scratch.take_frames::<H>(grammar, arena, state);
-    let steps = limits
-        .work
-        .map_or(u64::MAX, |work| work.steps(line.len()).saturating_mul(STEP));
+    let steps = work_remaining.map_or_else(
+        || {
+            limits
+                .work
+                .map_or(u64::MAX, |work| work.steps(line.len()).saturating_mul(STEP))
+        },
+        |rem| rem.saturating_mul(STEP),
+    );
     let out_start = out.len();
     let mut tokenizer = Tokenizer {
         grammar,
@@ -320,6 +343,7 @@ pub fn line_handing(
     whole: &mut TextMateScratch,
     arena: &mut Arena,
     limits: &Limits,
+    work_remaining: Option<u64>,
     grammar: &'static Grammar,
     line: Line<'_>,
     state: u32,
@@ -344,9 +368,14 @@ pub fn line_handing(
         .cur
         .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = engine.take_frames::<Handing<'static>>(grammar, arena, state);
-    let steps = limits
-        .work
-        .map_or(u64::MAX, |work| work.steps(len).saturating_mul(STEP));
+    let steps = work_remaining.map_or_else(
+        || {
+            limits
+                .work
+                .map_or(u64::MAX, |work| work.steps(len).saturating_mul(STEP))
+        },
+        |rem| rem.saturating_mul(STEP),
+    );
     let out_start = out.len();
     let mut tokenizer = Tokenizer {
         grammar,
@@ -406,10 +435,11 @@ pub fn lex(
     line_in: Line<'_>,
     state: u32,
 ) -> u32 {
-    line(
+    line_until_remaining(
         &mut cx.scratch.engine,
         cx.arena,
         cx.limits,
+        cx.work_remaining,
         Text {
             grammar,
             bytes: line_in.text.as_bytes(),
@@ -420,7 +450,9 @@ pub fn lex(
         state,
         cx.out,
         cx.report,
+        Whole,
     )
+    .0
 }
 
 /// Lexes `line` with `grammar`, halting where `end` or `after` matches at root.
@@ -432,10 +464,11 @@ pub fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    let (next, halted) = line_until(
+    let (next, halted) = line_until_remaining(
         &mut cx.scratch.engine,
         cx.arena,
         cx.limits,
+        cx.work_remaining,
         Text {
             grammar,
             bytes: line_in.text.as_bytes(),
@@ -463,6 +496,7 @@ pub fn lex_handing(
         cx.scratch,
         cx.arena,
         cx.limits,
+        cx.work_remaining,
         grammar,
         line_in,
         state,
@@ -502,7 +536,7 @@ pub fn lex_linked(
 
 /// `state` with the work the engine spent on `line`.
 fn counted(cx: &Context<'_, TextMateScratch>, line_in: Line<'_>, state: u32) -> Finished {
-    let steps = Steps::new(cx.limits, line_in.text.len());
+    let steps = Steps::from_remaining(cx.limits, cx.work_remaining, line_in.text.len());
     steps.add(cx.scratch.engine.work_spent());
     steps.finish(state)
 }

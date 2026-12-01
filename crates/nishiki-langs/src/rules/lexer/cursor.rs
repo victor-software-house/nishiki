@@ -166,11 +166,13 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     ))]
     #[inline]
     pub(crate) fn nested_capture_reached(&self, depth: usize) -> bool {
-        if self.limits.max_type_depth.is_some_and(|max| depth >= max) {
-            self.record_limit(Limit::TypeDepth);
-            true
-        } else if depth >= HARD_RECURSION_DEPTH {
-            self.record_limit(Limit::Depth);
+        let cap = self.limits.max_type_depth.unwrap_or(HARD_RECURSION_DEPTH);
+        if depth >= cap {
+            self.record_limit(if self.limits.max_type_depth.is_some() {
+                Limit::TypeDepth
+            } else {
+                Limit::Depth
+            });
             true
         } else {
             false
@@ -182,15 +184,17 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[cfg(feature = "lang-cpp")]
     #[inline]
     pub(crate) fn loop_iterations_reached(&self, iterations: usize) -> bool {
-        if self
+        let cap = self
             .limits
             .max_loop_iterations
-            .is_some_and(|max| iterations >= max)
-        {
-            self.record_limit(Limit::LoopIterations);
+            .unwrap_or(HARD_LOOP_ITERATIONS);
+        if iterations >= cap {
+            if self.limits.max_loop_iterations.is_some() {
+                self.record_limit(Limit::LoopIterations);
+            }
             true
         } else {
-            iterations >= HARD_LOOP_ITERATIONS
+            false
         }
     }
 

@@ -170,7 +170,7 @@ impl<'a> Lexer<'a> {
     #[inline(always)]
     pub(super) fn new(cx: &'a mut Context<'_>, line: Line<'a>, state: u32) -> Self {
         let (s, start) = (line.text.as_bytes(), line.start);
-        let steps = Steps::new(cx.limits, s.len());
+        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
         let buffers = mem::take(&mut cx.scratch.xml);
         let mut lexer = Lexer {
             s,
@@ -473,14 +473,14 @@ impl<'a> Lexer<'a> {
     /// So the lexer uses that end as [`Context::first_token`] and keeps no
     /// copy of it per line.
     fn java(&mut self, from: usize, state: u32) -> (u32, Option<usize>) {
-        let lent = self.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
-        );
+        )
+        .with_work_remaining(self.steps.remaining(self.limits));
         let line = Line::new(self.text, from);
         let (finished, at) = Self::lex_jsp(&mut cx, line, state);
         (self.steps.take_back(finished), at)

@@ -99,15 +99,15 @@ impl Lexer<'_> {
         self.emit(start, content);
         #[cfg(feature = "lang-html-derivative")]
         let span = self.span();
-        let lent = self.facts.steps.lend(self.limits);
         let mut cx = Context::new(
             &mut *self.scratch,
             &mut *self.arena,
-            &lent,
+            self.limits,
             &mut *self.out,
             &mut *self.report,
         )
-        .with_first_token(self.first_token);
+        .with_first_token(self.first_token)
+        .with_work_remaining(self.facts.steps.remaining(self.limits));
         #[cfg(feature = "lang-vue")]
         let anchored = !vue || self.anchor == Some(start);
         #[cfg(not(feature = "lang-vue"))]

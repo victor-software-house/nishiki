@@ -42,6 +42,7 @@ impl Grammar for CSharp {
     const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 13;
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

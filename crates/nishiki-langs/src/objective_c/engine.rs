@@ -87,6 +87,7 @@ impl Grammar for ObjectiveC {
     const SOURCE: Scope = S::Source.scope();
     const GROUPS: usize = 13;
     const CAPTURED_EOL: bool = true;
+    const TRACKS_LIMIT_HITS: bool = true;
     /// A parameter name, `(?<=[0-9A-Z_a-z] |…)\s*([A-Z_a-z]\w*)`, can start
     /// at the second blank of a run: the blank before it must follow a word.
     const BLANK_RUNS: BlankRuns = BlankRuns::Visit;

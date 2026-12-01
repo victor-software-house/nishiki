@@ -116,7 +116,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         state: u32,
         mode: H,
     ) -> Self {
-        let steps = Steps::new(cx.limits, s.len());
+        let steps = Steps::from_remaining(cx.limits, cx.work_remaining, s.len());
         Lexer {
             s,
             em: Emitter::new(cx, state, 0),

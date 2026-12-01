@@ -136,7 +136,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         let frame = cx.arena.frame(state);
         let limits = cx.limits;
         let text = src.len().saturating_sub(from);
-        let steps = Steps::new(limits, text);
+        let steps = Steps::from_remaining(limits, cx.work_remaining, text);
         let line = cx.scratch.line();
         let scratch = &mut cx.scratch.typescript;
         scratch.opened.clear();

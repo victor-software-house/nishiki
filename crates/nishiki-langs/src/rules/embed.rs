@@ -357,17 +357,17 @@ fn lex_again<G: Embeds>(
     finished: Finished,
 ) -> Finished {
     cx.out.truncate(first);
-    let steps = Steps::new(cx.limits, line.text.len());
+    let steps = Steps::from_remaining(cx.limits, cx.work_remaining, line.text.len());
     steps.take_back(finished);
-    let lent = steps.lend(cx.limits);
     let mut again = Context::new(
         &mut *cx.scratch,
         &mut *cx.arena,
-        &lent,
+        cx.limits,
         &mut *cx.out,
         &mut *cx.report,
     )
-    .with_first_token(cx.first_token);
+    .with_first_token(cx.first_token)
+    .with_work_remaining(steps.remaining(cx.limits));
     let state = lex_embedding::<G>(&mut again, line, state, scratch);
     let state = steps.take_back(state);
     let rule = G::rule_from_code(cx.arena.frame(state).rule);

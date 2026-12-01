@@ -70,6 +70,7 @@ pub(crate) fn lexer_under<G: Grammar, R>(
         limits,
         out: &mut tokens,
         report: &mut report,
+        work_remaining: None,
     };
     let text = Text {
         bytes: case.text.as_bytes(),
