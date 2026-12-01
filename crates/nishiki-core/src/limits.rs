@@ -547,10 +547,7 @@ impl Iterator for ReachedLimits {
 impl DoubleEndedIterator for ReachedLimits {
     #[inline]
     fn next_back(&mut self) -> Option<Limit> {
-        if self.0 == 0 {
-            return None;
-        }
-        let index = usize::try_from(15 - self.0.leading_zeros()).ok()?;
+        let index = usize::try_from(self.0.checked_ilog2()?).ok()?;
         self.0 &= !(1_u16 << index);
         Limit::ALL.get(index).copied()
     }
