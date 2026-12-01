@@ -25,7 +25,7 @@ use memchr::memmem;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
-use crate::language::{Context, Halt, Line};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::{rules, scratch};
 
@@ -55,12 +55,26 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
     rules::lex_embedding::<Julia>(cx, line, state, buffers)
 }
 
+/// Lexes `line` like [`lex`], for Julia that another language embeds, up to
+/// where `end` or `after` halts it (see [`rules::lex_embedding_until`]).
+#[inline]
+pub(crate) fn lex_until(
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    state: u32,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
+) -> (Finished, Option<Stopped>) {
+    rules::lex_embedding_until::<Julia>(cx, line, state, buffers, (end, after))
+}
+
 /// A string macro named for a language takes the line back at its end, which
 /// the grammar tries before the embedded grammar.
 /// It also takes it back at an interpolation, which the grammar lists after
 /// the embedded grammar.
 impl rules::Embeds for Julia {
     type End = Close;
+    const HALTS: bool = true;
 
     fn embed_halts(embedding: &rules::Embedding, _: &Arena) -> (Self::End, Option<rules::FnHalt>) {
         let close = if matches!(embedding.language, crate::Language::Python) {

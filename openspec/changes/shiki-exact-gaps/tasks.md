@@ -347,8 +347,13 @@ The [research note][note] contains the numbers each task starts from.
   → verify: a test contains the case with Shiki's scopes, and no Go document differs at any seed
 - [ ] 7.3 On a long line of many words, Go stops an expression where Oniguruma's retry limit stops it.
   → verify: the limit is measured on Shiki's engine and recorded, a test contains the case, and no Go document differs at any seed
-- [ ] 7.4 Haskell, Java, Julia, Rust and Scala code in a LaTeX braced argument ends where Shiki ends it.
+- [x] 7.4 Haskell, Java, Julia, Rust and Scala code in a LaTeX braced argument ends where Shiki ends it.
   → verify: a test contains a `}` inside a string of each, with Shiki's scopes, and no LaTeX document differs at any seed
+  - 2026-12-01: wired `halts: true` and `lex_until` for Haskell, Java, Julia, Rust (`run_until` beside bare `run`), and Scala, and removed LaTeX's `# Differences from Shiki` heading in `crates/nishiki-langs/src/language.rs`.
+    Tests in `crates/nishiki-langs/src/latex/tests.rs` cover `}` inside strings and comments across all five languages.
+  - 2026-12-01: LaTeX's `win` (300) and `mdw` (100) corpora on a box at seeds 1, 2 and 3.
+    Seeds 1 and 3 have 0 differing documents (400/400 each).
+    Seed 2 has 0 differing `win` documents and 1 pre-existing `mdw` document (`mdw2-00087`, 13 bytes in a Lua fence, tracked in [`shiki-exact-fence-gaps`][fence-gaps]).
 - [ ] 7.5 Go's and LaTeX's docs list no difference from Shiki.
   → verify: each fixed case leaves "Differences from Shiki", or moves to "Behaviour kept from Shiki"
 

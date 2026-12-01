@@ -493,7 +493,7 @@ impl<'a> Lexer<'a> {
     #[cold]
     #[inline(never)]
     fn lex_jsp(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> (Finished, Option<usize>) {
-        let (finished, stopped) = java::lex_until(cx, line, state, &jsp_end);
+        let (finished, stopped) = java::lex_until(cx, line, state, &jsp_end, None);
         let at = match stopped {
             Some(Stopped {
                 at,

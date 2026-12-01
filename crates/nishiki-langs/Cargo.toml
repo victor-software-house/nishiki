@@ -353,7 +353,7 @@ lang-julia = [
   "_rule-tables",
   "_classes",
   "_utf8",
-  "_embedding",
+  "_halting-embedding",
   "lang-javascript",
   "lang-python",
   "lang-r",
