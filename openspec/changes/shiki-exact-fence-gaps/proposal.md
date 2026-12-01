@@ -37,4 +37,4 @@ None: the fixes bring nishiki to the `shiki-fidelity` spec as written.
 - `src/json/`, `src/ini/`, `src/rust/`, `src/scss/`, `src/xml/`, `src/html/` and `src/diff/`.
 - The `Language` docs in `src/language.rs`.
 
-[gaps]: ../shiki-exact-gaps/tasks.md
+[gaps]: ../archive/2026-12-01-shiki-exact-gaps/tasks.md

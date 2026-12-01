@@ -118,7 +118,7 @@ One build box on the build host, 8 vCPUs and 16 GiB, for about 25 minutes.
 It cost nothing beyond the build host.
 
 [main]: https://github.com/victor-software-house/nishiki-archive/commit/5c1daf5520706d9b77991157377c830b7b87d469
-[change]: ../changes/shiki-exact-gaps/proposal.md
+[change]: ../changes/archive/2026-12-01-shiki-exact-gaps/proposal.md
 [fidelity-run]: https://github.com/victor-software-house/nishiki-archive/actions/runs/42930359016
 [report]: 2026-11-11-shiki-exact-gaps/fidelity-report.md
 [corpora]: 2026-11-11-shiki-exact-gaps/corpora.tsv

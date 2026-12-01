@@ -15,5 +15,5 @@ Each case comes from a run that [`shiki-exact-gaps`][tasks] task 6.4 made:
 
 The cases outside Vue fences differ at the base too.
 
-[design]: ../shiki-exact-gaps/design.md
-[tasks]: ../shiki-exact-gaps/tasks.md
+[design]: ../archive/2026-12-01-shiki-exact-gaps/design.md
+[tasks]: ../archive/2026-12-01-shiki-exact-gaps/tasks.md

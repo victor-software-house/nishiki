@@ -48,4 +48,4 @@ None: the fixes bring nishiki to the `shiki-fidelity` spec as written.
 - `oracle/fuzz.ts`, and a corpus run for the TextMate engine.
 - The `Language` docs in `src/language.rs`.
 
-[note]: ../../research/2026-11-11-shiki-exact-gaps.md
+[note]: ../../../research/2026-11-11-shiki-exact-gaps.md

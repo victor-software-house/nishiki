@@ -156,4 +156,4 @@ The sweep puts each of 20 openers before a `vue` fence in a fence of each langua
 - [ ] 7.8 Diff opens a `vue` fence after `#`, as Shiki does.
   - 2026-11-12: the sweep shows it.
 
-[gaps]: ../shiki-exact-gaps/tasks.md
+[gaps]: ../archive/2026-12-01-shiki-exact-gaps/tasks.md

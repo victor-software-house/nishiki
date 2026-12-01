@@ -1,24 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-009
+active: NSK-010
 queue:
-  - id: NSK-009
-    title: Close remaining shiki-exact-gaps and fuzz 242 TextMate grammars
-    scope: fidelity
-    outcome: Every hand lexer and all 242 TextMate grammars match Shiki across 3 seeds.
-    blocked_by: []
-    acceptance:
-      - No Differences from Shiki heading remains in Language docs.
-      - Multi-seed fuzzing of all 242 grammars reports zero differing documents.
-    plan: openspec/changes/shiki-exact-gaps/proposal.md
-
   - id: NSK-010
     title: Land 0.2.0 Beautiful Rust API overhaul and publish 0.2.0-rc.1
     scope: api
     outcome: Public API follows Rust API Guidelines and 0.2.0-rc.1 is on crates.io.
-    blocked_by:
-      - NSK-009
+    blocked_by: []
     acceptance:
       - Growable types are non_exhaustive, Document is generic, Limits uses builder.
       - docs.rs builds 0.2.0-rc.1 and a clean consumer compiles against it.
@@ -251,6 +240,17 @@ queue:
         Covers 10 RsUnnecessaryParentheses, 1 RsLift, 59 RsSortImplTraitMembers,
         129 RsUnnecessaryQualifications, and high-value DuplicatedCode hotspots.
 archive:
+  - id: NSK-009
+    title: Close remaining shiki-exact-gaps and fuzz 242 TextMate grammars
+    scope: fidelity
+    outcome: Every hand lexer and all 242 TextMate grammars match Shiki across 3 seeds.
+    plan: openspec/changes/archive/2026-12-01-shiki-exact-gaps/proposal.md
+    completed: 2026-12-01T20:09:17
+    evidence:
+      - Closed shiki-exact-gaps in PRs 119, 121, 122, 123, 125, 126, and 128.
+      - 242/242 TextMate grammars equal across 108,900 docs at seeds 1 to 3.
+    disposition: completed
+
   - id: NSK-008
     title: Restructure into virtual Cargo workspace and split large files
     scope: workspace

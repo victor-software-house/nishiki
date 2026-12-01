@@ -1,6 +1,6 @@
 //! Differential fuzz runner for the `TextMate` engine across every grammar
 //! Shiki 4.6.0 bundles (tasks 8.1 and 8.2 of
-//! `openspec/changes/shiki-exact-gaps`).
+//! `openspec/changes/archive/2026-12-01-shiki-exact-gaps`).
 //!
 //! `oracle/fidelity-fuzz.ts` writes the directory `NISHIKI_FIDELITY_FUZZ`
 //! names (`grammars/`, `corpora/`, and `manifest.json`).

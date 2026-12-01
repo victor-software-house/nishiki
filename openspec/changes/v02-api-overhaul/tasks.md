@@ -27,5 +27,5 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 - [ ] 4.1 Publish `0.2.0-rc.1` through the `verctl` Version PR once this change and [shiki-exact-gaps][gaps] land.
   → verify: `docs.rs` builds `0.2.0-rc.1` cleanly and a clean consumer crate compiles against `nishiki = "=0.2.0-rc.1"`.
 
-[gaps]: ../shiki-exact-gaps/tasks.md
+[gaps]: ../archive/2026-12-01-shiki-exact-gaps/tasks.md
 [workspace]: ../archive/2026-12-01-workspace-restructure/tasks.md

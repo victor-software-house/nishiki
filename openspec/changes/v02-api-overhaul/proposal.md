@@ -42,4 +42,4 @@ Doing every planned breaking API change once, under `0.2.0-rc.*` release candida
 - Breaking changes ride on `0.2.0-rc.*` candidates via `.ctl/ver.yaml` `prerelease: rc`.
 - Lexing scopes and hex theme colors stay unchanged.
 
-[gaps]: ../shiki-exact-gaps/proposal.md
+[gaps]: ../archive/2026-12-01-shiki-exact-gaps/proposal.md
