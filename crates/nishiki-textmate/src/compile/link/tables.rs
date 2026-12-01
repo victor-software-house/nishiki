@@ -64,7 +64,7 @@ impl Builder<'_> {
             }
             if scope_tables.is_empty() {
                 scope_tables = next;
-            } else if !ptr::eq(next, scope_tables) {
+            } else if !ptr::eq(next, scope_tables) && next != scope_tables {
                 return Err(LinkError::MixedScopeTables);
             }
         }

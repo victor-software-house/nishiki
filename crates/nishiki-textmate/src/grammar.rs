@@ -329,6 +329,50 @@ fn loaded_grammars() -> MutexGuard<'static, LoadedGrammars> {
     LOADED.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Full hand-off target key for [`LinkKey`], covering identity, static scope
+/// tables, and callback pointers so distinct custom lexers with matching
+/// identities never collide in [`LINKED_TABLES`].
+struct TargetKey(HandOffTarget);
+
+impl TargetKey {
+    #[expect(
+        clippy::as_conversions,
+        reason = "compares and hashes function-pointer identity as an opaque pointer"
+    )]
+    fn start_addr(&self) -> *const () {
+        self.0.start_embedded as *const ()
+    }
+
+    #[expect(
+        clippy::as_conversions,
+        reason = "compares and hashes function-pointer identity as an opaque pointer"
+    )]
+    fn lex_addr(&self) -> *const () {
+        self.0.lex_handed as *const ()
+    }
+}
+
+impl PartialEq for TargetKey {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.identity == other.0.identity
+            && (ptr::eq(self.0.scope_tables, other.0.scope_tables)
+                || self.0.scope_tables == other.0.scope_tables)
+            && ptr::eq(self.start_addr(), other.start_addr())
+            && ptr::eq(self.lex_addr(), other.lex_addr())
+    }
+}
+
+impl Eq for TargetKey {}
+
+impl Hash for TargetKey {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.0.identity.hash(state);
+        self.0.scope_tables.hash(state);
+        self.start_addr().hash(state);
+        self.lex_addr().hash(state);
+    }
+}
+
 /// What a link reads: the root, every grammar of the set in order, and the
 /// targets named or defaulted for hand-offs.
 ///
@@ -339,8 +383,8 @@ fn loaded_grammars() -> MutexGuard<'static, LoadedGrammars> {
 struct LinkKey {
     root: Grammar,
     set: Vec<Grammar>,
-    handed: Option<Vec<HandOffTarget>>,
-    default_handed: &'static [HandOffTarget],
+    handed: Option<Vec<TargetKey>>,
+    default_handed: Vec<TargetKey>,
 }
 
 impl LinkKey {
@@ -349,11 +393,19 @@ impl LinkKey {
         LinkKey {
             root,
             set: grammars.entries.clone(),
-            handed: grammars.handed.clone(),
+            handed: grammars
+                .handed
+                .as_ref()
+                .map(|targets| targets.iter().copied().map(TargetKey).collect()),
             default_handed: if grammars.handed.is_some() {
-                &[]
+                Vec::new()
             } else {
-                grammars.default_handed
+                grammars
+                    .default_handed
+                    .iter()
+                    .copied()
+                    .map(TargetKey)
+                    .collect()
             },
         }
     }

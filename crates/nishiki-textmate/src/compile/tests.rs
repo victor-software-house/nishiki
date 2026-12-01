@@ -456,4 +456,43 @@ mod hand_offs {
             Some(LinkError::MixedScopeTables)
         );
     }
+
+    #[test]
+    fn equal_scope_table_contents_at_distinct_addresses_link() {
+        let table_a: &'static [&'static [&'static str]] =
+            Box::leak(vec![&["source.a"][..]].into_boxed_slice());
+        let table_b: &'static [&'static [&'static str]] =
+            Box::leak(vec![&["source.a"][..]].into_boxed_slice());
+        assert!(!ptr::eq(table_a, table_b));
+        let mut first = CSS;
+        first.scope_tables = table_a;
+        let mut second = HTML;
+        second.scope_tables = table_b;
+        let root = grammar(indoc! {r#"
+            {
+              "scopeName": "source.mix",
+              "patterns": [
+                { "begin": "<a>", "end": "</a>", "patterns": [{ "include": "source.css" }] },
+                { "begin": "<b>", "end": "</b>", "patterns": [{ "include": "text.html.basic" }] }
+              ]
+            }
+        "#});
+        let tables = link(&root, &[], Some(&[first, second]), &[]).unwrap();
+        assert_eq!(tables.scope_tables, table_a);
+    }
+
+    #[test]
+    fn all_empty_scope_tables_keep_the_empty_slice() {
+        let root = grammar(indoc! {r#"
+            {
+              "scopeName": "source.mix",
+              "patterns": [
+                { "begin": "<a>", "end": "</a>", "patterns": [{ "include": "source.css" }] },
+                { "begin": "<b>", "end": "</b>", "patterns": [{ "include": "text.html.basic" }] }
+              ]
+            }
+        "#});
+        let tables = link(&root, &[], Some(&[CSS, HTML]), &[]).unwrap();
+        assert!(tables.scope_tables.is_empty());
+    }
 }
