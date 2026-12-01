@@ -137,18 +137,33 @@ description = "Test-gate compilation shard 3 of 3"
 run = "bash mise-tasks/check/test-gates.sh"
 env = { SHARD = "3/3" }
 
+# Keep concurrent whole-crate compiles bounded inside verify:test and
+# verify:docs so neither a 16 GiB CI runner nor a local `mise run verify`
+# spikes memory when `it` (up to 3.3 GiB) or multiple doc builds overlap.
+[tasks.lint]
+env = { CARGO_BUILD_JOBS = "2" }
+
+[tasks.test]
+env = { CARGO_BUILD_JOBS = "2" }
+
+[tasks."test:doc"]
+wait_for = ["lint"]
+env = { CARGO_BUILD_JOBS = "2" }
+
 # nishiki::unstable compiles only with --cfg nishiki_unstable, so this task
 # lints every target with the cfg and runs the module's doctests.
 # The full suite runs once, in test, without the cfg.
 # Its own target directory keeps the cfg's builds from replacing lint's.
 [tasks."check:unstable"]
 description = "Lint with nishiki::unstable, and run its doctests"
+wait_for = ["doc"]
 run = [
   "cargo clippy --locked --workspace --all-targets --all-features -- -D warnings",
   "cargo test --locked --package nishiki --doc --all-features --no-fail-fast -- unstable",
 ]
 
 [tasks."check:unstable".env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/unstable"
 RUSTFLAGS = "--cfg nishiki_unstable"
 RUSTDOCFLAGS = "--cfg nishiki_unstable"
@@ -161,12 +176,14 @@ run = "cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path codegen/Cargo.toml -- --
 # Its builds compile nishiki once more, in target/codegen.
 [tasks."codegen:lint"]
 description = "codegen/ is formatted and linted"
+wait_for = ["check:unstable"]
 run = [
   "cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path codegen/Cargo.toml -- --check",
   "cargo clippy --locked --manifest-path codegen/Cargo.toml --all-targets -- -D warnings",
 ]
 
 [tasks."codegen:lint".env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -181,6 +198,7 @@ wait_for = ["codegen:check"]
 run = "cargo test --locked --manifest-path codegen/Cargo.toml"
 
 [tasks."codegen:test".env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -199,11 +217,13 @@ run = [
 ]
 
 [tasks.doc.env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
 [tasks."doc:default-features"]
 description = "Build published crate rustdoc with default features"
+wait_for = ["doc"]
 run = [
   "mkdir -p target/rustdoc-default/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
   """cargo +${RUST_NIGHTLY} doc --locked --no-deps \
@@ -211,11 +231,13 @@ run = [
 ]
 
 [tasks."doc:default-features".env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc-default"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
 [tasks."doc:no-default-features"]
 description = "Build published crate rustdoc with no default features"
+wait_for = ["doc:default-features"]
 run = [
   "mkdir -p target/rustdoc-minimal/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
   """cargo +${RUST_NIGHTLY} doc --locked --no-deps --no-default-features \
@@ -223,6 +245,7 @@ run = [
 ]
 
 [tasks."doc:no-default-features".env]
+CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc-minimal"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 

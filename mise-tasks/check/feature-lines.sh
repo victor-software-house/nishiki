@@ -13,9 +13,9 @@ set -euo pipefail
 
 all=$(taplo get -f crates/nishiki/Cargo.toml features.all)
 lines=$(
-  sed -nE \
-    's/.*--features (lang-[a-z-]+)$/\1/p' \
-    mise-tasks/check/features.sh
+  awk '/\\$/ { sub(/\\$/, ""); printf "%s ", $0; next } { print }' \
+    mise-tasks/check/features.sh |
+    sed -nE 's/^run_shard cargo (check|clippy) .* --features (lang-[a-z-]+)$/\2/p'
 )
 
 status=0

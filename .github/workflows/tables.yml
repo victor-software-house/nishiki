@@ -101,6 +101,7 @@ jobs:
               - oracle/case-folds.ts
               - oracle/facts.ts
               - oracle/facts/case-folds.json
+              - oracle/scalars.ts
               - mise-tasks/check/case-folds.sh
               - package.json
               - bun.lock
