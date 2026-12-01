@@ -68,7 +68,8 @@ pub(super) fn stable_boundary(
     }
 
     let mut idx = tokens.len() - 1;
-    let mut saw_lookahead_tail = true;
+    let last_text = text.get(last_start..tokens[idx].end()).unwrap_or_default();
+    let mut can_take_ident = !is_identifier_like(last_text);
     while idx > 0 {
         let prev_idx = idx - 1;
         let prev_start = token_start(tokens, prev_idx);
@@ -85,13 +86,22 @@ pub(super) fn stable_boundary(
             idx = prev_idx;
             continue;
         }
-        if saw_lookahead_tail && should_walk_back(prev_text, lang, stability) {
+        if is_path_or_member_token(prev_text) || is_combinable_operator_prefix(prev_text) {
             idx = prev_idx;
+            can_take_ident = true;
             continue;
         }
-        if is_combinable_operator_prefix(prev_text) {
+        if can_take_ident && is_identifier_like(prev_text) {
             idx = prev_idx;
-            saw_lookahead_tail = true;
+            can_take_ident = false;
+            continue;
+        }
+        if is_declaration_introducer(prev_text)
+            || (stability == Stability::ZeroFlicker
+                && matches!(lang, ActiveLang::TypeScript | ActiveLang::Cpp)
+                && is_declaration_modifier(prev_text))
+        {
+            idx = prev_idx;
             continue;
         }
         break;
@@ -124,25 +134,33 @@ fn active_lang(tokens: &[Token], store: &Store) -> ActiveLang {
     ActiveLang::Other
 }
 
+/// Whether `scope` equals `root` or continues with a dot-delimited suffix.
+fn is_scope_prefix(scope: &str, root: &str) -> bool {
+    scope == root
+        || scope
+            .strip_prefix(root)
+            .is_some_and(|rest| rest.starts_with('.'))
+}
+
 /// Maps the root scope name of a grammar to its stability family.
 fn classify_root_scope(scope: &str) -> Option<ActiveLang> {
-    if scope == "text.html.markdown" || scope.starts_with("text.md") {
+    if is_scope_prefix(scope, "text.html.markdown") || is_scope_prefix(scope, "text.md") {
         return Some(ActiveLang::Markdown);
     }
-    if scope.starts_with("text.html.") || scope.starts_with("text.xml") {
+    if scope.starts_with("text.html.") || is_scope_prefix(scope, "text.xml") {
         return Some(ActiveLang::Html);
     }
-    if scope.starts_with("source.ts")
-        || scope.starts_with("source.tsx")
-        || scope.starts_with("source.js")
-        || scope.starts_with("source.jsx")
+    if is_scope_prefix(scope, "source.ts")
+        || is_scope_prefix(scope, "source.tsx")
+        || is_scope_prefix(scope, "source.js")
+        || is_scope_prefix(scope, "source.jsx")
     {
         return Some(ActiveLang::TypeScript);
     }
-    if scope == "source.cpp"
-        || scope == "source.c"
-        || scope == "source.objc"
-        || scope == "source.objcpp"
+    if is_scope_prefix(scope, "source.cpp")
+        || is_scope_prefix(scope, "source.c")
+        || is_scope_prefix(scope, "source.objc")
+        || is_scope_prefix(scope, "source.objcpp")
     {
         return Some(ActiveLang::Cpp);
     }
@@ -182,39 +200,13 @@ fn is_string_or_comment_body(token: Token, text: &str, store: &Store) -> bool {
     innermost.starts_with("comment.") || innermost.starts_with("string.")
 }
 
-/// Whether `prev_text` can still change scope based on characters arriving
-/// after it.
-fn should_walk_back(prev_text: &str, lang: ActiveLang, stability: Stability) -> bool {
-    if is_path_or_member_token(prev_text) {
-        return true;
-    }
-    if is_identifier_like(prev_text) {
-        return true;
-    }
-    if is_declaration_introducer(prev_text) {
-        return true;
-    }
-    if stability == Stability::ZeroFlicker
-        && matches!(lang, ActiveLang::TypeScript | ActiveLang::Cpp)
-        && is_declaration_modifier(prev_text)
-    {
-        return true;
-    }
-    false
-}
-
 /// Whether `text` is a word, identifier, or numeric literal whose following
 /// token can alter its scope (for example calls, paths, or labels).
 fn is_identifier_like(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    let Some(&first) = bytes.first() else {
-        return false;
-    };
-    let Some(&last) = bytes.last() else {
-        return false;
-    };
-    let is_word = |byte: u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$');
-    is_word(first) && is_word(last)
+    !text.is_empty()
+        && text
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'$'))
 }
 
 /// Path, member, or lifetime connector tokens that look ahead for the next
