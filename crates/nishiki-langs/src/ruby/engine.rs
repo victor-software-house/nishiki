@@ -28,6 +28,8 @@ pub(crate) struct Extra {
     /// It contains the end of the text it ran in, with its line feed, where it
     /// started, and the `/` it stopped at, if any.
     pub(crate) regexp_close: Cell<(usize, usize, Option<usize>)>,
+    /// Embedded heredoc tails opened inside retokenised capture groups.
+    deferrals: Option<Box<rules::Deferrals>>,
 }
 
 impl HasRuns for Extra {
@@ -43,7 +45,7 @@ impl Grammar for Ruby {
     type Pattern = Pattern;
     type Nested = Rule;
     type Extra = Extra;
-    type Kept = ();
+    type Kept = Option<Box<rules::Deferrals>>;
 
     const NAME: &'static str = "Ruby";
     const ROOT: Rule = Rule::Root;
@@ -78,6 +80,29 @@ impl Grammar for Ruby {
     }
 
     const EMBEDS: bool = true;
+    const DEFERS_NESTED: bool = true;
+
+    fn extra(mut kept: Self::Kept) -> Self::Extra {
+        if let Some(deferrals) = &mut kept {
+            deferrals.groups.clear();
+        }
+        Extra {
+            deferrals: kept,
+            ..Extra::default()
+        }
+    }
+
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra.deferrals
+    }
+
+    fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(&mut extra.deferrals)
+    }
+
+    fn deferred_kept(kept: &mut Self::Kept) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(kept)
+    }
 
     #[expect(
         clippy::inline_always,

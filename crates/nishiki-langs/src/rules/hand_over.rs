@@ -72,8 +72,32 @@ fn lex_deferred<G: Embeds>(
             &mut *cx.report,
         );
         let part = Line::new(line.text.get(..group.to).unwrap_or(line.text), group.from);
-        let Some(finished) = G::lex_nested(group.language, &mut part_cx, part, group.base) else {
-            continue;
+        let finished = if let Some(embedded) = group.embedded {
+            let embedding = Embedding {
+                at: group.from,
+                anchored: embedded.anchored,
+                language: group.language,
+                state: 0,
+                base: group.base,
+                parent: embedded.parent,
+            };
+            let saved_resume = scratch(part_cx.scratch).take_resume();
+            let (finished, _) = hand_over::<G>(
+                &mut part_cx,
+                part,
+                scratch,
+                None,
+                Finished::unspent(embedded.state),
+                embedding,
+            );
+            scratch(part_cx.scratch).restore_resume(saved_resume);
+            finished
+        } else {
+            let Some(finished) = G::lex_nested(group.language, &mut part_cx, part, group.base)
+            else {
+                continue;
+            };
+            finished
         };
         steps.take_back(finished);
         if tokens.last().is_none_or(|token| token.end() < group.to) {

@@ -183,8 +183,12 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-11-12: Mermaid's corpora on a box, at seeds 1, 2 and 3: 300 `win`, 100 `mdw`, and 100 bare and 100 fenced differential documents per seed.
     Before, seed 1's `win` corpus had one that differs, document 94, by 1 byte.
     After, none differs in any corpus at any seed.
-- [ ] 5.5 After a second here document opener, the embedded language lexes the rest of the line, as in Shiki.
+- [x] 5.5 After a second here document opener, the embedded language lexes the rest of the line, as in Shiki.
   → verify: a test contains `x = [<<~A>1, <<~SQL] SELECT 1` with Shiki's scopes, and no Ruby document differs at any seed
+  - 2026-12-01: `retokenise` now defers embedded rules through `Deferrals` and settles them via `hand_over` after the outer pass, and Ruby enables `DEFERS_NESTED`.
+    Tests in `crates/nishiki-langs/src/ruby/tests.rs` cover `x = [<<~A>1, <<~SQL] SELECT 1`, `#{foo}` interpolation, `\n` escapes, and outer heredoc state on subsequent lines.
+  - 2026-12-01: Ruby's `win` (300) and `mdw` (100) corpora on a box at seeds 1, 2 and 3: 400 documents per seed, 0 differ, 0 bytes differ.
+    Ruby's `# Differences from Shiki` heading is removed from `crates/nishiki-langs/src/language.rs`.
 
 ## 6. Vue
 

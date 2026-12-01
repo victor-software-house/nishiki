@@ -2,6 +2,9 @@
 //! the rule engine.
 
 #[cfg(feature = "_embedding")]
+use std::mem;
+
+#[cfg(feature = "_embedding")]
 use super::super::Embeds;
 use super::super::{Grammar, Span};
 use crate::arena::Frame as ArenaFrame;
@@ -136,6 +139,17 @@ pub struct Deferrals {
     pub(crate) tokens: Vec<Token>,
 }
 
+/// State of an embedding rule opened inside a retokenised capture group,
+/// settled through [`hand_over`](super::super::hand_over) after the outer
+/// pass finishes.
+#[cfg(feature = "_embedding")]
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct DeferredEmbed {
+    pub(crate) state: u32,
+    pub(crate) anchored: bool,
+    pub(crate) parent: u32,
+}
+
 /// A capture group that `language` lexes again.
 /// `token` is the index of its placeholder token in the output.
 /// Its text is `from..to`, on the stack `base`.
@@ -147,6 +161,16 @@ pub(crate) struct Deferred {
     pub(crate) from: usize,
     pub(crate) to: usize,
     pub(crate) base: u32,
+    pub(crate) embedded: Option<DeferredEmbed>,
+}
+
+/// Saved resume state and frames taken from a [`Scratch`] across a nested
+/// `hand_over` pass.
+#[cfg(feature = "_embedding")]
+#[derive(Debug)]
+pub(crate) struct SavedResume<G: Grammar> {
+    state: Option<u32>,
+    frames: Vec<Frame<G>>,
 }
 
 impl<G: Grammar> Scratch<G> {
@@ -189,6 +213,25 @@ impl<G: Grammar> Scratch<G> {
     #[cfg(feature = "_embedding")]
     pub(crate) fn forget_resume(&mut self) {
         self.resume = None;
+    }
+
+    /// Takes the outer line's saved resume state and frames so a nested
+    /// `hand_over` pass cannot overwrite them.
+    #[cfg(feature = "_embedding")]
+    #[cold]
+    pub(crate) fn take_resume(&mut self) -> SavedResume<G> {
+        SavedResume {
+            state: self.resume.take(),
+            frames: mem::take(&mut self.resume_frames),
+        }
+    }
+
+    /// Restores the resume state and frames saved by [`Self::take_resume`].
+    #[cfg(feature = "_embedding")]
+    #[cold]
+    pub(crate) fn restore_resume(&mut self, saved: SavedResume<G>) {
+        self.resume = saved.state;
+        self.resume_frames = saved.frames;
     }
 
     /// Clears where the kept frames opened, at the end of a line that handed
