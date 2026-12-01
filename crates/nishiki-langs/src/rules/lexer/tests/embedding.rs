@@ -170,7 +170,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: None,
+        work_remaining: u64::MAX,
     };
     let (finished, embedding) = Lexer::new(parts, text, state, &mut scratch).run_embedding();
     let embedding = embedding.expect("the line stops where Rust starts");
@@ -252,7 +252,7 @@ fn javascript_yield(arena: &mut Arena, bytes: &'static [u8], state: u32) -> (u32
         limits: &limits,
         out: &mut tokens,
         report: &mut report,
-        work_remaining: None,
+        work_remaining: u64::MAX,
     };
     let (finished, embedding) = Lexer::new(parts, text, state, &mut scratch).run_embedding();
     let embedding = embedding.expect("the line stops where JavaScript goes on");

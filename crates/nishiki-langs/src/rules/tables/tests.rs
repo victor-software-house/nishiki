@@ -233,7 +233,7 @@ mod tab_grammar {
             limits: &limits,
             out: &mut tokens,
             report: &mut report,
-            work_remaining: None,
+            work_remaining: u64::MAX,
         };
         let _ = Lexer::new(parts, text, ROOT, &mut scratch).run();
         tokens

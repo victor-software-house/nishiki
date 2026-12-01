@@ -364,7 +364,12 @@ pub fn lex_line<S: Syntax>(
         return report;
     }
     scratch.core_mut().start_line();
-    let mut cx = Context::new(scratch, &mut store.arena, &store.limits, out, &mut report);
+    let work_remaining = store
+        .limits
+        .work
+        .map_or(u64::MAX, |work| work.steps(line.len()).min(u64::MAX - 1));
+    let mut cx = Context::new(scratch, &mut store.arena, &store.limits, out, &mut report)
+        .with_work_remaining(work_remaining);
     let text = Line::new(line, 0);
     let to = lex(*lexer, &mut cx, text, from);
     *state = State(if to == store.start { ROOT } else { to });

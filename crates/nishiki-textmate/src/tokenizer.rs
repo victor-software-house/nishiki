@@ -241,7 +241,17 @@ pub fn line_until<H: Halting>(
     report: &mut LineReport,
     halt: H,
 ) -> (u32, Option<usize>) {
-    line_until_remaining(scratch, arena, limits, None, text, state, out, report, halt)
+    line_until_remaining(
+        scratch,
+        arena,
+        limits,
+        u64::MAX,
+        text,
+        state,
+        out,
+        report,
+        halt,
+    )
 }
 
 #[expect(
@@ -252,7 +262,7 @@ fn line_until_remaining<H: Halting>(
     scratch: &mut Scratch,
     arena: &mut Arena,
     limits: &Limits,
-    work_remaining: Option<u64>,
+    work_remaining: u64,
     text: Text<'_>,
     state: u32,
     out: &mut Vec<Token>,
@@ -275,14 +285,13 @@ fn line_until_remaining<H: Halting>(
         .cur
         .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = scratch.take_frames::<H>(grammar, arena, state);
-    let steps = work_remaining.map_or_else(
-        || {
-            limits
-                .work
-                .map_or(u64::MAX, |work| work.steps(line.len()).saturating_mul(STEP))
-        },
-        |rem| rem.saturating_mul(STEP),
-    );
+    let steps = if work_remaining != u64::MAX {
+        work_remaining.saturating_mul(STEP)
+    } else {
+        limits
+            .work
+            .map_or(u64::MAX, |work| work.steps(line.len()).saturating_mul(STEP))
+    };
     let out_start = out.len();
     let mut tokenizer = Tokenizer {
         grammar,
@@ -343,7 +352,7 @@ pub fn line_handing(
     whole: &mut TextMateScratch,
     arena: &mut Arena,
     limits: &Limits,
-    work_remaining: Option<u64>,
+    work_remaining: u64,
     grammar: &'static Grammar,
     line: Line<'_>,
     state: u32,
@@ -368,14 +377,13 @@ pub fn line_handing(
         .cur
         .set_max_calls(limits.max_regex_calls.unwrap_or(usize::MAX));
     let (mut frames, first) = engine.take_frames::<Handing<'static>>(grammar, arena, state);
-    let steps = work_remaining.map_or_else(
-        || {
-            limits
-                .work
-                .map_or(u64::MAX, |work| work.steps(len).saturating_mul(STEP))
-        },
-        |rem| rem.saturating_mul(STEP),
-    );
+    let steps = if work_remaining != u64::MAX {
+        work_remaining.saturating_mul(STEP)
+    } else {
+        limits
+            .work
+            .map_or(u64::MAX, |work| work.steps(len).saturating_mul(STEP))
+    };
     let out_start = out.len();
     let mut tokenizer = Tokenizer {
         grammar,

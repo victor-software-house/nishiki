@@ -48,7 +48,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 pub(crate) fn line(
     arena: &mut Arena,
     limits: &Limits,
-    work_remaining: Option<u64>,
+    work_remaining: u64,
     line: &[u8],
     state: u32,
     out: &mut Vec<Token>,

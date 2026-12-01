@@ -128,25 +128,35 @@ impl Steps {
         }
     }
 
-    /// Nothing spent yet on a text of `len` bytes, using a lent
-    /// `work_remaining` allowance when present or `limits` otherwise.
+    /// Nothing spent yet on a text of `len` bytes, using a precomputed or lent
+    /// `work_remaining` allowance (`u64::MAX` means compute from `limits`).
     #[inline]
-    pub fn from_remaining(limits: &Limits, work_remaining: Option<u64>, len: usize) -> Self {
+    pub fn from_remaining(limits: &Limits, work_remaining: u64, len: usize) -> Self {
+        let limit = if work_remaining != u64::MAX {
+            work_remaining
+        } else if let Some(work) = limits.work {
+            work.steps(len)
+        } else {
+            u64::MAX
+        };
         Steps {
             spent: Cell::new(0),
-            limit: work_remaining
-                .unwrap_or_else(|| limits.work.map_or(u64::MAX, |work| work.steps(len))),
+            limit,
         }
     }
 
-    /// The work steps this line still has left, or `None` when `limits` sets
-    /// no work limit.
+    /// The work steps this line still has left (`u64::MAX` when `limits` sets
+    /// no work limit).
     #[inline]
     #[must_use]
-    pub fn remaining(&self, limits: &Limits) -> Option<u64> {
-        limits
-            .work
-            .map(|_| self.limit.saturating_sub(self.spent.get()))
+    pub fn remaining(&self, limits: &Limits) -> u64 {
+        if limits.work.is_some() {
+            self.limit
+                .saturating_sub(self.spent.get())
+                .min(u64::MAX - 1)
+        } else {
+            u64::MAX
+        }
     }
 
     /// Counts `steps` more.

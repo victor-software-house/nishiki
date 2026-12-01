@@ -42,7 +42,7 @@ impl<'a> Lexer<'a> {
     pub(crate) fn new(
         arena: &'a mut Arena,
         limits: &'a Limits,
-        work_remaining: Option<u64>,
+        work_remaining: u64,
         s: &'a [u8],
         out: &'a mut Vec<Token>,
         state: u32,
