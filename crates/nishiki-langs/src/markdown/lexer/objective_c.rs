@@ -117,6 +117,11 @@ pub(super) fn lex_with_root(
                 reason: StopReason::Halt,
             }),
         ) => {
+            #[cfg(feature = "lang-vue")]
+            if root.opened_vue_fence() {
+                cx.scratch.markdown.vue_fence = true;
+                return (finished, Some(at));
+            }
             cx.scratch.markdown.slot = root.slot();
             if let Some(definition) = root.definition() {
                 match &mut cx.scratch.markdown.definition {

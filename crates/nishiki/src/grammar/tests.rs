@@ -9,11 +9,11 @@
     feature = "lang-less"
 ))]
 use indoc::indoc;
-#[cfg(feature = "lang-go")]
+#[cfg(feature = "lang-diff")]
 use nishiki_textmate::__internal::Reason;
 
 #[cfg(any(
-    feature = "lang-go",
+    feature = "lang-diff",
     feature = "lang-css",
     feature = "lang-javascript",
     feature = "lang-coffee",
@@ -22,7 +22,7 @@ use nishiki_textmate::__internal::Reason;
 ))]
 use super::{Grammar, Grammars};
 #[cfg(any(
-    feature = "lang-go",
+    feature = "lang-diff",
     feature = "lang-css",
     feature = "lang-javascript",
     feature = "lang-coffee",
@@ -96,20 +96,20 @@ fn highlighter(grammar: Grammar) -> Highlighter<Grammar> {
     Highlighter::for_grammar(grammar, &Grammars::new()).unwrap()
 }
 
-/// A grammar whose region handed to Rust has an end pattern.
-/// Go's lexer cannot stop for it, so the linker refuses the grammar once
-/// the caller names Go with [`Grammars::hand_off`].
-#[cfg(feature = "lang-go")]
+/// A grammar whose region handed to Diff has an end pattern.
+/// Diff's lexer cannot stop for it, so the linker refuses the grammar once
+/// the caller names Diff with [`Grammars::hand_off`].
+#[cfg(feature = "lang-diff")]
 const FAILING: &str = r#"{
     "scopeName": "source.failing",
-    "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.go" }] }]
+    "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.diff" }] }]
 }"#;
 
-#[cfg(feature = "lang-go")]
+#[cfg(feature = "lang-diff")]
 #[test]
 fn a_link_the_engine_refuses_fails() {
     let mut set = Grammars::new();
-    set.hand_off(crate::Language::Go);
+    set.hand_off(crate::Language::Diff);
     let failed = Highlighter::for_grammar(Grammar::from_json(FAILING).unwrap(), &set);
     assert!(matches!(failed.unwrap_err().reason(), Reason::Link(_)));
 }

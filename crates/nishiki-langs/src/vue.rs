@@ -64,9 +64,17 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 
 #[cfg(all(test, feature = "lang-markdown"))]
 mod tests {
-    use indoc::indoc;
+    use indoc::{formatdoc, indoc};
 
     use crate::{Language, test_support};
+
+    fn stack_of(text: &str, needle: &str) -> Vec<String> {
+        test_support::rows::lex(Language::Markdown, text)
+            .into_iter()
+            .flatten()
+            .find(|(part, _)| part == needle)
+            .map_or_default(|(_, stack)| stack)
+    }
 
     #[test]
     fn a_bare_quote_line_closes_a_list_in_a_vue_markdown_template() {
@@ -200,5 +208,45 @@ mod tests {
         let (finished, halt) = markdown::lex_until(&mut cx, Line::new(">", 1), state, &never, None);
         assert_eq!(halt, None);
         assert_eq!(finished.state(), state);
+    }
+
+    /// A `vue` fence opens mid-line where a rule-engine language's begin match
+    /// ends, since `\G` matches there.
+    /// Less pops the host at root, and CSS and SCSS run on the rule engine.
+    #[test]
+    fn a_vue_fence_opens_where_a_rule_engine_rule_begins() {
+        let cases: [(&str, &str, &str, &[&str]); 3] = [
+            ("css", "/*", "css", &["comment.block.css"]),
+            ("scss", "/*", "scss", &["comment.block.scss"]),
+            ("less", "{", "less", &["meta.property-list.less"]),
+        ];
+        for (fence, opener, embedded, rules) in cases {
+            let text = formatdoc! {"
+                ```{fence}
+                x
+                {opener}````vue
+                <p>a</p>
+                ````
+                ```
+                after"};
+            let mut body = vec![
+                "text.html.markdown".to_owned(),
+                "markup.fenced_code.block.markdown".to_owned(),
+                format!("meta.embedded.block.{embedded}"),
+            ];
+            body.extend(rules.iter().map(|rule| (*rule).to_owned()));
+            body.push("markup.fenced_code.block.markdown".to_owned());
+            let mut language = body.clone();
+            language.push("fenced_code.block.language.markdown".to_owned());
+            assert_eq!(stack_of(&text, "vue"), language, "{fence} {opener:?}");
+            let mut tag = body;
+            tag.push("entity.name.tag.p.html.vue".to_owned());
+            assert_eq!(stack_of(&text, "p"), tag, "{fence} {opener:?}");
+            assert_eq!(
+                stack_of(&text, "after"),
+                ["text.html.markdown", "meta.paragraph.markdown"],
+                "{fence} {opener:?}"
+            );
+        }
     }
 }

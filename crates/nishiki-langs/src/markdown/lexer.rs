@@ -34,6 +34,8 @@ mod scan;
 mod step;
 #[cfg(feature = "lang-vue")]
 mod vue;
+#[cfg(all(feature = "lang-vue", feature = "lang-objective-c"))]
+pub(super) use vue::emit_vue_fence_capture;
 
 #[cfg(test)]
 mod tests;

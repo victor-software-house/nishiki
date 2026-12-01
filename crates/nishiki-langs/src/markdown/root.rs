@@ -13,8 +13,14 @@ use super::block;
 use super::captures::Captures;
 #[cfg(feature = "lang-html-derivative")]
 use super::html;
+#[cfg(feature = "lang-vue")]
+use super::lexer::emit_vue_fence_capture;
 use super::rules::Pattern;
 use super::text::{Cx, LineFacts};
+#[cfg(feature = "lang-vue")]
+use crate::Token;
+#[cfg(feature = "lang-vue")]
+use crate::arena::Arena;
 use crate::language::{Halt, RootStart};
 
 /// A root pattern's test of a place: the end of its match there.
@@ -85,6 +91,9 @@ pub(super) struct RootPatterns<'a> {
     /// The root pattern that matched at the last place [`RootStart::first`]
     /// gave.
     opening: Cell<Option<Opening>>,
+    /// Whether [`Halt::anchored`] halted for a mid-line `vue` fence.
+    #[cfg(feature = "lang-vue")]
+    vue_fence: Cell<bool>,
 }
 
 /// The root pattern of Markdown that matched first at a `$base` slot.
@@ -133,7 +142,15 @@ impl<'a> RootPatterns<'a> {
             facts,
             definition: Cell::new(None),
             opening: Cell::new(None),
+            #[cfg(feature = "lang-vue")]
+            vue_fence: Cell::new(false),
         }
+    }
+
+    /// Whether [`Halt::anchored`] stopped the scan for a `vue` fence.
+    #[cfg(feature = "lang-vue")]
+    pub(super) fn opened_vue_fence(&self) -> bool {
+        self.vue_fence.get()
     }
 
     /// The root pattern that matched at the last place [`RootStart::first`]
@@ -188,6 +205,33 @@ impl Halt for RootPatterns<'_> {
     fn root(&self) -> Option<&dyn RootStart> {
         Some(self)
     }
+
+    #[cfg(feature = "lang-vue")]
+    fn anchored(&self, s: &[u8], p: usize) -> bool {
+        let cx = Cx {
+            line: s,
+            end: s.len(),
+            anchor: Some(p),
+            facts: self.facts,
+        };
+        let hit = block::vue_fence_open(&cx, p, &mut Captures::new()).is_some();
+        if hit {
+            self.vue_fence.set(true);
+        }
+        hit
+    }
+
+    #[cfg(feature = "lang-vue")]
+    fn emit_anchored_capture(
+        &self,
+        arena: &mut Arena,
+        out: &mut Vec<Token>,
+        base: u32,
+        s: &[u8],
+        p: usize,
+    ) -> bool {
+        emit_vue_fence_capture(self.facts, arena, out, base, s, p)
+    }
 }
 
 impl RootStart for RootPatterns<'_> {
@@ -195,6 +239,8 @@ impl RootStart for RootPatterns<'_> {
     /// They can hold only at `from`.
     /// A link definition can start anywhere.
     fn first(&self, s: &[u8], nl: bool, from: usize, anchor: Option<usize>) -> Option<usize> {
+        #[cfg(feature = "lang-vue")]
+        self.vue_fence.set(false);
         let cx = Cx {
             line: s,
             end: s.len() + usize::from(nl),

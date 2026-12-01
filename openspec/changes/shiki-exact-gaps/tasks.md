@@ -323,7 +323,7 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-12-01: `a_bare_quote_line_closes_a_list_in_a_vue_markdown_template` in `crates/nishiki-langs/src/vue.rs` verifies the case.
     Vue's `win` (300) corpora at seeds 1, 2 and 3 have 0 differing documents.
     `mdw` retains only the 9 documents of tasks 6.6 to 6.8.
-- [ ] 6.6 A `vue` fence opens in the middle of a line where an embedded language's begin rule leaves `\G`, as in Shiki.
+- [x] 6.6 A `vue` fence opens in the middle of a line where an embedded language's begin rule leaves `\G`, as in Shiki.
   → verify: tests hold a JSX `>` and a template string's opening backtick before a `vue` fence, and a probe sweep of every other language either matches Shiki or names the task of each language that differs
   - 2026-11-12: Vue's `mdw` corpus shows it in documents 16 at seed 1, 25 at seed 2, and 17 and 76 at seed 3.
   - 2026-11-12: a sweep puts 20 openers before a `vue` fence, in fences of 73 languages.
@@ -337,6 +337,11 @@ The [research note][note] contains the numbers each task starts from.
   - 2026-11-12: Vue's `mdw` documents above still differ.
     In each, TypeScript or JavaScript in a Vue `<script>` reaches a quote's `vue` fence line.
     Vue lexes that script, so they are task 7.5 of [fence-gaps].
+  - 2026-12-01: wired `Halt::anchored` and `Halt::emit_anchored_capture` in `rules/lexer/step.rs::begin_rule`.
+    Added `halts: true` and `lex_until` to `Bat`, `CSharp`, `Dart`, `Go`, `Make`, `PowerShell`, `Swift` and `Vb`.
+    Extended `halts_at_vue_fence`, `lex_popping` (`Less`), and `RootPatterns` (`ObjectiveC`), and added `a_vue_fence_opens_where_a_rule_engine_rule_begins` in `vue.rs`.
+  - 2026-12-01: 20-opener x 74-language sweep (1,480 documents) on a box: 0 differing documents across all 26 rule-engine languages (`perl`, `ruby`, `scss`, `less` and `objective-c` included).
+  - 2026-12-01: the 53 remaining sweep documents belong only to non-rule-engine hand lexers tracked in [fence-gaps] tasks 7.1 to 7.5 and 7.7 to 7.8.
 - [x] 6.7 A whitespace-only line ends a `vue` fence that opened in a one-line `lang="md"` block, as in Shiki.
   → verify: a Shiki probe names the rule whose `while` fails there, and a test contains the case
   - 2026-11-12: Vue's `mdw` corpus shows it in documents 21 at seed 2, and 3, 83 and 94 at seed 3.

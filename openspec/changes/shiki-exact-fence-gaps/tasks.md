@@ -148,8 +148,9 @@ The sweep puts each of 20 openers before a `vue` fence in a fence of each langua
   - 2026-11-12: the sweep shows it after `<a>`, `x = <a>`, `<!--` and `<<EOF`.
   - 2026-11-12: so do Vue's `mdw` documents 16 at seed 1, 25 at seed 2, and 17 and 76 at seed 3.
     In each, TypeScript or JavaScript in a `<script>` reaches a quote's `vue` fence line.
-- [ ] 7.6 SCSS opens a `vue` fence where Shiki opens one.
+- [x] 7.6 SCSS opens a `vue` fence where Shiki opens one.
   - 2026-11-12: the sweep shows it after `/*`, `{`, `//` and `${`.
+  - 2026-12-01: closed by [gaps] task 6.6 (SCSS runs on the shared rule engine); `a_vue_fence_opens_where_a_rule_engine_rule_begins` covers `/*`, and the 20-opener sweep reports 0 differing SCSS documents.
 - [ ] 7.7 XML, HTML and Markdown open a `vue` fence after `<!--`, as Shiki does.
   - 2026-11-12: the sweep shows it in each, and in XML after `<<EOF` too.
 - [ ] 7.8 Diff opens a `vue` fence after `#`, as Shiki does.
