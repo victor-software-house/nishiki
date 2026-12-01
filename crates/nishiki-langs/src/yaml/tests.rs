@@ -450,10 +450,7 @@ fn an_empty_line_keeps_the_block_scalar_open() {
 
 #[test]
 fn depth_limit_stops_nesting_flow_collections() {
-    let limits = Limits {
-        depth: Some(8),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(8)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Yaml, limits);
     let mut tokens = Vec::new();
     let report = highlighter.line(&"[".repeat(100), &mut State::default(), &mut tokens);

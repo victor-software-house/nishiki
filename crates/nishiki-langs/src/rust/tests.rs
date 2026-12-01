@@ -329,10 +329,7 @@ fn a_saved_state_resumes_identically() {
 
 #[test]
 fn comments_past_the_depth_limit_close_back_to_the_start_state() {
-    let limits = nishiki_core::Limits {
-        depth: Some(4),
-        ..nishiki_core::Limits::default()
-    };
+    let limits = nishiki_core::Limits::builder().depth(Some(4)).build();
     let mut h = Highlighter::new_with_limits(Language::Rust, limits);
     let mut state = State::default();
     let report = h.line(&"/*".repeat(10), &mut state, &mut Vec::new());

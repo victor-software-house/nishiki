@@ -1373,10 +1373,7 @@ fn unicode_whitespace_is_whitespace() {
 
 #[test]
 fn nesting_stops_at_the_depth_limit() {
-    let limits = Limits {
-        depth: Some(8),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(8)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
@@ -1681,10 +1678,7 @@ fn a_caret_does_not_match_where_a_list_took_the_start_of_the_line() {
 fn a_fence_line_that_runs_out_of_nodes_resumes_the_same_on_a_cache_hit_and_miss() {
     let mut hits = 0;
     for nodes in 1..256 {
-        let limits = Limits {
-            nodes: Some(nodes),
-            ..Limits::default()
-        };
+        let limits = Limits::builder().nodes(Some(nodes)).build();
         let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
         let mut tokens = Vec::new();
         let mut fence = State::default();
@@ -2089,10 +2083,9 @@ fn emphasis_hands_a_tag_to_html() {
 /// Whether `lines`, lexed in order under a work budget of `base` steps per
 /// line, reach the work limit on the last line.
 fn last_line_runs_out(language: Language, lines: &[&str], base: u32) -> bool {
-    let limits = Limits {
-        work: Some(nishiki_core::Work { per_byte: 0, base }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder()
+        .work(Some(nishiki_core::Work::new(0, base)))
+        .build();
     let mut highlighter = Highlighter::new_with_limits(language, limits);
     let mut state = State::default();
     let mut report = None;
@@ -2123,10 +2116,9 @@ fn a_fence_line_shares_one_work_budget_with_its_language() {
 /// Whether `line`, lexed alone under a work budget of `base` steps, reaches
 /// the work limit, and whether its last byte but two sits in bold.
 fn reached_and_bold_before_end(line: &str, base: u32) -> (bool, bool) {
-    let limits = Limits {
-        work: Some(nishiki_core::Work { per_byte: 0, base }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder()
+        .work(Some(nishiki_core::Work::new(0, base)))
+        .build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let mut tokens = Vec::new();
     let report = highlighter.line(line, &mut State::default(), &mut tokens);

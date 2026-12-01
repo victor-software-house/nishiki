@@ -101,13 +101,7 @@ fn steps_spent(language: Language, line: &str) -> u32 {
     let (mut low, mut high) = (0_u32, u32::MAX);
     while low < high {
         let mid = low + (high - low) / 2;
-        let limits = Limits {
-            work: Some(Work {
-                per_byte: 0,
-                base: mid,
-            }),
-            ..Limits::default()
-        };
+        let limits = Limits::builder().work(Some(Work::new(0, mid))).build();
         let mut highlighter = Highlighter::new_with_limits(language, limits);
         let (rows, _) = lex(&mut highlighter, &[line]);
         if rows[0].1.reached(Limit::Work) {
@@ -125,10 +119,7 @@ fn innermost(highlighter: &Highlighter<Language>, token: Token) -> &str {
 
 #[test]
 fn a_long_line_is_one_token_and_keeps_the_state() {
-    let limits = Limits {
-        line_bytes: Some(8),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().line_bytes(Some(8)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
     let (rows, state) = lex(&mut highlighter, &["let s = \"open", "short"]);
     let (tokens, report) = &rows[0];
@@ -144,13 +135,7 @@ fn a_long_line_is_one_token_and_keeps_the_state() {
 
 #[test]
 fn running_out_of_work_ends_the_line_and_keeps_its_state() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
     let line = format!("let s = \"{}\"; let t = 1;", r"\n".repeat(200));
     let (rows, _) = lex(&mut highlighter, &[&line, "x"]);
@@ -171,10 +156,7 @@ fn running_out_of_work_ends_the_line_and_keeps_its_state() {
 
 #[test]
 fn contexts_past_the_depth_limit_are_not_opened() {
-    let limits = Limits {
-        depth: Some(4),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(4)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
     let (rows, state) = lex(&mut highlighter, &["f(f(f(f(f(f(x))))))"]);
     assert!(rows[0].1.reached(Limit::Depth));
@@ -194,10 +176,7 @@ fn depth_can_be_raised_without_bound() {
 
 #[test]
 fn the_node_limit_falls_back_to_the_context_stack() {
-    let limits = Limits {
-        nodes: Some(4),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().nodes(Some(4)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
     let (rows, _) = lex(&mut highlighter, &["fn main() { let x = \"s\"; }"]);
     assert!(rows[0].1.reached(Limit::Nodes));

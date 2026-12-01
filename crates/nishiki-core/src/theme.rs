@@ -22,6 +22,9 @@ mod trie;
 pub use json::ThemeError;
 
 /// An sRGB colour with alpha.
+///
+/// This value type stays exhaustive because its four sRGB + alpha channels are
+/// fixed by definition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Color {
     /// Red.
@@ -150,6 +153,9 @@ impl BitOr for FontStyle {
 }
 
 /// Whether a theme is meant for a light or a dark background.
+///
+/// This value type stays exhaustive because Shiki themes distinguish only
+/// light and dark schemes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum ColorScheme {
     /// A light background.
@@ -161,6 +167,7 @@ pub enum ColorScheme {
 
 /// The style a theme gives a token.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub struct Style {
     /// The text colour.
     pub foreground: Color,
@@ -170,8 +177,22 @@ pub struct Style {
     pub font: FontStyle,
 }
 
+impl Style {
+    /// Creates a style from explicit foreground, background, and font flags.
+    #[inline]
+    #[must_use]
+    pub const fn new(foreground: Color, background: Color, font: FontStyle) -> Self {
+        Self {
+            foreground,
+            background,
+            font,
+        }
+    }
+}
+
 /// The scopes a theme rule applies to, as a theme file writes them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum RuleScope {
     /// No scope: the rule sets the theme's defaults.
     #[default]
@@ -188,6 +209,7 @@ pub enum RuleScope {
 /// Colours and font styles stay as text: a colour that is not hex sets no
 /// colour, as in VS Code.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ThemeRule {
     /// The rule's name, which Shiki uses to find the defaults rule.
     pub name: Option<String>,
@@ -201,8 +223,52 @@ pub struct ThemeRule {
     pub font_style: Option<String>,
 }
 
+impl ThemeRule {
+    /// Creates an empty rule targeting [`RuleScope::Defaults`].
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets [`ThemeRule::name`].
+    #[must_use]
+    pub fn with_name(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Sets [`ThemeRule::scope`].
+    #[must_use]
+    pub fn with_scope(mut self, scope: RuleScope) -> Self {
+        self.scope = scope;
+        self
+    }
+
+    /// Sets [`ThemeRule::foreground`].
+    #[must_use]
+    pub fn with_foreground(mut self, foreground: impl Into<String>) -> Self {
+        self.foreground = Some(foreground.into());
+        self
+    }
+
+    /// Sets [`ThemeRule::background`].
+    #[must_use]
+    pub fn with_background(mut self, background: impl Into<String>) -> Self {
+        self.background = Some(background.into());
+        self
+    }
+
+    /// Sets [`ThemeRule::font_style`].
+    #[must_use]
+    pub fn with_font_style(mut self, font_style: impl Into<String>) -> Self {
+        self.font_style = Some(font_style.into());
+        self
+    }
+}
+
 /// A theme as a theme file states it, before its rules are resolved.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct ThemeSource {
     /// The theme's name.
     pub name: Option<String>,
@@ -216,21 +282,64 @@ pub struct ThemeSource {
     pub rules: Vec<ThemeRule>,
 }
 
+impl ThemeSource {
+    /// Creates an empty theme source.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets [`ThemeSource::name`].
+    #[must_use]
+    pub fn with_name(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
+    /// Sets [`ThemeSource::color_scheme`].
+    #[must_use]
+    pub fn with_color_scheme(mut self, color_scheme: ColorScheme) -> Self {
+        self.color_scheme = Some(color_scheme);
+        self
+    }
+
+    /// Sets [`ThemeSource::editor_foreground`].
+    #[must_use]
+    pub fn with_editor_foreground(mut self, color: impl Into<String>) -> Self {
+        self.editor_foreground = Some(color.into());
+        self
+    }
+
+    /// Sets [`ThemeSource::editor_background`].
+    #[must_use]
+    pub fn with_editor_background(mut self, color: impl Into<String>) -> Self {
+        self.editor_background = Some(color.into());
+        self
+    }
+
+    /// Sets [`ThemeSource::rules`].
+    #[must_use]
+    pub fn with_rules(mut self, rules: Vec<ThemeRule>) -> Self {
+        self.rules = rules;
+        self
+    }
+}
+
 /// A resolved theme, ready to style scope stacks.
 ///
 /// ```
 /// use nishiki_core::{RuleScope, Theme, ThemeRule, ThemeSource};
 ///
-/// let theme = Theme::new(ThemeSource {
-///     editor_foreground: Some("#e1e4e8".into()),
-///     editor_background: Some("#24292e".into()),
-///     rules: vec![ThemeRule {
-///         scope: RuleScope::Selectors("string, comment".into()),
-///         foreground: Some("#9ecbff".into()),
-///         ..ThemeRule::default()
-///     }],
-///     ..ThemeSource::default()
-/// });
+/// let theme = Theme::new(
+///     ThemeSource::new()
+///         .with_editor_foreground("#e1e4e8")
+///         .with_editor_background("#24292e")
+///         .with_rules(vec![
+///             ThemeRule::new()
+///                 .with_scope(RuleScope::Selectors("string, comment".into()))
+///                 .with_foreground("#9ecbff"),
+///         ]),
+/// );
 /// let style = theme.style(["string.quoted.double.rust", "source.rust"]);
 /// assert_eq!(style.foreground.to_string(), "#9ECBFF");
 /// assert_eq!(
@@ -411,123 +520,4 @@ impl Theme {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::iter;
-
-    use super::*;
-
-    fn rule(scope: &str, foreground: &str) -> ThemeRule {
-        ThemeRule {
-            scope: RuleScope::Selectors(scope.into()),
-            foreground: Some(foreground.into()),
-            ..ThemeRule::default()
-        }
-    }
-
-    fn theme(rules: Vec<ThemeRule>) -> Theme {
-        Theme::new(ThemeSource {
-            editor_foreground: Some("#000000".into()),
-            editor_background: Some("#ffffff".into()),
-            rules,
-            ..ThemeSource::default()
-        })
-    }
-
-    fn fg(theme: &Theme, innermost_first: &[&str]) -> String {
-        theme
-            .style(innermost_first.iter().copied())
-            .foreground
-            .to_string()
-    }
-
-    #[test]
-    fn a_deeper_scope_match_wins() {
-        let theme = theme(vec![
-            rule("string", "#111111"),
-            rule("string.quoted", "#222222"),
-        ]);
-        assert_eq!(fg(&theme, &["string.quoted.double", "source"]), "#222222");
-        assert_eq!(fg(&theme, &["string.other", "source"]), "#111111");
-        assert_eq!(
-            fg(&theme, &["strings", "source"]),
-            "#000000",
-            "a prefix must end at a dot"
-        );
-    }
-
-    #[test]
-    fn parent_selectors_narrow_a_rule() {
-        let theme = theme(vec![
-            rule("string", "#111111"),
-            rule("source.rust string", "#222222"),
-        ]);
-        assert_eq!(fg(&theme, &["string.quoted", "source.rust"]), "#222222");
-        assert_eq!(fg(&theme, &["string.quoted", "source.js"]), "#111111");
-    }
-
-    #[test]
-    fn the_child_combinator_needs_the_direct_parent() {
-        let theme = theme(vec![rule("meta > string", "#222222")]);
-        assert_eq!(fg(&theme, &["string", "meta"]), "#222222");
-        assert_eq!(fg(&theme, &["string", "other", "meta"]), "#000000");
-    }
-
-    #[test]
-    fn outer_scopes_lend_what_inner_rules_leave_unset() {
-        let mut bold = rule("markup.bold", "#111111");
-        bold.font_style = Some("bold".into());
-        let theme = theme(vec![bold, rule("markup.bold string", "#222222")]);
-        let style = theme.style(["string", "markup.bold"]);
-        assert_eq!(style.foreground.to_string(), "#222222");
-        assert!(
-            style.font.contains(FontStyle::BOLD),
-            "bold carries in from the outer scope"
-        );
-    }
-
-    #[test]
-    fn a_stack_deeper_than_the_inline_buffer_styles_as_a_shallow_one() {
-        let theme = theme(vec![
-            rule("string", "#111111"),
-            rule("source.rust string", "#222222"),
-        ]);
-        let mut deep = vec!["string.quoted"];
-        deep.extend(iter::repeat_n("meta.block", INLINE_SCOPES + 5));
-        deep.push("source.rust");
-        assert_eq!(fg(&theme, &deep), "#222222");
-        assert_eq!(fg(&theme, &deep[..INLINE_SCOPES]), "#111111");
-    }
-
-    #[test]
-    fn later_rules_for_the_same_selector_override_earlier_ones() {
-        let theme = theme(vec![rule("comment", "#111111"), rule("comment", "#222222")]);
-        assert_eq!(fg(&theme, &["comment"]), "#222222");
-    }
-
-    #[test]
-    fn colours_parse_in_every_hex_form() {
-        assert_eq!(
-            Color::from_hex("#ABC").map(|c| c.to_string()),
-            Some("#AABBCC".into())
-        );
-        assert_eq!(
-            Color::from_hex("#aabbcc80").map(|c| c.to_string()),
-            Some("#AABBCC80".into())
-        );
-        assert_eq!(Color::from_hex("#abcd").map(|c| c.a), Some(0xdd));
-        assert_eq!(Color::from_hex("#abcde"), None);
-        assert_eq!(Color::from_hex("#ggg"), None);
-    }
-
-    #[test]
-    fn defaults_follow_shiki_when_a_theme_names_no_colours() {
-        let light = Theme::new(ThemeSource {
-            color_scheme: Some(ColorScheme::Light),
-            ..ThemeSource::default()
-        });
-        assert_eq!(light.defaults().foreground.to_string(), "#333333");
-        assert_eq!(light.defaults().background.to_string(), "#FFFFFE");
-        let dark = Theme::new(ThemeSource::default());
-        assert_eq!(dark.defaults().foreground.to_string(), "#BBBBBB");
-    }
-}
+mod tests;

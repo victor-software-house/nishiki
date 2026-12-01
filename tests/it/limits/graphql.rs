@@ -46,10 +46,7 @@ fn hostile_graphql_lines_finish_within_the_default_limits() {
 /// the first selection opens and the one inside it stays closed.
 #[test]
 fn a_pinned_graphql_depth_opens_that_many_selections() {
-    let limits = Limits {
-        depth: Some(1),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(1)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::GraphQl, limits);
     let line = "{ a { b } }";
     let (rows, _) = lex(&mut highlighter, &[line]);
@@ -72,13 +69,7 @@ fn a_pinned_graphql_depth_opens_that_many_selections() {
 /// A line of many runs out of work, and its tokens still cover it.
 #[test]
 fn a_graphql_line_of_many_interpolations_runs_out_of_work() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::GraphQl, limits);
     let line = format!("{{ {}", "${a}".repeat(200));
     let (rows, _) = lex(&mut highlighter, &[&line]);

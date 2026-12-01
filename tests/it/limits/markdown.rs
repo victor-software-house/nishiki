@@ -70,10 +70,7 @@ fn hostile_markdown_lines_spend_work_linear_in_their_length() {
 
 #[test]
 fn markdown_containers_past_the_depth_limit_are_not_opened() {
-    let limits = Limits {
-        depth: Some(4),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(4)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let (rows, state) = lex(&mut highlighter, &["> > > > > > deep"]);
     let (tokens, report) = &rows[0];

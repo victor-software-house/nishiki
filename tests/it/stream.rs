@@ -403,10 +403,7 @@ fn a_bad_range_leaves_the_document_unchanged() {
 /// highlighter, and gives the tokens a fresh highlighter gives.
 #[test]
 fn a_reset_lexes_again_from_a_fresh_highlighter() {
-    let limits = nishiki::Limits {
-        nodes: Some(64),
-        ..nishiki::Limits::default()
-    };
+    let limits = nishiki::Limits::builder().nodes(Some(64)).build();
     let text = (0..40)
         .map(|n| format!("let v{n} = \"{n}\";"))
         .collect::<Vec<_>>()

@@ -42,13 +42,7 @@ fn hostile_json_lines_finish_within_the_default_limits() {
 
 #[test]
 fn a_markdown_fence_runs_its_json_lines_under_the_same_limits() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let json = format!("[{}]", "1,".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```json", &json, "```"]);
@@ -60,10 +54,7 @@ fn a_markdown_fence_runs_its_json_lines_under_the_same_limits() {
 /// does in every language.
 #[test]
 fn a_pinned_json_depth_opens_that_many_arrays() {
-    let limits = Limits {
-        depth: Some(2),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(2)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Json, limits);
     let (rows, _) = lex(&mut highlighter, &["[[[1"]);
     let (tokens, report) = &rows[0];

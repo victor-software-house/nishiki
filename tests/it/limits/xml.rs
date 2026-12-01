@@ -67,10 +67,7 @@ fn hostile_xml_lines_finish_within_the_default_limits() {
 #[test]
 fn xml_rules_past_the_depth_limit_are_not_opened() {
     for (depth, string_opens) in [(1, false), (2, true)] {
-        let limits = Limits {
-            depth: Some(depth),
-            ..Limits::default()
-        };
+        let limits = Limits::builder().depth(Some(depth)).build();
         let mut highlighter = Highlighter::new_with_limits(Language::Xml, limits);
         let (rows, _) = lex(&mut highlighter, &["<a b=\"c"]);
         let (tokens, report) = &rows[0];

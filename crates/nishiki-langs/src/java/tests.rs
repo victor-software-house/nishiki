@@ -177,10 +177,7 @@ fn numbers_take_their_radix_and_suffix() {
 
 #[test]
 fn the_nesting_limit_keeps_the_text_plain() {
-    let limits = Limits {
-        depth: Some(3),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(3)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Java, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

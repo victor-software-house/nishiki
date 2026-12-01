@@ -289,10 +289,7 @@ fn a_backslash_ends_a_basic_string_line_as_invalid_and_a_multi_line_one_as_text(
 
 #[test]
 fn the_nesting_limit_keeps_the_text_plain() {
-    let limits = Limits {
-        depth: Some(3),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(3)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Toml, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

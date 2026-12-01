@@ -86,13 +86,7 @@ fn hostile_ruby_lines_finish_within_the_default_limits() {
 
 #[test]
 fn a_sql_heredoc_line_of_many_interpolations_runs_out_of_work() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Ruby, limits);
     let body = format!("select {}", "#{}".repeat(5_000));
     let (rows, _) = lex(&mut highlighter, &["x = <<~SQL", &body, "SQL"]);

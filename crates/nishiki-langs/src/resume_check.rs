@@ -81,10 +81,7 @@ fn a_script_closed_on_a_full_line_ends_there() {
         <div class=\"x\">y</div>
     "};
     for nodes in 1..400 {
-        let limits = nishiki_core::Limits {
-            nodes: Some(nodes),
-            ..nishiki_core::Limits::default()
-        };
+        let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
         let lines = scopes(crate::Language::Svelte, document, limits, false);
         let after = lines.get(1).map_or(&[][..], Vec::as_slice);
         assert!(
@@ -165,10 +162,7 @@ fn embedded_lines_at_the_node_limit_take_their_rules_over() {
     "};
     for document in [style, script] {
         for nodes in 1..400 {
-            let limits = nishiki_core::Limits {
-                nodes: Some(nodes),
-                ..nishiki_core::Limits::default()
-            };
+            let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
             assert_same_tokens_under(crate::Language::Svelte, document, limits);
         }
     }

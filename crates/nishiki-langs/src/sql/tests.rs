@@ -379,13 +379,7 @@ fn a_fence_embeds_sql_without_its_source_scope() {
 
 #[test]
 fn running_out_of_work_leaves_the_rest_of_the_line_in_the_open_rules() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 8,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 8))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Sql, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

@@ -39,7 +39,7 @@ pub use arena::Scopes;
 pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Stability, Tail, Until};
 pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
 pub use highlighter::{Highlighter, Syntax};
-pub use limits::{Budget, Limit, Limits, LineReport, Work};
+pub use limits::{Budget, Limit, Limits, LimitsBuilder, LineReport, Work};
 #[cfg(feature = "json")]
 pub use theme::ThemeError;
 pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
@@ -130,6 +130,9 @@ struct ReadmeDoctests;
 ///
 /// A token starts where the previous token of its line ended, or at byte 0,
 /// and ends at [`Token::end`]. The tokens of a line cover it without gaps.
+///
+/// This value type stays closed because a token is defined solely by its end
+/// byte offset and interned [`Stack`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Token {
     /// Exclusive byte offset where the token ends.
@@ -172,6 +175,8 @@ impl Token {
 
 /// An interned scope stack, which only the highlighter that produced it can
 /// resolve, with [`Highlighter::scopes`].
+///
+/// This value type stays closed because it is an opaque interned handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Stack(pub(crate) u32);
 
@@ -195,6 +200,8 @@ impl Stack {
 
 /// A lexer state between two lines: the contexts left open, such as a
 /// string or a comment.
+///
+/// This value type stays closed because it is an opaque interned handle.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct State(pub(crate) u32);
 

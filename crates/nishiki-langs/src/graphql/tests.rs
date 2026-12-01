@@ -174,10 +174,7 @@ fn an_interpolation_goes_on_across_lines_until_its_closing_brace() {
 
 #[test]
 fn a_depth_limit_keeps_a_rule_closed() {
-    let limits = Limits {
-        depth: Some(2),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(2)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::GraphQl, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
@@ -188,13 +185,7 @@ fn a_depth_limit_keeps_a_rule_closed() {
 
 #[test]
 fn a_spent_work_budget_ends_the_line() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 8,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 8))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::GraphQl, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();

@@ -321,10 +321,7 @@ fn a_page_directive_names_its_properties() {
 
 #[test]
 fn a_context_deeper_than_the_depth_limit_is_not_opened() {
-    let limits = Limits {
-        depth: Some(1),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(1)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Xml, limits);
     let mut tokens = Vec::new();
     let mut state = State::default();

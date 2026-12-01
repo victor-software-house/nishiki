@@ -211,10 +211,7 @@ fn constants_of_number_have_no_scope() {
 
 #[test]
 fn nesting_past_the_limit_is_plain_text() {
-    let limits = Limits {
-        depth: Some(8),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(8)).build();
     let mut h = Highlighter::new_with_limits(Language::TypeScript, limits);
     let deep = format!("{}x{}", "(".repeat(40), ")".repeat(40));
     let mut state = State::default();
@@ -229,13 +226,9 @@ fn nesting_past_the_limit_is_plain_text() {
 fn a_lookahead_is_bounded_by_the_work_limit() {
     // Every `(` checks whether an arrow function follows, and the answer needs
     // the rest of the line, so a small work limit ends the line early.
-    let limits = Limits {
-        work: Some(nishiki_core::Work {
-            per_byte: 1,
-            base: 0,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder()
+        .work(Some(nishiki_core::Work::new(1, 0)))
+        .build();
     let mut h = Highlighter::new_with_limits(Language::TypeScript, limits);
     let line = format!("f = {}", "(a, ".repeat(2000));
     let mut state = State::default();
@@ -250,13 +243,9 @@ fn long_blanks_are_linear() {
     // Four steps a byte cover one pass over the blanks and the lexer's own
     // count of the line.
     // A scan that read them again at each blank would not fit.
-    let limits = Limits {
-        work: Some(nishiki_core::Work {
-            per_byte: 4,
-            base: 0,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder()
+        .work(Some(nishiki_core::Work::new(4, 0)))
+        .build();
     let mut h = Highlighter::new_with_limits(Language::TypeScript, limits);
     let line = format!("{}x", " ".repeat(200_000));
     let (rows, _) = lex_with(&mut h, &line);

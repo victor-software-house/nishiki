@@ -49,13 +49,7 @@ fn hostile_make_lines_finish_within_the_default_limits() {
 
 #[test]
 fn a_markdown_fence_runs_its_makefile_lines_under_the_same_limits() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let make = format!("x = {}", "$(a) ".repeat(100));
     let (rows, _) = lex(&mut highlighter, &["```makefile", &make, "```"]);
@@ -68,10 +62,7 @@ fn a_markdown_fence_runs_its_makefile_lines_under_the_same_limits() {
 /// the name of a second.
 #[test]
 fn make_references_past_the_depth_limit_are_not_opened() {
-    let limits = Limits {
-        depth: Some(3),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(Some(3)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Make, limits);
     let (rows, _) = lex(&mut highlighter, &["$(a $(b $(c $(d x"]);
     let (tokens, report) = &rows[0];

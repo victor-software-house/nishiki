@@ -50,13 +50,7 @@ fn a_line_of_unpaired_colons_spends_work_linear_in_its_length() {
 
 #[test]
 fn a_markdown_fence_runs_its_yaml_lines_under_the_same_limits() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let yaml = format!("a: {}", "&b ".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```yaml", &yaml, "```"]);

@@ -215,13 +215,7 @@ fn an_ffi_cdef_body_closes_only_at_its_own_level() {
 #[cfg(feature = "lang-c")]
 #[test]
 fn a_long_cdef_body_under_a_tight_work_limit_still_covers_its_lines() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 8,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 8))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Lua, limits);
     let mut state = State::default();
     let body = "int a[b[1]]; ".repeat(200);

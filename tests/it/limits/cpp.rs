@@ -107,11 +107,7 @@ fn hostile_cpp_lines_finish_within_the_default_limits() {
 #[test]
 fn a_scope_chain_nested_deeper_than_the_lexer_bound_finishes() {
     let line = format!("{}b x;", "a::".repeat(500));
-    let limits = Limits {
-        depth: None,
-        work: None,
-        ..Limits::default()
-    };
+    let limits = Limits::builder().depth(None).work(None).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Cpp, limits);
     let (rows, _) = lex(&mut highlighter, &[&line]);
     assert!(rows[0].1.reached(Limit::Depth));
@@ -119,13 +115,7 @@ fn a_scope_chain_nested_deeper_than_the_lexer_bound_finishes() {
 
 #[test]
 fn a_markdown_fence_runs_its_cpp_lines_under_the_same_limits() {
-    let limits = Limits {
-        work: Some(Work {
-            per_byte: 0,
-            base: 64,
-        }),
-        ..Limits::default()
-    };
+    let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
     let c = format!("int x[] = {{{}}};", "1, ".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```cpp", &c, "```"]);

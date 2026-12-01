@@ -17,14 +17,11 @@ Depend on `nishiki-core` when building a renderer, custom syntax integration, or
 ```rust
 use nishiki_core::{Color, Limits, RuleScope, Theme, ThemeRule, ThemeSource};
 
-let theme = Theme::new(ThemeSource {
-    rules: vec![ThemeRule {
-        scope: RuleScope::Selectors("keyword.control".into()),
-        foreground: Some("#f97583".into()),
-        ..ThemeRule::default()
-    }],
-    ..ThemeSource::default()
-});
+let theme = Theme::new(ThemeSource::new().with_rules(vec![
+    ThemeRule::new()
+        .with_scope(RuleScope::Selectors("keyword.control".into()))
+        .with_foreground("#f97583"),
+]));
 
 let style = theme.style(["keyword.control.rust", "source.rust"]);
 assert_eq!(style.foreground, Color::from_hex("#f97583").unwrap());
