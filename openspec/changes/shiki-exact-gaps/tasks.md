@@ -339,7 +339,7 @@ The [research note][note] contains the numbers each task starts from.
     Vue lexes that script, so they are task 7.5 of [fence-gaps].
   - 2026-12-01: wired `Halt::anchored` and `Halt::emit_anchored_capture` in `rules/lexer/step.rs::begin_rule`.
     Added `halts: true` and `lex_until` to `Bat`, `CSharp`, `Dart`, `Go`, `Make`, `PowerShell`, `Swift` and `Vb`.
-    Extended `halts_at_vue_fence`, `lex_popping` (`Less`), and `RootPatterns` (`ObjectiveC`), and added `a_vue_fence_opens_where_a_rule_engine_rule_begins` in `markdown/tests.rs`.
+    Extended `halts_at_vue_fence`, `lex_popping` (`Less`), and `RootPatterns` (`ObjectiveC`), and added `a_vue_fence_opens_where_a_rule_engine_rule_begins` in `vue.rs`.
   - 2026-12-01: 20-opener x 74-language sweep (1,480 documents) on a box: 0 differing documents across all 26 rule-engine languages (`perl`, `ruby`, `scss`, `less` and `objective-c` included).
   - 2026-12-01: the 53 remaining sweep documents belong only to non-rule-engine hand lexers tracked in [fence-gaps] tasks 7.1 to 7.5 and 7.7 to 7.8.
 - [x] 6.7 A whitespace-only line ends a `vue` fence that opened in a one-line `lang="md"` block, as in Shiki.

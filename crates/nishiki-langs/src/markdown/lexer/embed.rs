@@ -260,13 +260,6 @@ impl Lexer<'_> {
     reason = "out of line at one codegen unit, its call on every fence line cost Markdown 0.4%"
 )]
 #[inline(always)]
-#[cfg_attr(
-    not(any(feature = "lang-objective-c", feature = "lang-vue")),
-    expect(
-        unused_variables,
-        reason = "only an Objective-C fence's slots and a `vue` fence read the facts"
-    )
-)]
 fn lex_fence(
     cx: &mut Context<'_>,
     lang: Language,

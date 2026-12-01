@@ -2707,47 +2707,6 @@ fn a_vue_fence_opens_where_a_typescript_rule_begins() {
     }
 }
 
-/// A `vue` fence opens mid-line where a rule-engine language's begin match
-/// ends, since `\G` matches there.
-/// Less pops the host at root, and CSS and SCSS run on the rule engine.
-#[cfg(feature = "lang-vue")]
-#[test]
-fn a_vue_fence_opens_where_a_rule_engine_rule_begins() {
-    let cases: [(&str, &str, &str, &[&str]); 3] = [
-        ("css", "/*", "css", &["comment.block.css"]),
-        ("scss", "/*", "scss", &["comment.block.scss"]),
-        ("less", "{", "less", &["meta.property-list.less"]),
-    ];
-    for (fence, opener, embedded, rules) in cases {
-        let text = formatdoc! {"
-            ```{fence}
-            x
-            {opener}````vue
-            <p>a</p>
-            ````
-            ```
-            after"};
-        let mut body = vec![
-            "text.html.markdown".to_owned(),
-            "markup.fenced_code.block.markdown".to_owned(),
-            format!("meta.embedded.block.{embedded}"),
-        ];
-        body.extend(rules.iter().map(|rule| (*rule).to_owned()));
-        body.push("markup.fenced_code.block.markdown".to_owned());
-        let mut language = body.clone();
-        language.push("fenced_code.block.language.markdown".to_owned());
-        assert_eq!(stack_of(&text, "vue"), language, "{fence} {opener:?}");
-        let mut tag = body;
-        tag.push("entity.name.tag.p.html.vue".to_owned());
-        assert_eq!(stack_of(&text, "p"), tag, "{fence} {opener:?}");
-        assert_eq!(
-            stack_of(&text, "after"),
-            ["text.html.markdown", "meta.paragraph.markdown"],
-            "{fence} {opener:?}"
-        );
-    }
-}
-
 /// Markdown as another language embeds it, from its start over that
 /// language's scopes.
 const EMBEDDED: test_support::embedded::Embedded = test_support::embedded::Embedded {
