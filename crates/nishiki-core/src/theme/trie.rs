@@ -25,26 +25,29 @@ use children::Children;
 /// Interns distinct non-hex CSS colour strings (such as `var(--...)` or
 /// `color(display-p3 ...)`) for a single [`Theme`](super::Theme).
 ///
-/// Hex-only themes leave this empty and allocate nothing. A linear scan avoids
-/// a `HashMap<Box<str>, NonZeroU16>` monomorphization in minimal builds while
-/// staying sub-microsecond for typical CSS-variable themes.
+/// Hex-only themes leave this empty and allocate nothing. Reusing the same
+/// `Found<'a>` map type (`HashMap<(usize, &'a str), usize>`) already compiled
+/// for [`Trie::build`] keeps lookups O(1) and hash-flood safe without adding a
+/// second `HashMap` monomorphization to minimal builds.
 #[derive(Default)]
-struct CssInterner {
+struct CssInterner<'a> {
     list: Vec<Box<str>>,
+    by_text: Found<'a>,
 }
 
-impl CssInterner {
-    fn intern(&mut self, text: &str) -> Option<NonZeroU16> {
-        if let Some(pos) = self.list.iter().position(|existing| &**existing == text) {
-            let one_based = u16::try_from(pos.checked_add(1)?).ok()?;
-            return NonZeroU16::new(one_based);
+impl<'a> CssInterner<'a> {
+    fn intern(&mut self, text: &'a str) -> Option<NonZeroU16> {
+        if let Some(&id) = self.by_text.get(&(0, text)) {
+            return u16::try_from(id).ok().and_then(NonZeroU16::new);
         }
-        let next = u16::try_from(self.list.len().checked_add(1)?).ok()?;
-        if next > CssPair::MAX_ID {
+        let next = self.list.len().checked_add(1)?;
+        let next_u16 = u16::try_from(next).ok()?;
+        if next_u16 > CssPair::MAX_ID {
             return None;
         }
-        let id = NonZeroU16::new(next)?;
+        let id = NonZeroU16::new(next_u16)?;
         self.list.push(text.into());
+        self.by_text.insert((0, text), next);
         Some(id)
     }
 
@@ -57,7 +60,10 @@ impl CssInterner {
 /// interned non-hex CSS colour string.
 ///
 /// Malformed `#...` strings and blank strings produce `(None, None)`.
-fn parse_color(text: &str, css: &mut CssInterner) -> (Option<Color>, Option<NonZeroU16>) {
+fn parse_color<'a>(
+    text: &'a str,
+    css: &mut CssInterner<'a>,
+) -> (Option<Color>, Option<NonZeroU16>) {
     if let Some(color) = Color::from_hex(text) {
         return (Some(color), None);
     }
@@ -228,7 +234,7 @@ fn selectors(scope: &RuleScope) -> Vec<String> {
     }
 }
 
-fn parse(rules: &[ThemeRule], css: &mut CssInterner) -> Vec<Parsed> {
+fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a>) -> Vec<Parsed> {
     let mut parsed = Vec::new();
     for (index, rule) in rules.iter().enumerate() {
         let font_style = rule.font_style.as_deref().map(FontStyle::parse);
