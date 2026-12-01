@@ -213,7 +213,7 @@ mod yaml;
 mod zig;
 
 pub use core_shims::{Document, Highlighter};
-pub use language::Language;
+pub use language::{Language, ParseLanguageError};
 
 /// Unstable rule-engine API re-exported by `nishiki::unstable`.
 ///

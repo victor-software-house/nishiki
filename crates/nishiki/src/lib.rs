@@ -380,6 +380,8 @@ static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::
 #[cfg(all(test, feature = "_textmate", feature = "json"))]
 use std::path::Path;
 
+#[cfg(test)]
+mod api_tests;
 #[cfg(feature = "textmate")]
 mod grammar;
 #[cfg(all(feature = "_textmate", feature = "json"))]
@@ -391,19 +393,19 @@ pub mod unstable;
 
 #[cfg(feature = "textmate")]
 #[doc(inline)]
-pub use grammar::{Grammar, GrammarError, Grammars};
-#[cfg(feature = "json")]
-#[doc(inline)]
-pub use nishiki_core::ThemeError;
+pub use grammar::{Grammar, GrammarError, GrammarErrorKind, Grammars};
 #[doc(inline)]
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
-    HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, ReachedLimits, RuleScope, Scopes,
-    Stability, Stack, State, Style, StyleDeltas, StyledTokens, Syntax, SyntaxIdentity, Tail, Theme,
-    ThemeRule, ThemeSource, Token, Until, Work,
+    HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, ParseColorError, ReachedLimits,
+    RuleScope, Scopes, Stability, Stack, State, Style, StyleDeltas, StyledTokens, Syntax,
+    SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
+#[cfg(feature = "json")]
 #[doc(inline)]
-pub use nishiki_langs::{Document, Highlighter, Language};
+pub use nishiki_core::{ThemeError, ThemeErrorKind};
+#[doc(inline)]
+pub use nishiki_langs::{Document, Highlighter, Language, ParseLanguageError};
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 #[cfg(feature = "textmate")]
 #[doc(hidden)]
@@ -420,6 +422,71 @@ pub(crate) fn workspace_root() -> &'static Path {
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
+
+/// Zero-dependency compile-fail checks verifying `#[non_exhaustive]` on
+/// growable public structs and enums.
+///
+/// ```compile_fail
+/// use nishiki::Limits;
+/// let _ = Limits { line_bytes: None, ..Limits::new() };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::Work;
+/// let _ = Work { per_byte: 1, base: 1 };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::Budget;
+/// let _ = Budget { memory: None, ..Budget::new() };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::ThemeRule;
+/// let _ = ThemeRule { name: None, ..ThemeRule::new() };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::ThemeSource;
+/// let _ = ThemeSource { name: None, ..ThemeSource::new() };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::{Color, FontStyle, Style};
+/// let c = Color { r: 0, g: 0, b: 0, a: 255 };
+/// let _ = Style { foreground: c, background: c, font: FontStyle::NONE };
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::Limit;
+/// fn f(l: Limit) -> u8 {
+///     match l {
+///         Limit::LineBytes => 0,
+///         Limit::Work => 1,
+///         Limit::Depth => 2,
+///         Limit::Nodes => 3,
+///         Limit::EndPatterns => 4,
+///         Limit::RegexInstructions => 5,
+///         Limit::RegexCalls => 6,
+///         Limit::TypeDepth => 7,
+///         Limit::QualifiedSegments => 8,
+///         Limit::LoopIterations => 9,
+///     }
+/// }
+/// ```
+///
+/// ```compile_fail
+/// use nishiki::RuleScope;
+/// fn f(s: RuleScope) -> u8 {
+///     match s {
+///         RuleScope::Defaults => 0,
+///         RuleScope::Selectors(_) => 1,
+///         RuleScope::List(_) => 2,
+///     }
+/// }
+/// ```
+#[cfg(doctest)]
+struct NonExhaustiveCompileFailDoctests;
 
 #[cfg(test)]
 mod facade_parity {
@@ -446,6 +513,8 @@ mod facade_parity {
         same_type::<crate::Limits, nishiki_core::Limits>();
         same_type::<crate::LimitsBuilder, nishiki_core::LimitsBuilder>();
         same_type::<crate::LineReport, nishiki_core::LineReport>();
+        same_type::<crate::ParseColorError, nishiki_core::ParseColorError>();
+        same_type::<crate::ParseLanguageError, nishiki_langs::ParseLanguageError>();
         same_type::<crate::ReachedLimits, nishiki_core::ReachedLimits>();
         same_type::<crate::RuleScope, nishiki_core::RuleScope>();
         same_type::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
@@ -468,11 +537,15 @@ mod facade_parity {
         same_type::<crate::Highlighter, nishiki_core::Highlighter<nishiki_langs::Language>>();
         assert_syntax::<crate::Language>();
         #[cfg(feature = "json")]
-        same_type::<crate::ThemeError, nishiki_core::ThemeError>();
+        {
+            same_type::<crate::ThemeError, nishiki_core::ThemeError>();
+            same_type::<crate::ThemeErrorKind, nishiki_core::ThemeErrorKind>();
+        }
         #[cfg(feature = "textmate")]
         {
             same_type::<crate::Grammar, nishiki_textmate::Grammar>();
             same_type::<crate::GrammarError, nishiki_textmate::GrammarError>();
+            same_type::<crate::GrammarErrorKind, nishiki_textmate::GrammarErrorKind>();
             assert_syntax::<crate::Grammar>();
         }
     }

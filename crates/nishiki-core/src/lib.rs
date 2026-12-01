@@ -43,9 +43,11 @@ pub use document::{
 pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
 pub use highlighter::{Highlighter, Syntax};
 pub use limits::{Budget, Limit, Limits, LimitsBuilder, LineReport, ReachedLimits, Work};
+pub use theme::{
+    Color, ColorScheme, FontStyle, ParseColorError, RuleScope, Style, Theme, ThemeRule, ThemeSource,
+};
 #[cfg(feature = "json")]
-pub use theme::ThemeError;
-pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
+pub use theme::{ThemeError, ThemeErrorKind};
 
 /// Internal building blocks shared with sibling workspace crates
 /// (`nishiki-langs`, `nishiki-textmate`, `nishiki`).
@@ -129,6 +131,9 @@ pub mod __internal {
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 /// A run of bytes in one line that shares one scope stack.
 ///
 /// A token starts where the previous token of its line ended, or at byte 0,
@@ -137,6 +142,7 @@ struct ReadmeDoctests;
 /// This value type stays closed because a token is defined solely by its end
 /// byte offset and interned [`Stack`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct Token {
     /// Exclusive byte offset where the token ends.
     pub(crate) end: usize,
@@ -181,6 +187,7 @@ impl Token {
 ///
 /// This value type stays closed because it is an opaque interned handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct Stack(pub(crate) u32);
 
 impl Stack {
@@ -206,6 +213,7 @@ impl Stack {
 ///
 /// This value type stays closed because it is an opaque interned handle.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 pub struct State(pub(crate) u32);
 
 // Compile-time layout pins for hot value types.

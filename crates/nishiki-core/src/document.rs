@@ -21,6 +21,8 @@ use std::vec;
 pub use edit::EditError;
 pub use lex::{Tail, Until};
 pub use line::{DocumentLine, Freshness, StyledTokens};
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 pub use stability::Stability;
 
 use crate::highlighter::DirectSyntax;
@@ -211,6 +213,7 @@ struct Dirty {
 /// The lines whose text or tokens changed since the last
 /// [`Document::take_changes`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub struct Changes {
     /// The first changed line.

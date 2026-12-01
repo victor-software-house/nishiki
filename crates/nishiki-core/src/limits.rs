@@ -8,6 +8,8 @@ use std::iter::FusedIterator;
 use std::time::Duration;
 
 pub use builder::LimitsBuilder;
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
 
 /// The limits a highlighter applies to every line.
 ///
@@ -25,6 +27,7 @@ pub use builder::LimitsBuilder;
 /// Limits count bytes and lexer steps, never time.
 /// The same input and limits therefore give the same tokens on every machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub struct Limits {
     /// Longest line lexed, in bytes.
@@ -78,6 +81,7 @@ pub struct Limits {
 /// A linear lexer spends a few steps per byte.
 /// Any superlinear path runs into the limit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub struct Work {
     /// Steps allowed per byte of the line.
@@ -423,6 +427,7 @@ impl Default for Limits {
 
 /// One limit of [`Limits`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub enum Limit {
     /// [`Limits::line_bytes`].

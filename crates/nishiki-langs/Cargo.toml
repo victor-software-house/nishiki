@@ -646,10 +646,12 @@ _space = []
 _textmate = ["_start-embedded", "_stopped-halt", "_context-first-token"]
 _utf8 = []
 json = []
+serde = ["dep:serde", "nishiki-core/serde"]
 
 [dependencies]
 memchr = { workspace = true }
 nishiki-core = { workspace = true }
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 indoc = { workspace = true }

@@ -24,6 +24,7 @@ use nishiki_core::__internal::hand_off::HandOffCall;
 use nishiki_core::HandOffTarget;
 #[cfg(all(feature = "_textmate", feature = "_hand-lexers"))]
 use nishiki_core::SyntaxIdentity;
+pub use syntax::ParseLanguageError;
 
 use crate::arena::Arena;
 #[cfg(feature = "lang-json")]

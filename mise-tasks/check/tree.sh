@@ -2,24 +2,28 @@
 #MISE description="Verify crate dependency boundaries stay acyclic and minimal"
 # Ensures:
 # - nishiki-core stays free of regex-automata and nishiki-langs;
-# - nishiki-langs stays free of serde, serde_json, regex-automata, and nishiki-textmate;
+# - nishiki-langs stays free of serde by default, and free of serde_json,
+#   regex-automata, and nishiki-textmate under all features;
 # - nishiki-textmate stays free of nishiki-langs.
 set -euo pipefail
 
 forbid() {
   local pkg=$1
-  shift
+  local features=$2
+  shift 2
   local tree
-  tree=$(cargo tree --locked -p "$pkg" --all-features --edges normal --prefix none)
+  # shellcheck disable=SC2086
+  tree=$(cargo tree --locked -p "$pkg" $features --edges normal --prefix none)
   for dep in "$@"; do
     if grep -qE "^${dep} v" <<<"$tree"; then
-      echo "check:tree: $pkg must not depend on $dep (normal edges)" >&2
+      echo "check:tree: $pkg must not depend on $dep (normal edges, $features)" >&2
       exit 1
     fi
   done
 }
 
-forbid nishiki-core regex-automata nishiki-langs
-forbid nishiki-langs serde serde_json regex-automata nishiki-textmate
-forbid nishiki-textmate nishiki-langs
+forbid nishiki-core --all-features regex-automata nishiki-langs
+forbid nishiki-langs "" serde
+forbid nishiki-langs --all-features serde_json regex-automata nishiki-textmate
+forbid nishiki-textmate --all-features nishiki-langs
 echo "✔ crate dependency boundaries are clean"

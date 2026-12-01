@@ -26,6 +26,8 @@ rustdoc-args = ["--cap-lints", "warn", "--cfg", "nishiki_unstable"]
 [features]
 # Theme::from_json, for theme files in Shiki's JSON format.
 json = ["dep:serde_json"]
+# Opt-in serde::Serialize and serde::Deserialize on passive public data types.
+serde = ["dep:serde"]
 
 # Internal features used by sibling nishiki crates to omit unused tables when
 # callers disable default features. Not part of the public API.
@@ -35,6 +37,7 @@ _test-counts = []
 
 [dependencies]
 memchr = { workspace = true }
+serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]

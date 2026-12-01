@@ -1,5 +1,8 @@
 //! Incremental lexing and token compaction for a [`Document`].
 
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
 use super::{Checkpoint, Document, DocumentBody, Lexed, Stream, record_styles};
 use crate::highlighter::Store;
 use crate::{LineReport, State, Syntax, Token};
@@ -27,6 +30,7 @@ struct CheckpointSpan {
 
 /// When a long last line is lexed again as it grows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub enum Tail {
     /// Lex the last line again on every delta.
@@ -54,6 +58,7 @@ impl Default for Tail {
 
 /// How far [`Document::lex`] lexes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
 pub enum Until {
     /// Through the line of this index.

@@ -20,8 +20,10 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
   → verify: tests stream and edit a loaded TextMate `Grammar` through `Document<Grammar>` and match one-shot lexing.
   - 2026-12-01: generalized `Document::replace` to `impl RangeBounds<usize>`, replaced `impl Iterator` return types with `StyledTokens<'a>`, `StyleDeltas<'a>`, and `ReachedLimits` (all `ExactSizeIterator + DoubleEndedIterator + FusedIterator`), and re-exported them from `nishiki-core` and `nishiki`.
   - 2026-12-01: added `document_streams_and_edits_a_loaded_textmate_grammar` in `loaded.rs` and joint fixed-header differential fuzz tests in `tests/it/stream/differential.rs`.
-- [ ] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add coarse error categories on growing error enums, add opt-in `serde` derives, and add `const` `Send + Sync` pins plus zero-dep `#[cfg(doctest)]` `compile_fail` tests.
+- [x] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add coarse error categories on growing error enums, add opt-in `serde` derives, and add `const` `Send + Sync` pins plus zero-dep `#[cfg(doctest)]` `compile_fail` tests.
   → verify: `verify`, `check:features` (with and without `serde`), and `test:doc` pass.
+  - 2026-12-01: added `ParseColorError` / `FromStr` on `Color`, `ParseLanguageError` / `FromStr` / `Display` on `Language`, complete `FontStyle` bitflag and radix traits, `ThemeErrorKind` / `GrammarErrorKind`, and opt-in `serde` support across `nishiki-core`, `nishiki-langs`, and `nishiki`.
+  - 2026-12-01: added compile-time `Send` / `Sync` pins and round-trip tests in `crates/nishiki/src/api_tests.rs`, `#[cfg(doctest)]` `compile_fail` checks in `crates/nishiki/src/lib.rs`, and `serde` checks in `mise-tasks/check/features.sh`.
 
 ## 3. Non-hex CSS colors in `Theme`
 
