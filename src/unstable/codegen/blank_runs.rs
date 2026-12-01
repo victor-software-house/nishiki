@@ -17,10 +17,11 @@ use std::collections::HashMap;
 use std::iter;
 use std::sync::LazyLock;
 
+use nishiki_textmate::__internal::regex::ast::{Anchor, Node};
+use nishiki_textmate::__internal::regex::parse::{Dialect, parse};
+
 use super::starts::{BackrefStart, start};
 use crate::classes::is_space;
-use crate::textmate::regex::ast::{Anchor, Node};
-use crate::textmate::regex::parse::{Dialect, parse};
 
 /// The space and the wide spaces.
 /// A pattern must match all of them or none of them.

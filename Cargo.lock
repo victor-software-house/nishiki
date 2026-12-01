@@ -40,14 +40,8 @@ dependencies = [
  "memchr",
  "nishiki-alloc-count",
  "nishiki-core",
- "prettyplease",
- "proc-macro2",
- "quote",
- "regex-automata",
- "regex-syntax",
- "serde",
+ "nishiki-textmate",
  "serde_json",
- "syn",
 ]
 
 [[package]]
@@ -86,6 +80,23 @@ dependencies = [
  "indoc",
  "nishiki",
  "nishiki-alloc-count",
+]
+
+[[package]]
+name = "nishiki-textmate"
+version = "0.1.1"
+dependencies = [
+ "indoc",
+ "memchr",
+ "nishiki-core",
+ "prettyplease",
+ "proc-macro2",
+ "quote",
+ "regex-automata",
+ "regex-syntax",
+ "serde",
+ "serde_json",
+ "syn",
 ]
 
 [[package]]

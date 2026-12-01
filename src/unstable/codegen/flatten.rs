@@ -66,18 +66,18 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::{mem, ptr};
 
+use nishiki_textmate::__internal::compile::{
+    Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+};
+
 use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
     MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
-use crate::textmate::compile::{
-    Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
-};
 
 /// The tables of `grammar`, read as `language` shows.
-///
 /// `others` contains each grammar that an [`External::Pattern`], the
 /// [`Injection`] or an [`AddedRule`] of `language` names, by file name.
 ///

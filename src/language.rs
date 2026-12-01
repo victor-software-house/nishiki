@@ -16,6 +16,10 @@
 //! Each arm then costs at most one call, whatever the number of languages.
 
 use nishiki_core::__internal::context::Context as CoreContext;
+#[cfg(feature = "_textmate")]
+use nishiki_core::__internal::hand_off::HandOffCall;
+#[cfg(feature = "_textmate")]
+use nishiki_core::{HandOff, HandOffTarget, SyntaxIdentity};
 
 use crate::arena::Arena;
 use crate::highlighter::{DirectSyntax, LanguageSyntax, SealedSyntax, lex_line};
@@ -161,43 +165,50 @@ macro_rules! languages {
                 }
             }
 
-            /// The root scope of Shiki's grammar for the language, such as
-            /// `"source.rust"`.
-            /// A grammar loaded from JSON hands an include of that scope to the
-            /// language's lexer.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn grammar_scope(self) -> &'static str {
+            /// Root scope of Shiki's grammar for the language, such as `"source.rust"`.
+            #[cfg(all(
+                feature = "_textmate",
+                any(test, feature = "lang-html-derivative", feature = "lang-php")
+            ))]
+            pub(crate) const fn grammar_scope(self) -> &'static str {
                 match self {
                     $(#[cfg(feature = $feature)] Language::$variant => $scope,)*
                 }
             }
 
-            /// The languages whose text this language's lexer also lexes, such
-            /// as HTML around PHP's code.
-            /// Where one list of a grammar includes the grammars of several
-            /// languages, the language that reads all the others takes the
-            /// region.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn reads(self) -> &'static [Language] {
+            /// Static hand-off descriptor for this language.
+            #[cfg(feature = "_textmate")]
+            pub(crate) const fn hand_off_target(self) -> HandOffTarget {
                 match self {
-                    $(
-                        #[cfg(feature = $feature)]
-                        Language::$variant => &[$($(Language::$reads),+)?],
-                    )*
+                    $(#[cfg(feature = $feature)] Language::$variant => {
+                        const READS: &[&str] = &[$($(Language::$reads.grammar_scope()),+)?];
+                        fn start(arena: &mut Arena, base: u32) -> u32 {
+                            Language::$variant.start_embedded(arena, base)
+                        }
+                        fn lex(call: HandOffCall<'_>) -> (Finished, Option<Stopped>) {
+                            crate::hand_off::lex_handed(Language::$variant, call)
+                        }
+                        HandOffTarget {
+                            identity: SyntaxIdentity {
+                                id: $id,
+                                grammar_scope: $scope,
+                                halts: languages!(@halts [$($halts)?]),
+                                pops_host: Language::$variant.pops_host(),
+                                reads_scopes: READS,
+                            },
+                            scope_tables: &TABLES,
+                            start_embedded: start,
+                            lex_handed: lex,
+                        }
+                    })*
                 }
             }
 
-            /// Whether this language's lexer can halt where a grammar that
-            /// hands it a region takes the line back.
-            #[cfg(all(feature = "_textmate", feature = "json"))]
-            pub(crate) fn halts(self) -> bool {
-                match self {
-                    $(
-                        #[cfg(feature = $feature)]
-                        Language::$variant => languages!(@halts [$($halts)?]),
-                    )*
-                }
-            }
+            /// Hand-off descriptors for every enabled compiled language.
+            #[cfg(feature = "_textmate")]
+            pub(crate) const HAND_OFF_TARGETS: &[HandOffTarget] = &[
+                $(#[cfg(feature = $feature)] Language::$variant.hand_off_target()),*
+            ];
 
             /// The id and aliases, as Shiki lists them.
             fn names(self) -> &'static [&'static str] {
@@ -2060,12 +2071,11 @@ pub(crate) use nishiki_core::__internal::context::RootStart;
 pub(crate) use nishiki_core::__internal::context::StopReason;
 #[cfg(any(
     feature = "_embedding",
-    feature = "_textmate",
     feature = "lang-vue",
     feature = "lang-markdown"
 ))]
 pub(crate) use nishiki_core::__internal::context::cut_tokens;
-#[cfg(any(feature = "lang-html", feature = "lang-xml", feature = "_textmate"))]
+#[cfg(any(feature = "lang-html", feature = "lang-xml"))]
 pub(crate) use nishiki_core::__internal::context::halt_before;
 pub(crate) use nishiki_core::__internal::context::{Halt, Line, Stopped};
 
@@ -2109,3 +2119,10 @@ impl DirectSyntax for Language {
 }
 
 impl LanguageSyntax for Language {}
+
+#[cfg(feature = "_textmate")]
+impl HandOff for Language {
+    fn hand_off_target(self) -> HandOffTarget {
+        Language::hand_off_target(self)
+    }
+}

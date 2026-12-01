@@ -438,6 +438,8 @@ mod graphql;
 mod hack;
 #[cfg(feature = "lang-haml")]
 mod haml;
+#[cfg(feature = "_textmate")]
+mod hand_off;
 #[cfg(feature = "lang-haskell")]
 mod haskell;
 #[cfg(feature = "lang-hcl")]
@@ -541,8 +543,9 @@ mod tag;
 mod test_support;
 #[cfg(feature = "lang-tex")]
 mod tex;
-#[cfg(feature = "_textmate")]
-mod textmate;
+#[cfg(all(feature = "_textmate", feature = "json"))]
+#[cfg(test)]
+mod textmate_tests;
 #[cfg(feature = "lang-toml")]
 mod toml;
 #[cfg(any(
@@ -577,20 +580,10 @@ pub use nishiki_core::{
     HandOffTarget, Limit, Limits, LineReport, RuleScope, Scopes, Stack, State, Style, Syntax,
     SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
 };
-
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
-///
-/// A program that contains such tokens in a `static` compiles them against
-/// these names, without the `codegen` feature.
-/// They are not part of the API and change in any release.
 #[cfg(feature = "textmate")]
 #[doc(hidden)]
-pub mod __private {
-    pub use crate::grammar::{FORMAT_1, static_grammar};
-    pub use crate::textmate::compile::{
-        List, Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
-    };
-}
+pub use nishiki_textmate::__private;
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]

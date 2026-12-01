@@ -29,9 +29,7 @@ version = "0.1.1"
 dependencies = [
  "memchr",
  "nishiki-core",
- "regex-automata",
- "regex-syntax",
- "serde",
+ "nishiki-textmate",
  "serde_json",
 ]
 
@@ -52,6 +50,18 @@ name = "nishiki-core"
 version = "0.1.1"
 dependencies = [
  "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "nishiki-textmate"
+version = "0.1.1"
+dependencies = [
+ "memchr",
+ "nishiki-core",
+ "regex-automata",
+ "regex-syntax",
+ "serde",
  "serde_json",
 ]
 

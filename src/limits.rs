@@ -23,5 +23,5 @@ pub(crate) use nishiki_core::Limit;
 ))]
 pub(crate) use nishiki_core::Limits;
 pub(crate) use nishiki_core::LineReport;
-#[cfg(feature = "_textmate")]
+#[cfg(all(test, feature = "_textmate"))]
 pub(crate) use nishiki_core::Work;

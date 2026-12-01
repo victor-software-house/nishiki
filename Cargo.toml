@@ -161,8 +161,8 @@ textmate = ["_textmate", "json"]
 # A grammar as Rust, for a build script: `ToTokens` for `Grammar` with
 # `codegen`, and `Grammar::to_rust` with `format`. A caller turns them on for
 # its build-dependency only, so the program's own build gains nothing.
-codegen = ["textmate", "dep:proc-macro2", "dep:quote"]
-format = ["codegen", "dep:prettyplease", "dep:syn"]
+codegen = ["textmate", "nishiki-textmate/codegen"]
+format = ["codegen", "nishiki-textmate/format"]
 
 # One feature per lexer module. A language that embeds another needs it.
 lang-asm = [
@@ -716,11 +716,7 @@ _rule-tables = ["_rule-engine"]
 _space = []
 # nishiki's own TextMate engine, which runs bundled grammars.
 _textmate = [
-  "dep:regex-automata",
-  "dep:regex-syntax",
-  "dep:serde",
-  "dep:serde_json",
-  "_utf8",
+  "dep:nishiki-textmate",
   "_language",
   "_start-embedded",
   "_stopped-halt",
@@ -736,32 +732,8 @@ json = ["nishiki-core/json", "dep:serde_json"]
 [dependencies]
 memchr = { workspace = true }
 nishiki-core = { workspace = true }
-regex-automata = { version = "0.4.18", optional = true, default-features = false, features = [
-  "std",
-  "syntax",
-  "meta",
-  "nfa-pikevm",
-  "nfa-backtrack",
-  "hybrid",
-  "dfa-onepass",
-  "perf-literal",
-] }
-regex-syntax = { version = "0.8.11", optional = true, default-features = false }
-# The grammar compiler reads JSON through a serde visitor of its own.
-# serde_json's `Value` sorts object keys, and a grammar's injections keep the
-# order of its keys. serde_json already depends on serde, so the build gains no
-# crate.
-serde = { workspace = true, optional = true }
+nishiki-textmate = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-# `codegen` writes a grammar as tokens; `format` lays them out as a file.
-# Each takes only the features it uses (CODING_STANDARDS 3.5).
-proc-macro2 = { version = "1.0.107", optional = true, default-features = false }
-quote = { version = "1.0.47", optional = true, default-features = false }
-prettyplease = { version = "0.3.0", optional = true, default-features = false }
-syn = { version = "3.0.10", optional = true, default-features = false, features = [
-  "full",
-  "parsing",
-] }
 
 [dev-dependencies]
 indoc = { workspace = true }
@@ -784,6 +756,7 @@ workspace = true
 members = [
   "crates/nishiki-alloc-count",
   "crates/nishiki-core",
+  "crates/nishiki-textmate",
   "examples",
   "examples/build-script",
   "tests",
@@ -802,9 +775,28 @@ repository = "https://github.com/victor-software-house/nishiki"
 [workspace.dependencies]
 indoc = "2.0.8"
 memchr = "2.8.3"
+prettyplease = { version = "0.3.0", default-features = false }
+proc-macro2 = { version = "1.0.107", default-features = false }
+quote = { version = "1.0.47", default-features = false }
+regex-automata = { version = "0.4.18", default-features = false, features = [
+  "std",
+  "syntax",
+  "meta",
+  "nfa-pikevm",
+  "nfa-backtrack",
+  "hybrid",
+  "dfa-onepass",
+  "perf-literal",
+] }
+regex-syntax = { version = "0.8.11", default-features = false }
 serde = { version = "1.0.229", default-features = false, features = ["std"] }
 serde_json = "1.0.154"
+syn = { version = "3.0.10", default-features = false, features = [
+  "full",
+  "parsing",
+] }
 nishiki-core = { path = "crates/nishiki-core", version = "=0.1.1", default-features = false }
+nishiki-textmate = { path = "crates/nishiki-textmate", version = "=0.1.1" }
 # nishiki itself, for the test and example members, declared once
 # (Kody, nishiki-archive#609). Both entries are paths only, so cargo drops
 # them from the published manifest.

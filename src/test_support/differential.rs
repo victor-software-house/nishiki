@@ -9,9 +9,10 @@
 #[cfg(feature = "_textmate")]
 use std::fmt;
 
-use crate::rules::{Act, CarriedState, Grammar, ScopeName};
 #[cfg(feature = "_textmate")]
-use crate::textmate::regex::Regex;
+use nishiki_textmate::__internal::regex::Regex;
+
+use crate::rules::{Act, CarriedState, Grammar, ScopeName};
 
 /// One pattern's expression and the groups its generated matcher records.
 #[derive(Debug)]
@@ -199,7 +200,7 @@ struct Engine {
 impl Engine {
     /// `regex` of the pattern `pattern`, compiled for both kinds of line.
     fn new(pattern: &dyn fmt::Debug, regex: &str) -> Engine {
-        use crate::textmate::regex::Programs;
+        use nishiki_textmate::__internal::regex::Programs;
 
         let compile = |programs| {
             Regex::for_grammar(regex, programs).unwrap_or_else(|error| {
@@ -233,11 +234,12 @@ pub(crate) fn differential<G: Grammar>(
     language: &str,
     expressions: &[Expression<G::Pattern>],
 ) -> u64 {
+    use nishiki_textmate::__internal::regex::{Context, Programs, Scratch};
+
     use super::probe::{After, Anchor, Case, lexer_under};
     use crate::Limits;
     use crate::arena::Arena;
     use crate::scope::TABLES;
-    use crate::textmate::regex::{Context, Programs, Scratch};
 
     let lines = lines(language);
     let tried = expressions

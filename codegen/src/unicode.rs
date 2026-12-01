@@ -1,4 +1,4 @@
-//! The Unicode set tables: `src/textmate/regex/unicode.rs`.
+//! The Unicode set tables: `crates/nishiki-textmate/src/regex/unicode.rs`.
 //!
 //! `oracle/unicode-tables.ts` queries Oniguruma, as Shiki bundles it, for the
 //! code points each `\p{..}` and `[[:..:]]` set contains, and records the sets
@@ -16,7 +16,7 @@ use crate::header::header;
 use crate::numbers::fill;
 
 /// The file this module writes, from the repository root.
-const PATH: &str = "src/textmate/regex/unicode.rs";
+const PATH: &str = "crates/nishiki-textmate/src/regex/unicode.rs";
 
 /// The facts it reads.
 const FACTS: &str = "oracle/facts/unicode-sets.json";

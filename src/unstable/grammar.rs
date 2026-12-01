@@ -19,10 +19,11 @@
 //! assert_eq!(first.matched.as_deref(), Some("if|else"));
 //! ```
 
-use crate::Grammar;
-pub use crate::textmate::compile::{
+pub use nishiki_textmate::__internal::compile::{
     List, Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
+
+use crate::Grammar;
 
 /// The rules `grammar` was read from, as its JSON contains them.
 #[must_use]

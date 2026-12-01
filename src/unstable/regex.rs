@@ -21,7 +21,7 @@
 //! assert_eq!(alternatives.len(), 2);
 //! ```
 
-pub use crate::textmate::regex::ast::{
+pub use nishiki_textmate::__internal::regex::ast::{
     Anchor, Case, Class, Greediness, Member, Node, Polarity, Property,
 };
-pub use crate::textmate::regex::parse::{Dialect, Error, ParsedPattern, parse};
+pub use nishiki_textmate::__internal::regex::parse::{Dialect, Error, ParsedPattern, parse};

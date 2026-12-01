@@ -1,4 +1,4 @@
-//! The case fold tables: `src/textmate/regex/folds.rs`.
+//! The case fold tables: `crates/nishiki-textmate/src/regex/folds.rs`.
 //!
 //! `oracle/case-folds.ts` queries Oniguruma, as Shiki bundles it, for which
 //! characters `(?i)` takes as one, and records each orbit and each fold of
@@ -16,7 +16,7 @@ use crate::header::header;
 use crate::numbers::{INDENT, WIDTH, fill, fill_at};
 
 /// The file this module writes, from the repository root.
-const PATH: &str = "src/textmate/regex/folds.rs";
+const PATH: &str = "crates/nishiki-textmate/src/regex/folds.rs";
 
 /// The facts it reads.
 const FACTS: &str = "oracle/facts/case-folds.json";

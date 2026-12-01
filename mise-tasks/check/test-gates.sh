@@ -60,7 +60,6 @@ cargo check --locked --tests --no-default-features --features lang-css,lang-ini
 cargo check --locked --tests --no-default-features \
   --features lang-css,lang-javascript,lang-jsx,lang-tsx,lang-typescript,textmate
 cargo check --locked --tests --no-default-features --features lang-css,lang-javascript,textmate
-cargo check --locked --tests --no-default-features --features lang-css,lang-rust,textmate
 cargo check --locked --tests --no-default-features --features lang-css,lang-xml
 cargo check --locked --tests --no-default-features --features lang-css,textmate
 cargo check --locked --tests --no-default-features --features lang-diff,lang-dockerfile
@@ -87,9 +86,9 @@ cargo check --locked --tests --no-default-features \
 cargo check --locked --tests --no-default-features --features lang-ini,lang-markdown
 cargo check --locked --tests --no-default-features --features lang-ini,lang-xml
 cargo check --locked --tests --no-default-features \
-  --features lang-javascript,lang-jsx,lang-markdown,lang-tsx,lang-typescript
-cargo check --locked --tests --no-default-features \
   --features lang-javascript,lang-jsx,lang-tsx,lang-typescript
+cargo check --locked --tests --no-default-features \
+  --features lang-javascript,lang-jsx,lang-tsx,lang-typescript,textmate
 cargo check --locked --tests --no-default-features --features lang-javascript,lang-ruby
 cargo check --locked --tests --no-default-features --features lang-javascript,textmate
 cargo check --locked --tests --no-default-features --features lang-json,lang-less
@@ -106,7 +105,6 @@ cargo check --locked --tests --no-default-features --features lang-make,lang-mar
 cargo check --locked --tests --no-default-features --features lang-make,textmate
 cargo check --locked --tests --no-default-features --features lang-markdown,lang-objective-c
 cargo check --locked --tests --no-default-features --features lang-markdown,lang-sql
-cargo check --locked --tests --no-default-features --features lang-php,textmate
 cargo check --locked --tests --no-default-features --features lang-postcss,lang-xml
 cargo check --locked --tests --no-default-features --features lang-postcss,lang-yaml
 cargo check --locked --tests --no-default-features --features lang-proto,lang-swift

@@ -125,8 +125,6 @@ use crate::svelte;
 use crate::swift;
 #[cfg(feature = "lang-tex")]
 use crate::tex;
-#[cfg(feature = "_textmate")]
-use crate::textmate;
 #[cfg(any(
     feature = "lang-typescript",
     feature = "lang-javascript",
@@ -366,16 +364,11 @@ pub struct Scratch {
             feature = "lang-rust"
         )
     ))]
-    pub(crate) test_grammar: Option<Box<dyn Any>>,
+    pub(crate) test_grammar: Option<Box<dyn Any + Send>>,
     /// The TeX lexer's, for TeX documents.
     /// It is boxed and allocated by the first TeX line, as MATLAB's is.
     #[cfg(feature = "lang-tex")]
     pub(crate) tex: Option<Box<tex::Scratch>>,
-    /// The `TextMate` engine's, for every language it runs.
-    /// Boxed, so a line of a grammar that hands off swaps it for its spare by
-    /// swapping two pointers.
-    #[cfg(feature = "_textmate")]
-    pub(crate) textmate: Box<textmate::Scratch>,
     /// The TypeScript lexer's, for every dialect and the JavaScript of
     /// GraphQL interpolations and Markdown fences.
     #[cfg(any(
