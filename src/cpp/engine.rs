@@ -3,7 +3,7 @@
 
 use std::cell::Cell;
 
-use memchr::memmem;
+use memchr::{memchr, memmem};
 
 use super::few::Few;
 use super::grammar::{Nested, Pattern, Rule, Sc};
@@ -55,6 +55,28 @@ impl Default for Extra {
     }
 }
 
+/// Finds the first occurrence of `needle` in `haystack`.
+/// Single-byte and two-byte needles dispatch directly to [`memchr`] instead of
+/// building a `memmem` finder on every call.
+#[inline]
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    match needle {
+        [b] => memchr(*b, haystack),
+        [b0, b1] => {
+            let mut offset = 0;
+            while let Some(i) = memchr(*b0, &haystack[offset..]) {
+                let at = offset + i;
+                if haystack.get(at + 1) == Some(b1) {
+                    return Some(at);
+                }
+                offset = at + 1;
+            }
+            None
+        }
+        _ => memmem::find(haystack, needle),
+    }
+}
+
 impl Lexer<'_> {
     /// The first place at or after `p` where the text `NEEDS[need]` lies.
     fn next_need(&self, need: usize, p: usize) -> Option<usize> {
@@ -64,7 +86,7 @@ impl Lexer<'_> {
             return found;
         }
         let rest = self.s.get(p..).unwrap_or(&[]);
-        let at = memmem::find(rest, NEEDS[need]);
+        let at = find_bytes(rest, NEEDS[need]);
         self.spend(at.unwrap_or(rest.len()));
         let found = at.map(|q| p + q);
         cell.set((p, self.s.len(), found));

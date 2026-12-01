@@ -69,6 +69,9 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// A template literal, with or without a tag.
     fn template(&mut self, p: usize) -> Option<usize> {
+        if !self.has_backtick_after(p) {
+            return None;
+        }
         if self.tagged_template_ahead(p) && !self.full() {
             return self.open_empty(Rule::TemplateCall, p);
         }
@@ -129,6 +132,9 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// A template literal in a type position.
     pub(crate) fn template_type(&mut self, p: usize) -> Option<usize> {
+        if !self.has_backtick_after(p) {
+            return None;
+        }
         if self.tagged_template_ahead(p) && !self.full() {
             return self.open_empty(Rule::TemplateCall, p);
         }

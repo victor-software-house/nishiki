@@ -19,6 +19,13 @@ pub(crate) fn is_alpha_char(c: char) -> bool {
     c == '$' || c == '_' || classes::is_alpha(c)
 }
 
+/// Start byte of the last UTF-8 character in `src`, or 0 when `src` is empty.
+pub(crate) fn last_char_start(src: &str) -> usize {
+    src.chars()
+        .next_back()
+        .map_or(0, |c| src.len() - c.len_utf8())
+}
+
 /// What an operator lookbehind accepts before a position.
 /// See [`Lexer::operator_before`].
 pub(crate) struct Before {
@@ -36,10 +43,14 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// The width of the character at `i`, 1 at or past the end.
     pub(crate) fn char_len(&self, i: usize) -> usize {
         self.spend(1);
-        self.src
-            .get(i..)
-            .and_then(|rest| rest.chars().next())
-            .map_or(1, char::len_utf8)
+        match self.bytes.get(i) {
+            Some(&b) if b < 0x80 => 1,
+            _ => self
+                .src
+                .get(i..)
+                .and_then(|rest| rest.chars().next())
+                .map_or(1, char::len_utf8),
+        }
     }
 
     pub(crate) fn char_at(&self, i: usize) -> Option<char> {
@@ -48,7 +59,12 @@ impl<'a, const D: u8> Lexer<'a, D> {
 
     /// The regex `\s` at `i`, the newline that ends the line included.
     pub(crate) fn space_at(&self, i: usize) -> bool {
-        is_ascii_space(self.byte(i)) || space::len(self.bytes.get(i..).unwrap_or_default()) > 0
+        let b = self.byte(i);
+        if b < 0x80 {
+            is_ascii_space(b)
+        } else {
+            space::len(self.bytes.get(i..).unwrap_or_default()) > 0
+        }
     }
 
     /// The character before `i`.
@@ -77,19 +93,28 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// At every position inside a blank run, rules need the run's end.
     /// So the last run found is remembered, and a long run costs one scan.
     pub(crate) fn ws(&self, i: usize) -> usize {
+        let first = self.byte(i);
+        if first < 0x80 && !is_ascii_space(first) {
+            self.spend(1);
+            return i;
+        }
         let (start, end) = self.blanks.get();
         if i >= start && i < end {
             return end;
         }
         let mut j = i;
         loop {
-            if is_ascii_space(self.byte(j)) {
-                j += 1;
-                continue;
+            let byte = self.byte(j);
+            if byte < 0x80 {
+                if is_ascii_space(byte) {
+                    j += 1;
+                    continue;
+                }
+                break;
             }
             match space::len(self.bytes.get(j..).unwrap_or_default()) {
                 0 => break,
-                n => j += n,
+                width => j += width,
             }
         }
         self.spend(j - i + 1);
@@ -117,7 +142,10 @@ impl<'a, const D: u8> Lexer<'a, D> {
 
     /// `[$_[:alnum:]]` right before `i`.
     pub(crate) fn alnum_before(&self, i: usize) -> bool {
-        self.prev_char(i).is_some_and(is_alnum_char)
+        match i.checked_sub(1).and_then(|j| self.bytes.get(j)) {
+            Some(&b) if b < 0x80 => ASCII_NAME_CHAR.has(b),
+            _ => self.prev_char(i).is_some_and(is_alnum_char),
+        }
     }
 
     /// The end of `[$_[:alnum:]]*` from `i`.
@@ -164,11 +192,18 @@ impl<'a, const D: u8> Lexer<'a, D> {
 
     /// The regex `\w` before `i`.
     fn word_before(&self, i: usize) -> bool {
-        self.prev_char(i).is_some_and(classes::is_word)
+        match i.checked_sub(1).and_then(|j| self.bytes.get(j)) {
+            Some(&b) if b < 0x80 => classes::is_ascii_word(b),
+            _ => self.prev_char(i).is_some_and(classes::is_word),
+        }
     }
 
     fn word_at(&self, i: usize) -> bool {
-        i < self.len && self.char_at(i).is_some_and(classes::is_word)
+        match self.bytes.get(i) {
+            Some(&b) if b < 0x80 => classes::is_ascii_word(b),
+            Some(_) => self.char_at(i).is_some_and(classes::is_word),
+            None => false,
+        }
     }
 
     /// The regex `\b` at `i`.

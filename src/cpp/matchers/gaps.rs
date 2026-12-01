@@ -10,7 +10,7 @@
 //! [`Lexer::gaps`] therefore gives every way, in the order the regular
 //! expression tries them.
 
-use memchr::memmem;
+use memchr::memchr;
 
 use super::super::engine::Lexer;
 use super::super::few::Few;
@@ -92,7 +92,16 @@ impl Run {
 
 /// The index of the `*/` that closes a comment whose `/*` is at `open`.
 fn comment_close(s: &[u8], open: usize) -> Option<usize> {
-    memmem::find(s.get(open + 2..)?, b"*/").map(|i| open + 2 + i)
+    let rest = s.get(open + 2..)?;
+    let mut offset = 0;
+    while let Some(i) = memchr(b'*', &rest[offset..]) {
+        let at = offset + i;
+        if rest.get(at + 1) == Some(&b'/') {
+            return Some(open + 2 + at);
+        }
+        offset = at + 1;
+    }
+    None
 }
 
 /// The end of the `\s*` from `i` in `s`.

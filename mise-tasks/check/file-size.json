@@ -42,7 +42,6 @@
   "src/php/matchers/expressions.rs": 612,
   "src/python/matchers/code.rs": 1354,
   "src/python/matchers/strings.rs": 639,
-  "src/rust/code.rs": 669,
   "src/shell/engine.rs": 1226,
   "src/shell/matchers/expansions.rs": 784,
   "src/shell/matchers/statements.rs": 708,

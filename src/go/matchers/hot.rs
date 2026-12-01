@@ -25,21 +25,29 @@ impl Lexer<'_> {
     /// `(?<=\brange\b|;|\bif\b|\bfor\b|[<>]|<=|>=|==|!=|\w[-%*+/]|
     /// \w[-%*+/]=|\|\||&&)` at `p`.
     fn after_control_behind(&self, p: usize) -> bool {
+        let Some(prev_idx) = p.checked_sub(1) else {
+            return false;
+        };
         let before = |back: usize| p.checked_sub(back).map(|i| self.at(i));
         let sign = |b: Option<u8>| matches!(b, Some(b'-' | b'%' | b'*' | b'+' | b'/'));
         let word_at_back = |back: usize| {
             p.checked_sub(back)
                 .is_some_and(|i| self.word_at(i).is_some() && i < self.lim())
         };
-        self.word_ends_at(p, b"range")
-            || matches!(before(1), Some(b';' | b'<' | b'>'))
-            || self.word_ends_at(p, b"if")
-            || self.word_ends_at(p, b"for")
-            || (before(1) == Some(b'=') && matches!(before(2), Some(b'<' | b'>' | b'=' | b'!')))
-            || (sign(before(1)) && word_at_back(2))
-            || (before(1) == Some(b'=') && sign(before(2)) && word_at_back(3))
-            || (before(1) == Some(b'|') && before(2) == Some(b'|'))
-            || (before(1) == Some(b'&') && before(2) == Some(b'&'))
+        match self.at(prev_idx) {
+            b';' | b'<' | b'>' => true,
+            b'e' => self.word_ends_at(p, b"range"),
+            b'f' => self.word_ends_at(p, b"if"),
+            b'r' => self.word_ends_at(p, b"for"),
+            b'=' => {
+                matches!(before(2), Some(b'<' | b'>' | b'=' | b'!'))
+                    || (sign(before(2)) && word_at_back(3))
+            }
+            b'-' | b'%' | b'*' | b'+' | b'/' => word_at_back(2),
+            b'|' => before(2) == Some(b'|'),
+            b'&' => before(2) == Some(b'&'),
+            _ => false,
+        }
     }
 
     /// `(?<=\brange\b|;|...)\s*((?![]\[]+)[-\]!%*+./:<=>\[_[:alnum:]]+)\s*
