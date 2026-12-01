@@ -314,11 +314,19 @@ bun run oracle/sources.ts fill \
   "${NISHIKI_SOURCES:?set NISHIKI_SOURCES to a checkout of victor-software-house/nishiki-sources}"
 '''
 
-# Run check:registry through nishiki's pinned verctl v0.8.6-rc.17 so Release
-# freeze warns instead of failing on workspace crates awaiting bootstrap.
+# Run verctl tasks through nishiki's pinned verctl v0.8.6-rc.17 using native
+# mise task references (no nested `mise run` subprocesses).
 [tasks."check:registry"]
 description = "Registry state and the release freeze (network)"
-run = "mise run ver check registry"
+run = [{ task = "ver check registry" }]
+
+[tasks."check:versions"]
+description = "Manifest versions match the default branch outside a Version PR"
+run = [{ task = "ver check versions" }]
+
+[tasks.semver]
+description = "Public API changes against the last release (network)"
+run = [{ task = "ver semver" }]
 
 # mise-tasks/ contains this repository's task fragments and file tasks.
 # An includes list replaces the default task dirs, so mise-tasks comes first.
