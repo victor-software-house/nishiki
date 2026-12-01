@@ -2,6 +2,8 @@
 
 use super::super::block;
 use super::super::captures::Captures;
+#[cfg(feature = "lang-html-derivative")]
+use super::super::html;
 use super::super::state::{Container, Fence};
 use super::super::text::{Cx, LineFacts};
 use super::embed::embedded_language;
@@ -215,6 +217,18 @@ fn lex_to_vue_fence(
     }
 }
 
+/// What [`vue_body_line`] returns for a Vue body frame during `check_whiles`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum VueLine {
+    /// Keep the body open without changing the cursor or anchor.
+    Keep,
+    /// A `while` rule inside the Vue state matched up to this offset; advance
+    /// the cursor and `\G` anchor together.
+    Advance(usize),
+    /// The closing fence matched at Vue's root, so close the body frame.
+    Close,
+}
+
 /// Whether the Vue body at `index` of `frames` goes on at `pos`.
 /// When it does not, the fence's closing rule matches there.
 /// It sets `anchor` to `pos` when `\G` is there.
@@ -226,7 +240,8 @@ fn lex_to_vue_fence(
 ///   a line that starts with the fence's rule on top, where Vue is outside
 ///   every rule. The `while` rules of the containers outside move it.
 /// - With a container open inside the body, only the `while` rule of a Vue
-///   script body can end it, and the containers inside close with it.
+///   script body or an embedded Markdown container can end it, and the
+///   containers inside close with it.
 /// - Otherwise the fence's closing rule ends the body where Vue is outside
 ///   every rule.
 ///
@@ -242,9 +257,9 @@ pub(super) fn vue_body_line(
     anchor: &mut Option<usize>,
     index: usize,
     pos: usize,
-) -> bool {
+) -> VueLine {
     let Some(body) = frames.get_mut(index) else {
-        return true;
+        return VueLine::Keep;
     };
     body.content = body.name;
     let carried = body.carried;
@@ -256,18 +271,149 @@ pub(super) fn vue_body_line(
         *anchor = Some(pos);
     }
     if index + 1 < frames.len() {
-        if !vue::while_holds(arena, carried, cx.line, pos) {
-            frames.truncate(index + 1);
-        }
-        return true;
+        return match vue_state_while(cx, arena, carried, pos) {
+            WhileOutcome::None => VueLine::Keep,
+            WhileOutcome::Matched(at) => VueLine::Advance(at),
+            WhileOutcome::Failed => {
+                frames.truncate(index + 1);
+                VueLine::Keep
+            }
+        };
     }
     if !vue::at_root(arena, carried) {
-        return true;
+        return VueLine::Keep;
     }
     let fence = index
         .checked_sub(1)
         .and_then(|outer| frames.get(outer))
         .map_or(0, |outer| outer.carried);
     let mut captures = Captures::new();
-    block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none()
+    if block::fence_close(cx, pos, Fence::from_carried(fence), &mut captures).is_none() {
+        VueLine::Keep
+    } else {
+        VueLine::Close
+    }
+}
+
+/// Outcome of checking the `while` rules of a Vue state beneath a nested
+/// Markdown container.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum WhileOutcome {
+    /// No open rule inside the Vue state has a `while` pattern.
+    None,
+    /// Every open `while` pattern matched, leaving `\G` at the returned offset.
+    Matched(usize),
+    /// A `while` pattern failed, closing its rule and any container inside it.
+    Failed,
+}
+
+/// Checks any open `while` rule inside Vue's `state` at `pos` of `cx`.
+///
+/// - A `<script>` body's `^(?!\s*</script[>\s])` sets `\G` when it matches and
+///   closes nested containers when it fails.
+/// - A `lang="md"` body checks the open containers of its inner Markdown state
+///   outermost-first, closing nested containers when one fails (such as an HTML
+///   block on a whitespace-only line).
+fn vue_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> WhileOutcome {
+    match vue::while_state(arena, state) {
+        vue::VueWhile::None => WhileOutcome::None,
+        vue::VueWhile::Script => {
+            if vue::script_while_holds(cx.line, pos) {
+                WhileOutcome::Matched(pos)
+            } else {
+                WhileOutcome::Failed
+            }
+        }
+        vue::VueWhile::Markdown(md_state) => markdown_state_while(cx, arena, md_state, pos),
+    }
+}
+
+/// Checks the open `while` rules of an embedded Markdown state `state`
+/// outermost-first at `pos` of `cx`.
+#[cold]
+#[inline(never)]
+fn markdown_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> WhileOutcome {
+    let mut chain = Vec::new();
+    let mut id = state;
+    while id != ROOT {
+        let frame = arena.frame(id);
+        chain.push(frame);
+        id = frame.parent;
+    }
+    chain.reverse();
+    let mut at = pos;
+    let mut local_anchor = cx.anchor;
+    let mut matched = false;
+    let mut captures = Captures::new();
+    for (idx, frame) in chain.iter().enumerate() {
+        let container = Container::from_code(frame.rule);
+        let sub_cx = Cx {
+            line: cx.line,
+            end: cx.end,
+            anchor: local_anchor,
+            facts: cx.facts,
+        };
+        captures.clear();
+        let end = match container {
+            Container::Quote => block::quote_while(&sub_cx, at, &mut captures),
+            Container::ListBullet | Container::ListOrdered => block::list_while(&sub_cx, at),
+            Container::FrontMatterBody => {
+                let dashes = idx
+                    .checked_sub(1)
+                    .and_then(|outer| chain.get(outer))
+                    .map_or(3, |outer| usize::try_from(outer.carried).unwrap_or(3));
+                block::front_matter_close(&sub_cx, at, dashes, &mut captures)
+                    .is_none()
+                    .then_some(at)
+            }
+            Container::Body(Language::Vue) => {
+                match vue_state_while(&sub_cx, arena, frame.carried, at) {
+                    WhileOutcome::None => continue,
+                    WhileOutcome::Matched(next) => Some(next),
+                    WhileOutcome::Failed => None,
+                }
+            }
+            Container::Body(_) => {
+                (sub_cx.at_start(at) && !block::is_fence_line(&sub_cx, at)).then_some(at)
+            }
+            #[cfg(feature = "lang-html")]
+            Container::BodyPhp => {
+                (sub_cx.at_start(at) && !block::is_fence_line(&sub_cx, at)).then_some(at)
+            }
+            Container::RawBlock => block::raw_block(&sub_cx, at),
+            Container::Table => block::table_while(&sub_cx, at).then_some(at),
+            Container::Paragraph => block::paragraph_while(&sub_cx, at),
+            #[cfg(feature = "lang-html-derivative")]
+            Container::HtmlRawBody => html::raw_while(&sub_cx, at),
+            #[cfg(feature = "lang-html-derivative")]
+            Container::HtmlBlock => html::block_while(&sub_cx, at),
+            #[cfg(not(feature = "lang-html-derivative"))]
+            Container::HtmlRawBody | Container::HtmlBlock => None,
+            #[cfg(feature = "lang-html")]
+            Container::FencePhp => continue,
+            Container::Base
+            | Container::Fence(_)
+            | Container::FencePlain
+            | Container::FrontMatter
+            | Container::Comment
+            | Container::BoldStar
+            | Container::BoldUnder
+            | Container::ItalicStar
+            | Container::ItalicUnder
+            | Container::HtmlRaw
+            | Container::HtmlInline
+            | Container::HtmlWrap => continue,
+        };
+        let Some(end) = end else {
+            return WhileOutcome::Failed;
+        };
+        at = at.max(end);
+        local_anchor = Some(end);
+        matched = true;
+    }
+    if matched {
+        WhileOutcome::Matched(at)
+    } else {
+        WhileOutcome::None
+    }
 }

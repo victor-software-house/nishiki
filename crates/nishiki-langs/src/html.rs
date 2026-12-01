@@ -316,13 +316,43 @@ pub(crate) fn at_root(arena: &Arena, state: u32) -> bool {
     arena.frame(state).rule == Rule::Root.code()
 }
 
-/// Whether the `while` rule of a Vue body on top of `state` contains at `p` of
-/// `s`: `^(?!\s*</script[>\s])`.
-/// A state with no such body on top has no `while` rule to fail.
+/// The `while`-bearing rule on top of a Vue state beneath a nested Markdown
+/// container (such as a `vue` fence opened inside Vue).
 #[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
-pub(crate) fn vue_while_holds(arena: &Arena, state: u32, s: &[u8], p: usize) -> bool {
-    Rule::from_code(arena.frame(state).rule) != Rule::VueBodyWhile
-        || (p == 0 && !vue::script_end(s, vue::blanks_end(s, 0)))
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum VueWhile {
+    /// No open rule in Vue has a `while` pattern.
+    None,
+    /// A multi-line `<script>` body with `^(?!\s*</script[>\s])`.
+    Script,
+    /// An embedded Markdown body (`lang="md"`) whose inner Markdown state
+    /// carries its own container `while` rules.
+    Markdown(u32),
+}
+
+/// Classifies the `while`-bearing rule on top of a Vue `state`, if any.
+#[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
+pub(crate) fn vue_while_state(arena: &Arena, state: u32) -> VueWhile {
+    let frame = arena.frame(state);
+    let rule = Rule::from_code(frame.rule);
+    if rule == Rule::VueBodyWhile {
+        return VueWhile::Script;
+    }
+    if rule == Rule::VueBody && frame.carried != 0 && frame.parent != ROOT {
+        let parent = arena.frame(frame.parent);
+        let lang = vue::body_lang(Rule::from_code(parent.rule), parent.carried);
+        if lang == Some(vue::Lang::Md) {
+            return VueWhile::Markdown(frame.carried);
+        }
+    }
+    VueWhile::None
+}
+
+/// Whether the `while` rule of a Vue `<script>` body (`^(?!\s*</script[>\s])`)
+/// matches at `p` of `s`.
+#[cfg(all(feature = "lang-vue", feature = "lang-markdown"))]
+pub(crate) fn vue_script_while_holds(s: &[u8], p: usize) -> bool {
+    p == 0 && !vue::script_end(s, vue::blanks_end(s, 0))
 }
 
 /// The scope stack of the innermost text in `state`.
