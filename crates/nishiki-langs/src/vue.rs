@@ -73,7 +73,7 @@ mod tests {
             .into_iter()
             .flatten()
             .find(|(part, _)| part == needle)
-            .unwrap_or_else(|| panic!("token {needle:?} missing in {text:?}"))
+            .expect("expected token in lexed output")
             .1
     }
 
