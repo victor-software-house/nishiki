@@ -4,6 +4,7 @@
 mod builder;
 
 use std::cell::Cell;
+use std::iter::FusedIterator;
 use std::time::Duration;
 
 pub use builder::LimitsBuilder;
@@ -499,10 +500,10 @@ impl LineReport {
     }
 
     /// Every limit the line reached.
-    pub fn limits(self) -> impl Iterator<Item = Limit> {
-        Limit::ALL
-            .into_iter()
-            .filter(move |&limit| self.reached(limit))
+    #[inline]
+    #[must_use]
+    pub fn limits(self) -> ReachedLimits {
+        ReachedLimits(self.0)
     }
 
     #[doc(hidden)]
@@ -517,6 +518,49 @@ impl LineReport {
         self.0 |= other.0;
     }
 }
+
+/// Iterator over the [`Limit`] variants recorded in a [`LineReport`], returned
+/// by [`LineReport::limits`].
+#[derive(Clone, Debug)]
+pub struct ReachedLimits(u16);
+
+impl Iterator for ReachedLimits {
+    type Item = Limit;
+
+    #[inline]
+    fn next(&mut self) -> Option<Limit> {
+        if self.0 == 0 {
+            return None;
+        }
+        let index = usize::try_from(self.0.trailing_zeros()).ok()?;
+        self.0 &= self.0 - 1;
+        Limit::ALL.get(index).copied()
+    }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let len = self.len();
+        (len, Some(len))
+    }
+}
+
+impl DoubleEndedIterator for ReachedLimits {
+    #[inline]
+    fn next_back(&mut self) -> Option<Limit> {
+        let index = usize::try_from(self.0.checked_ilog2()?).ok()?;
+        self.0 &= !(1_u16 << index);
+        Limit::ALL.get(index).copied()
+    }
+}
+
+impl ExactSizeIterator for ReachedLimits {
+    #[inline]
+    fn len(&self) -> usize {
+        usize::try_from(self.0.count_ones()).unwrap_or(0)
+    }
+}
+
+impl FusedIterator for ReachedLimits {}
 
 #[cfg(test)]
 mod tests;

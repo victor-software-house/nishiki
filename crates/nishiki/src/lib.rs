@@ -398,8 +398,9 @@ pub use nishiki_core::ThemeError;
 #[doc(inline)]
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
-    HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, RuleScope, Scopes, Stability, Stack,
-    State, Style, Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+    HandOffTarget, Limit, Limits, LimitsBuilder, LineReport, ReachedLimits, RuleScope, Scopes,
+    Stability, Stack, State, Style, StyleDeltas, StyledTokens, Syntax, SyntaxIdentity, Tail, Theme,
+    ThemeRule, ThemeSource, Token, Until, Work,
 };
 #[doc(inline)]
 pub use nishiki_langs::{Document, Highlighter, Language};
@@ -445,12 +446,15 @@ mod facade_parity {
         same_type::<crate::Limits, nishiki_core::Limits>();
         same_type::<crate::LimitsBuilder, nishiki_core::LimitsBuilder>();
         same_type::<crate::LineReport, nishiki_core::LineReport>();
+        same_type::<crate::ReachedLimits, nishiki_core::ReachedLimits>();
         same_type::<crate::RuleScope, nishiki_core::RuleScope>();
         same_type::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
         same_type::<crate::Stability, nishiki_core::Stability>();
         same_type::<crate::Stack, nishiki_core::Stack>();
         same_type::<crate::State, nishiki_core::State>();
         same_type::<crate::Style, nishiki_core::Style>();
+        same_type::<crate::StyleDeltas<'static>, nishiki_core::StyleDeltas<'static>>();
+        same_type::<crate::StyledTokens<'static>, nishiki_core::StyledTokens<'static>>();
         same_type::<crate::SyntaxIdentity, nishiki_core::SyntaxIdentity>();
         same_type::<crate::Tail, nishiki_core::Tail>();
         same_type::<crate::Theme, nishiki_core::Theme>();

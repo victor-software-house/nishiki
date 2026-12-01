@@ -4,6 +4,8 @@
 //! The fixtures are Shiki's output for the whole text, so a document whose
 //! final lines match them matches Shiki however its deltas were cut.
 
+mod differential;
+
 use std::fs;
 use std::ops::Range;
 use std::path::Path;

@@ -15,13 +15,51 @@ mod lex;
 mod line;
 mod stability;
 
+use std::iter::FusedIterator;
+use std::vec;
+
 pub use edit::EditError;
 pub use lex::{Tail, Until};
-pub use line::{DocumentLine, Freshness};
+pub use line::{DocumentLine, Freshness, StyledTokens};
 pub use stability::Stability;
 
 use crate::highlighter::DirectSyntax;
 use crate::{Highlighter, Limits, LineReport, Stack, State, Style, Syntax, Theme, Token};
+
+/// Iterator over unseen `(Stack, Style)` pairs queued by a [`Document`],
+/// returned by [`Document::take_style_deltas`].
+#[derive(Debug)]
+pub struct StyleDeltas<'a>(vec::Drain<'a, (Stack, Style)>);
+
+impl Iterator for StyleDeltas<'_> {
+    type Item = (Stack, Style);
+
+    #[inline]
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl DoubleEndedIterator for StyleDeltas<'_> {
+    #[inline]
+    fn next_back(&mut self) -> Option<Self::Item> {
+        self.0.next_back()
+    }
+}
+
+impl ExactSizeIterator for StyleDeltas<'_> {
+    #[inline]
+    fn len(&self) -> usize {
+        self.0.len()
+    }
+}
+
+impl FusedIterator for StyleDeltas<'_> {}
 
 /// Sentinel value in [`Entry::from`] marking a line that has not been lexed
 /// since it was created or edited.
@@ -391,8 +429,8 @@ impl<S: Syntax> Document<S> {
     ///
     /// Resets when [`Document::set_theme`] or [`Document::reset`] runs.
     #[inline]
-    pub fn take_style_deltas(&mut self) -> impl Iterator<Item = (Stack, Style)> + '_ {
-        self.body.pending_styles.drain(..)
+    pub fn take_style_deltas(&mut self) -> StyleDeltas<'_> {
+        StyleDeltas(self.body.pending_styles.drain(..))
     }
 
     /// The theme the document is styled with.

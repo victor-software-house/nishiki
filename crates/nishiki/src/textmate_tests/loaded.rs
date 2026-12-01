@@ -9,8 +9,13 @@
 
 use std::fs;
 
+use indoc::indoc;
+
 use super::{Embedding, compare, fixtures, parse, unknown_fences};
-use crate::{Grammar, Grammars, Highlighter, Limit, Limits, State};
+use crate::{
+    Document, Grammar, Grammars, Highlighter, Limit, Limits, RuleScope, State, StyledTokens, Theme,
+    ThemeRule, ThemeSource, Until,
+};
 
 /// Checks the fixtures of `language` against a highlighter for the grammar
 /// whose root scope is `root`.
@@ -228,4 +233,92 @@ fn max_regex_calls_supports_default_override_and_disable() {
             .scopes(tokens[0].stack())
             .any(|scope| scope == "meta.parens")
     );
+}
+
+#[test]
+fn document_streams_and_edits_a_loaded_textmate_grammar() {
+    let json = r#"{
+        "scopeName": "source.streamdemo",
+        "patterns": [
+            { "name": "keyword.demo", "match": "\\b(let|fn|return)\\b" },
+            {
+                "name": "comment.block.demo",
+                "begin": "/\\*",
+                "end": "\\*/"
+            },
+            { "name": "string.quoted.demo", "match": "\"[^\"]*\"" }
+        ]
+    }"#;
+    let grammar = Grammar::from_json(json).unwrap();
+    let grammars = Grammars::new();
+    let theme = Theme::new(ThemeSource::new().with_rules(vec![
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("keyword.demo".into()))
+            .with_foreground("#ff7b72"),
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("comment.block.demo".into()))
+            .with_foreground("#8b949e"),
+    ]));
+    let highlighter = Highlighter::for_grammar(grammar, &grammars).unwrap();
+    let mut doc = Document::for_syntax(highlighter, theme.clone());
+
+    let initial = indoc! {r#"
+        let msg = "héllo";
+        /* open
+        comment */
+        fn run() { return msg; }"#};
+    for chunk in initial.as_bytes().chunks(3) {
+        doc.push(chunk);
+        doc.lex(Until::End);
+    }
+    doc.finish();
+    doc.lex(Until::End);
+    assert_ne!(doc.take_style_deltas().len(), 0);
+
+    // Exercise RangeInclusive, RangeFrom, RangeTo, and RangeFull edits.
+    doc.replace(0..=2, "fn").unwrap();
+    doc.replace(..2, "let").unwrap();
+    let tail_start = doc.text().find("return").unwrap();
+    doc.replace(tail_start.., "return \"ok\"; }").unwrap();
+    doc.lex(Until::End);
+
+    let mut ref_hl = Highlighter::for_grammar(grammar, &grammars).unwrap();
+    let mut state = State::default();
+    let mut tokens = Vec::new();
+    for (idx, line_text) in doc.text().split('\n').enumerate() {
+        tokens.clear();
+        let _ = ref_hl.line(line_text, &mut state, &mut tokens);
+        let expected: Vec<(usize, Vec<String>)> = tokens
+            .iter()
+            .map(|tok| {
+                let scopes = ref_hl.scopes(tok.stack()).map(ToOwned::to_owned).collect();
+                (tok.end(), scopes)
+            })
+            .collect();
+        let line = doc.line(idx).unwrap();
+        let actual: Vec<(usize, Vec<String>)> = line
+            .tokens()
+            .iter()
+            .map(|tok| {
+                let scopes = doc
+                    .highlighter()
+                    .scopes(tok.stack())
+                    .map(ToOwned::to_owned)
+                    .collect();
+                (tok.end(), scopes)
+            })
+            .collect();
+        assert_eq!(actual, expected, "line {idx}: {line_text:?}");
+        let styled: StyledTokens<'_> = line.styled();
+        assert_eq!(styled.len(), line.tokens().len());
+        let forward: Vec<_> = styled.clone().collect();
+        let mut backward: Vec<_> = styled.rev().collect();
+        backward.reverse();
+        assert_eq!(forward, backward);
+    }
+
+    doc.replace(.., "let z = \"done\";").unwrap();
+    doc.lex(Until::End);
+    assert_eq!(doc.line_count(), 1);
+    assert_eq!(doc.text(), "let z = \"done\";");
 }

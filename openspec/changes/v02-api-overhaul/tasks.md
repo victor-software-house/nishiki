@@ -15,9 +15,11 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 
 ## 2. Generic `Document<S>` and Rust API Guidelines traits
 
-- [ ] 2.1 Accept `impl RangeBounds<usize>` in `Document::replace` and return named iterators `StyledTokens<'a>` and `ReachedLimits`.
+- [x] 2.1 Accept `impl RangeBounds<usize>` in `Document::replace` and return named iterators `StyledTokens<'a>` and `ReachedLimits`.
   Add a fixed-header differential fuzz test verifying streaming invariance, edit invariance, and limit termination jointly.
   → verify: tests stream and edit a loaded TextMate `Grammar` through `Document<Grammar>` and match one-shot lexing.
+  - 2026-12-01: generalized `Document::replace` to `impl RangeBounds<usize>`, replaced `impl Iterator` return types with `StyledTokens<'a>`, `StyleDeltas<'a>`, and `ReachedLimits` (all `ExactSizeIterator + DoubleEndedIterator + FusedIterator`), and re-exported them from `nishiki-core` and `nishiki`.
+  - 2026-12-01: added `document_streams_and_edits_a_loaded_textmate_grammar` in `loaded.rs` and joint fixed-header differential fuzz tests in `tests/it/stream/differential.rs`.
 - [ ] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add coarse error categories on growing error enums, add opt-in `serde` derives, and add `const` `Send + Sync` pins plus zero-dep `#[cfg(doctest)]` `compile_fail` tests.
   → verify: `verify`, `check:features` (with and without `serde`), and `test:doc` pass.
 

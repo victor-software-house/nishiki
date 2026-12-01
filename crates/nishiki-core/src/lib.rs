@@ -36,10 +36,13 @@ pub mod unstable;
 mod utf8;
 
 pub use arena::Scopes;
-pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Stability, Tail, Until};
+pub use document::{
+    Changes, Document, DocumentLine, EditError, Freshness, Stability, StyleDeltas, StyledTokens,
+    Tail, Until,
+};
 pub use hand_off::{HandOff, HandOffTarget, SyntaxIdentity};
 pub use highlighter::{Highlighter, Syntax};
-pub use limits::{Budget, Limit, Limits, LimitsBuilder, LineReport, Work};
+pub use limits::{Budget, Limit, Limits, LimitsBuilder, LineReport, ReachedLimits, Work};
 #[cfg(feature = "json")]
 pub use theme::ThemeError;
 pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
