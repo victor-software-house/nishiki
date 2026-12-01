@@ -450,6 +450,7 @@ mod facade_parity {
         same_type::<crate::LineReport, nishiki_core::LineReport>();
         same_type::<crate::RuleScope, nishiki_core::RuleScope>();
         same_type::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
+        same_type::<crate::Stability, nishiki_core::Stability>();
         same_type::<crate::Stack, nishiki_core::Stack>();
         same_type::<crate::State, nishiki_core::State>();
         same_type::<crate::Style, nishiki_core::Style>();
