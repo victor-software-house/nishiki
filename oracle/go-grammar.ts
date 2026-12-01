@@ -355,7 +355,10 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/go/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/go/grammar.rs`, g);
 
-await writeRust(`${root_dir}src/go/scope.rs`, scopeFile("go-grammar.ts", "GO", scopes));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/go/scope.rs`,
+  scopeFile("go-grammar.ts", "GO", scopes),
+);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

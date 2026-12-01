@@ -9,6 +9,8 @@ prepare:
     - bench/Cargo.lock
     - bench/compare/Cargo.lock
 
+owners: [any-victor]
+
 packages:
   - name: nishiki
     path: Cargo.toml

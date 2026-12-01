@@ -827,10 +827,10 @@ g += await startTableFromCodegen("astro", patternList);
 g += groupsCheck("Astro", patternList.flatMap(groupsOf));
 g += ruleCodes("Astro", "ASTRO");
 
-await writeRust(`${root_dir}src/astro/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/astro/grammar.rs`, g);
 
 const scopeText = scopeFile("astro-grammar.ts", "ASTRO", scopes, "", false);
-await writeRust(`${root_dir}src/astro/scope.rs`, scopeText);
+await writeRust(`${root_dir}crates/nishiki-langs/src/astro/scope.rs`, scopeText);
 
 // When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
 // Ends that repeat a begin capture are omitted.

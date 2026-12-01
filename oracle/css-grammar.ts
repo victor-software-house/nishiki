@@ -471,7 +471,7 @@ pub(crate) const UNIT_SCOPES: [S; ${units.length}] = [${unitScopes.map((u) => `S
     patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
   );
 
-  await writeRust(`${root_dir}src/css/grammar.rs`, g);
+  await writeRust(`${root_dir}crates/nishiki-langs/src/css/grammar.rs`, g);
 
   // Scope table.
   const s = scopeFile(
@@ -484,7 +484,7 @@ pub(crate) const UNIT_SCOPES: [S; ${units.length}] = [${unitScopes.map((u) => `S
     )]
 `,
   );
-  await writeRust(`${root_dir}src/css/scope.rs`, s);
+  await writeRust(`${root_dir}crates/nishiki-langs/src/css/scope.rs`, s);
   if (Bun.env.CSS_DUMP)
     await Bun.write(
       Bun.env.CSS_DUMP,

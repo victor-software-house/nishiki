@@ -457,7 +457,7 @@ g += groupsCheck(
   "Asm",
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
-await writeRust(`${root_dir}src/asm/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/asm/grammar.rs`, g);
 
 // Spellings with `ß` or a ligature.
 
@@ -667,9 +667,12 @@ for (const [id, form] of directives) {
     throw new Error(`${id}: a directive that is not all \\w`);
   w += `\n/// The directive words of the \`${id}\` pattern.\npub(super) const ${constName(id)}: &[&[u8]] = &[${words.map(bytes).join(", ")}];\n`;
 }
-await writeRust(`${root_dir}src/asm/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/asm/words.rs`, w);
 
-await writeRust(`${root_dir}src/asm/scope.rs`, scopeFile("asm-grammar.ts", "ASM", scopes));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/asm/scope.rs`,
+  scopeFile("asm-grammar.ts", "ASM", scopes),
+);
 
 if (Bun.env["RX_DUMP"]) {
   const dump = [...mergedPats, ...patternList.filter((p) => p.id !== "Word")];

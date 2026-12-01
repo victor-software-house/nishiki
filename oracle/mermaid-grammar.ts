@@ -331,9 +331,9 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/mermaid/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/mermaid/grammar.rs`, g);
 await writeRust(
-  `${root_dir}src/mermaid/scope.rs`,
+  `${root_dir}crates/nishiki-langs/src/mermaid/scope.rs`,
   scopeFile("mermaid-grammar.ts", "MERMAID", scopes),
 );
 

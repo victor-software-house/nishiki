@@ -359,8 +359,8 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/gdscript/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/gdscript/grammar.rs`, g);
 
 const s = scopeFile("gdscript-grammar.ts", "GDSCRIPT", scopes);
-await writeRust(`${root_dir}src/gdscript/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/gdscript/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

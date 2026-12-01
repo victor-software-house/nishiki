@@ -530,11 +530,11 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map((c) => c.group)),
 );
 
-await writeRust(`${root_dir}src/cpp/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/cpp/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("cpp-grammar.ts", "CPP", scopes, "", false);
-await writeRust(`${root_dir}src/cpp/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/cpp/scope.rs`, s);
 console.log(
   `${ruleList.length} rules (${stateful} open across lines), ${patternList.length} patterns, ${rxOf.size} expressions, ${scopes.size} scopes`,
 );
@@ -617,7 +617,7 @@ for (const [name, words] of [...exclusions].sort()) {
   for (const w of words) t += `    b"${w}",\n`;
   t += "];\n";
 }
-await writeRust(`${root_dir}src/cpp/types.rs`, t);
+await writeRust(`${root_dir}crates/nishiki-langs/src/cpp/types.rs`, t);
 
 if (process.env["RX_DUMP"]) {
   const lines = [...rxOf].map(([regex, id]) => {

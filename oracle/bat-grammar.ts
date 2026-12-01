@@ -379,9 +379,9 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/bat/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/bat/grammar.rs`, g);
 
 // Scope table.
 const s = scopeFile("bat-grammar.ts", "BAT", scopes);
-await writeRust(`${root_dir}src/bat/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/bat/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

@@ -111,11 +111,9 @@ mod survey {
                 .hand_offs
                 .iter()
                 .map(|h| {
+                    let id = h.target.identity.id;
                     json!({
-                        "language": format!(
-                            "{:?}",
-                            Language::from_name(h.target.identity.id).unwrap()
-                        ),
+                        "language": format!("{:?}", Language::from_name(id).unwrap()),
                         "before": h.before,
                         "after": h.after,
                     })

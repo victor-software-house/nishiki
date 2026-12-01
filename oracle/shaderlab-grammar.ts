@@ -358,7 +358,7 @@ g += groupsCheck(
   "ShaderLab",
   patternById.flatMap((p) => p.captures.map(([n]) => n)),
 );
-await writeRust(`${root_dir}src/shaderlab/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/shaderlab/grammar.rs`, g);
 
 const bytes = (word: string) => `b"${word}"`;
 const hex = (bits: bigint) => `0x${bits.toString(16).padStart(16, "0").match(/.{4}/g)!.join("_")}`;
@@ -393,10 +393,10 @@ w += arms(
   "Pattern",
 ).replaceAll("            ", "        ");
 w += `    }\n}\n`;
-await writeRust(`${root_dir}src/shaderlab/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/shaderlab/words.rs`, w);
 
 await writeRust(
-  `${root_dir}src/shaderlab/scope.rs`,
+  `${root_dir}crates/nishiki-langs/src/shaderlab/scope.rs`,
   scopeFile("shaderlab-grammar.ts", "SHADERLAB", scopes),
 );
 

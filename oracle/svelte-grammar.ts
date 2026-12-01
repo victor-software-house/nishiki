@@ -745,10 +745,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Svelte", "SVELTE");
 
-await writeRust(`${root_dir}src/svelte/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/svelte/grammar.rs`, g);
 
 const scopeText = scopeFile("svelte-grammar.ts", "SVELTE", scopes);
-await writeRust(`${root_dir}src/svelte/scope.rs`, scopeText);
+await writeRust(`${root_dir}crates/nishiki-langs/src/svelte/scope.rs`, scopeText);
 
 // When RX_DUMP is set, write each pattern to that file for oracle/onig.ts.
 // Ends that repeat a begin capture are omitted.

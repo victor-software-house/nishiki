@@ -358,8 +358,11 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/r/grammar.rs`, g);
-await writeRust(`${root_dir}src/r/scope.rs`, scopeFile("r-grammar.ts", "R", scopes));
+await writeRust(`${root_dir}crates/nishiki-langs/src/r/grammar.rs`, g);
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/r/scope.rs`,
+  scopeFile("r-grammar.ts", "R", scopes),
+);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts, as the
 // matchers answer for it.

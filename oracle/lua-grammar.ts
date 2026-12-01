@@ -323,10 +323,10 @@ g += groupsCheck(
 );
 g += ruleCodes("Lua", "LUA");
 
-await writeRust(`${root_dir}src/lua/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/lua/grammar.rs`, g);
 
 const s = scopeFile("lua-grammar.ts", "LUA", scopes);
-await writeRust(`${root_dir}src/lua/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/lua/scope.rs`, s);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts. An end
 // that repeats a group of its begin, as `]\1]` does, is left out: its text

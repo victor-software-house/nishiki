@@ -273,7 +273,7 @@ g += groupsCheck(
   "CMake",
   patternById.flatMap((p) => p.captures.map(([n]) => n)),
 );
-await writeRust(`${root_dir}src/cmake/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/cmake/grammar.rs`, g);
 
 const bytes = (word: string) => `b"${word}"`;
 const constName = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
@@ -301,9 +301,12 @@ for (const [name, set] of words) {
   w += `    literals: &[${set.literals.map(bytes).join(", ")}],\n`;
   w += `};\n`;
 }
-await writeRust(`${root_dir}src/cmake/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/cmake/words.rs`, w);
 
-await writeRust(`${root_dir}src/cmake/scope.rs`, scopeFile("cmake-grammar.ts", "CMAKE", scopes));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/cmake/scope.rs`,
+  scopeFile("cmake-grammar.ts", "CMAKE", scopes),
+);
 console.log(
   `${rules.length} rules, ${patternById.length} patterns, ${scopes.size} scopes, ${words.size} word lists`,
 );

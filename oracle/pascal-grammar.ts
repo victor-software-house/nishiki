@@ -279,7 +279,7 @@ g += groupsCheck(
   "Pascal",
   patternById.flatMap((p) => p.captures.map(([n]) => n)),
 );
-await writeRust(`${root_dir}src/pascal/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/pascal/grammar.rs`, g);
 
 const bytes = (word: string) => `b"${word}"`;
 const constName = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
@@ -294,9 +294,12 @@ for (const [name, list] of words) {
       : `the \`${name}\` pattern`;
   w += `\n/// The words of ${what}.\npub(super) const ${constName(name)}: &[&[u8]] = &[${list.map(bytes).join(", ")}];\n`;
 }
-await writeRust(`${root_dir}src/pascal/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/pascal/words.rs`, w);
 
-await writeRust(`${root_dir}src/pascal/scope.rs`, scopeFile("pascal-grammar.ts", "PASCAL", scopes));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/pascal/scope.rs`,
+  scopeFile("pascal-grammar.ts", "PASCAL", scopes),
+);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts.
 if (Bun.env["RX_DUMP"]) {

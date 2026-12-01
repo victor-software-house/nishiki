@@ -405,10 +405,10 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/scss/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/scss/grammar.rs`, g);
 
 const s = scopeFile("scss-grammar.ts", "SCSS", scopes);
-await writeRust(`${root_dir}src/scss/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/scss/scope.rs`, s);
 if (Bun.env.SCSS_DUMP)
   await Bun.write(
     Bun.env.SCSS_DUMP,

@@ -346,10 +346,10 @@ g += groupsCheck(
   patternList.flatMap((p) => p.captures.map(([n]) => n)),
 );
 
-await writeRust(`${root_dir}src/jinja/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/jinja/grammar.rs`, g);
 
 const s = scopeFile("jinja-grammar.ts", "JINJA", scopes);
-await writeRust(`${root_dir}src/jinja/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/jinja/scope.rs`, s);
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts.
 if (Bun.env["RX_DUMP"]) {
   await Bun.write(

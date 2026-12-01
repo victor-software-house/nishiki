@@ -313,8 +313,8 @@ g += groupsCheck(
   patternList.flatMap((p) => [...p.captures.map(([n]) => n), ...p.nested.map(([n]) => n)]),
 );
 
-await writeRust(`${root_dir}src/powershell/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/powershell/grammar.rs`, g);
 
 const s = scopeFile("powershell-grammar.ts", "POWERSHELL", scopes);
-await writeRust(`${root_dir}src/powershell/scope.rs`, s);
+await writeRust(`${root_dir}crates/nishiki-langs/src/powershell/scope.rs`, s);
 console.log(`${ruleList.length} rules, ${patternList.length} patterns, ${scopes.size} scopes`);

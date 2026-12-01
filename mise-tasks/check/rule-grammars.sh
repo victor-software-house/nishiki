@@ -28,10 +28,10 @@ for generator in oracle/*-grammar.ts; do
   esac
   bun "$generator" >/dev/null
 done
-changed=$(git status --porcelain -- src codegen/patterns)
+changed=$(git status --porcelain -- crates/nishiki-langs/src codegen/patterns)
 if [ -n "$changed" ]; then
   echo "$changed" >&2
-  echo "src/ or codegen/patterns/ differs from what" \
+  echo "crates/nishiki-langs/src/ or codegen/patterns/ differs from what" \
     "the oracle/<language>-grammar.ts generators write; run each with bun" >&2
   exit 1
 fi

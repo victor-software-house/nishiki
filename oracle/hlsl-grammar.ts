@@ -346,7 +346,7 @@ g += groupsCheck(
   "Hlsl",
   patternById.flatMap((p) => p.captures.map(([n]) => n)),
 );
-await writeRust(`${root_dir}src/hlsl/grammar.rs`, g);
+await writeRust(`${root_dir}crates/nishiki-langs/src/hlsl/grammar.rs`, g);
 
 const bytes = (word: string) => `b"${word}"`;
 const constName = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
@@ -386,9 +386,12 @@ for (const s of semantics) {
   w += `\n/// The words of the \`${s.id}\` pattern that stand alone, lowercase and sorted.\npub(super) const ${constName(s.id)}_WORDS: &[&[u8]] = &[${s.words.map(bytes).join(", ")}];\n`;
   w += `\n/// The words of the \`${s.id}\` pattern that digits may follow, lowercase and sorted.\npub(super) const ${constName(s.id)}_DIGITS: &[&[u8]] = &[${s.digits.map(bytes).join(", ")}];\n`;
 }
-await writeRust(`${root_dir}src/hlsl/words.rs`, w);
+await writeRust(`${root_dir}crates/nishiki-langs/src/hlsl/words.rs`, w);
 
-await writeRust(`${root_dir}src/hlsl/scope.rs`, scopeFile("hlsl-grammar.ts", "HLSL", scopes));
+await writeRust(
+  `${root_dir}crates/nishiki-langs/src/hlsl/scope.rs`,
+  scopeFile("hlsl-grammar.ts", "HLSL", scopes),
+);
 
 // With RX_DUMP set to a file, writes each pattern for oracle/onig.ts.
 if (Bun.env["RX_DUMP"]) {
