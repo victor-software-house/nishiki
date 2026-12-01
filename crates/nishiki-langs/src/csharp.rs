@@ -21,7 +21,7 @@ pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
-use crate::language::{Context, Line};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules;
 
@@ -41,6 +41,19 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     rules::lex::<CSharp>(cx, line, state, |scratch| &mut scratch.csharp)
+}
+
+/// Lexes `line` like [`lex`], for C# that another language embeds, up to where
+/// `end` or `after` halts it (see [`rules::lex_until`]).
+#[inline]
+pub(crate) fn lex_until(
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    state: u32,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
+) -> (Finished, Option<Stopped>) {
+    rules::lex_until::<CSharp>(cx, line, state, |scratch| &mut scratch.csharp, end, after)
 }
 
 #[cfg(test)]

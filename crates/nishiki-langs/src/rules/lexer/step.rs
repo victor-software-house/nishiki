@@ -279,6 +279,24 @@ impl<G: Grammar> Lexer<'_, G> {
             self.emit(line_length, node);
             return true;
         }
+        #[cfg(feature = "lang-vue")]
+        if let Some(&(halt_end, _)) = self.halt {
+            if self.nl {
+                if halt_end.anchored(self.s, end) {
+                    self.halted = Some(end);
+                    return true;
+                }
+            } else if halt_end.emit_anchored_capture(
+                self.arena,
+                self.out,
+                self.top().content,
+                self.s,
+                end,
+            ) {
+                self.last = self.s.len();
+                return true;
+            }
+        }
         self.note_embedding();
         match embedded {
             Some(language) => self.opened_embedding(language, end),

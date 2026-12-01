@@ -245,7 +245,8 @@ run_shard cargo check --locked -p nishiki --tests --no-default-features \
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-css,lang-javascript,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-css,textmate
-run_shard cargo check --locked -p nishiki --tests --no-default-features --features lang-go,textmate
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features lang-diff,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-haml,lang-objective-c,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \

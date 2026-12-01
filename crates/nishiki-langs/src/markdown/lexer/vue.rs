@@ -1,9 +1,12 @@
 //! Vue fence injections and Vue fence body continuation inside Markdown.
 
+use nishiki_core::Stack;
+
 use super::super::block;
 use super::super::captures::Captures;
 #[cfg(feature = "lang-html-derivative")]
 use super::super::html;
+use super::super::scope::S;
 use super::super::state::{Container, Fence};
 use super::super::text::{Cx, LineFacts};
 use super::embed::embedded_language;
@@ -13,7 +16,7 @@ use crate::arena::{Arena, ROOT};
 use crate::html as html_lexer;
 use crate::language::{Context, Halt, Line, StopReason, Stopped};
 use crate::limits::Finished;
-use crate::{Language, vue};
+use crate::{Language, Token, vue};
 
 impl Lexer<'_> {
     /// Whether a fence run may start at `p`, where `^` or `\G` holds.
@@ -147,10 +150,49 @@ pub(super) fn lex_halting_fence(
 /// On every fence line, that test cost Markdown 2% (Callgrind, 2026-11-12).
 /// Each of them is the body of a fence, which the injection reaches.
 pub(super) const fn halts_at_vue_fence(lang: Language) -> bool {
+    macro_rules! opt {
+        ($feat:literal, $variant:ident) => {{
+            #[cfg(feature = $feat)]
+            {
+                matches!(lang, Language::$variant)
+            }
+            #[cfg(not(feature = $feat))]
+            {
+                false
+            }
+        }};
+    }
     matches!(
         lang,
-        Language::TypeScript | Language::JavaScript | Language::Jsx | Language::Tsx
-    )
+        Language::TypeScript
+            | Language::JavaScript
+            | Language::Jsx
+            | Language::Tsx
+            | Language::Css
+            | Language::Scss
+    ) || opt!("lang-bat", Bat)
+        || opt!("lang-c", C)
+        || opt!("lang-coffee", CoffeeScript)
+        || opt!("lang-cpp", Cpp)
+        || opt!("lang-csharp", CSharp)
+        || opt!("lang-dart", Dart)
+        || opt!("lang-elixir", Elixir)
+        || opt!("lang-go", Go)
+        || opt!("lang-java", Java)
+        || opt!("lang-julia", Julia)
+        || opt!("lang-latex", Latex)
+        || opt!("lang-lua", Lua)
+        || opt!("lang-make", Make)
+        || opt!("lang-perl", Perl)
+        || opt!("lang-php", Php)
+        || opt!("lang-powershell", PowerShell)
+        || opt!("lang-python", Python)
+        || opt!("lang-r", R)
+        || opt!("lang-ruby", Ruby)
+        || opt!("lang-scala", Scala)
+        || opt!("lang-sql", Sql)
+        || opt!("lang-swift", Swift)
+        || opt!("lang-vb", Vb)
 }
 
 /// The `vue` fence of Shiki's `markdown-vue` injection, as a halt of the
@@ -175,6 +217,67 @@ impl Halt for VueFence<'_> {
         };
         block::vue_fence_open(&cx, p, &mut Captures::new()).is_some()
     }
+
+    fn emit_anchored_capture(
+        &self,
+        arena: &mut Arena,
+        out: &mut Vec<Token>,
+        base: u32,
+        s: &[u8],
+        p: usize,
+    ) -> bool {
+        emit_vue_fence_capture(self.facts, arena, out, base, s, p)
+    }
+}
+
+/// Emits the opening line of a `vue` fence that matches at `p` inside a
+/// capture group retokenised up to `s.len()`.
+///
+/// The capture ends with the line, so the fence closes there and leaves the
+/// outer rule's state as it is.
+pub(in super::super) fn emit_vue_fence_capture(
+    facts: &LineFacts,
+    arena: &mut Arena,
+    out: &mut Vec<Token>,
+    base: u32,
+    s: &[u8],
+    p: usize,
+) -> bool {
+    let cx = Cx {
+        line: s,
+        end: s.len(),
+        anchor: Some(p),
+        facts,
+    };
+    let mut captures = Captures::new();
+    if block::vue_fence_open(&cx, p, &mut captures).is_none() {
+        return false;
+    }
+    let fence = arena.child(base, S::Fence.scope()).unwrap_or(base);
+    let mut last = p;
+    let mut push = |to: usize, node: u32| {
+        let to = to.min(s.len());
+        if to > last {
+            out.push(Token::from_parts(to, Stack::from_raw(node)));
+            last = to;
+        }
+    };
+    for (group, (start, end)) in captures.iter() {
+        if end <= start {
+            continue;
+        }
+        let scope = match group {
+            3 => S::FencePunct,
+            4 => S::FenceLang,
+            5 => S::FenceAttrs,
+            _ => continue,
+        };
+        push(start, fence);
+        let named = arena.child(fence, scope.scope()).unwrap_or(fence);
+        push(end, named);
+    }
+    push(s.len(), fence);
+    true
 }
 
 /// Lexes a fence's line in `lang` up to where a `vue` fence opens, if one
@@ -185,7 +288,7 @@ impl Halt for VueFence<'_> {
 /// [`block::vue_fence_later`] passes takes it.
 #[cold]
 #[inline(never)]
-fn lex_to_vue_fence(
+pub(super) fn lex_to_vue_fence(
     cx: &mut Context<'_>,
     lang: Language,
     line: Line<'_>,

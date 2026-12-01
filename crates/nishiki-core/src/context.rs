@@ -264,6 +264,22 @@ pub trait Halt {
         let _ = (s, p);
         false
     }
+
+    /// Emits an [`Halt::anchored`] injection that matched inside a capture
+    /// group retokenised up to `s.len()`, returning `true` when it consumed
+    /// the rest of the capture.
+    #[inline]
+    fn emit_anchored_capture(
+        &self,
+        arena: &mut Arena,
+        out: &mut Vec<Token>,
+        base: u32,
+        s: &[u8],
+        p: usize,
+    ) -> bool {
+        let _ = (arena, out, base, s, p);
+        false
+    }
 }
 
 /// The root patterns of a document that embeds a language with `$base` slots

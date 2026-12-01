@@ -26,7 +26,7 @@ pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 
 use crate::arena::Arena;
-use crate::language::{Context, Line};
+use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::rules as rule_engine;
 
@@ -46,6 +46,19 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     rule_engine::lex::<Make>(cx, line, state, |scratch| &mut scratch.make)
+}
+
+/// Lexes `line` like [`lex`], for Makefile that another language embeds, up to
+/// where `end` or `after` halts it (see [`rule_engine::lex_until`]).
+#[inline]
+pub(crate) fn lex_until(
+    cx: &mut Context<'_>,
+    line: Line<'_>,
+    state: u32,
+    end: &dyn Halt,
+    after: Option<&dyn Halt>,
+) -> (Finished, Option<Stopped>) {
+    rule_engine::lex_until::<Make>(cx, line, state, |scratch| &mut scratch.make, end, after)
 }
 
 #[cfg(test)]

@@ -688,6 +688,7 @@ languages! {
         scope: "source.makefile",
         module: make,
         reads_line_feed: true,
+        halts: true,
     }
     /// Diff, with the scopes of Shiki's `diff` grammar.
     ///
@@ -915,7 +916,13 @@ languages! {
     /// - A Markdown fence names the language `go` or `golang`.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
     ///   (`oracle/classes.ts`).
-    Go { feature: "lang-go", names: ["go", "golang"], scope: "source.go", module: go }
+    Go {
+        feature: "lang-go",
+        names: ["go", "golang"],
+        scope: "source.go",
+        module: go,
+        halts: true,
+    }
     /// Ruby, with the scopes of Shiki's `ruby` grammar.
     ///
     /// # Behaviour kept from Shiki
@@ -971,6 +978,7 @@ languages! {
         names: ["csharp", "c#", "cs"],
         scope: "source.cs",
         module: csharp,
+        halts: true,
     }
     /// XML, with the scopes of Shiki's `xml` grammar.
     ///
@@ -1010,7 +1018,13 @@ languages! {
     ///     `invalid.illegal.content-after-opening-delimiter`;
     ///   - a `}` that starts a line does not end an enum's case list,
     ///     so the enum stays open after it.
-    Swift { feature: "lang-swift", names: ["swift"], scope: "source.swift", module: swift }
+    Swift {
+        feature: "lang-swift",
+        names: ["swift"],
+        scope: "source.swift",
+        module: swift,
+        halts: true,
+    }
     /// PowerShell, with the scopes of Shiki's `powershell` grammar.
     ///
     /// # Behaviour kept from Shiki
@@ -1030,6 +1044,7 @@ languages! {
         names: ["powershell", "ps", "ps1", "pwsh"],
         scope: "source.powershell",
         module: powershell,
+        halts: true,
     }
     /// Scala, with the scopes of Shiki's `scala` grammar.
     ///
@@ -1229,6 +1244,7 @@ languages! {
         names: ["bat", "batch", "cmd"],
         scope: "source.batchfile",
         module: bat,
+        halts: true,
     }
     /// Nix, with the scopes of Shiki's `nix` grammar.
     ///
@@ -1253,7 +1269,13 @@ languages! {
     /// - A function name needs no word boundary before it, so in `9abc(` the name is `abc`.
     /// - `\w`, `\s` and `\d` for non-ASCII characters come from the table measured for JSON
     ///   (`oracle/classes.ts`).
-    Dart { feature: "lang-dart", names: ["dart"], scope: "source.dart", module: dart }
+    Dart {
+        feature: "lang-dart",
+        names: ["dart"],
+        scope: "source.dart",
+        module: dart,
+        halts: true,
+    }
     /// Julia, with the scopes of Shiki's `julia` grammar.
     ///
     /// # Behaviour kept from Shiki
@@ -1552,8 +1574,10 @@ languages! {
     ///   It sits on the scopes of the text there, such as a template string's.
     ///   In an HTML block's `<script>` or `<style>`, those are the script's or the style's.
     ///   Elsewhere it opens only where Markdown's own fences open.
-    /// - In a TypeScript, JavaScript, JSX or TSX fence, a `vue` fence also opens mid-line.
-    ///   It opens where one of their rules begins, at its `\G`, such as after a JSX tag's `>`.
+    /// - In a TypeScript, JavaScript, JSX, TSX or rule-engine fence,
+    ///   a `vue` fence also opens mid-line.
+    ///   It opens where one of their rules begins, at its `\G`, such as after a JSX tag's `>`
+    ///   or a string or block comment opener.
     ///   In other languages it opens only at a line's start, or after a quote's or list's prefix.
     /// - In a Less block, a `)` or `}` at Less's root ends the Less.
     ///   Less's `(;)|(?=[)}])` matches there without advancing,
@@ -1604,6 +1628,7 @@ languages! {
         scope: "source.asp.vb.net",
         module: vb,
         reads_line_feed: true,
+        halts: true,
     }
     /// MATLAB, with the scopes of Shiki's `matlab` grammar.
     ///

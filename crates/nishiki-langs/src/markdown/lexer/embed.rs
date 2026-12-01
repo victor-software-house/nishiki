@@ -5,10 +5,14 @@
 use std::mem;
 
 #[cfg(feature = "lang-vue")]
+use super::super::block;
+#[cfg(feature = "lang-vue")]
 use super::super::rules;
 #[cfg(feature = "lang-objective-c")]
 use super::super::rules::Pattern;
 use super::super::state::Container;
+#[cfg(feature = "lang-vue")]
+use super::super::text::Cx;
 use super::super::text::LineFacts;
 #[cfg(feature = "lang-html-derivative")]
 use super::html::html_give_back;
@@ -271,7 +275,7 @@ fn lex_fence(
     facts: &LineFacts,
 ) -> (Finished, Option<usize>) {
     if lang.pops_host() {
-        return lex_popping(cx, lang, line, state);
+        return lex_popping(cx, lang, line, state, facts);
     }
     #[cfg(feature = "lang-objective-c")]
     if matches!(lang, Language::ObjectiveC) {
@@ -285,17 +289,36 @@ fn lex_fence(
 }
 
 /// Lexes a fence's line in a language that can pop the fence's body, through
-/// [`Language::lex_until`] with a halt that never holds.
+/// [`Language::lex_until`].
+/// Uses a halt that never matches, or a `vue` fence halt when one may open
+/// later on the line.
 /// The halt lets the language report the pop ([`StopReason::PopHost`]).
 /// It costs a call at each byte the language tries at its root.
 #[cold]
 #[inline(never)]
+#[cfg_attr(
+    not(feature = "lang-vue"),
+    expect(unused_variables, reason = "only a `vue` fence halt reads `facts`")
+)]
 fn lex_popping(
     cx: &mut Context<'_>,
     lang: Language,
     line: Line<'_>,
     state: u32,
+    facts: &LineFacts,
 ) -> (Finished, Option<usize>) {
+    #[cfg(feature = "lang-vue")]
+    {
+        let window = Cx {
+            line: line.text.as_bytes(),
+            end: line.text.len(),
+            anchor: None,
+            facts,
+        };
+        if block::vue_fence_later(&window, line.start) {
+            return vue::lex_to_vue_fence(cx, lang, line, state, facts);
+        }
+    }
     let (never, _) = NO_HALTS;
     match lang.lex_until(cx, line, state, never, None) {
         Some((
