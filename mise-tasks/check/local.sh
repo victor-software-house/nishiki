@@ -15,7 +15,7 @@
 # read, so it must carry the licence texts and the third-party notices.
 set -euo pipefail
 
-listed=$(cargo package --list --locked --allow-dirty)
+listed=$(cargo package --list --locked --allow-dirty -p nishiki)
 for file in README.md LICENSE-APACHE LICENSE-MIT THIRD-PARTY-NOTICES.md; do
   if ! grep -qxF "$file" <<<"$listed"; then
     echo "the packaged crate lacks $file; add it to include in Cargo.toml" >&2
@@ -46,3 +46,17 @@ if [[ -n "$packaged" ]]; then
   echo "drop it from include in Cargo.toml" >&2
   exit 1
 fi
+
+core_listed=$(cargo package --list --locked --allow-dirty -p nishiki-core)
+for file in README.md LICENSE-APACHE LICENSE-MIT; do
+  if ! grep -qxF "$file" <<<"$core_listed"; then
+    echo "nishiki-core lacks $file; add it to include in crates/nishiki-core/Cargo.toml" >&2
+    exit 1
+  fi
+done
+for licence in LICENSE-APACHE LICENSE-MIT; do
+  if ! cmp -s "$licence" "crates/nishiki-core/$licence"; then
+    echo "crates/nishiki-core/$licence differs from $licence" >&2
+    exit 1
+  fi
+done

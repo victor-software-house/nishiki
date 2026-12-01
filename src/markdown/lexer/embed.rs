@@ -296,7 +296,6 @@ fn lex_popping(
 ) -> (Finished, Option<usize>) {
     let (never, _) = NO_HALTS;
     match lang.lex_until(cx, line, state, never, None) {
-        #[cfg(feature = "_rule-engine")]
         Some((
             finished,
             Some(Stopped {

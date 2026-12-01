@@ -57,15 +57,13 @@ impl Tokenizer<'_> {
         self.last = end;
         if self.out.len() > self.out_start
             && let Some(prev) = self.out.last_mut()
-            && prev.stack == Stack(stack)
+            && prev.stack() == Stack::from_raw(stack)
         {
-            prev.end = end;
+            prev.set_end(end);
             return;
         }
-        self.out.push(Token {
-            end,
-            stack: Stack(stack),
-        });
+        self.out
+            .push(Token::from_parts(end, Stack::from_raw(stack)));
     }
 
     /// Returns how the run stopped. It stops at `end` or where `halt` shows

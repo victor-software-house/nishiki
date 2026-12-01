@@ -856,10 +856,7 @@ impl<'a> Lexer<'a> {
         if to <= self.last {
             return;
         }
-        self.out.push(Token {
-            end: to,
-            stack: Stack(node),
-        });
+        self.out.push(Token::from_parts(to, Stack::from_raw(node)));
         self.last = to;
     }
 

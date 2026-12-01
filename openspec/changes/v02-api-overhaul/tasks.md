@@ -6,14 +6,15 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 
 - [ ] 1.1 Mark growable public types `#[non_exhaustive]` (`Limits`, `Limit`, `Language`, `RuleScope`, `ThemeRule`, `ThemeSource`, `Style`, `Work`, `Budget`) and sort `Language` variants alphabetically.
   → verify: `verify`, `test:doc`, and `check:docs` pass, and a `minor` changeset fragment records the break.
-- [ ] 1.2 Add `Limits::new()` and `Limits::builder()`, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
+- [ ] 1.2 Add `const fn` `Limits::new()`, `Limits::builder()`, and `LimitsBuilder` setters, and move all per-language and TextMate bound constants into `Limits` and `Limit`.
   → verify: every bound has a unit test for the default, override, and disable paths; `Callgrind` reads at or below 1.000.
 
 ## 2. Generic `Document<S>` and Rust API Guidelines traits
 
-- [ ] 2.1 Generalize `Document<S: Syntax = Language>`, accept `impl RangeBounds<usize>` in `Document::replace`, and return named iterators `StyledTokens<'a>` and `ReachedLimits`.
+- [ ] 2.1 Accept `impl RangeBounds<usize>` in `Document::replace` and return named iterators `StyledTokens<'a>` and `ReachedLimits`.
+  Add a fixed-header differential fuzz test verifying streaming invariance, edit invariance, and limit termination jointly.
   → verify: tests stream and edit a loaded TextMate `Grammar` through `Document<Grammar>` and match one-shot lexing.
-- [ ] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add opt-in `serde` derives, and add compile-time `Send + Sync` assertions on all public types.
+- [ ] 2.2 Implement `FromStr` and `Display` on `Language` and `Color`, complete `FontStyle` bitflag traits, add coarse error categories on growing error enums, add opt-in `serde` derives, and add `const` `Send + Sync` pins plus zero-dep `#[cfg(doctest)]` `compile_fail` tests.
   → verify: `verify`, `check:features` (with and without `serde`), and `test:doc` pass.
 
 ## 3. Non-hex CSS colors in `Theme`

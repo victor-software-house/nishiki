@@ -232,10 +232,7 @@ impl<'a> Lexer<'a> {
             };
             stack = child;
         }
-        self.out.push(Token {
-            end: to,
-            stack: Stack(stack),
-        });
+        self.out.push(Token::from_parts(to, Stack::from_raw(stack)));
         self.pos = to;
     }
 

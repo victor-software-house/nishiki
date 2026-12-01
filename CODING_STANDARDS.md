@@ -237,9 +237,12 @@ A language embedded in another, such as Rust in a Markdown fence, runs on the em
 The API follows the Rust API guidelines:
 
 - `new` and `new_with_*` constructors;
-- getters by value only for `Copy` types;
+- getters by value only for `Copy` types (`x(&self)`), and in-place mutation through `set_x(&mut self, value)`;
+- consuming fluent chains reserved for dedicated `XBuilder` types created via `X::builder()` and `x.into_builder()`, finalized with `build()`;
+- pure configuration types and their builders use `const fn` where possible;
 - enums rather than `bool` parameters;
-- `#[non_exhaustive]` where variants will grow.
+- `#[non_exhaustive]` where fields or variants will grow;
+- `#[doc(hidden)]` and `__internal` items serve sibling-crate plumbing or fast paths and must never alter observable tokens, scopes, styles, or limit reports.
 
 A change that breaks the API is called out in its changeset.
 The release rules in `AGENTS.md` decide its version.

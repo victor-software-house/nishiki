@@ -1,35 +1,34 @@
 //! The token and frame bookkeeping the hand-written state machines share.
-//!
-//! A lexer keeps its open contexts as frames of the arena and appends tokens
-//! as it goes.
-//! [`Emitter`] contains the arena, the token buffer, the report, the current
-//! state and the end of the last token.
-//! Each lexer therefore only maps its own scope enum onto [`Scope`] and its
-//! context enum onto a code.
 
 use crate::arena::{Arena, Frame};
-use crate::language::Context;
+use crate::context::Context;
 use crate::limits::{Limit, Limits, LineReport};
 use crate::scope::Scope;
 use crate::{Stack, Token};
 
 /// Appends a line's tokens and opens and closes its contexts.
-pub(crate) struct Emitter<'a> {
-    pub(crate) arena: &'a mut Arena,
-    pub(crate) limits: &'a Limits,
-    pub(crate) out: &'a mut Vec<Token>,
-    pub(crate) report: &'a mut LineReport,
+#[derive(Debug)]
+pub struct Emitter<'a> {
+    /// Shared scope stack and state arena.
+    pub arena: &'a mut Arena,
+    /// Per-line bounds.
+    pub limits: &'a Limits,
+    /// Output token buffer.
+    pub out: &'a mut Vec<Token>,
+    /// Limit report for this line.
+    pub report: &'a mut LineReport,
     /// The current state.
-    pub(crate) state: u32,
+    pub state: u32,
     /// The current state's frame.
-    pub(crate) frame: Frame,
+    pub frame: Frame,
     /// The end of the last token.
-    pub(crate) pos: usize,
+    pub pos: usize,
 }
 
 impl<'a> Emitter<'a> {
     /// An emitter at `state`, whose next token starts at `pos`.
-    pub(crate) fn new(cx: &'a mut Context<'_>, state: u32, pos: usize) -> Self {
+    #[inline]
+    pub fn new<B>(cx: &'a mut Context<'_, B>, state: u32, pos: usize) -> Self {
         let frame = cx.arena.frame(state);
         Emitter {
             arena: &mut *cx.arena,
@@ -45,7 +44,7 @@ impl<'a> Emitter<'a> {
     /// Emits the bytes up to `to` with the current context's stack and
     /// `scopes` on top; nothing when `to` is not past the last token.
     #[inline]
-    pub(crate) fn tok(&mut self, to: usize, scopes: impl IntoIterator<Item = Scope>) {
+    pub fn tok(&mut self, to: usize, scopes: impl IntoIterator<Item = Scope>) {
         if to <= self.pos {
             return;
         }
@@ -61,10 +60,7 @@ impl<'a> Emitter<'a> {
     /// carries `scopes` on top of the current stack.
     /// It returns false when the depth or node limit keeps it closed, which
     /// the report records.
-    ///
-    /// [`Limits::depth_reached`] counts the contexts open above the
-    /// language's root, and a frame's depth counts the root too.
-    pub(crate) fn push(
+    pub fn push(
         &mut self,
         code: u16,
         carried: u32,
@@ -89,12 +85,14 @@ impl<'a> Emitter<'a> {
     }
 
     /// Closes the current context.
-    pub(crate) fn pop(&mut self) {
+    #[inline]
+    pub fn pop(&mut self) {
         self.enter(self.frame.parent);
     }
 
     /// Makes `state` the current state.
-    pub(crate) fn enter(&mut self, state: u32) {
+    #[inline]
+    pub fn enter(&mut self, state: u32) {
         self.state = state;
         self.frame = self.arena.frame(state);
     }

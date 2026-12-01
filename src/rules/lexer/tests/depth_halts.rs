@@ -9,7 +9,7 @@ use crate::rules::{
     Act, Captures, Grammar, Place, PlaceSet, RuleDefinition, ScopeName, Start, Tabled, Tables,
     Text, WideSpaceLookbehind, start_embedded, table_scan,
 };
-use crate::scope::{Scope, Scopes, scopes};
+use crate::scope::{Scope, Scopes, TABLES, scopes};
 
 /// A grammar of words, `"` strings with `@` mentions, `#` line comments
 /// and `[` `]` groups that shut the deep halt out, on the table scan,
@@ -286,7 +286,8 @@ impl Halt for Losing {
 /// Where a line of [`Strings`] halts under [`BladeLike`], and how many
 /// rules are open there.
 fn deep_stop<const DEEP: bool>(line: &[u8]) -> (Option<usize>, u32) {
-    let (stop, state, arena) = lex_from::<DEEP>(line, 0, ROOT, &BladeLike, Arena::new(None));
+    let (stop, state, arena) =
+        lex_from::<DEEP>(line, 0, ROOT, &BladeLike, Arena::new(None, &TABLES));
     (stop, arena.frame(state).depth)
 }
 
@@ -327,7 +328,7 @@ fn lex_from<const DEEP: bool>(
 /// halted.
 fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<usize>> {
     let limits = Limits::default();
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::<Strings<DEEP>>::default();
     let mut state = start_embedded::<Strings<DEEP>>(&mut arena, ROOT);
     let mut stops = Vec::new();
@@ -369,16 +370,22 @@ fn a_rule_that_shuts_the_deep_halt_out_keeps_it_out_of_its_strings() {
 
 #[test]
 fn a_deep_halt_that_loses_ties_gives_way_to_a_pattern_at_its_place() {
-    let mention = lex_from::<true>(b"a \"b @c\" d", 0, ROOT, &Losing, Arena::new(None));
+    let mention = lex_from::<true>(b"a \"b @c\" d", 0, ROOT, &Losing, Arena::new(None, &TABLES));
     assert_eq!(mention.0, None);
-    let alone = lex_from::<true>(b"a \"b @ c\" d", 0, ROOT, &Losing, Arena::new(None));
+    let alone = lex_from::<true>(
+        b"a \"b @ c\" d",
+        0,
+        ROOT,
+        &Losing,
+        Arena::new(None, &TABLES),
+    );
     assert_eq!(alone.0, Some(5));
 }
 
 #[test]
 fn a_line_resumed_at_its_end_closes_an_open_line_comment() {
     let line = b"a #b @";
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let root = start_embedded::<Strings<true>>(&mut arena, ROOT);
     let (stop, state, arena) = lex_from::<true>(line, 0, root, &BladeLike, arena);
     let open = arena.frame(root).depth + 1;

@@ -412,32 +412,31 @@ fn a_case_fold_stands_for_its_letters_in_attribute_literals() {
     )]);
 }
 
-/// A Markdown grammar loaded at run time embeds HTML in Shiki's Markdown
-/// order, with or without nishiki's own Markdown lexer.
-/// Its document scope is one the arena made, so only its name matches.
+#[cfg(feature = "_textmate")]
+fn embedded_carried(scope: &str) -> u32 {
+    use crate::scope;
+    let mut arena = Arena::new(None, &scope::TABLES);
+    let root = arena.named_scope(scope).unwrap();
+    let base = arena.child(ROOT, root).unwrap();
+    let state = super::start_embedded(&mut arena, base);
+    arena.frame(state).carried
+}
+
+/// Loaded Markdown and Svelte grammars embed HTML in their own order.
 #[cfg(feature = "_textmate")]
 #[test]
 fn html_in_a_loaded_markdown_grammar_reads_derivative_first() {
-    let mut arena = Arena::new(None);
-    let markdown = arena.named_scope("text.html.markdown").unwrap();
-    let base = arena.child(ROOT, markdown).unwrap();
-    let state = super::start_embedded(&mut arena, base);
+    use super::state::ROOT_DERIVATIVE_FIRST;
     assert_eq!(
-        arena.frame(state).carried,
-        super::state::ROOT_DERIVATIVE_FIRST
+        embedded_carried("text.html.markdown"),
+        ROOT_DERIVATIVE_FIRST
     );
 }
 
-/// HTML in a Svelte grammar loaded at run time reads Svelte's order and
-/// Svelte's `$` prefixes, with or without nishiki's own Svelte lexer.
 #[cfg(feature = "_textmate")]
 #[test]
 fn html_in_a_loaded_svelte_grammar_reads_svelte() {
-    let mut arena = Arena::new(None);
-    let svelte = arena.named_scope("source.svelte").unwrap();
-    let base = arena.child(ROOT, svelte).unwrap();
-    let state = super::start_embedded(&mut arena, base);
-    assert_eq!(arena.frame(state).carried, super::state::ROOT_SVELTE);
+    assert_eq!(embedded_carried("source.svelte"), super::state::ROOT_SVELTE);
 }
 
 /// The names in `DERIVATIVE_FIRST` are the document scopes of nishiki's own
@@ -445,11 +444,11 @@ fn html_in_a_loaded_svelte_grammar_reads_svelte() {
 #[cfg(all(feature = "lang-markdown", feature = "lang-svelte"))]
 #[test]
 fn the_derivative_first_names_are_the_lexers_documents() {
-    use crate::{markdown, svelte};
-
+    use crate::{markdown, scope, svelte};
+    let (md, sv) = (markdown::DOCUMENT, svelte::DOCUMENT);
     assert_eq!(
         super::DERIVATIVE_FIRST,
-        [markdown::DOCUMENT.name(), svelte::DOCUMENT.name()]
+        [md.name_in(&scope::TABLES), sv.name_in(&scope::TABLES)]
     );
 }
 

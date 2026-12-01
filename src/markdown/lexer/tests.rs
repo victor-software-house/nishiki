@@ -40,6 +40,7 @@ mod root_slot {
     use crate::markdown::rules::{self, Pattern};
     use crate::markdown::state::Container;
     use crate::markdown::text::LineFacts;
+    use crate::scope::TABLES;
     use crate::scratch;
 
     /// A place for a slot: where the scan starts, and where `\G` holds.
@@ -51,7 +52,7 @@ mod root_slot {
     /// Where Markdown's rules at the document's root first match in
     /// `line`, from `from`, with `\G` at `anchor`, and which rule.
     fn markdown_first(line: &str, (from, anchor): Place) -> Found {
-        let mut arena = Arena::new(None);
+        let mut arena = Arena::new(None, &TABLES);
         let limits = Limits::default();
         let mut out = Vec::new();
         let mut report = LineReport::default();

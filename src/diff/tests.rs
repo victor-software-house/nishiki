@@ -3,7 +3,7 @@ use crate::{Highlighter, Language, Limits, State, Work};
 /// One lexed line: each token's text and its innermost scope name.
 type Row = Vec<(String, String)>;
 
-fn lex_line(highlighter: &mut Highlighter, line: &str) -> Row {
+fn lex_line(highlighter: &mut Highlighter<Language>, line: &str) -> Row {
     let mut state = State::default();
     let mut tokens = Vec::new();
     let report = highlighter.line(line, &mut state, &mut tokens);

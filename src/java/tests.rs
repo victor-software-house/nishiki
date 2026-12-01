@@ -195,10 +195,11 @@ fn the_nesting_limit_keeps_the_text_plain() {
 fn until(lines: &[&str]) -> Vec<(Option<usize>, usize)> {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
+    use crate::scope::TABLES;
     use crate::scratch::Scratch;
     use crate::{LineReport, Token};
 
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::default();
     let mut state = super::start_embedded(&mut arena, ROOT);
     let limits = Limits::default();

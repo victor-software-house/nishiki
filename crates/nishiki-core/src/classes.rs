@@ -1,8 +1,5 @@
 //! The regex classes `\d`, `\w`, `\s`, `[[:alpha:]]`, `\p{upper}`, `\p{L}`,
 //! `\p{N}` and `\p{M}` for a character, as Shiki's regex engine reads them.
-//! Scala adds three unions of categories: `[\p{Lt}\p{Lu}]`,
-//! `[\p{Lo}\p{Nl}\p{Ll}]` and `[\p{Sm}\p{So}]`.
-//! Identifiers add `\p{Nl}`, `[\p{Mn}\p{Mc}]` and `\p{Pc}`.
 //!
 //! Every grammar Shiki runs shares one engine, so every lexer shares these.
 //! ASCII is decided here; the rest comes from tables measured on Shiki.
@@ -11,16 +8,7 @@ mod table;
 
 use std::cmp::Ordering;
 
-#[cfg(feature = "_class-widths")]
-use crate::utf8::char_start;
-#[cfg(any(
-    feature = "_class-widths",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
-use crate::utf8::multibyte_at;
+use crate::utf8::{char_start, multibyte_at};
 
 /// Whether `c` is in the sorted `table` of inclusive ranges.
 /// Each lookup of the generated `table` module calls it.
@@ -40,10 +28,6 @@ fn contains(table: &[(u32, u32)], c: char) -> bool {
 }
 
 /// The regex `\s` for a character: the table measured on Shiki.
-#[cfg_attr(
-    not(all(nishiki_unstable, feature = "_rule-engine")),
-    expect(unreachable_pub, reason = "public only through nishiki::unstable")
-)]
 #[must_use]
 pub fn is_space(c: char) -> bool {
     if c.is_ascii() {
@@ -54,10 +38,6 @@ pub fn is_space(c: char) -> bool {
 }
 
 /// The regex `\w` for a character, from the same measured table.
-#[cfg_attr(
-    not(all(nishiki_unstable, feature = "_rule-engine")),
-    expect(unreachable_pub, reason = "public only through nishiki::unstable")
-)]
 #[must_use]
 pub fn is_word(c: char) -> bool {
     if c.is_ascii() {
@@ -68,23 +48,8 @@ pub fn is_word(c: char) -> bool {
 }
 
 /// The regex `[[:alpha:]]` for a character, from the same measured table.
-#[cfg(any(
-    feature = "lang-asm",
-    feature = "lang-astro",
-    feature = "lang-coffee",
-    feature = "lang-gdscript",
-    feature = "lang-hcl",
-    feature = "lang-julia",
-    feature = "lang-latex",
-    feature = "lang-python",
-    feature = "lang-svelte",
-    feature = "lang-tex",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
-pub(crate) fn is_alpha(c: char) -> bool {
+#[must_use]
+pub fn is_alpha(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_alphabetic()
     } else {
@@ -93,7 +58,8 @@ pub(crate) fn is_alpha(c: char) -> bool {
 }
 
 /// The regex `\d` for a character, from the same measured table.
-pub(crate) fn is_digit(c: char) -> bool {
+#[must_use]
+pub fn is_digit(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_digit()
     } else {
@@ -102,8 +68,8 @@ pub(crate) fn is_digit(c: char) -> bool {
 }
 
 /// The regex `\p{upper}` for a character, from the same measured tables.
-#[cfg(feature = "lang-python")]
-pub(crate) fn is_upper(c: char) -> bool {
+#[must_use]
+pub fn is_upper(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_uppercase()
     } else {
@@ -112,40 +78,19 @@ pub(crate) fn is_upper(c: char) -> bool {
 }
 
 /// The regex `\p{alnum}` for a character: `[[:alpha:]]` or `\d`.
-#[cfg(any(
-    feature = "lang-asm",
-    feature = "lang-astro",
-    feature = "lang-coffee",
-    feature = "lang-hcl",
-    feature = "lang-python",
-    feature = "lang-svelte"
-))]
-pub(crate) fn is_alnum(c: char) -> bool {
+#[must_use]
+pub fn is_alnum(c: char) -> bool {
     is_alpha(c) || is_digit(c)
 }
 
 /// The regex `\w` for a byte: an ASCII letter, a digit or `_`, and false for
 /// every byte of a multibyte character.
-///
-/// One load from a table, which measured faster than the range tests of
-/// [`u8::is_ascii_alphanumeric`] in the rule engine's matchers.
-#[cfg(any(
-    feature = "_rule-tables",
-    feature = "_class-widths",
-    feature = "lang-rust"
-))]
 #[inline]
-pub(crate) fn is_ascii_word(b: u8) -> bool {
+#[must_use]
+pub fn is_ascii_word(b: u8) -> bool {
     WORD_BYTES[usize::from(b)]
 }
 
-/// Which bytes are `\w`: the ASCII digits, upper-case letters, `_` and
-/// lower-case letters.
-#[cfg(any(
-    feature = "_rule-tables",
-    feature = "_class-widths",
-    feature = "lang-rust"
-))]
 const WORD_BYTES: [bool; 256] = {
     let mut table = [false; 256];
     let mut i = 0;
@@ -157,15 +102,8 @@ const WORD_BYTES: [bool; 256] = {
 };
 
 /// The regex `\p{L}` for a character: a letter.
-#[cfg(any(
-    feature = "lang-hack",
-    feature = "lang-julia",
-    feature = "lang-mermaid",
-    feature = "lang-powershell",
-    feature = "lang-r",
-    feature = "lang-swift"
-))]
-pub(crate) fn is_letter(c: char) -> bool {
+#[must_use]
+pub fn is_letter(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_alphabetic()
     } else {
@@ -174,12 +112,8 @@ pub(crate) fn is_letter(c: char) -> bool {
 }
 
 /// The regex `\p{N}` for a character: a number.
-#[cfg(any(
-    feature = "lang-latex",
-    feature = "lang-powershell",
-    feature = "lang-swift"
-))]
-pub(crate) fn is_number(c: char) -> bool {
+#[must_use]
+pub fn is_number(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_digit()
     } else {
@@ -187,18 +121,16 @@ pub(crate) fn is_number(c: char) -> bool {
     }
 }
 
-/// The regex `\p{M}` for a character: a combining mark, which no ASCII
-/// character is.
-#[cfg(feature = "lang-swift")]
-pub(crate) fn is_mark(c: char) -> bool {
+/// The regex `\p{M}` for a character: a combining mark.
+#[must_use]
+pub fn is_mark(c: char) -> bool {
     !c.is_ascii() && table::is_mark(c)
 }
 
 /// The regex `[\p{Lt}\p{Lu}]` for a character: a title-case or upper-case
 /// letter.
-/// In ASCII, `A` to `Z`.
-#[cfg(any(feature = "lang-scala", feature = "lang-haskell"))]
-pub(crate) fn is_title_or_upper(c: char) -> bool {
+#[must_use]
+pub fn is_title_or_upper(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_uppercase()
     } else {
@@ -206,11 +138,9 @@ pub(crate) fn is_title_or_upper(c: char) -> bool {
     }
 }
 
-/// The regex `[\p{Lo}\p{Nl}\p{Ll}]` for a character: a lower-case letter, an
-/// other letter or a letter number.
-/// In ASCII, `a` to `z`.
-#[cfg(feature = "lang-scala")]
-pub(crate) fn is_lower_or_other_letter(c: char) -> bool {
+/// The regex `[\p{Lo}\p{Nl}\p{Ll}]` for a character.
+#[must_use]
+pub fn is_lower_or_other_letter(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_lowercase()
     } else {
@@ -219,9 +149,8 @@ pub(crate) fn is_lower_or_other_letter(c: char) -> bool {
 }
 
 /// The regex `[\p{Sm}\p{So}]` for a character: a math or other symbol.
-/// In ASCII, `+`, `<`, `=`, `>`, `|` and `~`.
-#[cfg(feature = "lang-scala")]
-pub(crate) fn is_symbol(c: char) -> bool {
+#[must_use]
+pub fn is_symbol(c: char) -> bool {
     if c.is_ascii() {
         matches!(c, '+' | '<' | '=' | '>' | '|' | '~')
     } else {
@@ -230,9 +159,8 @@ pub(crate) fn is_symbol(c: char) -> bool {
 }
 
 /// The regex `\p{Ll}` for a character: a lower-case letter.
-/// In ASCII, `a` to `z`, as measured on Shiki's engine.
-#[cfg(feature = "lang-haskell")]
-pub(crate) fn is_lower(c: char) -> bool {
+#[must_use]
+pub fn is_lower(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_lowercase()
     } else {
@@ -241,18 +169,14 @@ pub(crate) fn is_lower(c: char) -> bool {
 }
 
 /// The regex `\p{Lt}` for a character: a title-case letter.
-/// ASCII has none.
-#[cfg(feature = "lang-haskell")]
-pub(crate) fn is_title(c: char) -> bool {
+#[must_use]
+pub fn is_title(c: char) -> bool {
     !c.is_ascii() && table::is_title(c)
 }
 
-/// The regex `[\p{S}\p{P}]` for a character: a symbol or a punctuation
-/// mark.
-/// In ASCII, every printable character that is not a letter, a digit or a
-/// space, as measured on Shiki's engine.
-#[cfg(feature = "lang-haskell")]
-pub(crate) fn is_symbol_or_punctuation(c: char) -> bool {
+/// The regex `[\p{S}\p{P}]` for a character: a symbol or punctuation mark.
+#[must_use]
+pub fn is_symbol_or_punctuation(c: char) -> bool {
     if c.is_ascii() {
         c.is_ascii_punctuation()
     } else {
@@ -260,26 +184,21 @@ pub(crate) fn is_symbol_or_punctuation(c: char) -> bool {
     }
 }
 
-/// The regex `\p{Nl}` for a character: a letter number, such as the Roman
-/// numeral U+2160.
-/// ASCII has none.
-#[cfg(feature = "_identifier-classes")]
-pub(crate) fn is_letter_number(c: char) -> bool {
+/// The regex `\p{Nl}` for a character: a letter number.
+#[must_use]
+pub fn is_letter_number(c: char) -> bool {
     !c.is_ascii() && table::is_letter_number(c)
 }
 
-/// The regex `[\p{Mn}\p{Mc}]` for a character: a combining mark that does
-/// not enclose its base, such as U+0300.
-/// ASCII has none.
-#[cfg(feature = "_identifier-classes")]
-pub(crate) fn is_nonenclosing_mark(c: char) -> bool {
+/// The regex `[\p{Mn}\p{Mc}]` for a character: a non-enclosing combining mark.
+#[must_use]
+pub fn is_nonenclosing_mark(c: char) -> bool {
     !c.is_ascii() && table::is_nonenclosing_mark(c)
 }
 
 /// The regex `\p{Pc}` for a character: a connector punctuation mark.
-/// In ASCII, `_`.
-#[cfg(feature = "_identifier-classes")]
-pub(crate) fn is_connector(c: char) -> bool {
+#[must_use]
+pub fn is_connector(c: char) -> bool {
     if c.is_ascii() {
         c == '_'
     } else {
@@ -288,24 +207,12 @@ pub(crate) fn is_connector(c: char) -> bool {
 }
 
 /// The regex `\s` for an ASCII byte.
-///
-/// Unlike [`u8::is_ascii_whitespace`] it includes the vertical tab, 0x0b, as
-/// Oniguruma does.
 #[inline]
-pub(crate) fn is_ascii_space(b: u8) -> bool {
+#[must_use]
+pub fn is_ascii_space(b: u8) -> bool {
     matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
-/// The width of the character at byte `i` of `s` when `class` holds for it.
-/// For an ASCII character, `ascii` must hold for its byte instead.
-/// The width is 0 otherwise, past the end too.
-#[cfg(any(
-    feature = "_class-widths",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
 #[inline]
 fn width_if(s: &[u8], i: usize, ascii: fn(u8) -> bool, class: fn(char) -> bool) -> usize {
     match s.get(i) {
@@ -318,50 +225,41 @@ fn width_if(s: &[u8], i: usize, ascii: fn(u8) -> bool, class: fn(char) -> bool) 
 }
 
 /// The width of the `\s` character at byte `i` of `s`, 0 when none starts
-/// there. Past the end is 0: a lexer that counts the line feed after the line
-/// as white space reads it itself.
-#[cfg(feature = "_class-widths")]
+/// there.
 #[inline]
-pub(crate) fn space_width(s: &[u8], i: usize) -> usize {
+#[must_use]
+pub fn space_width(s: &[u8], i: usize) -> usize {
     width_if(s, i, is_ascii_space, is_space)
 }
 
 /// The width of the `\w` character at byte `i` of `s`, 0 when none starts
 /// there.
-#[cfg(feature = "_class-widths")]
 #[inline]
-pub(crate) fn word_width(s: &[u8], i: usize) -> usize {
+#[must_use]
+pub fn word_width(s: &[u8], i: usize) -> usize {
     width_if(s, i, is_ascii_word, is_word)
 }
 
 /// The width of the `\d` character at byte `i` of `s`, 0 when none starts
 /// there.
-#[cfg(any(
-    feature = "_class-widths",
-    feature = "lang-javascript",
-    feature = "lang-jsx",
-    feature = "lang-tsx",
-    feature = "lang-typescript"
-))]
 #[inline]
-pub(crate) fn digit_width(s: &[u8], i: usize) -> usize {
+#[must_use]
+pub fn digit_width(s: &[u8], i: usize) -> usize {
     width_if(s, i, |b| b.is_ascii_digit(), is_digit)
 }
 
 /// Whether the character that ends at byte `i` of `s` is a `\w`.
-#[cfg(feature = "_class-widths")]
 #[inline]
-pub(crate) fn word_before(s: &[u8], i: usize) -> bool {
+#[must_use]
+pub fn word_before(s: &[u8], i: usize) -> bool {
     i.checked_sub(1)
         .is_some_and(|last| word_width(s, char_start(s, last)) > 0)
 }
 
 #[cfg(test)]
-#[cfg(any(feature = "_class-widths", feature = "_identifier-classes"))]
 mod tests {
     use super::*;
 
-    #[cfg(feature = "_class-widths")]
     #[test]
     fn widths_follow_the_classes() {
         let s = "a_1 \u{3000}\u{663}\u{e9}".as_bytes();
@@ -379,10 +277,6 @@ mod tests {
         assert!(!word_before(s, 0));
     }
 
-    /// Each case is Oniguruma's answer in Shiki 4.6.0.
-    /// U+20DD and U+0488 are enclosing marks, which `[\p{Mn}\p{Mc}]` leaves
-    /// out.
-    #[cfg(feature = "_identifier-classes")]
     #[test]
     fn identifier_classes_follow_oniguruma() {
         let cases = [

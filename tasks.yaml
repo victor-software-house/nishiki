@@ -181,6 +181,15 @@ queue:
     acceptance:
       - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
     plan: openspec/changes/workspace-restructure/proposal.md
+
+  - id: NSK-026
+    title: Clear all warnings across Rust, docs, prose, and workflows
+    scope: hygiene
+    outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
+    blocked_by:
+      - NSK-025
+    acceptance:
+      - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
 archive:
   - id: NSK-007
     title: Restore absolute_paths deny, strict lints, and rc release lane

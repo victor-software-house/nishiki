@@ -4,6 +4,7 @@ use indoc::indoc;
 
 use crate::arena::Arena;
 use crate::rules::Grammar;
+use crate::scope::TABLES;
 use crate::swift::engine::Swift;
 use crate::swift::grammar::Pattern;
 use crate::test_support::leaves::{leaf_in, merge_by_leaf};
@@ -249,7 +250,7 @@ fn the_matchers_answer_as_oniguruma_where_the_text_ends() {
         DeclarationsImportEnd as ImportEnd, LiteralsRegularExpressionLiteralQuoteEnd as QuoteEnd,
         OperatorsAt1At0 as Prefix, OperatorsAt1At1 as Postfix, OperatorsAt1At4 as DotPostfix,
     };
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let cases = [
         (ImportEnd, "import Foo", 10, Free, Nothing, Some(10)),
         (ImportEnd, "import Foo", 10, Free, LineFeed, Some(11)),

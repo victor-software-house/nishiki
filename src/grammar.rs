@@ -16,11 +16,13 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::{error, fmt, mem, ptr};
 
 use crate::arena::Arena;
-use crate::highlighter::{Sealed, Syntax, lex_line};
+use crate::highlighter::{LinkableSyntax, SealedSyntax, lex_line};
 use crate::language::Language;
+use crate::scope::TABLES;
+use crate::scratch::Scratch;
 use crate::textmate::compile::link::{LinkError, link};
 use crate::textmate::compile::{CompileError, UnlinkedGrammar, compile};
-use crate::{Highlighter, Limits, LineReport, State, Token, textmate};
+use crate::{Highlighter, LineReport, State, Syntax, Token, textmate};
 
 /// A compiled `TextMate` grammar.
 ///
@@ -394,7 +396,7 @@ fn linked_table(
 /// What a grammar highlighter lexes with: its grammar, and the table linked
 /// from it.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct GrammarLexer {
+pub struct GrammarLexer {
     grammar: Grammar,
     /// The fidelity check reads its patterns, to list those the regex
     /// compiler refused.
@@ -403,9 +405,13 @@ pub(crate) struct GrammarLexer {
 
 impl Syntax for Grammar {}
 
-impl Sealed for Grammar {
+impl SealedSyntax for Grammar {
     type Lexer = GrammarLexer;
-    type Buffers = ();
+    type Scratch = Scratch;
+
+    fn scope_tables(_: GrammarLexer) -> &'static [&'static [&'static str]] {
+        &TABLES
+    }
 
     fn start(lexer: GrammarLexer, arena: &mut Arena, base: u32) -> u32 {
         textmate::start(arena, lexer.table, base)
@@ -417,52 +423,26 @@ impl Sealed for Grammar {
         state: &mut State,
         out: &mut Vec<Token>,
     ) -> LineReport {
-        lex_line(
-            highlighter,
-            line,
-            state,
-            out,
-            |lexer, (), cx, text, from| textmate::lex_linked(cx, lexer.table, text, from),
-        )
+        lex_line(highlighter, line, state, out, |lexer, cx, text, from| {
+            textmate::lex_linked(cx, lexer.table, text, from)
+        })
     }
 }
 
-impl Highlighter<Grammar> {
-    /// A highlighter for `grammar` with [`Limits::default`], whose includes
-    /// resolve in `grammars`.
-    ///
-    /// It links the grammar and the set into the engine's tables once per
-    /// process.
-    /// The set is not kept: a later change to it does not reach the
-    /// highlighter.
-    ///
-    /// # Errors
-    ///
-    /// When the link fails, for example when [`Grammars::hand_off`] names a
-    /// language no grammar can hand a region to.
-    pub fn for_grammar(grammar: Grammar, grammars: &Grammars) -> Result<Self, GrammarError> {
-        Self::for_grammar_with_limits(grammar, grammars, Limits::default())
+impl LinkableSyntax for Grammar {
+    type Set = Grammars;
+    type Error = GrammarError;
+
+    fn link(self, set: &Grammars) -> Result<GrammarLexer, GrammarError> {
+        let table = linked_table(self, set)?;
+        Ok(GrammarLexer {
+            grammar: self,
+            table,
+        })
     }
 
-    /// A highlighter for `grammar` with `limits`, whose includes resolve in
-    /// `grammars`.
-    ///
-    /// # Errors
-    ///
-    /// As [`Highlighter::for_grammar`].
-    pub fn for_grammar_with_limits(
-        grammar: Grammar,
-        grammars: &Grammars,
-        limits: Limits,
-    ) -> Result<Self, GrammarError> {
-        let table = linked_table(grammar, grammars)?;
-        Ok(Self::with_lexer(GrammarLexer { grammar, table }, limits))
-    }
-
-    /// The grammar this highlighter lexes.
-    #[must_use]
-    pub fn grammar(&self) -> Grammar {
-        self.lexer().grammar
+    fn from_linked(lexer: GrammarLexer) -> Self {
+        lexer.grammar
     }
 }
 

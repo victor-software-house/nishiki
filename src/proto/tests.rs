@@ -139,6 +139,7 @@ mod generated {
     #[test]
     fn a_skip_keeps_a_match_inside_the_failed_run() {
         use crate::arena::Arena;
+        use crate::scope::TABLES;
         use crate::test_support::probe::{After, Anchor, Case, lexer};
 
         let text = "xoptional foo bar = 1";
@@ -148,7 +149,7 @@ mod generated {
             anchor: Anchor::Free,
             after: After::LineFeed,
         };
-        let ends = lexer::<Proto, _>(&mut Arena::new(None), &case, |lexer| {
+        let ends = lexer::<Proto, _>(&mut Arena::new(None, &TABLES), &case, |lexer| {
             [0, 1].map(|p| {
                 lexer
                     .probe_matcher(p, false, |lexer, p| lexer.matcher(Pattern::Field, p))

@@ -2,18 +2,19 @@ use indoc::indoc;
 
 use crate::arena::{Arena, ROOT};
 use crate::language::Halt;
+use crate::scope::TABLES;
 use crate::{Highlighter, Language, Limits, State};
 
 /// The tokens of one line: each one's text and its full scope stack.
 type Row = Vec<(String, Vec<String>)>;
 
-fn highlighter() -> Highlighter {
+fn highlighter() -> Highlighter<Language> {
     Highlighter::new(Language::TypeScript)
 }
 
 /// Open contexts after a line, not counting the document's own and the marker
 /// that a non-empty first line leaves under everything it opens.
-fn depth(h: &Highlighter, state: State) -> u32 {
+fn depth(h: &Highlighter<Language>, state: State) -> u32 {
     h.frame(state).depth.saturating_sub(2)
 }
 
@@ -23,7 +24,7 @@ fn lex(text: &str) -> (Vec<Row>, Vec<State>) {
     lex_with(&mut highlighter(), text)
 }
 
-fn lex_with(h: &mut Highlighter, text: &str) -> (Vec<Row>, Vec<State>) {
+fn lex_with(h: &mut Highlighter<Language>, text: &str) -> (Vec<Row>, Vec<State>) {
     let mut state = State::default();
     let (mut lines, mut states) = (Vec::new(), Vec::new());
     for line in text.split('\n') {
@@ -649,16 +650,12 @@ fn until_in(
     use crate::language::{Context, Line};
     use crate::scratch::Scratch;
     use crate::{LineReport, Token};
-
-    let mut arena = Arena::new(None);
-    let mut stack = ROOT;
+    let (mut arena, mut stack) = (Arena::new(None, &TABLES), ROOT);
     for name in base {
-        let scope = arena
-            .named_scope(name)
-            .unwrap_or_else(|| panic!("no room for {name:?}"));
-        stack = arena
-            .child(stack, scope)
-            .unwrap_or_else(|| panic!("no room for {name:?}"));
+        let Some(next) = arena.named_scope(name).and_then(|s| arena.child(stack, s)) else {
+            panic!("no room for {name:?}");
+        };
+        stack = next;
     }
     let mut scratch = Scratch::default();
     let mut state = start(&mut arena, stack);
@@ -667,7 +664,7 @@ fn until_in(
     for text in lines {
         let mut out: Vec<Token> = Vec::new();
         let mut report = LineReport::default();
-        scratch.start_line();
+        scratch.core.start_line();
         let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
         let line = Line::new(text, 0);
         let (next, stopped) = super::lex_until(&mut cx, dialect, line, state, end, after);
@@ -676,8 +673,10 @@ fn until_in(
         let mut from = 0;
         let mut row = Row::new();
         for token in &out {
-            let mut scopes: Vec<String> =
-                arena.scopes(token.stack().0).map(str::to_owned).collect();
+            let mut scopes: Vec<String> = arena
+                .scopes(token.stack().raw())
+                .map(str::to_owned)
+                .collect();
             scopes.reverse();
             row.push((text[from..token.end()].to_owned(), scopes));
             from = token.end();

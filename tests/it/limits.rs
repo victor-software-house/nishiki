@@ -74,7 +74,10 @@ use nishiki::{Highlighter, Language, Limit, Limits, LineReport, State, Token, Wo
 
 /// Lexes `lines` in order and returns each line's tokens and report, and
 /// the final state.
-fn lex(highlighter: &mut Highlighter, lines: &[&str]) -> (Vec<(Vec<Token>, LineReport)>, State) {
+fn lex(
+    highlighter: &mut Highlighter<Language>,
+    lines: &[&str],
+) -> (Vec<(Vec<Token>, LineReport)>, State) {
     let mut state = State::default();
     let rows = lines
         .iter()
@@ -116,7 +119,7 @@ fn steps_spent(language: Language, line: &str) -> u32 {
     low
 }
 
-fn innermost(highlighter: &Highlighter, token: Token) -> &str {
+fn innermost(highlighter: &Highlighter<Language>, token: Token) -> &str {
     highlighter.scopes(token.stack()).next().unwrap_or_default()
 }
 

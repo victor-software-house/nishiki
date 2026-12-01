@@ -5,6 +5,7 @@ use super::rows::Row;
 use crate::arena::{Arena, ROOT};
 use crate::language::{Context, Halt, Line, StopReason, Stopped};
 use crate::limits::Finished;
+use crate::scope::TABLES;
 use crate::scratch::Scratch;
 use crate::{Limits, LineReport, Token};
 
@@ -81,7 +82,7 @@ pub(crate) fn lex_embedded_stops(
     lines: &[&str],
     halts: Option<(&dyn Halt, Option<&dyn Halt>)>,
 ) -> Vec<(Option<Stopped>, Row)> {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut stack = ROOT;
     for name in base {
         let scope = arena.named_scope(name).expect("room for the base");
@@ -94,7 +95,7 @@ pub(crate) fn lex_embedded_stops(
     for text in lines {
         let mut out: Vec<Token> = Vec::new();
         let mut report = LineReport::default();
-        scratch.start_line();
+        scratch.core.start_line();
         let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
         let line = Line::new(text, 0);
         let (next, stopped) = match halts {
@@ -105,8 +106,10 @@ pub(crate) fn lex_embedded_stops(
         let mut from = 0;
         let mut row = Row::new();
         for token in &out {
-            let mut scopes: Vec<String> =
-                arena.scopes(token.stack().0).map(str::to_owned).collect();
+            let mut scopes: Vec<String> = arena
+                .scopes(token.stack().raw())
+                .map(str::to_owned)
+                .collect();
             scopes.reverse();
             row.push((text[from..token.end()].to_owned(), scopes));
             from = token.end();
@@ -116,12 +119,11 @@ pub(crate) fn lex_embedded_stops(
                 at,
                 reason: StopReason::Halt,
             }) => at,
-            #[cfg(feature = "_rule-engine")]
             Some(Stopped {
                 reason: StopReason::PopHost,
                 ..
-            }) => text.len(),
-            None => text.len(),
+            })
+            | None => text.len(),
         };
         assert_eq!(from, end, "tokens up to the stop: {text:?}");
         rows.push((stopped, row));

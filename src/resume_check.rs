@@ -6,18 +6,13 @@
 //! A kept rule, one that closed without advancing, is handed on with its
 //! content scopes put back, so the check covers it too.
 
-use std::cell::Cell;
+use nishiki_core::__internal::resume_check::{rebuilds as core_rebuilds, set_rebuilds};
 
 use crate::test_support::oracle_documents;
 
-thread_local! {
-    /// Whether every line builds its frames from the arena on this thread.
-    static REBUILDS: Cell<bool> = const { Cell::new(false) };
-}
-
 /// Whether every line builds its frames from the arena, as the test requires.
 pub(crate) fn rebuilds() -> bool {
-    REBUILDS.with(Cell::get)
+    core_rebuilds()
 }
 
 /// The scopes of each token in `text`, grouped by line, innermost last, lexed
@@ -28,7 +23,7 @@ fn scopes(
     limits: crate::Limits,
     rebuild: bool,
 ) -> Vec<Vec<String>> {
-    REBUILDS.with(|cell| cell.set(rebuild));
+    set_rebuilds(rebuild);
     let mut highlighter = crate::Highlighter::new_with_limits(language, limits);
     let mut state = crate::State::default();
     let mut tokens = Vec::new();
@@ -47,7 +42,7 @@ fn scopes(
                 .collect()
         })
         .collect();
-    REBUILDS.with(|cell| cell.set(false));
+    set_rebuilds(false);
     lines
 }
 

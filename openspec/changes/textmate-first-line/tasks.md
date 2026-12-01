@@ -53,4 +53,9 @@ Each side builds three times from clean target directories and must repeat acros
   - 2026-11-04: option 6b cuts first token by 0.3% to 60%, and steady state is at most 1.0013 ([measurements][measurements], section 4.2).
   - Lead, 2026-11-04: land it, with that split in the pull request.
 
+## 5. Compact instruction layout
+
+- [ ] 5.1 Move `Lit` bytes into one contiguous `lit_pool: Vec<u8>` indexed by `(u32, u32)` and move `Look` fields into a side `Vec<LookSpec>` table to shrink `textmate::regex::Instruction` and cut first-token allocations.
+  → verify: `size_of::<Instruction>()` drops below 16 bytes, `Shiki fidelity` passes, and first-token allocations and instructions fall.
+
 [measurements]: ../../research/2026-11-10-textmate-first-line-measurements.md

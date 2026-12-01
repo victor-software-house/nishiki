@@ -75,10 +75,7 @@ fn lex_deferred<G: Embeds>(
         };
         steps.take_back(finished);
         if tokens.last().is_none_or(|token| token.end() < group.to) {
-            tokens.push(Token {
-                end: group.to,
-                stack: Stack(group.base),
-            });
+            tokens.push(Token::from_parts(group.to, Stack::from_raw(group.base)));
         }
         cx.out.splice(group.token..=group.token, tokens.drain(..));
     }
@@ -182,7 +179,7 @@ pub(super) fn hand_over<G: Embeds>(
         let own = G::embeds_after_own(rule);
         if own && starts.as_ref().map(|&(code, _)| code) != Some(G::rule_code(rule)) {
             let buffer = starts.take().map_or_else(
-                || mem::take(&mut cx.scratch.rule_starts),
+                || mem::take(&mut cx.scratch.core.rule_starts),
                 |(_, buffer)| buffer,
             );
             let at = (next, embedding.at);
@@ -274,7 +271,7 @@ pub(super) fn hand_over<G: Embeds>(
         }
     };
     if let Some((_, buffer)) = starts {
-        cx.scratch.rule_starts = buffer;
+        cx.scratch.core.rule_starts = buffer;
     }
     scratch(cx.scratch).forget_enters();
     (steps.finish(state), halted)
@@ -411,10 +408,10 @@ fn pop_host<G: Grammar>(
     cut_tokens(cx.out, cx.first_token, at);
     let parent = cx.arena.frame(state).parent;
     if line.text.len() > at {
-        cx.out.push(Token {
-            end: line.text.len(),
-            stack: Stack(cx.arena.frame(parent).stack),
-        });
+        cx.out.push(Token::from_parts(
+            line.text.len(),
+            Stack::from_raw(cx.arena.frame(parent).stack),
+        ));
     }
     scratch(cx.scratch).forget_resume();
     parent

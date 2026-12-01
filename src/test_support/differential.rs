@@ -236,6 +236,7 @@ pub(crate) fn differential<G: Grammar>(
     use super::probe::{After, Anchor, Case, lexer_under};
     use crate::Limits;
     use crate::arena::Arena;
+    use crate::scope::TABLES;
     use crate::textmate::regex::{Context, Programs, Scratch};
 
     let lines = lines(language);
@@ -251,7 +252,7 @@ pub(crate) fn differential<G: Grammar>(
             )
         })
         .collect::<Vec<_>>();
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let unlimited = Limits {
         work: None,
         ..Limits::default()

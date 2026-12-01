@@ -1,0 +1,45 @@
+[package]
+name = "nishiki-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Core types, arena, themes, limits, and streaming documents for nishiki"
+license.workspace = true
+repository.workspace = true
+keywords = ["syntax", "highlighting", "lexer", "textmate"]
+categories = ["text-processing", "parser-implementations"]
+autotests = false
+autoexamples = false
+include = [
+  "src/**",
+  "/Cargo.toml",
+  "/LICENSE-APACHE",
+  "/LICENSE-MIT",
+  "/README.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustc-args = ["--cfg", "nishiki_unstable"]
+rustdoc-args = ["--cap-lints", "warn", "--cfg", "nishiki_unstable"]
+
+[features]
+# Theme::from_json, for theme files in Shiki's JSON format.
+json = ["dep:serde_json"]
+
+# Internal features used by sibling nishiki crates to omit unused tables when
+# callers disable default features. Not part of the public API.
+_classes = []
+_resume-check = []
+_test-counts = []
+
+[dependencies]
+memchr = { workspace = true }
+serde_json = { workspace = true, optional = true }
+
+[dev-dependencies]
+indoc = { workspace = true }
+nishiki-alloc-count = { workspace = true }
+
+[lints]
+workspace = true

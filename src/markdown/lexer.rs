@@ -380,14 +380,14 @@ impl<'a> Lexer<'a> {
         if upto <= self.last {
             return;
         }
-        let stack = Stack(node);
+        let stack = Stack::from_raw(node);
         match self
             .out
             .get_mut(self.first_token..)
             .and_then(<[Token]>::last_mut)
         {
-            Some(token) if token.stack == stack => token.end = upto,
-            _ => self.out.push(Token { end: upto, stack }),
+            Some(token) if token.stack() == stack => token.set_end(upto),
+            _ => self.out.push(Token::from_parts(upto, stack)),
         }
         self.last = upto;
     }

@@ -40,7 +40,7 @@ impl Color {
     /// treats as no colour, as VS Code does.
     ///
     /// ```
-    /// use nishiki::Color;
+    /// use nishiki_core::Color;
     ///
     /// assert_eq!(
     ///     Color::from_hex("#f97583"),
@@ -216,7 +216,7 @@ pub struct ThemeSource {
 /// A resolved theme, ready to style scope stacks.
 ///
 /// ```
-/// use nishiki::{RuleScope, Theme, ThemeRule, ThemeSource};
+/// use nishiki_core::{RuleScope, Theme, ThemeRule, ThemeSource};
 ///
 /// let theme = Theme::new(ThemeSource {
 ///     editor_foreground: Some("#e1e4e8".into()),

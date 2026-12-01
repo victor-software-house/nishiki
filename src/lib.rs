@@ -327,7 +327,7 @@
 //! | Feature | Gives | Turns on | Adds |
 //! |:--|:--|:--|:--|
 //! | `codegen` | `impl ToTokens for Grammar` | `textmate` | `proc-macro2`, `quote` |
-//! | `format` | [`Grammar::to_rust`] | `codegen` | `prettyplease`, `syn` |
+//! | `format` | `Grammar::to_rust` | `codegen` | `prettyplease`, `syn` |
 //!
 //! A build script lists `format` under `[build-dependencies]` only.
 //! The program that includes the Rust needs `textmate` alone.
@@ -353,6 +353,25 @@
 // docs.rs labels feature-gated items, such as `Theme::from_json`, with their
 // feature.
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![cfg_attr(
+    not(feature = "textmate"),
+    doc = "[`Grammar`]: crate#cargo-features",
+    doc = "[`Grammar::from_json`]: crate#cargo-features",
+    doc = "[`Grammar::from_bytes`]: crate#cargo-features",
+    doc = "[`GrammarError`]: crate#cargo-features",
+    doc = "[`Grammars`]: crate#cargo-features",
+    doc = "[`Grammars::hand_off`]: crate#cargo-features",
+    doc = "[`Highlighter::for_grammar`]: crate#cargo-features",
+    doc = "[`Highlighter::for_grammar_with_limits`]: crate#cargo-features"
+)]
+#![cfg_attr(
+    not(feature = "json"),
+    doc = "[`Theme::from_json`]: crate#cargo-features"
+)]
+#![cfg_attr(
+    not(feature = "lang-markdown"),
+    doc = "[`Language::Markdown`]: crate#cargo-features"
+)]
 
 /// Counts the allocations of the library's own tests, per thread. Some tests
 /// check that lexing a line again allocates nothing. Only the library reaches
@@ -362,7 +381,7 @@
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
-mod arena;
+pub(crate) use nishiki_core::__internal::arena;
 #[cfg(feature = "lang-asm")]
 mod asm;
 #[cfg(feature = "lang-astro")]
@@ -371,31 +390,20 @@ mod astro;
 mod bat;
 #[cfg(feature = "lang-blade")]
 mod blade;
-mod bytes;
 #[cfg(feature = "lang-c")]
 mod c;
-#[cfg(any(
-    feature = "lang-asm",
-    feature = "lang-bat",
-    feature = "lang-cmake",
-    feature = "lang-common-lisp",
-    feature = "lang-css",
-    feature = "lang-haskell",
-    feature = "lang-hlsl",
-    feature = "lang-latex",
-    feature = "lang-less",
-    feature = "lang-markdown",
-    feature = "lang-mermaid",
-    feature = "lang-pascal",
-    feature = "lang-php",
-    feature = "lang-powershell",
-    feature = "lang-sql",
-    feature = "lang-vb",
-    feature = "_php-family"
-))]
-mod case_fold;
+mod core_shims;
+#[cfg(feature = "_language")]
+#[cfg_attr(
+    not(test),
+    expect(
+        clippy::wildcard_imports,
+        reason = "re-exports feature-gated core shims defined beside src/lib.rs"
+    )
+)]
+pub(crate) use core_shims::*;
 #[cfg(feature = "_classes")]
-mod classes;
+pub(crate) use nishiki_core::__internal::classes;
 #[cfg(feature = "lang-cmake")]
 mod cmake;
 #[cfg(feature = "lang-coffee")]
@@ -414,20 +422,13 @@ mod dart;
 mod diff;
 #[cfg(feature = "lang-dockerfile")]
 mod dockerfile;
-mod document;
+#[cfg(test)]
+#[cfg(feature = "all")]
+mod document_tests;
 #[cfg(feature = "lang-elixir")]
 mod elixir;
-#[cfg(any(
-    feature = "lang-hcl",
-    feature = "lang-json",
-    feature = "lang-toml",
-    feature = "lang-yaml"
-))]
-mod emit;
 #[cfg(feature = "lang-erb")]
 mod erb;
-#[cfg(any(feature = "_rule-tables", feature = "lang-c"))]
-mod fnv;
 #[cfg(feature = "lang-gdscript")]
 mod gdscript;
 #[cfg(feature = "lang-go")]
@@ -444,7 +445,7 @@ mod haml;
 mod haskell;
 #[cfg(feature = "lang-hcl")]
 mod hcl;
-mod highlighter;
+pub(crate) use nishiki_core::__internal::highlighter;
 #[cfg(feature = "lang-hlsl")]
 mod hlsl;
 #[cfg(feature = "lang-html")]
@@ -511,8 +512,6 @@ mod r;
 mod resume_check;
 #[cfg(feature = "lang-ruby")]
 mod ruby;
-// The engine's items show in the docs only through `nishiki::unstable`.
-// Their internal features mean nothing to a reader there.
 #[cfg(feature = "_rule-engine")]
 #[cfg_attr(
     docsrs,
@@ -533,8 +532,6 @@ mod scss;
 mod shaderlab;
 #[cfg(feature = "lang-shell")]
 mod shell;
-#[cfg(feature = "_space")]
-mod space;
 #[cfg(feature = "lang-sql")]
 mod sql;
 #[cfg(feature = "lang-svelte")]
@@ -549,7 +546,6 @@ mod test_support;
 mod tex;
 #[cfg(feature = "_textmate")]
 mod textmate;
-mod theme;
 #[cfg(feature = "lang-toml")]
 mod toml;
 #[cfg(any(
@@ -562,8 +558,6 @@ mod typescript;
 #[cfg(all(nishiki_unstable, feature = "_rule-engine"))]
 #[cfg_attr(docsrs, doc(cfg(nishiki_unstable)))]
 pub mod unstable;
-#[cfg(feature = "_utf8")]
-mod utf8;
 #[cfg(feature = "lang-vb")]
 mod vb;
 #[cfg(feature = "lang-vue")]
@@ -575,16 +569,16 @@ mod yaml;
 #[cfg(feature = "lang-zig")]
 mod zig;
 
-pub use arena::Scopes;
-pub use document::{Changes, Document, DocumentLine, EditError, Freshness, Tail, Until};
 #[cfg(feature = "textmate")]
 pub use grammar::{Grammar, GrammarError, Grammars};
-pub use highlighter::{Highlighter, Syntax};
 pub use language::Language;
-pub use limits::{Budget, Limit, Limits, LineReport, Work};
 #[cfg(feature = "json")]
-pub use theme::ThemeError;
-pub use theme::{Color, ColorScheme, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
+pub use nishiki_core::ThemeError;
+pub use nishiki_core::{
+    Budget, Changes, Color, ColorScheme, Document, DocumentLine, EditError, FontStyle, Freshness,
+    HandOff, HandOffTarget, Highlighter, Limit, Limits, LineReport, RuleScope, Scopes, Stack,
+    State, Style, Syntax, SyntaxIdentity, Tail, Theme, ThemeRule, ThemeSource, Token, Until, Work,
+};
 
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 ///
@@ -604,42 +598,3 @@ pub mod __private {
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
-
-/// A run of bytes in one line that shares one scope stack.
-///
-/// A token starts where the previous token of its line ended, or at byte 0,
-/// and ends at [`Token::end`]. The tokens of a line cover it without gaps.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct Token {
-    end: usize,
-    stack: Stack,
-}
-
-impl Token {
-    /// The byte offset in the line where the token ends, exclusive.
-    #[must_use]
-    pub fn end(self) -> usize {
-        self.end
-    }
-
-    /// The token's scope stack, which [`Highlighter::scopes`] resolves to
-    /// scope names.
-    #[must_use]
-    pub fn stack(self) -> Stack {
-        self.stack
-    }
-}
-
-/// An interned scope stack, which only the highlighter that produced it can
-/// resolve, with [`Highlighter::scopes`].
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct Stack(u32);
-
-/// A lexer state between two lines: the contexts left open, such as a
-/// string or a comment.
-///
-/// A small `Copy` handle into the state its [`Highlighter`] interned, so
-/// equal states compare equal in one step. [`State::default`] starts a
-/// document. A state belongs to the highlighter that produced it.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub struct State(u32);

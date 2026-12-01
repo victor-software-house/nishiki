@@ -1,10 +1,8 @@
 //! Read-only line views and token freshness for a [`Document`].
-//!
-//! [`Document::line`] returns a [`DocumentLine`] with the line's text, tokens,
-//! [`Freshness`], limit report and cached styles.
 
-use super::{Document, Stream};
-use crate::{Highlighter, LineReport, Style, Theme, Token};
+use super::{Document, DocumentBody, Stream};
+use crate::highlighter::Store;
+use crate::{LineReport, Style, Syntax, Theme, Token};
 
 /// How final a line's tokens are.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -13,16 +11,11 @@ pub enum Freshness {
     /// Lexed from the exact state before it: final unless an edit reaches it.
     Exact,
     /// The last line of an open document, lexed as if it ended there.
-    /// Its last token may still change as text arrives, so a renderer can
-    /// show the bytes from `stable` in the default colour.
-    /// Under [`Tail::Amortized`](crate::Tail::Amortized), the tokens of a long
-    /// line may cover only part of it.
     Provisional {
         /// The byte where the line's last token starts.
         stable: usize,
     },
     /// Not lexed since its text changed.
-    /// Its tokens, if any, are the ones it had and may cover only part of it.
     Stale,
 }
 
@@ -33,7 +26,7 @@ pub struct DocumentLine<'a> {
     tokens: &'a [Token],
     freshness: Freshness,
     report: LineReport,
-    highlighter: &'a Highlighter,
+    store: &'a Store,
     theme: &'a Theme,
 }
 
@@ -64,39 +57,49 @@ impl<'a> DocumentLine<'a> {
 
     /// Each token's end, a byte offset in [`DocumentLine::text`], and the
     /// style the document's theme gives it.
-    ///
-    /// [`Document::lex`] keeps the style of each stack it lexes, so a token
-    /// costs one lookup.
-    /// A token it has not styled, such as one a stale line kept, is styled from
-    /// its scopes.
-    /// Either way the style equals [`Theme::style`]'s.
     pub fn styled(&self) -> impl Iterator<Item = (usize, Style)> + '_ {
-        let highlighter = self.highlighter;
+        let store = self.store;
         let theme = self.theme;
         self.tokens.iter().map(move |token| {
-            let style = highlighter
+            let style = store
                 .cached_style(theme, token.stack())
-                .unwrap_or_else(|| theme.style(highlighter.scopes(token.stack())));
+                .unwrap_or_else(|| theme.style(store.scopes(token.stack())));
             (token.end(), style)
         })
     }
 }
 
-impl Document {
+impl<S: Syntax> Document<S> {
     /// The line of `index`, or `None` past the last line.
+    #[inline]
     #[must_use]
     pub fn line(&self, index: usize) -> Option<DocumentLine<'_>> {
+        self.body.line(index, self.highlighter.store(), &self.theme)
+    }
+}
+
+impl DocumentBody {
+    fn line<'a>(
+        &'a self,
+        index: usize,
+        store: &'a Store,
+        theme: &'a Theme,
+    ) -> Option<DocumentLine<'a>> {
         if index < self.lines.len() {
-            return self.completed_line(index);
+            return self.completed_line(index, store, theme);
         }
         if index == self.lines.len() {
-            return Some(self.tail_line());
+            return Some(self.tail_line(store, theme));
         }
         None
     }
 
-    /// The completed line of `index`.
-    fn completed_line(&self, index: usize) -> Option<DocumentLine<'_>> {
+    fn completed_line<'a>(
+        &'a self,
+        index: usize,
+        store: &'a Store,
+        theme: &'a Theme,
+    ) -> Option<DocumentLine<'a>> {
         let entry = self.lines.get(index)?;
         let text = self.text.get(self.start_of(index)..entry.end)?;
         let tokens = self
@@ -109,8 +112,8 @@ impl Document {
                 tokens,
                 freshness: Freshness::Exact,
                 report: entry.report,
-                highlighter: &self.highlighter,
-                theme: &self.theme,
+                store,
+                theme,
             });
         }
         Some(DocumentLine {
@@ -118,13 +121,12 @@ impl Document {
             tokens,
             freshness: Freshness::Stale,
             report: LineReport::default(),
-            highlighter: &self.highlighter,
-            theme: &self.theme,
+            store,
+            theme,
         })
     }
 
-    /// The last line.
-    fn tail_line(&self) -> DocumentLine<'_> {
+    fn tail_line<'a>(&'a self, store: &'a Store, theme: &'a Theme) -> DocumentLine<'a> {
         let index = self.lines.len();
         let start = self.start_of(index);
         let len = self.tail_len();
@@ -136,8 +138,8 @@ impl Document {
                 tokens: &[],
                 freshness: Freshness::Stale,
                 report: LineReport::default(),
-                highlighter: &self.highlighter,
-                theme: &self.theme,
+                store,
+                theme,
             };
         };
         let current = lexed.seen == len && lexed.from == from && self.lexed == index;
@@ -161,8 +163,8 @@ impl Document {
             tokens,
             freshness,
             report: lexed.report,
-            highlighter: &self.highlighter,
-            theme: &self.theme,
+            store,
+            theme,
         }
     }
 }

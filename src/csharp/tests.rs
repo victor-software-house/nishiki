@@ -4,6 +4,7 @@ use crate::arena::Arena;
 use crate::csharp::engine::CSharp;
 use crate::csharp::grammar::Pattern;
 use crate::csharp::matchers::ProbeGroups;
+use crate::scope::TABLES;
 use crate::test_support::probe::{After, Anchor, Case, lexer};
 
 /// What `pattern` answers on `case`: where its match ends and the span of each
@@ -18,7 +19,7 @@ fn answer(arena: &mut Arena, pattern: Pattern, case: &Case<'_>) -> Option<(usize
 /// So the type's group keeps all but the last.
 #[test]
 fn a_foreach_type_keeps_all_but_the_last_blank_before_the_name() {
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let cases = [
         ("int x in xs", (0, 3), (4, 5)),
         ("int  x in xs", (0, 4), (5, 6)),

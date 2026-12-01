@@ -7,16 +7,15 @@ use std::{fs, str};
 
 use nishiki_alloc_count::count;
 
-use super::{Carry, Counts, Document, LastLine, Stream, Tail, Until};
 use crate::test_support::oracle_documents;
-use crate::{Highlighter, Language, Limits, Theme, ThemeSource};
+use crate::{Document, Language, Limits, Theme, ThemeSource, Until};
 
 fn theme() -> Theme {
     Theme::new(ThemeSource::default())
 }
 
 /// Pushes `text` in pieces of up to `size` characters, lexing after each.
-fn stream(document: &mut Document, text: &str, size: usize) {
+fn stream(document: &mut Document<Language>, text: &str, size: usize) {
     let mut from = 0;
     for (index, (at, _)) in text.char_indices().enumerate() {
         if index > 0 && index % size == 0 {
@@ -40,7 +39,7 @@ fn a_line_feed_alone_lexes_no_completed_line() {
         }
     "};
     stream(&mut document, text, 1);
-    assert_eq!(document.counts.completed, 0);
+    assert_eq!(document.lex_counts().completed, 0);
     assert_eq!(document.line_count(), 4);
 }
 
@@ -54,8 +53,8 @@ fn a_completed_line_is_lexed_once() {
     document.push_str(" = 2;\n");
     document.lex(Until::End);
     document.lex(Until::End);
-    assert_eq!(document.counts.completed, 2);
-    assert_eq!(document.counts.tail, 2);
+    assert_eq!(document.lex_counts().completed, 2);
+    assert_eq!(document.lex_counts().tail, 2);
 }
 
 /// A delta inside a line lexes only the last line.
@@ -67,42 +66,11 @@ fn a_delta_inside_a_line_lexes_only_the_last_line() {
             return 1
     "};
     stream(&mut document, text, 64);
-    let before = document.counts;
+    let before = document.lex_counts();
     document.push_str("x = ");
     document.lex(Until::End);
-    assert_eq!(document.counts.completed, before.completed);
-    assert_eq!(document.counts.tail, before.tail + 1);
-}
-
-/// A document built on a highlighter that already met every state of
-/// `text`, and styled its stacks under `theme`, with room for everything.
-fn warm(
-    highlighter: Highlighter,
-    theme: Theme,
-    text: usize,
-    lines: usize,
-    tokens: usize,
-    tail: usize,
-) -> Document {
-    Document {
-        highlighter,
-        theme,
-        text: String::with_capacity(text),
-        carry: Carry::default(),
-        lines: Vec::with_capacity(lines),
-        tokens: Vec::with_capacity(tokens),
-        garbage: 0,
-        lexed: 0,
-        tail: LastLine {
-            tokens: Vec::with_capacity(tail),
-            lexed: None,
-        },
-        tail_rule: Tail::default(),
-        stream: Stream::Open,
-        dirty: None,
-        taken_lines: 1,
-        counts: Counts::default(),
-    }
+    assert_eq!(document.lex_counts().completed, before.completed);
+    assert_eq!(document.lex_counts().tail, before.tail + 1);
 }
 
 /// Streaming an oracle fixture a second time allocates nothing
@@ -113,28 +81,15 @@ fn warm(
 #[test]
 fn streaming_allocates_nothing_per_line() {
     for (language, text) in oracle_documents() {
-        let mut first = Document::new_with_limits(language, theme(), Limits::default());
-        stream(&mut first, &text, 3);
-        first.finish();
-        first.lex(Until::End);
-        let sizes = (
-            first.text.capacity(),
-            first.lines.capacity(),
-            first.tokens.capacity(),
-            first.tail.tokens.capacity(),
-        );
-        let mut second = warm(
-            first.highlighter,
-            first.theme,
-            sizes.0,
-            sizes.1,
-            sizes.2,
-            sizes.3,
-        );
+        let mut document = Document::new_with_limits(language, theme(), Limits::default());
+        stream(&mut document, &text, 3);
+        document.finish();
+        document.lex(Until::End);
+        document.clear_warm();
         let allocations = count(|| {
-            stream(&mut second, &text, 3);
-            second.finish();
-            second.lex(Until::End);
+            stream(&mut document, &text, 3);
+            document.finish();
+            document.lex(Until::End);
         });
         assert_eq!(allocations, 0, "{language:?}: {allocations} allocations");
     }
@@ -160,9 +115,9 @@ fn a_long_line_is_lexed_in_bounded_steps() {
     let first_kib = 1024 * (1024 / 4 + 1);
     let bound = 9 * line.len() + line.len() + first_kib;
     assert!(
-        document.counts.tail_bytes <= bound,
+        document.lex_counts().tail_bytes <= bound,
         "{} bytes lexed for a line of {}, over {bound}",
-        document.counts.tail_bytes,
+        document.lex_counts().tail_bytes,
         line.len()
     );
 }
@@ -255,13 +210,10 @@ fn an_edit_stops_where_the_states_agree() {
             document
                 .replace(range.clone(), text)
                 .expect("a trace's range");
-            let region = document.lines[document.lexed..]
-                .iter()
-                .take_while(|line| line.from.is_none())
-                .count();
-            let before = document.counts.completed;
+            let region = document.dirty_region_len();
+            let before = document.lex_counts().completed;
             document.lex(Until::End);
-            let lexed = document.counts.completed - before;
+            let lexed = document.lex_counts().completed - before;
             pasts.push((lexed.saturating_sub(region), path.display().to_string()));
         }
     }
@@ -289,8 +241,8 @@ fn a_lex_keeps_every_token_style() {
         for token in line.tokens() {
             assert!(
                 document
-                    .highlighter
-                    .cached_style(&document.theme, token.stack())
+                    .highlighter()
+                    .cached_style(document.theme(), token.stack())
                     .is_some(),
                 "line {} has a token with no kept style",
                 index + 1

@@ -1,14 +1,14 @@
 //! Appending streamed deltas and replacing ranges in a [`Document`].
 //!
 //! Streamed bytes may split a UTF-8 character across deltas.
-//! Unfinished bytes wait in [`Carry`] until more bytes arrive.
+//! Unfinished bytes wait in `Carry` until more bytes arrive.
 //! In-place edits update line offsets and mark affected lines stale.
 
 use std::ops::Range;
 use std::{error, fmt, str};
 
-use super::{Carry, Document, Entry, Lexed, Stream};
-use crate::{LineReport, State};
+use super::{Carry, Document, DocumentBody, Entry, Lexed, Stream, UNLEXED};
+use crate::{LineReport, State, Syntax};
 
 /// Why [`Document::replace`] refused an edit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -31,14 +31,49 @@ impl fmt::Display for EditError {
 
 impl error::Error for EditError {}
 
-impl Document {
+impl<S: Syntax> Document<S> {
     /// Appends bytes that may end inside a UTF-8 character.
     ///
     /// The bytes of an unfinished character wait for the next delta.
     /// A byte sequence that is not UTF-8 becomes U+FFFD, as
     /// [`String::from_utf8_lossy`] reads it.
     /// Pushing after [`Document::finish`] opens the document again.
+    #[inline]
     pub fn push(&mut self, delta: &[u8]) {
+        self.body.push(delta);
+    }
+
+    /// Appends text.
+    /// Pushing after [`Document::finish`] opens the document again.
+    #[inline]
+    pub fn push_str(&mut self, delta: &str) {
+        self.body.push_str(delta);
+    }
+
+    /// Ends the stream: the last line stops being provisional.
+    ///
+    /// The bytes of an unfinished UTF-8 character become U+FFFD.
+    #[inline]
+    pub fn finish(&mut self) {
+        self.body.finish();
+    }
+
+    /// Replaces the bytes of `range` with `text`.
+    ///
+    /// # Errors
+    ///
+    /// [`EditError::OutOfBounds`] when `range` ends past the text or starts
+    /// after it ends, and [`EditError::NotCharBoundary`] when either end
+    /// falls inside a character.
+    /// The document is unchanged then.
+    #[inline]
+    pub fn replace(&mut self, range: Range<usize>, text: &str) -> Result<(), EditError> {
+        self.body.replace(range, text)
+    }
+}
+
+impl DocumentBody {
+    pub(super) fn push(&mut self, delta: &[u8]) {
         self.reopen();
         let mut rest = delta;
         while self.carry.len > 0 {
@@ -60,9 +95,7 @@ impl Document {
         self.keep_unfinished(unfinished);
     }
 
-    /// Appends text.
-    /// Pushing after [`Document::finish`] opens the document again.
-    pub fn push_str(&mut self, delta: &str) {
+    pub(super) fn push_str(&mut self, delta: &str) {
         self.reopen();
         if self.carry.len > 0 {
             self.push(delta.as_bytes());
@@ -71,10 +104,7 @@ impl Document {
         }
     }
 
-    /// Ends the stream: the last line stops being provisional.
-    ///
-    /// The bytes of an unfinished UTF-8 character become U+FFFD.
-    pub fn finish(&mut self) {
+    pub(super) fn finish(&mut self) {
         if self.carry.len > 0 {
             self.carry = Carry::default();
             self.append("\u{FFFD}");
@@ -83,20 +113,7 @@ impl Document {
         self.mark(self.lines.len(), self.line_count());
     }
 
-    /// Replaces the bytes of `range` with `text`.
-    ///
-    /// The lines from the one `range` starts in become stale.
-    /// [`Document::lex`] lexes the changed lines, then lexes on until a
-    /// line's state before it equals the state it was last lexed from.
-    /// That line and every unchanged line after it keep their tokens.
-    ///
-    /// # Errors
-    ///
-    /// [`EditError::OutOfBounds`] when `range` ends past the text or starts
-    /// after it ends, and [`EditError::NotCharBoundary`] when either end
-    /// falls inside a character.
-    /// The document is unchanged then.
-    pub fn replace(&mut self, range: Range<usize>, text: &str) -> Result<(), EditError> {
+    pub(super) fn replace(&mut self, range: Range<usize>, text: &str) -> Result<(), EditError> {
         if range.start > range.end || range.end > self.text.len() {
             return Err(EditError::OutOfBounds);
         }
@@ -156,14 +173,10 @@ impl Document {
         Ok(())
     }
 
-    /// The index of the line that contains byte `offset`; the last line for the
-    /// text's end.
     fn line_of(&self, offset: usize) -> usize {
         self.lines.partition_point(|line| line.next <= offset)
     }
 
-    /// Replaces `removed` entries from `first` with one entry for each line
-    /// feed in the text from `start` to `end`, and gives the number added.
     fn split(&mut self, first: usize, removed: usize, start: usize, end: usize) -> usize {
         let bytes = self.text.as_bytes();
         let region = bytes.get(start..end).unwrap_or_default();
@@ -181,7 +194,7 @@ impl Document {
                 next: feed + 1,
                 first_token: 0,
                 token_count: 0,
-                from: None,
+                from: UNLEXED,
                 state: State::default(),
                 report: LineReport::default(),
             }
@@ -191,8 +204,6 @@ impl Document {
         self.lines.len() + removed - before
     }
 
-    /// Opens a finished document again, for a push.
-    /// The last line stops being exact, so it counts as changed.
     fn reopen(&mut self) {
         match self.stream {
             Stream::Open => {}
@@ -203,7 +214,6 @@ impl Document {
         }
     }
 
-    /// Appends text that contains no unfinished character.
     fn append(&mut self, delta: &str) {
         if delta.is_empty() {
             return;
@@ -224,7 +234,7 @@ impl Document {
                 next: feed + 1,
                 first_token: 0,
                 token_count: 0,
-                from: None,
+                from: UNLEXED,
                 state: State::default(),
                 report: LineReport::default(),
             });
@@ -232,8 +242,6 @@ impl Document {
         self.mark(first, self.line_count());
     }
 
-    /// Appends `bytes` as text, U+FFFD for each sequence that is not UTF-8,
-    /// and gives back the bytes of a character they leave unfinished.
     fn append_lossy<'b>(&mut self, mut bytes: &'b [u8]) -> &'b [u8] {
         loop {
             match str::from_utf8(bytes) {
@@ -256,8 +264,6 @@ impl Document {
         }
     }
 
-    /// Keeps the bytes of an unfinished character for the next delta.
-    /// `str::from_utf8` leaves at most three.
     fn keep_unfinished(&mut self, unfinished: &[u8]) {
         let mut carry = Carry::default();
         if let Some(slots) = carry.bytes.get_mut(..unfinished.len()) {

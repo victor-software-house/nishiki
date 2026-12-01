@@ -4,6 +4,8 @@
 //! `oracle/generate.ts` wrote. It must give every non-whitespace byte the
 //! scope stack Shiki gives it.
 
+mod table;
+
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -12,6 +14,7 @@ use std::{fs, mem};
 
 use indoc::indoc;
 use serde_json::Value;
+use table::Table;
 
 use super::compile::link::link;
 use super::compile::{UnlinkedGrammar, compile};
@@ -19,10 +22,10 @@ use super::grammar::{Grammar, NONE};
 use super::regex::{self, Context, Programs, Regex, Sketch};
 use super::tokenizer::{self, Scratch, Text};
 use crate::arena::{Arena, ROOT};
-use crate::highlighter::{Sealed, lex_line};
 use crate::language::Language;
 use crate::limits::{Limit, Limits, LineReport};
-use crate::{Highlighter, Stack, State, Syntax, Token};
+use crate::scope::TABLES;
+use crate::{Highlighter, Stack, State, Syntax};
 
 /// The tables the engine's tests run, one cell per table name.
 ///
@@ -89,37 +92,6 @@ fn link_table(name: &str) -> &'static Grammar {
 enum Scanners {
     On,
     Off,
-}
-
-/// A linked table as what a [`Highlighter`] lexes.
-/// The tests run the engine through the highlighter, as a caller does.
-#[derive(Clone, Copy, Debug)]
-struct Table(&'static Grammar);
-
-impl Syntax for Table {}
-
-impl Sealed for Table {
-    type Lexer = Table;
-    type Buffers = ();
-
-    fn start(lexer: Table, arena: &mut Arena, base: u32) -> u32 {
-        tokenizer::start(arena, lexer.0, base)
-    }
-
-    fn line(
-        highlighter: &mut Highlighter<Table>,
-        line: &str,
-        state: &mut State,
-        out: &mut Vec<Token>,
-    ) -> LineReport {
-        lex_line(
-            highlighter,
-            line,
-            state,
-            out,
-            |table, (), cx, text, from| super::lex_linked(cx, table.0, text, from),
-        )
-    }
 }
 
 /// One source line of a fixture and Shiki's scope stack for each byte.
@@ -412,8 +384,8 @@ fn compare<S: Syntax>(
         let mut actual: Vec<u32> = Vec::new();
         let mut start = 0;
         for token in &out {
-            actual.extend((start..token.end).map(|_| token.stack.0));
-            start = token.end;
+            actual.extend((start..token.end()).map(|_| token.stack().raw()));
+            start = token.end();
         }
         if skip.get(number).copied().unwrap_or(false) {
             continue;
@@ -427,7 +399,8 @@ fn compare<S: Syntax>(
             let expected = line.stacks.get(column).map_or("", String::as_str);
             let got = match actual.get(column) {
                 Some(&stack) => names.entry(stack).or_insert_with(|| {
-                    let mut scopes: Vec<&str> = highlighter.scopes(Stack(stack)).collect();
+                    let mut scopes: Vec<&str> =
+                        highlighter.scopes(Stack::from_raw(stack)).collect();
                     scopes.reverse();
                     scopes.join(" ")
                 }),
@@ -734,7 +707,7 @@ fn scoped_tokens(
     } else {
         table("toml")
     };
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let limits = Limits::unlimited();
     let mut scratch = Scratch::default();
     let mut state = tokenizer::start(&mut arena, grammar, ROOT);
@@ -781,9 +754,9 @@ fn scoped_tokens(
         lexed.push(
             out.iter()
                 .map(|token| {
-                    let mut scopes: Vec<&str> = arena.scopes(token.stack.0).collect();
+                    let mut scopes: Vec<&str> = arena.scopes(token.stack().raw()).collect();
                     scopes.reverse();
-                    (token.end, scopes.join(" "))
+                    (token.end(), scopes.join(" "))
                 })
                 .collect(),
         );
@@ -879,7 +852,7 @@ fn lines_beyond_ascii_lex_within_the_work_limit() {
     let limits = Limits::default();
     let lines = lines_beyond_ascii();
     for &(grammar, language) in SHIPPED {
-        let mut arena = Arena::new(None);
+        let mut arena = Arena::new(None, &TABLES);
         let mut scratch = Scratch::default();
         let mut state = tokenizer::start(&mut arena, grammar, ROOT);
         for line in &lines {
@@ -1223,7 +1196,7 @@ fn speed(grammar: &'static Grammar, language: &str, limits: &Limits, scanners: S
         let bytes: usize = lines.iter().map(|l| l.text.len() + 1).sum();
         let mut worst = vec![f64::MAX; lines.len()];
         let pass = |scratch: &mut Scratch, worst: Option<&mut Vec<f64>>| {
-            let mut arena = Arena::new(limits.nodes);
+            let mut arena = Arena::new(limits.nodes, &TABLES);
             scratch.no_scanner = scanners == Scanners::Off;
             let mut state = tokenizer::start(&mut arena, grammar, ROOT);
             let mut out = Vec::new();
@@ -1304,7 +1277,7 @@ fn engine_speed() {
 #[test]
 fn an_embedded_line_is_lexed_from_its_start_with_absolute_ends() {
     let grammar: &'static Grammar = table("rust");
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::default();
     let state = tokenizer::start_embedded(&mut arena, grammar, ROOT);
     let mut out = Vec::new();
@@ -1325,10 +1298,10 @@ fn an_embedded_line_is_lexed_from_its_start_with_absolute_ends() {
         &mut out,
         &mut report,
     );
-    let ends: Vec<usize> = out.iter().map(|t| t.end).collect();
+    let ends: Vec<usize> = out.iter().map(|t| t.end()).collect();
     assert!(ends.iter().all(|&end| end > 2), "{ends:?}");
     assert_eq!(ends.last(), Some(&line.len()));
-    let first = arena.scopes(out[0].stack.0).collect::<Vec<_>>();
+    let first = arena.scopes(out[0].stack().raw()).collect::<Vec<_>>();
     assert_eq!(first.first(), Some(&"storage.type.rust"), "{first:?}");
     assert!(!first.contains(&"source.rust"), "{first:?}");
 }
@@ -1357,7 +1330,7 @@ fn work_per_line() {
         let mut worst_line = String::new();
         for path in fixtures(language) {
             let lines = parse(&path);
-            let mut arena = Arena::new(None);
+            let mut arena = Arena::new(None, &TABLES);
             let mut scratch = Scratch::default();
             let mut state = tokenizer::start(&mut arena, grammar, ROOT);
             for line in &lines {
@@ -1461,7 +1434,7 @@ mod many_groups {
 #[test]
 fn a_group_far_into_a_pattern_is_named() {
     let grammar: &'static Grammar = &many_groups::GRAMMAR;
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::default();
     let state = tokenizer::start(&mut arena, grammar, ROOT);
     let mut out = Vec::new();
@@ -1482,7 +1455,7 @@ fn a_group_far_into_a_pattern_is_named() {
     );
     let scopes: Vec<Vec<&str>> = out
         .iter()
-        .map(|t| arena.scopes(t.stack.0).collect())
+        .map(|t| arena.scopes(t.stack().raw()).collect())
         .collect();
     assert_eq!(scopes.len(), 2, "{scopes:?}");
     assert_eq!(scopes[1], ["keyword.test", "source.test"]);
@@ -1566,7 +1539,7 @@ mod nested_captures {
 #[test]
 fn nested_captures_stop_at_their_bound() {
     let grammar: &'static Grammar = &nested_captures::GRAMMAR;
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::default();
     let state = tokenizer::start(&mut arena, grammar, ROOT);
     let line = "<".repeat(1_000);
@@ -1588,7 +1561,7 @@ fn nested_captures_stop_at_their_bound() {
         &mut report,
     );
     assert!(report.limits().any(|limit| limit == Limit::Depth));
-    assert_eq!(out.last().map(|token| token.end), Some(line.len()));
+    assert_eq!(out.last().map(|token| token.end()), Some(line.len()));
 }
 
 /// A grammar whose block, `{` to `}`, contains `x`, and whose injection,
@@ -1664,7 +1637,7 @@ mod injected {
 #[test]
 fn an_injection_wins_a_tie_where_its_selector_matches() {
     let grammar: &'static Grammar = &injected::GRAMMAR;
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let mut scratch = Scratch::default();
     let state = tokenizer::start(&mut arena, grammar, ROOT);
     let line = "x {x}";
@@ -1686,8 +1659,8 @@ fn an_injection_wins_a_tie_where_its_selector_matches() {
     );
     let scopes = |end: usize| -> Vec<&str> {
         out.iter()
-            .find(|t| t.end == end)
-            .map_or_default(|t| arena.scopes(t.stack.0).collect())
+            .find(|t| t.end() == end)
+            .map_or_default(|t| arena.scopes(t.stack().raw()).collect())
     };
     assert_eq!(scopes(1), ["plain.test", "source.test"]);
     assert_eq!(
@@ -1726,6 +1699,7 @@ mod halts {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Halt, Line};
     use crate::limits::{Limit, Limits, LineReport, Steps, Work};
+    use crate::scope::TABLES;
     use crate::{scratch, textmate};
 
     /// Whether `s` contains `%>` at `p`, as ERB's end would.
@@ -1759,7 +1733,7 @@ mod halts {
         after: Option<&dyn Halt>,
     ) -> Vec<(Option<usize>, Vec<usize>)> {
         let grammar = table("rust");
-        let mut arena = Arena::new(None);
+        let mut arena = Arena::new(None, &TABLES);
         let mut scratch = Scratch::default();
         let mut state = tokenizer::start_embedded(&mut arena, grammar, ROOT);
         lines
@@ -1784,7 +1758,7 @@ mod halts {
                     Embedded { end, after },
                 );
                 state = next;
-                (halted, out.iter().map(|token| token.end).collect())
+                (halted, out.iter().map(|token| token.end()).collect())
             })
             .collect()
     }
@@ -1862,14 +1836,14 @@ mod halts {
     /// 3. whether the line ran out of work.
     fn counted(line: &str, host: &Limits) -> (u64, u64, bool) {
         let grammar = table("rust");
-        let mut arena = Arena::new(None);
+        let mut arena = Arena::new(None, &TABLES);
         let mut scratch = scratch::Scratch::default();
         let state = tokenizer::start_embedded(&mut arena, grammar, ROOT);
         let steps = Steps::new(host, line.len());
         let lent = steps.lend(host);
         let mut out = Vec::new();
         let mut report = LineReport::default();
-        scratch.start_line();
+        scratch.core.start_line();
         let mut cx = Context::new(&mut scratch, &mut arena, &lent, &mut out, &mut report);
         let text = Line::new(line, 0);
         let (finished, _) = textmate::lex_until(&mut cx, grammar, text, state, &never, None);
@@ -1961,6 +1935,7 @@ mod hand_offs {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::limits::{Limit, Limits, LineReport, Steps, Work};
+    use crate::scope::TABLES;
     use crate::scratch::Scratch;
     use crate::{Token, textmate};
 
@@ -1980,7 +1955,7 @@ mod hand_offs {
         fn new(grammar: &'static Grammar) -> Document {
             Document {
                 grammar,
-                arena: Arena::new(None),
+                arena: Arena::new(None, &TABLES),
                 scratch: Scratch::default(),
                 tokens: Vec::new(),
             }
@@ -1994,7 +1969,7 @@ mod hand_offs {
             for line in text.lines() {
                 self.tokens.clear();
                 let mut report = LineReport::default();
-                self.scratch.start_line();
+                self.scratch.core.start_line();
                 let mut cx = Context::new(
                     &mut self.scratch,
                     &mut self.arena,
@@ -2017,8 +1992,10 @@ mod hand_offs {
                     tokens
                         .iter()
                         .map(|token| {
-                            let mut stack: Vec<String> =
-                                arena.scopes(token.stack().0).map(str::to_owned).collect();
+                            let mut stack: Vec<String> = arena
+                                .scopes(token.stack().raw())
+                                .map(str::to_owned)
+                                .collect();
                             stack.reverse();
                             let scoped = (line[from..token.end()].to_owned(), stack);
                             from = token.end();
@@ -2251,7 +2228,7 @@ mod hand_offs {
     /// HAML's count back, whether the line ran out of work, and whether its
     /// tokens cover it.
     fn budgeted(lines: &[&str], last: &Limits) -> (u64, bool, bool) {
-        let mut arena = Arena::new(None);
+        let mut arena = Arena::new(None, &TABLES);
         let mut scratch = Scratch::default();
         let mut state = tokenizer::start_embedded(&mut arena, table("haml"), ROOT);
         let mut out = Vec::new();
@@ -2266,7 +2243,7 @@ mod hand_offs {
             let lent = steps.lend(&host);
             out.clear();
             let mut report = LineReport::default();
-            scratch.start_line();
+            scratch.core.start_line();
             let mut cx = Context::new(&mut scratch, &mut arena, &lent, &mut out, &mut report);
             let text = Line::new(line, 0);
             let finished = textmate::lex_handing_embedded(&mut cx, table("haml"), text, state);

@@ -1830,7 +1830,7 @@ const CPP_FENCE: [(&str, &[(&str, &str)]); 5] = [
 fn a_cpp_fence_keeps_its_scopes_from_kept_and_rebuilt_frames() {
     const FENCE: &str = "text.html.markdown markup.fenced_code.block.markdown";
     const CPP: &str = "meta.embedded.block.cpp source.cpp";
-    let row = |highlighter: &Highlighter, line: &str, tokens: &[crate::Token]| {
+    let row = |highlighter: &Highlighter<Language>, line: &str, tokens: &[crate::Token]| {
         let mut start = 0;
         tokens
             .iter()
@@ -2786,12 +2786,12 @@ fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
     use crate::arena::{Arena, ROOT};
     use crate::language::{Context, Line};
     use crate::limits::LineReport;
+    use crate::scope::TABLES;
     use crate::scratch::Scratch;
-
-    let mut arena = Arena::new(None);
+    let mut arena = Arena::new(None, &TABLES);
     let state = super::start_embedded(&mut arena, ROOT);
     let mut scratch = Scratch::default();
-    scratch.start_line();
+    scratch.core.start_line();
     let limits = Limits::default();
     let mut out = Vec::new();
     let mut report = LineReport::default();
@@ -2801,7 +2801,7 @@ fn a_lookbehind_at_an_embedded_start_reads_the_line_before_it() {
     assert_eq!(halt, None);
     let italic = out.iter().any(|token| {
         arena
-            .scopes(token.stack().0)
+            .scopes(token.stack().raw())
             .any(|name| name == "markup.italic.markdown")
     });
     assert!(!italic, "{out:?}");
