@@ -44,6 +44,23 @@ queue:
     acceptance:
       - ANSI supports 16, 256, and truecolor with zero warm allocations.
       - HTML supports inline, CSS classes, light-dark, Shiki preset, and hooks.
+    plan: openspec/changes/sans-io-renderers/proposal.md
+    notes:
+      - 2026-11-30, per-Stack packed tag/ANSI buffers, coalescing, memchr3 escaping.
+
+  - id: NSK-027
+    title: Upgrade streaming stability, mid-line checkpoints, and style deltas
+    scope: streaming
+    outcome: >-
+      Document streams with low flicker, linear long lines, and style deltas.
+    blocked_by:
+      - NSK-010
+      - NSK-011
+    acceptance:
+      - Rust, Go, Python, and HTML stream at 0.00 flickers/KiB under Balanced.
+      - Long single-line JSON streams linearly via mid-line checkpoints.
+      - take_style_deltas emits each resolved Style once per theme.
+    plan: openspec/changes/gorgeous-streaming/proposal.md
 
   - id: NSK-012
     title: Build nishiki-detect for filenames, shebangs, content, and shell
@@ -65,6 +82,25 @@ queue:
     acceptance:
       - All bundled themes and grammars pass license audits and 100% Shiki fidelity.
       - a and rawr build cleanly on nishiki 0.2.0-rc.2 with syntect removed.
+    notes:
+      - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
+    plan: openspec/changes/bundled-assets/proposal.md
+
+  - id: NSK-028
+    title: Build interactive browser playground with scope inspector and stream simulator
+    scope: playground
+    outcome: >-
+      Static playground shows live highlighting, scope stacks, and streaming.
+    blocked_by:
+      - NSK-011
+      - NSK-012
+      - NSK-013
+      - NSK-027
+    acceptance:
+      - WASM playground has searchable languages, Auto detect, and dual themes.
+      - Token hover shows full TextMate scope stack, theme rule, and Stack id.
+      - Stream simulator toggles stability modes and CSS Custom Highlight API.
+    plan: openspec/changes/live-playground/proposal.md
 
   - id: NSK-014
     title: Port field-pattern-fixes into codegen
@@ -127,6 +163,21 @@ queue:
     acceptance:
       - All throughput tasks pass Callgrind at or below 1.000 with 0 fidelity diffs.
     plan: openspec/changes/throughput/proposal.md
+    notes:
+      - 2026-11-30, verified Arena cache, 1.5 KiB Tables skips, hot-lexer dispatch.
+
+  - id: NSK-029
+    title: Audit and reduce multi-document and large-file resident memory
+    scope: memory
+    outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
+    blocked_by:
+      - NSK-011
+      - NSK-027
+      - NSK-019
+    acceptance:
+      - Memory probe records 50-doc and 100k-line live/peak bytes in research.
+      - Measured layout cuts land with Callgrind at or below 1.000.
+    plan: openspec/changes/multi-doc-memory/proposal.md
 
   - id: NSK-020
     title: Finish stream-benchmarks traces and reference-host record
@@ -134,6 +185,7 @@ queue:
     outcome: Stream traces count frame rebuilds and carry a fresh reference record.
     blocked_by:
       - NSK-019
+      - NSK-027
     acceptance:
       - check:bench-report passes on the recorded stream benchmark results.
     plan: openspec/changes/stream-benchmarks/proposal.md
@@ -155,10 +207,13 @@ queue:
     outcome: CLI, N-API, lean WASM, and CSS Custom Highlight API ship for stable 0.2.0.
     blocked_by:
       - NSK-021
+      - NSK-028
+      - NSK-029
     acceptance:
       - Document supports mid-line preemption and UTF-16 offsets.
       - nishiki-cli, @nishiki/core N-API, and WASM packages pass end-to-end tests.
       - Operator approves dropping prerelease rc to cut stable 0.2.0.
+    plan: openspec/changes/multi-runtime-cli/proposal.md
 
   - id: NSK-024
     title: Close remaining shiki-exact-fence-gaps across embedded fences

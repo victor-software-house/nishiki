@@ -19,3 +19,7 @@ Each group is one pull request unless the group states otherwise.
 
 - [ ] 3.1 Pin `bench/compare/Cargo.toml` `[profile.release]` to `codegen-units = 1`, validate local wall-clock deltas with `-C llvm-args=-align-all-functions=6`, and record rejected optimization attempts in research notes.
   → verify: repeated comparison runs show stable comparator baselines and clean `bench:check`.
+- [ ] 3.2 Add an opt-in compile-time and LLVM IR measurement script tracking clean builds,
+  single-file incremental rebuilds, and `cargo llvm-lines` across workspace crates and feature
+  tiers.
+  → verify: script runs cleanly and records clean, incremental, and IR metrics per tier.

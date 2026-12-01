@@ -103,4 +103,19 @@ Both fold into the crate-level helper, so no copy remains.
   → verify: the list recorded here, with the sites above
 - [ ] 9.2 Replace them with `const [bool; 256]` tables or byte loops, one pull request → verify: Identity unchanged, and every row at or below 1.000
 
+## 10. Verified arena, table, and hot-lexer slices
+
+- [ ] 10.1 Add an `#[inline(never)]` 64-entry direct-mapped cache inside `Arena::child`.
+  → verify: Identity passes, JSON and Rust Callgrind rows drop (`-4.4%` and `-2.4%` in trial), and every other row reads at or below 1.000.
+- [ ] 10.2 Compact `rules::Tables` from 12 KiB to 1.5 KiB per rule (`Box<[u16; 768]>`) and add `WORD_BYTE`, `in_word_skip`, and `any_place_skip` fast loops in `table_scan`.
+  → verify: Identity passes, Go/Python/Java Callgrind rows drop (`-3.6%` to `-6.0%` in trial), and every row reads at or below 1.000.
+- [ ] 10.3 Land hot-lexer fast paths for JSON, Rust, Go, TypeScript, and C++: JSON closed-string
+  fast path, Rust direct byte dispatch, Go 1-byte `after_control_behind`, TypeScript
+  `has_backtick_after` and merged `ws` guards, and C++ 1-byte/2-byte `memchr`.
+  → verify: Identity passes and every touched language's Callgrind row drops with zero regressions.
+- [ ] 10.4 Replace linear `Chars::word_in` slices with a compile-time length-bitmask word table.
+  Move TypeScript's `only()` chain and Rust's identifier `Group` loop to 256-byte primary dispatch.
+  → verify: Identity passes, TypeScript and JavaScript reach 150+ MiB/s, Rust reaches 500+ MiB/s,
+  and Callgrind stays at or below 1.000.
+
 [pr565]: https://github.com/victor-software-house/nishiki-archive/pull/565
