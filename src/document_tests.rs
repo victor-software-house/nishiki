@@ -414,7 +414,7 @@ fn long_json_line_checkpoints_stay_linear_and_match_one_shot() {
         document.lex(Until::End);
         let tail = document.line(0).expect("line 0");
         assert_eq!(
-            tail.tokens().last().map(Token::end),
+            tail.tokens().last().copied().map(Token::end),
             Some(tail.text().len()),
             "every streamed byte must be highlighted"
         );

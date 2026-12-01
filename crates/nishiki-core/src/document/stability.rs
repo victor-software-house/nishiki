@@ -56,6 +56,7 @@ pub(super) fn stable_boundary(
         .len()
         .checked_sub(2)
         .and_then(|before| tokens.get(before))
+        .copied()
         .map_or(0, Token::end);
     if stability == Stability::Fast {
         return last_start;
@@ -157,6 +158,7 @@ fn token_start(tokens: &[Token], index: usize) -> usize {
     index
         .checked_sub(1)
         .and_then(|before| tokens.get(before))
+        .copied()
         .map_or(0, Token::end)
 }
 
