@@ -73,8 +73,7 @@ mod tests {
             .into_iter()
             .flatten()
             .find(|(part, _)| part == needle)
-            .map(|(_, stack)| stack)
-            .unwrap_or_default()
+            .map_or_default(|(_, stack)| stack)
     }
 
     #[test]
