@@ -3,7 +3,7 @@
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 use std::ops::ControlFlow;
 
-use super::{Place, Tables, WORD_BYTE, is_word_byte};
+use super::{Place, Tables, TablesData, WORD_BYTE, is_word_byte};
 use crate::language::{Halt, NO_HALTS};
 use crate::rules::{Act, BlankRuns, Lexer, Tabled, WideSpaceLookbehind};
 
@@ -136,6 +136,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
     after: Option<&dyn Halt>,
 ) -> Option<(usize, G::Pattern, usize)> {
     let (tables, base_at) = scan_tables::<G, HALTING>(lexer);
+    let tables = tables.data();
     let full = lexer.at_depth_limit();
     let s = lexer.s;
     let lim = s.len();
@@ -309,7 +310,7 @@ fn scan<G: Tabled + WideSpaceLookbehind, const HALTING: bool>(
 #[cfg(any(nishiki_unstable, feature = "_blank-runs-to-last"))]
 fn at_final_blank<G: Tabled, const HALTING: bool>(
     lexer: &mut Lexer<'_, G>,
-    tables: &Tables<G>,
+    tables: &TablesData<G>,
     end: &dyn Halt,
     p: usize,
     full: bool,
