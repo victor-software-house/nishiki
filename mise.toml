@@ -94,16 +94,19 @@ depends = [
 [tasks."verify:test:unit"]
 description = "Workspace unit and crate tests outside nishiki-tests"
 run = "cargo test --locked --workspace --exclude nishiki-tests --all-features --no-fail-fast"
+env = { CARGO_BUILD_JOBS = "2" }
 
 [tasks."verify:test:limits"]
 description = "Integration tests excluding oracle and stream suites"
 run = """cargo test --locked -p nishiki-tests --all-features --no-fail-fast \
   -- --skip oracle:: --skip stream::"""
+env = { CARGO_BUILD_JOBS = "2" }
 
 [tasks."verify:test:stream"]
 description = "Integration oracle and streaming tests"
 run = """cargo test --locked -p nishiki-tests --test it --all-features --no-fail-fast \
   -- oracle:: stream::"""
+env = { CARGO_BUILD_JOBS = "2" }
 
 [tasks."verify:docs"]
 description = "Rustdoc builds, unstable checks, and codegen checks"
@@ -151,9 +154,10 @@ description = "Test-gate compilation shard 3 of 3"
 run = "bash mise-tasks/check/test-gates.sh"
 env = { SHARD = "3/3" }
 
-# Keep concurrent whole-crate compiles bounded inside verify:test and
-# verify:docs so neither a 16 GiB CI runner nor a local `mise run verify`
-# spikes memory when `it` (up to 3.3 GiB) or multiple doc builds overlap.
+# Keep concurrent whole-crate compiles bounded inside verify:lint,
+# verify:test:*, and verify:docs so neither a 16 GiB CI runner nor a local
+# `mise run verify` spikes memory when `it` (up to 3.3 GiB) or multiple doc
+# builds overlap.
 [tasks.lint]
 env = { CARGO_BUILD_JOBS = "2" }
 
