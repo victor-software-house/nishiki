@@ -156,18 +156,15 @@ impl Styles {
 
     #[inline]
     fn cached(&self, stack: u32) -> Option<Style> {
-        usize::try_from(stack)
-            .ok()
-            .and_then(|index| self.current.by_stack.get(index))
-            .copied()
-            .flatten()
+        let style = self.current.by_stack.get(usize::try_from(stack).ok()?)?;
+        style.is_cached().then_some(*style)
     }
 }
 
 #[derive(Debug, Default)]
 struct ThemeStyles {
     theme: Option<u64>,
-    by_stack: Vec<Option<Style>>,
+    by_stack: Vec<Style>,
 }
 
 impl<S: DirectSyntax> Highlighter<S> {
@@ -385,11 +382,8 @@ impl Store {
         let slot = [&self.styles.current, &self.styles.previous]
             .into_iter()
             .find(|slot| slot.theme == Some(theme.id()))?;
-        usize::try_from(stack.0)
-            .ok()
-            .and_then(|index| slot.by_stack.get(index))
-            .copied()
-            .flatten()
+        let style = slot.by_stack.get(usize::try_from(stack.0).ok()?)?;
+        style.is_cached().then_some(*style)
     }
 
     /// [`Highlighter::style`].
@@ -428,12 +422,12 @@ impl Store {
         };
         let by_stack = &mut styles.current.by_stack;
         if by_stack.len() < count {
-            by_stack.resize(count, None);
+            by_stack.resize(count, Style::UNCACHED);
         }
         if stack == ROOT {
             let style = theme.defaults();
             if let Some(slot) = by_stack.get_mut(target) {
-                *slot = Some(style);
+                *slot = style;
             }
             return style;
         }
@@ -471,11 +465,10 @@ impl Store {
         let mut start_depth = 0_usize;
         let mut style = theme.defaults();
         for depth in (1..len).rev() {
-            if let Some(cached) = usize::try_from(ids[depth - 1])
+            if let Some(&cached) = usize::try_from(ids[depth - 1])
                 .ok()
                 .and_then(|index| by_stack.get(index))
-                .copied()
-                .flatten()
+                && cached.is_cached()
             {
                 style = cached;
                 start_depth = depth;
@@ -490,7 +483,7 @@ impl Store {
                 .ok()
                 .and_then(|index| by_stack.get_mut(index))
             {
-                *slot = Some(style);
+                *slot = style;
             }
         }
         style

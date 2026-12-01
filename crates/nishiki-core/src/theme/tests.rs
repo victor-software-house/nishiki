@@ -135,6 +135,9 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
                 ThemeRule::new()
                     .with_scope(RuleScope::Selectors("comment".into()))
                     .with_foreground("#invalidhex"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("meta.bogus".into()))
+                    .with_foreground("none"),
             ]),
     );
 
@@ -180,6 +183,13 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
 
     let bad = theme.style(["comment.line", "source.rust"]);
     assert_eq!(theme.foreground_css(bad), Some("var(--shiki-foreground)"));
+
+    let bogus = theme.style(["meta.bogus", "keyword.operator", "source.rust"]);
+    assert_eq!(
+        theme.foreground_css(bogus),
+        Some("var(--shiki-token-keyword)"),
+        "invalid bare tokens must not override inherited CSS colours"
+    );
 }
 
 #[test]

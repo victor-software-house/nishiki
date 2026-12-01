@@ -68,16 +68,32 @@ enum RuleColor {
 
 const _: () = assert!(size_of::<Option<RuleColor>>() == 5);
 
+/// Whether `text` is a CSS functional colour notation such as `var(--...)`,
+/// `color(display-p3 ...)`, `oklch(...)`, `rgb(...)`, or `light-dark(...)`.
+fn is_css_color_function(text: &str) -> bool {
+    let Some(open) = text.find('(') else {
+        return false;
+    };
+    let name = &text[..open];
+    text.ends_with(')')
+        && !name.is_empty()
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+}
+
 /// Parses one theme colour string as either an sRGB hex [`Color`] or an
-/// interned non-hex CSS colour string.
+/// interned non-hex CSS functional colour string.
 ///
-/// Malformed `#...` strings and blank strings produce `None`.
+/// Malformed `#...` strings, blank strings, and unrecognised bare tokens such
+/// as `"foo"` or `"none"` produce `None` so inherited parent colours stay
+/// intact.
 fn parse_color<'a>(text: &'a str, css: &mut CssInterner<'a>) -> Option<RuleColor> {
     if let Some(color) = Color::from_hex(text) {
         return Some(RuleColor::Hex(color));
     }
     let trimmed = text.trim();
-    if trimmed.is_empty() || trimmed.starts_with('#') {
+    if !is_css_color_function(trimmed) {
         return None;
     }
     css.intern(trimmed)
