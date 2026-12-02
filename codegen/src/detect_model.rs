@@ -68,8 +68,16 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             weights.push((lang, weight));
         }
         let off = u32::try_from(weights.len())
-            .map_err(|_| Error::Shape(format!("{INPUT}: weights exceed u32")))?;
+            .map_err(|err| Error::Shape(format!("{INPUT}: weights exceed u32: {err}")))?;
         offsets.push(off);
+    }
+
+    if biases.len() != langs.len() {
+        return Err(Error::Shape(format!(
+            "{INPUT}: biases ({}) and languages ({}) lengths differ",
+            biases.len(),
+            langs.len()
+        )));
     }
 
     let plaintext_idx = langs
@@ -153,7 +161,9 @@ fn write_u32_hex_array(out: &mut String, name: &str, items: &[u32]) {
     let _ = writeln!(out, "pub(crate) const {name}: &[u32] = &[");
     let mut line = String::from("   ");
     for &item in items {
-        let token = format!(" 0x{item:08x},");
+        let hi = item >> 16;
+        let lo = item & 0xffff;
+        let token = format!(" 0x{hi:04x}_{lo:04x},");
         if line.len() + token.len() > 98 {
             out.push_str(&line);
             out.push('\n');
@@ -175,7 +185,11 @@ fn write_u32_dec_array(out: &mut String, name: &str, items: &[u32]) {
     let _ = writeln!(out, "pub(crate) const {name}: &[u32] = &[");
     let mut line = String::from("   ");
     for &item in items {
-        let token = format!(" {item},");
+        let token = if item >= 10_000 {
+            format!(" {}_{:03},", item / 1000, item % 1000)
+        } else {
+            format!(" {item},")
+        };
         if line.len() + token.len() > 98 {
             out.push_str(&line);
             out.push('\n');

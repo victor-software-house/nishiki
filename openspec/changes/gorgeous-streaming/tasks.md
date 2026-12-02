@@ -36,10 +36,14 @@ Each slice builds on [v02-api-overhaul][api], [sans-io-renderers][render], and
   watermark.
   - 2026-12-01 (UTC): merged `take_style_deltas` and `StyleDeltas` in [PR #107][pr107]
     ([`068e93ec`][c-068e93ec]) and [PR #133][pr133] ([`09da2391`][c-09da2391]).
-- [ ] 3.2 Add an untagged Markdown fence auto-detection hook requiring `nishiki-detect` confidence
+- [x] 3.2 Add an untagged Markdown fence auto-detection hook requiring `nishiki-detect` confidence
   margin before locking the fence language.
   → verify: streaming tests with comment-header CSS, SQL, and Go fences never flash a wrong
   language before lock-in.
+  - 2026-12-01 (UTC): added `FenceLockConfig`, `FenceDecision`, and `UntaggedFenceTracker` in
+    `crates/nishiki-detect/src/fence.rs` and `FenceAutoDetector` in `crates/nishiki/src/detect.rs`,
+    with streaming tests proving comment-header CSS, SQL, and Go fences stay pending until margin
+    passes and lock once without flashing.
 
 [api]: ../v02-api-overhaul/proposal.md
 [c-068e93ec]: https://github.com/victor-software-house/nishiki/commit/068e93ec

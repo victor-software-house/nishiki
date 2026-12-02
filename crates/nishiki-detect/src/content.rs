@@ -124,11 +124,16 @@ fn diff_to_f32(diff: i32) -> f32 {
     diff.clamp(0, 100_000) as f32
 }
 
+/// Maximum leading comment/blank header bytes scanned before giving up so
+/// huge comment-only inputs stay bounded in `O(1)` time.
+const MAX_HEADER_BYTES: usize = 16 * 1024;
+
 /// Skips leading blank lines and license/comment headers (`/* ... */`,
 /// `<!-- ... -->`, `//`, `--`, and `#` license banners).
 ///
-/// Returns `None` when the entire input consists of blank or comment-header
-/// lines so streaming prefixes never misclassify before real code arrives.
+/// Returns `None` when the entire input (or the first 16 KiB) consists of
+/// blank or comment-header lines so streaming prefixes never misclassify
+/// before real code arrives.
 pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
     let bytes = text.as_bytes();
     let len = bytes.len();
@@ -137,6 +142,9 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
     let mut in_html_comment = false;
 
     while pos < len {
+        if pos >= MAX_HEADER_BYTES {
+            return None;
+        }
         let mut line_end = pos;
         while line_end < len && bytes[line_end] != b'\n' {
             line_end += 1;
@@ -181,7 +189,11 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
             pos = next_pos;
             continue;
         }
-        if trimmed.starts_with("--") && trimmed != "---" && !trimmed.starts_with("--- ") {
+        if trimmed.starts_with("--")
+            && trimmed != "---"
+            && !trimmed.starts_with("--- ")
+            && !is_css_custom_property(trimmed)
+        {
             pos = next_pos;
             continue;
         }
@@ -192,6 +204,23 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
         return text.get(pos..);
     }
     None
+}
+
+fn is_css_custom_property(trimmed: &str) -> bool {
+    if !trimmed.ends_with(';') {
+        return false;
+    }
+    let Some(rest) = trimmed.strip_prefix("--") else {
+        return false;
+    };
+    let bytes = rest.as_bytes();
+    let mut i = 0;
+    while i < bytes.len()
+        && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'-')
+    {
+        i += 1;
+    }
+    i > 0 && bytes.get(i) == Some(&b':')
 }
 
 fn is_hash_license_header(trimmed: &str) -> bool {

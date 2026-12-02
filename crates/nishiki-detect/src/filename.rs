@@ -4,7 +4,7 @@
 //! with zero heap allocations.
 
 use crate::lookup::{canonical_id, find_ci, scope_of};
-use crate::shiki_table::{COMPOUND_FILE_TYPES, FILE_TYPES};
+use crate::shiki_table::{COMPOUND_FILE_TYPES, FILE_TYPES, PATH_SUFFIXES};
 use crate::{Detection, DetectionSource};
 
 /// Exact special filenames (ASCII lowercase, sorted) mapped to canonical Shiki
@@ -69,7 +69,7 @@ pub(crate) const EXACT_FILENAMES: &[(&str, &str)] = &[
     ("go.work", "go"),
     ("guardfile", "ruby"),
     ("jenkinsfile", "groovy"),
-    ("justfile", "make"),
+    ("justfile", "just"),
     ("kbuild", "make"),
     ("makefile", "make"),
     ("makefile.am", "make"),
@@ -145,6 +145,7 @@ pub(crate) const CURATED_EXTENSIONS: &[(&str, &str)] = &[
     ("bash", "shellscript"),
     ("bat", "bat"),
     ("bazel", "python"),
+    ("bib", "bibtex"),
     ("blade", "blade"),
     ("bzl", "python"),
     ("c", "c"),
@@ -342,9 +343,11 @@ pub(crate) fn detect(path: &str) -> Option<Detection> {
         return None;
     }
 
-    // 1. Exact special filename (including dotfiles such as `.bashrc` and
-    //    multi-part names such as `Cargo.lock` or `CMakeLists.txt`).
-    if let Some(id) = find_ci(EXACT_FILENAMES, base)
+    // 1. Path-shaped suffix (`~/.ssh/config` or `/etc/ssh/config` ->
+    //    `ssh/config`) and exact special filename (including dotfiles such as
+    //    `.bashrc` and multi-part names such as `Cargo.lock`).
+    if let Some(id) = match_path_suffix(path)
+        .or_else(|| find_ci(EXACT_FILENAMES, base))
         .or_else(|| find_ci(COMPOUND_FILE_TYPES, base))
         .or_else(|| prefix_filename_match(base))
     {
@@ -390,6 +393,39 @@ fn basename(path: &str) -> &str {
         Some(idx) => trimmed.get(idx + 1..).unwrap_or(""),
         None => trimmed,
     }
+}
+
+/// Matches the trailing `<parent>/<file>` pair against [`PATH_SUFFIXES`]
+/// (stripping a leading dot on `<parent>`, so `~/.ssh/config` matches
+/// `ssh/config`) without heap allocations.
+fn match_path_suffix(path: &str) -> Option<&'static str> {
+    let trimmed = path.trim().trim_end_matches(['/', '\\']);
+    let slash = trimmed.rfind(['/', '\\'])?;
+    let file = trimmed.get(slash + 1..)?;
+    let dir_part = trimmed.get(..slash)?;
+    let parent = match dir_part.rfind(['/', '\\']) {
+        Some(prev) => dir_part.get(prev + 1..)?,
+        None => dir_part,
+    };
+    let parent = parent.strip_prefix('.').unwrap_or(parent);
+    if parent.is_empty() || file.is_empty() || parent.len() + 1 + file.len() > 64 {
+        return None;
+    }
+    let mut buf = [0_u8; 64];
+    let plen = parent.len();
+    for (dst, &b) in buf.iter_mut().zip(parent.as_bytes()) {
+        *dst = b.to_ascii_lowercase();
+    }
+    buf[plen] = b'/';
+    for (dst, &b) in buf[plen + 1..].iter_mut().zip(file.as_bytes()) {
+        *dst = b.to_ascii_lowercase();
+    }
+    let key = str::from_utf8(buf.get(..plen + 1 + file.len())?).ok()?;
+    PATH_SUFFIXES
+        .binary_search_by_key(&key, |&(entry, _)| entry)
+        .ok()
+        .and_then(|idx| PATH_SUFFIXES.get(idx))
+        .map(|&(_, id)| id)
 }
 
 /// Matches prefix-based conventional filenames such as `Dockerfile.prod`,

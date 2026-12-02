@@ -1,7 +1,8 @@
+use crate::content::skip_leading_comments;
 use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
 use crate::lookup::{EXTRA_ALIASES, canonical_id};
 use crate::shebang::INTERPRETERS;
-use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES};
+use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES, PATH_SUFFIXES};
 use crate::{DetectionSource, Detector};
 
 fn assert_strictly_sorted(name: &str, table: &[(&str, &str)]) {
@@ -19,6 +20,7 @@ fn static_tables_are_strictly_sorted() {
     assert_strictly_sorted("LANGUAGES", LANGUAGES);
     assert_strictly_sorted("ALIASES", ALIASES);
     assert_strictly_sorted("EXTRA_ALIASES", EXTRA_ALIASES);
+    assert_strictly_sorted("PATH_SUFFIXES", PATH_SUFFIXES);
     assert_strictly_sorted("COMPOUND_FILE_TYPES", COMPOUND_FILE_TYPES);
     assert_strictly_sorted("FILE_TYPES", FILE_TYPES);
     assert_strictly_sorted("EXACT_FILENAMES", EXACT_FILENAMES);
@@ -97,6 +99,9 @@ fn detects_exact_filenames_compound_extensions_and_paths() {
             DetectionSource::Filename,
         ),
         ("Makefile", "make", DetectionSource::Filename),
+        ("Justfile", "just", DetectionSource::Filename),
+        ("~/.ssh/config", "ssh-config", DetectionSource::Filename),
+        ("refs.bib", "bibtex", DetectionSource::Extension),
         ("Cargo.lock", "toml", DetectionSource::Filename),
         ("CMakeLists.txt", "cmake", DetectionSource::Filename),
         (
@@ -160,6 +165,8 @@ fn detects_shebangs_including_env_split_and_versioned_interpreters() {
         (["#!/usr/local/bin/ruby3.3", "puts 1"].join("\n"), "ruby"),
         ("#!/bin/sh".to_owned(), "shellscript"),
         ("#!/usr/bin/env lua5.4".to_owned(), "lua"),
+        ("#!/usr/bin/env crystal".to_owned(), "crystal"),
+        ("#!/bin/csh".to_owned(), "shellscript"),
         ("#!/usr/bin/env -S uv run --script".to_owned(), "python"),
     ];
     let allocs = nishiki_alloc_count::measure(|| {
@@ -283,7 +290,7 @@ fn content_model_tables_are_sorted_and_well_formed() {
 }
 
 #[test]
-fn content_classifier_disambiguates_siblings_and_skips_comment_headers_with_zero_allocs() {
+fn content_classifier_disambiguates_siblings_with_zero_allocs() {
     let detector = Detector::new();
     let rust = [
         "pub fn add(a: usize, b: usize) -> Result<usize, String> {",
@@ -354,6 +361,32 @@ fn content_classifier_disambiguates_siblings_and_skips_comment_headers_with_zero
         "}",
     ]
     .join("\n");
+    let cases = [
+        (rust.as_str(), "rust"),
+        (ts.as_str(), "typescript"),
+        (js.as_str(), "javascript"),
+        (cpp.as_str(), "cpp"),
+        (c_code.as_str(), "c"),
+        (toml.as_str(), "toml"),
+        (yaml.as_str(), "yaml"),
+        (json.as_str(), "json"),
+    ];
+    let allocs = nishiki_alloc_count::measure(|| {
+        for (text, expected) in cases {
+            let hit = detector.detect_content(text).expect(expected);
+            assert_eq!(hit.language(), expected);
+            assert_eq!(hit.source(), DetectionSource::Content);
+            assert!(hit.margin() > 0.0);
+            assert!(hit.confidence() > 0.5);
+        }
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
+
+#[test]
+fn content_classifier_skips_comment_headers_and_rejects_prose() {
+    let detector = Detector::new();
     let css_comment_only = [
         "/*",
         " * Copyright 2026 Example Contributors",
@@ -399,43 +432,66 @@ fn content_classifier_disambiguates_siblings_and_skips_comment_headers_with_zero
         "Every step runs without allocating on the hot path so editors remain responsive.",
     ]
     .join(" ");
-
-    let cases = [
-        (rust.as_str(), "rust"),
-        (ts.as_str(), "typescript"),
-        (js.as_str(), "javascript"),
-        (cpp.as_str(), "cpp"),
-        (c_code.as_str(), "c"),
-        (toml.as_str(), "toml"),
-        (yaml.as_str(), "yaml"),
-        (json.as_str(), "json"),
-        (sql_with_header.as_str(), "sql"),
-        (go_with_header.as_str(), "go"),
-    ];
     let css_candidates = ["css", "sql", "go", "rust", "python", "typescript"];
 
     let allocs = nishiki_alloc_count::measure(|| {
-        for (text, expected) in cases {
-            let hit = detector.detect_content(text).expect(expected);
-            assert_eq!(hit.language(), expected);
-            assert_eq!(hit.source(), DetectionSource::Content);
-            assert!(hit.margin() > 0.0);
-            assert!(hit.confidence() > 0.5);
-        }
-        // Comment-header-only prefixes return None instead of misclassifying.
         assert!(detector.detect_content(&css_comment_only).is_none());
         assert!(detector.detect_content(&sql_comment_only).is_none());
         assert!(detector.detect_content(&go_comment_only).is_none());
 
-        // Scoped detection isolates CSS cleanly after its license header.
+        let sql_hit = detector.detect_content(&sql_with_header).expect("sql");
+        assert_eq!(sql_hit.language(), "sql");
+        let go_hit = detector.detect_content(&go_with_header).expect("go");
+        assert_eq!(go_hit.language(), "go");
+
         let css_hit = detector
             .detect_content_in(&css_with_header, &css_candidates)
             .expect("scoped css detects");
         assert_eq!(css_hit.language(), "css");
 
-        // Plain English prose is rejected cleanly.
         assert!(detector.detect_content(&prose).is_none());
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
+}
+
+#[test]
+fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
+    use crate::{FenceDecision, FenceLockConfig, UntaggedFenceTracker};
+
+    let mut tracker = UntaggedFenceTracker::new(FenceLockConfig::new());
+    let allowed = ["css", "sql", "go", "rust"];
+
+    let header = ["/* Copyright 2026 */", "/* Licensed under MIT */"].join("\n");
+    assert_eq!(
+        tracker.observe(&header, Some(&allowed)),
+        FenceDecision::Pending
+    );
+
+    let full = [
+        "/* Copyright 2026 */",
+        ".card {",
+        "  display: flex;",
+        "  background-color: var(--bg);",
+        "  padding: 12px 16px;",
+        "}",
+    ]
+    .join("\n");
+    let allocs = nishiki_alloc_count::measure(|| {
+        let FenceDecision::Locked(hit) = tracker.observe(&full, Some(&allowed)) else {
+            panic!("expected Locked(css)");
+        };
+        assert_eq!(hit.language(), "css");
+        // Subsequent observations stay locked to the same language.
+        let FenceDecision::Locked(hit) = tracker.observe("SELECT 1 FROM t;", Some(&allowed)) else {
+            panic!("expected monotonic lock");
+        };
+        assert_eq!(hit.language(), "css");
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+
+    // CSS custom properties starting with `--` are not dropped as SQL comments.
+    let css_prop = ["--bg: #fff;", "color: var(--bg);"].join("\n");
+    assert_eq!(skip_leading_comments(&css_prop), Some(css_prop.as_str()));
 }

@@ -22,6 +22,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
 
     let mut languages: BTreeMap<String, String> = BTreeMap::new();
     let mut aliases: BTreeMap<String, String> = BTreeMap::new();
+    let mut path_suffixes: BTreeMap<String, String> = BTreeMap::new();
     let mut compound_file_types: BTreeMap<String, String> = BTreeMap::new();
     let mut file_types: BTreeMap<String, String> = BTreeMap::new();
 
@@ -40,7 +41,11 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         }
         for ft_val in facts::array(INPUT, row, "fileTypes")? {
             let ft = facts::string(INPUT, ft_val)?;
-            if ft.contains('.') {
+            if ft.contains(['/', '\\']) {
+                path_suffixes
+                    .entry(ft.replace('\\', "/"))
+                    .or_insert_with(|| id.clone());
+            } else if ft.contains('.') {
                 compound_file_types
                     .entry(ft.to_owned())
                     .or_insert_with(|| id.clone());
@@ -72,6 +77,12 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         "Shiki language aliases mapped to their canonical language id.",
         "ALIASES",
         &aliases,
+    );
+    write_pair_table(
+        &mut text,
+        "Path-shaped `fileTypes` entries (containing `/`) from Shiki grammars.",
+        "PATH_SUFFIXES",
+        &path_suffixes,
     );
     write_pair_table(
         &mut text,
@@ -114,7 +125,7 @@ fn read_text_or_bytes(
             bytes.push(n);
         }
         return String::from_utf8(bytes)
-            .map_err(|_| Error::Shape(format!("{INPUT}: non-UTF-8 `{bytes_key}`")));
+            .map_err(|err| Error::Shape(format!("{INPUT}: non-UTF-8 `{bytes_key}`: {err}")));
     }
     Err(missing(text_key))
 }
