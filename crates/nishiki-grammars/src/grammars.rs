@@ -2,6 +2,19 @@
 // Regenerate with `mise run codegen`; do not edit.
 //! Compressed permissive long-tail Shiki grammars and feature-group tables.
 
+#[cfg(any(
+    feature = "config",
+    feature = "data",
+    feature = "docs",
+    feature = "functional",
+    feature = "hardware",
+    feature = "misc",
+    feature = "scripting",
+    feature = "systems",
+    feature = "web",
+))]
+use std::sync::OnceLock;
+
 use nishiki_textmate::{Grammar, Grammars};
 
 #[cfg(any(
@@ -3551,12 +3564,29 @@ static LANGS: &[(&str, u16, &[u16])] = &[
     feature = "systems",
     feature = "web",
 ))]
+static LOADED: [OnceLock<Option<Grammar>>; GRAMMARS.len()] =
+    [const { OnceLock::new() }; GRAMMARS.len()];
+
+#[cfg(any(
+    feature = "config",
+    feature = "data",
+    feature = "docs",
+    feature = "functional",
+    feature = "hardware",
+    feature = "misc",
+    feature = "scripting",
+    feature = "systems",
+    feature = "web",
+))]
 fn by_id(id: u16) -> Option<Grammar> {
     let idx = GRAMMARS.binary_search_by_key(&id, |entry| entry.id).ok()?;
-    let entry = GRAMMARS.get(idx)?;
-    let compressed = entry.bundle.get(entry.start..entry.end)?;
-    let raw = lz::decompress(compressed)?;
-    Grammar::from_bytes(&raw).ok()
+    let slot = LOADED.get(idx)?;
+    *slot.get_or_init(|| {
+        let entry = GRAMMARS.get(idx)?;
+        let compressed = entry.bundle.get(entry.start..entry.end)?;
+        let raw = lz::decompress(compressed)?;
+        Grammar::from_bytes(&raw).ok()
+    })
 }
 
 #[cfg(not(any(

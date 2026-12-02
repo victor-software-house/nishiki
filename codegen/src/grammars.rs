@@ -163,6 +163,9 @@ fn render_grammars_rs(langs: &[FactLang], entries: &[PackedEntry]) -> String {
         "//! Compressed permissive long-tail Shiki grammars and feature-group tables."
     );
     out.push('\n');
+    write_any_group_cfg(&mut out, "");
+    let _ = writeln!(out, "use std::sync::OnceLock;");
+    out.push('\n');
     let _ = writeln!(out, "use nishiki_textmate::{{Grammar, Grammars}};");
     out.push('\n');
     write_any_group_cfg(&mut out, "");
@@ -292,18 +295,28 @@ fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEnt
 
 fn write_lookup_fns(out: &mut String) {
     write_any_group_cfg(out, "");
+    let _ = writeln!(
+        out,
+        "static LOADED: [OnceLock<Option<Grammar>>; GRAMMARS.len()] ="
+    );
+    let _ = writeln!(out, "    [const {{ OnceLock::new() }}; GRAMMARS.len()];");
+    out.push('\n');
+    write_any_group_cfg(out, "");
     let _ = writeln!(out, "fn by_id(id: u16) -> Option<Grammar> {{");
     let _ = writeln!(
         out,
         "    let idx = GRAMMARS.binary_search_by_key(&id, |entry| entry.id).ok()?;"
     );
-    let _ = writeln!(out, "    let entry = GRAMMARS.get(idx)?;");
+    let _ = writeln!(out, "    let slot = LOADED.get(idx)?;");
+    let _ = writeln!(out, "    *slot.get_or_init(|| {{");
+    let _ = writeln!(out, "        let entry = GRAMMARS.get(idx)?;");
     let _ = writeln!(
         out,
-        "    let compressed = entry.bundle.get(entry.start..entry.end)?;"
+        "        let compressed = entry.bundle.get(entry.start..entry.end)?;"
     );
-    let _ = writeln!(out, "    let raw = lz::decompress(compressed)?;");
-    let _ = writeln!(out, "    Grammar::from_bytes(&raw).ok()");
+    let _ = writeln!(out, "        let raw = lz::decompress(compressed)?;");
+    let _ = writeln!(out, "        Grammar::from_bytes(&raw).ok()");
+    let _ = writeln!(out, "    }})");
     let _ = writeln!(out, "}}");
     out.push('\n');
 

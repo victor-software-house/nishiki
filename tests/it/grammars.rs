@@ -27,7 +27,7 @@ fn all_153_bundled_long_tail_languages_load_and_link() {
         let mut state = State::default();
         let mut tokens = Vec::new();
         hl.line("let x = 1;", &mut state, &mut tokens);
-        assert_eq!(tokens.last().map(Token::end), Some(10));
+        assert_eq!(tokens.last().copied().map(Token::end), Some(10));
     }
 }
 
