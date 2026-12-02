@@ -99,8 +99,7 @@ fn verify_case(case: &Value) {
             let scopes: Vec<&str> = tok
                 .get("scopes")
                 .and_then(Value::as_array)
-                .map(|arr| arr.iter().filter_map(Value::as_str).collect())
-                .unwrap_or_default();
+                .map_or_default(|arr| arr.iter().filter_map(Value::as_str).collect());
             for _ in start..end {
                 expected_bytes.push(scopes.clone());
             }
