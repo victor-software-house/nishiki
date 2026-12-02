@@ -183,6 +183,11 @@ impl FontStyle {
     pub(crate) const fn is_cached(self) -> bool {
         self.0 != Self::UNCACHED.0
     }
+
+    #[inline]
+    pub(crate) const fn from_raw_bits(bits: u8) -> Self {
+        Self(bits & 0x0f)
+    }
 }
 
 impl BitOr for FontStyle {

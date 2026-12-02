@@ -10,16 +10,19 @@
 //! inherits. A theme therefore colours nishiki's scopes as it colours
 //! Shiki's.
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
+mod baked;
 #[cfg(feature = "json")]
 mod json;
 mod style;
 mod trie;
 
+pub use baked::{BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
 #[cfg(feature = "json")]
 pub use json::{ThemeError, ThemeErrorKind};
 pub use style::{Color, ColorScheme, FontStyle, ParseColorError, Style};
@@ -164,6 +167,25 @@ impl ThemeSource {
     }
 }
 
+/// Owned trie data shared across clones of a [`Theme`].
+#[derive(Debug)]
+struct OwnedTheme {
+    name: Option<String>,
+    color_scheme: ColorScheme,
+    defaults: Style,
+    rules: trie::Trie,
+    /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
+    /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
+    /// hex-only themes.
+    css_colors: Vec<Box<str>>,
+}
+
+#[derive(Debug)]
+enum ThemeRepr {
+    Owned(Arc<OwnedTheme>),
+    Static(&'static StaticTheme),
+}
+
 /// A resolved theme, ready to style scope stacks.
 ///
 /// ```
@@ -186,20 +208,30 @@ impl ThemeSource {
 ///     "#E1E4E8"
 /// );
 /// ```
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct Theme {
-    name: Option<String>,
-    color_scheme: ColorScheme,
-    defaults: Style,
-    rules: trie::Trie,
-    /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
-    /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
-    /// hex-only themes.
-    css_colors: Vec<Box<str>>,
-    /// Unique to the [`Theme::new`] call that built the theme; a clone keeps
-    /// it, since it contains the same rules.
-    /// A highlighter's style cache belongs to one id.
+    /// Unique to the [`Theme::new`] call or static theme that built the theme;
+    /// a clone keeps it, since it contains the same rules.
+    /// Stored inline so [`Highlighter::style`](crate::Highlighter::style) cache
+    /// hits read the id without branching or dereferencing [`ThemeRepr`].
     id: u64,
+    repr: ThemeRepr,
+}
+
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<Theme>() == 24);
+
+impl Clone for Theme {
+    #[inline]
+    fn clone(&self) -> Self {
+        Self {
+            id: self.id,
+            repr: match &self.repr {
+                ThemeRepr::Owned(owned) => ThemeRepr::Owned(Arc::clone(owned)),
+                ThemeRepr::Static(baked) => ThemeRepr::Static(baked),
+            },
+        }
+    }
 }
 
 /// The id the next theme gets.
@@ -302,13 +334,40 @@ impl Theme {
         }
         let (defaults, rules, css_colors) =
             trie::Trie::build(&rules, fallback_colors.0, fallback_colors.1);
+        let id = NEXT_THEME.fetch_add(1, Ordering::Relaxed) & !STATIC_THEME_ID_BIT;
         Theme {
-            name: source.name,
-            color_scheme,
-            defaults,
-            rules,
-            css_colors,
-            id: NEXT_THEME.fetch_add(1, Ordering::Relaxed),
+            id,
+            repr: ThemeRepr::Owned(Arc::new(OwnedTheme {
+                name: source.name,
+                color_scheme,
+                defaults,
+                rules,
+                css_colors,
+            })),
+        }
+    }
+
+    /// Wraps a pre-baked static theme with zero heap allocation.
+    #[inline]
+    #[must_use]
+    pub(crate) const fn from_static(baked: &'static StaticTheme) -> Theme {
+        Theme {
+            id: baked.id | STATIC_THEME_ID_BIT,
+            repr: ThemeRepr::Static(baked),
+        }
+    }
+
+    /// Serializes an owned theme's resolved trie into packed static tables,
+    /// interning scope parts and parent selectors into `pool`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BakeError`] when the theme is already static, uses non-hex
+    /// CSS colours, or exceeds packed index bounds.
+    pub(crate) fn bake(&self, pool: &mut StringPool) -> Result<BakedThemeData, BakeError> {
+        match &self.repr {
+            ThemeRepr::Owned(owned) => baked::bake_trie(&owned.rules, pool),
+            ThemeRepr::Static(_) => Err(BakeError::AlreadyStatic),
         }
     }
 
@@ -327,21 +386,30 @@ impl Theme {
     #[inline]
     #[must_use]
     pub fn name(&self) -> Option<&str> {
-        self.name.as_deref()
+        match &self.repr {
+            ThemeRepr::Owned(owned) => owned.name.as_deref(),
+            ThemeRepr::Static(baked) => (!baked.name.is_empty()).then_some(baked.name),
+        }
     }
 
     /// Whether the theme is light or dark.
     #[inline]
     #[must_use]
     pub fn color_scheme(&self) -> ColorScheme {
-        self.color_scheme
+        match &self.repr {
+            ThemeRepr::Owned(owned) => owned.color_scheme,
+            ThemeRepr::Static(baked) => baked.color_scheme,
+        }
     }
 
     /// The style of text no rule matches.
     #[inline]
     #[must_use]
     pub fn defaults(&self) -> Style {
-        self.defaults
+        match &self.repr {
+            ThemeRepr::Owned(owned) => owned.defaults,
+            ThemeRepr::Static(baked) => baked.defaults,
+        }
     }
 
     /// The raw non-hex CSS foreground colour string (such as `var(--...)` or
@@ -354,8 +422,11 @@ impl Theme {
     #[inline]
     #[must_use]
     pub fn foreground_css(&self, style: Style) -> Option<&str> {
+        let ThemeRepr::Owned(owned) = &self.repr else {
+            return None;
+        };
         let index = usize::from(style.foreground_css_id()?.get() - 1);
-        self.css_colors.get(index).map(Box::as_ref)
+        owned.css_colors.get(index).map(Box::as_ref)
     }
 
     /// The raw non-hex CSS background colour string for `style`, if `style`
@@ -368,8 +439,11 @@ impl Theme {
     #[inline]
     #[must_use]
     pub fn background_css(&self, style: Style) -> Option<&str> {
+        let ThemeRepr::Owned(owned) = &self.repr else {
+            return None;
+        };
         let index = usize::from(style.background_css_id()?.get() - 1);
-        self.css_colors.get(index).map(Box::as_ref)
+        owned.css_colors.get(index).map(Box::as_ref)
     }
 
     /// The id that tells this theme's styles from another's.
@@ -382,7 +456,10 @@ impl Theme {
     /// onto `style`.
     #[inline]
     pub(crate) fn apply_step(&self, path: &[&str], style: &mut Style) {
-        self.rules.apply(path, style);
+        match &self.repr {
+            ThemeRepr::Owned(owned) => owned.rules.apply(path, style),
+            ThemeRepr::Static(baked) => baked.apply(path, style),
+        }
     }
     /// The style of a token whose scope stack is `scopes`, innermost first,
     /// as [`Highlighter::scopes`](crate::Highlighter::scopes) lists them.
@@ -412,11 +489,22 @@ impl Theme {
             spilled.as_mut_slice()
         };
         path.reverse();
-        let mut style = self.defaults;
-        for depth in 1..=path.len() {
-            self.rules.apply(&path[..depth], &mut style);
+        match &self.repr {
+            ThemeRepr::Owned(owned) => {
+                let mut style = owned.defaults;
+                for depth in 1..=path.len() {
+                    owned.rules.apply(&path[..depth], &mut style);
+                }
+                style
+            }
+            ThemeRepr::Static(baked) => {
+                let mut style = baked.defaults;
+                for depth in 1..=path.len() {
+                    baked.apply(&path[..depth], &mut style);
+                }
+                style
+            }
         }
-        style
     }
 }
 
