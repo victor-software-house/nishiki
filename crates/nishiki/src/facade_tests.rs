@@ -83,6 +83,11 @@ fn facade_reexports_match_underlying_crates() {
         same_type::<crate::FenceLockConfigBuilder, nishiki_detect::FenceLockConfigBuilder>();
         same_type::<crate::UntaggedFenceTracker, nishiki_detect::UntaggedFenceTracker>();
     }
+    #[cfg(feature = "themes")]
+    {
+        use crate::themes;
+        assert_eq!(themes::NAMES, nishiki_themes::NAMES);
+    }
 }
 
 #[test]

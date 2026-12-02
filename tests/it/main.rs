@@ -7,6 +7,7 @@ mod notices;
 mod oracle;
 mod sorted;
 mod stream;
+mod themes;
 
 /// A highlighter can move between threads, be shared, and survive a caught
 /// panic. A cell in its scratch would take away `Sync` and `RefUnwindSafe`,

@@ -44,6 +44,11 @@ patterns:
       path = "crates/nishiki-textmate"
       version = "={version}"
     occurrences: once
+  nishiki-themes-requirement:
+    match: |
+      path = "crates/nishiki-themes"
+      version = "={version}"
+    occurrences: once
   nishiki-requirement:
     match: |
       path = "crates/nishiki"
@@ -59,6 +64,7 @@ pins:
       - nishiki-langs-requirement
       - nishiki-render-requirement
       - nishiki-textmate-requirement
+      - nishiki-themes-requirement
       - nishiki-requirement
 
 # Maintainers and Apps a changelog never credits.

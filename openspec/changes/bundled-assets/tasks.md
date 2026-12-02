@@ -4,13 +4,23 @@ Each slice builds on [sans-io-renderers][render] and [language-detection][detect
 
 ## 1. Pre-baked themes (`nishiki-themes`)
 
-- [ ] 1.1 Extend `codegen/` to bake 65+ audited permissive Shiki themes into static Rust tables
+- [x] 1.1 Extend `codegen/` to bake 65+ audited permissive Shiki themes into static Rust tables
   under `crates/nishiki-themes/` with zero runtime `serde_json` dependency.
   → verify: `check:tree` confirms no `serde_json` dependency, every theme matches `Theme::from_json`
   color-for-color, and `THIRD-PARTY-NOTICES.md` lists every license.
-- [ ] 1.2 Add `nishiki_themes::by_name`, named constants, and the additive `themes` feature on
+  - 2026-12-02 (UTC): audited all 65 Shiki themes in `oracle/theme-licences.ts` (64 permissive: 59
+    MIT and 5 Apache-2.0; GPL-3.0 `aurora-x` excluded per Invariant 2).
+    Generated `oracle/facts/shiki-themes.json` and baked static `.rodata` trie tables via
+    `codegen/src/themes.rs` into `crates/nishiki-themes/` with zero `serde_json` dependency.
+    Added all 27 theme origin notices to `THIRD-PARTY-NOTICES.md` and parity tests in
+    `tests/it/themes.rs`.
+- [x] 1.2 Add `nishiki_themes::by_name`, named constants, and the additive `themes` feature on
   `crates/nishiki/`.
   → verify: `verify`, `check:features`, and `check:size` pass.
+  - 2026-12-02 (UTC): exposed 64 named `pub static` theme handles, `NAMES`, and zero-allocation
+    `by_name` in `nishiki-themes`, re-exported as `nishiki::themes` behind `themes`.
+    Wired `check:tree`, `check:package`, `check:layout`, `check:wasm`, `check:features`, and
+    `.ctl/ver.yaml`.
 
 ## 2. Compressed long-tail grammars (`nishiki-grammars`)
 

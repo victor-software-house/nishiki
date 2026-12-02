@@ -40,9 +40,11 @@ mod pattern_lists;
 mod source;
 mod starts;
 mod test_gates;
+mod themes;
 mod unicode;
 mod words;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
@@ -56,6 +58,15 @@ struct File {
     path: String,
     /// The whole text the file holds.
     text: String,
+}
+
+/// A generated binary file: its path from the repository root, and raw bytes.
+#[derive(Debug)]
+struct BinaryFile {
+    /// The path, such as `crates/nishiki-themes/src/data/github-dark.bin`.
+    path: String,
+    /// The raw bytes the file stores.
+    bytes: Vec<u8>,
 }
 
 /// What a run does with the files it generates.
@@ -127,6 +138,8 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     files.push(detect::file(&root)?);
     files.push(detect_model::file(&root)?);
     files.push(folds::file(&root)?);
+    let (theme_text_files, binary_files) = themes::files(&root)?;
+    files.extend(theme_text_files);
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);
     for file in files {
@@ -138,12 +151,89 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
         match mode {
             Mode::Check => stale.push(file.path),
             Mode::Write => {
+                if let Some(parent) = path.parent() {
+                    fs::create_dir_all(parent).map_err(|source| Error::Io {
+                        path: parent.to_path_buf(),
+                        source,
+                    })?;
+                }
                 fs::write(&path, &file.text).map_err(|source| Error::Io { path, source })?;
                 println!("wrote {}", file.path);
             }
         }
     }
+    sync_binary_files(&root, mode, &binary_files, &mut stale)?;
     Ok(stale)
+}
+
+/// Writes or verifies generated binary files and flags or removes stale `.bin`
+/// files left behind in any generated binary directory (for example after a
+/// theme or grammar is moved to a refused list).
+fn sync_binary_files(
+    root: &Path,
+    mode: Mode,
+    binary_files: &[BinaryFile],
+    stale: &mut Vec<String>,
+) -> Result<(), Error> {
+    let expected: BTreeSet<PathBuf> = binary_files
+        .iter()
+        .map(|file| root.join(&file.path))
+        .collect();
+    let dirs: BTreeSet<PathBuf> = expected
+        .iter()
+        .filter_map(|path| path.parent().map(Path::to_path_buf))
+        .collect();
+    for dir in dirs {
+        if !dir.exists() {
+            continue;
+        }
+        let entries = fs::read_dir(&dir).map_err(|source| Error::Io {
+            path: dir.clone(),
+            source,
+        })?;
+        for entry in entries {
+            let entry = entry.map_err(|source| Error::Io {
+                path: dir.clone(),
+                source,
+            })?;
+            let path = entry.path();
+            if path.extension().is_some_and(|ext| ext == "bin") && !expected.contains(&path) {
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap_or(&path)
+                    .display()
+                    .to_string();
+                match mode {
+                    Mode::Check => stale.push(rel),
+                    Mode::Write => {
+                        fs::remove_file(&path).map_err(|source| Error::Io { path, source })?;
+                        println!("removed stale {rel}");
+                    }
+                }
+            }
+        }
+    }
+    for file in binary_files {
+        let path = root.join(&file.path);
+        let current = fs::read(&path).ok();
+        if current.as_deref() == Some(file.bytes.as_slice()) {
+            continue;
+        }
+        match mode {
+            Mode::Check => stale.push(file.path.clone()),
+            Mode::Write => {
+                if let Some(parent) = path.parent() {
+                    fs::create_dir_all(parent).map_err(|source| Error::Io {
+                        path: parent.to_path_buf(),
+                        source,
+                    })?;
+                }
+                fs::write(&path, &file.bytes).map_err(|source| Error::Io { path, source })?;
+                println!("wrote {}", file.path);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// The repository root: the directory that contains `codegen/`.

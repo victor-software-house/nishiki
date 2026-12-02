@@ -75,12 +75,28 @@ export interface ShikiLanguagesFacts extends Provenance {
   languages: ShikiLanguageFact[];
 }
 
+/** One Shiki theme's audited metadata and trimmed JSON body. */
+export interface ShikiThemeFact {
+  id: string;
+  displayName: string;
+  type: "light" | "dark";
+  origin: string;
+  licence: string;
+  theme: Record<string, unknown>;
+}
+
+/** shiki-themes.json: every permissive theme Shiki bundles, sorted by id. */
+export interface ShikiThemesFacts extends Provenance {
+  themes: ShikiThemeFact[];
+}
+
 /** Each fact file by its name. */
 interface FactFiles {
   "unicode-sets": UnicodeSetsFacts;
   "case-folds": CaseFoldsFacts;
   classes: ClassesFacts;
   "shiki-languages": ShikiLanguagesFacts;
+  "shiki-themes": ShikiThemesFacts;
 }
 
 /** Writes `facts` to `oracle/facts/<name>.json`, indented two spaces. */

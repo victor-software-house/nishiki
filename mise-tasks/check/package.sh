@@ -39,7 +39,14 @@ if [[ -n "$packaged" ]]; then
   exit 1
 fi
 
-for crate in nishiki-core nishiki-detect nishiki-langs nishiki-render nishiki-textmate; do
+for crate in \
+  nishiki-core \
+  nishiki-detect \
+  nishiki-langs \
+  nishiki-render \
+  nishiki-textmate \
+  nishiki-themes
+do
   crate_listed=$(cargo package --list --locked --allow-dirty -p "$crate")
   for file in README.md LICENSE-APACHE LICENSE-MIT; do
     if ! grep -qxF "$file" <<<"$crate_listed"; then
@@ -54,3 +61,13 @@ for crate in nishiki-core nishiki-detect nishiki-langs nishiki-render nishiki-te
     fi
   done
 done
+
+themes_listed=$(cargo package --list --locked --allow-dirty -p nishiki-themes)
+if ! grep -qxF "THIRD-PARTY-NOTICES.md" <<<"$themes_listed"; then
+  echo "nishiki-themes lacks THIRD-PARTY-NOTICES.md" >&2
+  exit 1
+fi
+if ! cmp -s "THIRD-PARTY-NOTICES.md" "crates/nishiki-themes/THIRD-PARTY-NOTICES.md"; then
+  echo "crates/nishiki-themes/THIRD-PARTY-NOTICES.md differs from THIRD-PARTY-NOTICES.md" >&2
+  exit 1
+fi
