@@ -13,6 +13,7 @@ queue:
       - Downstream Rust consumers (such as rawr) drop syntect cleanly on 0.2.0-rc.2.
     notes:
       - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
+      - '2026-12-02, #151, #152, #154 merged; Task 3.1 waits on operator Version PR #120.'
     plan: openspec/changes/bundled-assets/proposal.md
 
   - id: NSK-010
@@ -27,18 +28,6 @@ queue:
     notes:
       - '2026-12-01, API slices #130-#137 merged; Version PR #120 waits on operator.'
 
-  - id: NSK-029
-    title: Audit and reduce multi-document and large-file resident memory
-    scope: memory
-    outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
-    blocked_by: []
-    acceptance:
-      - Memory probe records 50-doc and 100k-line live/peak bytes in research.
-      - Measured layout cuts land with Callgrind at or below 1.000.
-    plan: openspec/changes/multi-doc-memory/proposal.md
-    notes:
-      - 2026-12-01, stays in 0.2.0 so multi-block TUIs share Theme and stay within RSS.
-
   - id: NSK-031
     title: Cut stable 0.2.0 after 0.2.0-rc.2 verification
     scope: release
@@ -46,7 +35,6 @@ queue:
     blocked_by:
       - NSK-010
       - NSK-013
-      - NSK-029
     acceptance:
       - All 0.2.0 workspace Rust crates build cleanly on docs.rs and pass clean consumer tests.
       - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.2 with zero API gaps.
@@ -217,6 +205,23 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
+  - id: NSK-029
+    title: Audit and reduce multi-document and large-file resident memory
+    scope: memory
+    outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
+    plan: openspec/changes/archive/2026-12-02-multi-doc-memory/proposal.md
+    notes:
+      - 2026-12-01, stays in 0.2.0 so multi-block TUIs share Theme and stay within RSS.
+    completed: 2026-12-02T05:27:01
+    evidence:
+      - >-
+        Merged memory-probe, 32 B Entry, 768 B Arena cache, lazy shell pushes,
+        boxed rule scratches, and Document::shrink_to_fit in PR #155 (c450d815).
+      - >-
+        Recorded 50-doc (-30.9% warm, -64.4% shrunk) and 100k-line (-23.5%)
+        budgets in openspec/research/2026-12-02-multi-doc-memory.md.
+    disposition: completed
+
   - id: NSK-027
     title: Upgrade streaming stability, mid-line checkpoints, and style deltas
     scope: streaming
