@@ -16,5 +16,5 @@ Each slice builds on [sans-io-renderers][render] and [gorgeous-streaming][stream
   → verify: 50-document resident memory drops measurably while `Identity`, `verify`, and
   Callgrind stay at or below 1.000.
 
-[render]: ../sans-io-renderers/proposal.md
+[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
 [stream]: ../gorgeous-streaming/proposal.md

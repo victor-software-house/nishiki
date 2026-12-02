@@ -64,4 +64,4 @@ Core methods write into `&mut String` or `&mut impl core::fmt::Write` (`highligh
 Convenience methods (`highlight -> String`) pre-size one `String` and delegate to the sans-IO path.
 `nishiki-render` does no IO, denies unsafe code, and compiles for `wasm32-unknown-unknown`.
 
-[standards]: ../../../CODING_STANDARDS.md
+[standards]: ../../../../CODING_STANDARDS.md
