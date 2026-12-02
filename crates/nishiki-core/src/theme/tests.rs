@@ -201,9 +201,78 @@ fn css_variable_and_display_p3_colours_are_preserved_and_overridable() {
 }
 
 #[test]
+fn unsafe_and_named_css_colour_strings_are_rejected() {
+    let rejected = [
+        "red",
+        "rebeccapurple",
+        "a(x);}</style><script>alert(1)</script>()",
+        "x(1);background:url(//attacker)",
+        "url(//attacker/x.png)",
+        "URL(https://attacker.example/x)",
+        "var(--a, url(evil.png))",
+        "expression(alert(1))",
+        "var(--a, expression(1))",
+        "attr(data-color)",
+        "rgb(1 2 3) rgb(4 5 6)",
+        "var(--a))(",
+        "rgb(1 2 3 /* comment */)",
+        "var(--a/*x*/)",
+        "var(--a\n)",
+        "var(--a\"onload=1)",
+    ];
+    let oversized = format!("var(--{})", "a".repeat(260));
+    let mut rules: Vec<ThemeRule> = rejected
+        .iter()
+        .enumerate()
+        .map(|(idx, value)| {
+            ThemeRule::new()
+                .with_scope(RuleScope::Selectors(format!("meta.bad{idx}")))
+                .with_foreground(*value)
+        })
+        .collect();
+    rules.push(
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("meta.oversized".into()))
+            .with_foreground(oversized),
+    );
+    let theme = Theme::new(
+        ThemeSource::new()
+            .with_editor_foreground("var(--shiki-fg)")
+            .with_rules(rules),
+    );
+    for (idx, value) in rejected.iter().enumerate() {
+        let scope = format!("meta.bad{idx}");
+        let style = theme.style([scope.as_str(), "source.rust"]);
+        assert_eq!(
+            theme.foreground_css(style),
+            Some("var(--shiki-fg)"),
+            "expected rejected value {value:?} to fall back to inherited colour"
+        );
+    }
+    let oversized_style = theme.style(["meta.oversized", "source.rust"]);
+    assert_eq!(
+        theme.foreground_css(oversized_style),
+        Some("var(--shiki-fg)")
+    );
+
+    let nested = Theme::new(ThemeSource::new().with_rules(vec![
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("keyword".into()))
+            .with_foreground("color-mix(in oklch, var(--my-url) 60%, transparent)")
+            .with_background("rgb(255 0 128 / 50%)"),
+    ]));
+    let style = nested.style(["keyword"]);
+    assert_eq!(
+        nested.foreground_css(style),
+        Some("color-mix(in oklch, var(--my-url) 60%, transparent)")
+    );
+    assert_eq!(nested.background_css(style), Some("rgb(255 0 128 / 50%)"));
+}
+
+#[test]
 fn hex_only_theme_keeps_css_table_empty() {
     let t = theme(vec![rule("keyword", "#112233"), rule("string", "#445566")]);
-    assert!(t.css_colors.is_empty());
+    assert_eq!(t.css_colors, Vec::<Box<str>>::new());
     let s = t.style(["keyword", "source.rust"]);
     assert_eq!(s.foreground.to_string(), "#112233");
     assert!(!s.has_css_foreground());

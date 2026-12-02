@@ -195,7 +195,7 @@ pub struct Theme {
     /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
     /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
     /// hex-only themes.
-    css_colors: Box<[Box<str>]>,
+    css_colors: Vec<Box<str>>,
     /// Unique to the [`Theme::new`] call that built the theme; a clone keeps
     /// it, since it contains the same rules.
     /// A highlighter's style cache belongs to one id.
@@ -349,6 +349,8 @@ impl Theme {
     /// and its foreground rule specified a non-hex CSS value.
     ///
     /// Returns `None` when the foreground is an sRGB hex [`Color`].
+    /// Returned strings are validated as CSS `color` values and are not
+    /// HTML-escaped; escape them when embedding inside HTML attributes.
     #[inline]
     #[must_use]
     pub fn foreground_css(&self, style: Style) -> Option<&str> {
@@ -361,6 +363,8 @@ impl Theme {
     /// value.
     ///
     /// Returns `None` when the background is an sRGB hex [`Color`].
+    /// Returned strings are validated as CSS `background-color` values and are
+    /// not HTML-escaped; escape them when embedding inside HTML attributes.
     #[inline]
     #[must_use]
     pub fn background_css(&self, style: Style) -> Option<&str> {
