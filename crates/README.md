@@ -5,5 +5,6 @@ Workspace crates of nishiki.
 - [`nishiki/`](nishiki/README.md): public facade crate re-exporting core types, compiled languages, and optional TextMate grammar APIs.
 - [`nishiki-core/`](nishiki-core/README.md): core types, arena, themes, limits, streaming documents, and lexer primitives.
 - [`nishiki-langs/`](nishiki-langs/README.md): all 73 compiled language lexers and the shared rule engine.
+- [`nishiki-render/`](nishiki-render/README.md): sans-IO HTML and ANSI renderers built on `nishiki-core` and `memchr`.
 - [`nishiki-textmate/`](nishiki-textmate/README.md): standalone `TextMate` grammar compiler, regex engine, linker, and tokenizer.
 - [`nishiki-alloc-count/`](nishiki-alloc-count/): unpublished thread-local allocation counter used by tests and benchmarks.

@@ -4,14 +4,16 @@ Each slice is one pull request in a `gh stack` on top of [v02-api-overhaul][api]
 
 ## 1. Crate scaffold and per-stack cache
 
-- [ ] 1.1 Create `crates/nishiki-render/` depending only on `nishiki-core` and `memchr`, with
+- [x] 1.1 Create `crates/nishiki-render/` depending only on `nishiki-core` and `memchr`, with
   `AGENTS.md`, `README.md`, `ReadmeDoctests`, `wasm32-unknown-unknown` check, and `check:tree`
   boundary rules.
   → verify: `verify`, `check:tree`, and `cargo check -p nishiki-render --target wasm32-unknown-unknown` pass.
-- [ ] 1.2 Implement the shared per-`Stack(u32)` packed buffer cache and adjacent same-`Style`
+  - 2026-12-01: scaffolded `crates/nishiki-render/` with `nishiki-core` and `memchr` dependencies only, `README.md` + `ReadmeDoctests`, `AGENTS.md`, `LICENSE-APACHE`/`LICENSE-MIT`, and wired `check:tree`, `check:package`, and `check:features`.
+- [x] 1.2 Implement the shared per-`Stack(u32)` packed buffer cache and adjacent same-`Style`
   coalescing iterator with zero warm allocations.
   → verify: `nishiki-alloc-count` confirms 0 warm allocations on a second pass over a multi-line
   document.
+  - 2026-12-01: added `StyleKey`, `DualStyleKey`, `StackCache<K>`, `Run`, `CoalescedRuns`, `coalesce_runs`, and `memchr3`-backed `escape_html_text_into` / `escape_html_attr_into`, with `nishiki-alloc-count` tests verifying 0 warm allocations.
 
 ## 2. HTML renderer
 

@@ -46,6 +46,7 @@ deny = [
         wrappers = [
             "nishiki-core",
             "nishiki-langs",
+            "nishiki-render",
             "nishiki",
             "nishiki-tests",
             "nishiki-examples",

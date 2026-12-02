@@ -175,7 +175,7 @@ impl FontStyle {
     /// strikethrough 8.
     #[inline]
     #[must_use]
-    pub fn bits(self) -> u8 {
+    pub const fn bits(self) -> u8 {
         self.0
     }
 
@@ -379,6 +379,11 @@ impl Style {
     #[inline]
     pub(super) const fn background_css_id(self) -> Option<NonZeroU16> {
         self.css.background()
+    }
+
+    #[inline]
+    pub(crate) const fn raw_css_bytes(self) -> [u8; 3] {
+        self.css.0
     }
 
     #[inline]

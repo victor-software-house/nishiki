@@ -121,6 +121,45 @@ pub mod __internal {
     pub mod tag {
         pub use crate::tag::{RULE_MASK, TEXTMATE};
     }
+    pub mod theme {
+        use crate::{Style, Theme};
+
+        /// Returns the monotonic id identifying `theme`'s resolved rule table.
+        #[inline]
+        #[must_use]
+        pub fn theme_id(theme: &Theme) -> u64 {
+            theme.id()
+        }
+
+        /// Packs all 12 bytes of `style` (foreground, background, font flags,
+        /// and theme-local non-hex CSS handles) into the low 96 bits of a
+        /// `u128` for fast equality and cache keying.
+        #[inline]
+        #[must_use]
+        pub const fn style_key(style: Style) -> u128 {
+            let fg = style.foreground;
+            let bg = style.background;
+            let css = style.raw_css_bytes();
+            u128::from_le_bytes([
+                fg.r,
+                fg.g,
+                fg.b,
+                fg.a,
+                bg.r,
+                bg.g,
+                bg.b,
+                bg.a,
+                style.font.bits(),
+                css[0],
+                css[1],
+                css[2],
+                0,
+                0,
+                0,
+                0,
+            ])
+        }
+    }
     pub mod utf8 {
         pub use crate::utf8::{char_at, char_len, char_start, is_continuation, multibyte_at};
     }

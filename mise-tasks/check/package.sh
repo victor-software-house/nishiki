@@ -39,7 +39,7 @@ if [[ -n "$packaged" ]]; then
   exit 1
 fi
 
-for crate in nishiki-core nishiki-langs nishiki-textmate; do
+for crate in nishiki-core nishiki-langs nishiki-render nishiki-textmate; do
   crate_listed=$(cargo package --list --locked --allow-dirty -p "$crate")
   for file in README.md LICENSE-APACHE LICENSE-MIT; do
     if ! grep -qxF "$file" <<<"$crate_listed"; then
