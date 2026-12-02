@@ -40,21 +40,24 @@ Each slice builds on [v02-api-overhaul][api], [sans-io-renderers][render], and
   margin before locking the fence language.
   → verify: streaming tests with comment-header CSS, SQL, and Go fences never flash a wrong
   language before lock-in.
-  - 2026-12-01 (UTC): added `FenceLockConfig`, `FenceDecision`, and `UntaggedFenceTracker` in
+  - 2026-12-01 (UTC): merged in [PR #149][pr149] ([`958ae9d9`][c-958ae9d9]); added
+    `FenceLockConfig`, `FenceDecision`, and `UntaggedFenceTracker` in
     `crates/nishiki-detect/src/fence.rs` and `FenceAutoDetector` in `crates/nishiki/src/detect.rs`,
     with streaming tests proving comment-header CSS, SQL, and Go fences stay pending until margin
     passes and lock once without flashing.
 
-[api]: ../v02-api-overhaul/proposal.md
+[api]: ../../v02-api-overhaul/proposal.md
 [c-068e93ec]: https://github.com/victor-software-house/nishiki/commit/068e93ec
 [c-09da2391]: https://github.com/victor-software-house/nishiki/commit/09da2391
 [c-41c7b9da]: https://github.com/victor-software-house/nishiki/commit/41c7b9da
+[c-958ae9d9]: https://github.com/victor-software-house/nishiki/commit/958ae9d9
 [c-9e1ce335]: https://github.com/victor-software-house/nishiki/commit/9e1ce335
 [c-eb2e1f7e]: https://github.com/victor-software-house/nishiki/commit/eb2e1f7e
-[detect]: ../language-detection/proposal.md
+[detect]: ../2026-12-02-language-detection/proposal.md
 [pr107]: https://github.com/victor-software-house/nishiki/pull/107
 [pr133]: https://github.com/victor-software-house/nishiki/pull/133
 [pr139]: https://github.com/victor-software-house/nishiki/pull/139
 [pr141]: https://github.com/victor-software-house/nishiki/pull/141
 [pr142]: https://github.com/victor-software-house/nishiki/pull/142
-[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
+[pr149]: https://github.com/victor-software-house/nishiki/pull/149
+[render]: ../2026-12-01-sans-io-renderers/proposal.md

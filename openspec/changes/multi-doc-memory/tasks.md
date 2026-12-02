@@ -17,4 +17,4 @@ Each slice builds on [sans-io-renderers][render] and [gorgeous-streaming][stream
   Callgrind stay at or below 1.000.
 
 [render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
-[stream]: ../gorgeous-streaming/proposal.md
+[stream]: ../archive/2026-12-02-gorgeous-streaming/proposal.md

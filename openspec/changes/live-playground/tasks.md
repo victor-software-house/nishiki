@@ -34,5 +34,5 @@ Each slice builds on [sans-io-renderers][render], [language-detection][detect], 
   → verify: the workflow builds cleanly in CI and serves the live playground.
 
 [render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
-[detect]: ../language-detection/proposal.md
-[stream]: ../gorgeous-streaming/proposal.md
+[detect]: ../archive/2026-12-02-language-detection/proposal.md
+[stream]: ../archive/2026-12-02-gorgeous-streaming/proposal.md
