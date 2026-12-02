@@ -39,7 +39,7 @@ For TypeScript's grammar, reading the bytes took 312 µs on a box.
 - `src/textmate/compile.rs`: the unlinked model holds borrowed or owned data.
 - `examples/build-script/`: a second program, built from `to_rust`.
 
-[default-matchers]: ../../default-matchers/proposal.md
+[default-matchers]: ../2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: proposal.md
 [rule-table-codegen]: ../../rule-table-codegen/proposal.md
 [rust-codegen]: ../2026-11-12-rust-codegen/proposal.md

@@ -55,21 +55,11 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x fidelity patch.
 
-  - id: NSK-015
-    title: Finish default-matchers backref fallback and retry cap
-    scope: codegen
-    outcome: Generated matchers cover back-referenced ends and cap retries.
-    blocked_by: []
-    acceptance:
-      - Lua has no hand-only matcher path and differential tests show 0 diffs.
-    plan: openspec/changes/default-matchers/proposal.md
-
   - id: NSK-016
     title: Finish rule-table-codegen and delete TS grammar scripts
     scope: codegen
     outcome: All 50 oracle grammar TS scripts are deleted and Rust writes every table.
-    blocked_by:
-      - NSK-015
+    blocked_by: []
     acceptance:
       - No oracle/*-grammar.ts remains, Identity passes, and line-width exemptions drop.
     plan: openspec/changes/rule-table-codegen/proposal.md
@@ -167,6 +157,20 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
+  - id: NSK-015
+    title: Finish default-matchers backref fallback and retry cap
+    scope: codegen
+    outcome: Generated matchers cover back-referenced ends and cap retries.
+    plan: openspec/changes/archive/2026-12-02-default-matchers/proposal.md
+    completed: 2026-12-02T20:05:55
+    evidence:
+      - >-
+        2026-12-02: tasks 1.3 and 1.4 landed (Skip::probe retry cap and
+        BeginBackref + first_line generated matchers covering all 154 Lua
+        patterns with 0 diffs and Callgrind 0.9165 lexing; archived
+        2026-12-02-default-matchers).
+    disposition: completed
+
   - id: NSK-014
     title: Port field-pattern-fixes into codegen
     scope: codegen

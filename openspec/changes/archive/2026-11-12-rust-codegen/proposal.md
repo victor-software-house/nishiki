@@ -51,7 +51,7 @@ The operator chose Rust for every generator (2026-11-10).
 - `oracle/facts/`: three fact files, written by the scripts that keep measuring.
 - `AGENTS.md` and `CODING_STANDARDS.md`: the rule that Rust writes generated Rust.
 
-[default-matchers]: ../../default-matchers/proposal.md
+[default-matchers]: ../2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: ../2026-11-30-grammar-to-rust/proposal.md
 [rule-table-codegen]: ../../rule-table-codegen/proposal.md
 [rust-codegen]: proposal.md

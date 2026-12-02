@@ -240,18 +240,18 @@ The tests of [rule-table-codegen][rule-table-codegen] task 1.1 run it at 102 byt
 
 [arm-drop]: https://github.com/victor-software-house/nishiki-archive/commit/9d804fae0de3b6073f38e3faf57d77ca915583cf
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/851351f064d86c429f4652af2c59af138dcf6ba2
-[default-matchers-note]: ../../research/2026-11-10-default-matchers.md
+[default-matchers-note]: ../../../research/2026-11-10-default-matchers.md
 [design]: design.md
-[field-pattern-fixes]: ../archive/2026-12-02-field-pattern-fixes/design.md
+[field-pattern-fixes]: ../2026-12-02-field-pattern-fixes/design.md
 [fix-2]: https://github.com/victor-software-house/nishiki-archive/commit/30390626b75a582a60da875573339ee08c0286a9
 [main-base]: https://github.com/victor-software-house/nishiki-archive/commit/6a4ce168c9eae2bbacf22a3a6c0600c6f12758ad
-[note-costs]: ../../research/2026-11-10-default-matchers.md#the-costs-after-step-8
-[note-measures]: ../../research/2026-11-10-default-matchers.md#steps-5-to-14-in-every-measure
-[note-frame]: ../../research/2026-11-10-default-matchers.md#the-matchers-frame
-[note-small]: ../../research/2026-11-10-default-matchers.md#small-patterns-inline
-[note-step-8]: ../../research/2026-11-10-default-matchers.md#where-step-8s-saving-comes-from
+[note-costs]: ../../../research/2026-11-10-default-matchers.md#the-costs-after-step-8
+[note-measures]: ../../../research/2026-11-10-default-matchers.md#steps-5-to-14-in-every-measure
+[note-frame]: ../../../research/2026-11-10-default-matchers.md#the-matchers-frame
+[note-small]: ../../../research/2026-11-10-default-matchers.md#small-patterns-inline
+[note-step-8]: ../../../research/2026-11-10-default-matchers.md#where-step-8s-saving-comes-from
 [prototype]: https://github.com/victor-software-house/nishiki/tree/818ebaa1aa569c6f2c0ac025090c644658f47b33
-[rule-table-codegen]: ../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../../rule-table-codegen/tasks.md
 [step-9]: https://github.com/victor-software-house/nishiki-archive/commit/e7f466043e2d3440c2266c94e2de9cb5ef6a02d7
 [step-10]: https://github.com/victor-software-house/nishiki-archive/commit/9101b49627ddeab7635df84334595e7a2fb8740a
 [step-12]: https://github.com/victor-software-house/nishiki-archive/commit/0647d46a4b192320f8212b852633bf6c7482c943

@@ -3,11 +3,10 @@
 use std::convert::Infallible;
 
 use super::grammar::{Pattern, Rule};
+use super::matchers::Skips;
 use super::scope::S;
 pub(crate) use crate::rules::embedded;
-use crate::rules::{
-    self, Act, Captures, CarriedState, Grammar, HasRuns, Runs, ScopeName, table_scan,
-};
+use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 
 /// The Lua lexer for one line.
@@ -19,26 +18,13 @@ pub(crate) type Scratch = rules::Scratch<Lua>;
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Lua;
 
-/// What the Lua matchers remember about a line.
-#[derive(Debug, Default)]
-pub(crate) struct Extra {
-    /// The run of `\w` characters found last.
-    runs: Runs,
-}
-
-impl HasRuns for Extra {
-    fn runs(&self) -> &Runs {
-        &self.runs
-    }
-}
-
 impl Grammar for Lua {
     type Scope = S;
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
     type Rule = Rule;
     type Pattern = Pattern;
     type Nested = Infallible;
-    type Extra = Extra;
+    type Extra = Skips;
     type Kept = ();
 
     const NAME: &'static str = "Lua";

@@ -1,6 +1,6 @@
 {
   "codegen/src/matchers/shape.rs": 794,
-  "codegen/src/matchers/writer.rs": 1493,
+  "codegen/src/matchers/writer.rs": 1472,
   "codegen/src/pattern_lists/tests.rs": 1750,
   "crates/nishiki-langs/src/astro/matchers.rs": 724,
   "crates/nishiki-langs/src/blade/matchers/declarations.rs": 749,

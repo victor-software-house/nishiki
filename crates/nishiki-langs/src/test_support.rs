@@ -31,12 +31,13 @@ pub(crate) mod leaves;
 pub(crate) mod embedded;
 
 /// The tests of the languages whose matchers `codegen/` writes.
-#[cfg(feature = "lang-proto")]
+#[cfg(any(feature = "lang-proto", feature = "lang-lua"))]
 pub(crate) mod differential;
 #[cfg(feature = "_rule-engine")]
 #[cfg(any(
     feature = "json",
     feature = "lang-csharp",
+    feature = "lang-lua",
     feature = "lang-proto",
     feature = "lang-swift"
 ))]

@@ -4,7 +4,7 @@
 # `mise run check:structure -- --write-baseline`.
 
 [files]
-"codegen/src/matchers/writer.rs" = 1493
+"codegen/src/matchers/writer.rs" = 1472
 "crates/nishiki-core/src/classes/table.rs" = 6745
 "crates/nishiki-detect/src/model.rs" = 3170
 "crates/nishiki-grammars/src/grammars.rs" = 3652
@@ -48,6 +48,7 @@
 "crates/nishiki-langs/src/less/matchers.rs" = 1195
 "crates/nishiki-langs/src/less/words.rs" = 1822
 "crates/nishiki-langs/src/lua/grammar.rs" = 2622
+"crates/nishiki-langs/src/lua/matchers.rs" = 17365
 "crates/nishiki-langs/src/markdown/inline.rs" = 897
 "crates/nishiki-langs/src/markdown/rules.rs" = 975
 "crates/nishiki-langs/src/matlab/grammar.rs" = 3240
@@ -65,7 +66,7 @@
 "crates/nishiki-langs/src/postcss/grammar.rs" = 1063
 "crates/nishiki-langs/src/powershell/grammar.rs" = 2014
 "crates/nishiki-langs/src/proto/grammar.rs" = 980
-"crates/nishiki-langs/src/proto/matchers.rs" = 4946
+"crates/nishiki-langs/src/proto/matchers.rs" = 4967
 "crates/nishiki-langs/src/python/grammar.rs" = 8306
 "crates/nishiki-langs/src/python/matchers/code.rs" = 1354
 "crates/nishiki-langs/src/r/grammar.rs" = 1374

@@ -39,9 +39,13 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features _textmate,json,lang-coffee
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features _textmate,lang-bat
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features _textmate,lang-csharp
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features _textmate,lang-html
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features _textmate,lang-lua
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features _textmate,lang-proto
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
@@ -209,6 +213,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-less,lang-xml
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-less,lang-yaml
+run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
+  --features lang-lua,lang-swift
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-make,lang-markdown
 run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \

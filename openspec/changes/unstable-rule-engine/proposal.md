@@ -37,7 +37,7 @@ The rule engine's API still changes with each language that moves to it, so it c
 - CI: one more build and test with the cfg.
 - `AGENTS.md`: the semver exemption of `nishiki::unstable`.
 
-[default-matchers]: ../default-matchers/proposal.md
+[default-matchers]: ../archive/2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: ../archive/2026-11-30-grammar-to-rust/proposal.md
 [rule-table-codegen]: ../rule-table-codegen/proposal.md
 [rust-codegen]: ../archive/2026-11-12-rust-codegen/proposal.md

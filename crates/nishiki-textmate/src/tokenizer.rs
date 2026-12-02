@@ -30,6 +30,7 @@ mod step;
 #[cfg(test)]
 mod tests;
 
+pub use captures::fill_begin_backref;
 use frames::{FIRST, TAG, pack};
 use hand_off::Hand;
 use nishiki_core::__internal::arena::{Arena, ROOT};

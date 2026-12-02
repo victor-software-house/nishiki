@@ -86,6 +86,7 @@ pub mod __internal {
     }
     pub mod regex {
         pub use crate::regex::{Context, Error, Programs, Regex, Scratch, Sketch};
+        pub use crate::tokenizer::fill_begin_backref;
         pub mod ast {
             pub use crate::regex::ast::{
                 Anchor, Case, Class, Greediness, Member, Node, Polarity, Property,

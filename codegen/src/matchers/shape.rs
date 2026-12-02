@@ -734,7 +734,7 @@ fn leading_run(node: &Node) -> Option<&Node> {
 /// A back-reference reads a group, and a call can run one.
 fn reads_only_the_text(node: &Node) -> bool {
     match node {
-        Node::Anchor(Anchor::LastMatchEnd)
+        Node::Anchor(Anchor::LastMatchEnd | Anchor::TextStart | Anchor::TextEnd)
         | Node::BackReference(..)
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)

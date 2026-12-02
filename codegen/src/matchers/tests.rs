@@ -4,9 +4,10 @@ use nishiki::unstable::regex::{Anchor, Dialect, parse};
 use quote::{format_ident, quote};
 
 use super::chars::Chars;
-use super::language;
+use super::patterns::BeginBackref;
 use super::shape::{drop_covered_arms, leading_anchor, one_character_set, scan_skip};
-use super::writer::{Refusal, matcher};
+use super::writer::{Options, Refusal, matcher};
+use super::{LANGUAGES, language};
 
 /// The most characters a written line applies, as `check:line-width` allows.
 const WIDTH: usize = 100;
@@ -26,8 +27,13 @@ fn characters(regex: &str) -> Chars {
 /// The code the writer gives `regex` as the function `m`, with no group read
 /// and its scan skip in `lx.x.m`, without whitespace.
 fn written(regex: &str) -> String {
+    written_with(regex, &[], Options::default())
+}
+
+/// [`written`] with explicit recorded groups and options.
+fn written_with(regex: &str, reads: &[usize], options: Options) -> String {
     let skips = quote!(lx.x.m);
-    let code = matcher(regex, &format_ident!("m"), &[], Some(&skips))
+    let code = matcher(regex, &format_ident!("m"), reads, Some(&skips), options)
         .unwrap_or_else(|Refusal(reason)| panic!("{regex} has no matcher: {reason}"));
     code.items.to_string().split_whitespace().collect()
 }
@@ -182,21 +188,23 @@ fn keeps_an_arm_the_run_does_not_cover() {
 #[test]
 fn every_written_line_fits_the_width() {
     let root = crate::root().expect("the repository root");
-    let file = language(&root, "proto", "crates/nishiki-langs/src/proto/matchers.rs")
-        .expect("the matchers");
-    let long = file
-        .text
-        .lines()
-        .enumerate()
-        .filter(|(_, line)| line.chars().count() > WIDTH)
-        .map(|(index, line)| format!("{}: {line}", index + 1))
-        .collect::<Vec<_>>();
-    assert!(
-        long.is_empty(),
-        "lines past {WIDTH} characters:{newline}{joined}",
-        newline = '\n',
-        joined = long.join("\n")
-    );
+    for &spec in LANGUAGES {
+        let file = language(&root, spec).expect("the matchers");
+        let long = file
+            .text
+            .lines()
+            .enumerate()
+            .filter(|(_, line)| line.chars().count() > WIDTH)
+            .map(|(index, line)| format!("{}: {line}", index + 1))
+            .collect::<Vec<_>>();
+        assert!(
+            long.is_empty(),
+            "{}: lines past {WIDTH} characters:{newline}{joined}",
+            spec.name,
+            newline = '\n',
+            joined = long.join("\n")
+        );
+    }
 }
 
 #[test]
@@ -214,10 +222,63 @@ fn a_pattern_the_lexer_cannot_test_has_no_matcher() {
         ),
     ] {
         assert!(
-            matcher(regex, &format_ident!("m"), &[], None).is_err(),
+            matcher(regex, &format_ident!("m"), &[], None, Options::default()).is_err(),
             "{regex}: {why}"
         );
     }
+}
+
+#[test]
+fn begin_backref_ends_match_carried_begin_text() {
+    let own1 = Options {
+        first_line: false,
+        backref: Some(BeginBackref::Own(1)),
+    };
+    let comment_end = written_with(r"(--)?]\1]", &[], own1);
+    assert!(
+        comment_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
+        "{comment_end}"
+    );
+    assert!(
+        comment_end.contains("Found<2>"),
+        "local group 1 of (--)? must not be kept for a begin backref: {comment_end}"
+    );
+    let long_string_end = written_with(r"]\1][\t ]*", &[], own1);
+    assert!(
+        long_string_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
+        "{long_string_end}"
+    );
+
+    let own2 = Options {
+        first_line: false,
+        backref: Some(BeginBackref::Own(2)),
+    };
+    let cdef_end = written_with(r"(]\2])[\t ]*", &[1], own2);
+    assert!(
+        cdef_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
+        "{cdef_end}"
+    );
+    assert!(cdef_end.contains("Found<4>"), "{cdef_end}");
+
+    let parent2 = Options {
+        first_line: false,
+        backref: Some(BeginBackref::Parent(2)),
+    };
+    let cdef_body_end = written_with(r"(?=]\2])", &[], parent2);
+    assert!(
+        cdef_body_end.contains("match_bytes(lx,pos,lx.parent_begin_text().as_bytes())"),
+        "{cdef_body_end}"
+    );
+}
+
+#[test]
+fn text_start_anchor_uses_first_line_when_enabled() {
+    let options = Options {
+        first_line: true,
+        backref: None,
+    };
+    let code = written_with(r"\A(#!).*$\n?", &[1], options);
+    assert!(code.contains("pos!=0||!lx.first_line"), "{code}");
 }
 
 #[test]

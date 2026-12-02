@@ -15,13 +15,13 @@ pub(crate) mod blank_runs;
 mod chars;
 #[cfg(feature = "_embedding")]
 mod embed;
-#[cfg(feature = "lang-proto")]
+#[cfg(any(feature = "lang-proto", feature = "lang-lua"))]
 pub(crate) mod generated;
 mod grammar;
 #[cfg(feature = "_embedding")]
 mod hand_over;
 mod lexer;
-#[cfg(any(feature = "lang-go", feature = "lang-ruby", feature = "lang-lua"))]
+#[cfg(any(feature = "lang-go", feature = "lang-ruby"))]
 mod runs;
 // `RuleSyntax`'s generic trait impl makes rustc export `Arena::child` and
 // `Arena::push`, and each call in the crate then goes through the GOT.
@@ -136,7 +136,7 @@ use lexer::FIRST_LINE;
 )]
 pub use lexer::Lexer;
 pub(crate) use lexer::Scratch;
-#[cfg(any(feature = "lang-go", feature = "lang-ruby", feature = "lang-lua"))]
+#[cfg(any(feature = "lang-go", feature = "lang-ruby"))]
 pub(crate) use runs::{CachedRuns, HasRuns, Runs};
 #[cfg(nishiki_unstable)]
 pub use syntax::RuleSyntax;
