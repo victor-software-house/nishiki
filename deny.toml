@@ -28,34 +28,38 @@ wildcards = "deny"
 # Path dependencies carry no version; wildcards stay denied for the rest.
 allow-wildcard-paths = true
 highlight = "all"
-deny = [
-    { crate = "openssl", reason = "TLS is rustls" },
-    { crate = "native-tls", reason = "TLS is rustls" },
-    {
-        crate = "regex-automata",
-        wrappers = ["nishiki-textmate"],
-        reason = "only nishiki-textmate runs TextMate regex engines",
-    },
-    {
-        crate = "regex-syntax",
-        wrappers = ["nishiki-textmate", "regex-automata"],
-        reason = "only nishiki-textmate parses TextMate regex patterns",
-    },
-    {
-        crate = "nishiki-alloc-count",
-        wrappers = [
-            "nishiki-core",
-            "nishiki-detect",
-            "nishiki-langs",
-            "nishiki-render",
-            "nishiki-themes",
-            "nishiki",
-            "nishiki-tests",
-            "nishiki-examples",
-        ],
-        reason = "nishiki-alloc-count holds the single unsafe allocator wrapper",
-    },
+
+[[bans.deny]]
+crate = "openssl"
+reason = "TLS is rustls"
+
+[[bans.deny]]
+crate = "native-tls"
+reason = "TLS is rustls"
+
+[[bans.deny]]
+crate = "regex-automata"
+wrappers = ["nishiki-textmate"]
+reason = "only nishiki-textmate runs TextMate regex engines"
+
+[[bans.deny]]
+crate = "regex-syntax"
+wrappers = ["nishiki-textmate", "regex-automata"]
+reason = "only nishiki-textmate parses TextMate regex patterns"
+
+[[bans.deny]]
+crate = "nishiki-alloc-count"
+wrappers = [
+  "nishiki-core",
+  "nishiki-detect",
+  "nishiki-langs",
+  "nishiki-render",
+  "nishiki-themes",
+  "nishiki",
+  "nishiki-tests",
+  "nishiki-examples",
 ]
+reason = "nishiki-alloc-count holds the single unsafe allocator wrapper"
 
 # Declarations repeated outside [workspace.dependencies], and unused entries.
 [bans.workspace-dependencies]

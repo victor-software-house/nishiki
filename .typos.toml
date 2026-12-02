@@ -4,6 +4,43 @@
 # A hash is not a word, yet a short one can spell a typo, such as 71c9abd.
 extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]"]
 
+# Unicode general-category codes, such as Nd, which are not words.
+[default.extend-words]
+# File extensions for Make, Stylus, and GLSL tessellation shaders.
+mak = "mak"
+styl = "styl"
+tese = "tese"
+nd = "nd"
+# amsmath's `multline` environment, which the latex grammar names.
+multline = "multline"
+# SQL Server's `iif` function, which the sql grammar names.
+iif = "iif"
+# The shellscript grammar names a rule `normal_statement_seperator`, and
+# oracle/coverage-waivers.ts quotes that path.
+seperator = "seperator"
+# The php grammar's `p(?:ublic|rivate|rotected)`, which the PHP matchers'
+# doc comments quote.
+ublic = "ublic"
+# The MATLAB probe snippets spell near misses of `NaN`, such as `Nax`, to
+# probe the command-name expression.
+nax = "nax"
+# The asm grammar's `fpr0` to `fpr7` registers, which
+# oracle/inputs/asm-coverage.asm lists.
+fpr = "fpr"
+# The asm grammar's `globa?l`, which the Assembly matchers' doc comments
+# quote.
+globa = "globa"
+# The haml grammar's `(?:requir|includ)e_once`, which the HAML matchers'
+# doc comments quote.
+includ = "includ"
+requir = "requir"
+# The repository key the java, kotlin, python and swift grammars misspell,
+# which their RuleTables values in codegen/src/languages/ respell.
+charecter = "charecter"
+# HLSL's level-of-detail state keys, such as `MaxLOD`, which the hlsl grammar
+# lists and oracle/inputs/hlsl-coverage.hlsl uses.
+lod = "lod"
+
 [files]
 # src/html/words.rs and src/html_words.rs are generated from the html
 # grammar's word lists, whose attribute, entity and event names (`ofr`,
@@ -57,40 +94,3 @@ extend-exclude = [
   "tests/oracle/*.json",
   "oracle/facts/*.json",
 ]
-
-# Unicode general-category codes, such as Nd, which are not words.
-[default.extend-words]
-# File extensions for Make, Stylus, and GLSL tessellation shaders.
-mak = "mak"
-styl = "styl"
-tese = "tese"
-nd = "nd"
-# amsmath's `multline` environment, which the latex grammar names.
-multline = "multline"
-# SQL Server's `iif` function, which the sql grammar names.
-iif = "iif"
-# The shellscript grammar names a rule `normal_statement_seperator`, and
-# oracle/coverage-waivers.ts quotes that path.
-seperator = "seperator"
-# The php grammar's `p(?:ublic|rivate|rotected)`, which the PHP matchers'
-# doc comments quote.
-ublic = "ublic"
-# The MATLAB probe snippets spell near misses of `NaN`, such as `Nax`, to
-# probe the command-name expression.
-nax = "nax"
-# The asm grammar's `fpr0` to `fpr7` registers, which
-# oracle/inputs/asm-coverage.asm lists.
-fpr = "fpr"
-# The asm grammar's `globa?l`, which the Assembly matchers' doc comments
-# quote.
-globa = "globa"
-# The haml grammar's `(?:requir|includ)e_once`, which the HAML matchers'
-# doc comments quote.
-includ = "includ"
-requir = "requir"
-# The repository key the java, kotlin, python and swift grammars misspell,
-# which their RuleTables values in codegen/src/languages/ respell.
-charecter = "charecter"
-# HLSL's level-of-detail state keys, such as `MaxLOD`, which the hlsl grammar
-# lists and oracle/inputs/hlsl-coverage.hlsl uses.
-lod = "lod"
