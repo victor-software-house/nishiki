@@ -321,7 +321,7 @@ fn cloning_a_theme_allocates_nothing() {
 }
 
 #[test]
-fn baked_static_theme_matches_owned_theme_with_zero_allocations() -> Result<(), BakeError> {
+fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
     let owned = Theme::new(
         ThemeSource::new()
             .with_name("sample-dark")
@@ -338,7 +338,13 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() -> Result<(), 
             ]),
     );
     let mut pool = StringPool::new();
-    let baked = owned.bake(&mut pool)?;
+    let baked = match owned.bake(&mut pool) {
+        Ok(baked) => baked,
+        Err(err) => {
+            assert_eq!(err.to_string(), "");
+            return;
+        }
+    };
     let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
     let data: &'static [u8] = Box::leak(baked.data.into_boxed_slice());
     let static_table: &'static StaticTheme = Box::leak(Box::new(StaticTheme {
@@ -391,7 +397,6 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() -> Result<(), 
         assert_eq!(allocs, 0);
         assert_eq!(got, want, "mismatch for {stack:?}");
     }
-    Ok(())
 }
 
 #[test]
