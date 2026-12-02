@@ -131,6 +131,7 @@ pub fn flatten(
         used_sentinels: HashSet::new(),
         dropped_missing: false,
         saw_base: false,
+        lost_cache: HashMap::new(),
     };
     if language.reentry == Reentry::WithinRule {
         walk.expanding_top_level
@@ -267,6 +268,9 @@ struct Walk<'a> {
     dropped_missing: bool,
     /// Whether any walked rule included `$base`.
     saw_base: bool,
+    /// Memoized pre-walk drop outcomes for [`EmptyRules::DropsLost`], keyed by
+    /// grammar address, rule id, and active repository addresses.
+    lost_cache: HashMap<(usize, RuleId, Vec<usize>), bool>,
 }
 
 /// A rule object's own repository, with the grammar that contains it and the id

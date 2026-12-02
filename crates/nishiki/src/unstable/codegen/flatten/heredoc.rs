@@ -2,9 +2,13 @@
 
 use super::super::error::GenerateError;
 
+/// Maximum expanded word count in [`expand_words`] before refusing.
+const WORD_LIMIT: usize = 100_000;
+
 /// A rewritten heredoc variant of a begin/end rule.
 pub(super) struct HeredocVariant {
-    /// Suffix appended to the begin's id (e.g. `"Indented"`, `"Sql"`, or `""`).
+    /// Suffix appended to the begin's id (for example `"Indented"`, `"Sql"`,
+    /// or `""`).
     pub(super) suffix: String,
     /// Rewritten begin expression.
     pub(super) begin: String,
@@ -62,8 +66,8 @@ pub(super) fn labelled_embed(
     let failed = || GenerateError::Heredoc {
         begin: begin.to_owned(),
     };
-    let (from, to) = capturing_group_span(begin, group).ok_or_else(failed)?;
-    let labels = expand_words(&begin[from + 1..to]).ok_or_else(failed)?;
+    let (body_start, close) = capturing_group_body(begin, group).ok_or_else(failed)?;
+    let labels = expand_words(&begin[body_start..close]).ok_or_else(failed)?;
     let many = labels.len() > 1;
     let needle = format!("\\{group}");
     let out = labels
@@ -76,7 +80,7 @@ pub(super) fn labelled_embed(
             };
             HeredocVariant {
                 suffix,
-                begin: format!("{}{label}{}", &begin[..=from], &begin[to..]),
+                begin: format!("{}{label}{}", &begin[..body_start], &begin[close..]),
                 end: end.replacen(&needle, &label, 1),
             }
         })
@@ -94,36 +98,72 @@ fn static_label(begin: &str) -> Option<&str> {
     (!label.is_empty() && label.bytes().all(|b| b.is_ascii_uppercase())).then_some(label)
 }
 
-/// First `\1`..`\9` backreference digit in `end`, matching `/\\([1-9])/`.
+/// First unescaped `\1`..`\9` backreference digit in `end`.
 fn first_backref(end: &str) -> Option<usize> {
     let bytes = end.as_bytes();
-    for i in 0..bytes.len().saturating_sub(1) {
-        if bytes[i] == b'\\' && (b'1'..=b'9').contains(&bytes[i + 1]) {
-            return Some(usize::from(bytes[i + 1] - b'0'));
+    let mut i = 0;
+    while i + 1 < bytes.len() {
+        if bytes[i] == b'\\' {
+            if (b'1'..=b'9').contains(&bytes[i + 1]) {
+                return Some(usize::from(bytes[i + 1] - b'0'));
+            }
+            i += 2;
+        } else {
+            i += 1;
         }
     }
     None
 }
 
-/// Byte indices `(open_paren, close_paren)` of the `group`-th capturing group
-/// in `begin` (counting `(` not followed by `?`, skipping backslash escapes).
-fn capturing_group_span(begin: &str, group: usize) -> Option<(usize, usize)> {
+/// Byte span `(body_start, close_paren)` of the `group`-th capturing group
+/// (plain `(...)` or named `(?<name>...)` / `(?P<name>...)`) in `begin`,
+/// skipping escapes and `[...]` character classes.
+fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
     let bytes = begin.as_bytes();
     let mut spans: Vec<(usize, Option<usize>)> = Vec::new();
     let mut open: Vec<Option<usize>> = Vec::new();
+    let mut in_class = 0_usize;
     let mut i = 0;
     while i < bytes.len() {
-        match bytes[i] {
-            b'\\' => i += 2,
-            b'(' => {
-                if bytes.get(i + 1) == Some(&b'?') {
-                    open.push(None);
-                } else {
-                    let idx = spans.len();
-                    spans.push((i, None));
-                    open.push(Some(idx));
-                }
+        let b = bytes[i];
+        if b == b'\\' {
+            i += 1 + begin[i + 1..].chars().next().map_or(0, char::len_utf8);
+            continue;
+        }
+        if in_class > 0 {
+            if b == b'[' && bytes.get(i + 1) == Some(&b':') {
+                i = begin[i..].find(":]").map_or(bytes.len(), |off| i + off + 2);
+                continue;
+            }
+            if b == b'[' {
+                in_class += 1;
+            } else if b == b']' {
+                in_class -= 1;
+            }
+            i += 1;
+            continue;
+        }
+        match b {
+            b'[' => {
+                in_class = 1;
                 i += 1;
+                if bytes.get(i) == Some(&b'^') {
+                    i += 1;
+                }
+                if bytes.get(i) == Some(&b']') {
+                    i += 1;
+                }
+            }
+            b'(' => {
+                if let Some(header_len) = capture_header_len(&begin[i..]) {
+                    let idx = spans.len();
+                    spans.push((i + header_len, None));
+                    open.push(Some(idx));
+                    i += header_len;
+                } else {
+                    open.push(None);
+                    i += 1;
+                }
             }
             b')' => {
                 if let Some(Some(idx)) = open.pop() {
@@ -136,6 +176,26 @@ fn capturing_group_span(begin: &str, group: usize) -> Option<(usize, usize)> {
     }
     let &(start, end) = spans.get(group.checked_sub(1)?)?;
     Some((start, end?))
+}
+
+/// Header length of a capturing `(` at the start of `rest` (`1` for plain `(`,
+/// or length of `(?<name>` / `(?P<name>`), or `None` for non-capturing groups.
+fn capture_header_len(rest: &str) -> Option<usize> {
+    let bytes = rest.as_bytes();
+    if bytes.get(1) != Some(&b'?') {
+        return Some(1);
+    }
+    let (prefix_len, after) = if let Some(after) = rest.strip_prefix("(?<") {
+        (3, after)
+    } else {
+        (4, rest.strip_prefix("(?P<")?)
+    };
+    let first = after.as_bytes().first().copied()?;
+    if !(first.is_ascii_alphabetic() || first == b'_') {
+        return None;
+    }
+    let gt = after.find('>')?;
+    Some(prefix_len + gt + 1)
 }
 
 /// Capitalizes the first character of `word` and lowercases the rest.
@@ -161,19 +221,22 @@ fn expand_words(src: &str) -> Option<Vec<String>> {
     (pos == src.len()).then_some(words)
 }
 
-/// Parses `seq ('|' seq)*`.
+/// Parses `seq ('|' seq)*`, refusing expansions past [`WORD_LIMIT`].
 fn parse_alt(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     let mut out = parse_seq(src, pos)?;
     while src.as_bytes().get(*pos) == Some(&b'|') {
         *pos += 1;
-        out.extend(parse_seq(src, pos)?);
+        let branch = parse_seq(src, pos)?;
+        if out.len().saturating_add(branch.len()) > WORD_LIMIT {
+            return None;
+        }
+        out.extend(branch);
     }
     Some(out)
 }
 
 /// Parses one sequence of atoms until `|`, `)`, or end of input.
 fn parse_seq(src: &str, pos: &mut usize) -> Option<Vec<String>> {
-    const LIMIT: usize = 100_000;
     let bytes = src.as_bytes();
     let mut acc = vec![String::new()];
     while *pos < bytes.len() && bytes[*pos] != b'|' && bytes[*pos] != b')' {
@@ -185,14 +248,15 @@ fn parse_seq(src: &str, pos: &mut usize) -> Option<Vec<String>> {
             }
             atom.push(String::new());
         }
-        let mut next = Vec::with_capacity(acc.len().saturating_mul(atom.len()));
+        let total = acc.len().saturating_mul(atom.len());
+        if total > WORD_LIMIT {
+            return None;
+        }
+        let mut next = Vec::with_capacity(total);
         for prefix in &acc {
             for suffix in &atom {
                 next.push(format!("{prefix}{suffix}"));
             }
-        }
-        if next.len() > LIMIT {
-            return None;
         }
         acc = next;
     }
@@ -217,14 +281,14 @@ fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
         }
         b'[' => parse_class(src, pos),
         b'\\' => {
-            let next = *bytes.get(*pos + 1)?;
-            *pos += 2;
-            if next == b'G' {
+            let ch = src[*pos + 1..].chars().next()?;
+            *pos += 1 + ch.len_utf8();
+            if ch == 'G' {
                 Some(Vec::new())
-            } else if next.is_ascii_alphanumeric() {
+            } else if ch.is_ascii_alphanumeric() {
                 None
             } else {
-                Some(vec![char::from(next).to_string()])
+                Some(vec![ch.to_string()])
             }
         }
         b'*' | b'+' | b'{' | b'.' | b'^' | b'$' => None,
@@ -244,17 +308,17 @@ fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     if body.contains('\\') || body.contains('^') {
         return None;
     }
-    let bytes = body.as_bytes();
+    let chars: Vec<char> = body.chars().collect();
     let mut out = Vec::new();
     let mut k = 0;
-    while k < bytes.len() {
-        if bytes.get(k + 1) == Some(&b'-') && k + 2 < bytes.len() {
-            for b in bytes[k]..=bytes[k + 2] {
-                out.push(char::from(b).to_string());
+    while k < chars.len() {
+        if chars.get(k + 1) == Some(&'-') && k + 2 < chars.len() {
+            for ch in chars[k]..=chars[k + 2] {
+                out.push(ch.to_string());
             }
             k += 3;
         } else {
-            out.push(char::from(bytes[k]).to_string());
+            out.push(chars[k].to_string());
             k += 1;
         }
     }

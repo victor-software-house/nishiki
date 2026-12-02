@@ -359,3 +359,42 @@ fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
         ]))
     );
 }
+
+/// `labelled_embed` skips `(` inside character classes, counts named capture
+/// groups, and handles non-ASCII escaped characters without panicking.
+#[test]
+fn labelled_embed_handles_class_parens_named_groups_and_utf8_escapes() {
+    let json = r#"{"scopeName": "source.demo",
+        "patterns": [
+            {"begin": "[(](?<tag>[DS]QL)", "end": "^(\\1)$",
+                "patterns": [{"include": "source.sql"}]},
+            {"begin": "<<<(\\é|HTML)", "end": "^(\\1)$",
+                "patterns": [{"include": "text.html.basic"}]}]}"#;
+    let php_like = RuleTables {
+        externals: &[
+            ("source.sql", External::Embeds),
+            ("text.html.basic", External::Embeds),
+        ],
+        heredoc_forms: HeredocForms::LabelledEmbed,
+        ..PLAIN
+    };
+    let got = tables(json, &php_like).expect("labelled embed expands safely");
+    let got_pats: Vec<(&str, Act, &str)> = got
+        .patterns
+        .iter()
+        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
+        .collect();
+    assert_eq!(
+        got_pats,
+        vec![
+            ("RootAt0Dql", Act::Begin, "[(](?<tag>DQL)"),
+            ("RootAt0DqlEnd", Act::End, "^(DQL)$"),
+            ("RootAt0Sql", Act::Begin, "[(](?<tag>SQL)"),
+            ("RootAt0SqlEnd", Act::End, "^(SQL)$"),
+            ("RootAt1É", Act::Begin, "<<<(é)"),
+            ("RootAt1ÉEnd", Act::End, "^(é)$"),
+            ("RootAt1Html", Act::Begin, "<<<(HTML)"),
+            ("RootAt1HtmlEnd", Act::End, "^(HTML)$"),
+        ]
+    );
+}
