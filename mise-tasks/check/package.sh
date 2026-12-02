@@ -1,17 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="This repository's own checks"
-#MISE depends=[
-#MISE   "check:bench-report",
-#MISE   "check:bun-imports",
-#MISE   "check:corpus",
-#MISE   "check:feature-lines",
-#MISE   "check:file-size",
-#MISE   "check:layout",
-#MISE   "check:literals",
-#MISE   "check:tiers",
-#MISE   "check:traces",
-#MISE   "check:tree",
-#MISE ]
+#MISE description="Verify packaged crates include README and licences and exclude grammars"
+#MISE tags=["check"]
 # Each published crate includes its README and licence texts, and stays free of
 # bundled grammars outside nishiki-grammars.
 set -euo pipefail

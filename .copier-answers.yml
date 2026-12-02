@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; edit with `copier update --data`.
-_commit: v0.0.158
+_commit: v0.0.164
 _src_path: https://github.com/victor-software-house/templates.git
 build_os: linux
 cargo_min_publish_age: 3 days
@@ -46,6 +46,7 @@ linux_image: ubuntu-26.04
 max_width: 100
 merge_queue: true
 merge_queue_cancel_lower: true
+mise_experimental: true
 nightly_fmt: true
 pieces:
 - hooks
@@ -79,18 +80,30 @@ rust_version: 1.100.0
 test_profiles: []
 tokio: false
 verify_tasks:
-- verify:lint
-- verify:test:unit
-- verify:test:limits
-- verify:test:stream
-- verify:docs
-- verify:size
-- verify:features:1
-- verify:features:2
-- verify:features:3
-- verify:gates:1
-- verify:gates:2
-- verify:gates:3
+-   name: Lint
+    task: verify:lint
+-   name: Unit tests
+    task: verify:test:unit
+-   name: Limit tests
+    task: verify:test:limits
+-   name: Stream tests
+    task: verify:test:stream
+-   name: Docs
+    task: verify:docs
+-   name: Size
+    task: verify:size
+-   name: Features 1/3
+    task: verify:features:1
+-   name: Features 2/3
+    task: verify:features:2
+-   name: Features 3/3
+    task: verify:features:3
+-   name: Gates 1/3
+    task: verify:gates:1
+-   name: Gates 2/3
+    task: verify:gates:2
+-   name: Gates 3/3
+    task: verify:gates:3
 verify_timeout: 30
 workflow_policy:
 - drafts

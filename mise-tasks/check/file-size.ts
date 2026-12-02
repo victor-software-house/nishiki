@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 //MISE description="Keep hand-written Rust files at or under the 600-line ceiling"
+//MISE tags=["check"]
 //MISE tools={bun="1.4.4"}
 
 // CODING_STANDARDS 3.12: hand-written Rust files stay at or under 600 lines.

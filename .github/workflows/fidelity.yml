@@ -78,7 +78,7 @@ jobs:
         with:
           mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
-          version: 2026.11.15
+          version: 2026.11.16
       - name: Cache builds with mbx
         if: steps.scope.outputs.build != 'false'
         continue-on-error: true
