@@ -186,7 +186,7 @@ fn a_link_in_kdoc_names_its_type_and_member() {
 
 #[test]
 fn an_empty_kdoc_looking_comment_stays_open() {
-    let rows = lex("/**/ x\ny */");
+    let rows = lex(&["/**/ x", "y */"].join("\n"));
     assert_eq!(first_leaf(&rows, 1), "comment.block.javadoc.kotlin");
 }
 
@@ -231,7 +231,7 @@ fn an_unterminated_exponent_is_not_a_number() {
 
 #[test]
 fn an_import_ends_at_the_line_end() {
-    let rows = lex("import a.b.*\nval x = 1");
+    let rows = lex(&["import a.b.*", "val x = 1"].join("\n"));
     let package = rows[0]
         .iter()
         .find(|(t, _)| t == "a.b.")

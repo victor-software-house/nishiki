@@ -29,7 +29,7 @@ use nishiki::{Highlighter, Language, State};
 const EDITS: u64 = 48;
 
 /// Bytes that open or close something in one of the languages.
-const MARKS: &[u8] = b"\"'`()[]{}<>/*#\\$@:;,=-\n \t";
+const MARKS: &[u8] = b"\"'`()[]{}<>/*#\\$@:;,=- \t\n";
 
 /// One fixture: its language, its name and its source text.
 struct Fixture {

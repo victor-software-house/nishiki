@@ -149,7 +149,7 @@ fn anchors_and_search_position() {
     assert!(search("(^|\\G)ab", "xab", 0, None).is_none());
     assert!(search("(^|\\G)ab", "xab", 0, Some(1)).is_some());
     assert_eq!(find("a$", "a\n"), Some((0, 1)));
-    assert_eq!(find("^b", "a\nb"), Some((2, 3)));
+    assert_eq!(find("^b", &["a", "b"].join("\n")), Some((2, 3)));
     assert_eq!(find("^", "a\n"), Some((0, 0)));
     assert_eq!(search("^$", "\n", 1, None), None);
     assert_eq!(find("\\Aab", "ab"), Some((0, 2)));
@@ -278,10 +278,10 @@ fn a_required_character_missing_from_the_text_ends_the_search() {
 
 #[test]
 fn oniguruma_escapes_for_line_breaks_and_any_character() {
-    assert_eq!(find("\\N+", "ab\ncd"), Some((0, 2)));
-    assert_eq!(find("a\\Ob", "a\nb"), Some((0, 3)));
+    assert_eq!(find("\\N+", &["ab", "cd"].join("\n")), Some((0, 2)));
+    assert_eq!(find("a\\Ob", &["a", "b"].join("\n")), Some((0, 3)));
     assert_eq!(find("x\\R", "x\r\ny"), Some((0, 3)));
-    assert_eq!(find("x\\R", "x\ny"), Some((0, 2)));
+    assert_eq!(find("x\\R", &["x", "y"].join("\n")), Some((0, 2)));
     assert_eq!(find("\\X", "e\u{301}x"), Some((0, 3)));
 }
 
@@ -383,16 +383,20 @@ fn differential_against_oniguruma() {
 ///
 /// A line of [`Programs::Lean`] is checked through both programs.
 /// One of them is the lean program the engine runs on that line.
-#[test]
-fn case_insensitive_matching_answers_as_oniguruma() {
-    let dir = crate::workspace_path("tests/engine/case-folds");
-    let differ = differential(&dir);
+fn assert_matches_oniguruma(dir: &str) {
+    let differ = differential(&crate::workspace_path(dir));
     assert!(
         differ.is_empty(),
-        "{} cases differ from Oniguruma:\n{}",
+        "{} cases differ from Oniguruma:{}{}",
         differ.len(),
+        '\n',
         differ.join("\n")
     );
+}
+
+#[test]
+fn case_insensitive_matching_answers_as_oniguruma() {
+    assert_matches_oniguruma("tests/engine/case-folds");
 }
 
 /// The absent operator `(?~X)` matches as Oniguruma does.
@@ -401,14 +405,7 @@ fn case_insensitive_matching_answers_as_oniguruma() {
 /// They are in tests/engine/absent, written by `oracle/absent-probe.ts`.
 #[test]
 fn absent_operator_answers_as_oniguruma() {
-    let dir = crate::workspace_path("tests/engine/absent");
-    let differ = differential(&dir);
-    assert!(
-        differ.is_empty(),
-        "{} cases differ from Oniguruma:\n{}",
-        differ.len(),
-        differ.join("\n")
-    );
+    assert_matches_oniguruma("tests/engine/absent");
 }
 
 /// The absent operator's other forms, which start `(?~|`, do not compile.

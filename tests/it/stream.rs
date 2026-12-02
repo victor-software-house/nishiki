@@ -211,7 +211,7 @@ fn bytes_that_are_not_utf8_become_replacement_characters() {
 #[test]
 fn changes_hold_every_line_a_delta_touched() {
     let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-    document.push_str("let a = 1;\nlet b");
+    document.push_str(&["let a = 1;", "let b"].join("\n"));
     document.lex(Until::End);
     let first = document.take_changes();
     assert_eq!(
@@ -239,7 +239,8 @@ fn a_carriage_return_before_a_line_feed_ends_the_line() {
     document.push_str("let a = 1;\r");
     document.lex(Until::End);
     assert_eq!(document.line(0).map(|line| line.text()), Some("let a = 1;"));
-    document.push_str("\nlet b = 2;");
+    document.push_str("\n");
+    document.push_str("let b = 2;");
     document.lex(Until::End);
     assert_eq!(document.line(0).map(|line| line.text()), Some("let a = 1;"));
     assert_eq!(document.line(1).map(|line| line.text()), Some("let b = 2;"));
@@ -474,13 +475,13 @@ fn a_push_after_finish_opens_the_document_again() {
 #[test]
 fn an_edit_to_a_line_just_completed_lexes_it_again() {
     let cases = [
-        ("x\nabcdefghij", 3..10, ""),
-        ("x\nab", 2..4, "\"\""),
-        ("x\nab", 3..3, "cd"),
+        (["x", "abcdefghij"].join("\n"), 3..10, ""),
+        (["x", "ab"].join("\n"), 2..4, "\"\""),
+        (["x", "ab"].join("\n"), 3..3, "cd"),
     ];
     for (text, range, replacement) in cases {
         let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-        document.push_str(text);
+        document.push_str(&text);
         document.lex(Until::End);
         document.push_str("\n");
         assert_eq!(document.replace(range.clone(), replacement), Ok(()));

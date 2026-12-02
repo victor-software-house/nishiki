@@ -23,7 +23,7 @@ use crate::highlight::highlight;
     reason = "the file is written for a library to export"
 )]
 mod demo {
-    include!(env!("DEMO_RUST"));
+    include!(concat!(env!("OUT_DIR"), "/demo.rs"));
 }
 
 /// A grammar with every field and every list of the model filled in, as
@@ -34,7 +34,7 @@ mod demo {
     reason = "the file is written for a library to export"
 )]
 mod full {
-    include!(env!("FULL_RUST"));
+    include!(concat!(env!("OUT_DIR"), "/full.rs"));
 }
 
 fn main() -> Result<(), Box<dyn Error>> {

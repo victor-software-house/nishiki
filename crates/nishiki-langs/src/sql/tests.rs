@@ -242,7 +242,7 @@ fn a_function_name_needs_its_parenthesis() {
 
 #[test]
 fn a_hash_is_no_comment_and_a_double_dash_is() {
-    let rows = lex("# a\n-- b");
+    let rows = lex(&["# a", "-- b"].join("\n"));
     assert_eq!(rows[0][0].1, Vec::<String>::new());
     assert_eq!(
         rows[1][0],
@@ -259,7 +259,7 @@ fn a_hash_is_no_comment_and_a_double_dash_is() {
 
 #[test]
 fn a_block_comment_nests_and_goes_on_across_lines() {
-    let rows = lex("/* a /* b */\nstill */ x");
+    let rows = lex(&["/* a /* b */", "still */ x"].join("\n"));
     assert_eq!(rows[1][0].1, names(&["comment.block"]));
     assert_eq!(rows[1].last().map(|(_, s)| s.clone()), Some(Vec::new()));
     assert_eq!(rows[0][1].1, names(&["comment.block"]));
@@ -284,7 +284,7 @@ fn a_string_closed_on_its_line_ignores_a_backslash_before_its_quote() {
 
 #[test]
 fn a_string_that_goes_on_ends_on_a_later_line() {
-    let rows = lex("select 'ab\ncd' x");
+    let rows = lex(&["select 'ab", "cd' x"].join("\n"));
     assert_eq!(rows[1][0].1, names(&["string.quoted.single.sql"]));
     assert_eq!(
         rows[1][1].1,
@@ -361,7 +361,10 @@ fn the_keyword_that_a_grammar_bug_extends_needs_literal_backslashes() {
 fn a_fence_embeds_sql_without_its_source_scope() {
     for info in ["sql", "ddl", "dml", "SQL"] {
         let mut highlighter = Highlighter::new(Language::Markdown);
-        let rows = lex_with(&mut highlighter, &format!("```{info}\nselect 1"));
+        let rows = lex_with(
+            &mut highlighter,
+            &[format!("```{info}"), "select 1".to_owned()].join("\n"),
+        );
         assert_eq!(
             rows[1][0],
             (

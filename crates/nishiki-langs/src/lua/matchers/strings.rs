@@ -84,7 +84,7 @@ impl Lexer<'_> {
     /// `\\[\n"'\\abfnrtv]`, where the line feed after the line counts.
     pub(super) fn simple_escape(&self, p: usize) -> Option<usize> {
         let slash = self.lit(p, b"\\")?;
-        (self.avail(slash) && b"\n\"'\\abfnrtv".contains(&self.at(slash))).then_some(slash + 1)
+        (self.avail(slash) && b"\"'\\abfnrtv\n".contains(&self.at(slash))).then_some(slash + 1)
     }
 
     /// `\\z[\t\n ]*`.

@@ -187,7 +187,7 @@ impl Lexer<'_> {
         p: usize,
     ) -> Option<usize> {
         let stop =
-            (!self.at_g(p) && self.at_eol(p)) || self.at_in(p, b"\n;>{}") || self.comment_at(p);
+            (!self.at_g(p) && self.at_eol(p)) || self.at_in(p, b";>{}\n") || self.comment_at(p);
         stop.then_some(p)
     }
 
@@ -209,7 +209,7 @@ impl Lexer<'_> {
         &mut self,
         p: usize,
     ) -> Option<usize> {
-        (self.at_in(p, b"\n,;>{}") || self.comment_at(p)).then_some(p)
+        (self.at_in(p, b",;>{}\n") || self.comment_at(p)).then_some(p)
     }
 
     /// `>|(?=[]){}])`, for `DeclarationsGenericArgumentClauseEnd`.

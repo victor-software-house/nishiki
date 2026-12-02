@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="check:features builds every language of the all list in Cargo.toml alone"
 #MISE tags=["check"]
-#MISE tools = { taplo = "0.10.0" }
 # check:features runs clippy on each language alone, one line per feature.
 # A new language joins the all list in Cargo.toml.
 # Nothing ties that list to the lines of check:features.

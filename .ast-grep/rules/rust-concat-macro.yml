@@ -1,0 +1,41 @@
+id: concat-macro
+language: rust
+severity: error
+message: concat! is allowed only for rooted include_*! paths
+note: >-
+  Use formatdoc! or indoc! for multiline strings instead of concat!. In
+  include_str!, include_bytes!, or include!, concat! may start only with
+  env!("OUT_DIR"), or env!("CARGO_MANIFEST_DIR") in test code.
+ignores:
+  - "tests/engine/*.rs"
+  - "crates/nishiki-langs/src/csharp/grammar.rs"
+  - "crates/nishiki-langs/src/blade/words.rs"
+  - "crates/nishiki-langs/src/hack/words.rs"
+  - "crates/nishiki-langs/src/php/words.rs"
+  - "crates/nishiki-langs/src/latex/words.rs"
+  - "crates/nishiki-langs/src/tex/words.rs"
+  - "crates/nishiki-langs/src/objective_c/words.rs"
+  - "crates/nishiki-textmate/src/regex/folds.rs"
+  - "crates/nishiki-textmate/src/regex/unicode.rs"
+rule:
+  any:
+    - all:
+        - kind: macro_invocation
+        - has:
+            field: macro
+            regex: '^(?:(?:core|std)::)?concat$'
+    - all:
+        - kind: macro_invocation
+        - has:
+            field: macro
+            regex: '^(?:(?:core|std)::)?include(?:_str|_bytes)?$'
+        - has:
+            kind: token_tree
+            regex: '^\(\s*(?:(?:core|std)::)?concat!\s*\('
+        - not:
+            has:
+              kind: token_tree
+              regex: |
+                (?x)^\(\s*(?:(?:core|std)::)?concat!\s*\(\s*
+                (?:(?:core|std)::)?env!\s*\(\s*
+                "(?:OUT_DIR|CARGO_MANIFEST_DIR)"\s*\)

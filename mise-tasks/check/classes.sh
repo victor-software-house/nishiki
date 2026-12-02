@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="The character classes' facts are what oracle/classes.ts measures"
-#MISE tools={bun="1.4.4"}
 # oracle/classes.ts writes its fact file in place, and the check fails if the
 # result differs from the committed file.
 # codegen/ builds src/classes/table.rs from those facts, which verify checks

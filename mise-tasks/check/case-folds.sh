@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="The case folds' facts are what oracle/case-folds.ts measures"
-#MISE tools={bun="1.4.4"}
 # oracle/case-folds.ts writes its fact file in place.
 # The check fails when it then differs from the committed file.
 # codegen/ writes src/textmate/regex/folds.rs from the facts, and verify's

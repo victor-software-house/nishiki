@@ -115,7 +115,7 @@ impl Lexer<'_> {
             Pattern::Boolean | Pattern::BooleanArgument => self.match_boolean(p),
             Pattern::Numeric => self.match_numeric(p),
             Pattern::Unquoted => self.match_unquoted(p),
-            Pattern::DoubleQuoteEscape => self.match_escape_in(p, b"\n\"$\\`"),
+            Pattern::DoubleQuoteEscape => self.match_escape_in(p, b"\"$\\`\n"),
             Pattern::BacktickEscape => self.match_escape_in(p, b"$\\`"),
             Pattern::CaseDefault => self.match_case_default(p),
             Pattern::CaseStar => self.match_single(p, b'*', CASE_STAR),

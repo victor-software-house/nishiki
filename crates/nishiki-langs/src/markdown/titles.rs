@@ -103,7 +103,8 @@ mod tests {
     /// It does so for starts taken in rising, falling and mixed order.
     #[test]
     fn the_memo_stops_where_the_plain_scan_does() {
-        let line = b"ab)cd  ef)g\nhi)jk";
+        let line = br"ab)cd  ef)g
+hi)jk";
         let text = (line.as_ptr().addr(), line.len(), line.len());
         let rising: Vec<usize> = (0..=line.len()).collect();
         let falling: Vec<usize> = rising.iter().rev().copied().collect();

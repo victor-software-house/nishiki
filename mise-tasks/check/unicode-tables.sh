@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="The Unicode sets' facts are what oracle/unicode-tables.ts measures"
-#MISE tools={bun="1.4.4"}
 # oracle/unicode-tables.ts writes its fact file in place.
 # The check fails when it then differs from the committed file.
 # codegen/ writes src/textmate/regex/unicode.rs from the facts, and verify's

@@ -217,7 +217,8 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
         "var(--a))(",
         "rgb(1 2 3 /* comment */)",
         "var(--a/*x*/)",
-        "var(--a\n)",
+        r"var(--a
+)",
         "var(--a\"onload=1)",
     ];
     let oversized = format!("var(--{})", "a".repeat(260));

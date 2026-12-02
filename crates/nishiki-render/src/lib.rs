@@ -57,7 +57,7 @@ pub(crate) fn split_next_line(text: &str) -> (&str, &str) {
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]
-#[doc = include_str!("../README.md")]
+#[doc = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))]
 struct ReadmeDoctests;
 
 const fn assert_send_sync<T: Send + Sync>() {}

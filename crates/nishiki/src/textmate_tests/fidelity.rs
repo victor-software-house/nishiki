@@ -286,13 +286,15 @@ fn every_shiki_grammar_matches_shiki() {
     assert_eq!(equal, measured, "{summary} See report.md.");
     assert!(
         unknown.is_empty(),
-        "refusals outside KNOWN_REFUSALS:\n{}",
-        unknown.join("\n")
+        "refusals outside KNOWN_REFUSALS:{nl}{joined}",
+        nl = '\n',
+        joined = unknown.join("\n")
     );
     assert!(
         stale.is_empty(),
-        "remove these from KNOWN_REFUSALS, which no grammar refuses any more:\n{}",
-        stale.join("\n")
+        "remove these from KNOWN_REFUSALS, which no grammar refuses any more:{nl}{joined}",
+        nl = '\n',
+        joined = stale.join("\n")
     );
 }
 
@@ -337,26 +339,14 @@ fn a_textmate_grammar_answers_objective_c_base_slots() {
     let host_json = r##"{
         "scopeName": "text.host",
         "patterns": [
-            {
-                "name": "markup.heading.host",
-                "match": "^= .*$"
-            },
-            {
-                "name": "variable.other.hash.host",
-                "match": "#[a-z]+"
-            },
-            {
-                "name": "markup.quote.host",
-                "begin": "(?:^|\\G)> ",
-                "end": "$"
-            },
+            { "name": "markup.heading.host", "match": "^= .*$" },
+            { "name": "variable.other.hash.host", "match": "#[a-z]+" },
+            { "name": "markup.quote.host", "begin": "(?:^|\\G)> ", "end": "$" },
             {
                 "name": "markup.code.objc.host",
                 "begin": "^```objc$",
                 "end": "^```$",
-                "patterns": [
-                    { "include": "source.objc" }
-                ]
+                "patterns": [{ "include": "source.objc" }]
             }
         ]
     }"##;

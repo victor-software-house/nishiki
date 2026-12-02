@@ -61,7 +61,9 @@ fn an_attribute_definition() {
 
 #[test]
 fn a_block_header_with_its_labels() {
-    let text = "resource \"aws_instance\" web nullable {\n}";
+    let text = indoc! {r#"
+        resource "aws_instance" web nullable {
+        }"#};
     assert_eq!(
         scopes(text, 0, "resource"),
         "meta.block.hcl entity.name.type.hcl"
@@ -217,7 +219,9 @@ fn a_line_comment_keeps_an_inline_if_open() {
 
 #[test]
 fn a_for_body_reads_slashes_as_operators() {
-    let text = "x = [for a in b : a // c\n]";
+    let text = indoc! {"
+        x = [for a in b : a // c
+        ]"};
     assert_eq!(scopes(text, 0, "in"), "keyword.operator.word.hcl");
     assert_eq!(scopes(text, 0, ":"), "keyword.operator.hcl");
     assert_eq!(scopes(text, 0, "/"), "keyword.operator.arithmetic.hcl");
@@ -331,7 +335,9 @@ fn names_drop_trailing_dashes() {
 
 #[test]
 fn a_block_comment_spans_lines() {
-    let text = "/* e\nf */ x = 1 # g";
+    let text = indoc! {"
+        /* e
+        f */ x = 1 # g"};
     assert_eq!(scopes(text, 1, "f "), "comment.block.hcl");
     assert_eq!(
         scopes(text, 1, "x"),

@@ -40,5 +40,5 @@ pub use grammars::{NAMES, by_scope, grammar, load};
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]
-#[doc = include_str!("../README.md")]
+#[doc = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))]
 struct ReadmeDoctests;

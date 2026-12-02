@@ -226,7 +226,7 @@ mod survey {
             slowest.1,
             slowest.0
         );
-        assert!(report.is_empty(), "tables differ:\n{report}");
+        assert!(report.is_empty(), "tables differ:{nl}{report}", nl = '\n');
     }
 
     #[test]

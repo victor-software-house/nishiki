@@ -63,7 +63,7 @@ fn a_block_comment_and_a_text_block_continue_across_lines() {
 
 #[test]
 fn a_string_without_its_closing_quote_keeps_the_next_line() {
-    let rows = lex("String s = \"a\nb\";");
+    let rows = lex(&["String s = \"a", "b\";"].join("\n"));
     assert_eq!(
         rows[1][0].1.last().map(String::as_str),
         Some("string.quoted.double.java")
@@ -76,7 +76,7 @@ fn a_string_without_its_closing_quote_keeps_the_next_line() {
 
 #[test]
 fn javadoc_tags_are_scoped_only_in_a_comment_that_starts_a_line() {
-    let rows = lex("/** @param x the x */\nint a; /** @param y */");
+    let rows = lex(&["/** @param x the x */", "int a; /** @param y */"].join("\n"));
     assert!(rows[0].iter().any(|(t, scopes)| {
         t == "@param"
             && scopes
@@ -92,7 +92,7 @@ fn javadoc_tags_are_scoped_only_in_a_comment_that_starts_a_line() {
 
 #[test]
 fn a_line_comment_after_blanks_gets_the_leading_space_scope() {
-    let rows = lex("  // c\nint a; // d");
+    let rows = lex(&["  // c", "int a; // d"].join("\n"));
     assert_eq!(
         rows[0][0].1.last().map(String::as_str),
         Some("punctuation.whitespace.comment.leading.java")

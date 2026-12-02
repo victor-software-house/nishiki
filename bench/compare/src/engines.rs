@@ -10,6 +10,7 @@
 use std::hint::black_box;
 
 use nishiki::{Highlighter, Language, State, Theme};
+use nishiki_bench::github_dark_json;
 use syntect::easy::HighlightLines;
 use syntect::highlighting::{
     Color as SynColor, ScopeSelectors, StyleModifier, Theme as SynTheme, ThemeItem, ThemeSettings,
@@ -17,9 +18,6 @@ use syntect::highlighting::{
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
 use tree_sitter_highlight::{HighlightConfiguration, HighlightEvent, Highlighter as TsHighlighter};
-
-/// Shiki's github-dark, as the oracle pins it.
-pub const GITHUB_DARK: &str = include_str!("../../../tests/oracle/themes/github-dark.json");
 
 /// A document's colours: for each line, each span's byte end within the
 /// line and its foreground, as lowercase `#rrggbb`.
@@ -78,7 +76,8 @@ struct Nishiki {
 
 impl Nishiki {
     fn new(language: Language) -> Option<Nishiki> {
-        let theme = Theme::from_json(GITHUB_DARK).ok()?;
+        let json = github_dark_json().ok()?;
+        let theme = Theme::from_json(&json).ok()?;
         Some(Nishiki { language, theme })
     }
 }
@@ -148,7 +147,8 @@ impl Syntect {
 
 /// github-dark as a syntect theme, built from Shiki's JSON rules.
 fn syntect_theme() -> Option<SynTheme> {
-    let json: serde_json::Value = serde_json::from_str(GITHUB_DARK).ok()?;
+    let raw = github_dark_json().ok()?;
+    let json: serde_json::Value = serde_json::from_str(&raw).ok()?;
     let colour = |value: &serde_json::Value| -> Option<SynColor> {
         let text = value.as_str()?.strip_prefix('#')?;
         let byte = |at: usize| u8::from_str_radix(text.get(at..at + 2)?, 16).ok();
@@ -304,7 +304,8 @@ const PIERRE: &[(&str, &str)] = &[
 /// depends on this map, so a low figure can come from the map instead of the
 /// engine.
 pub fn pierre_theme() -> Option<String> {
-    let theme = Theme::from_json(GITHUB_DARK).ok()?;
+    let raw = github_dark_json().ok()?;
+    let theme = Theme::from_json(&raw).ok()?;
     let colour = |scope: &str| theme.style([scope]).foreground.to_string().to_lowercase();
     let syntax: serde_json::Map<String, serde_json::Value> = CAPTURES
         .iter()
@@ -342,7 +343,7 @@ struct TreeSitter {
 /// extends JavaScript's, and C++'s extends C's. Each is joined to its base,
 /// as tree-sitter's own CLI does.
 fn grammar(language: Language) -> Option<(tree_sitter::Language, String)> {
-    let joined = |base: &str, own: &str| format!("{base}\n{own}");
+    let joined = |base: &str, own: &str| [base, own].join("\n");
     let pair: (tree_sitter::Language, String) = match language.id() {
         "shellscript" => (
             tree_sitter_bash::LANGUAGE.into(),
@@ -422,7 +423,8 @@ impl TreeSitter {
             HighlightConfiguration::new(grammar, language.id(), &query, "", "").ok()?;
         let names: Vec<&str> = CAPTURES.iter().map(|(name, _)| *name).collect();
         config.configure(&names);
-        let theme = Theme::from_json(GITHUB_DARK).ok()?;
+        let raw = github_dark_json().ok()?;
+        let theme = Theme::from_json(&raw).ok()?;
         let colours = CAPTURES
             .iter()
             .map(|(_, scope)| theme.style([*scope]).foreground.to_string().to_lowercase())

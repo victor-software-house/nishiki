@@ -146,7 +146,8 @@ fn oracle_diff() {
     sorted.sort_by_key(|a| Reverse(a.1.0));
     eprintln!("{} of {} differ", total.1, total.0);
     for ((want, got), (count, example)) in sorted.into_iter().take(40) {
-        eprintln!("{count:5} want [{want}] got [{got}]\n        e.g. {example}");
+        eprintln!("{count:5} want [{want}] got [{got}]");
+        eprintln!("        e.g. {example}");
     }
 }
 

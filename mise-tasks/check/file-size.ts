@@ -1,10 +1,9 @@
 #!/usr/bin/env bun
 //MISE description="Keep hand-written Rust files at or under the 600-line ceiling"
 //MISE tags=["check"]
-//MISE tools={bun="1.4.4"}
 
 // CODING_STANDARDS 3.12: hand-written Rust files stay at or under 600 lines.
-// Generated files (marked `@generated` or written by `mise run codegen`) are excluded.
+// Generated files (marked `@generated` or written by codegen) are excluded.
 // Existing oversized files sit in `mise-tasks/check/file-size.json` with exact line caps
 // so none can grow while every entry is split down to zero before 0.2.0.
 import { $ } from "bun";

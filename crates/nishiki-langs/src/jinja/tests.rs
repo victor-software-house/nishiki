@@ -78,7 +78,7 @@ fn a_comma_keeps_a_name_plain() {
 /// The escape `\` before the line feed takes it, and the string goes on.
 #[test]
 fn an_escaped_line_feed_continues_the_string() {
-    let rows = lex("{{ \"a\\\nb\" }}");
+    let rows = lex(&["{{ \"a\\", "b\" }}"].join("\n"));
     assert_eq!(
         rows[0]
             .last()

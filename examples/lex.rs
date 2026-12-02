@@ -30,9 +30,6 @@ use std::{env, fs};
 
 use nishiki::{Highlighter, Language, State, Theme, Token};
 
-/// Shiki's github-dark, as the oracle pins it.
-const GITHUB_DARK: &str = include_str!("../tests/oracle/themes/github-dark.json");
-
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     let [root, name] = args.as_slice() else {
@@ -47,7 +44,12 @@ fn main() -> ExitCode {
         eprintln!("no fixtures in {root}/{name}");
         return ExitCode::FAILURE;
     };
-    let theme = match Theme::from_json(GITHUB_DARK) {
+    let theme_path = Path::new(root).join("themes").join("github-dark.json");
+    let Ok(theme_json) = fs::read_to_string(&theme_path) else {
+        eprintln!("cannot read {}", theme_path.display());
+        return ExitCode::FAILURE;
+    };
+    let theme = match Theme::from_json(&theme_json) {
         Ok(theme) => theme,
         Err(error) => {
             eprintln!("github-dark does not load: {error}");

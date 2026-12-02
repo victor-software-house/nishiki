@@ -27,6 +27,12 @@ files:
   "crates/nishiki-langs/src/hack/words.rs": {styles: []}
   # A tool writes crates/nishiki-langs/src/php/words.rs; nobody edits it by hand.
   "crates/nishiki-langs/src/php/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/latex/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/latex/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/tex/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/tex/words.rs": {styles: []}
+  # A tool writes crates/nishiki-langs/src/objective_c/words.rs; nobody edits it by hand.
+  "crates/nishiki-langs/src/objective_c/words.rs": {styles: []}
   # A tool writes crates/nishiki-textmate/src/regex/folds.rs; nobody edits it by hand.
   "crates/nishiki-textmate/src/regex/folds.rs": {styles: []}
   # A tool writes crates/nishiki-textmate/src/regex/unicode.rs; nobody edits it by hand.

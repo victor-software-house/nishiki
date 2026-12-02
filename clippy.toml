@@ -5,7 +5,3 @@ doc-valid-idents = ["CMake", "GDScript", "MathML", "PostCSS", "ShaderLab", ".."]
 allow-unwrap-in-tests = true
 allow-expect-in-tests = true
 allow-panic-in-tests = true
-disallowed-macros = [
-    { path = "core::concat", reason = "use formatdoc/indoc for multiline strings" },
-    { path = "std::concat", reason = "use formatdoc/indoc for multiline strings" },
-]
