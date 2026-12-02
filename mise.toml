@@ -209,7 +209,7 @@ RUSTFLAGS = "--cfg nishiki_unstable"
 [tasks."codegen:check"]
 description = "Each generated Rust file is what codegen/ writes"
 wait_for = ["codegen:lint"]
-run = [{ task = "codegen -- --check" }]
+run = [{ task = "codegen --check" }]
 
 [tasks."codegen:test"]
 description = "codegen/'s tests pass"
