@@ -131,7 +131,29 @@ pub mod __internal {
         pub use crate::tag::{RULE_MASK, TEXTMATE};
     }
     pub mod theme {
+        pub use crate::theme::{
+            BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool,
+        };
         use crate::{Style, Theme};
+
+        /// Wraps a pre-baked [`StaticTheme`] into a [`Theme`] with zero heap
+        /// allocation.
+        #[inline]
+        #[must_use]
+        pub const fn from_static(baked: &'static StaticTheme) -> Theme {
+            Theme::from_static(baked)
+        }
+
+        /// Serializes an owned [`Theme`] into packed static tables for
+        /// `codegen`.
+        ///
+        /// # Errors
+        ///
+        /// Returns [`BakeError`] when the theme is already static, uses
+        /// non-hex CSS colours, or exceeds packed index bounds.
+        pub fn bake(theme: &Theme, pool: &mut StringPool) -> Result<BakedThemeData, BakeError> {
+            theme.bake(pool)
+        }
 
         /// Returns the monotonic id identifying `theme`'s resolved rule table.
         #[inline]

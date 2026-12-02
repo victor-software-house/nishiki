@@ -19,20 +19,36 @@ use super::Node;
 use crate::bytes;
 
 /// How far from its home slot an entry may sit.
-const MAX_PROBE: usize = 32;
+pub(in crate::theme) const MAX_PROBE: usize = 32;
 
 /// The child of an empty slot.
-const EMPTY: usize = usize::MAX;
+pub(in crate::theme) const EMPTY: usize = usize::MAX;
 
 /// The keys [`Keys::hash`] multiplies by.
 #[derive(Clone, Copy, Debug)]
-struct Keys {
+pub(in crate::theme) struct Keys {
     start: u64,
     word: u64,
     end: u64,
 }
 
 impl Keys {
+    /// Constructs keys from three raw `u64` words.
+    #[inline]
+    pub(in crate::theme) const fn from_raw(raw: [u64; 3]) -> Self {
+        Self {
+            start: raw[0],
+            word: raw[1],
+            end: raw[2],
+        }
+    }
+
+    /// Returns the three raw `u64` key words.
+    #[inline]
+    pub(in crate::theme) const fn to_raw(self) -> [u64; 3] {
+        [self.start, self.word, self.end]
+    }
+
     /// The keys every table starts with: hexadecimal digits of pi, the
     /// multipliers made odd.
     const FIXED: Keys = Keys {
@@ -61,7 +77,7 @@ impl Keys {
     /// called libc's `memcpy` for every part.
     /// The length goes in last, so a part and the same part with zero bytes
     /// after it differ.
-    fn hash(self, parent: usize, part: &str) -> u64 {
+    pub(in crate::theme) fn hash(self, parent: usize, part: &str) -> u64 {
         let mut hash = self.start ^ u64::try_from(parent).unwrap_or(u64::MAX);
         let (words, tail) = part.as_bytes().as_chunks::<8>();
         for &word in words {
@@ -91,10 +107,10 @@ fn fold(value: u64, key: u64) -> u64 {
 
 /// One slot: the hash of its parent and part, and the two nodes.
 #[derive(Clone, Copy, Debug)]
-struct Slot {
-    hash: u64,
-    parent: usize,
-    child: usize,
+pub(in crate::theme) struct Slot {
+    pub(in crate::theme) hash: u64,
+    pub(in crate::theme) parent: usize,
+    pub(in crate::theme) child: usize,
 }
 
 impl Slot {
@@ -105,7 +121,7 @@ impl Slot {
     };
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub(super) struct Children {
     /// A power of two of slots.
     slots: Box<[Slot]>,
@@ -113,6 +129,10 @@ pub(super) struct Children {
 }
 
 impl Children {
+    /// Exposes the hash keys and slot slice for static theme baking.
+    pub(in crate::theme) fn raw_parts(&self) -> (Keys, &[Slot]) {
+        (self.keys, &self.slots)
+    }
     /// The table of `entries`, each a parent, a part and the child.
     ///
     /// The entries come in the order of their children, so the same theme
@@ -184,7 +204,7 @@ impl Children {
 }
 
 /// The home slot of `hash` in a table of `mask + 1` slots.
-fn home(hash: u64, mask: usize) -> usize {
+pub(in crate::theme) fn home(hash: u64, mask: usize) -> usize {
     usize::try_from(hash).unwrap_or(0) & mask
 }
 

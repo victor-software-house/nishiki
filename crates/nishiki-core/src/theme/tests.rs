@@ -272,7 +272,10 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
 #[test]
 fn hex_only_theme_keeps_css_table_empty() {
     let t = theme(vec![rule("keyword", "#112233"), rule("string", "#445566")]);
-    assert_eq!(t.css_colors, Vec::<Box<str>>::new());
+    assert!(matches!(
+        &t.repr,
+        ThemeRepr::Owned(owned) if owned.css_colors.is_empty()
+    ));
     let s = t.style(["keyword", "source.rust"]);
     assert_eq!(s.foreground.to_string(), "#112233");
     assert!(!s.has_css_foreground());
@@ -299,4 +302,141 @@ fn same_selector_hex_and_css_rules_override_in_order() {
 
     let var = t.style(["variable"]);
     assert_eq!(t.foreground_css(var), Some("var(--second)"));
+}
+
+#[test]
+fn cloning_a_theme_allocates_nothing() {
+    let original = theme(vec![
+        rule("keyword", "#112233"),
+        rule("string.quoted", "#445566"),
+        rule("source.rust string", "#778899"),
+    ]);
+    assert_eq!(nishiki_alloc_count::count(|| original.clone()), 0);
+    let cloned = original.clone();
+    assert_eq!(cloned.id(), original.id());
+    assert_eq!(
+        cloned.style(["string.quoted.double", "source.rust"]),
+        original.style(["string.quoted.double", "source.rust"])
+    );
+}
+
+#[test]
+fn baked_static_theme_matches_owned_theme_with_zero_allocations() -> Result<(), BakeError> {
+    let owned = Theme::new(
+        ThemeSource::new()
+            .with_name("sample-dark")
+            .with_color_scheme(ColorScheme::Dark)
+            .with_editor_foreground("#d4d4d4")
+            .with_editor_background("#1e1e1e")
+            .with_rules(vec![
+                rule("comment", "#6a9955").with_font_style("italic"),
+                rule("string", "#ce9178"),
+                rule("string.quoted.double", "#d7ba7d").with_background("#222222"),
+                rule("source.rust string", "#b5cea8").with_font_style("bold underline"),
+                rule("meta.block > string", "#9cdcfe").with_font_style("strikethrough"),
+                rule("keyword.control", "#c586c080"),
+            ]),
+    );
+    let mut pool = StringPool::new();
+    let baked = owned.bake(&mut pool)?;
+    let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
+    let data: &'static [u8] = Box::leak(baked.data.into_boxed_slice());
+    let static_table: &'static StaticTheme = Box::leak(Box::new(StaticTheme {
+        id: 7,
+        name: "sample-dark",
+        color_scheme: owned.color_scheme(),
+        defaults: owned.defaults(),
+        keys: baked.keys,
+        strings,
+        data,
+        nodes_end: baked.nodes_end,
+        rules_end: baked.rules_end,
+        parents_end: baked.parents_end,
+    }));
+
+    assert_eq!(
+        nishiki_alloc_count::count(|| Theme::from_static(static_table)),
+        0
+    );
+    let static_theme = Theme::from_static(static_table);
+    assert_eq!(static_theme.name(), Some("sample-dark"));
+    assert_eq!(static_theme.color_scheme(), ColorScheme::Dark);
+    assert_eq!(static_theme.defaults(), owned.defaults());
+    assert_ne!(static_theme.id(), owned.id());
+    assert_eq!(static_theme.id() & STATIC_THEME_ID_BIT, STATIC_THEME_ID_BIT);
+    assert_eq!(
+        static_theme.bake(&mut pool).err(),
+        Some(BakeError::AlreadyStatic)
+    );
+
+    let stacks: &[&[&str]] = &[
+        &["source.rust"],
+        &["comment.line.double-slash", "source.rust"],
+        &["string.quoted.double.rust", "source.rust"],
+        &[
+            "string.quoted.single.rust",
+            "meta.block.rust",
+            "source.rust",
+        ],
+        &["string", "other", "meta.block", "source.rust"],
+        &["keyword.control.flow", "source.rust"],
+        &["strings.unmatched", "source.rust"],
+    ];
+    for &stack in stacks {
+        let want = owned.style(stack.iter().copied());
+        let mut got = owned.defaults();
+        let allocs = nishiki_alloc_count::count(|| {
+            got = static_theme.style(stack.iter().copied());
+        });
+        assert_eq!(allocs, 0);
+        assert_eq!(got, want, "mismatch for {stack:?}");
+    }
+    Ok(())
+}
+
+#[test]
+fn baking_a_css_theme_returns_error() {
+    let css_theme =
+        Theme::new(ThemeSource::new().with_rules(vec![rule("keyword", "var(--shiki-keyword)")]));
+    let mut pool = StringPool::new();
+    assert_eq!(
+        css_theme.bake(&mut pool).err(),
+        Some(BakeError::HasCssColors)
+    );
+}
+
+#[test]
+fn malformed_static_theme_never_panics() {
+    static EMPTY: StaticTheme = StaticTheme {
+        id: 0,
+        name: "",
+        color_scheme: ColorScheme::Light,
+        defaults: Style::new(
+            Color {
+                r: 1,
+                g: 2,
+                b: 3,
+                a: 255,
+            },
+            Color {
+                r: 4,
+                g: 5,
+                b: 6,
+                a: 255,
+            },
+            FontStyle::NONE,
+        ),
+        keys: [0, 0, 0],
+        strings: "",
+        data: &[],
+        nodes_end: 0,
+        rules_end: 0,
+        parents_end: 0,
+    };
+    let theme = Theme::from_static(&EMPTY);
+    assert_eq!(theme.name(), None);
+    assert_eq!(
+        theme.style(["string.quoted", "source.rust"]),
+        theme.defaults()
+    );
 }

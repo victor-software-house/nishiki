@@ -16,22 +16,22 @@ use std::collections::HashMap;
 use super::{Color, FontStyle, RuleScope, Style, ThemeRule};
 use crate::bytes;
 
-mod children;
-mod css;
+pub(super) mod children;
+pub(super) mod css;
 
 use children::Children;
 use css::{CssInterner, RuleColor, RuleColors, apply_rule_colors, parse_color};
 
 /// One resolved rule: its specificity and the attributes it sets.
 #[derive(Clone, Debug)]
-struct Rule {
+pub(super) struct Rule {
     /// How many dot-separated parts of the scope the rule names.
     depth: u32,
     /// Selectors of enclosing scopes, innermost first; `>` makes the next
     /// one the direct parent.
-    parents: Vec<String>,
-    font_style: Option<FontStyle>,
-    colors: RuleColors,
+    pub(super) parents: Vec<String>,
+    pub(super) font_style: Option<FontStyle>,
+    pub(super) colors: RuleColors,
 }
 
 impl Rule {
@@ -93,7 +93,7 @@ impl Rule {
 }
 
 /// Whether `scope` is `selector` or extends it by dot-separated parts.
-fn scope_matches(scope: &str, selector: &str) -> bool {
+pub(super) fn scope_matches(scope: &str, selector: &str) -> bool {
     let (scope, selector) = (scope.as_bytes(), selector.as_bytes());
     scope
         .get(..selector.len())
@@ -110,12 +110,12 @@ struct BuildNode {
 
 /// One finalized trie node: its specificity-ordered rules and the dot-separated
 /// scope part that leads here from its parent.
-#[derive(Clone, Debug)]
-struct Node {
+#[derive(Debug)]
+pub(super) struct Node {
     /// `with_parents` and `main` in specificity order.
-    ordered: Box<[Rule]>,
+    pub(super) ordered: Box<[Rule]>,
     /// The dot-separated part that leads here from the parent.
-    part: Box<str>,
+    pub(super) part: Box<str>,
 }
 
 #[cfg(target_pointer_width = "64")]
@@ -198,7 +198,7 @@ fn parse<'a>(rules: &'a [ThemeRule], css: &mut CssInterner<'a, '_>) -> Vec<Parse
 ///
 /// [`Children`] finds a node's child for a part, in a table whose lookups
 /// read a bounded number of slots whatever the theme.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub(super) struct Trie {
     nodes: Box<[Node]>,
     children: Children,
@@ -210,6 +210,11 @@ pub(super) struct Trie {
 type Found<'a> = HashMap<(usize, &'a str), usize>;
 
 impl Trie {
+    /// Exposes the finalized trie tables for static theme baking.
+    pub(super) fn raw_parts(&self) -> (&[Node], children::Keys, &[children::Slot], bool) {
+        let (keys, slots) = self.children.raw_parts();
+        (&self.nodes, keys, slots, self.has_css)
+    }
     /// The theme's default style, its trie, and its interned non-hex CSS
     /// colour table, from rules whose first entry sets the defaults.
     pub(super) fn build(

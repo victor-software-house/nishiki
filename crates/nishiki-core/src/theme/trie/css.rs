@@ -54,7 +54,7 @@ impl<'a, 'b> CssInterner<'a, 'b> {
 /// with alignment 1 so `Option<RuleColor>` stays 5 bytes, matching
 /// `Option<Color>`).
 #[derive(Clone, Copy, Debug)]
-pub(super) enum RuleColor {
+pub(in crate::theme) enum RuleColor {
     Hex(Color),
     Css([u8; 2]),
 }
@@ -63,9 +63,9 @@ const _: () = assert!(size_of::<Option<RuleColor>>() == 5);
 
 /// Foreground and background colours parsed from one theme rule.
 #[derive(Clone, Copy, Debug, Default)]
-pub(super) struct RuleColors {
-    pub(super) foreground: Option<RuleColor>,
-    pub(super) background: Option<RuleColor>,
+pub(in crate::theme) struct RuleColors {
+    pub(in crate::theme) foreground: Option<RuleColor>,
+    pub(in crate::theme) background: Option<RuleColor>,
 }
 
 /// CSS colour, variable, and math functions permitted inside non-hex theme
