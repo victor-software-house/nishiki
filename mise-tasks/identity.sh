@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Compare the tokens of edited oracle fixtures with another commit"
-# Checks that a refactor or speed change keeps token output identical:
-# `mise run identity [base]`, with `origin/main` as the default base.
+#USAGE arg "[base]" default="origin/main" help="Git ref to compare against"
+# Checks that a refactor or speed change keeps token output identical.
 #
 # Both commits lex this tree's fixtures and the same edited copies of them
 # via `examples/identity.rs`.
@@ -14,7 +14,7 @@
 # them from a pull request's `identity: changes <languages>` line.
 set -euo pipefail
 . "$(dirname "$0")/lib/commit-target.sh"
-base="${1:-origin/main}"
+base="${usage_base?}"
 dir=target/identity
 base_target=$(commit_target "$dir" base "$base")
 head_target=$(commit_target "$dir" head HEAD)

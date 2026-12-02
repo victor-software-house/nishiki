@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 #MISE description="Each advertised feature set compiles alone"
 #MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code"}
-# verify depends on check:features (and CI shards it via SHARD=i/N).
+#USAGE include file="../lib/shard.usage.kdl"
+#USAGE use "shard"
+# verify depends on check:features, and CI shards it with --shard / SHARD.
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
 #
 # Each of the 73 individual languages compiles with cargo check (full clippy
@@ -17,22 +19,22 @@
 # So does `json`, which enables JSON theme file loading.
 # So does `textmate`, the engine alone: code only the hand-written lexers use
 # carries an expectation under `not(feature = "_hand-lexers")`.
-# Set SHARD=i/N (1-based) to run one round-robin shard in CI.
 set -euo pipefail
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-target/features}"
 export RUSTFLAGS="${RUSTFLAGS:--D warnings -A dead_code}"
 
+shard="${usage_shard:-}"
 shard_index=0
 shard_total=0
-if [[ -n "${SHARD:-}" ]]; then
-  if [[ ! "${SHARD}" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
-    echo "invalid SHARD=${SHARD}; expected i/N (1-based)" >&2
+if [[ -n "${shard}" ]]; then
+  if [[ ! "${shard}" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
+    echo "invalid shard ${shard}; expected i/N (1-based)" >&2
     exit 2
   fi
-  shard_index="${SHARD%/*}"
-  shard_total="${SHARD#*/}"
+  shard_index="${shard%/*}"
+  shard_total="${shard#*/}"
   if ((shard_index > shard_total)); then
-    echo "invalid SHARD=${SHARD}; index exceeds total" >&2
+    echo "invalid shard ${shard}; index exceeds total" >&2
     exit 2
   fi
 fi
