@@ -4,6 +4,7 @@
 //! [`ALL`] lists the languages whose tables codegen builds so far.
 
 mod asm;
+mod bat;
 mod coffee;
 mod common_lisp;
 mod css;
@@ -17,9 +18,11 @@ mod jinja;
 mod julia;
 mod less;
 mod lua;
+mod perl;
 mod powershell;
 mod proto;
 mod python;
+mod r;
 mod ruby;
 mod sass;
 mod scala;
@@ -29,8 +32,9 @@ mod vb;
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 22] = [
+pub(crate) const ALL: [RuleTables; 25] = [
     asm::ASM,
+    bat::BAT,
     coffee::COFFEE,
     common_lisp::COMMON_LISP,
     css::CSS,
@@ -44,9 +48,11 @@ pub(crate) const ALL: [RuleTables; 22] = [
     julia::JULIA,
     less::LESS,
     lua::LUA,
+    perl::PERL,
     powershell::POWERSHELL,
     proto::PROTO,
     python::PYTHON,
+    r::R,
     ruby::RUBY,
     sass::SASS,
     scala::SCALA,

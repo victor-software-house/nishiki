@@ -1,7 +1,8 @@
 //! Protocol Buffers's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, Identity, LonePattern, Reentry, RuleTables, Split, SplitIds,
+    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
+    SplitIds,
 };
 
 /// Protocol Buffers's tables, from `tests/engine/grammars/proto.json`.
@@ -21,4 +22,6 @@ pub(crate) const PROTO: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };

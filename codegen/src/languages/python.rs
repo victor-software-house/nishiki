@@ -1,7 +1,8 @@
 //! Python's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, Identity, LonePattern, Reentry, RuleTables, Split, SplitIds,
+    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
+    SplitIds,
 };
 
 /// Python's tables, from `tests/engine/grammars/python.json`.
@@ -21,4 +22,6 @@ pub(crate) const PYTHON: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };

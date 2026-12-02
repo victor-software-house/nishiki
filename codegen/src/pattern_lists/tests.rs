@@ -2,8 +2,8 @@ use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
-    MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection,
+    LocalInjection, LonePattern, MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
 };
 use nishiki::unstable::grammar::unlinked;
 
@@ -24,6 +24,8 @@ const PLAIN: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };
 
 /// Why a test grammar gave no tables.
@@ -1746,5 +1748,117 @@ fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
             ("ScopedAt0", Act::Match),
             ("RootAt1", Act::Match),
         ]))
+    );
+}
+
+/// A local injection copies reachable rules under the target scope with the
+/// suffix, prepends the injected patterns, and drops rules only reachable from
+/// the uncopied target rule.
+#[test]
+fn local_injection_copies_reachable_rules_and_prunes_dead_originals() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#for"}, {"include": "#shared"}],
+        "injections": {"L:meta.repeat.demo": {"patterns": [{"include": "#param"}]}},
+        "repository": {
+            "param": {"match": "%%[a-z]"},
+            "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
+                "patterns": [{"include": "#only_in_for"}, {"include": "#shared"}]},
+            "only_in_for": {"begin": "in", "end": "do", "patterns": []},
+            "shared": {"begin": "\"", "end": "\"", "patterns": []}}}"##;
+    let injected = RuleTables {
+        local_injection: Some(LocalInjection {
+            selector: "L:meta.repeat.demo",
+            target_scope: "meta.repeat.demo",
+            suffix: "InFor",
+        }),
+        ..PLAIN
+    };
+    let pat_ids = ids(json, &injected);
+    assert_eq!(
+        pat_ids,
+        Ok(expected(&[
+            ("For", Act::Begin),
+            ("Shared", Act::Begin),
+            ("SharedEnd", Act::End),
+            ("Param", Act::Match),
+            ("OnlyInForInFor", Act::Begin),
+            ("SharedInFor", Act::Begin),
+            ("ForEndInFor", Act::End),
+            ("SharedEndInFor", Act::End),
+            ("OnlyInForEndInFor", Act::End),
+        ]))
+    );
+    assert_eq!(
+        tried(json, &injected, "For"),
+        Ok(Some(vec![
+            "Param".to_owned(),
+            "OnlyInForInFor".to_owned(),
+            "SharedInFor".to_owned(),
+        ]))
+    );
+    assert_eq!(
+        tried(json, &injected, "SharedInFor"),
+        Ok(Some(vec!["Param".to_owned()]))
+    );
+    assert_eq!(tried(json, &injected, "Shared"), Ok(Some(Vec::new())));
+    assert_eq!(tried(json, &injected, "OnlyInFor"), Ok(None));
+}
+
+/// Under `HeredocForms::IndentedTilde`, a `(<<(~)?)` begin splits into
+/// `<id>Indented` and `<id>`, substituting `\5` and static uppercase labels,
+/// and handles self-referential `beginCaptures` without looping.
+#[test]
+fn indented_tilde_heredoc_splits_and_handles_self_referential_begin_captures() {
+    let json = r#"{"scopeName": "source.demo",
+        "patterns": [{
+            "begin": "((((<<(~)?) *')(HTML)(')))(.*)\\n?",
+            "end": "^((?!\\5)\\s+)?((\\6))$",
+            "beginCaptures": {"8": {"patterns": [{"include": "$self"}]}},
+            "patterns": [{"begin": "^", "end": "\\n",
+                "patterns": [{"include": "text.html.basic"}]}]
+        }]}"#;
+    let perl_like = RuleTables {
+        identity: Identity::Content,
+        externals: &[("text.html.basic", External::Embeds)],
+        heredoc_forms: HeredocForms::IndentedTilde,
+        ..PLAIN
+    };
+    let tables = tables(json, &perl_like).expect("heredoc splits cleanly");
+    let got: Vec<(&str, &str)> = tables
+        .patterns
+        .iter()
+        .map(|p| (p.id.as_str(), p.regex.as_str()))
+        .collect();
+    assert_eq!(
+        got,
+        vec![
+            ("RootAt0", r"((((<<()) *')(HTML)(')))(.*)\n?"),
+            ("RootAt0End", r"^((?!)\s+)?((HTML))$"),
+            ("RootAt0At0", "^"),
+            ("RootAt0At0End", r"\n"),
+            ("RootAt0Indented", r"((((<<(~)) *')(HTML)(')))(.*)\n?"),
+            ("RootAt0IndentedEnd", r"^((?!~)\s+)?((HTML))$"),
+        ]
+    );
+}
+
+/// A begin whose only child begin was dropped due to `External::Missing` is
+/// dropped as well.
+#[test]
+fn nested_missing_begin_drops_enclosing_begin() {
+    let json = r#"{"scopeName": "source.demo",
+        "patterns": [
+            {"begin": "outer", "end": "end", "patterns": [
+                {"begin": "^", "end": "\\n",
+                    "patterns": [{"include": "source.postscript"}]}]},
+            {"match": "ok"}]}"#;
+    let missing = RuleTables {
+        identity: Identity::Content,
+        externals: &[("source.postscript", External::Missing)],
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &missing),
+        Ok(expected(&[("RootAt1", Act::Match)]))
     );
 }

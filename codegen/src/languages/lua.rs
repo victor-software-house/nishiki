@@ -1,8 +1,8 @@
 //! Lua's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, External, HeredocForms, Identity, LonePattern, Reentry, RuleTables,
+    Split, SplitIds,
 };
 
 /// Lua's tables, from `tests/engine/grammars/lua.json`.
@@ -28,4 +28,6 @@ pub(crate) const LUA: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };

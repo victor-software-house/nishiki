@@ -1,8 +1,8 @@
 //! Julia's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, External, HeredocForms, Identity, LonePattern, Reentry, RuleTables,
+    Split, SplitIds,
 };
 
 /// Julia's tables, from `tests/engine/grammars/julia.json`.
@@ -98,4 +98,6 @@ pub(crate) const JULIA: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };

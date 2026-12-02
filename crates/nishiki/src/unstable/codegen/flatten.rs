@@ -62,20 +62,34 @@
 //! `oracle/<language>-grammar.ts` scripts.
 //! [`RuleTables`] contains what each copy does differently.
 
+mod heredoc;
+mod local_injection;
+mod text;
+
 use std::collections::{HashMap, HashSet};
-use std::fmt::Write as _;
 use std::{mem, ptr};
 
 use nishiki_textmate::__internal::compile::{
-    Repository, RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+    Repository, RuleId, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
+use text::{acts, entry, one_backref, pascal, shape, worded, words};
 
 use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
-    MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection,
+    LonePattern, MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
+
+/// What [`Walk::contents`] stores for a rule shape under [`Identity::Content`].
+#[derive(Clone, Copy, Debug)]
+enum ContentSlot {
+    /// A begin whose `beginCaptures` is still being walked; stores a sentinel
+    /// pattern index patched once the begin is written.
+    InProgress(usize),
+    /// A finished pattern index, or `None` when the rule was dropped.
+    Ready(Option<usize>),
+}
 
 /// The tables of `grammar`, read as `language` shows.
 /// `others` contains each grammar that an [`External::Pattern`], the
@@ -105,6 +119,9 @@ pub fn flatten(
         named_captures: HashSet::new(),
         nested_ids: HashMap::new(),
         repositories: Vec::new(),
+        rule_origins: Vec::new(),
+        next_pending: 0,
+        dropped_missing: false,
     };
     walk.expanding_top_level = language.reentry == Reentry::WithinRule;
     let first = walk.list(&grammar.patterns, "Root")?;
@@ -136,8 +153,19 @@ pub fn flatten(
         Some(merged) => walk.merge_words(merged, &root)?,
         None => root,
     };
-    let index = walk.put_rule("Root", None)?;
+    let index = walk.put_rule("Root", None, None)?;
     walk.tables.rules[index].patterns = root;
+    if let Some(local) = language.local_injection {
+        let &(_, inj_rule) = grammar
+            .injections
+            .iter()
+            .find(|(selector, _)| &**selector == local.selector)
+            .ok_or_else(|| GenerateError::LocalInjection {
+                selector: local.selector.to_owned(),
+            })?;
+        let repeat = walk.list(&grammar.rules[inj_rule].patterns, "Injection")?;
+        local_injection::apply(&mut walk.tables, &walk.rule_origins, &repeat, local)?;
+    }
     Ok(walk.tables)
 }
 
@@ -162,8 +190,7 @@ struct Walk<'a> {
     capture_lists: HashMap<(Vec<usize>, String), String>,
     /// Each pattern's index in the tables by active repositories and its rule
     /// object's text, under [`Identity::Content`].
-    /// A dropped rule's begin maps to `None`.
-    contents: HashMap<(Vec<usize>, String), Option<usize>>,
+    contents: HashMap<(Vec<usize>, String), ContentSlot>,
     /// The lists being expanded, by grammar address and rule id, in the scope
     /// [`RuleTables::reentry`] sets.
     expanding: HashSet<(usize, RuleId)>,
@@ -187,6 +214,14 @@ struct Walk<'a> {
     /// innermost first, before that grammar's top-level repository, as the
     /// engine's link does.
     repositories: Vec<Scope<'a>>,
+    /// The grammar rule object that created each entry in [`Tables::rules`].
+    rule_origins: Vec<Option<(&'a UnlinkedGrammar, RuleId)>>,
+    /// Counter for sentinel pattern indices held by
+    /// [`ContentSlot::InProgress`].
+    next_pending: usize,
+    /// Whether a child rule in the current rule's pattern list was dropped due
+    /// to [`External::Missing`].
+    dropped_missing: bool,
 }
 
 /// A rule object's own repository, with the grammar that contains it and the id
@@ -224,6 +259,11 @@ impl<'a> Walk<'a> {
                 if self.drops(object) {
                     continue;
                 }
+                if let Some(added) = self.list_heredoc(rule, context, index)? {
+                    out.extend(added);
+                    index += 1;
+                    continue;
+                }
                 if let Some(variants) = self.variants(rule, &self.inline_id(context, index))? {
                     match self.language.split_ids {
                         SplitIds::Positions => {
@@ -252,7 +292,11 @@ impl<'a> Walk<'a> {
                     }
                 } else {
                     let id = self.inline_id(context, index);
-                    out.extend(self.expand(rule, &id)?);
+                    let added = self.expand(rule, &id)?;
+                    if added.is_empty() && acts(object) {
+                        self.dropped_missing = true;
+                    }
+                    out.extend(added);
                     index += 1;
                 }
                 continue;
@@ -303,6 +347,39 @@ impl<'a> Walk<'a> {
             out.extend(self.key(key)?);
         }
         Ok(out)
+    }
+
+    /// Expands a `(<<(~)?)` heredoc begin into its indented and plain variants
+    /// when [`HeredocForms::IndentedTilde`] is enabled, or returns `Ok(None)`.
+    fn list_heredoc(
+        &mut self,
+        rule: RuleId,
+        context: &str,
+        index: usize,
+    ) -> Result<Option<Vec<usize>>, GenerateError> {
+        if self.language.heredoc_forms != HeredocForms::IndentedTilde {
+            return Ok(None);
+        }
+        let object = &self.grammar.rules[rule];
+        let Some(begin) = object.begin.as_deref() else {
+            return Ok(None);
+        };
+        let Some(forms) = heredoc::indented_tilde(begin, object.end.as_deref())? else {
+            return Ok(None);
+        };
+        let base = self.inline_id(context, index);
+        let mut out = Vec::with_capacity(forms.len());
+        for form in forms {
+            let id = format!("{base}{}", form.suffix);
+            let added = self.within(rule, &id, |walk| {
+                walk.register_with(rule, &id, Some(form.begin), Some(form.end))
+            })?;
+            if added.is_none() {
+                self.dropped_missing = true;
+            }
+            out.extend(added);
+        }
+        Ok(Some(out))
     }
 
     /// The patterns that the repository entry `key` of the grammar being
@@ -402,7 +479,7 @@ impl<'a> Walk<'a> {
             }
         }
         let list: &'a [RuleId] = &other.rules[rule].patterns;
-        let index = self.put_rule(added.id, None)?;
+        let index = self.put_rule(added.id, None, None)?;
         self.opened.push(Opened {
             rule: index,
             grammar: other,
@@ -859,38 +936,57 @@ impl<'a> Walk<'a> {
         id: &str,
         variant: Option<String>,
     ) -> Result<Option<usize>, GenerateError> {
+        self.register_with(rule, id, variant, None)
+    }
+
+    /// Registers `rule` under `id`, optionally overriding its match/begin
+    /// expression (`variant`) and its end expression (`end_override`, used for
+    /// split heredocs).
+    fn register_with(
+        &mut self,
+        rule: RuleId,
+        id: &str,
+        variant: Option<String>,
+        end_override: Option<String>,
+    ) -> Result<Option<usize>, GenerateError> {
+        let content = self.content_key(rule, variant.as_deref(), end_override.as_deref());
+        if let Some(key) = &content
+            && let Some(&slot) = self.contents.get(key)
+        {
+            return Ok(match slot {
+                ContentSlot::Ready(known) => known,
+                ContentSlot::InProgress(sentinel) => Some(sentinel),
+            });
+        }
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
-        let content = match (self.language.identity, &variant) {
-            (Identity::Id, _) | (Identity::Content, Some(_)) => None,
-            (Identity::Content, None) => {
-                let mut text = String::new();
-                shape(self.grammar, rule, &mut text);
-                let key = (self.repo_key(), text);
-                if let Some(&known) = self.contents.get(&key) {
-                    return Ok(known);
-                }
-                Some(key)
-            }
-        };
         if let Some(matched) = &object.matched {
             let regex = variant.unwrap_or_else(|| matched.to_string());
             let index = self.register_match(rule, id, regex)?;
-            if let Some(key) = content {
-                self.contents.insert(key, Some(index));
-            }
+            self.finish_content(content, None, Some(index));
             return Ok(Some(index));
         }
         let no_act = || GenerateError::NoAct { id: id.to_owned() };
         let begin = object.begin.as_ref().ok_or_else(no_act)?;
-        let (end, end_act, suffix, close_captures) = match (&object.until, &object.end) {
-            (Some(until), _) => (until, Act::While, "While", &object.while_captures),
-            (None, Some(end)) => (end, Act::End, "End", &object.end_captures),
+        let (end_owned, end_act, suffix, close_captures) = match (&object.until, &object.end) {
+            (Some(until), _) => (
+                until.to_string(),
+                Act::While,
+                "While",
+                &object.while_captures,
+            ),
+            (None, Some(end)) => (
+                end_override.unwrap_or_else(|| end.to_string()),
+                Act::End,
+                "End",
+                &object.end_captures,
+            ),
             (None, None) => return Err(no_act()),
         };
         let begin = variant.unwrap_or_else(|| begin.to_string());
         if let Some(known) = self.known(id, &begin, Act::Begin)? {
             return Ok(Some(known));
         }
+        let sentinel = self.begin_content(content.as_ref());
         self.captures(
             object
                 .begin_captures
@@ -898,16 +994,15 @@ impl<'a> Walk<'a> {
                 .or(object.captures.as_deref()),
         )?;
         if let Some(known) = self.known(id, &begin, Act::Begin)? {
+            self.finish_content(content, sentinel, Some(known));
             return Ok(Some(known));
         }
         let rules_before = self.tables.rules.len();
         let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-        if let Some(key) = content {
-            self.contents.insert(key, Some(opened));
-        }
+        self.finish_content(content, sentinel, Some(opened));
         self.captures(close_captures.as_deref().or(object.captures.as_deref()))?;
-        let closed = self.put(format!("{id}{suffix}"), end.to_string(), end_act)?;
-        let index = self.put_rule(id, Some(closed))?;
+        let closed = self.put(format!("{id}{suffix}"), end_owned.clone(), end_act)?;
+        let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
@@ -915,31 +1010,100 @@ impl<'a> Walk<'a> {
             id: id.to_owned(),
             repositories: self.repositories.clone(),
         });
+        let saved_dropped = mem::replace(&mut self.dropped_missing, false);
         let patterns = self.rule_list(&object.patterns, id)?;
+        let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
         let own = object
             .patterns
             .iter()
             .filter_map(|&pattern| self.external(self.grammar.rules[pattern].include.as_deref()?))
             .collect::<Vec<_>>();
         let embeds = own.contains(&External::Embeds);
-        if !embeds && patterns.is_empty() && own.contains(&External::Missing) {
+        if !embeds && patterns.is_empty() && (own.contains(&External::Missing) || child_dropped) {
             if rules_before != index {
                 return Err(GenerateError::DroppedBeginCaptures { id: id.to_owned() });
             }
             self.drop_begin(opened, index);
+            self.finish_content(None, sentinel, None);
             return Ok(None);
         }
-        if embeds && end_act == Act::End && one_backref(end) {
+        if embeds && end_act == Act::End && one_backref(&end_owned) {
             if !patterns.is_empty() {
                 return Err(GenerateError::EmbedsBesidePatterns { id: id.to_owned() });
             }
-            let body = self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={end})"))?;
+            let body = self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={end_owned})"))?;
             self.tables.rules[index].patterns = vec![body];
             self.opened.retain(|opened| opened.rule != index);
             return Ok(Some(opened));
         }
         self.tables.rules[index].patterns = patterns;
         Ok(Some(opened))
+    }
+
+    /// Structural cache key for `rule` under [`Identity::Content`], including
+    /// rewritten heredoc begin/end expressions when present.
+    fn content_key(
+        &self,
+        rule: RuleId,
+        begin_override: Option<&str>,
+        end_override: Option<&str>,
+    ) -> Option<(Vec<usize>, String)> {
+        match (self.language.identity, begin_override, end_override) {
+            (Identity::Id, _, _) | (Identity::Content, Some(_), None) => None,
+            (Identity::Content, begin_ov, end_ov) => {
+                let mut text = String::new();
+                shape(self.grammar, rule, &mut text);
+                if let (Some(b), Some(e)) = (begin_ov, end_ov) {
+                    text.push_str("|B=");
+                    text.push_str(b);
+                    text.push_str("|E=");
+                    text.push_str(e);
+                }
+                Some((self.repo_key(), text))
+            }
+        }
+    }
+
+    /// Marks `content` as in progress and returns its sentinel pattern index.
+    fn begin_content(&mut self, content: Option<&(Vec<usize>, String)>) -> Option<usize> {
+        let key = content?;
+        let mark = usize::MAX - self.next_pending;
+        self.next_pending += 1;
+        self.contents
+            .insert(key.clone(), ContentSlot::InProgress(mark));
+        Some(mark)
+    }
+
+    /// Finalizes a [`ContentSlot`] entry and patches its sentinel index.
+    fn finish_content(
+        &mut self,
+        content: Option<(Vec<usize>, String)>,
+        sentinel: Option<usize>,
+        resolved: Option<usize>,
+    ) {
+        if let Some(key) = content {
+            self.contents.insert(key, ContentSlot::Ready(resolved));
+        }
+        if let Some(mark) = sentinel {
+            self.patch_sentinel(mark, resolved);
+        }
+    }
+
+    /// Replaces every occurrence of `sentinel` in rule pattern lists with
+    /// `resolved`, or removes it when `resolved` is `None`.
+    fn patch_sentinel(&mut self, sentinel: usize, resolved: Option<usize>) {
+        for rule in &mut self.tables.rules {
+            match resolved {
+                Some(target) => {
+                    for slot in &mut rule.patterns {
+                        if *slot == sentinel {
+                            *slot = target;
+                        }
+                    }
+                }
+                None => rule.patterns.retain(|&slot| slot != sentinel),
+            }
+        }
     }
 
     /// Drops the begin at the index `opened`, its end, its rule at the index
@@ -953,10 +1117,11 @@ impl<'a> Walk<'a> {
         debug_assert!(self.tables.rules.len() > rule, "the begin's rule written");
         self.tables.patterns.truncate(opened);
         self.tables.rules.truncate(rule);
+        self.rule_origins.truncate(rule);
         self.patterns.retain(|_, &mut index| index < opened);
         for known in self.contents.values_mut() {
-            if known.is_some_and(|index| index >= opened) {
-                *known = None;
+            if matches!(*known, ContentSlot::Ready(Some(index)) if index >= opened) {
+                *known = ContentSlot::Ready(None);
             }
         }
         let rules = &self.tables.rules;
@@ -973,7 +1138,7 @@ impl<'a> Walk<'a> {
         }
         let opened = self.put(id.to_owned(), begin.to_owned(), Act::Begin)?;
         let closed = self.put(format!("{id}End"), end.to_owned(), Act::End)?;
-        self.put_rule(id, Some(closed))?;
+        self.put_rule(id, Some(closed), None)?;
         Ok(opened)
     }
 
@@ -1022,7 +1187,12 @@ impl<'a> Walk<'a> {
     ///
     /// [`GenerateError::IdTaken`] when a rule already has the id, such as a
     /// capture list's `Nested0` and a begin under the key `nested0`.
-    fn put_rule(&mut self, id: &str, end: Option<usize>) -> Result<usize, GenerateError> {
+    fn put_rule(
+        &mut self,
+        id: &str,
+        end: Option<usize>,
+        origin: Option<(&'a UnlinkedGrammar, RuleId)>,
+    ) -> Result<usize, GenerateError> {
         if self.tables.rules.iter().any(|known| known.id == id) {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
@@ -1031,6 +1201,7 @@ impl<'a> Walk<'a> {
             end,
             patterns: Vec::new(),
         });
+        self.rule_origins.push(origin);
         Ok(self.tables.rules.len() - 1)
     }
 
@@ -1080,7 +1251,7 @@ impl<'a> Walk<'a> {
                 return Ok(());
             }
             self.capture_lists.insert(cache_key, id.to_owned());
-            self.put_rule(id, None)?;
+            self.put_rule(id, None, None)?;
             return Ok(());
         }
         let (cache_key, named_id) = match (self.language.capture_lists, key) {
@@ -1129,7 +1300,7 @@ impl<'a> Walk<'a> {
         }
         let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
         self.capture_lists.insert(cache_key, id.clone());
-        let index = self.put_rule(&id, None)?;
+        let index = self.put_rule(&id, None, None)?;
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
@@ -1140,188 +1311,4 @@ impl<'a> Walk<'a> {
         self.tables.rules[index].patterns = self.rule_list(list, &id)?;
         Ok(())
     }
-}
-
-/// Whether `object` has an expression of its own, a `match` or a `begin`.
-const fn acts(object: &UnlinkedRule) -> bool {
-    object.matched.is_some() || object.begin.is_some()
-}
-
-/// The words of the match `pattern` between `(?i)\b` and `\b`, when they
-/// are plain words, or `None` otherwise.
-///
-/// Plain words hold only ASCII `\w`, `|`, groups, `?`, classes of
-/// such characters, `-` in a class, and counts such as `{2}`.
-///
-/// Every `(` closes, and every `|` sits inside a group.
-/// A `|` outside one would leave a `\b` on one side only, so the
-/// merged `\b(?:…)\b` would match other text.
-fn words(pattern: &Pattern) -> Option<&str> {
-    if pattern.act != Act::Match {
-        return None;
-    }
-    let body = pattern.regex.strip_prefix(r"(?i)\b")?.strip_suffix(r"\b")?;
-    let mut rest = body;
-    let mut depth = 0_usize;
-    let mut class = false;
-    while let Some(c) = rest.chars().next() {
-        if c == '{' {
-            let digits = rest[1..].bytes().take_while(u8::is_ascii_digit).count();
-            if digits == 0 || rest.as_bytes().get(1 + digits) != Some(&b'}') {
-                return None;
-            }
-            rest = &rest[digits + 2..];
-            continue;
-        }
-        if !(c.is_ascii_alphanumeric() || "_|()?:[]-".contains(c)) {
-            return None;
-        }
-        match (class, c) {
-            (true, ']') => class = false,
-            (false, '[') => class = true,
-            (false, '(') => {
-                if rest[1..].starts_with('?') && !rest[1..].starts_with("?:") {
-                    return None;
-                }
-                depth += 1;
-            }
-            (false, ')') => depth = depth.checked_sub(1)?,
-            (false, '|') if depth == 0 => return None,
-            _ => {}
-        }
-        rest = &rest[1..];
-    }
-    (!body.is_empty() && depth == 0 && !class).then_some(body)
-}
-
-/// Whether the end `end` repeats exactly one group of its begin, such as
-/// `\1` in `^(?!\1\s+)`.
-///
-/// It reads an end as vscode-textmate's `resolveBackReferences` does, with
-/// `/\\(\d+)/g`, as the tokenizer's `fill_backrefs` does too:
-///
-/// - a group's number is every digit after the `\`, so `\10` repeats group 10,
-///   and `\01` repeats group 1, as `\1` does;
-/// - a number too large for `usize` names no group a begin has, so such an end
-///   repeats no one group;
-/// - every `\` can start one, so `\\1` repeats group 1;
-/// - `\k<name>` is left alone, so it names a group of the end itself and
-///   repeats no group of the begin.
-fn one_backref(end: &str) -> bool {
-    let bytes = end.as_bytes();
-    let mut groups = Vec::new();
-    let mut index = 0;
-    while index < bytes.len() {
-        if bytes[index] != b'\\' {
-            index += 1;
-            continue;
-        }
-        let digits = end[index + 1..]
-            .bytes()
-            .take_while(u8::is_ascii_digit)
-            .count();
-        if digits > 0 {
-            let Ok(group) = end[index + 1..=index + digits].parse::<usize>() else {
-                return false;
-            };
-            groups.push(group);
-        }
-        index += 1 + digits;
-    }
-    groups.sort_unstable();
-    groups.dedup();
-    groups.len() == 1
-}
-
-/// The id of a split's `variant` named by its word: `id`, then the word with
-/// its first letter in upper case.
-///
-/// # Errors
-///
-/// [`GenerateError::NoWord`] when the variant's alternative starts with no
-/// letter.
-fn worded(id: &str, variant: &Variant) -> Result<String, GenerateError> {
-    let mut letters = variant.word.chars();
-    let first = letters.next().ok_or_else(|| GenerateError::NoWord {
-        id: id.to_owned(),
-        regex: variant.regex.clone(),
-    })?;
-    Ok(format!(
-        "{id}{}{}",
-        first.to_ascii_uppercase(),
-        letters.as_str()
-    ))
-}
-
-/// The rule object of the repository entry `key`.
-fn entry(repository: &[(Text, RuleId)], key: &str) -> Option<RuleId> {
-    repository
-        .binary_search_by(|(name, _)| name.as_ref().cmp(key))
-        .ok()
-        .map(|found| repository[found].1)
-}
-
-/// A repository key in Pascal case: `string-quoted` gives `StringQuoted`.
-///
-/// It first respells the first place each of `spellings` names.
-/// It then splits at `-`, `_` and `.`, and raises the first letter of each
-/// part.
-fn pascal(key: &str, spellings: &[(&str, &str)]) -> String {
-    let mut key = key.to_owned();
-    for (wrong, right) in spellings {
-        key = key.replacen(wrong, right, 1);
-    }
-    key.split(['-', '_', '.'])
-        .map(|part| {
-            let mut chars = part.chars();
-            chars.next().map_or_else(String::new, |first| {
-                first.to_uppercase().chain(chars).collect()
-            })
-        })
-        .collect()
-}
-
-/// Appends a text that two rule objects share only when their keys and values
-/// are equal, nested rules included.
-///
-/// Two capture lists with equal text become one rule, as the scripts compare
-/// them by their JSON.
-fn shape(grammar: &UnlinkedGrammar, rule: RuleId, out: &mut String) {
-    let object = &grammar.rules[rule];
-    let _ = write!(
-        out,
-        "({:?} {:?} {:?} {:?} {:?} {:?} {:?} {} {}",
-        object.include,
-        object.name,
-        object.content_name,
-        object.matched,
-        object.begin,
-        object.end,
-        object.until,
-        object.apply_end_last,
-        object.has_patterns,
-    );
-    for captures in [
-        &object.captures,
-        &object.begin_captures,
-        &object.end_captures,
-        &object.while_captures,
-    ] {
-        out.push('[');
-        for capture in captures.as_deref().unwrap_or_default() {
-            let _ = write!(out, "{:?}:", capture.index);
-            shape(grammar, capture.rule, out);
-        }
-        out.push(']');
-    }
-    out.push('[');
-    for &pattern in object.patterns.iter() {
-        shape(grammar, pattern, out);
-    }
-    out.push(']');
-    for (key, entry) in object.repository.as_deref().unwrap_or_default() {
-        let _ = write!(out, "{key:?}=");
-        shape(grammar, *entry, out);
-    }
-    out.push(')');
 }

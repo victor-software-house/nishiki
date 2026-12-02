@@ -1,0 +1,208 @@
+//! Post-pass for a grammar's own injection copied onto every rule reachable
+//! from its target scope, with unreachable rules and unused patterns pruned.
+
+use std::collections::{HashMap, HashSet};
+
+use nishiki_textmate::__internal::compile::{RuleId, UnlinkedGrammar};
+
+use super::super::error::GenerateError;
+use super::super::tables::{Act, LocalInjection, Pattern, Rule, Tables};
+
+/// Copies every rule reachable from the rule carrying `injection.target_scope`
+/// with `repeat` prepended and `injection.suffix` appended, then prunes
+/// unreachable rules and unused patterns.
+pub(super) fn apply(
+    tables: &mut Tables,
+    rule_origins: &[Option<(&UnlinkedGrammar, RuleId)>],
+    repeat: &[usize],
+    injection: LocalInjection,
+) -> Result<(), GenerateError> {
+    let failed = || GenerateError::LocalInjection {
+        selector: injection.selector.to_owned(),
+    };
+    let for_rule = find_target_rule(rule_origins, injection.target_scope).ok_or_else(failed)?;
+    let reach = reachable_rules(tables, for_rule);
+    let reach_set: HashSet<usize> = reach.iter().copied().collect();
+    let rule_by_id: HashMap<String, usize> = tables
+        .rules
+        .iter()
+        .enumerate()
+        .map(|(index, rule)| (rule.id.clone(), index))
+        .collect();
+    let in_for_begin = copy_begins(tables, &rule_by_id, &reach_set, for_rule, injection.suffix);
+    let deleted = copy_rules(tables, &reach, for_rule, repeat, &in_for_begin, injection)?;
+    prune(tables, &deleted);
+    Ok(())
+}
+
+/// The unique rule index whose grammar origin has exact scope `[target_scope]`.
+fn find_target_rule(
+    rule_origins: &[Option<(&UnlinkedGrammar, RuleId)>],
+    target_scope: &str,
+) -> Option<usize> {
+    let mut found = None;
+    for (index, origin) in rule_origins.iter().enumerate() {
+        let Some((grammar, rule)) = *origin else {
+            continue;
+        };
+        if grammar.rules[rule].name.len() == 1
+            && grammar.rules[rule].name[0].as_ref() == target_scope
+        {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(index);
+        }
+    }
+    found
+}
+
+/// Rules reachable from `start` via `Act::Begin` edges, in stack order.
+fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
+    let rule_by_id: HashMap<&str, usize> = tables
+        .rules
+        .iter()
+        .enumerate()
+        .map(|(index, rule)| (rule.id.as_str(), index))
+        .collect();
+    let mut reach = Vec::new();
+    let mut seen = HashSet::new();
+    let mut stack = vec![start];
+    while let Some(rule_idx) = stack.pop() {
+        if !seen.insert(rule_idx) {
+            continue;
+        }
+        reach.push(rule_idx);
+        for &pat_idx in &tables.rules[rule_idx].patterns {
+            if tables.patterns[pat_idx].act == Act::Begin
+                && let Some(&target) = rule_by_id.get(tables.patterns[pat_idx].id.as_str())
+            {
+                stack.push(target);
+            }
+        }
+    }
+    reach
+}
+
+/// Appends `<id><suffix>` copies for every begin targeting a rule in
+/// `reach_set` other than `for_rule`, returning `original_pattern_idx ->
+/// copied_pattern_idx`.
+fn copy_begins(
+    tables: &mut Tables,
+    rule_by_id: &HashMap<String, usize>,
+    reach_set: &HashSet<usize>,
+    for_rule: usize,
+    suffix: &str,
+) -> HashMap<usize, usize> {
+    let mut copied = HashMap::new();
+    let original_len = tables.patterns.len();
+    for pat_idx in 0..original_len {
+        if tables.patterns[pat_idx].act != Act::Begin {
+            continue;
+        }
+        let Some(&target) = rule_by_id.get(tables.patterns[pat_idx].id.as_str()) else {
+            continue;
+        };
+        if target != for_rule && reach_set.contains(&target) {
+            let new_idx = tables.patterns.len();
+            tables.patterns.push(Pattern {
+                id: format!("{}{suffix}", tables.patterns[pat_idx].id),
+                regex: tables.patterns[pat_idx].regex.clone(),
+                act: Act::Begin,
+            });
+            copied.insert(pat_idx, new_idx);
+        }
+    }
+    copied
+}
+
+/// Appends `<end><suffix>` ends and `<rule><suffix>` rules for each rule in
+/// `reach`, updating `for_rule` in place and returning deleted pattern indices.
+fn copy_rules(
+    tables: &mut Tables,
+    reach: &[usize],
+    for_rule: usize,
+    repeat: &[usize],
+    in_for_begin: &HashMap<usize, usize>,
+    injection: LocalInjection,
+) -> Result<HashSet<usize>, GenerateError> {
+    let mut deleted = HashSet::new();
+    for &rule_idx in reach {
+        let Some(end_idx) = tables.rules[rule_idx].end else {
+            return Err(GenerateError::LocalInjection {
+                selector: injection.selector.to_owned(),
+            });
+        };
+        let end_copy_idx = tables.patterns.len();
+        tables.patterns.push(Pattern {
+            id: format!("{}{}", tables.patterns[end_idx].id, injection.suffix),
+            regex: tables.patterns[end_idx].regex.clone(),
+            act: tables.patterns[end_idx].act,
+        });
+        if rule_idx == for_rule {
+            deleted.insert(end_idx);
+        }
+        let mut patterns = repeat.to_vec();
+        for &pat_idx in &tables.rules[rule_idx].patterns {
+            patterns.push(in_for_begin.get(&pat_idx).copied().unwrap_or(pat_idx));
+        }
+        if rule_idx == for_rule {
+            tables.rules[rule_idx].end = Some(end_copy_idx);
+            tables.rules[rule_idx].patterns = patterns;
+        } else {
+            tables.rules.push(Rule {
+                id: format!("{}{}", tables.rules[rule_idx].id, injection.suffix),
+                end: Some(end_copy_idx),
+                patterns,
+            });
+        }
+    }
+    Ok(deleted)
+}
+
+/// Drops rules unreachable from `Root` and patterns unused by surviving rules.
+fn prune(tables: &mut Tables, deleted: &HashSet<usize>) {
+    let Some(root_idx) = tables.rules.iter().position(|rule| rule.id == "Root") else {
+        return;
+    };
+    let live: HashSet<usize> = reachable_rules(tables, root_idx).into_iter().collect();
+    let mut kept_rules = Vec::with_capacity(live.len());
+    for (index, rule) in tables.rules.drain(..).enumerate() {
+        if live.contains(&index) {
+            kept_rules.push(rule);
+        }
+    }
+    tables.rules = kept_rules;
+    let mut used = HashSet::new();
+    for rule in &tables.rules {
+        if let Some(end) = rule.end
+            && !deleted.contains(&end)
+        {
+            used.insert(end);
+        }
+        for &pat_idx in &rule.patterns {
+            if !deleted.contains(&pat_idx) {
+                used.insert(pat_idx);
+            }
+        }
+    }
+    let mut remap = vec![None; tables.patterns.len()];
+    let mut kept_patterns = Vec::with_capacity(used.len());
+    for (index, pattern) in tables.patterns.drain(..).enumerate() {
+        if used.contains(&index) {
+            remap[index] = Some(kept_patterns.len());
+            kept_patterns.push(pattern);
+        }
+    }
+    tables.patterns = kept_patterns;
+    for rule in &mut tables.rules {
+        rule.end = rule.end.and_then(|end| remap[end]);
+        rule.patterns.retain_mut(|pat_idx| match remap[*pat_idx] {
+            Some(new_idx) => {
+                *pat_idx = new_idx;
+                true
+            }
+            None => false,
+        });
+    }
+}

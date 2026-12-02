@@ -46,6 +46,37 @@ pub struct RuleTables {
     /// The matches at the start of `Root` that merge into one, when the
     /// language merges them.
     pub merged_words: Option<MergedWords>,
+    /// A grammar's own injection copied onto one rule and every rule reachable
+    /// from it, as in Batchfile's `for` block.
+    pub local_injection: Option<LocalInjection>,
+    /// How heredoc begins that carry an optional `~` split, as in Perl.
+    pub heredoc_forms: HeredocForms,
+}
+
+/// A grammar's own injection copied onto one rule and every rule reachable from
+/// it, with unreachable rules and unused patterns pruned.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LocalInjection {
+    /// The injection's selector in the grammar's `injections`, such as
+    /// `L:meta.block.repeat.batchfile`.
+    pub selector: &'static str,
+    /// The scope name of the rule where the injection starts, such as
+    /// `meta.block.repeat.batchfile`.
+    pub target_scope: &'static str,
+    /// The suffix appended to each copied begin, rule and end id, such as
+    /// `InFor`.
+    pub suffix: &'static str,
+}
+
+/// How heredoc begins with an optional `~` (`(<<(~)?)`) expand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HeredocForms {
+    /// Leave every begin as the grammar writes it.
+    Plain,
+    /// Split each `(<<(~)?)` begin whose end is `^((?!\5)\s+)?((\6))$` into
+    /// an `<id>Indented` form (requiring `~`) and a plain `<id>` form (without
+    /// `~`), substituting `\5` and any static uppercase label for `\6`.
+    IndentedTilde,
 }
 
 /// The entries at the start of `Root` whose matches merge into one, such as

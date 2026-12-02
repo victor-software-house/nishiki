@@ -1,7 +1,8 @@
 //! Jinja's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, Identity, LonePattern, Reentry, RuleTables, Split, SplitIds,
+    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
+    SplitIds,
 };
 
 /// Jinja's tables, from `tests/engine/grammars/jinja.json`.
@@ -45,4 +46,6 @@ pub(crate) const JINJA: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };
