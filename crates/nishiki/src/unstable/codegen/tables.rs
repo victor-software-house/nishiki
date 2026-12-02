@@ -55,8 +55,15 @@ pub struct RuleTables {
     /// a prefix, as in SCSS (`source.css`) and C++
     /// (`source.cpp.embedded.macro`).
     pub included_grammars: &'static [IncludedGrammar],
-    /// How an empty rule object (`{}`) is handled.
+    /// How an empty rule object (`{}`) or a rule whose patterns are all lost
+    /// is handled.
     pub empty_rules: EmptyRules,
+    /// Explicit id prefixes for nested entry repositories, keyed by the owning
+    /// entry's derived id (such as `("CLang", "C")` in Objective-C).
+    pub repo_prefixes: &'static [(&'static str, &'static str)],
+    /// When `true` and a rule includes `$base`, append the synthetic `Base`
+    /// match pattern after the walk, as in Objective-C.
+    pub base_slots: bool,
 }
 
 /// Another grammar included by scope name whose patterns and rules carry a
@@ -77,14 +84,18 @@ pub struct IncludedGrammar {
     pub capture_names: Option<CaptureNames>,
 }
 
-/// How an empty rule object (`{}` with no expression, include or patterns) is
-/// handled.
+/// How an empty rule object (`{}` with no expression, include or patterns) and
+/// rules whose patterns all resolve to nothing are handled.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EmptyRules {
     /// Report [`super::error::GenerateError::NoAct`].
     Error,
-    /// Expand to zero patterns, as in C++'s grammar.
+    /// Expand `{}` to zero patterns, as in C++'s grammar.
     Ignored,
+    /// Expand `{}` to zero patterns and drop any begin or list whose non-empty
+    /// patterns all resolve to missing or dropped rules before walking its
+    /// captures, as in `oracle/rule-generator.ts`.
+    DropsLost,
 }
 
 /// A grammar's own injection copied onto one rule and every rule reachable from
@@ -102,7 +113,7 @@ pub struct LocalInjection {
     pub suffix: &'static str,
 }
 
-/// How heredoc begins with an optional `~` (`(<<(~)?)`) expand.
+/// How heredoc begins expand into multiple begin/end variants.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HeredocForms {
     /// Leave every begin as the grammar writes it.
@@ -111,6 +122,10 @@ pub enum HeredocForms {
     /// an `<id>Indented` form (requiring `~`) and a plain `<id>` form (without
     /// `~`), substituting `\5` and any static uppercase label for `\6`.
     IndentedTilde,
+    /// Split each inline embedding begin whose end repeats a begin capture
+    /// group `\1`..`\9` into one variant per word expanded from that group,
+    /// substituting the label into `begin` and `end`, as in PHP.
+    LabelledEmbed,
 }
 
 /// The entries at the start of `Root` whose matches merge into one, such as

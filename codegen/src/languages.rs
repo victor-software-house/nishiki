@@ -18,9 +18,14 @@ mod haml;
 mod java;
 mod jinja;
 mod julia;
+mod latex;
 mod less;
 mod lua;
+mod matlab;
+mod objective_c;
+mod objective_cpp;
 mod perl;
+mod php;
 mod powershell;
 mod proto;
 mod python;
@@ -30,12 +35,13 @@ mod sass;
 mod scala;
 mod scss;
 mod swift;
+mod tex;
 mod vb;
 
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 28] = [
+pub(crate) const ALL: [RuleTables; 34] = [
     asm::ASM,
     bat::BAT,
     coffee::COFFEE,
@@ -51,9 +57,14 @@ pub(crate) const ALL: [RuleTables; 28] = [
     java::JAVA,
     jinja::JINJA,
     julia::JULIA,
+    latex::LATEX,
     less::LESS,
     lua::LUA,
+    matlab::MATLAB,
+    objective_c::OBJECTIVE_C,
+    objective_cpp::OBJECTIVE_CPP,
     perl::PERL,
+    php::PHP,
     powershell::POWERSHELL,
     proto::PROTO,
     python::PYTHON,
@@ -63,5 +74,6 @@ pub(crate) const ALL: [RuleTables; 28] = [
     scala::SCALA,
     scss::SCSS,
     swift::SWIFT,
+    tex::TEX,
     vb::VB,
 ];

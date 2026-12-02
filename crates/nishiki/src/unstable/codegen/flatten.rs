@@ -130,6 +130,7 @@ pub fn flatten(
         next_pending: 0,
         used_sentinels: HashSet::new(),
         dropped_missing: false,
+        saw_base: false,
     };
     if language.reentry == Reentry::WithinRule {
         walk.expanding_top_level
@@ -174,6 +175,9 @@ pub fn flatten(
     };
     let index = walk.put_rule("Root", None, None)?;
     walk.tables.rules[index].patterns = root;
+    if language.base_slots && walk.saw_base {
+        walk.put("Base".to_owned(), String::new(), Act::Match)?;
+    }
     if let Some(local) = language.local_injection {
         let &(_, inj_rule) = grammar
             .injections
@@ -261,6 +265,8 @@ struct Walk<'a> {
     /// Whether a child rule in the current rule's pattern list was dropped due
     /// to [`External::Missing`].
     dropped_missing: bool,
+    /// Whether any walked rule included `$base`.
+    saw_base: bool,
 }
 
 /// A rule object's own repository, with the grammar that contains it and the id
@@ -302,6 +308,10 @@ impl<'a> Walk<'a> {
             let object: &'a UnlinkedRule = &grammar.rules[rule];
             let Some(include) = &object.include else {
                 if self.drops(object) {
+                    continue;
+                }
+                if self.is_lost_rule(rule) {
+                    index += 1;
                     continue;
                 }
                 if let Some(added) = self.list_heredoc(rule, context, index)? {
@@ -384,22 +394,36 @@ impl<'a> Walk<'a> {
         Ok(out)
     }
 
-    /// Expands a `(<<(~)?)` heredoc begin into its indented and plain variants
-    /// when [`HeredocForms::IndentedTilde`] is enabled, or returns `Ok(None)`.
+    /// Expands a heredoc begin into its rewritten variants when
+    /// [`RuleTables::heredoc_forms`] requests it, or returns `Ok(None)`.
     fn list_heredoc(
         &mut self,
         rule: RuleId,
         context: &str,
         index: usize,
     ) -> Result<Option<Vec<usize>>, GenerateError> {
-        if self.language.heredoc_forms != HeredocForms::IndentedTilde {
-            return Ok(None);
-        }
         let object = &self.grammar.rules[rule];
         let Some(begin) = object.begin.as_deref() else {
             return Ok(None);
         };
-        let Some(forms) = heredoc::indented_tilde(begin, object.end.as_deref())? else {
+        let forms = match self.language.heredoc_forms {
+            HeredocForms::Plain => return Ok(None),
+            HeredocForms::IndentedTilde => heredoc::indented_tilde(begin, object.end.as_deref())?,
+            HeredocForms::LabelledEmbed => {
+                let embeds = object.patterns.iter().any(|&p| {
+                    self.grammar.rules[p]
+                        .include
+                        .as_deref()
+                        .and_then(|inc| self.external(inc))
+                        == Some(External::Embeds)
+                });
+                let Some(end) = object.end.as_deref().filter(|_| embeds) else {
+                    return Ok(None);
+                };
+                heredoc::labelled_embed(begin, end)?
+            }
+        };
+        let Some(forms) = forms else {
             return Ok(None);
         };
         let base = self.inline_id(context, index);
@@ -443,6 +467,9 @@ impl<'a> Walk<'a> {
             };
             (target, None)
         };
+        if self.is_lost_rule(target) {
+            return Ok(Vec::new());
+        }
         let base = format!(
             "{}{}",
             self.prefix,
@@ -452,7 +479,14 @@ impl<'a> Walk<'a> {
         let id = match owner {
             None => base,
             Some(owner) => {
-                if let Some(existing) = self.nested_ids.get(&guard) {
+                if let Some(&(_, pfx)) = self
+                    .language
+                    .repo_prefixes
+                    .iter()
+                    .find(|&&(entry_id, _)| entry_id == owner)
+                {
+                    format!("{pfx}{base}")
+                } else if let Some(existing) = self.nested_ids.get(&guard) {
                     existing.clone()
                 } else {
                     let shadowed = entry(&grammar.repository, key)
@@ -714,7 +748,7 @@ impl<'a> Walk<'a> {
         }
         match self.language.empty_rules {
             EmptyRules::Error => Err(GenerateError::NoAct { id: id.to_owned() }),
-            EmptyRules::Ignored => Ok(Vec::new()),
+            EmptyRules::Ignored | EmptyRules::DropsLost => Ok(Vec::new()),
         }
     }
 

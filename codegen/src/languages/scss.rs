@@ -36,4 +36,6 @@ pub(crate) const SCSS: RuleTables = RuleTables {
         capture_names: Some(CaptureNames::SplitsOptionalGroup),
     }],
     empty_rules: EmptyRules::Error,
+    repo_prefixes: &[],
+    base_slots: false,
 };

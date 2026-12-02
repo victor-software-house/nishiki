@@ -24,7 +24,7 @@ Each proves byte-identical output, as design section 4 says.
   - 2026-12-02: `starts.rs` and `blank_runs.rs` sit in `unstable::codegen`, and `mise run codegen:check` reports the 69 differing start sets (in `blade`, `hack`, `julia` and `php`).
 - [ ] 2.2 The scripts take the start sets from codegen, if 2.1 lists any that differ.
   → verify: the diff contains only the listed sets, with Callgrind rows, and Identity passes
-- [ ] 2.3 `flatten.rs` and `split.rs` build each pattern list, and codegen's check compares it with `codegen/patterns/`.
+- [x] 2.3 `flatten.rs` and `split.rs` build each pattern list, and codegen's check compares it with `codegen/patterns/`.
   → verify: no file changes, and the check passes for the 34 languages whose grammar `tests/engine/grammars/` contains
   - [x] 2.3.1 The model in `tables.rs`, `flatten.rs`, and the check for Go, Protocol Buffers, Python, Sass and Scala.
     → verify: the check passes for those five
@@ -42,10 +42,13 @@ Each proves byte-identical output, as design section 4 says.
       The level-aware split of [PR 75][nishiki#75] reads them; check each against `codegen/patterns/cpp.json`.
     - 2026-12-02: `oracle/cpp-grammar.ts` leaves `$n` unsplit and resolves dynamic scopes at run time, so C++ takes `Split::None`, `CaptureLists::OwnerNamed`, `EmptyRules::Ignored` and `IncludedGrammar` for `cpp-macro`.
       `mise run codegen:check` passes byte-for-byte for all 28 languages through 2.3.5.
-  - [ ] 2.3.6 `oracle/rule-generator.ts`'s five languages, and PHP.
+  - [x] 2.3.6 `oracle/rule-generator.ts`'s five languages, and PHP.
     → verify: the check passes for all 34
     - 2026-11-12: three split groups hold a nested group, which the split of [PR 75][nishiki#75] reads.
       Two are in Objective-C++, the access modifiers and the C++ casts, and one is in LaTeX, the section commands.
+    - 2026-12-02: `oracle/rule-generator.ts` and `oracle/php-family-grammar.ts` both keep `$n` unsplit (`Split::None`).
+      Added `EmptyRules::DropsLost`, `repo_prefixes`, `base_slots` and `HeredocForms::LabelledEmbed`.
+      `mise run codegen:check` passes byte-for-byte for all 34 languages.
 - [ ] 2.4 One task per family, added as each starts, in design section 5's order, after task 1.1.
   → verify: section 4's proof passes on the family's files, whose scripts, pattern and start files are deleted
   - Objective-C's family keeps its `$base` slots.

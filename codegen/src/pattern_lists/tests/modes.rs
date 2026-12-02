@@ -5,7 +5,8 @@ use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{
-    Act, CaptureLists, CaptureNames, EmptyRules, IncludedGrammar, RuleTables, Split,
+    Act, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, IncludedGrammar,
+    RuleTables, Split,
 };
 use nishiki::unstable::grammar::unlinked;
 
@@ -254,4 +255,107 @@ fn own_scope_key_include_preserves_nested_repositories() {
     let got = tables(json, &PLAIN).expect("own scope key resolves");
     assert_eq!(got.patterns.len(), 1);
     assert_eq!(got.patterns[0].regex, "scoped");
+}
+
+/// Under `HeredocForms::LabelledEmbed`, an inline embedding begin whose end
+/// repeats a begin group expands that group's words into one variant per label.
+#[test]
+fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
+    let json = r#"{"scopeName": "source.demo",
+        "patterns": [
+            {"begin": "<<<([DS]QL)", "end": "^(\\1)$",
+                "patterns": [{"include": "source.sql"}]},
+            {"begin": "<<<(HTML)", "end": "^(\\1)$",
+                "patterns": [{"include": "text.html.basic"}]}]}"#;
+    let php_like = RuleTables {
+        externals: &[
+            ("source.sql", External::Embeds),
+            ("text.html.basic", External::Embeds),
+        ],
+        heredoc_forms: HeredocForms::LabelledEmbed,
+        ..PLAIN
+    };
+    let got = tables(json, &php_like).expect("labelled embed expands");
+    let got_pats: Vec<(&str, Act, &str)> = got
+        .patterns
+        .iter()
+        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
+        .collect();
+    assert_eq!(
+        got_pats,
+        vec![
+            ("RootAt0Dql", Act::Begin, "<<<(DQL)"),
+            ("RootAt0DqlEnd", Act::End, "^(DQL)$"),
+            ("RootAt0Sql", Act::Begin, "<<<(SQL)"),
+            ("RootAt0SqlEnd", Act::End, "^(SQL)$"),
+            ("RootAt1", Act::Begin, "<<<(HTML)"),
+            ("RootAt1End", Act::End, "^(HTML)$"),
+        ]
+    );
+}
+
+/// Under `EmptyRules::DropsLost`, a begin whose patterns all resolve to
+/// missing grammars is dropped before walking `beginCaptures`, and following
+/// inline siblings keep their list index.
+#[test]
+fn drops_lost_skips_rule_before_captures_and_preserves_sibling_index() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [
+            {"begin": "(x)", "end": "y",
+                "beginCaptures": {"1": {"patterns": [{"include": "#cap"}]}},
+                "patterns": [{"include": "source.missing"}]},
+            {"match": "ok"}],
+        "repository": {"cap": {"match": "never"}}}"##;
+    let drops_lost = RuleTables {
+        externals: &[("source.missing", External::Missing)],
+        empty_rules: EmptyRules::DropsLost,
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &drops_lost),
+        Ok(expected(&[("RootAt1", Act::Match)]))
+    );
+    assert_eq!(rule_ids(json, &drops_lost), Ok(vec!["Root".to_owned()]));
+}
+
+/// `repo_prefixes` prefixes ids resolved in a named nested repository while
+/// keeping top-level repository entries unprefixed.
+#[test]
+fn repo_prefixes_prefix_nested_repository_entries_only() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#c_lang"}],
+        "repository": {
+            "c_lang": {
+                "patterns": [{"include": "#item"}, {"include": "#top"}],
+                "repository": {"item": {"match": "c"}}},
+            "top": {"match": "t"}}}"##;
+    let objc_like = RuleTables {
+        repo_prefixes: &[("CLang", "C")],
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &objc_like),
+        Ok(expected(&[("CItem", Act::Match), ("Top", Act::Match),]))
+    );
+}
+
+/// When `base_slots` is enabled and a rule includes `$base`, the synthetic
+/// `Base` match pattern is appended after the walk.
+#[test]
+fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
+    let json = r#"{"scopeName": "source.demo",
+        "patterns": [{"begin": "\\(", "end": "\\)",
+            "patterns": [{"include": "$base"}]}]}"#;
+    let with_base = RuleTables {
+        base_slots: true,
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &with_base),
+        Ok(expected(&[
+            ("RootAt0", Act::Begin),
+            ("RootAt0End", Act::End),
+            ("Base", Act::Match),
+        ]))
+    );
 }
