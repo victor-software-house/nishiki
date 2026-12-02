@@ -1,0 +1,56 @@
+# TOML lint and format rules, checked by `mise run lint:toml` and `mise run format:toml`.
+toml-version = "v1.0.0"
+
+[files]
+exclude = [
+  "target/**",
+  # Benchmark inputs keep their sources' bytes (bench/corpus/README.md).
+  "bench/corpus/**",
+  # Oracle inputs are test data, some of them invalid on purpose.
+  "oracle/inputs/*.toml",
+  "tests/engine/*.rs",
+  "crates/nishiki-langs/src/csharp/grammar.rs",
+  "crates/nishiki-langs/src/blade/words.rs",
+  "crates/nishiki-langs/src/hack/words.rs",
+  "crates/nishiki-langs/src/php/words.rs",
+  "crates/nishiki-langs/src/latex/words.rs",
+  "crates/nishiki-langs/src/tex/words.rs",
+  "crates/nishiki-langs/src/objective_c/words.rs",
+  "crates/nishiki-textmate/src/regex/folds.rs",
+  "crates/nishiki-textmate/src/regex/unicode.rs",
+]
+
+[format.rules]
+indent-width = 2
+line-width = 80
+
+[lint.rules]
+dotted-keys-out-of-order = "error"
+key-empty = "error"
+tables-out-of-order = "error"
+
+[schema.format.rules]
+array-values-order.enabled = false
+table-keys-order.enabled = false
+
+# Pin Cargo.toml to TOML v1.0.0 so tombi does not emit multi-line inline tables
+# that TOML 1.0 parsers reject.
+[[schemas]]
+toml-version = "v1.0.0"
+path = "tombi://www.schemastore.org/cargo.json"
+include = ["Cargo.toml", "**/Cargo.toml"]
+
+# The Copier template owns the formatting layout of the files it renders,
+# while `mise run lint:toml` still checks them.
+[[overrides]]
+files.include = [
+  ".miserc.toml",
+  "committed.toml",
+  "mise.dev.toml",
+  "mise.ci.toml",
+  "rust-toolchain.toml",
+  "rustfmt.toml",
+  "clippy.toml",
+  "deny.toml",
+]
+format.enabled = false
