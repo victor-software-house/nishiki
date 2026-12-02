@@ -32,7 +32,7 @@ use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
 use nishiki::{Document, Highlighter, State, Theme, Until};
-use nishiki_bench::GITHUB_DARK;
+use nishiki_bench::github_dark_json;
 use nishiki_bench::report::{Align, table_head};
 use nishiki_bench::timing::{micros, rank, timer_overhead};
 use nishiki_bench::traces::{Origin, Step, Trace, traces};
@@ -303,7 +303,14 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let theme = match Theme::from_json(GITHUB_DARK) {
+    let theme_json = match github_dark_json() {
+        Ok(json) => json,
+        Err(error) => {
+            eprintln!("cannot read github-dark: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let theme = match Theme::from_json(&theme_json) {
         Ok(theme) => theme,
         Err(error) => {
             eprintln!("cannot read github-dark: {error}");

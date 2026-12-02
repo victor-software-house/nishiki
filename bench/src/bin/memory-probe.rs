@@ -283,7 +283,8 @@ fn main() {
         let _ = stream_into_doc(lang, sample, static_theme.clone(), true);
     }
 
-    println!("\nper-language single finished document (4x sample, warm process, shrink_to_fit):");
+    println!();
+    println!("per-language single finished document (4x sample, warm process, shrink_to_fit):");
     for &(lang, sample) in SAMPLES {
         let text = build_doc_text(sample, 4);
         let snap = measure_retained(|| stream_into_doc(lang, &text, static_theme.clone(), true));
@@ -299,8 +300,9 @@ fn main() {
 
     let (fifty_warm, fifty_shrunk, renderers, fifty_source) =
         measure_concurrent_docs(&static_theme);
+    println!();
     println!(
-        "\n50 concurrent streamed documents ({:.1} KiB source, shared static Theme):",
+        "50 concurrent streamed documents ({:.1} KiB source, shared static Theme):",
         kib(fifty_source)
     );
     println!(
@@ -328,8 +330,9 @@ fn main() {
     );
 
     let (large_lex, large_shrunk, large_edits, source_bytes) = measure_large_file(&static_theme);
+    println!();
     println!(
-        "\n{LARGE_FILE_LINES}-line Rust document ({:.1} KiB source):",
+        "{LARGE_FILE_LINES}-line Rust document ({:.1} KiB source):",
         kib(source_bytes)
     );
     println!(

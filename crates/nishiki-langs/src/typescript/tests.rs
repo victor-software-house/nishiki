@@ -190,7 +190,7 @@ fn shebang_only_on_the_first_line() {
         "comment.line.shebang.ts"
     );
     assert_ne!(
-        scope_of("a\n#!/usr/bin/env node", "#"),
+        scope_of(&["a", "#!/usr/bin/env node"].join("\n"), "#"),
         "punctuation.definition.comment.ts"
     );
 }
@@ -968,7 +968,7 @@ fn letters_and_word_characters_are_onigurumas() {
 fn a_unicode_blank_is_a_blank_wherever_the_grammar_reads_s() {
     // `(?=\S)` does not end the arrow body at a no-break space, so the
     // declaration goes on to the next line.
-    let (lines, _) = lex("let x = () =>\u{a0}\n  1");
+    let (lines, _) = lex(&["let x = () =>\u{a0}", "  1"].join("\n"));
     let one = &lines[1].last().expect("a token for 1").1;
     assert!(one.iter().any(|s| s == "meta.var.expr.ts"), "{one:?}");
     // `@internal` needs `\s` after it.

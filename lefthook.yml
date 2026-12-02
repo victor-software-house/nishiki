@@ -76,6 +76,17 @@ pre-push:
       glob: [".github/*", ".github/**/*"]
       env: *hookenv
       run: "mise run lint:workflows ::: lint:workflow-policy"
+    mise-layout:
+      glob:
+        - "mise.toml"
+        - "mise.*.toml"
+        - ".config/mise/conf.d/*.toml"
+        - ".mise/conf.d/*.toml"
+        - "mise/conf.d/*.toml"
+        - "mise-tasks/*"
+        - "mise-tasks/**/*"
+      env: *hookenv
+      run: mise run lint:mise-layout
     deny:
       glob: ["Cargo.toml", "*/Cargo.toml", "Cargo.lock", "*/Cargo.lock", "deny.toml"]
       env: *hookenv

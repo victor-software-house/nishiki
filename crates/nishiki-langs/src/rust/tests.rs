@@ -266,7 +266,7 @@ fn definitions_calls_and_generics() {
         ]
     );
     assert_eq!(
-        stack_of("fn main() {}\nlet x = 1;", "1"),
+        stack_of(&["fn main() {}", "let x = 1;"].join("\n"), "1"),
         ["source.rust", "constant.numeric.decimal.rust"],
         "the body brace closes the definition"
     );

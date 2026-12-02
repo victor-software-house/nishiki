@@ -140,13 +140,16 @@ pub(crate) fn report(path: &Path, checked: usize, misses: &[Miss]) -> String {
         }
         last_line = miss.line;
         shown += 1;
+        message.push('\n');
         let _ = write!(
             message,
-            "\n  line {} column {}: {:?}",
+            "  line {} column {}: {:?}",
             miss.line, miss.column, miss.text
         );
-        let _ = write!(message, "\n    shiki:   {}", miss.expected);
-        let _ = write!(message, "\n    nishiki: {}", miss.actual);
+        message.push('\n');
+        let _ = write!(message, "    shiki:   {}", miss.expected);
+        message.push('\n');
+        let _ = write!(message, "    nishiki: {}", miss.actual);
     }
     message
 }
@@ -294,7 +297,7 @@ pub(crate) fn every_language(failures: fn(Language) -> Vec<String>) {
             .flat_map(|run| run.join().expect("a language's check does not panic"))
             .collect()
     });
-    assert!(reports.is_empty(), "{}", reports.join("\n\n"));
+    assert!(reports.is_empty(), "{}", reports.join(&"\n".repeat(2)));
 }
 
 #[test]

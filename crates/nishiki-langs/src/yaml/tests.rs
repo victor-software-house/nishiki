@@ -133,9 +133,10 @@ fn a_block_scalar_ends_at_the_first_line_indented_less() {
 
 #[test]
 fn a_block_scalar_without_indented_lines_ends_at_once() {
-    let lines = lex("a: |\nb: 1");
+    let text = ["a: |", "b: 1"].join("\n");
+    let lines = lex(&text);
     assert_eq!(
-        scope_of("a: |\nb: 1", "b"),
+        scope_of(&text, "b"),
         "string.unquoted.plain.out entity.name.tag"
     );
     assert_eq!(lines[1].len(), 4);
@@ -188,7 +189,7 @@ fn escapes_in_double_quotes_take_decimal_digits_only() {
 
 #[test]
 fn a_double_quoted_string_and_its_escape_can_cross_lines() {
-    let lines = lex("a: \"x\\\ny\"");
+    let lines = lex(&["a: \"x\\", "y\""].join("\n"));
     assert_eq!(
         lines[0].last().map(|(_, s)| s.last().cloned()),
         Some(Some(
@@ -252,7 +253,7 @@ fn a_flow_pair_opens_at_the_colon() {
 
 #[test]
 fn a_flow_collection_continues_on_the_next_line() {
-    let lines = lex("a: [x,\n  z]");
+    let lines = lex(&["a: [x,", "  z]"].join("\n"));
     assert_eq!(
         lines[1][1].1[1..].join(" "),
         "meta.flow-sequence string.unquoted.plain.in"
@@ -418,7 +419,7 @@ fn properties_and_aliases() {
 
 #[test]
 fn an_explicit_key_opens_a_block_mapping_until_its_colon() {
-    let lines = lex("? a\n: b");
+    let lines = lex(&["? a", ": b"].join("\n"));
     assert_eq!(lines[0][0].1[1..].join(" "), "meta.block-mapping");
     assert_eq!(
         lines[1][0].1[1..].join(" "),

@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use nishiki::{Highlighter, Language, State, Theme};
-use nishiki_bench::{Document, GITHUB_DARK, Tier, corpus};
+use nishiki_bench::{Document, Tier, corpus, github_dark_json};
 
 /// A language's medium files, split into lines before timing.
 struct Files<'a> {
@@ -52,7 +52,11 @@ fn styling(c: &mut Criterion) {
         Ok(documents) => documents,
         Err(error) => panic!("cannot read bench/corpus: {error}"),
     };
-    let theme = match Theme::from_json(GITHUB_DARK) {
+    let theme_json = match github_dark_json() {
+        Ok(json) => json,
+        Err(error) => panic!("cannot read github-dark: {error}"),
+    };
+    let theme = match Theme::from_json(&theme_json) {
         Ok(theme) => theme,
         Err(error) => panic!("github-dark does not load: {error}"),
     };

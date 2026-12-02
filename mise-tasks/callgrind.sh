@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Instructions to lex and colour the oracle fixtures, against another commit"
-#MISE tools = { taplo = "0.10.0" }
 # Usage: `mise run callgrind [base] [languages...]`.
 # The base defaults to `origin/main`, and languages default to every language
 # with oracle fixtures.

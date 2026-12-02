@@ -6,7 +6,7 @@
 //! split once, before any timing, as an editor contains them.
 
 use std::path::Path;
-use std::{fmt, fs};
+use std::{fmt, fs, io};
 
 use nishiki::Language;
 
@@ -14,8 +14,22 @@ pub mod report;
 pub mod timing;
 pub mod traces;
 
-/// Shiki's github-dark, as the oracle pins it.
-pub const GITHUB_DARK: &str = include_str!("../../tests/oracle/themes/github-dark.json");
+/// Reads Shiki's github-dark JSON as the oracle pins it.
+///
+/// # Errors
+///
+/// Returns any I/O error from reading `tests/oracle/themes/github-dark.json`.
+pub fn github_dark_json() -> io::Result<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing workspace root"))?;
+    fs::read_to_string(
+        root.join("tests")
+            .join("oracle")
+            .join("themes")
+            .join("github-dark.json"),
+    )
+}
 
 /// What a file of the corpus stands for (`bench/corpus/README.md`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]

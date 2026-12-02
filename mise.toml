@@ -38,6 +38,9 @@ mr-boxington = "1.31.0"
 "github:bnjbvr/cargo-machete" = "0.10.1"
 "github:obi1kenobi/cargo-semver-checks" = "0.51.0"
 jq = "1.8.2"
+bun = "1.4.4"
+taplo = "0.10.0"
+"aqua:oxc-project/oxc/oxfmt" = "0.72.0"
 
 # The shared Rust tasks read their toolchains from here and name none.
 [env]
@@ -206,7 +209,7 @@ RUSTFLAGS = "--cfg nishiki_unstable"
 [tasks."codegen:check"]
 description = "Each generated Rust file is what codegen/ writes"
 wait_for = ["codegen:lint"]
-run = "mise run codegen -- --check"
+run = [{ task = "codegen -- --check" }]
 
 [tasks."codegen:test"]
 description = "codegen/'s tests pass"
@@ -276,16 +279,17 @@ run = [
   """cargo update --manifest-path codegen/Cargo.toml \
     -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
   """cargo update --manifest-path bench/Cargo.toml \
-    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+    -p nishiki -p nishiki-core -p nishiki-detect -p nishiki-langs \
+    -p nishiki-render -p nishiki-textmate -p nishiki-themes""",
   """cargo update --manifest-path bench/compare/Cargo.toml \
-    -p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate""",
+    -p nishiki -p nishiki-core -p nishiki-detect -p nishiki-langs \
+    -p nishiki-render -p nishiki-textmate -p nishiki-themes""",
 ]
 
 # The tests of the Bun scripts under oracle/, bench/ and mise-tasks/.
 # They need no network, unlike the oracle runs.
 [tasks."test:scripts"]
 description = "The tests of the Bun scripts"
-tools = { bun = "1.4.4" }
 run = "bun test ./oracle/ ./bench/ ./mise-tasks/"
 
 # Bun's auto-install resolves every script's npm dependencies from bun.lock:
@@ -293,40 +297,7 @@ run = "bun test ./oracle/ ./bench/ ./mise-tasks/"
 # This fails when package.json lists a version the lockfile lacks.
 [tasks."check:bun-lockfile"]
 description = "bun.lock pins every package package.json names"
-tools = { bun = "1.4.4" }
 run = "bun install --lockfile-only --frozen-lockfile"
-
-# The oracle reads every third-party file from a checkout of the
-# nishiki-sources mirror, named by NISHIKI_SOURCES (oracle/AGENTS.md rule 9).
-[tasks."check:sources"]
-description = "NISHIKI_SOURCES holds every file the oracle pins, as the mirror's manifest says"
-tools = { bun = "1.4.4" }
-run = '''
-bun run oracle/sources.ts check \
-  "${NISHIKI_SOURCES:?set NISHIKI_SOURCES to a checkout of victor-software-house/nishiki-sources}"
-'''
-
-[tasks."sources:fill"]
-description = "Fetch each file the oracle pins into the nishiki-sources checkout in NISHIKI_SOURCES"
-tools = { bun = "1.4.4" }
-run = '''
-bun run oracle/sources.ts fill \
-  "${NISHIKI_SOURCES:?set NISHIKI_SOURCES to a checkout of victor-software-house/nishiki-sources}"
-'''
-
-# Run verctl tasks through nishiki's pinned verctl v0.8.6-rc.17 using native
-# mise task references (no nested `mise run` subprocesses).
-[tasks."check:registry"]
-description = "Registry state and the release freeze (network)"
-run = [{ task = "ver check registry" }]
-
-[tasks."check:versions"]
-description = "Manifest versions match the default branch outside a Version PR"
-run = [{ task = "ver check versions" }]
-
-[tasks.semver]
-description = "Public API changes against the last release (network)"
-run = [{ task = "ver semver" }]
 
 # mise-tasks/ contains this repository's task fragments and file tasks.
 # An includes list replaces the default task dirs, so mise-tasks comes first.
@@ -338,5 +309,5 @@ includes = [
   # `mise run ver`, which the release workflow, check:versions, and semver
   # run. Bump the ref together with the verctl pin in mise.release.toml and
   # the workflow's pin.
-  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=v0.8.6-rc.17",
+  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=v0.9.0",
 ]

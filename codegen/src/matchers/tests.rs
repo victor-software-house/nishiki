@@ -193,8 +193,9 @@ fn every_written_line_fits_the_width() {
         .collect::<Vec<_>>();
     assert!(
         long.is_empty(),
-        "lines past {WIDTH} characters:\n{}",
-        long.join("\n")
+        "lines past {WIDTH} characters:{newline}{joined}",
+        newline = '\n',
+        joined = long.join("\n")
     );
 }
 

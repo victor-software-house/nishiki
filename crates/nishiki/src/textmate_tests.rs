@@ -420,15 +420,18 @@ fn compare<S: Syntax>(
                 }
                 if line_missed == 1 && shown < 8 {
                     shown += 1;
+                    message.push('\n');
                     let _ = write!(
                         message,
-                        "\n  line {} col {}: {:?}",
+                        "  line {} col {}: {:?}",
                         number + 1,
                         column + 1,
                         line.text
                     );
-                    let _ = write!(message, "\n    expected {expected}");
-                    let _ = write!(message, "\n    actual   {got}");
+                    message.push('\n');
+                    let _ = write!(message, "    expected {expected}");
+                    message.push('\n');
+                    let _ = write!(message, "    actual   {got}");
                 }
             }
         }
@@ -453,7 +456,7 @@ fn check(grammar: &'static Grammar, language: &str, scanners: Scanners) {
             ));
         }
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(failures.is_empty(), "{}", failures.join(&"\n".repeat(2)));
 }
 
 #[test]

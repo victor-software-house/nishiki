@@ -22,7 +22,7 @@ jobs:
       pull-requests: write # the Version PR without the App
       id-token: write # crates.io trusted publishing
       attestations: write # packslip provenance check required by reusable workflow
-    uses: victor-software-house/verctl/.github/workflows/release.yml@0fda47cc2d9b60f4b12eceeacc428dded540d82e # v0.8.6-rc.17
+    uses: victor-software-house/verctl/.github/workflows/release.yml@0dfefd3fb492046aa4b96000e589e50eb06364a6 # v0.9.0
     with:
       mise-version: 2026.11.16
       mise-env: ci,release

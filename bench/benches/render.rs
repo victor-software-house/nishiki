@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use nishiki::{AnsiOptions, AnsiRenderer, Highlighter, HtmlOptions, HtmlRenderer, Language, Theme};
-use nishiki_bench::{Document, GITHUB_DARK, Tier, corpus};
+use nishiki_bench::{Document, Tier, corpus, github_dark_json};
 
 struct Files<'a> {
     language: Language,
@@ -44,7 +44,11 @@ fn render(c: &mut Criterion) {
         Ok(documents) => documents,
         Err(error) => panic!("cannot read bench/corpus: {error}"),
     };
-    let theme = match Theme::from_json(GITHUB_DARK) {
+    let theme_json = match github_dark_json() {
+        Ok(json) => json,
+        Err(error) => panic!("cannot read github-dark: {error}"),
+    };
+    let theme = match Theme::from_json(&theme_json) {
         Ok(theme) => theme,
         Err(error) => panic!("github-dark does not load: {error}"),
     };

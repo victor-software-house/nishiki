@@ -51,7 +51,7 @@ fn matches_shiki(names: &[&str], root: &str, language: &str) {
             ));
         }
     }
-    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+    assert!(failures.is_empty(), "{}", failures.join(&"\n".repeat(2)));
 }
 
 /// Markdown's fences embed most languages, so the test needs them all.

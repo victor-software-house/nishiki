@@ -459,7 +459,7 @@ fn the_derivative_first_names_are_the_lexers_documents() {
 #[cfg(feature = "lang-vue")]
 #[test]
 fn a_vue_name_that_runs_into_its_slash_closes_the_tag() {
-    let rows = lex(Language::Vue, "<styl/> c\n</st");
+    let rows = lex(Language::Vue, &["<styl/> c", "</st"].join("\n"));
     let vue = "text.html.vue";
     let tag = [vue, "self-closing-tag"];
     let attribute = [

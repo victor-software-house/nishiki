@@ -156,22 +156,16 @@ fn svelte_dollar(script: &str, line: &str) -> Option<String> {
     let json = indoc! {r#"
         {
           "scopeName": "source.svelte",
-          "patterns": [
-            {
-              "begin": "<script>",
-              "end": "</script>",
-              "contentName": "SCRIPT",
-              "patterns": [{ "include": "SCRIPT" }]
-            }
-          ],
+          "patterns": [{
+            "begin": "<script>", "end": "</script>", "contentName": "SCRIPT",
+            "patterns": [{ "include": "SCRIPT" }]
+          }],
           "injections": {
             "L:(source.ts, source.js, source.coffee)": {
-              "patterns": [
-                {
-                  "match": "\\$(?=[_[:alpha:]])",
-                  "name": "punctuation.definition.variable.svelte"
-                }
-              ]
+              "patterns": [{
+                "match": "\\$(?=[_[:alpha:]])",
+                "name": "punctuation.definition.variable.svelte"
+              }]
             }
           }
         }

@@ -127,9 +127,9 @@ impl Lexer<'_> {
             | Pattern::EmmydocAt18End
             | Pattern::EmmydocAt19End
             | Pattern::EmmydocAt20End
-            | Pattern::EmmydocAt22End => self.ahead_in(p, b"\n#@").then_some(p),
+            | Pattern::EmmydocAt22End => self.ahead_in(p, b"#@\n").then_some(p),
             Pattern::EmmydocAt3At0End | Pattern::EmmydocAt6At0End | Pattern::EmmydocAt8At0End => {
-                self.ahead_in(p, b"\n#").then_some(p)
+                self.ahead_in(p, b"#\n").then_some(p)
             }
             Pattern::EmmydocAt0At0
             | Pattern::EmmydocAt1At0

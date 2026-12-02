@@ -20,7 +20,7 @@ use nishiki::Grammar;
 use crate::highlight::highlight;
 
 /// The demo grammar, as `build.rs` wrote it.
-static DEMO: &[u8] = include_bytes!(env!("DEMO_GRAMMAR"));
+static DEMO: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/demo.grammar"));
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut text = String::new();

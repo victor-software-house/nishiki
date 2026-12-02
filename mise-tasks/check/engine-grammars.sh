@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="The engine's test grammars are what oracle/engine-grammars.ts writes"
-#MISE tools={bun="1.4.4"}
 # oracle/engine-grammars.ts writes tests/engine/grammars/ in place: each
 # grammar as indented JSON, its linked tables, and its sources.
 # The check fails if any written file differs from the committed version.

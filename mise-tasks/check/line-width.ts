@@ -1,6 +1,5 @@
 #!/usr/bin/env bun
 //MISE description="No line past 100 characters, outside exempt line forms"
-//MISE tools={bun="1.4.4"}
 
 // mise-tasks/lib/line-width.ts defines the bound and the exempt line forms.
 // bench/corpus, oracle/inputs, and tests/oracle contain third-party text and oracle output.

@@ -23,5 +23,9 @@ pub fn table_head(columns: &[(&str, Align)]) -> String {
             Align::Right => "--:",
         })
         .collect();
-    format!("| {} |\n|{}|", headings.join(" | "), alignments.join("|"))
+    [
+        format!("| {} |", headings.join(" | ")),
+        format!("|{}|", alignments.join("|")),
+    ]
+    .join("\n")
 }

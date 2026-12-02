@@ -64,7 +64,7 @@ fn a_class_with_a_method_and_a_value() {
 
 #[test]
 fn an_import_ends_at_its_line() {
-    let rows = lex("import scala.collection.{Map => M, given}\nval x = 1");
+    let rows = lex(&["import scala.collection.{Map => M, given}", "val x = 1"].join("\n"));
     let names: Vec<&str> = rows[0].iter().map(|(t, _)| t.as_str()).collect();
     assert!(names.contains(&"Map"), "{names:?}");
     assert!(

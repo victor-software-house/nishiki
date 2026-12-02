@@ -33,7 +33,7 @@ use std::time::Instant;
 
 use nishiki::{Grammar, Grammars, Highlighter, Language, State, Theme};
 use nishiki_bench::report::{Align, table_head};
-use nishiki_bench::{GITHUB_DARK, Tier, corpus};
+use nishiki_bench::{Tier, corpus, github_dark_json};
 
 /// Samples per file when `--processes` is not given.
 const PROCESSES: usize = 31;
@@ -85,8 +85,9 @@ fn sample(path: &Path) -> Result<(), String> {
 
 /// One theme sample: the µs `Theme::from_json` takes on github-dark.
 fn theme_sample() -> Result<(), String> {
+    let json = github_dark_json().map_err(|error| error.to_string())?;
     let start = Instant::now();
-    let theme = Theme::from_json(GITHUB_DARK).map_err(|error| error.to_string())?;
+    let theme = Theme::from_json(&json).map_err(|error| error.to_string())?;
     let elapsed = start.elapsed();
     black_box(theme);
     println!("{}", elapsed.as_secs_f64() * 1e6);
