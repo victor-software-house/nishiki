@@ -5,6 +5,7 @@ members = [
   "crates/nishiki",
   "crates/nishiki-alloc-count",
   "crates/nishiki-core",
+  "crates/nishiki-detect",
   "crates/nishiki-langs",
   "crates/nishiki-render",
   "crates/nishiki-textmate",

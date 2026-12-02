@@ -9,6 +9,7 @@ Until it does, each script also writes its Rust table.
 | `unicode-sets.json` | [`unicode-tables.ts`](../unicode-tables.ts) | the sets that `\p{..}`, `[[:..:]]`, `\w`, `\d` and `\s` match, as ranges |
 | `case-folds.json` | [`case-folds.ts`](../case-folds.ts) | the orbits of `(?i)`, and the folds of more than one character |
 | `classes.json` | [`classes.ts`](../classes.ts) | the five classes read by tokenizing, over the code points probed |
+| `shiki-languages.json` | [`shiki-languages.ts`](../shiki-languages.ts) | all bundled Shiki language ids, root scopes, aliases, and `fileTypes` |
 
 - Each file names what answered in `measured`, and the script that asked in `script`.
 - A code point is written in Unicode's notation: four hex digits or more, upper case, such as `00AA`.

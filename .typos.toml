@@ -26,6 +26,7 @@ extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]"]
 extend-exclude = [
   "*.lock",
   "codegen/patterns/",
+  "crates/nishiki-detect/src/shiki_table.rs",
   "crates/nishiki-langs/src/asm/grammar.rs",
   "crates/nishiki-langs/src/asm/scope.rs",
   "crates/nishiki-langs/src/asm/words.rs",
@@ -57,6 +58,10 @@ extend-exclude = [
 
 # Unicode general-category codes, such as Nd, which are not words.
 [default.extend-words]
+# File extensions for Make, Stylus, and GLSL tessellation shaders.
+mak = "mak"
+styl = "styl"
+tese = "tese"
 nd = "nd"
 # amsmath's `multline` environment, which the latex grammar names.
 multline = "multline"

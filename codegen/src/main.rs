@@ -26,6 +26,7 @@
 
 mod blank_runs;
 mod classes;
+mod detect;
 mod error;
 mod facts;
 mod fence_stops;
@@ -122,6 +123,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
         pattern_lists::check(&root)?.join(", ")
     );
     files.push(classes::file(&root)?);
+    files.push(detect::file(&root)?);
     files.push(folds::file(&root)?);
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);
