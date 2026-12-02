@@ -50,13 +50,10 @@ const FLAG_FONT: u8 = 0x04;
 ///
 /// The single byte slice `data` packs four contiguous sections in order:
 ///
-/// - `0..nodes_end`: trie nodes ([`NODE_BYTES`] bytes each);
-/// - `nodes_end..rules_end`: specificity-ordered rules ([`RULE_BYTES`] bytes
-///   each);
-/// - `rules_end..parents_end`: parent selector refs ([`PARENT_BYTES`] bytes
-///   each);
-/// - `parents_end..`: power-of-two open-addressed slots ([`SLOT_BYTES`] bytes
-///   each).
+/// - `0..nodes_end`: trie nodes (8 bytes each);
+/// - `nodes_end..rules_end`: specificity-ordered rules (12 bytes each);
+/// - `rules_end..parents_end`: parent selector refs (4 bytes each);
+/// - `parents_end..`: power-of-two open-addressed slots (12 bytes each).
 #[derive(Clone, Copy, Debug)]
 pub struct StaticTheme {
     /// Deterministic id (combined with [`STATIC_THEME_ID_BIT`] on wrap).
@@ -351,7 +348,7 @@ impl StringPool {
     }
 }
 
-/// Serialized sections produced by [`bake_trie`] for code generation.
+/// Serialized sections produced by theme baking for code generation.
 #[derive(Clone, Debug)]
 pub struct BakedThemeData {
     /// Three hash keys for the open-addressed child table.
