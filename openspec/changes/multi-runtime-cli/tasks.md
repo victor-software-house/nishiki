@@ -19,6 +19,6 @@ Each slice builds on stable `0.2.0` (`NSK-031`), [sans-io-renderers][render],
   batched `Uint32Array` spans, `StyleTable` deltas, and CSS Custom Highlight API helpers).
   → verify: end-to-end Node.js, Bun, and browser tests pass on both packages.
 
-[assets]: ../bundled-assets/proposal.md
+[assets]: ../archive/2026-12-02-bundled-assets/proposal.md
 [detect]: ../archive/2026-12-02-language-detection/proposal.md
 [render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
