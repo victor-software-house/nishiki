@@ -31,6 +31,8 @@ const PLAIN: RuleTables = RuleTables {
     heredoc_forms: HeredocForms::Plain,
     included_grammars: &[],
     empty_rules: EmptyRules::Error,
+    repo_prefixes: &[],
+    base_slots: false,
 };
 
 /// Why a test grammar gave no tables.

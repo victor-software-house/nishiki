@@ -37,4 +37,6 @@ pub(crate) const PERL: RuleTables = RuleTables {
     heredoc_forms: HeredocForms::IndentedTilde,
     included_grammars: &[],
     empty_rules: EmptyRules::Error,
+    repo_prefixes: &[],
+    base_slots: false,
 };

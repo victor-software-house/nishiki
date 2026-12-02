@@ -43,4 +43,6 @@ pub(crate) const CPP: RuleTables = RuleTables {
         capture_names: None,
     }],
     empty_rules: EmptyRules::Ignored,
+    repo_prefixes: &[],
+    base_slots: false,
 };

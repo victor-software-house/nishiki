@@ -1,11 +1,15 @@
-//! Perl-style heredoc splitting for begins carrying `(<<(~)?)`.
+//! Heredoc splitting for Perl (`(<<(~)?)`) and PHP-family embedded heredocs.
 
 use super::super::error::GenerateError;
 
+/// Maximum expanded word count in [`expand_words`] before refusing.
+const WORD_LIMIT: usize = 100_000;
+
 /// A rewritten heredoc variant of a begin/end rule.
 pub(super) struct HeredocVariant {
-    /// Suffix appended to the begin's id (`"Indented"` or `""`).
-    pub(super) suffix: &'static str,
+    /// Suffix appended to the begin's id (for example `"Indented"`, `"Sql"`,
+    /// or `""`).
+    pub(super) suffix: String,
     /// Rewritten begin expression.
     pub(super) begin: String,
     /// Rewritten end expression.
@@ -19,7 +23,7 @@ pub(super) struct HeredocVariant {
 pub(super) fn indented_tilde(
     begin: &str,
     end: Option<&str>,
-) -> Result<Option<[HeredocVariant; 2]>, GenerateError> {
+) -> Result<Option<Vec<HeredocVariant>>, GenerateError> {
     if !begin.contains("(<<(~)?)") {
         return Ok(None);
     }
@@ -33,18 +37,55 @@ pub(super) fn indented_tilde(
         end.replace(r"\5", tilde)
             .replace(r"\6", label.unwrap_or(r"\6"))
     };
-    Ok(Some([
+    Ok(Some(vec![
         HeredocVariant {
-            suffix: "Indented",
+            suffix: "Indented".to_owned(),
             begin: begin.replace("(<<(~)?)", "(<<(~))"),
             end: make_end("~"),
         },
         HeredocVariant {
-            suffix: "",
+            suffix: String::new(),
             begin: begin.replace("(<<(~)?)", "(<<())"),
             end: make_end(""),
         },
     ]))
+}
+
+/// Splits an embedded-language heredoc/nowdoc begin whose `end` contains a
+/// backreference `\1`..`\9` into one variant per word expanded from the
+/// referenced capture group of `begin`.
+///
+/// Returns `Ok(None)` when `end` contains no `\1`..`\9` backreference.
+pub(super) fn labelled_embed(
+    begin: &str,
+    end: &str,
+) -> Result<Option<Vec<HeredocVariant>>, GenerateError> {
+    let Some(group) = first_backref(end) else {
+        return Ok(None);
+    };
+    let failed = || GenerateError::Heredoc {
+        begin: begin.to_owned(),
+    };
+    let (body_start, close) = capturing_group_body(begin, group).ok_or_else(failed)?;
+    let labels = expand_words(&begin[body_start..close]).ok_or_else(failed)?;
+    let many = labels.len() > 1;
+    let needle = format!("\\{group}");
+    let out = labels
+        .into_iter()
+        .map(|label| {
+            let suffix = if many {
+                title_case(&label)
+            } else {
+                String::new()
+            };
+            HeredocVariant {
+                suffix,
+                begin: format!("{}{label}{}", &begin[..body_start], &begin[close..]),
+                end: end.replacen(&needle, &label, 1),
+            }
+        })
+        .collect();
+    Ok(Some(out))
 }
 
 /// The fixed uppercase label in `((((<<(~)?) *<quote>)(<LABEL>)` when present.
@@ -55,4 +96,245 @@ fn static_label(begin: &str) -> Option<&str> {
     let label_end = after.find(')')?;
     let label = &after[..label_end];
     (!label.is_empty() && label.bytes().all(|b| b.is_ascii_uppercase())).then_some(label)
+}
+
+/// First unescaped `\1`..`\9` backreference digit in `end`.
+fn first_backref(end: &str) -> Option<usize> {
+    let bytes = end.as_bytes();
+    let mut i = 0;
+    while i + 1 < bytes.len() {
+        if bytes[i] == b'\\' {
+            if (b'1'..=b'9').contains(&bytes[i + 1]) {
+                return Some(usize::from(bytes[i + 1] - b'0'));
+            }
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    None
+}
+
+/// Byte span `(body_start, close_paren)` of the `group`-th capturing group
+/// (plain `(...)` or named `(?<name>...)` / `(?P<name>...)`) in `begin`,
+/// skipping escapes and `[...]` character classes.
+fn capturing_group_body(begin: &str, group: usize) -> Option<(usize, usize)> {
+    let bytes = begin.as_bytes();
+    let mut spans: Vec<(usize, Option<usize>)> = Vec::new();
+    let mut open: Vec<Option<usize>> = Vec::new();
+    let mut in_class = 0_usize;
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'\\' {
+            i += 1 + begin[i + 1..].chars().next().map_or(0, char::len_utf8);
+            continue;
+        }
+        if in_class > 0 {
+            if b == b'[' && bytes.get(i + 1) == Some(&b':') {
+                i = begin[i..].find(":]").map_or(bytes.len(), |off| i + off + 2);
+                continue;
+            }
+            if b == b'[' {
+                in_class += 1;
+            } else if b == b']' {
+                in_class -= 1;
+            }
+            i += 1;
+            continue;
+        }
+        match b {
+            b'[' => {
+                in_class = 1;
+                i += 1;
+                if bytes.get(i) == Some(&b'^') {
+                    i += 1;
+                }
+                if bytes.get(i) == Some(&b']') {
+                    i += 1;
+                }
+            }
+            b'(' => {
+                if let Some(header_len) = capture_header_len(&begin[i..]) {
+                    let idx = spans.len();
+                    spans.push((i + header_len, None));
+                    open.push(Some(idx));
+                    i += header_len;
+                } else {
+                    open.push(None);
+                    i += 1;
+                }
+            }
+            b')' => {
+                if let Some(Some(idx)) = open.pop() {
+                    spans[idx].1 = Some(i);
+                }
+                i += 1;
+            }
+            _ => i += 1,
+        }
+    }
+    let &(start, end) = spans.get(group.checked_sub(1)?)?;
+    Some((start, end?))
+}
+
+/// Header length of a capturing `(` at the start of `rest` (`1` for plain `(`,
+/// or length of `(?<name>` / `(?P<name>`), or `None` for non-capturing groups.
+fn capture_header_len(rest: &str) -> Option<usize> {
+    let bytes = rest.as_bytes();
+    if bytes.get(1) != Some(&b'?') {
+        return Some(1);
+    }
+    let (prefix_len, after) = if let Some(after) = rest.strip_prefix("(?<") {
+        (3, after)
+    } else {
+        (4, rest.strip_prefix("(?P<")?)
+    };
+    let first = after.as_bytes().first().copied()?;
+    if !(first.is_ascii_alphabetic() || first == b'_') {
+        return None;
+    }
+    let gt = after.find('>')?;
+    Some(prefix_len + gt + 1)
+}
+
+/// Capitalizes the first character of `word` and lowercases the rest.
+fn title_case(word: &str) -> String {
+    let mut chars = word.chars();
+    let Some(first) = chars.next() else {
+        return String::new();
+    };
+    let mut out = String::with_capacity(word.len());
+    out.extend(first.to_uppercase());
+    for ch in chars {
+        out.extend(ch.to_lowercase());
+    }
+    out
+}
+
+/// Expands a finite alternation of literals, `(?:...)`/`(...)` groups,
+/// character classes `[a-z]`, and `?`/`??` optionals into every word it
+/// matches, matching `expandWords` in `oracle/php-family-grammar.ts`.
+fn expand_words(src: &str) -> Option<Vec<String>> {
+    let mut pos = 0;
+    let words = parse_alt(src, &mut pos)?;
+    (pos == src.len()).then_some(words)
+}
+
+/// Parses `seq ('|' seq)*`, refusing expansions past [`WORD_LIMIT`].
+fn parse_alt(src: &str, pos: &mut usize) -> Option<Vec<String>> {
+    let mut out = parse_seq(src, pos)?;
+    while src.as_bytes().get(*pos) == Some(&b'|') {
+        *pos += 1;
+        let branch = parse_seq(src, pos)?;
+        if out.len().saturating_add(branch.len()) > WORD_LIMIT {
+            return None;
+        }
+        out.extend(branch);
+    }
+    Some(out)
+}
+
+/// Parses one sequence of atoms until `|`, `)`, or end of input.
+fn parse_seq(src: &str, pos: &mut usize) -> Option<Vec<String>> {
+    let bytes = src.as_bytes();
+    let mut acc = vec![String::new()];
+    while *pos < bytes.len() && bytes[*pos] != b'|' && bytes[*pos] != b')' {
+        let mut atom = parse_atom(src, pos)?;
+        if bytes.get(*pos) == Some(&b'?') {
+            *pos += 1;
+            if bytes.get(*pos) == Some(&b'?') {
+                *pos += 1;
+            }
+            atom.push(String::new());
+        }
+        let total = acc.len().saturating_mul(atom.len());
+        if total > WORD_LIMIT {
+            return None;
+        }
+        let mut next = Vec::with_capacity(total);
+        for prefix in &acc {
+            for suffix in &atom {
+                next.push(format!("{prefix}{suffix}"));
+            }
+        }
+        acc = next;
+    }
+    Some(acc)
+}
+
+/// Parses one atom: group, character class, escaped literal, or plain char.
+fn parse_atom(src: &str, pos: &mut usize) -> Option<Vec<String>> {
+    let bytes = src.as_bytes();
+    match bytes[*pos] {
+        b'(' => {
+            *pos += 1;
+            if src[*pos..].starts_with("?:") {
+                *pos += 2;
+            }
+            let inner = parse_alt(src, pos)?;
+            if bytes.get(*pos) != Some(&b')') {
+                return None;
+            }
+            *pos += 1;
+            Some(inner)
+        }
+        b'[' => parse_class(src, pos),
+        b'\\' => {
+            let ch = src[*pos + 1..].chars().next()?;
+            *pos += 1 + ch.len_utf8();
+            if ch == 'G' {
+                Some(Vec::new())
+            } else if ch.is_ascii_alphanumeric() {
+                None
+            } else {
+                Some(vec![ch.to_string()])
+            }
+        }
+        b'*' | b'+' | b'{' | b'.' | b'^' | b'$' => None,
+        _ => {
+            let ch = src[*pos..].chars().next()?;
+            *pos += ch.len_utf8();
+            Some(vec![ch.to_string()])
+        }
+    }
+}
+
+/// Parses a plain `[...]` character class with no `\` or `^`.
+fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
+    let rel = src[*pos + 1..].find(']')?;
+    let body = &src[*pos + 1..*pos + 1 + rel];
+    *pos += rel + 2;
+    if body.contains('\\') || body.contains('^') {
+        return None;
+    }
+    let chars: Vec<char> = body.chars().collect();
+    let mut out = Vec::new();
+    let mut k = 0;
+    while k < chars.len() {
+        if chars.get(k + 1) == Some(&'-') && k + 2 < chars.len() {
+            let start = chars[k];
+            let end = chars[k + 2];
+            if start <= end {
+                let span = u32::from(end) - u32::from(start) + 1;
+                let Ok(count) = usize::try_from(span) else {
+                    return None;
+                };
+                if out.len().saturating_add(count) > WORD_LIMIT {
+                    return None;
+                }
+                for ch in start..=end {
+                    out.push(ch.to_string());
+                }
+            }
+            k += 3;
+        } else {
+            if out.len() >= WORD_LIMIT {
+                return None;
+            }
+            out.push(chars[k].to_string());
+            k += 1;
+        }
+    }
+    Some(out)
 }

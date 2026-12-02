@@ -1,6 +1,7 @@
 //! Mode-specific walk methods for [`Walk`]: cross-grammar includes, begin
 //! opening order, and `SplitsExpandedWords`.
 
+use std::collections::HashSet;
 use std::{mem, ptr};
 
 use nishiki_textmate::__internal::compile::{
@@ -8,9 +9,9 @@ use nishiki_textmate::__internal::compile::{
 };
 
 use super::super::error::GenerateError;
-use super::super::tables::{Act, CaptureLists, IncludedGrammar};
-use super::text::{CloseSpec, pascal};
-use super::{Opened, Walk, csharp_split};
+use super::super::tables::{Act, CaptureLists, EmptyRules, External, IncludedGrammar};
+use super::text::{CloseSpec, close_spec, entry, pascal};
+use super::{Opened, Scope, Walk, csharp_split};
 
 /// Outcome of [`Walk::open_begin`].
 pub(super) enum OpenBegin {
@@ -42,6 +43,19 @@ impl<'a> Walk<'a> {
         let (scope, opt_key) = include
             .split_once('#')
             .map_or((include, None), |(s, k)| (s, Some(k)));
+        if include == "$base" {
+            self.saw_base = true;
+            let own = self.own;
+            let inc = IncludedGrammar {
+                scope: "",
+                grammar: "",
+                prefix: "",
+                capture_lists: None,
+                capture_names: None,
+            };
+            let patterns = self.in_grammar(inc, own, |walk| walk.walk_top_level(own))?;
+            return Ok(Some(patterns));
+        }
         if scope == self.own.scope {
             let own = self.own;
             if ptr::eq(self.grammar, own) {
@@ -254,17 +268,7 @@ impl<'a> Walk<'a> {
         variants: Vec<csharp_split::WordVariant>,
     ) -> Result<Vec<usize>, GenerateError> {
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
-        let no_act = || GenerateError::NoAct { id: id.to_owned() };
-        let (end_owned, end_act, suffix, close_captures) = match (&object.until, &object.end) {
-            (Some(until), _) => (
-                until.to_string(),
-                Act::While,
-                "While",
-                &object.while_captures,
-            ),
-            (None, Some(end)) => (end.to_string(), Act::End, "End", &object.end_captures),
-            (None, None) => return Err(no_act()),
-        };
+        let close = close_spec(object, None, id)?;
         let begin_captures = object
             .begin_captures
             .as_deref()
@@ -298,12 +302,9 @@ impl<'a> Walk<'a> {
                 })
             });
         if !same_origin {
-            let end_id = format!("{id}{suffix}");
-            let end_caps = self.captures(
-                close_captures.as_deref().or(object.captures.as_deref()),
-                &end_id,
-            )?;
-            let closed = self.put(end_id, end_owned, end_act)?;
+            let end_id = format!("{id}{}", close.suffix);
+            let end_caps = self.captures(close.captures.or(object.captures.as_deref()), &end_id)?;
+            let closed = self.put(end_id, close.regex, close.act)?;
             if !end_caps.is_empty() {
                 self.pattern_captures.insert(closed, end_caps);
             }
@@ -318,8 +319,120 @@ impl<'a> Walk<'a> {
                 id: id.to_owned(),
                 repositories: self.repositories.clone(),
             });
-            self.tables.rules[index].patterns = self.rule_list(&object.patterns, id)?;
+            let saved_dropped = mem::replace(&mut self.dropped_missing, false);
+            let patterns = self.rule_list(&object.patterns, id)?;
+            self.dropped_missing = saved_dropped;
+            self.tables.rules[index].patterns = patterns;
         }
         Ok(out)
+    }
+
+    /// Whether `rule` is dropped before walking under
+    /// [`EmptyRules::DropsLost`]: a non-match rule with non-empty `patterns`
+    /// where every child resolves to nothing (`External::Missing`, unknown
+    /// `#key`, or a dropped child).
+    pub(super) fn is_lost_rule(&mut self, rule: RuleId) -> bool {
+        if self.language.empty_rules != EmptyRules::DropsLost {
+            return false;
+        }
+        let mut seen = HashSet::new();
+        let repos = self.repositories.clone();
+        self.lost_rule(self.grammar, &repos, rule, &mut seen)
+    }
+
+    /// Recursive helper for [`Walk::is_lost_rule`], memoized by grammar, rule,
+    /// and active repository addresses.
+    fn lost_rule(
+        &mut self,
+        grammar: &'a UnlinkedGrammar,
+        repos: &[Scope<'a>],
+        rule: RuleId,
+        seen: &mut HashSet<(usize, RuleId)>,
+    ) -> bool {
+        let obj = &grammar.rules[rule];
+        if obj.matched.is_some() || obj.patterns.is_empty() {
+            return false;
+        }
+        let grammar_addr = ptr::from_ref(grammar).addr();
+        let guard = (grammar_addr, rule);
+        if !seen.insert(guard) {
+            return false;
+        }
+        let repo_addrs: Vec<usize> = repos
+            .iter()
+            .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
+            .map(|(_, repo, _)| ptr::from_ref(*repo).addr())
+            .collect();
+        let cache_key = (grammar_addr, rule, repo_addrs);
+        if let Some(&cached) = self.lost_cache.get(&cache_key) {
+            seen.remove(&guard);
+            return cached;
+        }
+        let kept = if let Some(repository) = &obj.repository {
+            let mut next = repos.to_vec();
+            next.push((grammar, repository, String::new()));
+            obj.patterns
+                .iter()
+                .any(|&child| !self.lost_entry(grammar, &next, child, seen))
+        } else {
+            obj.patterns
+                .iter()
+                .any(|&child| !self.lost_entry(grammar, repos, child, seen))
+        };
+        seen.remove(&guard);
+        let lost = !kept;
+        self.lost_cache.insert(cache_key, lost);
+        lost
+    }
+
+    /// Whether one child entry inside a rule's `patterns` resolves to nothing.
+    fn lost_entry(
+        &mut self,
+        grammar: &'a UnlinkedGrammar,
+        repos: &[Scope<'a>],
+        rule: RuleId,
+        seen: &mut HashSet<(usize, RuleId)>,
+    ) -> bool {
+        let obj = &grammar.rules[rule];
+        let Some(include) = obj.include.as_deref() else {
+            return self.lost_rule(grammar, repos, rule, seen);
+        };
+        if include == "$self" || include == "$base" || include == grammar.scope {
+            return false;
+        }
+        if let Some(key) = include.strip_prefix('#') {
+            let target = repos
+                .iter()
+                .rev()
+                .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
+                .find_map(|(_, repo, _)| entry(repo, key))
+                .or_else(|| entry(&grammar.repository, key));
+            return match target {
+                Some(target) => self.lost_rule(grammar, repos, target, seen),
+                None => true,
+            };
+        }
+        let (scope, opt_key) = include
+            .split_once('#')
+            .map_or((include, None), |(s, k)| (s, Some(k)));
+        let target_grammar = if scope == self.own.scope {
+            Some(self.own)
+        } else {
+            self.language
+                .included_grammars
+                .iter()
+                .find(|inc| inc.scope == scope)
+                .and_then(|inc| self.other(inc.grammar))
+        };
+        if let Some(target_g) = target_grammar {
+            return match opt_key {
+                None => false,
+                Some(key) => match entry(&target_g.repository, key) {
+                    Some(target) => self.lost_rule(target_g, &[], target, seen),
+                    None => true,
+                },
+            };
+        }
+        !matches!(self.external(include), Some(External::Embeds))
     }
 }
