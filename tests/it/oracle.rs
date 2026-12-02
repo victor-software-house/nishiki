@@ -7,7 +7,9 @@
 //! colour changes.
 
 use std::fmt::Write as _;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{env, fs, thread};
 
 use nishiki::{Highlighter, Language, State};
@@ -286,12 +288,26 @@ fn colour_failures(language: Language) -> Vec<String> {
     failures
 }
 
-/// Runs `failures` for every language at once and fails with every report.
+/// Runs `failures` for every language across up to `available_parallelism`
+/// worker threads and fails with every report.
 pub(crate) fn every_language(failures: fn(Language) -> Vec<String>) {
+    let workers = thread::available_parallelism()
+        .map_or(1, NonZeroUsize::get)
+        .min(Language::ALL.len());
+    let next = AtomicUsize::new(0);
     let reports: Vec<String> = thread::scope(|scope| {
-        let runs: Vec<_> = Language::ALL
-            .iter()
-            .map(|&language| scope.spawn(move || failures(language)))
+        let runs: Vec<_> = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut local = Vec::new();
+                    while let Some(&language) =
+                        Language::ALL.get(next.fetch_add(1, Ordering::Relaxed))
+                    {
+                        local.extend(failures(language));
+                    }
+                    local
+                })
+            })
             .collect();
         runs.into_iter()
             .flat_map(|run| run.join().expect("a language's check does not panic"))

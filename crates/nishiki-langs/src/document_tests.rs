@@ -13,7 +13,7 @@ use nishiki_core::{
     Until,
 };
 
-use crate::test_support::oracle_documents;
+use crate::test_support::{for_each_parallel, oracle_documents};
 use crate::{Document, Highlighter, Language};
 
 fn theme() -> Theme {
@@ -86,19 +86,24 @@ fn a_delta_inside_a_line_lexes_only_the_last_line() {
 /// same theme, and the buffers have room.
 #[test]
 fn streaming_allocates_nothing_per_line() {
-    for (language, text) in oracle_documents() {
-        let mut document = Document::new_with_limits(language, theme(), Limits::default());
-        stream(&mut document, &text, 3);
-        document.finish();
-        document.lex(Until::End);
-        document.clear_warm();
-        let allocations = count(|| {
-            stream(&mut document, &text, 3);
+    let documents = oracle_documents();
+    for_each_parallel(
+        &documents,
+        || (),
+        |(), (language, text)| {
+            let mut document = Document::new_with_limits(*language, theme(), Limits::default());
+            stream(&mut document, text, 3);
             document.finish();
             document.lex(Until::End);
-        });
-        assert_eq!(allocations, 0, "{language:?}: {allocations} allocations");
-    }
+            document.clear_warm();
+            let allocations = count(|| {
+                stream(&mut document, text, 3);
+                document.finish();
+                document.lex(Until::End);
+            });
+            assert_eq!(allocations, 0, "{language:?}: {allocations} allocations");
+        },
+    );
 }
 
 /// A line of 100 KiB written four bytes at a time is lexed in bounded steps.
