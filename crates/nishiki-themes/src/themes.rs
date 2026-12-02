@@ -93,7 +93,7 @@ static TABLE_ANDROMEEDA: StaticTheme = StaticTheme {
     parents_end: 3688,
 };
 
-/// Andromeeda (dark, `andromeeda`).
+/// `Andromeeda` (dark, `andromeeda`).
 pub static ANDROMEEDA: Theme = from_static(&TABLE_ANDROMEEDA);
 
 static TABLE_AYU_DARK: StaticTheme = StaticTheme {
@@ -113,7 +113,7 @@ static TABLE_AYU_DARK: StaticTheme = StaticTheme {
     parents_end: 2808,
 };
 
-/// Ayu Dark (dark, `ayu-dark`).
+/// `Ayu Dark` (dark, `ayu-dark`).
 pub static AYU_DARK: Theme = from_static(&TABLE_AYU_DARK);
 
 static TABLE_AYU_LIGHT: StaticTheme = StaticTheme {
@@ -133,7 +133,7 @@ static TABLE_AYU_LIGHT: StaticTheme = StaticTheme {
     parents_end: 2808,
 };
 
-/// Ayu Light (light, `ayu-light`).
+/// `Ayu Light` (light, `ayu-light`).
 pub static AYU_LIGHT: Theme = from_static(&TABLE_AYU_LIGHT);
 
 static TABLE_AYU_MIRAGE: StaticTheme = StaticTheme {
@@ -153,7 +153,7 @@ static TABLE_AYU_MIRAGE: StaticTheme = StaticTheme {
     parents_end: 2808,
 };
 
-/// Ayu Mirage (dark, `ayu-mirage`).
+/// `Ayu Mirage` (dark, `ayu-mirage`).
 pub static AYU_MIRAGE: Theme = from_static(&TABLE_AYU_MIRAGE);
 
 static TABLE_CATPPUCCIN_FRAPPE: StaticTheme = StaticTheme {
@@ -173,7 +173,7 @@ static TABLE_CATPPUCCIN_FRAPPE: StaticTheme = StaticTheme {
     parents_end: 32460,
 };
 
-/// Catppuccin Frappé (dark, `catppuccin-frappe`).
+/// `Catppuccin Frappé` (dark, `catppuccin-frappe`).
 pub static CATPPUCCIN_FRAPPE: Theme = from_static(&TABLE_CATPPUCCIN_FRAPPE);
 
 static TABLE_CATPPUCCIN_LATTE: StaticTheme = StaticTheme {
@@ -193,7 +193,7 @@ static TABLE_CATPPUCCIN_LATTE: StaticTheme = StaticTheme {
     parents_end: 32460,
 };
 
-/// Catppuccin Latte (light, `catppuccin-latte`).
+/// `Catppuccin Latte` (light, `catppuccin-latte`).
 pub static CATPPUCCIN_LATTE: Theme = from_static(&TABLE_CATPPUCCIN_LATTE);
 
 static TABLE_CATPPUCCIN_MACCHIATO: StaticTheme = StaticTheme {
@@ -213,7 +213,7 @@ static TABLE_CATPPUCCIN_MACCHIATO: StaticTheme = StaticTheme {
     parents_end: 32460,
 };
 
-/// Catppuccin Macchiato (dark, `catppuccin-macchiato`).
+/// `Catppuccin Macchiato` (dark, `catppuccin-macchiato`).
 pub static CATPPUCCIN_MACCHIATO: Theme = from_static(&TABLE_CATPPUCCIN_MACCHIATO);
 
 static TABLE_CATPPUCCIN_MOCHA: StaticTheme = StaticTheme {
@@ -233,7 +233,7 @@ static TABLE_CATPPUCCIN_MOCHA: StaticTheme = StaticTheme {
     parents_end: 32460,
 };
 
-/// Catppuccin Mocha (dark, `catppuccin-mocha`).
+/// `Catppuccin Mocha` (dark, `catppuccin-mocha`).
 pub static CATPPUCCIN_MOCHA: Theme = from_static(&TABLE_CATPPUCCIN_MOCHA);
 
 static TABLE_DARK_PLUS: StaticTheme = StaticTheme {
@@ -253,7 +253,7 @@ static TABLE_DARK_PLUS: StaticTheme = StaticTheme {
     parents_end: 5404,
 };
 
-/// Dark Plus (dark, `dark-plus`).
+/// `Dark Plus` (dark, `dark-plus`).
 pub static DARK_PLUS: Theme = from_static(&TABLE_DARK_PLUS);
 
 static TABLE_DRACULA: StaticTheme = StaticTheme {
@@ -273,7 +273,7 @@ static TABLE_DRACULA: StaticTheme = StaticTheme {
     parents_end: 19168,
 };
 
-/// Dracula Theme (dark, `dracula`).
+/// `Dracula Theme` (dark, `dracula`).
 pub static DRACULA: Theme = from_static(&TABLE_DRACULA);
 
 static TABLE_DRACULA_SOFT: StaticTheme = StaticTheme {
@@ -293,7 +293,7 @@ static TABLE_DRACULA_SOFT: StaticTheme = StaticTheme {
     parents_end: 19168,
 };
 
-/// Dracula Theme Soft (dark, `dracula-soft`).
+/// `Dracula Theme Soft` (dark, `dracula-soft`).
 pub static DRACULA_SOFT: Theme = from_static(&TABLE_DRACULA_SOFT);
 
 static TABLE_EVERFOREST_DARK: StaticTheme = StaticTheme {
@@ -313,7 +313,7 @@ static TABLE_EVERFOREST_DARK: StaticTheme = StaticTheme {
     parents_end: 20412,
 };
 
-/// Everforest Dark (dark, `everforest-dark`).
+/// `Everforest Dark` (dark, `everforest-dark`).
 pub static EVERFOREST_DARK: Theme = from_static(&TABLE_EVERFOREST_DARK);
 
 static TABLE_EVERFOREST_LIGHT: StaticTheme = StaticTheme {
@@ -333,7 +333,7 @@ static TABLE_EVERFOREST_LIGHT: StaticTheme = StaticTheme {
     parents_end: 20412,
 };
 
-/// Everforest Light (light, `everforest-light`).
+/// `Everforest Light` (light, `everforest-light`).
 pub static EVERFOREST_LIGHT: Theme = from_static(&TABLE_EVERFOREST_LIGHT);
 
 static TABLE_GITHUB_DARK: StaticTheme = StaticTheme {
@@ -353,7 +353,7 @@ static TABLE_GITHUB_DARK: StaticTheme = StaticTheme {
     parents_end: 2088,
 };
 
-/// GitHub Dark (dark, `github-dark`).
+/// `GitHub Dark` (dark, `github-dark`).
 pub static GITHUB_DARK: Theme = from_static(&TABLE_GITHUB_DARK);
 
 static TABLE_GITHUB_DARK_DEFAULT: StaticTheme = StaticTheme {
@@ -373,7 +373,7 @@ static TABLE_GITHUB_DARK_DEFAULT: StaticTheme = StaticTheme {
     parents_end: 2524,
 };
 
-/// GitHub Dark Default (dark, `github-dark-default`).
+/// `GitHub Dark Default` (dark, `github-dark-default`).
 pub static GITHUB_DARK_DEFAULT: Theme = from_static(&TABLE_GITHUB_DARK_DEFAULT);
 
 static TABLE_GITHUB_DARK_DIMMED: StaticTheme = StaticTheme {
@@ -393,7 +393,7 @@ static TABLE_GITHUB_DARK_DIMMED: StaticTheme = StaticTheme {
     parents_end: 2524,
 };
 
-/// GitHub Dark Dimmed (dark, `github-dark-dimmed`).
+/// `GitHub Dark Dimmed` (dark, `github-dark-dimmed`).
 pub static GITHUB_DARK_DIMMED: Theme = from_static(&TABLE_GITHUB_DARK_DIMMED);
 
 static TABLE_GITHUB_DARK_HIGH_CONTRAST: StaticTheme = StaticTheme {
@@ -413,7 +413,7 @@ static TABLE_GITHUB_DARK_HIGH_CONTRAST: StaticTheme = StaticTheme {
     parents_end: 2524,
 };
 
-/// GitHub Dark High Contrast (dark, `github-dark-high-contrast`).
+/// `GitHub Dark High Contrast` (dark, `github-dark-high-contrast`).
 pub static GITHUB_DARK_HIGH_CONTRAST: Theme = from_static(&TABLE_GITHUB_DARK_HIGH_CONTRAST);
 
 static TABLE_GITHUB_LIGHT: StaticTheme = StaticTheme {
@@ -433,7 +433,7 @@ static TABLE_GITHUB_LIGHT: StaticTheme = StaticTheme {
     parents_end: 2088,
 };
 
-/// GitHub Light (light, `github-light`).
+/// `GitHub Light` (light, `github-light`).
 pub static GITHUB_LIGHT: Theme = from_static(&TABLE_GITHUB_LIGHT);
 
 static TABLE_GITHUB_LIGHT_DEFAULT: StaticTheme = StaticTheme {
@@ -453,7 +453,7 @@ static TABLE_GITHUB_LIGHT_DEFAULT: StaticTheme = StaticTheme {
     parents_end: 2524,
 };
 
-/// GitHub Light Default (light, `github-light-default`).
+/// `GitHub Light Default` (light, `github-light-default`).
 pub static GITHUB_LIGHT_DEFAULT: Theme = from_static(&TABLE_GITHUB_LIGHT_DEFAULT);
 
 static TABLE_GITHUB_LIGHT_HIGH_CONTRAST: StaticTheme = StaticTheme {
@@ -473,7 +473,7 @@ static TABLE_GITHUB_LIGHT_HIGH_CONTRAST: StaticTheme = StaticTheme {
     parents_end: 2524,
 };
 
-/// GitHub Light High Contrast (light, `github-light-high-contrast`).
+/// `GitHub Light High Contrast` (light, `github-light-high-contrast`).
 pub static GITHUB_LIGHT_HIGH_CONTRAST: Theme = from_static(&TABLE_GITHUB_LIGHT_HIGH_CONTRAST);
 
 static TABLE_GRUVBOX_DARK_HARD: StaticTheme = StaticTheme {
@@ -493,7 +493,7 @@ static TABLE_GRUVBOX_DARK_HARD: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Dark Hard (dark, `gruvbox-dark-hard`).
+/// `Gruvbox Dark Hard` (dark, `gruvbox-dark-hard`).
 pub static GRUVBOX_DARK_HARD: Theme = from_static(&TABLE_GRUVBOX_DARK_HARD);
 
 static TABLE_GRUVBOX_DARK_MEDIUM: StaticTheme = StaticTheme {
@@ -513,7 +513,7 @@ static TABLE_GRUVBOX_DARK_MEDIUM: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Dark Medium (dark, `gruvbox-dark-medium`).
+/// `Gruvbox Dark Medium` (dark, `gruvbox-dark-medium`).
 pub static GRUVBOX_DARK_MEDIUM: Theme = from_static(&TABLE_GRUVBOX_DARK_MEDIUM);
 
 static TABLE_GRUVBOX_DARK_SOFT: StaticTheme = StaticTheme {
@@ -533,7 +533,7 @@ static TABLE_GRUVBOX_DARK_SOFT: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Dark Soft (dark, `gruvbox-dark-soft`).
+/// `Gruvbox Dark Soft` (dark, `gruvbox-dark-soft`).
 pub static GRUVBOX_DARK_SOFT: Theme = from_static(&TABLE_GRUVBOX_DARK_SOFT);
 
 static TABLE_GRUVBOX_LIGHT_HARD: StaticTheme = StaticTheme {
@@ -553,7 +553,7 @@ static TABLE_GRUVBOX_LIGHT_HARD: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Light Hard (light, `gruvbox-light-hard`).
+/// `Gruvbox Light Hard` (light, `gruvbox-light-hard`).
 pub static GRUVBOX_LIGHT_HARD: Theme = from_static(&TABLE_GRUVBOX_LIGHT_HARD);
 
 static TABLE_GRUVBOX_LIGHT_MEDIUM: StaticTheme = StaticTheme {
@@ -573,7 +573,7 @@ static TABLE_GRUVBOX_LIGHT_MEDIUM: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Light Medium (light, `gruvbox-light-medium`).
+/// `Gruvbox Light Medium` (light, `gruvbox-light-medium`).
 pub static GRUVBOX_LIGHT_MEDIUM: Theme = from_static(&TABLE_GRUVBOX_LIGHT_MEDIUM);
 
 static TABLE_GRUVBOX_LIGHT_SOFT: StaticTheme = StaticTheme {
@@ -593,7 +593,7 @@ static TABLE_GRUVBOX_LIGHT_SOFT: StaticTheme = StaticTheme {
     parents_end: 5936,
 };
 
-/// Gruvbox Light Soft (light, `gruvbox-light-soft`).
+/// `Gruvbox Light Soft` (light, `gruvbox-light-soft`).
 pub static GRUVBOX_LIGHT_SOFT: Theme = from_static(&TABLE_GRUVBOX_LIGHT_SOFT);
 
 static TABLE_HORIZON: StaticTheme = StaticTheme {
@@ -613,7 +613,7 @@ static TABLE_HORIZON: StaticTheme = StaticTheme {
     parents_end: 1396,
 };
 
-/// Horizon (dark, `horizon`).
+/// `Horizon` (dark, `horizon`).
 pub static HORIZON: Theme = from_static(&TABLE_HORIZON);
 
 static TABLE_HORIZON_BRIGHT: StaticTheme = StaticTheme {
@@ -633,7 +633,7 @@ static TABLE_HORIZON_BRIGHT: StaticTheme = StaticTheme {
     parents_end: 1356,
 };
 
-/// Horizon Bright (light, `horizon-bright`).
+/// `Horizon Bright` (light, `horizon-bright`).
 pub static HORIZON_BRIGHT: Theme = from_static(&TABLE_HORIZON_BRIGHT);
 
 static TABLE_HOUSTON: StaticTheme = StaticTheme {
@@ -653,7 +653,7 @@ static TABLE_HOUSTON: StaticTheme = StaticTheme {
     parents_end: 37076,
 };
 
-/// Houston (dark, `houston`).
+/// `Houston` (dark, `houston`).
 pub static HOUSTON: Theme = from_static(&TABLE_HOUSTON);
 
 static TABLE_KANAGAWA_DRAGON: StaticTheme = StaticTheme {
@@ -673,7 +673,7 @@ static TABLE_KANAGAWA_DRAGON: StaticTheme = StaticTheme {
     parents_end: 5368,
 };
 
-/// Kanagawa Dragon (dark, `kanagawa-dragon`).
+/// `Kanagawa Dragon` (dark, `kanagawa-dragon`).
 pub static KANAGAWA_DRAGON: Theme = from_static(&TABLE_KANAGAWA_DRAGON);
 
 static TABLE_KANAGAWA_LOTUS: StaticTheme = StaticTheme {
@@ -693,7 +693,7 @@ static TABLE_KANAGAWA_LOTUS: StaticTheme = StaticTheme {
     parents_end: 5368,
 };
 
-/// Kanagawa Lotus (light, `kanagawa-lotus`).
+/// `Kanagawa Lotus` (light, `kanagawa-lotus`).
 pub static KANAGAWA_LOTUS: Theme = from_static(&TABLE_KANAGAWA_LOTUS);
 
 static TABLE_KANAGAWA_WAVE: StaticTheme = StaticTheme {
@@ -713,7 +713,7 @@ static TABLE_KANAGAWA_WAVE: StaticTheme = StaticTheme {
     parents_end: 5368,
 };
 
-/// Kanagawa Wave (dark, `kanagawa-wave`).
+/// `Kanagawa Wave` (dark, `kanagawa-wave`).
 pub static KANAGAWA_WAVE: Theme = from_static(&TABLE_KANAGAWA_WAVE);
 
 static TABLE_LASERWAVE: StaticTheme = StaticTheme {
@@ -733,7 +733,7 @@ static TABLE_LASERWAVE: StaticTheme = StaticTheme {
     parents_end: 9020,
 };
 
-/// LaserWave (dark, `laserwave`).
+/// `LaserWave` (dark, `laserwave`).
 pub static LASERWAVE: Theme = from_static(&TABLE_LASERWAVE);
 
 static TABLE_LIGHT_PLUS: StaticTheme = StaticTheme {
@@ -753,7 +753,7 @@ static TABLE_LIGHT_PLUS: StaticTheme = StaticTheme {
     parents_end: 5920,
 };
 
-/// Light Plus (light, `light-plus`).
+/// `Light Plus` (light, `light-plus`).
 pub static LIGHT_PLUS: Theme = from_static(&TABLE_LIGHT_PLUS);
 
 static TABLE_MATERIAL_THEME: StaticTheme = StaticTheme {
@@ -773,7 +773,7 @@ static TABLE_MATERIAL_THEME: StaticTheme = StaticTheme {
     parents_end: 3796,
 };
 
-/// Material Theme (dark, `material-theme`).
+/// `Material Theme` (dark, `material-theme`).
 pub static MATERIAL_THEME: Theme = from_static(&TABLE_MATERIAL_THEME);
 
 static TABLE_MATERIAL_THEME_DARKER: StaticTheme = StaticTheme {
@@ -793,7 +793,7 @@ static TABLE_MATERIAL_THEME_DARKER: StaticTheme = StaticTheme {
     parents_end: 3796,
 };
 
-/// Material Theme Darker (dark, `material-theme-darker`).
+/// `Material Theme Darker` (dark, `material-theme-darker`).
 pub static MATERIAL_THEME_DARKER: Theme = from_static(&TABLE_MATERIAL_THEME_DARKER);
 
 static TABLE_MATERIAL_THEME_LIGHTER: StaticTheme = StaticTheme {
@@ -813,7 +813,7 @@ static TABLE_MATERIAL_THEME_LIGHTER: StaticTheme = StaticTheme {
     parents_end: 3796,
 };
 
-/// Material Theme Lighter (light, `material-theme-lighter`).
+/// `Material Theme Lighter` (light, `material-theme-lighter`).
 pub static MATERIAL_THEME_LIGHTER: Theme = from_static(&TABLE_MATERIAL_THEME_LIGHTER);
 
 static TABLE_MATERIAL_THEME_OCEAN: StaticTheme = StaticTheme {
@@ -833,7 +833,7 @@ static TABLE_MATERIAL_THEME_OCEAN: StaticTheme = StaticTheme {
     parents_end: 3796,
 };
 
-/// Material Theme Ocean (dark, `material-theme-ocean`).
+/// `Material Theme Ocean` (dark, `material-theme-ocean`).
 pub static MATERIAL_THEME_OCEAN: Theme = from_static(&TABLE_MATERIAL_THEME_OCEAN);
 
 static TABLE_MATERIAL_THEME_PALENIGHT: StaticTheme = StaticTheme {
@@ -853,7 +853,7 @@ static TABLE_MATERIAL_THEME_PALENIGHT: StaticTheme = StaticTheme {
     parents_end: 3796,
 };
 
-/// Material Theme Palenight (dark, `material-theme-palenight`).
+/// `Material Theme Palenight` (dark, `material-theme-palenight`).
 pub static MATERIAL_THEME_PALENIGHT: Theme = from_static(&TABLE_MATERIAL_THEME_PALENIGHT);
 
 static TABLE_MIN_DARK: StaticTheme = StaticTheme {
@@ -873,7 +873,7 @@ static TABLE_MIN_DARK: StaticTheme = StaticTheme {
     parents_end: 2396,
 };
 
-/// Min Dark (dark, `min-dark`).
+/// `Min Dark` (dark, `min-dark`).
 pub static MIN_DARK: Theme = from_static(&TABLE_MIN_DARK);
 
 static TABLE_MIN_LIGHT: StaticTheme = StaticTheme {
@@ -893,7 +893,7 @@ static TABLE_MIN_LIGHT: StaticTheme = StaticTheme {
     parents_end: 2416,
 };
 
-/// Min Light (light, `min-light`).
+/// `Min Light` (light, `min-light`).
 pub static MIN_LIGHT: Theme = from_static(&TABLE_MIN_LIGHT);
 
 static TABLE_MONOKAI: StaticTheme = StaticTheme {
@@ -913,7 +913,7 @@ static TABLE_MONOKAI: StaticTheme = StaticTheme {
     parents_end: 2112,
 };
 
-/// Monokai (dark, `monokai`).
+/// `Monokai` (dark, `monokai`).
 pub static MONOKAI: Theme = from_static(&TABLE_MONOKAI);
 
 static TABLE_NIGHT_OWL: StaticTheme = StaticTheme {
@@ -933,7 +933,7 @@ static TABLE_NIGHT_OWL: StaticTheme = StaticTheme {
     parents_end: 15872,
 };
 
-/// Night Owl (dark, `night-owl`).
+/// `Night Owl` (dark, `night-owl`).
 pub static NIGHT_OWL: Theme = from_static(&TABLE_NIGHT_OWL);
 
 static TABLE_NIGHT_OWL_LIGHT: StaticTheme = StaticTheme {
@@ -953,7 +953,7 @@ static TABLE_NIGHT_OWL_LIGHT: StaticTheme = StaticTheme {
     parents_end: 15184,
 };
 
-/// Night Owl Light (light, `night-owl-light`).
+/// `Night Owl Light` (light, `night-owl-light`).
 pub static NIGHT_OWL_LIGHT: Theme = from_static(&TABLE_NIGHT_OWL_LIGHT);
 
 static TABLE_NORD: StaticTheme = StaticTheme {
@@ -973,7 +973,7 @@ static TABLE_NORD: StaticTheme = StaticTheme {
     parents_end: 10044,
 };
 
-/// Nord (dark, `nord`).
+/// `Nord` (dark, `nord`).
 pub static NORD: Theme = from_static(&TABLE_NORD);
 
 static TABLE_ONE_DARK_PRO: StaticTheme = StaticTheme {
@@ -993,7 +993,7 @@ static TABLE_ONE_DARK_PRO: StaticTheme = StaticTheme {
     parents_end: 38572,
 };
 
-/// One Dark Pro (dark, `one-dark-pro`).
+/// `One Dark Pro` (dark, `one-dark-pro`).
 pub static ONE_DARK_PRO: Theme = from_static(&TABLE_ONE_DARK_PRO);
 
 static TABLE_ONE_LIGHT: StaticTheme = StaticTheme {
@@ -1013,7 +1013,7 @@ static TABLE_ONE_LIGHT: StaticTheme = StaticTheme {
     parents_end: 40296,
 };
 
-/// One Light (light, `one-light`).
+/// `One Light` (light, `one-light`).
 pub static ONE_LIGHT: Theme = from_static(&TABLE_ONE_LIGHT);
 
 static TABLE_PLASTIC: StaticTheme = StaticTheme {
@@ -1033,7 +1033,7 @@ static TABLE_PLASTIC: StaticTheme = StaticTheme {
     parents_end: 1160,
 };
 
-/// Plastic (dark, `plastic`).
+/// `Plastic` (dark, `plastic`).
 pub static PLASTIC: Theme = from_static(&TABLE_PLASTIC);
 
 static TABLE_POIMANDRES: StaticTheme = StaticTheme {
@@ -1053,7 +1053,7 @@ static TABLE_POIMANDRES: StaticTheme = StaticTheme {
     parents_end: 8680,
 };
 
-/// Poimandres (dark, `poimandres`).
+/// `Poimandres` (dark, `poimandres`).
 pub static POIMANDRES: Theme = from_static(&TABLE_POIMANDRES);
 
 static TABLE_RED: StaticTheme = StaticTheme {
@@ -1073,7 +1073,7 @@ static TABLE_RED: StaticTheme = StaticTheme {
     parents_end: 2608,
 };
 
-/// Red (dark, `red`).
+/// `Red` (dark, `red`).
 pub static RED: Theme = from_static(&TABLE_RED);
 
 static TABLE_ROSE_PINE: StaticTheme = StaticTheme {
@@ -1093,7 +1093,7 @@ static TABLE_ROSE_PINE: StaticTheme = StaticTheme {
     parents_end: 1220,
 };
 
-/// Rosé Pine (dark, `rose-pine`).
+/// `Rosé Pine` (dark, `rose-pine`).
 pub static ROSE_PINE: Theme = from_static(&TABLE_ROSE_PINE);
 
 static TABLE_ROSE_PINE_DAWN: StaticTheme = StaticTheme {
@@ -1113,7 +1113,7 @@ static TABLE_ROSE_PINE_DAWN: StaticTheme = StaticTheme {
     parents_end: 1220,
 };
 
-/// Rosé Pine Dawn (light, `rose-pine-dawn`).
+/// `Rosé Pine Dawn` (light, `rose-pine-dawn`).
 pub static ROSE_PINE_DAWN: Theme = from_static(&TABLE_ROSE_PINE_DAWN);
 
 static TABLE_ROSE_PINE_MOON: StaticTheme = StaticTheme {
@@ -1133,7 +1133,7 @@ static TABLE_ROSE_PINE_MOON: StaticTheme = StaticTheme {
     parents_end: 1220,
 };
 
-/// Rosé Pine Moon (dark, `rose-pine-moon`).
+/// `Rosé Pine Moon` (dark, `rose-pine-moon`).
 pub static ROSE_PINE_MOON: Theme = from_static(&TABLE_ROSE_PINE_MOON);
 
 static TABLE_SLACK_DARK: StaticTheme = StaticTheme {
@@ -1153,7 +1153,7 @@ static TABLE_SLACK_DARK: StaticTheme = StaticTheme {
     parents_end: 4612,
 };
 
-/// Slack Dark (dark, `slack-dark`).
+/// `Slack Dark` (dark, `slack-dark`).
 pub static SLACK_DARK: Theme = from_static(&TABLE_SLACK_DARK);
 
 static TABLE_SLACK_OCHIN: StaticTheme = StaticTheme {
@@ -1173,7 +1173,7 @@ static TABLE_SLACK_OCHIN: StaticTheme = StaticTheme {
     parents_end: 2068,
 };
 
-/// Slack Ochin (light, `slack-ochin`).
+/// `Slack Ochin` (light, `slack-ochin`).
 pub static SLACK_OCHIN: Theme = from_static(&TABLE_SLACK_OCHIN);
 
 static TABLE_SNAZZY_LIGHT: StaticTheme = StaticTheme {
@@ -1193,7 +1193,7 @@ static TABLE_SNAZZY_LIGHT: StaticTheme = StaticTheme {
     parents_end: 19876,
 };
 
-/// Snazzy Light (light, `snazzy-light`).
+/// `Snazzy Light` (light, `snazzy-light`).
 pub static SNAZZY_LIGHT: Theme = from_static(&TABLE_SNAZZY_LIGHT);
 
 static TABLE_SOLARIZED_DARK: StaticTheme = StaticTheme {
@@ -1213,7 +1213,7 @@ static TABLE_SOLARIZED_DARK: StaticTheme = StaticTheme {
     parents_end: 1576,
 };
 
-/// Solarized Dark (dark, `solarized-dark`).
+/// `Solarized Dark` (dark, `solarized-dark`).
 pub static SOLARIZED_DARK: Theme = from_static(&TABLE_SOLARIZED_DARK);
 
 static TABLE_SOLARIZED_LIGHT: StaticTheme = StaticTheme {
@@ -1233,7 +1233,7 @@ static TABLE_SOLARIZED_LIGHT: StaticTheme = StaticTheme {
     parents_end: 1576,
 };
 
-/// Solarized Light (light, `solarized-light`).
+/// `Solarized Light` (light, `solarized-light`).
 pub static SOLARIZED_LIGHT: Theme = from_static(&TABLE_SOLARIZED_LIGHT);
 
 static TABLE_SYNTHWAVE_84: StaticTheme = StaticTheme {
@@ -1253,7 +1253,7 @@ static TABLE_SYNTHWAVE_84: StaticTheme = StaticTheme {
     parents_end: 5252,
 };
 
-/// Synthwave '84 (dark, `synthwave-84`).
+/// `Synthwave '84` (dark, `synthwave-84`).
 pub static SYNTHWAVE_84: Theme = from_static(&TABLE_SYNTHWAVE_84);
 
 static TABLE_TOKYO_NIGHT: StaticTheme = StaticTheme {
@@ -1273,7 +1273,7 @@ static TABLE_TOKYO_NIGHT: StaticTheme = StaticTheme {
     parents_end: 21692,
 };
 
-/// Tokyo Night (dark, `tokyo-night`).
+/// `Tokyo Night` (dark, `tokyo-night`).
 pub static TOKYO_NIGHT: Theme = from_static(&TABLE_TOKYO_NIGHT);
 
 static TABLE_VESPER: StaticTheme = StaticTheme {
@@ -1293,7 +1293,7 @@ static TABLE_VESPER: StaticTheme = StaticTheme {
     parents_end: 5748,
 };
 
-/// Vesper (dark, `vesper`).
+/// `Vesper` (dark, `vesper`).
 pub static VESPER: Theme = from_static(&TABLE_VESPER);
 
 static TABLE_VITESSE_BLACK: StaticTheme = StaticTheme {
@@ -1313,7 +1313,7 @@ static TABLE_VITESSE_BLACK: StaticTheme = StaticTheme {
     parents_end: 3988,
 };
 
-/// Vitesse Black (dark, `vitesse-black`).
+/// `Vitesse Black` (dark, `vitesse-black`).
 pub static VITESSE_BLACK: Theme = from_static(&TABLE_VITESSE_BLACK);
 
 static TABLE_VITESSE_DARK: StaticTheme = StaticTheme {
@@ -1333,7 +1333,7 @@ static TABLE_VITESSE_DARK: StaticTheme = StaticTheme {
     parents_end: 3988,
 };
 
-/// Vitesse Dark (dark, `vitesse-dark`).
+/// `Vitesse Dark` (dark, `vitesse-dark`).
 pub static VITESSE_DARK: Theme = from_static(&TABLE_VITESSE_DARK);
 
 static TABLE_VITESSE_LIGHT: StaticTheme = StaticTheme {
@@ -1353,7 +1353,7 @@ static TABLE_VITESSE_LIGHT: StaticTheme = StaticTheme {
     parents_end: 3988,
 };
 
-/// Vitesse Light (light, `vitesse-light`).
+/// `Vitesse Light` (light, `vitesse-light`).
 pub static VITESSE_LIGHT: Theme = from_static(&TABLE_VITESSE_LIGHT);
 
 /// Returns the pre-baked bundled theme matching Shiki id `name`.

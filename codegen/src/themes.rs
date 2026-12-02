@@ -253,7 +253,7 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> String {
         out.push('\n');
         let _ = writeln!(
             out,
-            "/// {} ({scheme_str}, `{}`).",
+            "/// `{}` ({scheme_str}, `{}`).",
             entry.display_name, entry.id
         );
         let _ = writeln!(
