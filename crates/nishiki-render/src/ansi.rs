@@ -15,7 +15,7 @@ use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
     Color, Document, FontStyle, Freshness, Highlighter, Stack, State, Style, Syntax, Theme, Token,
 };
-pub use options::{AnsiOptions, AnsiOptionsBuilder, ColorDepth};
+pub use options::{AnsiBackground, AnsiOptions, AnsiOptionsBuilder, ColorDepth};
 
 use crate::{StyleKey, for_each_run, split_next_line};
 
@@ -343,12 +343,11 @@ impl AnsiRenderer {
     fn target_sgr(&self, style: Style, theme: &Theme, provisional: bool) -> ActiveSgr {
         let defaults = theme.defaults();
         let depth = self.options.color_depth;
-        let bg = if self.options.fill_background {
-            Some(TermColor::from_srgb(style.background, depth))
-        } else if self.options.background && style.background != defaults.background {
-            Some(TermColor::from_srgb(style.background, depth))
-        } else {
-            None
+        let bg = match self.options.background {
+            AnsiBackground::None => None,
+            AnsiBackground::Token => (style.background != defaults.background)
+                .then(|| TermColor::from_srgb(style.background, depth)),
+            AnsiBackground::FillLine => Some(TermColor::from_srgb(style.background, depth)),
         };
         let (fg_color, faint) = if provisional && self.options.dim_provisional {
             match depth {
@@ -384,7 +383,8 @@ impl AnsiRenderer {
         };
         let mut active = self.active_sgr;
         let defaults = theme.defaults();
-        if self.options.fill_background {
+        let fill_line = matches!(self.options.background, AnsiBackground::FillLine);
+        if fill_line {
             let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
             let target = ActiveSgr {
                 bg: Some(bg),
@@ -435,7 +435,7 @@ impl AnsiRenderer {
             },
         );
 
-        if self.options.fill_background {
+        if fill_line {
             let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
             if active.bg != Some(bg) {
                 let mut fill_state = active;

@@ -100,7 +100,7 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(
         AnsiOptions::builder()
-            .fill_background(true)
+            .background(AnsiBackground::FillLine)
             .sync_frame(true)
             .build(),
     );
@@ -109,6 +109,31 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     assert!(out.ends_with(SYNC_END));
     assert!(out.contains("48;2;30;30;30m"));
     assert!(out.contains("\x1b[K\x1b[0m"));
+}
+
+#[test]
+fn token_background_emits_only_non_default_backgrounds() {
+    let theme = Theme::new(
+        ThemeSource::new()
+            .with_color_scheme(ColorScheme::Dark)
+            .with_editor_foreground("#cccccc")
+            .with_editor_background("#1e1e1e")
+            .with_rules(vec![
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("keyword".into()))
+                    .with_foreground("#ff0000")
+                    .with_background("#223344"),
+            ]),
+    );
+    let mut renderer = AnsiRenderer::new(
+        AnsiOptions::builder()
+            .background(AnsiBackground::Token)
+            .build(),
+    );
+    let out = renderer.highlight("let x", MiniSyntax, &theme);
+    assert!(out.contains("48;2;34;51;68mlet"));
+    assert!(out.contains(";49m"));
+    assert!(!out.contains("\x1b[K"));
 }
 
 #[test]
@@ -157,7 +182,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let mut out = String::with_capacity(512);
 
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
-    assert!(!out.is_empty());
+    assert_ne!(out, "");
 
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
@@ -180,4 +205,25 @@ fn render_to_writer_matches_render_document_into() {
     let mut written = String::new();
     assert!(renderer.render_to_writer(&doc, &mut written).is_ok());
     assert_eq!(direct, written);
+}
+
+#[test]
+fn document_finish_promotes_provisional_tail_to_exact() {
+    let theme = sample_theme();
+    let mut doc = Document::new(MiniSyntax, theme);
+    doc.push_str("\"ok\" tail");
+    doc.lex(Until::End);
+
+    let mut renderer = AnsiRenderer::new(AnsiOptions::new());
+    let mut provisional = String::new();
+    renderer.render_document_into(&doc, &mut provisional);
+    assert!(provisional.contains("38;2;117;117;117m"));
+    assert!(provisional.contains("tail"));
+
+    doc.finish();
+    doc.lex(Until::End);
+    let mut exact = String::new();
+    renderer.render_document_into(&doc, &mut exact);
+    assert!(!exact.contains("38;2;117;117;117m"));
+    assert!(exact.contains("38;2;204;204;204m tail"));
 }

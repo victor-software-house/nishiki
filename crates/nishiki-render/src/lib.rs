@@ -23,14 +23,14 @@ mod coalesce;
 mod escape;
 #[cfg(feature = "html")]
 mod html;
-#[cfg(test)]
+#[cfg(all(test, any(feature = "html", feature = "ansi")))]
 mod test_syntax;
 
 #[cfg(feature = "ansi")]
 #[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
 pub use ansi::{
-    AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END, SYNC_START,
-    write_sync_frame_into,
+    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END,
+    SYNC_START, write_sync_frame_into,
 };
 pub use cache::{DualStyleKey, StackCache, StyleKey};
 pub use coalesce::{CoalescedRuns, Run, coalesce_runs, for_each_run};
@@ -79,6 +79,7 @@ const _: () = {
     }
     #[cfg(feature = "ansi")]
     {
+        assert_send_sync::<AnsiBackground>();
         assert_send_sync::<ColorDepth>();
         assert_send_sync::<AnsiOptions>();
         assert_send_sync::<AnsiOptionsBuilder>();

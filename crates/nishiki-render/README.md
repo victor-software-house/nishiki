@@ -50,7 +50,7 @@ assert_eq!(out, "<span class=\"kw\">let foo</span>");
 ## Features
 
 - `html` (default): enables `HtmlRenderer`, `HtmlOptions`, `HtmlWrapper`, `HtmlStyleMode`, `HtmlHooks`, and `NoHooks`.
-- `ansi` (default): enables `AnsiRenderer`, `AnsiOptions`, `ColorDepth`, `SYNC_START`, `SYNC_END`, and `write_sync_frame_into`.
+- `ansi` (default): enables `AnsiRenderer`, `AnsiOptions`, `AnsiBackground`, `ColorDepth`, `SYNC_START`, `SYNC_END`, and `write_sync_frame_into`.
 
 ## Documentation
 

@@ -414,13 +414,15 @@ pub use nishiki_langs::{Document, Highlighter, Language, ParseLanguageError};
 #[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
 #[doc(inline)]
 pub use nishiki_render::{
-    AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END, SYNC_START,
-    write_sync_frame_into,
+    AnsiBackground, AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END,
+    SYNC_START, write_sync_frame_into,
 };
 #[cfg(any(feature = "html", feature = "ansi"))]
 #[cfg_attr(docsrs, doc(cfg(any(feature = "html", feature = "ansi"))))]
 #[doc(inline)]
-pub use nishiki_render::{CoalescedRuns, DualStyleKey, Run, StackCache, StyleKey, coalesce_runs};
+pub use nishiki_render::{
+    CoalescedRuns, DualStyleKey, Run, StackCache, StyleKey, coalesce_runs, for_each_run,
+};
 #[cfg(feature = "html")]
 #[cfg_attr(docsrs, doc(cfg(feature = "html")))]
 #[doc(inline)]
@@ -578,6 +580,7 @@ mod facade_parity {
         }
         #[cfg(feature = "ansi")]
         {
+            same_type::<crate::AnsiBackground, nishiki_render::AnsiBackground>();
             same_type::<crate::AnsiRenderer, nishiki_render::AnsiRenderer>();
             same_type::<crate::AnsiOptions, nishiki_render::AnsiOptions>();
             same_type::<crate::ColorDepth, nishiki_render::ColorDepth>();

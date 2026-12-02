@@ -6,11 +6,11 @@ use nishiki_core::__internal::highlighter::{DirectSyntax, SealedSyntax, lex_line
 use nishiki_core::__internal::scope::{Scope, base};
 use nishiki_core::{Highlighter, LineReport, Stack, State, Syntax, Token};
 
-const MINI_BASE: u32 = base(1);
+const MINI_BASE: u32 = base(0x0100);
 const MINI_SCOPES: &[&str] = &["source.mini", "keyword.mini", "string.mini", "punct.mini"];
 const MINI_TABLES: &[&[&str]] = &[&[], MINI_SCOPES];
 
-const ALT_BASE: u32 = base(1);
+const ALT_BASE: u32 = base(0x0100);
 const ALT_SCOPES: &[&str] = &["source.alt", "string.alt", "keyword.alt", "punct.alt"];
 const ALT_TABLES: &[&[&str]] = &[&[], ALT_SCOPES];
 

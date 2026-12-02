@@ -251,7 +251,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let mut out = String::with_capacity(1024);
 
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
-    assert!(!out.is_empty());
+    assert_ne!(out, "");
 
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
@@ -293,4 +293,29 @@ fn css_variable_theme_values_are_emitted_and_escaped() {
     assert!(html.contains("background-color:var(--shiki-bg);color:var(--shiki-fg)"));
     assert!(html.contains("color:var(--shiki-kw)"));
     let _ = (Stack::from_raw(0), Token::from_parts(0, Stack::from_raw(0)));
+}
+
+#[test]
+fn document_finish_promotes_provisional_tail_to_exact() {
+    let theme = dark_theme();
+    let mut doc = Document::new(MiniSyntax, theme);
+    doc.push_str("\"ok\" tail");
+    doc.lex(Until::End);
+
+    let mut renderer = HtmlRenderer::new(
+        HtmlOptions::builder()
+            .provisional_class("streaming-tail")
+            .build(),
+    );
+    let mut provisional = String::new();
+    renderer.render_document_into(&doc, &mut provisional);
+    assert!(provisional.contains("<span class=\"streaming-tail\">"));
+    assert!(provisional.contains("tail</span>"));
+
+    doc.finish();
+    doc.lex(Until::End);
+    let mut exact = String::new();
+    renderer.render_document_into(&doc, &mut exact);
+    assert!(!exact.contains("streaming-tail"));
+    assert!(exact.contains("tail"));
 }

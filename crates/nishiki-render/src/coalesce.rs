@@ -149,7 +149,7 @@ where
     }
 }
 
-impl<'a, K, F> CoalescedRuns<'a, K, F>
+impl<K, F> CoalescedRuns<'_, K, F>
 where
     K: Copy + Eq,
     F: FnMut(Stack) -> K,
