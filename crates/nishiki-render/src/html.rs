@@ -6,7 +6,6 @@ mod options;
 #[cfg(test)]
 mod tests;
 
-use std::fmt::Write as _;
 use std::{fmt, mem};
 
 use memchr::memchr;
@@ -14,9 +13,7 @@ use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, State, Style, Syntax, Theme, Token};
 pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
 
-use crate::{
-    DualStyleKey, StackCache, StyleKey, coalesce_runs, escape_html_attr_into, escape_html_text_into,
-};
+use crate::{DualStyleKey, StackCache, StyleKey, for_each_run};
 
 /// Extension hooks called while [`HtmlRenderer`] opens `<pre>`, `<code>`,
 /// line, and token elements.
@@ -424,48 +421,7 @@ impl HtmlRenderer {
     }
 
     fn open_wrapper_single<H: HtmlHooks>(&self, theme: &Theme, hooks: &mut H, out: &mut String) {
-        match self.options.wrapper {
-            HtmlWrapper::Pre => {
-                out.push_str("<pre");
-                if let Some(class) = &self.options.pre_class {
-                    out.push_str(" class=\"");
-                    escape_html_attr_into(class, out);
-                    out.push('"');
-                } else if self.options.shiki_lines {
-                    out.push_str(" class=\"shiki\"");
-                } else if self.options.style_mode == HtmlStyleMode::Classes {
-                    out.push_str(" class=\"");
-                    escape_html_attr_into(&self.options.class_prefix, out);
-                    out.push_str("pre\"");
-                }
-                if self.options.style_mode != HtmlStyleMode::Classes {
-                    let defaults = theme.defaults();
-                    out.push_str(" style=\"background-color:");
-                    if self.options.style_mode == HtmlStyleMode::CssVariables {
-                        out.push_str("var(--");
-                        escape_html_attr_into(&self.options.class_prefix, out);
-                        out.push_str("bg);color:var(--");
-                        escape_html_attr_into(&self.options.class_prefix, out);
-                        out.push_str("fg)\"");
-                    } else {
-                        format::push_bg_value(theme, defaults, out);
-                        out.push_str(";color:");
-                        format::push_fg_value(theme, defaults, out);
-                        out.push('"');
-                    }
-                }
-                hooks.pre_attrs(out);
-                out.push_str("><code");
-                self.write_code_attrs(hooks, out);
-                out.push('>');
-            }
-            HtmlWrapper::Code => {
-                out.push_str("<code");
-                self.write_code_attrs(hooks, out);
-                out.push('>');
-            }
-            HtmlWrapper::None => {}
-        }
+        format::open_wrapper_single(&self.options, theme, hooks, out);
     }
 
     fn open_wrapper_dual<H: HtmlHooks>(
@@ -475,76 +431,19 @@ impl HtmlRenderer {
         hooks: &mut H,
         out: &mut String,
     ) {
-        match self.options.wrapper {
-            HtmlWrapper::Pre => {
-                out.push_str("<pre");
-                if let Some(class) = &self.options.pre_class {
-                    out.push_str(" class=\"");
-                    escape_html_attr_into(class, out);
-                    out.push('"');
-                } else if self.options.shiki_lines {
-                    out.push_str(" class=\"shiki\"");
-                }
-                out.push_str(" style=\"background-color:light-dark(");
-                format::push_bg_value(light, light.defaults(), out);
-                out.push(',');
-                format::push_bg_value(dark, dark.defaults(), out);
-                out.push_str(");color:light-dark(");
-                format::push_fg_value(light, light.defaults(), out);
-                out.push(',');
-                format::push_fg_value(dark, dark.defaults(), out);
-                out.push_str(")\"");
-                hooks.pre_attrs(out);
-                out.push_str("><code");
-                self.write_code_attrs(hooks, out);
-                out.push('>');
-            }
-            HtmlWrapper::Code => {
-                out.push_str("<code");
-                self.write_code_attrs(hooks, out);
-                out.push('>');
-            }
-            HtmlWrapper::None => {}
-        }
-    }
-
-    fn write_code_attrs<H: HtmlHooks>(&self, hooks: &mut H, out: &mut String) {
-        if let Some(class) = &self.options.code_class {
-            out.push_str(" class=\"");
-            escape_html_attr_into(class, out);
-            out.push('"');
-        }
-        hooks.code_attrs(out);
+        format::open_wrapper_dual(&self.options, light, dark, hooks, out);
     }
 
     fn close_wrapper(&self, out: &mut String) {
-        match self.options.wrapper {
-            HtmlWrapper::Pre => out.push_str("</code></pre>"),
-            HtmlWrapper::Code => out.push_str("</code>"),
-            HtmlWrapper::None => {}
-        }
+        format::close_wrapper(self.options.wrapper, out);
     }
 
     fn open_line<H: HtmlHooks>(&self, line_index: usize, hooks: &mut H, out: &mut String) {
-        if self.options.shiki_lines {
-            out.push_str("<span class=\"line\"");
-            if self.options.line_numbers {
-                let _ = write!(out, " data-line=\"{}\"", line_index + 1);
-            }
-            hooks.line_attrs(line_index, out);
-            out.push('>');
-        }
-        if self.options.line_numbers {
-            out.push_str("<span class=\"");
-            escape_html_attr_into(&self.options.class_prefix, out);
-            let _ = write!(out, "line-number\">{}</span>", line_index + 1);
-        }
+        format::open_line(&self.options, line_index, hooks, out);
     }
 
     fn close_line(&self, out: &mut String) {
-        if self.options.shiki_lines {
-            out.push_str("</span>");
-        }
+        format::close_line(&self.options, out);
     }
 
     #[expect(
@@ -571,59 +470,66 @@ impl HtmlRenderer {
         let omit_default = self.options.wrapper == HtmlWrapper::Pre;
         let style_mode = self.options.style_mode;
 
-        for run in coalesce_runs(line, tokens, |stack| {
-            let (key, _) = self.single_cache.get_or_insert_with(stack, |s, buf| {
-                let style = theme.style(highlighter.scopes(s));
-                let key = StyleKey::from_style(style);
-                match style_mode {
-                    HtmlStyleMode::Inline => {
-                        format::push_inline_open_tag(theme, style, omit_default, buf);
+        for_each_run(
+            line,
+            tokens,
+            self,
+            |renderer, stack| {
+                let (key, _) = renderer.single_cache.get_or_insert_with(stack, |s, buf| {
+                    let style = theme.style(highlighter.scopes(s));
+                    let key = StyleKey::from_style(style);
+                    match style_mode {
+                        HtmlStyleMode::Inline => {
+                            format::push_inline_open_tag(theme, style, omit_default, buf);
+                        }
+                        HtmlStyleMode::Classes => {
+                            let id = format::intern_palette_parts(
+                                &mut renderer.palette_keys,
+                                &mut renderer.palette_styles,
+                                key,
+                                style,
+                            );
+                            format::push_class_open_tag(&renderer.options.class_prefix, id, buf);
+                        }
+                        HtmlStyleMode::CssVariables => {
+                            let id = format::intern_palette_parts(
+                                &mut renderer.palette_keys,
+                                &mut renderer.palette_styles,
+                                key,
+                                style,
+                            );
+                            format::push_css_var_open_tag(
+                                theme,
+                                style,
+                                &renderer.options.class_prefix,
+                                id,
+                                buf,
+                            );
+                        }
                     }
-                    HtmlStyleMode::Classes => {
-                        let id = intern_palette_parts(
-                            &mut self.palette_keys,
-                            &mut self.palette_styles,
-                            key,
-                            style,
-                        );
-                        format::push_class_open_tag(&self.options.class_prefix, id, buf);
-                    }
-                    HtmlStyleMode::CssVariables => {
-                        let id = intern_palette_parts(
-                            &mut self.palette_keys,
-                            &mut self.palette_styles,
-                            key,
-                            style,
-                        );
-                        format::push_css_var_open_tag(
-                            theme,
-                            style,
-                            &self.options.class_prefix,
-                            id,
-                            buf,
-                        );
-                    }
-                }
+                    key
+                });
                 key
-            });
-            key
-        }) {
-            let (_, open_tag) = self
-                .single_cache
-                .get_or_insert_with(run.first_stack, |_, _| run.key);
-            write_run_with_provisional(
-                run.text,
-                run.start,
-                run.end,
-                open_tag,
-                stable_limit,
-                &self.options.provisional_class,
-                &mut provisional_open,
-                line_index,
-                hooks,
-                out,
-            );
-        }
+            },
+            |renderer, run| {
+                let open_tag = renderer
+                    .single_cache
+                    .cached_slice(run.first_stack)
+                    .unwrap_or_default();
+                format::write_run_with_provisional(
+                    run.text,
+                    run.start,
+                    run.end,
+                    open_tag,
+                    stable_limit,
+                    &renderer.options.provisional_class,
+                    &mut provisional_open,
+                    line_index,
+                    hooks,
+                    out,
+                );
+            },
+        );
 
         if provisional_open {
             out.push_str("</span>");
@@ -633,7 +539,7 @@ impl HtmlRenderer {
 
     #[expect(
         clippy::too_many_arguments,
-        reason = "internal dual-theme line writer shares borrowed highlighter, themes, hooks, and buffer"
+        reason = "internal dual-theme line writer shares borrowed inputs and output buffer"
     )]
     fn write_line_dual<S: Syntax, H: HtmlHooks>(
         &mut self,
@@ -655,32 +561,46 @@ impl HtmlRenderer {
         let mut provisional_open = false;
         let omit_default = self.options.wrapper == HtmlWrapper::Pre;
 
-        for run in coalesce_runs(line, tokens, |stack| {
-            let (key, _) = self.dual_cache.get_or_insert_with(stack, |s, buf| {
-                let light_style = light.style(highlighter.scopes(s));
-                let dark_style = dark.style(highlighter.scopes(s));
-                let key = DualStyleKey::from_styles(light_style, dark_style);
-                format::push_dual_open_tag(light, dark, light_style, dark_style, omit_default, buf);
+        for_each_run(
+            line,
+            tokens,
+            self,
+            |renderer, stack| {
+                let (key, _) = renderer.dual_cache.get_or_insert_with(stack, |s, buf| {
+                    let light_style = light.style(highlighter.scopes(s));
+                    let dark_style = dark.style(highlighter.scopes(s));
+                    let key = DualStyleKey::from_styles(light_style, dark_style);
+                    format::push_dual_open_tag(
+                        light,
+                        dark,
+                        light_style,
+                        dark_style,
+                        omit_default,
+                        buf,
+                    );
+                    key
+                });
                 key
-            });
-            key
-        }) {
-            let (_, open_tag) = self
-                .dual_cache
-                .get_or_insert_with(run.first_stack, |_, _| run.key);
-            write_run_with_provisional(
-                run.text,
-                run.start,
-                run.end,
-                open_tag,
-                stable_limit,
-                &self.options.provisional_class,
-                &mut provisional_open,
-                line_index,
-                hooks,
-                out,
-            );
-        }
+            },
+            |renderer, run| {
+                let open_tag = renderer
+                    .dual_cache
+                    .cached_slice(run.first_stack)
+                    .unwrap_or_default();
+                format::write_run_with_provisional(
+                    run.text,
+                    run.start,
+                    run.end,
+                    open_tag,
+                    stable_limit,
+                    &renderer.options.provisional_class,
+                    &mut provisional_open,
+                    line_index,
+                    hooks,
+                    out,
+                );
+            },
+        );
 
         if provisional_open {
             out.push_str("</span>");
@@ -689,99 +609,8 @@ impl HtmlRenderer {
     }
 }
 
-fn intern_palette_parts(
-    keys: &mut Vec<StyleKey>,
-    styles: &mut Vec<Style>,
-    key: StyleKey,
-    style: Style,
-) -> usize {
-    if let Some(pos) = keys.iter().position(|&existing| existing == key) {
-        return pos;
-    }
-    let id = styles.len();
-    keys.push(key);
-    styles.push(style);
-    id
-}
-
-#[expect(
-    clippy::too_many_arguments,
-    reason = "splits one coalesced run across the provisional boundary without allocating"
-)]
-fn write_run_with_provisional<H: HtmlHooks>(
-    text: &str,
-    start: usize,
-    end: usize,
-    open_tag: &str,
-    stable_limit: Option<usize>,
-    provisional_class: &str,
-    provisional_open: &mut bool,
-    line_index: usize,
-    hooks: &mut H,
-    out: &mut String,
-) {
-    let Some(stable) = stable_limit else {
-        write_span(open_tag, text, line_index, start, hooks, out);
-        return;
-    };
-    if end <= stable {
-        write_span(open_tag, text, line_index, start, hooks, out);
-        return;
-    }
-    if start < stable
-        && let Some(split_at) = stable.checked_sub(start)
-        && let (Some(stable_part), Some(tail_part)) = (text.get(..split_at), text.get(split_at..))
-    {
-        if !stable_part.is_empty() {
-            write_span(open_tag, stable_part, line_index, start, hooks, out);
-        }
-        if !*provisional_open {
-            open_provisional(provisional_class, out);
-            *provisional_open = true;
-        }
-        if !tail_part.is_empty() {
-            write_span(open_tag, tail_part, line_index, stable, hooks, out);
-        }
-        return;
-    }
-    if !*provisional_open {
-        open_provisional(provisional_class, out);
-        *provisional_open = true;
-    }
-    write_span(open_tag, text, line_index, start, hooks, out);
-}
-
-fn open_provisional(class: &str, out: &mut String) {
-    out.push_str("<span class=\"");
-    escape_html_attr_into(class, out);
-    out.push_str("\">");
-}
-
-fn write_span<H: HtmlHooks>(
-    open_tag: &str,
-    text: &str,
-    line_index: usize,
-    run_start: usize,
-    hooks: &mut H,
-    out: &mut String,
-) {
-    if open_tag.is_empty() {
-        escape_html_text_into(text, out);
-        return;
-    }
-    if let Some(prefix) = open_tag.strip_suffix('>') {
-        out.push_str(prefix);
-        hooks.token_attrs(line_index, run_start, out);
-        out.push('>');
-    } else {
-        out.push_str(open_tag);
-    }
-    escape_html_text_into(text, out);
-    out.push_str("</span>");
-}
-
 /// Splits `text` into `(first_line_without_eol, remainder)` without allocating.
-fn split_next_line(text: &str) -> (&str, &str) {
+pub(crate) fn split_next_line(text: &str) -> (&str, &str) {
     let Some(nl) = memchr(b'\n', text.as_bytes()) else {
         return (text, "");
     };

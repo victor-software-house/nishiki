@@ -14,13 +14,18 @@
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
+mod ansi;
 mod cache;
 mod coalesce;
 mod escape;
 mod html;
 
+pub use ansi::{
+    AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END, SYNC_START,
+    write_sync_frame_into,
+};
 pub use cache::{DualStyleKey, StackCache, StyleKey};
-pub use coalesce::{CoalescedRuns, Run, coalesce_runs};
+pub use coalesce::{CoalescedRuns, Run, coalesce_runs, for_each_run};
 pub use escape::{escape_html_attr_into, escape_html_text_into};
 pub use html::{
     HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
@@ -45,4 +50,8 @@ const _: () = {
     assert_send_sync::<HtmlOptionsBuilder>();
     assert_send_sync::<HtmlRenderer>();
     assert_send_sync::<NoHooks>();
+    assert_send_sync::<ColorDepth>();
+    assert_send_sync::<AnsiOptions>();
+    assert_send_sync::<AnsiOptionsBuilder>();
+    assert_send_sync::<AnsiRenderer>();
 };

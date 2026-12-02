@@ -1,0 +1,427 @@
+//! Sans-IO ANSI terminal renderer with 16/256/truecolor support, SGR delta
+//! minimization, `\x1b[K` background fill, `DEC 2026` sync framing, and
+//! provisional tail dimming.
+
+mod color;
+mod options;
+#[cfg(test)]
+mod tests;
+
+use std::{fmt, mem};
+
+use color::{ActiveSgr, TermColor, blend_toward_bg, push_sgr_transition};
+use nishiki_core::__internal::theme::theme_id;
+use nishiki_core::{
+    Color, Document, FontStyle, Freshness, Highlighter, Stack, State, Style, Syntax, Theme, Token,
+};
+pub use options::{AnsiOptions, AnsiOptionsBuilder, ColorDepth};
+
+use crate::html::split_next_line;
+use crate::{StyleKey, for_each_run};
+
+/// `DEC 2026` synchronized output start sequence (`CSI ? 2026 h`).
+pub const SYNC_START: &str = "\x1b[?2026h";
+
+/// `DEC 2026` synchronized output end sequence (`CSI ? 2026 l`).
+pub const SYNC_END: &str = "\x1b[?2026l";
+
+/// Wraps `body` inside `DEC 2026` synchronized output delimiters (`SYNC_START`
+/// and `SYNC_END`) in `out`.
+#[inline]
+pub fn write_sync_frame_into<F: FnOnce(&mut String)>(out: &mut String, body: F) {
+    out.push_str(SYNC_START);
+    body(out);
+    out.push_str(SYNC_END);
+}
+
+#[derive(Clone, Copy, Debug)]
+struct CachedAnsiStyle {
+    key: StyleKey,
+    style: Style,
+    populated: bool,
+}
+
+impl Default for CachedAnsiStyle {
+    fn default() -> Self {
+        Self {
+            key: StyleKey::default(),
+            style: Style::new(
+                Color {
+                    r: 0,
+                    g: 0,
+                    b: 0,
+                    a: 255,
+                },
+                Color {
+                    r: 0,
+                    g: 0,
+                    b: 0,
+                    a: 255,
+                },
+                FontStyle::NONE,
+            ),
+            populated: false,
+        }
+    }
+}
+
+/// Sans-IO ANSI terminal syntax highlight renderer.
+///
+/// Caches resolved [`Style`] values per interned [`Stack`], coalesces adjacent
+/// tokens with equal styles, and emits minimal SGR deltas between consecutive
+/// runs. Reusing one [`AnsiRenderer`] alongside a caller-owned `String` buffer
+/// performs zero heap allocations on warm renders.
+#[derive(Clone, Debug)]
+pub struct AnsiRenderer {
+    options: AnsiOptions,
+    theme_id: Option<u64>,
+    slots: Vec<CachedAnsiStyle>,
+    tokens_scratch: Vec<Token>,
+    writer_scratch: String,
+}
+
+impl Default for AnsiRenderer {
+    fn default() -> Self {
+        Self::new(AnsiOptions::new())
+    }
+}
+
+impl AnsiRenderer {
+    /// Creates a new ANSI renderer configured with `options`.
+    #[inline]
+    #[must_use]
+    pub const fn new(options: AnsiOptions) -> Self {
+        Self {
+            options,
+            theme_id: None,
+            slots: Vec::new(),
+            tokens_scratch: Vec::new(),
+            writer_scratch: String::new(),
+        }
+    }
+
+    /// Returns the active [`AnsiOptions`].
+    #[inline]
+    #[must_use]
+    pub const fn options(&self) -> &AnsiOptions {
+        &self.options
+    }
+
+    /// Clears cached per-stack styles while retaining heap capacity.
+    #[inline]
+    pub fn clear_cache(&mut self) {
+        self.slots.clear();
+        self.theme_id = None;
+    }
+
+    /// Highlights `text` with `syntax` and `theme`, returning a freshly
+    /// allocated ANSI `String`.
+    #[must_use]
+    pub fn highlight<S: Syntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
+        let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(64));
+        self.highlight_into(text, syntax, theme, &mut out);
+        out
+    }
+
+    /// Highlights `text` with `syntax` and `theme`, appending ANSI output into
+    /// `out`.
+    pub fn highlight_into<S: Syntax>(
+        &mut self,
+        text: &str,
+        syntax: S,
+        theme: &Theme,
+        out: &mut String,
+    ) {
+        let mut highlighter = Highlighter::new(syntax);
+        self.highlight_with_highlighter_into(text, &mut highlighter, theme, out);
+    }
+
+    /// Highlights `text` using a caller-owned `highlighter`, appending ANSI
+    /// output into `out`.
+    ///
+    /// Reusing `self`, `highlighter`, and a pre-sized `out` buffer performs
+    /// zero heap allocations on warm passes.
+    pub fn highlight_with_highlighter_into<S: Syntax>(
+        &mut self,
+        text: &str,
+        highlighter: &mut Highlighter<S>,
+        theme: &Theme,
+        out: &mut String,
+    ) {
+        self.prepare(theme);
+        if self.options.sync_frame {
+            out.push_str(SYNC_START);
+        }
+        let mut state = State::default();
+        let mut rest = text;
+        while !rest.is_empty() {
+            let (line, next) = split_next_line(rest);
+            self.tokens_scratch.clear();
+            let _ = highlighter.line(line, &mut state, &mut self.tokens_scratch);
+            let mut tokens = Vec::new();
+            mem::swap(&mut tokens, &mut self.tokens_scratch);
+            self.write_line(line, &tokens, Freshness::Exact, highlighter, theme, out);
+            mem::swap(&mut tokens, &mut self.tokens_scratch);
+            if !next.is_empty() || text.ends_with('\n') {
+                out.push('\n');
+            }
+            rest = next;
+        }
+        if self.options.sync_frame {
+            out.push_str(SYNC_END);
+        }
+    }
+
+    /// Renders one lexed line into `out`.
+    pub fn render_line_into<S: Syntax>(
+        &mut self,
+        line: &str,
+        tokens: &[Token],
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+        out: &mut String,
+    ) {
+        self.render_line_with_freshness_into(
+            line,
+            tokens,
+            Freshness::Exact,
+            highlighter,
+            theme,
+            out,
+        );
+    }
+
+    /// Renders one lexed line with [`Freshness`], dimming unstable tail bytes
+    /// of [`Freshness::Provisional`] when [`AnsiOptions::dim_provisional`] is
+    /// enabled.
+    pub fn render_line_with_freshness_into<S: Syntax>(
+        &mut self,
+        line: &str,
+        tokens: &[Token],
+        freshness: Freshness,
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+        out: &mut String,
+    ) {
+        self.prepare(theme);
+        self.write_line(line, tokens, freshness, highlighter, theme, out);
+    }
+
+    /// Renders every line of `document` into `out`, honoring each line's
+    /// [`Freshness`] and [`AnsiOptions::sync_frame`].
+    pub fn render_document_into<S: Syntax>(&mut self, document: &Document<S>, out: &mut String) {
+        let theme = document.theme();
+        let highlighter = document.highlighter();
+        self.prepare(theme);
+        if self.options.sync_frame {
+            out.push_str(SYNC_START);
+        }
+        let count = document.line_count();
+        for index in 0..count {
+            if let Some(line) = document.line(index) {
+                self.write_line(
+                    line.text(),
+                    line.tokens(),
+                    line.freshness(),
+                    highlighter,
+                    theme,
+                    out,
+                );
+                if index + 1 < count {
+                    out.push('\n');
+                }
+            }
+        }
+        if self.options.sync_frame {
+            out.push_str(SYNC_END);
+        }
+    }
+
+    /// Renders `document` into any [`fmt::Write`] sink.
+    ///
+    /// # Errors
+    ///
+    /// Returns any formatting error produced by `writer`.
+    pub fn render_to_writer<S: Syntax, W: fmt::Write>(
+        &mut self,
+        document: &Document<S>,
+        writer: &mut W,
+    ) -> fmt::Result {
+        self.writer_scratch.clear();
+        let mut scratch = String::new();
+        mem::swap(&mut scratch, &mut self.writer_scratch);
+        self.render_document_into(document, &mut scratch);
+        let result = writer.write_str(&scratch);
+        mem::swap(&mut scratch, &mut self.writer_scratch);
+        result
+    }
+
+    fn prepare(&mut self, theme: &Theme) {
+        let id = theme_id(theme);
+        if self.theme_id != Some(id) {
+            self.slots.clear();
+            self.theme_id = Some(id);
+        }
+    }
+
+    #[inline]
+    fn resolve_cached<S: Syntax>(
+        &mut self,
+        stack: Stack,
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+    ) -> StyleKey {
+        if let Ok(index) = usize::try_from(stack.raw())
+            && let Some(slot) = self.slots.get(index)
+            && slot.populated
+        {
+            return slot.key;
+        }
+        self.resolve_miss(stack, highlighter, theme)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn resolve_miss<S: Syntax>(
+        &mut self,
+        stack: Stack,
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+    ) -> StyleKey {
+        let style = theme.style(highlighter.scopes(stack));
+        let key = StyleKey::from_style(style);
+        if let Ok(index) = usize::try_from(stack.raw()) {
+            if index >= self.slots.len() {
+                self.slots.resize(index + 1, CachedAnsiStyle::default());
+            }
+            if let Some(slot) = self.slots.get_mut(index) {
+                *slot = CachedAnsiStyle {
+                    key,
+                    style,
+                    populated: true,
+                };
+            }
+        }
+        key
+    }
+
+    #[inline]
+    fn cached_style(&self, stack: Stack, theme: &Theme) -> Style {
+        usize::try_from(stack.raw())
+            .ok()
+            .and_then(|index| self.slots.get(index))
+            .filter(|slot| slot.populated)
+            .map_or_else(|| theme.defaults(), |slot| slot.style)
+    }
+
+    fn target_sgr(&self, style: Style, theme: &Theme, provisional: bool) -> ActiveSgr {
+        let defaults = theme.defaults();
+        let depth = self.options.color_depth;
+        let bg = if self.options.fill_background {
+            Some(TermColor::from_srgb(style.background, depth))
+        } else if self.options.background && style.background != defaults.background {
+            Some(TermColor::from_srgb(style.background, depth))
+        } else {
+            None
+        };
+        let (fg_color, faint) = if provisional && self.options.dim_provisional {
+            match depth {
+                ColorDepth::TrueColor => {
+                    (blend_toward_bg(style.foreground, style.background), false)
+                }
+                ColorDepth::Ansi16 | ColorDepth::Ansi256 => (style.foreground, true),
+            }
+        } else {
+            (style.foreground, false)
+        };
+        ActiveSgr {
+            fg: Some(TermColor::from_srgb(fg_color, depth)),
+            bg,
+            font: style.font,
+            faint,
+        }
+    }
+
+    fn write_line<S: Syntax>(
+        &mut self,
+        line: &str,
+        tokens: &[Token],
+        freshness: Freshness,
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+        out: &mut String,
+    ) {
+        let stable_limit = match freshness {
+            Freshness::Provisional { stable } => Some(stable.min(line.len())),
+            Freshness::Exact | Freshness::Stale => None,
+        };
+        let mut active = ActiveSgr::default();
+        let defaults = theme.defaults();
+        if self.options.fill_background {
+            let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
+            push_sgr_transition(
+                &mut active,
+                ActiveSgr {
+                    bg: Some(bg),
+                    ..ActiveSgr::default()
+                },
+                out,
+            );
+        }
+
+        for_each_run(
+            line,
+            tokens,
+            self,
+            |renderer, stack| renderer.resolve_cached(stack, highlighter, theme),
+            |renderer, run| {
+                let style = renderer.cached_style(run.first_stack, theme);
+                let Some(stable) = stable_limit else {
+                    let target = renderer.target_sgr(style, theme, false);
+                    push_sgr_transition(&mut active, target, out);
+                    out.push_str(run.text);
+                    return;
+                };
+                if run.end <= stable {
+                    let target = renderer.target_sgr(style, theme, false);
+                    push_sgr_transition(&mut active, target, out);
+                    out.push_str(run.text);
+                    return;
+                }
+                if run.start < stable
+                    && let Some(split_at) = stable.checked_sub(run.start)
+                    && let (Some(stable_part), Some(tail_part)) =
+                        (run.text.get(..split_at), run.text.get(split_at..))
+                {
+                    if !stable_part.is_empty() {
+                        let target = renderer.target_sgr(style, theme, false);
+                        push_sgr_transition(&mut active, target, out);
+                        out.push_str(stable_part);
+                    }
+                    if !tail_part.is_empty() {
+                        let target = renderer.target_sgr(style, theme, true);
+                        push_sgr_transition(&mut active, target, out);
+                        out.push_str(tail_part);
+                    }
+                    return;
+                }
+                let target = renderer.target_sgr(style, theme, true);
+                push_sgr_transition(&mut active, target, out);
+                out.push_str(run.text);
+            },
+        );
+
+        if self.options.fill_background {
+            let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
+            if active.bg != Some(bg) {
+                let mut fill_state = active;
+                fill_state.bg = Some(bg);
+                push_sgr_transition(&mut active, fill_state, out);
+            }
+            out.push_str("\x1b[K");
+        }
+        if self.options.reset_at_eol && active.is_active() {
+            out.push_str("\x1b[0m");
+        }
+    }
+}

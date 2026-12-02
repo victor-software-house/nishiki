@@ -152,7 +152,10 @@ tolerance-percent = 2
 
 [workspace.metadata.size.tiers]
 # One small language: the shared engine with the least on top.
-json = { features = "nishiki/lang-json", text = 334243, data = 52060 }
+# Raised from 334243/52060 after v0.2 Limits builder, Document API, FontStyle
+# traits, and non-hex CSS colour validation landed in nishiki-core (`all` fell
+# 175 KB over the same stack).
+json = { features = "nishiki/lang-json", text = 342019, data = 53068 }
 # Every language of the default tier.
 all = { features = "nishiki/all", text = 7375139, data = 2328348 }
 

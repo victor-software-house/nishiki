@@ -29,11 +29,12 @@ Each slice is one pull request in a `gh stack` on top of [v02-api-overhaul][api]
 
 ## 3. ANSI renderer
 
-- [ ] 3.1 Implement `AnsiRenderer`, `AnsiOptions`, `AnsiOptionsBuilder`, 16/256/truecolor
+- [x] 3.1 Implement `AnsiRenderer`, `AnsiOptions`, `AnsiOptionsBuilder`, 16/256/truecolor
   profiles, SGR delta minimization, `\x1b[K` background fill, `DEC 2026` framing helpers, and
   provisional tail dimming.
   → verify: tests verify exact escape sequences across all three color depths and 0 warm
   allocations on `highlight_into`.
+  - 2026-12-01: added `AnsiRenderer`, `AnsiOptions`, `AnsiOptionsBuilder`, `ColorDepth` (`Ansi16`, `Ansi256`, `TrueColor`), `SYNC_START`/`SYNC_END`/`write_sync_frame_into`, SGR delta minimization, `\x1b[K` line background fill, and provisional tail blending/faint styling with zero-warm-allocation tests.
 - [ ] 3.2 Re-export `nishiki-render` behind additive `html` and `ansi` features on `crates/nishiki/`
   and add end-to-end HTML/ANSI throughput benchmarks in `bench/`.
   → verify: `verify`, `check:features`, `check:size`, and `bench:check` pass.
