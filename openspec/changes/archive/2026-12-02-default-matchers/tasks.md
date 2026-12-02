@@ -38,10 +38,13 @@
     Step 17 reads 0.9963, 0.7992 and 0.9700, measured directly against the hand matchers.
     Every row of the three measures is at or below 1.000, at one and at 16 codegen units.
 
-- [ ] 1.3 The regex engine path gives an end pattern's back-reference the groups its begin pattern took.
+- [x] 1.3 The regex engine path gives an end pattern's back-reference the groups its begin pattern took.
   Then no pattern is left with hand code only.
   It covers Lua's five long-string and long-comment ends ([research][research], section 3).
   → verify: the differential test covers those five patterns, and Lua's matcher has no hand path left
+  - 2026-12-02: added `BeginBackref` (`Own` and `Parent`) and `first_line` (`\A`) support in `codegen/src/matchers/` with `rules::generated::match_bytes`, generating all 154 Lua patterns directly in `crates/nishiki-langs/src/lua/matchers.rs` and deleting all six hand-written files under `crates/nishiki-langs/src/lua/matchers/`.
+    `test_support::differential` expands begin back-references through `nishiki_textmate::__internal::regex::fill_begin_backref` across five begin texts (`""`, `"="`, `"=="`, `"==="`, `"a.b"`), covering all five long-bracket ends with 0 diffs across all 154 patterns.
+  - 2026-12-02: on a Linux box against `origin/main` (`10a6b139`), Callgrind on `lua` reads `0.9165` lexing (`0.9113` at 16 units), `0.9485` first document (`0.9449`), and `0.9205` colouring (`0.9156`), with identical allocations (`403`, `412.0 KiB`, `58.9 KiB` peak).
 
 - [x] 1.4 After a failed try, a skipping pattern reads its run again only up to `k + 2` bytes.
   It reads on to the run's end only to keep the failure.
@@ -74,11 +77,11 @@
 The first language moves to default matchers in [rule-table-codegen][rule-table-codegen] task 1.1.
 
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/851351f064d86c429f4652af2c59af138dcf6ba2
-[default-matchers-note]: ../../research/2026-11-10-default-matchers.md
-[field-pattern-fixes]: ../archive/2026-12-02-field-pattern-fixes/design.md
+[default-matchers-note]: ../../../research/2026-11-10-default-matchers.md
+[field-pattern-fixes]: ../2026-12-02-field-pattern-fixes/design.md
 [pr-6]: https://github.com/victor-software-house/nishiki/pull/6
 [pr-11]: https://github.com/victor-software-house/nishiki/pull/11
 [pr-11-head]: https://github.com/victor-software-house/nishiki/commit/51988b24e0f4affadc1b26acc29c87d1c9712edc
 [pr-17]: https://github.com/victor-software-house/nishiki/pull/17
 [research]: research.md
-[rule-table-codegen]: ../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../../rule-table-codegen/tasks.md

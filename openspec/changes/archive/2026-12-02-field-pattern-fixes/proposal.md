@@ -28,4 +28,4 @@ Its section 2.5 now links here.
 - `unstable::codegen`: the arm-drop and scan-skip analysis, and the scan the writer emits.
 - `tests/it/limits/`: Protocol Buffers' field lines.
 
-[default-matchers]: ../../default-matchers/proposal.md
+[default-matchers]: ../2026-12-02-default-matchers/proposal.md

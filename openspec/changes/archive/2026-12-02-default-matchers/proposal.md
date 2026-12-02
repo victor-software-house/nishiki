@@ -39,7 +39,7 @@ Running every pattern on the crate's regex engine costs 2.56 to 4.54 times the h
 - Each moved language's `matchers/` directory, once its generated code measures as fast.
 
 [default-matchers]: proposal.md
-[grammar-to-rust]: ../archive/2026-11-30-grammar-to-rust/proposal.md
-[rule-table-codegen]: ../rule-table-codegen/proposal.md
-[rust-codegen]: ../archive/2026-11-12-rust-codegen/proposal.md
-[unstable-rule-engine]: ../unstable-rule-engine/proposal.md
+[grammar-to-rust]: ../2026-11-30-grammar-to-rust/proposal.md
+[rule-table-codegen]: ../../rule-table-codegen/proposal.md
+[rust-codegen]: ../2026-11-12-rust-codegen/proposal.md
+[unstable-rule-engine]: ../../unstable-rule-engine/proposal.md

@@ -59,7 +59,7 @@ Each proves byte-identical output, as design section 4 says.
     Each `grammar.rs` still reads its `MIXED_BLANK_RUNS` from a constant there.
     Once Rust writes `grammar.rs`, that line can move into the same Rust output.
 
-[default-matchers]: ../default-matchers/design.md
+[default-matchers]: ../archive/2026-12-02-default-matchers/design.md
 [nishiki#75]: https://github.com/victor-software-house/nishiki/pull/75
 [nishiki#79]: https://github.com/victor-software-house/nishiki/pull/79
 [nishiki#762]: https://github.com/victor-software-house/nishiki-archive/pull/762

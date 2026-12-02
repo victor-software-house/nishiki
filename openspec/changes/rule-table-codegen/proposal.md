@@ -40,7 +40,7 @@ The scripts read grammars and regular expressions a second time, beside the crat
 - `codegen/src/languages/`: one `RuleTables` value per rule-engine language.
 - Swift's matcher names, which pass 40 characters today.
 
-[default-matchers]: ../default-matchers/proposal.md
+[default-matchers]: ../archive/2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: ../archive/2026-11-30-grammar-to-rust/proposal.md
 [rule-table-codegen]: proposal.md
 [rust-codegen]: ../archive/2026-11-12-rust-codegen/proposal.md

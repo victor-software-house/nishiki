@@ -234,7 +234,7 @@ The five changes land in this order:
 
 [cargo-build-scripts]: https://doc.rust-lang.org/cargo/reference/build-scripts.html
 [cargo-rustflags]: https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags
-[default-matchers]: ../../default-matchers/proposal.md
+[default-matchers]: ../2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: ../2026-11-30-grammar-to-rust/proposal.md
 [prettyplease-array]: https://github.com/dtolnay/prettyplease/blob/49e50897b580a5b7591ead6ef73f3fe09e76d896/src/expr.rs
 [proposal]: proposal.md
