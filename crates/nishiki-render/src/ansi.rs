@@ -210,6 +210,9 @@ impl AnsiRenderer {
     /// Renders one lexed line with [`Freshness`], dimming unstable tail bytes
     /// of [`Freshness::Provisional`] when [`AnsiOptions::dim_provisional`] is
     /// enabled.
+    ///
+    /// Standalone line renders always start from default SGR state so reusing
+    /// one renderer across independent buffers never drops attributes.
     pub fn render_line_with_freshness_into<S: Syntax>(
         &mut self,
         line: &str,
@@ -220,6 +223,7 @@ impl AnsiRenderer {
         out: &mut String,
     ) {
         self.prepare(highlighter_id(highlighter), theme);
+        self.active_sgr = ActiveSgr::default();
         self.write_line(line, tokens, freshness, highlighter, theme, out);
     }
 
@@ -282,6 +286,7 @@ impl AnsiRenderer {
         if self.cache_key != next {
             self.slots.clear();
             self.cache_key = next;
+            self.active_sgr = ActiveSgr::default();
         }
     }
 

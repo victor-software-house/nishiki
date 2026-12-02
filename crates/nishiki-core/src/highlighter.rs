@@ -264,6 +264,7 @@ impl<S: Syntax> Highlighter<S> {
     /// limits.
     pub(crate) fn renew(&mut self) {
         let store = &mut self.store;
+        store.id = NEXT_STORE.fetch_add(1, Ordering::Relaxed);
         store.arena = Arena::new(store.limits.nodes, S::scope_tables(self.lexer));
         store.start = S::start(self.lexer, &mut store.arena, ROOT);
         store.styles.forget();

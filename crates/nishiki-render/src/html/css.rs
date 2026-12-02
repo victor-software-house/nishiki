@@ -112,7 +112,7 @@ pub(super) fn build_dual_stylesheet(
     let mut out = String::new();
     out.push('.');
     out.push_str(prefix);
-    out.push_str("pre{background-color:light-dark(");
+    out.push_str("pre{color-scheme:light dark;background-color:light-dark(");
     push_bg_value(light, light.defaults(), &mut out);
     out.push(',');
     push_bg_value(dark, dark.defaults(), &mut out);

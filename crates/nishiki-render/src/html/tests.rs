@@ -44,7 +44,8 @@ fn light_theme() -> Theme {
                     .with_font_style("bold"),
                 ThemeRule::new()
                     .with_scope(RuleScope::Selectors("string".into()))
-                    .with_foreground("#007744"),
+                    .with_foreground("#007744")
+                    .with_font_style("underline"),
             ]),
     )
 }
@@ -113,6 +114,16 @@ fn classes_and_css_variables_modes_generate_matching_css() {
     assert!(css.contains(".tok-pre{background-color:#1E1E1E;color:#D4D4D4}"));
     assert!(css.contains(".tok-0{color:#FF00AA;font-weight:bold}"));
 
+    let mut custom_pre = HtmlRenderer::new(
+        HtmlOptions::builder()
+            .style_mode(HtmlStyleMode::Classes)
+            .class_prefix("tok-")
+            .pre_class("my-\"code\"")
+            .build(),
+    );
+    let custom_html = custom_pre.highlight("let", MiniSyntax, &theme);
+    assert!(custom_html.contains("<pre class=\"my-&quot;code&quot; tok-pre\"><code>"));
+
     let mut var_renderer = HtmlRenderer::new(
         HtmlOptions::builder()
             .style_mode(HtmlStyleMode::CssVariables)
@@ -153,9 +164,14 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
     assert!(classed_html.contains("<pre class=\"shiki nk-pre\"><code>"));
     assert!(classed_html.contains("class=\"nk-d0\""));
     let dual_css = classed.render_dual_css(&light, &dark);
-    assert!(dual_css.contains(".nk-pre{background-color:light-dark(#FFFFFF,#1E1E1E)"));
+    assert!(
+        dual_css.contains(
+            ".nk-pre{color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"
+        )
+    );
     assert!(dual_css.contains("@media (prefers-color-scheme: dark)"));
     assert!(dual_css.contains("font-style:italic"));
+    assert!(dual_css.contains("text-decoration:none"));
 
     // CSS variables mode: emits light-dark(var(...),var(...)) and :root vars.
     let mut vars = HtmlRenderer::new(

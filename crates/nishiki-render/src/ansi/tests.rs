@@ -54,11 +54,24 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
 fn reset_at_eol_false_tracks_sgr_state_across_lines() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
-    let source = ["\"hi\"", "plain"].join("\n");
+    let source = ["\"hi\"", "", "plain"].join("\n");
     let out = renderer.highlight(&source, MiniSyntax, &theme);
-    // Line 1 ends in italic green; line 2 turns italic off via SGR 23 instead
-    // of leaking it.
-    assert!(out.contains("\"hi\"\n\x1b[23;38;2;204;204;204mplain\x1b[0m"));
+    // Line 1 ends in italic green. The empty line emits nothing. Line 3 turns
+    // italic off via SGR 23 instead of leaking it.
+    let expected = ["\"hi\"", "", "\x1b[23;38;2;204;204;204mplain\x1b[0m"].join("\n");
+    assert!(out.contains(&expected));
+
+    // Standalone render_line_into starts from clean SGR state every call.
+    let mut hl = Highlighter::new(MiniSyntax);
+    let mut state = State::default();
+    let mut tokens = Vec::new();
+    let _ = hl.line("let", &mut state, &mut tokens);
+    let mut line1 = String::new();
+    renderer.render_line_into("let", &tokens, &hl, &theme, &mut line1);
+    let mut line2 = String::new();
+    renderer.render_line_into("let", &tokens, &hl, &theme, &mut line2);
+    assert_eq!(line1, "\x1b[1;38;2;255;0;0mlet");
+    assert_eq!(line2, "\x1b[1;38;2;255;0;0mlet");
 }
 
 #[test]
