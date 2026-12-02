@@ -153,21 +153,12 @@ impl Styles {
         self.current.by_stack.clear();
         self.previous.by_stack.clear();
     }
-
-    #[inline]
-    fn cached(&self, stack: u32) -> Option<Style> {
-        usize::try_from(stack)
-            .ok()
-            .and_then(|index| self.current.by_stack.get(index))
-            .copied()
-            .flatten()
-    }
 }
 
 #[derive(Debug, Default)]
 struct ThemeStyles {
     theme: Option<u64>,
-    by_stack: Vec<Option<Style>>,
+    by_stack: Vec<Style>,
 }
 
 impl<S: DirectSyntax> Highlighter<S> {
@@ -385,11 +376,8 @@ impl Store {
         let slot = [&self.styles.current, &self.styles.previous]
             .into_iter()
             .find(|slot| slot.theme == Some(theme.id()))?;
-        usize::try_from(stack.0)
-            .ok()
-            .and_then(|index| slot.by_stack.get(index))
-            .copied()
-            .flatten()
+        let style = slot.by_stack.get(usize::try_from(stack.0).ok()?)?;
+        style.is_cached().then_some(*style)
     }
 
     /// [`Highlighter::style`].
@@ -398,20 +386,28 @@ impl Store {
         if self.styles.current.theme != Some(theme.id()) {
             return self.style_switch(theme, stack.0);
         }
-        match self.styles.cached(stack.0) {
-            Some(style) => style,
-            None => self.style_miss(theme, stack.0),
+        if let Some(&style) = usize::try_from(stack.0)
+            .ok()
+            .and_then(|index| self.styles.current.by_stack.get(index))
+            && style.is_cached()
+        {
+            return style;
         }
+        self.style_miss(theme, stack.0)
     }
 
     /// Out of line, so a call with the current theme saves no registers.
     #[inline(never)]
     fn style_switch(&mut self, theme: &Theme, stack: u32) -> Style {
         self.styles.switch(theme.id());
-        match self.styles.cached(stack) {
-            Some(style) => style,
-            None => self.style_miss(theme, stack),
+        if let Some(&style) = usize::try_from(stack)
+            .ok()
+            .and_then(|index| self.styles.current.by_stack.get(index))
+            && style.is_cached()
+        {
+            return style;
         }
+        self.style_miss(theme, stack)
     }
 
     /// Out of line, so a hit saves no registers for the miss.
@@ -428,12 +424,12 @@ impl Store {
         };
         let by_stack = &mut styles.current.by_stack;
         if by_stack.len() < count {
-            by_stack.resize(count, None);
+            by_stack.resize(count, Style::UNCACHED);
         }
         if stack == ROOT {
             let style = theme.defaults();
             if let Some(slot) = by_stack.get_mut(target) {
-                *slot = Some(style);
+                *slot = style;
             }
             return style;
         }
@@ -471,11 +467,10 @@ impl Store {
         let mut start_depth = 0_usize;
         let mut style = theme.defaults();
         for depth in (1..len).rev() {
-            if let Some(cached) = usize::try_from(ids[depth - 1])
+            if let Some(&cached) = usize::try_from(ids[depth - 1])
                 .ok()
                 .and_then(|index| by_stack.get(index))
-                .copied()
-                .flatten()
+                && cached.is_cached()
             {
                 style = cached;
                 start_depth = depth;
@@ -490,7 +485,7 @@ impl Store {
                 .ok()
                 .and_then(|index| by_stack.get_mut(index))
             {
-                *slot = Some(style);
+                *slot = style;
             }
         }
         style

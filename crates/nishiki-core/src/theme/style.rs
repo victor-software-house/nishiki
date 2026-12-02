@@ -1,11 +1,12 @@
 //! Resolved colours and font styles for [`Theme`](super::Theme).
 
+use std::num::NonZeroU16;
 use std::ops::{BitAnd, BitAndAssign, BitOr, BitOrAssign};
 use std::str::FromStr;
 use std::{error, fmt};
 
 #[cfg(feature = "serde")]
-use serde::{Deserialize, Deserializer, Serialize, de};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 
 /// Error returned when [`Color::from_str`] cannot parse a hex colour string.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -106,8 +107,14 @@ impl FromStr for Color {
 
 /// A set of font styles.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-#[cfg_attr(feature = "serde", derive(Serialize))]
 pub struct FontStyle(u8);
+
+#[cfg(feature = "serde")]
+impl Serialize for FontStyle {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_u8(self.0)
+    }
+}
 
 #[cfg(feature = "serde")]
 impl<'de> Deserialize<'de> for FontStyle {
@@ -121,6 +128,10 @@ impl<'de> Deserialize<'de> for FontStyle {
 }
 
 impl FontStyle {
+    /// Sentinel value used internally by the highlighter's style cache for an
+    /// unpopulated slot; real `FontStyle` values only ever set bits `0..4`.
+    pub(crate) const UNCACHED: FontStyle = FontStyle(0x80);
+
     /// No style.
     pub const NONE: FontStyle = FontStyle(0);
     /// Italic.
@@ -166,6 +177,11 @@ impl FontStyle {
     #[must_use]
     pub fn bits(self) -> u8 {
         self.0
+    }
+
+    #[inline]
+    pub(crate) const fn is_cached(self) -> bool {
+        self.0 != Self::UNCACHED.0
     }
 }
 
@@ -239,7 +255,53 @@ pub enum ColorScheme {
     Dark,
 }
 
+/// Packed 12-bit 1-based handles into [`Theme`](super::Theme)'s non-hex CSS
+/// colour table (`0` means hex / none, `1..=4095` indexes `id - 1`), keeping
+/// [`Style`] at 12 bytes with alignment 1.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) struct CssPair([u8; 3]);
+
+impl CssPair {
+    pub(super) const NONE: Self = Self([0; 3]);
+    pub(super) const MAX_ID: u16 = 0x0fff;
+
+    #[inline]
+    pub(super) const fn foreground(self) -> Option<NonZeroU16> {
+        NonZeroU16::new(u16::from_le_bytes([self.0[0], self.0[1] & 0x0f]))
+    }
+
+    #[inline]
+    pub(super) const fn background(self) -> Option<NonZeroU16> {
+        NonZeroU16::new(u16::from_le_bytes([
+            (self.0[1] >> 4) | (self.0[2] << 4),
+            self.0[2] >> 4,
+        ]))
+    }
+
+    #[inline]
+    pub(super) fn set_foreground(&mut self, id: Option<NonZeroU16>) {
+        let [low, high] = id.map_or(0, NonZeroU16::get).to_le_bytes();
+        self.0[0] = low;
+        self.0[1] = (self.0[1] & 0xf0) | (high & 0x0f);
+    }
+
+    #[inline]
+    pub(super) fn set_background(&mut self, id: Option<NonZeroU16>) {
+        let [low, high] = id.map_or(0, NonZeroU16::get).to_le_bytes();
+        self.0[1] = (self.0[1] & 0x0f) | (low << 4);
+        self.0[2] = (low >> 4) | (high << 4);
+    }
+}
+
 /// The style a theme gives a token.
+///
+/// With the `serde` feature enabled, serialization covers the sRGB
+/// `foreground`, `background`, and `font` fields; theme-local non-hex CSS
+/// handles are skipped because they depend on the [`Theme`](super::Theme) that
+/// interned them. Serialize resolved strings through
+/// [`Theme::foreground_css`](super::Theme::foreground_css) and
+/// [`Theme::background_css`](super::Theme::background_css) when preserving
+/// CSS colour values across processes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
 #[non_exhaustive]
@@ -250,9 +312,37 @@ pub struct Style {
     pub background: Color,
     /// Italic, bold, underline and strikethrough.
     pub font: FontStyle,
+    /// Packed 12-bit 1-based handles into [`Theme`](super::Theme)'s non-hex
+    /// CSS colour table (zero when the channel came from sRGB hex).
+    #[cfg_attr(feature = "serde", serde(skip))]
+    css: CssPair,
 }
 
+const _: () = assert!(size_of::<Style>() <= 12);
+
 impl Style {
+    /// Sentinel value for unpopulated entries in the highlighter's style cache.
+    pub(crate) const UNCACHED: Style = Style {
+        foreground: Color {
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 0,
+        },
+        background: Color {
+            r: 0,
+            g: 0,
+            b: 0,
+            a: 0,
+        },
+        font: FontStyle::UNCACHED,
+        css: CssPair::NONE,
+    };
+
+    #[inline]
+    pub(crate) const fn is_cached(self) -> bool {
+        self.font.is_cached()
+    }
     /// Creates a style from explicit foreground, background, and font flags.
     #[inline]
     #[must_use]
@@ -261,6 +351,55 @@ impl Style {
             foreground,
             background,
             font,
+            css: CssPair::NONE,
         }
+    }
+
+    /// Whether this style carries a non-hex CSS foreground colour resolved via
+    /// [`Theme::foreground_css`](super::Theme::foreground_css).
+    #[inline]
+    #[must_use]
+    pub const fn has_css_foreground(self) -> bool {
+        self.css.foreground().is_some()
+    }
+
+    /// Whether this style carries a non-hex CSS background colour resolved via
+    /// [`Theme::background_css`](super::Theme::background_css).
+    #[inline]
+    #[must_use]
+    pub const fn has_css_background(self) -> bool {
+        self.css.background().is_some()
+    }
+
+    #[inline]
+    pub(super) const fn foreground_css_id(self) -> Option<NonZeroU16> {
+        self.css.foreground()
+    }
+
+    #[inline]
+    pub(super) const fn background_css_id(self) -> Option<NonZeroU16> {
+        self.css.background()
+    }
+
+    #[inline]
+    pub(super) fn set_foreground_hex(&mut self, color: Color) {
+        self.foreground = color;
+        self.css.set_foreground(None);
+    }
+
+    #[inline]
+    pub(super) fn set_background_hex(&mut self, color: Color) {
+        self.background = color;
+        self.css.set_background(None);
+    }
+
+    #[inline]
+    pub(super) fn set_foreground_css(&mut self, id: NonZeroU16) {
+        self.css.set_foreground(Some(id));
+    }
+
+    #[inline]
+    pub(super) fn set_background_css(&mut self, id: NonZeroU16) {
+        self.css.set_background(Some(id));
     }
 }
