@@ -408,6 +408,10 @@ pub use nishiki_core::{
 #[cfg(feature = "json")]
 #[doc(inline)]
 pub use nishiki_core::{ThemeError, ThemeErrorKind};
+#[cfg(feature = "detect")]
+#[cfg_attr(docsrs, doc(cfg(feature = "detect")))]
+#[doc(inline)]
+pub use nishiki_detect::{Detection, DetectionSource, Detector};
 #[doc(inline)]
 pub use nishiki_langs::{Document, Highlighter, Language, ParseLanguageError};
 #[cfg(feature = "ansi")]
@@ -584,6 +588,12 @@ mod facade_parity {
             same_type::<crate::AnsiRenderer, nishiki_render::AnsiRenderer>();
             same_type::<crate::AnsiOptions, nishiki_render::AnsiOptions>();
             same_type::<crate::ColorDepth, nishiki_render::ColorDepth>();
+        }
+        #[cfg(feature = "detect")]
+        {
+            same_type::<crate::Detection, nishiki_detect::Detection>();
+            same_type::<crate::DetectionSource, nishiki_detect::DetectionSource>();
+            same_type::<crate::Detector, nishiki_detect::Detector>();
         }
     }
 

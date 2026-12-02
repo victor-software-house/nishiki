@@ -54,6 +54,11 @@ path = "crates/nishiki-core"
 version = "=0.1.1"
 default-features = false
 
+[workspace.dependencies.nishiki-detect]
+path = "crates/nishiki-detect"
+version = "=0.1.1"
+default-features = false
+
 [workspace.dependencies.nishiki-langs]
 path = "crates/nishiki-langs"
 version = "=0.1.1"

@@ -35,7 +35,11 @@
     `crates/nishiki-detect/src/model.rs` via `codegen/src/detect_model.rs`, and implemented
     `crates/nishiki-detect/src/content.rs` with comment-header skipping, `detect_content_in`, and
     0-allocation unit tests.
-- [ ] 2.2 Record held-out repo-disjoint accuracy (full, medium, short, plain, and untagged fence
+- [x] 2.2 Record held-out repo-disjoint accuracy (full, medium, short, plain, and untagged fence
   prefix lock-in) in `openspec/research/` and re-export behind the `detect` feature on
   `crates/nishiki/`.
   → verify: `verify`, `check:features`, and `check:size` pass.
+  - 2026-12-01: recorded held-out repo-disjoint metrics in
+    `openspec/research/2026-12-01-language-detection.md`, wired `nishiki-detect` behind the
+    additive `detect` feature on `crates/nishiki/`, updated `Cargo.toml`, `.ctl/ver.yaml`,
+    `check:features`, and added `.changeset/nishiki-detect.md`.

@@ -39,6 +39,7 @@ dependencies = [
  "indoc",
  "nishiki-alloc-count",
  "nishiki-core",
+ "nishiki-detect",
  "nishiki-langs",
  "nishiki-render",
  "nishiki-textmate",
