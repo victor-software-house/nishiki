@@ -313,11 +313,25 @@ fn parse_class(src: &str, pos: &mut usize) -> Option<Vec<String>> {
     let mut k = 0;
     while k < chars.len() {
         if chars.get(k + 1) == Some(&'-') && k + 2 < chars.len() {
-            for ch in chars[k]..=chars[k + 2] {
-                out.push(ch.to_string());
+            let start = chars[k];
+            let end = chars[k + 2];
+            if start <= end {
+                let span = u32::from(end) - u32::from(start) + 1;
+                let Ok(count) = usize::try_from(span) else {
+                    return None;
+                };
+                if out.len().saturating_add(count) > WORD_LIMIT {
+                    return None;
+                }
+                for ch in start..=end {
+                    out.push(ch.to_string());
+                }
             }
             k += 3;
         } else {
+            if out.len() >= WORD_LIMIT {
+                return None;
+            }
             out.push(chars[k].to_string());
             k += 1;
         }
