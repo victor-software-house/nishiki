@@ -46,14 +46,33 @@ syn = { version = "3.0.10", default-features = false, features = [
   "full",
   "parsing",
 ] }
-nishiki-core = { path = "crates/nishiki-core", version = "=0.1.1", default-features = false }
-nishiki-langs = { path = "crates/nishiki-langs", version = "=0.1.1", default-features = false }
-nishiki-render = { path = "crates/nishiki-render", version = "=0.1.1", default-features = false }
-nishiki-textmate = { path = "crates/nishiki-textmate", version = "=0.1.1" }
+nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
+
+[workspace.dependencies.nishiki-core]
+path = "crates/nishiki-core"
+version = "=0.1.1"
+default-features = false
+
+[workspace.dependencies.nishiki-langs]
+path = "crates/nishiki-langs"
+version = "=0.1.1"
+default-features = false
+
+[workspace.dependencies.nishiki-render]
+path = "crates/nishiki-render"
+version = "=0.1.1"
+default-features = false
+
+[workspace.dependencies.nishiki-textmate]
+path = "crates/nishiki-textmate"
+version = "=0.1.1"
+
 # nishiki itself, for the test and example members, declared once.
 # Both entries are paths only, so cargo drops them from published manifests.
-nishiki = { path = "crates/nishiki", version = "=0.1.1", default-features = false }
-nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
+[workspace.dependencies.nishiki]
+path = "crates/nishiki"
+version = "=0.1.1"
+default-features = false
 
 [workspace.lints.rust]
 # deny instead of forbid, because forbid refuses the item-level
