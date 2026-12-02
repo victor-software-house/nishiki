@@ -7,6 +7,7 @@
 //! [`FenceLockConfig`], then lock once.
 
 use crate::content::skip_leading_comments;
+use crate::lookup::is_allowed;
 use crate::{Detection, Detector};
 
 /// Lock-in thresholds for [`UntaggedFenceTracker`].
@@ -15,10 +16,10 @@ use crate::{Detection, Detector};
 pub struct FenceLockConfig {
     /// Minimum top-1 minus top-2 score margin (`0.0..=1.0`) required to lock a
     /// content-classified language.
-    pub min_margin: f32,
+    pub margin: f32,
     /// Minimum calibrated confidence (`0.0..=1.0`) required to lock a
     /// content-classified language.
-    pub min_confidence: f32,
+    pub confidence: f32,
     /// Minimum non-comment code bytes required before content classification
     /// may lock.
     pub min_code_bytes: usize,
@@ -31,14 +32,14 @@ impl Default for FenceLockConfig {
 }
 
 impl FenceLockConfig {
-    /// Creates default lock-in thresholds (`min_margin = 0.20`,
-    /// `min_confidence = 0.65`, `min_code_bytes = 24`).
+    /// Creates default lock-in thresholds (`margin = 0.20`,
+    /// `confidence = 0.65`, `min_code_bytes = 24`).
     #[inline]
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            min_margin: 0.20,
-            min_confidence: 0.65,
+            margin: 0.20,
+            confidence: 0.65,
             min_code_bytes: 24,
         }
     }
@@ -67,19 +68,19 @@ pub struct FenceLockConfigBuilder {
 }
 
 impl FenceLockConfigBuilder {
-    /// Sets [`FenceLockConfig::min_margin`].
+    /// Sets [`FenceLockConfig::margin`].
     #[inline]
     #[must_use]
     pub const fn min_margin(mut self, margin: f32) -> Self {
-        self.inner.min_margin = margin;
+        self.inner.margin = margin;
         self
     }
 
-    /// Sets [`FenceLockConfig::min_confidence`].
+    /// Sets [`FenceLockConfig::confidence`].
     #[inline]
     #[must_use]
     pub const fn min_confidence(mut self, confidence: f32) -> Self {
-        self.inner.min_confidence = confidence;
+        self.inner.confidence = confidence;
         self
     }
 
@@ -161,7 +162,7 @@ impl UntaggedFenceTracker {
         if let Some(hit) = detector
             .detect_shebang(fence_body)
             .or_else(|| detector.detect_modeline(fence_body))
-            && allowed.is_none_or(|list| crate::lookup::is_allowed(hit.language, list))
+            && allowed.is_none_or(|list| is_allowed(hit.language, list))
         {
             self.locked = Some(hit);
             return FenceDecision::Locked(hit);
@@ -180,8 +181,8 @@ impl UntaggedFenceTracker {
             None => detector.detect_content(fence_body),
         };
         if let Some(hit) = candidate
-            && hit.margin >= self.config.min_margin
-            && hit.confidence >= self.config.min_confidence
+            && hit.margin >= self.config.margin
+            && hit.confidence >= self.config.confidence
         {
             self.locked = Some(hit);
             return FenceDecision::Locked(hit);

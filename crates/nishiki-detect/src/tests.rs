@@ -1,7 +1,7 @@
 use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
 use crate::lookup::{EXTRA_ALIASES, canonical_id};
 use crate::shebang::INTERPRETERS;
-use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES};
+use crate::shiki_table::{ALIASES, COMPOUND_FILE_TYPES, FILE_TYPES, LANGUAGES, PATH_SUFFIXES};
 use crate::{DetectionSource, Detector};
 
 fn assert_strictly_sorted(name: &str, table: &[(&str, &str)]) {
@@ -19,6 +19,7 @@ fn static_tables_are_strictly_sorted() {
     assert_strictly_sorted("LANGUAGES", LANGUAGES);
     assert_strictly_sorted("ALIASES", ALIASES);
     assert_strictly_sorted("EXTRA_ALIASES", EXTRA_ALIASES);
+    assert_strictly_sorted("PATH_SUFFIXES", PATH_SUFFIXES);
     assert_strictly_sorted("COMPOUND_FILE_TYPES", COMPOUND_FILE_TYPES);
     assert_strictly_sorted("FILE_TYPES", FILE_TYPES);
     assert_strictly_sorted("EXACT_FILENAMES", EXACT_FILENAMES);
@@ -97,6 +98,9 @@ fn detects_exact_filenames_compound_extensions_and_paths() {
             DetectionSource::Filename,
         ),
         ("Makefile", "make", DetectionSource::Filename),
+        ("Justfile", "just", DetectionSource::Filename),
+        ("~/.ssh/config", "ssh-config", DetectionSource::Filename),
+        ("refs.bib", "bibtex", DetectionSource::Extension),
         ("Cargo.lock", "toml", DetectionSource::Filename),
         ("CMakeLists.txt", "cmake", DetectionSource::Filename),
         (
@@ -160,6 +164,8 @@ fn detects_shebangs_including_env_split_and_versioned_interpreters() {
         (["#!/usr/local/bin/ruby3.3", "puts 1"].join("\n"), "ruby"),
         ("#!/bin/sh".to_owned(), "shellscript"),
         ("#!/usr/bin/env lua5.4".to_owned(), "lua"),
+        ("#!/usr/bin/env crystal".to_owned(), "crystal"),
+        ("#!/bin/csh".to_owned(), "shellscript"),
         ("#!/usr/bin/env -S uv run --script".to_owned(), "python"),
     ];
     let allocs = nishiki_alloc_count::measure(|| {
@@ -471,16 +477,23 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
     ]
     .join("\n");
     let allocs = nishiki_alloc_count::measure(|| {
-        match tracker.observe(&full, Some(&allowed)) {
-            FenceDecision::Locked(hit) => assert_eq!(hit.language(), "css"),
-            other => panic!("expected Locked(css), got {other:?}"),
-        }
+        let FenceDecision::Locked(hit) = tracker.observe(&full, Some(&allowed)) else {
+            panic!("expected Locked(css)");
+        };
+        assert_eq!(hit.language(), "css");
         // Subsequent observations stay locked to the same language.
-        match tracker.observe("SELECT 1 FROM t;", Some(&allowed)) {
-            FenceDecision::Locked(hit) => assert_eq!(hit.language(), "css"),
-            other => panic!("expected monotonic lock, got {other:?}"),
-        }
+        let FenceDecision::Locked(hit) = tracker.observe("SELECT 1 FROM t;", Some(&allowed)) else {
+            panic!("expected monotonic lock");
+        };
+        assert_eq!(hit.language(), "css");
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);
+
+    // CSS custom properties starting with `--` are not dropped as SQL comments.
+    let css_prop = ["--bg: #fff;", "color: var(--bg);"].join("\n");
+    assert_eq!(
+        crate::content::skip_leading_comments(&css_prop),
+        Some(css_prop.as_str())
+    );
 }

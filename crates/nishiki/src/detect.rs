@@ -5,19 +5,33 @@ use nishiki_detect::{FenceDecision, FenceLockConfig, UntaggedFenceTracker};
 
 use crate::{Document, Language, Until};
 
-/// Tracks untagged Markdown fences (` ```\n ` or `~~~\n `) in a streamed
-/// [`Document`] and locks each fence's language once [`UntaggedFenceTracker`]
+#[derive(Clone, Debug)]
+struct OpenFence {
+    opener_line: usize,
+    insert_at: usize,
+    marker: u8,
+    marker_len: usize,
+    body_start: usize,
+    untagged: bool,
+    tracker: UntaggedFenceTracker,
+}
+
+/// Incrementally tracks Markdown fences in a streamed [`Document`] and locks
+/// each untagged fence (` ```\n ` or `~~~\n `) once [`UntaggedFenceTracker`]
 /// crosses its confidence and margin thresholds.
 ///
-/// While a fence is pending (for example during leading comment headers),
-/// lines stay plain and never flash a wrong language.
-/// Once locked, [`FenceAutoDetector::update`] inserts the detected language
-/// tag on that fence's opener via [`Document::replace`] so only that fence's
-/// lines re-lex.
+/// Tracks every fence opener (tagged or untagged) so closing fences are always
+/// paired with their own opener and never misread as new untagged blocks.
+/// Maintains a byte watermark so each streamed line is scanned once in `O(n)`
+/// total time, and once locked inserts the detected language name onto that
+/// fence's opener via [`Document::replace`] so only that fence's lines re-lex.
 #[derive(Clone, Debug)]
 pub struct FenceAutoDetector {
     config: FenceLockConfig,
-    locked_openers: Vec<usize>,
+    scanned_pos: usize,
+    scanned_line: usize,
+    open_fence: Option<OpenFence>,
+    allowed_ids: Vec<&'static str>,
 }
 
 impl Default for FenceAutoDetector {
@@ -33,7 +47,10 @@ impl FenceAutoDetector {
     pub const fn new(config: FenceLockConfig) -> Self {
         Self {
             config,
-            locked_openers: Vec::new(),
+            scanned_pos: 0,
+            scanned_line: 0,
+            open_fence: None,
+            allowed_ids: Vec::new(),
         }
     }
 
@@ -44,18 +61,20 @@ impl FenceAutoDetector {
         self.config
     }
 
-    /// Clears recorded fence lock offsets (call when starting a new document).
+    /// Resets incremental scan state (call when starting a new document or
+    /// after editing text before the current cursor).
     #[inline]
     pub fn reset(&mut self) {
-        self.locked_openers.clear();
+        self.scanned_pos = 0;
+        self.scanned_line = 0;
+        self.open_fence = None;
     }
 
-    /// Scans `doc` for any untagged Markdown fence whose accumulated body
-    /// crosses `config`'s margin and confidence thresholds across all enabled
-    /// [`Language::ALL`] languages, injects the locked language name on its
-    /// opener line, and re-lexes from that line onward.
+    /// Advances over streamed text in `doc` across all enabled
+    /// [`Language::ALL`] languages, locking any untagged Markdown fence whose
+    /// accumulated body crosses `config`'s thresholds.
     ///
-    /// Returns the first `(opener_line_index, Language)` locked during this
+    /// Returns `(opener_line_index, Language)` when a fence locks during this
     /// call, or `None` when all untagged fences remain pending or already
     /// locked.
     pub fn update(&mut self, doc: &mut Document) -> Option<(usize, Language)> {
@@ -69,97 +88,111 @@ impl FenceAutoDetector {
         doc: &mut Document,
         allowed: &[Language],
     ) -> Option<(usize, Language)> {
-        let allowed_ids: Vec<&'static str> = allowed.iter().map(|lang| lang.id()).collect();
-        let found = find_lockable_untagged_fence(
-            doc.text(),
-            self.config,
-            &self.locked_openers,
-            &allowed_ids,
-        )?;
-        let (line_index, insert_offset, lang) = found;
-        if doc.replace(insert_offset..insert_offset, lang.id()).is_ok() {
-            self.locked_openers.push(line_index);
+        if self.scanned_pos > doc.text().len() {
+            self.reset();
+        }
+        self.allowed_ids.clear();
+        self.allowed_ids.extend(allowed.iter().map(Language::id));
+
+        let found = self.scan_new_lines(doc.text());
+        if let Some((line_index, insert_offset, lang)) = found
+            && doc.replace(insert_offset..insert_offset, lang.id()).is_ok()
+        {
+            let inserted = lang.id().len();
+            self.scanned_pos = self.scanned_pos.saturating_add(inserted);
+            if let Some(open) = &mut self.open_fence
+                && open.opener_line == line_index
+            {
+                open.body_start = open.body_start.saturating_add(inserted);
+                open.untagged = false;
+            }
             doc.lex(Until::End);
             return Some((line_index, lang));
         }
         None
     }
-}
 
-/// Scans raw Markdown `text` for an untagged fence opener that is not in
-/// `locked_openers`, feeds its body to [`UntaggedFenceTracker`], and returns
-/// `(opener_line_index, insert_byte_offset, Language)` when it locks.
-fn find_lockable_untagged_fence(
-    text: &str,
-    config: FenceLockConfig,
-    locked_openers: &[usize],
-    allowed: &[&str],
-) -> Option<(usize, usize, Language)> {
-    let bytes = text.as_bytes();
-    let len = bytes.len();
-    let mut pos = 0_usize;
-    let mut line_index = 0_usize;
-    let mut open_fence: Option<(usize, usize, u8, usize, usize)> = None;
+    /// Advances `scanned_pos` over completed (`\n`-terminated) lines and
+    /// inspects any open untagged fence body.
+    fn scan_new_lines(&mut self, text: &str) -> Option<(usize, usize, Language)> {
+        let bytes = text.as_bytes();
+        let len = bytes.len();
 
-    while pos < len {
-        let line_start = pos;
-        while pos < len && bytes[pos] != b'\n' {
-            pos += 1;
-        }
-        let line_end = pos;
-        let next_pos = if pos < len { pos + 1 } else { len };
-        let raw_line = text.get(line_start..line_end).unwrap_or("");
-        let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
-
-        if let Some((opener_line, insert_at, marker, marker_len, body_start)) = open_fence {
-            if is_closing_fence(line, marker, marker_len) {
-                let body = text.get(body_start..line_start).unwrap_or("");
-                if !locked_openers.contains(&opener_line)
-                    && let Some(lang) = try_lock_body(body, config, allowed)
-                {
-                    return Some((opener_line, insert_at, lang));
-                }
-                open_fence = None;
+        while self.scanned_pos < len {
+            let line_start = self.scanned_pos;
+            let mut end = line_start;
+            while end < len && bytes[end] != b'\n' {
+                end += 1;
             }
-        } else if let Some((marker, marker_len, info_offset)) = parse_untagged_opener(line) {
-            open_fence = Some((
-                line_index,
-                line_start + info_offset,
-                marker,
-                marker_len,
-                next_pos,
-            ));
+            // Wait for `\n` before advancing past an unfinished line so partial
+            // opener or closer lines are never committed prematurely.
+            if end == len {
+                break;
+            }
+            let next_pos = end + 1;
+            let raw_line = text.get(line_start..end).unwrap_or("");
+            let line = raw_line.strip_suffix('\r').unwrap_or(raw_line);
+            let line_idx = self.scanned_line;
+            self.scanned_pos = next_pos;
+            self.scanned_line += 1;
+
+            if let Some(mut open) = self.open_fence.take() {
+                if is_closing_fence(line, open.marker, open.marker_len) {
+                    if open.untagged {
+                        let body = text.get(open.body_start..line_start).unwrap_or("");
+                        if let Some(lang) = observe_body(&mut open.tracker, body, &self.allowed_ids)
+                        {
+                            return Some((open.opener_line, open.insert_at, lang));
+                        }
+                    }
+                    // Closed without locking; never re-examine this fence.
+                } else {
+                    self.open_fence = Some(open);
+                }
+            } else if let Some((marker, marker_len, info_offset, untagged)) =
+                parse_fence_opener(line)
+            {
+                self.open_fence = Some(OpenFence {
+                    opener_line: line_idx,
+                    insert_at: line_start + info_offset,
+                    marker,
+                    marker_len,
+                    body_start: next_pos,
+                    untagged,
+                    tracker: UntaggedFenceTracker::new(self.config),
+                });
+            }
         }
 
-        pos = next_pos;
-        line_index += 1;
-    }
-
-    if let Some((opener_line, insert_at, _, _, body_start)) = open_fence
-        && !locked_openers.contains(&opener_line)
-    {
-        let body = text.get(body_start..).unwrap_or("");
-        if let Some(lang) = try_lock_body(body, config, allowed) {
-            return Some((opener_line, insert_at, lang));
+        if let Some(open) = &mut self.open_fence
+            && open.untagged
+        {
+            let body = text.get(open.body_start..).unwrap_or("");
+            if let Some(lang) = observe_body(&mut open.tracker, body, &self.allowed_ids) {
+                return Some((open.opener_line, open.insert_at, lang));
+            }
         }
-    }
 
-    None
-}
-
-fn try_lock_body(body: &str, config: FenceLockConfig, allowed: &[&str]) -> Option<Language> {
-    let mut tracker = UntaggedFenceTracker::new(config);
-    match tracker.observe(body, Some(allowed)) {
-        FenceDecision::Locked(hit) => Language::from_name(hit.language()),
-        _ => None,
+        None
     }
 }
 
-/// Parses an untagged Markdown fence opener (` ``` ` or `~~~` with up to 3
-/// leading spaces and only whitespace after the fence markers).
+fn observe_body(
+    tracker: &mut UntaggedFenceTracker,
+    body: &str,
+    allowed: &[&str],
+) -> Option<Language> {
+    let FenceDecision::Locked(hit) = tracker.observe(body, Some(allowed)) else {
+        return None;
+    };
+    Language::from_name(hit.language())
+}
+
+/// Parses any Markdown fence opener (` ``` ` or `~~~`, tagged or untagged,
+/// with up to 3 leading spaces).
 ///
-/// Returns `(marker_byte, marker_len, insert_offset_in_line)`.
-fn parse_untagged_opener(line: &str) -> Option<(u8, usize, usize)> {
+/// Returns `(marker_byte, marker_len, info_offset_in_line, is_untagged)`.
+fn parse_fence_opener(line: &str) -> Option<(u8, usize, usize, bool)> {
     let bytes = line.as_bytes();
     let mut i = 0;
     while i < bytes.len() && i < 3 && bytes[i] == b' ' {
@@ -178,7 +211,11 @@ fn parse_untagged_opener(line: &str) -> Option<(u8, usize, usize)> {
         return None;
     }
     let rest = line.get(i..).unwrap_or("");
-    rest.trim().is_empty().then_some((marker, count, i))
+    // CommonMark forbids backticks in the info string of a backtick fence.
+    if marker == b'`' && rest.as_bytes().contains(&b'`') {
+        return None;
+    }
+    Some((marker, count, i, rest.trim().is_empty()))
 }
 
 fn is_closing_fence(line: &str, marker: u8, min_len: usize) -> bool {
@@ -295,11 +332,37 @@ mod tests {
     }
 
     #[test]
-    fn tagged_fence_is_left_untouched() {
+    fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
         let mut doc = Document::new(Language::Markdown, Theme::new(ThemeSource::new()));
         let mut auto = FenceAutoDetector::default();
-        doc.push_str(&["```sql", "SELECT 1;", "```"].join("\n"));
-        doc.lex(Until::End);
-        assert!(auto.update(&mut doc).is_none());
+        let lines = [
+            "```sql",
+            "SELECT 1;",
+            "```",
+            "Here is some Go code:",
+            "```",
+            "// Copyright 2026",
+            "package main",
+            "import \"fmt\"",
+            "func main() {",
+            "    fmt.Println(\"hello\")",
+            "}",
+            "```",
+        ];
+        let mut locked: Option<(usize, Language)> = None;
+        for line in lines {
+            doc.push_str(line);
+            doc.push_str("\n");
+            doc.lex(Until::End);
+            if let Some(hit) = auto.update(&mut doc) {
+                assert!(locked.is_none(), "locked more than once: {hit:?}");
+                locked = Some(hit);
+            }
+        }
+        assert_eq!(locked, Some((4, Language::Go)));
+        let expected_sql = ["```sql", "SELECT 1;", "```", ""].join("\n");
+        let expected_go = ["```go", "// Copyright 2026"].join("\n");
+        assert!(doc.text().contains(&expected_sql));
+        assert!(doc.text().contains(&expected_go));
     }
 }

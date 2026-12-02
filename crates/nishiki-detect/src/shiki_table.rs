@@ -356,6 +356,11 @@ pub(crate) const ALIASES: &[(&str, &str)] = &[
     ("文言", "wenyan"),
 ];
 
+/// Path-shaped `fileTypes` entries (containing `/`) from Shiki grammars.
+pub(crate) const PATH_SUFFIXES: &[(&str, &str)] = &[
+    ("ssh/config", "ssh-config"),
+];
+
 /// Compound `fileTypes` entries (containing `.`) from Shiki grammars.
 pub(crate) const COMPOUND_FILE_TYPES: &[(&str, &str)] = &[
     ("adoc.txt", "asciidoc"),
@@ -637,7 +642,6 @@ pub(crate) const FILE_TYPES: &[(&str, &str)] = &[
     ("src", "cobol"),
     ("srv", "rosmsg"),
     ("ss", "cobol"),
-    ("ssh/config", "ssh-config"),
     ("ssh_config", "ssh-config"),
     ("sshd_config", "ssh-config"),
     ("st", "smalltalk"),

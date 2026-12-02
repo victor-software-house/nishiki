@@ -72,6 +72,14 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         offsets.push(off);
     }
 
+    if biases.len() != langs.len() {
+        return Err(Error::Shape(format!(
+            "{INPUT}: biases ({}) and languages ({}) lengths differ",
+            biases.len(),
+            langs.len()
+        )));
+    }
+
     let plaintext_idx = langs
         .iter()
         .position(|l| l == "plaintext")

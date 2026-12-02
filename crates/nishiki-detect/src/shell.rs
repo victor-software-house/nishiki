@@ -13,11 +13,17 @@ const FILE_COMMANDS: &[&str] = &[
     "bat", "cat", "fold", "head", "less", "more", "nl", "pr", "tail", "tee", "view",
 ];
 
-/// Short flags on [`FILE_COMMANDS`] that take a separate value argument
+/// Returns `true` when `flag` consumes the following argument for `cmd`
 /// (such as `head -n 20 foo.rs` or `tail -c 100 bar.json`).
-const VALUE_FLAGS: &[&str] = &[
-    "-b", "-c", "-d", "-f", "-l", "-n", "-p", "-r", "-s", "-v", "-w",
-];
+fn takes_value(cmd: &str, flag: &str) -> bool {
+    match cmd {
+        "head" | "tail" => matches!(flag, "-n" | "-c"),
+        "fold" => flag == "-w",
+        "pr" => matches!(flag, "-l" | "-w"),
+        "nl" => matches!(flag, "-b" | "-d" | "-l" | "-s" | "-v" | "-w"),
+        _ => false,
+    }
+}
 
 /// Detects the language of the target file written or printed by a shell
 /// command line without allocating.
@@ -157,7 +163,9 @@ fn extract_command_operand(line: &str) -> Option<&str> {
             return None;
         }
         if token.starts_with('-') {
-            if VALUE_FLAGS.contains(&token) {
+            if let Some(active_cmd) = cmd
+                && takes_value(active_cmd, token)
+            {
                 skip_next = true;
             }
             continue;

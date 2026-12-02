@@ -170,7 +170,7 @@ impl Detection {
 }
 
 /// Stateless, zero-allocation language detector.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Detector {
     _private: (),
 }
@@ -187,11 +187,11 @@ impl Detector {
     /// canonical Shiki id.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn canonical_id(&self, name: &str) -> Option<&'static str> {
+    pub fn canonical_id(self, name: &str) -> Option<&'static str> {
         lookup::canonical_id(name)
     }
 
@@ -199,11 +199,11 @@ impl Detector {
     /// alias.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn scope_of(&self, name: &str) -> Option<&'static str> {
+    pub fn scope_of(self, name: &str) -> Option<&'static str> {
         let id = lookup::canonical_id(name)?;
         lookup::scope_of(id)
     }
@@ -212,22 +212,22 @@ impl Detector {
     /// language id or alias.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn identity_of(&self, name: &str) -> Option<SyntaxIdentity> {
+    pub fn identity_of(self, name: &str) -> Option<SyntaxIdentity> {
         lookup::identity_of(name)
     }
 
     /// Resolves a Shiki language id or alias into a [`Detection`].
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_alias(&self, name: &str) -> Option<Detection> {
+    pub fn detect_alias(self, name: &str) -> Option<Detection> {
         let id = lookup::canonical_id(name)?;
         Some(Detection::deterministic(
             id,
@@ -240,22 +240,22 @@ impl Detector {
     /// filesystem.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_filename(&self, path: &str) -> Option<Detection> {
+    pub fn detect_filename(self, path: &str) -> Option<Detection> {
         filename::detect(path)
     }
 
     /// Detects a language from a leading `#!` shebang line.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_shebang(&self, text: &str) -> Option<Detection> {
+    pub fn detect_shebang(self, text: &str) -> Option<Detection> {
         shebang::detect(text)
     }
 
@@ -263,11 +263,11 @@ impl Detector {
     /// first or last five lines of `text`.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_modeline(&self, text: &str) -> Option<Detection> {
+    pub fn detect_modeline(self, text: &str) -> Option<Detection> {
         modeline::detect(text)
     }
 
@@ -276,11 +276,11 @@ impl Detector {
     /// `cat > deploy.py <<'EOF'`, `tee x.ts`, or `head foo.rs`).
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_shell_command(&self, command: &str) -> Option<Detection> {
+    pub fn detect_shell_command(self, command: &str) -> Option<Detection> {
         shell::detect(command)
     }
 
@@ -288,11 +288,11 @@ impl Detector {
     /// `int8` classifier with leading comment-header skipping.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_content(&self, text: &str) -> Option<Detection> {
+    pub fn detect_content(self, text: &str) -> Option<Detection> {
         content::detect(text)
     }
 
@@ -300,11 +300,11 @@ impl Detector {
     /// (or aliases) listed in `allowed` with zero allocations.
     #[expect(
         clippy::unused_self,
-        reason = "method receiver preserves API stability for future Detector options"
+        reason = "method receiver keeps Detector extensible without breaking callers"
     )]
     #[inline]
     #[must_use]
-    pub fn detect_content_in(&self, text: &str, allowed: &[&str]) -> Option<Detection> {
+    pub fn detect_content_in(self, text: &str, allowed: &[&str]) -> Option<Detection> {
         content::detect_in(text, allowed)
     }
 
@@ -312,7 +312,7 @@ impl Detector {
     /// filename, shebang, modeline, then content classification.
     #[inline]
     #[must_use]
-    pub fn detect(&self, filename: Option<&str>, text: &str) -> Option<Detection> {
+    pub fn detect(self, filename: Option<&str>, text: &str) -> Option<Detection> {
         if let Some(path) = filename
             && let Some(hit) = self.detect_filename(path)
         {
@@ -332,7 +332,7 @@ impl Detector {
     #[inline]
     #[must_use]
     pub fn detect_in(
-        &self,
+        self,
         filename: Option<&str>,
         text: &str,
         allowed: &[&str],
