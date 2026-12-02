@@ -1,10 +1,12 @@
 //! Lua, with the scopes of the `lua` grammar that Shiki bundles.
 //! That grammar comes from sumneko's lua.tmbundle through VS Code.
 //!
-//! The lexer runs the grammar's begin/end rules with hand-written matchers
-//! over bytes (see the `engine` module).
+//! The lexer runs the grammar's begin/end rules on the shared rule engine, in
+//! the `engine` module.
 //! The tables in `grammar` are generated from the grammar.
+//!
 //! Its `matchers` decide where each pattern matches.
+//! `codegen/` writes them from each pattern's parsed tree.
 //! The rules left open at the end of a line are frames of the highlighter's
 //! interned state: long strings and comments, and function heads.
 

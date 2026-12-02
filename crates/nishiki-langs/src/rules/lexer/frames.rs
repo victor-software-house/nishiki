@@ -59,6 +59,7 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// The innermost rule's begin text.
     #[cfg(any(
+        test,
         feature = "lang-blade",
         feature = "lang-cmake",
         feature = "lang-cpp",
@@ -98,12 +99,27 @@ impl<G: Grammar> Lexer<'_, G> {
     /// The begin text of the rule around the innermost one.
     /// An example is the begin capture of an outer rule whose end the innermost
     /// rule waits for.
-    #[cfg(any(feature = "lang-lua", feature = "lang-haml"))]
+    #[cfg(any(test, feature = "lang-lua", feature = "lang-haml"))]
     pub(crate) fn parent_begin_text(&self) -> &str {
         self.frames
             .len()
             .checked_sub(2)
             .map_or("", |parent| self.arena.string(self.frames[parent].carried))
+    }
+
+    /// Opens synthetic frames carrying `text` as begin text for matcher
+    /// differential tests.
+    /// When `parent` is true, pushes an extra child frame so
+    /// [`Self::parent_begin_text`] returns `text`.
+    #[cfg(all(test, feature = "_textmate"))]
+    pub(crate) fn probe_begin_text(&mut self, text: &str, parent: bool) {
+        self.open();
+        self.frames.truncate(1);
+        let carried = self.arena.intern(text).unwrap_or(0);
+        self.push_frame(G::ROOT, None, None, carried);
+        if parent {
+            self.push_frame(G::ROOT, None, None, 0);
+        }
     }
 
     /// Whether the line has the innermost rule's begin text right before `p`.

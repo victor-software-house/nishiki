@@ -7,14 +7,26 @@
 use std::collections::HashSet;
 
 use nishiki::unstable::regex::{Anchor, Case, Class, Dialect, Greediness, Node, parse};
-use proc_macro2::{Group, Ident, Literal, Punct, Spacing, Span, TokenStream, TokenTree};
+use proc_macro2::{Group, Ident, Literal, Span, TokenStream, TokenTree};
 use quote::{format_ident, quote};
 
 use super::chars::Chars;
+use super::exit::{bind_or_fail, exit, fail, has_exit, has_statements, label, resolve};
+use super::patterns::BeginBackref;
 use super::shape::{
     Follow, ScanSkip, WordTest, back_reference_groups, drop_covered_arms, first_byte, first_of,
     group_body, keep_read_groups, leading_anchor, one_character_set, scan_skip, unique, word_test,
 };
+
+/// Options that shape a generated matcher for its host grammar.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Options {
+    /// Whether the host grammar sets `Grammar::MARKS_FIRST_LINE`, enabling
+    /// `\A`.
+    pub(super) first_line: bool,
+    /// The begin-rule capture group this end pattern repeats, when it does.
+    pub(super) backref: Option<BeginBackref>,
+}
 
 /// Why a pattern has no generated matcher.
 #[derive(Debug)]
@@ -137,6 +149,11 @@ struct Writer {
     one_character: Vec<usize>,
     /// The groups around the node being written.
     open: Vec<usize>,
+    /// Whether `\A` tests `lx.first_line` (for grammars with
+    /// `MARKS_FIRST_LINE`).
+    first_line: bool,
+    /// The begin-rule capture group this end pattern repeats, when it does.
+    backref: Option<BeginBackref>,
 }
 
 /// A whole number as an unsuffixed literal.
@@ -179,11 +196,8 @@ fn bound(max: Option<u32>) -> TokenStream {
     )
 }
 
-/// Why a pattern with a text anchor, such as `\A`, has no matcher.
-///
-/// The lexer reads one line, and contains no mark of the first line.
-/// The regex engine matches `\A` only at the start of the first line.
-/// A grammar's `\z` parses as a lookahead, not as a text anchor.
+/// Why a pattern with a text anchor, such as `\A` (without `MARKS_FIRST_LINE`)
+/// or `\z`, has no matcher.
 fn text_anchor() -> Refusal {
     Refusal("a text anchor, such as `\\A`, which the line's lexer cannot test".to_owned())
 }
@@ -192,13 +206,19 @@ fn text_anchor() -> Refusal {
 ///
 /// # Errors
 ///
-/// [`text_anchor`] for the text start and end anchors.
-pub(super) fn anchor_test(anchor: Anchor, lx: &Ident, pos: &Ident) -> Result<TokenStream, Refusal> {
+/// [`text_anchor`] for `\z`, and for `\A` when `first_line` is false.
+pub(super) fn anchor_test(
+    anchor: Anchor,
+    lx: &Ident,
+    pos: &Ident,
+    first_line: bool,
+) -> Result<TokenStream, Refusal> {
     Ok(match anchor {
         Anchor::LineStart => quote!(#pos == 0),
         Anchor::LineEnd | Anchor::TextEndOrFinalNewline => {
             quote!(#pos == #lx.s.len() || (#lx.nl && #pos == #lx.s.len() + 1))
         }
+        Anchor::TextStart if first_line => quote!(#pos == 0 && #lx.first_line),
         Anchor::TextStart | Anchor::TextEnd => return Err(text_anchor()),
         Anchor::LastMatchEnd => quote!(#lx.g && #pos == #lx.pos),
         Anchor::WordBoundary => quote!(#lx.boundary(#pos)),
@@ -206,121 +226,18 @@ pub(super) fn anchor_test(anchor: Anchor, lx: &Ident, pos: &Ident) -> Result<Tok
     })
 }
 
-/// The name of the placeholder macro that marks where code leaves its
-/// context with a value.
-const EXIT: &str = "exit_with";
-
-/// The code that leaves the current context with `value`.
-///
-/// It stays a placeholder until [`resolve`] reads the context.
-/// A function or a closure returns the value; a labelled block breaks with it.
-fn exit(value: &TokenStream) -> TokenStream {
-    let name = format_ident!("{EXIT}");
-    quote!(#name!(#value))
-}
-
-/// The code that leaves the current context with no match.
-fn fail() -> TokenStream {
-    exit(&quote!(None))
-}
-
-/// The name of the placeholder macro that binds what an option contains, or
-/// leaves the context with no match when it contains nothing.
-const EXIT_UNLESS: &str = "exit_unless";
-
-/// The statement that binds `pattern` to what `option` contains, or leaves the
-/// current context with no match.
-///
-/// It stays a placeholder until [`resolve`] reads the context.
-/// A function or a closure uses `?`; a labelled block breaks.
-fn bind_or_fail(pattern: &TokenStream, option: &Ident) -> TokenStream {
-    let name = format_ident!("{EXIT_UNLESS}");
-    quote!(#name!(#pattern, #option);)
-}
-
-/// The resolved form of an [`bind_or_fail`] placeholder whose arguments are
-/// `arguments`: a pattern group, a comma, then the option.
-fn resolve_bind(arguments: TokenStream, label: Option<&TokenStream>) -> TokenStream {
-    let mut trees = arguments.into_iter();
-    let pattern = trees.next();
-    let option = trees.skip(1).collect::<TokenStream>();
-    label.map_or_else(
-        || quote!(let #pattern = #option?),
-        |label| quote!(let Some(#pattern) = #option else { break #label None; }),
-    )
-}
-
-/// `code` with each exit placeholder made a `return`, or a `break` to `label`.
-///
-/// Every context inside `code` resolved its own exits when it was written.
-/// So each placeholder left in `code` leaves `code`'s own context.
-fn resolve(code: TokenStream, label: Option<&TokenStream>) -> TokenStream {
-    let mut out = TokenStream::new();
-    let mut trees = code.into_iter();
-    while let Some(tree) = trees.next() {
-        match tree {
-            TokenTree::Ident(ident) if ident == EXIT => {
-                let (_, value) = (trees.next(), trees.next());
-                if let Some(TokenTree::Group(value)) = value {
-                    let value = value.stream();
-                    out.extend(label.map_or_else(
-                        || quote!(return #value),
-                        |label| quote!(break #label #value),
-                    ));
-                }
-            }
-            TokenTree::Ident(ident) if ident == EXIT_UNLESS => {
-                let (_, arguments) = (trees.next(), trees.next());
-                if let Some(TokenTree::Group(arguments)) = arguments {
-                    out.extend(resolve_bind(arguments.stream(), label));
-                }
-            }
-            TokenTree::Group(group) => {
-                let mut resolved = Group::new(group.delimiter(), resolve(group.stream(), label));
-                resolved.set_span(group.span());
-                out.extend([TokenTree::Group(resolved)]);
-            }
-            TokenTree::Ident(_) | TokenTree::Punct(_) | TokenTree::Literal(_) => {
-                out.extend([tree]);
-            }
-        }
-    }
-    out
-}
-
-/// Whether `code` contains an exit placeholder.
-fn has_exit(code: &TokenStream) -> bool {
-    code.clone().into_iter().any(|tree| match tree {
-        TokenTree::Ident(ident) => ident == EXIT || ident == EXIT_UNLESS,
-        TokenTree::Group(group) => has_exit(&group.stream()),
-        TokenTree::Punct(_) | TokenTree::Literal(_) => false,
-    })
-}
-
-/// Whether `code` contains a statement outside its groups: a `;`.
-fn has_statements(code: &TokenStream) -> bool {
-    code.clone()
-        .into_iter()
-        .any(|tree| matches!(tree, TokenTree::Punct(punct) if punct.as_char() == ';'))
-}
-
-/// A block label made from `name`, such as `'behind3`.
-fn label(name: &Ident) -> TokenStream {
-    let lifetime = Punct::new('\'', Spacing::Joint);
-    quote!(#lifetime #name)
-}
-
 /// The test that `anchor` does not hold at `pos`.
 ///
 /// # Errors
 ///
-/// [`text_anchor`] for the text start and end anchors.
-fn anchor_fails(anchor: Anchor) -> Result<TokenStream, Refusal> {
+/// [`text_anchor`] for `\z`, and for `\A` when `first_line` is false.
+fn anchor_fails(anchor: Anchor, first_line: bool) -> Result<TokenStream, Refusal> {
     Ok(match anchor {
         Anchor::LineStart => quote!(pos != 0),
         Anchor::LineEnd | Anchor::TextEndOrFinalNewline => {
             quote!(pos != lx.s.len() && (!lx.nl || pos != lx.s.len() + 1))
         }
+        Anchor::TextStart if first_line => quote!(pos != 0 || !lx.first_line),
         Anchor::TextStart | Anchor::TextEnd => return Err(text_anchor()),
         Anchor::LastMatchEnd => quote!(!lx.g || pos != lx.pos),
         Anchor::WordBoundary => quote!(!lx.boundary(pos)),
@@ -553,7 +470,7 @@ impl Writer {
                 })
             }
             Node::Anchor(anchor) => {
-                let fails = anchor_fails(*anchor)?;
+                let fails = anchor_fails(*anchor, self.first_line)?;
                 let (code, fail) = (next.code(), fail());
                 Ok(quote! {
                     if #fails {
@@ -562,14 +479,8 @@ impl Writer {
                     #code
                 })
             }
-            Node::BackReference(group, Case::Sensitive)
-                if self.one_character.contains(group) && !self.open.contains(group) =>
-            {
-                Ok(self.back_reference(*group, next))
-            }
-            Node::BackReference(..) | Node::NamedBackReference(..) => {
-                Err(Refusal("a back-reference".to_owned()))
-            }
+            Node::BackReference(group, case) => self.back_reference_node(*group, *case, next),
+            Node::NamedBackReference(..) => Err(Refusal("a back-reference".to_owned())),
             Node::Subroutine(_) | Node::NamedSubroutine(_) => {
                 Err(Refusal("a subexpression call".to_owned()))
             }
@@ -658,12 +569,23 @@ impl Writer {
                 | Node::NamedSubroutine(_) => None,
             };
             code = Next::Inline(match one_sided {
-                Some(test) => {
+                Some(WordTest::WordAt) => {
+                    let rest = code.code();
+                    let bind = bind_or_fail(&quote!(_), &format_ident!("word"));
+                    quote! {
+                        let word = lx.word_at(pos);
+                        #bind
+                        #rest
+                    }
+                }
+                Some(
+                    test @ (WordTest::NoWordAt | WordTest::NoWordBefore | WordTest::WordBefore),
+                ) => {
                     let fails = match test {
                         WordTest::NoWordAt => quote!(lx.word_at(pos).is_some()),
-                        WordTest::WordAt => quote!(lx.word_at(pos).is_none()),
                         WordTest::NoWordBefore => quote!(lx.word_before(pos)),
                         WordTest::WordBefore => quote!(!lx.word_before(pos)),
+                        WordTest::WordAt => quote!(lx.word_at(pos).is_none()),
                     };
                     let (rest, fail) = (code.code(), fail());
                     quote! {
@@ -715,11 +637,10 @@ impl Writer {
                     let tries = self.try_in_order(bucket);
                     cases.push(quote!(Some(#byte) => { #tries }));
                 }
-                let fail = fail();
                 quote! {
                     match byte_at(lx, pos) {
                         #(#cases)*
-                        Some(_) | None => #fail,
+                        Some(_) | None => None,
                     }
                 }
             }
@@ -758,6 +679,43 @@ impl Writer {
         })
     }
 
+    /// A back-reference node: either a begin-group back-reference carried on
+    /// the frame stack, or a local one-character back-reference.
+    fn back_reference_node(
+        &mut self,
+        group: usize,
+        case: Case,
+        next: &Next,
+    ) -> Result<TokenStream, Refusal> {
+        if case == Case::Sensitive {
+            if let Some(backref) = self.backref
+                && backref.group() == group
+            {
+                return Ok(Self::begin_back_reference(backref, next));
+            }
+            if self.one_character.contains(&group) && !self.open.contains(&group) {
+                return Ok(self.back_reference(group, next));
+            }
+        }
+        Err(Refusal("a back-reference".to_owned()))
+    }
+
+    /// A back-reference to a begin pattern's carried text (`lx.begin_text()` or
+    /// `lx.parent_begin_text()`).
+    fn begin_back_reference(backref: BeginBackref, next: &Next) -> TokenStream {
+        let reader = match backref {
+            BeginBackref::Own(_) => format_ident!("begin_text"),
+            BeginBackref::Parent(_) => format_ident!("parent_begin_text"),
+        };
+        let bind = bind_or_fail(&quote!(pos), &format_ident!("matched"));
+        let code = next.code();
+        quote! {
+            let matched = match_bytes(lx, pos, lx.#reader().as_bytes());
+            #bind
+            #code
+        }
+    }
+
     /// A back-reference to a group that took exactly one character.
     fn back_reference(&mut self, group: usize, next: &Next) -> TokenStream {
         let start = self.name("taken_at");
@@ -788,20 +746,35 @@ impl Writer {
         let mut tests = Vec::new();
         for predicates in &alternatives {
             let label = label(&self.name("behind"));
-            let steps = predicates.iter().rev().map(|predicate| {
-                let arm = predicate.arm(&quote!(_));
-                quote! {
-                    if back == 0 {
-                        break #label false;
+            let last = predicates.len().saturating_sub(1);
+            let steps = predicates
+                .iter()
+                .rev()
+                .enumerate()
+                .map(|(index, predicate)| {
+                    let arm = predicate.arm(&quote!(_));
+                    let advance = if index == last {
+                        quote!({})
+                    } else {
+                        quote!(back = before)
+                    };
+                    quote! {
+                        if back == 0 {
+                            break #label false;
+                        }
+                        let before = prev_boundary(lx, back);
+                        match char_at(lx, before) {
+                            #arm => #advance,
+                            Some(_) | None => break #label false,
+                        }
                     }
-                    let before = prev_boundary(lx, back);
-                    match char_at(lx, before) {
-                        #arm => back = before,
-                        Some(_) | None => break #label false,
-                    }
-                }
-            });
-            tests.push(quote!(#label: { let mut back = pos; #(#steps)* true }));
+                });
+            let init = if last == 0 {
+                quote!(let back = pos;)
+            } else {
+                quote!(let mut back = pos;)
+            };
+            tests.push(quote!(#label: { #init #(#steps)* true }));
         }
         let (code, fail) = (next.code(), fail());
         let fails = if negative {
@@ -1263,9 +1236,10 @@ impl Writer {
     /// Keeps a failed match's scan skip in `skips` when `root` earns one.
     fn skip(&mut self, root: &Node, skips: &TokenStream) -> Option<TokenStream> {
         let ScanSkip { run, reach } = scan_skip(root)?;
-        let bound = match (one_character_set(run)?.ascii >> b'\n') & 1 {
-            1 => quote!(lx.s.len() + usize::from(lx.nl)),
-            _ => quote!(lx.s.len()),
+        let bound = if (one_character_set(run)?.ascii >> b'\n') & 1 == 1 {
+            quote!(lx.s.len() + usize::from(lx.nl))
+        } else {
+            quote!(lx.s.len())
         };
         let reach = number(reach);
         let pred = match self.predicate(run)? {
@@ -1404,11 +1378,15 @@ pub(super) fn matcher(
     function: &Ident,
     reads: &[usize],
     skips: Option<&TokenStream>,
+    options: Options,
 ) -> Result<Matcher, Refusal> {
     let mut parsed = parse(regex, Dialect::Grammar).map_err(|error| Refusal(error.to_string()))?;
     let leading = leading_anchor(&parsed.root);
     let mut referenced = Vec::new();
     back_reference_groups(&parsed.root, &mut referenced);
+    if let Some(backref) = options.backref {
+        referenced.retain(|&group| group != backref.group());
+    }
     let one_character = referenced
         .iter()
         .copied()
@@ -1434,6 +1412,8 @@ pub(super) fn matcher(
         lookbehind: false,
         one_character,
         open: Vec::new(),
+        first_line: options.first_line,
+        backref: options.backref,
     };
     let body = resolve(writer.first_match(&parsed.root)?, None);
     let skip = skips.and_then(|skips| writer.skip(&parsed.root, skips));

@@ -252,3 +252,65 @@ mod probe {
         });
     }
 }
+
+mod generated {
+    use crate::lua::engine::Lua;
+    use crate::lua::grammar::Pattern;
+    use crate::lua::matchers::EXPRESSIONS;
+    use crate::test_support::differential::read_groups;
+
+    /// The table lists every pattern once, in the enum's order.
+    #[test]
+    fn the_expressions_cover_every_pattern() {
+        let listed = EXPRESSIONS.map(|expression| expression.pattern);
+        assert_eq!(format!("{listed:?}"), format!("{:?}", Pattern::ALL));
+    }
+
+    /// Each matcher records exactly the groups the lexer reads after its
+    /// pattern matches.
+    /// A group it left out would reach the lexer empty.
+    #[test]
+    fn each_matcher_records_the_groups_the_lexer_reads() {
+        for expression in &EXPRESSIONS {
+            assert_eq!(
+                expression.records,
+                read_groups::<Lua>(expression.pattern),
+                "{:?}",
+                expression.pattern
+            );
+        }
+    }
+
+    /// All five long-string and long-comment ends carry begin-group
+    /// back-references in the generated matcher table.
+    #[test]
+    fn the_five_long_bracket_ends_have_begin_backrefs() {
+        use crate::test_support::differential::BeginBackref;
+
+        let backrefs = EXPRESSIONS
+            .iter()
+            .filter_map(|expression| Some((expression.pattern, expression.backref?)))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            backrefs,
+            vec![
+                (Pattern::CommentAt0At0End, BeginBackref::Own(1)),
+                (Pattern::StringAt3End, BeginBackref::Own(2)),
+                (Pattern::StringAt3At0End, BeginBackref::Parent(2)),
+                (Pattern::StringAt4End, BeginBackref::Own(1)),
+                (Pattern::CommentAt0At1End, BeginBackref::Own(1)),
+            ]
+        );
+    }
+
+    /// Each generated matcher matches what the regex engine matches, including
+    /// the five begin-backref ends and the `\A` shebang.
+    #[cfg(feature = "_textmate")]
+    #[test]
+    fn the_matchers_match_the_regex_engine() {
+        use crate::test_support::differential::differential;
+
+        let compared = differential::<Lua>("lua", &EXPRESSIONS);
+        assert!(compared > 0, "the differential test compared nothing");
+    }
+}

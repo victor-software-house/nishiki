@@ -8,6 +8,7 @@
 //! [`patterns`] names the patterns as the language's `Pattern` enum does.
 
 mod chars;
+mod exit;
 mod patterns;
 mod shape;
 #[cfg(test)]
@@ -18,33 +19,59 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use chars::Chars;
+use patterns::{BeginBackref, Embed};
 use proc_macro2::{Ident, Literal, TokenStream, TokenTree};
 use quote::{format_ident, quote};
 use syn::parse::Parser;
-use writer::{ClassFunction, Matcher, Refusal, anchor_test, hex, matcher};
+use writer::{ClassFunction, Matcher, Options, Refusal, anchor_test, hex, matcher};
 
 use crate::File;
 use crate::error::Error;
 use crate::header::header;
 use crate::source::Source;
 
+/// A language whose matchers `codegen/` writes.
+#[derive(Clone, Copy)]
+struct Spec {
+    name: &'static str,
+    path: &'static str,
+    first_line: bool,
+    embeds: &'static [Embed],
+}
+
+/// The languages whose matchers `codegen/` writes.
+const LANGUAGES: &[Spec] = &[
+    Spec {
+        name: "proto",
+        path: "crates/nishiki-langs/src/proto/matchers.rs",
+        first_line: false,
+        embeds: &[],
+    },
+    Spec {
+        name: "lua",
+        path: "crates/nishiki-langs/src/lua/matchers.rs",
+        first_line: true,
+        embeds: &[Embed {
+            include: "source.c",
+            end: r"(?=]\2])",
+        }],
+    },
+];
+
 /// Every matcher file, generated.
 pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    Ok(vec![language(
-        root,
-        "proto",
-        "crates/nishiki-langs/src/proto/matchers.rs",
-    )?])
+    LANGUAGES.iter().map(|&spec| language(root, spec)).collect()
 }
 
 /// The runtime items a matcher file may call, from
 /// `crate::rules::generated`.
-const RUNTIME: [&str; 7] = [
+const RUNTIME: [&str; 8] = [
     "Found",
     "Skip",
     "byte_at",
     "char_at",
     "in_ranges",
+    "match_bytes",
     "prev_boundary",
     "record",
 ];
@@ -55,50 +82,72 @@ const CHARS: [&str; 4] = ["boundary", "space_end", "word_at", "word_before"];
 /// The most lines of code clippy's `too_many_lines` lets a function body hold.
 const FUNCTION_LINES: usize = 100;
 
-/// The matcher file of the grammar `name`, written to `path`.
+/// The matcher file of `spec`.
 ///
 /// Every pattern must get a matcher: the dispatch matches on every variant.
 /// The language keeps scan skips in its lexer's `x` field.
-fn language(root: &Path, name: &'static str, path: &'static str) -> Result<File, Error> {
+fn language(root: &Path, spec: Spec) -> Result<File, Error> {
+    let Spec {
+        name,
+        path,
+        first_line,
+        embeds,
+    } = spec;
     let source = Source::load(root, name)?;
     let mut arms = Vec::new();
     let mut items = Vec::new();
     let mut fields = Vec::new();
     let mut tables = Tables::default();
     let mut expressions = Vec::new();
-    for pattern in patterns::patterns(source)? {
+    let mut has_backrefs = false;
+    for pattern in patterns::patterns(source, embeds)? {
         let field = format_ident!("{}", snake(&pattern.name));
         let function = format_ident!("match_{field}");
         let skips = quote!(lx.x.#field);
+        let options = Options {
+            first_line,
+            backref: pattern.backref,
+        };
         let Matcher {
             items: code,
             classes,
             skips: skipping,
             leading,
-        } = matcher(pattern.regex, &function, &pattern.reads, Some(&skips)).map_err(
-            |Refusal(why)| {
-                Error::Shape(format!(
-                    "{name}: {} has no generated matcher: {why}",
-                    pattern.name
-                ))
-            },
-        )?;
+        } = matcher(
+            pattern.regex,
+            &function,
+            &pattern.reads,
+            Some(&skips),
+            options,
+        )
+        .map_err(|Refusal(why)| {
+            Error::Shape(format!(
+                "{name}: {} has no generated matcher: {why}",
+                pattern.name
+            ))
+        })?;
         let variant = format_ident!("{}", pattern.name);
         let call = quote!(#function(self, p));
         let call = match leading {
             Some(anchor) => {
-                let test = anchor_test(anchor, &format_ident!("self"), &format_ident!("p"))
-                    .map_err(|Refusal(why)| {
-                        Error::Shape(format!(
-                            "{name}: {} has no dispatch test: {why}",
-                            pattern.name
-                        ))
-                    })?;
+                let test = anchor_test(
+                    anchor,
+                    &format_ident!("self"),
+                    &format_ident!("p"),
+                    first_line,
+                )
+                .map_err(|Refusal(why)| {
+                    Error::Shape(format!(
+                        "{name}: {} has no dispatch test: {why}",
+                        pattern.name
+                    ))
+                })?;
                 quote!(if #test { #call } else { None })
             }
             None => call,
         };
         arms.push(quote!(Pattern::#variant => #call,));
+        has_backrefs |= pattern.backref.is_some();
         expressions.push(expression(&variant, &pattern)?);
         if skipping {
             fields.push(quote!(#field: Skip,));
@@ -135,8 +184,31 @@ fn language(root: &Path, name: &'static str, path: &'static str) -> Result<File,
 
         #tables
     };
-    let expressions = expressions_table(&expressions);
-    let imports = imports(&body);
+    render_file(source, path, &body, &expressions, has_backrefs)
+}
+
+/// Formats a generated matcher module into a [`File`] with `too_many_lines`
+/// expectations on long functions.
+fn render_file(
+    source: Source,
+    path: &'static str,
+    body: &TokenStream,
+    expressions: &[TokenStream],
+    has_backrefs: bool,
+) -> Result<File, Error> {
+    let expressions = expressions_table(expressions);
+    let imports = imports(body);
+    let test_imports = if has_backrefs {
+        quote! {
+            #[cfg(test)]
+            use crate::test_support::differential::{BeginBackref, Expression};
+        }
+    } else {
+        quote! {
+            #[cfg(test)]
+            use crate::test_support::differential::Expression;
+        }
+    };
     let file = quote! {
         #![doc = " The matchers: for each pattern of the grammar, the function that decides"]
         #![doc = " whether it matches at a position and where."]
@@ -149,15 +221,17 @@ fn language(root: &Path, name: &'static str, path: &'static str) -> Result<File,
         use super::engine::Lexer;
         use super::grammar::Pattern;
         #imports
-        #[cfg(test)]
-        use crate::test_support::differential::Expression;
+        #test_imports
 
         #body
 
         #expressions
     };
     let mut syntax = syn::parse2::<syn::File>(file).map_err(|error| {
-        Error::Shape(format!("{name}: the written code does not parse: {error}"))
+        Error::Shape(format!(
+            "{}: the written code does not parse: {error}",
+            source.name
+        ))
     })?;
     let long = long_functions(&prettyplease::unparse(&syntax));
     if !long.is_empty() {
@@ -275,7 +349,7 @@ fn long_functions(text: &str) -> BTreeSet<String> {
         let Some(end) = rest.iter().position(|line| **line == close) else {
             continue;
         };
-        let body = rest.get(open..=end).unwrap_or_default();
+        let body = rest.get(open + 1..end).unwrap_or_default();
         if body.iter().filter(|line| !line.trim().is_empty()).count() > FUNCTION_LINES {
             long.insert(name.to_owned());
         }
@@ -366,11 +440,23 @@ fn expression(variant: &Ident, pattern: &patterns::Pattern) -> Result<TokenStrea
         .reads
         .iter()
         .map(|&group| Literal::usize_unsuffixed(group));
+    let backref = match pattern.backref {
+        None => quote!(None),
+        Some(BeginBackref::Own(group)) => {
+            let group = Literal::usize_unsuffixed(group);
+            quote!(Some(BeginBackref::Own(#group)))
+        }
+        Some(BeginBackref::Parent(group)) => {
+            let group = Literal::usize_unsuffixed(group);
+            quote!(Some(BeginBackref::Parent(#group)))
+        }
+    };
     Ok(quote! {
         Expression {
             pattern: Pattern::#variant,
             pieces: &[#(#pieces),*],
             records: &[#(#records),*],
+            backref: #backref,
         },
     })
 }

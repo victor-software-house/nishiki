@@ -21,6 +21,46 @@ use crate::table::{Capture, DYNAMIC_NAME, NONE};
 /// overflow the thread stack.
 pub(super) const MAX_NESTED_CAPTURES: usize = 256;
 
+/// Writes `text` into `out` escaped as vscode-textmate's
+/// `escapeRegExpCharacters` escapes it: `-\{}*+?|^$.,[]()#` and every
+/// character JavaScript's `\s` matches.
+fn push_escaped_backref(out: &mut String, text: &str) {
+    for g in text.chars() {
+        if "-\\{}*+?|^$.,[]()#".contains(g) || js_space(g) {
+            out.push('\\');
+        }
+        out.push(g);
+    }
+}
+
+/// Replaces every `\group` back-reference in `source` with `text`, escaped as
+/// vscode-textmate's `escapeRegExpCharacters` escapes it.
+///
+/// Back-references to other group numbers stay as written.
+pub fn fill_begin_backref(source: &str, group: usize, text: &str) -> String {
+    let mut out = String::with_capacity(source.len() + text.len());
+    let mut rest = source;
+    while let Some(at) = rest.find('\\') {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + 1..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        if digits == 0 {
+            out.push('\\');
+            rest = after;
+            continue;
+        }
+        if after[..digits].parse::<usize>().ok() == Some(group) {
+            push_escaped_backref(&mut out, text);
+        } else {
+            out.push('\\');
+            out.push_str(&after[..digits]);
+        }
+        rest = &after[digits..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// Writes `source` into `out` with each back-reference replaced by the
 /// escaped text of its group, reusing `out`'s buffer.
 ///
@@ -54,12 +94,7 @@ pub(super) fn fill_backrefs(source: &str, text: &[u8], caps: &GroupSpans, out: &
             .and_then(|d| caps.get(d).copied().flatten())
             .and_then(|(s, e)| text.get(s..e))
             .unwrap_or_default();
-        for g in String::from_utf8_lossy(group).chars() {
-            if "-\\{}*+?|^$.,[]()#".contains(g) || js_space(g) {
-                out.push('\\');
-            }
-            out.push(g);
-        }
+        push_escaped_backref(out, &String::from_utf8_lossy(group));
         rest = &after[digits..];
     }
     out.push_str(rest);

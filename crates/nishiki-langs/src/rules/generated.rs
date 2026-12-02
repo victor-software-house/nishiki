@@ -49,6 +49,30 @@ pub(crate) fn byte_at<G: Grammar>(lexer: &Lexer<'_, G>, pos: usize) -> Option<u8
     }
 }
 
+/// Matches literal `bytes` at `pos`, including the trailing line feed when
+/// `lexer.nl` is set, and returns the position right after them.
+#[inline]
+pub(crate) fn match_bytes<G: Grammar>(
+    lexer: &Lexer<'_, G>,
+    pos: usize,
+    bytes: &[u8],
+) -> Option<usize> {
+    if bytes.is_empty() {
+        return Some(pos);
+    }
+    let end = pos.checked_add(bytes.len())?;
+    if lexer.s.get(pos..end) == Some(bytes) {
+        return Some(end);
+    }
+    if lexer.nl && end == lexer.s.len() + 1 && bytes.last() == Some(&b'\n') {
+        let prefix = &bytes[..bytes.len() - 1];
+        if lexer.s.get(pos..lexer.s.len()) == Some(prefix) {
+            return Some(end);
+        }
+    }
+    None
+}
+
 /// The start of the character that ends at `pos`.
 #[inline]
 pub(crate) fn prev_boundary<G: Grammar>(lexer: &Lexer<'_, G>, pos: usize) -> usize {
