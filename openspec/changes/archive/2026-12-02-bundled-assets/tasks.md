@@ -36,11 +36,24 @@ Each slice builds on [sans-io-renderers][render] and [language-detection][detect
     Added 134 new origin notices to `THIRD-PARTY-NOTICES.md`, re-exported as `nishiki::grammars`,
     and verified 100% Shiki fidelity in `tests/it/grammars.rs`.
 
-## 3. Multi-crate release candidate `0.2.0-rc.2`
+## 3. Multi-crate release candidate `0.2.0-rc.1`
 
-- [ ] 3.1 Confirm sparse-index idempotent retry behavior for multi-crate publishing and cut
-  `0.2.0-rc.2`.
-  → verify: clean downstream consumers compile against `0.2.0-rc.2` across all published crates.
+- [x] 3.1 Confirm sparse-index idempotent retry behavior for multi-crate publishing and cut
+  `0.2.0-rc.1`.
+  → verify: clean downstream consumers compile against `0.2.0-rc.1` across all published crates.
+  - 2026-12-02 (UTC): merged [PR #151][pr151], [PR #152][pr152], [PR #154][pr154], and
+    Version [PR #120][pr120] ([`d78d09ee`][c-d78d09ee]).
+    Verified sparse-index idempotent resume across 3 `verctl release bootstrap` passes under
+    crates.io's 5-crate `publish-new` burst limit, registered trusted publishing (`release.yml`) on
+    all 8 crates, published [v0.2.0-rc.1][rel-rc1], confirmed `docs.rs` `doc_status: true` on 8/8
+    crates, and verified a clean consumer compiling with `all`, `html`, `ansi`, `detect`, `themes`,
+    and `grammars`.
 
-[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
-[detect]: ../archive/2026-12-02-language-detection/proposal.md
+[c-d78d09ee]: https://github.com/victor-software-house/nishiki/commit/d78d09ee
+[detect]: ../2026-12-02-language-detection/proposal.md
+[pr120]: https://github.com/victor-software-house/nishiki/pull/120
+[pr151]: https://github.com/victor-software-house/nishiki/pull/151
+[pr152]: https://github.com/victor-software-house/nishiki/pull/152
+[pr154]: https://github.com/victor-software-house/nishiki/pull/154
+[rel-rc1]: https://github.com/victor-software-house/nishiki/releases/tag/v0.2.0-rc.1
+[render]: ../2026-12-01-sans-io-renderers/proposal.md

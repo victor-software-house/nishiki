@@ -46,7 +46,7 @@ Each slice builds on [v02-api-overhaul][api], [sans-io-renderers][render], and
     with streaming tests proving comment-header CSS, SQL, and Go fences stay pending until margin
     passes and lock once without flashing.
 
-[api]: ../../v02-api-overhaul/proposal.md
+[api]: ../2026-12-02-v02-api-overhaul/proposal.md
 [c-068e93ec]: https://github.com/victor-software-house/nishiki/commit/068e93ec
 [c-09da2391]: https://github.com/victor-software-house/nishiki/commit/09da2391
 [c-41c7b9da]: https://github.com/victor-software-house/nishiki/commit/41c7b9da

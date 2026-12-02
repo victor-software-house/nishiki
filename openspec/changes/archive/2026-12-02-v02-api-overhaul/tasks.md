@@ -29,8 +29,9 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 
 ## 4. Release candidate
 
-- [ ] 4.1 Publish `0.2.0-rc.1` through the `verctl` Version PR once this change and [shiki-exact-gaps][gaps] land.
+- [x] 4.1 Publish `0.2.0-rc.1` through the `verctl` Version PR once this change and [shiki-exact-gaps][gaps] land.
   → verify: `docs.rs` builds `0.2.0-rc.1` cleanly and a clean consumer crate compiles against `nishiki = "=0.2.0-rc.1"`.
+  - 2026-12-02 (UTC): merged Version [PR #120][pr120] ([`d78d09ee`][c-d78d09ee]), bootstrapped all 8 workspace crates to crates.io at `0.2.0-rc.1` with trusted publishing (`release.yml`) registered on 8/8 crates, published [v0.2.0-rc.1][rel-rc1], confirmed `docs.rs` `doc_status: true` on 8/8 crates, and verified a clean consumer compiled and ran against `nishiki = "=0.2.0-rc.1"`.
 
 [c-09da2391]: https://github.com/victor-software-house/nishiki/commit/09da2391
 [c-4ddc5988]: https://github.com/victor-software-house/nishiki/commit/4ddc5988
@@ -38,11 +39,14 @@ Each slice is one pull request in a `gh stack` on top of [workspace-restructure]
 [c-5e6b37bf]: https://github.com/victor-software-house/nishiki/commit/5e6b37bf
 [c-84ff40b2]: https://github.com/victor-software-house/nishiki/commit/84ff40b2
 [c-cc5ef210]: https://github.com/victor-software-house/nishiki/commit/cc5ef210
-[gaps]: ../archive/2026-12-01-shiki-exact-gaps/tasks.md
+[c-d78d09ee]: https://github.com/victor-software-house/nishiki/commit/d78d09ee
+[gaps]: ../2026-12-01-shiki-exact-gaps/tasks.md
+[pr120]: https://github.com/victor-software-house/nishiki/pull/120
 [pr130]: https://github.com/victor-software-house/nishiki/pull/130
 [pr132]: https://github.com/victor-software-house/nishiki/pull/132
 [pr133]: https://github.com/victor-software-house/nishiki/pull/133
 [pr134]: https://github.com/victor-software-house/nishiki/pull/134
 [pr135]: https://github.com/victor-software-house/nishiki/pull/135
 [pr137]: https://github.com/victor-software-house/nishiki/pull/137
-[workspace]: ../archive/2026-12-01-workspace-restructure/tasks.md
+[rel-rc1]: https://github.com/victor-software-house/nishiki/releases/tag/v0.2.0-rc.1
+[workspace]: ../2026-12-01-workspace-restructure/tasks.md

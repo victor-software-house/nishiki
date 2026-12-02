@@ -58,7 +58,7 @@ Each slice is one pull request in a `gh stack` on top of [v02-api-overhaul][api]
     behind `html`/`ansi`, re-exported on `crates/nishiki/`, wired `.ctl/ver.yaml` + `check:features`,
     and added `bench/benches/render.rs` (CI `verify`, `Shiki fidelity`, `Identity`, and `Bench` green).
 
-[api]: ../../v02-api-overhaul/proposal.md
+[api]: ../2026-12-02-v02-api-overhaul/proposal.md
 [c-1b81ef28]: https://github.com/victor-software-house/nishiki/commit/1b81ef28
 [c-41c7b9da]: https://github.com/victor-software-house/nishiki/commit/41c7b9da
 [c-9e1ce335]: https://github.com/victor-software-house/nishiki/commit/9e1ce335
