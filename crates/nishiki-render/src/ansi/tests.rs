@@ -227,3 +227,16 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     assert!(!exact.contains("38;2;117;117;117m"));
     assert!(exact.contains("38;2;204;204;204m tail"));
 }
+
+#[test]
+fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8() {
+    let theme = sample_theme();
+    let mut renderer = AnsiRenderer::new(AnsiOptions::new());
+    let malicious = "\"\x1b]52;c;abc\x07\x7f\u{009b}31m\t©日\"";
+    let out = renderer.highlight(malicious, MiniSyntax, &theme);
+    assert!(!out.contains("\x1b]52"));
+    assert!(!out.contains('\x07'));
+    assert!(!out.contains('\x7f'));
+    assert!(!out.contains('\u{009b}'));
+    assert!(out.contains("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日"));
+}

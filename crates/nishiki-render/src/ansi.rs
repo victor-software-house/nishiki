@@ -34,6 +34,47 @@ pub fn write_sync_frame_into<F: FnOnce(&mut String)>(out: &mut String, body: F) 
     out.push_str(SYNC_END);
 }
 
+/// Appends `text` to `out`, neutralizing C0/C1 control characters (except
+/// `\t`) and DEL (`0x7F`) so untrusted source text cannot inject terminal
+/// escape sequences (such as OSC 52 or CSI cursor controls).
+#[inline]
+fn push_terminal_safe(text: &str, out: &mut String) {
+    let bytes = text.as_bytes();
+    if !bytes
+        .iter()
+        .any(|&b| (b < 0x20 && b != b'\t') || b == 0x7f || b == 0xc2)
+    {
+        out.push_str(text);
+        return;
+    }
+    push_terminal_safe_slow(text, out);
+}
+
+#[cold]
+#[inline(never)]
+fn push_terminal_safe_slow(text: &str, out: &mut String) {
+    let mut chunk_start = 0;
+    for (idx, ch) in text.char_indices() {
+        let replacement = match ch {
+            '\t' => None,
+            '\x00'..='\x1f' => char::from_u32(0x2400 + u32::from(ch)),
+            '\x7f' => Some('\u{2421}'),
+            '\u{0080}'..='\u{009f}' => Some('\u{FFFD}'),
+            _ => None,
+        };
+        if let Some(safe) = replacement {
+            if let Some(clean) = text.get(chunk_start..idx) {
+                out.push_str(clean);
+            }
+            out.push(safe);
+            chunk_start = idx + ch.len_utf8();
+        }
+    }
+    if let Some(tail) = text.get(chunk_start..) {
+        out.push_str(tail);
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 struct CachedAnsiStyle {
     key: StyleKey,
@@ -403,13 +444,13 @@ impl AnsiRenderer {
                 let Some(stable) = stable_limit else {
                     let target = renderer.target_sgr(style, theme, false);
                     push_sgr_transition(&mut active, target, out);
-                    out.push_str(run.text);
+                    push_terminal_safe(run.text, out);
                     return;
                 };
                 if run.end <= stable {
                     let target = renderer.target_sgr(style, theme, false);
                     push_sgr_transition(&mut active, target, out);
-                    out.push_str(run.text);
+                    push_terminal_safe(run.text, out);
                     return;
                 }
                 if run.start < stable
@@ -420,18 +461,18 @@ impl AnsiRenderer {
                     if !stable_part.is_empty() {
                         let target = renderer.target_sgr(style, theme, false);
                         push_sgr_transition(&mut active, target, out);
-                        out.push_str(stable_part);
+                        push_terminal_safe(stable_part, out);
                     }
                     if !tail_part.is_empty() {
                         let target = renderer.target_sgr(style, theme, true);
                         push_sgr_transition(&mut active, target, out);
-                        out.push_str(tail_part);
+                        push_terminal_safe(tail_part, out);
                     }
                     return;
                 }
                 let target = renderer.target_sgr(style, theme, true);
                 push_sgr_transition(&mut active, target, out);
-                out.push_str(run.text);
+                push_terminal_safe(run.text, out);
             },
         );
 
