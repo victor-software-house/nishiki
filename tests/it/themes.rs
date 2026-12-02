@@ -11,19 +11,20 @@ use std::path::Path;
 
 #[cfg(feature = "json")]
 use nishiki::Theme;
+use nishiki::themes;
 #[cfg(feature = "json")]
 use serde_json::Value;
 
 #[test]
 fn bundled_themes_resolve_through_facade() {
-    assert_eq!(nishiki::themes::NAMES.len(), 64);
-    assert!(nishiki::themes::by_name("github-dark").is_some());
-    assert!(nishiki::themes::by_name("aurora-x").is_none());
+    assert_eq!(themes::NAMES.len(), 64);
+    assert!(themes::by_name("github-dark").is_some());
+    assert!(themes::by_name("aurora-x").is_none());
     assert_eq!(
-        nishiki::themes::GITHUB_DARK.style(["string.quoted.double.rust", "source.rust"]),
-        nishiki::themes::by_name("github-dark")
+        themes::GITHUB_DARK.style(["string.quoted.double.rust", "source.rust"]),
+        themes::by_name("github-dark")
             .map(|t| t.style(["string.quoted.double.rust", "source.rust"]))
-            .unwrap_or_else(|| nishiki::themes::GITHUB_DARK.defaults()),
+            .unwrap_or_else(|| themes::GITHUB_DARK.defaults()),
     );
 }
 
@@ -48,7 +49,7 @@ fn every_bundled_theme_matches_from_json_color_for_color() {
         assert!(doc.get("themes").is_some(), "missing themes array");
         return;
     };
-    assert_eq!(rows.len(), nishiki::themes::NAMES.len());
+    assert_eq!(rows.len(), themes::NAMES.len());
 
     let mut probe_stacks = base_probe_stacks();
 
@@ -68,7 +69,7 @@ fn every_bundled_theme_matches_from_json_color_for_color() {
             parsed_themes.push((id.to_owned(), parsed));
         }
     }
-    assert_eq!(parsed_themes.len(), nishiki::themes::NAMES.len());
+    assert_eq!(parsed_themes.len(), themes::NAMES.len());
 
     let stacks: Vec<Vec<&str>> = probe_stacks
         .iter()
@@ -76,11 +77,8 @@ fn every_bundled_theme_matches_from_json_color_for_color() {
         .collect();
 
     for (id, expected) in &parsed_themes {
-        let Some(baked) = nishiki::themes::by_name(id) else {
-            assert!(
-                nishiki::themes::by_name(id).is_some(),
-                "missing baked theme `{id}`"
-            );
+        let Some(baked) = themes::by_name(id) else {
+            assert!(themes::by_name(id).is_some(), "missing baked theme `{id}`");
             continue;
         };
         assert_eq!(baked.name(), expected.name(), "name mismatch for `{id}`");

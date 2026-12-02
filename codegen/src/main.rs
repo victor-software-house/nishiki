@@ -44,6 +44,7 @@ mod themes;
 mod unicode;
 mod words;
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::{env, fs};
@@ -161,6 +162,57 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
             }
         }
     }
+    sync_binary_files(&root, mode, &binary_files, &mut stale)?;
+    Ok(stale)
+}
+
+/// Writes or verifies generated binary files and flags or removes stale `.bin`
+/// files left behind in any generated binary directory (for example after a
+/// theme or grammar is moved to a refused list).
+fn sync_binary_files(
+    root: &Path,
+    mode: Mode,
+    binary_files: &[BinaryFile],
+    stale: &mut Vec<String>,
+) -> Result<(), Error> {
+    let expected: BTreeSet<PathBuf> = binary_files
+        .iter()
+        .map(|file| root.join(&file.path))
+        .collect();
+    let dirs: BTreeSet<PathBuf> = expected
+        .iter()
+        .filter_map(|path| path.parent().map(Path::to_path_buf))
+        .collect();
+    for dir in dirs {
+        if !dir.exists() {
+            continue;
+        }
+        let entries = fs::read_dir(&dir).map_err(|source| Error::Io {
+            path: dir.clone(),
+            source,
+        })?;
+        for entry in entries {
+            let entry = entry.map_err(|source| Error::Io {
+                path: dir.clone(),
+                source,
+            })?;
+            let path = entry.path();
+            if path.extension().is_some_and(|ext| ext == "bin") && !expected.contains(&path) {
+                let rel = path
+                    .strip_prefix(root)
+                    .unwrap_or(&path)
+                    .display()
+                    .to_string();
+                match mode {
+                    Mode::Check => stale.push(rel),
+                    Mode::Write => {
+                        fs::remove_file(&path).map_err(|source| Error::Io { path, source })?;
+                        println!("removed stale {rel}");
+                    }
+                }
+            }
+        }
+    }
     for file in binary_files {
         let path = root.join(&file.path);
         let current = fs::read(&path).ok();
@@ -168,7 +220,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
             continue;
         }
         match mode {
-            Mode::Check => stale.push(file.path),
+            Mode::Check => stale.push(file.path.clone()),
             Mode::Write => {
                 if let Some(parent) = path.parent() {
                     fs::create_dir_all(parent).map_err(|source| Error::Io {
@@ -181,7 +233,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
             }
         }
     }
-    Ok(stale)
+    Ok(())
 }
 
 /// The repository root: the directory that contains `codegen/`.

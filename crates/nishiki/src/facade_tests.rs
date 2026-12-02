@@ -85,7 +85,8 @@ fn facade_reexports_match_underlying_crates() {
     }
     #[cfg(feature = "themes")]
     {
-        assert_eq!(crate::themes::NAMES, nishiki_themes::NAMES);
+        use crate::themes;
+        assert_eq!(themes::NAMES, nishiki_themes::NAMES);
     }
 }
 
