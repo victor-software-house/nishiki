@@ -59,6 +59,12 @@ fn find_target_rule(
 
 /// Rules reachable from `start` via `Act::Begin` edges, in stack order.
 fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
+    reachable_from(tables, &[start])
+}
+
+/// Rules reachable from any seed in `starts` via `Act::Begin` edges, in stack
+/// order.
+fn reachable_from(tables: &Tables, starts: &[usize]) -> Vec<usize> {
     let rule_by_id: HashMap<&str, usize> = tables
         .rules
         .iter()
@@ -67,7 +73,7 @@ fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
         .collect();
     let mut reach = Vec::new();
     let mut seen = HashSet::new();
-    let mut stack = vec![start];
+    let mut stack = starts.to_vec();
     while let Some(rule_idx) = stack.pop() {
         if !seen.insert(rule_idx) {
             continue;
@@ -160,12 +166,20 @@ fn copy_rules(
     Ok(deleted)
 }
 
-/// Drops rules unreachable from `Root` and patterns unused by surviving rules.
+/// Drops rules unreachable from `Root` or end-less capture/added rules, and
+/// patterns unused by surviving rules.
 fn prune(tables: &mut Tables, deleted: &HashSet<usize>) {
-    let Some(root_idx) = tables.rules.iter().position(|rule| rule.id == "Root") else {
+    let seeds: Vec<usize> = tables
+        .rules
+        .iter()
+        .enumerate()
+        .filter(|(_, rule)| rule.end.is_none())
+        .map(|(index, _)| index)
+        .collect();
+    if !seeds.iter().any(|&index| tables.rules[index].id == "Root") {
         return;
-    };
-    let live: HashSet<usize> = reachable_rules(tables, root_idx).into_iter().collect();
+    }
+    let live: HashSet<usize> = reachable_from(tables, &seeds).into_iter().collect();
     let mut kept_rules = Vec::with_capacity(live.len());
     for (index, rule) in tables.rules.drain(..).enumerate() {
         if live.contains(&index) {

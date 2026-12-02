@@ -2,11 +2,49 @@
 
 use std::fmt::Write as _;
 
-use nishiki_textmate::__internal::compile::{RuleId, Text, UnlinkedGrammar, UnlinkedRule};
+use nishiki_textmate::__internal::compile::{
+    RuleId, Text, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+};
 
 use super::super::error::GenerateError;
 use super::super::split::Variant;
 use super::super::tables::{Act, Pattern};
+
+/// Closing expression, act, id suffix, and capture table for a begin rule.
+pub(super) struct CloseSpec<'a> {
+    /// End or while regex.
+    pub(super) regex: String,
+    /// `Act::End` or `Act::While`.
+    pub(super) act: Act,
+    /// Suffix appended to the begin pattern id (`"End"` or `"While"`).
+    pub(super) suffix: &'static str,
+    /// Captures applied to the closing match (`endCaptures` or
+    /// `whileCaptures`).
+    pub(super) captures: Option<&'a [UnlinkedCapture]>,
+}
+
+/// Closing expression, act, id suffix, and capture table for a begin rule.
+pub(super) fn close_spec<'a>(
+    object: &'a UnlinkedRule,
+    end_override: Option<String>,
+    id: &str,
+) -> Result<CloseSpec<'a>, GenerateError> {
+    match (&object.until, &object.end) {
+        (Some(until), _) => Ok(CloseSpec {
+            regex: until.to_string(),
+            act: Act::While,
+            suffix: "While",
+            captures: object.while_captures.as_deref(),
+        }),
+        (None, Some(end)) => Ok(CloseSpec {
+            regex: end_override.unwrap_or_else(|| end.to_string()),
+            act: Act::End,
+            suffix: "End",
+            captures: object.end_captures.as_deref(),
+        }),
+        (None, None) => Err(GenerateError::NoAct { id: id.to_owned() }),
+    }
+}
 
 /// Whether `object` has an expression of its own, a `match` or a `begin`.
 pub(super) const fn acts(object: &UnlinkedRule) -> bool {

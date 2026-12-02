@@ -72,7 +72,7 @@ use std::{mem, ptr};
 use nishiki_textmate::__internal::compile::{
     Repository, RuleId, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
 };
-use text::{acts, entry, one_backref, pascal, shape, worded, words};
+use text::{acts, close_spec, entry, one_backref, pascal, shape, worded, words};
 
 use super::error::GenerateError;
 use super::split::{self, Variant};
@@ -121,6 +121,7 @@ pub fn flatten(
         repositories: Vec::new(),
         rule_origins: Vec::new(),
         next_pending: 0,
+        used_sentinels: HashSet::new(),
         dropped_missing: false,
     };
     walk.expanding_top_level = language.reentry == Reentry::WithinRule;
@@ -219,6 +220,9 @@ struct Walk<'a> {
     /// Counter for sentinel pattern indices held by
     /// [`ContentSlot::InProgress`].
     next_pending: usize,
+    /// Sentinel indices actually handed out by [`ContentSlot::InProgress`], so
+    /// [`Walk::resolve_sentinel`] skips scanning rules when unused.
+    used_sentinels: HashSet<usize>,
     /// Whether a child rule in the current rule's pattern list was dropped due
     /// to [`External::Missing`].
     dropped_missing: bool,
@@ -955,33 +959,22 @@ impl<'a> Walk<'a> {
         {
             return Ok(match slot {
                 ContentSlot::Ready(known) => known,
-                ContentSlot::InProgress(sentinel) => Some(sentinel),
+                ContentSlot::InProgress(sentinel) => {
+                    self.used_sentinels.insert(sentinel);
+                    Some(sentinel)
+                }
             });
         }
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
         if let Some(matched) = &object.matched {
             let regex = variant.unwrap_or_else(|| matched.to_string());
             let index = self.register_match(rule, id, regex)?;
-            self.finish_content(content, None, Some(index));
+            self.record_content(content, Some(index));
             return Ok(Some(index));
         }
         let no_act = || GenerateError::NoAct { id: id.to_owned() };
         let begin = object.begin.as_ref().ok_or_else(no_act)?;
-        let (end_owned, end_act, suffix, close_captures) = match (&object.until, &object.end) {
-            (Some(until), _) => (
-                until.to_string(),
-                Act::While,
-                "While",
-                &object.while_captures,
-            ),
-            (None, Some(end)) => (
-                end_override.unwrap_or_else(|| end.to_string()),
-                Act::End,
-                "End",
-                &object.end_captures,
-            ),
-            (None, None) => return Err(no_act()),
-        };
+        let close = close_spec(object, end_override, id)?;
         let begin = variant.unwrap_or_else(|| begin.to_string());
         if let Some(known) = self.known(id, &begin, Act::Begin)? {
             return Ok(Some(known));
@@ -994,14 +987,19 @@ impl<'a> Walk<'a> {
                 .or(object.captures.as_deref()),
         )?;
         if let Some(known) = self.known(id, &begin, Act::Begin)? {
-            self.finish_content(content, sentinel, Some(known));
+            self.record_content(content, Some(known));
+            self.resolve_sentinel(sentinel, Some(known));
             return Ok(Some(known));
         }
         let rules_before = self.tables.rules.len();
         let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-        self.finish_content(content, sentinel, Some(opened));
-        self.captures(close_captures.as_deref().or(object.captures.as_deref()))?;
-        let closed = self.put(format!("{id}{suffix}"), end_owned.clone(), end_act)?;
+        self.record_content(content, Some(opened));
+        self.captures(close.captures.or(object.captures.as_deref()))?;
+        let closed = self.put(
+            format!("{id}{}", close.suffix),
+            close.regex.clone(),
+            close.act,
+        )?;
         let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
         self.opened.push(Opened {
             rule: index,
@@ -1024,14 +1022,16 @@ impl<'a> Walk<'a> {
                 return Err(GenerateError::DroppedBeginCaptures { id: id.to_owned() });
             }
             self.drop_begin(opened, index);
-            self.finish_content(None, sentinel, None);
+            self.resolve_sentinel(sentinel, None);
             return Ok(None);
         }
-        if embeds && end_act == Act::End && one_backref(&end_owned) {
+        self.resolve_sentinel(sentinel, Some(opened));
+        if embeds && close.act == Act::End && one_backref(&close.regex) {
             if !patterns.is_empty() {
                 return Err(GenerateError::EmbedsBesidePatterns { id: id.to_owned() });
             }
-            let body = self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={end_owned})"))?;
+            let body =
+                self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={})", close.regex))?;
             self.tables.rules[index].patterns = vec![body];
             self.opened.retain(|opened| opened.rule != index);
             return Ok(Some(opened));
@@ -1074,17 +1074,18 @@ impl<'a> Walk<'a> {
         Some(mark)
     }
 
-    /// Finalizes a [`ContentSlot`] entry and patches its sentinel index.
-    fn finish_content(
-        &mut self,
-        content: Option<(Vec<usize>, String)>,
-        sentinel: Option<usize>,
-        resolved: Option<usize>,
-    ) {
+    /// Records the finished [`ContentSlot`] entry for `content`.
+    fn record_content(&mut self, content: Option<(Vec<usize>, String)>, resolved: Option<usize>) {
         if let Some(key) = content {
             self.contents.insert(key, ContentSlot::Ready(resolved));
         }
-        if let Some(mark) = sentinel {
+    }
+
+    /// Patches `sentinel` in rule pattern lists only when it was handed out.
+    fn resolve_sentinel(&mut self, sentinel: Option<usize>, resolved: Option<usize>) {
+        if let Some(mark) = sentinel
+            && self.used_sentinels.remove(&mark)
+        {
             self.patch_sentinel(mark, resolved);
         }
     }
