@@ -23,14 +23,16 @@ exclude = ["compare"]
 bench = false
 
 [dependencies]
-# Every language, the TextMate tier included, themes from Shiki's JSON, and
-# both sans-IO renderers.
+# Every language, the TextMate tier included, themes from Shiki's JSON and
+# pre-baked tables, and both sans-IO renderers.
 nishiki = { path = "../crates/nishiki", features = [
   "textmate",
   "json",
+  "themes",
   "html",
   "ansi",
 ] }
+nishiki-alloc-count = { path = "../crates/nishiki-alloc-count" }
 
 [dev-dependencies]
 # Default features off: no rayon and no plotters (operator, 2026-11-03;

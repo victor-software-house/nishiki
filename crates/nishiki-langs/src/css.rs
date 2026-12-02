@@ -59,7 +59,9 @@ pub(crate) fn start_vue_style_attribute(arena: &mut Arena, base: u32) -> u32 {
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex::<Css>(cx, line, state, |scratch| &mut scratch.css)
+    rules::lex::<Css>(cx, line, state, |scratch| {
+        scratch.css.get_or_insert_with(Box::default)
+    })
 }
 
 /// Lexes `line` like [`lex`], for CSS that another language embeds, up to
@@ -72,7 +74,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<Css>(cx, line, state, |scratch| &mut scratch.css, end, after)
+    rules::lex_until::<Css>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.css.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

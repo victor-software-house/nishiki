@@ -145,24 +145,22 @@ impl DocumentBody {
         let region_start = self.start_of(first);
         let removed = (last + 1).min(count) - first;
         for line in self.lines.get(first..first + removed).unwrap_or_default() {
-            self.garbage += line.token_count;
+            self.garbage += line.token_count();
         }
         self.text.replace_range(range.clone(), text);
         let grew = text.len() >= range.len();
         let by = text.len().abs_diff(range.len());
         let region_end = match self.lines.get(last) {
-            Some(line) if grew => line.next + by,
-            Some(line) => line.next - by,
+            Some(line) if grew => line.next() + by,
+            Some(line) => line.next() - by,
             None => self.text.len(),
         };
         let added = self.split(first, removed, region_start, region_end);
         for line in self.lines.get_mut(first + added..).unwrap_or_default() {
             if grew {
                 line.end += by;
-                line.next += by;
             } else {
                 line.end -= by;
-                line.next -= by;
             }
         }
         let end = first + added;
@@ -194,7 +192,7 @@ impl DocumentBody {
     }
 
     fn line_of(&self, offset: usize) -> usize {
-        self.lines.partition_point(|line| line.next <= offset)
+        self.lines.partition_point(|line| line.next() <= offset)
     }
 
     fn split(&mut self, first: usize, removed: usize, start: usize, end: usize) -> usize {
@@ -203,20 +201,20 @@ impl DocumentBody {
         let mut line_start = start;
         let entries = memchr::memchr_iter(b'\n', region).map(|at| {
             let feed = start + at;
-            let end = if feed > line_start && bytes.get(feed - 1) == Some(&b'\r') {
-                feed - 1
+            let (end, eol_len) = if feed > line_start && bytes.get(feed - 1) == Some(&b'\r') {
+                (feed - 1, 2_u8)
             } else {
-                feed
+                (feed, 1_u8)
             };
             line_start = feed + 1;
             Entry {
                 end,
-                next: feed + 1,
                 first_token: 0,
                 token_count: 0,
                 from: UNLEXED,
                 state: State::default(),
                 report: LineReport::default(),
+                eol_len,
             }
         });
         let before = self.lines.len();
@@ -243,20 +241,21 @@ impl DocumentBody {
         self.text.push_str(delta);
         for at in memchr::memchr_iter(b'\n', delta.as_bytes()) {
             let feed = from + at;
-            let start = self.lines.last().map_or(0, |line| line.next);
-            let end = if feed > start && self.text.as_bytes().get(feed - 1) == Some(&b'\r') {
-                feed - 1
-            } else {
-                feed
-            };
+            let start = self.lines.last().map_or(0, |line| line.next());
+            let (end, eol_len) =
+                if feed > start && self.text.as_bytes().get(feed - 1) == Some(&b'\r') {
+                    (feed - 1, 2_u8)
+                } else {
+                    (feed, 1_u8)
+                };
             self.lines.push(Entry {
                 end,
-                next: feed + 1,
                 first_token: 0,
                 token_count: 0,
                 from: UNLEXED,
                 state: State::default(),
                 report: LineReport::default(),
+                eol_len,
             });
         }
         self.mark(first, self.line_count());

@@ -79,6 +79,32 @@ pub struct StaticTheme {
 }
 
 impl StaticTheme {
+    /// Applies every scope depth in `(start_depth + 1)..=names.len()`, caching
+    /// each intermediate ancestor into `by_stack`.
+    ///
+    /// Kept out of line so `style_miss` stays compact for owned themes.
+    #[inline(never)]
+    pub(super) fn apply_chain(
+        &self,
+        names: &[&str],
+        ids: &[u32],
+        start_depth: usize,
+        style: &mut Style,
+        by_stack: &mut [Style],
+    ) {
+        for depth in (start_depth + 1)..=names.len() {
+            if let Some(prefix) = names.get(..depth) {
+                self.apply(prefix, style);
+            }
+            if let Some(slot) = usize::try_from(ids[depth - 1])
+                .ok()
+                .and_then(|index| by_stack.get_mut(index))
+            {
+                *slot = *style;
+            }
+        }
+    }
+
     /// Applies the rules for the innermost scope of `path` (outermost first)
     /// onto `style`.
     pub(super) fn apply(&self, path: &[&str], style: &mut Style) {

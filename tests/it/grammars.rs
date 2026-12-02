@@ -26,7 +26,12 @@ fn all_153_bundled_long_tail_languages_load_and_link() {
         };
         let mut state = State::default();
         let mut tokens = Vec::new();
-        let _ = hl.line("let x = 1;", &mut state, &mut tokens);
+        let report = hl.line("let x = 1;", &mut state, &mut tokens);
+        assert!(
+            report.is_complete(),
+            "`{id}` reached limits: {:?}",
+            report.limits().collect::<Vec<_>>()
+        );
         assert_eq!(tokens.last().copied().map(Token::end), Some(10));
     }
 }
@@ -107,7 +112,12 @@ fn verify_case(case: &Value) {
         }
 
         tokens.clear();
-        let _ = hl.line(text, &mut state, &mut tokens);
+        let report = hl.line(text, &mut state, &mut tokens);
+        assert!(
+            report.is_complete(),
+            "`{lang}` line {line_idx} reached limits: {:?}",
+            report.limits().collect::<Vec<_>>()
+        );
         let mut actual_bytes: Vec<Vec<&str>> = Vec::with_capacity(text.len());
         let mut got_start = 0_usize;
         for tok in &tokens {

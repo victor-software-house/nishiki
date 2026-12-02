@@ -161,7 +161,7 @@ impl DocumentBody {
         let text = self.text.get(self.start_of(index)..entry.end)?;
         let tokens = self
             .tokens
-            .get(entry.first_token..entry.first_token + entry.token_count)
+            .get(entry.first_token..entry.first_token + entry.token_count())
             .unwrap_or_default();
         if index < self.lexed {
             return Some(DocumentLine {

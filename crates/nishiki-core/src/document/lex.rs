@@ -79,7 +79,7 @@ impl DocumentBody {
         for line in &mut self.lines {
             let run = self
                 .tokens
-                .get(line.first_token..line.first_token + line.token_count)
+                .get(line.first_token..line.first_token + line.token_count())
                 .unwrap_or_default();
             line.first_token = packed.len();
             packed.extend_from_slice(run);
@@ -171,10 +171,10 @@ impl<S: Syntax> Document<S> {
             self.body.tail.checkpoint = None;
             self.body.tail.tokens.clear();
         }
-        self.body.garbage += entry.token_count;
+        self.body.garbage += entry.token_count();
         if let Some(line) = self.body.lines.get_mut(index) {
             line.first_token = first_token;
-            line.token_count = self.body.tokens.len() - first_token;
+            line.set_token_count(self.body.tokens.len() - first_token);
             line.from = from.0;
             line.state = state;
             line.report = report;

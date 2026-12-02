@@ -159,8 +159,9 @@ pub struct Scratch {
     #[cfg(feature = "lang-blade")]
     pub(crate) blade: Option<Box<blade::Scratch>>,
     /// The C lexer's, for C documents and Markdown C fences.
+    /// It is boxed and allocated by the first C line, as Dart's is.
     #[cfg(feature = "lang-c")]
-    pub(crate) c: c::Scratch,
+    pub(crate) c: Option<Box<c::Scratch>>,
     /// The CMake lexer's, for CMake documents.
     /// It is boxed and allocated by the first CMake line, as GraphQL's is.
     #[cfg(feature = "lang-cmake")]
@@ -186,14 +187,17 @@ pub struct Scratch {
     /// Core scratch counters shared with `nishiki-core`.
     pub(crate) core: CoreScratch,
     /// The C++ lexer's, for C++ documents and Markdown C++ fences.
+    /// It is boxed and allocated by the first C++ line, as Dart's is.
     #[cfg(feature = "lang-cpp")]
-    pub(crate) cpp: cpp::Scratch,
+    pub(crate) cpp: Option<Box<cpp::Scratch>>,
     /// The C# lexer's, for C# documents and Markdown C# fences.
+    /// It is boxed and allocated by the first C# line, as Dart's is.
     #[cfg(feature = "lang-csharp")]
-    pub(crate) csharp: csharp::Scratch,
+    pub(crate) csharp: Option<Box<csharp::Scratch>>,
     /// The CSS lexer's, for CSS documents and Markdown CSS fences.
+    /// It is boxed and allocated by the first CSS line, as Dart's is.
     #[cfg(feature = "lang-css")]
-    pub(crate) css: css::Scratch,
+    pub(crate) css: Option<Box<css::Scratch>>,
     /// The Dart lexer's, for Dart documents and Markdown Dart fences.
     /// It is boxed and allocated by the first Dart line, as GraphQL's is.
     #[cfg(feature = "lang-dart")]
@@ -207,8 +211,9 @@ pub struct Scratch {
     #[cfg(feature = "lang-gdscript")]
     pub(crate) gdscript: Option<Box<gdscript::Scratch>>,
     /// The Go lexer's, for Go documents.
+    /// It is boxed and allocated by the first Go line, as Dart's is.
     #[cfg(feature = "lang-go")]
-    pub(crate) go: go::Scratch,
+    pub(crate) go: Option<Box<go::Scratch>>,
     /// The GraphQL lexer's, for GraphQL documents and Ruby's GraphQL
     /// heredocs.
     /// It is boxed and allocated by the first GraphQL line.
@@ -236,8 +241,9 @@ pub struct Scratch {
     #[cfg(feature = "lang-html")]
     pub(crate) html: html::Scratch,
     /// The Java lexer's, for Java documents.
+    /// It is boxed and allocated by the first Java line, as Dart's is.
     #[cfg(feature = "lang-java")]
-    pub(crate) java: java::Scratch,
+    pub(crate) java: Option<Box<java::Scratch>>,
     /// The Jinja lexer's, for Jinja documents.
     /// It is boxed and allocated by the first Jinja line, as Haskell's is.
     #[cfg(feature = "lang-jinja")]
@@ -247,22 +253,26 @@ pub struct Scratch {
     #[cfg(feature = "lang-julia")]
     pub(crate) julia: Option<Box<julia::Scratch>>,
     /// The Kotlin lexer's, for Kotlin documents.
+    /// It is boxed and allocated by the first Kotlin line, as Dart's is.
     #[cfg(feature = "lang-kotlin")]
-    pub(crate) kotlin: kotlin::Scratch,
+    pub(crate) kotlin: Option<Box<kotlin::Scratch>>,
     /// The LaTeX lexer's, for LaTeX documents and Markdown `latex` and `tex`
     /// fences.
     /// It is boxed and allocated by the first LaTeX line, as TeX's is.
     #[cfg(feature = "lang-latex")]
     pub(crate) latex: Option<Box<latex::Scratch>>,
     /// The Less lexer's, for Less documents and Markdown Less fences.
+    /// It is boxed and allocated by the first Less line, as Dart's is.
     #[cfg(feature = "lang-less")]
-    pub(crate) less: less::Scratch,
+    pub(crate) less: Option<Box<less::Scratch>>,
     /// The Lua lexer's, for Lua documents and Markdown Lua fences.
+    /// It is boxed and allocated by the first Lua line, as Dart's is.
     #[cfg(feature = "lang-lua")]
-    pub(crate) lua: lua::Scratch,
+    pub(crate) lua: Option<Box<lua::Scratch>>,
     /// The Makefile lexer's.
+    /// It is boxed and allocated by the first Makefile line, as Dart's is.
     #[cfg(feature = "lang-make")]
-    pub(crate) make: make::Scratch,
+    pub(crate) make: Option<Box<make::Scratch>>,
     /// The Markdown lexer's.
     #[cfg(feature = "lang-markdown")]
     pub(crate) markdown: markdown::Scratch,
@@ -315,15 +325,17 @@ pub struct Scratch {
     pub(crate) proto: Option<Box<proto::Scratch>>,
     /// The Python lexer's, for Python documents, Markdown Python fences and
     /// Julia's `py"""` string macros.
+    /// It is boxed and allocated by the first Python line, as Dart's is.
     #[cfg(feature = "lang-python")]
-    pub(crate) python: python::Scratch,
+    pub(crate) python: Option<Box<python::Scratch>>,
     /// The R lexer's, for R documents and Markdown R fences.
     /// It is boxed and allocated by the first R line, as Pascal's is.
     #[cfg(feature = "lang-r")]
     pub(crate) r: Option<Box<r::Scratch>>,
     /// The Ruby lexer's, for Ruby documents.
+    /// It is boxed and allocated by the first Ruby line, as Dart's is.
     #[cfg(feature = "lang-ruby")]
-    pub(crate) ruby: ruby::Scratch,
+    pub(crate) ruby: Option<Box<ruby::Scratch>>,
     /// The Sass lexer's, for Sass documents, Vue's Sass styles and HAML's Sass
     /// filters.
     /// It is boxed and allocated by the first Sass line, as Dart's is.
@@ -334,25 +346,29 @@ pub struct Scratch {
     #[cfg(feature = "lang-scala")]
     pub(crate) scala: Option<Box<scala::Scratch>>,
     /// The SCSS lexer's, for SCSS documents and Markdown SCSS fences.
+    /// It is boxed and allocated by the first SCSS line, as Dart's is.
     #[cfg(feature = "lang-scss")]
-    pub(crate) scss: scss::Scratch,
+    pub(crate) scss: Option<Box<scss::Scratch>>,
     /// The ShaderLab lexer's, for ShaderLab documents.
     /// It is boxed and allocated by the first ShaderLab line, as HLSL's is.
     #[cfg(feature = "lang-shaderlab")]
     pub(crate) shaderlab: Option<Box<shaderlab::Scratch>>,
     /// The shell lexer's, for shell documents and Markdown shell fences.
+    /// It is boxed and allocated by the first shell line, as Dart's is.
     #[cfg(feature = "lang-shell")]
-    pub(crate) shell: shell::Scratch,
+    pub(crate) shell: Option<Box<shell::Scratch>>,
     /// The SQL lexer's, for SQL documents and Markdown SQL fences.
+    /// It is boxed and allocated by the first SQL line, as Dart's is.
     #[cfg(feature = "lang-sql")]
-    pub(crate) sql: sql::Scratch,
+    pub(crate) sql: Option<Box<sql::Scratch>>,
     /// The Svelte lexer's, for Svelte documents.
     /// It is boxed and allocated by the first Svelte line, as Dart's is.
     #[cfg(feature = "lang-svelte")]
     pub(crate) svelte: Option<Box<svelte::Scratch>>,
     /// The Swift lexer's, for Swift documents and Markdown Swift fences.
+    /// It is boxed and allocated by the first Swift line, as Dart's is.
     #[cfg(feature = "lang-swift")]
-    pub(crate) swift: swift::Scratch,
+    pub(crate) swift: Option<Box<swift::Scratch>>,
     /// The buffers of a test grammar of the rule engine, which has no field
     /// of its own here.
     #[cfg(all(

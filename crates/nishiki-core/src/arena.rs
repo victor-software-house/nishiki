@@ -99,8 +99,11 @@ const EMPTY_CACHE_KEY: u64 = u64::MAX;
 pub struct Arena {
     scopes: Vec<ScopeNode>,
     scope_ids: IdMap<ScopeKey>,
-    /// Direct-mapped cache for hot `(parent, scope.id()) -> child_id` lookups.
-    child_cache: [(u64, u32); CHILD_CACHE_SLOTS],
+    /// Direct-mapped cache for hot `(parent, scope.id()) -> child_id` lookups,
+    /// stored as parallel key and value arrays to avoid 4 bytes of padding per
+    /// slot (768 bytes instead of 1,024 bytes).
+    child_cache_keys: [u64; CHILD_CACHE_SLOTS],
+    child_cache_vals: [u32; CHILD_CACHE_SLOTS],
     frames: Vec<Frame>,
     frame_ids: IdMap<FrameKey>,
     /// Strings lexers intern: begin texts such as a here-document's
@@ -133,7 +136,8 @@ impl Arena {
                 scope: Scope::NONE,
             }],
             scope_ids: IdMap::default(),
-            child_cache: [(EMPTY_CACHE_KEY, 0); CHILD_CACHE_SLOTS],
+            child_cache_keys: [EMPTY_CACHE_KEY; CHILD_CACHE_SLOTS],
+            child_cache_vals: [0; CHILD_CACHE_SLOTS],
             frames: vec![root],
             frame_ids: IdMap::default(),
             strings: vec![Box::from("")],
@@ -154,9 +158,8 @@ impl Arena {
         let packed = (u64::from(parent) << 32) | u64::from(scope_id);
         let hash = parent.wrapping_mul(0x9e37_79b1) ^ scope_id.wrapping_mul(0x85eb_ca77);
         let slot = usize::from(u8::try_from(hash >> 26).unwrap_or(0));
-        let entry = self.child_cache[slot];
-        if entry.0 == packed {
-            return Some(entry.1);
+        if self.child_cache_keys[slot] == packed {
+            return Some(self.child_cache_vals[slot]);
         }
         self.child_miss(parent, scope, packed, slot)
     }
@@ -171,7 +174,8 @@ impl Arena {
         } else {
             self.new_child(key, scope)?
         };
-        self.child_cache[slot] = (packed, id);
+        self.child_cache_keys[slot] = packed;
+        self.child_cache_vals[slot] = id;
         Some(id)
     }
 

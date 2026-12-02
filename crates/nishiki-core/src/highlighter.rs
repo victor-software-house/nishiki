@@ -112,7 +112,9 @@ pub trait LinkableSyntax: Syntax {
 pub struct Highlighter<S: Syntax> {
     /// What the highlighter lexes with.
     lexer: S::Lexer,
-    /// Per-syntax reusable buffers.
+    /// Per-syntax reusable buffers, cleared when
+    /// [`Document::shrink_to_fit`](crate::Document::shrink_to_fit) releases
+    /// transient lexing buffers.
     scratch: S::Scratch,
     /// Everything else the highlighter keeps.
     store: Store,
@@ -268,6 +270,13 @@ impl<S: Syntax> Highlighter<S> {
         store.arena = Arena::new(store.limits.nodes, S::scope_tables(self.lexer));
         store.start = S::start(self.lexer, &mut store.arena, ROOT);
         store.styles.forget();
+        self.scratch = S::Scratch::default();
+    }
+
+    /// Drops transient per-syntax lexing buffers without discarding interned
+    /// stacks, states, or cached theme styles.
+    #[inline]
+    pub(crate) fn release_scratch(&mut self) {
         self.scratch = S::Scratch::default();
     }
 

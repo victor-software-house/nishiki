@@ -141,16 +141,35 @@ pub struct Counts {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Entry {
     end: usize,
-    next: usize,
     first_token: usize,
-    token_count: usize,
+    token_count: u32,
     /// State id this line was last lexed from, or [`UNLEXED`].
     from: u32,
     state: State,
     report: LineReport,
+    /// Line ending byte length (`1` for `\n`, `2` for `\r\n`).
+    eol_len: u8,
 }
 
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<Entry>() == 32);
+
 impl Entry {
+    #[inline]
+    pub(crate) fn next(self) -> usize {
+        self.end + usize::from(self.eol_len)
+    }
+
+    #[inline]
+    pub(crate) fn token_count(self) -> usize {
+        usize::try_from(self.token_count).unwrap_or(usize::MAX)
+    }
+
+    #[inline]
+    pub(crate) fn set_token_count(&mut self, count: usize) {
+        self.token_count = u32::try_from(count).unwrap_or(u32::MAX);
+    }
+
     #[inline]
     pub(crate) fn is_unlexed(self) -> bool {
         self.from == UNLEXED
@@ -161,9 +180,6 @@ impl Entry {
         self.from != UNLEXED && self.from == state.0
     }
 }
-
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Entry>() <= 48);
 
 #[derive(Debug, Default)]
 struct LastLine {
@@ -251,7 +267,7 @@ impl DocumentBody {
         self.garbage = 0;
         for line in &mut self.lines {
             line.first_token = 0;
-            line.token_count = 0;
+            line.set_token_count(0);
             line.from = UNLEXED;
         }
         self.lexed = 0;
@@ -286,7 +302,7 @@ impl DocumentBody {
         index
             .checked_sub(1)
             .and_then(|above| self.lines.get(above))
-            .map_or(0, |line| line.next)
+            .map_or(0, |line| line.next())
     }
 
     #[inline]
@@ -316,6 +332,28 @@ impl DocumentBody {
             },
             None => Dirty { start: first, keep },
         });
+    }
+
+    fn shrink_to_fit(&mut self) {
+        if self.garbage > 0 {
+            let mut packed = Vec::with_capacity(self.tokens.len().saturating_sub(self.garbage));
+            for line in &mut self.lines {
+                let run = self
+                    .tokens
+                    .get(line.first_token..line.first_token + line.token_count())
+                    .unwrap_or_default();
+                line.first_token = packed.len();
+                packed.extend_from_slice(run);
+            }
+            self.tokens = packed;
+            self.garbage = 0;
+        }
+        self.text.shrink_to_fit();
+        self.lines.shrink_to_fit();
+        self.tokens.shrink_to_fit();
+        self.tail.tokens.shrink_to_fit();
+        self.emitted_styles.shrink_to_fit();
+        self.pending_styles.shrink_to_fit();
     }
 
     fn clear_warm(&mut self) {
@@ -366,6 +404,18 @@ impl<S: Syntax> Document<S> {
             theme,
             body: DocumentBody::new(),
         }
+    }
+
+    /// Releases transient lexing scratch buffers, compacts token garbage, and
+    /// shrinks internal text, line, and token buffers to fit their contents.
+    ///
+    /// Call this once a streamed document has finished to cut resident memory
+    /// across many live documents.
+    /// Later [`Document::push`], [`Document::replace`], or [`Document::lex`]
+    /// calls lazily reallocate scratch as needed.
+    pub fn shrink_to_fit(&mut self) {
+        self.highlighter.release_scratch();
+        self.body.shrink_to_fit();
     }
 
     /// Starts a fresh highlighter and marks every line stale.
@@ -452,7 +502,7 @@ impl<S: Syntax> Document<S> {
             let run = self
                 .body
                 .tokens
-                .get(line.first_token..line.first_token + line.token_count)
+                .get(line.first_token..line.first_token + line.token_count())
                 .unwrap_or_default();
             record_styles(
                 &mut self.highlighter,

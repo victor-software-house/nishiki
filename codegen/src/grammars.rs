@@ -294,6 +294,11 @@ fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEnt
 }
 
 fn write_lookup_fns(out: &mut String) {
+    write_by_id_fns(out);
+    write_public_lookup_fns(out);
+}
+
+fn write_by_id_fns(out: &mut String) {
     write_any_group_cfg(out, "");
     let _ = writeln!(
         out,
@@ -329,7 +334,9 @@ fn write_lookup_fns(out: &mut String) {
     let _ = writeln!(out, "    None");
     let _ = writeln!(out, "}}");
     out.push('\n');
+}
 
+fn write_public_lookup_fns(out: &mut String) {
     let _ = writeln!(
         out,
         "/// Loads the compiled [`Grammar`] for long-tail Shiki language id `name`."

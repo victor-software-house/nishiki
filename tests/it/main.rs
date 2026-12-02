@@ -4,6 +4,7 @@ mod alloc;
 mod fuzz;
 mod grammars;
 mod limits;
+mod memory;
 mod notices;
 mod oracle;
 mod sorted;

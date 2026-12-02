@@ -40,7 +40,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// (see [`rules::lex_on_demand`]).
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex_on_demand::<Lua>(cx, line, state, |scratch| &mut scratch.lua)
+    rules::lex_on_demand::<Lua>(cx, line, state, |scratch| {
+        scratch.lua.get_or_insert_with(Box::default)
+    })
 }
 
 /// The body of an `ffi.cdef` long bracket goes back to Lua at its closing
@@ -97,7 +99,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<Lua>(cx, line, state, |scratch| &mut scratch.lua, end, after)
+    rules::lex_until::<Lua>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.lua.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

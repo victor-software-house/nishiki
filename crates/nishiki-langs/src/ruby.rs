@@ -40,7 +40,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// See [`rules::lex_embedding`].
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex_embedding::<Ruby>(cx, line, state, |scratch| &mut scratch.ruby)
+    rules::lex_embedding::<Ruby>(cx, line, state, |scratch| {
+        scratch.ruby.get_or_insert_with(Box::default)
+    })
 }
 
 /// A heredoc named for a language takes the line back where Ruby's own patterns
@@ -96,7 +98,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<Ruby>(cx, line, state, |scratch| &mut scratch.ruby, end, after)
+    rules::lex_until::<Ruby>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.ruby.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

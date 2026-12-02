@@ -116,6 +116,14 @@ pub fn count<R>(f: impl FnOnce() -> R) -> usize {
     measure(f).allocations
 }
 
+/// Bytes live on this thread.
+///
+/// Always 0 unless [`CountingAllocator`] is the global allocator.
+#[must_use]
+pub fn live() -> usize {
+    get(&LIVE)
+}
+
 /// What this thread allocated while `f` ran: allocations, bytes, and the
 /// most bytes held at once above those held when `f` started.
 ///
