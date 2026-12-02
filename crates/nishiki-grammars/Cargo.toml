@@ -1,0 +1,56 @@
+[package]
+name = "nishiki-grammars"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Bundled permissive long-tail TextMate grammars for nishiki-textmate"
+license.workspace = true
+repository.workspace = true
+keywords = ["syntax", "highlighting", "textmate", "grammar", "shiki"]
+categories = ["text-processing", "parser-implementations"]
+autotests = false
+autoexamples = false
+include = [
+  "src/**",
+  "/Cargo.toml",
+  "/LICENSE-APACHE",
+  "/LICENSE-MIT",
+  "/README.md",
+  "/THIRD-PARTY-NOTICES.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cap-lints", "warn"]
+
+[features]
+default = ["all"]
+all = [
+  "config",
+  "data",
+  "docs",
+  "functional",
+  "hardware",
+  "misc",
+  "scripting",
+  "systems",
+  "web",
+]
+config = []
+data = []
+docs = []
+functional = []
+hardware = []
+misc = []
+scripting = []
+systems = []
+web = []
+
+[dependencies]
+nishiki-textmate = { workspace = true }
+
+[dev-dependencies]
+nishiki-core = { workspace = true }
+
+[lints]
+workspace = true

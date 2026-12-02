@@ -452,13 +452,48 @@ impl Theme {
         self.id
     }
 
-    /// Applies the rules for the innermost scope of `path` (outermost first)
-    /// onto `style`.
+    /// Applies the rules for every scope depth in `(start_depth +
+    /// 1)..=names.len()`, caching each intermediate ancestor into `by_stack`.
+    ///
+    /// Matching [`ThemeRepr`] once outside the depth loop keeps owned themes
+    /// branch-free across deep scope stacks such as HTML.
     #[inline]
-    pub(crate) fn apply_step(&self, path: &[&str], style: &mut Style) {
+    pub(crate) fn apply_chain(
+        &self,
+        names: &[&str],
+        ids: &[u32],
+        start_depth: usize,
+        style: &mut Style,
+        by_stack: &mut [Style],
+    ) {
         match &self.repr {
-            ThemeRepr::Owned(owned) => owned.rules.apply(path, style),
-            ThemeRepr::Static(baked) => baked.apply(path, style),
+            ThemeRepr::Owned(owned) => {
+                let rules = &owned.rules;
+                for depth in (start_depth + 1)..=names.len() {
+                    if let Some(prefix) = names.get(..depth) {
+                        rules.apply(prefix, style);
+                    }
+                    if let Some(slot) = usize::try_from(ids[depth - 1])
+                        .ok()
+                        .and_then(|index| by_stack.get_mut(index))
+                    {
+                        *slot = *style;
+                    }
+                }
+            }
+            ThemeRepr::Static(baked) => {
+                for depth in (start_depth + 1)..=names.len() {
+                    if let Some(prefix) = names.get(..depth) {
+                        baked.apply(prefix, style);
+                    }
+                    if let Some(slot) = usize::try_from(ids[depth - 1])
+                        .ok()
+                        .and_then(|index| by_stack.get_mut(index))
+                    {
+                        *slot = *style;
+                    }
+                }
+            }
         }
     }
     /// The style of a token whose scope stack is `scopes`, innermost first,

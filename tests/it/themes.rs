@@ -22,9 +22,10 @@ fn bundled_themes_resolve_through_facade() {
     assert!(themes::by_name("aurora-x").is_none());
     assert_eq!(
         themes::GITHUB_DARK.style(["string.quoted.double.rust", "source.rust"]),
-        themes::by_name("github-dark")
-            .map(|t| t.style(["string.quoted.double.rust", "source.rust"]))
-            .unwrap_or_else(|| themes::GITHUB_DARK.defaults()),
+        themes::by_name("github-dark").map_or_else(
+            || themes::GITHUB_DARK.defaults(),
+            |t| t.style(["string.quoted.double.rust", "source.rust"]),
+        ),
     );
 }
 

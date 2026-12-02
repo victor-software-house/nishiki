@@ -40,6 +40,7 @@ dependencies = [
  "nishiki-alloc-count",
  "nishiki-core",
  "nishiki-detect",
+ "nishiki-grammars",
  "nishiki-langs",
  "nishiki-render",
  "nishiki-textmate",
@@ -84,6 +85,14 @@ version = "0.0.0"
 dependencies = [
  "nishiki",
  "nishiki-alloc-count",
+]
+
+[[package]]
+name = "nishiki-grammars"
+version = "0.1.1"
+dependencies = [
+ "nishiki-core",
+ "nishiki-textmate",
 ]
 
 [[package]]

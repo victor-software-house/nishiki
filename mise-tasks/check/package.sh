@@ -42,6 +42,7 @@ fi
 for crate in \
   nishiki-core \
   nishiki-detect \
+  nishiki-grammars \
   nishiki-langs \
   nishiki-render \
   nishiki-textmate \
@@ -62,12 +63,14 @@ do
   done
 done
 
-themes_listed=$(cargo package --list --locked --allow-dirty -p nishiki-themes)
-if ! grep -qxF "THIRD-PARTY-NOTICES.md" <<<"$themes_listed"; then
-  echo "nishiki-themes lacks THIRD-PARTY-NOTICES.md" >&2
-  exit 1
-fi
-if ! cmp -s "THIRD-PARTY-NOTICES.md" "crates/nishiki-themes/THIRD-PARTY-NOTICES.md"; then
-  echo "crates/nishiki-themes/THIRD-PARTY-NOTICES.md differs from THIRD-PARTY-NOTICES.md" >&2
-  exit 1
-fi
+for notice_crate in nishiki-grammars nishiki-themes; do
+  notice_listed=$(cargo package --list --locked --allow-dirty -p "$notice_crate")
+  if ! grep -qxF "THIRD-PARTY-NOTICES.md" <<<"$notice_listed"; then
+    echo "$notice_crate lacks THIRD-PARTY-NOTICES.md" >&2
+    exit 1
+  fi
+  if ! cmp -s "THIRD-PARTY-NOTICES.md" "crates/$notice_crate/THIRD-PARTY-NOTICES.md"; then
+    echo "crates/$notice_crate/THIRD-PARTY-NOTICES.md differs from THIRD-PARTY-NOTICES.md" >&2
+    exit 1
+  fi
+done

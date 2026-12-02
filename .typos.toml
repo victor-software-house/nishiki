@@ -53,6 +53,7 @@ extend-exclude = [
   "crates/nishiki-langs/src/shaderlab/words.rs",
   "crates/nishiki-langs/src/svelte/grammar.rs",
   "tests/engine/grammars/*.json",
+  "tests/oracle/*.json",
   "oracle/facts/*.json",
 ]
 

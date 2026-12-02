@@ -415,6 +415,10 @@ pub use nishiki_detect::{
     Detection, DetectionSource, Detector, FenceDecision, FenceLockConfig, FenceLockConfigBuilder,
     UntaggedFenceTracker,
 };
+#[cfg(feature = "grammars")]
+#[cfg_attr(docsrs, doc(cfg(feature = "grammars")))]
+#[doc(inline)]
+pub use nishiki_grammars as grammars;
 #[cfg(feature = "themes")]
 #[cfg_attr(docsrs, doc(cfg(feature = "themes")))]
 #[doc(inline)]

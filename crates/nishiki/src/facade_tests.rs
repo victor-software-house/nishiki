@@ -88,6 +88,11 @@ fn facade_reexports_match_underlying_crates() {
         use crate::themes;
         assert_eq!(themes::NAMES, nishiki_themes::NAMES);
     }
+    #[cfg(feature = "grammars")]
+    {
+        use crate::grammars;
+        assert_eq!(grammars::NAMES, nishiki_grammars::NAMES);
+    }
 }
 
 #[test]

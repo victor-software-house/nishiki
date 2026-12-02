@@ -103,3 +103,28 @@ fn every_allowed_theme_has_its_origin_in_the_notices() {
         "THIRD-PARTY-NOTICES.md names no entry for {missing:?}"
     );
 }
+
+#[test]
+fn every_allowed_long_tail_grammar_has_its_origin_in_the_notices() {
+    let licences = read("oracle/long-tail-licences.ts");
+    let notices = read("THIRD-PARTY-NOTICES.md");
+    let origins: Vec<&str> = licences
+        .lines()
+        .skip_while(|line| !line.starts_with("export const allowedLongTail"))
+        .take_while(|line| *line != "};")
+        .filter_map(|line| line.trim().strip_prefix("origin: \""))
+        .filter_map(|rest| rest.strip_suffix("\","))
+        .collect();
+    assert!(
+        !origins.is_empty(),
+        "oracle/long-tail-licences.ts lists no origins"
+    );
+    let missing: Vec<&str> = origins
+        .into_iter()
+        .filter(|origin| !notices.contains(&format!("https://github.com/{origin}")))
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "THIRD-PARTY-NOTICES.md names no entry for {missing:?}"
+    );
+}
