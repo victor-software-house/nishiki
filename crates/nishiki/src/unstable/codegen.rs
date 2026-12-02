@@ -9,6 +9,8 @@
 //! language's [`tables::RuleTables`] shows.
 
 pub mod blank_runs;
+#[cfg(feature = "textmate")]
+pub mod emit;
 mod error;
 #[cfg(feature = "textmate")]
 pub mod flatten;

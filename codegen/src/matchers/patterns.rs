@@ -1,7 +1,7 @@
 //! The patterns of a grammar, named and ordered as the language's `Pattern`
 //! enum names and orders them.
 //!
-//! `oracle/proto-grammar.ts` writes that enum.
+//! `codegen/src/rule_tables.rs` writes that enum.
 //! This walk follows its rules:
 //!
 //! - a repository entry's pattern takes the entry's key, in Pascal case;

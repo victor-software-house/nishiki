@@ -10,7 +10,7 @@ use nishiki_textmate::__internal::compile::{
 
 use super::super::error::GenerateError;
 use super::super::tables::{Act, CaptureLists, EmptyRules, External, IncludedGrammar};
-use super::text::{CloseSpec, close_spec, entry, pascal};
+use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
 use super::{Opened, Scope, Walk, csharp_split};
 
 /// Outcome of [`Walk::open_begin`].
@@ -29,6 +29,23 @@ pub(super) enum OpenBegin {
 }
 
 impl<'a> Walk<'a> {
+    /// Sets the scope metadata (`name` and `captures`) on pattern `index` when
+    /// it has not been populated yet.
+    pub(super) fn set_pattern_scopes(
+        &mut self,
+        index: usize,
+        name: Vec<String>,
+        captures: Vec<(u8, Vec<String>)>,
+    ) {
+        let pattern = &mut self.tables.patterns[index];
+        if pattern.name.is_empty() {
+            pattern.name = name;
+        }
+        if pattern.captures.is_empty() {
+            pattern.captures = captures;
+        }
+    }
+
     /// Expands an include targeting one of [`RuleTables::included_grammars`],
     /// or back into the root grammar from inside an included grammar,
     /// switching grammar, prefix, and mode overrides for the duration.
@@ -165,8 +182,18 @@ impl<'a> Walk<'a> {
         if self.capture_lists_mode == CaptureLists::OwnerNamed {
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+            self.set_pattern_scopes(
+                opened,
+                Vec::new(),
+                capture_scopes(self.grammar, begin_captures),
+            );
             self.record_content(content, Some(opened));
             let closed = self.put(end_id.clone(), close.regex.clone(), close.act)?;
+            self.set_pattern_scopes(
+                closed,
+                Vec::new(),
+                capture_scopes(self.grammar, end_captures),
+            );
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
             let begin_caps = self.captures(begin_captures, id)?;
             if !begin_caps.is_empty() {
@@ -190,12 +217,22 @@ impl<'a> Walk<'a> {
             }
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+            self.set_pattern_scopes(
+                opened,
+                Vec::new(),
+                capture_scopes(self.grammar, begin_captures),
+            );
             if !begin_caps.is_empty() {
                 self.pattern_captures.insert(opened, begin_caps);
             }
             self.record_content(content, Some(opened));
             let end_caps = self.captures(end_captures, &end_id)?;
             let closed = self.put(end_id, close.regex.clone(), close.act)?;
+            self.set_pattern_scopes(
+                closed,
+                Vec::new(),
+                capture_scopes(self.grammar, end_captures),
+            );
             if !end_caps.is_empty() {
                 self.pattern_captures.insert(closed, end_caps);
             }

@@ -22,10 +22,10 @@ use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_b
 use serde_json::{Map, Value};
 use syn::{Expr, ImplItem, Item, Lit};
 
-use crate::File;
 use crate::blank_runs::{PATTERNS, names};
 use crate::error::Error;
 use crate::facts::read;
+use crate::{File, rule_tables};
 
 /// The directory of the start files, from the repository root.
 const STARTS: &str = "codegen/starts";
@@ -98,16 +98,28 @@ impl Computed {
         } else {
             BackrefStart::Quote
         };
-        let path = format!("{PATTERNS}/{language}.json");
-        let patterns = read(root, &path)?;
-        let patterns = patterns
-            .as_object()
-            .ok_or_else(|| Error::Shape(format!("{path}: no object")))?;
         let mut computed = Computed {
             starts: BTreeMap::new(),
             words_at_start: false,
             one_blank: BTreeSet::new(),
         };
+        if rule_tables::is_shipped(language) {
+            let tables = rule_tables::tables_of(root, language)?;
+            for pattern in tables.patterns {
+                let computed_start = start(&pattern.regex, backref);
+                computed.words_at_start |= computed_start.in_word_first;
+                if takes_one_blank(&pattern.regex, backref) {
+                    computed.one_blank.insert(pattern.id.clone());
+                }
+                computed.starts.insert(pattern.id, computed_start);
+            }
+            return Ok(computed);
+        }
+        let path = format!("{PATTERNS}/{language}.json");
+        let patterns = read(root, &path)?;
+        let patterns = patterns
+            .as_object()
+            .ok_or_else(|| Error::Shape(format!("{path}: no object")))?;
         for (id, pattern) in patterns {
             let regex = pattern
                 .get("regex")
@@ -124,13 +136,16 @@ impl Computed {
     }
 }
 
-/// The start file of each grammar outside [`REWRITTEN`].
+/// The start file of each grammar outside [`REWRITTEN`] and Rust-generated
+/// [`rule_tables`].
 ///
 /// It fails when `codegen/starts/` contains a file for another grammar.
 pub(crate) fn files(root: &Path, languages: &BTreeSet<String>) -> Result<Vec<File>, Error> {
     let written = languages
         .iter()
-        .filter(|language| !REWRITTEN.contains(&language.as_str()))
+        .filter(|language| {
+            !REWRITTEN.contains(&language.as_str()) && !rule_tables::is_shipped(language)
+        })
         .collect::<BTreeSet<_>>();
     let present = names(&root.join(STARTS), ".json")?;
     let extra = present

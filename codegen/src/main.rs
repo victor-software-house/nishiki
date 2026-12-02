@@ -35,9 +35,11 @@ mod folds;
 mod grammars;
 mod header;
 mod languages;
+mod licences;
 mod matchers;
 mod numbers;
 mod pattern_lists;
+mod rule_tables;
 mod source;
 mod starts;
 mod test_gates;
@@ -118,6 +120,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     }
     let mut stale = Vec::new();
     let mut files = words::files(&root)?;
+    files.extend(rule_tables::files(&root)?);
     files.extend(matchers::files(&root)?);
     files.push(blank_runs::file(&root)?);
     let grammars = blank_runs::grammars(&root)?;

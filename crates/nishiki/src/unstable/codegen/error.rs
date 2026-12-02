@@ -110,6 +110,30 @@ pub enum GenerateError {
         /// The begin's expression.
         begin: String,
     },
+    /// Two different scope names mapped to one Rust scope identifier.
+    ScopeClash {
+        /// The colliding identifier.
+        ident: String,
+        /// The first scope name.
+        first: String,
+        /// The second scope name.
+        second: String,
+    },
+    /// A grammar has more than 256 rules and does not fit a `u8` discriminant.
+    TooManyRules {
+        /// Number of rules.
+        count: usize,
+    },
+    /// A grammar has more than `u16::MAX` patterns.
+    TooManyPatterns {
+        /// Number of patterns.
+        count: usize,
+    },
+    /// An end pattern repeats more than one capture group of its begin.
+    MultipleBackrefs {
+        /// The rule's id.
+        id: String,
+    },
 }
 
 impl fmt::Display for GenerateError {
@@ -180,6 +204,20 @@ impl fmt::Display for GenerateError {
             }
             GenerateError::Heredoc { begin } => {
                 write!(f, "{begin}: a heredoc with an unexpected end")
+            }
+            GenerateError::ScopeClash {
+                ident,
+                first,
+                second,
+            } => write!(f, "{ident}: {first} and {second}"),
+            GenerateError::TooManyRules { count } => {
+                write!(f, "{count} rules do not fit one byte")
+            }
+            GenerateError::TooManyPatterns { count } => {
+                write!(f, "{count} patterns do not fit a u16")
+            }
+            GenerateError::MultipleBackrefs { id } => {
+                write!(f, "{id}: the end repeats more than one group")
             }
         }
     }

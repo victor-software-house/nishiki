@@ -27,7 +27,7 @@ mod objective_cpp;
 mod perl;
 mod php;
 mod powershell;
-mod proto;
+pub(crate) mod proto;
 mod python;
 mod r;
 mod ruby;
