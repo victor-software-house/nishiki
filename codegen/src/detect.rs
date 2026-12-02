@@ -125,7 +125,7 @@ fn read_text_or_bytes(
             bytes.push(n);
         }
         return String::from_utf8(bytes)
-            .map_err(|_| Error::Shape(format!("{INPUT}: non-UTF-8 `{bytes_key}`")));
+            .map_err(|err| Error::Shape(format!("{INPUT}: non-UTF-8 `{bytes_key}`: {err}")));
     }
     Err(missing(text_key))
 }

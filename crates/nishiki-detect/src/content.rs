@@ -207,6 +207,9 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
 }
 
 fn is_css_custom_property(trimmed: &str) -> bool {
+    if !trimmed.ends_with(';') {
+        return false;
+    }
     let Some(rest) = trimmed.strip_prefix("--") else {
         return false;
     };

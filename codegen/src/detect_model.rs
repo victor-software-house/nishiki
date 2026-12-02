@@ -68,7 +68,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             weights.push((lang, weight));
         }
         let off = u32::try_from(weights.len())
-            .map_err(|_| Error::Shape(format!("{INPUT}: weights exceed u32")))?;
+            .map_err(|err| Error::Shape(format!("{INPUT}: weights exceed u32: {err}")))?;
         offsets.push(off);
     }
 
