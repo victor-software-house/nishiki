@@ -73,7 +73,9 @@ use std::collections::{HashMap, HashSet};
 use std::{mem, ptr};
 
 use nishiki_textmate::__internal::compile::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule};
-use text::{acts, close_spec, entry, one_backref, pascal, shape, worded, words};
+use text::{
+    acts, capture_scopes, close_spec, entry, one_backref, pascal, scope_parts, shape, worded, words,
+};
 
 use super::error::GenerateError;
 use super::split::{self, Variant};
@@ -895,6 +897,9 @@ impl<'a> Walk<'a> {
         if !cap_rules.is_empty() {
             self.pattern_captures.insert(index, cap_rules);
         }
+        let name = scope_parts(&self.grammar.rules[rule].name);
+        let cap_scopes = capture_scopes(self.grammar, captures);
+        self.set_pattern_scopes(index, name, cap_scopes);
         let named = captures.unwrap_or_default().iter().any(|capture| {
             let object = &self.grammar.rules[capture.rule];
             !object.name.is_empty() || !object.patterns.is_empty()
@@ -977,6 +982,10 @@ impl<'a> Walk<'a> {
             id: merged.id.to_owned(),
             regex,
             act: Act::Match,
+            // Merged patterns carry distinct per-word scopes; the language's
+            // word matcher assigns each word its owning pattern's scopes.
+            name: Vec::new(),
+            captures: Vec::new(),
         });
         self.tables.patterns = kept;
         self.patterns = self
@@ -1263,7 +1272,13 @@ impl<'a> Walk<'a> {
         }
         let index = self.tables.patterns.len();
         self.patterns.insert(id.clone(), index);
-        self.tables.patterns.push(Pattern { id, regex, act });
+        self.tables.patterns.push(Pattern {
+            id,
+            regex,
+            act,
+            name: Vec::new(),
+            captures: Vec::new(),
+        });
         Ok(index)
     }
 
@@ -1282,8 +1297,17 @@ impl<'a> Walk<'a> {
         if self.tables.rules.iter().any(|known| known.id == id) {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
+        let (name, content) = match origin {
+            Some((grammar, rule)) => (
+                scope_parts(&grammar.rules[rule].name),
+                scope_parts(&grammar.rules[rule].content_name),
+            ),
+            None => (Vec::new(), Vec::new()),
+        };
         self.tables.rules.push(Rule {
             id: id.to_owned(),
+            name,
+            content,
             end,
             patterns: Vec::new(),
         });

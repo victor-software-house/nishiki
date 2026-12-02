@@ -369,6 +369,10 @@ pub struct Pattern {
     pub regex: String,
     /// What a match does.
     pub act: Act,
+    /// The match's own scope names (non-empty only for [`Act::Match`]).
+    pub name: Vec<String>,
+    /// Capture group scopes, sorted ascending by group index.
+    pub captures: Vec<(u8, Vec<String>)>,
 }
 
 /// What a match of a pattern does.
@@ -405,6 +409,10 @@ pub struct Rule {
     /// The rule's name: its begin pattern's id, `Root`, or `Nested` and a
     /// number.
     pub id: String,
+    /// The rule's own scope names (`name`).
+    pub name: Vec<String>,
+    /// The rule's inner scope names (`contentName`).
+    pub content: Vec<String>,
     /// The index of its end or while pattern in [`Tables::patterns`], for a
     /// rule that a begin opens.
     /// That pattern's act is [`Act::End`] or [`Act::While`].

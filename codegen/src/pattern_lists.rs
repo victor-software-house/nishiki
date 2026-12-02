@@ -29,6 +29,9 @@ use crate::source::Source;
 pub(crate) fn check(root: &Path) -> Result<Vec<&'static str>, Error> {
     let mut matched = Vec::new();
     for language in languages::ALL {
+        if crate::rule_tables::is_shipped(language.language) {
+            continue;
+        }
         let source = Source::load(root, language.grammar)?;
         let others = language
             .externals

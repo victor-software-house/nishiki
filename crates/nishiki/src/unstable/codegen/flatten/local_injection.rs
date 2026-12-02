@@ -171,6 +171,8 @@ fn copy_begins(
                 id: format!("{}{suffix}", tables.patterns[pat_idx].id),
                 regex: tables.patterns[pat_idx].regex.clone(),
                 act: Act::Begin,
+                name: tables.patterns[pat_idx].name.clone(),
+                captures: tables.patterns[pat_idx].captures.clone(),
             });
             if let Some(caps) = pattern_captures.get(&pat_idx).cloned() {
                 pattern_captures.insert(new_idx, caps);
@@ -204,6 +206,8 @@ fn copy_rules(
             id: format!("{}{}", tables.patterns[end_idx].id, injection.suffix),
             regex: tables.patterns[end_idx].regex.clone(),
             act: tables.patterns[end_idx].act,
+            name: tables.patterns[end_idx].name.clone(),
+            captures: tables.patterns[end_idx].captures.clone(),
         });
         if let Some(caps) = pattern_captures.get(&end_idx).cloned() {
             pattern_captures.insert(end_copy_idx, caps);
@@ -221,6 +225,8 @@ fn copy_rules(
         } else {
             tables.rules.push(Rule {
                 id: format!("{}{}", tables.rules[rule_idx].id, injection.suffix),
+                name: tables.rules[rule_idx].name.clone(),
+                content: tables.rules[rule_idx].content.clone(),
                 end: Some(end_copy_idx),
                 patterns,
             });

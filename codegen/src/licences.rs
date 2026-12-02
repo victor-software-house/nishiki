@@ -1,0 +1,87 @@
+//! Licence checks against `oracle/licences.ts`.
+//!
+//! Grammars listed under `testData` in `oracle/licences.ts` live under
+//! `tests/engine/grammars/` for checks only and carry no entry in
+//! `THIRD-PARTY-NOTICES.md`.
+//! Shipped table generators refuse any grammar listed there.
+
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::Path;
+
+use crate::error::Error;
+
+/// Repository-relative path to the grammar licence ledger.
+const LICENCES: &str = "oracle/licences.ts";
+
+/// Returns every grammar name listed in `export const testData` of
+/// `oracle/licences.ts`.
+pub(crate) fn test_data_grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
+    let path = root.join(LICENCES);
+    let text = fs::read_to_string(&path).map_err(|source| Error::Io { path, source })?;
+    parse_test_data(&text)
+}
+
+/// Refuses to write a shipped table from a grammar listed in `testData`.
+pub(crate) fn ensure_shippable(root: &Path, grammar: &str) -> Result<(), Error> {
+    let test_only = test_data_grammars(root)?;
+    if test_only.contains(grammar) {
+        return Err(Error::Check(format!(
+            "grammar `{grammar}` is in `testData` ({LICENCES}); cannot generate shipped table"
+        )));
+    }
+    Ok(())
+}
+
+/// Parses top-level entry keys inside `export const testData: ... = { ... };`.
+fn parse_test_data(text: &str) -> Result<BTreeSet<String>, Error> {
+    let mut lines = text.lines();
+    let mut found = false;
+    for line in &mut lines {
+        if line.starts_with("export const testData:") {
+            found = true;
+            break;
+        }
+    }
+    if !found {
+        return Err(Error::Shape(format!("{LICENCES}: missing `testData`")));
+    }
+    let mut names = BTreeSet::new();
+    for line in lines {
+        if line.starts_with("};") {
+            return Ok(names);
+        }
+        let Some(rest) = line.strip_prefix("  ") else {
+            continue;
+        };
+        if rest.starts_with(' ') || rest.starts_with("//") || rest.is_empty() {
+            continue;
+        }
+        let Some((raw_key, _)) = rest.split_once(':') else {
+            continue;
+        };
+        let key = raw_key.trim().trim_matches('"');
+        if !key.is_empty() {
+            names.insert(key.to_owned());
+        }
+    }
+    Err(Error::Shape(format!(
+        "{LICENCES}: unterminated `testData` block"
+    )))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ensure_shippable, test_data_grammars};
+    use crate::root;
+
+    #[test]
+    fn test_data_grammars_rejects_test_only_and_allows_shipped() {
+        let root = root().expect("repo root");
+        let test_only = test_data_grammars(&root).expect("parse licences.ts");
+        assert!(test_only.contains("abap"));
+        assert!(!test_only.contains("proto"));
+        assert!(ensure_shippable(&root, "proto").is_ok());
+        assert!(ensure_shippable(&root, "abap").is_err());
+    }
+}

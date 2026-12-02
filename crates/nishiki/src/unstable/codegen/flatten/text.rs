@@ -46,6 +46,34 @@ pub(super) fn close_spec<'a>(
     }
 }
 
+/// Splits grammar scope texts into individual non-empty scope names.
+pub(super) fn scope_parts(names: &[Text]) -> Vec<String> {
+    names
+        .iter()
+        .flat_map(|name| name.split(' '))
+        .filter(|part| !part.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Extracts sorted `(group, scopes)` pairs for captures that carry scope names.
+pub(super) fn capture_scopes(
+    grammar: &UnlinkedGrammar,
+    captures: Option<&[UnlinkedCapture]>,
+) -> Vec<(u8, Vec<String>)> {
+    let mut out: Vec<(u8, Vec<String>)> = captures
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|capture| {
+            let group = u8::try_from(capture.index?).ok()?;
+            let scopes = scope_parts(&grammar.rules[capture.rule].name);
+            (!scopes.is_empty()).then_some((group, scopes))
+        })
+        .collect();
+    out.sort_by_key(|&(group, _)| group);
+    out
+}
+
 /// Whether `object` has an expression of its own, a `match` or a `begin`.
 pub(super) const fn acts(object: &UnlinkedRule) -> bool {
     object.matched.is_some() || object.begin.is_some()

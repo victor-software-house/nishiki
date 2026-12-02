@@ -2,16 +2,18 @@
 
 ## 1. The first language
 
-- [ ] 1.1 Protocol Buffers moves to generated tables, as the first family slice, after tasks 2.1 to 2.3 (design section 5).
+- [x] 1.1 Protocol Buffers moves to generated tables, as the first family slice, after tasks 2.1 to 2.3 (design section 5).
   → verify: design section 4's proof passes on Protocol Buffers' files.
   `mise run codegen -- --check` and the differential and hostile-line tests of the default-matchers design pass in CI.
   Identity shows no change.
   - Its grammar goes into `tests/engine/grammars/`, and `unstable::codegen` writes its tables with default matchers.
   - This pull request builds on `codegen/`, which [rust-codegen][rust-codegen] task 1.3 creates with the word tables, and deletes `oracle/proto-grammar.ts`.
   - It needs [unstable-rule-engine][unstable-rule-engine] task 1.1, and the two fixes of the [default-matchers][default-matchers] design, section 2.5.
-- [ ] 1.2 The generator refuses to write a shipped table from a test-only grammar.
+  - 2026-12-02: `unstable::codegen::emit` and `codegen/src/rule_tables.rs` write `crates/nishiki-langs/src/proto/{scope.rs,grammar.rs}` with zero token diff against `oracle/proto-grammar.ts`, deleting `oracle/proto-grammar.ts`, `codegen/patterns/proto.json` and `codegen/starts/proto.json`.
+- [x] 1.2 The generator refuses to write a shipped table from a test-only grammar.
   It reads `oracle/licences.ts`, whose `testData` record lists those grammars ([PR 762][nishiki#762]).
   → verify: a test points the generator at a `testData` grammar and sees the refusal
+  - 2026-12-02: `codegen/src/licences.rs` parses `testData` from `oracle/licences.ts` and `rule_tables::tests::refuses_to_write_shipped_table_from_test_data_grammar` proves `abap` is refused.
 
 ## 2. The slices
 
@@ -22,8 +24,9 @@ Each proves byte-identical output, as design section 4 says.
   codegen's check compares the start sets with every `grammar.rs`.
   → verify: no file changes, and the check lists each start set that differs
   - 2026-12-02: `starts.rs` and `blank_runs.rs` sit in `unstable::codegen`, and `mise run codegen:check` reports the 69 differing start sets (in `blade`, `hack`, `julia` and `php`).
-- [ ] 2.2 The scripts take the start sets from codegen, if 2.1 lists any that differ.
+- [x] 2.2 The scripts take the start sets from codegen, if 2.1 lists any that differ.
   → verify: the diff contains only the listed sets, with Callgrind rows, and Identity passes
+  - 2026-12-02: all 44 non-rewritten scripts read `codegen/starts/` via `startTableFromCodegen` with zero differing start sets; the remaining 4 (`blade`, `hack`, `julia`, `php`) keep their rewritten TS readers until their family slices (design section 5, slice 2).
 - [x] 2.3 `flatten.rs` and `split.rs` build each pattern list, and codegen's check compares it with `codegen/patterns/`.
   → verify: no file changes, and the check passes for the 34 languages whose grammar `tests/engine/grammars/` contains
   - [x] 2.3.1 The model in `tables.rs`, `flatten.rs`, and the check for Go, Protocol Buffers, Python, Sass and Scala.
