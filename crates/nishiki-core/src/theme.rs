@@ -22,7 +22,7 @@ mod json;
 mod style;
 mod trie;
 
-pub(crate) use baked::{BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
+pub use baked::{BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
 #[cfg(feature = "json")]
 pub use json::{ThemeError, ThemeErrorKind};
 pub use style::{Color, ColorScheme, FontStyle, ParseColorError, Style};
