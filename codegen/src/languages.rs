@@ -7,6 +7,8 @@ mod asm;
 mod bat;
 mod coffee;
 mod common_lisp;
+mod cpp;
+mod csharp;
 mod css;
 mod dart;
 mod elixir;
@@ -26,17 +28,20 @@ mod r;
 mod ruby;
 mod sass;
 mod scala;
+mod scss;
 mod swift;
 mod vb;
 
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 25] = [
+pub(crate) const ALL: [RuleTables; 28] = [
     asm::ASM,
     bat::BAT,
     coffee::COFFEE,
     common_lisp::COMMON_LISP,
+    cpp::CPP,
+    csharp::CSHARP,
     css::CSS,
     dart::DART,
     elixir::ELIXIR,
@@ -56,6 +61,7 @@ pub(crate) const ALL: [RuleTables; 25] = [
     ruby::RUBY,
     sass::SASS,
     scala::SCALA,
+    scss::SCSS,
     swift::SWIFT,
     vb::VB,
 ];

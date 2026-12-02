@@ -1,8 +1,8 @@
 //! Visual Basic's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
 };
 
 /// Visual Basic's tables, from `tests/engine/grammars/vb.json`.
@@ -50,4 +50,6 @@ pub(crate) const VB: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

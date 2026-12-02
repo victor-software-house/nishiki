@@ -18,27 +18,30 @@
 The slices of design section 5, in order.
 Each proves byte-identical output, as design section 4 says.
 
-- [ ] 2.1 `unstable::codegen` gains `starts.rs`, the first-byte analysis, and the blank-run analysis moves there from `codegen/`.
+- [x] 2.1 `unstable::codegen` gains `starts.rs`, the first-byte analysis, and the blank-run analysis moves there from `codegen/`.
   codegen's check compares the start sets with every `grammar.rs`.
   → verify: no file changes, and the check lists each start set that differs
+  - 2026-12-02: `starts.rs` and `blank_runs.rs` sit in `unstable::codegen`, and `mise run codegen:check` reports the 69 differing start sets (in `blade`, `hack`, `julia` and `php`).
 - [ ] 2.2 The scripts take the start sets from codegen, if 2.1 lists any that differ.
   → verify: the diff contains only the listed sets, with Callgrind rows, and Identity passes
 - [ ] 2.3 `flatten.rs` and `split.rs` build each pattern list, and codegen's check compares it with `codegen/patterns/`.
   → verify: no file changes, and the check passes for the 34 languages whose grammar `tests/engine/grammars/` contains
-  - [ ] 2.3.1 The model in `tables.rs`, `flatten.rs`, and the check for Go, Protocol Buffers, Python, Sass and Scala.
+  - [x] 2.3.1 The model in `tables.rs`, `flatten.rs`, and the check for Go, Protocol Buffers, Python, Sass and Scala.
     → verify: the check passes for those five
-  - [ ] 2.3.2 `split.rs`, and the names a language gives its patterns: Java, Dart, PowerShell, VB and Jinja.
+  - [x] 2.3.2 `split.rs`, and the names a language gives its patterns: Java, Dart, PowerShell, VB and Jinja.
     → verify: the check passes for those five, and for the languages before them
-  - [ ] 2.3.3 Includes that add nothing, and where a list that reaches itself stops: Common Lisp, GDScript and Less.
+  - [x] 2.3.3 Includes that add nothing, and where a list that reaches itself stops: Common Lisp, GDScript and Less.
     → verify: the check passes for those three, and for the languages before them
-  - [ ] 2.3.4 Includes of other grammars: Elixir, Julia and Lua.
+  - [x] 2.3.4 Includes of other grammars: Elixir, Julia and Lua.
     → verify: the check passes for those three, and for the languages before them
-  - [ ] 2.3.5 The scripts with logic of their own: CSS, Assembly, Swift, CoffeeScript, HAML, Ruby, Perl, SCSS, C++, C#, Bat and R.
+  - [x] 2.3.5 The scripts with logic of their own: CSS, Assembly, Swift, CoffeeScript, HAML, Ruby, Perl, SCSS, C++, C#, Bat and R.
     → verify: the check passes for those twelve, and for the languages before them
     - 2026-11-12: C++ takes `Split::KeepsGroup`.
       Its raw-string begin splits on a group that its end repeats, and `Split::DropsGroup` refuses that ([PR 79][nishiki#79]).
     - 2026-11-12: two C++ split groups hold a nested group: the preprocessor line of `#else`, `#elif` and `#endif`, and the raw-string begin.
       The level-aware split of [PR 75][nishiki#75] reads them; check each against `codegen/patterns/cpp.json`.
+    - 2026-12-02: `oracle/cpp-grammar.ts` leaves `$n` unsplit and resolves dynamic scopes at run time, so C++ takes `Split::None`, `CaptureLists::OwnerNamed`, `EmptyRules::Ignored` and `IncludedGrammar` for `cpp-macro`.
+      `mise run codegen:check` passes byte-for-byte for all 28 languages through 2.3.5.
   - [ ] 2.3.6 `oracle/rule-generator.ts`'s five languages, and PHP.
     → verify: the check passes for all 34
     - 2026-11-12: three split groups hold a nested group, which the split of [PR 75][nishiki#75] reads.

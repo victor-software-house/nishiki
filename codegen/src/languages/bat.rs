@@ -1,8 +1,8 @@
 //! Batchfile's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, HeredocForms, Identity, LocalInjection, LonePattern, Reentry,
-    RuleTables, Split, SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LocalInjection, LonePattern,
+    Reentry, RuleTables, Split, SplitIds,
 };
 
 /// Batchfile's tables, from `tests/engine/grammars/bat.json`.
@@ -32,4 +32,6 @@ pub(crate) const BAT: RuleTables = RuleTables {
         suffix: "InFor",
     }),
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

@@ -1,8 +1,8 @@
 //! CSS's tables.
 
 use nishiki::unstable::codegen::tables::{
-    AddedRule, CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry,
-    RuleTables, Split, SplitIds,
+    AddedRule, CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern,
+    Reentry, RuleTables, Split, SplitIds,
 };
 
 /// CSS's tables, from `tests/engine/grammars/css.json`.
@@ -33,4 +33,6 @@ pub(crate) const CSS: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

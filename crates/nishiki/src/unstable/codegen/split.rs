@@ -55,6 +55,9 @@ pub(super) fn alternatives<'n>(
     split: Split,
     id: &str,
 ) -> Result<Option<Vec<Variant>>, GenerateError> {
+    if split == Split::None {
+        return Ok(None);
+    }
     let refused = || GenerateError::Split {
         id: id.to_owned(),
         regex: regex.to_owned(),
@@ -87,6 +90,7 @@ pub(super) fn alternatives<'n>(
             .into_iter()
             .map(|alternative| Variant {
                 regex: match split {
+                    Split::None => unreachable!("returned early for Split::None"),
                     Split::KeepsGroup => format!("{before}({alternative}){after}"),
                     Split::DropsGroup => format!("{before}{alternative}{after}"),
                 },

@@ -1,0 +1,325 @@
+//! Mode-specific walk methods for [`Walk`]: cross-grammar includes, begin
+//! opening order, and `SplitsExpandedWords`.
+
+use std::{mem, ptr};
+
+use nishiki_textmate::__internal::compile::{
+    RuleId, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
+};
+
+use super::super::error::GenerateError;
+use super::super::tables::{Act, CaptureLists, IncludedGrammar};
+use super::text::{CloseSpec, pascal};
+use super::{Opened, Walk, csharp_split};
+
+/// Outcome of [`Walk::open_begin`].
+pub(super) enum OpenBegin {
+    /// Walking `beginCaptures` already registered the begin at this index.
+    Reused(usize),
+    /// A new begin pattern, closing pattern, and rule were allocated.
+    Opened {
+        /// Rule count before allocating the begin's rule.
+        rules_before: usize,
+        /// Pattern index of the begin pattern.
+        opened: usize,
+        /// Rule index of the begin's rule.
+        index: usize,
+    },
+}
+
+impl<'a> Walk<'a> {
+    /// Expands an include targeting one of [`RuleTables::included_grammars`],
+    /// or back into the root grammar from inside an included grammar,
+    /// switching grammar, prefix, and mode overrides for the duration.
+    ///
+    /// Returns `Ok(None)` when `include`'s scope is neither the root grammar
+    /// nor listed in `included_grammars`.
+    pub(super) fn try_included_grammar(
+        &mut self,
+        include: &str,
+        context: &str,
+    ) -> Result<Option<Vec<usize>>, GenerateError> {
+        let (scope, opt_key) = include
+            .split_once('#')
+            .map_or((include, None), |(s, k)| (s, Some(k)));
+        if scope == self.own.scope {
+            let own = self.own;
+            if ptr::eq(self.grammar, own) {
+                let patterns = match opt_key {
+                    Some(key) => self.key(key)?,
+                    None => self.walk_top_level(own)?,
+                };
+                return Ok(Some(patterns));
+            }
+            let inc = IncludedGrammar {
+                scope: "",
+                grammar: "",
+                prefix: "",
+                capture_lists: None,
+                capture_names: None,
+            };
+            let patterns = self.in_grammar(inc, own, |walk| match opt_key {
+                Some(key) => walk.key(key),
+                None => walk.walk_top_level(own),
+            })?;
+            return Ok(Some(patterns));
+        }
+        let Some(&inc) = self
+            .language
+            .included_grammars
+            .iter()
+            .find(|inc| inc.scope == scope)
+        else {
+            return Ok(None);
+        };
+        let Some(target) = self.other(inc.grammar) else {
+            return Err(GenerateError::Include {
+                rule: context.to_owned(),
+                include: include.to_owned(),
+            });
+        };
+        let patterns = self.in_grammar(inc, target, |walk| match opt_key {
+            Some(key) => walk.key(key),
+            None => walk.walk_top_level(target),
+        })?;
+        Ok(Some(patterns))
+    }
+
+    /// Walks the top-level pattern list of `grammar` unless it is already being
+    /// expanded in the current scope.
+    pub(super) fn walk_top_level(
+        &mut self,
+        grammar: &'a UnlinkedGrammar,
+    ) -> Result<Vec<usize>, GenerateError> {
+        let addr = ptr::from_ref(grammar).addr();
+        if !self.expanding_top_level.insert(addr) {
+            return Ok(Vec::new());
+        }
+        let ctx = format!("{}Root", self.prefix);
+        let result = self.list(&grammar.patterns, &ctx);
+        self.expanding_top_level.remove(&addr);
+        result
+    }
+
+    /// Runs `body` with `self.grammar`, `self.prefix`, and mode overrides set
+    /// for `inc`, restoring the previous state afterward.
+    fn in_grammar<T>(
+        &mut self,
+        inc: IncludedGrammar,
+        target: &'a UnlinkedGrammar,
+        body: impl FnOnce(&mut Self) -> T,
+    ) -> T {
+        let prev_grammar = mem::replace(&mut self.grammar, target);
+        let prev_prefix = mem::replace(&mut self.prefix, inc.prefix);
+        let prev_repositories = mem::take(&mut self.repositories);
+        let prev_lists = mem::replace(
+            &mut self.capture_lists_mode,
+            inc.capture_lists.unwrap_or(self.language.capture_lists),
+        );
+        let prev_names = mem::replace(
+            &mut self.capture_names_mode,
+            inc.capture_names.unwrap_or(self.language.capture_names),
+        );
+        let out = body(self);
+        self.grammar = prev_grammar;
+        self.prefix = prev_prefix;
+        self.repositories = prev_repositories;
+        self.capture_lists_mode = prev_lists;
+        self.capture_names_mode = prev_names;
+        out
+    }
+
+    /// Opens a begin pattern, its closing pattern, and its rule, walking
+    /// `beginCaptures` and closing captures in the order required by
+    /// `self.capture_lists_mode`.
+    pub(super) fn open_begin(
+        &mut self,
+        rule: RuleId,
+        id: &str,
+        begin: String,
+        close: &CloseSpec<'a>,
+        content: Option<(Vec<usize>, String)>,
+        sentinel: Option<usize>,
+    ) -> Result<OpenBegin, GenerateError> {
+        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let begin_captures = object
+            .begin_captures
+            .as_deref()
+            .or(object.captures.as_deref());
+        let end_captures = close.captures.or(object.captures.as_deref());
+        let end_id = format!("{id}{}", close.suffix);
+        if self.capture_lists_mode == CaptureLists::OwnerNamed {
+            let rules_before = self.tables.rules.len();
+            let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+            self.record_content(content, Some(opened));
+            let closed = self.put(end_id.clone(), close.regex.clone(), close.act)?;
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+            let begin_caps = self.captures(begin_captures, id)?;
+            if !begin_caps.is_empty() {
+                self.pattern_captures.insert(opened, begin_caps);
+            }
+            let end_caps = self.captures(end_captures, &end_id)?;
+            if !end_caps.is_empty() {
+                self.pattern_captures.insert(closed, end_caps);
+            }
+            Ok(OpenBegin::Opened {
+                rules_before,
+                opened,
+                index,
+            })
+        } else {
+            let begin_caps = self.captures(begin_captures, id)?;
+            if let Some(known) = self.known(id, &begin, Act::Begin)? {
+                self.record_content(content, Some(known));
+                self.resolve_sentinel(sentinel, Some(known));
+                return Ok(OpenBegin::Reused(known));
+            }
+            let rules_before = self.tables.rules.len();
+            let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+            if !begin_caps.is_empty() {
+                self.pattern_captures.insert(opened, begin_caps);
+            }
+            self.record_content(content, Some(opened));
+            let end_caps = self.captures(end_captures, &end_id)?;
+            let closed = self.put(end_id, close.regex.clone(), close.act)?;
+            if !end_caps.is_empty() {
+                self.pattern_captures.insert(closed, end_caps);
+            }
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+            Ok(OpenBegin::Opened {
+                rules_before,
+                opened,
+                index,
+            })
+        }
+    }
+
+    /// Registers a match or begin under [`CaptureNames::SplitsExpandedWords`],
+    /// sharing one end/while and rule across all split begin variants.
+    pub(super) fn register_expanded_words(
+        &mut self,
+        rule: RuleId,
+        id: &str,
+    ) -> Result<Vec<usize>, GenerateError> {
+        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let regex = object
+            .matched
+            .as_deref()
+            .or(object.begin.as_deref())
+            .ok_or_else(|| GenerateError::NoAct { id: id.to_owned() })?;
+        let applied: Option<&[UnlinkedCapture]> = if object.matched.is_some() {
+            object.captures.as_deref()
+        } else {
+            object
+                .begin_captures
+                .as_deref()
+                .or(object.captures.as_deref())
+        };
+        let all_names: Vec<&str> = object
+            .name
+            .iter()
+            .chain(object.content_name.iter())
+            .chain(
+                applied
+                    .unwrap_or_default()
+                    .iter()
+                    .flat_map(|c| self.grammar.rules[c.rule].name.iter()),
+            )
+            .map(AsRef::as_ref)
+            .collect();
+        let Some(variants) = csharp_split::split_words(regex, all_names, id)? else {
+            return Ok(self.register(rule, id, None)?.into_iter().collect());
+        };
+        if object.matched.is_some() {
+            let mut out = Vec::with_capacity(variants.len());
+            for variant in variants {
+                let pid = match variant.word {
+                    Some(word) => format!("{id}{}", pascal(&word, self.language.key_spellings)),
+                    None => id.to_owned(),
+                };
+                out.push(self.register_match(rule, &pid, variant.regex)?);
+            }
+            return Ok(out);
+        }
+        self.register_expanded_begin(rule, id, variants)
+    }
+
+    /// Registers a split begin under [`CaptureNames::SplitsExpandedWords`]:
+    /// each variant gets its own begin pattern, and all share one end/while
+    /// pattern and one rule `id`.
+    fn register_expanded_begin(
+        &mut self,
+        rule: RuleId,
+        id: &str,
+        variants: Vec<csharp_split::WordVariant>,
+    ) -> Result<Vec<usize>, GenerateError> {
+        let object: &'a UnlinkedRule = &self.grammar.rules[rule];
+        let no_act = || GenerateError::NoAct { id: id.to_owned() };
+        let (end_owned, end_act, suffix, close_captures) = match (&object.until, &object.end) {
+            (Some(until), _) => (
+                until.to_string(),
+                Act::While,
+                "While",
+                &object.while_captures,
+            ),
+            (None, Some(end)) => (end.to_string(), Act::End, "End", &object.end_captures),
+            (None, None) => return Err(no_act()),
+        };
+        let begin_captures = object
+            .begin_captures
+            .as_deref()
+            .or(object.captures.as_deref());
+        let mut out = Vec::with_capacity(variants.len());
+        for variant in variants {
+            let pid = match variant.word {
+                Some(word) => format!("{id}{}", pascal(&word, self.language.key_spellings)),
+                None => id.to_owned(),
+            };
+            if let Some(known) = self.known(&pid, &variant.regex, Act::Begin)? {
+                out.push(known);
+                continue;
+            }
+            let caps = self.captures(begin_captures, &pid)?;
+            let opened = self.put(pid, variant.regex, Act::Begin)?;
+            if !caps.is_empty() {
+                self.pattern_captures.insert(opened, caps);
+            }
+            out.push(opened);
+        }
+        let same_origin = self
+            .tables
+            .rules
+            .iter()
+            .enumerate()
+            .find(|(_, known)| known.id == id)
+            .is_some_and(|(idx, _)| {
+                self.rule_origins[idx].is_some_and(|(grammar, origin)| {
+                    ptr::eq(grammar, self.grammar) && origin == rule
+                })
+            });
+        if !same_origin {
+            let end_id = format!("{id}{suffix}");
+            let end_caps = self.captures(
+                close_captures.as_deref().or(object.captures.as_deref()),
+                &end_id,
+            )?;
+            let closed = self.put(end_id, end_owned, end_act)?;
+            if !end_caps.is_empty() {
+                self.pattern_captures.insert(closed, end_caps);
+            }
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+            self.opened.push(Opened {
+                rule: index,
+                grammar: self.grammar,
+                prefix: self.prefix,
+                capture_lists_mode: self.capture_lists_mode,
+                capture_names_mode: self.capture_names_mode,
+                list: &object.patterns,
+                id: id.to_owned(),
+                repositories: self.repositories.clone(),
+            });
+            self.tables.rules[index].patterns = self.rule_list(&object.patterns, id)?;
+        }
+        Ok(out)
+    }
+}

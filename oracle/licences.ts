@@ -72,6 +72,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE",
   },
+  "cpp-macro": {
+    bundled: "microsoft/vscode@8623a79836fba2e7e058e3493345ee068d28ce4f",
+    origin: "jeff-hykin/better-cpp-syntax",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   csharp: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",
     origin: "dotnet/csharp-tmLanguage",
