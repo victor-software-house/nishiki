@@ -31,6 +31,12 @@ patterns:
       default-features = false }
     occurrences: once
     whole_line: true
+  nishiki-render-requirement:
+    match: >-
+      nishiki-render = { path = "crates/nishiki-render", version = "={version}",
+      default-features = false }
+    occurrences: once
+    whole_line: true
   nishiki-textmate-requirement:
     match: 'nishiki-textmate = { path = "crates/nishiki-textmate", version = "={version}" }'
     occurrences: once
@@ -46,6 +52,7 @@ pins:
     patterns:
       - nishiki-core-requirement
       - nishiki-langs-requirement
+      - nishiki-render-requirement
       - nishiki-textmate-requirement
       - nishiki-requirement
 

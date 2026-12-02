@@ -107,9 +107,9 @@ pub(super) fn to_ansi256(color: Color) -> u8 {
 #[must_use]
 pub(super) fn blend_toward_bg(fg: Color, bg: Color) -> Color {
     Color {
-        r: u8::try_from((u16::from(fg.r) + u16::from(bg.r)) / 2).unwrap_or(fg.r),
-        g: u8::try_from((u16::from(fg.g) + u16::from(bg.g)) / 2).unwrap_or(fg.g),
-        b: u8::try_from((u16::from(fg.b) + u16::from(bg.b)) / 2).unwrap_or(fg.b),
+        r: u8::midpoint(fg.r, bg.r),
+        g: u8::midpoint(fg.g, bg.g),
+        b: u8::midpoint(fg.b, bg.b),
         a: fg.a,
     }
 }
@@ -143,6 +143,15 @@ pub(super) struct ActiveSgr {
 }
 
 impl ActiveSgr {
+    pub(super) const fn default_const() -> Self {
+        Self {
+            fg: None,
+            bg: None,
+            font: FontStyle::NONE,
+            faint: false,
+        }
+    }
+
     #[inline]
     pub(super) const fn is_active(self) -> bool {
         self.fg.is_some() || self.bg.is_some() || !self.font.is_empty() || self.faint

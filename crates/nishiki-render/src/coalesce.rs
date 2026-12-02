@@ -149,7 +149,7 @@ where
     }
 }
 
-impl<'a, K, F> CoalescedRuns<'a, K, F>
+impl<K, F> CoalescedRuns<'_, K, F>
 where
     K: Copy + Eq,
     F: FnMut(Stack) -> K,
@@ -306,7 +306,7 @@ mod tests {
         ];
 
         let mut cache = StackCache::<StyleKey>::new();
-        cache.prepare(&theme, None);
+        cache.prepare(1, &theme, None);
         let mut out = String::with_capacity(256);
 
         let render_doc = |cache: &mut StackCache<StyleKey>, out: &mut String| {

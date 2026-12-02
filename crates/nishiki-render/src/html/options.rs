@@ -1,7 +1,5 @@
 //! Options and builder for [`HtmlRenderer`](super::HtmlRenderer).
 
-use std::borrow::Cow;
-
 /// Outer container elements emitted around rendered HTML lines.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[non_exhaustive]
@@ -23,18 +21,20 @@ pub enum HtmlStyleMode {
     /// Emit inline `style="color:...;font-weight:bold"` attributes.
     #[default]
     Inline,
-    /// Emit class names (`<prefix><id>`) resolved by
-    /// [`HtmlRenderer::render_css`](super::HtmlRenderer::render_css).
+    /// Emit class names (`<prefix><id>` or `<prefix>d<id>`) resolved by
+    /// [`HtmlRenderer::render_css`](super::HtmlRenderer::render_css) or
+    /// [`HtmlRenderer::render_dual_css`](super::HtmlRenderer::render_dual_css).
     Classes,
-    /// Emit inline `style="color:var(--<prefix>c<id>)"` attributes resolved by
-    /// [`HtmlRenderer::render_css_vars`](super::HtmlRenderer::render_css_vars).
+    /// Emit inline CSS-variable references resolved by
+    /// [`HtmlRenderer::render_css_vars`](super::HtmlRenderer::render_css_vars)
+    /// or [`HtmlRenderer::render_dual_css_vars`](super::HtmlRenderer::render_dual_css_vars).
     CssVariables,
 }
 
 /// Configuration for [`HtmlRenderer`](super::HtmlRenderer).
 ///
 /// Construct with [`HtmlOptions::new`] or [`HtmlOptions::builder`].
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct HtmlOptions {
     /// Outer wrapper element (`<pre><code>`, `<code>`, or none).
@@ -43,7 +43,7 @@ pub struct HtmlOptions {
     pub style_mode: HtmlStyleMode,
     /// Prefix for generated CSS classes and custom properties (default
     /// `"nk-"`).
-    pub class_prefix: Cow<'static, str>,
+    pub class_prefix: &'static str,
     /// Wrap each line in `<span class="line">...</span>` and add
     /// `class="shiki"` on `<pre>` when no custom `pre_class` is set.
     pub shiki_lines: bool,
@@ -52,11 +52,11 @@ pub struct HtmlOptions {
     pub line_numbers: bool,
     /// CSS class applied to unstable tail bytes of
     /// [`Freshness::Provisional`](nishiki_core::Freshness::Provisional).
-    pub provisional_class: Cow<'static, str>,
+    pub provisional_class: &'static str,
     /// Optional class attribute placed on `<pre>`.
-    pub pre_class: Option<Cow<'static, str>>,
+    pub pre_class: Option<&'static str>,
     /// Optional class attribute placed on `<code>`.
-    pub code_class: Option<Cow<'static, str>>,
+    pub code_class: Option<&'static str>,
 }
 
 impl Default for HtmlOptions {
@@ -74,10 +74,10 @@ impl HtmlOptions {
         Self {
             wrapper: HtmlWrapper::Pre,
             style_mode: HtmlStyleMode::Inline,
-            class_prefix: Cow::Borrowed("nk-"),
+            class_prefix: "nk-",
             shiki_lines: false,
             line_numbers: false,
-            provisional_class: Cow::Borrowed("nk-provisional"),
+            provisional_class: "nk-provisional",
             pre_class: None,
             code_class: None,
         }
@@ -102,15 +102,13 @@ impl HtmlOptions {
     /// Converts these options back into a builder for incremental changes.
     #[inline]
     #[must_use]
-    pub fn to_builder(&self) -> HtmlOptionsBuilder {
-        HtmlOptionsBuilder {
-            inner: self.clone(),
-        }
+    pub const fn to_builder(self) -> HtmlOptionsBuilder {
+        HtmlOptionsBuilder { inner: self }
     }
 }
 
 /// Builder for [`HtmlOptions`].
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 #[non_exhaustive]
 pub struct HtmlOptionsBuilder {
     inner: HtmlOptions,
@@ -133,19 +131,11 @@ impl HtmlOptionsBuilder {
         self
     }
 
-    /// Sets a static [`HtmlOptions::class_prefix`].
+    /// Sets [`HtmlOptions::class_prefix`].
     #[inline]
     #[must_use]
     pub const fn class_prefix(mut self, prefix: &'static str) -> Self {
-        self.inner.class_prefix = Cow::Borrowed(prefix);
-        self
-    }
-
-    /// Sets an owned [`HtmlOptions::class_prefix`].
-    #[inline]
-    #[must_use]
-    pub fn class_prefix_owned(mut self, prefix: String) -> Self {
-        self.inner.class_prefix = Cow::Owned(prefix);
+        self.inner.class_prefix = prefix;
         self
     }
 
@@ -165,11 +155,11 @@ impl HtmlOptionsBuilder {
         self
     }
 
-    /// Sets a static [`HtmlOptions::provisional_class`].
+    /// Sets [`HtmlOptions::provisional_class`].
     #[inline]
     #[must_use]
     pub const fn provisional_class(mut self, class: &'static str) -> Self {
-        self.inner.provisional_class = Cow::Borrowed(class);
+        self.inner.provisional_class = class;
         self
     }
 
@@ -177,7 +167,7 @@ impl HtmlOptionsBuilder {
     #[inline]
     #[must_use]
     pub const fn pre_class(mut self, class: &'static str) -> Self {
-        self.inner.pre_class = Some(Cow::Borrowed(class));
+        self.inner.pre_class = Some(class);
         self
     }
 
@@ -185,7 +175,7 @@ impl HtmlOptionsBuilder {
     #[inline]
     #[must_use]
     pub const fn code_class(mut self, class: &'static str) -> Self {
-        self.inner.code_class = Some(Cow::Borrowed(class));
+        self.inner.code_class = Some(class);
         self
     }
 

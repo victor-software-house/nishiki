@@ -1,6 +1,8 @@
 //! Sans-IO HTML syntax highlight renderer with per-`Stack` opening-tag caching
 //! and adjacent same-style coalescing.
 
+mod css;
+mod dual;
 mod format;
 mod options;
 #[cfg(test)]
@@ -8,19 +10,18 @@ mod tests;
 
 use std::{fmt, mem};
 
-use memchr::memchr;
+use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, State, Style, Syntax, Theme, Token};
 pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
 
-use crate::{DualStyleKey, StackCache, StyleKey, for_each_run};
+use crate::{DualStyleKey, StackCache, StyleKey, for_each_run, split_next_line};
 
 /// Extension hooks called while [`HtmlRenderer`] opens `<pre>`, `<code>`,
 /// line, and token elements.
 ///
-/// Every method appends raw HTML attributes (starting with a leading space,
-/// e.g. ` data-lang="rust"`) directly into the caller's output buffer so unused
-/// hooks add zero overhead.
+/// Each method appends raw HTML attributes starting with a leading space
+/// (for example ` data-lang="rust"`) directly into the output buffer.
 pub trait HtmlHooks {
     /// Appends extra attributes to the opening `<pre>` tag.
     fn pre_attrs(&mut self, _out: &mut String) {}
@@ -45,10 +46,10 @@ impl HtmlHooks for NoHooks {}
 
 /// Sans-IO HTML syntax highlight renderer.
 ///
-/// Caches pre-formatted opening `<span>` tags per interned [`Stack`] inside a
-/// flat buffer and coalesces consecutive tokens with equal resolved styles.
-/// Reusing one [`HtmlRenderer`] alongside a caller-owned `String` buffer
-/// performs zero heap allocations on warm renders.
+/// Caches pre-formatted opening `<span>` tags per interned
+/// [`Stack`](nishiki_core::Stack) inside a
+/// flat buffer keyed by highlighter arena and theme identity, and coalesces
+/// consecutive tokens with equal resolved styles.
 #[derive(Clone, Debug)]
 pub struct HtmlRenderer {
     options: HtmlOptions,
@@ -57,6 +58,9 @@ pub struct HtmlRenderer {
     palette_keys: Vec<StyleKey>,
     palette_styles: Vec<Style>,
     palette_theme_id: Option<u64>,
+    dual_palette_keys: Vec<DualStyleKey>,
+    dual_palette_styles: Vec<(Style, Style)>,
+    dual_palette_theme_ids: Option<(u64, u64)>,
     tokens_scratch: Vec<Token>,
     writer_scratch: String,
 }
@@ -79,6 +83,9 @@ impl HtmlRenderer {
             palette_keys: Vec::new(),
             palette_styles: Vec::new(),
             palette_theme_id: None,
+            dual_palette_keys: Vec::new(),
+            dual_palette_styles: Vec::new(),
+            dual_palette_theme_ids: None,
             tokens_scratch: Vec::new(),
             writer_scratch: String::new(),
         }
@@ -99,33 +106,36 @@ impl HtmlRenderer {
         self.palette_keys.clear();
         self.palette_styles.clear();
         self.palette_theme_id = None;
+        self.dual_palette_keys.clear();
+        self.dual_palette_styles.clear();
+        self.dual_palette_theme_ids = None;
     }
 
-    /// Generates the CSS stylesheet for all styles observed under
+    /// Generates the CSS stylesheet for all single-theme styles observed under
     /// [`HtmlStyleMode::Classes`].
     #[must_use]
     pub fn render_css(&self, theme: &Theme) -> String {
-        format::build_stylesheet(theme, &self.options.class_prefix, &self.palette_styles)
+        css::build_stylesheet(theme, self.options.class_prefix, &self.palette_styles)
     }
 
-    /// Generates the `:root` CSS custom-properties block for all styles
-    /// observed under [`HtmlStyleMode::CssVariables`].
+    /// Generates the `:root` CSS custom-properties block for all single-theme
+    /// styles observed under [`HtmlStyleMode::CssVariables`].
     #[must_use]
     pub fn render_css_vars(&self, theme: &Theme) -> String {
-        format::build_css_vars(theme, &self.options.class_prefix, &self.palette_styles)
+        css::build_css_vars(theme, self.options.class_prefix, &self.palette_styles)
     }
 
     /// Highlights `text` with `syntax` and `theme`, returning a freshly
     /// allocated HTML `String`.
     #[must_use]
-    pub fn highlight<S: Syntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
+    pub fn highlight<S: DirectSyntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
         let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(64));
         self.highlight_into(text, syntax, theme, &mut out);
         out
     }
 
     /// Highlights `text` with `syntax` and `theme`, appending HTML into `out`.
-    pub fn highlight_into<S: Syntax>(
+    pub fn highlight_into<S: DirectSyntax>(
         &mut self,
         text: &str,
         syntax: S,
@@ -139,8 +149,8 @@ impl HtmlRenderer {
     /// Highlights `text` using a caller-owned `highlighter`, appending HTML
     /// into `out`.
     ///
-    /// Reusing both `self`, `highlighter`, and a pre-sized `out` buffer
-    /// performs zero heap allocations on warm passes.
+    /// Reusing `self`, `highlighter`, and a pre-sized `out` buffer performs
+    /// zero heap allocations on warm passes.
     pub fn highlight_with_highlighter_into<S: Syntax>(
         &mut self,
         text: &str,
@@ -161,8 +171,8 @@ impl HtmlRenderer {
         hooks: &mut H,
         out: &mut String,
     ) {
-        self.prepare_single(theme);
-        self.open_wrapper_single(theme, hooks, out);
+        self.prepare_single(highlighter_id(highlighter), theme);
+        format::open_wrapper_single(&self.options, theme, hooks, out);
         let mut state = State::default();
         let mut line_index = 0_usize;
         let mut rest = text;
@@ -189,65 +199,7 @@ impl HtmlRenderer {
             line_index += 1;
             rest = next;
         }
-        self.close_wrapper(out);
-    }
-
-    /// Highlights `text` under a dual light/dark theme pair using CSS
-    /// `light-dark(...)`, returning a freshly allocated HTML `String`.
-    #[must_use]
-    pub fn highlight_dual<S: Syntax>(
-        &mut self,
-        text: &str,
-        syntax: S,
-        light: &Theme,
-        dark: &Theme,
-    ) -> String {
-        let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(96));
-        let mut highlighter = Highlighter::new(syntax);
-        self.highlight_dual_with_highlighter_into(text, &mut highlighter, light, dark, &mut out);
-        out
-    }
-
-    /// Highlights `text` under a dual light/dark theme pair using a
-    /// caller-owned `highlighter`, appending HTML into `out`.
-    pub fn highlight_dual_with_highlighter_into<S: Syntax>(
-        &mut self,
-        text: &str,
-        highlighter: &mut Highlighter<S>,
-        light: &Theme,
-        dark: &Theme,
-        out: &mut String,
-    ) {
-        self.dual_cache.prepare(light, Some(dark));
-        self.open_wrapper_dual(light, dark, &mut NoHooks, out);
-        let mut state = State::default();
-        let mut line_index = 0_usize;
-        let mut rest = text;
-        while !rest.is_empty() {
-            let (line, next) = split_next_line(rest);
-            self.tokens_scratch.clear();
-            let _ = highlighter.line(line, &mut state, &mut self.tokens_scratch);
-            let mut tokens = Vec::new();
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            self.write_line_dual(
-                line,
-                &tokens,
-                Freshness::Exact,
-                line_index,
-                highlighter,
-                light,
-                dark,
-                &mut NoHooks,
-                out,
-            );
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            if !next.is_empty() || text.ends_with('\n') {
-                out.push('\n');
-            }
-            line_index += 1;
-            rest = next;
-        }
-        self.close_wrapper(out);
+        format::close_wrapper(self.options.wrapper, out);
     }
 
     /// Renders one lexed line into `out` without outer `<pre>`/`<code>`
@@ -282,7 +234,7 @@ impl HtmlRenderer {
         theme: &Theme,
         out: &mut String,
     ) {
-        self.prepare_single(theme);
+        self.prepare_single(highlighter_id(highlighter), theme);
         self.write_line_single(
             line,
             tokens,
@@ -290,30 +242,6 @@ impl HtmlRenderer {
             0,
             highlighter,
             theme,
-            &mut NoHooks,
-            out,
-        );
-    }
-
-    /// Renders one lexed line under a dual light/dark theme pair into `out`.
-    pub fn render_line_dual_into<S: Syntax>(
-        &mut self,
-        line: &str,
-        tokens: &[Token],
-        highlighter: &Highlighter<S>,
-        light: &Theme,
-        dark: &Theme,
-        out: &mut String,
-    ) {
-        self.dual_cache.prepare(light, Some(dark));
-        self.write_line_dual(
-            line,
-            tokens,
-            Freshness::Exact,
-            0,
-            highlighter,
-            light,
-            dark,
             &mut NoHooks,
             out,
         );
@@ -334,8 +262,8 @@ impl HtmlRenderer {
     ) {
         let theme = document.theme();
         let highlighter = document.highlighter();
-        self.prepare_single(theme);
-        self.open_wrapper_single(theme, hooks, out);
+        self.prepare_single(highlighter_id(highlighter), theme);
+        format::open_wrapper_single(&self.options, theme, hooks, out);
         let count = document.line_count();
         for index in 0..count {
             if let Some(line) = document.line(index) {
@@ -354,41 +282,7 @@ impl HtmlRenderer {
                 }
             }
         }
-        self.close_wrapper(out);
-    }
-
-    /// Renders every line of `document` under a dual light/dark theme pair
-    /// into `out`.
-    pub fn render_document_dual_into<S: Syntax>(
-        &mut self,
-        document: &Document<S>,
-        light: &Theme,
-        dark: &Theme,
-        out: &mut String,
-    ) {
-        let highlighter = document.highlighter();
-        self.dual_cache.prepare(light, Some(dark));
-        self.open_wrapper_dual(light, dark, &mut NoHooks, out);
-        let count = document.line_count();
-        for index in 0..count {
-            if let Some(line) = document.line(index) {
-                self.write_line_dual(
-                    line.text(),
-                    line.tokens(),
-                    line.freshness(),
-                    index,
-                    highlighter,
-                    light,
-                    dark,
-                    &mut NoHooks,
-                    out,
-                );
-                if index + 1 < count {
-                    out.push('\n');
-                }
-            }
-        }
-        self.close_wrapper(out);
+        format::close_wrapper(self.options.wrapper, out);
     }
 
     /// Renders `document` into any [`fmt::Write`] sink.
@@ -410,45 +304,19 @@ impl HtmlRenderer {
         result
     }
 
-    fn prepare_single(&mut self, theme: &Theme) {
+    fn prepare_single(&mut self, hl_id: u64, theme: &Theme) {
         let id = theme_id(theme);
         if self.palette_theme_id != Some(id) {
             self.palette_keys.clear();
             self.palette_styles.clear();
             self.palette_theme_id = Some(id);
         }
-        self.single_cache.prepare(theme, None);
-    }
-
-    fn open_wrapper_single<H: HtmlHooks>(&self, theme: &Theme, hooks: &mut H, out: &mut String) {
-        format::open_wrapper_single(&self.options, theme, hooks, out);
-    }
-
-    fn open_wrapper_dual<H: HtmlHooks>(
-        &self,
-        light: &Theme,
-        dark: &Theme,
-        hooks: &mut H,
-        out: &mut String,
-    ) {
-        format::open_wrapper_dual(&self.options, light, dark, hooks, out);
-    }
-
-    fn close_wrapper(&self, out: &mut String) {
-        format::close_wrapper(self.options.wrapper, out);
-    }
-
-    fn open_line<H: HtmlHooks>(&self, line_index: usize, hooks: &mut H, out: &mut String) {
-        format::open_line(&self.options, line_index, hooks, out);
-    }
-
-    fn close_line(&self, out: &mut String) {
-        format::close_line(&self.options, out);
+        self.single_cache.prepare(hl_id, theme, None);
     }
 
     #[expect(
         clippy::too_many_arguments,
-        reason = "internal single-line writer shares borrowed highlighter, theme, hooks, and buffer"
+        reason = "internal single-line writer shares borrowed inputs and output buffer"
     )]
     fn write_line_single<S: Syntax, H: HtmlHooks>(
         &mut self,
@@ -461,10 +329,11 @@ impl HtmlRenderer {
         hooks: &mut H,
         out: &mut String,
     ) {
-        self.open_line(line_index, hooks, out);
-        let stable_limit = match freshness {
-            Freshness::Provisional { stable } => Some(stable.min(line.len())),
-            Freshness::Exact | Freshness::Stale => None,
+        format::open_line(&self.options, line_index, hooks, out);
+        let stable_limit = if let Freshness::Provisional { stable } = freshness {
+            Some(stable.min(line.len()))
+        } else {
+            None
         };
         let mut provisional_open = false;
         let omit_default = self.options.wrapper == HtmlWrapper::Pre;
@@ -483,16 +352,16 @@ impl HtmlRenderer {
                             format::push_inline_open_tag(theme, style, omit_default, buf);
                         }
                         HtmlStyleMode::Classes => {
-                            let id = format::intern_palette_parts(
+                            let id = css::intern_palette_parts(
                                 &mut renderer.palette_keys,
                                 &mut renderer.palette_styles,
                                 key,
                                 style,
                             );
-                            format::push_class_open_tag(&renderer.options.class_prefix, id, buf);
+                            format::push_class_open_tag(renderer.options.class_prefix, id, buf);
                         }
                         HtmlStyleMode::CssVariables => {
-                            let id = format::intern_palette_parts(
+                            let id = css::intern_palette_parts(
                                 &mut renderer.palette_keys,
                                 &mut renderer.palette_styles,
                                 key,
@@ -501,7 +370,7 @@ impl HtmlRenderer {
                             format::push_css_var_open_tag(
                                 theme,
                                 style,
-                                &renderer.options.class_prefix,
+                                renderer.options.class_prefix,
                                 id,
                                 buf,
                             );
@@ -522,7 +391,7 @@ impl HtmlRenderer {
                     run.end,
                     open_tag,
                     stable_limit,
-                    &renderer.options.provisional_class,
+                    renderer.options.provisional_class,
                     &mut provisional_open,
                     line_index,
                     hooks,
@@ -534,88 +403,6 @@ impl HtmlRenderer {
         if provisional_open {
             out.push_str("</span>");
         }
-        self.close_line(out);
+        format::close_line(&self.options, out);
     }
-
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "internal dual-theme line writer shares borrowed inputs and output buffer"
-    )]
-    fn write_line_dual<S: Syntax, H: HtmlHooks>(
-        &mut self,
-        line: &str,
-        tokens: &[Token],
-        freshness: Freshness,
-        line_index: usize,
-        highlighter: &Highlighter<S>,
-        light: &Theme,
-        dark: &Theme,
-        hooks: &mut H,
-        out: &mut String,
-    ) {
-        self.open_line(line_index, hooks, out);
-        let stable_limit = match freshness {
-            Freshness::Provisional { stable } => Some(stable.min(line.len())),
-            Freshness::Exact | Freshness::Stale => None,
-        };
-        let mut provisional_open = false;
-        let omit_default = self.options.wrapper == HtmlWrapper::Pre;
-
-        for_each_run(
-            line,
-            tokens,
-            self,
-            |renderer, stack| {
-                let (key, _) = renderer.dual_cache.get_or_insert_with(stack, |s, buf| {
-                    let light_style = light.style(highlighter.scopes(s));
-                    let dark_style = dark.style(highlighter.scopes(s));
-                    let key = DualStyleKey::from_styles(light_style, dark_style);
-                    format::push_dual_open_tag(
-                        light,
-                        dark,
-                        light_style,
-                        dark_style,
-                        omit_default,
-                        buf,
-                    );
-                    key
-                });
-                key
-            },
-            |renderer, run| {
-                let open_tag = renderer
-                    .dual_cache
-                    .cached_slice(run.first_stack)
-                    .unwrap_or_default();
-                format::write_run_with_provisional(
-                    run.text,
-                    run.start,
-                    run.end,
-                    open_tag,
-                    stable_limit,
-                    &renderer.options.provisional_class,
-                    &mut provisional_open,
-                    line_index,
-                    hooks,
-                    out,
-                );
-            },
-        );
-
-        if provisional_open {
-            out.push_str("</span>");
-        }
-        self.close_line(out);
-    }
-}
-
-/// Splits `text` into `(first_line_without_eol, remainder)` without allocating.
-pub(crate) fn split_next_line(text: &str) -> (&str, &str) {
-    let Some(nl) = memchr(b'\n', text.as_bytes()) else {
-        return (text, "");
-    };
-    let line = text.get(..nl).unwrap_or(text);
-    let line = line.strip_suffix('\r').unwrap_or(line);
-    let rest = text.get(nl + 1..).unwrap_or("");
-    (line, rest)
 }

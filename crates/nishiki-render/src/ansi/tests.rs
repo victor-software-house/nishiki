@@ -1,70 +1,10 @@
-use nishiki_core::__internal::context::{Context, Halts, Line, Parts};
-use nishiki_core::__internal::highlighter::{DirectSyntax, SealedSyntax};
-use nishiki_core::__internal::scope::{Scope, base};
 use nishiki_core::{
     ColorScheme, Document, Freshness, Highlighter, RuleScope, State, Theme, ThemeRule, ThemeSource,
     Until,
 };
 
 use super::*;
-
-#[derive(Clone, Copy, Debug)]
-struct AnsiMiniSyntax;
-
-const BASE: u32 = base(1);
-const SCOPES: &[&str] = &["source.mini", "keyword.mini", "string.mini"];
-const TABLES: &[&[&str]] = &[&[], SCOPES];
-
-impl SealedSyntax for AnsiMiniSyntax {}
-
-impl DirectSyntax for AnsiMiniSyntax {
-    fn tables(self) -> &'static [&'static [&'static str]] {
-        TABLES
-    }
-
-    fn root(self) -> Option<Scope> {
-        Some(Scope::new(BASE, 0))
-    }
-
-    fn lex_direct(
-        self,
-        line: &str,
-        state: State,
-        cx: &mut Context<'_>,
-        parts: &mut Parts,
-    ) -> State {
-        let _ = state;
-        let bytes = line.as_bytes();
-        let mut pos = 0_usize;
-        while pos < bytes.len() {
-            let start = pos;
-            if bytes[pos] == b'"' {
-                pos += 1;
-                while pos < bytes.len() && bytes[pos] != b'"' {
-                    pos += 1;
-                }
-                if pos < bytes.len() {
-                    pos += 1;
-                }
-                cx.emit(pos, Scope::new(BASE, 2), parts);
-            } else if bytes[pos].is_ascii_alphabetic() {
-                while pos < bytes.len() && bytes[pos].is_ascii_alphanumeric() {
-                    pos += 1;
-                }
-                if line.get(start..pos) == Some("let") {
-                    cx.emit(pos, Scope::new(BASE, 1), parts);
-                } else {
-                    cx.emit_root(pos, parts);
-                }
-            } else {
-                pos += 1;
-                cx.emit_root(pos, parts);
-            }
-        }
-        let _ = (Line::new(line), Halts::default());
-        State::default()
-    }
-}
+use crate::test_syntax::{AltSyntax, MiniSyntax};
 
 fn sample_theme() -> Theme {
     Theme::new(
@@ -81,6 +21,9 @@ fn sample_theme() -> Theme {
                     .with_scope(RuleScope::Selectors("string".into()))
                     .with_foreground("#00ff00")
                     .with_font_style("italic"),
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("punct".into()))
+                    .with_foreground("#cccccc"),
             ]),
     )
 }
@@ -89,11 +32,46 @@ fn sample_theme() -> Theme {
 fn truecolor_emits_delta_sgr_without_midline_full_resets() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
-    let out = renderer.highlight("let x \"hi\"", AnsiMiniSyntax, &theme);
+    let out = renderer.highlight("let x \"hi\"", MiniSyntax, &theme);
     assert_eq!(
         out,
         "\x1b[1;38;2;255;0;0mlet\x1b[22;38;2;204;204;204m x \x1b[3;38;2;0;255;0m\"hi\"\x1b[0m"
     );
+}
+
+#[test]
+fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
+    let theme = sample_theme();
+    let mut renderer = AnsiRenderer::new(AnsiOptions::new());
+    let first = renderer.highlight("let", MiniSyntax, &theme);
+    assert!(first.contains("38;2;255;0;0m"));
+
+    let second = renderer.highlight("let", AltSyntax, &theme);
+    assert!(second.contains("38;2;0;255;0m"));
+}
+
+#[test]
+fn reset_at_eol_false_tracks_sgr_state_across_lines() {
+    let theme = sample_theme();
+    let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
+    let source = ["\"hi\"", "", "plain"].join("\n");
+    let out = renderer.highlight(&source, MiniSyntax, &theme);
+    // Line 1 ends in italic green. The empty line emits nothing. Line 3 turns
+    // italic off via SGR 23 instead of leaking it.
+    let expected = ["\"hi\"", "", "\x1b[23;38;2;204;204;204mplain\x1b[0m"].join("\n");
+    assert!(out.contains(&expected));
+
+    // Standalone render_line_into starts from clean SGR state every call.
+    let mut hl = Highlighter::new(MiniSyntax);
+    let mut state = State::default();
+    let mut tokens = Vec::new();
+    let _ = hl.line("let", &mut state, &mut tokens);
+    let mut line1 = String::new();
+    renderer.render_line_into("let", &tokens, &hl, &theme, &mut line1);
+    let mut line2 = String::new();
+    renderer.render_line_into("let", &tokens, &hl, &theme, &mut line2);
+    assert_eq!(line1, "\x1b[1;38;2;255;0;0mlet");
+    assert_eq!(line2, "\x1b[1;38;2;255;0;0mlet");
 }
 
 #[test]
@@ -105,8 +83,7 @@ fn ansi256_and_ansi16_quantize_colours_accurately() {
             .color_depth(ColorDepth::Ansi256)
             .build(),
     );
-    let out256 = r256.highlight("let", AnsiMiniSyntax, &theme);
-    // Pure red (255,0,0) -> xterm cube index 196.
+    let out256 = r256.highlight("let", MiniSyntax, &theme);
     assert_eq!(out256, "\x1b[1;38;5;196mlet\x1b[0m");
 
     let mut r16 = AnsiRenderer::new(
@@ -114,8 +91,7 @@ fn ansi256_and_ansi16_quantize_colours_accurately() {
             .color_depth(ColorDepth::Ansi16)
             .build(),
     );
-    let out16 = r16.highlight("let", AnsiMiniSyntax, &theme);
-    // Pure red (255,0,0) -> bright red SGR 91.
+    let out16 = r16.highlight("let", MiniSyntax, &theme);
     assert_eq!(out16, "\x1b[1;91mlet\x1b[0m");
 }
 
@@ -124,11 +100,11 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(
         AnsiOptions::builder()
-            .fill_background(true)
+            .background(AnsiBackground::FillLine)
             .sync_frame(true)
             .build(),
     );
-    let out = renderer.highlight("let", AnsiMiniSyntax, &theme);
+    let out = renderer.highlight("let", MiniSyntax, &theme);
     assert!(out.starts_with(SYNC_START));
     assert!(out.ends_with(SYNC_END));
     assert!(out.contains("48;2;30;30;30m"));
@@ -136,9 +112,34 @@ fn fill_background_and_dec_2026_sync_frame_wrap_output() {
 }
 
 #[test]
+fn token_background_emits_only_non_default_backgrounds() {
+    let theme = Theme::new(
+        ThemeSource::new()
+            .with_color_scheme(ColorScheme::Dark)
+            .with_editor_foreground("#cccccc")
+            .with_editor_background("#1e1e1e")
+            .with_rules(vec![
+                ThemeRule::new()
+                    .with_scope(RuleScope::Selectors("keyword".into()))
+                    .with_foreground("#ff0000")
+                    .with_background("#223344"),
+            ]),
+    );
+    let mut renderer = AnsiRenderer::new(
+        AnsiOptions::builder()
+            .background(AnsiBackground::Token)
+            .build(),
+    );
+    let out = renderer.highlight("let x", MiniSyntax, &theme);
+    assert!(out.contains("48;2;34;51;68mlet"));
+    assert!(out.contains(";49m"));
+    assert!(!out.contains("\x1b[K"));
+}
+
+#[test]
 fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
     let theme = sample_theme();
-    let mut hl = Highlighter::new(AnsiMiniSyntax);
+    let mut hl = Highlighter::new(MiniSyntax);
     let mut state = State::default();
     let mut tokens = Vec::new();
     let _ = hl.line("let tail", &mut state, &mut tokens);
@@ -153,8 +154,6 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
         &theme,
         &mut out_tc,
     );
-    // Stable "let " keeps full foreground; provisional "tail" blends
-    // (204,204,204) toward (30,30,30) -> (117,117,117).
     assert!(out_tc.contains("38;2;117;117;117mtail"));
 
     let mut c256 = AnsiRenderer::new(
@@ -178,12 +177,12 @@ fn provisional_tail_blends_in_truecolor_and_faints_in_ansi256() {
 fn warm_highlight_into_allocates_zero_bytes() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
-    let mut hl = Highlighter::new(AnsiMiniSyntax);
+    let mut hl = Highlighter::new(MiniSyntax);
     let source = ["let a \"hello\"", "let b \"world\"", ""].join("\n");
     let mut out = String::with_capacity(512);
 
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
-    assert!(!out.is_empty());
+    assert_ne!(out, "");
 
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
@@ -196,7 +195,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
 #[test]
 fn render_to_writer_matches_render_document_into() {
     let theme = sample_theme();
-    let mut doc = Document::new(AnsiMiniSyntax, theme);
+    let mut doc = Document::new(MiniSyntax, theme);
     doc.push_str("let x \"ok\"");
     doc.lex(Until::End);
 
@@ -206,4 +205,38 @@ fn render_to_writer_matches_render_document_into() {
     let mut written = String::new();
     assert!(renderer.render_to_writer(&doc, &mut written).is_ok());
     assert_eq!(direct, written);
+}
+
+#[test]
+fn document_finish_promotes_provisional_tail_to_exact() {
+    let theme = sample_theme();
+    let mut doc = Document::new(MiniSyntax, theme);
+    doc.push_str("\"ok\" tail");
+    doc.lex(Until::End);
+
+    let mut renderer = AnsiRenderer::new(AnsiOptions::new());
+    let mut provisional = String::new();
+    renderer.render_document_into(&doc, &mut provisional);
+    assert!(provisional.contains("38;2;117;117;117m"));
+    assert!(provisional.contains("tail"));
+
+    doc.finish();
+    doc.lex(Until::End);
+    let mut exact = String::new();
+    renderer.render_document_into(&doc, &mut exact);
+    assert!(!exact.contains("38;2;117;117;117m"));
+    assert!(exact.contains("38;2;204;204;204m tail"));
+}
+
+#[test]
+fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8() {
+    let theme = sample_theme();
+    let mut renderer = AnsiRenderer::new(AnsiOptions::new());
+    let malicious = "\"\x1b]52;c;abc\x07\x7f\u{009b}31m\t©日\"";
+    let out = renderer.highlight(malicious, MiniSyntax, &theme);
+    assert!(!out.contains("\x1b]52"));
+    assert!(!out.contains('\x07'));
+    assert!(!out.contains('\x7f'));
+    assert!(!out.contains('\u{009b}'));
+    assert!(out.contains("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日"));
 }

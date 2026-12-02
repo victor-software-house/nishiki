@@ -48,6 +48,7 @@ syn = { version = "3.0.10", default-features = false, features = [
 ] }
 nishiki-core = { path = "crates/nishiki-core", version = "=0.1.1", default-features = false }
 nishiki-langs = { path = "crates/nishiki-langs", version = "=0.1.1", default-features = false }
+nishiki-render = { path = "crates/nishiki-render", version = "=0.1.1", default-features = false }
 nishiki-textmate = { path = "crates/nishiki-textmate", version = "=0.1.1" }
 # nishiki itself, for the test and example members, declared once.
 # Both entries are paths only, so cargo drops them from published manifests.

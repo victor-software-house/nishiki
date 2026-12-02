@@ -23,8 +23,14 @@ exclude = ["compare"]
 bench = false
 
 [dependencies]
-# Every language, the TextMate tier included, and themes from Shiki's JSON.
-nishiki = { path = "../crates/nishiki", features = ["textmate", "json"] }
+# Every language, the TextMate tier included, themes from Shiki's JSON, and
+# both sans-IO renderers.
+nishiki = { path = "../crates/nishiki", features = [
+  "textmate",
+  "json",
+  "html",
+  "ansi",
+] }
 
 [dev-dependencies]
 # Default features off: no rayon and no plotters (operator, 2026-11-03;
@@ -39,6 +45,10 @@ harness = false
 
 [[bench]]
 name = "styling"
+harness = false
+
+[[bench]]
+name = "render"
 harness = false
 
 [lints.rust]

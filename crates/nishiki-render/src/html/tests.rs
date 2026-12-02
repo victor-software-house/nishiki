@@ -1,71 +1,12 @@
-use nishiki_core::__internal::context::{Context, Halts, Line, Parts};
-use nishiki_core::__internal::highlighter::{DirectSyntax, SealedSyntax};
-use nishiki_core::__internal::scope::{Scope, base};
+use std::fmt::Write as _;
+
 use nishiki_core::{
     ColorScheme, Document, Freshness, Highlighter, RuleScope, Stack, State, Theme, ThemeRule,
     ThemeSource, Token, Until,
 };
 
 use super::*;
-
-#[derive(Clone, Copy, Debug)]
-struct MiniSyntax;
-
-const MINI_BASE: u32 = base(1);
-const MINI_SCOPES: &[&str] = &["source.mini", "keyword.mini", "string.mini", "punct.mini"];
-const MINI_TABLES: &[&[&str]] = &[&[], MINI_SCOPES];
-
-impl SealedSyntax for MiniSyntax {}
-
-impl DirectSyntax for MiniSyntax {
-    fn tables(self) -> &'static [&'static [&'static str]] {
-        MINI_TABLES
-    }
-
-    fn root(self) -> Option<Scope> {
-        Some(Scope::new(MINI_BASE, 0))
-    }
-
-    fn lex_direct(
-        self,
-        line: &str,
-        state: State,
-        cx: &mut Context<'_>,
-        parts: &mut Parts,
-    ) -> State {
-        let _ = state;
-        let bytes = line.as_bytes();
-        let mut pos = 0_usize;
-        while pos < bytes.len() {
-            let start = pos;
-            if bytes[pos] == b'"' {
-                pos += 1;
-                while pos < bytes.len() && bytes[pos] != b'"' {
-                    pos += 1;
-                }
-                if pos < bytes.len() {
-                    pos += 1;
-                }
-                cx.emit(pos, Scope::new(MINI_BASE, 2), parts);
-            } else if bytes[pos].is_ascii_alphabetic() {
-                while pos < bytes.len() && bytes[pos].is_ascii_alphanumeric() {
-                    pos += 1;
-                }
-                let word = line.get(start..pos).unwrap_or_default();
-                if word == "let" || word == "fn" {
-                    cx.emit(pos, Scope::new(MINI_BASE, 1), parts);
-                } else {
-                    cx.emit_root(pos, parts);
-                }
-            } else {
-                pos += 1;
-                cx.emit(pos, Scope::new(MINI_BASE, 3), parts);
-            }
-        }
-        let _ = (Line::new(line), Halts::default());
-        State::default()
-    }
-}
+use crate::test_syntax::{AltSyntax, MiniSyntax};
 
 fn dark_theme() -> Theme {
     Theme::new(
@@ -103,7 +44,8 @@ fn light_theme() -> Theme {
                     .with_font_style("bold"),
                 ThemeRule::new()
                     .with_scope(RuleScope::Selectors("string".into()))
-                    .with_foreground("#007744"),
+                    .with_foreground("#007744")
+                    .with_font_style("underline"),
             ]),
     )
 }
@@ -122,8 +64,21 @@ fn inline_html_escapes_entities_and_coalesces_adjacent_punctuation() {
     ]
     .concat();
     assert!(html.contains(&expected_str));
-    // Two adjacent `;` tokens coalesce into one span.
     assert!(html.contains("<span style=\"color:#888888\">;;</span>"));
+}
+
+#[test]
+fn reused_renderer_invalidates_cache_across_highlighters() {
+    let theme = dark_theme();
+    let mut renderer = HtmlRenderer::new(HtmlOptions::new());
+    let first = renderer.highlight("let", MiniSyntax, &theme);
+    assert!(first.contains("#FF00AA"));
+
+    // AltSyntax maps `let` to `string.alt` (#00CC88) with the same raw Stack
+    // id.
+    let second = renderer.highlight("let", AltSyntax, &theme);
+    assert!(second.contains("#00CC88"));
+    assert!(!second.contains("#FF00AA"));
 }
 
 #[test]
@@ -147,17 +102,27 @@ fn wrappers_code_and_none_omit_pre() {
 fn classes_and_css_variables_modes_generate_matching_css() {
     let theme = dark_theme();
     let mut class_renderer = HtmlRenderer::new(
-        HtmlOptions::builder()
+        HtmlOptions::shiki()
             .style_mode(HtmlStyleMode::Classes)
             .class_prefix("tok-")
             .build(),
     );
     let html = class_renderer.highlight("let x = \"hi\"", MiniSyntax, &theme);
-    assert!(html.contains("<pre class=\"tok-pre\"><code>"));
+    assert!(html.contains("<pre class=\"shiki tok-pre\"><code>"));
     assert!(html.contains("class=\"tok-0\""));
     let css = class_renderer.render_css(&theme);
     assert!(css.contains(".tok-pre{background-color:#1E1E1E;color:#D4D4D4}"));
     assert!(css.contains(".tok-0{color:#FF00AA;font-weight:bold}"));
+
+    let mut custom_pre = HtmlRenderer::new(
+        HtmlOptions::builder()
+            .style_mode(HtmlStyleMode::Classes)
+            .class_prefix("tok-")
+            .pre_class("my-\"code\"")
+            .build(),
+    );
+    let custom_html = custom_pre.highlight("let", MiniSyntax, &theme);
+    assert!(custom_html.contains("<pre class=\"my-&quot;code&quot; tok-pre\"><code>"));
 
     let mut var_renderer = HtmlRenderer::new(
         HtmlOptions::builder()
@@ -175,15 +140,55 @@ fn classes_and_css_variables_modes_generate_matching_css() {
 }
 
 #[test]
-fn dual_themes_emit_light_dark_css_functions() {
+fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
     let light = light_theme();
     let dark = dark_theme();
-    let mut renderer = HtmlRenderer::new(HtmlOptions::shiki().build());
-    let html = renderer.highlight_dual("let x = \"ok\"", MiniSyntax, &light, &dark);
-    assert!(html.contains("background-color:light-dark(#FFFFFF,#1E1E1E)"));
+
+    // Inline mode: shared bold stays, dark-only italic on string does not
+    // bleed.
+    let mut inline = HtmlRenderer::new(HtmlOptions::shiki().build());
+    let html = inline.highlight_dual("let x = \"ok\"", MiniSyntax, &light, &dark);
+    assert!(
+        html.contains(
+            "style=\"color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"
+        )
+    );
     assert!(html.contains("color:light-dark(#222222,#D4D4D4)"));
     assert!(html.contains("color:light-dark(#AA0066,#FF00AA);font-weight:bold"));
-    assert!(html.contains("<span class=\"line\">"));
+    assert!(!html.contains("font-style:italic"));
+
+    // Classes mode: emits dual classes and @media dark font override for
+    // string.
+    let mut classed = HtmlRenderer::new(
+        HtmlOptions::shiki()
+            .style_mode(HtmlStyleMode::Classes)
+            .build(),
+    );
+    let classed_html = classed.highlight_dual("let \"ok\"", MiniSyntax, &light, &dark);
+    assert!(classed_html.contains("<pre class=\"shiki nk-pre\"><code>"));
+    assert!(classed_html.contains("class=\"nk-d0\""));
+    let dual_css = classed.render_dual_css(&light, &dark);
+    assert!(
+        dual_css.contains(
+            ".nk-pre{color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"
+        )
+    );
+    assert!(dual_css.contains("@media (prefers-color-scheme: dark)"));
+    assert!(dual_css.contains("font-style:italic"));
+    assert!(dual_css.contains("text-decoration:none"));
+
+    // CSS variables mode: emits light-dark(var(...),var(...)) and :root vars.
+    let mut vars = HtmlRenderer::new(
+        HtmlOptions::builder()
+            .style_mode(HtmlStyleMode::CssVariables)
+            .build(),
+    );
+    let vars_html = vars.highlight_dual("let", MiniSyntax, &light, &dark);
+    assert!(vars_html.contains("style=\"color-scheme:light dark;background-color:light-dark("));
+    assert!(vars_html.contains("light-dark(var(--nk-lc0),var(--nk-dc0))"));
+    let dual_vars = vars.render_dual_css_vars(&light, &dark);
+    assert!(dual_vars.contains("--nk-lc0:#AA0066;"));
+    assert!(dual_vars.contains("--nk-dc0:#FF00AA;"));
 }
 
 #[test]
@@ -225,7 +230,6 @@ fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
     assert!(out.contains("<span class=\"nk-line-number\">1</span>"));
     assert!(out.contains("data-first=\"true\""));
 
-    // Explicit provisional tail wraps unstable bytes past `stable`.
     let mut prov = String::new();
     let mut hl = Highlighter::new(MiniSyntax);
     let mut state = State::default();
@@ -251,11 +255,9 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let source = ["let a = \"hello <world>\";;", "fn b = \"again\";", ""].join("\n");
     let mut out = String::with_capacity(1024);
 
-    // Cold pass warms the highlighter, stack cache, and scratch token buffer.
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
-    assert!(!out.is_empty());
+    assert_ne!(out, "");
 
-    // Warm second pass must perform zero heap allocations.
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
         renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
@@ -296,4 +298,29 @@ fn css_variable_theme_values_are_emitted_and_escaped() {
     assert!(html.contains("background-color:var(--shiki-bg);color:var(--shiki-fg)"));
     assert!(html.contains("color:var(--shiki-kw)"));
     let _ = (Stack::from_raw(0), Token::from_parts(0, Stack::from_raw(0)));
+}
+
+#[test]
+fn document_finish_promotes_provisional_tail_to_exact() {
+    let theme = dark_theme();
+    let mut doc = Document::new(MiniSyntax, theme);
+    doc.push_str("\"ok\" tail");
+    doc.lex(Until::End);
+
+    let mut renderer = HtmlRenderer::new(
+        HtmlOptions::builder()
+            .provisional_class("streaming-tail")
+            .build(),
+    );
+    let mut provisional = String::new();
+    renderer.render_document_into(&doc, &mut provisional);
+    assert!(provisional.contains("<span class=\"streaming-tail\">"));
+    assert!(provisional.contains("tail</span>"));
+
+    doc.finish();
+    doc.lex(Until::End);
+    let mut exact = String::new();
+    renderer.render_document_into(&doc, &mut exact);
+    assert!(!exact.contains("streaming-tail"));
+    assert!(exact.contains("tail"));
 }

@@ -14,6 +14,22 @@ pub enum ColorDepth {
     TrueColor,
 }
 
+/// How [`AnsiRenderer`](super::AnsiRenderer) emits ANSI background colours.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum AnsiBackground {
+    /// Emit no ANSI background sequences so the terminal's background shows
+    /// through.
+    #[default]
+    None,
+    /// Emit ANSI background colours only when a token sets a background that
+    /// differs from the theme's editor background.
+    Token,
+    /// Emit the theme's editor background and append `\x1b[K` before each line
+    /// ending so background colour fills to the right margin of the terminal.
+    FillLine,
+}
+
 /// Configuration for [`AnsiRenderer`](super::AnsiRenderer).
 ///
 /// Construct with [`AnsiOptions::new`] or [`AnsiOptions::builder`].
@@ -22,11 +38,8 @@ pub enum ColorDepth {
 pub struct AnsiOptions {
     /// Terminal colour depth (`Ansi16`, `Ansi256`, or `TrueColor`).
     pub color_depth: ColorDepth,
-    /// Emit ANSI background colours when a token sets a non-default background.
-    pub background: bool,
-    /// Emit the theme's editor background and append `\x1b[K` before each line
-    /// ending so background colour fills to the right margin of the terminal.
-    pub fill_background: bool,
+    /// How ANSI background colours and line fills are emitted.
+    pub background: AnsiBackground,
     /// Wrap whole-document renders in DEC 2026 synchronized update framing
     /// (`\x1b[?2026h` ... `\x1b[?2026l`).
     pub sync_frame: bool,
@@ -53,8 +66,7 @@ impl AnsiOptions {
     pub const fn new() -> Self {
         Self {
             color_depth: ColorDepth::TrueColor,
-            background: false,
-            fill_background: false,
+            background: AnsiBackground::None,
             sync_frame: false,
             dim_provisional: true,
             reset_at_eol: true,
@@ -95,16 +107,8 @@ impl AnsiOptionsBuilder {
     /// Sets [`AnsiOptions::background`].
     #[inline]
     #[must_use]
-    pub const fn background(mut self, enabled: bool) -> Self {
-        self.inner.background = enabled;
-        self
-    }
-
-    /// Sets [`AnsiOptions::fill_background`].
-    #[inline]
-    #[must_use]
-    pub const fn fill_background(mut self, enabled: bool) -> Self {
-        self.inner.fill_background = enabled;
+    pub const fn background(mut self, background: AnsiBackground) -> Self {
+        self.inner.background = background;
         self
     }
 

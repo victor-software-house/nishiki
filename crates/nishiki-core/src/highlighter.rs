@@ -4,6 +4,7 @@
 use std::borrow::Borrow;
 use std::fmt::Debug;
 use std::mem;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::arena::{Arena, Frame, ROOT, Scopes};
 use crate::context::{Context, HasCoreScratch, Line};
@@ -122,8 +123,12 @@ pub struct Highlighter<S: Syntax> {
 ///
 /// They do not depend on its [`Syntax`].
 /// Their methods are therefore not generic, so the crate compiles them once.
+/// Monotonic id generator identifying each [`Highlighter`] arena.
+static NEXT_STORE: AtomicU64 = AtomicU64::new(1);
+
 #[derive(Debug)]
 pub(crate) struct Store {
+    id: u64,
     limits: Limits,
     arena: Arena,
     /// The state at the start of a document.
@@ -232,6 +237,7 @@ impl<S: Syntax> Highlighter<S> {
             lexer,
             scratch: S::Scratch::default(),
             store: Store {
+                id: NEXT_STORE.fetch_add(1, Ordering::Relaxed),
                 limits,
                 arena,
                 start,
@@ -258,6 +264,7 @@ impl<S: Syntax> Highlighter<S> {
     /// limits.
     pub(crate) fn renew(&mut self) {
         let store = &mut self.store;
+        store.id = NEXT_STORE.fetch_add(1, Ordering::Relaxed);
         store.arena = Arena::new(store.limits.nodes, S::scope_tables(self.lexer));
         store.start = S::start(self.lexer, &mut store.arena, ROOT);
         store.styles.forget();
@@ -294,6 +301,15 @@ impl<S: Syntax> Highlighter<S> {
     /// Non-generic store reference, for [`DocumentLine`](crate::DocumentLine).
     pub(crate) fn store(&self) -> &Store {
         &self.store
+    }
+
+    /// Monotonic id unique to this highlighter's arena, for external render
+    /// caches.
+    #[doc(hidden)]
+    #[inline]
+    #[must_use]
+    pub fn arena_id(&self) -> u64 {
+        self.store.id
     }
 
     /// The cached style for `stack` under `theme`, if already computed.
@@ -523,6 +539,7 @@ mod tests {
             .child(block, Scope::new(DEMO_BASE, 3))
             .expect("keyword scope");
         let mut store = Store {
+            id: 0,
             limits: Limits::default(),
             arena,
             start: ROOT,
