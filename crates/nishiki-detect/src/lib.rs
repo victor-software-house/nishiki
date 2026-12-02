@@ -23,6 +23,7 @@
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
 mod content;
+mod fence;
 mod filename;
 mod lookup;
 #[rustfmt::skip]
@@ -35,6 +36,7 @@ mod shiki_table;
 #[cfg(test)]
 mod tests;
 
+pub use fence::{FenceDecision, FenceLockConfig, FenceLockConfigBuilder, UntaggedFenceTracker};
 use nishiki_core::SyntaxIdentity;
 
 /// Which signal produced a [`Detection`].
@@ -168,7 +170,7 @@ impl Detection {
 }
 
 /// Stateless, zero-allocation language detector.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Detector {
     _private: (),
 }
@@ -366,4 +368,8 @@ const _: () = {
     assert_send_sync::<DetectionSource>();
     assert_send_sync::<Detection>();
     assert_send_sync::<Detector>();
+    assert_send_sync::<FenceLockConfig>();
+    assert_send_sync::<FenceLockConfigBuilder>();
+    assert_send_sync::<FenceDecision>();
+    assert_send_sync::<UntaggedFenceTracker>();
 };

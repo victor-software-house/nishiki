@@ -239,6 +239,8 @@ run_shard cargo check --locked -p nishiki-langs --tests --no-default-features \
   --features lang-xml,lang-yaml
 run_shard cargo check --locked -p nishiki --tests --no-default-features --features all,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
+  --features detect,lang-css,lang-go,lang-markdown,lang-sql
+run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-coffee,textmate
 run_shard cargo check --locked -p nishiki --tests --no-default-features \
   --features lang-css,lang-javascript,lang-jsx,lang-tsx,lang-typescript,textmate
