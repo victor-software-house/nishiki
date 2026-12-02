@@ -16,8 +16,7 @@ use nishiki_core::{
 };
 pub use options::{AnsiOptions, AnsiOptionsBuilder, ColorDepth};
 
-use crate::html::split_next_line;
-use crate::{StyleKey, for_each_run};
+use crate::{StyleKey, for_each_run, split_next_line};
 
 /// `DEC 2026` synchronized output start sequence (`CSI ? 2026 h`).
 pub const SYNC_START: &str = "\x1b[?2026h";

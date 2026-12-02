@@ -40,6 +40,7 @@ dependencies = [
  "nishiki-alloc-count",
  "nishiki-core",
  "nishiki-langs",
+ "nishiki-render",
  "nishiki-textmate",
  "serde",
  "serde_json",

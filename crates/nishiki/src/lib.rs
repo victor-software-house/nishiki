@@ -297,6 +297,10 @@
 //!   or bytes.
 //! - `json` reads theme files with [`Theme::from_json`]. It is not the JSON
 //!   language, which is `lang-json`.
+//! - `html` adds the sans-IO HTML renderer (`HtmlRenderer`, `HtmlOptions`,
+//!   `HtmlWrapper`, `HtmlStyleMode`, `HtmlHooks`, `NoHooks`).
+//! - `ansi` adds the sans-IO ANSI terminal renderer (`AnsiRenderer`,
+//!   `AnsiOptions`, `ColorDepth`, `SYNC_START`, `SYNC_END`).
 //!
 //! ## Tiers
 //!
@@ -406,6 +410,23 @@ pub use nishiki_core::{
 pub use nishiki_core::{ThemeError, ThemeErrorKind};
 #[doc(inline)]
 pub use nishiki_langs::{Document, Highlighter, Language, ParseLanguageError};
+#[cfg(feature = "ansi")]
+#[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
+#[doc(inline)]
+pub use nishiki_render::{
+    AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END, SYNC_START,
+    write_sync_frame_into,
+};
+#[cfg(any(feature = "html", feature = "ansi"))]
+#[cfg_attr(docsrs, doc(cfg(any(feature = "html", feature = "ansi"))))]
+#[doc(inline)]
+pub use nishiki_render::{CoalescedRuns, DualStyleKey, Run, StackCache, StyleKey, coalesce_runs};
+#[cfg(feature = "html")]
+#[cfg_attr(docsrs, doc(cfg(feature = "html")))]
+#[doc(inline)]
+pub use nishiki_render::{
+    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
+};
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 #[cfg(feature = "textmate")]
 #[doc(hidden)]
@@ -547,6 +568,19 @@ mod facade_parity {
             same_type::<crate::GrammarError, nishiki_textmate::GrammarError>();
             same_type::<crate::GrammarErrorKind, nishiki_textmate::GrammarErrorKind>();
             assert_syntax::<crate::Grammar>();
+        }
+        #[cfg(feature = "html")]
+        {
+            same_type::<crate::HtmlRenderer, nishiki_render::HtmlRenderer>();
+            same_type::<crate::HtmlOptions, nishiki_render::HtmlOptions>();
+            same_type::<crate::HtmlWrapper, nishiki_render::HtmlWrapper>();
+            same_type::<crate::HtmlStyleMode, nishiki_render::HtmlStyleMode>();
+        }
+        #[cfg(feature = "ansi")]
+        {
+            same_type::<crate::AnsiRenderer, nishiki_render::AnsiRenderer>();
+            same_type::<crate::AnsiOptions, nishiki_render::AnsiOptions>();
+            same_type::<crate::ColorDepth, nishiki_render::ColorDepth>();
         }
     }
 

@@ -14,12 +14,15 @@
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
+#[cfg(feature = "ansi")]
 mod ansi;
 mod cache;
 mod coalesce;
 mod escape;
+#[cfg(feature = "html")]
 mod html;
 
+#[cfg(feature = "ansi")]
 pub use ansi::{
     AnsiOptions, AnsiOptionsBuilder, AnsiRenderer, ColorDepth, SYNC_END, SYNC_START,
     write_sync_frame_into,
@@ -27,9 +30,24 @@ pub use ansi::{
 pub use cache::{DualStyleKey, StackCache, StyleKey};
 pub use coalesce::{CoalescedRuns, Run, coalesce_runs, for_each_run};
 pub use escape::{escape_html_attr_into, escape_html_text_into};
+#[cfg(feature = "html")]
 pub use html::{
     HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
 };
+#[cfg(any(feature = "html", feature = "ansi"))]
+use memchr::memchr;
+
+/// Splits `text` into `(first_line_without_eol, remainder)` without allocating.
+#[cfg(any(feature = "html", feature = "ansi"))]
+pub(crate) fn split_next_line(text: &str) -> (&str, &str) {
+    let Some(nl) = memchr(b'\n', text.as_bytes()) else {
+        return (text, "");
+    };
+    let line = text.get(..nl).unwrap_or(text);
+    let line = line.strip_suffix('\r').unwrap_or(line);
+    let rest = text.get(nl + 1..).unwrap_or("");
+    (line, rest)
+}
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]
@@ -44,14 +62,20 @@ const _: () = {
     assert_send_sync::<StackCache<StyleKey>>();
     assert_send_sync::<StackCache<DualStyleKey>>();
     assert_send_sync::<Run<'static, StyleKey>>();
-    assert_send_sync::<HtmlWrapper>();
-    assert_send_sync::<HtmlStyleMode>();
-    assert_send_sync::<HtmlOptions>();
-    assert_send_sync::<HtmlOptionsBuilder>();
-    assert_send_sync::<HtmlRenderer>();
-    assert_send_sync::<NoHooks>();
-    assert_send_sync::<ColorDepth>();
-    assert_send_sync::<AnsiOptions>();
-    assert_send_sync::<AnsiOptionsBuilder>();
-    assert_send_sync::<AnsiRenderer>();
+    #[cfg(feature = "html")]
+    {
+        assert_send_sync::<HtmlWrapper>();
+        assert_send_sync::<HtmlStyleMode>();
+        assert_send_sync::<HtmlOptions>();
+        assert_send_sync::<HtmlOptionsBuilder>();
+        assert_send_sync::<HtmlRenderer>();
+        assert_send_sync::<NoHooks>();
+    }
+    #[cfg(feature = "ansi")]
+    {
+        assert_send_sync::<ColorDepth>();
+        assert_send_sync::<AnsiOptions>();
+        assert_send_sync::<AnsiOptionsBuilder>();
+        assert_send_sync::<AnsiRenderer>();
+    }
 };

@@ -69,6 +69,12 @@ pub struct Document {
 }
 
 impl Document {
+    /// The file's raw UTF-8 text.
+    #[must_use]
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
     /// The file's size in bytes.
     #[must_use]
     pub fn bytes(&self) -> usize {
