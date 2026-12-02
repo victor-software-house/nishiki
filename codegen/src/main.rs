@@ -27,6 +27,7 @@
 mod blank_runs;
 mod classes;
 mod detect;
+mod detect_model;
 mod error;
 mod facts;
 mod fence_stops;
@@ -124,6 +125,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     );
     files.push(classes::file(&root)?);
     files.push(detect::file(&root)?);
+    files.push(detect_model::file(&root)?);
     files.push(folds::file(&root)?);
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);

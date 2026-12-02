@@ -70,9 +70,9 @@ fn strip_prompt(line: &str) -> &str {
 /// Extracts the filename immediately following an output redirection operator
 /// (`>`, `>>`, `>|`, `1>`, `1>>`, `&>`), ignoring here-doc delimiters (`<<`).
 fn extract_redirect_target(line: &str) -> Option<&str> {
-    let mut tokens = ShellTokens::new(line);
+    let tokens = ShellTokens::new(line);
     let mut expect_target = false;
-    while let Some(raw) = tokens.next() {
+    for raw in tokens {
         if expect_target {
             if !is_operator_or_heredoc(raw) {
                 return Some(unquote(raw));
@@ -253,9 +253,7 @@ impl<'a> Iterator for ShellTokens<'a> {
                 }
             } else if b == b'\'' || b == b'"' {
                 quote = b;
-            } else if b.is_ascii_whitespace() {
-                break;
-            } else if i > 0 && (b == b'|' || b == b';') {
+            } else if b.is_ascii_whitespace() || (i > 0 && (b == b'|' || b == b';')) {
                 break;
             } else if i == 0 && (b == b'|' || b == b';') {
                 i = if bytes.get(1) == Some(&b) && b == b'|' {
