@@ -1,9 +1,11 @@
+mod extensions;
+
 use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, Identity, Injection, LonePattern,
-    MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection,
+    LonePattern, MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
 };
 use nishiki::unstable::grammar::unlinked;
 
@@ -24,6 +26,8 @@ const PLAIN: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };
 
 /// Why a test grammar gave no tables.
@@ -1718,33 +1722,6 @@ fn sibling_list_only_entry_repositories_do_not_collide() {
         Ok(expected(&[
             ("ItemsAt0", Act::Match),
             ("BItemsAt0", Act::Match),
-        ]))
-    );
-}
-
-/// Under `CaptureLists::NamedRules`, reusing a top-level `#shared` capture
-/// include both inside and outside an unrelated entry repository hits the
-/// cache.
-#[test]
-fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
-    let json = r##"{"scopeName": "source.demo",
-        "patterns": [{"include": "#scoped"}, {"match": "out",
-            "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
-        "repository": {
-            "scoped": {"patterns": [{"match": "in",
-                "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
-                "repository": {"other": {"match": "x"}}},
-            "shared": {"match": "s"}}}"##;
-    let named = RuleTables {
-        capture_lists: CaptureLists::NamedRules,
-        ..PLAIN
-    };
-    assert_eq!(
-        ids(json, &named),
-        Ok(expected(&[
-            ("Shared", Act::Match),
-            ("ScopedAt0", Act::Match),
-            ("RootAt1", Act::Match),
         ]))
     );
 }

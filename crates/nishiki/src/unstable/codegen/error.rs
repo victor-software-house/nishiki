@@ -98,6 +98,18 @@ pub enum GenerateError {
         /// The rule's id.
         id: String,
     },
+    /// The grammar lacks the injection selector or target scope rule a
+    /// [`super::tables::LocalInjection`] names, or a reachable rule has no end.
+    LocalInjection {
+        /// The selector, such as `L:meta.block.repeat.batchfile`.
+        selector: String,
+    },
+    /// A heredoc begin matched `(<<(~)?)` under
+    /// [`super::tables::HeredocForms::IndentedTilde`] with an unexpected end.
+    Heredoc {
+        /// The begin's expression.
+        begin: String,
+    },
 }
 
 impl fmt::Display for GenerateError {
@@ -159,6 +171,15 @@ impl fmt::Display for GenerateError {
             }
             GenerateError::MergedElsewhere { id } => {
                 write!(f, "{id}: the rule lists a merged match outside the merge")
+            }
+            GenerateError::LocalInjection { selector } => {
+                write!(
+                    f,
+                    "{selector}: missing local injection or target scope rule"
+                )
+            }
+            GenerateError::Heredoc { begin } => {
+                write!(f, "{begin}: a heredoc with an unexpected end")
             }
         }
     }

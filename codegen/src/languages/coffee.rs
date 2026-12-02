@@ -1,8 +1,8 @@
 //! CoffeeScript's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, Identity, Injection, LonePattern, Reentry, RuleTables,
-    Split, SplitIds,
+    CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
 };
 
 /// CoffeeScript's tables, from `tests/engine/grammars/coffee.json`.
@@ -146,4 +146,6 @@ pub(crate) const COFFEE: RuleTables = RuleTables {
     }),
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };

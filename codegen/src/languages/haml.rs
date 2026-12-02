@@ -1,8 +1,8 @@
 //! HAML's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, External, HeredocForms, Identity, LonePattern, Reentry, RuleTables,
+    Split, SplitIds,
 };
 
 /// HAML's tables, from `tests/engine/grammars/haml.json`.
@@ -65,4 +65,6 @@ pub(crate) const HAML: RuleTables = RuleTables {
     injected: None,
     added_rules: &[],
     merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
 };
