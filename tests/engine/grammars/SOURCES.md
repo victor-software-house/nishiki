@@ -15,6 +15,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `coffee` | [microsoft/vscode at ff58f5083f57b50e6a100ab60454dfb72fe21e80][coffee-source] | [MIT][coffee-licence] |
 | `common-lisp` | [qingpeng9802/vscode-common-lisp at 79d04dc9ca80d98e65c4f28b3d67a24a7829b18f][common-lisp-source] | [MIT][common-lisp-licence] |
 | `cpp` | [microsoft/vscode at 8623a79836fba2e7e058e3493345ee068d28ce4f][cpp-source] | [MIT][cpp-licence] |
+| `cpp-macro` | [microsoft/vscode at 8623a79836fba2e7e058e3493345ee068d28ce4f][cpp-macro-source] | [MIT][cpp-macro-licence] |
 | `csharp` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][csharp-source] | [MIT][csharp-licence] |
 | `css` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][css-source] | [MIT][css-licence] |
 | `dart` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][dart-source] | [BSD-3-Clause][dart-licence] |
@@ -102,6 +103,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [common-lisp-licence]: https://github.com/qingpeng9802/vscode-common-lisp/blob/79d04dc9ca80d98e65c4f28b3d67a24a7829b18f/LICENSE
 [cpp-source]: https://github.com/microsoft/vscode/tree/8623a79836fba2e7e058e3493345ee068d28ce4f
 [cpp-licence]: https://github.com/jeff-hykin/better-cpp-syntax/blob/HEAD/LICENSE
+[cpp-macro-source]: https://github.com/microsoft/vscode/tree/8623a79836fba2e7e058e3493345ee068d28ce4f
+[cpp-macro-licence]: https://github.com/jeff-hykin/better-cpp-syntax/blob/HEAD/LICENSE
 [csharp-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [csharp-licence]: https://github.com/dotnet/csharp-tmLanguage/blob/HEAD/LICENSE
 [css-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f

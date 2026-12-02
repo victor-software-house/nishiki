@@ -1,8 +1,8 @@
 //! Perl's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, HeredocForms, Identity, LonePattern, Reentry, RuleTables,
-    Split, SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
 };
 
 /// Perl's tables, from `tests/engine/grammars/perl.json`.
@@ -35,4 +35,6 @@ pub(crate) const PERL: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::IndentedTilde,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

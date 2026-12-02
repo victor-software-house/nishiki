@@ -1,8 +1,8 @@
 //! PowerShell's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
 };
 
 /// PowerShell's tables, from `tests/engine/grammars/powershell.json`.
@@ -32,4 +32,6 @@ pub(crate) const POWERSHELL: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

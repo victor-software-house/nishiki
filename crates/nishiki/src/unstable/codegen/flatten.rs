@@ -63,8 +63,10 @@
 //! [`RuleTables`] contains what each copy does differently.
 
 mod captures;
+mod csharp_split;
 mod heredoc;
 mod local_injection;
+mod modes;
 mod text;
 
 use std::collections::{HashMap, HashSet};
@@ -76,8 +78,9 @@ use text::{acts, close_spec, entry, one_backref, pascal, shape, worded, words};
 use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
-    Act, AddedRule, CaptureNames, External, HeredocForms, Identity, Injection, LonePattern,
-    MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity,
+    Injection, LonePattern, MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds,
+    Tables,
 };
 
 /// What [`Walk::contents`] stores for a rule shape under [`Identity::Content`].
@@ -108,12 +111,16 @@ pub fn flatten(
         own: grammar,
         others,
         language,
+        prefix: "",
+        capture_lists_mode: language.capture_lists,
+        capture_names_mode: language.capture_names,
         tables: Tables::default(),
         patterns: HashMap::new(),
         capture_lists: HashMap::new(),
+        owner_contexts: HashMap::new(),
         contents: HashMap::new(),
         expanding: HashSet::new(),
-        expanding_top_level: false,
+        expanding_top_level: HashSet::new(),
         opened: Vec::new(),
         named_captures: HashSet::new(),
         nested_ids: HashMap::new(),
@@ -124,7 +131,10 @@ pub fn flatten(
         used_sentinels: HashSet::new(),
         dropped_missing: false,
     };
-    walk.expanding_top_level = language.reentry == Reentry::WithinRule;
+    if language.reentry == Reentry::WithinRule {
+        walk.expanding_top_level
+            .insert(ptr::from_ref(grammar).addr());
+    }
     let first = walk.list(&grammar.patterns, "Root")?;
     for &added in language.added_rules {
         walk.add_rule(added)?;
@@ -134,16 +144,24 @@ pub fn flatten(
         Reentry::WithinWalk => {
             for opened in mem::take(&mut walk.opened) {
                 walk.expanding.clear();
-                walk.expanding_top_level = false;
+                walk.expanding_top_level.clear();
                 walk.grammar = opened.grammar;
+                walk.prefix = opened.prefix;
+                walk.capture_lists_mode = opened.capture_lists_mode;
+                walk.capture_names_mode = opened.capture_names_mode;
                 walk.repositories = opened.repositories;
                 let patterns = walk.list(opened.list, &opened.id);
                 walk.grammar = grammar;
+                walk.prefix = "";
+                walk.capture_lists_mode = language.capture_lists;
+                walk.capture_names_mode = language.capture_names;
                 walk.repositories.clear();
                 walk.tables.rules[opened.rule].patterns = patterns?;
             }
             walk.expanding.clear();
-            walk.expanding_top_level = true;
+            walk.expanding_top_level.clear();
+            walk.expanding_top_level
+                .insert(ptr::from_ref(grammar).addr());
             walk.list(&grammar.patterns, "Root")?
         }
     };
@@ -190,6 +208,12 @@ struct Walk<'a> {
     others: &'a [(&'a str, &'a UnlinkedGrammar)],
     /// What the language does differently.
     language: &'a RuleTables,
+    /// Prefix added to pattern and rule ids while walking an included grammar.
+    prefix: &'static str,
+    /// Active capture-list mode for the grammar being walked.
+    capture_lists_mode: CaptureLists,
+    /// Active capture-name split mode for the grammar being walked.
+    capture_names_mode: CaptureNames,
     /// The tables so far.
     tables: Tables,
     /// Each pattern's index in the tables, by id.
@@ -197,16 +221,17 @@ struct Walk<'a> {
     /// Each capture list's rule index, by active repositories and the list's
     /// text.
     capture_lists: HashMap<(Vec<usize>, String), usize>,
+    /// Deduplicated rule indices by flattened pattern list under
+    /// [`CaptureLists::OwnerNamed`].
+    owner_contexts: HashMap<Vec<usize>, usize>,
     /// Each pattern's index in the tables by active repositories and its rule
     /// object's text, under [`Identity::Content`].
     contents: HashMap<(Vec<usize>, String), ContentSlot>,
     /// The lists being expanded, by grammar address and rule id, in the scope
     /// [`RuleTables::reentry`] sets.
     expanding: HashSet<(usize, RuleId)>,
-    /// Whether the top-level list is being expanded, in the same scope.
-    /// It stays out of [`Walk::expanding`], so no repository key, such as
-    /// `root` or `$self`, can share it.
-    expanding_top_level: bool,
+    /// Grammar addresses whose top-level list is being expanded.
+    expanding_top_level: HashSet<usize>,
     /// Each rule the walk opened, for the second pass of
     /// [`Reentry::WithinWalk`].
     opened: Vec<Opened<'a>>,
@@ -250,6 +275,12 @@ struct Opened<'a> {
     rule: usize,
     /// The grammar that contains its pattern list.
     grammar: &'a UnlinkedGrammar,
+    /// Prefix active when the rule opened.
+    prefix: &'static str,
+    /// Capture-list mode active when the rule opened.
+    capture_lists_mode: CaptureLists,
+    /// Capture-name split mode active when the rule opened.
+    capture_names_mode: CaptureNames,
     /// Its pattern list.
     list: &'a [RuleId],
     /// Its id, from which its patterns take theirs.
@@ -318,11 +349,11 @@ impl<'a> Walk<'a> {
             let at = index;
             index += 1;
             if include == "$self" || *include == grammar.scope {
-                if !self.expanding_top_level {
-                    self.expanding_top_level = true;
-                    out.extend(self.list(&grammar.patterns, "Root")?);
-                    self.expanding_top_level = false;
-                }
+                out.extend(self.walk_top_level(grammar)?);
+                continue;
+            }
+            if let Some(patterns) = self.try_included_grammar(include, context)? {
+                out.extend(patterns);
                 continue;
             }
             if let Some(external) = self.external(include) {
@@ -340,16 +371,6 @@ impl<'a> Walk<'a> {
                         out.push(self.other_match(include, name, key)?);
                     }
                 }
-                continue;
-            }
-            let own_key = include
-                .strip_prefix(&*self.own.scope)
-                .and_then(|rest| rest.strip_prefix('#'));
-            if let Some(key) = own_key {
-                let walked = mem::replace(&mut self.grammar, self.own);
-                let patterns = self.key(key);
-                self.grammar = walked;
-                out.extend(patterns?);
                 continue;
             }
             let Some(key) = include.strip_prefix('#') else {
@@ -422,7 +443,11 @@ impl<'a> Walk<'a> {
             };
             (target, None)
         };
-        let base = pascal(key, self.language.key_spellings);
+        let base = format!(
+            "{}{}",
+            self.prefix,
+            pascal(key, self.language.key_spellings)
+        );
         let guard = (ptr::from_ref(grammar).addr(), target);
         let id = match owner {
             None => base,
@@ -497,6 +522,9 @@ impl<'a> Walk<'a> {
         self.opened.push(Opened {
             rule: index,
             grammar: other,
+            prefix: "",
+            capture_lists_mode: self.language.capture_lists,
+            capture_names_mode: self.language.capture_names,
             list,
             id: added.id.to_owned(),
             repositories: repos.clone(),
@@ -614,7 +642,7 @@ impl<'a> Walk<'a> {
         match self.language.reentry {
             Reentry::WithinRule => {
                 let around = mem::take(&mut self.expanding);
-                let top_level = mem::replace(&mut self.expanding_top_level, false);
+                let top_level = mem::take(&mut self.expanding_top_level);
                 let patterns = self.list(list, context);
                 self.expanding = around;
                 self.expanding_top_level = top_level;
@@ -684,7 +712,10 @@ impl<'a> Walk<'a> {
         if object.has_patterns {
             return self.list(&object.patterns, id);
         }
-        Err(GenerateError::NoAct { id: id.to_owned() })
+        match self.language.empty_rules {
+            EmptyRules::Error => Err(GenerateError::NoAct { id: id.to_owned() }),
+            EmptyRules::Ignored => Ok(Vec::new()),
+        }
     }
 
     /// The patterns of `rule`, a match or begin, named `id`.
@@ -693,6 +724,9 @@ impl<'a> Walk<'a> {
     /// as a list of them would.
     /// They take the ids [`RuleTables::split_ids`] shows.
     fn acting(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
+        if self.capture_names_mode == CaptureNames::SplitsExpandedWords {
+            return self.register_expanded_words(rule, id);
+        }
         let Some(variants) = self.variants(rule, id)? else {
             return Ok(self.register(rule, id, None)?.into_iter().collect());
         };
@@ -746,7 +780,8 @@ impl<'a> Walk<'a> {
             .begin
             .as_ref()
             .and(object.until.as_deref().or(object.end.as_deref()));
-        let split = match self.language.capture_names {
+        let split = match self.capture_names_mode {
+            CaptureNames::SplitsExpandedWords => return Ok(None),
             CaptureNames::Kept | CaptureNames::SplitsOptionalGroup => split::alternatives(
                 regex,
                 end,
@@ -776,11 +811,7 @@ impl<'a> Walk<'a> {
                 split::alternatives(regex, end, all_names, mode, id)?
             }
         };
-        match (
-            split,
-            self.language.capture_names,
-            object.matched.as_deref(),
-        ) {
+        match (split, self.capture_names_mode, object.matched.as_deref()) {
             (Some(split), _, _) => Ok(Some(split)),
             (None, CaptureNames::SplitsOptionalGroup, Some(matched)) => {
                 let names = object
@@ -793,7 +824,10 @@ impl<'a> Walk<'a> {
             }
             (
                 None,
-                CaptureNames::Kept | CaptureNames::SplitsGroup | CaptureNames::SplitsOptionalGroup,
+                CaptureNames::Kept
+                | CaptureNames::SplitsGroup
+                | CaptureNames::SplitsOptionalGroup
+                | CaptureNames::SplitsExpandedWords,
                 _,
             ) => Ok(None),
         }
@@ -811,8 +845,15 @@ impl<'a> Walk<'a> {
             return Ok(known);
         }
         let captures = self.grammar.rules[rule].captures.as_deref();
-        let cap_rules = self.captures(captures)?;
-        let index = self.put(id.to_owned(), regex, Act::Match)?;
+        let (index, cap_rules) = if self.capture_lists_mode == CaptureLists::OwnerNamed {
+            let index = self.put(id.to_owned(), regex, Act::Match)?;
+            let cap_rules = self.captures(captures, id)?;
+            (index, cap_rules)
+        } else {
+            let cap_rules = self.captures(captures, id)?;
+            let index = self.put(id.to_owned(), regex, Act::Match)?;
+            (index, cap_rules)
+        };
         if !cap_rules.is_empty() {
             self.pattern_captures.insert(index, cap_rules);
         }
@@ -855,7 +896,9 @@ impl<'a> Walk<'a> {
             .ok_or_else(|| not_words(merged.id))?;
         self.grammar = self.own;
         self.expanding.clear();
-        self.expanding_top_level = true;
+        self.expanding_top_level.clear();
+        self.expanding_top_level
+            .insert(ptr::from_ref(self.own).addr());
         let lead = self.list(entries, "Root")?;
         if lead.is_empty() {
             return Err(not_words(merged.id));
@@ -993,36 +1036,21 @@ impl<'a> Walk<'a> {
             return Ok(Some(known));
         }
         let sentinel = self.begin_content(content.as_ref());
-        let begin_caps = self.captures(
-            object
-                .begin_captures
-                .as_deref()
-                .or(object.captures.as_deref()),
-        )?;
-        if let Some(known) = self.known(id, &begin, Act::Begin)? {
-            self.record_content(content, Some(known));
-            self.resolve_sentinel(sentinel, Some(known));
-            return Ok(Some(known));
-        }
-        let rules_before = self.tables.rules.len();
-        let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-        if !begin_caps.is_empty() {
-            self.pattern_captures.insert(opened, begin_caps);
-        }
-        self.record_content(content, Some(opened));
-        let end_caps = self.captures(close.captures.or(object.captures.as_deref()))?;
-        let closed = self.put(
-            format!("{id}{}", close.suffix),
-            close.regex.clone(),
-            close.act,
-        )?;
-        if !end_caps.is_empty() {
-            self.pattern_captures.insert(closed, end_caps);
-        }
-        let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+        let (rules_before, opened, index) =
+            match self.open_begin(rule, id, begin, &close, content, sentinel)? {
+                modes::OpenBegin::Reused(known) => return Ok(Some(known)),
+                modes::OpenBegin::Opened {
+                    rules_before,
+                    opened,
+                    index,
+                } => (rules_before, opened, index),
+            };
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
+            prefix: self.prefix,
+            capture_lists_mode: self.capture_lists_mode,
+            capture_names_mode: self.capture_names_mode,
             list: &object.patterns,
             id: id.to_owned(),
             repositories: self.repositories.clone(),
@@ -1146,6 +1174,7 @@ impl<'a> Walk<'a> {
             }
         }
         self.capture_lists.retain(|_, &mut index| index < rule);
+        self.owner_contexts.retain(|_, &mut index| index < rule);
         self.opened.retain(|opened| opened.rule < rule);
     }
 

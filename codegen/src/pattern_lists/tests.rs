@@ -1,11 +1,12 @@
 mod extensions;
+mod modes;
 
 use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection,
-    LonePattern, MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity,
+    Injection, LonePattern, MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
 };
 use nishiki::unstable::grammar::unlinked;
 
@@ -28,6 +29,8 @@ const PLAIN: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };
 
 /// Why a test grammar gave no tables.

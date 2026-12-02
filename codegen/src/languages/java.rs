@@ -1,8 +1,8 @@
 //! Java's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, HeredocForms, Identity, LonePattern, Reentry, RuleTables, Split,
-    SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
 };
 
 /// Java's tables, from `tests/engine/grammars/java.json`.
@@ -24,4 +24,6 @@ pub(crate) const JAVA: RuleTables = RuleTables {
     merged_words: None,
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };

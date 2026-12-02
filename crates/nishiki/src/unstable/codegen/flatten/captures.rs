@@ -1,5 +1,7 @@
-//! Capture-list rule registration for [`Walk`].
+//! Capture-list rule registration for [`Walk`]: `Rules`, `NamedRules`,
+//! `OwnerNamed`, and `IncludeNamed`.
 
+use std::fmt::Write as _;
 use std::ptr;
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture};
@@ -9,6 +11,22 @@ use super::super::tables::{CaptureLists, External};
 use super::text::{entry, pascal, shape};
 use super::{Opened, Walk};
 
+/// Deduplication key and optional explicit rule id for a capture list.
+struct CaptureKey {
+    /// Repository scope and serialized shape of the capture list.
+    cache_key: (Vec<usize>, String),
+    /// Explicit rule id, or `None` to assign `Nested<n>`.
+    named_id: Option<String>,
+}
+
+/// Result of looking up or computing a capture list's key.
+enum CaptureLookup {
+    /// Already registered at this rule index.
+    Existing(usize),
+    /// Not yet registered; key and optional explicit id for registration.
+    New(CaptureKey),
+}
+
 impl<'a> Walk<'a> {
     /// Adds a rule for each capture whose own pattern list is new, in group
     /// order, when the language reads such lists as rules, and returns the
@@ -16,10 +34,14 @@ impl<'a> Walk<'a> {
     pub(super) fn captures(
         &mut self,
         captures: Option<&[UnlinkedCapture]>,
+        owner: &str,
     ) -> Result<Vec<usize>, GenerateError> {
-        match self.language.capture_lists {
+        match self.capture_lists_mode {
             CaptureLists::ByHand => Ok(Vec::new()),
-            CaptureLists::Rules | CaptureLists::NamedRules => {
+            CaptureLists::Rules
+            | CaptureLists::NamedRules
+            | CaptureLists::OwnerNamed
+            | CaptureLists::IncludeNamed => {
                 let mut groups = captures
                     .unwrap_or_default()
                     .iter()
@@ -28,12 +50,80 @@ impl<'a> Walk<'a> {
                     .collect::<Vec<_>>();
                 groups.sort_by_key(|&(group, _)| group);
                 let mut out = Vec::with_capacity(groups.len());
-                for (_, rule) in groups {
-                    out.push(self.capture_list(rule)?);
+                for (group, rule) in groups {
+                    let index = if self.capture_lists_mode == CaptureLists::OwnerNamed {
+                        self.owner_capture_list(rule, owner, group)?
+                    } else {
+                        self.capture_list(rule)?
+                    };
+                    out.push(index);
                 }
                 Ok(out)
             }
         }
+    }
+
+    /// Expands `capture` under [`CaptureLists::OwnerNamed`], naming its inline
+    /// patterns `<owner>Capture<group>` and deduplicating rules by flattened
+    /// pattern list.
+    fn owner_capture_list(
+        &mut self,
+        capture: RuleId,
+        owner: &str,
+        group: usize,
+    ) -> Result<usize, GenerateError> {
+        let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
+        let ctx = format!("{owner}Capture{group}");
+        let patterns = self.rule_list(list, &ctx)?;
+        if let Some(&index) = self.owner_contexts.get(&patterns) {
+            return Ok(index);
+        }
+        let index = self.put_rule(&ctx, None, None)?;
+        self.owner_contexts.insert(patterns.clone(), index);
+        self.opened.push(Opened {
+            rule: index,
+            grammar: self.grammar,
+            prefix: self.prefix,
+            capture_lists_mode: self.capture_lists_mode,
+            capture_names_mode: self.capture_names_mode,
+            list,
+            id: ctx,
+            repositories: self.repositories.clone(),
+        });
+        self.tables.rules[index].patterns = patterns;
+        Ok(index)
+    }
+
+    /// Computes the rule id for `list` under [`CaptureLists::IncludeNamed`]:
+    /// `Nested<Part1>And<Part2>` with a numeric suffix when already taken.
+    fn include_named_id(&self, list: &[RuleId]) -> String {
+        let parts: Vec<String> = list
+            .iter()
+            .map(|&rule| {
+                let obj = &self.grammar.rules[rule];
+                if let Some(inc) = obj.include.as_deref() {
+                    pascal(
+                        inc.strip_prefix('#').unwrap_or(inc),
+                        self.language.key_spellings,
+                    )
+                } else if obj.matched.is_some() {
+                    "Pattern".to_owned()
+                } else {
+                    "Begin".to_owned()
+                }
+            })
+            .collect();
+        let mut base = parts.join("And");
+        let candidate = format!("Nested{base}");
+        if !self.capture_lists.is_empty()
+            && self
+                .capture_lists
+                .values()
+                .any(|&idx| self.tables.rules[idx].id == candidate)
+        {
+            let _ = write!(base, "{}", self.capture_lists.len());
+        }
+        format!("Nested{base}")
     }
 
     /// The rule of the pattern list of `capture`, which it adds the first
@@ -64,7 +154,42 @@ impl<'a> Walk<'a> {
             self.capture_lists.insert(cache_key, index);
             return Ok(index);
         }
-        let (cache_key, named_id) = match (self.language.capture_lists, key) {
+        let CaptureKey {
+            cache_key,
+            named_id,
+        } = match self.capture_list_key(list, key, text) {
+            CaptureLookup::Existing(index) => return Ok(index),
+            CaptureLookup::New(found) => found,
+        };
+        if let Some(&index) = self.capture_lists.get(&cache_key) {
+            return Ok(index);
+        }
+        let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
+        let index = self.put_rule(&id, None, None)?;
+        self.capture_lists.insert(cache_key, index);
+        self.opened.push(Opened {
+            rule: index,
+            grammar: self.grammar,
+            prefix: self.prefix,
+            capture_lists_mode: self.capture_lists_mode,
+            capture_names_mode: self.capture_names_mode,
+            list,
+            id: id.clone(),
+            repositories: self.repositories.clone(),
+        });
+        self.tables.rules[index].patterns = self.rule_list(list, &id)?;
+        Ok(index)
+    }
+
+    /// Cache lookup or computed key and optional explicit id for a capture
+    /// list.
+    fn capture_list_key(
+        &mut self,
+        list: &[RuleId],
+        key: Option<&str>,
+        text: String,
+    ) -> CaptureLookup {
+        match (self.capture_lists_mode, key) {
             (CaptureLists::NamedRules, Some(key)) => {
                 let scoped = self
                     .repositories
@@ -78,7 +203,10 @@ impl<'a> Walk<'a> {
                     });
                 let base = pascal(key, self.language.key_spellings);
                 match scoped {
-                    None => ((Vec::new(), text), Some(base)),
+                    None => CaptureLookup::New(CaptureKey {
+                        cache_key: (Vec::new(), text),
+                        named_id: Some(base),
+                    }),
                     Some((addr, target, owner)) => {
                         let guard = (ptr::from_ref(self.grammar).addr(), target);
                         let id = if let Some(existing) = self.nested_ids.get(&guard) {
@@ -97,28 +225,34 @@ impl<'a> Walk<'a> {
                             self.nested_ids.insert(guard, chosen.clone());
                             chosen
                         };
-                        ((vec![addr], text), Some(id))
+                        CaptureLookup::New(CaptureKey {
+                            cache_key: (vec![addr], text),
+                            named_id: Some(id),
+                        })
                     }
                 }
             }
-            (CaptureLists::NamedRules | CaptureLists::Rules | CaptureLists::ByHand, _) => {
-                ((self.repo_key(), text), None)
+            (CaptureLists::IncludeNamed, _) => {
+                let cache_key = (self.repo_key(), text);
+                if let Some(&index) = self.capture_lists.get(&cache_key) {
+                    return CaptureLookup::Existing(index);
+                }
+                let named_id = Some(self.include_named_id(list));
+                CaptureLookup::New(CaptureKey {
+                    cache_key,
+                    named_id,
+                })
             }
-        };
-        if let Some(&index) = self.capture_lists.get(&cache_key) {
-            return Ok(index);
+            (
+                CaptureLists::NamedRules
+                | CaptureLists::Rules
+                | CaptureLists::OwnerNamed
+                | CaptureLists::ByHand,
+                _,
+            ) => CaptureLookup::New(CaptureKey {
+                cache_key: (self.repo_key(), text),
+                named_id: None,
+            }),
         }
-        let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
-        let index = self.put_rule(&id, None, None)?;
-        self.capture_lists.insert(cache_key, index);
-        self.opened.push(Opened {
-            rule: index,
-            grammar: self.grammar,
-            list,
-            id: id.clone(),
-            repositories: self.repositories.clone(),
-        });
-        self.tables.rules[index].patterns = self.rule_list(list, &id)?;
-        Ok(index)
     }
 }

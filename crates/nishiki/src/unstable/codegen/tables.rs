@@ -51,6 +51,40 @@ pub struct RuleTables {
     pub local_injection: Option<LocalInjection>,
     /// How heredoc begins that carry an optional `~` split, as in Perl.
     pub heredoc_forms: HeredocForms,
+    /// Other grammars included by scope name whose pattern and rule ids carry
+    /// a prefix, as in SCSS (`source.css`) and C++
+    /// (`source.cpp.embedded.macro`).
+    pub included_grammars: &'static [IncludedGrammar],
+    /// How an empty rule object (`{}`) is handled.
+    pub empty_rules: EmptyRules,
+}
+
+/// Another grammar included by scope name whose patterns and rules carry a
+/// prefix.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct IncludedGrammar {
+    /// The included grammar's `scopeName`, such as `source.css` or
+    /// `source.cpp.embedded.macro`.
+    pub scope: &'static str,
+    /// The grammar's file name without `.json`, such as `css` or `cpp-macro`.
+    pub grammar: &'static str,
+    /// Prefix added to every pattern and rule id from this grammar, such as
+    /// `Css` or `Macro`.
+    pub prefix: &'static str,
+    /// Optional capture-list mode used while walking this grammar.
+    pub capture_lists: Option<CaptureLists>,
+    /// Optional capture-name split mode used while walking this grammar.
+    pub capture_names: Option<CaptureNames>,
+}
+
+/// How an empty rule object (`{}` with no expression, include or patterns) is
+/// handled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EmptyRules {
+    /// Report [`super::error::GenerateError::NoAct`].
+    Error,
+    /// Expand to zero patterns, as in C++'s grammar.
+    Ignored,
 }
 
 /// A grammar's own injection copied onto one rule and every rule reachable from
@@ -217,6 +251,8 @@ pub enum Reentry {
 /// `$1`, becomes one pattern for each alternative of that group.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Split {
+    /// Do not split `$n` scope names; keep the pattern whole.
+    None,
     /// The alternative stays in its group: `\b(extends|super)\b` gives
     /// `\b(extends)\b`.
     KeepsGroup,
@@ -245,8 +281,8 @@ pub enum SplitIds {
     Words,
 }
 
-/// What a match becomes when only a capture's scope name contains a group's
-/// text, as `keyword.other.unit.${2:/downcase}.css` does.
+/// What a match becomes when only a capture's name contains a group's text,
+/// as `keyword.other.unit.${2:/downcase}.css` does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CaptureNames {
     /// It stays one pattern.
@@ -261,6 +297,10 @@ pub enum CaptureNames {
     /// out.
     /// The language's code names the group's text.
     SplitsOptionalGroup,
+    /// Expand nested `(?:…)?` word alternations in the referenced group,
+    /// unwrap optional `(?:\b(...)\b\s[+*])?` with a `(?!)` fallback, and
+    /// share one end/while and rule across split begin variants, as in C#.
+    SplitsExpandedWords,
 }
 
 /// The id of the one pattern of a list entry that has no expression of its
@@ -283,6 +323,14 @@ pub enum CaptureLists {
     /// As [`CaptureLists::Rules`], except that a list of one include of a
     /// repository key takes the key in Pascal case, such as `FunctionNames`.
     NamedRules,
+    /// Capture lists expand after their owning pattern is recorded, under
+    /// `<owner>Capture<group>`, and equal flattened lists share a rule, as in
+    /// C++.
+    OwnerNamed,
+    /// Each distinct list becomes `Nested<Entry1>And<Entry2>` from its
+    /// included keys (`Pattern` or `Begin` for inline entries), with a numeric
+    /// suffix on collision, as in C#.
+    IncludeNamed,
     /// The language's hand-written code lexes a capture's text.
     /// The lists add no rule and no pattern.
     ByHand,

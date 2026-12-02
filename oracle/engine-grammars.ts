@@ -133,6 +133,11 @@ for (const spec of tables) {
  */
 const codegenGrammars = ["c", "less", "proto", "sql", "svelte"];
 /**
+ * Companion grammars registered beside another language in Shiki that
+ * `codegen/` reads, as `[bundledLanguageId, grammarName]`.
+ */
+const codegenCompanions: [string, string][] = [["cpp", "cpp-macro"]];
+/**
  * The grammars of Markdown's fences that no table links, which
  * `codegen/src/fence_stops.rs` checks.
  * `groovy` stays out: `oracle/licences.ts` refuses it.
@@ -178,13 +183,22 @@ for (const id of [...codegenGrammars, ...fenceGrammars]) {
   if (!own) throw new Error(`Shiki registers no grammar named ${id}`);
   grammars.set(own.name, own);
 }
+for (const [parent, companion] of codegenCompanions) {
+  const found = (await registrations(parent)).find((grammar) => grammar.name === companion);
+  if (!found) throw new Error(`Shiki registers no grammar named ${companion} under ${parent}`);
+  grammars.set(found.name, found);
+}
 
 const both = Object.keys(testData).filter((name) => allowed[name]);
 if (both.length > 0) {
   throw new Error(`both allowed and testData in oracle/licences.ts: ${both.sort().join(", ")}`);
 }
 /** The grammars a table links or `codegen/` reads. */
-const tabled = [...linked.flatMap((table) => table.grammars), ...codegenGrammars];
+const tabled = [
+  ...linked.flatMap((table) => table.grammars),
+  ...codegenGrammars,
+  ...codegenCompanions.map(([, name]) => name),
+];
 const tabledTestData = tabled.filter((name) => testData[name]);
 if (tabledTestData.length > 0) {
   throw new Error(

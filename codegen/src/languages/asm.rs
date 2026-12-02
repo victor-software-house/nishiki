@@ -1,8 +1,8 @@
 //! Assembly's tables.
 
 use nishiki::unstable::codegen::tables::{
-    CaptureLists, CaptureNames, External, HeredocForms, Identity, LonePattern, MergedWords,
-    Reentry, RuleTables, Split, SplitIds,
+    CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity, LonePattern,
+    MergedWords, Reentry, RuleTables, Split, SplitIds,
 };
 
 /// Assembly's tables, from `tests/engine/grammars/asm.json`.
@@ -37,4 +37,6 @@ pub(crate) const ASM: RuleTables = RuleTables {
     }),
     local_injection: None,
     heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
 };
