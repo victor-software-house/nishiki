@@ -20,31 +20,30 @@ packages:
 
 patterns:
   nishiki-core-requirement:
-    match: >-
-      nishiki-core = { path = "crates/nishiki-core", version = "={version}",
-      default-features = false }
+    match: |
+      path = "crates/nishiki-core"
+      version = "={version}"
     occurrences: once
-    whole_line: true
   nishiki-langs-requirement:
-    match: >-
-      nishiki-langs = { path = "crates/nishiki-langs", version = "={version}",
-      default-features = false }
+    match: |
+      path = "crates/nishiki-langs"
+      version = "={version}"
     occurrences: once
-    whole_line: true
   nishiki-render-requirement:
-    match: >-
-      nishiki-render = { path = "crates/nishiki-render", version = "={version}",
-      default-features = false }
+    match: |
+      path = "crates/nishiki-render"
+      version = "={version}"
     occurrences: once
-    whole_line: true
   nishiki-textmate-requirement:
-    match: 'nishiki-textmate = { path = "crates/nishiki-textmate", version = "={version}" }'
+    match: |
+      path = "crates/nishiki-textmate"
+      version = "={version}"
     occurrences: once
-    whole_line: true
   nishiki-requirement:
-    match: 'nishiki = { path = "crates/nishiki", version = "={version}", default-features = false }'
+    match: |
+      path = "crates/nishiki"
+      version = "={version}"
     occurrences: once
-    whole_line: true
 
 pins:
   - file: Cargo.toml
