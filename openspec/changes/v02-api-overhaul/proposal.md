@@ -13,7 +13,8 @@ Several signatures also depart from the Rust API Guidelines:
 - Two public methods return `impl Iterator` instead of named iterator types.
 - `FontStyle` lacks standard bitflag traits, `Theme` drops non-hex CSS colors, and public types lack compile-time `Send + Sync` assertions.
 
-Doing every planned breaking API change once, under `0.2.0-rc.*` release candidates (`verctl` `prerelease: rc`), lets internal consumers (`a`, `rawr`) adopt immediately while keeping stable `0.2.0` held until the full overhaul finishes.
+Every planned breaking API change ships once under `0.2.0-rc.*` release candidates (`verctl` `prerelease: rc`).
+Downstream Rust consumers (such as `rawr`) can adopt early while stable `0.2.0` waits for the core Rust library overhaul to settle.
 
 ## Changes
 

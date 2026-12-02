@@ -2,9 +2,8 @@
 
 ## Motivation
 
-Once the Rust workspace crates, renderers, language detection, bundled assets, and streaming
-upgrades settle on `0.2.0-rc.*`, users need first-class terminal and JavaScript distribution
-before cutting stable `0.2.0`.
+Once stable `0.2.0` ships the Rust workspace crates, renderers, detection, bundled assets, and
+streaming upgrades, users need first-class terminal and JavaScript distribution in `0.2.x`.
 
 ## Changes
 
@@ -14,7 +13,7 @@ before cutting stable `0.2.0`.
 - Add `packages/` carrying native N-API bindings (`@nishiki/core`) for Node.js and Bun, plus
   lean tree-shakable WebAssembly bindings with UTF-16 offset mapping, mid-line preemption, and CSS
   Custom Highlight API helpers.
-- Cut stable `0.2.0` after operator approval drops `prerelease: rc`.
+- Ship all CLI and JavaScript packages as non-breaking `0.2.x` releases after stable `0.2.0`.
 
 ## Capabilities
 
@@ -29,4 +28,6 @@ None.
 ## Impact
 
 - New `crates/nishiki-cli/` binary crate and `packages/` JavaScript workspace packages.
-- Final pre-`0.2.0` gate before dropping release-candidate pins on operator approval.
+- Ships in `0.2.x` after stable `0.2.0` settles.
+- `Until` is `#[non_exhaustive]` and `Document` internals are private.
+  Mid-line preemption and UTF-16 helpers are therefore strictly additive.

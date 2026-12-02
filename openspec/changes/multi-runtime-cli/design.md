@@ -22,10 +22,12 @@ All heavy lifting lives in `nishiki-core`, `nishiki-langs`, `nishiki-textmate`, 
   `Uint32Array` `(end, style_id)` spans, incremental `StyleTable` deltas, UTF-16 offset conversion
   for browser `Range` APIs, mid-line preemption, and CSS Custom Highlight API helpers.
 
-## 3. Stable `0.2.0` Gate
+## 3. Non-Breaking `0.2.x` Rollout
 
-- All pre-`0.2.0` work (`NSK-008` through `NSK-029`) completes and passes CI.
-- Only after explicit operator approval does `.ctl/ver.yaml` drop `prerelease: rc` to publish
-  stable `0.2.0`.
+- Starts after stable `0.2.0` ships the core Rust library stack (`NSK-031`), matching
+  [AGENTS.md][agents] Invariant 8.
+- Mid-line preemption extends `#[non_exhaustive]` `Until` and UTF-16 offset helpers add methods on
+  `Document`, keeping every change semver-compatible for `0.2.x` releases.
 
+[agents]: ../../../AGENTS.md
 [workspace]: ../archive/2026-12-01-workspace-restructure/proposal.md
