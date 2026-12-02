@@ -4,16 +4,17 @@ prefix: NSK
 active: NSK-031
 queue:
   - id: NSK-031
-    title: Cut stable 0.2.0 after 0.2.0-rc.2 verification
+    title: Cut stable 0.2.0 after 0.2.0-rc.1 verification
     scope: release
-    outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.2 verification.
+    outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.1 verification.
     blocked_by: []
     acceptance:
       - All 0.2.0 workspace Rust crates build cleanly on docs.rs and pass clean consumer tests.
-      - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.2 with zero API gaps.
+      - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.1 with zero API gaps.
       - Operator approves dropping prerelease rc in .ctl/ver.yaml to publish stable 0.2.0.
     notes:
       - 2026-12-01, non-breaking CLI, bindings, codegen, perf, and hygiene move to 0.2.x.
+      - 2026-12-02, 0.2.0-rc.1 published all 8 crates (v0.2.0-rc.1) with docs.rs 8/8 green.
 
   - id: NSK-022
     title: Build nishiki-cli and JS/TS bindings (N-API and lean WASM) in 0.2.x
@@ -177,12 +178,12 @@ queue:
       - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
   - id: NSK-013
-    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
+    title: Build nishiki-themes and nishiki-grammars, ship in 0.2.0-rc.1
     scope: assets
-    outcome: Optional crates bundle 65 themes and ~170 grammars for zero-config Rust highlighting.
+    outcome: Optional crates bundle 64 themes and 153 grammars for zero-config Rust highlighting.
     notes:
       - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
-      - '2026-12-02, #151, #152, #154 merged; Task 3.1 waits on operator Version PR #120.'
+      - 2026-12-02, excluded 1 GPL theme, 8 copyleft grammars, and 7 unlicensed grammars per audit.
     plan: openspec/changes/archive/2026-12-02-bundled-assets/proposal.md
     completed: 2026-12-02T15:55:21
     evidence:
@@ -200,7 +201,7 @@ archive:
     outcome: Public API follows Rust API Guidelines and 0.2.0-rc.1 is on crates.io.
     plan: openspec/changes/archive/2026-12-02-v02-api-overhaul/proposal.md
     notes:
-      - '2026-12-01, API slices #130-#137 merged; Version PR #120 waits on operator.'
+      - '2026-12-01, API slices #130-#137 merged.'
     completed: 2026-12-02T15:55:21
     evidence:
       - >-
