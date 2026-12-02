@@ -185,7 +185,7 @@ impl FontStyle {
     }
 
     #[inline]
-    pub(super) const fn from_raw_bits(bits: u8) -> Self {
+    pub(crate) const fn from_raw_bits(bits: u8) -> Self {
         Self(bits & 0x0f)
     }
 }

@@ -167,6 +167,25 @@ impl ThemeSource {
     }
 }
 
+/// Owned trie data shared across clones of a [`Theme`].
+#[derive(Debug)]
+struct OwnedTheme {
+    name: Option<String>,
+    color_scheme: ColorScheme,
+    defaults: Style,
+    rules: trie::Trie,
+    /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
+    /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
+    /// hex-only themes.
+    css_colors: Vec<Box<str>>,
+}
+
+#[derive(Debug)]
+enum ThemeRepr {
+    Owned(Arc<OwnedTheme>),
+    Static(&'static StaticTheme),
+}
+
 /// A resolved theme, ready to style scope stacks.
 ///
 /// ```
@@ -189,24 +208,6 @@ impl ThemeSource {
 ///     "#E1E4E8"
 /// );
 /// ```
-#[derive(Debug)]
-struct OwnedTheme {
-    name: Option<String>,
-    color_scheme: ColorScheme,
-    defaults: Style,
-    rules: trie::Trie,
-    /// Interned non-hex CSS colour strings (`var(--...)`, `color(display-p3
-    /// ...)`) referenced by [`Style`]'s compact 1-based handles. Empty for
-    /// hex-only themes.
-    css_colors: Vec<Box<str>>,
-}
-
-#[derive(Debug)]
-enum ThemeRepr {
-    Owned(Arc<OwnedTheme>),
-    Static(&'static StaticTheme),
-}
-
 #[derive(Debug)]
 pub struct Theme {
     /// Unique to the [`Theme::new`] call or static theme that built the theme;

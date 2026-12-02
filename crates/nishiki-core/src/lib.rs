@@ -134,7 +134,15 @@ pub mod __internal {
         pub use crate::theme::{
             BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool,
         };
-        use crate::{Style, Theme};
+        use crate::{FontStyle, Style, Theme};
+
+        /// Builds a [`FontStyle`] from its 4-bit Shiki mask in `const`
+        /// contexts.
+        #[inline]
+        #[must_use]
+        pub const fn font_style_from_bits(bits: u8) -> FontStyle {
+            FontStyle::from_raw_bits(bits)
+        }
 
         /// Wraps a pre-baked [`StaticTheme`] into a [`Theme`] with zero heap
         /// allocation.
