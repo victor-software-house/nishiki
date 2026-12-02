@@ -45,6 +45,7 @@ deny = [
         crate = "nishiki-alloc-count",
         wrappers = [
             "nishiki-core",
+            "nishiki-detect",
             "nishiki-langs",
             "nishiki-render",
             "nishiki",

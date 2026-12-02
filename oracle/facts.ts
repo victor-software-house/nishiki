@@ -62,11 +62,25 @@ export interface ClassesFacts extends Provenance {
   sets: SetFact[];
 }
 
+/** One Shiki language's canonical id, root scope, aliases, and file types. */
+export interface ShikiLanguageFact {
+  id: string;
+  scope: string;
+  aliases: string[];
+  fileTypes: string[];
+}
+
+/** shiki-languages.json: every language Shiki bundles, sorted by id. */
+export interface ShikiLanguagesFacts extends Provenance {
+  languages: ShikiLanguageFact[];
+}
+
 /** Each fact file by its name. */
 interface FactFiles {
   "unicode-sets": UnicodeSetsFacts;
   "case-folds": CaseFoldsFacts;
   classes: ClassesFacts;
+  "shiki-languages": ShikiLanguagesFacts;
 }
 
 /** Writes `facts` to `oracle/facts/<name>.json`, indented two spaces. */

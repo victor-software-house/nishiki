@@ -2,17 +2,26 @@
 
 ## 1. Crate scaffold and deterministic signals
 
-- [ ] 1.1 Create `crates/nishiki-detect/` depending only on `nishiki-core` (`SyntaxIdentity`),
+- [x] 1.1 Create `crates/nishiki-detect/` depending only on `nishiki-core` (`SyntaxIdentity`),
   with `AGENTS.md`, `README.md`, `wasm32-unknown-unknown` check, and `check:tree` assertion that
   no compiled lexer or regex crate enters its dependency tree.
   → verify: `verify`, `check:tree`, and `cargo check -p nishiki-detect --target wasm32-unknown-unknown` pass.
-- [ ] 1.2 Implement exact filename, compound-extension, and Shiki alias resolution.
+  - 2026-12-01: scaffolded `crates/nishiki-detect/` depending only on `nishiki-core`, with
+    `AGENTS.md`, `README.md` + `ReadmeDoctests`, licences, `check:tree`, `check:package`,
+    `check:features`, and `check:wasm` wiring.
+- [x] 1.2 Implement exact filename, compound-extension, and Shiki alias resolution.
   → verify: every extension and filename in Shiki's language list resolves in a unit test with 0
   allocations.
-- [ ] 1.3 Implement shebang, editor modeline, and shell command / here-document filename
+  - 2026-12-01: recorded all 242 Shiki languages in `oracle/facts/shiki-languages.json`,
+    generated `crates/nishiki-detect/src/shiki_table.rs` via `codegen/src/detect.rs`, and added
+    exact filename, compound-extension, and extension lookup with 0-allocation unit tests.
+- [x] 1.3 Implement shebang, editor modeline, and shell command / here-document filename
   extraction.
   → verify: unit tests cover `env -S`, Vim/Emacs/Kate modelines, and `cat >`/`tee`/`head` shell
   sessions.
+  - 2026-12-01: implemented `shebang.rs`, `modeline.rs`, and `shell.rs` with zero-allocation unit
+    tests covering `env -S`, versioned interpreters, Vim/Emacs/Kate modelines, and shell
+    redirections/`tee`/`cat`/`head`/`tail`/`less`/`bat`.
 
 ## 2. Zero-allocation content classifier and streaming prefix gating
 

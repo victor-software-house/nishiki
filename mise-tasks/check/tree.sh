@@ -24,6 +24,8 @@ forbid() {
 }
 
 forbid nishiki-core --all-features regex-automata nishiki-langs
+forbid nishiki-detect --all-features regex-automata regex-syntax nishiki-langs nishiki-textmate \
+  nishiki-render serde serde_json
 forbid nishiki-langs "" serde
 forbid nishiki-langs --all-features serde_json regex-automata nishiki-textmate
 forbid nishiki-render --all-features regex-automata nishiki-langs nishiki-textmate serde serde_json
