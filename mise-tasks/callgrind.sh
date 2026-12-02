@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #MISE description="Instructions to lex and colour the oracle fixtures, against another commit"
-# Usage: `mise run callgrind [base] [languages...]`.
-# The base defaults to `origin/main`, and languages default to every language
-# with oracle fixtures.
+#USAGE arg "[base]" default="origin/main" help="Git ref to compare against"
+#USAGE arg "[languages]" var=#true help="Languages to measure (defaults to all)"
 # Both commits build with the `textmate` tier and `json`.
 #
 # Both commits run examples/lex.rs under callgrind over the fixtures present
@@ -36,9 +35,11 @@
 # pins.
 set -euo pipefail
 . "$(dirname "$0")/lib/commit-target.sh"
-base="${1:-origin/main}"
-shift || true
-languages=("$@")
+base="${usage_base?}"
+languages=()
+if [ -n "${usage_languages:-}" ]; then
+  eval "languages=(${usage_languages})"
+fi
 # Every directory of fixtures is a language, named as `Language::from_name`
 # reads it; `themes/` contains no fixtures.
 if [ "${#languages[@]}" -eq 0 ]; then

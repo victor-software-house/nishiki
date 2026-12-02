@@ -34,6 +34,7 @@ rust = [
   { version = "nightly-2026-11-01", profile = "minimal", components = "rustfmt,miri,rust-src" },
 ]
 mr-boxington = "1.31.0"
+"aqua:nextest-rs/nextest/cargo-nextest" = "0.9.152"
 "github:EmbarkStudios/cargo-deny" = "0.21.0"
 "github:bnjbvr/cargo-machete" = "0.10.1"
 "github:obi1kenobi/cargo-semver-checks" = "0.51.0"
@@ -94,20 +95,35 @@ depends = ["lint", "test:doc", "test:miri", "check:wasm", "test:scripts"]
 
 [tasks."verify:test:unit"]
 description = "Workspace unit and crate tests outside nishiki-tests"
-run = "cargo test --locked --workspace --exclude nishiki-tests --all-features --no-fail-fast"
-env = { CARGO_BUILD_JOBS = "2" }
+run = [{ task = "verify:test unit" }]
 
 [tasks."verify:test:limits"]
 description = "Integration tests excluding oracle and stream suites"
-run = """cargo test --locked -p nishiki-tests --all-features --no-fail-fast \
-  -- --skip oracle:: --skip stream::"""
-env = { CARGO_BUILD_JOBS = "2" }
+run = [{ task = "verify:test limits" }]
+
+[tasks."verify:test:oracle"]
+description = "Integration oracle scope and colour tests"
+run = [{ task = "verify:test oracle" }]
+
+[tasks."verify:test:stream-only"]
+description = "Integration streaming and incremental edit tests"
+run = [{ task = "verify:test stream" }]
 
 [tasks."verify:test:stream"]
 description = "Integration oracle and streaming tests"
-run = """cargo test --locked -p nishiki-tests --test it --all-features --no-fail-fast \
-  -- oracle:: stream::"""
-env = { CARGO_BUILD_JOBS = "2" }
+run = [{ task = "verify:test oracle-stream" }]
+
+[tasks."verify:docs:rustdoc"]
+description = "Rustdoc builds across all, default, and minimal features"
+depends = ["doc", "doc:default-features", "doc:no-default-features"]
+
+[tasks."verify:unstable"]
+description = "Lint and doctests with nishiki::unstable enabled"
+depends = ["check:unstable"]
+
+[tasks."verify:codegen"]
+description = "Codegen lint, regeneration check, and unit tests"
+depends = ["codegen:lint", "codegen:check", "codegen:test"]
 
 [tasks."verify:docs"]
 description = "Rustdoc builds, unstable checks, and codegen checks"
@@ -127,33 +143,27 @@ depends = ["check:size"]
 
 [tasks."verify:features:1"]
 description = "Feature isolation shard 1 of 3"
-run = "bash mise-tasks/check/features.sh"
-env = { SHARD = "1/3" }
+run = [{ task = "check:features --shard 1/3" }]
 
 [tasks."verify:features:2"]
 description = "Feature isolation shard 2 of 3"
-run = "bash mise-tasks/check/features.sh"
-env = { SHARD = "2/3" }
+run = [{ task = "check:features --shard 2/3" }]
 
 [tasks."verify:features:3"]
 description = "Feature isolation shard 3 of 3"
-run = "bash mise-tasks/check/features.sh"
-env = { SHARD = "3/3" }
+run = [{ task = "check:features --shard 3/3" }]
 
 [tasks."verify:gates:1"]
 description = "Test-gate compilation shard 1 of 3"
-run = "bash mise-tasks/check/test-gates.sh"
-env = { SHARD = "1/3" }
+run = [{ task = "check:test-gates --shard 1/3" }]
 
 [tasks."verify:gates:2"]
 description = "Test-gate compilation shard 2 of 3"
-run = "bash mise-tasks/check/test-gates.sh"
-env = { SHARD = "2/3" }
+run = [{ task = "check:test-gates --shard 2/3" }]
 
 [tasks."verify:gates:3"]
 description = "Test-gate compilation shard 3 of 3"
-run = "bash mise-tasks/check/test-gates.sh"
-env = { SHARD = "3/3" }
+run = [{ task = "check:test-gates --shard 3/3" }]
 
 # Keep concurrent whole-crate compiles bounded inside verify:lint,
 # verify:test:*, and verify:docs so neither a 16 GiB CI runner nor a local
@@ -182,7 +192,6 @@ run = [
 ]
 
 [tasks."check:unstable".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/unstable"
 RUSTFLAGS = "--cfg nishiki_unstable"
 RUSTDOCFLAGS = "--cfg nishiki_unstable"
@@ -202,7 +211,6 @@ run = [
 ]
 
 [tasks."codegen:lint".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -217,7 +225,6 @@ wait_for = ["codegen:check"]
 run = "cargo test --locked --manifest-path codegen/Cargo.toml"
 
 [tasks."codegen:test".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/codegen"
 RUSTFLAGS = "--cfg nishiki_unstable"
 
@@ -236,7 +243,6 @@ run = [
 ]
 
 [tasks.doc.env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
@@ -250,7 +256,6 @@ run = [
 ]
 
 [tasks."doc:default-features".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc-default"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 
@@ -264,7 +269,6 @@ run = [
 ]
 
 [tasks."doc:no-default-features".env]
-CARGO_BUILD_JOBS = "2"
 CARGO_TARGET_DIR = "target/rustdoc-minimal"
 RUSTDOCFLAGS = "--cfg docsrs -D warnings"
 

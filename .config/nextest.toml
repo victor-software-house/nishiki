@@ -1,0 +1,30 @@
+# Per-test time limits and CPU-slot reservations for cargo-nextest.
+# Tests that run past slow-timeout * terminate-after fail fast so regressions
+# or hangs cannot stretch CI.
+
+[profile.default]
+slow-timeout = { period = "20s", terminate-after = 3 }
+
+[profile.ci]
+fail-fast = false
+status-level = "pass"
+final-status-level = "slow"
+# Ordinary unit, grammar, and limit tests warn at 20s and fail at 60s.
+slow-timeout = { period = "20s", terminate-after = 3 }
+
+# All-core corpus sweeps reserve all runner cores to avoid contention.
+# Each sweep fails at 90s to catch regressions like the Lua differential bug.
+[[profile.ci.overrides]]
+filter = """
+  test(=document_tests::streaming_allocates_nothing_per_line)
+  | test(=resume_check::taking_rules_over_gives_the_tokens_rebuilding_gives)
+  | test(/::generated::the_matchers_match_the_regex_engine$/)
+  | test(=textmate_tests::every_grammar_matches_shiki_without_the_scanners)
+  | test(=textmate_tests::kept_frames_lex_as_rebuilt_ones)
+  | test(=tests::every_enabled_bundled_language_loads_links_and_highlights)
+  | test(=alloc::lexing_a_line_again_allocates_nothing)
+  | test(/^oracle::every_language_/)
+  | test(/^stream::every_language_/)
+"""
+threads-required = "num-cpus"
+slow-timeout = { period = "30s", terminate-after = 3 }
