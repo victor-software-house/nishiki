@@ -225,7 +225,7 @@ const MIX_CODE: usize = 31;
 /// lookups of the arena are not repeated.
 /// It belongs to one arena.
 /// Every id it contains names a node that arena made and never removes.
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub(crate) struct Scratch {
     frames: Vec<Frame>,
     spans: Vec<Span>,
@@ -236,25 +236,10 @@ pub(crate) struct Scratch {
     /// rules.
     /// The next line starts from those rules when it continues that state.
     resume: Option<u32>,
-    /// The path cache, filled when the first line is lexed.
-    /// A highlighter for another language never pays for it.
+    /// The path and push caches, filled when the first line is lexed.
+    /// A highlighter for another language never pays for them.
     paths: Vec<Option<PathEntry>>,
     pushes: Vec<Option<PushEntry>>,
-}
-
-impl Default for Scratch {
-    fn default() -> Self {
-        Scratch {
-            frames: Vec::new(),
-            spans: Vec::new(),
-            chain: Vec::new(),
-            ends: Vec::new(),
-            name: String::new(),
-            resume: None,
-            paths: Vec::new(),
-            pushes: vec![None; PUSH_ENTRIES],
-        }
-    }
 }
 
 /// Lexes one line.
@@ -359,6 +344,9 @@ impl<'a> Lexer<'a> {
         let mut chain = mem::take(&mut scratch.chain);
         if scratch.paths.is_empty() {
             scratch.paths.resize(PATH_SLOTS, None);
+        }
+        if scratch.pushes.is_empty() {
+            scratch.pushes.resize(PUSH_ENTRIES, None);
         }
         let mut lexer = Lexer {
             s,

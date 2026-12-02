@@ -18,10 +18,11 @@ Each slice builds on [sans-io-renderers][render] and [gorgeous-streaming][stream
   from the recorded profile and land zero-regression memory cuts.
   → verify: 50-document resident memory drops measurably while `Identity`, `verify`, and
   Callgrind stay at or below 1.000.
-  - 2026-12-02 (UTC): cut `Entry` (48 B to 32 B), `Arena` child cache (1,024 B to 768 B), and
-    boxed `Highlighter::scratch` released on `finish()`.
-    Live memory fell 54.7% (`944.6 KiB`) on 50 docs and `2.0 MiB` on 100k-line Rust
-    ([research][research]).
+  - 2026-12-02 (UTC): cut `Entry` (48 B to 32 B), `Arena` child cache (1,024 B to 768 B),
+    lazy `shell::Scratch::pushes` (-8 KiB per non-shell highlighter), 16 boxed rule-engine/shell
+    scratch fields, and explicit `Document::shrink_to_fit()`.
+    Live memory fell 30.9% warm (`1,441.5 KiB`) and 64.4% shrunk (`743.4 KiB`) on 50 docs, plus
+    `9.9 MiB` on 100k-line Rust ([research][research]).
 
 [render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
 [research]: ../../research/2026-12-02-multi-doc-memory.md

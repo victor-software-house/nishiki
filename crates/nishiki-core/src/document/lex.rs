@@ -90,7 +90,7 @@ impl DocumentBody {
 
     fn defers(&self, lexed: usize, len: usize) -> bool {
         match (self.stream, self.tail_rule) {
-            (Stream::Finishing | Stream::Finished, Tail::EveryDelta | Tail::Amortized { .. })
+            (Stream::Finished, Tail::EveryDelta | Tail::Amortized { .. })
             | (Stream::Open, Tail::EveryDelta) => false,
             (Stream::Open, Tail::Amortized { short, growth }) => {
                 len > short && lexed < len && (len - lexed).saturating_mul(growth) < lexed
@@ -122,10 +122,6 @@ impl<S: Syntax> Document<S> {
         }
         if self.body.lexed == self.body.lines.len() && last >= self.body.lines.len() {
             self.lex_tail();
-            if self.body.stream == Stream::Finishing {
-                self.highlighter.release_scratch();
-                self.body.stream = Stream::Finished;
-            }
         }
         if self.body.garbage >= COMPACT_FLOOR && self.body.garbage * 2 >= self.body.tokens.len() {
             self.body.compact();

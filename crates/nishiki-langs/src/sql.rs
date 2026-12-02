@@ -54,7 +54,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// A SQL document has no such rule.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rule_engine::lex::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql)
+    rule_engine::lex::<engine::Sql>(cx, line, state, |scratch| {
+        scratch.sql.get_or_insert_with(Box::default)
+    })
 }
 
 /// Lexes `line` like [`lex`], for SQL that another language embeds, up to
@@ -67,7 +69,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rule_engine::lex_until::<engine::Sql>(cx, line, state, |scratch| &mut scratch.sql, end, after)
+    rule_engine::lex_until::<engine::Sql>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.sql.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

@@ -38,7 +38,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex::<Kotlin>(cx, line, state, |scratch| &mut scratch.kotlin)
+    rules::lex::<Kotlin>(cx, line, state, |scratch| {
+        scratch.kotlin.get_or_insert_with(Box::default)
+    })
 }
 
 #[cfg(test)]

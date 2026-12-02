@@ -3372,7 +3372,7 @@ static LANGS: &[(&str, u16, &[u16])] = &[
     #[cfg(feature = "web")]
     ("mdc", 109, &[52, 73, 3, 4, 5, 108, 109]),
     #[cfg(feature = "web")]
-    ("mdx", 110, &[110]),
+    ("mdx", 110, &[110, 80]),
     #[cfg(feature = "systems")]
     ("mipsasm", 111, &[111]),
     #[cfg(feature = "systems")]

@@ -38,7 +38,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex::<Swift>(cx, line, state, |scratch| &mut scratch.swift)
+    rules::lex::<Swift>(cx, line, state, |scratch| {
+        scratch.swift.get_or_insert_with(Box::default)
+    })
 }
 
 /// Lexes `line` like [`lex`], for Swift that another language embeds, up to
@@ -51,7 +53,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<Swift>(cx, line, state, |scratch| &mut scratch.swift, end, after)
+    rules::lex_until::<Swift>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.swift.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

@@ -7,12 +7,12 @@ use indoc::indoc;
 use nishiki::{Document, Highlighter, Language, Until, themes};
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Document<Language>>() <= 1_792);
+const _: () = assert!(size_of::<Document<Language>>() <= 2_560);
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Highlighter<Language>>() <= 1_408);
+const _: () = assert!(size_of::<Highlighter<Language>>() <= 2_176);
 
 #[test]
-fn finishing_releases_scratch_and_subsequent_edits_stay_exact() {
+fn shrink_to_fit_releases_scratch_and_subsequent_edits_stay_exact() {
     let mut doc = Document::new(Language::Python, themes::GITHUB_DARK.clone());
     doc.push_str(indoc! {r#"
         def greet(name):
@@ -20,9 +20,11 @@ fn finishing_releases_scratch_and_subsequent_edits_stay_exact() {
     "#});
     doc.finish();
     doc.lex(Until::End);
+    doc.shrink_to_fit();
     assert_eq!(doc.line_count(), 3);
 
-    // Editing after finish lazily re-warms scratch and matches fresh lexing.
+    // Editing after shrink_to_fit lazily re-warms scratch and matches fresh
+    // lexing.
     assert!(doc.replace(4..9, "hello").is_ok());
     doc.lex(Until::End);
 

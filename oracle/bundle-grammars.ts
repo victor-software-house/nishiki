@@ -250,6 +250,12 @@ function registerGrammar(raw: Record<string, unknown>): number {
   return idx;
 }
 
+/** Extra core sub-grammars declared lazy in Shiki that a root language needs
+ * for its primary syntax (such as JSX/TSX inside MDX). */
+const EXTRA_CORE_DEPS: Record<string, string[]> = {
+  mdx: ["tsx"],
+};
+
 for (const info of sortedInfo) {
   if (builtin.has(info.id) || info.id === REDACT_ID || refusedLongTail[info.id]) continue;
   const loader = bundledLanguages[info.id as keyof typeof bundledLanguages];
@@ -266,6 +272,20 @@ for (const info of sortedInfo) {
     const idx = registerGrammar(raw);
     if (!deps.includes(idx)) deps.push(idx);
     if (gname === info.id) rootIdx = idx;
+  }
+  for (const extraId of EXTRA_CORE_DEPS[info.id] ?? []) {
+    const extraLoader = bundledLanguages[extraId as keyof typeof bundledLanguages];
+    if (!extraLoader) throw new Error(`${info.id}: missing extra dep loader ${extraId}`);
+    const extraLoaded = ((await extraLoader()) as { default: Record<string, unknown>[] }).default;
+    for (const raw of extraLoaded) {
+      const gname = String(raw.name ?? "");
+      if (gname === REDACT_ID || refusedLongTail[gname] || gname === "es-tag-glsl") continue;
+      if (!allowedLongTail[gname]) {
+        throw new Error(`${info.id} extra dep ${extraId} references unaudited grammar ${gname}`);
+      }
+      const idx = registerGrammar(raw);
+      if (!deps.includes(idx)) deps.push(idx);
+    }
   }
   if (rootIdx < 0) throw new Error(`${info.id}: missing root grammar in Shiki registrations`);
   langs.push({

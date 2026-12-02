@@ -58,7 +58,9 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// Lexes one line under the crate's lexer contract.
 #[inline]
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    rules::lex::<engine::C>(cx, line, state, |scratch| &mut scratch.c)
+    rules::lex::<engine::C>(cx, line, state, |scratch| {
+        scratch.c.get_or_insert_with(Box::default)
+    })
 }
 
 /// Lexes `line` like [`lex`], for C that another language embeds, up to
@@ -71,7 +73,14 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    rules::lex_until::<engine::C>(cx, line, state, |scratch| &mut scratch.c, end, after)
+    rules::lex_until::<engine::C>(
+        cx,
+        line,
+        state,
+        |scratch| scratch.c.get_or_insert_with(Box::default),
+        end,
+        after,
+    )
 }
 
 #[cfg(test)]

@@ -25,7 +25,7 @@ const STREAM_CHUNK_BYTES: usize = 64;
 const SAMPLES: &[(Language, &str)] = &[
     (
         Language::Rust,
-        r#"use std::collections::BTreeMap;
+        r"use std::collections::BTreeMap;
 
 /// Computes word frequencies for a slice of lines.
 pub fn count_words<'a>(lines: &[&'a str]) -> BTreeMap<&'a str, usize> {
@@ -37,11 +37,11 @@ pub fn count_words<'a>(lines: &[&'a str]) -> BTreeMap<&'a str, usize> {
     }
     counts
 }
-"#,
+",
     ),
     (
         Language::TypeScript,
-        r#"export interface MetricSample {
+        r"export interface MetricSample {
   readonly name: string;
   readonly values: readonly number[];
 }
@@ -51,11 +51,11 @@ export function percentile(sample: MetricSample, p: number): number {
   const index = Math.min(sorted.length - 1, Math.floor(sorted.length * p));
   return sorted[index] ?? 0;
 }
-"#,
+",
     ),
     (
         Language::Python,
-        r#"from dataclasses import dataclass
+        r"from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Record:
@@ -65,7 +65,7 @@ class Record:
 def top_records(items: list[Record], limit: int = 10) -> list[Record]:
     ranked = sorted(items, key=lambda r: (-r.score, r.key))
     return ranked[:limit]
-"#,
+",
     ),
     (
         Language::Go,
@@ -141,7 +141,7 @@ fn build_doc_text(base: &str, repeats: usize) -> String {
     out
 }
 
-fn stream_into_doc(lang: Language, text: &str, theme: Theme) -> Document<Language> {
+fn stream_into_doc(lang: Language, text: &str, theme: Theme, shrink: bool) -> Document<Language> {
     let mut doc = Document::new(lang, theme);
     for chunk in text.as_bytes().chunks(STREAM_CHUNK_BYTES) {
         doc.push(chunk);
@@ -149,10 +149,13 @@ fn stream_into_doc(lang: Language, text: &str, theme: Theme) -> Document<Languag
     }
     doc.finish();
     doc.lex(Until::End);
+    if shrink {
+        doc.shrink_to_fit();
+    }
     doc
 }
 
-fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, usize) {
+fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, Snapshot, usize) {
     let inputs: Vec<(Language, String)> = (0..CONCURRENT_DOCS)
         .map(|i| {
             let (lang, sample) = SAMPLES[i % SAMPLES.len()];
@@ -161,17 +164,25 @@ fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, usize) {
         .collect();
     let source_bytes: usize = inputs.iter().map(|(_, text)| text.len()).sum();
 
-    let docs_snap = measure_retained(|| {
+    let warm_snap = measure_retained(|| {
         let mut docs = Vec::with_capacity(CONCURRENT_DOCS);
         for (lang, text) in &inputs {
-            docs.push(stream_into_doc(*lang, text, theme.clone()));
+            docs.push(stream_into_doc(*lang, text, theme.clone(), false));
+        }
+        docs
+    });
+
+    let shrunk_snap = measure_retained(|| {
+        let mut docs = Vec::with_capacity(CONCURRENT_DOCS);
+        for (lang, text) in &inputs {
+            docs.push(stream_into_doc(*lang, text, theme.clone(), true));
         }
         docs
     });
 
     let docs: Vec<Document<Language>> = inputs
         .iter()
-        .map(|(lang, text)| stream_into_doc(*lang, text, theme.clone()))
+        .map(|(lang, text)| stream_into_doc(*lang, text, theme.clone(), true))
         .collect();
     let render_snap = measure_retained(|| {
         let mut html_renderer = HtmlRenderer::new(HtmlOptions::default());
@@ -188,7 +199,7 @@ fn measure_concurrent_docs(theme: &Theme) -> (Snapshot, Snapshot, usize) {
     });
     drop(docs);
 
-    (docs_snap, render_snap, source_bytes)
+    (warm_snap, shrunk_snap, render_snap, source_bytes)
 }
 
 fn build_large_rust_file(lines: usize) -> String {
@@ -206,7 +217,7 @@ fn build_large_rust_file(lines: usize) -> String {
     out
 }
 
-fn measure_large_file(theme: &Theme) -> (Snapshot, Snapshot, usize) {
+fn measure_large_file(theme: &Theme) -> (Snapshot, Snapshot, Snapshot, usize) {
     let source = build_large_rust_file(LARGE_FILE_LINES);
     let source_bytes = source.len();
     let lex_snap = measure_retained(|| {
@@ -214,6 +225,15 @@ fn measure_large_file(theme: &Theme) -> (Snapshot, Snapshot, usize) {
         doc.push_str(&source);
         doc.finish();
         doc.lex(Until::End);
+        doc
+    });
+
+    let shrunk_snap = measure_retained(|| {
+        let mut doc = Document::new(Language::Rust, theme.clone());
+        doc.push_str(&source);
+        doc.finish();
+        doc.lex(Until::End);
+        doc.shrink_to_fit();
         doc
     });
 
@@ -242,7 +262,7 @@ fn measure_large_file(theme: &Theme) -> (Snapshot, Snapshot, usize) {
         usage: edit_usage,
         live_bytes: after_live,
     };
-    (lex_snap, edit_snap, source_bytes)
+    (lex_snap, shrunk_snap, edit_snap, source_bytes)
 }
 
 fn main() {
@@ -260,13 +280,13 @@ fn main() {
     // Warm up process-global lazy regex/grammar tables once per language so
     // per-document measurements reflect document residency alone.
     for &(lang, sample) in SAMPLES {
-        let _ = stream_into_doc(lang, sample, static_theme.clone());
+        let _ = stream_into_doc(lang, sample, static_theme.clone(), true);
     }
 
-    println!("\nper-language single finished document (4x sample, warm process):");
+    println!("\nper-language single finished document (4x sample, warm process, shrink_to_fit):");
     for &(lang, sample) in SAMPLES {
         let text = build_doc_text(sample, 4);
-        let snap = measure_retained(|| stream_into_doc(lang, &text, static_theme.clone()));
+        let snap = measure_retained(|| stream_into_doc(lang, &text, static_theme.clone(), true));
         println!(
             "  {:12} source_kib={:5.1} live_kib={:6.1} peak_kib={:6.1} allocs={}",
             format!("{lang:?}"),
@@ -277,18 +297,27 @@ fn main() {
         );
     }
 
-    let (fifty_docs, renderers, fifty_source) = measure_concurrent_docs(&static_theme);
+    let (fifty_warm, fifty_shrunk, renderers, fifty_source) =
+        measure_concurrent_docs(&static_theme);
     println!(
         "\n50 concurrent streamed documents ({:.1} KiB source, shared static Theme):",
         kib(fifty_source)
     );
     println!(
-        "  docs:      live_kib={:.1} ({:.1} KiB/doc) peak_kib={:.1} total_kib={:.1} allocs={}",
-        kib(fifty_docs.live_bytes),
-        kib(fifty_docs.live_bytes) / 50.0,
-        kib(fifty_docs.usage.peak),
-        kib(fifty_docs.usage.bytes),
-        fifty_docs.usage.allocations,
+        "  warm:      live_kib={:.1} ({:.1} KiB/doc) peak_kib={:.1} total_kib={:.1} allocs={}",
+        kib(fifty_warm.live_bytes),
+        kib(fifty_warm.live_bytes) / 50.0,
+        kib(fifty_warm.usage.peak),
+        kib(fifty_warm.usage.bytes),
+        fifty_warm.usage.allocations,
+    );
+    println!(
+        "  shrunk:    live_kib={:.1} ({:.1} KiB/doc) peak_kib={:.1} total_kib={:.1} allocs={}",
+        kib(fifty_shrunk.live_bytes),
+        kib(fifty_shrunk.live_bytes) / 50.0,
+        kib(fifty_shrunk.usage.peak),
+        kib(fifty_shrunk.usage.bytes),
+        fifty_shrunk.usage.allocations,
     );
     println!(
         "  renderers: live_kib={:.1} peak_kib={:.1} total_kib={:.1} allocs={}",
@@ -298,7 +327,7 @@ fn main() {
         renderers.usage.allocations,
     );
 
-    let (large_lex, large_edits, source_bytes) = measure_large_file(&static_theme);
+    let (large_lex, large_shrunk, large_edits, source_bytes) = measure_large_file(&static_theme);
     println!(
         "\n{LARGE_FILE_LINES}-line Rust document ({:.1} KiB source):",
         kib(source_bytes)
@@ -309,6 +338,13 @@ fn main() {
         kib(large_lex.usage.peak),
         kib(large_lex.usage.bytes),
         large_lex.usage.allocations,
+    );
+    println!(
+        "  shrunk:    live_kib={:.1} peak_kib={:.1} total_kib={:.1} allocs={}",
+        kib(large_shrunk.live_bytes),
+        kib(large_shrunk.usage.peak),
+        kib(large_shrunk.usage.bytes),
+        large_shrunk.usage.allocations,
     );
     println!(
         "  200_edits: delta_live_kib={:.1} peak_kib={:.1} total_kib={:.1} allocs={}",

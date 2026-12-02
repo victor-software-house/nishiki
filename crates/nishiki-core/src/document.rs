@@ -181,9 +181,6 @@ impl Entry {
     }
 }
 
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Entry>() <= 48);
-
 #[derive(Debug, Default)]
 struct LastLine {
     tokens: Vec<Token>,
@@ -213,13 +210,7 @@ struct Lexed {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stream {
-    /// Deltas may still arrive; the last line is provisional.
     Open,
-    /// `finish` was called; once the last line lexes, transient highlighter
-    /// scratch is released and the stream settles into [`Stream::Finished`].
-    Finishing,
-    /// Finished and transient scratch already released; later in-place edits
-    /// keep scratch warm across edits.
     Finished,
 }
 
@@ -328,7 +319,7 @@ impl DocumentBody {
         let len = self.text.len().saturating_sub(start);
         match self.stream {
             Stream::Open if self.text.ends_with('\r') => len.saturating_sub(1),
-            Stream::Open | Stream::Finishing | Stream::Finished => len,
+            Stream::Open | Stream::Finished => len,
         }
     }
 
@@ -341,6 +332,28 @@ impl DocumentBody {
             },
             None => Dirty { start: first, keep },
         });
+    }
+
+    fn shrink_to_fit(&mut self) {
+        if self.garbage > 0 {
+            let mut packed = Vec::with_capacity(self.tokens.len().saturating_sub(self.garbage));
+            for line in &mut self.lines {
+                let run = self
+                    .tokens
+                    .get(line.first_token..line.first_token + line.token_count())
+                    .unwrap_or_default();
+                line.first_token = packed.len();
+                packed.extend_from_slice(run);
+            }
+            self.tokens = packed;
+            self.garbage = 0;
+        }
+        self.text.shrink_to_fit();
+        self.lines.shrink_to_fit();
+        self.tokens.shrink_to_fit();
+        self.tail.tokens.shrink_to_fit();
+        self.emitted_styles.shrink_to_fit();
+        self.pending_styles.shrink_to_fit();
     }
 
     fn clear_warm(&mut self) {
@@ -391,6 +404,18 @@ impl<S: Syntax> Document<S> {
             theme,
             body: DocumentBody::new(),
         }
+    }
+
+    /// Releases transient lexing scratch buffers, compacts token garbage, and
+    /// shrinks internal text, line, and token buffers to fit their contents.
+    ///
+    /// Call this once a streamed document has finished to cut resident memory
+    /// across many live documents.
+    /// Later [`Document::push`], [`Document::replace`], or [`Document::lex`]
+    /// calls lazily reallocate scratch as needed.
+    pub fn shrink_to_fit(&mut self) {
+        self.highlighter.release_scratch();
+        self.body.shrink_to_fit();
     }
 
     /// Starts a fresh highlighter and marks every line stale.

@@ -128,7 +128,7 @@ impl DocumentBody {
             self.carry = Carry::default();
             self.append("\u{FFFD}");
         }
-        self.stream = Stream::Finishing;
+        self.stream = Stream::Finished;
         self.mark(self.lines.len(), self.line_count());
     }
 
@@ -225,7 +225,7 @@ impl DocumentBody {
     fn reopen(&mut self) {
         match self.stream {
             Stream::Open => {}
-            Stream::Finishing | Stream::Finished => {
+            Stream::Finished => {
                 self.stream = Stream::Open;
                 self.mark(self.lines.len(), self.line_count());
             }
