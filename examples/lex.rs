@@ -44,7 +44,16 @@ fn main() -> ExitCode {
         eprintln!("no fixtures in {root}/{name}");
         return ExitCode::FAILURE;
     };
-    let theme_path = Path::new(root).join("themes").join("github-dark.json");
+    let theme_path = Path::new(env!("CARGO_MANIFEST_DIR")).parent().map_or_else(
+        || Path::new(root).join("themes").join("github-dark.json"),
+        |workspace| {
+            workspace
+                .join("tests")
+                .join("oracle")
+                .join("themes")
+                .join("github-dark.json")
+        },
+    );
     let Ok(theme_json) = fs::read_to_string(&theme_path) else {
         eprintln!("cannot read {}", theme_path.display());
         return ExitCode::FAILURE;

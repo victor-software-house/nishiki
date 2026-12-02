@@ -128,12 +128,58 @@ fn skip_text<G: Grammar>(lexer: &Lexer<'_, G>) -> u32 {
 }
 
 impl Skip {
+    /// Probes a failing run of characters up to `p + reach + 1` bytes
+    /// (inclusive) when `bound > p + reach + 1`, and scans to the run's end
+    /// out of line only once that threshold is crossed (`default-matchers`
+    /// task 1.4).
+    #[inline]
+    pub(crate) fn probe<G: Grammar>(
+        lexer: &Lexer<'_, G>,
+        p: usize,
+        reach: usize,
+        bound: usize,
+        mut matches: impl FnMut(char) -> bool,
+    ) -> Option<Skip> {
+        let limit = p + reach + 1;
+        if bound <= limit {
+            return None;
+        }
+        let mut end = p;
+        while end <= limit {
+            match char_at(lexer, end) {
+                Some((character, width)) if matches(character) => end += width,
+                Some(_) | None => return None,
+            }
+        }
+        Some(Self::after_run(lexer, p, end, reach, matches))
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn after_run<G: Grammar>(
+        lexer: &Lexer<'_, G>,
+        p: usize,
+        mut end: usize,
+        reach: usize,
+        mut matches: impl FnMut(char) -> bool,
+    ) -> Skip {
+        loop {
+            match char_at(lexer, end) {
+                Some((character, width)) if matches(character) => end += width,
+                Some(_) | None => break,
+            }
+        }
+        Self::after(lexer, p, end, reach)
+    }
+
     /// The skip after a failure at `p`, where the run from `p` ends at
     /// `run_end`.
     /// A match of the prefix `P` begins with at most `reach` bytes of run
     /// characters.
     /// So every start within `reach` bytes of `run_end` is still tried.
     /// A text past `u32::MAX / 2` bytes gets no skip.
+    #[cold]
+    #[inline(never)]
     pub(crate) fn after<G: Grammar>(
         lexer: &Lexer<'_, G>,
         p: usize,

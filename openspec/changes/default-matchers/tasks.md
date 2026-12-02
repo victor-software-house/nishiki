@@ -43,10 +43,14 @@
   It covers Lua's five long-string and long-comment ends ([research][research], section 3).
   → verify: the differential test covers those five patterns, and Lua's matcher has no hand path left
 
-- [ ] 1.4 After a failed try, a skipping pattern reads its run again only up to `k + 2` bytes.
+- [x] 1.4 After a failed try, a skipping pattern reads its run again only up to `k + 2` bytes.
   It reads on to the run's end only to keep the failure.
   It follows up fix 2's cost ([`field-pattern-fixes`][field-pattern-fixes], section 3.4).
   → verify: `m36` costs fewer instructions per try than at `30390626`, with 0 differences and both field lines uncut
+  - 2026-12-02: added `Skip::probe` and `#[cold] #[inline(never)] Skip::after_run` in `crates/nishiki-langs/src/rules/generated.rs`.
+    `codegen/src/matchers/writer.rs` now returns early on `Some(found)`, bounds the initial probe to `k + 2` bytes, and scans to the run's end out of line only when keeping the skip.
+  - 2026-12-02: on a Linux box against `origin/main` (`10a6b139`), Callgrind on `proto` reads `0.9998` lexing (`0.9996` at 16 units), `0.9989` first document, and `1.0000` colouring (`0.9999` at 16 units).
+    The differential test reports 0 diffs and both field lines end uncut.
 
 - [x] 1.5 The scan passes a mixed run of `\s` characters that starts with a wide space in one step, where the grammar allows it.
   An analysis per grammar decides where it does.

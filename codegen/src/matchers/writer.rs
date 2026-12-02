@@ -1260,26 +1260,23 @@ impl Writer {
         }
     }
 
-    /// The code that keeps a failed match's scan skip in the field `skips`,
-    /// when the pattern `root` earns a [`ScanSkip`].
+    /// Keeps a failed match's scan skip in `skips` when `root` earns one.
     fn skip(&mut self, root: &Node, skips: &TokenStream) -> Option<TokenStream> {
         let ScanSkip { run, reach } = scan_skip(root)?;
-        let OneCharacter {
-            arm, read, width, ..
-        } = self.one(run)?;
-        let (longer, reach) = (number(reach + 1), number(reach));
+        let bound = match (one_character_set(run)?.ascii >> b'\n') & 1 {
+            1 => quote!(lx.s.len() + usize::from(lx.nl)),
+            _ => quote!(lx.s.len()),
+        };
+        let reach = number(reach);
+        let pred = match self.predicate(run)? {
+            Predicate::Class(name) => quote!(#name),
+            Predicate::Is(c) => quote!(|c| c == #c),
+            Predicate::Any => quote!(|_| true),
+            Predicate::NotNewline => quote!(|c| c != '\n'),
+        };
         Some(quote! {
-            if found.is_none() && !lx.over_budget() {
-                let mut end = p;
-                loop {
-                    match #read(lx, end) {
-                        #arm => end += #width,
-                        Some(_) | None => break,
-                    }
-                }
-                if end > p + #longer {
-                    #skips = Skip::after(lx, p, end, #reach);
-                }
+            if !lx.over_budget() && let Some(skip) = Skip::probe(lx, p, #reach, #bound, #pred) {
+                #skips = skip;
             }
         })
     }
@@ -1458,9 +1455,11 @@ pub(super) fn matcher(
                 if #skips.covers(lx, p) {
                     return None;
                 }
-                let found = #found_function(lx, p);
+                if let Some(found) = #found_function(lx, p) {
+                    return record(lx, Some(found));
+                }
                 #skip
-                record(lx, found)
+                None
             }
         }
     } else {

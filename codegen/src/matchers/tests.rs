@@ -108,7 +108,7 @@ fn the_field_pattern_skips_past_its_run() {
     assert_eq!(skip_reach(field), Some(8), "a keyword can start the run");
     let code = written(field);
     assert!(code.contains("lx.x.m.covers(lx,p)"), "{code}");
-    assert!(code.contains("Skip::after(lx,p,end,8)"), "{code}");
+    assert!(code.contains("Skip::probe(lx,p,8,lx.s.len(),"), "{code}");
     assert_eq!(skip_reach(r"\s*([.\w]+)\s+x"), Some(0));
     assert_eq!(skip_reach(r"(?:ab){0,2}([.\w]+)x"), Some(4));
     assert_eq!(skip_reach(r"(?:ab)?a?([.\w]+)x"), Some(3));
@@ -148,7 +148,7 @@ fn a_pattern_with_no_exact_skip_has_none() {
         ),
     ] {
         assert_eq!(skip_reach(regex), None, "{regex}: {why}");
-        assert!(!written(regex).contains("Skip::after"), "{regex}: {why}");
+        assert!(!written(regex).contains("Skip::probe"), "{regex}: {why}");
     }
 }
 
