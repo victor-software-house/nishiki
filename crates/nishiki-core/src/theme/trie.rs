@@ -86,10 +86,27 @@ const ALLOWED_CSS_FUNCTIONS: [&[u8]; 2] = [
 
 #[inline(never)]
 fn is_allowed_css_fn(name: &[u8]) -> bool {
-    ALLOWED_CSS_FUNCTIONS
-        .iter()
-        .flat_map(|group| group.split(|&byte| byte == 0))
-        .any(|allowed| name.eq_ignore_ascii_case(allowed))
+    for group in ALLOWED_CSS_FUNCTIONS {
+        let mut start = 0;
+        for (index, &byte) in group.iter().enumerate() {
+            if byte == 0 {
+                if group
+                    .get(start..index)
+                    .is_some_and(|item| name.eq_ignore_ascii_case(item))
+                {
+                    return true;
+                }
+                start = index + 1;
+            }
+        }
+        if group
+            .get(start..)
+            .is_some_and(|item| name.eq_ignore_ascii_case(item))
+        {
+            return true;
+        }
+    }
+    false
 }
 
 /// Returns the identifier immediately preceding `(` in `prefix` (after trimming
