@@ -25,5 +25,5 @@ Each slice builds on [sans-io-renderers][render] and [language-detection][detect
   `0.2.0-rc.2`.
   → verify: clean downstream consumers compile against `0.2.0-rc.2` across all published crates.
 
-[render]: ../sans-io-renderers/proposal.md
+[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
 [detect]: ../language-detection/proposal.md

@@ -11,9 +11,13 @@ Each slice builds on [v02-api-overhaul][api], [sans-io-renderers][render], and
   under `Balanced`, and finished output matches `Highlighter::line` bit-for-bit.
   - 2026-12-01 (UTC): merged in [PR #107][pr107] ([`068e93ec`][c-068e93ec]) and verified on `main`
     by CI `verify`, `Identity`, and `Shiki fidelity`.
-- [ ] 1.2 Connect `DocumentLine::freshness` to `nishiki-render` provisional tail styles.
+- [x] 1.2 Connect `DocumentLine::freshness` to `nishiki-render` provisional tail styles.
   → verify: HTML and ANSI tests check committed versus provisional spans on partial lines and
   clean promotion on `finish()`.
+  - 2026-12-01 (UTC): merged in [PR #139][pr139] ([`eb2e1f7e`][c-eb2e1f7e]), [PR #141][pr141]
+    ([`41c7b9da`][c-41c7b9da]), and [PR #142][pr142] ([`9e1ce335`][c-9e1ce335]); `HtmlRenderer`
+    wraps provisional tails in `provisional_class`, `AnsiRenderer` blends/dims provisional tails,
+    and `document_finish_promotes_provisional_tail_to_exact` proves clean promotion on `finish()`.
 
 ## 2. Mid-line safe checkpoints
 
@@ -40,7 +44,13 @@ Each slice builds on [v02-api-overhaul][api], [sans-io-renderers][render], and
 [api]: ../v02-api-overhaul/proposal.md
 [c-068e93ec]: https://github.com/victor-software-house/nishiki/commit/068e93ec
 [c-09da2391]: https://github.com/victor-software-house/nishiki/commit/09da2391
+[c-41c7b9da]: https://github.com/victor-software-house/nishiki/commit/41c7b9da
+[c-9e1ce335]: https://github.com/victor-software-house/nishiki/commit/9e1ce335
+[c-eb2e1f7e]: https://github.com/victor-software-house/nishiki/commit/eb2e1f7e
 [detect]: ../language-detection/proposal.md
 [pr107]: https://github.com/victor-software-house/nishiki/pull/107
 [pr133]: https://github.com/victor-software-house/nishiki/pull/133
-[render]: ../sans-io-renderers/proposal.md
+[pr139]: https://github.com/victor-software-house/nishiki/pull/139
+[pr141]: https://github.com/victor-software-house/nishiki/pull/141
+[pr142]: https://github.com/victor-software-house/nishiki/pull/142
+[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md

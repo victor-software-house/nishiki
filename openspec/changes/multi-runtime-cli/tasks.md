@@ -21,4 +21,4 @@ Each slice builds on stable `0.2.0` (`NSK-031`), [sans-io-renderers][render],
 
 [assets]: ../bundled-assets/proposal.md
 [detect]: ../language-detection/proposal.md
-[render]: ../sans-io-renderers/proposal.md
+[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md

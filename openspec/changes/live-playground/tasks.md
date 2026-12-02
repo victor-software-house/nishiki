@@ -33,6 +33,6 @@ Each slice builds on [sans-io-renderers][render], [language-detection][detect], 
   and link the live playground from `README.md`.
   → verify: the workflow builds cleanly in CI and serves the live playground.
 
-[render]: ../sans-io-renderers/proposal.md
+[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
 [detect]: ../language-detection/proposal.md
 [stream]: ../gorgeous-streaming/proposal.md
