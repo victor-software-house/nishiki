@@ -3,18 +3,13 @@
 # or hangs cannot stretch CI.
 
 [profile.default]
-slow-timeout = { period = "20s", terminate-after = 3 }
-
-[profile.ci]
-fail-fast = false
-status-level = "pass"
-final-status-level = "slow"
 # Ordinary unit, grammar, and limit tests warn at 20s and fail at 60s.
 slow-timeout = { period = "20s", terminate-after = 3 }
 
-# All-core corpus sweeps reserve all runner cores to avoid contention.
-# Each sweep fails at 90s to catch regressions like the Lua differential bug.
-[[profile.ci.overrides]]
+# All-core unit and grammar corpus sweeps reserve every runner core to avoid
+# contention. Observed up to 46s on 4-vCPU CI runners; fail at 120s so
+# regressions like the 214s Lua differential bug cannot slip through.
+[[profile.default.overrides]]
 filter = """
   test(=document_tests::streaming_allocates_nothing_per_line)
   | test(=resume_check::taking_rules_over_gives_the_tokens_rebuilding_gives)
@@ -23,8 +18,19 @@ filter = """
   | test(=textmate_tests::kept_frames_lex_as_rebuilt_ones)
   | test(=tests::every_enabled_bundled_language_loads_links_and_highlights)
   | test(=alloc::lexing_a_line_again_allocates_nothing)
-  | test(/^oracle::every_language_/)
-  | test(/^stream::every_language_/)
 """
 threads-required = "num-cpus"
-slow-timeout = { period = "30s", terminate-after = 3 }
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+# Full-corpus integration sweeps across all 73 languages and multiple themes or
+# streaming cuts. Observed up to 85s on 4-vCPU CI debug builds; fail at 180s
+# to keep >2x headroom on noisy runners while stopping hangs fast.
+[[profile.default.overrides]]
+filter = "test(/^oracle::every_language_/) | test(/^stream::every_language_/)"
+threads-required = "num-cpus"
+slow-timeout = { period = "60s", terminate-after = 3 }
+
+[profile.ci]
+fail-fast = false
+status-level = "pass"
+final-status-level = "slow"

@@ -165,10 +165,11 @@ run = [{ task = "check:test-gates --shard 2/3" }]
 description = "Test-gate compilation shard 3 of 3"
 run = [{ task = "check:test-gates --shard 3/3" }]
 
-# Keep concurrent whole-crate compiles bounded inside verify:lint,
-# verify:test:*, and verify:docs so neither a 16 GiB CI runner nor a local
-# `mise run verify` spikes memory when `it` (up to 3.3 GiB) or multiple doc
-# builds overlap.
+# Keep concurrent whole-crate compiles bounded when `lint`, `test`, and
+# `test:doc` overlap during local `mise run verify` or inside `verify:lint`, so
+# memory stays below 16 GiB when `it` (up to 3.3 GiB) or doc builds overlap.
+# Single-command CI shards (`verify:test:*`) run alone on their runner and use
+# all available cores.
 [tasks.lint]
 env = { CARGO_BUILD_JOBS = "2" }
 
