@@ -982,6 +982,8 @@ impl<'a> Walk<'a> {
             id: merged.id.to_owned(),
             regex,
             act: Act::Match,
+            // Merged patterns carry distinct per-word scopes; the language's
+            // word matcher assigns each word its owning pattern's scopes.
             name: Vec::new(),
             captures: Vec::new(),
         });

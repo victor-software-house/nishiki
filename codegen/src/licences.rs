@@ -27,7 +27,7 @@ pub(crate) fn ensure_shippable(root: &Path, grammar: &str) -> Result<(), Error> 
     let test_only = test_data_grammars(root)?;
     if test_only.contains(grammar) {
         return Err(Error::Check(format!(
-            "grammar `{grammar}` is listed in `testData` in {LICENCES} and cannot generate a shipped table"
+            "grammar `{grammar}` is in `testData` ({LICENCES}); cannot generate shipped table"
         )));
     }
     Ok(())
