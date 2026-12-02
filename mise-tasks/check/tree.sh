@@ -26,5 +26,6 @@ forbid() {
 forbid nishiki-core --all-features regex-automata nishiki-langs
 forbid nishiki-langs "" serde
 forbid nishiki-langs --all-features serde_json regex-automata nishiki-textmate
+forbid nishiki-render --all-features regex-automata nishiki-langs nishiki-textmate serde serde_json
 forbid nishiki-textmate --all-features nishiki-langs
 echo "✔ crate dependency boundaries are clean"
