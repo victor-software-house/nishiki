@@ -24,6 +24,8 @@ nishiki = { path = "../crates/nishiki", default-features = false, features = [
 nishiki-core = { path = "../crates/nishiki-core", default-features = false, features = [
   "json",
 ] }
+# Grammar bundling compiles TextMate JSON grammars into compact binary bytes.
+nishiki-textmate = { path = "../crates/nishiki-textmate" }
 # The matcher writer builds tokens with quote and lays them out with
 # prettyplease, at the versions the root crate pins.
 proc-macro2 = { version = "1.0.107", default-features = false }

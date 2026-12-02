@@ -24,10 +24,17 @@ Each slice builds on [sans-io-renderers][render] and [language-detection][detect
 
 ## 2. Compressed long-tail grammars (`nishiki-grammars`)
 
-- [ ] 2.1 Add `crates/nishiki-grammars/` bundling ~170 license-audited long-tail TextMate
+- [x] 2.1 Add `crates/nishiki-grammars/` bundling ~170 license-audited long-tail TextMate
   grammars behind additive features, verified at 100% Shiki fidelity.
   → verify: license audit passes, fidelity tests report 0 diffs across all bundled grammars, and
   `check:size` stays within budget.
+  - 2026-12-02 (UTC): audited all 169 long-tail Shiki languages in `oracle/long-tail-licences.ts`
+    (153 permissive bundled; 8 copyleft and 7 unlicensed excluded per Invariant 2).
+    Generated `oracle/facts/shiki-grammars.bin` and compiled 213 unique grammars via
+    `codegen/src/grammars.rs` into feature-grouped LZ-compressed bundles under
+    `crates/nishiki-grammars/src/data/`.
+    Added 134 new origin notices to `THIRD-PARTY-NOTICES.md`, re-exported as `nishiki::grammars`,
+    and verified 100% Shiki fidelity in `tests/it/grammars.rs`.
 
 ## 3. Multi-crate release candidate `0.2.0-rc.2`
 

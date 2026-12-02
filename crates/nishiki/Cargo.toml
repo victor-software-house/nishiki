@@ -149,6 +149,7 @@ serde = ["nishiki-core/serde", "nishiki-langs/serde"]
 html = ["dep:nishiki-render", "nishiki-render/html"]
 ansi = ["dep:nishiki-render", "nishiki-render/ansi"]
 detect = ["dep:nishiki-detect"]
+grammars = ["dep:nishiki-grammars", "nishiki-grammars/all", "textmate"]
 themes = ["dep:nishiki-themes"]
 _textmate = ["dep:nishiki-textmate", "nishiki-langs/_textmate"]
 _rule-engine = ["nishiki-langs/_rule-engine"]
@@ -317,6 +318,7 @@ lang-zig = ["nishiki-langs/lang-zig", "_rule-engine"]
 [dependencies]
 nishiki-core = { workspace = true }
 nishiki-detect = { workspace = true, optional = true }
+nishiki-grammars = { workspace = true, optional = true }
 nishiki-langs = { workspace = true }
 nishiki-render = { workspace = true, optional = true }
 nishiki-textmate = { workspace = true, optional = true }

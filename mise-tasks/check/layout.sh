@@ -10,6 +10,8 @@ both=(
   bench
   crates/nishiki
   crates/nishiki-core
+  crates/nishiki-detect
+  crates/nishiki-grammars
   crates/nishiki-langs
   crates/nishiki-textmate
   crates/nishiki-themes

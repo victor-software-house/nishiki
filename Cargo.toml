@@ -6,6 +6,7 @@ members = [
   "crates/nishiki-alloc-count",
   "crates/nishiki-core",
   "crates/nishiki-detect",
+  "crates/nishiki-grammars",
   "crates/nishiki-langs",
   "crates/nishiki-render",
   "crates/nishiki-textmate",
@@ -57,6 +58,11 @@ default-features = false
 
 [workspace.dependencies.nishiki-detect]
 path = "crates/nishiki-detect"
+version = "=0.1.1"
+default-features = false
+
+[workspace.dependencies.nishiki-grammars]
+path = "crates/nishiki-grammars"
 version = "=0.1.1"
 default-features = false
 

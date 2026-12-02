@@ -29,6 +29,11 @@ patterns:
       path = "crates/nishiki-detect"
       version = "={version}"
     occurrences: once
+  nishiki-grammars-requirement:
+    match: |
+      path = "crates/nishiki-grammars"
+      version = "={version}"
+    occurrences: once
   nishiki-langs-requirement:
     match: |
       path = "crates/nishiki-langs"
@@ -61,6 +66,7 @@ pins:
     patterns:
       - nishiki-core-requirement
       - nishiki-detect-requirement
+      - nishiki-grammars-requirement
       - nishiki-langs-requirement
       - nishiki-render-requirement
       - nishiki-textmate-requirement

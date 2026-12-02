@@ -32,6 +32,7 @@ mod error;
 mod facts;
 mod fence_stops;
 mod folds;
+mod grammars;
 mod header;
 mod languages;
 mod matchers;
@@ -138,8 +139,11 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     files.push(detect::file(&root)?);
     files.push(detect_model::file(&root)?);
     files.push(folds::file(&root)?);
-    let (theme_text_files, binary_files) = themes::files(&root)?;
+    let (theme_text_files, mut binary_files) = themes::files(&root)?;
     files.extend(theme_text_files);
+    let (grammar_text_files, grammar_binary_files) = grammars::files(&root)?;
+    files.extend(grammar_text_files);
+    binary_files.extend(grammar_binary_files);
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);
     for file in files {

@@ -2,6 +2,7 @@
 
 mod alloc;
 mod fuzz;
+mod grammars;
 mod limits;
 mod notices;
 mod oracle;

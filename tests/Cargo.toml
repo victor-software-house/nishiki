@@ -30,7 +30,7 @@ json = ["nishiki/json"]
 
 [dev-dependencies]
 indoc = { workspace = true }
-nishiki = { workspace = true, features = ["default", "themes"] }
+nishiki = { workspace = true, features = ["default", "grammars", "themes"] }
 nishiki-alloc-count = { workspace = true }
 serde_json = { workspace = true }
 
