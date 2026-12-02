@@ -25,11 +25,16 @@
 
 ## 2. Zero-allocation content classifier and streaming prefix gating
 
-- [ ] 2.1 Implement the single-pass `<= 4 KiB` quantized `int8` FNV-1a linear classifier for
+- [x] 2.1 Implement the single-pass `<= 4 KiB` quantized `int8` FNV-1a linear classifier for
   content with comment-header skipping, scoped `detect_in`, and calibrated confidence + margin
   output.
   → verify: `nishiki-alloc-count` confirms 0 heap allocations per call, 4 KiB scoring stays under
   25 us, and comment-header prefixes of CSS, SQL, and Go do not misclassify with high margin.
+  - 2026-12-01: trained repo-disjoint quantized `int8` FNV-1a sparse model (`oracle/train-detect.ts`
+    -> `oracle/facts/detect-model.json`, `73.6 KiB`, 72 languages + `plaintext`), generated
+    `crates/nishiki-detect/src/model.rs` via `codegen/src/detect_model.rs`, and implemented
+    `crates/nishiki-detect/src/content.rs` with comment-header skipping, `detect_content_in`, and
+    0-allocation unit tests.
 - [ ] 2.2 Record held-out repo-disjoint accuracy (full, medium, short, plain, and untagged fence
   prefix lock-in) in `openspec/research/` and re-export behind the `detect` feature on
   `crates/nishiki/`.

@@ -9,9 +9,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use crate::error::Error;
-use crate::facts;
 use crate::header::header;
-use crate::File;
+use crate::{File, facts};
 
 const INPUT: &str = "oracle/facts/shiki-languages.json";
 const OUTPUT: &str = "crates/nishiki-detect/src/shiki_table.rs";
@@ -34,7 +33,9 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         for alias_val in facts::array(INPUT, row, "aliases")? {
             let alias = facts::string(INPUT, alias_val)?;
             if alias != id {
-                aliases.entry(alias.to_owned()).or_insert_with(|| id.clone());
+                aliases
+                    .entry(alias.to_owned())
+                    .or_insert_with(|| id.clone());
             }
         }
         for ft_val in facts::array(INPUT, row, "fileTypes")? {

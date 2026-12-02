@@ -9,7 +9,9 @@
 //! 4. `#!` shebang (including `/usr/bin/env -S` and versioned interpreters);
 //! 5. editor modeline (Vim, Emacs, and Kate in the first or last five lines);
 //! 6. shell command redirection or file-printing command (`cat > deploy.py
-//!    <<'EOF'`, `tee x.ts`, `head foo.rs`).
+//!    <<'EOF'`, `tee x.ts`, `head foo.rs`);
+//! 7. single-pass `<= 4 KiB` quantized `int8` content classification with
+//!    leading comment-header skipping.
 //!
 //! The crate depends only on [`nishiki_core`], performs no IO, denies unsafe
 //! code, and compiles cleanly for `wasm32-unknown-unknown`.
@@ -20,8 +22,11 @@
 #[global_allocator]
 static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::CountingAllocator;
 
+mod content;
 mod filename;
 mod lookup;
+#[rustfmt::skip]
+mod model;
 mod modeline;
 mod shebang;
 mod shell;
@@ -178,6 +183,10 @@ impl Detector {
 
     /// Resolves any Shiki language id or alias (ASCII case-insensitive) to its
     /// canonical Shiki id.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn canonical_id(&self, name: &str) -> Option<&'static str> {
@@ -186,6 +195,10 @@ impl Detector {
 
     /// Returns the root `TextMate` scope for a canonical Shiki language id or
     /// alias.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn scope_of(&self, name: &str) -> Option<&'static str> {
@@ -195,6 +208,10 @@ impl Detector {
 
     /// Returns function-free [`SyntaxIdentity`] metadata for a canonical Shiki
     /// language id or alias.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn identity_of(&self, name: &str) -> Option<SyntaxIdentity> {
@@ -202,6 +219,10 @@ impl Detector {
     }
 
     /// Resolves a Shiki language id or alias into a [`Detection`].
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn detect_alias(&self, name: &str) -> Option<Detection> {
@@ -215,6 +236,10 @@ impl Detector {
 
     /// Detects a language from a file path or file name without touching the
     /// filesystem.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn detect_filename(&self, path: &str) -> Option<Detection> {
@@ -222,6 +247,10 @@ impl Detector {
     }
 
     /// Detects a language from a leading `#!` shebang line.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn detect_shebang(&self, text: &str) -> Option<Detection> {
@@ -230,6 +259,10 @@ impl Detector {
 
     /// Detects a language from a Vim, Emacs, or Kate editor modeline in the
     /// first or last five lines of `text`.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn detect_modeline(&self, text: &str) -> Option<Detection> {
@@ -239,14 +272,42 @@ impl Detector {
     /// Detects the target language of a shell command that writes a
     /// here-document to a file or prints a file (such as
     /// `cat > deploy.py <<'EOF'`, `tee x.ts`, or `head foo.rs`).
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
     #[inline]
     #[must_use]
     pub fn detect_shell_command(&self, command: &str) -> Option<Detection> {
         shell::detect(command)
     }
 
-    /// Runs the evidence ladder over an optional `filename` and `text`:
-    /// filename, shebang, then modeline.
+    /// Classifies `text` by content using the single-pass `<= 4 KiB` quantized
+    /// `int8` classifier with leading comment-header skipping.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
+    #[inline]
+    #[must_use]
+    pub fn detect_content(&self, text: &str) -> Option<Detection> {
+        content::detect(text)
+    }
+
+    /// Like [`Detector::detect_content`], restricted to candidate language ids
+    /// (or aliases) listed in `allowed` with zero allocations.
+    #[expect(
+        clippy::unused_self,
+        reason = "method receiver preserves API stability for future Detector options"
+    )]
+    #[inline]
+    #[must_use]
+    pub fn detect_content_in(&self, text: &str, allowed: &[&str]) -> Option<Detection> {
+        content::detect_in(text, allowed)
+    }
+
+    /// Runs the full evidence ladder over an optional `filename` and `text`:
+    /// filename, shebang, modeline, then content classification.
     #[inline]
     #[must_use]
     pub fn detect(&self, filename: Option<&str>, text: &str) -> Option<Detection> {
@@ -258,7 +319,10 @@ impl Detector {
         if let Some(hit) = self.detect_shebang(text) {
             return Some(hit);
         }
-        self.detect_modeline(text)
+        if let Some(hit) = self.detect_modeline(text) {
+            return Some(hit);
+        }
+        self.detect_content(text)
     }
 
     /// Like [`Detector::detect`], restricted to candidate language ids (or
@@ -282,8 +346,12 @@ impl Detector {
         {
             return Some(hit);
         }
-        self.detect_modeline(text)
-            .filter(|hit| lookup::is_allowed(hit.language, allowed))
+        if let Some(hit) = self.detect_modeline(text)
+            && lookup::is_allowed(hit.language, allowed)
+        {
+            return Some(hit);
+        }
+        self.detect_content_in(text, allowed)
     }
 }
 

@@ -133,7 +133,7 @@ pub(crate) const COMPOUND_EXTENSIONS: &[(&str, &str)] = &[
 ];
 
 /// Curated single-component extensions (ASCII lowercase, sorted) covering
-/// widely used languages whose upstream TextMate grammar omits `fileTypes` or
+/// widely used languages whose upstream `TextMate` grammar omits `fileTypes` or
 /// collides on common extensions.
 pub(crate) const CURATED_EXTENSIONS: &[(&str, &str)] = &[
     ("adb", "ada"),

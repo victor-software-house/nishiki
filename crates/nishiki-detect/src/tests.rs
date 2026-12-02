@@ -264,3 +264,178 @@ fn detect_ladder_respects_precedence_and_allowed_filter() {
     // Unknown extension returns None cleanly.
     assert!(filename::detect("notes.unknownext").is_none());
 }
+
+#[test]
+fn content_model_tables_are_sorted_and_well_formed() {
+    use crate::model::{
+        BIASES, FEATURE_HASHES, FEATURE_OFFSETS, LANGUAGES as MODEL_LANGS, WEIGHTS,
+    };
+
+    assert_eq!(MODEL_LANGS.len(), BIASES.len());
+    assert_eq!(FEATURE_OFFSETS.len(), FEATURE_HASHES.len() + 1);
+    for pair in FEATURE_HASHES.windows(2) {
+        assert!(pair[0] < pair[1], "FEATURE_HASHES must be strictly sorted");
+    }
+    assert_eq!(
+        usize::try_from(*FEATURE_OFFSETS.last().unwrap()).unwrap(),
+        WEIGHTS.len()
+    );
+}
+
+#[test]
+fn content_classifier_disambiguates_siblings_and_skips_comment_headers_with_zero_allocs() {
+    let detector = Detector::new();
+    let rust = [
+        "pub fn add(a: usize, b: usize) -> Result<usize, String> {",
+        "    Ok(a + b)",
+        "}",
+    ]
+    .join("\n");
+    let ts = [
+        "export interface User {",
+        "  readonly id: string;",
+        "  name: string;",
+        "}",
+        "export function greet(user: User): string {",
+        "  return `hi ${user.name}`;",
+        "}",
+    ]
+    .join("\n");
+    let js = [
+        "const express = require('express');",
+        "function handle(req, res) {",
+        "  console.log(req.url);",
+        "  res.send('ok');",
+        "}",
+        "module.exports = { handle };",
+    ]
+    .join("\n");
+    let cpp = [
+        "#include <vector>",
+        "#include <iostream>",
+        "namespace app {",
+        "template <typename T>",
+        "class Box { public: std::vector<T> items; };",
+        "}",
+    ]
+    .join("\n");
+    let c_code = [
+        "#include <stdio.h>",
+        "#include <stdlib.h>",
+        "typedef struct Node { int value; struct Node *next; } Node;",
+        "int main(void) { printf(\"%zu\", sizeof(Node)); return 0; }",
+    ]
+    .join("\n");
+    let toml = [
+        "[package]",
+        "name = \"demo\"",
+        "version = \"0.1.0\"",
+        "edition = \"2024\"",
+        "[dependencies]",
+        "serde = \"1.0\"",
+    ]
+    .join("\n");
+    let yaml = [
+        "name: ci",
+        "on:",
+        "  push:",
+        "    branches:",
+        "      - main",
+        "jobs:",
+        "  build:",
+        "    runs-on: ubuntu-latest",
+    ]
+    .join("\n");
+    let json = [
+        "{",
+        "  \"name\": \"demo\",",
+        "  \"version\": \"1.0.0\",",
+        "  \"private\": true",
+        "}",
+    ]
+    .join("\n");
+    let css_comment_only = [
+        "/*",
+        " * Copyright 2026 Example Contributors",
+        " * Licensed under the MIT License",
+        " */",
+    ]
+    .join("\n");
+    let sql_comment_only = [
+        "-- Copyright 2026 Example Contributors",
+        "-- Schema migration for user accounts",
+    ]
+    .join("\n");
+    let go_comment_only = [
+        "// SPDX-License-Identifier: Apache-2.0",
+        "// Copyright 2026 Example Contributors",
+    ]
+    .join("\n");
+    let css_with_header = [
+        "/* Copyright 2026 */",
+        ".container {",
+        "  display: flex;",
+        "  background-color: var(--bg);",
+        "  padding: 12px 16px;",
+        "}",
+    ]
+    .join("\n");
+    let sql_with_header = [
+        "-- Copyright 2026",
+        "SELECT u.id, u.email FROM users u WHERE u.active = true ORDER BY u.created_at DESC;",
+    ]
+    .join("\n");
+    let go_with_header = [
+        "// Copyright 2026",
+        "package main",
+        "import \"fmt\"",
+        "func main() {",
+        "    fmt.Println(\"hello\")",
+        "}",
+    ]
+    .join("\n");
+    let prose = [
+        "This document explains how the highlighter processes streamed source code across lines.",
+        "Every step runs without allocating on the hot path so editors remain responsive.",
+    ]
+    .join(" ");
+
+    let cases = [
+        (rust.as_str(), "rust"),
+        (ts.as_str(), "typescript"),
+        (js.as_str(), "javascript"),
+        (cpp.as_str(), "cpp"),
+        (c_code.as_str(), "c"),
+        (toml.as_str(), "toml"),
+        (yaml.as_str(), "yaml"),
+        (json.as_str(), "json"),
+        (sql_with_header.as_str(), "sql"),
+        (go_with_header.as_str(), "go"),
+    ];
+    let css_candidates = ["css", "sql", "go", "rust", "python", "typescript"];
+
+    let allocs = nishiki_alloc_count::measure(|| {
+        for (text, expected) in cases {
+            let hit = detector.detect_content(text).expect(expected);
+            assert_eq!(hit.language(), expected);
+            assert_eq!(hit.source(), DetectionSource::Content);
+            assert!(hit.margin() > 0.0);
+            assert!(hit.confidence() > 0.5);
+        }
+        // Comment-header-only prefixes return None instead of misclassifying.
+        assert!(detector.detect_content(&css_comment_only).is_none());
+        assert!(detector.detect_content(&sql_comment_only).is_none());
+        assert!(detector.detect_content(&go_comment_only).is_none());
+
+        // Scoped detection isolates CSS cleanly after its license header.
+        let css_hit = detector
+            .detect_content_in(&css_with_header, &css_candidates)
+            .expect("scoped css detects");
+        assert_eq!(css_hit.language(), "css");
+
+        // Plain English prose is rejected cleanly.
+        assert!(detector.detect_content(&prose).is_none());
+    });
+    assert_eq!(allocs.allocations, 0);
+    assert_eq!(allocs.bytes, 0);
+}
