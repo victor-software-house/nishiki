@@ -92,7 +92,8 @@ impl FenceAutoDetector {
             self.reset();
         }
         self.allowed_ids.clear();
-        self.allowed_ids.extend(allowed.iter().map(Language::id));
+        self.allowed_ids
+            .extend(allowed.iter().copied().map(Language::id));
 
         let found = self.scan_new_lines(doc.text());
         if let Some((line_index, insert_offset, lang)) = found

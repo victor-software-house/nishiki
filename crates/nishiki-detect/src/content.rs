@@ -192,7 +192,7 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
         if trimmed.starts_with("--")
             && trimmed != "---"
             && !trimmed.starts_with("--- ")
-            && matches!(trimmed.as_bytes().get(2), None | Some(b' ' | b'\t' | b'-'))
+            && !is_css_custom_property(trimmed)
         {
             pos = next_pos;
             continue;
@@ -204,6 +204,20 @@ pub(crate) fn skip_leading_comments(text: &str) -> Option<&str> {
         return text.get(pos..);
     }
     None
+}
+
+fn is_css_custom_property(trimmed: &str) -> bool {
+    let Some(rest) = trimmed.strip_prefix("--") else {
+        return false;
+    };
+    let bytes = rest.as_bytes();
+    let mut i = 0;
+    while i < bytes.len()
+        && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'_' || bytes[i] == b'-')
+    {
+        i += 1;
+    }
+    i > 0 && bytes.get(i) == Some(&b':')
 }
 
 fn is_hash_license_header(trimmed: &str) -> bool {

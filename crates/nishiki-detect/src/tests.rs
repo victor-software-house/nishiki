@@ -1,3 +1,4 @@
+use crate::content::skip_leading_comments;
 use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
 use crate::lookup::{EXTRA_ALIASES, canonical_id};
 use crate::shebang::INTERPRETERS;
@@ -492,8 +493,5 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
 
     // CSS custom properties starting with `--` are not dropped as SQL comments.
     let css_prop = ["--bg: #fff;", "color: var(--bg);"].join("\n");
-    assert_eq!(
-        crate::content::skip_leading_comments(&css_prop),
-        Some(css_prop.as_str())
-    );
+    assert_eq!(skip_leading_comments(&css_prop), Some(css_prop.as_str()));
 }
