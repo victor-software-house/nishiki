@@ -2,7 +2,7 @@
 // verified at its source repository.
 //
 // Invariant 2 (AGENTS.md): no copyleft or unlicensed grammar enters the crate.
-// `oracle/grammars.ts` refuses any grammar in `refusedLongTail` or missing
+// `oracle/bundle-grammars.ts` refuses any grammar in `refusedLongTail` or missing
 // from `allowedLongTail`.
 
 /** A bundled grammar whose permissive licence was verified at its source. */

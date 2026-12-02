@@ -71,7 +71,8 @@ fn push_extra(out: &mut Vec<u8>, mut rem: usize) {
     out.push(u8::try_from(rem).unwrap_or(255));
 }
 
-/// Decompresses a payload produced by [`compress`] or `oracle/grammars.ts`.
+/// Decompresses a payload produced by [`compress`] or
+/// `oracle/bundle-grammars.ts`.
 pub(super) fn decompress(src: &[u8]) -> Option<Vec<u8>> {
     let header = src.get(..4)?;
     let expected = usize::try_from(u32::from_le_bytes([
