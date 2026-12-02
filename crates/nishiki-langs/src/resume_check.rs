@@ -8,7 +8,7 @@
 
 use nishiki_core::__internal::resume_check::{rebuilds as core_rebuilds, set_rebuilds};
 
-use crate::test_support::oracle_documents;
+use crate::test_support::{for_each_parallel, oracle_documents};
 
 /// Whether every line builds its frames from the arena, as the test requires.
 pub(crate) fn rebuilds() -> bool {
@@ -97,9 +97,14 @@ fn a_script_closed_on_a_full_line_ends_there() {
 /// line's rules over or builds them again.
 #[test]
 fn taking_rules_over_gives_the_tokens_rebuilding_gives() {
-    for (language, text) in &oracle_documents() {
-        assert_same_tokens(*language, text);
-    }
+    let documents = oracle_documents();
+    for_each_parallel(
+        &documents,
+        || (),
+        |(), (language, text)| {
+            assert_same_tokens(*language, text);
+        },
+    );
 }
 
 /// Shell lines that each open a rule hand their rules on unchanged.

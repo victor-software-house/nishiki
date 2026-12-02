@@ -10,8 +10,12 @@
 use std::fmt;
 
 #[cfg(feature = "_textmate")]
-use nishiki_textmate::__internal::regex::{Regex, fill_begin_backref};
+use nishiki_core::Limits;
+#[cfg(feature = "_textmate")]
+use nishiki_textmate::__internal::regex::{Context, Programs, Regex, Scratch, fill_begin_backref};
 
+#[cfg(feature = "_textmate")]
+use crate::arena::Arena;
 use crate::rules::{Act, CarriedState, Grammar, ScopeName};
 
 /// How an end pattern's back-reference reads the text a begin pattern captured.
@@ -144,6 +148,21 @@ pub(crate) fn read_groups<G: Grammar>(pattern: G::Pattern) -> Vec<usize> {
     groups
 }
 
+/// Extracts only the source lines (`L ` / `L` records) from one oracle fixture,
+/// skipping Shiki token (`T `) records.
+/// Every line before the last is paired with a trailing line feed.
+#[cfg(feature = "_textmate")]
+fn push_fixture_lines(text: &str, out: &mut Vec<(String, bool)>) {
+    let source_lines: Vec<&str> = text
+        .lines()
+        .filter_map(|record| record.strip_prefix("L ").or((record == "L").then_some("")))
+        .collect();
+    if let Some((last, init)) = source_lines.split_last() {
+        out.extend(init.iter().map(|line| ((*line).to_owned(), true)));
+        out.push(((*last).to_owned(), false));
+    }
+}
+
 /// The lines of the language's oracle fixtures, each with whether a line feed
 /// follows it, then fuzzed lines:
 ///
@@ -163,12 +182,7 @@ fn lines(language: &str) -> Vec<(String, bool)> {
     let mut lines = Vec::new();
     for file in &files {
         let text = fs::read_to_string(file).expect("a fixture");
-        let mut pieces = text.split('\n').collect::<Vec<_>>();
-        let last = pieces.pop().unwrap_or_default();
-        lines.extend(pieces.into_iter().map(|line| (line.to_owned(), true)));
-        if !last.is_empty() {
-            lines.push((last.to_owned(), false));
-        }
+        push_fixture_lines(&text, &mut lines);
     }
     let fixture_lines = lines.len();
     assert!(fixture_lines > 0, "{language} has no oracle fixture lines");
@@ -225,8 +239,6 @@ struct Engine {
 impl Engine {
     /// `regex` of the pattern `pattern`, compiled for both kinds of line.
     fn new(pattern: &dyn fmt::Debug, regex: &str) -> Engine {
-        use nishiki_textmate::__internal::regex::Programs;
-
         let compile = |programs| {
             Regex::for_grammar(regex, programs).unwrap_or_else(|error| {
                 panic!("the regex engine refuses {pattern:?}, {regex:?}: {error:?}")
@@ -301,10 +313,100 @@ fn build_tried<G: Grammar>(expressions: &[Expression<G::Pattern>]) -> Vec<Tried<
     tried
 }
 
+/// Compares every entry in `tried` on one `(text, nl)` line, returning how many
+/// positions were checked.
+#[cfg(feature = "_textmate")]
+fn compare_line<G: Grammar>(
+    language: &str,
+    tried: &[Tried<G::Pattern>],
+    arena: &mut Arena,
+    scratch: &mut Scratch,
+    unlimited: &Limits,
+    line: &(String, bool),
+) -> u64 {
+    use super::probe::{After, Anchor, Case, lexer_under};
+
+    let (text, nl) = line;
+    let mut bytes = text.as_bytes().to_vec();
+    if *nl {
+        bytes.push(b'\n');
+    }
+    let programs = Programs::of(&bytes);
+    let mut compared = 0_u64;
+    for anchor in [Anchor::Free, Anchor::G] {
+        let g = matches!(anchor, Anchor::G);
+        let case = Case {
+            text,
+            p: 0,
+            anchor,
+            after: if *nl { After::LineFeed } else { After::Nothing },
+        };
+        lexer_under::<G, _>(arena, &case, unlimited, |lexer| {
+            for p in (0..=text.len()).filter(|&p| text.is_char_boundary(p)) {
+                for entry in tried {
+                    if g && !entry.holds_g {
+                        continue;
+                    }
+                    if let Some((begin_text, parent)) = entry.begin_text {
+                        lexer.probe_begin_text(begin_text, parent);
+                    }
+                    let text_starts: &[bool] = if entry.holds_a {
+                        &[false, true]
+                    } else {
+                        &[false]
+                    };
+                    for &text_start in text_starts {
+                        lexer.first_line = text_start;
+                        let keep = |found: Answer| -> Answer {
+                            found.map(|(end, groups)| {
+                                let kept = entry
+                                    .reads
+                                    .iter()
+                                    .map(|&group| groups.get(group).copied().flatten())
+                                    .collect();
+                                (end, kept)
+                            })
+                        };
+                        let mine =
+                            keep(lexer.probe_matcher(p, g, |lexer, p| {
+                                G::matcher(lexer, entry.pattern, p)
+                            }));
+                        let regex = match programs {
+                            Programs::Lean => &entry.engine.lean,
+                            Programs::Full => &entry.engine.full,
+                        };
+                        let context = Context {
+                            search: g.then_some(p),
+                            text_start,
+                        };
+                        let mut steps = u64::MAX;
+                        let matched = regex.match_at(scratch, &bytes, p, context, &mut steps);
+                        let theirs = keep(matched.then(|| {
+                            let end = scratch.group(0).map_or(p, |(_, end)| end);
+                            let groups = (0..scratch.group_count())
+                                .map(|group| scratch.group(group))
+                                .collect();
+                            (end, groups)
+                        }));
+                        compared += 1;
+                        let (pat, bg) = (entry.pattern, entry.begin_text);
+                        assert_eq!(
+                            mine, theirs,
+                            "{language} {pat:?} @{p} g={g} a={text_start} {bg:?}: {text:?}"
+                        );
+                    }
+                }
+            }
+        });
+    }
+    compared
+}
+
 /// Compares each generated matcher of `G` with the regex engine on the
 /// pattern's expression, and panics at the first difference.
 ///
-/// Every pattern is tried at each character of the lines [`lines`] gives.
+/// Every pattern is tried at each character of the lines [`lines`] gives, in
+/// parallel across available CPU threads.
 /// A pattern with `\G` is tried with `\G` active and inactive.
 /// A pattern with `\A` is tried on both the first line and a later line.
 ///
@@ -320,92 +422,49 @@ fn build_tried<G: Grammar>(expressions: &[Expression<G::Pattern>]) -> Vec<Tried<
 pub(crate) fn differential<G: Grammar>(
     language: &str,
     expressions: &[Expression<G::Pattern>],
-) -> u64 {
-    use nishiki_core::Limits;
-    use nishiki_textmate::__internal::regex::{Context, Programs, Scratch};
+) -> u64
+where
+    G::Pattern: Sync,
+{
+    use std::sync::atomic::{AtomicU64, Ordering};
 
-    use super::probe::{After, Anchor, Case, lexer_under};
-    use crate::arena::Arena;
+    use super::for_each_parallel;
     use crate::scope::TABLES;
 
     let lines = lines(language);
     let tried = build_tried::<G>(expressions);
-    let mut arena = Arena::new(None, &TABLES);
     let unlimited = Limits::builder().work(None).build();
-    let mut scratch = Scratch::default();
-    let mut compared = 0;
-    for (text, nl) in &lines {
-        let mut bytes = text.as_bytes().to_vec();
-        if *nl {
-            bytes.push(b'\n');
-        }
-        let programs = Programs::of(&bytes);
-        for anchor in [Anchor::Free, Anchor::G] {
-            let g = matches!(anchor, Anchor::G);
-            let case = Case {
-                text,
-                p: 0,
-                anchor,
-                after: if *nl { After::LineFeed } else { After::Nothing },
-            };
-            lexer_under::<G, _>(&mut arena, &case, &unlimited, |lexer| {
-                for p in (0..=text.len()).filter(|&p| text.is_char_boundary(p)) {
-                    for entry in &tried {
-                        if g && !entry.holds_g {
-                            continue;
-                        }
-                        if let Some((begin_text, parent)) = entry.begin_text {
-                            lexer.probe_begin_text(begin_text, parent);
-                        }
-                        let text_starts: &[bool] = if entry.holds_a {
-                            &[false, true]
-                        } else {
-                            &[false]
-                        };
-                        for &text_start in text_starts {
-                            lexer.first_line = text_start;
-                            let keep = |found: Answer| -> Answer {
-                                found.map(|(end, groups)| {
-                                    let kept = entry
-                                        .reads
-                                        .iter()
-                                        .map(|&group| groups.get(group).copied().flatten())
-                                        .collect();
-                                    (end, kept)
-                                })
-                            };
-                            let mine = keep(lexer.probe_matcher(p, g, |lexer, p| {
-                                G::matcher(lexer, entry.pattern, p)
-                            }));
-                            let regex = match programs {
-                                Programs::Lean => &entry.engine.lean,
-                                Programs::Full => &entry.engine.full,
-                            };
-                            let context = Context {
-                                search: g.then_some(p),
-                                text_start,
-                            };
-                            let mut steps = u64::MAX;
-                            let matched =
-                                regex.match_at(&mut scratch, &bytes, p, context, &mut steps);
-                            let theirs = keep(matched.then(|| {
-                                let end = scratch.group(0).map_or(p, |(_, end)| end);
-                                let groups = (0..scratch.group_count())
-                                    .map(|group| scratch.group(group))
-                                    .collect();
-                                (end, groups)
-                            }));
-                            compared += 1;
-                            let (pat, bg) = (entry.pattern, entry.begin_text);
-                            assert_eq!(
-                                mine, theirs,
-                                "{language} {pat:?} @{p} g={g} a={text_start} {bg:?}: {text:?}"
-                            );
-                        }
-                    }
-                }
-            });
-        }
-    }
-    compared
+    let compared = AtomicU64::new(0);
+    for_each_parallel(
+        &lines,
+        || (Arena::new(None, &TABLES), Scratch::default()),
+        |(arena, scratch), line| {
+            let count = compare_line::<G>(language, &tried, arena, scratch, &unlimited, line);
+            compared.fetch_add(count, Ordering::Relaxed);
+        },
+    );
+    compared.load(Ordering::Relaxed)
+}
+
+#[cfg(feature = "_textmate")]
+#[test]
+fn push_fixture_lines_skips_token_records() {
+    let fixture = indoc::indoc! {"
+        L local x = 1
+        T 5 source.lua keyword.local.lua
+        T 13 source.lua
+        L
+        L return x
+        T 6 source.lua keyword.control.lua
+    "};
+    let mut out = Vec::new();
+    push_fixture_lines(fixture, &mut out);
+    assert_eq!(
+        out,
+        vec![
+            ("local x = 1".to_owned(), true),
+            (String::new(), true),
+            ("return x".to_owned(), false),
+        ]
+    );
 }

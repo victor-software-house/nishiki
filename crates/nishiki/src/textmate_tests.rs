@@ -5,6 +5,7 @@
 //! scope stack Shiki gives it.
 
 mod compile;
+mod parallel;
 mod table;
 
 use std::collections::{BTreeSet, HashMap};
@@ -679,15 +680,18 @@ fn javascript_grammar_matches_shiki() {
 
 #[test]
 fn every_grammar_matches_shiki_without_the_scanners() {
-    check(table("rust"), "rust", Scanners::Off);
-    check(table("shellscript"), "shellscript", Scanners::Off);
-    check(table("typescript"), "typescript", Scanners::Off);
-    check(table("markdown"), "markdown", Scanners::Off);
-    check(table("python"), "python", Scanners::Off);
-    check(table("yaml"), "yaml", Scanners::Off);
-    check(table("make"), "make", Scanners::Off);
-    check(table("toml"), "toml", Scanners::Off);
-    check(table("javascript"), "javascript", Scanners::Off);
+    let grammars = [
+        "rust",
+        "shellscript",
+        "typescript",
+        "markdown",
+        "python",
+        "yaml",
+        "make",
+        "toml",
+        "javascript",
+    ];
+    parallel::for_each_parallel(&grammars, |&name| check(table(name), name, Scanners::Off));
 }
 
 /// Where a line's frames come from.
@@ -787,7 +791,9 @@ fn kept_frames_lex_as_rebuilt_ones() {
         (table("toml"), "toml"),
         (table("javascript"), "javascript"),
     ];
-    for (grammar, language) in tables.into_iter().chain(SHIPPED.iter().copied()) {
+    let all: Vec<(&'static Grammar, &str)> =
+        tables.into_iter().chain(SHIPPED.iter().copied()).collect();
+    parallel::for_each_parallel(&all, |&(grammar, language)| {
         for path in fixtures(language) {
             let lines = parse(&path);
             assert_eq!(
@@ -797,7 +803,7 @@ fn kept_frames_lex_as_rebuilt_ones() {
                 path.display()
             );
         }
-    }
+    });
 }
 
 /// The engine grammars the crate ships, with the oracle fixtures of each,
