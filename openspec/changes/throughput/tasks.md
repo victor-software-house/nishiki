@@ -105,17 +105,34 @@ Both fold into the crate-level helper, so no copy remains.
 
 ## 10. Verified arena, table, and hot-lexer slices
 
-- [ ] 10.1 Add an `#[inline(never)]` 64-entry direct-mapped cache inside `Arena::child`.
+- [x] 10.1 Add an `#[inline(never)]` 64-entry direct-mapped cache inside `Arena::child`.
   → verify: Identity passes, JSON and Rust Callgrind rows drop (`-4.4%` and `-2.4%` in trial), and every other row reads at or below 1.000.
-- [ ] 10.2 Compact `rules::Tables` from 12 KiB to 1.5 KiB per rule (`Box<[u16; 768]>`) and add `WORD_BYTE`, `in_word_skip`, and `any_place_skip` fast loops in `table_scan`.
+  - 2026-12-01 (UTC): merged in [PR #102][pr102] ([`6e0d4d4c`][c-6e0d4d4c]).
+- [x] 10.2 Compact `rules::Tables` from 12 KiB to 1.5 KiB per rule (`Box<[u16; 768]>`) and add `WORD_BYTE`, `in_word_skip`, and `any_place_skip` fast loops in `table_scan`.
   → verify: Identity passes, Go/Python/Java Callgrind rows drop (`-3.6%` to `-6.0%` in trial), and every row reads at or below 1.000.
-- [ ] 10.3 Land hot-lexer fast paths for JSON, Rust, Go, TypeScript, and C++: JSON closed-string
+  - 2026-12-01 (UTC): merged in [PR #105][pr105] ([`b7f4d71d`][c-b7f4d71d]).
+    Follow-ups landed in [PR #108][pr108] ([`a73fee15`][c-a73fee15]), [PR #109][pr109]
+    ([`d49e5d01`][c-d49e5d01]), and [PR #110][pr110] ([`c37dd042`][c-c37dd042]).
+- [x] 10.3 Land hot-lexer fast paths for JSON, Rust, Go, TypeScript, and C++: JSON closed-string
   fast path, Rust direct byte dispatch, Go 1-byte `after_control_behind`, TypeScript
   `has_backtick_after` and merged `ws` guards, and C++ 1-byte/2-byte `memchr`.
   → verify: Identity passes and every touched language's Callgrind row drops with zero regressions.
+  - 2026-12-01 (UTC): merged in [PR #106][pr106] ([`eea6fa56`][c-eea6fa56]).
 - [ ] 10.4 Replace linear `Chars::word_in` slices with a compile-time length-bitmask word table.
   Move TypeScript's `only()` chain and Rust's identifier `Group` loop to 256-byte primary dispatch.
   → verify: Identity passes, TypeScript and JavaScript reach 150+ MiB/s, Rust reaches 500+ MiB/s,
   and Callgrind stays at or below 1.000.
 
+[c-6e0d4d4c]: https://github.com/victor-software-house/nishiki/commit/6e0d4d4c
+[c-a73fee15]: https://github.com/victor-software-house/nishiki/commit/a73fee15
+[c-b7f4d71d]: https://github.com/victor-software-house/nishiki/commit/b7f4d71d
+[c-c37dd042]: https://github.com/victor-software-house/nishiki/commit/c37dd042
+[c-d49e5d01]: https://github.com/victor-software-house/nishiki/commit/d49e5d01
+[c-eea6fa56]: https://github.com/victor-software-house/nishiki/commit/eea6fa56
+[pr102]: https://github.com/victor-software-house/nishiki/pull/102
+[pr105]: https://github.com/victor-software-house/nishiki/pull/105
+[pr106]: https://github.com/victor-software-house/nishiki/pull/106
+[pr108]: https://github.com/victor-software-house/nishiki/pull/108
+[pr109]: https://github.com/victor-software-house/nishiki/pull/109
+[pr110]: https://github.com/victor-software-house/nishiki/pull/110
 [pr565]: https://github.com/victor-software-house/nishiki-archive/pull/565

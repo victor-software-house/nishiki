@@ -1,7 +1,6 @@
 # Tasks
 
-Each slice builds on [sans-io-renderers][render], [gorgeous-streaming][stream], and
-[throughput][throughput].
+Each slice builds on [sans-io-renderers][render] and [gorgeous-streaming][stream].
 
 ## 1. Memory measurement harness
 
@@ -19,4 +18,3 @@ Each slice builds on [sans-io-renderers][render], [gorgeous-streaming][stream], 
 
 [render]: ../sans-io-renderers/proposal.md
 [stream]: ../gorgeous-streaming/proposal.md
-[throughput]: ../throughput/proposal.md

@@ -26,20 +26,6 @@ queue:
     notes:
       - 2026-11-30, per-Stack packed tag/ANSI buffers, coalescing, memchr3 escaping.
 
-  - id: NSK-027
-    title: Upgrade streaming stability, mid-line checkpoints, and style deltas
-    scope: streaming
-    outcome: >-
-      Document streams with low flicker, linear long lines, and style deltas.
-    blocked_by:
-      - NSK-010
-      - NSK-011
-    acceptance:
-      - Rust, Go, Python, and HTML stream at 0.00 flickers/KiB under Balanced.
-      - Long single-line JSON streams linearly via mid-line checkpoints.
-      - take_style_deltas emits each resolved Style once per theme.
-    plan: openspec/changes/gorgeous-streaming/proposal.md
-
   - id: NSK-012
     title: Build nishiki-detect for filenames, shebangs, content, and shell
     scope: nishiki-detect
@@ -50,19 +36,83 @@ queue:
       - Every Shiki extension and filename resolves and held-out accuracy is recorded.
     plan: openspec/changes/language-detection/proposal.md
 
-  - id: NSK-013
-    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
-    scope: assets
-    outcome: Optional crates bundle 65 themes and ~170 grammars; a and rawr drop syntect.
+  - id: NSK-027
+    title: Upgrade streaming stability, mid-line checkpoints, and style deltas
+    scope: streaming
+    outcome: >-
+      Document streams with low flicker, linear long lines, and style deltas.
     blocked_by:
+      - NSK-010
       - NSK-011
       - NSK-012
     acceptance:
+      - Rust, Go, Python, and HTML stream at 0.00 flickers/KiB under Balanced.
+      - Long single-line JSON streams linearly via mid-line checkpoints.
+      - take_style_deltas emits each resolved Style once per theme.
+    plan: openspec/changes/gorgeous-streaming/proposal.md
+    notes:
+      - '2026-12-01, Stability, JSON checkpoints, and style deltas merged in #107.'
+      - 2026-12-01, remaining hooks wire into nishiki-render and nishiki-detect.
+
+  - id: NSK-013
+    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
+    scope: assets
+    outcome: Optional crates bundle 65 themes and ~170 grammars for zero-config Rust highlighting.
+    blocked_by:
+      - NSK-011
+      - NSK-012
+      - NSK-027
+    acceptance:
       - All bundled themes and grammars pass license audits and 100% Shiki fidelity.
-      - a and rawr build cleanly on nishiki 0.2.0-rc.2 with syntect removed.
+      - Downstream Rust consumers (such as rawr) drop syntect cleanly on 0.2.0-rc.2.
     notes:
       - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
     plan: openspec/changes/bundled-assets/proposal.md
+
+  - id: NSK-029
+    title: Audit and reduce multi-document and large-file resident memory
+    scope: memory
+    outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
+    blocked_by:
+      - NSK-011
+      - NSK-027
+    acceptance:
+      - Memory probe records 50-doc and 100k-line live/peak bytes in research.
+      - Measured layout cuts land with Callgrind at or below 1.000.
+    plan: openspec/changes/multi-doc-memory/proposal.md
+    notes:
+      - 2026-12-01, stays in 0.2.0 so multi-block TUIs share Theme and stay within RSS.
+
+  - id: NSK-031
+    title: Cut stable 0.2.0 after 0.2.0-rc.2 verification
+    scope: release
+    outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.2 verification.
+    blocked_by:
+      - NSK-010
+      - NSK-011
+      - NSK-012
+      - NSK-027
+      - NSK-013
+      - NSK-029
+    acceptance:
+      - All 0.2.0 workspace Rust crates build cleanly on docs.rs and pass clean consumer tests.
+      - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.2 with zero API gaps.
+      - Operator approves dropping prerelease rc in .ctl/ver.yaml to publish stable 0.2.0.
+    notes:
+      - 2026-12-01, non-breaking CLI, bindings, codegen, perf, and hygiene move to 0.2.x.
+
+  - id: NSK-022
+    title: Build nishiki-cli and JS/TS bindings (N-API and lean WASM) in 0.2.x
+    scope: multi-runtime
+    outcome: CLI, N-API, lean WASM, and CSS Custom Highlight API ship in 0.2.x.
+    blocked_by:
+      - NSK-031
+    acceptance:
+      - Document supports mid-line preemption and UTF-16 offsets.
+      - nishiki-cli, @nishiki/core N-API, and WASM packages pass end-to-end tests.
+    plan: openspec/changes/multi-runtime-cli/proposal.md
+    notes:
+      - 2026-12-01, additive 0.2.x work; Until is non_exhaustive and Document is private.
 
   - id: NSK-028
     title: Build interactive browser playground with scope inspector and stream simulator
@@ -74,11 +124,25 @@ queue:
       - NSK-012
       - NSK-013
       - NSK-027
+      - NSK-031
     acceptance:
       - WASM playground has searchable languages, Auto detect, and dual themes.
       - Token hover shows full TextMate scope stack, theme rule, and Stack id.
       - Stream simulator toggles stability modes and CSS Custom Highlight API.
     plan: openspec/changes/live-playground/proposal.md
+    notes:
+      - 2026-12-01, additive 0.2.x static web playground built on the 0.2.0 Rust crates.
+
+  - id: NSK-024
+    title: Close remaining shiki-exact-fence-gaps across embedded fences
+    scope: fidelity
+    outcome: Embedded fences match Shiki on unicode whitespace and mid-line injections.
+    blocked_by: []
+    acceptance:
+      - All tasks in shiki-exact-fence-gaps are checked and archived.
+    plan: openspec/changes/shiki-exact-fence-gaps/proposal.md
+    notes:
+      - 2026-12-01, non-breaking 0.2.x fidelity patch.
 
   - id: NSK-014
     title: Port field-pattern-fixes into codegen
@@ -120,15 +184,16 @@ queue:
     plan: openspec/changes/halt-contract/proposal.md
 
   - id: NSK-018
-    title: Land textmate-first-line optimizations and ship 0.2.0-rc.3
+    title: Land textmate-first-line optimizations
     scope: textmate
     outcome: Two-stage parsing and automaton optimizations cut TextMate first-line cost.
     blocked_by:
       - NSK-017
     acceptance:
       - First-token instruction counts fall with no steady-state regression.
-      - 0.2.0-rc.3 is published on crates.io.
     plan: openspec/changes/textmate-first-line/proposal.md
+    notes:
+      - 2026-12-01, non-breaking internal 0.2.x performance patch.
 
   - id: NSK-019
     title: Finish throughput levers, SIMD scans, and fused render emission
@@ -143,19 +208,6 @@ queue:
     notes:
       - 2026-11-30, verified Arena cache, 1.5 KiB Tables skips, hot-lexer dispatch.
 
-  - id: NSK-029
-    title: Audit and reduce multi-document and large-file resident memory
-    scope: memory
-    outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
-    blocked_by:
-      - NSK-011
-      - NSK-027
-      - NSK-019
-    acceptance:
-      - Memory probe records 50-doc and 100k-line live/peak bytes in research.
-      - Measured layout cuts land with Callgrind at or below 1.000.
-    plan: openspec/changes/multi-doc-memory/proposal.md
-
   - id: NSK-020
     title: Finish stream-benchmarks traces and reference-host record
     scope: bench
@@ -168,41 +220,20 @@ queue:
     plan: openspec/changes/stream-benchmarks/proposal.md
 
   - id: NSK-021
-    title: Refresh SOTA compare benchmarks and ship 0.2.0-rc.4
+    title: Refresh SOTA compare benchmarks
     scope: bench
     outcome: Benchmarks cover hostile lines, per-lang sizes, and late-2026 contenders.
     blocked_by:
       - NSK-020
     acceptance:
       - compare includes irosashi, ferriki, giallo 0.6, pierre 0.6, lumis, arborium.
-      - check:bench-report passes and 0.2.0-rc.4 is published on crates.io.
+      - check:bench-report passes on the refreshed SOTA comparison results.
     plan: openspec/changes/bench-later-questions/proposal.md
-
-  - id: NSK-022
-    title: Build nishiki-cli, JS/TS bindings, and prepare stable 0.2.0
-    scope: multi-runtime
-    outcome: CLI, N-API, lean WASM, and CSS Custom Highlight API ship for stable 0.2.0.
-    blocked_by:
-      - NSK-021
-      - NSK-028
-      - NSK-029
-    acceptance:
-      - Document supports mid-line preemption and UTF-16 offsets.
-      - nishiki-cli, @nishiki/core N-API, and WASM packages pass end-to-end tests.
-      - Operator approves dropping prerelease rc to cut stable 0.2.0.
-    plan: openspec/changes/multi-runtime-cli/proposal.md
-
-  - id: NSK-024
-    title: Close remaining shiki-exact-fence-gaps across embedded fences
-    scope: fidelity
-    outcome: Embedded fences match Shiki on unicode whitespace and mid-line injections.
-    blocked_by: []
-    acceptance:
-      - All tasks in shiki-exact-fence-gaps are checked and archived.
-    plan: openspec/changes/shiki-exact-fence-gaps/proposal.md
+    notes:
+      - 2026-12-01, benchmark-only 0.2.x follow-up.
 
   - id: NSK-025
-    title: Burn file-size ratchet allowlist down to zero before stable 0.2.0
+    title: Burn file-size ratchet allowlist down to zero
     scope: hygiene
     outcome: >-
       Every hand-written Rust file sits at or below 600 lines with zero allowlist
@@ -211,6 +242,8 @@ queue:
     acceptance:
       - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
     plan: openspec/specs/workspace-layout/spec.md
+    notes:
+      - 2026-12-01, non-breaking internal 0.2.x hygiene work.
 
   - id: NSK-026
     title: Clear all warnings across Rust, docs, prose, and workflows
@@ -220,25 +253,20 @@ queue:
       - NSK-025
     acceptance:
       - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
+    notes:
+      - 2026-12-01, Rust and doc lints deny warnings; remaining polish ships in 0.2.x.
 
   - id: NSK-030
-    title: Clean up repository-wide RustRover IntelliSense findings
+    title: Clean up repository-wide IDE IntelliSense findings
     scope: hygiene
     outcome: >-
-      Unnecessary parentheses, liftable returns, unsorted trait impls, redundant
-      qualifications, and high-value duplicate fragments from the 924-file RustRover sweep
-      are cleaned up.
+      IDE IntelliSense warnings and top duplicate hotspots from the 924-file sweep are cleared.
     blocked_by: []
     acceptance:
-      - >-
-        Whole-codebase RustRover lint_files sweep reports zero
-        RsUnnecessaryParentheses, RsLift, RsSortImplTraitMembers, and actionable
-        RsUnnecessaryQualifications; verify, Identity, and Callgrind stay green.
+      - IntelliJ IDEA lint_files reports zero paren, lift, trait-order, or qual warnings.
+      - verify, Identity, and Callgrind stay green.
     notes:
-      - >-
-        Post-Phase 2 follow-up (operator, 2026-11-30).
-        Covers 10 RsUnnecessaryParentheses, 1 RsLift, 59 RsSortImplTraitMembers,
-        129 RsUnnecessaryQualifications, and high-value DuplicatedCode hotspots.
+      - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
   - id: NSK-009
     title: Close remaining shiki-exact-gaps and fuzz 242 TextMate grammars
