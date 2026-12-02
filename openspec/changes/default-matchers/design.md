@@ -151,7 +151,7 @@ The generated matcher cuts a 101-byte field line that the hand matcher lexes who
 [`field-pattern-fixes`][field-pattern-fixes] contains the finding and its two fixes.
 Protocol Buffers moves to generated matchers only after them.
 
-[field-pattern-fixes]: ../field-pattern-fixes/design.md
+[field-pattern-fixes]: ../archive/2026-12-02-field-pattern-fixes/design.md
 [proposal]: proposal.md
 [research]: research.md
 [rule-table-codegen]: ../rule-table-codegen/tasks.md

@@ -71,7 +71,7 @@ The first language moves to default matchers in [rule-table-codegen][rule-table-
 
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/851351f064d86c429f4652af2c59af138dcf6ba2
 [default-matchers-note]: ../../research/2026-11-10-default-matchers.md
-[field-pattern-fixes]: ../field-pattern-fixes/design.md
+[field-pattern-fixes]: ../archive/2026-12-02-field-pattern-fixes/design.md
 [pr-6]: https://github.com/victor-software-house/nishiki/pull/6
 [pr-11]: https://github.com/victor-software-house/nishiki/pull/11
 [pr-11-head]: https://github.com/victor-software-house/nishiki/commit/51988b24e0f4affadc1b26acc29c87d1c9712edc

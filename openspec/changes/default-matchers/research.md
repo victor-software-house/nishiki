@@ -242,7 +242,7 @@ The tests of [rule-table-codegen][rule-table-codegen] task 1.1 run it at 102 byt
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/851351f064d86c429f4652af2c59af138dcf6ba2
 [default-matchers-note]: ../../research/2026-11-10-default-matchers.md
 [design]: design.md
-[field-pattern-fixes]: ../field-pattern-fixes/design.md
+[field-pattern-fixes]: ../archive/2026-12-02-field-pattern-fixes/design.md
 [fix-2]: https://github.com/victor-software-house/nishiki-archive/commit/30390626b75a582a60da875573339ee08c0286a9
 [main-base]: https://github.com/victor-software-house/nishiki-archive/commit/6a4ce168c9eae2bbacf22a3a6c0600c6f12758ad
 [note-costs]: ../../research/2026-11-10-default-matchers.md#the-costs-after-step-8

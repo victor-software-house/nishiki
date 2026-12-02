@@ -338,7 +338,7 @@ Steps 9 to 14 against the step before, at one codegen unit, with 16 units in par
 [emit]: https://github.com/victor-software-house/nishiki-archive/blob/5df96cd86c12fd8e45eecb075f8fb6c94fdaf1c7/src/textmate/regex/emit.rs
 [byte-commit]: https://github.com/victor-software-house/nishiki-archive/commit/c9bf3336bb2b0984d7764b6841210b6f335ff480
 [base]: https://github.com/victor-software-house/nishiki-archive/commit/851351f064d86c429f4652af2c59af138dcf6ba2
-[field-pattern-fixes]: ../changes/field-pattern-fixes/design.md
+[field-pattern-fixes]: ../changes/archive/2026-12-02-field-pattern-fixes/design.md
 [step-10-rejected]: https://github.com/victor-software-house/nishiki-archive/commit/8482d4a4a97d34cb65a5dc2da5d0dc47672e8f4b
 [dm-research]: ../changes/default-matchers/research.md
 [step-12]: https://github.com/victor-software-house/nishiki-archive/commit/0647d46a4b192320f8212b852633bf6c7482c943

@@ -55,21 +55,11 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x fidelity patch.
 
-  - id: NSK-014
-    title: Port field-pattern-fixes into codegen
-    scope: codegen
-    outcome: Arm drop and start skipping live in codegen with zero regressions.
-    blocked_by: []
-    acceptance:
-      - Protocol Buffers field lines finish uncut in debug and release builds.
-    plan: openspec/changes/field-pattern-fixes/proposal.md
-
   - id: NSK-015
     title: Finish default-matchers backref fallback and retry cap
     scope: codegen
     outcome: Generated matchers cover back-referenced ends and cap retries.
-    blocked_by:
-      - NSK-014
+    blocked_by: []
     acceptance:
       - Lua has no hand-only matcher path and differential tests show 0 diffs.
     plan: openspec/changes/default-matchers/proposal.md
@@ -177,6 +167,21 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
+  - id: NSK-014
+    title: Port field-pattern-fixes into codegen
+    scope: codegen
+    outcome: Arm drop and start skipping live in codegen with zero regressions.
+    plan: openspec/changes/archive/2026-12-02-field-pattern-fixes/proposal.md
+    completed: 2026-12-02T19:05:41
+    evidence:
+      - >-
+        drop_covered_arms and scan_skip landed in codegen/src/matchers/
+        (4157c39c) with unit and differential coverage (98bb9820).
+      - >-
+        101-byte and 12,001-byte Protocol Buffers field lines end uncut in
+        tests/it/limits/proto.rs (98bb9820).
+    disposition: completed
+
   - id: NSK-013
     title: Build nishiki-themes and nishiki-grammars, ship in 0.2.0-rc.1
     scope: assets

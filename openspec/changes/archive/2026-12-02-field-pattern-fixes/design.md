@@ -239,9 +239,9 @@ The code that moves into `codegen/` must be.
 Until both land, a caller that needs such lines uncut raises `Limits::work`.
 Protocol Buffers moves to generated matchers only after them, since Identity and the hostile-line tests must hold.
 
-[dm-design]: ../default-matchers/design.md
-[dm-research]: ../default-matchers/research.md
-[dm-tasks]: ../default-matchers/tasks.md
+[dm-design]: ../../default-matchers/design.md
+[dm-research]: ../../default-matchers/research.md
+[dm-tasks]: ../../default-matchers/tasks.md
 [fix-1-prototype]: https://github.com/victor-software-house/nishiki-archive/commit/9d804fae0de3b6073f38e3faf57d77ca915583cf
 [fix-2-prototype]: https://github.com/victor-software-house/nishiki-archive/commit/30390626b75a582a60da875573339ee08c0286a9
 [form-a]: https://github.com/victor-software-house/nishiki-archive/commit/a16e5b8bfcf1728f5832a75d2a75a72261c94839
