@@ -415,6 +415,10 @@ pub use nishiki_detect::{
     Detection, DetectionSource, Detector, FenceDecision, FenceLockConfig, FenceLockConfigBuilder,
     UntaggedFenceTracker,
 };
+#[cfg(feature = "themes")]
+#[cfg_attr(docsrs, doc(cfg(feature = "themes")))]
+#[doc(inline)]
+pub use nishiki_themes as themes;
 #[cfg(all(feature = "detect", feature = "lang-markdown"))]
 mod detect;
 #[cfg(all(feature = "detect", feature = "lang-markdown"))]

@@ -19,6 +19,11 @@ nishiki = { path = "../crates/nishiki", default-features = false, features = [
   "textmate",
   "lang-c",
 ] }
+# Theme baking reads Shiki theme JSON through `nishiki-core` and exports packed
+# static trie tables for `nishiki-themes`.
+nishiki-core = { path = "../crates/nishiki-core", default-features = false, features = [
+  "json",
+] }
 # The matcher writer builds tokens with quote and lays them out with
 # prettyplease, at the versions the root crate pins.
 proc-macro2 = { version = "1.0.107", default-features = false }

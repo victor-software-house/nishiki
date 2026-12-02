@@ -12,6 +12,7 @@ both=(
   crates/nishiki-core
   crates/nishiki-langs
   crates/nishiki-textmate
+  crates/nishiki-themes
   openspec
   oracle
   tests

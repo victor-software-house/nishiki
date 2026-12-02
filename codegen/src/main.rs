@@ -40,6 +40,7 @@ mod pattern_lists;
 mod source;
 mod starts;
 mod test_gates;
+mod themes;
 mod unicode;
 mod words;
 
@@ -56,6 +57,15 @@ struct File {
     path: String,
     /// The whole text the file holds.
     text: String,
+}
+
+/// A generated binary file: its path from the repository root, and raw bytes.
+#[derive(Debug)]
+struct BinaryFile {
+    /// The path, such as `crates/nishiki-themes/src/data/github-dark.bin`.
+    path: String,
+    /// The raw bytes the file stores.
+    bytes: Vec<u8>,
 }
 
 /// What a run does with the files it generates.
@@ -127,6 +137,8 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     files.push(detect::file(&root)?);
     files.push(detect_model::file(&root)?);
     files.push(folds::file(&root)?);
+    let (theme_text_files, binary_files) = themes::files(&root)?;
+    files.extend(theme_text_files);
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);
     for file in files {
@@ -138,7 +150,33 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
         match mode {
             Mode::Check => stale.push(file.path),
             Mode::Write => {
+                if let Some(parent) = path.parent() {
+                    fs::create_dir_all(parent).map_err(|source| Error::Io {
+                        path: parent.to_path_buf(),
+                        source,
+                    })?;
+                }
                 fs::write(&path, &file.text).map_err(|source| Error::Io { path, source })?;
+                println!("wrote {}", file.path);
+            }
+        }
+    }
+    for file in binary_files {
+        let path = root.join(&file.path);
+        let current = fs::read(&path).ok();
+        if current.as_deref() == Some(file.bytes.as_slice()) {
+            continue;
+        }
+        match mode {
+            Mode::Check => stale.push(file.path),
+            Mode::Write => {
+                if let Some(parent) = path.parent() {
+                    fs::create_dir_all(parent).map_err(|source| Error::Io {
+                        path: parent.to_path_buf(),
+                        source,
+                    })?;
+                }
+                fs::write(&path, &file.bytes).map_err(|source| Error::Io { path, source })?;
                 println!("wrote {}", file.path);
             }
         }
