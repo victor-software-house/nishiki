@@ -44,6 +44,13 @@ impl<'a> Walk<'a> {
             .map_or((include, None), |(s, k)| (s, Some(k)));
         if scope == self.own.scope {
             let own = self.own;
+            if ptr::eq(self.grammar, own) {
+                let patterns = match opt_key {
+                    Some(key) => self.key(key)?,
+                    None => self.walk_top_level(own)?,
+                };
+                return Ok(Some(patterns));
+            }
             let inc = IncludedGrammar {
                 scope: "",
                 grammar: "",
@@ -279,7 +286,18 @@ impl<'a> Walk<'a> {
             }
             out.push(opened);
         }
-        if !self.tables.rules.iter().any(|known| known.id == id) {
+        let same_origin = self
+            .tables
+            .rules
+            .iter()
+            .enumerate()
+            .find(|(_, known)| known.id == id)
+            .is_some_and(|(idx, _)| {
+                self.rule_origins[idx].is_some_and(|(grammar, origin)| {
+                    ptr::eq(grammar, self.grammar) && origin == rule
+                })
+            });
+        if !same_origin {
             let end_id = format!("{id}{suffix}");
             let end_caps = self.captures(
                 close_captures.as_deref().or(object.captures.as_deref()),

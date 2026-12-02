@@ -1,7 +1,6 @@
 //! Capture-list rule registration for [`Walk`]: `Rules`, `NamedRules`,
 //! `OwnerNamed`, and `IncludeNamed`.
 
-use std::fmt::Write as _;
 use std::ptr;
 
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture};
@@ -113,17 +112,14 @@ impl<'a> Walk<'a> {
                 }
             })
             .collect();
-        let mut base = parts.join("And");
-        let candidate = format!("Nested{base}");
-        if !self.capture_lists.is_empty()
-            && self
-                .capture_lists
-                .values()
-                .any(|&idx| self.tables.rules[idx].id == candidate)
-        {
-            let _ = write!(base, "{}", self.capture_lists.len());
+        let base = parts.join("And");
+        let mut candidate = format!("Nested{base}");
+        let mut suffix = self.capture_lists.len();
+        while self.tables.rules.iter().any(|known| known.id == candidate) {
+            candidate = format!("Nested{base}{suffix}");
+            suffix += 1;
         }
-        format!("Nested{base}")
+        candidate
     }
 
     /// The rule of the pattern list of `capture`, which it adds the first

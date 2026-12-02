@@ -185,3 +185,73 @@ fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
         Ok(vec!["RootAt2".to_owned(), "Root".to_owned()])
     );
 }
+
+/// Under `CaptureLists::IncludeNamed`, a colliding `Nested<base><n>` id
+/// advances past existing rules in `tables.rules` instead of failing with
+/// `IdTaken`.
+#[test]
+fn include_named_skips_colliding_existing_rule_ids() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [
+            {"include": "#nested-pattern1"},
+            {"match": "(a)(b)", "captures": {
+                "1": {"patterns": [{"match": "x"}]},
+                "2": {"patterns": [{"match": "y"}]}}}],
+        "repository": {
+            "nested-pattern1": {"begin": "\\[", "end": "]", "patterns": []}}}"##;
+    let inc_named = RuleTables {
+        capture_lists: CaptureLists::IncludeNamed,
+        ..PLAIN
+    };
+    assert_eq!(
+        rule_ids(json, &inc_named),
+        Ok(vec![
+            "NestedPattern1".to_owned(),
+            "NestedPattern".to_owned(),
+            "NestedPattern2".to_owned(),
+            "Root".to_owned(),
+        ])
+    );
+}
+
+/// Under `CaptureNames::SplitsExpandedWords`, a split begin whose rule id is
+/// already taken by a different rule fails with `IdTaken` instead of reusing
+/// that rule.
+#[test]
+fn expanded_begin_collision_with_other_rule_is_id_taken() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [
+            {"include": "#dup-rule"},
+            {"include": "#dup_rule"}],
+        "repository": {
+            "dup-rule": {"begin": "\\{", "end": ";", "patterns": []},
+            "dup_rule": {"begin": "\\b(a|b)\\b", "end": ";",
+                "beginCaptures": {"1": {"name": "keyword.$1.demo"}},
+                "patterns": []}}}"##;
+    let csharp_like = RuleTables {
+        capture_names: CaptureNames::SplitsExpandedWords,
+        ..PLAIN
+    };
+    assert_eq!(
+        ids(json, &csharp_like),
+        Err(Failure::Generate(GenerateError::IdTaken {
+            id: "DupRule".to_owned(),
+        }))
+    );
+}
+
+/// Including `<own-scope>#key` while already walking the root grammar keeps
+/// active nested repositories intact.
+#[test]
+fn own_scope_key_include_preserves_nested_repositories() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#outer"}],
+        "repository": {
+            "outer": {
+                "patterns": [{"include": "source.demo#inner"}],
+                "repository": {"inner": {"match": "scoped"}}},
+            "inner": {"match": "top"}}}"##;
+    let got = tables(json, &PLAIN).expect("own scope key resolves");
+    assert_eq!(got.patterns.len(), 1);
+    assert_eq!(got.patterns[0].regex, "scoped");
+}
