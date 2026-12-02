@@ -1438,20 +1438,15 @@ fn match_kv(lx: &mut Lexer<'_>, p: usize) -> Option<usize> {
     if lx.x.kv.covers(lx, p) {
         return None;
     }
-    let found = match_kv_found(lx, p);
-    if found.is_none() && !lx.over_budget() {
-        let mut end = p;
-        loop {
-            match char_at(lx, end) {
-                Some((character, width)) if match_kv_class5(character) => end += width,
-                Some(_) | None => break,
-            }
-        }
-        if end > p + 1 {
-            lx.x.kv = Skip::after(lx, p, end, 0);
-        }
+    if let Some(found) = match_kv_found(lx, p) {
+        return record(lx, Some(found));
     }
-    record(lx, found)
+    if !lx.over_budget()
+        && let Some(skip) = Skip::probe(lx, p, 0, lx.s.len(), match_kv_class5)
+    {
+        lx.x.kv = skip;
+    }
+    None
 }
 #[inline]
 fn match_kv_class4(c: char) -> bool {
@@ -1964,22 +1959,15 @@ fn match_reserved_at0(lx: &mut Lexer<'_>, p: usize) -> Option<usize> {
     if lx.x.reserved_at0.covers(lx, p) {
         return None;
     }
-    let found = match_reserved_at0_found(lx, p);
-    if found.is_none() && !lx.over_budget() {
-        let mut end = p;
-        loop {
-            match char_at(lx, end) {
-                Some((character, width)) if match_reserved_at0_class12(character) => {
-                    end += width;
-                }
-                Some(_) | None => break,
-            }
-        }
-        if end > p + 1 {
-            lx.x.reserved_at0 = Skip::after(lx, p, end, 0);
-        }
+    if let Some(found) = match_reserved_at0_found(lx, p) {
+        return record(lx, Some(found));
     }
-    record(lx, found)
+    if !lx.over_budget()
+        && let Some(skip) = Skip::probe(lx, p, 0, lx.s.len(), match_reserved_at0_class12)
+    {
+        lx.x.reserved_at0 = skip;
+    }
+    None
 }
 #[inline]
 fn match_reserved_at0_class3(c: char) -> bool {
@@ -3540,22 +3528,15 @@ fn match_field(lx: &mut Lexer<'_>, p: usize) -> Option<usize> {
     if lx.x.field.covers(lx, p) {
         return None;
     }
-    let found = match_field_found(lx, p);
-    if found.is_none() && !lx.over_budget() {
-        let mut end = p;
-        loop {
-            match char_at(lx, end) {
-                Some((character, width)) if match_field_class21(character) => {
-                    end += width;
-                }
-                Some(_) | None => break,
-            }
-        }
-        if end > p + 9 {
-            lx.x.field = Skip::after(lx, p, end, 8);
-        }
+    if let Some(found) = match_field_found(lx, p) {
+        return record(lx, Some(found));
     }
-    record(lx, found)
+    if !lx.over_budget()
+        && let Some(skip) = Skip::probe(lx, p, 8, lx.s.len(), match_field_class21)
+    {
+        lx.x.field = skip;
+    }
+    None
 }
 #[inline]
 fn match_field_class8(c: char) -> bool {
