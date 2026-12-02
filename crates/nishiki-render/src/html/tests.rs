@@ -116,9 +116,12 @@ fn inline_html_escapes_entities_and_coalesces_adjacent_punctuation() {
     assert!(html.starts_with("<pre style=\"background-color:#1E1E1E;color:#D4D4D4\"><code>"));
     assert!(html.ends_with("</code></pre>"));
     assert!(html.contains("<span style=\"color:#FF00AA;font-weight:bold\">let</span>"));
-    assert!(html.contains(
-        "<span style=\"color:#00CC88;background-color:#223322;font-style:italic\">\"&lt;x&amp;y&gt;\"</span>"
-    ));
+    let expected_str = [
+        "<span style=\"color:#00CC88;background-color:#223322;",
+        "font-style:italic\">\"&lt;x&amp;y&gt;\"</span>",
+    ]
+    .concat();
+    assert!(html.contains(&expected_str));
     // Two adjacent `;` tokens coalesce into one span.
     assert!(html.contains("<span style=\"color:#888888\">;;</span>"));
 }

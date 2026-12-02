@@ -150,6 +150,20 @@ impl<K> StackCache<K> {
 }
 
 impl<K: Copy + Default> StackCache<K> {
+    /// Returns the cached formatted slice for `stack` if already populated.
+    #[inline]
+    #[must_use]
+    pub fn cached_slice(&self, stack: Stack) -> Option<&str> {
+        let index = usize::try_from(stack.raw()).ok()?;
+        let slot = self.slots.get(index)?;
+        if !slot.is_populated() {
+            return None;
+        }
+        let start = usize::try_from(slot.start).ok()?;
+        let end = usize::try_from(slot.end).ok()?;
+        self.buf.get(start..end)
+    }
+
     /// Looks up the cached key and formatted string for `stack`, calling
     /// `build` on a cold miss to append the formatted text into the flat
     /// buffer.

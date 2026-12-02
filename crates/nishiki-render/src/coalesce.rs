@@ -52,6 +52,76 @@ impl<K: fmt::Debug, F> fmt::Debug for CoalescedRuns<'_, K, F> {
     }
 }
 
+/// Merges adjacent non-empty tokens of `line` whose `resolve(ctx, stack)` keys
+/// compare equal, invoking `visit(ctx, run)` on each merged [`Run`].
+///
+/// Unlike [`coalesce_runs`], threading `ctx` sequentially through `resolve`
+/// and `visit` avoids keeping a simultaneous mutable borrow on a
+/// [`StackCache`](crate::StackCache) across the loop body.
+pub fn for_each_run<'a, C, K, R, V>(
+    line: &'a str,
+    tokens: &'a [Token],
+    ctx: &mut C,
+    mut resolve: R,
+    mut visit: V,
+) where
+    K: Copy + Eq,
+    R: FnMut(&mut C, Stack) -> K,
+    V: FnMut(&mut C, Run<'a, K>),
+{
+    let mut prev_end = 0_usize;
+    let mut current: Option<(usize, usize, Stack, K)> = None;
+    for &token in tokens {
+        let start = prev_end;
+        let end = token.end().min(line.len());
+        prev_end = end.max(start);
+        if end <= start || line.get(start..end).is_none() {
+            continue;
+        }
+        let stack = token.stack();
+        let key = resolve(ctx, stack);
+        match current {
+            Some((cur_start, cur_end, cur_stack, cur_key))
+                if cur_key == key && start == cur_end =>
+            {
+                current = Some((cur_start, end, cur_stack, cur_key));
+            }
+            Some((cur_start, cur_end, cur_stack, cur_key)) => {
+                if let Some(text) = line.get(cur_start..cur_end) {
+                    visit(
+                        ctx,
+                        Run {
+                            text,
+                            start: cur_start,
+                            end: cur_end,
+                            key: cur_key,
+                            first_stack: cur_stack,
+                        },
+                    );
+                }
+                current = Some((start, end, stack, key));
+            }
+            None => {
+                current = Some((start, end, stack, key));
+            }
+        }
+    }
+    if let Some((cur_start, cur_end, cur_stack, cur_key)) = current
+        && let Some(text) = line.get(cur_start..cur_end)
+    {
+        visit(
+            ctx,
+            Run {
+                text,
+                start: cur_start,
+                end: cur_end,
+                key: cur_key,
+                first_stack: cur_stack,
+            },
+        );
+    }
+}
+
 /// Returns an iterator that merges adjacent non-empty tokens of `line` whose
 /// `resolve(token.stack())` keys compare equal.
 ///
@@ -239,26 +309,32 @@ mod tests {
         cache.prepare(&theme, None);
         let mut out = String::with_capacity(256);
 
-        let mut render_doc = |cache: &mut StackCache<StyleKey>, out: &mut String| {
+        let render_doc = |cache: &mut StackCache<StyleKey>, out: &mut String| {
             out.clear();
             for (line, tokens) in &lines {
-                for run in coalesce_runs(line, tokens, |stack| {
-                    let (key, _) = cache.get_or_insert_with(stack, |s, buf| {
-                        let (k, tag) = match s.raw() {
-                            1 => (kw, "<span class=\"kw\">"),
-                            2 => (string, "<span class=\"str\">"),
-                            _ => (plain, "<span>"),
-                        };
-                        buf.push_str(tag);
-                        k
-                    });
-                    key
-                }) {
-                    let (_, tag) = cache.get_or_insert_with(run.first_stack, |_, _| run.key);
-                    out.push_str(tag);
-                    out.push_str(run.text);
-                    out.push_str("</span>");
-                }
+                for_each_run(
+                    line,
+                    tokens,
+                    cache,
+                    |cache, stack| {
+                        let (key, _) = cache.get_or_insert_with(stack, |s, buf| {
+                            let (k, tag) = match s.raw() {
+                                1 => (kw, "<span class=\"kw\">"),
+                                2 => (string, "<span class=\"str\">"),
+                                _ => (plain, "<span>"),
+                            };
+                            buf.push_str(tag);
+                            k
+                        });
+                        key
+                    },
+                    |cache, run| {
+                        let tag = cache.cached_slice(run.first_stack).unwrap_or_default();
+                        out.push_str(tag);
+                        out.push_str(run.text);
+                        out.push_str("</span>");
+                    },
+                );
                 out.push('\n');
             }
         };

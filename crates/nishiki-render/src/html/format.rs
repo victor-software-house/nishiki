@@ -5,7 +5,8 @@ use std::fmt::Write as _;
 
 use nishiki_core::{Color, FontStyle, Style, Theme};
 
-use crate::escape_html_attr_into;
+use super::{HtmlHooks, HtmlOptions, HtmlStyleMode, HtmlWrapper};
+use crate::{StyleKey, escape_html_attr_into, escape_html_text_into};
 
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
 
@@ -252,4 +253,229 @@ pub(super) fn build_css_vars(theme: &Theme, prefix: &str, styles: &[Style]) -> S
     }
     out.push_str("}\n");
     out
+}
+
+pub(super) fn intern_palette_parts(
+    keys: &mut Vec<StyleKey>,
+    styles: &mut Vec<Style>,
+    key: StyleKey,
+    style: Style,
+) -> usize {
+    if let Some(pos) = keys.iter().position(|&existing| existing == key) {
+        return pos;
+    }
+    let id = styles.len();
+    keys.push(key);
+    styles.push(style);
+    id
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "splits one coalesced run across the provisional boundary without allocating"
+)]
+pub(super) fn write_run_with_provisional<H: HtmlHooks>(
+    text: &str,
+    start: usize,
+    end: usize,
+    open_tag: &str,
+    stable_limit: Option<usize>,
+    provisional_class: &str,
+    provisional_open: &mut bool,
+    line_index: usize,
+    hooks: &mut H,
+    out: &mut String,
+) {
+    let Some(stable) = stable_limit else {
+        write_span(open_tag, text, line_index, start, hooks, out);
+        return;
+    };
+    if end <= stable {
+        write_span(open_tag, text, line_index, start, hooks, out);
+        return;
+    }
+    if start < stable
+        && let Some(split_at) = stable.checked_sub(start)
+        && let (Some(stable_part), Some(tail_part)) = (text.get(..split_at), text.get(split_at..))
+    {
+        if !stable_part.is_empty() {
+            write_span(open_tag, stable_part, line_index, start, hooks, out);
+        }
+        if !*provisional_open {
+            open_provisional(provisional_class, out);
+            *provisional_open = true;
+        }
+        if !tail_part.is_empty() {
+            write_span(open_tag, tail_part, line_index, stable, hooks, out);
+        }
+        return;
+    }
+    if !*provisional_open {
+        open_provisional(provisional_class, out);
+        *provisional_open = true;
+    }
+    write_span(open_tag, text, line_index, start, hooks, out);
+}
+
+fn open_provisional(class: &str, out: &mut String) {
+    out.push_str("<span class=\"");
+    escape_html_attr_into(class, out);
+    out.push_str("\">");
+}
+
+fn write_span<H: HtmlHooks>(
+    open_tag: &str,
+    text: &str,
+    line_index: usize,
+    run_start: usize,
+    hooks: &mut H,
+    out: &mut String,
+) {
+    if open_tag.is_empty() {
+        escape_html_text_into(text, out);
+        return;
+    }
+    if let Some(prefix) = open_tag.strip_suffix('>') {
+        out.push_str(prefix);
+        hooks.token_attrs(line_index, run_start, out);
+        out.push('>');
+    } else {
+        out.push_str(open_tag);
+    }
+    escape_html_text_into(text, out);
+    out.push_str("</span>");
+}
+
+pub(super) fn open_wrapper_single<H: HtmlHooks>(
+    options: &HtmlOptions,
+    theme: &Theme,
+    hooks: &mut H,
+    out: &mut String,
+) {
+    match options.wrapper {
+        HtmlWrapper::Pre => {
+            out.push_str("<pre");
+            if let Some(class) = &options.pre_class {
+                out.push_str(" class=\"");
+                escape_html_attr_into(class, out);
+                out.push('"');
+            } else if options.shiki_lines {
+                out.push_str(" class=\"shiki\"");
+            } else if options.style_mode == HtmlStyleMode::Classes {
+                out.push_str(" class=\"");
+                escape_html_attr_into(&options.class_prefix, out);
+                out.push_str("pre\"");
+            }
+            if options.style_mode != HtmlStyleMode::Classes {
+                let defaults = theme.defaults();
+                out.push_str(" style=\"background-color:");
+                if options.style_mode == HtmlStyleMode::CssVariables {
+                    out.push_str("var(--");
+                    escape_html_attr_into(&options.class_prefix, out);
+                    out.push_str("bg);color:var(--");
+                    escape_html_attr_into(&options.class_prefix, out);
+                    out.push_str("fg)\"");
+                } else {
+                    push_bg_value(theme, defaults, out);
+                    out.push_str(";color:");
+                    push_fg_value(theme, defaults, out);
+                    out.push('"');
+                }
+            }
+            hooks.pre_attrs(out);
+            out.push_str("><code");
+            write_code_attrs(options, hooks, out);
+            out.push('>');
+        }
+        HtmlWrapper::Code => {
+            out.push_str("<code");
+            write_code_attrs(options, hooks, out);
+            out.push('>');
+        }
+        HtmlWrapper::None => {}
+    }
+}
+
+pub(super) fn open_wrapper_dual<H: HtmlHooks>(
+    options: &HtmlOptions,
+    light: &Theme,
+    dark: &Theme,
+    hooks: &mut H,
+    out: &mut String,
+) {
+    match options.wrapper {
+        HtmlWrapper::Pre => {
+            out.push_str("<pre");
+            if let Some(class) = &options.pre_class {
+                out.push_str(" class=\"");
+                escape_html_attr_into(class, out);
+                out.push('"');
+            } else if options.shiki_lines {
+                out.push_str(" class=\"shiki\"");
+            }
+            out.push_str(" style=\"background-color:light-dark(");
+            push_bg_value(light, light.defaults(), out);
+            out.push(',');
+            push_bg_value(dark, dark.defaults(), out);
+            out.push_str(");color:light-dark(");
+            push_fg_value(light, light.defaults(), out);
+            out.push(',');
+            push_fg_value(dark, dark.defaults(), out);
+            out.push_str(")\"");
+            hooks.pre_attrs(out);
+            out.push_str("><code");
+            write_code_attrs(options, hooks, out);
+            out.push('>');
+        }
+        HtmlWrapper::Code => {
+            out.push_str("<code");
+            write_code_attrs(options, hooks, out);
+            out.push('>');
+        }
+        HtmlWrapper::None => {}
+    }
+}
+
+fn write_code_attrs<H: HtmlHooks>(options: &HtmlOptions, hooks: &mut H, out: &mut String) {
+    if let Some(class) = &options.code_class {
+        out.push_str(" class=\"");
+        escape_html_attr_into(class, out);
+        out.push('"');
+    }
+    hooks.code_attrs(out);
+}
+
+pub(super) fn close_wrapper(wrapper: HtmlWrapper, out: &mut String) {
+    match wrapper {
+        HtmlWrapper::Pre => out.push_str("</code></pre>"),
+        HtmlWrapper::Code => out.push_str("</code>"),
+        HtmlWrapper::None => {}
+    }
+}
+
+pub(super) fn open_line<H: HtmlHooks>(
+    options: &HtmlOptions,
+    line_index: usize,
+    hooks: &mut H,
+    out: &mut String,
+) {
+    if options.shiki_lines {
+        out.push_str("<span class=\"line\"");
+        if options.line_numbers {
+            let _ = write!(out, " data-line=\"{}\"", line_index + 1);
+        }
+        hooks.line_attrs(line_index, out);
+        out.push('>');
+    }
+    if options.line_numbers {
+        out.push_str("<span class=\"");
+        escape_html_attr_into(&options.class_prefix, out);
+        let _ = write!(out, "line-number\">{}</span>", line_index + 1);
+    }
+}
+
+pub(super) fn close_line(options: &HtmlOptions, out: &mut String) {
+    if options.shiki_lines {
+        out.push_str("</span>");
+    }
 }
