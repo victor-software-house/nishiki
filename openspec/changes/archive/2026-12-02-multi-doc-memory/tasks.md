@@ -24,6 +24,6 @@ Each slice builds on [sans-io-renderers][render] and [gorgeous-streaming][stream
     Live memory fell 30.9% warm (`1,441.5 KiB`) and 64.4% shrunk (`743.4 KiB`) on 50 docs, plus
     `9.9 MiB` on 100k-line Rust ([research][research]).
 
-[render]: ../archive/2026-12-01-sans-io-renderers/proposal.md
-[research]: ../../research/2026-12-02-multi-doc-memory.md
-[stream]: ../archive/2026-12-02-gorgeous-streaming/proposal.md
+[render]: ../2026-12-01-sans-io-renderers/proposal.md
+[research]: ../../../research/2026-12-02-multi-doc-memory.md
+[stream]: ../2026-12-02-gorgeous-streaming/proposal.md
