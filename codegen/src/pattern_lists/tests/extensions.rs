@@ -111,15 +111,52 @@ fn local_injection_keeps_capture_list_rules() {
     assert_eq!(
         rule_ids(json, &injected),
         Ok(vec![
-            "Root".to_owned(),
             "Nested0".to_owned(),
             "For".to_owned(),
+            "Root".to_owned(),
         ])
     );
     assert_eq!(
         tried(json, &injected, "Nested0"),
         Ok(Some(vec!["Inner".to_owned()]))
     );
+}
+
+/// Pruning after a local injection drops capture-list rules used only by
+/// patterns inside pruned original begin rules.
+#[test]
+fn local_injection_prunes_capture_rules_of_dead_originals() {
+    let json = r##"{"scopeName": "source.demo",
+        "patterns": [{"include": "#for"}],
+        "injections": {"L:meta.repeat.demo": {"patterns": [{"include": "#param"}]}},
+        "repository": {
+            "param": {"match": "%%[a-z]"},
+            "inner": {"match": "x"},
+            "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
+                "patterns": [{"include": "#only_in_for"}]},
+            "only_in_for": {"begin": "(in)", "end": "do",
+                "beginCaptures": {"1": {"patterns": [{"include": "#inner"}]}},
+                "patterns": []}}}"##;
+    let injected = RuleTables {
+        local_injection: Some(LocalInjection {
+            selector: "L:meta.repeat.demo",
+            target_scope: "meta.repeat.demo",
+            suffix: "InFor",
+        }),
+        ..PLAIN
+    };
+    // `OnlyInFor` is pruned, while its live copy `OnlyInForInFor` inherits
+    // `Nested0`, so `Nested0` survives without keeping `OnlyInFor`.
+    assert_eq!(
+        rule_ids(json, &injected),
+        Ok(vec![
+            "Nested0".to_owned(),
+            "For".to_owned(),
+            "Root".to_owned(),
+            "OnlyInForInFor".to_owned(),
+        ])
+    );
+    assert_eq!(tried(json, &injected, "OnlyInFor"), Ok(None));
 }
 
 /// Under `HeredocForms::IndentedTilde`, a `(<<(~)?)` begin splits into
@@ -186,13 +223,13 @@ fn nested_missing_begin_drops_enclosing_begin() {
 /// pattern index to the dropped begin.
 #[test]
 fn dropped_self_referential_begin_leaves_no_dangling_index() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = r#"{"scopeName": "source.demo",
         "patterns": [
             {"begin": "(outer)", "end": "end",
                 "beginCaptures": {"1": {"patterns": [{"include": "$self"}]}},
                 "patterns": [{"begin": "^", "end": "\\n",
                     "patterns": [{"include": "source.postscript"}]}]},
-            {"match": "ok"}]}"##;
+            {"match": "ok"}]}"#;
     let missing = RuleTables {
         identity: Identity::Content,
         externals: &[("source.postscript", External::Missing)],

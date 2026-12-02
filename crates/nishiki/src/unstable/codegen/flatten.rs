@@ -62,6 +62,7 @@
 //! `oracle/<language>-grammar.ts` scripts.
 //! [`RuleTables`] contains what each copy does differently.
 
+mod captures;
 mod heredoc;
 mod local_injection;
 mod text;
@@ -69,9 +70,7 @@ mod text;
 use std::collections::{HashMap, HashSet};
 use std::{mem, ptr};
 
-use nishiki_textmate::__internal::compile::{
-    Repository, RuleId, UnlinkedCapture, UnlinkedGrammar, UnlinkedRule,
-};
+use nishiki_textmate::__internal::compile::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule};
 use text::{acts, close_spec, entry, one_backref, pascal, shape, worded, words};
 
 use super::error::GenerateError;
@@ -120,6 +119,7 @@ pub fn flatten(
         nested_ids: HashMap::new(),
         repositories: Vec::new(),
         rule_origins: Vec::new(),
+        pattern_captures: HashMap::new(),
         next_pending: 0,
         used_sentinels: HashSet::new(),
         dropped_missing: false,
@@ -165,7 +165,14 @@ pub fn flatten(
                 selector: local.selector.to_owned(),
             })?;
         let repeat = walk.list(&grammar.rules[inj_rule].patterns, "Injection")?;
-        local_injection::apply(&mut walk.tables, &walk.rule_origins, &repeat, local)?;
+        local_injection::apply(
+            &mut walk.tables,
+            &walk.rule_origins,
+            &mut walk.pattern_captures,
+            language.added_rules,
+            &repeat,
+            local,
+        )?;
     }
     Ok(walk.tables)
 }
@@ -187,8 +194,9 @@ struct Walk<'a> {
     tables: Tables,
     /// Each pattern's index in the tables, by id.
     patterns: HashMap<String, usize>,
-    /// Each capture list's rule id, by active repositories and the list's text.
-    capture_lists: HashMap<(Vec<usize>, String), String>,
+    /// Each capture list's rule index, by active repositories and the list's
+    /// text.
+    capture_lists: HashMap<(Vec<usize>, String), usize>,
     /// Each pattern's index in the tables by active repositories and its rule
     /// object's text, under [`Identity::Content`].
     contents: HashMap<(Vec<usize>, String), ContentSlot>,
@@ -217,6 +225,8 @@ struct Walk<'a> {
     repositories: Vec<Scope<'a>>,
     /// The grammar rule object that created each entry in [`Tables::rules`].
     rule_origins: Vec<Option<(&'a UnlinkedGrammar, RuleId)>>,
+    /// Capture-list rule indices referenced by each pattern index.
+    pattern_captures: HashMap<usize, Vec<usize>>,
     /// Counter for sentinel pattern indices held by
     /// [`ContentSlot::InProgress`].
     next_pending: usize,
@@ -801,8 +811,11 @@ impl<'a> Walk<'a> {
             return Ok(known);
         }
         let captures = self.grammar.rules[rule].captures.as_deref();
-        self.captures(captures)?;
+        let cap_rules = self.captures(captures)?;
         let index = self.put(id.to_owned(), regex, Act::Match)?;
+        if !cap_rules.is_empty() {
+            self.pattern_captures.insert(index, cap_rules);
+        }
         let named = captures.unwrap_or_default().iter().any(|capture| {
             let object = &self.grammar.rules[capture.rule];
             !object.name.is_empty() || !object.patterns.is_empty()
@@ -980,7 +993,7 @@ impl<'a> Walk<'a> {
             return Ok(Some(known));
         }
         let sentinel = self.begin_content(content.as_ref());
-        self.captures(
+        let begin_caps = self.captures(
             object
                 .begin_captures
                 .as_deref()
@@ -993,13 +1006,19 @@ impl<'a> Walk<'a> {
         }
         let rules_before = self.tables.rules.len();
         let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+        if !begin_caps.is_empty() {
+            self.pattern_captures.insert(opened, begin_caps);
+        }
         self.record_content(content, Some(opened));
-        self.captures(close.captures.or(object.captures.as_deref()))?;
+        let end_caps = self.captures(close.captures.or(object.captures.as_deref()))?;
         let closed = self.put(
             format!("{id}{}", close.suffix),
             close.regex.clone(),
             close.act,
         )?;
+        if !end_caps.is_empty() {
+            self.pattern_captures.insert(closed, end_caps);
+        }
         let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
         self.opened.push(Opened {
             rule: index,
@@ -1120,14 +1139,13 @@ impl<'a> Walk<'a> {
         self.tables.rules.truncate(rule);
         self.rule_origins.truncate(rule);
         self.patterns.retain(|_, &mut index| index < opened);
+        self.pattern_captures.retain(|&index, _| index < opened);
         for known in self.contents.values_mut() {
             if matches!(*known, ContentSlot::Ready(Some(index)) if index >= opened) {
                 *known = ContentSlot::Ready(None);
             }
         }
-        let rules = &self.tables.rules;
-        self.capture_lists
-            .retain(|_, id| rules.iter().any(|known| known.id == *id));
+        self.capture_lists.retain(|_, &mut index| index < rule);
         self.opened.retain(|opened| opened.rule < rule);
     }
 
@@ -1204,112 +1222,5 @@ impl<'a> Walk<'a> {
         });
         self.rule_origins.push(origin);
         Ok(self.tables.rules.len() - 1)
-    }
-
-    /// Adds a rule for each capture whose own pattern list is new, in group
-    /// order, when the language reads such lists as rules.
-    fn captures(&mut self, captures: Option<&[UnlinkedCapture]>) -> Result<(), GenerateError> {
-        match self.language.capture_lists {
-            CaptureLists::ByHand => Ok(()),
-            CaptureLists::Rules | CaptureLists::NamedRules => {
-                let mut groups = captures
-                    .unwrap_or_default()
-                    .iter()
-                    .filter_map(|capture| Some((capture.index?, capture.rule)))
-                    .filter(|&(_, rule)| self.grammar.rules[rule].has_patterns)
-                    .collect::<Vec<_>>();
-                groups.sort_by_key(|&(group, _)| group);
-                for (_, rule) in groups {
-                    self.capture_list(rule)?;
-                }
-                Ok(())
-            }
-        }
-    }
-
-    /// The rule of the pattern list of `capture`, which it adds the first
-    /// time a list with its text is found.
-    ///
-    /// A list of one [`External::CaptureRule`] include becomes that rule,
-    /// with no patterns.
-    /// Under [`CaptureLists::NamedRules`], a list of one include of a
-    /// repository key takes the key's id.
-    fn capture_list(&mut self, capture: RuleId) -> Result<(), GenerateError> {
-        let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
-        let lone = match *list {
-            [only] => self.grammar.rules[only].include.as_deref(),
-            _ => None,
-        };
-        let key = lone.and_then(|include| include.strip_prefix('#'));
-        let mut text = String::new();
-        for &rule in list {
-            shape(self.grammar, rule, &mut text);
-        }
-        if let Some(External::CaptureRule { id }) = lone.and_then(|include| self.external(include))
-        {
-            let cache_key = (Vec::new(), text);
-            if self.capture_lists.contains_key(&cache_key) {
-                return Ok(());
-            }
-            self.capture_lists.insert(cache_key, id.to_owned());
-            self.put_rule(id, None, None)?;
-            return Ok(());
-        }
-        let (cache_key, named_id) = match (self.language.capture_lists, key) {
-            (CaptureLists::NamedRules, Some(key)) => {
-                let scoped = self
-                    .repositories
-                    .iter()
-                    .rev()
-                    .filter(|(holder, _, _)| ptr::eq(*holder, self.grammar))
-                    .find_map(|(_, repository, owner)| {
-                        entry(repository, key).map(|target| {
-                            (ptr::from_ref(*repository).addr(), target, owner.clone())
-                        })
-                    });
-                let base = pascal(key, self.language.key_spellings);
-                match scoped {
-                    None => ((Vec::new(), text), Some(base)),
-                    Some((addr, target, owner)) => {
-                        let guard = (ptr::from_ref(self.grammar).addr(), target);
-                        let id = if let Some(existing) = self.nested_ids.get(&guard) {
-                            existing.clone()
-                        } else {
-                            let shadowed = entry(&self.grammar.repository, key)
-                                .is_some_and(|other| other != target)
-                                || self.patterns.contains_key(&base)
-                                || self.tables.rules.iter().any(|known| known.id == base)
-                                || self.nested_ids.values().any(|taken| *taken == base);
-                            let chosen = if shadowed {
-                                format!("{owner}{base}")
-                            } else {
-                                base
-                            };
-                            self.nested_ids.insert(guard, chosen.clone());
-                            chosen
-                        };
-                        ((vec![addr], text), Some(id))
-                    }
-                }
-            }
-            (CaptureLists::NamedRules | CaptureLists::Rules | CaptureLists::ByHand, _) => {
-                ((self.repo_key(), text), None)
-            }
-        };
-        if self.capture_lists.contains_key(&cache_key) {
-            return Ok(());
-        }
-        let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
-        self.capture_lists.insert(cache_key, id.clone());
-        let index = self.put_rule(&id, None, None)?;
-        self.opened.push(Opened {
-            rule: index,
-            grammar: self.grammar,
-            list,
-            id: id.clone(),
-            repositories: self.repositories.clone(),
-        });
-        self.tables.rules[index].patterns = self.rule_list(list, &id)?;
-        Ok(())
     }
 }
