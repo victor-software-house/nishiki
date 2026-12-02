@@ -15,13 +15,14 @@ update_manifest() {
   local manifest=$1
   local pkg
   local -a flags=()
+  jq_filter='[.packages[] | select(.source == null) | .name
+    | select(. as $n | $ws | index($n))] | unique[]'
   while IFS= read -r pkg; do
     [ -n "$pkg" ] || continue
     flags+=(-p "$pkg")
   done < <(
     cargo metadata --format-version 1 --manifest-path "$manifest" \
-      | jq -r --argjson ws "$workspace_crates" \
-        '[.packages[] | select(.source == null) | .name | select(. as $n | $ws | index($n))] | unique[]'
+      | jq -r --argjson ws "$workspace_crates" "$jq_filter"
   )
   if [ "${#flags[@]}" -gt 0 ]; then
     cargo update --manifest-path "$manifest" "${flags[@]}"
