@@ -1,8 +1,20 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-010
+active: NSK-013
 queue:
+  - id: NSK-013
+    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
+    scope: assets
+    outcome: Optional crates bundle 65 themes and ~170 grammars for zero-config Rust highlighting.
+    blocked_by: []
+    acceptance:
+      - All bundled themes and grammars pass license audits and 100% Shiki fidelity.
+      - Downstream Rust consumers (such as rawr) drop syntect cleanly on 0.2.0-rc.2.
+    notes:
+      - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
+    plan: openspec/changes/bundled-assets/proposal.md
+
   - id: NSK-010
     title: Land 0.2.0 Beautiful Rust API overhaul and publish 0.2.0-rc.1
     scope: api
@@ -15,54 +27,11 @@ queue:
     notes:
       - '2026-12-01, API slices #130-#137 merged; Version PR #120 waits on operator.'
 
-  - id: NSK-012
-    title: Build nishiki-detect for filenames, shebangs, content, and shell
-    scope: nishiki-detect
-    outcome: Callers detect languages from paths, shebangs, modelines, content, and shell.
-    blocked_by:
-      - NSK-010
-    acceptance:
-      - Every Shiki extension and filename resolves and held-out accuracy is recorded.
-    plan: openspec/changes/language-detection/proposal.md
-
-  - id: NSK-027
-    title: Upgrade streaming stability, mid-line checkpoints, and style deltas
-    scope: streaming
-    outcome: >-
-      Document streams with low flicker, linear long lines, and style deltas.
-    blocked_by:
-      - NSK-010
-      - NSK-012
-    acceptance:
-      - Rust, Go, Python, and HTML stream at 0.00 flickers/KiB under Balanced.
-      - Long single-line JSON streams linearly via mid-line checkpoints.
-      - take_style_deltas emits each resolved Style once per theme.
-    plan: openspec/changes/gorgeous-streaming/proposal.md
-    notes:
-      - '2026-12-01, Stability, JSON checkpoints, and style deltas merged in #107.'
-      - 2026-12-01, remaining hooks wire into nishiki-render and nishiki-detect.
-      - '2026-12-01, Task 1.2 provisional render hooks merged (#139, #141, #142).'
-
-  - id: NSK-013
-    title: Build nishiki-themes and nishiki-grammars, ship 0.2.0-rc.2
-    scope: assets
-    outcome: Optional crates bundle 65 themes and ~170 grammars for zero-config Rust highlighting.
-    blocked_by:
-      - NSK-012
-      - NSK-027
-    acceptance:
-      - All bundled themes and grammars pass license audits and 100% Shiki fidelity.
-      - Downstream Rust consumers (such as rawr) drop syntect cleanly on 0.2.0-rc.2.
-    notes:
-      - 2026-11-30, pre-bake themes via codegen into static tables, no runtime JSON.
-    plan: openspec/changes/bundled-assets/proposal.md
-
   - id: NSK-029
     title: Audit and reduce multi-document and large-file resident memory
     scope: memory
     outcome: Concurrent streamed documents and 100k-line files stay within RSS budgets.
-    blocked_by:
-      - NSK-027
+    blocked_by: []
     acceptance:
       - Memory probe records 50-doc and 100k-line live/peak bytes in research.
       - Measured layout cuts land with Callgrind at or below 1.000.
@@ -76,8 +45,6 @@ queue:
     outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.2 verification.
     blocked_by:
       - NSK-010
-      - NSK-012
-      - NSK-027
       - NSK-013
       - NSK-029
     acceptance:
@@ -106,9 +73,7 @@ queue:
     outcome: >-
       Static playground shows live highlighting, scope stacks, and streaming.
     blocked_by:
-      - NSK-012
       - NSK-013
-      - NSK-027
       - NSK-031
     acceptance:
       - WASM playground has searchable languages, Auto detect, and dual themes.
@@ -199,7 +164,6 @@ queue:
     outcome: Stream traces count frame rebuilds and carry a fresh reference record.
     blocked_by:
       - NSK-019
-      - NSK-027
     acceptance:
       - check:bench-report passes on the recorded stream benchmark results.
     plan: openspec/changes/stream-benchmarks/proposal.md
@@ -253,6 +217,33 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
 archive:
+  - id: NSK-027
+    title: Upgrade streaming stability, mid-line checkpoints, and style deltas
+    scope: streaming
+    outcome: >-
+      Document streams with low flicker, linear long lines, and style deltas.
+    plan: openspec/changes/archive/2026-12-02-gorgeous-streaming/proposal.md
+    notes:
+      - '2026-12-01, Stability, JSON checkpoints, and style deltas merged in #107.'
+      - 2026-12-01, remaining hooks wire into nishiki-render and nishiki-detect.
+      - '2026-12-01, Task 1.2 provisional render hooks merged (#139, #141, #142).'
+    completed: 2026-12-02T03:27:30
+    evidence:
+      - Merged stability, checkpoints, deltas, render hooks, and fences (PRs 107, 139, 149).
+      - Archived gorgeous-streaming and updated openspec/specs/streaming/spec.md.
+    disposition: completed
+
+  - id: NSK-012
+    title: Build nishiki-detect for filenames, shebangs, content, and shell
+    scope: nishiki-detect
+    outcome: Callers detect languages from paths, shebangs, modelines, content, and shell.
+    plan: openspec/changes/archive/2026-12-02-language-detection/proposal.md
+    completed: 2026-12-02T03:27:30
+    evidence:
+      - 'Merged nishiki-detect (table, signals, model, facade) in PRs #145, #146, and #148.'
+      - Archived language-detection and created openspec/specs/language-detection/spec.md.
+    disposition: completed
+
   - id: NSK-011
     title: Build nishiki-render sans-IO ANSI and HTML renderers
     scope: nishiki-render
