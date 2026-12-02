@@ -17,13 +17,15 @@ Each slice is one pull request in a `gh stack` on top of [v02-api-overhaul][api]
 
 ## 2. HTML renderer
 
-- [ ] 2.1 Implement `HtmlRenderer`, `HtmlOptions`, `HtmlOptionsBuilder`, `HtmlWrapper`,
+- [x] 2.1 Implement `HtmlRenderer`, `HtmlOptions`, `HtmlOptionsBuilder`, `HtmlWrapper`,
   `memchr3` HTML escaping, inline styles, CSS classes, `render_css`, and `render_css_vars`.
   → verify: unit tests cover escaping, wrappers, classes, and coalesced span reduction; warm
   `highlight_into` allocates 0 bytes.
-- [ ] 2.2 Add dual light/dark themes (`light-dark()`), Shiki-compatible line preset, line numbers,
+  - 2026-12-01: added `HtmlRenderer`, `HtmlOptions`, `HtmlOptionsBuilder`, `HtmlWrapper`, `HtmlStyleMode`, `render_css`, `render_css_vars`, and zero-warm-allocation `highlight_with_highlighter_into` / `render_line_into` / `render_document_into` / `render_to_writer`.
+- [x] 2.2 Add dual light/dark themes (`light-dark()`), Shiki-compatible line preset, line numbers,
   element hooks, and `Freshness::Provisional` tail styling.
   → verify: tests verify dual-theme output, custom hooks, and provisional tail classes.
+  - 2026-12-01: added `highlight_dual`, `render_line_dual_into`, `render_document_dual_into`, `HtmlOptions::shiki()`, `line_numbers`, `HtmlHooks` / `NoHooks`, and `Freshness::Provisional` tail wrapping with unit tests.
 
 ## 3. ANSI renderer
 
