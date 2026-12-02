@@ -76,8 +76,8 @@ use text::{acts, close_spec, entry, one_backref, pascal, shape, worded, words};
 use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, HeredocForms, Identity, Injection,
-    LonePattern, MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
+    Act, AddedRule, CaptureNames, External, HeredocForms, Identity, Injection, LonePattern,
+    MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
 
 /// What [`Walk::contents`] stores for a rule shape under [`Identity::Content`].

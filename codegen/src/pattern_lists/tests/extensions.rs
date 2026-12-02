@@ -150,8 +150,8 @@ fn local_injection_prunes_capture_rules_of_dead_originals() {
     assert_eq!(
         rule_ids(json, &injected),
         Ok(vec![
-            "Nested0".to_owned(),
             "For".to_owned(),
+            "Nested0".to_owned(),
             "Root".to_owned(),
             "OnlyInForInFor".to_owned(),
         ])
