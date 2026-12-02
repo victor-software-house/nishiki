@@ -241,13 +241,19 @@ dependencies = [
  "nishiki-langs",
  "nishiki-render",
  "nishiki-textmate",
+ "nishiki-themes",
 ]
+
+[[package]]
+name = "nishiki-alloc-count"
+version = "0.0.0"
 
 [[package]]
 name = "nishiki-bench"
 version = "0.0.0"
 dependencies = [
  "nishiki",
+ "nishiki-alloc-count",
 ]
 
 [[package]]
@@ -313,6 +319,13 @@ dependencies = [
  "regex-syntax",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "nishiki-themes"
+version = "0.1.1"
+dependencies = [
+ "nishiki-core",
 ]
 
 [[package]]

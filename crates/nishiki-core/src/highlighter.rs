@@ -112,8 +112,9 @@ pub trait LinkableSyntax: Syntax {
 pub struct Highlighter<S: Syntax> {
     /// What the highlighter lexes with.
     lexer: S::Lexer,
-    /// Per-syntax reusable buffers.
-    scratch: S::Scratch,
+    /// Per-syntax reusable buffers, allocated lazily on first lex and released
+    /// when a finished [`Document`](crate::Document) completes lexing.
+    scratch: Option<Box<S::Scratch>>,
     /// Everything else the highlighter keeps.
     store: Store,
 }
@@ -235,7 +236,7 @@ impl<S: Syntax> Highlighter<S> {
         let start = S::start(lexer, &mut arena, ROOT);
         Highlighter {
             lexer,
-            scratch: S::Scratch::default(),
+            scratch: None,
             store: Store {
                 id: NEXT_STORE.fetch_add(1, Ordering::Relaxed),
                 limits,
@@ -268,7 +269,14 @@ impl<S: Syntax> Highlighter<S> {
         store.arena = Arena::new(store.limits.nodes, S::scope_tables(self.lexer));
         store.start = S::start(self.lexer, &mut store.arena, ROOT);
         store.styles.forget();
-        self.scratch = S::Scratch::default();
+        self.scratch = None;
+    }
+
+    /// Drops transient per-syntax lexing buffers without discarding interned
+    /// stacks, states, or cached theme styles.
+    #[inline]
+    pub(crate) fn release_scratch(&mut self) {
+        self.scratch = None;
     }
 
     /// Lexes `line`, which excludes its line ending, starting from `state`.
@@ -333,7 +341,7 @@ impl<S: Syntax> Highlighter<S> {
     /// Mutable access to this syntax's scratch buffers, for engine tests.
     #[doc(hidden)]
     pub fn scratch_mut(&mut self) -> &mut S::Scratch {
-        &mut self.scratch
+        self.scratch.get_or_insert_with(Box::default)
     }
 }
 
@@ -370,6 +378,7 @@ pub fn lex_line<S: Syntax>(
         });
         return report;
     }
+    let scratch: &mut S::Scratch = scratch.get_or_insert_with(Box::default);
     scratch.core_mut().start_line();
     let mut cx = Context::new(scratch, &mut store.arena, &store.limits, out, &mut report);
     let text = Line::new(line, 0);

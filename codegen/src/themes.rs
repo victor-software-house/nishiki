@@ -200,70 +200,79 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> String {
     out.push('\n');
 
     for entry in entries {
-        let scheme_str = match entry.scheme {
-            ColorScheme::Light => "light",
-            ColorScheme::Dark => "dark",
-        };
-        let scheme_path = match entry.scheme {
-            ColorScheme::Light => "ColorScheme::Light",
-            ColorScheme::Dark => "ColorScheme::Dark",
-        };
-        let fg = entry.defaults.foreground;
-        let bg = entry.defaults.background;
-        let font = font_expr(entry.defaults.font);
-
-        let _ = writeln!(
-            out,
-            "static {}: StaticTheme = StaticTheme {{",
-            entry.static_name
-        );
-        let _ = writeln!(out, "    id: {},", entry.index);
-        let _ = writeln!(out, "    name: {:?},", entry.theme_name);
-        let _ = writeln!(out, "    color_scheme: {scheme_path},");
-        let _ = writeln!(out, "    defaults: Style::new(");
-        let _ = writeln!(
-            out,
-            "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
-            fg.r, fg.g, fg.b, fg.a
-        );
-        let _ = writeln!(
-            out,
-            "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
-            bg.r, bg.g, bg.b, bg.a
-        );
-        let _ = writeln!(out, "        {font},");
-        let _ = writeln!(out, "    ),");
-        let _ = writeln!(
-            out,
-            "    keys: [{}, {}, {}],",
-            fmt_u64_hex(entry.keys[0]),
-            fmt_u64_hex(entry.keys[1]),
-            fmt_u64_hex(entry.keys[2]),
-        );
-        let _ = writeln!(out, "    strings: STRINGS,");
-        let _ = writeln!(out, "    data: include_bytes!(\"data/{}.bin\"),", entry.id);
-        let _ = writeln!(out, "    nodes_end: {},", fmt_usize_sep(entry.nodes_end));
-        let _ = writeln!(out, "    rules_end: {},", fmt_usize_sep(entry.rules_end));
-        let _ = writeln!(
-            out,
-            "    parents_end: {},",
-            fmt_usize_sep(entry.parents_end)
-        );
-        let _ = writeln!(out, "}};");
-        out.push('\n');
-        let _ = writeln!(
-            out,
-            "/// `{}` ({scheme_str}, `{}`).",
-            entry.display_name, entry.id
-        );
-        let _ = writeln!(
-            out,
-            "pub static {}: Theme = from_static(&{});",
-            entry.const_name, entry.static_name
-        );
-        out.push('\n');
+        write_theme_entry(&mut out, entry);
     }
 
+    write_by_name_fn(&mut out, entries);
+    out
+}
+
+fn write_theme_entry(out: &mut String, entry: &ThemeMeta) {
+    let scheme_str = match entry.scheme {
+        ColorScheme::Light => "light",
+        ColorScheme::Dark => "dark",
+    };
+    let scheme_path = match entry.scheme {
+        ColorScheme::Light => "ColorScheme::Light",
+        ColorScheme::Dark => "ColorScheme::Dark",
+    };
+    let fg = entry.defaults.foreground;
+    let bg = entry.defaults.background;
+    let font = font_expr(entry.defaults.font);
+
+    let _ = writeln!(
+        out,
+        "static {}: StaticTheme = StaticTheme {{",
+        entry.static_name
+    );
+    let _ = writeln!(out, "    id: {},", entry.index);
+    let _ = writeln!(out, "    name: {:?},", entry.theme_name);
+    let _ = writeln!(out, "    color_scheme: {scheme_path},");
+    let _ = writeln!(out, "    defaults: Style::new(");
+    let _ = writeln!(
+        out,
+        "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
+        fg.r, fg.g, fg.b, fg.a
+    );
+    let _ = writeln!(
+        out,
+        "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
+        bg.r, bg.g, bg.b, bg.a
+    );
+    let _ = writeln!(out, "        {font},");
+    let _ = writeln!(out, "    ),");
+    let _ = writeln!(
+        out,
+        "    keys: [{}, {}, {}],",
+        fmt_u64_hex(entry.keys[0]),
+        fmt_u64_hex(entry.keys[1]),
+        fmt_u64_hex(entry.keys[2]),
+    );
+    let _ = writeln!(out, "    strings: STRINGS,");
+    let _ = writeln!(out, "    data: include_bytes!(\"data/{}.bin\"),", entry.id);
+    let _ = writeln!(out, "    nodes_end: {},", fmt_usize_sep(entry.nodes_end));
+    let _ = writeln!(out, "    rules_end: {},", fmt_usize_sep(entry.rules_end));
+    let _ = writeln!(
+        out,
+        "    parents_end: {},",
+        fmt_usize_sep(entry.parents_end)
+    );
+    let _ = writeln!(out, "}};");
+    out.push('\n');
+    let _ = writeln!(
+        out,
+        "/// `{}` ({scheme_str}, `{}`).",
+        entry.display_name, entry.id
+    );
+    let _ = writeln!(
+        out,
+        "pub static {}: Theme = from_static(&{});",
+        entry.const_name, entry.static_name
+    );
+    out.push('\n');
+}
+
+fn write_by_name_fn(out: &mut String, entries: &[ThemeMeta]) {
     let _ = writeln!(
         out,
         "/// Returns the pre-baked bundled theme matching Shiki id `name`."
@@ -290,8 +299,6 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> String {
     let _ = writeln!(out, "    }};");
     let _ = writeln!(out, "    Some(from_static(table))");
     let _ = writeln!(out, "}}");
-
-    out
 }
 
 fn font_expr(font: nishiki_core::FontStyle) -> String {

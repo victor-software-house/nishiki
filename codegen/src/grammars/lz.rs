@@ -8,7 +8,7 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(src.len() / 2 + 16);
     out.extend_from_slice(&len_u32.to_le_bytes());
 
-    let mut table = [u32::MAX; 16_384];
+    let mut table = vec![u32::MAX; 16_384];
     let mut anchor = 0_usize;
     let mut pos = 0_usize;
     let limit = src.len().saturating_sub(5);
@@ -22,7 +22,7 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
         if let Some(prev_usize) = (prev != u32::MAX)
             .then(|| usize::try_from(prev).ok())
             .flatten()
-            && pos - prev_usize <= usize::from(u16::MAX)
+            && let Ok(offset) = u16::try_from(pos - prev_usize)
             && src[prev_usize..prev_usize + 4] == src[pos..pos + 4]
         {
             let mut match_len = 4_usize;
@@ -31,7 +31,6 @@ pub(super) fn compress(src: &[u8]) -> Vec<u8> {
                 match_len += 1;
             }
             let lit_len = pos - anchor;
-            let offset = u16::try_from(pos - prev_usize).unwrap_or(u16::MAX);
             let lit_tok = u8::try_from(lit_len.min(15)).unwrap_or(15);
             let match_extra = match_len - 4;
             let match_tok = u8::try_from(match_extra.min(15)).unwrap_or(15);

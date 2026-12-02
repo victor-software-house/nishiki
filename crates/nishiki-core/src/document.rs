@@ -141,16 +141,35 @@ pub struct Counts {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Entry {
     end: usize,
-    next: usize,
     first_token: usize,
-    token_count: usize,
+    token_count: u32,
     /// State id this line was last lexed from, or [`UNLEXED`].
     from: u32,
     state: State,
     report: LineReport,
+    /// Line ending byte length (`1` for `\n`, `2` for `\r\n`).
+    eol_len: u8,
 }
 
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(size_of::<Entry>() == 32);
+
 impl Entry {
+    #[inline]
+    pub(crate) fn next(self) -> usize {
+        self.end + usize::from(self.eol_len)
+    }
+
+    #[inline]
+    pub(crate) fn token_count(self) -> usize {
+        usize::try_from(self.token_count).unwrap_or(usize::MAX)
+    }
+
+    #[inline]
+    pub(crate) fn set_token_count(&mut self, count: usize) {
+        self.token_count = u32::try_from(count).unwrap_or(u32::MAX);
+    }
+
     #[inline]
     pub(crate) fn is_unlexed(self) -> bool {
         self.from == UNLEXED
@@ -194,7 +213,13 @@ struct Lexed {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Stream {
+    /// Deltas may still arrive; the last line is provisional.
     Open,
+    /// `finish` was called; once the last line lexes, transient highlighter
+    /// scratch is released and the stream settles into [`Stream::Finished`].
+    Finishing,
+    /// Finished and transient scratch already released; later in-place edits
+    /// keep scratch warm across edits.
     Finished,
 }
 
@@ -251,7 +276,7 @@ impl DocumentBody {
         self.garbage = 0;
         for line in &mut self.lines {
             line.first_token = 0;
-            line.token_count = 0;
+            line.set_token_count(0);
             line.from = UNLEXED;
         }
         self.lexed = 0;
@@ -286,7 +311,7 @@ impl DocumentBody {
         index
             .checked_sub(1)
             .and_then(|above| self.lines.get(above))
-            .map_or(0, |line| line.next)
+            .map_or(0, |line| line.next())
     }
 
     #[inline]
@@ -303,7 +328,7 @@ impl DocumentBody {
         let len = self.text.len().saturating_sub(start);
         match self.stream {
             Stream::Open if self.text.ends_with('\r') => len.saturating_sub(1),
-            Stream::Open | Stream::Finished => len,
+            Stream::Open | Stream::Finishing | Stream::Finished => len,
         }
     }
 
@@ -452,7 +477,7 @@ impl<S: Syntax> Document<S> {
             let run = self
                 .body
                 .tokens
-                .get(line.first_token..line.first_token + line.token_count)
+                .get(line.first_token..line.first_token + line.token_count())
                 .unwrap_or_default();
             record_styles(
                 &mut self.highlighter,

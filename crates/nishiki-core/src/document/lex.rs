@@ -79,7 +79,7 @@ impl DocumentBody {
         for line in &mut self.lines {
             let run = self
                 .tokens
-                .get(line.first_token..line.first_token + line.token_count)
+                .get(line.first_token..line.first_token + line.token_count())
                 .unwrap_or_default();
             line.first_token = packed.len();
             packed.extend_from_slice(run);
@@ -90,7 +90,7 @@ impl DocumentBody {
 
     fn defers(&self, lexed: usize, len: usize) -> bool {
         match (self.stream, self.tail_rule) {
-            (Stream::Finished, Tail::EveryDelta | Tail::Amortized { .. })
+            (Stream::Finishing | Stream::Finished, Tail::EveryDelta | Tail::Amortized { .. })
             | (Stream::Open, Tail::EveryDelta) => false,
             (Stream::Open, Tail::Amortized { short, growth }) => {
                 len > short && lexed < len && (len - lexed).saturating_mul(growth) < lexed
@@ -122,6 +122,10 @@ impl<S: Syntax> Document<S> {
         }
         if self.body.lexed == self.body.lines.len() && last >= self.body.lines.len() {
             self.lex_tail();
+            if self.body.stream == Stream::Finishing {
+                self.highlighter.release_scratch();
+                self.body.stream = Stream::Finished;
+            }
         }
         if self.body.garbage >= COMPACT_FLOOR && self.body.garbage * 2 >= self.body.tokens.len() {
             self.body.compact();
@@ -171,10 +175,10 @@ impl<S: Syntax> Document<S> {
             self.body.tail.checkpoint = None;
             self.body.tail.tokens.clear();
         }
-        self.body.garbage += entry.token_count;
+        self.body.garbage += entry.token_count();
         if let Some(line) = self.body.lines.get_mut(index) {
             line.first_token = first_token;
-            line.token_count = self.body.tokens.len() - first_token;
+            line.set_token_count(self.body.tokens.len() - first_token);
             line.from = from.0;
             line.state = state;
             line.report = report;

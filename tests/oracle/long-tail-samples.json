@@ -6,9 +6,17 @@
         "text": "@article{knuth1984,",
         "tokens": [
           {
-            "end": 8,
+            "end": 1,
             "scopes": [
               "punctuation.definition.keyword.bibtex",
+              "keyword.other.entry-type.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
               "keyword.other.entry-type.bibtex",
               "meta.entry.braces.bibtex",
               "text.bibtex"
@@ -43,8 +51,59 @@
         "text": "  author = {Donald E. Knuth},",
         "tokens": [
           {
-            "end": 22,
+            "end": 2,
             "scopes": [
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "support.function.key.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 10,
+            "scopes": [
+              "punctuation.separator.key-value.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 11,
+            "scopes": [
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 12,
+            "scopes": [
+              "punctuation.definition.string.begin.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 27,
+            "scopes": [
+              "meta.key-assignment.bibtex",
               "meta.entry.braces.bibtex",
               "text.bibtex"
             ]
@@ -52,7 +111,69 @@
           {
             "end": 28,
             "scopes": [
+              "punctuation.definition.string.end.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 29,
+            "scopes": [
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          }
+        ]
+      },
+      {
+        "text": "  title = {Literate Programming},",
+        "tokens": [
+          {
+            "end": 2,
+            "scopes": [
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
               "support.function.key.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "punctuation.separator.key-value.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 10,
+            "scopes": [
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 11,
+            "scopes": [
+              "punctuation.definition.string.begin.bibtex",
               "meta.key-assignment.bibtex",
               "meta.entry.braces.bibtex",
               "text.bibtex"
@@ -67,24 +188,7 @@
             ]
           },
           {
-            "end": 30,
-            "scopes": [
-              "punctuation.definition.string.begin.bibtex",
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 44,
-            "scopes": [
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 30,
+            "end": 32,
             "scopes": [
               "punctuation.definition.string.end.bibtex",
               "meta.key-assignment.bibtex",
@@ -93,69 +197,7 @@
             ]
           },
           {
-            "end": 30,
-            "scopes": [
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          }
-        ]
-      },
-      {
-        "text": "  title = {Literate Programming},",
-        "tokens": [
-          {
-            "end": 35,
-            "scopes": [
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 38,
-            "scopes": [
-              "support.function.key.bibtex",
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 36,
-            "scopes": [
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 34,
-            "scopes": [
-              "punctuation.definition.string.begin.bibtex",
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 53,
-            "scopes": [
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 34,
-            "scopes": [
-              "punctuation.definition.string.end.bibtex",
-              "meta.key-assignment.bibtex",
-              "meta.entry.braces.bibtex",
-              "text.bibtex"
-            ]
-          },
-          {
-            "end": 34,
+            "end": 33,
             "scopes": [
               "meta.entry.braces.bibtex",
               "text.bibtex"
@@ -167,14 +209,14 @@
         "text": "  year = {1984}",
         "tokens": [
           {
-            "end": 17,
+            "end": 2,
             "scopes": [
               "meta.entry.braces.bibtex",
               "text.bibtex"
             ]
           },
           {
-            "end": 19,
+            "end": 6,
             "scopes": [
               "support.function.key.bibtex",
               "meta.key-assignment.bibtex",
@@ -183,7 +225,7 @@
             ]
           },
           {
-            "end": 18,
+            "end": 7,
             "scopes": [
               "meta.key-assignment.bibtex",
               "meta.entry.braces.bibtex",
@@ -191,7 +233,24 @@
             ]
           },
           {
-            "end": 16,
+            "end": 8,
+            "scopes": [
+              "punctuation.separator.key-value.bibtex",
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "meta.key-assignment.bibtex",
+              "meta.entry.braces.bibtex",
+              "text.bibtex"
+            ]
+          },
+          {
+            "end": 10,
             "scopes": [
               "punctuation.definition.string.begin.bibtex",
               "meta.key-assignment.bibtex",
@@ -200,7 +259,7 @@
             ]
           },
           {
-            "end": 19,
+            "end": 14,
             "scopes": [
               "meta.key-assignment.bibtex",
               "meta.entry.braces.bibtex",
@@ -208,7 +267,7 @@
             ]
           },
           {
-            "end": 16,
+            "end": 15,
             "scopes": [
               "punctuation.definition.string.end.bibtex",
               "meta.key-assignment.bibtex",
@@ -222,7 +281,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "punctuation.section.entry.end.bibtex",
               "meta.entry.braces.bibtex",
@@ -291,7 +350,7 @@
         "text": "(defn greet [name]",
         "tokens": [
           {
-            "end": 17,
+            "end": 1,
             "scopes": [
               "punctuation.section.expression.begin.clojure",
               "meta.expression.clojure",
@@ -299,7 +358,7 @@
             ]
           },
           {
-            "end": 21,
+            "end": 5,
             "scopes": [
               "keyword.control.clojure",
               "meta.definition.global.clojure",
@@ -308,7 +367,7 @@
             ]
           },
           {
-            "end": 19,
+            "end": 6,
             "scopes": [
               "meta.definition.global.clojure",
               "meta.expression.clojure",
@@ -316,7 +375,7 @@
             ]
           },
           {
-            "end": 23,
+            "end": 11,
             "scopes": [
               "entity.global.clojure",
               "meta.definition.global.clojure",
@@ -325,8 +384,38 @@
             ]
           },
           {
-            "end": 25,
+            "end": 12,
             "scopes": [
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "punctuation.section.vector.begin.clojure",
+              "meta.vector.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "meta.symbol.clojure",
+              "meta.vector.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "punctuation.section.vector.end.trailing.clojure",
+              "meta.vector.clojure",
               "meta.definition.global.clojure",
               "meta.expression.clojure",
               "source.clojure"
@@ -338,7 +427,7 @@
         "text": "  (str \"Hello, \" name \"!\"))",
         "tokens": [
           {
-            "end": 30,
+            "end": 2,
             "scopes": [
               "meta.definition.global.clojure",
               "meta.expression.clojure",
@@ -346,7 +435,17 @@
             ]
           },
           {
-            "end": 30,
+            "end": 3,
+            "scopes": [
+              "punctuation.section.expression.begin.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 6,
             "scopes": [
               "entity.name.function.clojure",
               "meta.expression.clojure",
@@ -356,7 +455,7 @@
             ]
           },
           {
-            "end": 28,
+            "end": 7,
             "scopes": [
               "meta.expression.clojure",
               "meta.definition.global.clojure",
@@ -365,27 +464,7 @@
             ]
           },
           {
-            "end": 36,
-            "scopes": [
-              "punctuation.definition.string.begin.clojure",
-              "string.quoted.double.clojure",
-              "meta.expression.clojure",
-              "meta.definition.global.clojure",
-              "meta.expression.clojure",
-              "source.clojure"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "meta.expression.clojure",
-              "meta.definition.global.clojure",
-              "meta.expression.clojure",
-              "source.clojure"
-            ]
-          },
-          {
-            "end": 30,
+            "end": 8,
             "scopes": [
               "punctuation.definition.string.begin.clojure",
               "string.quoted.double.clojure",
@@ -396,11 +475,100 @@
             ]
           },
           {
-            "end": 29,
+            "end": 15,
+            "scopes": [
+              "string.quoted.double.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "punctuation.definition.string.end.clojure",
+              "string.quoted.double.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
+              "meta.symbol.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 22,
+            "scopes": [
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "punctuation.definition.string.begin.clojure",
+              "string.quoted.double.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 24,
+            "scopes": [
+              "string.quoted.double.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 25,
+            "scopes": [
+              "punctuation.definition.string.end.clojure",
+              "string.quoted.double.clojure",
+              "meta.expression.clojure",
+              "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 26,
             "scopes": [
               "punctuation.section.expression.end.trailing.clojure",
               "meta.expression.clojure",
               "meta.definition.global.clojure",
+              "meta.expression.clojure",
+              "source.clojure"
+            ]
+          },
+          {
+            "end": 27,
+            "scopes": [
+              "punctuation.section.expression.end.trailing.clojure",
               "meta.expression.clojure",
               "source.clojure"
             ]
@@ -445,9 +613,30 @@
         "text": "#Server: {",
         "tokens": [
           {
-            "end": 20,
+            "end": 7,
             "scopes": [
               "variable.other",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "punctuation.colon",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "source.cue"
+            ]
+          },
+          {
+            "end": 10,
+            "scopes": [
+              "punctuation.definition.struct.begin",
+              "meta.struct",
               "source.cue"
             ]
           }
@@ -457,14 +646,37 @@
         "text": "\thost: string | *\"127.0.0.1\"",
         "tokens": [
           {
-            "end": 34,
+            "end": 1,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 34,
+            "end": 5,
+            "scopes": [
+              "variable.other",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 6,
+            "scopes": [
+              "punctuation.colon",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 13,
             "scopes": [
               "support.type",
               "meta.struct",
@@ -472,14 +684,14 @@
             ]
           },
           {
-            "end": 29,
+            "end": 14,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 29,
+            "end": 15,
             "scopes": [
               "keyword.operator.set",
               "meta.struct",
@@ -487,14 +699,14 @@
             ]
           },
           {
-            "end": 29,
+            "end": 16,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 29,
+            "end": 17,
             "scopes": [
               "keyword.operator",
               "meta.struct",
@@ -502,9 +714,27 @@
             ]
           },
           {
-            "end": 39,
+            "end": 18,
             "scopes": [
               "punctuation.definition.string.begin",
+              "meta.string",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 27,
+            "scopes": [
+              "string.quoted.double",
+              "meta.string",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 28,
+            "scopes": [
+              "punctuation.definition.string.end",
               "meta.string",
               "meta.struct",
               "source.cue"
@@ -516,14 +746,37 @@
         "text": "\tport: int & >0 & <65536",
         "tokens": [
           {
-            "end": 31,
+            "end": 1,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 27,
+            "end": 5,
+            "scopes": [
+              "variable.other",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 6,
+            "scopes": [
+              "punctuation.colon",
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "meta.struct",
+              "source.cue"
+            ]
+          },
+          {
+            "end": 10,
             "scopes": [
               "support.type",
               "meta.struct",
@@ -531,14 +784,14 @@
             ]
           },
           {
-            "end": 25,
+            "end": 11,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 25,
+            "end": 12,
             "scopes": [
               "keyword.operator.set",
               "meta.struct",
@@ -546,14 +799,14 @@
             ]
           },
           {
-            "end": 25,
+            "end": 13,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 25,
+            "end": 14,
             "scopes": [
               "keyword.operator.comparison",
               "meta.struct",
@@ -561,7 +814,7 @@
             ]
           },
           {
-            "end": 25,
+            "end": 15,
             "scopes": [
               "constant.numeric.integer.decimal",
               "meta.struct",
@@ -569,14 +822,14 @@
             ]
           },
           {
-            "end": 25,
+            "end": 16,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 25,
+            "end": 17,
             "scopes": [
               "keyword.operator.set",
               "meta.struct",
@@ -584,14 +837,14 @@
             ]
           },
           {
-            "end": 25,
+            "end": 18,
             "scopes": [
               "meta.struct",
               "source.cue"
             ]
           },
           {
-            "end": 25,
+            "end": 19,
             "scopes": [
               "keyword.operator.comparison",
               "meta.struct",
@@ -599,7 +852,7 @@
             ]
           },
           {
-            "end": 29,
+            "end": 24,
             "scopes": [
               "constant.numeric.integer.decimal",
               "meta.struct",
@@ -612,7 +865,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "punctuation.definition.struct.end",
               "meta.struct",
@@ -669,9 +922,18 @@
             ]
           },
           {
-            "end": 22,
+            "end": 21,
             "scopes": [
               "punctuation.spaces.elm",
+              "meta.declaration.module.elm",
+              "source.elm"
+            ]
+          },
+          {
+            "end": 22,
+            "scopes": [
+              "punctuation.parens.module-export.elm",
+              "meta.declaration.exports.elm",
               "meta.declaration.module.elm",
               "source.elm"
             ]
@@ -704,7 +966,7 @@
         "text": "add : Int -> Int -> Int",
         "tokens": [
           {
-            "end": 26,
+            "end": 3,
             "scopes": [
               "entity.name.function.elm",
               "meta.function.type-declaration.elm",
@@ -712,14 +974,14 @@
             ]
           },
           {
-            "end": 24,
+            "end": 4,
             "scopes": [
               "meta.function.type-declaration.elm",
               "source.elm"
             ]
           },
           {
-            "end": 24,
+            "end": 5,
             "scopes": [
               "keyword.other.colon.elm",
               "meta.function.type-declaration.elm",
@@ -727,7 +989,7 @@
             ]
           },
           {
-            "end": 24,
+            "end": 6,
             "scopes": [
               "punctuation.spaces.elm",
               "meta.function.type-declaration.elm",
@@ -735,7 +997,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 9,
             "scopes": [
               "storage.type.elm",
               "meta.function.type-declaration.elm",
@@ -743,7 +1005,7 @@
             ]
           },
           {
-            "end": 24,
+            "end": 10,
             "scopes": [
               "punctuation.spaces.elm",
               "meta.function.type-declaration.elm",
@@ -751,7 +1013,7 @@
             ]
           },
           {
-            "end": 25,
+            "end": 12,
             "scopes": [
               "keyword.operator.arrow.elm",
               "meta.function.type-declaration.elm",
@@ -759,7 +1021,7 @@
             ]
           },
           {
-            "end": 24,
+            "end": 13,
             "scopes": [
               "punctuation.spaces.elm",
               "meta.function.type-declaration.elm",
@@ -767,7 +1029,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 16,
             "scopes": [
               "storage.type.elm",
               "meta.function.type-declaration.elm",
@@ -775,7 +1037,7 @@
             ]
           },
           {
-            "end": 24,
+            "end": 17,
             "scopes": [
               "punctuation.spaces.elm",
               "meta.function.type-declaration.elm",
@@ -783,7 +1045,7 @@
             ]
           },
           {
-            "end": 25,
+            "end": 19,
             "scopes": [
               "keyword.operator.arrow.elm",
               "meta.function.type-declaration.elm",
@@ -791,7 +1053,7 @@
             ]
           },
           {
-            "end": 24,
+            "end": 20,
             "scopes": [
               "punctuation.spaces.elm",
               "meta.function.type-declaration.elm",
@@ -799,7 +1061,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 23,
             "scopes": [
               "storage.type.elm",
               "meta.function.type-declaration.elm",
@@ -812,20 +1074,46 @@
         "text": "add a b =",
         "tokens": [
           {
-            "end": 12,
+            "end": 3,
             "scopes": [
               "entity.name.function.top_level.elm",
               "source.elm"
             ]
           },
           {
-            "end": 14,
+            "end": 4,
             "scopes": [
               "source.elm"
             ]
           },
           {
-            "end": 10,
+            "end": 5,
+            "scopes": [
+              "meta.value.elm",
+              "source.elm"
+            ]
+          },
+          {
+            "end": 6,
+            "scopes": [
+              "source.elm"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "meta.value.elm",
+              "source.elm"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "source.elm"
+            ]
+          },
+          {
+            "end": 9,
             "scopes": [
               "keyword.other.elm",
               "source.elm"
@@ -837,21 +1125,41 @@
         "text": "    a + b",
         "tokens": [
           {
-            "end": 15,
+            "end": 4,
             "scopes": [
               "source.elm"
             ]
           },
           {
-            "end": 10,
+            "end": 5,
+            "scopes": [
+              "meta.value.elm",
+              "source.elm"
+            ]
+          },
+          {
+            "end": 6,
+            "scopes": [
+              "source.elm"
+            ]
+          },
+          {
+            "end": 7,
             "scopes": [
               "keyword.operator.elm",
               "source.elm"
             ]
           },
           {
-            "end": 11,
+            "end": 8,
             "scopes": [
+              "source.elm"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "meta.value.elm",
               "source.elm"
             ]
           }
@@ -898,9 +1206,17 @@
             ]
           },
           {
-            "end": 14,
+            "end": 13,
             "scopes": [
               "punctuation.definition.parameters.end.erlang",
+              "meta.directive.module.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "punctuation.section.directive.end.erlang",
               "meta.directive.module.erlang",
               "source.erlang"
             ]
@@ -911,7 +1227,7 @@
         "text": "-export([add/2]).",
         "tokens": [
           {
-            "end": 16,
+            "end": 1,
             "scopes": [
               "punctuation.section.directive.begin.erlang",
               "meta.directive.export.erlang",
@@ -919,7 +1235,7 @@
             ]
           },
           {
-            "end": 22,
+            "end": 7,
             "scopes": [
               "keyword.control.directive.export.erlang",
               "meta.directive.export.erlang",
@@ -927,7 +1243,7 @@
             ]
           },
           {
-            "end": 19,
+            "end": 8,
             "scopes": [
               "punctuation.definition.parameters.begin.erlang",
               "meta.directive.export.erlang",
@@ -935,7 +1251,16 @@
             ]
           },
           {
-            "end": 20,
+            "end": 9,
+            "scopes": [
+              "punctuation.definition.list.begin.erlang",
+              "meta.structure.list.function.erlang",
+              "meta.directive.export.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 12,
             "scopes": [
               "entity.name.function.erlang",
               "meta.structure.list.function.erlang",
@@ -944,7 +1269,7 @@
             ]
           },
           {
-            "end": 18,
+            "end": 13,
             "scopes": [
               "punctuation.separator.function-arity.erlang",
               "meta.structure.list.function.erlang",
@@ -953,7 +1278,7 @@
             ]
           },
           {
-            "end": 18,
+            "end": 14,
             "scopes": [
               "constant.numeric.integer.decimal.erlang",
               "meta.structure.list.function.erlang",
@@ -962,10 +1287,26 @@
             ]
           },
           {
-            "end": 20,
+            "end": 15,
             "scopes": [
               "punctuation.definition.list.end.erlang",
               "meta.structure.list.function.erlang",
+              "meta.directive.export.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "punctuation.definition.parameters.end.erlang",
+              "meta.directive.export.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "punctuation.section.directive.end.erlang",
               "meta.directive.export.erlang",
               "source.erlang"
             ]
@@ -980,7 +1321,7 @@
         "text": "add(A, B) -> A + B.",
         "tokens": [
           {
-            "end": 22,
+            "end": 3,
             "scopes": [
               "entity.name.function.definition.erlang",
               "meta.function.erlang",
@@ -988,7 +1329,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 4,
             "scopes": [
               "punctuation.section.expression.begin.erlang",
               "meta.expression.parenthesized",
@@ -997,7 +1338,49 @@
             ]
           },
           {
-            "end": 21,
+            "end": 5,
+            "scopes": [
+              "variable.other.erlang",
+              "meta.expression.parenthesized",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "meta.expression.parenthesized",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "variable.other.erlang",
+              "meta.expression.parenthesized",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "punctuation.section.expression.end.erlang",
+              "meta.expression.parenthesized",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 10,
+            "scopes": [
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 11,
             "scopes": [
               "keyword.operator.symbolic.erlang",
               "meta.function.erlang",
@@ -1005,14 +1388,7 @@
             ]
           },
           {
-            "end": 22,
-            "scopes": [
-              "meta.function.erlang",
-              "source.erlang"
-            ]
-          },
-          {
-            "end": 20,
+            "end": 12,
             "scopes": [
               "keyword.operator.symbolic.erlang",
               "meta.function.erlang",
@@ -1020,8 +1396,54 @@
             ]
           },
           {
-            "end": 22,
+            "end": 13,
             "scopes": [
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "variable.other.erlang",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "keyword.operator.symbolic.erlang",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "variable.other.erlang",
+              "meta.function.erlang",
+              "source.erlang"
+            ]
+          },
+          {
+            "end": 19,
+            "scopes": [
+              "punctuation.terminator.function.erlang",
               "meta.function.erlang",
               "source.erlang"
             ]
@@ -1044,6 +1466,25 @@
             ]
           },
           {
+            "end": 14,
+            "scopes": [
+              "source.fish"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "source.fish"
+            ]
+          },
+          {
+            "end": 31,
+            "scopes": [
+              "source.option.fish",
+              "source.fish"
+            ]
+          },
+          {
             "end": 36,
             "scopes": [
               "source.fish"
@@ -1055,26 +1496,26 @@
         "text": "    echo \"Hello $name\"",
         "tokens": [
           {
-            "end": 26,
+            "end": 4,
             "scopes": [
               "source.fish"
             ]
           },
           {
-            "end": 26,
+            "end": 8,
             "scopes": [
               "support.function.command.fish",
               "source.fish"
             ]
           },
           {
-            "end": 23,
+            "end": 9,
             "scopes": [
               "source.fish"
             ]
           },
           {
-            "end": 29,
+            "end": 10,
             "scopes": [
               "punctuation.definition.string.begin.fish",
               "string.quoted.double.fish",
@@ -1082,7 +1523,14 @@
             ]
           },
           {
-            "end": 27,
+            "end": 16,
+            "scopes": [
+              "string.quoted.double.fish",
+              "source.fish"
+            ]
+          },
+          {
+            "end": 17,
             "scopes": [
               "punctuation.definition.variable.fish",
               "variable.other.normal.fish",
@@ -1091,7 +1539,15 @@
             ]
           },
           {
-            "end": 23,
+            "end": 21,
+            "scopes": [
+              "variable.other.normal.fish",
+              "string.quoted.double.fish",
+              "source.fish"
+            ]
+          },
+          {
+            "end": 22,
             "scopes": [
               "punctuation.definition.string.end.fish",
               "string.quoted.double.fish",
@@ -1104,7 +1560,7 @@
         "text": "end",
         "tokens": [
           {
-            "end": 6,
+            "end": 3,
             "scopes": [
               "keyword.control.fish",
               "source.fish"
@@ -1121,6 +1577,14 @@
         "text": "let rec fact n =",
         "tokens": [
           {
+            "end": 3,
+            "scopes": [
+              "keyword.fsharp",
+              "binding.fsharp",
+              "source.fsharp"
+            ]
+          },
+          {
             "end": 7,
             "scopes": [
               "keyword.fsharp",
@@ -1136,9 +1600,17 @@
             ]
           },
           {
-            "end": 15,
+            "end": 12,
             "scopes": [
               "variable.fsharp",
+              "binding.fsharp",
+              "source.fsharp"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "variable.parameter.fsharp",
               "binding.fsharp",
               "source.fsharp"
             ]
@@ -1157,65 +1629,72 @@
         "text": "    if n <= 1 then 1",
         "tokens": [
           {
-            "end": 21,
+            "end": 4,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 22,
+            "end": 6,
             "scopes": [
               "keyword.control",
               "source.fsharp"
             ]
           },
           {
-            "end": 23,
+            "end": 9,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 22,
+            "end": 10,
             "scopes": [
               "keyword.symbol.fsharp",
               "source.fsharp"
             ]
           },
           {
-            "end": 21,
+            "end": 11,
+            "scopes": [
+              "keyword.symbol.fsharp",
+              "source.fsharp"
+            ]
+          },
+          {
+            "end": 12,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 21,
+            "end": 13,
             "scopes": [
               "constant.numeric.integer.nativeint.fsharp",
               "source.fsharp"
             ]
           },
           {
-            "end": 21,
+            "end": 14,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 24,
+            "end": 18,
             "scopes": [
               "keyword.control",
               "source.fsharp"
             ]
           },
           {
-            "end": 21,
+            "end": 19,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 21,
+            "end": 20,
             "scopes": [
               "constant.numeric.integer.nativeint.fsharp",
               "source.fsharp"
@@ -1227,72 +1706,72 @@
         "text": "    else n * fact (n - 1)",
         "tokens": [
           {
-            "end": 29,
+            "end": 4,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 29,
+            "end": 8,
             "scopes": [
               "keyword.control",
               "source.fsharp"
             ]
           },
           {
-            "end": 28,
+            "end": 11,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 26,
-            "scopes": [
-              "keyword.symbol.fsharp",
-              "source.fsharp"
-            ]
-          },
-          {
-            "end": 31,
-            "scopes": [
-              "source.fsharp"
-            ]
-          },
-          {
-            "end": 26,
+            "end": 12,
             "scopes": [
               "keyword.symbol.fsharp",
               "source.fsharp"
             ]
           },
           {
-            "end": 27,
+            "end": 18,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 26,
+            "end": 19,
             "scopes": [
               "keyword.symbol.fsharp",
               "source.fsharp"
             ]
           },
           {
-            "end": 26,
+            "end": 21,
             "scopes": [
               "source.fsharp"
             ]
           },
           {
-            "end": 26,
+            "end": 22,
+            "scopes": [
+              "keyword.symbol.fsharp",
+              "source.fsharp"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "source.fsharp"
+            ]
+          },
+          {
+            "end": 24,
             "scopes": [
               "constant.numeric.integer.nativeint.fsharp",
               "source.fsharp"
             ]
           },
           {
-            "end": 26,
+            "end": 25,
             "scopes": [
               "keyword.symbol.fsharp",
               "source.fsharp"
@@ -1326,7 +1805,7 @@
         "text": "# Please enter the commit message.",
         "tokens": [
           {
-            "end": 68,
+            "end": 34,
             "scopes": [
               "comment.line.number-sign.git-commit",
               "meta.scope.metadata.git-commit",
@@ -1339,7 +1818,7 @@
         "text": "# modified:   Cargo.toml",
         "tokens": [
           {
-            "end": 48,
+            "end": 24,
             "scopes": [
               "comment.line.number-sign.git-commit",
               "meta.scope.metadata.git-commit",
@@ -1392,40 +1871,52 @@
         "text": "pub fn main() {",
         "tokens": [
           {
-            "end": 18,
+            "end": 3,
             "scopes": [
               "keyword.control.gleam",
               "source.gleam"
             ]
           },
           {
-            "end": 16,
+            "end": 4,
             "scopes": [
               "source.gleam"
             ]
           },
           {
-            "end": 17,
+            "end": 6,
             "scopes": [
               "keyword.control.gleam",
               "source.gleam"
             ]
           },
           {
-            "end": 16,
+            "end": 7,
             "scopes": [
               "source.gleam"
             ]
           },
           {
-            "end": 19,
+            "end": 11,
             "scopes": [
               "entity.name.function.gleam",
               "source.gleam"
             ]
           },
           {
-            "end": 19,
+            "end": 12,
+            "scopes": [
+              "source.gleam"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "source.gleam"
+            ]
+          },
+          {
+            "end": 15,
             "scopes": [
               "source.gleam"
             ]
@@ -1436,33 +1927,47 @@
         "text": "  io.println(\"hello gleam\")",
         "tokens": [
           {
-            "end": 32,
+            "end": 5,
             "scopes": [
               "source.gleam"
             ]
           },
           {
-            "end": 34,
+            "end": 12,
             "scopes": [
               "entity.name.function.gleam",
               "source.gleam"
             ]
           },
           {
-            "end": 28,
+            "end": 13,
             "scopes": [
               "source.gleam"
             ]
           },
           {
-            "end": 40,
+            "end": 14,
             "scopes": [
               "string.quoted.double.gleam",
               "source.gleam"
             ]
           },
           {
-            "end": 28,
+            "end": 25,
+            "scopes": [
+              "string.quoted.double.gleam",
+              "source.gleam"
+            ]
+          },
+          {
+            "end": 26,
+            "scopes": [
+              "string.quoted.double.gleam",
+              "source.gleam"
+            ]
+          },
+          {
+            "end": 27,
             "scopes": [
               "source.gleam"
             ]
@@ -1473,7 +1978,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "source.gleam"
             ]
@@ -1512,7 +2017,7 @@
             ]
           },
           {
-            "end": 11,
+            "end": 10,
             "scopes": [
               "entity.other.attribute-name.generic.html",
               "entity.other.attribute-name.html",
@@ -1521,9 +2026,35 @@
             ]
           },
           {
-            "end": 17,
+            "end": 11,
+            "scopes": [
+              "punctuation.separator.key-value.html",
+              "entity.other.attribute-name.html",
+              "meta.tag.block.any.html",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 12,
             "scopes": [
               "punctuation.definition.string.begin.html",
+              "string.quoted.double.handlebars",
+              "meta.tag.block.any.html",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "string.quoted.double.handlebars",
+              "meta.tag.block.any.html",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "punctuation.definition.string.end.html",
               "string.quoted.double.handlebars",
               "meta.tag.block.any.html",
               "text.html.handlebars"
@@ -1543,13 +2074,13 @@
         "text": "  {{#if user}}",
         "tokens": [
           {
-            "end": 16,
+            "end": 2,
             "scopes": [
               "text.html.handlebars"
             ]
           },
           {
-            "end": 16,
+            "end": 4,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.block.start.handlebars",
@@ -1557,7 +2088,7 @@
             ]
           },
           {
-            "end": 17,
+            "end": 5,
             "scopes": [
               "keyword.control",
               "support.constant.handlebars",
@@ -1566,14 +2097,23 @@
             ]
           },
           {
-            "end": 15,
+            "end": 7,
+            "scopes": [
+              "keyword.control",
+              "support.constant.handlebars",
+              "meta.function.block.start.handlebars",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 8,
             "scopes": [
               "meta.function.block.start.handlebars",
               "text.html.handlebars"
             ]
           },
           {
-            "end": 18,
+            "end": 12,
             "scopes": [
               "variable.parameter.handlebars",
               "meta.function.block.start.handlebars",
@@ -1581,7 +2121,7 @@
             ]
           },
           {
-            "end": 16,
+            "end": 14,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.block.start.handlebars",
@@ -1594,21 +2134,13 @@
         "text": "    <p>Hello {{user.name}}</p>",
         "tokens": [
           {
-            "end": 35,
+            "end": 4,
             "scopes": [
               "text.html.handlebars"
             ]
           },
           {
-            "end": 31,
-            "scopes": [
-              "entity.name.tag.block.any.html",
-              "meta.tag.block.any.html",
-              "text.html.handlebars"
-            ]
-          },
-          {
-            "end": 37,
+            "end": 5,
             "scopes": [
               "punctuation.definition.tag.html",
               "meta.tag.block.any.html",
@@ -1616,7 +2148,29 @@
             ]
           },
           {
-            "end": 32,
+            "end": 6,
+            "scopes": [
+              "entity.name.tag.block.any.html",
+              "meta.tag.block.any.html",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "punctuation.definition.tag.html",
+              "meta.tag.block.any.html",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 15,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.inline.other.handlebars",
@@ -1624,7 +2178,7 @@
             ]
           },
           {
-            "end": 39,
+            "end": 24,
             "scopes": [
               "variable.parameter.handlebars",
               "meta.function.inline.other.handlebars",
@@ -1632,7 +2186,7 @@
             ]
           },
           {
-            "end": 32,
+            "end": 26,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.inline.other.handlebars",
@@ -1640,7 +2194,7 @@
             ]
           },
           {
-            "end": 32,
+            "end": 28,
             "scopes": [
               "punctuation.definition.tag.html",
               "meta.tag.block.any.html",
@@ -1648,7 +2202,7 @@
             ]
           },
           {
-            "end": 31,
+            "end": 29,
             "scopes": [
               "entity.name.tag.block.any.html",
               "meta.tag.block.any.html",
@@ -1656,7 +2210,7 @@
             ]
           },
           {
-            "end": 31,
+            "end": 30,
             "scopes": [
               "punctuation.definition.tag.html",
               "meta.tag.block.any.html",
@@ -1669,13 +2223,13 @@
         "text": "  {{/if}}",
         "tokens": [
           {
-            "end": 11,
+            "end": 2,
             "scopes": [
               "text.html.handlebars"
             ]
           },
           {
-            "end": 11,
+            "end": 4,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.block.end.handlebars",
@@ -1683,7 +2237,7 @@
             ]
           },
           {
-            "end": 12,
+            "end": 5,
             "scopes": [
               "keyword.control",
               "support.constant.handlebars",
@@ -1692,7 +2246,16 @@
             ]
           },
           {
-            "end": 11,
+            "end": 7,
+            "scopes": [
+              "keyword.control",
+              "support.constant.handlebars",
+              "meta.function.block.end.handlebars",
+              "text.html.handlebars"
+            ]
+          },
+          {
+            "end": 9,
             "scopes": [
               "support.constant.handlebars",
               "meta.function.block.end.handlebars",
@@ -1705,7 +2268,7 @@
         "text": "</div>",
         "tokens": [
           {
-            "end": 8,
+            "end": 2,
             "scopes": [
               "punctuation.definition.tag.html",
               "meta.tag.block.any.html",
@@ -1713,7 +2276,7 @@
             ]
           },
           {
-            "end": 9,
+            "end": 5,
             "scopes": [
               "entity.name.tag.block.any.html",
               "meta.tag.block.any.html",
@@ -1721,7 +2284,7 @@
             ]
           },
           {
-            "end": 7,
+            "end": 6,
             "scopes": [
               "punctuation.definition.tag.html",
               "meta.tag.block.any.html",
@@ -1757,20 +2320,34 @@
         "text": "    name \"nishiki\"",
         "tokens": [
           {
-            "end": 18,
+            "end": 8,
             "scopes": [
               "entity.name.tag",
               "source.kdl"
             ]
           },
           {
-            "end": 19,
+            "end": 9,
             "scopes": [
               "source.kdl"
             ]
           },
           {
-            "end": 27,
+            "end": 10,
+            "scopes": [
+              "string.quoted.double.kdl",
+              "source.kdl"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "string.quoted.double.kdl",
+              "source.kdl"
+            ]
+          },
+          {
+            "end": 18,
             "scopes": [
               "string.quoted.double.kdl",
               "source.kdl"
@@ -1782,20 +2359,34 @@
         "text": "    version \"0.2.0\"",
         "tokens": [
           {
-            "end": 30,
+            "end": 11,
             "scopes": [
               "entity.name.tag",
               "source.kdl"
             ]
           },
           {
-            "end": 20,
+            "end": 12,
             "scopes": [
               "source.kdl"
             ]
           },
           {
-            "end": 26,
+            "end": 13,
+            "scopes": [
+              "string.quoted.double.kdl",
+              "source.kdl"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "string.quoted.double.kdl",
+              "source.kdl"
+            ]
+          },
+          {
+            "end": 19,
             "scopes": [
               "string.quoted.double.kdl",
               "source.kdl"
@@ -1807,20 +2398,20 @@
         "text": "    enabled #true",
         "tokens": [
           {
-            "end": 28,
+            "end": 11,
             "scopes": [
               "entity.name.tag",
               "source.kdl"
             ]
           },
           {
-            "end": 18,
+            "end": 12,
             "scopes": [
               "source.kdl"
             ]
           },
           {
-            "end": 22,
+            "end": 17,
             "scopes": [
               "constant.language.boolean.kdl",
               "source.kdl"
@@ -1832,7 +2423,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "source.kdl"
             ]
@@ -1848,9 +2439,17 @@
         "text": "{% for item in products %}",
         "tokens": [
           {
-            "end": 3,
+            "end": 2,
             "scopes": [
               "punctuation.definition.tag.begin.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 3,
+            "scopes": [
+              "meta.entity.tag.for.liquid",
               "meta.tag.liquid",
               "text.html.liquid"
             ]
@@ -1859,6 +2458,23 @@
             "end": 6,
             "scopes": [
               "keyword.control.for.liquid",
+              "meta.entity.tag.for.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "meta.entity.tag.for.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 11,
+            "scopes": [
+              "variable.other.liquid",
               "meta.entity.tag.for.liquid",
               "meta.tag.liquid",
               "text.html.liquid"
@@ -1882,9 +2498,34 @@
             ]
           },
           {
-            "end": 26,
+            "end": 15,
             "scopes": [
               "meta.entity.tag.for.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "variable.other.liquid",
+              "meta.entity.tag.for.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 24,
+            "scopes": [
+              "meta.entity.tag.for.liquid",
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 26,
+            "scopes": [
+              "punctuation.definition.tag.end.liquid",
               "meta.tag.liquid",
               "text.html.liquid"
             ]
@@ -1895,13 +2536,21 @@
         "text": "  <li>{{ item.title | escape }}</li>",
         "tokens": [
           {
-            "end": 30,
+            "end": 2,
             "scopes": [
               "text.html.liquid"
             ]
           },
           {
-            "end": 32,
+            "end": 3,
+            "scopes": [
+              "punctuation.definition.tag.begin.html",
+              "meta.tag.structure.li.start.html",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 5,
             "scopes": [
               "entity.name.tag.html",
               "meta.tag.structure.li.start.html",
@@ -1909,7 +2558,7 @@
             ]
           },
           {
-            "end": 49,
+            "end": 6,
             "scopes": [
               "punctuation.definition.tag.end.html",
               "meta.tag.structure.li.start.html",
@@ -1917,7 +2566,60 @@
             ]
           },
           {
-            "end": 42,
+            "end": 8,
+            "scopes": [
+              "punctuation.definition.tag.begin.liquid",
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "variable.other.liquid",
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "punctuation.accessor.liquid",
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 19,
+            "scopes": [
+              "variable.other.member.liquid",
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 20,
+            "scopes": [
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 22,
+            "scopes": [
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 28,
             "scopes": [
               "support.function.liquid",
               "meta.object.liquid",
@@ -1925,14 +2627,30 @@
             ]
           },
           {
-            "end": 41,
+            "end": 29,
             "scopes": [
               "meta.object.liquid",
               "text.html.liquid"
             ]
           },
           {
-            "end": 38,
+            "end": 31,
+            "scopes": [
+              "punctuation.definition.tag.end.liquid",
+              "meta.object.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 33,
+            "scopes": [
+              "punctuation.definition.tag.begin.html",
+              "meta.tag.structure.li.end.html",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 35,
             "scopes": [
               "entity.name.tag.html",
               "meta.tag.structure.li.end.html",
@@ -1940,7 +2658,7 @@
             ]
           },
           {
-            "end": 37,
+            "end": 36,
             "scopes": [
               "punctuation.definition.tag.end.html",
               "meta.tag.structure.li.end.html",
@@ -1953,7 +2671,7 @@
         "text": "{% endfor %}",
         "tokens": [
           {
-            "end": 15,
+            "end": 2,
             "scopes": [
               "punctuation.definition.tag.begin.liquid",
               "meta.tag.liquid",
@@ -1961,7 +2679,14 @@
             ]
           },
           {
-            "end": 18,
+            "end": 3,
+            "scopes": [
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 9,
             "scopes": [
               "keyword.control.loop.liquid",
               "meta.tag.liquid",
@@ -1969,8 +2694,16 @@
             ]
           },
           {
-            "end": 15,
+            "end": 10,
             "scopes": [
+              "meta.tag.liquid",
+              "text.html.liquid"
+            ]
+          },
+          {
+            "end": 12,
+            "scopes": [
+              "punctuation.definition.tag.end.liquid",
               "meta.tag.liquid",
               "text.html.liquid"
             ]
@@ -2082,7 +2815,7 @@
         "text": "entry:",
         "tokens": [
           {
-            "end": 12,
+            "end": 6,
             "scopes": [
               "entity.name.label.llvm",
               "source.llvm"
@@ -2094,78 +2827,78 @@
         "text": "  %sum = add nsw i32 %a, %b",
         "tokens": [
           {
-            "end": 29,
+            "end": 2,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 31,
+            "end": 6,
             "scopes": [
               "variable.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 30,
+            "end": 9,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 30,
-            "scopes": [
-              "keyword.instruction.llvm",
-              "source.llvm"
-            ]
-          },
-          {
-            "end": 28,
-            "scopes": [
-              "source.llvm"
-            ]
-          },
-          {
-            "end": 30,
+            "end": 12,
             "scopes": [
               "keyword.instruction.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 28,
+            "end": 13,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 30,
+            "end": 16,
+            "scopes": [
+              "keyword.instruction.llvm",
+              "source.llvm"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "source.llvm"
+            ]
+          },
+          {
+            "end": 20,
             "scopes": [
               "storage.type.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 28,
+            "end": 21,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 29,
+            "end": 23,
             "scopes": [
               "variable.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 29,
+            "end": 25,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 29,
+            "end": 27,
             "scopes": [
               "variable.llvm",
               "source.llvm"
@@ -2177,39 +2910,39 @@
         "text": "  ret i32 %sum",
         "tokens": [
           {
-            "end": 16,
+            "end": 2,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 17,
+            "end": 5,
             "scopes": [
               "keyword.instruction.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 15,
+            "end": 6,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 17,
+            "end": 9,
             "scopes": [
               "storage.type.llvm",
               "source.llvm"
             ]
           },
           {
-            "end": 15,
+            "end": 10,
             "scopes": [
               "source.llvm"
             ]
           },
           {
-            "end": 18,
+            "end": 14,
             "scopes": [
               "variable.llvm",
               "source.llvm"
@@ -2221,7 +2954,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "source.llvm"
             ]
@@ -2237,9 +2970,24 @@
         "text": "# Title",
         "tokens": [
           {
-            "end": 7,
+            "end": 1,
             "scopes": [
               "punctuation.definition.heading.mdx",
+              "markup.heading.atx.1.mdx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 2,
+            "scopes": [
+              "markup.heading.atx.1.mdx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 7,
+            "scopes": [
+              "entity.name.section.mdx",
               "markup.heading.atx.1.mdx",
               "source.mdx"
             ]
@@ -2254,7 +3002,7 @@
         "text": "export const answer = 42;",
         "tokens": [
           {
-            "end": 15,
+            "end": 6,
             "scopes": [
               "keyword.control.export.tsx",
               "meta.var.expr.tsx",
@@ -2263,8 +3011,45 @@
             ]
           },
           {
-            "end": 16,
+            "end": 7,
             "scopes": [
+              "meta.var.expr.tsx",
+              "meta.embedded.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 12,
+            "scopes": [
+              "storage.type.tsx",
+              "meta.var.expr.tsx",
+              "meta.embedded.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "meta.var.expr.tsx",
+              "meta.embedded.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 19,
+            "scopes": [
+              "variable.other.constant.tsx",
+              "meta.definition.variable.tsx",
+              "meta.var-single-variable.expr.tsx",
+              "meta.var.expr.tsx",
+              "meta.embedded.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 20,
+            "scopes": [
+              "meta.var-single-variable.expr.tsx",
               "meta.var.expr.tsx",
               "meta.embedded.tsx",
               "source.mdx"
@@ -2273,7 +3058,7 @@
           {
             "end": 21,
             "scopes": [
-              "storage.type.tsx",
+              "keyword.operator.assignment.tsx",
               "meta.var.expr.tsx",
               "meta.embedded.tsx",
               "source.mdx"
@@ -2288,44 +3073,7 @@
             ]
           },
           {
-            "end": 28,
-            "scopes": [
-              "variable.other.constant.tsx",
-              "meta.definition.variable.tsx",
-              "meta.var-single-variable.expr.tsx",
-              "meta.var.expr.tsx",
-              "meta.embedded.tsx",
-              "source.mdx"
-            ]
-          },
-          {
-            "end": 26,
-            "scopes": [
-              "meta.var-single-variable.expr.tsx",
-              "meta.var.expr.tsx",
-              "meta.embedded.tsx",
-              "source.mdx"
-            ]
-          },
-          {
-            "end": 26,
-            "scopes": [
-              "keyword.operator.assignment.tsx",
-              "meta.var.expr.tsx",
-              "meta.embedded.tsx",
-              "source.mdx"
-            ]
-          },
-          {
-            "end": 26,
-            "scopes": [
-              "meta.var.expr.tsx",
-              "meta.embedded.tsx",
-              "source.mdx"
-            ]
-          },
-          {
-            "end": 27,
+            "end": 24,
             "scopes": [
               "constant.numeric.decimal.tsx",
               "meta.var.expr.tsx",
@@ -2334,7 +3082,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 25,
             "scopes": [
               "punctuation.terminator.statement.tsx",
               "meta.embedded.tsx",
@@ -2351,41 +3099,41 @@
         "text": "<Alert kind=\"info\">Hello **MDX**</Alert>",
         "tokens": [
           {
-            "end": 37,
+            "end": 1,
             "scopes": [
               "punctuation.definition.tag.end.jsx",
               "source.mdx"
             ]
           },
           {
-            "end": 42,
+            "end": 6,
             "scopes": [
               "support.class.component.jsx",
               "source.mdx"
             ]
           },
           {
-            "end": 41,
+            "end": 7,
             "scopes": [
               "source.mdx"
             ]
           },
           {
-            "end": 44,
+            "end": 11,
             "scopes": [
               "entity.other.attribute-name.tsx",
               "source.mdx"
             ]
           },
           {
-            "end": 41,
+            "end": 12,
             "scopes": [
               "keyword.operator.assignment.tsx",
               "source.mdx"
             ]
           },
           {
-            "end": 46,
+            "end": 13,
             "scopes": [
               "punctuation.definition.string.begin.tsx",
               "string.quoted.double.tsx",
@@ -2393,14 +3141,36 @@
             ]
           },
           {
-            "end": 47,
+            "end": 17,
+            "scopes": [
+              "string.quoted.double.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "punctuation.definition.string.end.tsx",
+              "string.quoted.double.tsx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 19,
             "scopes": [
               "punctuation.definition.tag.end.jsx",
               "source.mdx"
             ]
           },
           {
-            "end": 42,
+            "end": 25,
+            "scopes": [
+              "meta.paragraph.mdx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 27,
             "scopes": [
               "string.other.strong.asterisk.mdx",
               "meta.paragraph.mdx",
@@ -2408,14 +3178,14 @@
             ]
           },
           {
-            "end": 43,
+            "end": 30,
             "scopes": [
               "meta.paragraph.mdx",
               "source.mdx"
             ]
           },
           {
-            "end": 42,
+            "end": 32,
             "scopes": [
               "string.other.strong.asterisk.mdx",
               "meta.paragraph.mdx",
@@ -2423,7 +3193,7 @@
             ]
           },
           {
-            "end": 42,
+            "end": 33,
             "scopes": [
               "punctuation.definition.tag.end.jsx",
               "meta.paragraph.mdx",
@@ -2431,7 +3201,15 @@
             ]
           },
           {
-            "end": 45,
+            "end": 34,
+            "scopes": [
+              "punctuation.definition.tag.closing.jsx",
+              "meta.paragraph.mdx",
+              "source.mdx"
+            ]
+          },
+          {
+            "end": 39,
             "scopes": [
               "support.class.component.jsx",
               "meta.paragraph.mdx",
@@ -2439,7 +3217,7 @@
             ]
           },
           {
-            "end": 41,
+            "end": 40,
             "scopes": [
               "punctuation.definition.tag.end.jsx",
               "meta.paragraph.mdx",
@@ -2547,66 +3325,66 @@
         "text": "  if n < 2: return n",
         "tokens": [
           {
-            "end": 22,
+            "end": 2,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 22,
+            "end": 4,
             "scopes": [
               "keyword.control.nim",
               "source.nim"
             ]
           },
           {
-            "end": 23,
+            "end": 7,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 21,
+            "end": 8,
             "scopes": [
               "keyword.operator.nim",
               "source.nim"
             ]
           },
           {
-            "end": 21,
+            "end": 9,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 21,
+            "end": 10,
             "scopes": [
               "constant.numeric.integer.decimal.nim",
               "source.nim"
             ]
           },
           {
-            "end": 21,
+            "end": 11,
             "scopes": [
               "keyword.operator.nim",
               "source.nim"
             ]
           },
           {
-            "end": 21,
+            "end": 12,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 26,
+            "end": 18,
             "scopes": [
               "keyword.control.nim",
               "source.nim"
             ]
           },
           {
-            "end": 22,
+            "end": 20,
             "scopes": [
               "source.nim"
             ]
@@ -2617,111 +3395,111 @@
         "text": "  return fib(n - 1) + fib(n - 2)",
         "tokens": [
           {
-            "end": 34,
+            "end": 2,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 38,
+            "end": 8,
             "scopes": [
               "keyword.control.nim",
               "source.nim"
             ]
           },
           {
-            "end": 33,
+            "end": 9,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 35,
-            "scopes": [
-              "support.function.any-method.nim",
-              "source.nim"
-            ]
-          },
-          {
-            "end": 35,
-            "scopes": [
-              "source.nim"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "keyword.operator.nim",
-              "source.nim"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "source.nim"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "constant.numeric.integer.decimal.nim",
-              "source.nim"
-            ]
-          },
-          {
-            "end": 34,
-            "scopes": [
-              "source.nim"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "keyword.operator.nim",
-              "source.nim"
-            ]
-          },
-          {
-            "end": 33,
-            "scopes": [
-              "source.nim"
-            ]
-          },
-          {
-            "end": 35,
+            "end": 12,
             "scopes": [
               "support.function.any-method.nim",
               "source.nim"
             ]
           },
           {
-            "end": 35,
+            "end": 15,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 33,
+            "end": 16,
             "scopes": [
               "keyword.operator.nim",
               "source.nim"
             ]
           },
           {
-            "end": 33,
+            "end": 17,
             "scopes": [
               "source.nim"
             ]
           },
           {
-            "end": 33,
+            "end": 18,
             "scopes": [
               "constant.numeric.integer.decimal.nim",
               "source.nim"
             ]
           },
           {
-            "end": 33,
+            "end": 20,
+            "scopes": [
+              "source.nim"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
+              "keyword.operator.nim",
+              "source.nim"
+            ]
+          },
+          {
+            "end": 22,
+            "scopes": [
+              "source.nim"
+            ]
+          },
+          {
+            "end": 25,
+            "scopes": [
+              "support.function.any-method.nim",
+              "source.nim"
+            ]
+          },
+          {
+            "end": 28,
+            "scopes": [
+              "source.nim"
+            ]
+          },
+          {
+            "end": 29,
+            "scopes": [
+              "keyword.operator.nim",
+              "source.nim"
+            ]
+          },
+          {
+            "end": 30,
+            "scopes": [
+              "source.nim"
+            ]
+          },
+          {
+            "end": 31,
+            "scopes": [
+              "constant.numeric.integer.decimal.nim",
+              "source.nim"
+            ]
+          },
+          {
+            "end": 32,
             "scopes": [
               "source.nim"
             ]
@@ -2808,13 +3586,13 @@
         "text": "  | [] -> 0",
         "tokens": [
           {
-            "end": 13,
+            "end": 2,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 12,
+            "end": 3,
             "scopes": [
               "strong",
               "support.type",
@@ -2822,13 +3600,13 @@
             ]
           },
           {
-            "end": 12,
+            "end": 4,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 13,
+            "end": 5,
             "scopes": [
               "strong",
               "entity.other.attribute-name.id.css",
@@ -2838,13 +3616,23 @@
             ]
           },
           {
-            "end": 12,
+            "end": 6,
+            "scopes": [
+              "strong",
+              "entity.other.attribute-name.id.css",
+              "constant.numeric",
+              "constant.language",
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 7,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 13,
+            "end": 9,
             "scopes": [
               "strong",
               "support.type",
@@ -2852,13 +3640,13 @@
             ]
           },
           {
-            "end": 12,
+            "end": 10,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 12,
+            "end": 11,
             "scopes": [
               "constant.numeric",
               "source.ocaml"
@@ -2870,13 +3658,13 @@
         "text": "  | x :: xs -> x + sum xs",
         "tokens": [
           {
-            "end": 27,
+            "end": 2,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 26,
+            "end": 3,
             "scopes": [
               "strong",
               "support.type",
@@ -2884,13 +3672,13 @@
             ]
           },
           {
-            "end": 26,
+            "end": 4,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 26,
+            "end": 5,
             "scopes": [
               "emphasis",
               "variable.parameter",
@@ -2900,13 +3688,13 @@
             ]
           },
           {
-            "end": 26,
+            "end": 6,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 27,
+            "end": 8,
             "scopes": [
               "string.regexp",
               "variable.interpolation",
@@ -2916,13 +3704,13 @@
             ]
           },
           {
-            "end": 26,
+            "end": 9,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 27,
+            "end": 11,
             "scopes": [
               "emphasis",
               "variable.parameter",
@@ -2932,13 +3720,13 @@
             ]
           },
           {
-            "end": 26,
+            "end": 12,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 27,
+            "end": 14,
             "scopes": [
               "strong",
               "support.type",
@@ -2946,13 +3734,25 @@
             ]
           },
           {
-            "end": 28,
+            "end": 15,
             "scopes": [
               "source.ocaml"
             ]
           },
           {
-            "end": 26,
+            "end": 16,
+            "scopes": [
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 18,
             "scopes": [
               "string.regexp",
               "variable.interpolation",
@@ -2962,7 +3762,25 @@
             ]
           },
           {
-            "end": 32,
+            "end": 19,
+            "scopes": [
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 22,
+            "scopes": [
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "source.ocaml"
+            ]
+          },
+          {
+            "end": 25,
             "scopes": [
               "source.ocaml"
             ]
@@ -3007,7 +3825,7 @@
         "text": "import \"core:fmt\"",
         "tokens": [
           {
-            "end": 20,
+            "end": 6,
             "scopes": [
               "keyword.control.import.odin",
               "meta.import.odin",
@@ -3015,16 +3833,33 @@
             ]
           },
           {
-            "end": 18,
+            "end": 7,
             "scopes": [
               "meta.import.odin",
               "source.odin"
             ]
           },
           {
-            "end": 27,
+            "end": 8,
             "scopes": [
               "punctuation.definition.string.begin.odin",
+              "string.quoted.double.odin",
+              "meta.import.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "string.quoted.double.odin",
+              "meta.import.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "punctuation.definition.string.end.odin",
               "string.quoted.double.odin",
               "meta.import.odin",
               "source.odin"
@@ -3040,7 +3875,7 @@
         "text": "main :: proc() {",
         "tokens": [
           {
-            "end": 20,
+            "end": 4,
             "scopes": [
               "entity.name.function.odin",
               "meta.definition.function.odin",
@@ -3049,14 +3884,14 @@
             ]
           },
           {
-            "end": 17,
+            "end": 5,
             "scopes": [
               "meta.definition.variable.odin",
               "source.odin"
             ]
           },
           {
-            "end": 18,
+            "end": 7,
             "scopes": [
               "keyword.operator.assignment.odin",
               "meta.definition.variable.odin",
@@ -3064,14 +3899,14 @@
             ]
           },
           {
-            "end": 17,
+            "end": 8,
             "scopes": [
               "meta.definition.variable.odin",
               "source.odin"
             ]
           },
           {
-            "end": 20,
+            "end": 12,
             "scopes": [
               "storage.type.odin",
               "meta.definition.variable.odin",
@@ -3079,10 +3914,35 @@
             ]
           },
           {
-            "end": 20,
+            "end": 13,
             "scopes": [
               "punctuation.definition.parameters.begin.odin",
               "meta.parameters.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "punctuation.definition.parameters.end.odin",
+              "meta.parameters.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "punctuation.definition.block.odin",
+              "meta.object.type.odin",
               "meta.definition.variable.odin",
               "source.odin"
             ]
@@ -3093,7 +3953,7 @@
         "text": "    fmt.println(\"hello\", 42)",
         "tokens": [
           {
-            "end": 36,
+            "end": 4,
             "scopes": [
               "meta.object.type.odin",
               "meta.definition.variable.odin",
@@ -3101,7 +3961,25 @@
             ]
           },
           {
-            "end": 35,
+            "end": 7,
+            "scopes": [
+              "variable.other.object.odin",
+              "meta.object.type.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 8,
+            "scopes": [
+              "punctuation.accessor.odin",
+              "meta.object.type.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 15,
             "scopes": [
               "entity.name.function.odin",
               "meta.function-call.odin",
@@ -3111,7 +3989,7 @@
             ]
           },
           {
-            "end": 29,
+            "end": 16,
             "scopes": [
               "meta.brace.round.odin",
               "meta.function-call.odin",
@@ -3121,7 +3999,7 @@
             ]
           },
           {
-            "end": 35,
+            "end": 17,
             "scopes": [
               "punctuation.definition.string.begin.odin",
               "string.quoted.double.odin",
@@ -3132,7 +4010,28 @@
             ]
           },
           {
-            "end": 30,
+            "end": 22,
+            "scopes": [
+              "string.quoted.double.odin",
+              "meta.function-call.odin",
+              "meta.object.type.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "punctuation.definition.string.end.odin",
+              "string.quoted.double.odin",
+              "meta.function-call.odin",
+              "meta.object.type.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 24,
             "scopes": [
               "punctuation.odin",
               "meta.function-call.odin",
@@ -3142,7 +4041,16 @@
             ]
           },
           {
-            "end": 30,
+            "end": 25,
+            "scopes": [
+              "meta.function-call.odin",
+              "meta.object.type.odin",
+              "meta.definition.variable.odin",
+              "source.odin"
+            ]
+          },
+          {
+            "end": 27,
             "scopes": [
               "constant.numeric.odin",
               "meta.function-call.odin",
@@ -3152,7 +4060,7 @@
             ]
           },
           {
-            "end": 29,
+            "end": 28,
             "scopes": [
               "meta.brace.round.odin",
               "meta.function-call.odin",
@@ -3167,7 +4075,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "punctuation.definition.block.odin",
               "meta.object.type.odin",
@@ -3186,6 +4094,14 @@
         "text": "CREATE OR REPLACE FUNCTION double_val(n NUMBER) RETURN NUMBER IS",
         "tokens": [
           {
+            "end": 6,
+            "scopes": [
+              "keyword.other.oracle",
+              "meta.create.oracle",
+              "source.plsql.oracle"
+            ]
+          },
+          {
             "end": 17,
             "scopes": [
               "keyword.other.oracle",
@@ -3194,9 +4110,15 @@
             ]
           },
           {
-            "end": 40,
+            "end": 18,
             "scopes": [
               "meta.create.oracle",
+              "source.plsql.oracle"
+            ]
+          },
+          {
+            "end": 40,
+            "scopes": [
               "source.plsql.oracle"
             ]
           },
@@ -3252,7 +4174,7 @@
         "text": "BEGIN",
         "tokens": [
           {
-            "end": 10,
+            "end": 5,
             "scopes": [
               "keyword.other.oracle",
               "source.plsql.oracle"
@@ -3264,46 +4186,46 @@
         "text": "  RETURN n * 2;",
         "tokens": [
           {
-            "end": 17,
+            "end": 2,
             "scopes": [
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 21,
+            "end": 8,
             "scopes": [
               "keyword.control.oracle",
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 18,
+            "end": 11,
             "scopes": [
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 16,
+            "end": 12,
             "scopes": [
               "keyword.operator.oracle",
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 16,
+            "end": 13,
             "scopes": [
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 16,
+            "end": 14,
             "scopes": [
               "constant.numeric.oracle",
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 16,
+            "end": 15,
             "scopes": [
               "source.plsql.oracle"
             ]
@@ -3314,14 +4236,14 @@
         "text": "END;",
         "tokens": [
           {
-            "end": 7,
+            "end": 3,
             "scopes": [
               "keyword.other.oracle",
               "source.plsql.oracle"
             ]
           },
           {
-            "end": 5,
+            "end": 4,
             "scopes": [
               "source.plsql.oracle"
             ]
@@ -3349,7 +4271,7 @@
         "text": "html(lang=\"en\")",
         "tokens": [
           {
-            "end": 17,
+            "end": 4,
             "scopes": [
               "entity.name.tag.pug",
               "meta.tag.other",
@@ -3357,7 +4279,7 @@
             ]
           },
           {
-            "end": 16,
+            "end": 5,
             "scopes": [
               "constant.name.attribute.tag.pug",
               "meta.tag.other",
@@ -3365,7 +4287,7 @@
             ]
           },
           {
-            "end": 19,
+            "end": 9,
             "scopes": [
               "entity.other.attribute-name.tag.pug",
               "meta.tag.other",
@@ -3373,7 +4295,7 @@
             ]
           },
           {
-            "end": 16,
+            "end": 10,
             "scopes": [
               "attribute_value",
               "meta.tag.other",
@@ -3381,7 +4303,7 @@
             ]
           },
           {
-            "end": 19,
+            "end": 11,
             "scopes": [
               "punctuation.definition.string.begin.js",
               "string.quoted.double.js",
@@ -3391,7 +4313,26 @@
             ]
           },
           {
-            "end": 16,
+            "end": 13,
+            "scopes": [
+              "string.quoted.double.js",
+              "attribute_value",
+              "meta.tag.other",
+              "text.pug"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "punctuation.definition.string.end.js",
+              "string.quoted.double.js",
+              "attribute_value",
+              "meta.tag.other",
+              "text.pug"
+            ]
+          },
+          {
+            "end": 15,
             "scopes": [
               "constant.name.attribute.tag.pug",
               "meta.tag.other",
@@ -3404,13 +4345,13 @@
         "text": "  body",
         "tokens": [
           {
-            "end": 8,
+            "end": 2,
             "scopes": [
               "text.pug"
             ]
           },
           {
-            "end": 10,
+            "end": 6,
             "scopes": [
               "entity.name.tag.pug",
               "meta.tag.other",
@@ -3423,13 +4364,13 @@
         "text": "    h1.title= heading",
         "tokens": [
           {
-            "end": 25,
+            "end": 4,
             "scopes": [
               "text.pug"
             ]
           },
           {
-            "end": 23,
+            "end": 6,
             "scopes": [
               "entity.name.tag.pug",
               "meta.tag.other",
@@ -3437,7 +4378,7 @@
             ]
           },
           {
-            "end": 27,
+            "end": 12,
             "scopes": [
               "entity.other.attribute-name.class.css.pug",
               "meta.selector.css",
@@ -3445,7 +4386,7 @@
             ]
           },
           {
-            "end": 22,
+            "end": 13,
             "scopes": [
               "constant",
               "source.js",
@@ -3453,8 +4394,16 @@
             ]
           },
           {
-            "end": 29,
+            "end": 14,
             "scopes": [
+              "source.js",
+              "text.pug"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
+              "variable.other.readwrite.js",
               "source.js",
               "text.pug"
             ]
@@ -3477,6 +4426,19 @@
             ]
           },
           {
+            "end": 12,
+            "scopes": [
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 14,
+            "scopes": [
+              "variable.other.identifier.perl.6",
+              "source.perl.6"
+            ]
+          },
+          {
             "end": 17,
             "scopes": [
               "source.perl.6"
@@ -3488,20 +4450,72 @@
         "text": "    return $n < 2 ?? $n !! fib($n - 1) + fib($n - 2);",
         "tokens": [
           {
-            "end": 22,
+            "end": 4,
             "scopes": [
               "source.perl.6"
             ]
           },
           {
-            "end": 28,
+            "end": 10,
             "scopes": [
               "keyword.control.flowcontrol.perl",
               "source.perl.6"
             ]
           },
           {
-            "end": 71,
+            "end": 11,
+            "scopes": [
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "variable.other.identifier.perl.6",
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "variable.other.identifier.perl.6",
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 31,
+            "scopes": [
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 33,
+            "scopes": [
+              "variable.other.identifier.perl.6",
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 45,
+            "scopes": [
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 47,
+            "scopes": [
+              "variable.other.identifier.perl.6",
+              "source.perl.6"
+            ]
+          },
+          {
+            "end": 53,
             "scopes": [
               "source.perl.6"
             ]
@@ -3512,7 +4526,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "source.perl.6"
             ]
@@ -3539,7 +4553,7 @@
         "text": "=====",
         "tokens": [
           {
-            "end": 10,
+            "end": 5,
             "scopes": [
               "markup.heading",
               "source.rst"
@@ -3555,33 +4569,61 @@
         "text": "See ``nishiki`` and *emphasis* for details.",
         "tokens": [
           {
-            "end": 17,
+            "end": 4,
             "scopes": [
               "source.rst"
             ]
           },
           {
-            "end": 28,
+            "end": 7,
             "scopes": [
               "string.interpolated",
               "source.rst"
             ]
           },
           {
-            "end": 33,
+            "end": 13,
+            "scopes": [
+              "string.interpolated",
+              "source.rst"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "string.interpolated",
+              "source.rst"
+            ]
+          },
+          {
+            "end": 20,
             "scopes": [
               "source.rst"
             ]
           },
           {
-            "end": 43,
+            "end": 22,
             "scopes": [
               "markup.italic",
               "source.rst"
             ]
           },
           {
-            "end": 56,
+            "end": 29,
+            "scopes": [
+              "markup.italic",
+              "source.rst"
+            ]
+          },
+          {
+            "end": 30,
+            "scopes": [
+              "markup.italic",
+              "source.rst"
+            ]
+          },
+          {
+            "end": 43,
             "scopes": [
               "source.rst"
             ]
@@ -3646,22 +4688,29 @@
         "text": "contract Counter {",
         "tokens": [
           {
-            "end": 26,
+            "end": 8,
             "scopes": [
               "storage.type.contract",
               "source.solidity"
             ]
           },
           {
-            "end": 26,
+            "end": 16,
             "scopes": [
               "entity.name.type.contract",
               "source.solidity"
             ]
           },
           {
-            "end": 20,
+            "end": 17,
             "scopes": [
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "punctuation.brace.curly.begin",
               "source.solidity"
             ]
           }
@@ -3671,34 +4720,41 @@
         "text": "    uint256 public count;",
         "tokens": [
           {
-            "end": 29,
+            "end": 4,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 32,
+            "end": 11,
             "scopes": [
               "support.type.primitive",
               "source.solidity"
             ]
           },
           {
-            "end": 26,
+            "end": 12,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 31,
+            "end": 18,
             "scopes": [
               "storage.type.modifier.access",
               "source.solidity"
             ]
           },
           {
-            "end": 32,
+            "end": 24,
             "scopes": [
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 25,
+            "scopes": [
+              "punctuation.terminator.statement",
               "source.solidity"
             ]
           }
@@ -3708,75 +4764,121 @@
         "text": "    function inc() external { count += 1; }",
         "tokens": [
           {
-            "end": 47,
+            "end": 4,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 51,
+            "end": 12,
             "scopes": [
               "storage.type.function",
               "source.solidity"
             ]
           },
           {
-            "end": 44,
+            "end": 13,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 46,
+            "end": 16,
             "scopes": [
               "entity.name.function",
               "source.solidity"
             ]
           },
           {
-            "end": 46,
+            "end": 17,
             "scopes": [
               "punctuation.parameters.begin",
               "source.solidity"
             ]
           },
           {
-            "end": 51,
+            "end": 18,
+            "scopes": [
+              "punctuation.parameters.end",
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 19,
+            "scopes": [
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 27,
             "scopes": [
               "storage.type.modifier.access",
               "source.solidity"
             ]
           },
           {
-            "end": 52,
+            "end": 28,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 45,
+            "end": 29,
+            "scopes": [
+              "punctuation.brace.curly.begin",
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 36,
+            "scopes": [
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 37,
             "scopes": [
               "keyword.operator.arithmetic",
               "source.solidity"
             ]
           },
           {
-            "end": 44,
+            "end": 38,
+            "scopes": [
+              "keyword.operator.assignment",
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 39,
             "scopes": [
               "source.solidity"
             ]
           },
           {
-            "end": 44,
+            "end": 40,
             "scopes": [
               "constant.numeric.decimal",
               "source.solidity"
             ]
           },
           {
-            "end": 46,
+            "end": 41,
             "scopes": [
               "punctuation.terminator.statement",
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 42,
+            "scopes": [
+              "source.solidity"
+            ]
+          },
+          {
+            "end": 43,
+            "scopes": [
+              "punctuation.brace.curly.end",
               "source.solidity"
             ]
           }
@@ -3786,7 +4888,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "punctuation.brace.curly.end",
               "source.solidity"
@@ -3803,9 +4905,17 @@
         "text": "PREFIX foaf: <http://xmlns.com/foaf/0.1/>",
         "tokens": [
           {
-            "end": 12,
+            "end": 7,
             "scopes": [
               "keyword.operator.turtle",
+              "source.sparql"
+            ]
+          },
+          {
+            "end": 12,
+            "scopes": [
+              "storage.type.PNAME_NS.turtle",
+              "constant.complex.turtle",
               "source.sparql"
             ]
           },
@@ -3828,40 +4938,40 @@
         "text": "SELECT ?name WHERE {",
         "tokens": [
           {
-            "end": 26,
+            "end": 6,
             "scopes": [
               "keyword.control.sparql",
               "source.sparql"
             ]
           },
           {
-            "end": 21,
+            "end": 7,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 25,
+            "end": 12,
             "scopes": [
               "constant.variable.sparql.turtle",
               "source.sparql"
             ]
           },
           {
-            "end": 21,
+            "end": 13,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 25,
+            "end": 18,
             "scopes": [
               "keyword.control.sparql",
               "source.sparql"
             ]
           },
           {
-            "end": 22,
+            "end": 20,
             "scopes": [
               "source.sparql"
             ]
@@ -3872,26 +4982,26 @@
         "text": "  ?person foaf:name ?name .",
         "tokens": [
           {
-            "end": 29,
+            "end": 2,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 34,
+            "end": 9,
             "scopes": [
               "constant.variable.sparql.turtle",
               "source.sparql"
             ]
           },
           {
-            "end": 28,
+            "end": 10,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 32,
+            "end": 15,
             "scopes": [
               "storage.type.PNAME_NS.turtle",
               "constant.complex.turtle",
@@ -3899,7 +5009,7 @@
             ]
           },
           {
-            "end": 31,
+            "end": 19,
             "scopes": [
               "support.variable.PN_LOCAL.turtle",
               "constant.complex.turtle",
@@ -3907,20 +5017,20 @@
             ]
           },
           {
-            "end": 28,
+            "end": 20,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 32,
+            "end": 25,
             "scopes": [
               "constant.variable.sparql.turtle",
               "source.sparql"
             ]
           },
           {
-            "end": 29,
+            "end": 27,
             "scopes": [
               "source.sparql"
             ]
@@ -3931,26 +5041,26 @@
         "text": "} LIMIT 10",
         "tokens": [
           {
-            "end": 12,
+            "end": 2,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 15,
+            "end": 7,
             "scopes": [
               "keyword.control.sparql",
               "source.sparql"
             ]
           },
           {
-            "end": 11,
+            "end": 8,
             "scopes": [
               "source.sparql"
             ]
           },
           {
-            "end": 12,
+            "end": 10,
             "scopes": [
               "constant.numeric.turtle",
               "source.sparql"
@@ -3967,9 +5077,23 @@
         "text": "= Heading",
         "tokens": [
           {
-            "end": 9,
+            "end": 1,
             "scopes": [
               "punctuation.definition.heading.typst",
+              "markup.heading.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 2,
+            "scopes": [
+              "markup.heading.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 9,
+            "scopes": [
               "markup.heading.typst",
               "source.typst"
             ]
@@ -3984,21 +5108,29 @@
         "text": "#let double(x) = x * 2",
         "tokens": [
           {
-            "end": 15,
+            "end": 1,
             "scopes": [
               "keyword.control.hash.typst",
               "source.typst"
             ]
           },
           {
-            "end": 16,
+            "end": 4,
+            "scopes": [
+              "storage.type.typst",
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 5,
             "scopes": [
               "meta.expr.let.typst",
               "source.typst"
             ]
           },
           {
-            "end": 22,
+            "end": 11,
             "scopes": [
               "entity.name.function.typst",
               "meta.expr.let.typst",
@@ -4006,7 +5138,7 @@
             ]
           },
           {
-            "end": 26,
+            "end": 12,
             "scopes": [
               "meta.brace.round.typst",
               "meta.expr.let.typst",
@@ -4014,15 +5146,7 @@
             ]
           },
           {
-            "end": 24,
-            "scopes": [
-              "keyword.operator.assignment.typst",
-              "meta.expr.let.typst",
-              "source.typst"
-            ]
-          },
-          {
-            "end": 24,
+            "end": 13,
             "scopes": [
               "variable.other.readwrite.typst",
               "meta.expr.let.typst",
@@ -4030,7 +5154,45 @@
             ]
           },
           {
-            "end": 23,
+            "end": 14,
+            "scopes": [
+              "meta.brace.round.typst",
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "keyword.operator.assignment.typst",
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 18,
+            "scopes": [
+              "variable.other.readwrite.typst",
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 19,
+            "scopes": [
+              "meta.expr.let.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 20,
             "scopes": [
               "keyword.operator.arithmetic.typst",
               "meta.expr.let.typst",
@@ -4038,14 +5200,14 @@
             ]
           },
           {
-            "end": 23,
+            "end": 21,
             "scopes": [
               "meta.expr.let.typst",
               "source.typst"
             ]
           },
           {
-            "end": 23,
+            "end": 22,
             "scopes": [
               "constant.numeric.integer.typst",
               "meta.expr.let.typst",
@@ -4058,20 +5220,28 @@
         "text": "Result: *#double(21)*",
         "tokens": [
           {
-            "end": 30,
+            "end": 9,
             "scopes": [
               "source.typst"
             ]
           },
           {
-            "end": 28,
+            "end": 10,
             "scopes": [
               "entity.name.function.hash.typst",
               "source.typst"
             ]
           },
           {
-            "end": 22,
+            "end": 16,
+            "scopes": [
+              "entity.name.function.typst",
+              "meta.expr.call.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 17,
             "scopes": [
               "meta.brace.round.typst",
               "meta.expr.call.typst",
@@ -4079,7 +5249,7 @@
             ]
           },
           {
-            "end": 23,
+            "end": 19,
             "scopes": [
               "constant.numeric.integer.typst",
               "meta.expr.call.typst",
@@ -4087,10 +5257,16 @@
             ]
           },
           {
-            "end": 23,
+            "end": 20,
             "scopes": [
               "meta.brace.round.typst",
               "meta.expr.call.typst",
+              "source.typst"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
               "source.typst"
             ]
           }
@@ -4192,6 +5368,21 @@
             ]
           },
           {
+            "end": 30,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 31,
+            "scopes": [
+              "variable.other.identifier.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
             "end": 33,
             "scopes": [
               "meta.block.module.verilog",
@@ -4251,6 +5442,21 @@
             "scopes": [
               "constant.numeric.integer.verilog",
               "meta.block.numeric.range.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 50,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 51,
+            "scopes": [
+              "variable.other.identifier.verilog",
               "meta.block.module.verilog",
               "source.verilog"
             ]
@@ -4320,6 +5526,21 @@
             ]
           },
           {
+            "end": 71,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 74,
+            "scopes": [
+              "variable.other.identifier.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
             "end": 76,
             "scopes": [
               "meta.block.module.verilog",
@@ -4332,14 +5553,14 @@
         "text": "  assign sum = a + b;",
         "tokens": [
           {
-            "end": 23,
+            "end": 2,
             "scopes": [
               "meta.block.module.verilog",
               "source.verilog"
             ]
           },
           {
-            "end": 27,
+            "end": 8,
             "scopes": [
               "keyword.other.verilog",
               "meta.block.module.verilog",
@@ -4347,14 +5568,29 @@
             ]
           },
           {
-            "end": 26,
+            "end": 9,
             "scopes": [
               "meta.block.module.verilog",
               "source.verilog"
             ]
           },
           {
-            "end": 22,
+            "end": 12,
+            "scopes": [
+              "variable.other.identifier.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 13,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 14,
             "scopes": [
               "keyword.operator.verilog",
               "meta.block.module.verilog",
@@ -4362,14 +5598,29 @@
             ]
           },
           {
-            "end": 24,
+            "end": 15,
             "scopes": [
               "meta.block.module.verilog",
               "source.verilog"
             ]
           },
           {
-            "end": 22,
+            "end": 16,
+            "scopes": [
+              "variable.other.identifier.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 18,
             "scopes": [
               "keyword.operator.verilog",
               "meta.block.module.verilog",
@@ -4377,7 +5628,22 @@
             ]
           },
           {
-            "end": 24,
+            "end": 19,
+            "scopes": [
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 20,
+            "scopes": [
+              "variable.other.identifier.verilog",
+              "meta.block.module.verilog",
+              "source.verilog"
+            ]
+          },
+          {
+            "end": 21,
             "scopes": [
               "meta.block.module.verilog",
               "source.verilog"
@@ -4389,7 +5655,7 @@
         "text": "endmodule",
         "tokens": [
           {
-            "end": 18,
+            "end": 9,
             "scopes": [
               "storage.type.module.verilog",
               "meta.block.module.verilog",
@@ -4428,22 +5694,48 @@
         "text": "fn fs_main(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {",
         "tokens": [
           {
-            "end": 12,
+            "end": 2,
             "scopes": [
               "keyword.other.fn.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 13,
+            "end": 3,
             "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 10,
+            "scopes": [
+              "entity.name.function.wgsl",
+              "meta.function.call.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 11,
+            "scopes": [
+              "punctuation.brackets.round.wgsl",
+              "meta.function.call.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 12,
+            "scopes": [
+              "keyword.operator.attribute.at",
+              "meta.attribute.wgsl",
+              "meta.function.call.wgsl",
               "source.wgsl"
             ]
           },
           {
             "end": 20,
             "scopes": [
-              "entity.name.function.wgsl",
+              "entity.name.attribute.wgsl",
+              "meta.attribute.wgsl",
               "meta.function.call.wgsl",
               "source.wgsl"
             ]
@@ -4459,23 +5751,13 @@
           {
             "end": 22,
             "scopes": [
-              "keyword.operator.attribute.at",
-              "meta.attribute.wgsl",
+              "constant.numeric.decimal.wgsl",
               "meta.function.call.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 30,
-            "scopes": [
-              "entity.name.attribute.wgsl",
-              "meta.attribute.wgsl",
-              "meta.function.call.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 31,
+            "end": 23,
             "scopes": [
               "punctuation.brackets.round.wgsl",
               "meta.function.call.wgsl",
@@ -4483,10 +5765,49 @@
             ]
           },
           {
+            "end": 24,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 26,
+            "scopes": [
+              "variable.other.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 28,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
             "end": 32,
             "scopes": [
-              "constant.numeric.decimal.wgsl",
-              "meta.function.call.wgsl",
+              "storage.type.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 33,
+            "scopes": [
+              "punctuation.brackets.angle.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 36,
+            "scopes": [
+              "storage.type.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 37,
+            "scopes": [
+              "punctuation.brackets.angle.wgsl",
               "source.wgsl"
             ]
           },
@@ -4494,53 +5815,30 @@
             "end": 38,
             "scopes": [
               "punctuation.brackets.round.wgsl",
-              "meta.function.call.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 42,
+            "end": 39,
             "scopes": [
-              "storage.type.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 43,
-            "scopes": [
-              "punctuation.brackets.angle.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 46,
-            "scopes": [
-              "storage.type.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 49,
-            "scopes": [
-              "punctuation.brackets.angle.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 51,
+            "end": 41,
             "scopes": [
               "keyword.operator.arrow.skinny.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 52,
+            "end": 42,
             "scopes": [
               "source.wgsl"
             ]
           },
           {
-            "end": 53,
+            "end": 43,
             "scopes": [
               "keyword.operator.attribute.at",
               "meta.attribute.wgsl",
@@ -4548,7 +5846,7 @@
             ]
           },
           {
-            "end": 61,
+            "end": 51,
             "scopes": [
               "entity.name.attribute.wgsl",
               "meta.attribute.wgsl",
@@ -4556,51 +5854,70 @@
             ]
           },
           {
-            "end": 62,
+            "end": 52,
             "scopes": [
               "punctuation.brackets.round.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 63,
+            "end": 53,
             "scopes": [
               "constant.numeric.decimal.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 65,
+            "end": 54,
             "scopes": [
               "punctuation.brackets.round.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 69,
+            "end": 55,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 59,
             "scopes": [
               "storage.type.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 67,
+            "end": 60,
             "scopes": [
               "punctuation.brackets.angle.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 69,
+            "end": 63,
             "scopes": [
               "storage.type.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 69,
+            "end": 64,
             "scopes": [
               "punctuation.brackets.angle.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 65,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 66,
+            "scopes": [
+              "punctuation.brackets.curly.wgsl",
               "source.wgsl"
             ]
           }
@@ -4610,77 +5927,117 @@
         "text": "    return vec4<f32>(uv, 0.5, 1.0);",
         "tokens": [
           {
-            "end": 39,
+            "end": 4,
             "scopes": [
               "source.wgsl"
             ]
           },
           {
-            "end": 41,
+            "end": 10,
             "scopes": [
               "keyword.control.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 36,
+            "end": 11,
             "scopes": [
               "source.wgsl"
             ]
           },
           {
-            "end": 39,
-            "scopes": [
-              "storage.type.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 36,
-            "scopes": [
-              "punctuation.brackets.angle.wgsl",
-              "source.wgsl"
-            ]
-          },
-          {
-            "end": 38,
+            "end": 15,
             "scopes": [
               "storage.type.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 41,
+            "end": 16,
             "scopes": [
               "punctuation.brackets.angle.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 38,
+            "end": 19,
             "scopes": [
-              "constant.numeric.float.wgsl",
+              "storage.type.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 37,
+            "end": 20,
+            "scopes": [
+              "punctuation.brackets.angle.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 21,
+            "scopes": [
+              "punctuation.brackets.round.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 23,
+            "scopes": [
+              "variable.other.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 24,
             "scopes": [
               "punctuation.comma.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 38,
+            "end": 25,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 28,
             "scopes": [
               "constant.numeric.float.wgsl",
               "source.wgsl"
             ]
           },
           {
-            "end": 37,
+            "end": 29,
+            "scopes": [
+              "punctuation.comma.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 30,
+            "scopes": [
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 33,
+            "scopes": [
+              "constant.numeric.float.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 34,
             "scopes": [
               "punctuation.brackets.round.wgsl",
+              "source.wgsl"
+            ]
+          },
+          {
+            "end": 35,
+            "scopes": [
+              "punctuation.semi.wgsl",
               "source.wgsl"
             ]
           }
@@ -4690,7 +6047,7 @@
         "text": "}",
         "tokens": [
           {
-            "end": 2,
+            "end": 1,
             "scopes": [
               "punctuation.brackets.curly.wgsl",
               "source.wgsl"
@@ -4715,9 +6072,26 @@
             ]
           },
           {
-            "end": 15,
+            "end": 4,
             "scopes": [
               "entity.name.tag.namespace.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 5,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.name.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "entity.name.tag.localname.xml",
               "meta.tag.xml",
               "text.xml.xsl"
             ]
@@ -4745,9 +6119,26 @@
             ]
           },
           {
-            "end": 29,
+            "end": 25,
             "scopes": [
               "punctuation.definition.string.begin.xml",
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 28,
+            "scopes": [
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 29,
+            "scopes": [
+              "punctuation.definition.string.end.xml",
               "string.quoted.double.xml",
               "meta.tag.xml",
               "text.xml.xsl"
@@ -4761,9 +6152,26 @@
             ]
           },
           {
-            "end": 39,
+            "end": 35,
             "scopes": [
               "entity.other.attribute-name.namespace.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 36,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.other.attribute-name.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 39,
+            "scopes": [
+              "entity.other.attribute-name.localname.xml",
               "meta.tag.xml",
               "text.xml.xsl"
             ]
@@ -4776,9 +6184,26 @@
             ]
           },
           {
-            "end": 78,
+            "end": 41,
             "scopes": [
               "punctuation.definition.string.begin.xml",
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 77,
+            "scopes": [
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 78,
+            "scopes": [
+              "punctuation.definition.string.end.xml",
               "string.quoted.double.xml",
               "meta.tag.xml",
               "text.xml.xsl"
@@ -4798,13 +6223,21 @@
         "text": "  <xsl:template match=\"/\">",
         "tokens": [
           {
-            "end": 29,
+            "end": 2,
             "scopes": [
               "text.xml.xsl"
             ]
           },
           {
-            "end": 38,
+            "end": 3,
+            "scopes": [
+              "punctuation.definition.tag.xml",
+              "meta.tag.xml.template",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 6,
             "scopes": [
               "entity.name.tag.namespace.xml",
               "meta.tag.xml.template",
@@ -4812,14 +6245,31 @@
             ]
           },
           {
-            "end": 27,
+            "end": 7,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.name.tag.xml",
+              "meta.tag.xml.template",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 15,
+            "scopes": [
+              "entity.name.tag.localname.xml",
+              "meta.tag.xml.template",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 16,
             "scopes": [
               "meta.tag.xml.template",
               "text.xml.xsl"
             ]
           },
           {
-            "end": 31,
+            "end": 21,
             "scopes": [
               "entity.other.attribute-name.localname.xml",
               "meta.tag.xml.template",
@@ -4827,14 +6277,14 @@
             ]
           },
           {
-            "end": 27,
+            "end": 22,
             "scopes": [
               "meta.tag.xml.template",
               "text.xml.xsl"
             ]
           },
           {
-            "end": 29,
+            "end": 23,
             "scopes": [
               "punctuation.definition.string.begin.xml",
               "string.quoted.double.xml",
@@ -4843,7 +6293,24 @@
             ]
           },
           {
-            "end": 27,
+            "end": 24,
+            "scopes": [
+              "string.quoted.double.xml",
+              "meta.tag.xml.template",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 25,
+            "scopes": [
+              "punctuation.definition.string.end.xml",
+              "string.quoted.double.xml",
+              "meta.tag.xml.template",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 26,
             "scopes": [
               "punctuation.definition.tag.xml",
               "meta.tag.xml.template",
@@ -4856,13 +6323,21 @@
         "text": "    <xsl:value-of select=\"root/title\"/>",
         "tokens": [
           {
-            "end": 44,
+            "end": 4,
             "scopes": [
               "text.xml.xsl"
             ]
           },
           {
-            "end": 51,
+            "end": 5,
+            "scopes": [
+              "punctuation.definition.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 8,
             "scopes": [
               "entity.name.tag.namespace.xml",
               "meta.tag.xml",
@@ -4870,14 +6345,31 @@
             ]
           },
           {
-            "end": 40,
+            "end": 9,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.name.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 17,
+            "scopes": [
+              "entity.name.tag.localname.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 18,
             "scopes": [
               "meta.tag.xml",
               "text.xml.xsl"
             ]
           },
           {
-            "end": 45,
+            "end": 24,
             "scopes": [
               "entity.other.attribute-name.localname.xml",
               "meta.tag.xml",
@@ -4885,14 +6377,14 @@
             ]
           },
           {
-            "end": 40,
+            "end": 25,
             "scopes": [
               "meta.tag.xml",
               "text.xml.xsl"
             ]
           },
           {
-            "end": 51,
+            "end": 26,
             "scopes": [
               "punctuation.definition.string.begin.xml",
               "string.quoted.double.xml",
@@ -4901,7 +6393,24 @@
             ]
           },
           {
-            "end": 41,
+            "end": 36,
+            "scopes": [
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 37,
+            "scopes": [
+              "punctuation.definition.string.end.xml",
+              "string.quoted.double.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 39,
             "scopes": [
               "punctuation.definition.tag.xml",
               "meta.tag.xml",
@@ -4914,13 +6423,21 @@
         "text": "  </xsl:template>",
         "tokens": [
           {
-            "end": 21,
+            "end": 2,
             "scopes": [
               "text.xml.xsl"
             ]
           },
           {
-            "end": 29,
+            "end": 4,
+            "scopes": [
+              "punctuation.definition.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 7,
             "scopes": [
               "entity.name.tag.namespace.xml",
               "meta.tag.xml",
@@ -4928,7 +6445,24 @@
             ]
           },
           {
-            "end": 18,
+            "end": 8,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.name.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "entity.name.tag.localname.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 17,
             "scopes": [
               "punctuation.definition.tag.xml",
               "meta.tag.xml",
@@ -4941,7 +6475,7 @@
         "text": "</xsl:stylesheet>",
         "tokens": [
           {
-            "end": 19,
+            "end": 2,
             "scopes": [
               "punctuation.definition.tag.xml",
               "meta.tag.xml",
@@ -4949,7 +6483,7 @@
             ]
           },
           {
-            "end": 31,
+            "end": 5,
             "scopes": [
               "entity.name.tag.namespace.xml",
               "meta.tag.xml",
@@ -4957,7 +6491,24 @@
             ]
           },
           {
-            "end": 18,
+            "end": 6,
+            "scopes": [
+              "punctuation.separator.namespace.xml",
+              "entity.name.tag.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 16,
+            "scopes": [
+              "entity.name.tag.localname.xml",
+              "meta.tag.xml",
+              "text.xml.xsl"
+            ]
+          },
+          {
+            "end": 17,
             "scopes": [
               "punctuation.definition.tag.xml",
               "meta.tag.xml",

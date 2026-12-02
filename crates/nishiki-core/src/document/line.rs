@@ -161,7 +161,7 @@ impl DocumentBody {
         let text = self.text.get(self.start_of(index)..entry.end)?;
         let tokens = self
             .tokens
-            .get(entry.first_token..entry.first_token + entry.token_count)
+            .get(entry.first_token..entry.first_token + entry.token_count())
             .unwrap_or_default();
         if index < self.lexed {
             return Some(DocumentLine {
@@ -203,10 +203,9 @@ impl DocumentBody {
         let whole = lexed.len == len;
         let tokens = self.tail.tokens.as_slice();
         let freshness = match (current, self.stream, whole) {
-            (false, Stream::Open | Stream::Finished, _) | (true, Stream::Finished, false) => {
-                Freshness::Stale
-            }
-            (true, Stream::Finished, true) => Freshness::Exact,
+            (false, Stream::Open | Stream::Finishing | Stream::Finished, _)
+            | (true, Stream::Finishing | Stream::Finished, false) => Freshness::Stale,
+            (true, Stream::Finishing | Stream::Finished, true) => Freshness::Exact,
             (true, Stream::Open, _) => Freshness::Provisional {
                 stable: stability::stable_boundary(text, tokens, store, self.stability),
             },

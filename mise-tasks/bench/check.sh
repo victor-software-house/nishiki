@@ -43,3 +43,7 @@ cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
 # No figure in it can fail the job.
 cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
   --bin stream -- --passes 2 uv-docker regex-determinize src-limits
+# The memory probe measures 50 concurrent streamed documents and a 100k-line
+# Rust file. No figure in it can fail the job.
+cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
+  --bin memory-probe
