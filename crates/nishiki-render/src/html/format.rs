@@ -368,7 +368,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
             out.push_str("<pre");
             write_pre_classes(options, out);
             if options.style_mode != HtmlStyleMode::Classes {
-                out.push_str(" style=\"background-color:light-dark(");
+                out.push_str(" style=\"color-scheme:light dark;background-color:light-dark(");
                 if options.style_mode == HtmlStyleMode::CssVariables {
                     out.push_str("var(--");
                     escape_html_attr_into(options.class_prefix, out);

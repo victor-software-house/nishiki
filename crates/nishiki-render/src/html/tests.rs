@@ -148,7 +148,11 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
     // bleed.
     let mut inline = HtmlRenderer::new(HtmlOptions::shiki().build());
     let html = inline.highlight_dual("let x = \"ok\"", MiniSyntax, &light, &dark);
-    assert!(html.contains("background-color:light-dark(#FFFFFF,#1E1E1E)"));
+    assert!(
+        html.contains(
+            "style=\"color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"
+        )
+    );
     assert!(html.contains("color:light-dark(#222222,#D4D4D4)"));
     assert!(html.contains("color:light-dark(#AA0066,#FF00AA);font-weight:bold"));
     assert!(!html.contains("font-style:italic"));
@@ -180,6 +184,7 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
             .build(),
     );
     let vars_html = vars.highlight_dual("let", MiniSyntax, &light, &dark);
+    assert!(vars_html.contains("style=\"color-scheme:light dark;background-color:light-dark("));
     assert!(vars_html.contains("light-dark(var(--nk-lc0),var(--nk-dc0))"));
     let dual_vars = vars.render_dual_css_vars(&light, &dark);
     assert!(dual_vars.contains("--nk-lc0:#AA0066;"));
