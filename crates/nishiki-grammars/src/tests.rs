@@ -71,7 +71,7 @@ fn every_enabled_bundled_language_loads_links_and_highlights() {
         };
         let mut state = State::default();
         let mut tokens = Vec::new();
-        hl.line("hello 123 \"world\"", &mut state, &mut tokens);
+        let _ = hl.line("hello 123 \"world\"", &mut state, &mut tokens);
         assert!(!tokens.is_empty(), "empty tokens for `{id}`");
         assert_eq!(tokens.last().copied().map(Token::end), Some(17));
     }

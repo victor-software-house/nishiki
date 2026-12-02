@@ -15,7 +15,7 @@ let (grammar, grammars) = nishiki_grammars::load("clojure").unwrap();
 let mut highlighter = Highlighter::for_grammar(grammar, &grammars).unwrap();
 let mut state = State::default();
 let mut tokens = Vec::new();
-highlighter.line("(defn greet [name] (str \"hi \" name))", &mut state, &mut tokens);
+let _ = highlighter.line("(defn greet [name] (str \"hi \" name))", &mut state, &mut tokens);
 assert!(!tokens.is_empty());
 ```
 

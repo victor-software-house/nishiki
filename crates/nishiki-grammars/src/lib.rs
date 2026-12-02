@@ -13,7 +13,7 @@
 //! let mut hl = Highlighter::for_grammar(grammar, &grammars).unwrap();
 //! let mut state = State::default();
 //! let mut tokens = Vec::new();
-//! hl.line("(println \"hello\")", &mut state, &mut tokens);
+//! let _ = hl.line("(println \"hello\")", &mut state, &mut tokens);
 //! assert!(!tokens.is_empty());
 //! ```
 
