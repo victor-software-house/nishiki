@@ -10,7 +10,7 @@ mod tests;
 use std::{fmt, mem};
 
 use color::{ActiveSgr, TermColor, blend_toward_bg, push_sgr_transition};
-use nishiki_core::__internal::highlighter::highlighter_id;
+use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
     Color, Document, FontStyle, Freshness, Highlighter, Stack, State, Style, Syntax, Theme, Token,
@@ -128,7 +128,7 @@ impl AnsiRenderer {
     /// Highlights `text` with `syntax` and `theme`, returning a freshly
     /// allocated ANSI `String`.
     #[must_use]
-    pub fn highlight<S: Syntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
+    pub fn highlight<S: DirectSyntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
         let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(64));
         self.highlight_into(text, syntax, theme, &mut out);
         out
@@ -136,7 +136,7 @@ impl AnsiRenderer {
 
     /// Highlights `text` with `syntax` and `theme`, appending ANSI output into
     /// `out`.
-    pub fn highlight_into<S: Syntax>(
+    pub fn highlight_into<S: DirectSyntax>(
         &mut self,
         text: &str,
         syntax: S,
@@ -381,14 +381,11 @@ impl AnsiRenderer {
         let defaults = theme.defaults();
         if self.options.fill_background {
             let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
-            push_sgr_transition(
-                &mut active,
-                ActiveSgr {
-                    bg: Some(bg),
-                    ..active
-                },
-                out,
-            );
+            let target = ActiveSgr {
+                bg: Some(bg),
+                ..active
+            };
+            push_sgr_transition(&mut active, target, out);
         }
 
         for_each_run(

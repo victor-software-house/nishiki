@@ -2,7 +2,7 @@
 
 use std::mem;
 
-use nishiki_core::__internal::highlighter::highlighter_id;
+use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, State, Syntax, Theme, Token};
 
@@ -38,7 +38,7 @@ impl HtmlRenderer {
     /// Highlights `text` under a dual light/dark theme pair, returning a
     /// freshly allocated HTML `String`.
     #[must_use]
-    pub fn highlight_dual<S: Syntax>(
+    pub fn highlight_dual<S: DirectSyntax>(
         &mut self,
         text: &str,
         syntax: S,

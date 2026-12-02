@@ -10,7 +10,7 @@ mod tests;
 
 use std::{fmt, mem};
 
-use nishiki_core::__internal::highlighter::highlighter_id;
+use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, State, Style, Syntax, Theme, Token};
 pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
@@ -127,14 +127,14 @@ impl HtmlRenderer {
     /// Highlights `text` with `syntax` and `theme`, returning a freshly
     /// allocated HTML `String`.
     #[must_use]
-    pub fn highlight<S: Syntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
+    pub fn highlight<S: DirectSyntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
         let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(64));
         self.highlight_into(text, syntax, theme, &mut out);
         out
     }
 
     /// Highlights `text` with `syntax` and `theme`, appending HTML into `out`.
-    pub fn highlight_into<S: Syntax>(
+    pub fn highlight_into<S: DirectSyntax>(
         &mut self,
         text: &str,
         syntax: S,
