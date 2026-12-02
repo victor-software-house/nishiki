@@ -101,6 +101,15 @@ pub mod __internal {
         pub use crate::highlighter::{
             DefaultSyntax, DirectSyntax, LanguageSyntax, LinkableSyntax, SealedSyntax, lex_line,
         };
+        use crate::{Highlighter, Syntax};
+
+        /// Returns the monotonic arena id identifying `highlighter`'s interned
+        /// stacks.
+        #[inline]
+        #[must_use]
+        pub fn highlighter_id<S: Syntax>(highlighter: &Highlighter<S>) -> u64 {
+            highlighter.arena_id()
+        }
     }
     pub mod limits {
         pub use crate::limits::{Finished, Steps};

@@ -87,7 +87,7 @@ impl<K> Slot<K> {
 /// and slot table capacities so warm renders allocate zero bytes.
 #[derive(Clone, Debug)]
 pub struct StackCache<K> {
-    theme_ids: Option<(u64, Option<u64>)>,
+    cache_key: Option<(u64, u64, Option<u64>)>,
     buf: String,
     slots: Vec<Slot<K>>,
     populated: usize,
@@ -105,24 +105,24 @@ impl<K> StackCache<K> {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            theme_ids: None,
+            cache_key: None,
             buf: String::new(),
             slots: Vec::new(),
             populated: 0,
         }
     }
 
-    /// Ensures the cache matches `primary` (and optional `secondary` theme for
-    /// dual-theme rendering).
+    /// Ensures the cache matches `highlighter_id`, `primary`, and optional
+    /// `secondary` theme (for dual-theme rendering).
     ///
-    /// When the theme pair changes, clears all cached entries while retaining
-    /// existing heap capacities.
+    /// When the highlighter arena or theme pair changes, clears all cached
+    /// entries while retaining existing heap capacities.
     #[inline]
-    pub fn prepare(&mut self, primary: &Theme, secondary: Option<&Theme>) {
-        let next = Some((theme_id(primary), secondary.map(theme_id)));
-        if self.theme_ids != next {
+    pub fn prepare(&mut self, highlighter_id: u64, primary: &Theme, secondary: Option<&Theme>) {
+        let next = Some((highlighter_id, theme_id(primary), secondary.map(theme_id)));
+        if self.cache_key != next {
             self.clear();
-            self.theme_ids = next;
+            self.cache_key = next;
         }
     }
 
@@ -132,6 +132,7 @@ impl<K> StackCache<K> {
         self.buf.clear();
         self.slots.clear();
         self.populated = 0;
+        self.cache_key = None;
     }
 
     /// Number of distinct [`Stack`] entries in the cache.
@@ -256,7 +257,7 @@ mod tests {
         let first = sample_theme("#aaaaaa");
         let second = sample_theme("#bbbbbb");
         let mut cache = StackCache::<StyleKey>::new();
-        cache.prepare(&first, None);
+        cache.prepare(1, &first, None);
 
         let s0 = Stack::from_raw(0);
         let s3 = Stack::from_raw(3);
@@ -310,8 +311,17 @@ mod tests {
             key
         });
         assert_eq!(cache.cached_count(), 2);
-        cache.prepare(&second, None);
+        cache.prepare(1, &second, None);
         assert_eq!(cache.cached_count(), 0);
         assert_eq!(cache.buffer_len(), 0);
+
+        // Switching highlighters also clears entries while retaining capacity.
+        let (_, _) = cache.get_or_insert_with(s0, |_, out| {
+            out.push_str("<span>");
+            key
+        });
+        assert_eq!(cache.cached_count(), 1);
+        cache.prepare(2, &second, None);
+        assert_eq!(cache.cached_count(), 0);
     }
 }

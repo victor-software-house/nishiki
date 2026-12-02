@@ -143,6 +143,15 @@ pub(super) struct ActiveSgr {
 }
 
 impl ActiveSgr {
+    pub(super) const fn default_const() -> Self {
+        Self {
+            fg: None,
+            bg: None,
+            font: FontStyle::NONE,
+            faint: false,
+        }
+    }
+
     #[inline]
     pub(super) const fn is_active(self) -> bool {
         self.fg.is_some() || self.bg.is_some() || !self.font.is_empty() || self.faint

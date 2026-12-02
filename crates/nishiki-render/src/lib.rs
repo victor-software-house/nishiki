@@ -21,6 +21,8 @@ mod coalesce;
 mod escape;
 #[cfg(feature = "html")]
 mod html;
+#[cfg(test)]
+mod test_syntax;
 
 #[cfg(feature = "ansi")]
 pub use ansi::{

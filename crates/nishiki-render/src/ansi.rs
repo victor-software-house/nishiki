@@ -10,6 +10,7 @@ mod tests;
 use std::{fmt, mem};
 
 use color::{ActiveSgr, TermColor, blend_toward_bg, push_sgr_transition};
+use nishiki_core::__internal::highlighter::highlighter_id;
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
     Color, Document, FontStyle, Freshness, Highlighter, Stack, State, Style, Syntax, Theme, Token,
@@ -73,8 +74,9 @@ impl Default for CachedAnsiStyle {
 #[derive(Clone, Debug)]
 pub struct AnsiRenderer {
     options: AnsiOptions,
-    theme_id: Option<u64>,
+    cache_key: Option<(u64, u64)>,
     slots: Vec<CachedAnsiStyle>,
+    active_sgr: ActiveSgr,
     tokens_scratch: Vec<Token>,
     writer_scratch: String,
 }
@@ -92,8 +94,9 @@ impl AnsiRenderer {
     pub const fn new(options: AnsiOptions) -> Self {
         Self {
             options,
-            theme_id: None,
+            cache_key: None,
             slots: Vec::new(),
+            active_sgr: ActiveSgr::default_const(),
             tokens_scratch: Vec::new(),
             writer_scratch: String::new(),
         }
@@ -106,11 +109,20 @@ impl AnsiRenderer {
         &self.options
     }
 
-    /// Clears cached per-stack styles while retaining heap capacity.
+    /// Clears cached per-stack styles and resets tracked SGR state while
+    /// retaining heap capacity.
     #[inline]
     pub fn clear_cache(&mut self) {
         self.slots.clear();
-        self.theme_id = None;
+        self.cache_key = None;
+        self.active_sgr = ActiveSgr::default();
+    }
+
+    /// Resets the tracked cross-line SGR state to default without clearing the
+    /// cached style table.
+    #[inline]
+    pub fn reset_sgr(&mut self) {
+        self.active_sgr = ActiveSgr::default();
     }
 
     /// Highlights `text` with `syntax` and `theme`, returning a freshly
@@ -147,7 +159,8 @@ impl AnsiRenderer {
         theme: &Theme,
         out: &mut String,
     ) {
-        self.prepare(theme);
+        self.prepare(highlighter_id(highlighter), theme);
+        self.active_sgr = ActiveSgr::default();
         if self.options.sync_frame {
             out.push_str(SYNC_START);
         }
@@ -165,6 +178,10 @@ impl AnsiRenderer {
                 out.push('\n');
             }
             rest = next;
+        }
+        if !self.options.reset_at_eol && self.active_sgr.is_active() {
+            out.push_str("\x1b[0m");
+            self.active_sgr = ActiveSgr::default();
         }
         if self.options.sync_frame {
             out.push_str(SYNC_END);
@@ -202,7 +219,7 @@ impl AnsiRenderer {
         theme: &Theme,
         out: &mut String,
     ) {
-        self.prepare(theme);
+        self.prepare(highlighter_id(highlighter), theme);
         self.write_line(line, tokens, freshness, highlighter, theme, out);
     }
 
@@ -211,7 +228,8 @@ impl AnsiRenderer {
     pub fn render_document_into<S: Syntax>(&mut self, document: &Document<S>, out: &mut String) {
         let theme = document.theme();
         let highlighter = document.highlighter();
-        self.prepare(theme);
+        self.prepare(highlighter_id(highlighter), theme);
+        self.active_sgr = ActiveSgr::default();
         if self.options.sync_frame {
             out.push_str(SYNC_START);
         }
@@ -230,6 +248,10 @@ impl AnsiRenderer {
                     out.push('\n');
                 }
             }
+        }
+        if !self.options.reset_at_eol && self.active_sgr.is_active() {
+            out.push_str("\x1b[0m");
+            self.active_sgr = ActiveSgr::default();
         }
         if self.options.sync_frame {
             out.push_str(SYNC_END);
@@ -255,11 +277,11 @@ impl AnsiRenderer {
         result
     }
 
-    fn prepare(&mut self, theme: &Theme) {
-        let id = theme_id(theme);
-        if self.theme_id != Some(id) {
+    fn prepare(&mut self, hl_id: u64, theme: &Theme) {
+        let next = Some((hl_id, theme_id(theme)));
+        if self.cache_key != next {
             self.slots.clear();
-            self.theme_id = Some(id);
+            self.cache_key = next;
         }
     }
 
@@ -350,11 +372,12 @@ impl AnsiRenderer {
         theme: &Theme,
         out: &mut String,
     ) {
-        let stable_limit = match freshness {
-            Freshness::Provisional { stable } => Some(stable.min(line.len())),
-            Freshness::Exact | Freshness::Stale => None,
+        let stable_limit = if let Freshness::Provisional { stable } = freshness {
+            Some(stable.min(line.len()))
+        } else {
+            None
         };
-        let mut active = ActiveSgr::default();
+        let mut active = self.active_sgr;
         let defaults = theme.defaults();
         if self.options.fill_background {
             let bg = TermColor::from_srgb(defaults.background, self.options.color_depth);
@@ -362,7 +385,7 @@ impl AnsiRenderer {
                 &mut active,
                 ActiveSgr {
                     bg: Some(bg),
-                    ..ActiveSgr::default()
+                    ..active
                 },
                 out,
             );
@@ -421,6 +444,9 @@ impl AnsiRenderer {
         }
         if self.options.reset_at_eol && active.is_active() {
             out.push_str("\x1b[0m");
+            self.active_sgr = ActiveSgr::default();
+        } else {
+            self.active_sgr = active;
         }
     }
 }

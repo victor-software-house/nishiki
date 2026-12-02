@@ -1,16 +1,15 @@
-//! Allocation-free HTML attribute, colour, stylesheet, and CSS-variable
-//! formatting helpers for [`HtmlRenderer`](super::HtmlRenderer).
+//! Allocation-free HTML tag, wrapper, and attribute formatting helpers for
+//! [`HtmlRenderer`](super::HtmlRenderer).
 
 use std::fmt::Write as _;
 
 use nishiki_core::{Color, FontStyle, Style, Theme};
 
 use super::{HtmlHooks, HtmlOptions, HtmlStyleMode, HtmlWrapper};
-use crate::{StyleKey, escape_html_attr_into, escape_html_text_into};
+use crate::{escape_html_attr_into, escape_html_text_into};
 
 const HEX: &[u8; 16] = b"0123456789ABCDEF";
 
-/// Appends `#RRGGBB` or `#RRGGBBAA` directly into `out` without allocating.
 pub(super) fn push_hex_color(color: Color, out: &mut String) {
     let mut buf = [0_u8; 9];
     buf[0] = b'#';
@@ -32,8 +31,6 @@ pub(super) fn push_hex_color(color: Color, out: &mut String) {
     }
 }
 
-/// Appends the foreground CSS value for `style` under `theme` (preferring
-/// non-hex CSS strings over sRGB hex fallbacks).
 pub(super) fn push_fg_value(theme: &Theme, style: Style, out: &mut String) {
     if let Some(css) = theme.foreground_css(style) {
         escape_html_attr_into(css, out);
@@ -42,8 +39,6 @@ pub(super) fn push_fg_value(theme: &Theme, style: Style, out: &mut String) {
     }
 }
 
-/// Appends the background CSS value for `style` under `theme` (preferring
-/// non-hex CSS strings over sRGB hex fallbacks).
 pub(super) fn push_bg_value(theme: &Theme, style: Style, out: &mut String) {
     if let Some(css) = theme.background_css(style) {
         escape_html_attr_into(css, out);
@@ -52,7 +47,6 @@ pub(super) fn push_bg_value(theme: &Theme, style: Style, out: &mut String) {
     }
 }
 
-/// Whether `style` sets a background different from the theme's editor default.
 #[inline]
 pub(super) fn has_distinct_background(theme: &Theme, style: Style) -> bool {
     let defaults = theme.defaults();
@@ -60,8 +54,6 @@ pub(super) fn has_distinct_background(theme: &Theme, style: Style) -> bool {
         || theme.background_css(style) != theme.background_css(defaults)
 }
 
-/// Appends CSS font-style declarations (`font-style`, `font-weight`,
-/// `text-decoration`) for `font`, preceded by `;` when `needs_sep` is true.
 pub(super) fn push_font_decls(font: FontStyle, mut needs_sep: bool, out: &mut String) {
     let sep = |need: &mut bool, dst: &mut String| {
         if *need {
@@ -77,9 +69,10 @@ pub(super) fn push_font_decls(font: FontStyle, mut needs_sep: bool, out: &mut St
         sep(&mut needs_sep, out);
         out.push_str("font-weight:bold");
     }
-    let underline = font.contains(FontStyle::UNDERLINE);
-    let strike = font.contains(FontStyle::STRIKETHROUGH);
-    match (underline, strike) {
+    match (
+        font.contains(FontStyle::UNDERLINE),
+        font.contains(FontStyle::STRIKETHROUGH),
+    ) {
         (true, true) => {
             sep(&mut needs_sep, out);
             out.push_str("text-decoration:underline line-through");
@@ -96,7 +89,6 @@ pub(super) fn push_font_decls(font: FontStyle, mut needs_sep: bool, out: &mut St
     }
 }
 
-/// Appends inline CSS declarations for one single-theme `style`.
 pub(super) fn push_inline_decls(theme: &Theme, style: Style, out: &mut String) {
     out.push_str("color:");
     push_fg_value(theme, style, out);
@@ -107,7 +99,6 @@ pub(super) fn push_inline_decls(theme: &Theme, style: Style, out: &mut String) {
     push_font_decls(style.font, true, out);
 }
 
-/// Appends inline CSS declarations for a dual light/dark `light-dark()` pair.
 pub(super) fn push_dual_inline_decls(
     light_theme: &Theme,
     dark_theme: &Theme,
@@ -127,11 +118,9 @@ pub(super) fn push_dual_inline_decls(
         push_bg_value(dark_theme, dark, out);
         out.push(')');
     }
-    push_font_decls(light.font | dark.font, true, out);
+    push_font_decls(light.font & dark.font, true, out);
 }
 
-/// Appends the opening `<span>` tag (or empty string when the run matches the
-/// `<pre>` defaults and no wrapper is needed) for `style` under inline mode.
 pub(super) fn push_inline_open_tag(
     theme: &Theme,
     style: Style,
@@ -146,7 +135,6 @@ pub(super) fn push_inline_open_tag(
     out.push_str("\">");
 }
 
-/// Appends the opening `<span>` tag for a dual-theme `light-dark()` run.
 pub(super) fn push_dual_open_tag(
     light_theme: &Theme,
     dark_theme: &Theme,
@@ -163,15 +151,18 @@ pub(super) fn push_dual_open_tag(
     out.push_str("\">");
 }
 
-/// Appends the opening `<span>` tag for class mode (`<span
-/// class="<prefix><id>">`).
 pub(super) fn push_class_open_tag(prefix: &str, class_id: usize, out: &mut String) {
     out.push_str("<span class=\"");
     escape_html_attr_into(prefix, out);
     let _ = write!(out, "{class_id}\">");
 }
 
-/// Appends the opening `<span>` tag for CSS-variable mode.
+pub(super) fn push_dual_class_open_tag(prefix: &str, class_id: usize, out: &mut String) {
+    out.push_str("<span class=\"");
+    escape_html_attr_into(prefix, out);
+    let _ = write!(out, "d{class_id}\">");
+}
+
 pub(super) fn push_css_var_open_tag(
     theme: &Theme,
     style: Style,
@@ -191,83 +182,39 @@ pub(super) fn push_css_var_open_tag(
     out.push_str("\">");
 }
 
-/// Whether `style` carries no font flags and matches `theme.defaults()` on both
-/// foreground and background (hex and CSS handles alike).
+pub(super) fn push_dual_css_var_open_tag(
+    light_theme: &Theme,
+    dark_theme: &Theme,
+    light: Style,
+    dark: Style,
+    prefix: &str,
+    class_id: usize,
+    out: &mut String,
+) {
+    out.push_str("<span style=\"color:light-dark(var(--");
+    escape_html_attr_into(prefix, out);
+    let _ = write!(out, "lc{class_id}),var(--");
+    escape_html_attr_into(prefix, out);
+    let _ = write!(out, "dc{class_id}))");
+    if has_distinct_background(light_theme, light) || has_distinct_background(dark_theme, dark) {
+        out.push_str(";background-color:light-dark(var(--");
+        escape_html_attr_into(prefix, out);
+        let _ = write!(out, "lbg{class_id}),var(--");
+        escape_html_attr_into(prefix, out);
+        let _ = write!(out, "dbg{class_id}))");
+    }
+    push_font_decls(light.font & dark.font, true, out);
+    out.push_str("\">");
+}
+
 #[inline]
-pub(super) fn is_plain_default(theme: &Theme, style: Style) -> bool {
+fn is_plain_default(theme: &Theme, style: Style) -> bool {
     let defaults = theme.defaults();
     style.font.is_empty()
         && style.foreground == defaults.foreground
         && style.background == defaults.background
         && theme.foreground_css(style) == theme.foreground_css(defaults)
         && theme.background_css(style) == theme.background_css(defaults)
-}
-
-/// Formats a CSS stylesheet for all collected `styles` under `prefix`.
-pub(super) fn build_stylesheet(theme: &Theme, prefix: &str, styles: &[Style]) -> String {
-    let mut out = String::new();
-    let defaults = theme.defaults();
-    out.push('.');
-    out.push_str(prefix);
-    out.push_str("pre{background-color:");
-    push_bg_value(theme, defaults, &mut out);
-    out.push_str(";color:");
-    push_fg_value(theme, defaults, &mut out);
-    out.push_str("}\n");
-    for (id, &style) in styles.iter().enumerate() {
-        out.push('.');
-        out.push_str(prefix);
-        let _ = write!(out, "{id}{{");
-        push_inline_decls(theme, style, &mut out);
-        out.push_str("}\n");
-    }
-    out
-}
-
-/// Formats a `:root` CSS custom-properties block for all collected `styles`.
-pub(super) fn build_css_vars(theme: &Theme, prefix: &str, styles: &[Style]) -> String {
-    let mut out = String::from(":root{\n");
-    let defaults = theme.defaults();
-    out.push_str("  --");
-    out.push_str(prefix);
-    out.push_str("fg:");
-    push_fg_value(theme, defaults, &mut out);
-    out.push_str(";\n  --");
-    out.push_str(prefix);
-    out.push_str("bg:");
-    push_bg_value(theme, defaults, &mut out);
-    out.push_str(";\n");
-    for (id, &style) in styles.iter().enumerate() {
-        out.push_str("  --");
-        out.push_str(prefix);
-        let _ = write!(out, "c{id}:");
-        push_fg_value(theme, style, &mut out);
-        out.push_str(";\n");
-        if has_distinct_background(theme, style) {
-            out.push_str("  --");
-            out.push_str(prefix);
-            let _ = write!(out, "bg{id}:");
-            push_bg_value(theme, style, &mut out);
-            out.push_str(";\n");
-        }
-    }
-    out.push_str("}\n");
-    out
-}
-
-pub(super) fn intern_palette_parts(
-    keys: &mut Vec<StyleKey>,
-    styles: &mut Vec<Style>,
-    key: StyleKey,
-    style: Style,
-) -> usize {
-    if let Some(pos) = keys.iter().position(|&existing| existing == key) {
-        return pos;
-    }
-    let id = styles.len();
-    keys.push(key);
-    styles.push(style);
-    id
 }
 
 #[expect(
@@ -346,6 +293,29 @@ fn write_span<H: HtmlHooks>(
     out.push_str("</span>");
 }
 
+fn write_pre_classes(options: &HtmlOptions, out: &mut String) {
+    let classes_mode = options.style_mode == HtmlStyleMode::Classes;
+    let custom = options.pre_class.or(if options.shiki_lines {
+        Some("shiki")
+    } else {
+        None
+    });
+    if custom.is_some() || classes_mode {
+        out.push_str(" class=\"");
+        if let Some(class) = custom {
+            escape_html_attr_into(class, out);
+            if classes_mode {
+                out.push(' ');
+            }
+        }
+        if classes_mode {
+            escape_html_attr_into(options.class_prefix, out);
+            out.push_str("pre");
+        }
+        out.push('"');
+    }
+}
+
 pub(super) fn open_wrapper_single<H: HtmlHooks>(
     options: &HtmlOptions,
     theme: &Theme,
@@ -355,25 +325,15 @@ pub(super) fn open_wrapper_single<H: HtmlHooks>(
     match options.wrapper {
         HtmlWrapper::Pre => {
             out.push_str("<pre");
-            if let Some(class) = &options.pre_class {
-                out.push_str(" class=\"");
-                escape_html_attr_into(class, out);
-                out.push('"');
-            } else if options.shiki_lines {
-                out.push_str(" class=\"shiki\"");
-            } else if options.style_mode == HtmlStyleMode::Classes {
-                out.push_str(" class=\"");
-                escape_html_attr_into(&options.class_prefix, out);
-                out.push_str("pre\"");
-            }
+            write_pre_classes(options, out);
             if options.style_mode != HtmlStyleMode::Classes {
                 let defaults = theme.defaults();
                 out.push_str(" style=\"background-color:");
                 if options.style_mode == HtmlStyleMode::CssVariables {
                     out.push_str("var(--");
-                    escape_html_attr_into(&options.class_prefix, out);
+                    escape_html_attr_into(options.class_prefix, out);
                     out.push_str("bg);color:var(--");
-                    escape_html_attr_into(&options.class_prefix, out);
+                    escape_html_attr_into(options.class_prefix, out);
                     out.push_str("fg)\"");
                 } else {
                     push_bg_value(theme, defaults, out);
@@ -406,22 +366,30 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
     match options.wrapper {
         HtmlWrapper::Pre => {
             out.push_str("<pre");
-            if let Some(class) = &options.pre_class {
-                out.push_str(" class=\"");
-                escape_html_attr_into(class, out);
-                out.push('"');
-            } else if options.shiki_lines {
-                out.push_str(" class=\"shiki\"");
+            write_pre_classes(options, out);
+            if options.style_mode != HtmlStyleMode::Classes {
+                out.push_str(" style=\"background-color:light-dark(");
+                if options.style_mode == HtmlStyleMode::CssVariables {
+                    out.push_str("var(--");
+                    escape_html_attr_into(options.class_prefix, out);
+                    out.push_str("lbg),var(--");
+                    escape_html_attr_into(options.class_prefix, out);
+                    out.push_str("dbg));color:light-dark(var(--");
+                    escape_html_attr_into(options.class_prefix, out);
+                    out.push_str("lfg),var(--");
+                    escape_html_attr_into(options.class_prefix, out);
+                    out.push_str("dfg))\"");
+                } else {
+                    push_bg_value(light, light.defaults(), out);
+                    out.push(',');
+                    push_bg_value(dark, dark.defaults(), out);
+                    out.push_str(");color:light-dark(");
+                    push_fg_value(light, light.defaults(), out);
+                    out.push(',');
+                    push_fg_value(dark, dark.defaults(), out);
+                    out.push_str(")\"");
+                }
             }
-            out.push_str(" style=\"background-color:light-dark(");
-            push_bg_value(light, light.defaults(), out);
-            out.push(',');
-            push_bg_value(dark, dark.defaults(), out);
-            out.push_str(");color:light-dark(");
-            push_fg_value(light, light.defaults(), out);
-            out.push(',');
-            push_fg_value(dark, dark.defaults(), out);
-            out.push_str(")\"");
             hooks.pre_attrs(out);
             out.push_str("><code");
             write_code_attrs(options, hooks, out);
@@ -437,7 +405,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
 }
 
 fn write_code_attrs<H: HtmlHooks>(options: &HtmlOptions, hooks: &mut H, out: &mut String) {
-    if let Some(class) = &options.code_class {
+    if let Some(class) = options.code_class {
         out.push_str(" class=\"");
         escape_html_attr_into(class, out);
         out.push('"');
@@ -469,7 +437,7 @@ pub(super) fn open_line<H: HtmlHooks>(
     }
     if options.line_numbers {
         out.push_str("<span class=\"");
-        escape_html_attr_into(&options.class_prefix, out);
+        escape_html_attr_into(options.class_prefix, out);
         let _ = write!(out, "line-number\">{}</span>", line_index + 1);
     }
 }
