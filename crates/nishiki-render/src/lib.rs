@@ -17,10 +17,14 @@ static ALLOCATOR: nishiki_alloc_count::CountingAllocator = nishiki_alloc_count::
 mod cache;
 mod coalesce;
 mod escape;
+mod html;
 
 pub use cache::{DualStyleKey, StackCache, StyleKey};
 pub use coalesce::{CoalescedRuns, Run, coalesce_runs};
 pub use escape::{escape_html_attr_into, escape_html_text_into};
+pub use html::{
+    HtmlHooks, HtmlOptions, HtmlOptionsBuilder, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks,
+};
 
 /// The README's example, compiled and run as a doctest.
 #[cfg(doctest)]
@@ -35,4 +39,10 @@ const _: () = {
     assert_send_sync::<StackCache<StyleKey>>();
     assert_send_sync::<StackCache<DualStyleKey>>();
     assert_send_sync::<Run<'static, StyleKey>>();
+    assert_send_sync::<HtmlWrapper>();
+    assert_send_sync::<HtmlStyleMode>();
+    assert_send_sync::<HtmlOptions>();
+    assert_send_sync::<HtmlOptionsBuilder>();
+    assert_send_sync::<HtmlRenderer>();
+    assert_send_sync::<NoHooks>();
 };
