@@ -4,14 +4,6 @@
 # `mise run check:structure -- --write-baseline`.
 
 [files]
-"crates/nishiki-langs/src/c/lists.rs" = 1135
-"crates/nishiki-langs/src/csharp/matchers/expressions.rs" = 842
-"crates/nishiki-langs/src/hack/matchers/code.rs" = 1151
-"crates/nishiki-langs/src/haskell/matchers/decls.rs" = 1061
-"crates/nishiki-langs/src/latex/matchers.rs" = 1809
-"crates/nishiki-langs/src/less/matchers.rs" = 1195
-"crates/nishiki-langs/src/matlab/matchers.rs" = 1096
-"crates/nishiki-langs/src/mermaid/matchers/charts.rs" = 1122
 "crates/nishiki-langs/src/objective_c/matchers.rs" = 1245
 "crates/nishiki-langs/src/php/matchers/declarations.rs" = 864
 "crates/nishiki-langs/src/python/matchers/code.rs" = 1354
