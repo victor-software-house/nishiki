@@ -59,7 +59,10 @@ pub(in crate::theme) enum RuleColor {
     Css([u8; 2]),
 }
 
-const _: () = assert!(size_of::<Option<RuleColor>>() == 5);
+const _: () = assert!(
+    size_of::<Option<RuleColor>>() == 5,
+    "Option<RuleColor> must stay 5 bytes via niche optimization"
+);
 
 /// Foreground and background colours parsed from one theme rule.
 #[derive(Clone, Copy, Debug, Default)]

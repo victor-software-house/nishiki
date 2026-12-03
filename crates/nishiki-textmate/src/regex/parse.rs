@@ -277,7 +277,7 @@ impl Parser {
     fn braces(&mut self) -> Option<(u32, Option<u32>)> {
         let save = self.at;
         self.at += 1;
-        let number = |p: &mut Parser| {
+        let number = |p: &mut Self| {
             let start = p.at;
             while p.peek().is_some_and(|c| c.is_ascii_digit()) {
                 p.at += 1;

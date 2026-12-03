@@ -40,11 +40,7 @@ impl<const D: u8> Lexer<'_, D> {
             self.byte(q) == b'('
         };
         self.flush(p);
-        let rule = if external {
-            Rule::ImportEqualsExternal
-        } else {
-            Rule::ImportEqualsInternal
-        };
+        let rule = if external { Rule::ImportEqualsExternal } else { Rule::ImportEqualsInternal };
         if !external && self.starts(r0, "require") && self.boundary(r0 + "require".len()) {
             return None;
         }
@@ -252,11 +248,7 @@ impl<const D: u8> Lexer<'_, D> {
             }
         }
         for attempt in 0..2 {
-            let (start, tcap) = if attempt == 0 {
-                (j, type_capture)
-            } else {
-                (p, None)
-            };
+            let (start, tcap) = if attempt == 0 { (j, type_capture) } else { (p, None) };
             if attempt == 1 && type_capture.is_none() {
                 break;
             }

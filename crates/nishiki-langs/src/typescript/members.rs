@@ -18,7 +18,7 @@ struct CaptureList {
 
 impl Default for CaptureList {
     fn default() -> Self {
-        CaptureList {
+        Self {
             len: 0,
             entries: [(0, 0, S::Source); Self::MAX],
         }
@@ -208,11 +208,8 @@ impl<const D: u8> Lexer<'_, D> {
                     let e = at + word.len();
                     let k = self.ws(e);
                     if k > e {
-                        let scope = if i == 3 {
-                            S::StorageModifierAsync
-                        } else {
-                            S::StorageModifier
-                        };
+                        let scope =
+                            if i == 3 { S::StorageModifierAsync } else { S::StorageModifier };
                         prefix.captures.push((at, e, scope));
                         at = k;
                         break;

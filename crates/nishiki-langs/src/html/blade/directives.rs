@@ -273,13 +273,11 @@ fn is_directive_word(b: u8) -> bool {
 /// Whether `word` is in `list`, with or without regard to ASCII case.
 fn listed(list: &[&[u8]], word: &[u8], fold: bool) -> bool {
     !word.is_empty()
-        && list.iter().any(|entry| {
-            if fold {
-                entry.eq_ignore_ascii_case(word)
-            } else {
-                *entry == word
-            }
-        })
+        && list.iter().any(
+            |entry| {
+                if fold { entry.eq_ignore_ascii_case(word) } else { *entry == word }
+            },
+        )
 }
 
 /// The end of the run of spaces and tabs from `p`.

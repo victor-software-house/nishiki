@@ -78,13 +78,10 @@ impl Lexer<'_> {
     fn pair(&mut self, p: usize, unit: &[u8]) -> Option<usize> {
         let odd = self.lit(p, unit)?;
         self.capture(1, p, odd);
-        match self.lit(odd, unit) {
-            Some(even) => {
-                self.capture(2, odd, even);
-                Some(even)
-            }
-            None => Some(odd),
-        }
+        self.lit(odd, unit).map_or(Some(odd), |even| {
+            self.capture(2, odd, even);
+            Some(even)
+        })
     }
 
     /// `(^[\t ]+)?(?=')`: the start of a comment, with the blanks that open
@@ -92,11 +89,7 @@ impl Lexer<'_> {
     /// Without a `'` after the blanks, the group gives way, and the lookahead
     /// then fails at the first blank.
     fn comment(&mut self, p: usize) -> Option<usize> {
-        let blanks = if p == 0 {
-            self.skip(p, |b| matches!(b, b'\t' | b' '))
-        } else {
-            p
-        };
+        let blanks = if p == 0 { self.skip(p, |b| matches!(b, b'\t' | b' ')) } else { p };
         if !self.starts(blanks, b"'") {
             return None;
         }

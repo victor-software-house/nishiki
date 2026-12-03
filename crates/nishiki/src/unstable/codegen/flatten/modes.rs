@@ -548,10 +548,7 @@ impl<'a> Walk<'a> {
                 .filter(|(holder, _, _)| ptr::eq(*holder, grammar))
                 .find_map(|(_, repo, _)| entry(repo, key))
                 .or_else(|| entry(&grammar.repository, key));
-            return match target {
-                Some(target) => self.lost_rule(grammar, repos, target, seen),
-                None => true,
-            };
+            return target.is_none_or(|target| self.lost_rule(grammar, repos, target, seen));
         }
         let (scope, opt_key) = include
             .split_once('#')
@@ -566,13 +563,10 @@ impl<'a> Walk<'a> {
                 .and_then(|inc| self.other(inc.grammar))
         };
         if let Some(target_g) = target_grammar {
-            return match opt_key {
-                None => false,
-                Some(key) => match entry(&target_g.repository, key) {
-                    Some(target) => self.lost_rule(target_g, &[], target, seen),
-                    None => true,
-                },
-            };
+            return opt_key.is_some_and(|key| {
+                entry(&target_g.repository, key)
+                    .is_none_or(|target| self.lost_rule(target_g, &[], target, seen))
+            });
         }
         !matches!(self.external(include), Some(External::Embeds))
     }

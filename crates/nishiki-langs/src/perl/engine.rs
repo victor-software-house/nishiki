@@ -124,20 +124,20 @@ pub(crate) enum End {
 impl Halt for End {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         match *self {
-            End::LineFeed | End::Interpolated => (from..=to).find(|&p| self.holds(s, p)),
-            End::PodHtml => (from == 0 && self.holds(s, 0)).then_some(0),
-            End::Never => None,
+            Self::LineFeed | Self::Interpolated => (from..=to).find(|&p| self.holds(s, p)),
+            Self::PodHtml => (from == 0 && self.holds(s, 0)).then_some(0),
+            Self::Never => None,
         }
     }
 
     fn holds(&self, s: &[u8], p: usize) -> bool {
         match *self {
-            End::LineFeed => matches!(s.get(p), Some(b'\n') | None),
-            End::Interpolated => {
+            Self::LineFeed => matches!(s.get(p), Some(b'\n') | None),
+            Self::Interpolated => {
                 matches!(s.get(p), Some(b'\n') | None) || escape(s, p) || variable(s, p)
             }
-            End::PodHtml => p == 0 && pod_html_ends(s),
-            End::Never => false,
+            Self::PodHtml => p == 0 && pod_html_ends(s),
+            Self::Never => false,
         }
     }
 }
@@ -183,11 +183,7 @@ pub(super) fn is_special(b: u8) -> bool {
 
 /// Where a name starts after the sigil at `p`, past its `#` if it has one.
 fn name_start(s: &[u8], p: usize) -> usize {
-    if s.get(p + 1) == Some(&b'#') {
-        p + 2
-    } else {
-        p + 1
-    }
+    if s.get(p + 1) == Some(&b'#') { p + 2 } else { p + 1 }
 }
 
 /// One unit of `([$0-9A-Z_a-z]|::)` at `i`, or of `([$7A-Za-z]|::)` when

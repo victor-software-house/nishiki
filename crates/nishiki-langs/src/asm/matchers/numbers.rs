@@ -24,18 +24,18 @@ impl Base {
     /// Whether `b` is a digit of the base.
     fn digit(self, b: u8) -> bool {
         match self {
-            Base::Binary => matches!(b, b'0' | b'1'),
-            Base::Octal => matches!(b, b'0'..=b'7'),
-            Base::Hex => b.is_ascii_hexdigit(),
+            Self::Binary => matches!(b, b'0' | b'1'),
+            Self::Octal => matches!(b, b'0'..=b'7'),
+            Self::Hex => b.is_ascii_hexdigit(),
         }
     }
 
     /// Whether `b` is one of the base's two letters, in either case.
     fn letter(self, b: u8) -> bool {
         let pair: &[u8] = match self {
-            Base::Binary => b"by",
-            Base::Octal => b"oq",
-            Base::Hex => b"hx",
+            Self::Binary => b"by",
+            Self::Octal => b"oq",
+            Self::Hex => b"hx",
         };
         pair.contains(&b.to_ascii_lowercase())
     }

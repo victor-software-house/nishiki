@@ -57,13 +57,8 @@ impl Lexer<'_> {
             Pattern::LooseDefault => self.group_lit(p, b"="),
             Pattern::ClassDeclaration => self.class_declaration(p),
             Pattern::VariableDeclaration => self.variable_keyword(p),
-            Pattern::VariableDeclarationEnd => {
-                if self.at_eol(p) {
-                    Some(p)
-                } else {
-                    self.lit(p, b";")
-                }
-            }
+            Pattern::VariableDeclarationEnd if self.at_eol(p) => Some(p),
+            Pattern::VariableDeclarationEnd => self.lit(p, b";"),
             Pattern::VariableDeclarationAt0 => self.legacy_accessor(p),
             Pattern::VariableDeclarationAt2 => self.type_annotation(p),
             Pattern::VariableDeclarationAt3 => self.setget(p),

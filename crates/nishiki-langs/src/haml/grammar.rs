@@ -70,17 +70,17 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 40] = [
-        Rule::Root, Rule::InterpolatedText, Rule::InterpolatedRubyAt1, Rule::NestCurlyAndSelf,
-        Rule::RubyFilter, Rule::RubyFilterBody, Rule::JavascriptFilter, Rule::JavascriptFilterBody,
-        Rule::Script, Rule::ScriptBody, Rule::RubyFilterAlone, Rule::RubyFilterAloneBody,
-        Rule::Comment, Rule::Tag, Rule::TagAt0, Rule::TagAt3, Rule::Rubyline, Rule::TagAt4,
-        Rule::TagAt4At3, Rule::TagAt5, Rule::InterpolatedRubyLine, Rule::RubyOrOpalFilter,
-        Rule::RubyOrOpalFilterBody, Rule::SassStyleFilter, Rule::SassStyleFilterBody,
-        Rule::CoffeeFilter, Rule::CoffeeFilterBody, Rule::RubyFilterKeyword,
-        Rule::RubyFilterKeywordBody, Rule::SassFilter, Rule::SassFilterBody, Rule::SassStylesFilter,
-        Rule::SassStylesFilterBody, Rule::RubyStart, Rule::MarkdownFilter, Rule::MarkdownFilterBody,
-        Rule::CssFilter, Rule::CssFilterBody, Rule::SassFilterAlone, Rule::SassFilterAloneBody,
+    pub(crate) const ALL: [Self; 40] = [
+        Self::Root, Self::InterpolatedText, Self::InterpolatedRubyAt1, Self::NestCurlyAndSelf,
+        Self::RubyFilter, Self::RubyFilterBody, Self::JavascriptFilter, Self::JavascriptFilterBody,
+        Self::Script, Self::ScriptBody, Self::RubyFilterAlone, Self::RubyFilterAloneBody,
+        Self::Comment, Self::Tag, Self::TagAt0, Self::TagAt3, Self::Rubyline, Self::TagAt4,
+        Self::TagAt4At3, Self::TagAt5, Self::InterpolatedRubyLine, Self::RubyOrOpalFilter,
+        Self::RubyOrOpalFilterBody, Self::SassStyleFilter, Self::SassStyleFilterBody,
+        Self::CoffeeFilter, Self::CoffeeFilterBody, Self::RubyFilterKeyword,
+        Self::RubyFilterKeywordBody, Self::SassFilter, Self::SassFilterBody, Self::SassStylesFilter,
+        Self::SassStylesFilterBody, Self::RubyStart, Self::MarkdownFilter, Self::MarkdownFilterBody,
+        Self::CssFilter, Self::CssFilterBody, Self::SassFilterAlone, Self::SassFilterAloneBody,
     ];
 
     const P0: &[Pattern] = &[
@@ -99,59 +99,59 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P0 },
-            Rule::InterpolatedText => RuleDefinition {
+            Self::InterpolatedText => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::StrQuotedDoubleRuby],
                 end: Some(Pattern::InterpolatedTextEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::InterpolatedRubyAt1 => RuleDefinition {
+            Self::InterpolatedRubyAt1 => RuleDefinition {
                 name: scopes![S::SourceRubyEmbeddedSource], content: S::NO_SCOPES,
                 end: Some(Pattern::InterpolatedRubyAt1End), backref: None,
                 patterns: &[Pattern::NestCurlyAndSelf] },
-            Rule::NestCurlyAndSelf => RuleDefinition {
+            Self::NestCurlyAndSelf => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::NestCurlyAndSelfEnd), backref: None,
                 patterns: &[Pattern::NestCurlyAndSelf] },
-            Rule::RubyFilter => RuleDefinition {
+            Self::RubyFilter => RuleDefinition {
                 name: scopes![S::SourceRubyEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterEnd), backref: Some(1),
                 patterns: &[Pattern::RubyFilterBody] },
-            Rule::RubyFilterBody => RuleDefinition {
+            Self::RubyFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::JavascriptFilter => RuleDefinition {
+            Self::JavascriptFilter => RuleDefinition {
                 name: scopes![S::Js], content: S::NO_SCOPES,
                 end: Some(Pattern::JavascriptFilterEnd), backref: Some(1),
                 patterns: &[Pattern::JavascriptFilterBody] },
-            Rule::JavascriptFilterBody => RuleDefinition {
+            Self::JavascriptFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::JavascriptFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::Script => RuleDefinition {
+            Self::Script => RuleDefinition {
                 name: scopes![S::JsInline], content: S::NO_SCOPES,
                 end: Some(Pattern::ScriptEnd), backref: Some(1),
                 patterns: &[Pattern::ScriptBody] },
-            Rule::ScriptBody => RuleDefinition {
+            Self::ScriptBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ScriptBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::RubyFilterAlone => RuleDefinition {
+            Self::RubyFilterAlone => RuleDefinition {
                 name: scopes![S::SourceRubyEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterAloneEnd), backref: Some(1),
                 patterns: &[Pattern::RubyFilterAloneBody] },
-            Rule::RubyFilterAloneBody => RuleDefinition {
+            Self::RubyFilterAloneBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterAloneBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::Comment => RuleDefinition {
+            Self::Comment => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentEnd), backref: Some(1),
                 patterns: Self::P0 },
-            Rule::Tag => RuleDefinition {
+            Self::Tag => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TagEnd), backref: None,
                 patterns: &[
@@ -160,15 +160,15 @@ impl Rule {
                     Pattern::Rubyline, Pattern::TagAt8,
                 ],
             },
-            Rule::TagAt0 => RuleDefinition {
+            Self::TagAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::StrQuotedDoubleRuby],
                 end: Some(Pattern::TagAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::TagAt3 => RuleDefinition {
+            Self::TagAt3 => RuleDefinition {
                 name: scopes![S::MetaSectionAttributes], content: S::NO_SCOPES,
                 end: Some(Pattern::TagAt3End), backref: None,
                 patterns: &[Pattern::Continuation, Pattern::Rubyline] },
-            Rule::Rubyline => RuleDefinition {
+            Self::Rubyline => RuleDefinition {
                 name: scopes![S::MetaLineRuby], content: scopes![S::SourceRubyEmbedded],
                 end: Some(Pattern::RubylineEnd), backref: None,
                 patterns: &[
@@ -177,7 +177,7 @@ impl Rule {
                     Pattern::RubylineAt6, Pattern::Continuation,
                 ],
             },
-            Rule::TagAt4 => RuleDefinition {
+            Self::TagAt4 => RuleDefinition {
                 name: scopes![S::MetaSectionAttributesPlain], content: S::NO_SCOPES,
                 end: Some(Pattern::TagAt4End), backref: None,
                 patterns: &[
@@ -187,7 +187,7 @@ impl Rule {
                     Pattern::VariablesAt0, Pattern::VariablesAt1, Pattern::VariablesAt2,
                 ],
             },
-            Rule::TagAt4At3 => RuleDefinition {
+            Self::TagAt4At3 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleRuby], content: S::NO_SCOPES,
                 end: Some(Pattern::TagAt4At3End), backref: None,
                 patterns: &[
@@ -196,11 +196,11 @@ impl Rule {
                     Pattern::VariablesAt2,
                 ],
             },
-            Rule::TagAt5 => RuleDefinition {
+            Self::TagAt5 => RuleDefinition {
                 name: scopes![S::MetaSectionObject], content: S::NO_SCOPES,
                 end: Some(Pattern::TagAt5End), backref: None,
                 patterns: &[Pattern::Continuation, Pattern::Rubyline] },
-            Rule::InterpolatedRubyLine => RuleDefinition {
+            Self::InterpolatedRubyLine => RuleDefinition {
                 name: scopes![S::MetaLineRubyInterpolated],
                 content: scopes![S::StrSourceRubyEmbedded],
                 end: Some(Pattern::InterpolatedRubyLineEnd), backref: None,
@@ -210,79 +210,79 @@ impl Rule {
                     Pattern::RubyEscapedChar,
                 ],
             },
-            Rule::RubyOrOpalFilter => RuleDefinition {
+            Self::RubyOrOpalFilter => RuleDefinition {
                 name: scopes![S::SourceRubyEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::RubyOrOpalFilterEnd), backref: Some(1),
                 patterns: &[Pattern::RubyOrOpalFilterBody] },
-            Rule::RubyOrOpalFilterBody => RuleDefinition {
+            Self::RubyOrOpalFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RubyOrOpalFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::SassStyleFilter => RuleDefinition {
+            Self::SassStyleFilter => RuleDefinition {
                 name: scopes![S::SourceSassEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::SassStyleFilterEnd), backref: Some(1),
                 patterns: &[Pattern::SassStyleFilterBody] },
-            Rule::SassStyleFilterBody => RuleDefinition {
+            Self::SassStyleFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SassStyleFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::CoffeeFilter => RuleDefinition {
+            Self::CoffeeFilter => RuleDefinition {
                 name: scopes![S::SourceCoffeeEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::CoffeeFilterEnd), backref: Some(1),
                 patterns: &[Pattern::CoffeeFilterBody] },
-            Rule::CoffeeFilterBody => RuleDefinition {
+            Self::CoffeeFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CoffeeFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::RubyFilterKeyword => RuleDefinition {
+            Self::RubyFilterKeyword => RuleDefinition {
                 name: scopes![S::SourceRubyEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterKeywordEnd), backref: Some(1),
                 patterns: &[Pattern::RubyFilterKeywordBody] },
-            Rule::RubyFilterKeywordBody => RuleDefinition {
+            Self::RubyFilterKeywordBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RubyFilterKeywordBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::SassFilter => RuleDefinition {
+            Self::SassFilter => RuleDefinition {
                 name: scopes![S::SourceEmbeddedFilterSass], content: S::NO_SCOPES,
                 end: Some(Pattern::SassFilterEnd), backref: Some(1),
                 patterns: &[Pattern::SassFilterBody] },
-            Rule::SassFilterBody => RuleDefinition {
+            Self::SassFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SassFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::SassStylesFilter => RuleDefinition {
+            Self::SassStylesFilter => RuleDefinition {
                 name: scopes![S::SourceSassEmbeddedFilter], content: S::NO_SCOPES,
                 end: Some(Pattern::SassStylesFilterEnd), backref: Some(1),
                 patterns: &[Pattern::SassStylesFilterBody] },
-            Rule::SassStylesFilterBody => RuleDefinition {
+            Self::SassStylesFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SassStylesFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::RubyStart => RuleDefinition {
+            Self::RubyStart => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RubyStartEnd), backref: None,
                 patterns: &[Pattern::InterpolatedRubyLine, Pattern::Rubyline] },
-            Rule::MarkdownFilter => RuleDefinition {
+            Self::MarkdownFilter => RuleDefinition {
                 name: scopes![S::MetaEmbeddedMarkdown], content: S::NO_SCOPES,
                 end: Some(Pattern::MarkdownFilterEnd), backref: Some(1),
                 patterns: &[Pattern::MarkdownFilterBody] },
-            Rule::MarkdownFilterBody => RuleDefinition {
+            Self::MarkdownFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MarkdownFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::CssFilter => RuleDefinition {
+            Self::CssFilter => RuleDefinition {
                 name: scopes![S::MetaEmbeddedCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFilterEnd), backref: Some(1),
                 patterns: &[Pattern::CssFilterBody] },
-            Rule::CssFilterBody => RuleDefinition {
+            Self::CssFilterBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFilterBodyEnd), backref: None,
                 patterns: &[] },
-            Rule::SassFilterAlone => RuleDefinition {
+            Self::SassFilterAlone => RuleDefinition {
                 name: scopes![S::MetaEmbeddedSass], content: S::NO_SCOPES,
                 end: Some(Pattern::SassFilterAloneEnd), backref: Some(1),
                 patterns: &[Pattern::SassFilterAloneBody] },
-            Rule::SassFilterAloneBody => RuleDefinition {
+            Self::SassFilterAloneBody => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SassFilterAloneBodyEnd), backref: None,
                 patterns: &[] },
@@ -294,30 +294,30 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root | Rule::InterpolatedText | Rule::Tag | Rule::TagAt0 | Rule::TagAt4
-            | Rule::TagAt4At3 | Rule::InterpolatedRubyLine | Rule::RubyStart =>
+            Self::Root | Self::InterpolatedText | Self::Tag | Self::TagAt0 | Self::TagAt4
+            | Self::TagAt4At3 | Self::InterpolatedRubyLine | Self::RubyStart =>
                 rules::CarriedState::None,
-            Rule::InterpolatedRubyAt1 | Rule::NestCurlyAndSelf | Rule::RubyFilterBody
-            | Rule::RubyFilterAloneBody | Rule::TagAt3 | Rule::Rubyline | Rule::TagAt5
-            | Rule::RubyOrOpalFilterBody
-            | Rule::RubyFilterKeywordBody => embedded!(Ruby, "lang-ruby")
+            Self::InterpolatedRubyAt1 | Self::NestCurlyAndSelf | Self::RubyFilterBody
+            | Self::RubyFilterAloneBody | Self::TagAt3 | Self::Rubyline | Self::TagAt5
+            | Self::RubyOrOpalFilterBody
+            | Self::RubyFilterKeywordBody => embedded!(Ruby, "lang-ruby")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::RubyFilter | Rule::JavascriptFilter | Rule::Script | Rule::RubyFilterAlone
-            | Rule::Comment | Rule::RubyOrOpalFilter | Rule::SassStyleFilter | Rule::CoffeeFilter
-            | Rule::RubyFilterKeyword | Rule::SassFilter | Rule::SassStylesFilter
-            | Rule::MarkdownFilter | Rule::CssFilter | Rule::SassFilterAlone =>
+            Self::RubyFilter | Self::JavascriptFilter | Self::Script | Self::RubyFilterAlone
+            | Self::Comment | Self::RubyOrOpalFilter | Self::SassStyleFilter | Self::CoffeeFilter
+            | Self::RubyFilterKeyword | Self::SassFilter | Self::SassStylesFilter
+            | Self::MarkdownFilter | Self::CssFilter | Self::SassFilterAlone =>
                 rules::CarriedState::Backref(1),
-            Rule::JavascriptFilterBody
-            | Rule::ScriptBody => embedded!(JavaScript, "lang-javascript")
+            Self::JavascriptFilterBody
+            | Self::ScriptBody => embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::SassStyleFilterBody | Rule::SassFilterBody | Rule::SassStylesFilterBody
-            | Rule::SassFilterAloneBody => embedded!(Sass, "lang-sass")
+            Self::SassStyleFilterBody | Self::SassFilterBody | Self::SassStylesFilterBody
+            | Self::SassFilterAloneBody => embedded!(Sass, "lang-sass")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::CoffeeFilterBody => embedded!(CoffeeScript, "lang-coffee")
+            Self::CoffeeFilterBody => embedded!(CoffeeScript, "lang-coffee")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::MarkdownFilterBody => embedded!(Markdown, "lang-markdown")
+            Self::MarkdownFilterBody => embedded!(Markdown, "lang-markdown")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::CssFilterBody => embedded!(Css, "lang-css")
+            Self::CssFilterBody => embedded!(Css, "lang-css")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
         }
     }
@@ -325,29 +325,29 @@ impl Rule {
     /// Where the rule takes the line back from the language it embeds.
     pub(crate) fn end_halt(self) -> End {
         match self {
-            Rule::Root | Rule::InterpolatedText | Rule::RubyFilter | Rule::JavascriptFilter
-            | Rule::Script | Rule::RubyFilterAlone | Rule::Comment | Rule::Tag | Rule::TagAt0
-            | Rule::TagAt4 | Rule::TagAt4At3 | Rule::InterpolatedRubyLine | Rule::RubyOrOpalFilter
-            | Rule::SassStyleFilter | Rule::CoffeeFilter | Rule::RubyFilterKeyword
-            | Rule::SassFilter | Rule::SassStylesFilter | Rule::RubyStart | Rule::MarkdownFilter
-            | Rule::CssFilter | Rule::SassFilterAlone => End::Never,
-            Rule::InterpolatedRubyAt1 => End::Interpolation,
-            Rule::NestCurlyAndSelf => End::Curly,
-            Rule::RubyFilterBody | Rule::JavascriptFilterBody | Rule::ScriptBody
-            | Rule::RubyFilterAloneBody | Rule::RubyOrOpalFilterBody | Rule::CoffeeFilterBody
-            | Rule::SassFilterBody | Rule::MarkdownFilterBody | Rule::CssFilterBody
-            | Rule::SassFilterAloneBody => End::Filter(Filter::Unindented),
-            Rule::TagAt3 => End::Attributes,
-            Rule::Rubyline => End::RubyLine,
-            Rule::TagAt5 => End::Object,
-            Rule::SassStyleFilterBody | Rule::SassStylesFilterBody => End::Filter(Filter::Indented),
-            Rule::RubyFilterKeywordBody => End::Filter(Filter::AfterLineFeed),
+            Self::Root | Self::InterpolatedText | Self::RubyFilter | Self::JavascriptFilter
+            | Self::Script | Self::RubyFilterAlone | Self::Comment | Self::Tag | Self::TagAt0
+            | Self::TagAt4 | Self::TagAt4At3 | Self::InterpolatedRubyLine | Self::RubyOrOpalFilter
+            | Self::SassStyleFilter | Self::CoffeeFilter | Self::RubyFilterKeyword
+            | Self::SassFilter | Self::SassStylesFilter | Self::RubyStart | Self::MarkdownFilter
+            | Self::CssFilter | Self::SassFilterAlone => End::Never,
+            Self::InterpolatedRubyAt1 => End::Interpolation,
+            Self::NestCurlyAndSelf => End::Curly,
+            Self::RubyFilterBody | Self::JavascriptFilterBody | Self::ScriptBody
+            | Self::RubyFilterAloneBody | Self::RubyOrOpalFilterBody | Self::CoffeeFilterBody
+            | Self::SassFilterBody | Self::MarkdownFilterBody | Self::CssFilterBody
+            | Self::SassFilterAloneBody => End::Filter(Filter::Unindented),
+            Self::TagAt3 => End::Attributes,
+            Self::Rubyline => End::RubyLine,
+            Self::TagAt5 => End::Object,
+            Self::SassStyleFilterBody | Self::SassStylesFilterBody => End::Filter(Filter::Indented),
+            Self::RubyFilterKeywordBody => End::Filter(Filter::AfterLineFeed),
         }
     }
 
     /// Whether the rule lists its own patterns after the grammar it embeds.
     pub(crate) fn embeds_after_own(self) -> bool {
-        matches!(self, Rule::TagAt3 | Rule::Rubyline | Rule::TagAt5)
+        matches!(self, Self::TagAt3 | Self::Rubyline | Self::TagAt5)
     }
 }
 
@@ -560,38 +560,34 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 100] = [
-        Pattern::InterpolatedText, Pattern::InterpolatedTextEnd, Pattern::InterpolatedRubyAt0,
-        Pattern::InterpolatedRubyAt1, Pattern::InterpolatedRubyAt1End, Pattern::NestCurlyAndSelf,
-        Pattern::NestCurlyAndSelfEnd, Pattern::VariablesAt0, Pattern::VariablesAt1,
-        Pattern::VariablesAt2, Pattern::RubyFilter, Pattern::RubyFilterEnd, Pattern::RubyFilterBody,
-        Pattern::RubyFilterBodyEnd, Pattern::Prolog, Pattern::JavascriptFilter,
-        Pattern::JavascriptFilterEnd, Pattern::JavascriptFilterBody,
-        Pattern::JavascriptFilterBodyEnd, Pattern::Script, Pattern::ScriptEnd, Pattern::ScriptBody,
-        Pattern::ScriptBodyEnd, Pattern::RubyFilterAlone, Pattern::RubyFilterAloneEnd,
-        Pattern::RubyFilterAloneBody, Pattern::RubyFilterAloneBodyEnd, Pattern::ConditionalComment,
-        Pattern::Comment, Pattern::CommentEnd, Pattern::Tag, Pattern::TagEnd, Pattern::TagAt0,
-        Pattern::TagAt0End, Pattern::TagAt1, Pattern::TagAt2, Pattern::TagAt3, Pattern::TagAt3End,
-        Pattern::Continuation, Pattern::Rubyline, Pattern::RubylineEnd, Pattern::RubylineAt0,
-        Pattern::RubylineAt1, Pattern::RubylineAt2, Pattern::RubylineAt3, Pattern::RubylineAt4,
-        Pattern::RubylineAt5, Pattern::RubylineAt6, Pattern::TagAt4, Pattern::TagAt4End,
-        Pattern::TagAt4At0, Pattern::TagAt4At1, Pattern::TagAt4At3, Pattern::TagAt4At3End,
-        Pattern::TagAt4At3At0, Pattern::TagAt5, Pattern::TagAt5End, Pattern::InterpolatedRubyLine,
-        Pattern::InterpolatedRubyLineEnd, Pattern::RubyEscapedChar, Pattern::TagAt8,
-        Pattern::RubyOrOpalFilter, Pattern::RubyOrOpalFilterEnd, Pattern::RubyOrOpalFilterBody,
-        Pattern::RubyOrOpalFilterBodyEnd, Pattern::SassStyleFilter, Pattern::SassStyleFilterEnd,
-        Pattern::SassStyleFilterBody, Pattern::SassStyleFilterBodyEnd, Pattern::CoffeeFilter,
-        Pattern::CoffeeFilterEnd, Pattern::CoffeeFilterBody, Pattern::CoffeeFilterBodyEnd,
-        Pattern::RubyFilterKeyword, Pattern::RubyFilterKeywordEnd, Pattern::RubyFilterKeywordBody,
-        Pattern::RubyFilterKeywordBodyEnd, Pattern::SassFilter, Pattern::SassFilterEnd,
-        Pattern::SassFilterBody, Pattern::SassFilterBodyEnd, Pattern::SassStylesFilter,
-        Pattern::SassStylesFilterEnd, Pattern::SassStylesFilterBody,
-        Pattern::SassStylesFilterBodyEnd, Pattern::Escape, Pattern::RubyStart,
-        Pattern::RubyStartEnd, Pattern::MarkdownFilter, Pattern::MarkdownFilterEnd,
-        Pattern::MarkdownFilterBody, Pattern::MarkdownFilterBodyEnd, Pattern::CssFilter,
-        Pattern::CssFilterEnd, Pattern::CssFilterBody, Pattern::CssFilterBodyEnd,
-        Pattern::SassFilterAlone, Pattern::SassFilterAloneEnd, Pattern::SassFilterAloneBody,
-        Pattern::SassFilterAloneBodyEnd,
+    pub(crate) const ALL: [Self; 100] = [
+        Self::InterpolatedText, Self::InterpolatedTextEnd, Self::InterpolatedRubyAt0,
+        Self::InterpolatedRubyAt1, Self::InterpolatedRubyAt1End, Self::NestCurlyAndSelf,
+        Self::NestCurlyAndSelfEnd, Self::VariablesAt0, Self::VariablesAt1, Self::VariablesAt2,
+        Self::RubyFilter, Self::RubyFilterEnd, Self::RubyFilterBody, Self::RubyFilterBodyEnd,
+        Self::Prolog, Self::JavascriptFilter, Self::JavascriptFilterEnd, Self::JavascriptFilterBody,
+        Self::JavascriptFilterBodyEnd, Self::Script, Self::ScriptEnd, Self::ScriptBody,
+        Self::ScriptBodyEnd, Self::RubyFilterAlone, Self::RubyFilterAloneEnd,
+        Self::RubyFilterAloneBody, Self::RubyFilterAloneBodyEnd, Self::ConditionalComment,
+        Self::Comment, Self::CommentEnd, Self::Tag, Self::TagEnd, Self::TagAt0, Self::TagAt0End,
+        Self::TagAt1, Self::TagAt2, Self::TagAt3, Self::TagAt3End, Self::Continuation,
+        Self::Rubyline, Self::RubylineEnd, Self::RubylineAt0, Self::RubylineAt1, Self::RubylineAt2,
+        Self::RubylineAt3, Self::RubylineAt4, Self::RubylineAt5, Self::RubylineAt6, Self::TagAt4,
+        Self::TagAt4End, Self::TagAt4At0, Self::TagAt4At1, Self::TagAt4At3, Self::TagAt4At3End,
+        Self::TagAt4At3At0, Self::TagAt5, Self::TagAt5End, Self::InterpolatedRubyLine,
+        Self::InterpolatedRubyLineEnd, Self::RubyEscapedChar, Self::TagAt8, Self::RubyOrOpalFilter,
+        Self::RubyOrOpalFilterEnd, Self::RubyOrOpalFilterBody, Self::RubyOrOpalFilterBodyEnd,
+        Self::SassStyleFilter, Self::SassStyleFilterEnd, Self::SassStyleFilterBody,
+        Self::SassStyleFilterBodyEnd, Self::CoffeeFilter, Self::CoffeeFilterEnd,
+        Self::CoffeeFilterBody, Self::CoffeeFilterBodyEnd, Self::RubyFilterKeyword,
+        Self::RubyFilterKeywordEnd, Self::RubyFilterKeywordBody, Self::RubyFilterKeywordBodyEnd,
+        Self::SassFilter, Self::SassFilterEnd, Self::SassFilterBody, Self::SassFilterBodyEnd,
+        Self::SassStylesFilter, Self::SassStylesFilterEnd, Self::SassStylesFilterBody,
+        Self::SassStylesFilterBodyEnd, Self::Escape, Self::RubyStart, Self::RubyStartEnd,
+        Self::MarkdownFilter, Self::MarkdownFilterEnd, Self::MarkdownFilterBody,
+        Self::MarkdownFilterBodyEnd, Self::CssFilter, Self::CssFilterEnd, Self::CssFilterBody,
+        Self::CssFilterBodyEnd, Self::SassFilterAlone, Self::SassFilterAloneEnd,
+        Self::SassFilterAloneBody, Self::SassFilterAloneBodyEnd,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -605,21 +601,19 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::InterpolatedText => Self::plain(Act::Begin(Rule::InterpolatedText)),
-            Pattern::InterpolatedTextEnd | Pattern::RubyFilterEnd | Pattern::RubyFilterBodyEnd
-            | Pattern::JavascriptFilterEnd | Pattern::JavascriptFilterBodyEnd | Pattern::ScriptEnd
-            | Pattern::ScriptBodyEnd | Pattern::RubyFilterAloneEnd | Pattern::RubyFilterAloneBodyEnd
-            | Pattern::CommentEnd | Pattern::TagAt0End | Pattern::TagAt3End | Pattern::TagAt4End
-            | Pattern::TagAt4At3End | Pattern::TagAt5End | Pattern::InterpolatedRubyLineEnd
-            | Pattern::RubyOrOpalFilterEnd | Pattern::RubyOrOpalFilterBodyEnd
-            | Pattern::SassStyleFilterEnd | Pattern::SassStyleFilterBodyEnd
-            | Pattern::CoffeeFilterEnd | Pattern::CoffeeFilterBodyEnd
-            | Pattern::RubyFilterKeywordEnd | Pattern::RubyFilterKeywordBodyEnd
-            | Pattern::SassFilterEnd | Pattern::SassFilterBodyEnd | Pattern::SassStylesFilterEnd
-            | Pattern::SassStylesFilterBodyEnd | Pattern::RubyStartEnd
-            | Pattern::MarkdownFilterBodyEnd | Pattern::CssFilterBodyEnd
-            | Pattern::SassFilterAloneBodyEnd => Self::plain(Act::End),
-            Pattern::InterpolatedRubyAt0 => PatternDefinition {
+            Self::InterpolatedText => Self::plain(Act::Begin(Rule::InterpolatedText)),
+            Self::InterpolatedTextEnd | Self::RubyFilterEnd | Self::RubyFilterBodyEnd
+            | Self::JavascriptFilterEnd | Self::JavascriptFilterBodyEnd | Self::ScriptEnd
+            | Self::ScriptBodyEnd | Self::RubyFilterAloneEnd | Self::RubyFilterAloneBodyEnd
+            | Self::CommentEnd | Self::TagAt0End | Self::TagAt3End | Self::TagAt4End
+            | Self::TagAt4At3End | Self::TagAt5End | Self::InterpolatedRubyLineEnd
+            | Self::RubyOrOpalFilterEnd | Self::RubyOrOpalFilterBodyEnd | Self::SassStyleFilterEnd
+            | Self::SassStyleFilterBodyEnd | Self::CoffeeFilterEnd | Self::CoffeeFilterBodyEnd
+            | Self::RubyFilterKeywordEnd | Self::RubyFilterKeywordBodyEnd | Self::SassFilterEnd
+            | Self::SassFilterBodyEnd | Self::SassStylesFilterEnd | Self::SassStylesFilterBodyEnd
+            | Self::RubyStartEnd | Self::MarkdownFilterBodyEnd | Self::CssFilterBodyEnd
+            | Self::SassFilterAloneBodyEnd => Self::plain(Act::End),
+            Self::InterpolatedRubyAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::SourceRubyEmbeddedSource]),
                 captures: &[
                     (0, scopes![S::PSectionEmbeddedRuby]),
@@ -627,65 +621,65 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InterpolatedRubyAt1 => PatternDefinition {
+            Self::InterpolatedRubyAt1 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolatedRubyAt1),
                 captures: &[(0, scopes![S::PSectionEmbeddedRuby])],
                 nested: &[],
             },
-            Pattern::InterpolatedRubyAt1End => PatternDefinition {
+            Self::InterpolatedRubyAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbeddedRuby])],
                 nested: &[],
             },
-            Pattern::NestCurlyAndSelf => PatternDefinition {
+            Self::NestCurlyAndSelf => PatternDefinition {
                 act: Act::Begin(Rule::NestCurlyAndSelf),
                 captures: &[(0, scopes![S::PSectionScopeRuby])],
                 nested: &[],
             },
-            Pattern::NestCurlyAndSelfEnd => PatternDefinition {
+            Self::NestCurlyAndSelfEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionScopeRuby])],
                 nested: &[],
             },
-            Pattern::VariablesAt0 => PatternDefinition {
+            Self::VariablesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwriteInstanceRuby]),
                 captures: &[(1, scopes![S::PDefinitionVariableRuby])],
                 nested: &[],
             },
-            Pattern::VariablesAt1 => PatternDefinition {
+            Self::VariablesAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwriteClassRuby]),
                 captures: &[(1, scopes![S::PDefinitionVariableRuby])],
                 nested: &[],
             },
-            Pattern::VariablesAt2 => PatternDefinition {
+            Self::VariablesAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwriteGlobalRuby]),
                 captures: &[(1, scopes![S::PDefinitionVariableRuby])],
                 nested: &[],
             },
-            Pattern::RubyFilter => Self::plain(Act::Begin(Rule::RubyFilter)),
-            Pattern::RubyFilterBody => Self::plain(Act::Begin(Rule::RubyFilterBody)),
-            Pattern::Prolog => PatternDefinition {
+            Self::RubyFilter => Self::plain(Act::Begin(Rule::RubyFilter)),
+            Self::RubyFilterBody => Self::plain(Act::Begin(Rule::RubyFilterBody)),
+            Self::Prolog => PatternDefinition {
                 act: Act::Match(scopes![S::MetaProlog]),
                 captures: &[(1, scopes![S::PDefinitionProlog])],
                 nested: &[],
             },
-            Pattern::JavascriptFilter => Self::plain(Act::Begin(Rule::JavascriptFilter)),
-            Pattern::JavascriptFilterBody => Self::plain(Act::Begin(Rule::JavascriptFilterBody)),
-            Pattern::Script => Self::plain(Act::Begin(Rule::Script)),
-            Pattern::ScriptBody => Self::plain(Act::Begin(Rule::ScriptBody)),
-            Pattern::RubyFilterAlone => Self::plain(Act::Begin(Rule::RubyFilterAlone)),
-            Pattern::RubyFilterAloneBody => Self::plain(Act::Begin(Rule::RubyFilterAloneBody)),
-            Pattern::ConditionalComment => PatternDefinition {
+            Self::JavascriptFilter => Self::plain(Act::Begin(Rule::JavascriptFilter)),
+            Self::JavascriptFilterBody => Self::plain(Act::Begin(Rule::JavascriptFilterBody)),
+            Self::Script => Self::plain(Act::Begin(Rule::Script)),
+            Self::ScriptBody => Self::plain(Act::Begin(Rule::ScriptBody)),
+            Self::RubyFilterAlone => Self::plain(Act::Begin(Rule::RubyFilterAlone)),
+            Self::RubyFilterAloneBody => Self::plain(Act::Begin(Rule::RubyFilterAloneBody)),
+            Self::ConditionalComment => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineSlash]),
                 captures: &[(1, scopes![S::PSectionComment])],
                 nested: &[],
             },
-            Pattern::Comment => PatternDefinition {
+            Self::Comment => PatternDefinition {
                 act: Act::Begin(Rule::Comment),
                 captures: &[(2, scopes![S::PSectionComment])],
                 nested: &[],
             },
-            Pattern::Tag => PatternDefinition {
+            Self::Tag => PatternDefinition {
                 act: Act::Begin(Rule::Tag),
                 captures: &[
                     (1, scopes![S::MetaTag]),
@@ -694,7 +688,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TagEnd => PatternDefinition {
+            Self::TagEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::MetaTag]),
@@ -703,25 +697,25 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TagAt0 => Self::plain(Act::Begin(Rule::TagAt0)),
-            Pattern::TagAt1 => PatternDefinition {
+            Self::TagAt0 => Self::plain(Act::Begin(Rule::TagAt0)),
+            Self::TagAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaSelectorCss]),
                 captures: &[(1, scopes![S::EntOtherAttributeNameClass])],
                 nested: &[],
             },
-            Pattern::TagAt2 => PatternDefinition {
+            Self::TagAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaSelectorCss]),
                 captures: &[(1, scopes![S::EntOtherAttributeNameId])],
                 nested: &[],
             },
-            Pattern::TagAt3 => Self::plain(Act::Begin(Rule::TagAt3)),
-            Pattern::Continuation => PatternDefinition {
+            Self::TagAt3 => Self::plain(Act::Begin(Rule::TagAt3)),
+            Self::Continuation => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::PSeparatorContinuation])],
                 nested: &[],
             },
-            Pattern::Rubyline => Self::plain(Act::Begin(Rule::Rubyline)),
-            Pattern::RubylineEnd => PatternDefinition {
+            Self::Rubyline => Self::plain(Act::Begin(Rule::Rubyline)),
+            Self::RubylineEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::SourceRubyEmbeddedHtml]),
@@ -729,83 +723,83 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RubylineAt0 | Pattern::RubylineAt4 => PatternDefinition {
+            Self::RubylineAt0 | Self::RubylineAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControlPhp])],
                 nested: &[],
             },
-            Pattern::RubylineAt1 => PatternDefinition {
+            Self::RubylineAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControlImportIncludePhp])],
                 nested: &[],
             },
-            Pattern::RubylineAt2 => Self::plain(Act::Match(scopes![S::KwControlExceptionPhp])),
-            Pattern::RubylineAt3 => PatternDefinition {
+            Self::RubylineAt2 => Self::plain(Act::Match(scopes![S::KwControlExceptionPhp])),
+            Self::RubylineAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::StorTypeFunctionPhp])],
                 nested: &[],
             },
-            Pattern::RubylineAt5 => Self::plain(Act::Match(scopes![S::SourceRuby])),
-            Pattern::RubylineAt6 => Self::plain(Act::Match(scopes![S::CmtLineNumberSignRuby])),
-            Pattern::TagAt4 => Self::plain(Act::Begin(Rule::TagAt4)),
-            Pattern::TagAt4At0 => Self::plain(Act::Match(scopes![S::ConstOtherSymbolRuby])),
-            Pattern::TagAt4At1 => Self::plain(Act::Match(scopes![S::P])),
-            Pattern::TagAt4At3 => Self::plain(Act::Begin(Rule::TagAt4At3)),
-            Pattern::TagAt4At3At0 | Pattern::RubyEscapedChar =>
+            Self::RubylineAt5 => Self::plain(Act::Match(scopes![S::SourceRuby])),
+            Self::RubylineAt6 => Self::plain(Act::Match(scopes![S::CmtLineNumberSignRuby])),
+            Self::TagAt4 => Self::plain(Act::Begin(Rule::TagAt4)),
+            Self::TagAt4At0 => Self::plain(Act::Match(scopes![S::ConstOtherSymbolRuby])),
+            Self::TagAt4At1 => Self::plain(Act::Match(scopes![S::P])),
+            Self::TagAt4At3 => Self::plain(Act::Begin(Rule::TagAt4At3)),
+            Self::TagAt4At3At0 | Self::RubyEscapedChar =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeRuby])),
-            Pattern::TagAt5 => Self::plain(Act::Begin(Rule::TagAt5)),
-            Pattern::InterpolatedRubyLine => Self::plain(Act::Begin(Rule::InterpolatedRubyLine)),
-            Pattern::TagAt8 => Self::plain(Act::Match(scopes![S::PTerminatorTag])),
-            Pattern::RubyOrOpalFilter => Self::plain(Act::Begin(Rule::RubyOrOpalFilter)),
-            Pattern::RubyOrOpalFilterBody => Self::plain(Act::Begin(Rule::RubyOrOpalFilterBody)),
-            Pattern::SassStyleFilter => Self::plain(Act::Begin(Rule::SassStyleFilter)),
-            Pattern::SassStyleFilterBody => Self::plain(Act::Begin(Rule::SassStyleFilterBody)),
-            Pattern::CoffeeFilter => Self::plain(Act::Begin(Rule::CoffeeFilter)),
-            Pattern::CoffeeFilterBody => Self::plain(Act::Begin(Rule::CoffeeFilterBody)),
-            Pattern::RubyFilterKeyword => PatternDefinition {
+            Self::TagAt5 => Self::plain(Act::Begin(Rule::TagAt5)),
+            Self::InterpolatedRubyLine => Self::plain(Act::Begin(Rule::InterpolatedRubyLine)),
+            Self::TagAt8 => Self::plain(Act::Match(scopes![S::PTerminatorTag])),
+            Self::RubyOrOpalFilter => Self::plain(Act::Begin(Rule::RubyOrOpalFilter)),
+            Self::RubyOrOpalFilterBody => Self::plain(Act::Begin(Rule::RubyOrOpalFilterBody)),
+            Self::SassStyleFilter => Self::plain(Act::Begin(Rule::SassStyleFilter)),
+            Self::SassStyleFilterBody => Self::plain(Act::Begin(Rule::SassStyleFilterBody)),
+            Self::CoffeeFilter => Self::plain(Act::Begin(Rule::CoffeeFilter)),
+            Self::CoffeeFilterBody => Self::plain(Act::Begin(Rule::CoffeeFilterBody)),
+            Self::RubyFilterKeyword => PatternDefinition {
                 act: Act::Begin(Rule::RubyFilterKeyword),
                 captures: &[(2, scopes![S::KwControlFilter])],
                 nested: &[],
             },
-            Pattern::RubyFilterKeywordBody => Self::plain(Act::Begin(Rule::RubyFilterKeywordBody)),
-            Pattern::SassFilter => PatternDefinition {
+            Self::RubyFilterKeywordBody => Self::plain(Act::Begin(Rule::RubyFilterKeywordBody)),
+            Self::SassFilter => PatternDefinition {
                 act: Act::Begin(Rule::SassFilter),
                 captures: &[(2, scopes![S::KwControlFilter])],
                 nested: &[],
             },
-            Pattern::SassFilterBody => Self::plain(Act::Begin(Rule::SassFilterBody)),
-            Pattern::SassStylesFilter => Self::plain(Act::Begin(Rule::SassStylesFilter)),
-            Pattern::SassStylesFilterBody => Self::plain(Act::Begin(Rule::SassStylesFilterBody)),
-            Pattern::Escape => PatternDefinition {
+            Self::SassFilterBody => Self::plain(Act::Begin(Rule::SassFilterBody)),
+            Self::SassStylesFilter => Self::plain(Act::Begin(Rule::SassStylesFilter)),
+            Self::SassStylesFilterBody => Self::plain(Act::Begin(Rule::SassStylesFilterBody)),
+            Self::Escape => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::MetaEscape])],
                 nested: &[],
             },
-            Pattern::RubyStart => Self::plain(Act::Begin(Rule::RubyStart)),
-            Pattern::MarkdownFilter => PatternDefinition {
+            Self::RubyStart => Self::plain(Act::Begin(Rule::RubyStart)),
+            Self::MarkdownFilter => PatternDefinition {
                 act: Act::Begin(Rule::MarkdownFilter),
                 captures: &[(2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::MarkdownFilterEnd | Pattern::CssFilterEnd
-            | Pattern::SassFilterAloneEnd => PatternDefinition {
+            Self::MarkdownFilterEnd | Self::CssFilterEnd
+            | Self::SassFilterAloneEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::MarkdownFilterBody => Self::plain(Act::Begin(Rule::MarkdownFilterBody)),
-            Pattern::CssFilter => PatternDefinition {
+            Self::MarkdownFilterBody => Self::plain(Act::Begin(Rule::MarkdownFilterBody)),
+            Self::CssFilter => PatternDefinition {
                 act: Act::Begin(Rule::CssFilter),
                 captures: &[(2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::CssFilterBody => Self::plain(Act::Begin(Rule::CssFilterBody)),
-            Pattern::SassFilterAlone => PatternDefinition {
+            Self::CssFilterBody => Self::plain(Act::Begin(Rule::CssFilterBody)),
+            Self::SassFilterAlone => PatternDefinition {
                 act: Act::Begin(Rule::SassFilterAlone),
                 captures: &[(2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::SassFilterAloneBody => Self::plain(Act::Begin(Rule::SassFilterAloneBody)),
+            Self::SassFilterAloneBody => Self::plain(Act::Begin(Rule::SassFilterAloneBody)),
         }
     }
 }
@@ -815,154 +809,151 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::InterpolatedText => Start {
+            Self::InterpolatedText => Start {
                 bytes: [0x2000_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::InterpolatedTextEnd | Pattern::RubyFilterBody | Pattern::RubyFilterBodyEnd
-            | Pattern::JavascriptFilterBody | Pattern::JavascriptFilterBodyEnd | Pattern::ScriptBody
-            | Pattern::ScriptBodyEnd | Pattern::RubyFilterAloneBody
-            | Pattern::RubyFilterAloneBodyEnd | Pattern::TagEnd | Pattern::TagAt0End
-            | Pattern::RubylineEnd | Pattern::InterpolatedRubyLineEnd
-            | Pattern::RubyOrOpalFilterBody | Pattern::RubyOrOpalFilterBodyEnd
-            | Pattern::SassStyleFilterBody | Pattern::SassStyleFilterBodyEnd
-            | Pattern::CoffeeFilterBody | Pattern::CoffeeFilterBodyEnd
-            | Pattern::RubyFilterKeywordBody | Pattern::RubyFilterKeywordBodyEnd
-            | Pattern::SassFilterBody | Pattern::SassFilterBodyEnd | Pattern::SassStylesFilterBody
-            | Pattern::SassStylesFilterBodyEnd | Pattern::RubyStartEnd | Pattern::MarkdownFilterBody
-            | Pattern::MarkdownFilterBodyEnd | Pattern::CssFilterBody | Pattern::CssFilterBodyEnd
-            | Pattern::SassFilterAloneBody | Pattern::SassFilterAloneBodyEnd => Start {
+            Self::InterpolatedTextEnd | Self::RubyFilterBody | Self::RubyFilterBodyEnd
+            | Self::JavascriptFilterBody | Self::JavascriptFilterBodyEnd | Self::ScriptBody
+            | Self::ScriptBodyEnd | Self::RubyFilterAloneBody | Self::RubyFilterAloneBodyEnd
+            | Self::TagEnd | Self::TagAt0End | Self::RubylineEnd | Self::InterpolatedRubyLineEnd
+            | Self::RubyOrOpalFilterBody | Self::RubyOrOpalFilterBodyEnd | Self::SassStyleFilterBody
+            | Self::SassStyleFilterBodyEnd | Self::CoffeeFilterBody | Self::CoffeeFilterBodyEnd
+            | Self::RubyFilterKeywordBody | Self::RubyFilterKeywordBodyEnd | Self::SassFilterBody
+            | Self::SassFilterBodyEnd | Self::SassStylesFilterBody | Self::SassStylesFilterBodyEnd
+            | Self::RubyStartEnd | Self::MarkdownFilterBody | Self::MarkdownFilterBodyEnd
+            | Self::CssFilterBody | Self::CssFilterBodyEnd | Self::SassFilterAloneBody
+            | Self::SassFilterAloneBodyEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::InterpolatedRubyAt0 | Pattern::InterpolatedRubyAt1 | Pattern::VariablesAt0
-            | Pattern::VariablesAt1 | Pattern::VariablesAt2 | Pattern::TagAt2
-            | Pattern::RubylineAt6 => Start {
+            Self::InterpolatedRubyAt0 | Self::InterpolatedRubyAt1 | Self::VariablesAt0
+            | Self::VariablesAt1 | Self::VariablesAt2 | Self::TagAt2 | Self::RubylineAt6 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolatedRubyAt1End | Pattern::NestCurlyAndSelfEnd => Start {
+            Self::InterpolatedRubyAt1End | Self::NestCurlyAndSelfEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestCurlyAndSelf | Pattern::TagAt3 => Start {
+            Self::NestCurlyAndSelf | Self::TagAt3 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RubyFilter | Pattern::JavascriptFilter | Pattern::RubyFilterAlone
-            | Pattern::RubyOrOpalFilter | Pattern::SassStyleFilter | Pattern::CoffeeFilter
-            | Pattern::RubyFilterKeyword | Pattern::SassFilter | Pattern::SassStylesFilter
-            | Pattern::MarkdownFilter | Pattern::CssFilter | Pattern::SassFilterAlone => Start {
+            Self::RubyFilter | Self::JavascriptFilter | Self::RubyFilterAlone
+            | Self::RubyOrOpalFilter | Self::SassStyleFilter | Self::CoffeeFilter
+            | Self::RubyFilterKeyword | Self::SassFilter | Self::SassStylesFilter
+            | Self::MarkdownFilter | Self::CssFilter | Self::SassFilterAlone => Start {
                 bytes: [0x400_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::RubyFilterEnd | Pattern::JavascriptFilterEnd | Pattern::ScriptEnd
-            | Pattern::RubyFilterAloneEnd | Pattern::CommentEnd | Pattern::RubyOrOpalFilterEnd
-            | Pattern::SassStyleFilterEnd | Pattern::CoffeeFilterEnd | Pattern::SassFilterEnd
-            | Pattern::SassStylesFilterEnd | Pattern::MarkdownFilterEnd | Pattern::CssFilterEnd
-            | Pattern::SassFilterAloneEnd => Start {
+            Self::RubyFilterEnd | Self::JavascriptFilterEnd | Self::ScriptEnd
+            | Self::RubyFilterAloneEnd | Self::CommentEnd | Self::RubyOrOpalFilterEnd
+            | Self::SassStyleFilterEnd | Self::CoffeeFilterEnd | Self::SassFilterEnd
+            | Self::SassStylesFilterEnd | Self::MarkdownFilterEnd | Self::CssFilterEnd
+            | Self::SassFilterAloneEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::Prolog => Start {
+            Self::Prolog => Start {
                 bytes: [0x2_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Script => Start {
+            Self::Script => Start {
                 bytes: [0x21_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ConditionalComment => Start {
+            Self::ConditionalComment => Start {
                 bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Comment => Start {
+            Self::Comment => Start {
                 bytes: [0xa001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Tag => Start {
+            Self::Tag => Start {
                 bytes: [0x4029_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::TagAt0 | Pattern::TagAt4At1 => Start {
+            Self::TagAt0 | Self::TagAt4At1 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt1 => Start {
+            Self::TagAt1 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt3End => Start {
+            Self::TagAt3End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Continuation => Start {
+            Self::Continuation => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Rubyline => Start {
+            Self::Rubyline => Start {
                 bytes: [0x2000_2042_0000_0000, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RubylineAt0 | Pattern::RubylineAt1 | Pattern::RubylineAt2
-            | Pattern::RubylineAt3 | Pattern::RubylineAt4 => Start {
+            Self::RubylineAt0 | Self::RubylineAt1 | Self::RubylineAt2 | Self::RubylineAt3
+            | Self::RubylineAt4 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RubylineAt5 => Start {
+            Self::RubylineAt5 => Start {
                 bytes: [0x1000_1000_0000_0000, 0x1800_0010_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt4 => Start {
+            Self::TagAt4 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt4End => Start {
+            Self::TagAt4End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt4At0 => Start {
+            Self::TagAt4At0 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt4At3 | Pattern::TagAt4At3End => Start {
+            Self::TagAt4At3 | Self::TagAt4At3End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt4At3At0 | Pattern::RubyEscapedChar => Start {
+            Self::TagAt4At3At0 | Self::RubyEscapedChar => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt5 => Start {
+            Self::TagAt5 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt5End => Start {
+            Self::TagAt5End => Start {
                 bytes: [0x1_0000_3e00, 0x2000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolatedRubyLine => Start {
+            Self::InterpolatedRubyLine => Start {
                 bytes: [0x2000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagAt8 => Start {
+            Self::TagAt8 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RubyFilterKeywordEnd => Start {
+            Self::RubyFilterKeywordEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::Escape => Start {
+            Self::Escape => Start {
                 bytes: [0x4001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::RubyStart => Start {
+            Self::RubyStart => Start {
                 bytes: [
                     0x2000_2043_0000_3e00, 0x4000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -996,16 +987,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::HAML {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

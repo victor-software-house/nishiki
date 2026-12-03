@@ -120,11 +120,7 @@ impl Lexer<'_> {
             return None;
         }
         let marks = self.marks();
-        let last = if mark == b'%' {
-            marks.percent
-        } else {
-            marks.bang
-        };
+        let last = if mark == b'%' { marks.percent } else { marks.bang };
         last.is_some_and(|last| last > p + 1).then_some(p + 1)
     }
 
@@ -145,11 +141,7 @@ impl Lexer<'_> {
 
     /// The end of `[-+]?\d+` at `i`.
     fn signed_digits(&self, i: usize) -> Option<usize> {
-        let digits = if matches!(self.at(i), b'-' | b'+') && i < self.lim() {
-            i + 1
-        } else {
-            i
-        };
+        let digits = if matches!(self.at(i), b'-' | b'+') && i < self.lim() { i + 1 } else { i };
         let end = self.digit_end(digits);
         (end > digits).then_some(end)
     }

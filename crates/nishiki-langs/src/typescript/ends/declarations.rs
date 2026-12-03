@@ -30,11 +30,7 @@ impl<const D: u8> Lexer<'_, D> {
             return true;
         }
         if self.keyword_before(p) && (self.starts(p, "as") || self.starts(p, "satisfies")) {
-            let e = if self.starts(p, "as") {
-                p + 2
-            } else {
-                p + "satisfies".len()
-            };
+            let e = if self.starts(p, "as") { p + 2 } else { p + "satisfies".len() };
             if self.ws(e) > e {
                 return true;
             }

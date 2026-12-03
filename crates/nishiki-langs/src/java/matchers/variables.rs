@@ -48,11 +48,7 @@ impl Lexer<'_> {
             b']' | b',' | b'.' | b'<' | b'>' | b'?' | b'[' if i < self.lim() => 1,
             _ => {
                 let width = self.space_at(i);
-                if width > 0 {
-                    width
-                } else {
-                    self.word_at(i).unwrap_or(0)
-                }
+                if width > 0 { width } else { self.word_at(i).unwrap_or(0) }
             }
         }
     }

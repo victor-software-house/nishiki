@@ -479,21 +479,13 @@ fn resume_from(at: usize, from: Resume, before: &[usize], root_hits: Option<Root
             (Part::After, from.anchor)
         }
     } else {
-        let part = if before.binary_search(&at).is_ok() {
-            Part::Before
-        } else {
-            Part::After
-        };
+        let part = if before.binary_search(&at).is_ok() { Part::Before } else { Part::After };
         (part, from.anchor)
     };
     Resume {
         at,
         anchor,
-        allow_a: if at > from.at {
-            DocStart::Passed
-        } else {
-            from.allow_a
-        },
+        allow_a: if at > from.at { DocStart::Passed } else { from.allow_a },
         part,
     }
 }

@@ -63,11 +63,7 @@ impl Lexer<'_> {
     /// Anything else is a mistake.
     pub(super) fn block_header(&mut self, p: usize) -> usize {
         let len = self.s.len();
-        let leaf = if self.s[p] == b'|' {
-            S::BlockLiteral
-        } else {
-            S::BlockFolded
-        };
+        let leaf = if self.s[p] == b'|' { S::BlockLiteral } else { S::BlockFolded };
         let mut at = self.token(p, p + 1, &[leaf]);
         match self.at(at) {
             b'1'..=b'9' => {
@@ -104,11 +100,7 @@ impl Lexer<'_> {
             return self.token(p, p + 1, &[]);
         }
         self.tok(p + 1, &[S::PunctStrBegin]);
-        if double {
-            self.double_body(p + 1)
-        } else {
-            self.single_body(p + 1)
-        }
+        if double { self.double_body(p + 1) } else { self.single_body(p + 1) }
     }
 
     /// The text of a double-quoted string from `p`, up to its closing quote

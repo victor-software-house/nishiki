@@ -96,18 +96,14 @@ impl Lexer<'_> {
 
     /// A valid escape sequence.
     pub(super) fn esc_char(&mut self, p: usize) -> bool {
-        match self.escape_end(p, false) {
-            Some(end) => self.plain(p, end),
-            None => false,
-        }
+        self.escape_end(p, false)
+            .is_some_and(|end| self.plain(p, end))
     }
 
     /// A valid escape sequence of an assembly string.
     pub(super) fn esc_backslash(&mut self, p: usize) -> bool {
-        match self.escape_end(p, true) {
-            Some(end) => self.plain(p, end),
-            None => false,
-        }
+        self.escape_end(p, true)
+            .is_some_and(|end| self.plain(p, end))
     }
 
     /// `\\.`: a backslash and any character but the line feed.
@@ -128,10 +124,8 @@ impl Lexer<'_> {
         if self.b(p) != b'%' || p >= self.len_all() {
             return false;
         }
-        match self.placeholder_argument(p + 1) {
-            Some(end) => self.plain(p, end),
-            None => false,
-        }
+        self.placeholder_argument(p + 1)
+            .is_some_and(|end| self.plain(p, end))
     }
 
     /// `\d+` from `i`: every end it can have, the longest first.
@@ -202,22 +196,14 @@ impl Lexer<'_> {
                 self.placeholder_precision(end)
             }
         };
-        let signed = if self.b(i) == b'-' && i < self.len_all() {
-            i + 1
-        } else {
-            i
-        };
+        let signed = if self.b(i) == b'-' && i < self.len_all() { i + 1 } else { i };
         if let Some(end) = self.placeholder_digit_ends(signed, &rest) {
             return Some(end);
         }
         if self.b(i) == b'*' && i < self.len_all() {
             let star = i + 1;
             let dollar = self.placeholder_digit_ends(
-                if self.b(star) == b'-' && star < self.len_all() {
-                    star + 1
-                } else {
-                    star
-                },
+                if self.b(star) == b'-' && star < self.len_all() { star + 1 } else { star },
                 |end| (self.b(end) == b'$' && end < self.len_all()).then(|| rest(end + 1))?,
             );
             if dollar.is_some() {

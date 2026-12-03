@@ -65,85 +65,85 @@ impl Pattern {
     /// and is done.
     pub(crate) fn opens(self) -> Option<Rule> {
         match self {
-            Pattern::End
-            | Pattern::SimpleVar
-            | Pattern::Comma
-            | Pattern::Percent
-            | Pattern::PercentStar
-            | Pattern::Continuation
-            | Pattern::AnyWord
-            | Pattern::BuiltinParen
-            | Pattern::BuiltinBrace
-            | Pattern::SpecialTarget => None,
-            Pattern::Comment => Some(Rule::Comment),
-            Pattern::CommentHash => Some(Rule::CommentHash),
-            Pattern::VariableParen => Some(Rule::VariableParen),
-            Pattern::VariableBrace => Some(Rule::VariableBrace),
-            Pattern::FunctionParen => Some(Rule::FunctionParen),
-            Pattern::FunctionBrace => Some(Rule::FunctionBrace),
-            Pattern::FlavorParen => Some(Rule::FlavorParen),
-            Pattern::FlavorBrace => Some(Rule::FlavorBrace),
-            Pattern::VariableNameParen => Some(Rule::VariableNameParen),
-            Pattern::VariableNameBrace => Some(Rule::VariableNameBrace),
-            Pattern::NestedParen => Some(Rule::NestedParen),
-            Pattern::NestedBrace => Some(Rule::NestedBrace),
-            Pattern::Include => Some(Rule::Include),
-            Pattern::Vpath => Some(Rule::Vpath),
-            Pattern::Define => Some(Rule::Define),
-            Pattern::DefineHead => Some(Rule::DefineHead),
-            Pattern::Export => Some(Rule::Export),
-            Pattern::OverridePrivate => Some(Rule::OverridePrivate),
-            Pattern::Unexport => Some(Rule::Unexport),
-            Pattern::Conditional => Some(Rule::Conditional),
-            Pattern::Condition => Some(Rule::Condition),
-            Pattern::Else => Some(Rule::Else),
-            Pattern::Target => Some(Rule::Target),
-            Pattern::Prerequisites => Some(Rule::Prerequisites),
-            Pattern::TargetName => Some(Rule::TargetName),
-            Pattern::Recipe => Some(Rule::Recipe),
-            Pattern::Assignment => Some(Rule::Assignment),
+            Self::End
+            | Self::SimpleVar
+            | Self::Comma
+            | Self::Percent
+            | Self::PercentStar
+            | Self::Continuation
+            | Self::AnyWord
+            | Self::BuiltinParen
+            | Self::BuiltinBrace
+            | Self::SpecialTarget => None,
+            Self::Comment => Some(Rule::Comment),
+            Self::CommentHash => Some(Rule::CommentHash),
+            Self::VariableParen => Some(Rule::VariableParen),
+            Self::VariableBrace => Some(Rule::VariableBrace),
+            Self::FunctionParen => Some(Rule::FunctionParen),
+            Self::FunctionBrace => Some(Rule::FunctionBrace),
+            Self::FlavorParen => Some(Rule::FlavorParen),
+            Self::FlavorBrace => Some(Rule::FlavorBrace),
+            Self::VariableNameParen => Some(Rule::VariableNameParen),
+            Self::VariableNameBrace => Some(Rule::VariableNameBrace),
+            Self::NestedParen => Some(Rule::NestedParen),
+            Self::NestedBrace => Some(Rule::NestedBrace),
+            Self::Include => Some(Rule::Include),
+            Self::Vpath => Some(Rule::Vpath),
+            Self::Define => Some(Rule::Define),
+            Self::DefineHead => Some(Rule::DefineHead),
+            Self::Export => Some(Rule::Export),
+            Self::OverridePrivate => Some(Rule::OverridePrivate),
+            Self::Unexport => Some(Rule::Unexport),
+            Self::Conditional => Some(Rule::Conditional),
+            Self::Condition => Some(Rule::Condition),
+            Self::Else => Some(Rule::Else),
+            Self::Target => Some(Rule::Target),
+            Self::Prerequisites => Some(Rule::Prerequisites),
+            Self::TargetName => Some(Rule::TargetName),
+            Self::Recipe => Some(Rule::Recipe),
+            Self::Assignment => Some(Rule::Assignment),
         }
     }
 
     /// The scopes a pattern that matches text gives the whole match.
     pub(crate) fn name(self) -> Scopes<S> {
         match self {
-            Pattern::SimpleVar | Pattern::BuiltinParen | Pattern::BuiltinBrace => {
+            Self::SimpleVar | Self::BuiltinParen | Self::BuiltinBrace => {
                 scopes![S::VarLanguage]
             }
-            Pattern::Comma => scopes![S::Comma],
-            Pattern::Percent | Pattern::PercentStar => scopes![S::Placeholder],
-            Pattern::Continuation => scopes![S::Continuation],
-            Pattern::AnyWord => scopes![S::VarOther],
-            Pattern::End
-            | Pattern::SpecialTarget
-            | Pattern::Comment
-            | Pattern::CommentHash
-            | Pattern::VariableParen
-            | Pattern::VariableBrace
-            | Pattern::FunctionParen
-            | Pattern::FunctionBrace
-            | Pattern::FlavorParen
-            | Pattern::FlavorBrace
-            | Pattern::VariableNameParen
-            | Pattern::VariableNameBrace
-            | Pattern::NestedParen
-            | Pattern::NestedBrace
-            | Pattern::Include
-            | Pattern::Vpath
-            | Pattern::Define
-            | Pattern::DefineHead
-            | Pattern::Export
-            | Pattern::OverridePrivate
-            | Pattern::Unexport
-            | Pattern::Conditional
-            | Pattern::Condition
-            | Pattern::Else
-            | Pattern::Target
-            | Pattern::Prerequisites
-            | Pattern::TargetName
-            | Pattern::Recipe
-            | Pattern::Assignment => S::NO_SCOPES,
+            Self::Comma => scopes![S::Comma],
+            Self::Percent | Self::PercentStar => scopes![S::Placeholder],
+            Self::Continuation => scopes![S::Continuation],
+            Self::AnyWord => scopes![S::VarOther],
+            Self::End
+            | Self::SpecialTarget
+            | Self::Comment
+            | Self::CommentHash
+            | Self::VariableParen
+            | Self::VariableBrace
+            | Self::FunctionParen
+            | Self::FunctionBrace
+            | Self::FlavorParen
+            | Self::FlavorBrace
+            | Self::VariableNameParen
+            | Self::VariableNameBrace
+            | Self::NestedParen
+            | Self::NestedBrace
+            | Self::Include
+            | Self::Vpath
+            | Self::Define
+            | Self::DefineHead
+            | Self::Export
+            | Self::OverridePrivate
+            | Self::Unexport
+            | Self::Conditional
+            | Self::Condition
+            | Self::Else
+            | Self::Target
+            | Self::Prerequisites
+            | Self::TargetName
+            | Self::Recipe
+            | Self::Assignment => S::NO_SCOPES,
         }
     }
 }

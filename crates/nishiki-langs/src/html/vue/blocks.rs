@@ -88,10 +88,8 @@ fn lang_ahead(s: &[u8], from: usize, tag: BlockTag) -> Option<Lang> {
                 continue;
             };
             let named = lang.words().iter().any(|word| {
-                word_ends(s, value, word).is_some_and(|end| match quote {
-                    Some(quote) => s.get(end) == Some(&quote),
-                    None => true,
-                })
+                word_ends(s, value, word)
+                    .is_some_and(|end| quote.is_none_or(|quote| s.get(end) == Some(&quote)))
             });
             if named {
                 return true;

@@ -14,7 +14,7 @@ pub(crate) struct Ahead {
 
 impl Default for Ahead {
     fn default() -> Self {
-        Ahead {
+        Self {
             last: [const { Cell::new((usize::MAX, None)) }; Find::COUNT],
         }
     }
@@ -42,22 +42,22 @@ impl Find {
     /// Its slot in [`Ahead`].
     fn slot(self) -> usize {
         match self {
-            Find::Open => 0,
-            Find::Close => 1,
-            Find::Semicolon => 2,
-            Find::Quote => 3,
-            Find::Colon => 4,
+            Self::Open => 0,
+            Self::Close => 1,
+            Self::Semicolon => 2,
+            Self::Quote => 3,
+            Self::Colon => 4,
         }
     }
 
     /// The byte itself.
     fn byte(self) -> u8 {
         match self {
-            Find::Open => b'{',
-            Find::Close => b'}',
-            Find::Semicolon => b';',
-            Find::Quote => b'"',
-            Find::Colon => b':',
+            Self::Open => b'{',
+            Self::Close => b'}',
+            Self::Semicolon => b';',
+            Self::Quote => b'"',
+            Self::Colon => b':',
         }
     }
 }

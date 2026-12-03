@@ -11,8 +11,8 @@ impl Member {
     /// The item's members below 128, one bit per code point.
     fn ascii(&self) -> u128 {
         match self {
-            Member::Range(lo, hi) => ascii_range(u32::from(*lo), u32::from(*hi)),
-            Member::Property(Property(ranges), polarity) => {
+            Self::Range(lo, hi) => ascii_range(u32::from(*lo), u32::from(*hi)),
+            Self::Property(Property(ranges), polarity) => {
                 let held = ranges
                     .iter()
                     .fold(0, |held, &(first, last)| held | ascii_range(first, last));
@@ -21,7 +21,7 @@ impl Member {
                     Polarity::Negated => !held,
                 }
             }
-            Member::Nested(class) => class.ascii(),
+            Self::Nested(class) => class.ascii(),
         }
     }
 }
@@ -99,9 +99,9 @@ impl Class {
     /// A union of ranges takes the added members as more ranges.
     /// It stays a class that the analysis and the scanner's automaton read
     /// exactly.
-    fn insensitive(self) -> Class {
+    fn insensitive(self) -> Self {
         let negated = self.negated;
-        let positive = Class {
+        let positive = Self {
             negated: false,
             unions: self.unions,
         };
@@ -126,7 +126,7 @@ impl Class {
         added.sort_unstable();
         added.dedup();
         if added.is_empty() {
-            return Class {
+            return Self {
                 negated,
                 unions: positive.unions,
             };
@@ -137,7 +137,7 @@ impl Class {
         } else {
             vec![iter::once(Member::Nested(positive)).chain(extra).collect()]
         };
-        Class {
+        Self {
             negated,
             unions: parts,
         }

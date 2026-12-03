@@ -139,13 +139,13 @@ impl End {
     /// `indent`.
     pub(crate) fn holds_at(self, indent: &[u8], s: &[u8], p: usize) -> bool {
         match self {
-            End::Filter(Filter::Unindented) => p == 0 && !halts::stays_in_filter(indent, s),
-            End::Filter(Filter::Indented) => p == 0 && halts::stays_in_filter(indent, s),
-            End::Filter(Filter::AfterLineFeed) | End::Never => false,
-            End::RubyLine => halts::ruby_line(s, p),
-            End::Attributes => halts::attributes_end(s, p),
-            End::Object => halts::object_end(s, p),
-            End::Interpolation | End::Curly => matches!(s.get(p), Some(b'{' | b'}')),
+            Self::Filter(Filter::Unindented) => p == 0 && !halts::stays_in_filter(indent, s),
+            Self::Filter(Filter::Indented) => p == 0 && halts::stays_in_filter(indent, s),
+            Self::Filter(Filter::AfterLineFeed) | Self::Never => false,
+            Self::RubyLine => halts::ruby_line(s, p),
+            Self::Attributes => halts::attributes_end(s, p),
+            Self::Object => halts::object_end(s, p),
+            Self::Interpolation | Self::Curly => matches!(s.get(p), Some(b'{' | b'}')),
         }
     }
 }

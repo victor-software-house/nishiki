@@ -38,11 +38,7 @@ impl Lexer<'_> {
         if self.word_before(p) {
             return None;
         }
-        Some(if matches!(self.at(p), b'-' | b'+') {
-            p + 1
-        } else {
-            p
-        })
+        Some(if matches!(self.at(p), b'-' | b'+') { p + 1 } else { p })
     }
 
     /// `((?i:[gkmpt]b)?)\b` after a number that ends at `number`: the end of

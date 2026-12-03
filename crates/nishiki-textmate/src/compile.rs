@@ -138,8 +138,8 @@ pub enum CompileError {
 impl fmt::Display for CompileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            CompileError::Json(error) => write!(f, "the grammar is not JSON: {error}"),
-            CompileError::NoScope => f.write_str("the grammar has no string scopeName"),
+            Self::Json(error) => write!(f, "the grammar is not JSON: {error}"),
+            Self::NoScope => f.write_str("the grammar has no string scopeName"),
         }
     }
 }
@@ -147,8 +147,8 @@ impl fmt::Display for CompileError {
 impl error::Error for CompileError {
     fn source(&self) -> Option<&(dyn error::Error + 'static)> {
         match self {
-            CompileError::Json(error) => Some(error),
-            CompileError::NoScope => None,
+            Self::Json(error) => Some(error),
+            Self::NoScope => None,
         }
     }
 }

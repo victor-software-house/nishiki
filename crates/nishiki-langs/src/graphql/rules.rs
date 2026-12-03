@@ -71,42 +71,38 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// The rule the pattern opens, when it is a begin.
     pub(super) fn opens(self) -> Option<Rule> {
-        if let Pattern::Open(rule) = self {
-            Some(rule)
-        } else {
-            None
-        }
+        if let Self::Open(rule) = self { Some(rule) } else { None }
     }
 
     /// The scopes a match rule adds to its whole match.
     pub(super) fn name(self) -> Scopes<S> {
         match self {
-            Pattern::Hash => scopes![S::CommentLine],
-            Pattern::EnumValue => scopes![S::EnumValue],
-            Pattern::EscapeSimple | Pattern::EscapeUnicode => scopes![S::Escape],
-            Pattern::Open(_)
-            | Pattern::Ampersand
-            | Pattern::Boolean
-            | Pattern::Colon
-            | Pattern::Comma
-            | Pattern::Alias
-            | Pattern::Field
-            | Pattern::Float
-            | Pattern::Name
-            | Pattern::Null
-            | Pattern::ObjectField
-            | Pattern::Operation
-            | Pattern::Scalar
-            | Pattern::BuiltinType
-            | Pattern::TypeName
-            | Pattern::SkipNewlines
-            | Pattern::VariableName
-            | Pattern::Implemented
-            | Pattern::UnionMember
-            | Pattern::Location
-            | Pattern::SchemaType
-            | Pattern::Spaces
-            | Pattern::End => S::NO_SCOPES,
+            Self::Hash => scopes![S::CommentLine],
+            Self::EnumValue => scopes![S::EnumValue],
+            Self::EscapeSimple | Self::EscapeUnicode => scopes![S::Escape],
+            Self::Open(_)
+            | Self::Ampersand
+            | Self::Boolean
+            | Self::Colon
+            | Self::Comma
+            | Self::Alias
+            | Self::Field
+            | Self::Float
+            | Self::Name
+            | Self::Null
+            | Self::ObjectField
+            | Self::Operation
+            | Self::Scalar
+            | Self::BuiltinType
+            | Self::TypeName
+            | Self::SkipNewlines
+            | Self::VariableName
+            | Self::Implemented
+            | Self::UnionMember
+            | Self::Location
+            | Self::SchemaType
+            | Self::Spaces
+            | Self::End => S::NO_SCOPES,
         }
     }
 }

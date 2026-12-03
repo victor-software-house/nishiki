@@ -153,13 +153,11 @@ fn decode_byte_array(val: &serde_json::Value) -> Result<String, Error> {
 
 fn to_const_name(id: &str) -> String {
     id.chars()
-        .map(|ch| {
-            if ch.is_ascii_alphanumeric() {
-                ch.to_ascii_uppercase()
-            } else {
-                '_'
-            }
-        })
+        .map(
+            |ch| {
+                if ch.is_ascii_alphanumeric() { ch.to_ascii_uppercase() } else { '_' }
+            },
+        )
         .collect()
 }
 

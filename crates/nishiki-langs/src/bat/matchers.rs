@@ -73,13 +73,8 @@ impl Lexer<'_> {
 
             Pattern::EscapedCharactersAt0 => self.escape(p),
             Pattern::VariablesAt0 => self.parameter(p),
-            Pattern::RepeatParameterAt0 => {
-                if self.x.embedded {
-                    None
-                } else {
-                    self.repeat_parameter(p)
-                }
-            }
+            Pattern::RepeatParameterAt0 if self.x.embedded => None,
+            Pattern::RepeatParameterAt0 => self.repeat_parameter(p),
             Pattern::VariableAt0 | Pattern::VariableAt0InFor => self.expansion(p, b'%'),
             Pattern::VariableDelayedExpansionAt0 | Pattern::VariableDelayedExpansionAt0InFor => {
                 self.expansion(p, b'!')
@@ -329,11 +324,7 @@ impl Lexer<'_> {
             .then(|| self.skip(p + 2, |b| b.is_ascii_hexdigit()))
             .filter(|&e| ends(self, e));
         let end = hex.or_else(|| {
-            let digits = if matches!(self.at(p), b'-' | b'+') {
-                p + 1
-            } else {
-                p
-            };
+            let digits = if matches!(self.at(p), b'-' | b'+') { p + 1 } else { p };
             let e = self.digit_end(digits);
             (e > digits && ends(self, e)).then_some(e)
         })?;
@@ -380,11 +371,7 @@ impl Lexer<'_> {
     fn redirection(&self, p: usize) -> Option<usize> {
         match self.s.get(p..p + 1)? {
             b"<" => Some(if self.at(p + 1) == b'&' { p + 2 } else { p + 1 }),
-            b">" => Some(if matches!(self.at(p + 1), b'&' | b'>') {
-                p + 2
-            } else {
-                p + 1
-            }),
+            b">" => Some(if matches!(self.at(p + 1), b'&' | b'>') { p + 2 } else { p + 1 }),
             _ => None,
         }
     }

@@ -161,73 +161,73 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 134] = [
-        Rule::CompilerControlAt0, Rule::CompilerControlAt1, Rule::CompilerControlAt1At5,
-        Rule::CompilerControlAt1At6, Rule::Nested0, Rule::Nested1, Rule::Nested1At0,
-        Rule::LiteralsStringAt0, Rule::LiteralsStringStringGutsAt2, Rule::DeclarationsFunction,
-        Rule::CommentsAt1, Rule::CommentsNested, Rule::CommentsAt2, Rule::CommentsAt3,
-        Rule::CommentsAt5, Rule::CommentsAt5At0, Rule::CommentsAt5At1, Rule::CommentsAt5At2,
-        Rule::DeclarationsGenericParameterClause, Rule::DeclarationsGenericWhereClause,
-        Rule::DeclarationsGenericWhereClauseRequirementList, Rule::AttributesAt0,
-        Rule::AttributesAt0At1, Rule::AttributesAt0At2, Rule::LiteralsStringAt1,
-        Rule::LiteralsStringRawStringGutsAt2, Rule::Nested2, Rule::DeclarationsFunctionInitializer,
-        Rule::DeclarationsParameterClause, Rule::DeclarationsParameterListAt2, Rule::AttributesAt1,
-        Rule::AttributesAt2, Rule::AttributesAt2At0, Rule::CodeBlock,
-        Rule::DeclarationsFunctionSubscript, Rule::DeclarationsFunctionResult,
-        Rule::DeclarationsAvailableTypesTupleType, Rule::DeclarationsAvailableTypesCollectionType,
-        Rule::DeclarationsGenericArgumentClause, Rule::DeclarationsAvailableTypesCollectionTypeAt4,
-        Rule::DeclarationsFunctionSubscriptAt6, Rule::DeclarationsTypedVariableDeclaration,
-        Rule::DeclarationsImport, Rule::DeclarationsImportAt0, Rule::Nested3,
-        Rule::DeclarationsImportAt0At4, Rule::DeclarationsOperator,
-        Rule::DeclarationsOperatorSwift2, Rule::Nested4, Rule::DeclarationsPrecedencegroup,
-        Rule::DeclarationsPrecedencegroupAt0, Rule::DeclarationsProtocolProtocol,
-        Rule::DeclarationsInheritanceClause, Rule::DeclarationsInheritanceClauseAt0,
-        Rule::DeclarationsInheritanceClauseMoreTypes,
-        Rule::DeclarationsInheritanceClauseInheritedType, Rule::Nested5,
-        Rule::DeclarationsTypeIdentifier, Rule::DeclarationsTypeIdentifierAt0,
-        Rule::DeclarationsInheritanceClauseAt1, Rule::DeclarationsProtocolProtocolAt3,
-        Rule::DeclarationsProtocolProtocolMethod, Rule::DeclarationsProtocolProtocolMethodAt6,
-        Rule::DeclarationsTypeAt0Class, Rule::DeclarationsTypeAt0ClassAt4,
-        Rule::DeclarationsTypeAt0Struct, Rule::DeclarationsTypeAt0StructAt4,
-        Rule::DeclarationsTypeAt0Actor, Rule::DeclarationsTypeAt0ActorAt4,
-        Rule::DeclarationsTypeEnumEnum, Rule::DeclarationsTypeEnumEnumAt4,
-        Rule::DeclarationsTypeEnumEnumCaseClause, Rule::DeclarationsTypeEnumEnumCase,
-        Rule::DeclarationsTypeEnumAssociatedValues, Rule::DeclarationsTypeEnumAssociatedValuesAt1,
-        Rule::DeclarationsTypeEnumAssociatedValuesAt2,
-        Rule::DeclarationsTypeEnumAssociatedValuesAt3, Rule::DeclarationsTypeEnumRawValueAssignment,
-        Rule::LiteralsStringAt2, Rule::LiteralsStringAt3, Rule::LiteralsStringAt4,
-        Rule::LiteralsStringAt5, Rule::LiteralsAt7, Rule::LiteralsRegularExpressionLiteralAt0,
-        Rule::LiteralsRegularExpressionLiteralQuote,
-        Rule::LiteralsRegularExpressionLiteralRegexGutsAt1,
-        Rule::LiteralsRegularExpressionLiteralRegexGutsAt2,
-        Rule::LiteralsRegularExpressionLiteralCustomCharClassAt0,
-        Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt0,
-        Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt1,
-        Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt2, Rule::Nested6,
-        Rule::OperatorsAt1, Rule::Nested7, Rule::Nested8, Rule::Nested9, Rule::Nested10,
-        Rule::Nested11, Rule::Nested12, Rule::BuiltinGlobalFunctionsAt0, Rule::Nested13,
-        Rule::Nested14, Rule::ConditionalsAt0, Rule::ConditionalsAt1,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression,
-        Rule::Nested15,
-        Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression,
-        Rule::DeclarationsTypeEnumMoreCases, Rule::DeclarationsExtensionExtension,
-        Rule::DeclarationsExtensionExtensionAt0, Rule::DeclarationsExtensionExtensionAt4,
-        Rule::DeclarationsTypealias, Rule::DeclarationsTypealiasAt0,
-        Rule::DeclarationsTypealiasAssignment, Rule::DeclarationsMacro,
-        Rule::DeclarationsProtocolProtocolInitializer,
-        Rule::DeclarationsProtocolProtocolInitializerAt5, Rule::DeclarationsProtocolAssociatedType,
-        Rule::DeclarationsParameterListAt2At3, Rule::DeclarationsFunctionInitializerAt5,
-        Rule::LiteralsStringRawStringGutsAt2At1,
-        Rule::DeclarationsGenericWhereClauseRequirementListAt3,
-        Rule::DeclarationsGenericWhereClauseRequirementListAt4,
-        Rule::DeclarationsGenericWhereClauseRequirementListAt4At0,
-        Rule::DeclarationsGenericParameterClauseAt6, Rule::DeclarationsGenericParameterClauseAt6At0,
-        Rule::DeclarationsFunctionAt6, Rule::LiteralsStringStringGutsAt2At1, Rule::Root,
+    pub(crate) const ALL: [Self; 134] = [
+        Self::CompilerControlAt0, Self::CompilerControlAt1, Self::CompilerControlAt1At5,
+        Self::CompilerControlAt1At6, Self::Nested0, Self::Nested1, Self::Nested1At0,
+        Self::LiteralsStringAt0, Self::LiteralsStringStringGutsAt2, Self::DeclarationsFunction,
+        Self::CommentsAt1, Self::CommentsNested, Self::CommentsAt2, Self::CommentsAt3,
+        Self::CommentsAt5, Self::CommentsAt5At0, Self::CommentsAt5At1, Self::CommentsAt5At2,
+        Self::DeclarationsGenericParameterClause, Self::DeclarationsGenericWhereClause,
+        Self::DeclarationsGenericWhereClauseRequirementList, Self::AttributesAt0,
+        Self::AttributesAt0At1, Self::AttributesAt0At2, Self::LiteralsStringAt1,
+        Self::LiteralsStringRawStringGutsAt2, Self::Nested2, Self::DeclarationsFunctionInitializer,
+        Self::DeclarationsParameterClause, Self::DeclarationsParameterListAt2, Self::AttributesAt1,
+        Self::AttributesAt2, Self::AttributesAt2At0, Self::CodeBlock,
+        Self::DeclarationsFunctionSubscript, Self::DeclarationsFunctionResult,
+        Self::DeclarationsAvailableTypesTupleType, Self::DeclarationsAvailableTypesCollectionType,
+        Self::DeclarationsGenericArgumentClause, Self::DeclarationsAvailableTypesCollectionTypeAt4,
+        Self::DeclarationsFunctionSubscriptAt6, Self::DeclarationsTypedVariableDeclaration,
+        Self::DeclarationsImport, Self::DeclarationsImportAt0, Self::Nested3,
+        Self::DeclarationsImportAt0At4, Self::DeclarationsOperator,
+        Self::DeclarationsOperatorSwift2, Self::Nested4, Self::DeclarationsPrecedencegroup,
+        Self::DeclarationsPrecedencegroupAt0, Self::DeclarationsProtocolProtocol,
+        Self::DeclarationsInheritanceClause, Self::DeclarationsInheritanceClauseAt0,
+        Self::DeclarationsInheritanceClauseMoreTypes,
+        Self::DeclarationsInheritanceClauseInheritedType, Self::Nested5,
+        Self::DeclarationsTypeIdentifier, Self::DeclarationsTypeIdentifierAt0,
+        Self::DeclarationsInheritanceClauseAt1, Self::DeclarationsProtocolProtocolAt3,
+        Self::DeclarationsProtocolProtocolMethod, Self::DeclarationsProtocolProtocolMethodAt6,
+        Self::DeclarationsTypeAt0Class, Self::DeclarationsTypeAt0ClassAt4,
+        Self::DeclarationsTypeAt0Struct, Self::DeclarationsTypeAt0StructAt4,
+        Self::DeclarationsTypeAt0Actor, Self::DeclarationsTypeAt0ActorAt4,
+        Self::DeclarationsTypeEnumEnum, Self::DeclarationsTypeEnumEnumAt4,
+        Self::DeclarationsTypeEnumEnumCaseClause, Self::DeclarationsTypeEnumEnumCase,
+        Self::DeclarationsTypeEnumAssociatedValues, Self::DeclarationsTypeEnumAssociatedValuesAt1,
+        Self::DeclarationsTypeEnumAssociatedValuesAt2,
+        Self::DeclarationsTypeEnumAssociatedValuesAt3, Self::DeclarationsTypeEnumRawValueAssignment,
+        Self::LiteralsStringAt2, Self::LiteralsStringAt3, Self::LiteralsStringAt4,
+        Self::LiteralsStringAt5, Self::LiteralsAt7, Self::LiteralsRegularExpressionLiteralAt0,
+        Self::LiteralsRegularExpressionLiteralQuote,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt1,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt2,
+        Self::LiteralsRegularExpressionLiteralCustomCharClassAt0,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2, Self::Nested6,
+        Self::OperatorsAt1, Self::Nested7, Self::Nested8, Self::Nested9, Self::Nested10,
+        Self::Nested11, Self::Nested12, Self::BuiltinGlobalFunctionsAt0, Self::Nested13,
+        Self::Nested14, Self::ConditionalsAt0, Self::ConditionalsAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression,
+        Self::Nested15,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression,
+        Self::DeclarationsTypeEnumMoreCases, Self::DeclarationsExtensionExtension,
+        Self::DeclarationsExtensionExtensionAt0, Self::DeclarationsExtensionExtensionAt4,
+        Self::DeclarationsTypealias, Self::DeclarationsTypealiasAt0,
+        Self::DeclarationsTypealiasAssignment, Self::DeclarationsMacro,
+        Self::DeclarationsProtocolProtocolInitializer,
+        Self::DeclarationsProtocolProtocolInitializerAt5, Self::DeclarationsProtocolAssociatedType,
+        Self::DeclarationsParameterListAt2At3, Self::DeclarationsFunctionInitializerAt5,
+        Self::LiteralsStringRawStringGutsAt2At1,
+        Self::DeclarationsGenericWhereClauseRequirementListAt3,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4At0,
+        Self::DeclarationsGenericParameterClauseAt6, Self::DeclarationsGenericParameterClauseAt6At0,
+        Self::DeclarationsFunctionAt6, Self::LiteralsStringStringGutsAt2At1, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -466,11 +466,11 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::CompilerControlAt0 => RuleDefinition {
+            Self::CompilerControlAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::CmtBlockPreprocessor],
                 end: Some(Pattern::CompilerControlAt0End), backref: None,
                 patterns: &[] },
-            Rule::CompilerControlAt1 => RuleDefinition {
+            Self::CompilerControlAt1 => RuleDefinition {
                 name: scopes![S::MetaPreprocessorConditional], content: S::NO_SCOPES,
                 end: Some(Pattern::CompilerControlAt1End), backref: None,
                 patterns: &[
@@ -480,19 +480,19 @@ impl Rule {
                     Pattern::CompilerControlAt1At6,
                 ],
             },
-            Rule::CompilerControlAt1At5 => RuleDefinition {
+            Self::CompilerControlAt1At5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CompilerControlAt1At5End), backref: None,
                 patterns: &[Pattern::CompilerControlAt1At5At0] },
-            Rule::CompilerControlAt1At6 => RuleDefinition {
+            Self::CompilerControlAt1At6 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CompilerControlAt1At6End), backref: None,
                 patterns: &[Pattern::CompilerControlAt1At6At0, Pattern::CompilerControlAt1At6At1] },
-            Rule::Nested0 => RuleDefinition {
+            Self::Nested0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested0At0] },
-            Rule::Nested1 => RuleDefinition {
+            Self::Nested1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -500,11 +500,11 @@ impl Rule {
                     Pattern::Nested1At3,
                 ],
             },
-            Rule::Nested1At0 => RuleDefinition {
+            Self::Nested1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::Nested1At0End), backref: None,
                 patterns: Self::P0 },
-            Rule::LiteralsStringAt0 => RuleDefinition {
+            Self::LiteralsStringAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt0End), backref: None,
                 patterns: &[
@@ -514,7 +514,7 @@ impl Rule {
                     Pattern::LiteralsStringAt0At3,
                 ],
             },
-            Rule::LiteralsStringStringGutsAt2 => RuleDefinition {
+            Self::LiteralsStringStringGutsAt2 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedLine], content: scopes![S::Source],
                 end: Some(Pattern::LiteralsStringStringGutsAt2End), backref: None,
                 patterns: &[
@@ -590,7 +590,7 @@ impl Rule {
                     Pattern::MemberReferenceAt0, Pattern::LiteralsStringStringGutsAt2At1,
                 ],
             },
-            Rule::DeclarationsFunction => RuleDefinition {
+            Self::DeclarationsFunction => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunction], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionEnd), backref: None,
                 patterns: &[
@@ -602,42 +602,42 @@ impl Rule {
                     Pattern::DeclarationsFunctionAt6,
                 ],
             },
-            Rule::CommentsAt1 => RuleDefinition {
+            Self::CommentsAt1 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentation], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt1End), backref: None,
                 patterns: &[Pattern::CommentsNested] },
-            Rule::CommentsNested => RuleDefinition {
+            Self::CommentsNested => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsNestedEnd), backref: None,
                 patterns: &[Pattern::CommentsNested] },
-            Rule::CommentsAt2 => RuleDefinition {
+            Self::CommentsAt2 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationPlayground], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt2End), backref: None,
                 patterns: &[Pattern::CommentsNested] },
-            Rule::CommentsAt3 => RuleDefinition {
+            Self::CommentsAt3 => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt3End), backref: None,
                 patterns: &[Pattern::CommentsNested] },
-            Rule::CommentsAt5 => RuleDefinition {
+            Self::CommentsAt5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt5End), backref: None,
                 patterns: &[
                     Pattern::CommentsAt5At0, Pattern::CommentsAt5At1, Pattern::CommentsAt5At2,
                 ],
             },
-            Rule::CommentsAt5At0 => RuleDefinition {
+            Self::CommentsAt5At0 => RuleDefinition {
                 name: scopes![S::CmtLineTripleSlashDocumentation], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt5At0End), backref: None,
                 patterns: &[] },
-            Rule::CommentsAt5At1 => RuleDefinition {
+            Self::CommentsAt5At1 => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlashDocumentation], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt5At1End), backref: None,
                 patterns: &[] },
-            Rule::CommentsAt5At2 => RuleDefinition {
+            Self::CommentsAt5At2 => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt5At2End), backref: None,
                 patterns: &[] },
-            Rule::DeclarationsGenericParameterClause => RuleDefinition {
+            Self::DeclarationsGenericParameterClause => RuleDefinition {
                 name: scopes![S::MetaGenericParameterClause], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericParameterClauseEnd), backref: None,
                 patterns: &[
@@ -651,7 +651,7 @@ impl Rule {
                     Pattern::DeclarationsGenericParameterClauseAt6,
                 ],
             },
-            Rule::DeclarationsGenericWhereClause => RuleDefinition {
+            Self::DeclarationsGenericWhereClause => RuleDefinition {
                 name: scopes![S::MetaGenericWhereClause], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericWhereClauseEnd), backref: None,
                 patterns: &[
@@ -660,7 +660,7 @@ impl Rule {
                     Pattern::DeclarationsGenericWhereClauseRequirementList,
                 ],
             },
-            Rule::DeclarationsGenericWhereClauseRequirementList => RuleDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementList => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericWhereClauseRequirementListEnd), backref: None,
                 patterns: &[
@@ -697,7 +697,7 @@ impl Rule {
                     Pattern::DeclarationsGenericWhereClauseRequirementListAt4,
                 ],
             },
-            Rule::AttributesAt0 => RuleDefinition {
+            Self::AttributesAt0 => RuleDefinition {
                 name: scopes![S::MetaAttributeAvailable], content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt0End), backref: None,
                 patterns: &[
@@ -705,15 +705,15 @@ impl Rule {
                     Pattern::AttributesAt0At3,
                 ],
             },
-            Rule::AttributesAt0At1 => RuleDefinition {
+            Self::AttributesAt0At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt0At1End), backref: None,
                 patterns: &[Pattern::AttributesAt0At1At0] },
-            Rule::AttributesAt0At2 => RuleDefinition {
+            Self::AttributesAt0At2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt0At2End), backref: None,
                 patterns: Self::P0 },
-            Rule::LiteralsStringAt1 => RuleDefinition {
+            Self::LiteralsStringAt1 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleBlockRaw], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt1End), backref: None,
                 patterns: &[
@@ -724,7 +724,7 @@ impl Rule {
                     Pattern::LiteralsStringRawStringGutsAt3, Pattern::LiteralsStringAt1At3,
                 ],
             },
-            Rule::LiteralsStringRawStringGutsAt2 => RuleDefinition {
+            Self::LiteralsStringRawStringGutsAt2 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedLine], content: scopes![S::Source],
                 end: Some(Pattern::LiteralsStringRawStringGutsAt2End), backref: None,
                 patterns: &[
@@ -800,11 +800,11 @@ impl Rule {
                     Pattern::MemberReferenceAt0, Pattern::LiteralsStringRawStringGutsAt2At1,
                 ],
             },
-            Rule::Nested2 => RuleDefinition {
+            Self::Nested2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested2At0] },
-            Rule::DeclarationsFunctionInitializer => RuleDefinition {
+            Self::DeclarationsFunctionInitializer => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionInitializer], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionInitializerEnd), backref: None,
                 patterns: &[
@@ -816,7 +816,7 @@ impl Rule {
                     Pattern::DeclarationsFunctionInitializerAt5,
                 ],
             },
-            Rule::DeclarationsParameterClause => RuleDefinition {
+            Self::DeclarationsParameterClause => RuleDefinition {
                 name: scopes![S::MetaParameterClause], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsParameterClauseEnd), backref: None,
                 patterns: &[
@@ -824,7 +824,7 @@ impl Rule {
                     Pattern::DeclarationsParameterListAt2,
                 ],
             },
-            Rule::DeclarationsParameterListAt2 => RuleDefinition {
+            Self::DeclarationsParameterListAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsParameterListAt2End), backref: None,
                 patterns: &[
@@ -860,23 +860,23 @@ impl Rule {
                     Pattern::DeclarationsParameterListAt2At3,
                 ],
             },
-            Rule::AttributesAt1 => RuleDefinition {
+            Self::AttributesAt1 => RuleDefinition {
                 name: scopes![S::MetaAttributeObjc], content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt1End), backref: None,
                 patterns: &[Pattern::AttributesAt1At0] },
-            Rule::AttributesAt2 => RuleDefinition {
+            Self::AttributesAt2 => RuleDefinition {
                 name: scopes![S::MetaAttribute], content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt2End), backref: None,
                 patterns: &[Pattern::AttributesAt2At0] },
-            Rule::AttributesAt2At0 => RuleDefinition {
+            Self::AttributesAt2At0 => RuleDefinition {
                 name: scopes![S::MetaArgumentsAttribute], content: S::NO_SCOPES,
                 end: Some(Pattern::AttributesAt2At0End), backref: None,
                 patterns: Self::P1 },
-            Rule::CodeBlock => RuleDefinition {
+            Self::CodeBlock => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CodeBlockEnd), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsFunctionSubscript => RuleDefinition {
+            Self::DeclarationsFunctionSubscript => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionSubscript], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionSubscriptEnd), backref: None,
                 patterns: &[
@@ -888,7 +888,7 @@ impl Rule {
                     Pattern::DeclarationsFunctionSubscriptAt6,
                 ],
             },
-            Rule::DeclarationsFunctionResult => RuleDefinition {
+            Self::DeclarationsFunctionResult => RuleDefinition {
                 name: scopes![S::MetaFunctionResult], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionResultEnd), backref: None,
                 patterns: &[
@@ -922,11 +922,11 @@ impl Rule {
                     Pattern::DeclarationsGenericArgumentClause,
                 ],
             },
-            Rule::DeclarationsAvailableTypesTupleType => RuleDefinition {
+            Self::DeclarationsAvailableTypesTupleType => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsAvailableTypesTupleTypeEnd), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsAvailableTypesCollectionType => RuleDefinition {
+            Self::DeclarationsAvailableTypesCollectionType => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsAvailableTypesCollectionTypeEnd), backref: None,
                 patterns: &[
@@ -968,7 +968,7 @@ impl Rule {
                     Pattern::DeclarationsAvailableTypesCollectionTypeAt4,
                 ],
             },
-            Rule::DeclarationsGenericArgumentClause => RuleDefinition {
+            Self::DeclarationsGenericArgumentClause => RuleDefinition {
                 name: scopes![S::MetaGenericArgumentClause], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericArgumentClauseEnd), backref: None,
                 patterns: &[
@@ -1007,7 +1007,7 @@ impl Rule {
                     Pattern::DeclarationsGenericArgumentClause,
                 ],
             },
-            Rule::DeclarationsAvailableTypesCollectionTypeAt4 => RuleDefinition {
+            Self::DeclarationsAvailableTypesCollectionTypeAt4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsAvailableTypesCollectionTypeAt4End), backref: None,
                 patterns: &[
@@ -1041,19 +1041,19 @@ impl Rule {
                     Pattern::DeclarationsGenericArgumentClause,
                 ],
             },
-            Rule::DeclarationsFunctionSubscriptAt6 => RuleDefinition {
+            Self::DeclarationsFunctionSubscriptAt6 => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionSubscriptAt6End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypedVariableDeclaration => RuleDefinition {
+            Self::DeclarationsTypedVariableDeclaration => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypedVariableDeclarationEnd), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsImport => RuleDefinition {
+            Self::DeclarationsImport => RuleDefinition {
                 name: scopes![S::MetaImport], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsImportEnd), backref: None,
                 patterns: &[Pattern::DeclarationsImportAt0] },
-            Rule::DeclarationsImportAt0 => RuleDefinition {
+            Self::DeclarationsImportAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsImportAt0End), backref: None,
                 patterns: &[
@@ -1062,15 +1062,15 @@ impl Rule {
                     Pattern::DeclarationsImportAt0At4,
                 ],
             },
-            Rule::Nested3 => RuleDefinition {
+            Self::Nested3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested3At0] },
-            Rule::DeclarationsImportAt0At4 => RuleDefinition {
+            Self::DeclarationsImportAt0At4 => RuleDefinition {
                 name: scopes![S::InvIllegalCharacterNotAllowedHere], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsImportAt0At4End), backref: None,
                 patterns: &[] },
-            Rule::DeclarationsOperator => RuleDefinition {
+            Self::DeclarationsOperator => RuleDefinition {
                 name: scopes![S::MetaDefinitionOperator], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsOperatorEnd), backref: None,
                 patterns: &[
@@ -1078,7 +1078,7 @@ impl Rule {
                     Pattern::DeclarationsOperatorAt2,
                 ],
             },
-            Rule::DeclarationsOperatorSwift2 => RuleDefinition {
+            Self::DeclarationsOperatorSwift2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsOperatorSwift2End), backref: None,
                 patterns: &[
@@ -1088,15 +1088,15 @@ impl Rule {
                     Pattern::DeclarationsOperatorSwift2At3,
                 ],
             },
-            Rule::Nested4 => RuleDefinition {
+            Self::Nested4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::DeclarationsTypesPrecedencegroupAt0] },
-            Rule::DeclarationsPrecedencegroup => RuleDefinition {
+            Self::DeclarationsPrecedencegroup => RuleDefinition {
                 name: scopes![S::MetaDefinitionPrecedencegroup], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsPrecedencegroupEnd), backref: None,
                 patterns: &[Pattern::DeclarationsPrecedencegroupAt0] },
-            Rule::DeclarationsPrecedencegroupAt0 => RuleDefinition {
+            Self::DeclarationsPrecedencegroupAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsPrecedencegroupAt0End), backref: None,
                 patterns: &[
@@ -1107,7 +1107,7 @@ impl Rule {
                     Pattern::DeclarationsPrecedencegroupAt0At3,
                 ],
             },
-            Rule::DeclarationsProtocolProtocol => RuleDefinition {
+            Self::DeclarationsProtocolProtocol => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeProtocol], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolEnd), backref: None,
                 patterns: &[
@@ -1117,7 +1117,7 @@ impl Rule {
                     Pattern::DeclarationsProtocolProtocolAt3,
                 ],
             },
-            Rule::DeclarationsInheritanceClause => RuleDefinition {
+            Self::DeclarationsInheritanceClause => RuleDefinition {
                 name: scopes![S::MetaInheritanceClause], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsInheritanceClauseEnd), backref: None,
                 patterns: &[
@@ -1125,7 +1125,7 @@ impl Rule {
                     Pattern::DeclarationsInheritanceClauseAt1,
                 ],
             },
-            Rule::DeclarationsInheritanceClauseAt0 => RuleDefinition {
+            Self::DeclarationsInheritanceClauseAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsInheritanceClauseAt0End), backref: None,
                 patterns: &[
@@ -1134,15 +1134,15 @@ impl Rule {
                     Pattern::DeclarationsInheritanceClauseMoreTypes,
                 ],
             },
-            Rule::DeclarationsInheritanceClauseMoreTypes => RuleDefinition {
+            Self::DeclarationsInheritanceClauseMoreTypes => RuleDefinition {
                 name: scopes![S::MetaInheritanceListMoreTypes], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsInheritanceClauseMoreTypesEnd), backref: None,
                 patterns: Self::P4 },
-            Rule::DeclarationsInheritanceClauseInheritedType => RuleDefinition {
+            Self::DeclarationsInheritanceClauseInheritedType => RuleDefinition {
                 name: scopes![S::EntOtherInheritedClass], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsInheritanceClauseInheritedTypeEnd), backref: None,
                 patterns: &[Pattern::DeclarationsTypeIdentifier] },
-            Rule::Nested5 => RuleDefinition {
+            Self::Nested5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -1159,19 +1159,19 @@ impl Rule {
                     Pattern::BuiltinTypesBuiltinTypealiasAt1, Pattern::BuiltinTypesAt5,
                 ],
             },
-            Rule::DeclarationsTypeIdentifier => RuleDefinition {
+            Self::DeclarationsTypeIdentifier => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeIdentifierEnd), backref: None,
                 patterns: &[Pattern::DeclarationsTypeIdentifierAt0] },
-            Rule::DeclarationsTypeIdentifierAt0 => RuleDefinition {
+            Self::DeclarationsTypeIdentifierAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeIdentifierAt0End), backref: None,
                 patterns: &[Pattern::DeclarationsGenericArgumentClause] },
-            Rule::DeclarationsInheritanceClauseAt1 => RuleDefinition {
+            Self::DeclarationsInheritanceClauseAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsInheritanceClauseAt1End), backref: None,
                 patterns: Self::P4 },
-            Rule::DeclarationsProtocolProtocolAt3 => RuleDefinition {
+            Self::DeclarationsProtocolProtocolAt3 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolAt3End), backref: None,
                 patterns: &[
@@ -1250,7 +1250,7 @@ impl Rule {
                     Pattern::MemberReferenceAt0,
                 ],
             },
-            Rule::DeclarationsProtocolProtocolMethod => RuleDefinition {
+            Self::DeclarationsProtocolProtocolMethod => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunction], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolMethodEnd), backref: None,
                 patterns: &[
@@ -1262,11 +1262,11 @@ impl Rule {
                     Pattern::DeclarationsProtocolProtocolMethodAt6,
                 ],
             },
-            Rule::DeclarationsProtocolProtocolMethodAt6 => RuleDefinition {
+            Self::DeclarationsProtocolProtocolMethodAt6 => RuleDefinition {
                 name: scopes![S::InvIllegalFunctionBodyNotAllowedInProtocol], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolMethodAt6End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypeAt0Class => RuleDefinition {
+            Self::DeclarationsTypeAt0Class => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeClass], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0ClassEnd), backref: None,
                 patterns: &[
@@ -1277,11 +1277,11 @@ impl Rule {
                     Pattern::DeclarationsTypeAt0ClassAt4,
                 ],
             },
-            Rule::DeclarationsTypeAt0ClassAt4 => RuleDefinition {
+            Self::DeclarationsTypeAt0ClassAt4 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0ClassAt4End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypeAt0Struct => RuleDefinition {
+            Self::DeclarationsTypeAt0Struct => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeStruct], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0StructEnd), backref: None,
                 patterns: &[
@@ -1292,11 +1292,11 @@ impl Rule {
                     Pattern::DeclarationsTypeAt0StructAt4,
                 ],
             },
-            Rule::DeclarationsTypeAt0StructAt4 => RuleDefinition {
+            Self::DeclarationsTypeAt0StructAt4 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0StructAt4End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypeAt0Actor => RuleDefinition {
+            Self::DeclarationsTypeAt0Actor => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeActor], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0ActorEnd), backref: None,
                 patterns: &[
@@ -1307,11 +1307,11 @@ impl Rule {
                     Pattern::DeclarationsTypeAt0ActorAt4,
                 ],
             },
-            Rule::DeclarationsTypeAt0ActorAt4 => RuleDefinition {
+            Self::DeclarationsTypeAt0ActorAt4 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeAt0ActorAt4End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypeEnumEnum => RuleDefinition {
+            Self::DeclarationsTypeEnumEnum => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeEnum], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumEnumEnd), backref: None,
                 patterns: &[
@@ -1322,7 +1322,7 @@ impl Rule {
                     Pattern::DeclarationsTypeEnumEnumAt4,
                 ],
             },
-            Rule::DeclarationsTypeEnumEnumAt4 => RuleDefinition {
+            Self::DeclarationsTypeEnumEnumAt4 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumEnumAt4End), backref: None,
                 patterns: &[
@@ -1399,11 +1399,11 @@ impl Rule {
                     Pattern::MemberReferenceAt0,
                 ],
             },
-            Rule::DeclarationsTypeEnumEnumCaseClause => RuleDefinition {
+            Self::DeclarationsTypeEnumEnumCaseClause => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumEnumCaseClauseEnd), backref: None,
                 patterns: Self::P5 },
-            Rule::DeclarationsTypeEnumEnumCase => RuleDefinition {
+            Self::DeclarationsTypeEnumEnumCase => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumEnumCaseEnd), backref: None,
                 patterns: &[
@@ -1413,7 +1413,7 @@ impl Rule {
                     Pattern::DeclarationsTypeEnumRawValueAssignment,
                 ],
             },
-            Rule::DeclarationsTypeEnumAssociatedValues => RuleDefinition {
+            Self::DeclarationsTypeEnumAssociatedValues => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumAssociatedValuesEnd), backref: None,
                 patterns: &[
@@ -1424,15 +1424,15 @@ impl Rule {
                     Pattern::DeclarationsTypeEnumAssociatedValuesAt3,
                 ],
             },
-            Rule::DeclarationsTypeEnumAssociatedValuesAt1 => RuleDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumAssociatedValuesAt1End), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsTypeEnumAssociatedValuesAt2 => RuleDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumAssociatedValuesAt2End), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsTypeEnumAssociatedValuesAt3 => RuleDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumAssociatedValuesAt3End), backref: None,
                 patterns: &[
@@ -1466,7 +1466,7 @@ impl Rule {
                     Pattern::DeclarationsTypeEnumAssociatedValuesAt3At1,
                 ],
             },
-            Rule::DeclarationsTypeEnumRawValueAssignment => RuleDefinition {
+            Self::DeclarationsTypeEnumRawValueAssignment => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumRawValueAssignmentEnd), backref: None,
                 patterns: &[
@@ -1488,11 +1488,11 @@ impl Rule {
                     Pattern::LiteralsRegularExpressionLiteralAt2,
                 ],
             },
-            Rule::LiteralsStringAt2 => RuleDefinition {
+            Self::LiteralsStringAt2 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleBlockRaw], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt2End), backref: Some(1),
                 patterns: &[Pattern::LiteralsStringAt2At0] },
-            Rule::LiteralsStringAt3 => RuleDefinition {
+            Self::LiteralsStringAt3 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleSingleLine], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt3End), backref: None,
                 patterns: &[
@@ -1501,11 +1501,11 @@ impl Rule {
                     Pattern::LiteralsStringStringGutsAt3,
                 ],
             },
-            Rule::LiteralsStringAt4 => RuleDefinition {
+            Self::LiteralsStringAt4 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleSingleLineRaw], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt4End), backref: Some(1),
                 patterns: &[Pattern::LiteralsStringAt4At0] },
-            Rule::LiteralsStringAt5 => RuleDefinition {
+            Self::LiteralsStringAt5 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleSingleLineRaw], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringAt5End), backref: None,
                 patterns: &[
@@ -1515,11 +1515,11 @@ impl Rule {
                     Pattern::LiteralsStringRawStringGutsAt3,
                 ],
             },
-            Rule::LiteralsAt7 => RuleDefinition {
+            Self::LiteralsAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsAt7End), backref: None,
                 patterns: Self::P1 },
-            Rule::LiteralsRegularExpressionLiteralAt0 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralAt0 => RuleDefinition {
                 name: scopes![S::StrRegexpBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralAt0End), backref: Some(1),
                 patterns: &[
@@ -1554,19 +1554,19 @@ impl Rule {
                     Pattern::LiteralsRegularExpressionLiteralLineComment,
                 ],
             },
-            Rule::LiteralsRegularExpressionLiteralQuote => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralQuote => RuleDefinition {
                 name: scopes![S::StrQuotedOtherRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralQuoteEnd), backref: None,
                 patterns: &[] },
-            Rule::LiteralsRegularExpressionLiteralRegexGutsAt1 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt1 => RuleDefinition {
                 name: scopes![S::CmtBlockRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1End), backref: None,
                 patterns: &[] },
-            Rule::LiteralsRegularExpressionLiteralRegexGutsAt2 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt2 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpressionRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2End), backref: None,
                 patterns: &[] },
-            Rule::LiteralsRegularExpressionLiteralCustomCharClassAt0 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralCustomCharClassAt0 => RuleDefinition {
                 name: scopes![S::ConstOtherCharacterClassSetRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0End),
                 backref: None,
@@ -1581,26 +1581,26 @@ impl Rule {
                     Pattern::LiteralsRegularExpressionLiteralCharacterProperties,
                 ],
             },
-            Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt0 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0 => RuleDefinition {
                 name: scopes![S::MetaGroupAbsentRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End),
                 backref: None,
                 patterns: Self::P6 },
-            Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt1 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1 => RuleDefinition {
                 name: scopes![S::MetaGroupConditionalRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End),
                 backref: None,
                 patterns: Self::P6 },
-            Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt2 => RuleDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2 => RuleDefinition {
                 name: scopes![S::MetaGroupRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End),
                 backref: None,
                 patterns: Self::P6 },
-            Rule::Nested6 => RuleDefinition {
+            Self::Nested6 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P6 },
-            Rule::OperatorsAt1 => RuleDefinition {
+            Self::OperatorsAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::OperatorsAt1End), backref: None,
                 patterns: &[
@@ -1608,7 +1608,7 @@ impl Rule {
                     Pattern::OperatorsAt1At3, Pattern::OperatorsAt1At4, Pattern::OperatorsAt1At5,
                 ],
             },
-            Rule::Nested7 => RuleDefinition {
+            Self::Nested7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -1616,11 +1616,11 @@ impl Rule {
                     Pattern::Nested7At3, Pattern::Nested7At4,
                 ],
             },
-            Rule::Nested8 => RuleDefinition {
+            Self::Nested8 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested8At0, Pattern::Nested8At1, Pattern::Nested8At2] },
-            Rule::Nested9 => RuleDefinition {
+            Self::Nested9 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -1630,27 +1630,27 @@ impl Rule {
                     Pattern::Nested9At9, Pattern::Nested9At10, Pattern::Nested9At11,
                 ],
             },
-            Rule::Nested10 => RuleDefinition {
+            Self::Nested10 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested10At0] },
-            Rule::Nested11 => RuleDefinition {
+            Self::Nested11 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested11At0] },
-            Rule::Nested12 => RuleDefinition {
+            Self::Nested12 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested12At0, Pattern::Nested12At1] },
-            Rule::BuiltinGlobalFunctionsAt0 => RuleDefinition {
+            Self::BuiltinGlobalFunctionsAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::BuiltinGlobalFunctionsAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::Nested13 => RuleDefinition {
+            Self::Nested13 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested13At0] },
-            Rule::Nested14 => RuleDefinition {
+            Self::Nested14 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -1668,15 +1668,15 @@ impl Rule {
                     Pattern::KeywordsAt25,
                 ],
             },
-            Rule::ConditionalsAt0 => RuleDefinition {
+            Self::ConditionalsAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConditionalsAt0End), backref: None,
                 patterns: Self::P7 },
-            Rule::ConditionalsAt1 => RuleDefinition {
+            Self::ConditionalsAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConditionalsAt1End), backref: None,
                 patterns: Self::P7 },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd),
                 backref: None,
@@ -1686,45 +1686,45 @@ impl Rule {
                     Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2,
                 ],
             },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0 => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End),
                 backref: None,
                 patterns: Self::P8 },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1 => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End),
                 backref: None,
                 patterns: Self::P1 },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End),
                 backref: None,
                 patterns: Self::P8 },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2 => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End),
                 backref: None,
                 patterns: Self::P1 },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => RuleDefinition {
                 name: scopes![S::MetaSubscriptExpression], content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd),
                 backref: None,
                 patterns: Self::P8 },
-            Rule::Nested15 => RuleDefinition {
+            Self::Nested15 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Nested15At0, Pattern::AsyncThrows] },
-            Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression => RuleDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd),
                 backref: None,
                 patterns: Self::P8 },
-            Rule::DeclarationsTypeEnumMoreCases => RuleDefinition {
+            Self::DeclarationsTypeEnumMoreCases => RuleDefinition {
                 name: scopes![S::MetaEnumCaseMoreCases], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypeEnumMoreCasesEnd), backref: None,
                 patterns: Self::P5 },
-            Rule::DeclarationsExtensionExtension => RuleDefinition {
+            Self::DeclarationsExtensionExtension => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeExtension], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsExtensionExtensionEnd), backref: None,
                 patterns: &[
@@ -1735,30 +1735,30 @@ impl Rule {
                     Pattern::DeclarationsExtensionExtensionAt4,
                 ],
             },
-            Rule::DeclarationsExtensionExtensionAt0 => RuleDefinition {
+            Self::DeclarationsExtensionExtensionAt0 => RuleDefinition {
                 name: scopes![S::EntNameType], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsExtensionExtensionAt0End), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsExtensionExtensionAt4 => RuleDefinition {
+            Self::DeclarationsExtensionExtensionAt4 => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypeBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsExtensionExtensionAt4End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsTypealias => RuleDefinition {
+            Self::DeclarationsTypealias => RuleDefinition {
                 name: scopes![S::MetaDefinitionTypealias], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypealiasEnd), backref: None,
                 patterns: &[
                     Pattern::DeclarationsTypealiasAt0, Pattern::DeclarationsTypealiasAssignment,
                 ],
             },
-            Rule::DeclarationsTypealiasAt0 => RuleDefinition {
+            Self::DeclarationsTypealiasAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypealiasAt0End), backref: None,
                 patterns: &[Pattern::DeclarationsGenericParameterClause] },
-            Rule::DeclarationsTypealiasAssignment => RuleDefinition {
+            Self::DeclarationsTypealiasAssignment => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsTypealiasAssignmentEnd), backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsMacro => RuleDefinition {
+            Self::DeclarationsMacro => RuleDefinition {
                 name: scopes![S::MetaDefinitionMacro], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsMacroEnd), backref: None,
                 patterns: &[
@@ -1769,7 +1769,7 @@ impl Rule {
                     Pattern::AsyncThrows, Pattern::DeclarationsGenericWhereClause,
                 ],
             },
-            Rule::DeclarationsProtocolProtocolInitializer => RuleDefinition {
+            Self::DeclarationsProtocolProtocolInitializer => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionInitializer], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolInitializerEnd), backref: None,
                 patterns: &[
@@ -1781,11 +1781,11 @@ impl Rule {
                     Pattern::DeclarationsProtocolProtocolInitializerAt5,
                 ],
             },
-            Rule::DeclarationsProtocolProtocolInitializerAt5 => RuleDefinition {
+            Self::DeclarationsProtocolProtocolInitializerAt5 => RuleDefinition {
                 name: scopes![S::InvIllegalFunctionBodyNotAllowedInProtocol], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolProtocolInitializerAt5End), backref: None,
                 patterns: Self::P2 },
-            Rule::DeclarationsProtocolAssociatedType => RuleDefinition {
+            Self::DeclarationsProtocolAssociatedType => RuleDefinition {
                 name: scopes![S::MetaDefinitionAssociatedtype], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsProtocolAssociatedTypeEnd), backref: None,
                 patterns: &[
@@ -1793,39 +1793,39 @@ impl Rule {
                     Pattern::DeclarationsTypealiasAssignment,
                 ],
             },
-            Rule::DeclarationsParameterListAt2At3 => RuleDefinition {
+            Self::DeclarationsParameterListAt2At3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsParameterListAt2At3End), backref: None,
                 patterns: Self::P1 },
-            Rule::DeclarationsFunctionInitializerAt5 => RuleDefinition {
+            Self::DeclarationsFunctionInitializerAt5 => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionInitializerAt5End), backref: None,
                 patterns: Self::P2 },
-            Rule::LiteralsStringRawStringGutsAt2At1 => RuleDefinition {
+            Self::LiteralsStringRawStringGutsAt2At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringRawStringGutsAt2At1End), backref: None,
                 patterns: &[] },
-            Rule::DeclarationsGenericWhereClauseRequirementListAt3 => RuleDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementListAt3 => RuleDefinition {
                 name: scopes![S::MetaGenericWhereClauseSameTypeRequirement], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericWhereClauseRequirementListAt3End),
                 backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsGenericWhereClauseRequirementListAt4 => RuleDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementListAt4 => RuleDefinition {
                 name: scopes![S::MetaGenericWhereClauseConformanceRequirement],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericWhereClauseRequirementListAt4End),
                 backref: None,
                 patterns: &[Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0] },
-            Rule::DeclarationsGenericWhereClauseRequirementListAt4At0 => RuleDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementListAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::EntOtherInheritedClass],
                 end: Some(Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0End),
                 backref: None,
                 patterns: Self::P3 },
-            Rule::DeclarationsGenericParameterClauseAt6 => RuleDefinition {
+            Self::DeclarationsGenericParameterClauseAt6 => RuleDefinition {
                 name: scopes![S::MetaGenericParameterConstraint], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericParameterClauseAt6End), backref: None,
                 patterns: &[Pattern::DeclarationsGenericParameterClauseAt6At0] },
-            Rule::DeclarationsGenericParameterClauseAt6At0 => RuleDefinition {
+            Self::DeclarationsGenericParameterClauseAt6At0 => RuleDefinition {
                 name: scopes![S::EntOtherInheritedClass], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsGenericParameterClauseAt6At0End), backref: None,
                 patterns: &[
@@ -1833,15 +1833,15 @@ impl Rule {
                     Pattern::DeclarationsTypeOperatorsAt1,
                 ],
             },
-            Rule::DeclarationsFunctionAt6 => RuleDefinition {
+            Self::DeclarationsFunctionAt6 => RuleDefinition {
                 name: scopes![S::MetaDefinitionFunctionBody], content: S::NO_SCOPES,
                 end: Some(Pattern::DeclarationsFunctionAt6End), backref: None,
                 patterns: Self::P2 },
-            Rule::LiteralsStringStringGutsAt2At1 => RuleDefinition {
+            Self::LiteralsStringStringGutsAt2At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralsStringStringGutsAt2At1End), backref: None,
                 patterns: &[] },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P2 },
@@ -2776,259 +2776,243 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 459] = [
-        Pattern::CompilerControlAt0, Pattern::CompilerControlAt0End, Pattern::CompilerControlAt1,
-        Pattern::CompilerControlAt1End, Pattern::CompilerControlAt1At0,
-        Pattern::CompilerControlAt1At1, Pattern::CompilerControlAt1At2,
-        Pattern::CompilerControlAt1At3, Pattern::CompilerControlAt1At4,
-        Pattern::CompilerControlAt1At5, Pattern::CompilerControlAt1At5End,
-        Pattern::CompilerControlAt1At5At0, Pattern::CompilerControlAt1At6,
-        Pattern::CompilerControlAt1At6End, Pattern::CompilerControlAt1At6At0,
-        Pattern::CompilerControlAt1At6At1, Pattern::Nested0At0, Pattern::CompilerControlAt2,
-        Pattern::Nested1At0, Pattern::Nested1At0End, Pattern::LiteralsBoolean,
-        Pattern::LiteralsNumericAt0, Pattern::LiteralsNumericAt1, Pattern::LiteralsNumericAt2,
-        Pattern::LiteralsNumericAt3, Pattern::LiteralsNumericAt4, Pattern::LiteralsNumericAt5,
-        Pattern::LiteralsNumericAt6, Pattern::LiteralsNumericAt7, Pattern::LiteralsNumericAt8,
-        Pattern::LiteralsNumericAt9, Pattern::LiteralsNumericAt10, Pattern::LiteralsNumericAt11,
-        Pattern::LiteralsStringAt0, Pattern::LiteralsStringAt0End, Pattern::LiteralsStringAt0At0,
-        Pattern::LiteralsStringAt0At1, Pattern::LiteralsStringStringGutsAt0,
-        Pattern::LiteralsStringStringGutsAt1, Pattern::LiteralsStringStringGutsAt2,
-        Pattern::LiteralsStringStringGutsAt2End, Pattern::CompilerControlAt3,
-        Pattern::DeclarationsFunction, Pattern::DeclarationsFunctionEnd, Pattern::CommentsAt0,
-        Pattern::CommentsAt1, Pattern::CommentsAt1End, Pattern::CommentsNested,
-        Pattern::CommentsNestedEnd, Pattern::CommentsAt2, Pattern::CommentsAt2End,
-        Pattern::CommentsAt3, Pattern::CommentsAt3End, Pattern::CommentsAt4, Pattern::CommentsAt5,
-        Pattern::CommentsAt5End, Pattern::CommentsAt5At0, Pattern::CommentsAt5At0End,
-        Pattern::CommentsAt5At1, Pattern::CommentsAt5At1End, Pattern::CommentsAt5At2,
-        Pattern::CommentsAt5At2End, Pattern::DeclarationsGenericParameterClause,
-        Pattern::DeclarationsGenericParameterClauseEnd, Pattern::DeclarationsGenericWhereClause,
-        Pattern::DeclarationsGenericWhereClauseEnd,
-        Pattern::DeclarationsGenericWhereClauseRequirementList,
-        Pattern::DeclarationsGenericWhereClauseRequirementListEnd,
-        Pattern::BuiltinTypesBuiltinClassType, Pattern::BuiltinTypesBuiltinEnumTypeAt0,
-        Pattern::BuiltinTypesBuiltinEnumTypeAt1, Pattern::BuiltinTypesBuiltinEnumTypeAt2,
-        Pattern::BuiltinTypesBuiltinEnumTypeAt3, Pattern::BuiltinTypesBuiltinProtocolTypeAt0,
-        Pattern::BuiltinTypesBuiltinProtocolTypeAt1, Pattern::BuiltinTypesBuiltinProtocolTypeAt2,
-        Pattern::BuiltinTypesBuiltinStructTypeAt0, Pattern::BuiltinTypesBuiltinStructTypeAt1,
-        Pattern::BuiltinTypesBuiltinTypealiasAt0, Pattern::BuiltinTypesBuiltinTypealiasAt1,
-        Pattern::BuiltinTypesAt5, Pattern::AttributesAt0, Pattern::AttributesAt0End,
-        Pattern::AttributesAt0At0, Pattern::AttributesAt0At1, Pattern::AttributesAt0At1End,
-        Pattern::AttributesAt0At1At0, Pattern::AttributesAt0At2, Pattern::AttributesAt0At2End,
-        Pattern::LiteralsStringAt1, Pattern::LiteralsStringAt1End, Pattern::LiteralsStringAt1At0,
-        Pattern::LiteralsStringAt1At1, Pattern::LiteralsStringRawStringGutsAt0,
-        Pattern::LiteralsStringRawStringGutsAt1, Pattern::LiteralsStringRawStringGutsAt2,
-        Pattern::LiteralsStringRawStringGutsAt2End, Pattern::Nested2At0,
-        Pattern::DeclarationsFunctionInitializer, Pattern::DeclarationsFunctionInitializerEnd,
-        Pattern::DeclarationsParameterClause, Pattern::DeclarationsParameterClauseEnd,
-        Pattern::DeclarationsParameterListAt0, Pattern::DeclarationsParameterListAt1,
-        Pattern::DeclarationsParameterListAt2, Pattern::DeclarationsParameterListAt2End,
-        Pattern::DeclarationsParameterListAt2At0, Pattern::AttributesAt1, Pattern::AttributesAt1End,
-        Pattern::AttributesAt1At0, Pattern::AttributesAt2, Pattern::AttributesAt2End,
-        Pattern::AttributesAt2At0, Pattern::AttributesAt2At0End, Pattern::CodeBlock,
-        Pattern::CodeBlockEnd, Pattern::DeclarationsFunctionSubscript,
-        Pattern::DeclarationsFunctionSubscriptEnd, Pattern::DeclarationsFunctionResult,
-        Pattern::DeclarationsFunctionResultEnd, Pattern::DeclarationsFunctionResultAt0,
-        Pattern::DeclarationsAvailableTypesAt3, Pattern::DeclarationsAvailableTypesAt4,
-        Pattern::DeclarationsAvailableTypesAt5, Pattern::DeclarationsAvailableTypesAt6,
-        Pattern::DeclarationsAvailableTypesAt7, Pattern::DeclarationsAvailableTypesAt8,
-        Pattern::DeclarationsAvailableTypesAt9, Pattern::DeclarationsAvailableTypesAt10,
-        Pattern::DeclarationsAvailableTypesAt11, Pattern::DeclarationsAvailableTypesAt12,
-        Pattern::DeclarationsAvailableTypesAt13, Pattern::DeclarationsAvailableTypesAt14,
-        Pattern::DeclarationsAvailableTypesAt15, Pattern::DeclarationsAvailableTypesAt16,
-        Pattern::DeclarationsAvailableTypesTupleType,
-        Pattern::DeclarationsAvailableTypesTupleTypeEnd,
-        Pattern::DeclarationsAvailableTypesCollectionType,
-        Pattern::DeclarationsAvailableTypesCollectionTypeEnd,
-        Pattern::DeclarationsGenericArgumentClause, Pattern::DeclarationsGenericArgumentClauseEnd,
-        Pattern::DeclarationsAvailableTypesCollectionTypeAt2,
-        Pattern::DeclarationsAvailableTypesCollectionTypeAt3,
-        Pattern::DeclarationsAvailableTypesCollectionTypeAt4,
-        Pattern::DeclarationsAvailableTypesCollectionTypeAt4End,
-        Pattern::DeclarationsAvailableTypesCollectionTypeAt4At0, Pattern::AsyncThrows,
-        Pattern::DeclarationsFunctionSubscriptAt6, Pattern::DeclarationsFunctionSubscriptAt6End,
-        Pattern::DeclarationsTypedVariableDeclaration,
-        Pattern::DeclarationsTypedVariableDeclarationEnd, Pattern::DeclarationsImport,
-        Pattern::DeclarationsImportEnd, Pattern::DeclarationsImportAt0,
-        Pattern::DeclarationsImportAt0End, Pattern::DeclarationsImportAt0At0,
-        Pattern::DeclarationsImportAt0At1, Pattern::Nested3At0, Pattern::DeclarationsImportAt0At2,
-        Pattern::DeclarationsImportAt0At3, Pattern::DeclarationsImportAt0At4,
-        Pattern::DeclarationsImportAt0At4End, Pattern::DeclarationsOperator,
-        Pattern::DeclarationsOperatorEnd, Pattern::DeclarationsOperatorSwift2,
-        Pattern::DeclarationsOperatorSwift2End, Pattern::DeclarationsOperatorSwift2At1,
-        Pattern::DeclarationsOperatorSwift2At2, Pattern::DeclarationsOperatorSwift2At3,
-        Pattern::DeclarationsTypesPrecedencegroupAt0, Pattern::DeclarationsOperatorSwift3,
-        Pattern::DeclarationsOperatorAt2, Pattern::DeclarationsPrecedencegroup,
-        Pattern::DeclarationsPrecedencegroupEnd, Pattern::DeclarationsPrecedencegroupAt0,
-        Pattern::DeclarationsPrecedencegroupAt0End, Pattern::DeclarationsPrecedencegroupAt0At1,
-        Pattern::DeclarationsPrecedencegroupAt0At2, Pattern::DeclarationsPrecedencegroupAt0At3,
-        Pattern::DeclarationsProtocolProtocol, Pattern::DeclarationsProtocolProtocolEnd,
-        Pattern::DeclarationsInheritanceClause, Pattern::DeclarationsInheritanceClauseEnd,
-        Pattern::DeclarationsInheritanceClauseAt0, Pattern::DeclarationsInheritanceClauseAt0End,
-        Pattern::DeclarationsInheritanceClauseMoreTypes,
-        Pattern::DeclarationsInheritanceClauseMoreTypesEnd,
-        Pattern::DeclarationsInheritanceClauseInheritedType,
-        Pattern::DeclarationsInheritanceClauseInheritedTypeEnd, Pattern::DeclarationsTypeIdentifier,
-        Pattern::DeclarationsTypeIdentifierEnd, Pattern::DeclarationsTypeIdentifierAt0,
-        Pattern::DeclarationsTypeIdentifierAt0End, Pattern::DeclarationsTypeOperatorsAt0,
-        Pattern::DeclarationsTypeOperatorsAt1, Pattern::DeclarationsInheritanceClauseAt1,
-        Pattern::DeclarationsInheritanceClauseAt1End, Pattern::DeclarationsProtocolProtocolAt3,
-        Pattern::DeclarationsProtocolProtocolAt3End, Pattern::DeclarationsProtocolProtocolMethod,
-        Pattern::DeclarationsProtocolProtocolMethodEnd,
-        Pattern::DeclarationsProtocolProtocolMethodAt6,
-        Pattern::DeclarationsProtocolProtocolMethodAt6End, Pattern::DeclarationsTypeAt0Class,
-        Pattern::DeclarationsTypeAt0ClassEnd, Pattern::DeclarationsTypeAt0ClassAt4,
-        Pattern::DeclarationsTypeAt0ClassAt4End, Pattern::DeclarationsTypeAt0Struct,
-        Pattern::DeclarationsTypeAt0StructEnd, Pattern::DeclarationsTypeAt0StructAt4,
-        Pattern::DeclarationsTypeAt0StructAt4End, Pattern::DeclarationsTypeAt0Actor,
-        Pattern::DeclarationsTypeAt0ActorEnd, Pattern::DeclarationsTypeAt0ActorAt4,
-        Pattern::DeclarationsTypeAt0ActorAt4End, Pattern::DeclarationsTypeEnumEnum,
-        Pattern::DeclarationsTypeEnumEnumEnd, Pattern::DeclarationsTypeEnumEnumAt4,
-        Pattern::DeclarationsTypeEnumEnumAt4End, Pattern::DeclarationsTypeEnumEnumCaseClause,
-        Pattern::DeclarationsTypeEnumEnumCaseClauseEnd, Pattern::DeclarationsTypeEnumEnumCase,
-        Pattern::DeclarationsTypeEnumEnumCaseEnd, Pattern::DeclarationsTypeEnumAssociatedValues,
-        Pattern::DeclarationsTypeEnumAssociatedValuesEnd,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt1,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt1End,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt2,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt2End,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt3,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt3End,
-        Pattern::DeclarationsTypeEnumAssociatedValuesAt3At1,
-        Pattern::DeclarationsTypeEnumRawValueAssignment,
-        Pattern::DeclarationsTypeEnumRawValueAssignmentEnd, Pattern::LiteralsStringAt2,
-        Pattern::LiteralsStringAt2End, Pattern::LiteralsStringAt2At0, Pattern::LiteralsStringAt3,
-        Pattern::LiteralsStringAt3End, Pattern::LiteralsStringAt3At0,
-        Pattern::LiteralsStringStringGutsAt3, Pattern::LiteralsStringAt4,
-        Pattern::LiteralsStringAt4End, Pattern::LiteralsStringAt4At0, Pattern::LiteralsStringAt5,
-        Pattern::LiteralsStringAt5End, Pattern::LiteralsStringAt5At0,
-        Pattern::LiteralsStringRawStringGutsAt3, Pattern::LiteralsAt3, Pattern::LiteralsAt4,
-        Pattern::LiteralsAt5, Pattern::LiteralsAt6, Pattern::LiteralsAt7, Pattern::LiteralsAt7End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter,
-        Pattern::LiteralsRegularExpressionLiteralAt0,
-        Pattern::LiteralsRegularExpressionLiteralAt0End,
-        Pattern::LiteralsRegularExpressionLiteralQuote,
-        Pattern::LiteralsRegularExpressionLiteralQuoteEnd,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1End,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2End,
-        Pattern::LiteralsRegularExpressionLiteralUnicodeScalars,
-        Pattern::LiteralsRegularExpressionLiteralCharacterProperties,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt5,
-        Pattern::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption,
-        Pattern::LiteralsRegularExpressionLiteralCallout,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7,
-        Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt9,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt10,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt11,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt12,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt13,
-        Pattern::LiteralsRegularExpressionLiteralRegexGutsAt14,
-        Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0,
-        Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0End,
-        Pattern::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0,
-        Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt0,
-        Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt1,
-        Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt2,
-        Pattern::LiteralsRegularExpressionLiteralGroupOptionToggle,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2,
-        Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End,
-        Pattern::LiteralsRegularExpressionLiteralLineComment,
-        Pattern::LiteralsRegularExpressionLiteralAt1, Pattern::LiteralsRegularExpressionLiteralAt2,
-        Pattern::OperatorsAt0, Pattern::OperatorsAt1, Pattern::OperatorsAt1End, Pattern::Nested7At0,
-        Pattern::Nested7At1, Pattern::Nested7At2, Pattern::Nested7At3, Pattern::Nested7At4,
-        Pattern::OperatorsAt1At0, Pattern::Nested8At0, Pattern::Nested8At1, Pattern::Nested8At2,
-        Pattern::OperatorsAt1At1, Pattern::Nested9At0, Pattern::Nested9At1, Pattern::Nested9At2,
-        Pattern::Nested9At3, Pattern::Nested9At4, Pattern::Nested9At5, Pattern::Nested9At6,
-        Pattern::Nested9At7, Pattern::Nested9At8, Pattern::Nested9At9, Pattern::Nested9At10,
-        Pattern::Nested9At11, Pattern::OperatorsAt1At2, Pattern::Nested10At0,
-        Pattern::OperatorsAt1At3, Pattern::Nested11At0, Pattern::OperatorsAt1At4,
-        Pattern::Nested12At0, Pattern::Nested12At1, Pattern::OperatorsAt1At5, Pattern::OperatorsAt2,
-        Pattern::BuiltinFunctionsAt0, Pattern::BuiltinFunctionsAt1, Pattern::BuiltinFunctionsAt2,
-        Pattern::BuiltinGlobalFunctionsAt0, Pattern::BuiltinGlobalFunctionsAt0End,
-        Pattern::BuiltinGlobalFunctionsAt1, Pattern::BuiltinGlobalFunctionsAt2,
-        Pattern::BuiltinGlobalFunctionsAt3, Pattern::BuiltinPropertiesAt0,
-        Pattern::BuiltinPropertiesAt1, Pattern::BuiltinPropertiesAt2, Pattern::BuiltinPropertiesAt3,
-        Pattern::Nested13At0,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName,
-        Pattern::KeywordsAt0, Pattern::KeywordsAt1, Pattern::KeywordsAt2, Pattern::KeywordsAt3,
-        Pattern::KeywordsAt4, Pattern::KeywordsAt5, Pattern::KeywordsAt6, Pattern::KeywordsAt7,
-        Pattern::KeywordsAt8, Pattern::KeywordsAt9, Pattern::KeywordsAt10, Pattern::KeywordsAt11,
-        Pattern::KeywordsAt12, Pattern::KeywordsAt13Class, Pattern::KeywordsAt13Enum,
-        Pattern::KeywordsAt13Extension, Pattern::KeywordsAt13Precedencegroup,
-        Pattern::KeywordsAt13Protocol, Pattern::KeywordsAt13Struct, Pattern::KeywordsAt13Actor,
-        Pattern::KeywordsAt14, Pattern::KeywordsAt15, Pattern::KeywordsAt16, Pattern::KeywordsAt17,
-        Pattern::KeywordsAt18, Pattern::KeywordsAt19, Pattern::KeywordsAt20, Pattern::KeywordsAt21,
-        Pattern::KeywordsAt22, Pattern::KeywordsAt23, Pattern::KeywordsAt24, Pattern::KeywordsAt25,
-        Pattern::ConditionalsAt0, Pattern::ConditionalsAt0End, Pattern::ConditionalsAt1,
-        Pattern::ConditionalsAt1End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression,
-        Pattern::Nested15At0,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd,
-        Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18,
-        Pattern::ExpressionsTrailingClosureAt0, Pattern::ExpressionsTrailingClosureAt1,
-        Pattern::MemberReferenceAt0, Pattern::DeclarationsTypeEnumMoreCases,
-        Pattern::DeclarationsTypeEnumMoreCasesEnd, Pattern::DeclarationsExtensionExtension,
-        Pattern::DeclarationsExtensionExtensionEnd, Pattern::DeclarationsExtensionExtensionAt0,
-        Pattern::DeclarationsExtensionExtensionAt0End, Pattern::DeclarationsExtensionExtensionAt4,
-        Pattern::DeclarationsExtensionExtensionAt4End, Pattern::DeclarationsTypealias,
-        Pattern::DeclarationsTypealiasEnd, Pattern::DeclarationsTypealiasAt0,
-        Pattern::DeclarationsTypealiasAt0End, Pattern::DeclarationsTypealiasAssignment,
-        Pattern::DeclarationsTypealiasAssignmentEnd, Pattern::DeclarationsMacro,
-        Pattern::DeclarationsMacroEnd, Pattern::DeclarationsProtocolProtocolInitializer,
-        Pattern::DeclarationsProtocolProtocolInitializerEnd,
-        Pattern::DeclarationsProtocolProtocolInitializerAt5,
-        Pattern::DeclarationsProtocolProtocolInitializerAt5End,
-        Pattern::DeclarationsProtocolAssociatedType, Pattern::DeclarationsProtocolAssociatedTypeEnd,
-        Pattern::DeclarationsParameterListAt2At2, Pattern::DeclarationsParameterListAt2At3,
-        Pattern::DeclarationsParameterListAt2At3End, Pattern::DeclarationsFunctionInitializerAt5,
-        Pattern::DeclarationsFunctionInitializerAt5End, Pattern::LiteralsStringRawStringGutsAt2At1,
-        Pattern::LiteralsStringRawStringGutsAt2At1End, Pattern::LiteralsStringAt1At3,
-        Pattern::AttributesAt0At3, Pattern::DeclarationsGenericWhereClauseRequirementListAt3,
-        Pattern::DeclarationsGenericWhereClauseRequirementListAt3End,
-        Pattern::DeclarationsGenericWhereClauseRequirementListAt4,
-        Pattern::DeclarationsGenericWhereClauseRequirementListAt4End,
-        Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0,
-        Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0End,
-        Pattern::DeclarationsGenericParameterClauseAt2,
-        Pattern::DeclarationsGenericParameterClauseAt3,
-        Pattern::DeclarationsGenericParameterClauseAt4,
-        Pattern::DeclarationsGenericParameterClauseAt5,
-        Pattern::DeclarationsGenericParameterClauseAt6,
-        Pattern::DeclarationsGenericParameterClauseAt6End,
-        Pattern::DeclarationsGenericParameterClauseAt6At0,
-        Pattern::DeclarationsGenericParameterClauseAt6At0End, Pattern::DeclarationsFunctionAt6,
-        Pattern::DeclarationsFunctionAt6End, Pattern::LiteralsStringStringGutsAt2At1,
-        Pattern::LiteralsStringStringGutsAt2At1End, Pattern::LiteralsStringAt0At3,
-        Pattern::Nested1At1, Pattern::Nested1At2, Pattern::Nested1At3,
+    pub(crate) const ALL: [Self; 459] = [
+        Self::CompilerControlAt0, Self::CompilerControlAt0End, Self::CompilerControlAt1,
+        Self::CompilerControlAt1End, Self::CompilerControlAt1At0, Self::CompilerControlAt1At1,
+        Self::CompilerControlAt1At2, Self::CompilerControlAt1At3, Self::CompilerControlAt1At4,
+        Self::CompilerControlAt1At5, Self::CompilerControlAt1At5End, Self::CompilerControlAt1At5At0,
+        Self::CompilerControlAt1At6, Self::CompilerControlAt1At6End, Self::CompilerControlAt1At6At0,
+        Self::CompilerControlAt1At6At1, Self::Nested0At0, Self::CompilerControlAt2,
+        Self::Nested1At0, Self::Nested1At0End, Self::LiteralsBoolean, Self::LiteralsNumericAt0,
+        Self::LiteralsNumericAt1, Self::LiteralsNumericAt2, Self::LiteralsNumericAt3,
+        Self::LiteralsNumericAt4, Self::LiteralsNumericAt5, Self::LiteralsNumericAt6,
+        Self::LiteralsNumericAt7, Self::LiteralsNumericAt8, Self::LiteralsNumericAt9,
+        Self::LiteralsNumericAt10, Self::LiteralsNumericAt11, Self::LiteralsStringAt0,
+        Self::LiteralsStringAt0End, Self::LiteralsStringAt0At0, Self::LiteralsStringAt0At1,
+        Self::LiteralsStringStringGutsAt0, Self::LiteralsStringStringGutsAt1,
+        Self::LiteralsStringStringGutsAt2, Self::LiteralsStringStringGutsAt2End,
+        Self::CompilerControlAt3, Self::DeclarationsFunction, Self::DeclarationsFunctionEnd,
+        Self::CommentsAt0, Self::CommentsAt1, Self::CommentsAt1End, Self::CommentsNested,
+        Self::CommentsNestedEnd, Self::CommentsAt2, Self::CommentsAt2End, Self::CommentsAt3,
+        Self::CommentsAt3End, Self::CommentsAt4, Self::CommentsAt5, Self::CommentsAt5End,
+        Self::CommentsAt5At0, Self::CommentsAt5At0End, Self::CommentsAt5At1,
+        Self::CommentsAt5At1End, Self::CommentsAt5At2, Self::CommentsAt5At2End,
+        Self::DeclarationsGenericParameterClause, Self::DeclarationsGenericParameterClauseEnd,
+        Self::DeclarationsGenericWhereClause, Self::DeclarationsGenericWhereClauseEnd,
+        Self::DeclarationsGenericWhereClauseRequirementList,
+        Self::DeclarationsGenericWhereClauseRequirementListEnd, Self::BuiltinTypesBuiltinClassType,
+        Self::BuiltinTypesBuiltinEnumTypeAt0, Self::BuiltinTypesBuiltinEnumTypeAt1,
+        Self::BuiltinTypesBuiltinEnumTypeAt2, Self::BuiltinTypesBuiltinEnumTypeAt3,
+        Self::BuiltinTypesBuiltinProtocolTypeAt0, Self::BuiltinTypesBuiltinProtocolTypeAt1,
+        Self::BuiltinTypesBuiltinProtocolTypeAt2, Self::BuiltinTypesBuiltinStructTypeAt0,
+        Self::BuiltinTypesBuiltinStructTypeAt1, Self::BuiltinTypesBuiltinTypealiasAt0,
+        Self::BuiltinTypesBuiltinTypealiasAt1, Self::BuiltinTypesAt5, Self::AttributesAt0,
+        Self::AttributesAt0End, Self::AttributesAt0At0, Self::AttributesAt0At1,
+        Self::AttributesAt0At1End, Self::AttributesAt0At1At0, Self::AttributesAt0At2,
+        Self::AttributesAt0At2End, Self::LiteralsStringAt1, Self::LiteralsStringAt1End,
+        Self::LiteralsStringAt1At0, Self::LiteralsStringAt1At1,
+        Self::LiteralsStringRawStringGutsAt0, Self::LiteralsStringRawStringGutsAt1,
+        Self::LiteralsStringRawStringGutsAt2, Self::LiteralsStringRawStringGutsAt2End,
+        Self::Nested2At0, Self::DeclarationsFunctionInitializer,
+        Self::DeclarationsFunctionInitializerEnd, Self::DeclarationsParameterClause,
+        Self::DeclarationsParameterClauseEnd, Self::DeclarationsParameterListAt0,
+        Self::DeclarationsParameterListAt1, Self::DeclarationsParameterListAt2,
+        Self::DeclarationsParameterListAt2End, Self::DeclarationsParameterListAt2At0,
+        Self::AttributesAt1, Self::AttributesAt1End, Self::AttributesAt1At0, Self::AttributesAt2,
+        Self::AttributesAt2End, Self::AttributesAt2At0, Self::AttributesAt2At0End, Self::CodeBlock,
+        Self::CodeBlockEnd, Self::DeclarationsFunctionSubscript,
+        Self::DeclarationsFunctionSubscriptEnd, Self::DeclarationsFunctionResult,
+        Self::DeclarationsFunctionResultEnd, Self::DeclarationsFunctionResultAt0,
+        Self::DeclarationsAvailableTypesAt3, Self::DeclarationsAvailableTypesAt4,
+        Self::DeclarationsAvailableTypesAt5, Self::DeclarationsAvailableTypesAt6,
+        Self::DeclarationsAvailableTypesAt7, Self::DeclarationsAvailableTypesAt8,
+        Self::DeclarationsAvailableTypesAt9, Self::DeclarationsAvailableTypesAt10,
+        Self::DeclarationsAvailableTypesAt11, Self::DeclarationsAvailableTypesAt12,
+        Self::DeclarationsAvailableTypesAt13, Self::DeclarationsAvailableTypesAt14,
+        Self::DeclarationsAvailableTypesAt15, Self::DeclarationsAvailableTypesAt16,
+        Self::DeclarationsAvailableTypesTupleType, Self::DeclarationsAvailableTypesTupleTypeEnd,
+        Self::DeclarationsAvailableTypesCollectionType,
+        Self::DeclarationsAvailableTypesCollectionTypeEnd, Self::DeclarationsGenericArgumentClause,
+        Self::DeclarationsGenericArgumentClauseEnd,
+        Self::DeclarationsAvailableTypesCollectionTypeAt2,
+        Self::DeclarationsAvailableTypesCollectionTypeAt3,
+        Self::DeclarationsAvailableTypesCollectionTypeAt4,
+        Self::DeclarationsAvailableTypesCollectionTypeAt4End,
+        Self::DeclarationsAvailableTypesCollectionTypeAt4At0, Self::AsyncThrows,
+        Self::DeclarationsFunctionSubscriptAt6, Self::DeclarationsFunctionSubscriptAt6End,
+        Self::DeclarationsTypedVariableDeclaration, Self::DeclarationsTypedVariableDeclarationEnd,
+        Self::DeclarationsImport, Self::DeclarationsImportEnd, Self::DeclarationsImportAt0,
+        Self::DeclarationsImportAt0End, Self::DeclarationsImportAt0At0,
+        Self::DeclarationsImportAt0At1, Self::Nested3At0, Self::DeclarationsImportAt0At2,
+        Self::DeclarationsImportAt0At3, Self::DeclarationsImportAt0At4,
+        Self::DeclarationsImportAt0At4End, Self::DeclarationsOperator,
+        Self::DeclarationsOperatorEnd, Self::DeclarationsOperatorSwift2,
+        Self::DeclarationsOperatorSwift2End, Self::DeclarationsOperatorSwift2At1,
+        Self::DeclarationsOperatorSwift2At2, Self::DeclarationsOperatorSwift2At3,
+        Self::DeclarationsTypesPrecedencegroupAt0, Self::DeclarationsOperatorSwift3,
+        Self::DeclarationsOperatorAt2, Self::DeclarationsPrecedencegroup,
+        Self::DeclarationsPrecedencegroupEnd, Self::DeclarationsPrecedencegroupAt0,
+        Self::DeclarationsPrecedencegroupAt0End, Self::DeclarationsPrecedencegroupAt0At1,
+        Self::DeclarationsPrecedencegroupAt0At2, Self::DeclarationsPrecedencegroupAt0At3,
+        Self::DeclarationsProtocolProtocol, Self::DeclarationsProtocolProtocolEnd,
+        Self::DeclarationsInheritanceClause, Self::DeclarationsInheritanceClauseEnd,
+        Self::DeclarationsInheritanceClauseAt0, Self::DeclarationsInheritanceClauseAt0End,
+        Self::DeclarationsInheritanceClauseMoreTypes,
+        Self::DeclarationsInheritanceClauseMoreTypesEnd,
+        Self::DeclarationsInheritanceClauseInheritedType,
+        Self::DeclarationsInheritanceClauseInheritedTypeEnd, Self::DeclarationsTypeIdentifier,
+        Self::DeclarationsTypeIdentifierEnd, Self::DeclarationsTypeIdentifierAt0,
+        Self::DeclarationsTypeIdentifierAt0End, Self::DeclarationsTypeOperatorsAt0,
+        Self::DeclarationsTypeOperatorsAt1, Self::DeclarationsInheritanceClauseAt1,
+        Self::DeclarationsInheritanceClauseAt1End, Self::DeclarationsProtocolProtocolAt3,
+        Self::DeclarationsProtocolProtocolAt3End, Self::DeclarationsProtocolProtocolMethod,
+        Self::DeclarationsProtocolProtocolMethodEnd, Self::DeclarationsProtocolProtocolMethodAt6,
+        Self::DeclarationsProtocolProtocolMethodAt6End, Self::DeclarationsTypeAt0Class,
+        Self::DeclarationsTypeAt0ClassEnd, Self::DeclarationsTypeAt0ClassAt4,
+        Self::DeclarationsTypeAt0ClassAt4End, Self::DeclarationsTypeAt0Struct,
+        Self::DeclarationsTypeAt0StructEnd, Self::DeclarationsTypeAt0StructAt4,
+        Self::DeclarationsTypeAt0StructAt4End, Self::DeclarationsTypeAt0Actor,
+        Self::DeclarationsTypeAt0ActorEnd, Self::DeclarationsTypeAt0ActorAt4,
+        Self::DeclarationsTypeAt0ActorAt4End, Self::DeclarationsTypeEnumEnum,
+        Self::DeclarationsTypeEnumEnumEnd, Self::DeclarationsTypeEnumEnumAt4,
+        Self::DeclarationsTypeEnumEnumAt4End, Self::DeclarationsTypeEnumEnumCaseClause,
+        Self::DeclarationsTypeEnumEnumCaseClauseEnd, Self::DeclarationsTypeEnumEnumCase,
+        Self::DeclarationsTypeEnumEnumCaseEnd, Self::DeclarationsTypeEnumAssociatedValues,
+        Self::DeclarationsTypeEnumAssociatedValuesEnd,
+        Self::DeclarationsTypeEnumAssociatedValuesAt1,
+        Self::DeclarationsTypeEnumAssociatedValuesAt1End,
+        Self::DeclarationsTypeEnumAssociatedValuesAt2,
+        Self::DeclarationsTypeEnumAssociatedValuesAt2End,
+        Self::DeclarationsTypeEnumAssociatedValuesAt3,
+        Self::DeclarationsTypeEnumAssociatedValuesAt3End,
+        Self::DeclarationsTypeEnumAssociatedValuesAt3At1,
+        Self::DeclarationsTypeEnumRawValueAssignment,
+        Self::DeclarationsTypeEnumRawValueAssignmentEnd, Self::LiteralsStringAt2,
+        Self::LiteralsStringAt2End, Self::LiteralsStringAt2At0, Self::LiteralsStringAt3,
+        Self::LiteralsStringAt3End, Self::LiteralsStringAt3At0, Self::LiteralsStringStringGutsAt3,
+        Self::LiteralsStringAt4, Self::LiteralsStringAt4End, Self::LiteralsStringAt4At0,
+        Self::LiteralsStringAt5, Self::LiteralsStringAt5End, Self::LiteralsStringAt5At0,
+        Self::LiteralsStringRawStringGutsAt3, Self::LiteralsAt3, Self::LiteralsAt4,
+        Self::LiteralsAt5, Self::LiteralsAt6, Self::LiteralsAt7, Self::LiteralsAt7End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter,
+        Self::LiteralsRegularExpressionLiteralAt0, Self::LiteralsRegularExpressionLiteralAt0End,
+        Self::LiteralsRegularExpressionLiteralQuote, Self::LiteralsRegularExpressionLiteralQuoteEnd,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt1,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt1End,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt2,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt2End,
+        Self::LiteralsRegularExpressionLiteralUnicodeScalars,
+        Self::LiteralsRegularExpressionLiteralCharacterProperties,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt5,
+        Self::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption,
+        Self::LiteralsRegularExpressionLiteralCallout,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7,
+        Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt9,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt10,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt11,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt12,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt13,
+        Self::LiteralsRegularExpressionLiteralRegexGutsAt14,
+        Self::LiteralsRegularExpressionLiteralCustomCharClassAt0,
+        Self::LiteralsRegularExpressionLiteralCustomCharClassAt0End,
+        Self::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0,
+        Self::LiteralsRegularExpressionLiteralSetOperatorsAt0,
+        Self::LiteralsRegularExpressionLiteralSetOperatorsAt1,
+        Self::LiteralsRegularExpressionLiteralSetOperatorsAt2,
+        Self::LiteralsRegularExpressionLiteralGroupOptionToggle,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2,
+        Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End,
+        Self::LiteralsRegularExpressionLiteralLineComment,
+        Self::LiteralsRegularExpressionLiteralAt1, Self::LiteralsRegularExpressionLiteralAt2,
+        Self::OperatorsAt0, Self::OperatorsAt1, Self::OperatorsAt1End, Self::Nested7At0,
+        Self::Nested7At1, Self::Nested7At2, Self::Nested7At3, Self::Nested7At4,
+        Self::OperatorsAt1At0, Self::Nested8At0, Self::Nested8At1, Self::Nested8At2,
+        Self::OperatorsAt1At1, Self::Nested9At0, Self::Nested9At1, Self::Nested9At2,
+        Self::Nested9At3, Self::Nested9At4, Self::Nested9At5, Self::Nested9At6, Self::Nested9At7,
+        Self::Nested9At8, Self::Nested9At9, Self::Nested9At10, Self::Nested9At11,
+        Self::OperatorsAt1At2, Self::Nested10At0, Self::OperatorsAt1At3, Self::Nested11At0,
+        Self::OperatorsAt1At4, Self::Nested12At0, Self::Nested12At1, Self::OperatorsAt1At5,
+        Self::OperatorsAt2, Self::BuiltinFunctionsAt0, Self::BuiltinFunctionsAt1,
+        Self::BuiltinFunctionsAt2, Self::BuiltinGlobalFunctionsAt0,
+        Self::BuiltinGlobalFunctionsAt0End, Self::BuiltinGlobalFunctionsAt1,
+        Self::BuiltinGlobalFunctionsAt2, Self::BuiltinGlobalFunctionsAt3,
+        Self::BuiltinPropertiesAt0, Self::BuiltinPropertiesAt1, Self::BuiltinPropertiesAt2,
+        Self::BuiltinPropertiesAt3, Self::Nested13At0,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName, Self::KeywordsAt0,
+        Self::KeywordsAt1, Self::KeywordsAt2, Self::KeywordsAt3, Self::KeywordsAt4,
+        Self::KeywordsAt5, Self::KeywordsAt6, Self::KeywordsAt7, Self::KeywordsAt8,
+        Self::KeywordsAt9, Self::KeywordsAt10, Self::KeywordsAt11, Self::KeywordsAt12,
+        Self::KeywordsAt13Class, Self::KeywordsAt13Enum, Self::KeywordsAt13Extension,
+        Self::KeywordsAt13Precedencegroup, Self::KeywordsAt13Protocol, Self::KeywordsAt13Struct,
+        Self::KeywordsAt13Actor, Self::KeywordsAt14, Self::KeywordsAt15, Self::KeywordsAt16,
+        Self::KeywordsAt17, Self::KeywordsAt18, Self::KeywordsAt19, Self::KeywordsAt20,
+        Self::KeywordsAt21, Self::KeywordsAt22, Self::KeywordsAt23, Self::KeywordsAt24,
+        Self::KeywordsAt25, Self::ConditionalsAt0, Self::ConditionalsAt0End, Self::ConditionalsAt1,
+        Self::ConditionalsAt1End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression,
+        Self::Nested15At0,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd,
+        Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18,
+        Self::ExpressionsTrailingClosureAt0, Self::ExpressionsTrailingClosureAt1,
+        Self::MemberReferenceAt0, Self::DeclarationsTypeEnumMoreCases,
+        Self::DeclarationsTypeEnumMoreCasesEnd, Self::DeclarationsExtensionExtension,
+        Self::DeclarationsExtensionExtensionEnd, Self::DeclarationsExtensionExtensionAt0,
+        Self::DeclarationsExtensionExtensionAt0End, Self::DeclarationsExtensionExtensionAt4,
+        Self::DeclarationsExtensionExtensionAt4End, Self::DeclarationsTypealias,
+        Self::DeclarationsTypealiasEnd, Self::DeclarationsTypealiasAt0,
+        Self::DeclarationsTypealiasAt0End, Self::DeclarationsTypealiasAssignment,
+        Self::DeclarationsTypealiasAssignmentEnd, Self::DeclarationsMacro,
+        Self::DeclarationsMacroEnd, Self::DeclarationsProtocolProtocolInitializer,
+        Self::DeclarationsProtocolProtocolInitializerEnd,
+        Self::DeclarationsProtocolProtocolInitializerAt5,
+        Self::DeclarationsProtocolProtocolInitializerAt5End,
+        Self::DeclarationsProtocolAssociatedType, Self::DeclarationsProtocolAssociatedTypeEnd,
+        Self::DeclarationsParameterListAt2At2, Self::DeclarationsParameterListAt2At3,
+        Self::DeclarationsParameterListAt2At3End, Self::DeclarationsFunctionInitializerAt5,
+        Self::DeclarationsFunctionInitializerAt5End, Self::LiteralsStringRawStringGutsAt2At1,
+        Self::LiteralsStringRawStringGutsAt2At1End, Self::LiteralsStringAt1At3,
+        Self::AttributesAt0At3, Self::DeclarationsGenericWhereClauseRequirementListAt3,
+        Self::DeclarationsGenericWhereClauseRequirementListAt3End,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4End,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4At0,
+        Self::DeclarationsGenericWhereClauseRequirementListAt4At0End,
+        Self::DeclarationsGenericParameterClauseAt2, Self::DeclarationsGenericParameterClauseAt3,
+        Self::DeclarationsGenericParameterClauseAt4, Self::DeclarationsGenericParameterClauseAt5,
+        Self::DeclarationsGenericParameterClauseAt6, Self::DeclarationsGenericParameterClauseAt6End,
+        Self::DeclarationsGenericParameterClauseAt6At0,
+        Self::DeclarationsGenericParameterClauseAt6At0End, Self::DeclarationsFunctionAt6,
+        Self::DeclarationsFunctionAt6End, Self::LiteralsStringStringGutsAt2At1,
+        Self::LiteralsStringStringGutsAt2At1End, Self::LiteralsStringAt0At3, Self::Nested1At1,
+        Self::Nested1At2, Self::Nested1At3,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -3042,7 +3026,7 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::CompilerControlAt0 => PatternDefinition {
+            Self::CompilerControlAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CompilerControlAt0),
                 captures: &[
                     (0, scopes![S::MetaPreprocessorConditional]),
@@ -3052,50 +3036,48 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt0End | Pattern::Nested1At0End
-            | Pattern::DeclarationsFunctionEnd | Pattern::CommentsNestedEnd
-            | Pattern::CommentsAt5End | Pattern::CommentsAt5At0End | Pattern::CommentsAt5At1End
-            | Pattern::CommentsAt5At2End | Pattern::DeclarationsGenericWhereClauseEnd
-            | Pattern::DeclarationsGenericWhereClauseRequirementListEnd
-            | Pattern::AttributesAt0At1End | Pattern::AttributesAt0At2End
-            | Pattern::DeclarationsFunctionInitializerEnd | Pattern::DeclarationsParameterListAt2End
-            | Pattern::AttributesAt2End | Pattern::DeclarationsFunctionSubscriptEnd
-            | Pattern::DeclarationsFunctionResultEnd
-            | Pattern::DeclarationsAvailableTypesCollectionTypeAt4End
-            | Pattern::DeclarationsTypedVariableDeclarationEnd | Pattern::DeclarationsImportAt0End
-            | Pattern::DeclarationsImportAt0At4End | Pattern::DeclarationsPrecedencegroupEnd
-            | Pattern::DeclarationsProtocolProtocolEnd | Pattern::DeclarationsInheritanceClauseEnd
-            | Pattern::DeclarationsInheritanceClauseAt0End
-            | Pattern::DeclarationsInheritanceClauseMoreTypesEnd
-            | Pattern::DeclarationsInheritanceClauseInheritedTypeEnd
-            | Pattern::DeclarationsTypeIdentifierEnd | Pattern::DeclarationsTypeIdentifierAt0End
-            | Pattern::DeclarationsInheritanceClauseAt1End
-            | Pattern::DeclarationsProtocolProtocolMethodEnd | Pattern::DeclarationsTypeAt0ClassEnd
-            | Pattern::DeclarationsTypeAt0StructEnd | Pattern::DeclarationsTypeAt0ActorEnd
-            | Pattern::DeclarationsTypeEnumEnumEnd | Pattern::DeclarationsTypeEnumEnumCaseClauseEnd
-            | Pattern::DeclarationsTypeEnumEnumCaseEnd
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt1End
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt2End
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt3End
-            | Pattern::DeclarationsTypeEnumRawValueAssignmentEnd
-            | Pattern::LiteralsRegularExpressionLiteralAt0End | Pattern::OperatorsAt1End
-            | Pattern::ConditionalsAt0End | Pattern::ConditionalsAt1End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End
-            | Pattern::DeclarationsTypeEnumMoreCasesEnd | Pattern::DeclarationsExtensionExtensionEnd
-            | Pattern::DeclarationsExtensionExtensionAt0End | Pattern::DeclarationsTypealiasEnd
-            | Pattern::DeclarationsTypealiasAt0End | Pattern::DeclarationsTypealiasAssignmentEnd
-            | Pattern::DeclarationsMacroEnd | Pattern::DeclarationsProtocolProtocolInitializerEnd
-            | Pattern::DeclarationsProtocolAssociatedTypeEnd
-            | Pattern::DeclarationsParameterListAt2At3End
-            | Pattern::LiteralsStringRawStringGutsAt2At1End
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt3End
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4End
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0End
-            | Pattern::DeclarationsGenericParameterClauseAt6End
-            | Pattern::DeclarationsGenericParameterClauseAt6At0End
-            | Pattern::LiteralsStringStringGutsAt2At1End => Self::plain(Act::End),
-            Pattern::CompilerControlAt1 => PatternDefinition {
+            Self::CompilerControlAt0End | Self::Nested1At0End | Self::DeclarationsFunctionEnd
+            | Self::CommentsNestedEnd | Self::CommentsAt5End | Self::CommentsAt5At0End
+            | Self::CommentsAt5At1End | Self::CommentsAt5At2End
+            | Self::DeclarationsGenericWhereClauseEnd
+            | Self::DeclarationsGenericWhereClauseRequirementListEnd | Self::AttributesAt0At1End
+            | Self::AttributesAt0At2End | Self::DeclarationsFunctionInitializerEnd
+            | Self::DeclarationsParameterListAt2End | Self::AttributesAt2End
+            | Self::DeclarationsFunctionSubscriptEnd | Self::DeclarationsFunctionResultEnd
+            | Self::DeclarationsAvailableTypesCollectionTypeAt4End
+            | Self::DeclarationsTypedVariableDeclarationEnd | Self::DeclarationsImportAt0End
+            | Self::DeclarationsImportAt0At4End | Self::DeclarationsPrecedencegroupEnd
+            | Self::DeclarationsProtocolProtocolEnd | Self::DeclarationsInheritanceClauseEnd
+            | Self::DeclarationsInheritanceClauseAt0End
+            | Self::DeclarationsInheritanceClauseMoreTypesEnd
+            | Self::DeclarationsInheritanceClauseInheritedTypeEnd
+            | Self::DeclarationsTypeIdentifierEnd | Self::DeclarationsTypeIdentifierAt0End
+            | Self::DeclarationsInheritanceClauseAt1End
+            | Self::DeclarationsProtocolProtocolMethodEnd | Self::DeclarationsTypeAt0ClassEnd
+            | Self::DeclarationsTypeAt0StructEnd | Self::DeclarationsTypeAt0ActorEnd
+            | Self::DeclarationsTypeEnumEnumEnd | Self::DeclarationsTypeEnumEnumCaseClauseEnd
+            | Self::DeclarationsTypeEnumEnumCaseEnd
+            | Self::DeclarationsTypeEnumAssociatedValuesAt1End
+            | Self::DeclarationsTypeEnumAssociatedValuesAt2End
+            | Self::DeclarationsTypeEnumAssociatedValuesAt3End
+            | Self::DeclarationsTypeEnumRawValueAssignmentEnd
+            | Self::LiteralsRegularExpressionLiteralAt0End | Self::OperatorsAt1End
+            | Self::ConditionalsAt0End | Self::ConditionalsAt1End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End
+            | Self::DeclarationsTypeEnumMoreCasesEnd | Self::DeclarationsExtensionExtensionEnd
+            | Self::DeclarationsExtensionExtensionAt0End | Self::DeclarationsTypealiasEnd
+            | Self::DeclarationsTypealiasAt0End | Self::DeclarationsTypealiasAssignmentEnd
+            | Self::DeclarationsMacroEnd | Self::DeclarationsProtocolProtocolInitializerEnd
+            | Self::DeclarationsProtocolAssociatedTypeEnd | Self::DeclarationsParameterListAt2At3End
+            | Self::LiteralsStringRawStringGutsAt2At1End
+            | Self::DeclarationsGenericWhereClauseRequirementListAt3End
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4End
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4At0End
+            | Self::DeclarationsGenericParameterClauseAt6End
+            | Self::DeclarationsGenericParameterClauseAt6At0End
+            | Self::LiteralsStringStringGutsAt2At1End => Self::plain(Act::End),
+            Self::CompilerControlAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CompilerControlAt1),
                 captures: &[
                     (1, scopes![S::PDefinitionPreprocessor]),
@@ -3103,7 +3085,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1End => PatternDefinition {
+            Self::CompilerControlAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionPreprocessor]),
@@ -3111,11 +3093,11 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At0 | Pattern::Nested9At7 =>
+            Self::CompilerControlAt1At0 | Self::Nested9At7 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
-            Pattern::CompilerControlAt1At1 | Pattern::LiteralsBoolean =>
+            Self::CompilerControlAt1At1 | Self::LiteralsBoolean =>
                 Self::plain(Act::Match(scopes![S::ConstLanguageBoolean])),
-            Pattern::CompilerControlAt1At2 => PatternDefinition {
+            Self::CompilerControlAt1At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherCondition]),
@@ -3125,7 +3107,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At3 => PatternDefinition {
+            Self::CompilerControlAt1At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherCondition]),
@@ -3135,7 +3117,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At4 => PatternDefinition {
+            Self::CompilerControlAt1At4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherCondition]),
@@ -3145,7 +3127,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At5 => PatternDefinition {
+            Self::CompilerControlAt1At5 => PatternDefinition {
                 act: Act::Begin(Rule::CompilerControlAt1At5),
                 captures: &[
                     (1, scopes![S::KwOtherCondition]),
@@ -3153,15 +3135,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At5End
-            | Pattern::CompilerControlAt1At6End => PatternDefinition {
+            Self::CompilerControlAt1At5End | Self::CompilerControlAt1At6End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionParametersEnd])],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At5At0 =>
+            Self::CompilerControlAt1At5At0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPlatformEnvironment])),
-            Pattern::CompilerControlAt1At6 => PatternDefinition {
+            Self::CompilerControlAt1At6 => PatternDefinition {
                 act: Act::Begin(Rule::CompilerControlAt1At6),
                 captures: &[
                     (1, scopes![S::KwOtherCondition]),
@@ -3169,15 +3150,15 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CompilerControlAt1At6At0 | Pattern::Nested9At5 =>
+            Self::CompilerControlAt1At6At0 | Self::Nested9At5 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::CompilerControlAt1At6At1 | Pattern::AttributesAt0At1At0 =>
+            Self::CompilerControlAt1At6At1 | Self::AttributesAt0At1At0 =>
                 Self::plain(Act::Match(scopes![S::ConstNumeric])),
-            Pattern::Nested0At0 | Pattern::Nested2At0 | Pattern::DeclarationsOperatorAt2
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2
-            | Pattern::Nested1At3 =>
+            Self::Nested0At0 | Self::Nested2At0 | Self::DeclarationsOperatorAt2
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2
+            | Self::Nested1At3 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalCharacterNotAllowedHere])),
-            Pattern::CompilerControlAt2 => PatternDefinition {
+            Self::CompilerControlAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaPreprocessorConditional]),
                 captures: &[
                     (1, scopes![S::PDefinitionPreprocessor]),
@@ -3185,7 +3166,7 @@ impl Pattern {
                 ],
                 nested: &[(3, Rule::Nested0)],
             },
-            Pattern::Nested1At0 => PatternDefinition {
+            Self::Nested1At0 => PatternDefinition {
                 act: Act::Begin(Rule::Nested1At0),
                 captures: &[
                     (1, scopes![S::SuppVariableParameter]),
@@ -3193,36 +3174,36 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsNumericAt0 =>
+            Self::LiteralsNumericAt0 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericFloatDecimal])),
-            Pattern::LiteralsNumericAt1 =>
+            Self::LiteralsNumericAt1 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericFloatHexadecimal])),
-            Pattern::LiteralsNumericAt2 =>
+            Self::LiteralsNumericAt2 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalNumericFloatInvalidExponent])),
-            Pattern::LiteralsNumericAt3 =>
+            Self::LiteralsNumericAt3 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalNumericFloatMissingExponent])),
-            Pattern::LiteralsNumericAt4 =>
+            Self::LiteralsNumericAt4 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalNumericFloatMissingLeadingZero])),
-            Pattern::LiteralsNumericAt5 =>
+            Self::LiteralsNumericAt5 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalNumericLeadingUnderscore])),
-            Pattern::LiteralsNumericAt6 => Self::plain(Act::Match(S::NO_SCOPES)),
-            Pattern::LiteralsNumericAt7 =>
+            Self::LiteralsNumericAt6 => Self::plain(Act::Match(S::NO_SCOPES)),
+            Self::LiteralsNumericAt7 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericIntegerBinary])),
-            Pattern::LiteralsNumericAt8 =>
+            Self::LiteralsNumericAt8 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericIntegerOctal])),
-            Pattern::LiteralsNumericAt9 =>
+            Self::LiteralsNumericAt9 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericIntegerDecimal])),
-            Pattern::LiteralsNumericAt10 =>
+            Self::LiteralsNumericAt10 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericIntegerHexadecimal])),
-            Pattern::LiteralsNumericAt11 =>
+            Self::LiteralsNumericAt11 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalNumericOther])),
-            Pattern::LiteralsStringAt0 => PatternDefinition {
+            Self::LiteralsStringAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt0),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt0End | Pattern::LiteralsStringAt1End
-            | Pattern::LiteralsStringAt2End | Pattern::LiteralsStringAt3End => PatternDefinition {
+            Self::LiteralsStringAt0End | Self::LiteralsStringAt1End | Self::LiteralsStringAt2End
+            | Self::LiteralsStringAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionStringEnd]),
@@ -3230,27 +3211,26 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt0At0 | Pattern::LiteralsStringAt1At0
-            | Pattern::LiteralsStringAt2At0 =>
+            Self::LiteralsStringAt0At0 | Self::LiteralsStringAt1At0 | Self::LiteralsStringAt2At0 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalContentAfterOpeningDelimiter])),
-            Pattern::LiteralsStringAt0At1 | Pattern::LiteralsStringAt1At1 =>
+            Self::LiteralsStringAt0At1 | Self::LiteralsStringAt1At1 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeNewline])),
-            Pattern::LiteralsStringStringGutsAt0 | Pattern::LiteralsStringRawStringGutsAt0 =>
+            Self::LiteralsStringStringGutsAt0 | Self::LiteralsStringRawStringGutsAt0 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
-            Pattern::LiteralsStringStringGutsAt1 | Pattern::LiteralsStringRawStringGutsAt1 =>
+            Self::LiteralsStringStringGutsAt1 | Self::LiteralsStringRawStringGutsAt1 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeUnicode])),
-            Pattern::LiteralsStringStringGutsAt2 => PatternDefinition {
+            Self::LiteralsStringStringGutsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringStringGutsAt2),
                 captures: &[(0, scopes![S::PSectionEmbeddedBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringStringGutsAt2End
-            | Pattern::LiteralsStringRawStringGutsAt2End => PatternDefinition {
+            Self::LiteralsStringStringGutsAt2End
+            | Self::LiteralsStringRawStringGutsAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbeddedEnd])],
                 nested: &[],
             },
-            Pattern::CompilerControlAt3 => PatternDefinition {
+            Self::CompilerControlAt3 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaPreprocessorSourcelocation]),
                 captures: &[
                     (1, scopes![S::PDefinitionPreprocessor]),
@@ -3260,7 +3240,7 @@ impl Pattern {
                 ],
                 nested: &[(5, Rule::Nested1), (7, Rule::Nested0)],
             },
-            Pattern::DeclarationsFunction => PatternDefinition {
+            Self::DeclarationsFunction => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunction),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -3270,87 +3250,85 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0 => PatternDefinition {
+            Self::CommentsAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineNumberSign]),
                 captures: &[(1, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentsAt1 => PatternDefinition {
+            Self::CommentsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt1),
                 captures: &[(0, scopes![S::PDefinitionCommentBegin])],
                 nested: &[],
             },
-            Pattern::CommentsAt1End | Pattern::CommentsAt2End
-            | Pattern::CommentsAt3End => PatternDefinition {
+            Self::CommentsAt1End | Self::CommentsAt2End
+            | Self::CommentsAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionCommentEnd])],
                 nested: &[],
             },
-            Pattern::CommentsNested => Self::plain(Act::Begin(Rule::CommentsNested)),
-            Pattern::CommentsAt2 => PatternDefinition {
+            Self::CommentsNested => Self::plain(Act::Begin(Rule::CommentsNested)),
+            Self::CommentsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt2),
                 captures: &[(0, scopes![S::PDefinitionCommentBegin])],
                 nested: &[],
             },
-            Pattern::CommentsAt3 => PatternDefinition {
+            Self::CommentsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt3),
                 captures: &[(0, scopes![S::PDefinitionCommentBegin])],
                 nested: &[],
             },
-            Pattern::CommentsAt4 =>
+            Self::CommentsAt4 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalUnexpectedEndOfBlockComment])),
-            Pattern::CommentsAt5 => PatternDefinition {
+            Self::CommentsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt5),
                 captures: &[(1, scopes![S::PWhitespaceCommentLeading])],
                 nested: &[],
             },
-            Pattern::CommentsAt5At0 => PatternDefinition {
+            Self::CommentsAt5At0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt5At0),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentsAt5At1 => PatternDefinition {
+            Self::CommentsAt5At1 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt5At1),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentsAt5At2 => PatternDefinition {
+            Self::CommentsAt5At2 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt5At2),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericParameterClause => PatternDefinition {
+            Self::DeclarationsGenericParameterClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericParameterClause),
                 captures: &[(0, scopes![S::PSeparatorGenericParameterClauseBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericParameterClauseEnd => PatternDefinition {
+            Self::DeclarationsGenericParameterClauseEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSeparatorGenericParameterClauseEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericWhereClause => PatternDefinition {
+            Self::DeclarationsGenericWhereClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericWhereClause),
                 captures: &[(1, scopes![S::KwOtherGenericConstraintIntroducer])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericWhereClauseRequirementList =>
+            Self::DeclarationsGenericWhereClauseRequirementList =>
                 Self::plain(Act::Begin(Rule::DeclarationsGenericWhereClauseRequirementList)),
-            Pattern::BuiltinTypesBuiltinClassType => Self::plain(Act::Match(scopes![S::SuppClass])),
-            Pattern::BuiltinTypesBuiltinEnumTypeAt0 =>
+            Self::BuiltinTypesBuiltinClassType => Self::plain(Act::Match(scopes![S::SuppClass])),
+            Self::BuiltinTypesBuiltinEnumTypeAt0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstant])),
-            Pattern::BuiltinTypesBuiltinEnumTypeAt1 =>
+            Self::BuiltinTypesBuiltinEnumTypeAt1 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantNever])),
-            Pattern::BuiltinTypesBuiltinEnumTypeAt2 | Pattern::BuiltinTypesBuiltinEnumTypeAt3
-            | Pattern::BuiltinTypesBuiltinProtocolTypeAt0
-            | Pattern::BuiltinTypesBuiltinProtocolTypeAt1
-            | Pattern::BuiltinTypesBuiltinProtocolTypeAt2
-            | Pattern::BuiltinTypesBuiltinStructTypeAt0 | Pattern::BuiltinTypesBuiltinStructTypeAt1
-            | Pattern::BuiltinTypesBuiltinTypealiasAt0 | Pattern::BuiltinTypesBuiltinTypealiasAt1
-            | Pattern::DeclarationsTypesPrecedencegroupAt0 =>
+            Self::BuiltinTypesBuiltinEnumTypeAt2 | Self::BuiltinTypesBuiltinEnumTypeAt3
+            | Self::BuiltinTypesBuiltinProtocolTypeAt0 | Self::BuiltinTypesBuiltinProtocolTypeAt1
+            | Self::BuiltinTypesBuiltinProtocolTypeAt2 | Self::BuiltinTypesBuiltinStructTypeAt0
+            | Self::BuiltinTypesBuiltinStructTypeAt1 | Self::BuiltinTypesBuiltinTypealiasAt0
+            | Self::BuiltinTypesBuiltinTypealiasAt1 | Self::DeclarationsTypesPrecedencegroupAt0 =>
                 Self::plain(Act::Match(scopes![S::SuppType])),
-            Pattern::BuiltinTypesAt5 => Self::plain(Act::Match(scopes![S::SuppTypeAny])),
-            Pattern::AttributesAt0 => PatternDefinition {
+            Self::BuiltinTypesAt5 => Self::plain(Act::Match(scopes![S::SuppTypeAny])),
+            Self::AttributesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt0),
                 captures: &[
                     (1, scopes![S::StorModifierAttribute]),
@@ -3359,18 +3337,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAt0End | Pattern::AttributesAt1End | Pattern::AttributesAt2At0End
-            | Pattern::LiteralsAt7End | Pattern::BuiltinGlobalFunctionsAt0End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd => PatternDefinition {
+            Self::AttributesAt0End | Self::AttributesAt1End | Self::AttributesAt2At0End
+            | Self::LiteralsAt7End | Self::BuiltinGlobalFunctionsAt0End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionArgumentsEnd])],
                 nested: &[],
             },
-            Pattern::AttributesAt0At0
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0 => PatternDefinition {
+            Self::AttributesAt0At0
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherPlatformOs]),
@@ -3378,7 +3356,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAt0At1 => PatternDefinition {
+            Self::AttributesAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt0At1),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -3386,7 +3364,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAt0At2 => PatternDefinition {
+            Self::AttributesAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt0At2),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -3394,27 +3372,27 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt1 => PatternDefinition {
+            Self::LiteralsStringAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt1),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringRawStringGutsAt2 => PatternDefinition {
+            Self::LiteralsStringRawStringGutsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringRawStringGutsAt2),
                 captures: &[(0, scopes![S::PSectionEmbeddedBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionInitializer => PatternDefinition {
+            Self::DeclarationsFunctionInitializer => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionInitializer),
                 captures: &[(1, scopes![S::StorTypeFunction])],
                 nested: &[(1, Rule::Nested2)],
             },
-            Pattern::DeclarationsParameterClause => PatternDefinition {
+            Self::DeclarationsParameterClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsParameterClause),
                 captures: &[(1, scopes![S::PDefinitionParametersBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsParameterClauseEnd => PatternDefinition {
+            Self::DeclarationsParameterClauseEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionParametersEnd]),
@@ -3422,7 +3400,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsParameterListAt0 => PatternDefinition {
+            Self::DeclarationsParameterListAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameFunction]),
@@ -3434,7 +3412,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsParameterListAt1 => PatternDefinition {
+            Self::DeclarationsParameterListAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarParameterFunction]),
@@ -3444,13 +3422,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsParameterListAt2 =>
+            Self::DeclarationsParameterListAt2 =>
                 Self::plain(Act::Begin(Rule::DeclarationsParameterListAt2)),
-            Pattern::DeclarationsParameterListAt2At0 | Pattern::DeclarationsFunctionResultAt0
-            | Pattern::DeclarationsAvailableTypesAt8 | Pattern::DeclarationsAvailableTypesAt9
-            | Pattern::KeywordsAt14 | Pattern::KeywordsAt15 =>
+            Self::DeclarationsParameterListAt2At0 | Self::DeclarationsFunctionResultAt0
+            | Self::DeclarationsAvailableTypesAt8 | Self::DeclarationsAvailableTypesAt9
+            | Self::KeywordsAt14 | Self::KeywordsAt15 =>
                 Self::plain(Act::Match(scopes![S::StorModifier])),
-            Pattern::AttributesAt1 => PatternDefinition {
+            Self::AttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt1),
                 captures: &[
                     (1, scopes![S::StorModifierAttribute]),
@@ -3459,12 +3437,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAt1At0 => PatternDefinition {
+            Self::AttributesAt1At0 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameFunction]),
                 captures: &[(1, scopes![S::InvIllegalMissingColonAfterSelectorPiece])],
                 nested: &[],
             },
-            Pattern::AttributesAt2 => PatternDefinition {
+            Self::AttributesAt2 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt2),
                 captures: &[
                     (0, scopes![S::StorModifierAttribute]),
@@ -3474,105 +3452,105 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAt2At0 => PatternDefinition {
+            Self::AttributesAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAt2At0),
                 captures: &[(0, scopes![S::PDefinitionArgumentsBegin])],
                 nested: &[],
             },
-            Pattern::CodeBlock => PatternDefinition {
+            Self::CodeBlock => PatternDefinition {
                 act: Act::Begin(Rule::CodeBlock),
                 captures: &[(0, scopes![S::PSectionScopeBegin])],
                 nested: &[],
             },
-            Pattern::CodeBlockEnd => PatternDefinition {
+            Self::CodeBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionScopeEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionSubscript => PatternDefinition {
+            Self::DeclarationsFunctionSubscript => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionSubscript),
                 captures: &[(1, scopes![S::StorTypeFunction])],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionResult => PatternDefinition {
+            Self::DeclarationsFunctionResult => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionResult),
                 captures: &[(1, scopes![S::KwOperatorFunctionResult])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesAt3 =>
+            Self::DeclarationsAvailableTypesAt3 =>
                 Self::plain(Act::Match(scopes![S::StorModifierAsync])),
-            Pattern::DeclarationsAvailableTypesAt4 | Pattern::KeywordsAt9 =>
+            Self::DeclarationsAvailableTypesAt4 | Self::KeywordsAt9 =>
                 Self::plain(Act::Match(scopes![S::StorModifierException])),
-            Pattern::DeclarationsAvailableTypesAt5 =>
+            Self::DeclarationsAvailableTypesAt5 =>
                 Self::plain(Act::Match(scopes![S::KwOtherOperatorTypeOpaque])),
-            Pattern::DeclarationsAvailableTypesAt6 | Pattern::KeywordsAt4 =>
+            Self::DeclarationsAvailableTypesAt6 | Self::KeywordsAt4 =>
                 Self::plain(Act::Match(scopes![S::KwOtherOperatorTypeExistential])),
-            Pattern::DeclarationsAvailableTypesAt7 | Pattern::KeywordsAt2
-            | Pattern::DeclarationsGenericParameterClauseAt3 =>
+            Self::DeclarationsAvailableTypesAt7 | Self::KeywordsAt2
+            | Self::DeclarationsGenericParameterClauseAt3 =>
                 Self::plain(Act::Match(scopes![S::KwControlLoop])),
-            Pattern::DeclarationsAvailableTypesAt10 | Pattern::KeywordsAt21 =>
+            Self::DeclarationsAvailableTypesAt10 | Self::KeywordsAt21 =>
                 Self::plain(Act::Match(scopes![S::VarLanguage])),
-            Pattern::DeclarationsAvailableTypesAt11 => PatternDefinition {
+            Self::DeclarationsAvailableTypesAt11 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwOperatorTypeFunction])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesAt12
-            | Pattern::DeclarationsTypeOperatorsAt0 => PatternDefinition {
+            Self::DeclarationsAvailableTypesAt12
+            | Self::DeclarationsTypeOperatorsAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwOperatorTypeComposition])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesAt13 =>
+            Self::DeclarationsAvailableTypesAt13 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorTypeOptional])),
-            Pattern::DeclarationsAvailableTypesAt14 =>
+            Self::DeclarationsAvailableTypesAt14 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorFunctionVariadicParameter])),
-            Pattern::DeclarationsAvailableTypesAt15 =>
+            Self::DeclarationsAvailableTypesAt15 =>
                 Self::plain(Act::Match(scopes![S::KwOtherTypeComposition])),
-            Pattern::DeclarationsAvailableTypesAt16 =>
+            Self::DeclarationsAvailableTypesAt16 =>
                 Self::plain(Act::Match(scopes![S::KwOtherTypeMetatype])),
-            Pattern::DeclarationsAvailableTypesTupleType => PatternDefinition {
+            Self::DeclarationsAvailableTypesTupleType => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsAvailableTypesTupleType),
                 captures: &[(0, scopes![S::PSectionTupleTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesTupleTypeEnd => PatternDefinition {
+            Self::DeclarationsAvailableTypesTupleTypeEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionTupleTypeEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesCollectionType => PatternDefinition {
+            Self::DeclarationsAvailableTypesCollectionType => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsAvailableTypesCollectionType),
                 captures: &[(0, scopes![S::PSectionCollectionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesCollectionTypeEnd => PatternDefinition {
+            Self::DeclarationsAvailableTypesCollectionTypeEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionCollectionTypeEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericArgumentClause => PatternDefinition {
+            Self::DeclarationsGenericArgumentClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericArgumentClause),
                 captures: &[(0, scopes![S::PSeparatorGenericArgumentClauseBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericArgumentClauseEnd => PatternDefinition {
+            Self::DeclarationsGenericArgumentClauseEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSeparatorGenericArgumentClauseEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt2 =>
+            Self::DeclarationsAvailableTypesCollectionTypeAt2 =>
                 Self::plain(Act::Match(scopes![S::SuppVariableInferred])),
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt3 | Pattern::KeywordsAt3 =>
+            Self::DeclarationsAvailableTypesCollectionTypeAt3 | Self::KeywordsAt3 =>
                 Self::plain(Act::Match(scopes![S::KwOtherInlineArray])),
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt4 => PatternDefinition {
+            Self::DeclarationsAvailableTypesCollectionTypeAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsAvailableTypesCollectionTypeAt4),
                 captures: &[(0, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt4At0 =>
+            Self::DeclarationsAvailableTypesCollectionTypeAt4At0 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalExtraColonInDictionaryType])),
-            Pattern::AsyncThrows => PatternDefinition {
+            Self::AsyncThrows => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::InvIllegalAwaitMustPrecedeThrows]),
@@ -3581,19 +3559,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionSubscriptAt6 => PatternDefinition {
+            Self::DeclarationsFunctionSubscriptAt6 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionSubscriptAt6),
                 captures: &[(1, scopes![S::PSectionFunctionBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionSubscriptAt6End
-            | Pattern::DeclarationsFunctionInitializerAt5End
-            | Pattern::DeclarationsFunctionAt6End => PatternDefinition {
+            Self::DeclarationsFunctionSubscriptAt6End | Self::DeclarationsFunctionInitializerAt5End
+            | Self::DeclarationsFunctionAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PSectionFunctionEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypedVariableDeclaration => PatternDefinition {
+            Self::DeclarationsTypedVariableDeclaration => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypedVariableDeclaration),
                 captures: &[
                     (1, scopes![S::StorModifierAsync]),
@@ -3601,22 +3578,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsImport => PatternDefinition {
+            Self::DeclarationsImport => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsImport),
                 captures: &[(1, scopes![S::KwControlImport])],
                 nested: &[],
             },
-            Pattern::DeclarationsImportEnd | Pattern::DeclarationsOperatorEnd => PatternDefinition {
+            Self::DeclarationsImportEnd | Self::DeclarationsOperatorEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PTerminatorStatement])],
                 nested: &[],
             },
-            Pattern::DeclarationsImportAt0 => PatternDefinition {
+            Self::DeclarationsImportAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsImportAt0),
                 captures: &[(1, scopes![S::StorModifier])],
                 nested: &[],
             },
-            Pattern::DeclarationsImportAt0At0 => PatternDefinition {
+            Self::DeclarationsImportAt0At0 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameType]),
                 captures: &[
                     (1, scopes![S::PDefinitionIdentifier]),
@@ -3624,18 +3601,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsImportAt0At1 => Self::plain(Act::Match(scopes![S::EntNameType])),
-            Pattern::Nested3At0 => Self::plain(Act::Match(scopes![S::InvIllegalDotNotAllowedHere])),
-            Pattern::DeclarationsImportAt0At2 => PatternDefinition {
+            Self::DeclarationsImportAt0At1 => Self::plain(Act::Match(scopes![S::EntNameType])),
+            Self::Nested3At0 => Self::plain(Act::Match(scopes![S::InvIllegalDotNotAllowedHere])),
+            Self::DeclarationsImportAt0At2 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameType]),
                 captures: &[],
                 nested: &[(1, Rule::Nested3)],
             },
-            Pattern::DeclarationsImportAt0At3 =>
-                Self::plain(Act::Match(scopes![S::PSeparatorImport])),
-            Pattern::DeclarationsImportAt0At4 =>
+            Self::DeclarationsImportAt0At3 => Self::plain(Act::Match(scopes![S::PSeparatorImport])),
+            Self::DeclarationsImportAt0At4 =>
                 Self::plain(Act::Begin(Rule::DeclarationsImportAt0At4)),
-            Pattern::DeclarationsOperator => PatternDefinition {
+            Self::DeclarationsOperator => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsOperator),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -3645,18 +3621,18 @@ impl Pattern {
                 ],
                 nested: &[(4, Rule::Nested3)],
             },
-            Pattern::DeclarationsOperatorSwift2 => PatternDefinition {
+            Self::DeclarationsOperatorSwift2 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsOperatorSwift2),
                 captures: &[(1, scopes![S::PDefinitionOperatorBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsOperatorSwift2End => PatternDefinition {
+            Self::DeclarationsOperatorSwift2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionOperatorEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsOperatorSwift2At1
-            | Pattern::DeclarationsPrecedencegroupAt0At2 => PatternDefinition {
+            Self::DeclarationsOperatorSwift2At1
+            | Self::DeclarationsPrecedencegroupAt0At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -3664,7 +3640,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsOperatorSwift2At2 => PatternDefinition {
+            Self::DeclarationsOperatorSwift2At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -3672,12 +3648,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsOperatorSwift2At3 => PatternDefinition {
+            Self::DeclarationsOperatorSwift2At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::StorModifier])],
                 nested: &[],
             },
-            Pattern::DeclarationsOperatorSwift3 => PatternDefinition {
+            Self::DeclarationsOperatorSwift3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (2, scopes![S::EntOtherInheritedClass]),
@@ -3686,7 +3662,7 @@ impl Pattern {
                 ],
                 nested: &[(2, Rule::Nested4)],
             },
-            Pattern::DeclarationsPrecedencegroup => PatternDefinition {
+            Self::DeclarationsPrecedencegroup => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsPrecedencegroup),
                 captures: &[
                     (1, scopes![S::StorTypePrecedencegroup]),
@@ -3696,17 +3672,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsPrecedencegroupAt0 => PatternDefinition {
+            Self::DeclarationsPrecedencegroupAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsPrecedencegroupAt0),
                 captures: &[(0, scopes![S::PDefinitionPrecedencegroupBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsPrecedencegroupAt0End => PatternDefinition {
+            Self::DeclarationsPrecedencegroupAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionPrecedencegroupEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsPrecedencegroupAt0At1 => PatternDefinition {
+            Self::DeclarationsPrecedencegroupAt0At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -3716,7 +3692,7 @@ impl Pattern {
                 ],
                 nested: &[(2, Rule::Nested4)],
             },
-            Pattern::DeclarationsPrecedencegroupAt0At3 => PatternDefinition {
+            Self::DeclarationsPrecedencegroupAt0At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -3724,7 +3700,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocol => PatternDefinition {
+            Self::DeclarationsProtocolProtocol => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocol),
                 captures: &[
                     (1, scopes![S::StorTypeProtocol]),
@@ -3734,7 +3710,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsInheritanceClause => PatternDefinition {
+            Self::DeclarationsInheritanceClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsInheritanceClause),
                 captures: &[
                     (1, scopes![S::InvIllegalEmptyInheritanceClause]),
@@ -3742,16 +3718,16 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsInheritanceClauseAt0 => PatternDefinition {
+            Self::DeclarationsInheritanceClauseAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsInheritanceClauseAt0),
                 captures: &[(0, scopes![S::StorTypeClass])],
                 nested: &[],
             },
-            Pattern::DeclarationsInheritanceClauseMoreTypes =>
+            Self::DeclarationsInheritanceClauseMoreTypes =>
                 Self::plain(Act::Begin(Rule::DeclarationsInheritanceClauseMoreTypes)),
-            Pattern::DeclarationsInheritanceClauseInheritedType =>
+            Self::DeclarationsInheritanceClauseInheritedType =>
                 Self::plain(Act::Begin(Rule::DeclarationsInheritanceClauseInheritedType)),
-            Pattern::DeclarationsTypeIdentifier => PatternDefinition {
+            Self::DeclarationsTypeIdentifier => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeIdentifier),
                 captures: &[
                     (1, scopes![S::MetaTypeName]),
@@ -3760,29 +3736,29 @@ impl Pattern {
                 ],
                 nested: &[(1, Rule::Nested5)],
             },
-            Pattern::DeclarationsTypeIdentifierAt0 =>
+            Self::DeclarationsTypeIdentifierAt0 =>
                 Self::plain(Act::Begin(Rule::DeclarationsTypeIdentifierAt0)),
-            Pattern::DeclarationsTypeOperatorsAt1 => PatternDefinition {
+            Self::DeclarationsTypeOperatorsAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwOperatorTypeRequirementSuppression])],
                 nested: &[],
             },
-            Pattern::DeclarationsInheritanceClauseAt1 =>
+            Self::DeclarationsInheritanceClauseAt1 =>
                 Self::plain(Act::Begin(Rule::DeclarationsInheritanceClauseAt1)),
-            Pattern::DeclarationsProtocolProtocolAt3 => PatternDefinition {
+            Self::DeclarationsProtocolProtocolAt3 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocolAt3),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocolAt3End | Pattern::DeclarationsTypeAt0ClassAt4End
-            | Pattern::DeclarationsTypeAt0StructAt4End | Pattern::DeclarationsTypeAt0ActorAt4End
-            | Pattern::DeclarationsTypeEnumEnumAt4End
-            | Pattern::DeclarationsExtensionExtensionAt4End => PatternDefinition {
+            Self::DeclarationsProtocolProtocolAt3End | Self::DeclarationsTypeAt0ClassAt4End
+            | Self::DeclarationsTypeAt0StructAt4End | Self::DeclarationsTypeAt0ActorAt4End
+            | Self::DeclarationsTypeEnumEnumAt4End
+            | Self::DeclarationsExtensionExtensionAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionTypeEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocolMethod => PatternDefinition {
+            Self::DeclarationsProtocolProtocolMethod => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocolMethod),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -3792,18 +3768,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocolMethodAt6 => PatternDefinition {
+            Self::DeclarationsProtocolProtocolMethodAt6 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocolMethodAt6),
                 captures: &[(0, scopes![S::PSectionFunctionBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocolMethodAt6End
-            | Pattern::DeclarationsProtocolProtocolInitializerAt5End => PatternDefinition {
+            Self::DeclarationsProtocolProtocolMethodAt6End
+            | Self::DeclarationsProtocolProtocolInitializerAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionFunctionEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0Class => PatternDefinition {
+            Self::DeclarationsTypeAt0Class => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0Class),
                 captures: &[
                     (1, scopes![S::StorTypeClass]),
@@ -3813,12 +3789,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0ClassAt4 => PatternDefinition {
+            Self::DeclarationsTypeAt0ClassAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0ClassAt4),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0Struct => PatternDefinition {
+            Self::DeclarationsTypeAt0Struct => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0Struct),
                 captures: &[
                     (1, scopes![S::StorTypeStruct]),
@@ -3828,12 +3804,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0StructAt4 => PatternDefinition {
+            Self::DeclarationsTypeAt0StructAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0StructAt4),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0Actor => PatternDefinition {
+            Self::DeclarationsTypeAt0Actor => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0Actor),
                 captures: &[
                     (1, scopes![S::StorTypeActor]),
@@ -3843,12 +3819,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeAt0ActorAt4 => PatternDefinition {
+            Self::DeclarationsTypeAt0ActorAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeAt0ActorAt4),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumEnum => PatternDefinition {
+            Self::DeclarationsTypeEnumEnum => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumEnum),
                 captures: &[
                     (1, scopes![S::StorTypeEnum]),
@@ -3858,32 +3834,32 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumEnumAt4 => PatternDefinition {
+            Self::DeclarationsTypeEnumEnumAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumEnumAt4),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumEnumCaseClause => PatternDefinition {
+            Self::DeclarationsTypeEnumEnumCaseClause => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumEnumCaseClause),
                 captures: &[(1, scopes![S::StorTypeEnumCase])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumEnumCase => PatternDefinition {
+            Self::DeclarationsTypeEnumEnumCase => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumEnumCase),
                 captures: &[(1, scopes![S::VarOtherEnummember])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumAssociatedValues => PatternDefinition {
+            Self::DeclarationsTypeEnumAssociatedValues => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumAssociatedValues),
                 captures: &[(0, scopes![S::PDefinitionParametersBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumAssociatedValuesEnd => PatternDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionParametersEnd])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumAssociatedValuesAt1 => PatternDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumAssociatedValuesAt1),
                 captures: &[
                     (1, scopes![S::EntNameFunction]),
@@ -3893,7 +3869,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumAssociatedValuesAt2 => PatternDefinition {
+            Self::DeclarationsTypeEnumAssociatedValuesAt2 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumAssociatedValuesAt2),
                 captures: &[
                     (1, scopes![S::EntNameFunction]),
@@ -3902,37 +3878,36 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumAssociatedValuesAt3 =>
+            Self::DeclarationsTypeEnumAssociatedValuesAt3 =>
                 Self::plain(Act::Begin(Rule::DeclarationsTypeEnumAssociatedValuesAt3)),
-            Pattern::DeclarationsTypeEnumAssociatedValuesAt3At1
-            | Pattern::DeclarationsParameterListAt2At2 =>
+            Self::DeclarationsTypeEnumAssociatedValuesAt3At1
+            | Self::DeclarationsParameterListAt2At2 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalExtraColonInParameterList])),
-            Pattern::DeclarationsTypeEnumRawValueAssignment => PatternDefinition {
+            Self::DeclarationsTypeEnumRawValueAssignment => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypeEnumRawValueAssignment),
                 captures: &[(1, scopes![S::KwOperatorAssignment])],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt2 => PatternDefinition {
+            Self::LiteralsStringAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt2),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt3 => PatternDefinition {
+            Self::LiteralsStringAt3 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt3),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt3At0 | Pattern::LiteralsStringAt4At0
-            | Pattern::LiteralsStringAt5At0 =>
+            Self::LiteralsStringAt3At0 | Self::LiteralsStringAt4At0 | Self::LiteralsStringAt5At0 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalReturnsNotAllowed])),
-            Pattern::LiteralsStringStringGutsAt3 | Pattern::LiteralsStringRawStringGutsAt3 =>
+            Self::LiteralsStringStringGutsAt3 | Self::LiteralsStringRawStringGutsAt3 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalEscapeNotRecognized])),
-            Pattern::LiteralsStringAt4 => PatternDefinition {
+            Self::LiteralsStringAt4 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt4),
                 captures: &[(0, scopes![S::PDefinitionStringBeginRaw])],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt4End | Pattern::LiteralsStringAt5End => PatternDefinition {
+            Self::LiteralsStringAt4End | Self::LiteralsStringAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionStringEndRaw]),
@@ -3940,16 +3915,16 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsStringAt5 => PatternDefinition {
+            Self::LiteralsStringAt5 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsStringAt5),
                 captures: &[(0, scopes![S::PDefinitionStringBeginRaw])],
                 nested: &[],
             },
-            Pattern::LiteralsAt3 => Self::plain(Act::Match(scopes![S::ConstLanguageNil])),
-            Pattern::LiteralsAt4 => Self::plain(Act::Match(scopes![S::SuppFunctionObjectLiteral])),
-            Pattern::LiteralsAt5 => Self::plain(Act::Match(scopes![S::SuppFunctionBuiltinMacro])),
-            Pattern::LiteralsAt6 => Self::plain(Act::Match(scopes![S::SuppFunctionKeyPath])),
-            Pattern::LiteralsAt7 => PatternDefinition {
+            Self::LiteralsAt3 => Self::plain(Act::Match(scopes![S::ConstLanguageNil])),
+            Self::LiteralsAt4 => Self::plain(Act::Match(scopes![S::SuppFunctionObjectLiteral])),
+            Self::LiteralsAt5 => Self::plain(Act::Match(scopes![S::SuppFunctionBuiltinMacro])),
+            Self::LiteralsAt6 => Self::plain(Act::Match(scopes![S::SuppFunctionKeyPath])),
+            Self::LiteralsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsAt7),
                 captures: &[
                     (1, scopes![S::SuppFunctionSelectorReference]),
@@ -3959,16 +3934,16 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter =>
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter =>
                 Self::plain(Act::Match(scopes![S::VarLanguageClosureParameter])),
-            Pattern::LiteralsRegularExpressionLiteralAt0 =>
+            Self::LiteralsRegularExpressionLiteralAt0 =>
                 Self::plain(Act::Begin(Rule::LiteralsRegularExpressionLiteralAt0)),
-            Pattern::LiteralsRegularExpressionLiteralQuote => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralQuote => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralQuote),
                 captures: &[(0, scopes![S::ConstCharacterEscapeBackslashRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralQuoteEnd => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralQuoteEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::ConstCharacterEscapeBackslashRegexp]),
@@ -3976,29 +3951,29 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralRegexGutsAt1),
                 captures: &[(0, scopes![S::PDefinitionCommentBeginRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1End => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionCommentEndRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralRegexGutsAt2),
                 captures: &[(0, scopes![S::PSectionEmbeddedBeginRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2End => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbeddedEndRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralUnicodeScalars =>
+            Self::LiteralsRegularExpressionLiteralUnicodeScalars =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterNumericRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralCharacterProperties => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralCharacterProperties => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherCharacterClassSetRegexp]),
                 captures: &[
                     (1, scopes![S::SuppVariableCharacterPropertyRegexp]),
@@ -4008,9 +3983,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt5 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt5 =>
                 Self::plain(Act::Match(scopes![S::KwControlAnchorRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlDirectiveRegexp]),
@@ -4025,7 +4000,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralCallout => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralCallout => PatternDefinition {
                 act: Act::Match(scopes![S::MetaCalloutRegexp]),
                 captures: &[
                     (1, scopes![S::PDefinitionGroupRegexp]),
@@ -4053,9 +4028,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstCharacterEscapeBackslashRegexp]),
@@ -4069,7 +4044,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstCharacterEscapeBackslashRegexp]),
@@ -4079,7 +4054,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstCharacterEscapeBackslashRegexp]),
@@ -4090,10 +4065,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7 =>
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7 =>
                 Self::plain(Act::Match(scopes![S::KwOtherBackReferenceRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherBackReferenceRegexp]),
@@ -4104,7 +4079,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherBackReferenceRegexp]),
@@ -4115,19 +4090,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt9 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt9 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterCharacterClassRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt10 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt10 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEntityControlCharacterRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt11
-            | Pattern::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt11
+            | Self::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeBackslashRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt12 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt12 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorOrRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt13
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt14 =>
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt13
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt14 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorQuantifierRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralCustomCharClassAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralCustomCharClassAt0),
                 captures: &[
                     (1, scopes![S::PDefinitionCharacterClassRegexp]),
@@ -4135,20 +4110,20 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0End => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralCustomCharClassAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionCharacterClassRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt0 =>
+            Self::LiteralsRegularExpressionLiteralSetOperatorsAt0 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorIntersectionRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt1 =>
+            Self::LiteralsRegularExpressionLiteralSetOperatorsAt1 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorSubtractionRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt2 =>
+            Self::LiteralsRegularExpressionLiteralSetOperatorsAt2 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorSymmetricDifferenceRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralGroupOptionToggle =>
+            Self::LiteralsRegularExpressionLiteralGroupOptionToggle =>
                 Self::plain(Act::Match(scopes![S::KwOtherOptionToggleRegexp])),
-            Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt0),
                 captures: &[
                     (1, scopes![S::PDefinitionGroupRegexp]),
@@ -4156,14 +4131,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionGroupRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt1),
                 captures: &[
                     (1, scopes![S::PDefinitionGroupRegexp]),
@@ -4190,7 +4165,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralsRegularExpressionLiteralGroupOrConditionalAt2),
                 captures: &[
                     (1, scopes![S::PDefinitionGroupRegexp]),
@@ -4206,12 +4181,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralLineComment => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralLineComment => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineRegexp]),
                 captures: &[(1, scopes![S::PDefinitionCommentRegexp])],
                 nested: &[],
             },
-            Pattern::LiteralsRegularExpressionLiteralAt1 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::StrRegexpLine]),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBeginRegexp]),
@@ -4219,7 +4194,7 @@ impl Pattern {
                 ],
                 nested: &[(0, Rule::Nested6)],
             },
-            Pattern::LiteralsRegularExpressionLiteralAt2 => PatternDefinition {
+            Self::LiteralsRegularExpressionLiteralAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::StrRegexpLineExtended]),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBeginRegexp]),
@@ -4228,68 +4203,64 @@ impl Pattern {
                 ],
                 nested: &[(0, Rule::Nested6)],
             },
-            Pattern::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorTypeCasting])),
-            Pattern::OperatorsAt1 => Self::plain(Act::Begin(Rule::OperatorsAt1)),
-            Pattern::Nested7At0 | Pattern::Nested8At0 | Pattern::Nested8At1 =>
+            Self::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorTypeCasting])),
+            Self::OperatorsAt1 => Self::plain(Act::Begin(Rule::OperatorsAt1)),
+            Self::Nested7At0 | Self::Nested8At0 | Self::Nested8At1 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorIncrementOrDecrement])),
-            Pattern::Nested7At1 => Self::plain(Act::Match(scopes![S::KwOperatorArithmeticUnary])),
-            Pattern::Nested7At2 => Self::plain(Act::Match(scopes![S::KwOperatorLogicalNot])),
-            Pattern::Nested7At3 => Self::plain(Act::Match(scopes![S::KwOperatorBitwiseNot])),
-            Pattern::Nested7At4 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPrefix])),
-            Pattern::OperatorsAt1At0 => PatternDefinition {
+            Self::Nested7At1 => Self::plain(Act::Match(scopes![S::KwOperatorArithmeticUnary])),
+            Self::Nested7At2 => Self::plain(Act::Match(scopes![S::KwOperatorLogicalNot])),
+            Self::Nested7At3 => Self::plain(Act::Match(scopes![S::KwOperatorBitwiseNot])),
+            Self::Nested7At4 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPrefix])),
+            Self::OperatorsAt1At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested7)],
             },
-            Pattern::Nested8At2 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPostfix])),
-            Pattern::OperatorsAt1At1 => PatternDefinition {
+            Self::Nested8At2 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPostfix])),
+            Self::OperatorsAt1At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested8)],
             },
-            Pattern::Nested9At0 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
-            Pattern::Nested9At1 =>
-                Self::plain(Act::Match(scopes![S::KwOperatorAssignmentCompound])),
-            Pattern::Nested9At2 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
-            Pattern::Nested9At3 =>
-                Self::plain(Act::Match(scopes![S::KwOperatorArithmeticOverflow])),
-            Pattern::Nested9At4 =>
-                Self::plain(Act::Match(scopes![S::KwOperatorArithmeticRemainder])),
-            Pattern::Nested9At6 => Self::plain(Act::Match(scopes![S::KwOperatorCoalescing])),
-            Pattern::Nested9At8 | Pattern::Nested9At9 =>
+            Self::Nested9At0 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
+            Self::Nested9At1 => Self::plain(Act::Match(scopes![S::KwOperatorAssignmentCompound])),
+            Self::Nested9At2 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
+            Self::Nested9At3 => Self::plain(Act::Match(scopes![S::KwOperatorArithmeticOverflow])),
+            Self::Nested9At4 => Self::plain(Act::Match(scopes![S::KwOperatorArithmeticRemainder])),
+            Self::Nested9At6 => Self::plain(Act::Match(scopes![S::KwOperatorCoalescing])),
+            Self::Nested9At8 | Self::Nested9At9 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
-            Pattern::Nested9At10 | Pattern::OperatorsAt2 =>
+            Self::Nested9At10 | Self::OperatorsAt2 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorTernary])),
-            Pattern::Nested9At11 => Self::plain(Act::Match(scopes![S::KwOperatorCustomInfix])),
-            Pattern::OperatorsAt1At2 => PatternDefinition {
+            Self::Nested9At11 => Self::plain(Act::Match(scopes![S::KwOperatorCustomInfix])),
+            Self::OperatorsAt1At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested9)],
             },
-            Pattern::Nested10At0 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPrefixDot])),
-            Pattern::OperatorsAt1At3 => PatternDefinition {
+            Self::Nested10At0 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPrefixDot])),
+            Self::OperatorsAt1At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested10)],
             },
-            Pattern::Nested11At0 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPostfixDot])),
-            Pattern::OperatorsAt1At4 => PatternDefinition {
+            Self::Nested11At0 => Self::plain(Act::Match(scopes![S::KwOperatorCustomPostfixDot])),
+            Self::OperatorsAt1At4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested11)],
             },
-            Pattern::Nested12At0 => Self::plain(Act::Match(scopes![S::KwOperatorRange])),
-            Pattern::Nested12At1 => Self::plain(Act::Match(scopes![S::KwOperatorCustomInfixDot])),
-            Pattern::OperatorsAt1At5 => PatternDefinition {
+            Self::Nested12At0 => Self::plain(Act::Match(scopes![S::KwOperatorRange])),
+            Self::Nested12At1 => Self::plain(Act::Match(scopes![S::KwOperatorCustomInfixDot])),
+            Self::OperatorsAt1At5 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[(0, Rule::Nested12)],
             },
-            Pattern::BuiltinFunctionsAt0 | Pattern::BuiltinFunctionsAt1
-            | Pattern::BuiltinFunctionsAt2 | Pattern::BuiltinGlobalFunctionsAt1
-            | Pattern::BuiltinGlobalFunctionsAt2 | Pattern::BuiltinGlobalFunctionsAt3 =>
-                Self::plain(Act::Match(scopes![S::SuppFunction])),
-            Pattern::BuiltinGlobalFunctionsAt0 => PatternDefinition {
+            Self::BuiltinFunctionsAt0 | Self::BuiltinFunctionsAt1 | Self::BuiltinFunctionsAt2
+            | Self::BuiltinGlobalFunctionsAt1 | Self::BuiltinGlobalFunctionsAt2
+            | Self::BuiltinGlobalFunctionsAt3 => Self::plain(Act::Match(scopes![S::SuppFunction])),
+            Self::BuiltinGlobalFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::BuiltinGlobalFunctionsAt0),
                 captures: &[
                     (1, scopes![S::SuppFunctionDynamicType]),
@@ -4299,10 +4270,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BuiltinPropertiesAt0 | Pattern::BuiltinPropertiesAt1
-            | Pattern::BuiltinPropertiesAt2 | Pattern::BuiltinPropertiesAt3
-            | Pattern::KeywordsAt22 => Self::plain(Act::Match(scopes![S::SuppVariable])),
-            Pattern::Nested13At0 => PatternDefinition {
+            Self::BuiltinPropertiesAt0 | Self::BuiltinPropertiesAt1 | Self::BuiltinPropertiesAt2
+            | Self::BuiltinPropertiesAt3 | Self::KeywordsAt22 =>
+                Self::plain(Act::Match(scopes![S::SuppVariable])),
+            Self::Nested13At0 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameFunctionCompoundName]),
                 captures: &[
                     (1, scopes![S::PDefinitionEntity]),
@@ -4310,7 +4281,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameFunctionCompoundName]),
@@ -4319,9 +4290,9 @@ impl Pattern {
                 ],
                 nested: &[(4, Rule::Nested13)],
             },
-            Pattern::KeywordsAt0 => Self::plain(Act::Match(scopes![S::KwControlBranch])),
-            Pattern::KeywordsAt1 => Self::plain(Act::Match(scopes![S::KwControlTransfer])),
-            Pattern::KeywordsAt5 => PatternDefinition {
+            Self::KeywordsAt0 => Self::plain(Act::Match(scopes![S::KwControlBranch])),
+            Self::KeywordsAt1 => Self::plain(Act::Match(scopes![S::KwControlTransfer])),
+            Self::KeywordsAt5 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlLoop]),
@@ -4329,8 +4300,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt6 => Self::plain(Act::Match(scopes![S::KwControlDefer])),
-            Pattern::KeywordsAt7 => PatternDefinition {
+            Self::KeywordsAt6 => Self::plain(Act::Match(scopes![S::KwControlDefer])),
+            Self::KeywordsAt7 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::InvIllegalTryMustPrecedeAwait]),
@@ -4338,8 +4309,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt8 => Self::plain(Act::Match(scopes![S::KwControlException])),
-            Pattern::KeywordsAt10 => PatternDefinition {
+            Self::KeywordsAt8 => Self::plain(Act::Match(scopes![S::KwControlException])),
+            Self::KeywordsAt10 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlException]),
@@ -4347,7 +4318,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt11 => PatternDefinition {
+            Self::KeywordsAt11 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorModifierAsync]),
@@ -4355,19 +4326,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt12 | Pattern::DeclarationsGenericParameterClauseAt2 =>
+            Self::KeywordsAt12 | Self::DeclarationsGenericParameterClauseAt2 =>
                 Self::plain(Act::Match(scopes![S::KwOtherDeclarationSpecifier])),
-            Pattern::KeywordsAt13Class => Self::plain(Act::Match(scopes![S::StorTypeClass])),
-            Pattern::KeywordsAt13Enum => Self::plain(Act::Match(scopes![S::StorTypeEnum])),
-            Pattern::KeywordsAt13Extension =>
-                Self::plain(Act::Match(scopes![S::StorTypeExtension])),
-            Pattern::KeywordsAt13Precedencegroup =>
+            Self::KeywordsAt13Class => Self::plain(Act::Match(scopes![S::StorTypeClass])),
+            Self::KeywordsAt13Enum => Self::plain(Act::Match(scopes![S::StorTypeEnum])),
+            Self::KeywordsAt13Extension => Self::plain(Act::Match(scopes![S::StorTypeExtension])),
+            Self::KeywordsAt13Precedencegroup =>
                 Self::plain(Act::Match(scopes![S::StorTypePrecedencegroup])),
-            Pattern::KeywordsAt13Protocol => Self::plain(Act::Match(scopes![S::StorTypeProtocol])),
-            Pattern::KeywordsAt13Struct => Self::plain(Act::Match(scopes![S::StorTypeStruct])),
-            Pattern::KeywordsAt13Actor => Self::plain(Act::Match(scopes![S::StorTypeActor])),
-            Pattern::KeywordsAt16 => Self::plain(Act::Match(scopes![S::StorTypeFunction])),
-            Pattern::KeywordsAt17 => PatternDefinition {
+            Self::KeywordsAt13Protocol => Self::plain(Act::Match(scopes![S::StorTypeProtocol])),
+            Self::KeywordsAt13Struct => Self::plain(Act::Match(scopes![S::StorTypeStruct])),
+            Self::KeywordsAt13Actor => Self::plain(Act::Match(scopes![S::StorTypeActor])),
+            Self::KeywordsAt16 => Self::plain(Act::Match(scopes![S::StorTypeFunction])),
+            Self::KeywordsAt17 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -4377,10 +4347,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt18 =>
+            Self::KeywordsAt18 =>
                 Self::plain(Act::Match(scopes![S::KwOtherDeclarationSpecifierAccessibility])),
-            Pattern::KeywordsAt19 => Self::plain(Act::Match(scopes![S::KwOtherCaptureSpecifier])),
-            Pattern::KeywordsAt20 => PatternDefinition {
+            Self::KeywordsAt19 => Self::plain(Act::Match(scopes![S::KwOtherCaptureSpecifier])),
+            Self::KeywordsAt20 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherType]),
@@ -4388,20 +4358,20 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::KeywordsAt23 => Self::plain(Act::Match(scopes![S::KwControlImport])),
-            Pattern::KeywordsAt24 => Self::plain(Act::Match(scopes![S::KwControlConsume])),
-            Pattern::KeywordsAt25 => Self::plain(Act::Match(scopes![S::KwControlCopy])),
-            Pattern::ConditionalsAt0 => PatternDefinition {
+            Self::KeywordsAt23 => Self::plain(Act::Match(scopes![S::KwControlImport])),
+            Self::KeywordsAt24 => Self::plain(Act::Match(scopes![S::KwControlConsume])),
+            Self::KeywordsAt25 => Self::plain(Act::Match(scopes![S::KwControlCopy])),
+            Self::ConditionalsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ConditionalsAt0),
                 captures: &[],
                 nested: &[(1, Rule::Nested14)],
             },
-            Pattern::ConditionalsAt1 => PatternDefinition {
+            Self::ConditionalsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ConditionalsAt1),
                 captures: &[],
                 nested: &[(1, Rule::Nested14)],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition),
                 captures: &[
                     (1, scopes![S::SuppFunctionAvailabilityCondition]),
@@ -4409,7 +4379,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1 => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherPlatformAll]),
@@ -4417,7 +4387,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0 => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0),
                 captures: &[
                     (1, scopes![S::SuppFunctionAnyMethod]),
@@ -4427,7 +4397,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1 => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1),
                 captures: &[
                     (1, scopes![S::SuppFunctionAnyMethod]),
@@ -4437,41 +4407,41 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1),
                 captures: &[(1, scopes![S::PDefinitionArgumentsBegin])],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2 => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion =>
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion =>
                 Self::plain(Act::Match(scopes![S::SuppFunctionAnyMethod])),
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression),
                 captures: &[(1, scopes![S::PDefinitionArgumentsBegin])],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression => PatternDefinition {
                 act: Act::Begin(Rule::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression),
                 captures: &[(0, scopes![S::PSectionTupleBegin])],
                 nested: &[],
             },
-            Pattern::Nested15At0 => PatternDefinition {
+            Self::Nested15At0 => PatternDefinition {
                 act: Act::Match(scopes![S::InvIllegalRethrowsOnlyAllowedOnFunctionDeclarations]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd => PatternDefinition {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PSectionTupleEnd])],
                 nested: &[(2, Rule::Nested15)],
             },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18 =>
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18 =>
                 Self::plain(Act::Match(scopes![S::SuppVariableDiscardValue])),
-            Pattern::ExpressionsTrailingClosureAt0 => PatternDefinition {
+            Self::ExpressionsTrailingClosureAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaFunctionCallTrailingClosureOnly]),
                 captures: &[
                     (1, scopes![S::SuppFunctionAnyMethod]),
@@ -4480,7 +4450,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ExpressionsTrailingClosureAt1 => PatternDefinition {
+            Self::ExpressionsTrailingClosureAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppFunctionAnyMethodTrailingClosureLabel]),
@@ -4490,7 +4460,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MemberReferenceAt0 => PatternDefinition {
+            Self::MemberReferenceAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarOther]),
@@ -4499,21 +4469,21 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypeEnumMoreCases =>
+            Self::DeclarationsTypeEnumMoreCases =>
                 Self::plain(Act::Begin(Rule::DeclarationsTypeEnumMoreCases)),
-            Pattern::DeclarationsExtensionExtension => PatternDefinition {
+            Self::DeclarationsExtensionExtension => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsExtensionExtension),
                 captures: &[(1, scopes![S::StorTypeExtension])],
                 nested: &[],
             },
-            Pattern::DeclarationsExtensionExtensionAt0 =>
+            Self::DeclarationsExtensionExtensionAt0 =>
                 Self::plain(Act::Begin(Rule::DeclarationsExtensionExtensionAt0)),
-            Pattern::DeclarationsExtensionExtensionAt4 => PatternDefinition {
+            Self::DeclarationsExtensionExtensionAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsExtensionExtensionAt4),
                 captures: &[(0, scopes![S::PDefinitionTypeBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsTypealias => PatternDefinition {
+            Self::DeclarationsTypealias => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypealias),
                 captures: &[
                     (1, scopes![S::KwOtherDeclarationSpecifier]),
@@ -4523,14 +4493,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsTypealiasAt0 =>
+            Self::DeclarationsTypealiasAt0 =>
                 Self::plain(Act::Begin(Rule::DeclarationsTypealiasAt0)),
-            Pattern::DeclarationsTypealiasAssignment => PatternDefinition {
+            Self::DeclarationsTypealiasAssignment => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsTypealiasAssignment),
                 captures: &[(1, scopes![S::KwOperatorAssignment])],
                 nested: &[],
             },
-            Pattern::DeclarationsMacro => PatternDefinition {
+            Self::DeclarationsMacro => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsMacro),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -4540,17 +4510,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolProtocolInitializer => PatternDefinition {
+            Self::DeclarationsProtocolProtocolInitializer => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocolInitializer),
                 captures: &[(1, scopes![S::StorTypeFunction])],
                 nested: &[(1, Rule::Nested2)],
             },
-            Pattern::DeclarationsProtocolProtocolInitializerAt5 => PatternDefinition {
+            Self::DeclarationsProtocolProtocolInitializerAt5 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolProtocolInitializerAt5),
                 captures: &[(0, scopes![S::PSectionFunctionBegin])],
                 nested: &[],
             },
-            Pattern::DeclarationsProtocolAssociatedType => PatternDefinition {
+            Self::DeclarationsProtocolAssociatedType => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsProtocolAssociatedType),
                 captures: &[
                     (1, scopes![S::KwOtherDeclarationSpecifier]),
@@ -4560,21 +4530,21 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsParameterListAt2At3 => PatternDefinition {
+            Self::DeclarationsParameterListAt2At3 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsParameterListAt2At3),
                 captures: &[(0, scopes![S::KwOperatorAssignment])],
                 nested: &[],
             },
-            Pattern::DeclarationsFunctionInitializerAt5 => PatternDefinition {
+            Self::DeclarationsFunctionInitializerAt5 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionInitializerAt5),
                 captures: &[(1, scopes![S::PSectionFunctionBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringRawStringGutsAt2At1 =>
+            Self::LiteralsStringRawStringGutsAt2At1 =>
                 Self::plain(Act::Begin(Rule::LiteralsStringRawStringGutsAt2At1)),
-            Pattern::LiteralsStringAt1At3 | Pattern::LiteralsStringAt0At3 =>
+            Self::LiteralsStringAt1At3 | Self::LiteralsStringAt0At3 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalContentBeforeClosingDelimiter])),
-            Pattern::AttributesAt0At3 => PatternDefinition {
+            Self::AttributesAt0At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherPlatformAll]),
@@ -4583,40 +4553,40 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericWhereClauseRequirementListAt3 => PatternDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementListAt3 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericWhereClauseRequirementListAt3),
                 captures: &[(1, scopes![S::KwOperatorGenericConstraintSameType])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericWhereClauseRequirementListAt4 => PatternDefinition {
+            Self::DeclarationsGenericWhereClauseRequirementListAt4 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericWhereClauseRequirementListAt4),
                 captures: &[(1, scopes![S::KwOperatorGenericConstraintConformsTo])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0 =>
+            Self::DeclarationsGenericWhereClauseRequirementListAt4At0 =>
                 Self::plain(Act::Begin(Rule::DeclarationsGenericWhereClauseRequirementListAt4At0)),
-            Pattern::DeclarationsGenericParameterClauseAt4 => PatternDefinition {
+            Self::DeclarationsGenericParameterClauseAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::VarLanguageGenericParameter])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericParameterClauseAt5 =>
+            Self::DeclarationsGenericParameterClauseAt5 =>
                 Self::plain(Act::Match(scopes![S::PSeparatorGenericParameters])),
-            Pattern::DeclarationsGenericParameterClauseAt6 => PatternDefinition {
+            Self::DeclarationsGenericParameterClauseAt6 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsGenericParameterClauseAt6),
                 captures: &[(1, scopes![S::PSeparatorGenericParameterConstraint])],
                 nested: &[],
             },
-            Pattern::DeclarationsGenericParameterClauseAt6At0 =>
+            Self::DeclarationsGenericParameterClauseAt6At0 =>
                 Self::plain(Act::Begin(Rule::DeclarationsGenericParameterClauseAt6At0)),
-            Pattern::DeclarationsFunctionAt6 => PatternDefinition {
+            Self::DeclarationsFunctionAt6 => PatternDefinition {
                 act: Act::Begin(Rule::DeclarationsFunctionAt6),
                 captures: &[(1, scopes![S::PSectionFunctionBegin])],
                 nested: &[],
             },
-            Pattern::LiteralsStringStringGutsAt2At1 =>
+            Self::LiteralsStringStringGutsAt2At1 =>
                 Self::plain(Act::Begin(Rule::LiteralsStringStringGutsAt2At1)),
-            Pattern::Nested1At1 => PatternDefinition {
+            Self::Nested1At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppVariableParameter]),
@@ -4625,7 +4595,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Nested1At2 => Self::plain(Act::Match(scopes![S::PSeparatorParameters])),
+            Self::Nested1At2 => Self::plain(Act::Match(scopes![S::PSeparatorParameters])),
         }
     }
 }
@@ -4635,690 +4605,677 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::CompilerControlAt0 | Pattern::CompilerControlAt1 | Pattern::CompilerControlAt2
-            | Pattern::CompilerControlAt3 => Start {
+            Self::CompilerControlAt0 | Self::CompilerControlAt1 | Self::CompilerControlAt2
+            | Self::CompilerControlAt3 => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt0End => Start {
+            Self::CompilerControlAt0End => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CompilerControlAt1End | Pattern::CompilerControlAt1At5End
-            | Pattern::CompilerControlAt1At6End | Pattern::Nested1At0End
-            | Pattern::LiteralsStringAt0At0 | Pattern::DeclarationsFunctionEnd
-            | Pattern::CommentsAt5End | Pattern::CommentsAt5At0End | Pattern::CommentsAt5At1End
-            | Pattern::CommentsAt5At2End | Pattern::DeclarationsGenericWhereClauseEnd
-            | Pattern::DeclarationsGenericWhereClauseRequirementList | Pattern::AttributesAt0At1End
-            | Pattern::AttributesAt0At2End | Pattern::LiteralsStringAt1At0
-            | Pattern::DeclarationsFunctionInitializerEnd | Pattern::AttributesAt1At0
-            | Pattern::AttributesAt2End | Pattern::DeclarationsFunctionSubscriptEnd
-            | Pattern::DeclarationsFunctionResultEnd
-            | Pattern::DeclarationsTypedVariableDeclarationEnd | Pattern::DeclarationsImportEnd
-            | Pattern::DeclarationsImportAt0 | Pattern::DeclarationsImportAt0End
-            | Pattern::DeclarationsImportAt0At4 | Pattern::DeclarationsImportAt0At4End
-            | Pattern::DeclarationsOperatorEnd | Pattern::DeclarationsOperatorSwift2
-            | Pattern::DeclarationsOperatorSwift3 | Pattern::DeclarationsPrecedencegroupEnd
-            | Pattern::DeclarationsInheritanceClauseEnd
-            | Pattern::DeclarationsInheritanceClauseMoreTypesEnd
-            | Pattern::DeclarationsInheritanceClauseInheritedTypeEnd
-            | Pattern::DeclarationsTypeIdentifierEnd | Pattern::DeclarationsTypeIdentifierAt0End
-            | Pattern::DeclarationsInheritanceClauseAt1
-            | Pattern::DeclarationsInheritanceClauseAt1End
-            | Pattern::DeclarationsProtocolProtocolMethodEnd
-            | Pattern::DeclarationsTypeEnumEnumCaseEnd
-            | Pattern::DeclarationsTypeEnumAssociatedValues
-            | Pattern::DeclarationsTypeEnumRawValueAssignmentEnd | Pattern::LiteralsStringAt2At0
-            | Pattern::OperatorsAt1End | Pattern::Nested7At0 | Pattern::Nested7At1
-            | Pattern::Nested7At2 | Pattern::Nested7At3 | Pattern::OperatorsAt1At0
-            | Pattern::Nested8At0 | Pattern::Nested8At1 | Pattern::OperatorsAt1At1
-            | Pattern::Nested9At0 | Pattern::Nested9At1 | Pattern::Nested9At2 | Pattern::Nested9At3
-            | Pattern::Nested9At4 | Pattern::Nested9At5 | Pattern::Nested9At6 | Pattern::Nested9At7
-            | Pattern::Nested9At8 | Pattern::Nested9At9 | Pattern::Nested9At10
-            | Pattern::OperatorsAt1At2 | Pattern::OperatorsAt1At3 | Pattern::OperatorsAt1At4
-            | Pattern::Nested12At0 | Pattern::OperatorsAt1At5 | Pattern::ConditionalsAt1End
-            | Pattern::DeclarationsExtensionExtensionAt0 | Pattern::DeclarationsTypealiasEnd
-            | Pattern::DeclarationsTypealiasAt0 | Pattern::DeclarationsTypealiasAt0End
-            | Pattern::DeclarationsTypealiasAssignmentEnd | Pattern::DeclarationsMacroEnd
-            | Pattern::DeclarationsProtocolProtocolInitializerEnd
-            | Pattern::DeclarationsProtocolAssociatedTypeEnd
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0
-            | Pattern::DeclarationsGenericParameterClauseAt6At0 => Start {
+            Self::CompilerControlAt1End | Self::CompilerControlAt1At5End
+            | Self::CompilerControlAt1At6End | Self::Nested1At0End | Self::LiteralsStringAt0At0
+            | Self::DeclarationsFunctionEnd | Self::CommentsAt5End | Self::CommentsAt5At0End
+            | Self::CommentsAt5At1End | Self::CommentsAt5At2End
+            | Self::DeclarationsGenericWhereClauseEnd
+            | Self::DeclarationsGenericWhereClauseRequirementList | Self::AttributesAt0At1End
+            | Self::AttributesAt0At2End | Self::LiteralsStringAt1At0
+            | Self::DeclarationsFunctionInitializerEnd | Self::AttributesAt1At0
+            | Self::AttributesAt2End | Self::DeclarationsFunctionSubscriptEnd
+            | Self::DeclarationsFunctionResultEnd | Self::DeclarationsTypedVariableDeclarationEnd
+            | Self::DeclarationsImportEnd | Self::DeclarationsImportAt0
+            | Self::DeclarationsImportAt0End | Self::DeclarationsImportAt0At4
+            | Self::DeclarationsImportAt0At4End | Self::DeclarationsOperatorEnd
+            | Self::DeclarationsOperatorSwift2 | Self::DeclarationsOperatorSwift3
+            | Self::DeclarationsPrecedencegroupEnd | Self::DeclarationsInheritanceClauseEnd
+            | Self::DeclarationsInheritanceClauseMoreTypesEnd
+            | Self::DeclarationsInheritanceClauseInheritedTypeEnd
+            | Self::DeclarationsTypeIdentifierEnd | Self::DeclarationsTypeIdentifierAt0End
+            | Self::DeclarationsInheritanceClauseAt1 | Self::DeclarationsInheritanceClauseAt1End
+            | Self::DeclarationsProtocolProtocolMethodEnd | Self::DeclarationsTypeEnumEnumCaseEnd
+            | Self::DeclarationsTypeEnumAssociatedValues
+            | Self::DeclarationsTypeEnumRawValueAssignmentEnd | Self::LiteralsStringAt2At0
+            | Self::OperatorsAt1End | Self::Nested7At0 | Self::Nested7At1 | Self::Nested7At2
+            | Self::Nested7At3 | Self::OperatorsAt1At0 | Self::Nested8At0 | Self::Nested8At1
+            | Self::OperatorsAt1At1 | Self::Nested9At0 | Self::Nested9At1 | Self::Nested9At2
+            | Self::Nested9At3 | Self::Nested9At4 | Self::Nested9At5 | Self::Nested9At6
+            | Self::Nested9At7 | Self::Nested9At8 | Self::Nested9At9 | Self::Nested9At10
+            | Self::OperatorsAt1At2 | Self::OperatorsAt1At3 | Self::OperatorsAt1At4
+            | Self::Nested12At0 | Self::OperatorsAt1At5 | Self::ConditionalsAt1End
+            | Self::DeclarationsExtensionExtensionAt0 | Self::DeclarationsTypealiasEnd
+            | Self::DeclarationsTypealiasAt0 | Self::DeclarationsTypealiasAt0End
+            | Self::DeclarationsTypealiasAssignmentEnd | Self::DeclarationsMacroEnd
+            | Self::DeclarationsProtocolProtocolInitializerEnd
+            | Self::DeclarationsProtocolAssociatedTypeEnd
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4At0
+            | Self::DeclarationsGenericParameterClauseAt6At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CompilerControlAt1At0 => Start {
+            Self::CompilerControlAt1At0 => Start {
                 bytes: [0x40_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CompilerControlAt1At1 | Pattern::LiteralsBoolean => Start {
+            Self::CompilerControlAt1At1 | Self::LiteralsBoolean => Start {
                 bytes: [0, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At2 | Pattern::DeclarationsAvailableTypesAt3
-            | Pattern::DeclarationsAvailableTypesAt6 | Pattern::DeclarationsOperatorSwift2At1
-            | Pattern::DeclarationsOperatorSwift2At3 | Pattern::DeclarationsPrecedencegroupAt0At2
-            | Pattern::DeclarationsPrecedencegroupAt0At3 | Pattern::DeclarationsTypeAt0Actor
-            | Pattern::BuiltinGlobalFunctionsAt1 | Pattern::KeywordsAt4 | Pattern::KeywordsAt7
-            | Pattern::KeywordsAt13Actor | Pattern::DeclarationsProtocolAssociatedType => Start {
+            Self::CompilerControlAt1At2 | Self::DeclarationsAvailableTypesAt3
+            | Self::DeclarationsAvailableTypesAt6 | Self::DeclarationsOperatorSwift2At1
+            | Self::DeclarationsOperatorSwift2At3 | Self::DeclarationsPrecedencegroupAt0At2
+            | Self::DeclarationsPrecedencegroupAt0At3 | Self::DeclarationsTypeAt0Actor
+            | Self::BuiltinGlobalFunctionsAt1 | Self::KeywordsAt4 | Self::KeywordsAt7
+            | Self::KeywordsAt13Actor | Self::DeclarationsProtocolAssociatedType => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At3 => Start {
+            Self::CompilerControlAt1At3 => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At4 | Pattern::DeclarationsInheritanceClauseAt0
-            | Pattern::DeclarationsTypeAt0Class | Pattern::DeclarationsTypeEnumEnumCaseClause
-            | Pattern::KeywordsAt13Class | Pattern::KeywordsAt24 | Pattern::KeywordsAt25 => Start {
+            Self::CompilerControlAt1At4 | Self::DeclarationsInheritanceClauseAt0
+            | Self::DeclarationsTypeAt0Class | Self::DeclarationsTypeEnumEnumCaseClause
+            | Self::KeywordsAt13Class | Self::KeywordsAt24 | Self::KeywordsAt25 => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At5 | Pattern::BuiltinGlobalFunctionsAt0
-            | Pattern::DeclarationsTypealias => Start {
+            Self::CompilerControlAt1At5 | Self::BuiltinGlobalFunctionsAt0
+            | Self::DeclarationsTypealias => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At5At0 => Start {
+            Self::CompilerControlAt1At5At0 => Start {
                 bytes: [0, 0x8_0000_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At6 => Start {
+            Self::CompilerControlAt1At6 => Start {
                 bytes: [0, 0x8_0008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CompilerControlAt1At6At0 => Start {
+            Self::CompilerControlAt1At6At0 => Start {
                 bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CompilerControlAt1At6At1 | Pattern::AttributesAt0At1At0 => Start {
+            Self::CompilerControlAt1At6At1 | Self::AttributesAt0At1At0 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Nested0At0 | Pattern::DeclarationsOperatorAt2
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt3
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2
-            | Pattern::LiteralsStringAt1At3 | Pattern::LiteralsStringAt0At3
-            | Pattern::Nested1At3 => Start {
+            Self::Nested0At0 | Self::DeclarationsOperatorAt2
+            | Self::DeclarationsTypeEnumAssociatedValuesAt3
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2
+            | Self::LiteralsStringAt1At3 | Self::LiteralsStringAt0At3 | Self::Nested1At3 => Start {
                 bytes: [
                     0xffff_fffe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Nested1At0 => Start {
+            Self::Nested1At0 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsNumericAt0 | Pattern::LiteralsNumericAt9
-            | Pattern::LiteralsNumericAt11 => Start {
+            Self::LiteralsNumericAt0 | Self::LiteralsNumericAt9
+            | Self::LiteralsNumericAt11 => Start {
                 bytes: [0x3ff_2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsNumericAt1 | Pattern::LiteralsNumericAt2 | Pattern::LiteralsNumericAt3
-            | Pattern::LiteralsNumericAt5 | Pattern::LiteralsNumericAt7
-            | Pattern::LiteralsNumericAt8 | Pattern::LiteralsNumericAt10 => Start {
+            Self::LiteralsNumericAt1 | Self::LiteralsNumericAt2 | Self::LiteralsNumericAt3
+            | Self::LiteralsNumericAt5 | Self::LiteralsNumericAt7 | Self::LiteralsNumericAt8
+            | Self::LiteralsNumericAt10 => Start {
                 bytes: [0x1_2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsNumericAt4 => Start {
+            Self::LiteralsNumericAt4 => Start {
                 bytes: [0x6000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsNumericAt6 => Start {
+            Self::LiteralsNumericAt6 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::LiteralsStringAt0 | Pattern::LiteralsStringAt0End
-            | Pattern::LiteralsStringAt1End | Pattern::LiteralsStringAt2End
-            | Pattern::LiteralsStringAt3 | Pattern::LiteralsStringAt3End
-            | Pattern::LiteralsStringAt4End | Pattern::LiteralsStringAt5End => Start {
+            Self::LiteralsStringAt0 | Self::LiteralsStringAt0End | Self::LiteralsStringAt1End
+            | Self::LiteralsStringAt2End | Self::LiteralsStringAt3 | Self::LiteralsStringAt3End
+            | Self::LiteralsStringAt4End | Self::LiteralsStringAt5End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsStringAt0At1 | Pattern::LiteralsStringStringGutsAt0
-            | Pattern::LiteralsStringStringGutsAt1 | Pattern::LiteralsStringStringGutsAt2
-            | Pattern::LiteralsStringAt1At1 | Pattern::LiteralsStringRawStringGutsAt0
-            | Pattern::LiteralsStringRawStringGutsAt1 | Pattern::LiteralsStringRawStringGutsAt2
-            | Pattern::LiteralsStringStringGutsAt3 | Pattern::LiteralsStringRawStringGutsAt3
-            | Pattern::LiteralsRegularExpressionLiteralQuote
-            | Pattern::LiteralsRegularExpressionLiteralUnicodeScalars
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt10
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt11
-            | Pattern::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0 => Start {
+            Self::LiteralsStringAt0At1 | Self::LiteralsStringStringGutsAt0
+            | Self::LiteralsStringStringGutsAt1 | Self::LiteralsStringStringGutsAt2
+            | Self::LiteralsStringAt1At1 | Self::LiteralsStringRawStringGutsAt0
+            | Self::LiteralsStringRawStringGutsAt1 | Self::LiteralsStringRawStringGutsAt2
+            | Self::LiteralsStringStringGutsAt3 | Self::LiteralsStringRawStringGutsAt3
+            | Self::LiteralsRegularExpressionLiteralQuote
+            | Self::LiteralsRegularExpressionLiteralUnicodeScalars
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt0
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt1
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt2
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt3
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt4
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt5
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt10
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt11
+            | Self::LiteralsRegularExpressionLiteralCustomCharClassMembersAt0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsStringStringGutsAt2End | Pattern::AttributesAt0End
-            | Pattern::LiteralsStringRawStringGutsAt2End | Pattern::DeclarationsParameterClauseEnd
-            | Pattern::AttributesAt1End | Pattern::AttributesAt2At0End
-            | Pattern::DeclarationsTypeEnumAssociatedValuesEnd | Pattern::LiteralsAt7End
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1End
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End
-            | Pattern::BuiltinGlobalFunctionsAt0End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd
-            | Pattern::LiteralsStringRawStringGutsAt2At1End
-            | Pattern::LiteralsStringStringGutsAt2At1End => Start {
+            Self::LiteralsStringStringGutsAt2End | Self::AttributesAt0End
+            | Self::LiteralsStringRawStringGutsAt2End | Self::DeclarationsParameterClauseEnd
+            | Self::AttributesAt1End | Self::AttributesAt2At0End
+            | Self::DeclarationsTypeEnumAssociatedValuesEnd | Self::LiteralsAt7End
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt1End
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0End
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1End
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2End
+            | Self::BuiltinGlobalFunctionsAt0End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionEnd
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpressionEnd
+            | Self::LiteralsStringRawStringGutsAt2At1End
+            | Self::LiteralsStringStringGutsAt2At1End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsFunction | Pattern::DeclarationsProtocolProtocolMethod => Start {
+            Self::DeclarationsFunction | Self::DeclarationsProtocolProtocolMethod => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CommentsAt0 => Start {
+            Self::CommentsAt0 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CommentsAt1 | Pattern::CommentsNested | Pattern::CommentsAt2
-            | Pattern::CommentsAt3 | Pattern::CommentsAt5At0 | Pattern::CommentsAt5At1
-            | Pattern::CommentsAt5At2 | Pattern::LiteralsRegularExpressionLiteralAt0End
-            | Pattern::LiteralsRegularExpressionLiteralAt1 => Start {
+            Self::CommentsAt1 | Self::CommentsNested | Self::CommentsAt2 | Self::CommentsAt3
+            | Self::CommentsAt5At0 | Self::CommentsAt5At1 | Self::CommentsAt5At2
+            | Self::LiteralsRegularExpressionLiteralAt0End
+            | Self::LiteralsRegularExpressionLiteralAt1 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt1End | Pattern::CommentsNestedEnd | Pattern::CommentsAt2End
-            | Pattern::CommentsAt3End | Pattern::CommentsAt4
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1 => Start {
+            Self::CommentsAt1End | Self::CommentsNestedEnd | Self::CommentsAt2End
+            | Self::CommentsAt3End | Self::CommentsAt4
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt1 => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt5 => Start {
+            Self::CommentsAt5 => Start {
                 bytes: [0x8001_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsGenericParameterClause | Pattern::DeclarationsGenericArgumentClause
-            | Pattern::DeclarationsTypeIdentifierAt0
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2 => Start {
+            Self::DeclarationsGenericParameterClause | Self::DeclarationsGenericArgumentClause
+            | Self::DeclarationsTypeIdentifierAt0
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt2 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsGenericParameterClauseEnd => Start {
+            Self::DeclarationsGenericParameterClauseEnd => Start {
                 bytes: [
                     0xc800_efbe_ffff_c1ff, 0xf800_0000_7800_0001,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsGenericWhereClause | Pattern::ConditionalsAt1 => Start {
+            Self::DeclarationsGenericWhereClause | Self::ConditionalsAt1 => Start {
                 bytes: [0, 0x80_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsGenericWhereClauseRequirementListEnd => Start {
+            Self::DeclarationsGenericWhereClauseRequirementListEnd => Start {
                 bytes: [0x4800_9000_0000_0400, 0x2800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinClassType => Start {
+            Self::BuiltinTypesBuiltinClassType => Start {
                 bytes: [0, 0x6002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinEnumTypeAt0 => Start {
+            Self::BuiltinTypesBuiltinEnumTypeAt0 => Start {
                 bytes: [0, 0x1_0008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinEnumTypeAt1 => Start {
+            Self::BuiltinTypesBuiltinEnumTypeAt1 => Start {
                 bytes: [0, 0x4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinEnumTypeAt2 => Start {
+            Self::BuiltinTypesBuiltinEnumTypeAt2 => Start {
                 bytes: [0, 0x2d_e256, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinEnumTypeAt3 => Start {
+            Self::BuiltinTypesBuiltinEnumTypeAt3 => Start {
                 bytes: [0, 0x2_2000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinProtocolTypeAt0 | Pattern::BuiltinTypesAt5 => Start {
+            Self::BuiltinTypesBuiltinProtocolTypeAt0 | Self::BuiltinTypesAt5 => Start {
                 bytes: [0, 0x2, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinProtocolTypeAt1 => Start {
+            Self::BuiltinTypesBuiltinProtocolTypeAt1 => Start {
                 bytes: [0, 0x3c_b36e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinProtocolTypeAt2 => Start {
+            Self::BuiltinTypesBuiltinProtocolTypeAt2 => Start {
                 bytes: [0, 0x2c_e2fe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinStructTypeAt0 => Start {
+            Self::BuiltinTypesBuiltinStructTypeAt0 => Start {
                 bytes: [0, 0x42d_b7fe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinStructTypeAt1 => Start {
+            Self::BuiltinTypesBuiltinStructTypeAt1 => Start {
                 bytes: [0, 0x40c_3052, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinTypealiasAt0 => Start {
+            Self::BuiltinTypesBuiltinTypealiasAt0 => Start {
                 bytes: [0, 0x6c_4a7e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinTypesBuiltinTypealiasAt1 => Start {
+            Self::BuiltinTypesBuiltinTypealiasAt1 => Start {
                 bytes: [0, 0xa1_0080, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttributesAt0 | Pattern::AttributesAt1 | Pattern::AttributesAt2 => Start {
+            Self::AttributesAt0 | Self::AttributesAt1 | Self::AttributesAt2 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesAt0At0 => Start {
+            Self::AttributesAt0At0 => Start {
                 bytes: [0, 0xd8_2200_0020_8000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttributesAt0At1 => Start {
+            Self::AttributesAt0At1 => Start {
                 bytes: [0, 0x8210_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttributesAt0At2 => Start {
+            Self::AttributesAt0At2 => Start {
                 bytes: [0, 0x4_2000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LiteralsStringAt1 | Pattern::LiteralsStringAt2 | Pattern::LiteralsStringAt4
-            | Pattern::LiteralsStringAt5 | Pattern::LiteralsAt4 | Pattern::LiteralsAt5
-            | Pattern::LiteralsAt6 | Pattern::LiteralsAt7
-            | Pattern::LiteralsRegularExpressionLiteralAt0
-            | Pattern::LiteralsRegularExpressionLiteralLineComment
-            | Pattern::LiteralsRegularExpressionLiteralAt2
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion => Start {
+            Self::LiteralsStringAt1 | Self::LiteralsStringAt2 | Self::LiteralsStringAt4
+            | Self::LiteralsStringAt5 | Self::LiteralsAt4 | Self::LiteralsAt5 | Self::LiteralsAt6
+            | Self::LiteralsAt7 | Self::LiteralsRegularExpressionLiteralAt0
+            | Self::LiteralsRegularExpressionLiteralLineComment
+            | Self::LiteralsRegularExpressionLiteralAt2
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityCondition
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesMacroExpansion => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Nested2At0 => Start {
+            Self::Nested2At0 => Start {
                 bytes: [0x8000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::DeclarationsFunctionInitializer | Pattern::DeclarationsImport
-            | Pattern::KeywordsAt23 | Pattern::DeclarationsProtocolProtocolInitializer => Start {
+            Self::DeclarationsFunctionInitializer | Self::DeclarationsImport | Self::KeywordsAt23
+            | Self::DeclarationsProtocolProtocolInitializer => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsParameterClause | Pattern::AttributesAt2At0
-            | Pattern::DeclarationsAvailableTypesTupleType
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt1
-            | Pattern::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption
-            | Pattern::LiteralsRegularExpressionLiteralCallout
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7
-            | Pattern::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8
-            | Pattern::LiteralsRegularExpressionLiteralGroupOptionToggle
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt0
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt1
-            | Pattern::LiteralsRegularExpressionLiteralGroupOrConditionalAt2
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression
-            | Pattern::LiteralsStringRawStringGutsAt2At1
-            | Pattern::LiteralsStringStringGutsAt2At1 => Start {
+            Self::DeclarationsParameterClause | Self::AttributesAt2At0
+            | Self::DeclarationsAvailableTypesTupleType
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt1
+            | Self::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption
+            | Self::LiteralsRegularExpressionLiteralCallout
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt6
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt7
+            | Self::LiteralsRegularExpressionLiteralBackreferenceOrSubpatternAt8
+            | Self::LiteralsRegularExpressionLiteralGroupOptionToggle
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt0
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt1
+            | Self::LiteralsRegularExpressionLiteralGroupOrConditionalAt2
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression
+            | Self::LiteralsStringRawStringGutsAt2At1
+            | Self::LiteralsStringStringGutsAt2At1 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsParameterListAt0 | Pattern::DeclarationsParameterListAt1
-            | Pattern::DeclarationsImportAt0At0
-            | Pattern::DeclarationsInheritanceClauseInheritedType
-            | Pattern::DeclarationsTypeIdentifier | Pattern::DeclarationsTypeEnumEnumCase
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt1
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt2 | Pattern::Nested13At0
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1
-            | Pattern::ExpressionsTrailingClosureAt1 => Start {
+            Self::DeclarationsParameterListAt0 | Self::DeclarationsParameterListAt1
+            | Self::DeclarationsImportAt0At0 | Self::DeclarationsInheritanceClauseInheritedType
+            | Self::DeclarationsTypeIdentifier | Self::DeclarationsTypeEnumEnumCase
+            | Self::DeclarationsTypeEnumAssociatedValuesAt1
+            | Self::DeclarationsTypeEnumAssociatedValuesAt2 | Self::Nested13At0
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesCompoundName
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1
+            | Self::ExpressionsTrailingClosureAt1 => Start {
                 bytes: [0, 0x7ff_ffff_87ff_fffe, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsParameterListAt2
-            | Pattern::DeclarationsAvailableTypesCollectionTypeAt4
-            | Pattern::DeclarationsAvailableTypesCollectionTypeAt4At0
-            | Pattern::DeclarationsInheritanceClause
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt3At1 | Pattern::OperatorsAt2
-            | Pattern::DeclarationsParameterListAt2At2
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4
-            | Pattern::DeclarationsGenericParameterClauseAt6 => Start {
+            Self::DeclarationsParameterListAt2 | Self::DeclarationsAvailableTypesCollectionTypeAt4
+            | Self::DeclarationsAvailableTypesCollectionTypeAt4At0
+            | Self::DeclarationsInheritanceClause | Self::DeclarationsTypeEnumAssociatedValuesAt3At1
+            | Self::OperatorsAt2 | Self::DeclarationsParameterListAt2At2
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4
+            | Self::DeclarationsGenericParameterClauseAt6 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsParameterListAt2End
-            | Pattern::DeclarationsParameterListAt2At3End => Start {
+            Self::DeclarationsParameterListAt2End
+            | Self::DeclarationsParameterListAt2At3End => Start {
                 bytes: [0x1200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsParameterListAt2At0 | Pattern::DeclarationsFunctionSubscript
-            | Pattern::DeclarationsFunctionResultAt0 | Pattern::DeclarationsAvailableTypesAt5
-            | Pattern::DeclarationsTypeAt0Struct | Pattern::KeywordsAt13Struct => Start {
+            Self::DeclarationsParameterListAt2At0 | Self::DeclarationsFunctionSubscript
+            | Self::DeclarationsFunctionResultAt0 | Self::DeclarationsAvailableTypesAt5
+            | Self::DeclarationsTypeAt0Struct | Self::KeywordsAt13Struct => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CodeBlock | Pattern::DeclarationsFunctionSubscriptAt6
-            | Pattern::DeclarationsPrecedencegroupAt0 | Pattern::DeclarationsProtocolProtocolAt3
-            | Pattern::DeclarationsProtocolProtocolMethodAt6 | Pattern::DeclarationsTypeAt0ClassAt4
-            | Pattern::DeclarationsTypeAt0StructAt4 | Pattern::DeclarationsTypeAt0ActorAt4
-            | Pattern::DeclarationsTypeEnumEnumAt4
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt14 | Pattern::ConditionalsAt0End
-            | Pattern::DeclarationsExtensionExtensionAt4
-            | Pattern::DeclarationsProtocolProtocolInitializerAt5
-            | Pattern::DeclarationsFunctionInitializerAt5
-            | Pattern::DeclarationsFunctionAt6 => Start {
+            Self::CodeBlock | Self::DeclarationsFunctionSubscriptAt6
+            | Self::DeclarationsPrecedencegroupAt0 | Self::DeclarationsProtocolProtocolAt3
+            | Self::DeclarationsProtocolProtocolMethodAt6 | Self::DeclarationsTypeAt0ClassAt4
+            | Self::DeclarationsTypeAt0StructAt4 | Self::DeclarationsTypeAt0ActorAt4
+            | Self::DeclarationsTypeEnumEnumAt4
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt14 | Self::ConditionalsAt0End
+            | Self::DeclarationsExtensionExtensionAt4
+            | Self::DeclarationsProtocolProtocolInitializerAt5
+            | Self::DeclarationsFunctionInitializerAt5 | Self::DeclarationsFunctionAt6 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CodeBlockEnd | Pattern::DeclarationsFunctionSubscriptAt6End
-            | Pattern::DeclarationsOperatorSwift2End | Pattern::DeclarationsPrecedencegroupAt0End
-            | Pattern::DeclarationsProtocolProtocolAt3End
-            | Pattern::DeclarationsProtocolProtocolMethodAt6End
-            | Pattern::DeclarationsTypeAt0ClassAt4End | Pattern::DeclarationsTypeAt0StructAt4End
-            | Pattern::DeclarationsTypeAt0ActorAt4End | Pattern::DeclarationsTypeEnumEnumAt4End
-            | Pattern::LiteralsRegularExpressionLiteralRegexGutsAt2End
-            | Pattern::DeclarationsExtensionExtensionAt4End
-            | Pattern::DeclarationsProtocolProtocolInitializerAt5End
-            | Pattern::DeclarationsFunctionInitializerAt5End
-            | Pattern::DeclarationsFunctionAt6End => Start {
+            Self::CodeBlockEnd | Self::DeclarationsFunctionSubscriptAt6End
+            | Self::DeclarationsOperatorSwift2End | Self::DeclarationsPrecedencegroupAt0End
+            | Self::DeclarationsProtocolProtocolAt3End
+            | Self::DeclarationsProtocolProtocolMethodAt6End | Self::DeclarationsTypeAt0ClassAt4End
+            | Self::DeclarationsTypeAt0StructAt4End | Self::DeclarationsTypeAt0ActorAt4End
+            | Self::DeclarationsTypeEnumEnumAt4End
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt2End
+            | Self::DeclarationsExtensionExtensionAt4End
+            | Self::DeclarationsProtocolProtocolInitializerAt5End
+            | Self::DeclarationsFunctionInitializerAt5End
+            | Self::DeclarationsFunctionAt6End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsFunctionResult | Pattern::DeclarationsAvailableTypesAt11
-            | Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt1 => Start {
+            Self::DeclarationsFunctionResult | Self::DeclarationsAvailableTypesAt11
+            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt1 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt4 | Pattern::KeywordsAt9 => Start {
+            Self::DeclarationsAvailableTypesAt4 | Self::KeywordsAt9 => Start {
                 bytes: [0, 0x14_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt7 => Start {
+            Self::DeclarationsAvailableTypesAt7 => Start {
                 bytes: [0, 0x4_0020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt8 => Start {
+            Self::DeclarationsAvailableTypesAt8 => Start {
                 bytes: [0, 0x20c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt9 | Pattern::LiteralsAt3
-            | Pattern::KeywordsAt15 => Start {
+            Self::DeclarationsAvailableTypesAt9 | Self::LiteralsAt3 | Self::KeywordsAt15 => Start {
                 bytes: [0, 0x4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt10 => Start {
+            Self::DeclarationsAvailableTypesAt10 => Start {
                 bytes: [0, 0x8_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt12 | Pattern::DeclarationsTypeOperatorsAt0
-            | Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt0 => Start {
+            Self::DeclarationsAvailableTypesAt12 | Self::DeclarationsTypeOperatorsAt0
+            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt0 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt13 => Start {
+            Self::DeclarationsAvailableTypesAt13 => Start {
                 bytes: [0x8000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt14 | Pattern::Nested3At0
-            | Pattern::DeclarationsImportAt0At3 => Start {
+            Self::DeclarationsAvailableTypesAt14 | Self::Nested3At0
+            | Self::DeclarationsImportAt0At3 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt15 | Pattern::DeclarationsOperatorSwift2At2
-            | Pattern::DeclarationsPrecedencegroup | Pattern::DeclarationsProtocolProtocol
-            | Pattern::KeywordsAt13Precedencegroup | Pattern::KeywordsAt13Protocol => Start {
+            Self::DeclarationsAvailableTypesAt15 | Self::DeclarationsOperatorSwift2At2
+            | Self::DeclarationsPrecedencegroup | Self::DeclarationsProtocolProtocol
+            | Self::KeywordsAt13Precedencegroup | Self::KeywordsAt13Protocol => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesAt16 => Start {
+            Self::DeclarationsAvailableTypesAt16 => Start {
                 bytes: [0, 0x11_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesTupleTypeEnd
-            | Pattern::DeclarationsAvailableTypesCollectionTypeEnd
-            | Pattern::DeclarationsGenericArgumentClauseEnd
-            | Pattern::DeclarationsAvailableTypesCollectionTypeAt4End => Start {
+            Self::DeclarationsAvailableTypesTupleTypeEnd
+            | Self::DeclarationsAvailableTypesCollectionTypeEnd
+            | Self::DeclarationsGenericArgumentClauseEnd
+            | Self::DeclarationsAvailableTypesCollectionTypeAt4End => Start {
                 bytes: [0x4000_0200_0000_0000, 0x2800_0000_2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesCollectionType
-            | Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0 => Start {
+            Self::DeclarationsAvailableTypesCollectionType
+            | Self::LiteralsRegularExpressionLiteralCustomCharClassAt0 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt2
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18 => Start {
+            Self::DeclarationsAvailableTypesCollectionTypeAt2
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAt18 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsAvailableTypesCollectionTypeAt3 | Pattern::KeywordsAt3 => Start {
+            Self::DeclarationsAvailableTypesCollectionTypeAt3 | Self::KeywordsAt3 => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::AsyncThrows => Start {
+            Self::AsyncThrows => Start {
                 bytes: [0, 0x14_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsTypedVariableDeclaration | Pattern::KeywordsAt11 => Start {
+            Self::DeclarationsTypedVariableDeclaration | Self::KeywordsAt11 => Start {
                 bytes: [0, 0x40_1002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsImportAt0At1
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter => Start {
+            Self::DeclarationsImportAt0At1
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesClosureParameter => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsImportAt0At2 | Pattern::OperatorsAt1 => Start {
+            Self::DeclarationsImportAt0At2 | Self::OperatorsAt1 => Start {
                 bytes: [0xf000_ec62_0000_0000, 0x5000_0000_4000_0000, 0, 0xc_0000_000c],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsOperator => Start {
+            Self::DeclarationsOperator => Start {
                 bytes: [0, 0x1_8200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsTypesPrecedencegroupAt0 => Start {
+            Self::DeclarationsTypesPrecedencegroupAt0 => Start {
                 bytes: [0, 0x14_705e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsPrecedencegroupAt0At1 => Start {
+            Self::DeclarationsPrecedencegroupAt0At1 => Start {
                 bytes: [0, 0x1100_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsProtocolProtocolEnd | Pattern::DeclarationsTypeAt0ClassEnd
-            | Pattern::DeclarationsTypeAt0StructEnd | Pattern::DeclarationsTypeAt0ActorEnd
-            | Pattern::DeclarationsTypeEnumEnumEnd
-            | Pattern::DeclarationsExtensionExtensionEnd => Start {
+            Self::DeclarationsProtocolProtocolEnd | Self::DeclarationsTypeAt0ClassEnd
+            | Self::DeclarationsTypeAt0StructEnd | Self::DeclarationsTypeAt0ActorEnd
+            | Self::DeclarationsTypeEnumEnumEnd | Self::DeclarationsExtensionExtensionEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::DeclarationsInheritanceClauseAt0End => Start {
+            Self::DeclarationsInheritanceClauseAt0End => Start {
                 bytes: [0x2000_0000_0000_0000, 0x2880_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsInheritanceClauseMoreTypes | Pattern::DeclarationsTypeEnumMoreCases
-            | Pattern::DeclarationsGenericParameterClauseAt5 | Pattern::Nested1At2 => Start {
+            Self::DeclarationsInheritanceClauseMoreTypes | Self::DeclarationsTypeEnumMoreCases
+            | Self::DeclarationsGenericParameterClauseAt5 | Self::Nested1At2 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsTypeOperatorsAt1
-            | Pattern::LiteralsRegularExpressionLiteralSetOperatorsAt2 => Start {
+            Self::DeclarationsTypeOperatorsAt1
+            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt2 => Start {
                 bytes: [0, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsTypeEnumEnum | Pattern::KeywordsAt13Enum
-            | Pattern::KeywordsAt13Extension | Pattern::DeclarationsExtensionExtension
-            | Pattern::DeclarationsGenericParameterClauseAt3 => Start {
+            Self::DeclarationsTypeEnumEnum | Self::KeywordsAt13Enum | Self::KeywordsAt13Extension
+            | Self::DeclarationsExtensionExtension
+            | Self::DeclarationsGenericParameterClauseAt3 => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsTypeEnumEnumCaseClauseEnd
-            | Pattern::DeclarationsTypeEnumMoreCasesEnd => Start {
+            Self::DeclarationsTypeEnumEnumCaseClauseEnd
+            | Self::DeclarationsTypeEnumMoreCasesEnd => Start {
                 bytes: [
                     0xffff_effe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsTypeEnumAssociatedValuesAt1End
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt2End
-            | Pattern::DeclarationsTypeEnumAssociatedValuesAt3End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End => Start {
+            Self::DeclarationsTypeEnumAssociatedValuesAt1End
+            | Self::DeclarationsTypeEnumAssociatedValuesAt2End
+            | Self::DeclarationsTypeEnumAssociatedValuesAt3End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt1End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesExpressionElementListAt2End => Start {
                 bytes: [0x1200_0000_0000, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsTypeEnumRawValueAssignment
-            | Pattern::DeclarationsTypealiasAssignment | Pattern::DeclarationsParameterListAt2At3
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt3 => Start {
+            Self::DeclarationsTypeEnumRawValueAssignment | Self::DeclarationsTypealiasAssignment
+            | Self::DeclarationsParameterListAt2At3
+            | Self::DeclarationsGenericWhereClauseRequirementListAt3 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsStringAt3At0 | Pattern::LiteralsStringAt4At0
-            | Pattern::LiteralsStringAt5At0 => Start {
+            Self::LiteralsStringAt3At0 | Self::LiteralsStringAt4At0
+            | Self::LiteralsStringAt5At0 => Start {
                 bytes: [0x2400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralQuoteEnd => Start {
+            Self::LiteralsRegularExpressionLiteralQuoteEnd => Start {
                 bytes: [0x400, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralCharacterProperties => Start {
+            Self::LiteralsRegularExpressionLiteralCharacterProperties => Start {
                 bytes: [0, 0x1800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt5 => Start {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt5 => Start {
                 bytes: [0x10_0000_0000, 0x5000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt9 => Start {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt9 => Start {
                 bytes: [0x4000_0000_0000, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt12 => Start {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt12 => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralRegexGutsAt13 => Start {
+            Self::LiteralsRegularExpressionLiteralRegexGutsAt13 => Start {
                 bytes: [0x8000_0c00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralsRegularExpressionLiteralCustomCharClassAt0End
-            | Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd => Start {
+            Self::LiteralsRegularExpressionLiteralCustomCharClassAt0End
+            | Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpressionEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt0 => Start {
+            Self::OperatorsAt0 => Start {
                 bytes: [0, 0x202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Nested7At4 | Pattern::Nested8At2 | Pattern::Nested9At11 | Pattern::Nested10At0
-            | Pattern::Nested11At0 | Pattern::Nested12At1 => Start {
+            Self::Nested7At4 | Self::Nested8At2 | Self::Nested9At11 | Self::Nested10At0
+            | Self::Nested11At0 | Self::Nested12At1 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BuiltinFunctionsAt0 => Start {
+            Self::BuiltinFunctionsAt0 => Start {
                 bytes: [0, 0x89_2248_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BuiltinFunctionsAt1 => Start {
+            Self::BuiltinFunctionsAt1 => Start {
                 bytes: [0, 0xbd_f7fe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BuiltinFunctionsAt2 => Start {
+            Self::BuiltinFunctionsAt2 => Start {
                 bytes: [0, 0x89_fe88_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BuiltinGlobalFunctionsAt2 => Start {
+            Self::BuiltinGlobalFunctionsAt2 => Start {
                 bytes: [0, 0x4bd_62d2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinGlobalFunctionsAt3 => Start {
+            Self::BuiltinGlobalFunctionsAt3 => Start {
                 bytes: [0, 0x8d_9632_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BuiltinPropertiesAt0 => Start {
+            Self::BuiltinPropertiesAt0 => Start {
                 bytes: [0, 0x20_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::BuiltinPropertiesAt1 => Start {
+            Self::BuiltinPropertiesAt1 => Start {
                 bytes: [0, 0x6f_fbfe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BuiltinPropertiesAt2 => Start {
+            Self::BuiltinPropertiesAt2 => Start {
                 bytes: [0, 0x4a_8034_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BuiltinPropertiesAt3 => Start {
+            Self::BuiltinPropertiesAt3 => Start {
                 bytes: [0, 0x7f_e2fe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::KeywordsAt0 => Start {
+            Self::KeywordsAt0 => Start {
                 bytes: [0, 0x88_02f8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt1 => Start {
+            Self::KeywordsAt1 => Start {
                 bytes: [0, 0x204_004c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt2 => Start {
+            Self::KeywordsAt2 => Start {
                 bytes: [0, 0x80_0260_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt5 | Pattern::Nested15At0 => Start {
+            Self::KeywordsAt5 | Self::Nested15At0 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt6 | Pattern::KeywordsAt10 => Start {
+            Self::KeywordsAt6 | Self::KeywordsAt10 => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt8 => Start {
+            Self::KeywordsAt8 => Start {
                 bytes: [0, 0x10_0008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt12 => Start {
+            Self::KeywordsAt12 => Start {
                 bytes: [0, 0x10_8002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt14 => Start {
+            Self::KeywordsAt14 => Start {
                 bytes: [0, 0xd_f25c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt16 => Start {
+            Self::KeywordsAt16 => Start {
                 bytes: [0, 0x288_0250_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt17 => Start {
+            Self::KeywordsAt17 => Start {
                 bytes: [0, 0x80_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt18 => Start {
+            Self::KeywordsAt18 => Start {
                 bytes: [0, 0x1_8240_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt19 => Start {
+            Self::KeywordsAt19 => Start {
                 bytes: [0, 0xa0_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt20 => Start {
+            Self::KeywordsAt20 => Start {
                 bytes: [0, 0x8_0010_0011_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::KeywordsAt21 => Start {
+            Self::KeywordsAt21 => Start {
                 bytes: [0, 0x8_0000_0008_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt22 => Start {
+            Self::KeywordsAt22 => Start {
                 bytes: [0x8_0000_0000, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConditionalsAt0 => Start {
+            Self::ConditionalsAt0 => Start {
                 bytes: [0, 0x8_02c0_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0 => Start {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0xd0_2200_0020_8000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2 => Start {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesAvailabilityConditionAt2 => Start {
                 bytes: [
                     0xffff_edfe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0
-            | Pattern::ExpressionsTrailingClosureAt0 => Start {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt0
+            | Self::ExpressionsTrailingClosureAt0 => Start {
                 bytes: [
                     0x8_0000_0000, 0x7ff_ffff_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => Start {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesFunctionOrMacroCallExpressionAt1 => Start {
                 bytes: [0x101_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => Start {
+            Self::ExpressionsWithoutTrailingClosuresOrMemberReferencesSubscriptExpression => Start {
                 bytes: [0x1_0000_3e00, 0x800_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::MemberReferenceAt0 => Start {
+            Self::MemberReferenceAt0 => Start {
                 bytes: [0, 0x7ff_ffff_87ff_fffe, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::DeclarationsExtensionExtensionAt0End => Start {
+            Self::DeclarationsExtensionExtensionAt0End => Start {
                 bytes: [
                     0x400_0001_0000_3e00, 0x880_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsMacro => Start {
+            Self::DeclarationsMacro => Start {
                 bytes: [0, 0x2000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttributesAt0At3 => Start {
+            Self::AttributesAt0At3 => Start {
                 bytes: [0x400_0000_0000, 0x20_4010_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsGenericWhereClauseRequirementListAt3End
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4End
-            | Pattern::DeclarationsGenericWhereClauseRequirementListAt4At0End => Start {
+            Self::DeclarationsGenericWhereClauseRequirementListAt3End
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4End
+            | Self::DeclarationsGenericWhereClauseRequirementListAt4At0End => Start {
                 bytes: [
                     0x4800_9001_0000_3e00, 0x2800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DeclarationsGenericParameterClauseAt2 => Start {
+            Self::DeclarationsGenericParameterClauseAt2 => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsGenericParameterClauseAt4 => Start {
+            Self::DeclarationsGenericParameterClauseAt4 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DeclarationsGenericParameterClauseAt6End
-            | Pattern::DeclarationsGenericParameterClauseAt6At0End => Start {
+            Self::DeclarationsGenericParameterClauseAt6End
+            | Self::DeclarationsGenericParameterClauseAt6At0End => Start {
                 bytes: [0x4000_1000_0000_0000, 0x80_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Nested1At1 => Start {
+            Self::Nested1At1 => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -5350,16 +5307,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::SWIFT {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

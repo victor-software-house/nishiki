@@ -63,22 +63,14 @@ impl Lexer<'_> {
             _ if blanks > name => self.char_start_before(blanks),
             _ => return None,
         };
-        let text = if open == self.lim() {
-            open + 1
-        } else {
-            self.char_end(open)
-        };
+        let text = if open == self.lim() { open + 1 } else { self.char_end(open) };
         let delimiter = self.text(open, text);
         let close = if open == self.lim() {
             text
         } else {
             memmem::find(self.text(text, self.lim()), delimiter).map_or(self.lim(), |k| text + k)
         };
-        let end = if close < self.lim() {
-            close + delimiter.len()
-        } else {
-            close
-        };
+        let end = if close < self.lim() { close + delimiter.len() } else { close };
         self.capture(1, p, name);
         self.capture(2, p, p + 1);
         self.capture(3, open, text);
@@ -91,11 +83,7 @@ impl Lexer<'_> {
     /// and the `{` of the gnuplot code.
     pub(super) fn addplot(&mut self, p: usize) -> Option<usize> {
         let name = self.lit(p, b"\\addplot")?;
-        let plus = if self.at(name) == b'+' && name < self.lim() {
-            name + 1
-        } else {
-            name
-        };
+        let plus = if self.at(name) == b'+' && name < self.lim() { name + 1 } else { name };
         let (first, (second, gnuplot, brace)) = self.greedy_brackets(plus, |lexer, i| {
             let gnuplot = lexer.space_end(i);
             let after = lexer.lit(gnuplot, b"gnuplot")?;

@@ -42,7 +42,7 @@ pub(super) struct Finds {
 
 impl Finds {
     pub(super) fn new() -> Self {
-        Finds {
+        Self {
             case_word: Cell::new(Find::NONE),
             for_variable: Cell::new(Find::NONE),
             array_index: Cell::new(Find::NONE),
@@ -59,7 +59,7 @@ impl Finds {
 }
 
 impl Find {
-    const NONE: Find = Find {
+    const NONE: Self = Self {
         from: 0,
         lim: 0,
         nl: false,
@@ -114,7 +114,10 @@ pub(super) struct PathEntry {
     pub(super) key: &'static u16,
 }
 
-const _: () = assert!(size_of::<Option<PathEntry>>() == 16);
+const _: () = assert!(
+    size_of::<Option<PathEntry>>() == 16,
+    "Option<PathEntry> must stay 16 bytes via niche optimization"
+);
 
 /// A cached `push_frame`: what opening `code` with `carried` on `parent`
 /// made, where the text has the stack `scopes`.

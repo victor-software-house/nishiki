@@ -127,11 +127,7 @@ fn write_byte_slice(out: &mut String, words: &[String], col: usize, indent: &str
     for word in words {
         let mut lit = String::with_capacity(word.len() + 4);
         push_byte_lit(&mut lit, word);
-        let sep = if line.len() == item_indent.len() {
-            ""
-        } else {
-            " "
-        };
+        let sep = if line.len() == item_indent.len() { "" } else { " " };
         if line.len() > item_indent.len() && line.len() + sep.len() + lit.len() >= 100 {
             out.push_str(&line);
             out.push('\n');

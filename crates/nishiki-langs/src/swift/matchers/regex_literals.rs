@@ -49,11 +49,11 @@ pub(in crate::swift) struct Memo {
 
 impl Memo {
     /// A memo for a new line whose path reuses the buffer `path`.
-    pub(in crate::swift) fn with_path(mut path: Vec<(usize, usize)>) -> Memo {
+    pub(in crate::swift) fn with_path(mut path: Vec<(usize, usize)>) -> Self {
         path.clear();
-        Memo {
+        Self {
             path: RefCell::new(path),
-            ..Memo::default()
+            ..Self::default()
         }
     }
 
@@ -194,11 +194,7 @@ impl Lexer<'_> {
 
     /// The end of `[-+]?\d+` at `i`.
     fn number_end(&self, i: usize) -> Option<usize> {
-        let digits = if matches!(self.at(i), b'+' | b'-') {
-            i + 1
-        } else {
-            i
-        };
+        let digits = if matches!(self.at(i), b'+' | b'-') { i + 1 } else { i };
         let end = self.digit_end(digits);
         (end > digits).then_some(end)
     }
@@ -207,14 +203,11 @@ impl Lexer<'_> {
     /// It notes the sign as group `group` and the digits as the next group.
     /// It returns the end, which is `i` for no match.
     fn offset(&self, i: usize, group: usize, spans: &mut Spans) -> usize {
-        match self.offset_end(i) {
-            Some(end) => {
-                spans.push(group, i, i + 1);
-                spans.push(group + 1, i + 1, end);
-                end
-            }
-            None => i,
-        }
+        self.offset_end(i).map_or(i, |end| {
+            spans.push(group, i, i + 1);
+            spans.push(group + 1, i + 1, end);
+            end
+        })
     }
 
     /// The end of `([-+])(\d+)` at `i`.

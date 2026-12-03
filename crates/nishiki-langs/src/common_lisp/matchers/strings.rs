@@ -20,9 +20,9 @@ impl Directive {
     /// The directive's slot in the line's failed searches.
     fn slot(self) -> usize {
         match self {
-            Directive::Bracket => 0,
-            Directive::Letter => 1,
-            Directive::Call => 2,
+            Self::Bracket => 0,
+            Self::Letter => 1,
+            Self::Call => 2,
         }
     }
 }

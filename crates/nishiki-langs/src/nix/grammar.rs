@@ -98,31 +98,31 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 74] = [
-        Rule::ParensAndCont, Rule::Parens, Rule::ListAndCont, Rule::List, Rule::StringAt0,
-        Rule::StringAt0At0, Rule::Interpolation, Rule::StringAt1, Rule::StringQuoted,
-        Rule::ExpressionCont, Rule::StringAt2, Rule::StringAt3, Rule::StringAt4,
-        Rule::FunctionForSureAt0, Rule::FunctionDefinition, Rule::FunctionBodyFromColon,
-        Rule::WithAssert, Rule::AttrsetForSureAt0, Rule::AttrsetForSureAt0At0, Rule::CommentAt0,
-        Rule::CommentAt1, Rule::AttrsetDefinition, Rule::AttrsetDefinitionAt0,
-        Rule::AttributeInherit, Rule::AttributeInheritAt0, Rule::AttributeInheritAt0At0,
-        Rule::AttrsetForSureAt1, Rule::AttrsetOrFunction, Rule::AttrsetOrFunctionAt0,
-        Rule::AttrsetDefinitionBraceOpenedAt0, Rule::AttrsetDefinitionBraceOpenedAt1,
-        Rule::AttributeBindFromEquals, Rule::Let, Rule::LetAt0, Rule::LetAt0At0, Rule::LetAt0At0At0,
-        Rule::LetAt0At0At1, Rule::LetAt1, Rule::If, Rule::IfAt0, Rule::ConstantsAt0,
-        Rule::ConstantsAt1, Rule::ConstantsAt2, Rule::ParameterNameAndCont, Rule::IfAt1,
-        Rule::IfAt2, Rule::AttrsetOrFunctionAt1, Rule::FunctionDefinitionBraceOpened,
-        Rule::FunctionDefinitionBraceOpenedAt1, Rule::FunctionHeaderCloseBraceWithArg,
-        Rule::FunctionHeaderTerminalArg, Rule::FunctionHeaderTerminalArgAt0,
-        Rule::FunctionHeaderTerminalArgAt0At0, Rule::FunctionDefinitionBraceOpenedAt1At1,
-        Rule::FunctionParameterAt0, Rule::FunctionParameterAt1, Rule::FunctionParameterDefault,
-        Rule::AttrsetOrFunctionAt3, Rule::AttrsetOrFunctionAt3At0, Rule::AttrsetOrFunctionAt3At1,
-        Rule::AttrsetOrFunctionAt3At2, Rule::AttrsetOrFunctionAt3At3,
-        Rule::AttrsetOrFunctionAt3At3At1, Rule::AttributeInheritAt1, Rule::AttrsetDefinitionAt1,
-        Rule::FunctionDefinitionAt1, Rule::FunctionDefinitionAt1At0,
-        Rule::FunctionDefinitionAt1At0At0, Rule::FunctionHeaderUntilColonNoArg,
-        Rule::FunctionHeaderOpenBrace, Rule::FunctionHeaderCloseBraceNoArg,
-        Rule::FunctionDefinitionAt1At1, Rule::FunctionHeaderUntilColonWithArg, Rule::Root,
+    pub(crate) const ALL: [Self; 74] = [
+        Self::ParensAndCont, Self::Parens, Self::ListAndCont, Self::List, Self::StringAt0,
+        Self::StringAt0At0, Self::Interpolation, Self::StringAt1, Self::StringQuoted,
+        Self::ExpressionCont, Self::StringAt2, Self::StringAt3, Self::StringAt4,
+        Self::FunctionForSureAt0, Self::FunctionDefinition, Self::FunctionBodyFromColon,
+        Self::WithAssert, Self::AttrsetForSureAt0, Self::AttrsetForSureAt0At0, Self::CommentAt0,
+        Self::CommentAt1, Self::AttrsetDefinition, Self::AttrsetDefinitionAt0,
+        Self::AttributeInherit, Self::AttributeInheritAt0, Self::AttributeInheritAt0At0,
+        Self::AttrsetForSureAt1, Self::AttrsetOrFunction, Self::AttrsetOrFunctionAt0,
+        Self::AttrsetDefinitionBraceOpenedAt0, Self::AttrsetDefinitionBraceOpenedAt1,
+        Self::AttributeBindFromEquals, Self::Let, Self::LetAt0, Self::LetAt0At0, Self::LetAt0At0At0,
+        Self::LetAt0At0At1, Self::LetAt1, Self::If, Self::IfAt0, Self::ConstantsAt0,
+        Self::ConstantsAt1, Self::ConstantsAt2, Self::ParameterNameAndCont, Self::IfAt1,
+        Self::IfAt2, Self::AttrsetOrFunctionAt1, Self::FunctionDefinitionBraceOpened,
+        Self::FunctionDefinitionBraceOpenedAt1, Self::FunctionHeaderCloseBraceWithArg,
+        Self::FunctionHeaderTerminalArg, Self::FunctionHeaderTerminalArgAt0,
+        Self::FunctionHeaderTerminalArgAt0At0, Self::FunctionDefinitionBraceOpenedAt1At1,
+        Self::FunctionParameterAt0, Self::FunctionParameterAt1, Self::FunctionParameterDefault,
+        Self::AttrsetOrFunctionAt3, Self::AttrsetOrFunctionAt3At0, Self::AttrsetOrFunctionAt3At1,
+        Self::AttrsetOrFunctionAt3At2, Self::AttrsetOrFunctionAt3At3,
+        Self::AttrsetOrFunctionAt3At3At1, Self::AttributeInheritAt1, Self::AttrsetDefinitionAt1,
+        Self::FunctionDefinitionAt1, Self::FunctionDefinitionAt1At0,
+        Self::FunctionDefinitionAt1At0At0, Self::FunctionHeaderUntilColonNoArg,
+        Self::FunctionHeaderOpenBrace, Self::FunctionHeaderCloseBraceNoArg,
+        Self::FunctionDefinitionAt1At1, Self::FunctionHeaderUntilColonWithArg, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -157,43 +157,43 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::ParensAndCont => RuleDefinition {
+            Self::ParensAndCont => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ParensAndContEnd), backref: None,
                 patterns: &[Pattern::Parens, Pattern::ExpressionCont] },
-            Rule::Parens => RuleDefinition {
+            Self::Parens => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ParensEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::ListAndCont => RuleDefinition {
+            Self::ListAndCont => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ListAndContEnd), backref: None,
                 patterns: &[Pattern::List, Pattern::ExpressionCont] },
-            Rule::List => RuleDefinition {
+            Self::List => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ListEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::StringAt0 => RuleDefinition {
+            Self::StringAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt0End), backref: None,
                 patterns: &[Pattern::StringAt0At0, Pattern::ExpressionCont] },
-            Rule::StringAt0At0 => RuleDefinition {
+            Self::StringAt0At0 => RuleDefinition {
                 name: scopes![S::StrQuotedOther], content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt0At0End), backref: None,
                 patterns: &[Pattern::StringAt0At0At0, Pattern::Interpolation] },
-            Rule::Interpolation => RuleDefinition {
+            Self::Interpolation => RuleDefinition {
                 name: scopes![S::MetaEmbedded], content: S::NO_SCOPES,
                 end: Some(Pattern::InterpolationEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::StringAt1 => RuleDefinition {
+            Self::StringAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt1End), backref: None,
                 patterns: &[Pattern::StringQuoted, Pattern::ExpressionCont] },
-            Rule::StringQuoted => RuleDefinition {
+            Self::StringQuoted => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::StringQuotedEnd), backref: None,
                 patterns: &[Pattern::StringQuotedAt0, Pattern::Interpolation] },
-            Rule::ExpressionCont => RuleDefinition {
+            Self::ExpressionCont => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ExpressionContEnd), backref: None,
                 patterns: &[
@@ -206,23 +206,23 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::StringAt2 => RuleDefinition {
+            Self::StringAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt2End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::StringAt3 => RuleDefinition {
+            Self::StringAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt3End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::StringAt4 => RuleDefinition {
+            Self::StringAt4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StringAt4End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::FunctionForSureAt0 => RuleDefinition {
+            Self::FunctionForSureAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionForSureAt0End), backref: None,
                 patterns: &[Pattern::FunctionDefinition] },
-            Rule::FunctionDefinition => RuleDefinition {
+            Self::FunctionDefinition => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionEnd), backref: None,
                 patterns: &[
@@ -230,15 +230,15 @@ impl Rule {
                     Pattern::Whitespace, Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionBodyFromColon => RuleDefinition {
+            Self::FunctionBodyFromColon => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionBodyFromColonEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::WithAssert => RuleDefinition {
+            Self::WithAssert => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::WithAssertEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::AttrsetForSureAt0 => RuleDefinition {
+            Self::AttrsetForSureAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetForSureAt0End), backref: None,
                 patterns: &[
@@ -246,27 +246,27 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttrsetForSureAt0At0 => RuleDefinition {
+            Self::AttrsetForSureAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetForSureAt0At0End), backref: None,
                 patterns: Self::P1 },
-            Rule::CommentAt0 => RuleDefinition {
+            Self::CommentAt0 => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentAt0End), backref: None,
                 patterns: &[] },
-            Rule::CommentAt1 => RuleDefinition {
+            Self::CommentAt1 => RuleDefinition {
                 name: scopes![S::CmtLineNumberSign], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentAt1End), backref: None,
                 patterns: &[] },
-            Rule::AttrsetDefinition => RuleDefinition {
+            Self::AttrsetDefinition => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetDefinitionEnd), backref: None,
                 patterns: &[Pattern::AttrsetDefinitionAt0, Pattern::AttrsetDefinitionAt1] },
-            Rule::AttrsetDefinitionAt0 => RuleDefinition {
+            Self::AttrsetDefinitionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetDefinitionAt0End), backref: None,
                 patterns: Self::P2 },
-            Rule::AttributeInherit => RuleDefinition {
+            Self::AttributeInherit => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeInheritEnd), backref: None,
                 patterns: &[
@@ -274,7 +274,7 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttributeInheritAt0 => RuleDefinition {
+            Self::AttributeInheritAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeInheritAt0End), backref: None,
                 patterns: &[
@@ -289,11 +289,11 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttributeInheritAt0At0 => RuleDefinition {
+            Self::AttributeInheritAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeInheritAt0At0End), backref: None,
                 patterns: Self::P3 },
-            Rule::AttrsetForSureAt1 => RuleDefinition {
+            Self::AttrsetForSureAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetForSureAt1End), backref: None,
                 patterns: &[
@@ -301,7 +301,7 @@ impl Rule {
                     Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttrsetOrFunction => RuleDefinition {
+            Self::AttrsetOrFunction => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionEnd), backref: None,
                 patterns: &[
@@ -310,7 +310,7 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttrsetOrFunctionAt0 => RuleDefinition {
+            Self::AttrsetOrFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt0End), backref: None,
                 patterns: &[
@@ -318,23 +318,23 @@ impl Rule {
                     Pattern::AttrsetDefinitionBraceOpenedAt1,
                 ],
             },
-            Rule::AttrsetDefinitionBraceOpenedAt0 => RuleDefinition {
+            Self::AttrsetDefinitionBraceOpenedAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetDefinitionBraceOpenedAt0End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::AttrsetDefinitionBraceOpenedAt1 => RuleDefinition {
+            Self::AttrsetDefinitionBraceOpenedAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetDefinitionBraceOpenedAt1End), backref: None,
                 patterns: Self::P2 },
-            Rule::AttributeBindFromEquals => RuleDefinition {
+            Self::AttributeBindFromEquals => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeBindFromEqualsEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::Let => RuleDefinition {
+            Self::Let => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetEnd), backref: None,
                 patterns: &[Pattern::LetAt0, Pattern::LetAt1] },
-            Rule::LetAt0 => RuleDefinition {
+            Self::LetAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetAt0End), backref: None,
                 patterns: &[
@@ -345,7 +345,7 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::LetAt0At0 => RuleDefinition {
+            Self::LetAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetAt0At0End), backref: None,
                 patterns: &[
@@ -353,55 +353,55 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::LetAt0At0At0 => RuleDefinition {
+            Self::LetAt0At0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetAt0At0At0End), backref: None,
                 patterns: Self::P2 },
-            Rule::LetAt0At0At1 => RuleDefinition {
+            Self::LetAt0At0At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetAt0At0At1End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::LetAt1 => RuleDefinition {
+            Self::LetAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LetAt1End), backref: None,
                 patterns: Self::P0 },
-            Rule::If => RuleDefinition {
+            Self::If => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::IfEnd), backref: None,
                 patterns: &[Pattern::IfAt0, Pattern::IfAt1, Pattern::IfAt2] },
-            Rule::IfAt0 => RuleDefinition {
+            Self::IfAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::IfAt0End), backref: None,
                 patterns: Self::P0 },
-            Rule::ConstantsAt0 => RuleDefinition {
+            Self::ConstantsAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConstantsAt0End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::ConstantsAt1 => RuleDefinition {
+            Self::ConstantsAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConstantsAt1End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::ConstantsAt2 => RuleDefinition {
+            Self::ConstantsAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConstantsAt2End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::ParameterNameAndCont => RuleDefinition {
+            Self::ParameterNameAndCont => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ParameterNameAndContEnd), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::IfAt1 => RuleDefinition {
+            Self::IfAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::IfAt1End), backref: None,
                 patterns: Self::P0 },
-            Rule::IfAt2 => RuleDefinition {
+            Self::IfAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::IfAt2End), backref: None,
                 patterns: Self::P0 },
-            Rule::AttrsetOrFunctionAt1 => RuleDefinition {
+            Self::AttrsetOrFunctionAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt1End), backref: None,
                 patterns: &[Pattern::FunctionDefinitionBraceOpened] },
-            Rule::FunctionDefinitionBraceOpened => RuleDefinition {
+            Self::FunctionDefinitionBraceOpened => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionBraceOpenedEnd), backref: None,
                 patterns: &[
@@ -409,7 +409,7 @@ impl Rule {
                     Pattern::Whitespace, Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionDefinitionBraceOpenedAt1 => RuleDefinition {
+            Self::FunctionDefinitionBraceOpenedAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionBraceOpenedAt1End), backref: None,
                 patterns: &[
@@ -417,7 +417,7 @@ impl Rule {
                     Pattern::FunctionDefinitionBraceOpenedAt1At1,
                 ],
             },
-            Rule::FunctionHeaderCloseBraceWithArg => RuleDefinition {
+            Self::FunctionHeaderCloseBraceWithArg => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderCloseBraceWithArgEnd), backref: None,
                 patterns: &[
@@ -425,7 +425,7 @@ impl Rule {
                     Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionHeaderTerminalArg => RuleDefinition {
+            Self::FunctionHeaderTerminalArg => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderTerminalArgEnd), backref: None,
                 patterns: &[
@@ -433,7 +433,7 @@ impl Rule {
                     Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionHeaderTerminalArgAt0 => RuleDefinition {
+            Self::FunctionHeaderTerminalArgAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderTerminalArgAt0End), backref: None,
                 patterns: &[
@@ -441,19 +441,19 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionHeaderTerminalArgAt0At0 => RuleDefinition {
+            Self::FunctionHeaderTerminalArgAt0At0 => RuleDefinition {
                 name: scopes![S::VarParameterFunction3], content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderTerminalArgAt0At0End), backref: None,
                 patterns: &[] },
-            Rule::FunctionDefinitionBraceOpenedAt1At1 => RuleDefinition {
+            Self::FunctionDefinitionBraceOpenedAt1At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionBraceOpenedAt1At1End), backref: None,
                 patterns: Self::P4 },
-            Rule::FunctionParameterAt0 => RuleDefinition {
+            Self::FunctionParameterAt0 => RuleDefinition {
                 name: scopes![S::KwOperator], content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionParameterAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::FunctionParameterAt1 => RuleDefinition {
+            Self::FunctionParameterAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionParameterAt1End), backref: None,
                 patterns: &[
@@ -469,11 +469,11 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionParameterDefault => RuleDefinition {
+            Self::FunctionParameterDefault => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionParameterDefaultEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::AttrsetOrFunctionAt3 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3End), backref: None,
                 patterns: &[
@@ -482,7 +482,7 @@ impl Rule {
                     Pattern::Whitespace, Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::AttrsetOrFunctionAt3At0 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3At0End), backref: None,
                 patterns: &[
@@ -490,11 +490,11 @@ impl Rule {
                     Pattern::AttrsetDefinitionBraceOpenedAt1,
                 ],
             },
-            Rule::AttrsetOrFunctionAt3At1 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3At1End), backref: None,
                 patterns: &[Pattern::FunctionDefinitionBraceOpened] },
-            Rule::AttrsetOrFunctionAt3At2 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3At2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3At2End), backref: None,
                 patterns: &[
@@ -502,30 +502,30 @@ impl Rule {
                     Pattern::AttrsetDefinitionBraceOpenedAt1,
                 ],
             },
-            Rule::AttrsetOrFunctionAt3At3 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3At3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3At3End), backref: None,
                 patterns: &[
                     Pattern::FunctionParameterDefault, Pattern::AttrsetOrFunctionAt3At3At1,
                 ],
             },
-            Rule::AttrsetOrFunctionAt3At3At1 => RuleDefinition {
+            Self::AttrsetOrFunctionAt3At3At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetOrFunctionAt3At3At1End), backref: None,
                 patterns: &[Pattern::FunctionDefinitionBraceOpened] },
-            Rule::AttributeInheritAt1 => RuleDefinition {
+            Self::AttributeInheritAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeInheritAt1End), backref: None,
                 patterns: Self::P3 },
-            Rule::AttrsetDefinitionAt1 => RuleDefinition {
+            Self::AttrsetDefinitionAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrsetDefinitionAt1End), backref: None,
                 patterns: &[Pattern::ExpressionCont] },
-            Rule::FunctionDefinitionAt1 => RuleDefinition {
+            Self::FunctionDefinitionAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt1End), backref: None,
                 patterns: &[Pattern::FunctionDefinitionAt1At0, Pattern::FunctionDefinitionAt1At1] },
-            Rule::FunctionDefinitionAt1At0 => RuleDefinition {
+            Self::FunctionDefinitionAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt1At0End), backref: None,
                 patterns: &[
@@ -533,7 +533,7 @@ impl Rule {
                     Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionDefinitionAt1At0At0 => RuleDefinition {
+            Self::FunctionDefinitionAt1At0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt1At0At0End), backref: None,
                 patterns: &[
@@ -541,33 +541,33 @@ impl Rule {
                     Pattern::CommentAt0, Pattern::CommentAt1, Pattern::Illegal,
                 ],
             },
-            Rule::FunctionHeaderUntilColonNoArg => RuleDefinition {
+            Self::FunctionHeaderUntilColonNoArg => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderUntilColonNoArgEnd), backref: None,
                 patterns: &[
                     Pattern::FunctionHeaderOpenBrace, Pattern::FunctionHeaderCloseBraceNoArg,
                 ],
             },
-            Rule::FunctionHeaderOpenBrace => RuleDefinition {
+            Self::FunctionHeaderOpenBrace => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderOpenBraceEnd), backref: None,
                 patterns: Self::P4 },
-            Rule::FunctionHeaderCloseBraceNoArg => RuleDefinition {
+            Self::FunctionHeaderCloseBraceNoArg => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderCloseBraceNoArgEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::FunctionDefinitionAt1At1 => RuleDefinition {
+            Self::FunctionDefinitionAt1At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt1At1End), backref: None,
                 patterns: &[Pattern::FunctionHeaderUntilColonWithArg] },
-            Rule::FunctionHeaderUntilColonWithArg => RuleDefinition {
+            Self::FunctionHeaderUntilColonWithArg => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionHeaderUntilColonWithArgEnd), backref: None,
                 patterns: &[
                     Pattern::FunctionHeaderOpenBrace, Pattern::FunctionHeaderCloseBraceWithArg,
                 ],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P0 },
@@ -579,33 +579,33 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::ParensAndCont | Rule::Parens | Rule::ListAndCont | Rule::List | Rule::StringAt0
-            | Rule::StringAt0At0 | Rule::Interpolation | Rule::StringAt1 | Rule::StringQuoted
-            | Rule::ExpressionCont | Rule::StringAt2 | Rule::StringAt3 | Rule::StringAt4
-            | Rule::FunctionForSureAt0 | Rule::FunctionDefinition | Rule::FunctionBodyFromColon
-            | Rule::WithAssert | Rule::AttrsetForSureAt0 | Rule::AttrsetForSureAt0At0
-            | Rule::CommentAt0 | Rule::CommentAt1 | Rule::AttrsetDefinition
-            | Rule::AttrsetDefinitionAt0 | Rule::AttributeInherit | Rule::AttributeInheritAt0
-            | Rule::AttributeInheritAt0At0 | Rule::AttrsetForSureAt1 | Rule::AttrsetOrFunction
-            | Rule::AttrsetOrFunctionAt0 | Rule::AttrsetDefinitionBraceOpenedAt0
-            | Rule::AttrsetDefinitionBraceOpenedAt1 | Rule::AttributeBindFromEquals | Rule::Let
-            | Rule::LetAt0 | Rule::LetAt0At0 | Rule::LetAt0At0At0 | Rule::LetAt0At0At1
-            | Rule::LetAt1 | Rule::If | Rule::IfAt0 | Rule::ConstantsAt0 | Rule::ConstantsAt1
-            | Rule::ConstantsAt2 | Rule::ParameterNameAndCont | Rule::IfAt1 | Rule::IfAt2
-            | Rule::AttrsetOrFunctionAt1 | Rule::FunctionDefinitionBraceOpened
-            | Rule::FunctionDefinitionBraceOpenedAt1 | Rule::FunctionHeaderCloseBraceWithArg
-            | Rule::FunctionHeaderTerminalArg | Rule::FunctionHeaderTerminalArgAt0
-            | Rule::FunctionHeaderTerminalArgAt0At0 | Rule::FunctionDefinitionBraceOpenedAt1At1
-            | Rule::FunctionParameterAt0 | Rule::FunctionParameterAt1
-            | Rule::FunctionParameterDefault | Rule::AttrsetOrFunctionAt3
-            | Rule::AttrsetOrFunctionAt3At0 | Rule::AttrsetOrFunctionAt3At1
-            | Rule::AttrsetOrFunctionAt3At2 | Rule::AttrsetOrFunctionAt3At3
-            | Rule::AttrsetOrFunctionAt3At3At1 | Rule::AttributeInheritAt1
-            | Rule::AttrsetDefinitionAt1 | Rule::FunctionDefinitionAt1
-            | Rule::FunctionDefinitionAt1At0 | Rule::FunctionDefinitionAt1At0At0
-            | Rule::FunctionHeaderUntilColonNoArg | Rule::FunctionHeaderOpenBrace
-            | Rule::FunctionHeaderCloseBraceNoArg | Rule::FunctionDefinitionAt1At1
-            | Rule::FunctionHeaderUntilColonWithArg | Rule::Root => rules::CarriedState::None,
+            Self::ParensAndCont | Self::Parens | Self::ListAndCont | Self::List | Self::StringAt0
+            | Self::StringAt0At0 | Self::Interpolation | Self::StringAt1 | Self::StringQuoted
+            | Self::ExpressionCont | Self::StringAt2 | Self::StringAt3 | Self::StringAt4
+            | Self::FunctionForSureAt0 | Self::FunctionDefinition | Self::FunctionBodyFromColon
+            | Self::WithAssert | Self::AttrsetForSureAt0 | Self::AttrsetForSureAt0At0
+            | Self::CommentAt0 | Self::CommentAt1 | Self::AttrsetDefinition
+            | Self::AttrsetDefinitionAt0 | Self::AttributeInherit | Self::AttributeInheritAt0
+            | Self::AttributeInheritAt0At0 | Self::AttrsetForSureAt1 | Self::AttrsetOrFunction
+            | Self::AttrsetOrFunctionAt0 | Self::AttrsetDefinitionBraceOpenedAt0
+            | Self::AttrsetDefinitionBraceOpenedAt1 | Self::AttributeBindFromEquals | Self::Let
+            | Self::LetAt0 | Self::LetAt0At0 | Self::LetAt0At0At0 | Self::LetAt0At0At1
+            | Self::LetAt1 | Self::If | Self::IfAt0 | Self::ConstantsAt0 | Self::ConstantsAt1
+            | Self::ConstantsAt2 | Self::ParameterNameAndCont | Self::IfAt1 | Self::IfAt2
+            | Self::AttrsetOrFunctionAt1 | Self::FunctionDefinitionBraceOpened
+            | Self::FunctionDefinitionBraceOpenedAt1 | Self::FunctionHeaderCloseBraceWithArg
+            | Self::FunctionHeaderTerminalArg | Self::FunctionHeaderTerminalArgAt0
+            | Self::FunctionHeaderTerminalArgAt0At0 | Self::FunctionDefinitionBraceOpenedAt1At1
+            | Self::FunctionParameterAt0 | Self::FunctionParameterAt1
+            | Self::FunctionParameterDefault | Self::AttrsetOrFunctionAt3
+            | Self::AttrsetOrFunctionAt3At0 | Self::AttrsetOrFunctionAt3At1
+            | Self::AttrsetOrFunctionAt3At2 | Self::AttrsetOrFunctionAt3At3
+            | Self::AttrsetOrFunctionAt3At3At1 | Self::AttributeInheritAt1
+            | Self::AttrsetDefinitionAt1 | Self::FunctionDefinitionAt1
+            | Self::FunctionDefinitionAt1At0 | Self::FunctionDefinitionAt1At0At0
+            | Self::FunctionHeaderUntilColonNoArg | Self::FunctionHeaderOpenBrace
+            | Self::FunctionHeaderCloseBraceNoArg | Self::FunctionDefinitionAt1At1
+            | Self::FunctionHeaderUntilColonWithArg | Self::Root => rules::CarriedState::None,
         }
     }
 }
@@ -933,66 +933,61 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 157] = [
-        Pattern::ParensAndCont, Pattern::ParensAndContEnd, Pattern::Parens, Pattern::ParensEnd,
-        Pattern::ListAndCont, Pattern::ListAndContEnd, Pattern::List, Pattern::ListEnd,
-        Pattern::StringAt0, Pattern::StringAt0End, Pattern::StringAt0At0, Pattern::StringAt0At0End,
-        Pattern::StringAt0At0At0, Pattern::Interpolation, Pattern::InterpolationEnd,
-        Pattern::StringAt1, Pattern::StringAt1End, Pattern::StringQuoted, Pattern::StringQuotedEnd,
-        Pattern::StringQuotedAt0, Pattern::ExpressionCont, Pattern::ExpressionContEnd,
-        Pattern::StringAt2, Pattern::StringAt2End, Pattern::StringAt3, Pattern::StringAt3End,
-        Pattern::StringAt4, Pattern::StringAt4End, Pattern::FunctionForSureAt0,
-        Pattern::FunctionForSureAt0End, Pattern::FunctionDefinition, Pattern::FunctionDefinitionEnd,
-        Pattern::FunctionBodyFromColon, Pattern::FunctionBodyFromColonEnd, Pattern::WithAssert,
-        Pattern::WithAssertEnd, Pattern::AttrsetForSureAt0, Pattern::AttrsetForSureAt0End,
-        Pattern::AttrsetForSureAt0At0, Pattern::AttrsetForSureAt0At0End, Pattern::Whitespace,
-        Pattern::CommentAt0, Pattern::CommentAt0End, Pattern::CommentAt1, Pattern::CommentAt1End,
-        Pattern::Illegal, Pattern::AttrsetDefinition, Pattern::AttrsetDefinitionEnd,
-        Pattern::AttrsetDefinitionAt0, Pattern::AttrsetDefinitionAt0End, Pattern::AttributeInherit,
-        Pattern::AttributeInheritEnd, Pattern::AttributeInheritAt0, Pattern::AttributeInheritAt0End,
-        Pattern::AttributeInheritAt0At0, Pattern::AttributeInheritAt0At0End, Pattern::BadReserved,
-        Pattern::AttributeNameSingle, Pattern::AttrsetForSureAt1, Pattern::AttrsetForSureAt1End,
-        Pattern::AttrsetOrFunction, Pattern::AttrsetOrFunctionEnd, Pattern::AttrsetOrFunctionAt0,
-        Pattern::AttrsetOrFunctionAt0End, Pattern::AttrsetDefinitionBraceOpenedAt0,
-        Pattern::AttrsetDefinitionBraceOpenedAt0End, Pattern::AttrsetDefinitionBraceOpenedAt1,
-        Pattern::AttrsetDefinitionBraceOpenedAt1End, Pattern::AttributeNameAt0,
-        Pattern::AttributeNameAt1, Pattern::AttributeBindFromEquals,
-        Pattern::AttributeBindFromEqualsEnd, Pattern::Let, Pattern::LetEnd, Pattern::LetAt0,
-        Pattern::LetAt0End, Pattern::LetAt0At0, Pattern::LetAt0At0End, Pattern::LetAt0At0At0,
-        Pattern::LetAt0At0At0End, Pattern::LetAt0At0At1, Pattern::LetAt0At0At1End, Pattern::LetAt1,
-        Pattern::LetAt1End, Pattern::If, Pattern::IfEnd, Pattern::IfAt0, Pattern::IfAt0End,
-        Pattern::OperatorUnary, Pattern::OperatorBinary, Pattern::ConstantsAt0,
-        Pattern::ConstantsAt0End, Pattern::ConstantsAt1, Pattern::ConstantsAt1End,
-        Pattern::ConstantsAt2, Pattern::ConstantsAt2End, Pattern::ParameterNameAndCont,
-        Pattern::ParameterNameAndContEnd, Pattern::IfAt1, Pattern::IfAt1End, Pattern::IfAt2,
-        Pattern::IfAt2End, Pattern::AttrsetOrFunctionAt1, Pattern::AttrsetOrFunctionAt1End,
-        Pattern::FunctionDefinitionBraceOpened, Pattern::FunctionDefinitionBraceOpenedEnd,
-        Pattern::FunctionDefinitionBraceOpenedAt1, Pattern::FunctionDefinitionBraceOpenedAt1End,
-        Pattern::FunctionHeaderCloseBraceWithArg, Pattern::FunctionHeaderCloseBraceWithArgEnd,
-        Pattern::FunctionHeaderTerminalArg, Pattern::FunctionHeaderTerminalArgEnd,
-        Pattern::FunctionHeaderTerminalArgAt0, Pattern::FunctionHeaderTerminalArgAt0End,
-        Pattern::FunctionHeaderTerminalArgAt0At0, Pattern::FunctionHeaderTerminalArgAt0At0End,
-        Pattern::FunctionDefinitionBraceOpenedAt1At1,
-        Pattern::FunctionDefinitionBraceOpenedAt1At1End, Pattern::FunctionParameterAt0,
-        Pattern::FunctionParameterAt0End, Pattern::FunctionParameterAt1,
-        Pattern::FunctionParameterAt1End, Pattern::FunctionParameterDefault,
-        Pattern::FunctionParameterDefaultEnd, Pattern::AttrsetOrFunctionAt3,
-        Pattern::AttrsetOrFunctionAt3End, Pattern::AttrsetOrFunctionAt3At0,
-        Pattern::AttrsetOrFunctionAt3At0End, Pattern::AttrsetOrFunctionAt3At1,
-        Pattern::AttrsetOrFunctionAt3At1End, Pattern::AttrsetOrFunctionAt3At2,
-        Pattern::AttrsetOrFunctionAt3At2End, Pattern::AttrsetOrFunctionAt3At3,
-        Pattern::AttrsetOrFunctionAt3At3End, Pattern::AttrsetOrFunctionAt3At3At1,
-        Pattern::AttrsetOrFunctionAt3At3At1End, Pattern::AttributeInheritAt1,
-        Pattern::AttributeInheritAt1End, Pattern::AttrsetDefinitionAt1,
-        Pattern::AttrsetDefinitionAt1End, Pattern::FunctionDefinitionAt1,
-        Pattern::FunctionDefinitionAt1End, Pattern::FunctionDefinitionAt1At0,
-        Pattern::FunctionDefinitionAt1At0End, Pattern::FunctionDefinitionAt1At0At0,
-        Pattern::FunctionDefinitionAt1At0At0End, Pattern::FunctionHeaderUntilColonNoArg,
-        Pattern::FunctionHeaderUntilColonNoArgEnd, Pattern::FunctionHeaderOpenBrace,
-        Pattern::FunctionHeaderOpenBraceEnd, Pattern::FunctionHeaderCloseBraceNoArg,
-        Pattern::FunctionHeaderCloseBraceNoArgEnd, Pattern::FunctionDefinitionAt1At1,
-        Pattern::FunctionDefinitionAt1At1End, Pattern::FunctionHeaderUntilColonWithArg,
-        Pattern::FunctionHeaderUntilColonWithArgEnd, Pattern::ParameterName,
+    pub(crate) const ALL: [Self; 157] = [
+        Self::ParensAndCont, Self::ParensAndContEnd, Self::Parens, Self::ParensEnd,
+        Self::ListAndCont, Self::ListAndContEnd, Self::List, Self::ListEnd, Self::StringAt0,
+        Self::StringAt0End, Self::StringAt0At0, Self::StringAt0At0End, Self::StringAt0At0At0,
+        Self::Interpolation, Self::InterpolationEnd, Self::StringAt1, Self::StringAt1End,
+        Self::StringQuoted, Self::StringQuotedEnd, Self::StringQuotedAt0, Self::ExpressionCont,
+        Self::ExpressionContEnd, Self::StringAt2, Self::StringAt2End, Self::StringAt3,
+        Self::StringAt3End, Self::StringAt4, Self::StringAt4End, Self::FunctionForSureAt0,
+        Self::FunctionForSureAt0End, Self::FunctionDefinition, Self::FunctionDefinitionEnd,
+        Self::FunctionBodyFromColon, Self::FunctionBodyFromColonEnd, Self::WithAssert,
+        Self::WithAssertEnd, Self::AttrsetForSureAt0, Self::AttrsetForSureAt0End,
+        Self::AttrsetForSureAt0At0, Self::AttrsetForSureAt0At0End, Self::Whitespace,
+        Self::CommentAt0, Self::CommentAt0End, Self::CommentAt1, Self::CommentAt1End, Self::Illegal,
+        Self::AttrsetDefinition, Self::AttrsetDefinitionEnd, Self::AttrsetDefinitionAt0,
+        Self::AttrsetDefinitionAt0End, Self::AttributeInherit, Self::AttributeInheritEnd,
+        Self::AttributeInheritAt0, Self::AttributeInheritAt0End, Self::AttributeInheritAt0At0,
+        Self::AttributeInheritAt0At0End, Self::BadReserved, Self::AttributeNameSingle,
+        Self::AttrsetForSureAt1, Self::AttrsetForSureAt1End, Self::AttrsetOrFunction,
+        Self::AttrsetOrFunctionEnd, Self::AttrsetOrFunctionAt0, Self::AttrsetOrFunctionAt0End,
+        Self::AttrsetDefinitionBraceOpenedAt0, Self::AttrsetDefinitionBraceOpenedAt0End,
+        Self::AttrsetDefinitionBraceOpenedAt1, Self::AttrsetDefinitionBraceOpenedAt1End,
+        Self::AttributeNameAt0, Self::AttributeNameAt1, Self::AttributeBindFromEquals,
+        Self::AttributeBindFromEqualsEnd, Self::Let, Self::LetEnd, Self::LetAt0, Self::LetAt0End,
+        Self::LetAt0At0, Self::LetAt0At0End, Self::LetAt0At0At0, Self::LetAt0At0At0End,
+        Self::LetAt0At0At1, Self::LetAt0At0At1End, Self::LetAt1, Self::LetAt1End, Self::If,
+        Self::IfEnd, Self::IfAt0, Self::IfAt0End, Self::OperatorUnary, Self::OperatorBinary,
+        Self::ConstantsAt0, Self::ConstantsAt0End, Self::ConstantsAt1, Self::ConstantsAt1End,
+        Self::ConstantsAt2, Self::ConstantsAt2End, Self::ParameterNameAndCont,
+        Self::ParameterNameAndContEnd, Self::IfAt1, Self::IfAt1End, Self::IfAt2, Self::IfAt2End,
+        Self::AttrsetOrFunctionAt1, Self::AttrsetOrFunctionAt1End,
+        Self::FunctionDefinitionBraceOpened, Self::FunctionDefinitionBraceOpenedEnd,
+        Self::FunctionDefinitionBraceOpenedAt1, Self::FunctionDefinitionBraceOpenedAt1End,
+        Self::FunctionHeaderCloseBraceWithArg, Self::FunctionHeaderCloseBraceWithArgEnd,
+        Self::FunctionHeaderTerminalArg, Self::FunctionHeaderTerminalArgEnd,
+        Self::FunctionHeaderTerminalArgAt0, Self::FunctionHeaderTerminalArgAt0End,
+        Self::FunctionHeaderTerminalArgAt0At0, Self::FunctionHeaderTerminalArgAt0At0End,
+        Self::FunctionDefinitionBraceOpenedAt1At1, Self::FunctionDefinitionBraceOpenedAt1At1End,
+        Self::FunctionParameterAt0, Self::FunctionParameterAt0End, Self::FunctionParameterAt1,
+        Self::FunctionParameterAt1End, Self::FunctionParameterDefault,
+        Self::FunctionParameterDefaultEnd, Self::AttrsetOrFunctionAt3,
+        Self::AttrsetOrFunctionAt3End, Self::AttrsetOrFunctionAt3At0,
+        Self::AttrsetOrFunctionAt3At0End, Self::AttrsetOrFunctionAt3At1,
+        Self::AttrsetOrFunctionAt3At1End, Self::AttrsetOrFunctionAt3At2,
+        Self::AttrsetOrFunctionAt3At2End, Self::AttrsetOrFunctionAt3At3,
+        Self::AttrsetOrFunctionAt3At3End, Self::AttrsetOrFunctionAt3At3At1,
+        Self::AttrsetOrFunctionAt3At3At1End, Self::AttributeInheritAt1,
+        Self::AttributeInheritAt1End, Self::AttrsetDefinitionAt1, Self::AttrsetDefinitionAt1End,
+        Self::FunctionDefinitionAt1, Self::FunctionDefinitionAt1End, Self::FunctionDefinitionAt1At0,
+        Self::FunctionDefinitionAt1At0End, Self::FunctionDefinitionAt1At0At0,
+        Self::FunctionDefinitionAt1At0At0End, Self::FunctionHeaderUntilColonNoArg,
+        Self::FunctionHeaderUntilColonNoArgEnd, Self::FunctionHeaderOpenBrace,
+        Self::FunctionHeaderOpenBraceEnd, Self::FunctionHeaderCloseBraceNoArg,
+        Self::FunctionHeaderCloseBraceNoArgEnd, Self::FunctionDefinitionAt1At1,
+        Self::FunctionDefinitionAt1At1End, Self::FunctionHeaderUntilColonWithArg,
+        Self::FunctionHeaderUntilColonWithArgEnd, Self::ParameterName,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -1006,325 +1001,319 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::ParensAndCont => Self::plain(Act::Begin(Rule::ParensAndCont)),
-            Pattern::ParensAndContEnd | Pattern::ListAndContEnd | Pattern::StringAt0End
-            | Pattern::StringAt1End | Pattern::ExpressionContEnd | Pattern::StringAt2End
-            | Pattern::StringAt3End | Pattern::StringAt4End | Pattern::FunctionForSureAt0End
-            | Pattern::FunctionDefinitionEnd | Pattern::FunctionBodyFromColonEnd
-            | Pattern::WithAssertEnd | Pattern::AttrsetForSureAt0End
-            | Pattern::AttrsetForSureAt0At0End | Pattern::CommentAt0End | Pattern::CommentAt1End
-            | Pattern::AttrsetDefinitionEnd | Pattern::AttributeInheritAt0End
-            | Pattern::AttributeInheritAt0At0End | Pattern::AttrsetForSureAt1End
-            | Pattern::AttrsetOrFunctionEnd | Pattern::AttrsetOrFunctionAt0End
-            | Pattern::AttrsetDefinitionBraceOpenedAt0End | Pattern::LetEnd | Pattern::LetAt0End
-            | Pattern::LetAt0At0End | Pattern::LetAt0At0At0End | Pattern::LetAt0At0At1End
-            | Pattern::LetAt1End | Pattern::IfEnd | Pattern::ConstantsAt0End
-            | Pattern::ConstantsAt1End | Pattern::ConstantsAt2End | Pattern::ParameterNameAndContEnd
-            | Pattern::AttrsetOrFunctionAt1End | Pattern::FunctionDefinitionBraceOpenedEnd
-            | Pattern::FunctionDefinitionBraceOpenedAt1End
-            | Pattern::FunctionHeaderCloseBraceWithArgEnd | Pattern::FunctionHeaderTerminalArgEnd
-            | Pattern::FunctionHeaderTerminalArgAt0End | Pattern::FunctionHeaderTerminalArgAt0At0End
-            | Pattern::FunctionDefinitionBraceOpenedAt1At1End | Pattern::FunctionParameterAt0End
-            | Pattern::FunctionParameterDefaultEnd | Pattern::AttrsetOrFunctionAt3End
-            | Pattern::AttrsetOrFunctionAt3At0End | Pattern::AttrsetOrFunctionAt3At1End
-            | Pattern::AttrsetOrFunctionAt3At2End | Pattern::AttrsetOrFunctionAt3At3End
-            | Pattern::AttrsetOrFunctionAt3At3At1End | Pattern::AttributeInheritAt1End
-            | Pattern::AttrsetDefinitionAt1End | Pattern::FunctionDefinitionAt1End
-            | Pattern::FunctionDefinitionAt1At0End | Pattern::FunctionDefinitionAt1At0At0End
-            | Pattern::FunctionHeaderUntilColonNoArgEnd | Pattern::FunctionHeaderOpenBraceEnd
-            | Pattern::FunctionHeaderCloseBraceNoArgEnd | Pattern::FunctionDefinitionAt1At1End
-            | Pattern::FunctionHeaderUntilColonWithArgEnd => Self::plain(Act::End),
-            Pattern::Parens => PatternDefinition {
+            Self::ParensAndCont => Self::plain(Act::Begin(Rule::ParensAndCont)),
+            Self::ParensAndContEnd | Self::ListAndContEnd | Self::StringAt0End | Self::StringAt1End
+            | Self::ExpressionContEnd | Self::StringAt2End | Self::StringAt3End | Self::StringAt4End
+            | Self::FunctionForSureAt0End | Self::FunctionDefinitionEnd
+            | Self::FunctionBodyFromColonEnd | Self::WithAssertEnd | Self::AttrsetForSureAt0End
+            | Self::AttrsetForSureAt0At0End | Self::CommentAt0End | Self::CommentAt1End
+            | Self::AttrsetDefinitionEnd | Self::AttributeInheritAt0End
+            | Self::AttributeInheritAt0At0End | Self::AttrsetForSureAt1End
+            | Self::AttrsetOrFunctionEnd | Self::AttrsetOrFunctionAt0End
+            | Self::AttrsetDefinitionBraceOpenedAt0End | Self::LetEnd | Self::LetAt0End
+            | Self::LetAt0At0End | Self::LetAt0At0At0End | Self::LetAt0At0At1End | Self::LetAt1End
+            | Self::IfEnd | Self::ConstantsAt0End | Self::ConstantsAt1End | Self::ConstantsAt2End
+            | Self::ParameterNameAndContEnd | Self::AttrsetOrFunctionAt1End
+            | Self::FunctionDefinitionBraceOpenedEnd | Self::FunctionDefinitionBraceOpenedAt1End
+            | Self::FunctionHeaderCloseBraceWithArgEnd | Self::FunctionHeaderTerminalArgEnd
+            | Self::FunctionHeaderTerminalArgAt0End | Self::FunctionHeaderTerminalArgAt0At0End
+            | Self::FunctionDefinitionBraceOpenedAt1At1End | Self::FunctionParameterAt0End
+            | Self::FunctionParameterDefaultEnd | Self::AttrsetOrFunctionAt3End
+            | Self::AttrsetOrFunctionAt3At0End | Self::AttrsetOrFunctionAt3At1End
+            | Self::AttrsetOrFunctionAt3At2End | Self::AttrsetOrFunctionAt3At3End
+            | Self::AttrsetOrFunctionAt3At3At1End | Self::AttributeInheritAt1End
+            | Self::AttrsetDefinitionAt1End | Self::FunctionDefinitionAt1End
+            | Self::FunctionDefinitionAt1At0End | Self::FunctionDefinitionAt1At0At0End
+            | Self::FunctionHeaderUntilColonNoArgEnd | Self::FunctionHeaderOpenBraceEnd
+            | Self::FunctionHeaderCloseBraceNoArgEnd | Self::FunctionDefinitionAt1At1End
+            | Self::FunctionHeaderUntilColonWithArgEnd => Self::plain(Act::End),
+            Self::Parens => PatternDefinition {
                 act: Act::Begin(Rule::Parens),
                 captures: &[(0, scopes![S::PDefinitionExpression])],
                 nested: &[],
             },
-            Pattern::ParensEnd => PatternDefinition {
+            Self::ParensEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionExpression])],
                 nested: &[],
             },
-            Pattern::ListAndCont => Self::plain(Act::Begin(Rule::ListAndCont)),
-            Pattern::List => PatternDefinition {
+            Self::ListAndCont => Self::plain(Act::Begin(Rule::ListAndCont)),
+            Self::List => PatternDefinition {
                 act: Act::Begin(Rule::List),
                 captures: &[(0, scopes![S::PDefinitionList])],
                 nested: &[],
             },
-            Pattern::ListEnd => PatternDefinition {
+            Self::ListEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionList])],
                 nested: &[],
             },
-            Pattern::StringAt0 => Self::plain(Act::Begin(Rule::StringAt0)),
-            Pattern::StringAt0At0 => PatternDefinition {
+            Self::StringAt0 => Self::plain(Act::Begin(Rule::StringAt0)),
+            Self::StringAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt0At0),
                 captures: &[(0, scopes![S::PDefinitionStringOtherStart])],
                 nested: &[],
             },
-            Pattern::StringAt0At0End => PatternDefinition {
+            Self::StringAt0At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringOtherEnd])],
                 nested: &[],
             },
-            Pattern::StringAt0At0At0 | Pattern::StringQuotedAt0 =>
+            Self::StringAt0At0At0 | Self::StringQuotedAt0 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
-            Pattern::Interpolation => PatternDefinition {
+            Self::Interpolation => PatternDefinition {
                 act: Act::Begin(Rule::Interpolation),
                 captures: &[(0, scopes![S::PSectionEmbeddedBegin])],
                 nested: &[],
             },
-            Pattern::InterpolationEnd => PatternDefinition {
+            Self::InterpolationEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbeddedEnd])],
                 nested: &[],
             },
-            Pattern::StringAt1 => Self::plain(Act::Begin(Rule::StringAt1)),
-            Pattern::StringQuoted => PatternDefinition {
+            Self::StringAt1 => Self::plain(Act::Begin(Rule::StringAt1)),
+            Self::StringQuoted => PatternDefinition {
                 act: Act::Begin(Rule::StringQuoted),
                 captures: &[(0, scopes![S::PDefinitionStringDoubleStart])],
                 nested: &[],
             },
-            Pattern::StringQuotedEnd => PatternDefinition {
+            Self::StringQuotedEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringDoubleEnd])],
                 nested: &[],
             },
-            Pattern::ExpressionCont => Self::plain(Act::Begin(Rule::ExpressionCont)),
-            Pattern::StringAt2 => PatternDefinition {
+            Self::ExpressionCont => Self::plain(Act::Begin(Rule::ExpressionCont)),
+            Self::StringAt2 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt2),
                 captures: &[(0, scopes![S::StrUnquotedPath])],
                 nested: &[],
             },
-            Pattern::StringAt3 => PatternDefinition {
+            Self::StringAt3 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt3),
                 captures: &[(0, scopes![S::StrUnquotedSpath])],
                 nested: &[],
             },
-            Pattern::StringAt4 => PatternDefinition {
+            Self::StringAt4 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt4),
                 captures: &[(0, scopes![S::StrUnquotedUrl])],
                 nested: &[],
             },
-            Pattern::FunctionForSureAt0 => Self::plain(Act::Begin(Rule::FunctionForSureAt0)),
-            Pattern::FunctionDefinition => Self::plain(Act::Begin(Rule::FunctionDefinition)),
-            Pattern::FunctionBodyFromColon => PatternDefinition {
+            Self::FunctionForSureAt0 => Self::plain(Act::Begin(Rule::FunctionForSureAt0)),
+            Self::FunctionDefinition => Self::plain(Act::Begin(Rule::FunctionDefinition)),
+            Self::FunctionBodyFromColon => PatternDefinition {
                 act: Act::Begin(Rule::FunctionBodyFromColon),
                 captures: &[(0, scopes![S::PDefinitionFunction])],
                 nested: &[],
             },
-            Pattern::WithAssert => PatternDefinition {
+            Self::WithAssert => PatternDefinition {
                 act: Act::Begin(Rule::WithAssert),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::AttrsetForSureAt0 => Self::plain(Act::Begin(Rule::AttrsetForSureAt0)),
-            Pattern::AttrsetForSureAt0At0 => PatternDefinition {
+            Self::AttrsetForSureAt0 => Self::plain(Act::Begin(Rule::AttrsetForSureAt0)),
+            Self::AttrsetForSureAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetForSureAt0At0),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::Whitespace | Pattern::AttributeNameAt1 =>
-                Self::plain(Act::Match(S::NO_SCOPES)),
-            Pattern::CommentAt0 => Self::plain(Act::Begin(Rule::CommentAt0)),
-            Pattern::CommentAt1 => Self::plain(Act::Begin(Rule::CommentAt1)),
-            Pattern::Illegal => Self::plain(Act::Match(scopes![S::InvIllegal])),
-            Pattern::AttrsetDefinition => Self::plain(Act::Begin(Rule::AttrsetDefinition)),
-            Pattern::AttrsetDefinitionAt0 => PatternDefinition {
+            Self::Whitespace | Self::AttributeNameAt1 => Self::plain(Act::Match(S::NO_SCOPES)),
+            Self::CommentAt0 => Self::plain(Act::Begin(Rule::CommentAt0)),
+            Self::CommentAt1 => Self::plain(Act::Begin(Rule::CommentAt1)),
+            Self::Illegal => Self::plain(Act::Match(scopes![S::InvIllegal])),
+            Self::AttrsetDefinition => Self::plain(Act::Begin(Rule::AttrsetDefinition)),
+            Self::AttrsetDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetDefinitionAt0),
                 captures: &[(0, scopes![S::PDefinitionAttrset])],
                 nested: &[],
             },
-            Pattern::AttrsetDefinitionAt0End
-            | Pattern::AttrsetDefinitionBraceOpenedAt1End => PatternDefinition {
+            Self::AttrsetDefinitionAt0End
+            | Self::AttrsetDefinitionBraceOpenedAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionAttrset])],
                 nested: &[],
             },
-            Pattern::AttributeInherit => PatternDefinition {
+            Self::AttributeInherit => PatternDefinition {
                 act: Act::Begin(Rule::AttributeInherit),
                 captures: &[(0, scopes![S::KwOtherInherit])],
                 nested: &[],
             },
-            Pattern::AttributeInheritEnd => PatternDefinition {
+            Self::AttributeInheritEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PTerminatorInherit])],
                 nested: &[],
             },
-            Pattern::AttributeInheritAt0 => PatternDefinition {
+            Self::AttributeInheritAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributeInheritAt0),
                 captures: &[(0, scopes![S::PSectionFunctionArguments])],
                 nested: &[],
             },
-            Pattern::AttributeInheritAt0At0 => PatternDefinition {
+            Self::AttributeInheritAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributeInheritAt0At0),
                 captures: &[(0, scopes![S::PSectionFunctionArguments])],
                 nested: &[],
             },
-            Pattern::BadReserved => Self::plain(Act::Match(scopes![S::InvIllegalReserved])),
-            Pattern::AttributeNameSingle =>
+            Self::BadReserved => Self::plain(Act::Match(scopes![S::InvIllegalReserved])),
+            Self::AttributeNameSingle =>
                 Self::plain(Act::Match(scopes![S::EntOtherAttributeNameSingle])),
-            Pattern::AttrsetForSureAt1 => Self::plain(Act::Begin(Rule::AttrsetForSureAt1)),
-            Pattern::AttrsetOrFunction => PatternDefinition {
+            Self::AttrsetForSureAt1 => Self::plain(Act::Begin(Rule::AttrsetForSureAt1)),
+            Self::AttrsetOrFunction => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetOrFunction),
                 captures: &[(0, scopes![S::PDefinitionAttrsetOrFunction])],
                 nested: &[],
             },
-            Pattern::AttrsetOrFunctionAt0 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt0)),
-            Pattern::AttrsetDefinitionBraceOpenedAt0 =>
+            Self::AttrsetOrFunctionAt0 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt0)),
+            Self::AttrsetDefinitionBraceOpenedAt0 =>
                 Self::plain(Act::Begin(Rule::AttrsetDefinitionBraceOpenedAt0)),
-            Pattern::AttrsetDefinitionBraceOpenedAt1 =>
+            Self::AttrsetDefinitionBraceOpenedAt1 =>
                 Self::plain(Act::Begin(Rule::AttrsetDefinitionBraceOpenedAt1)),
-            Pattern::AttributeNameAt0 =>
+            Self::AttributeNameAt0 =>
                 Self::plain(Act::Match(scopes![S::EntOtherAttributeNameMultipart])),
-            Pattern::AttributeBindFromEquals => PatternDefinition {
+            Self::AttributeBindFromEquals => PatternDefinition {
                 act: Act::Begin(Rule::AttributeBindFromEquals),
                 captures: &[(0, scopes![S::KwOperatorBind])],
                 nested: &[],
             },
-            Pattern::AttributeBindFromEqualsEnd => PatternDefinition {
+            Self::AttributeBindFromEqualsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PTerminatorBind])],
                 nested: &[],
             },
-            Pattern::Let => Self::plain(Act::Begin(Rule::Let)),
-            Pattern::LetAt0 => PatternDefinition {
+            Self::Let => Self::plain(Act::Begin(Rule::Let)),
+            Self::LetAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LetAt0),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::LetAt0At0 => Self::plain(Act::Begin(Rule::LetAt0At0)),
-            Pattern::LetAt0At0At0 => Self::plain(Act::Begin(Rule::LetAt0At0At0)),
-            Pattern::LetAt0At0At1 => Self::plain(Act::Begin(Rule::LetAt0At0At1)),
-            Pattern::LetAt1 => PatternDefinition {
+            Self::LetAt0At0 => Self::plain(Act::Begin(Rule::LetAt0At0)),
+            Self::LetAt0At0At0 => Self::plain(Act::Begin(Rule::LetAt0At0At0)),
+            Self::LetAt0At0At1 => Self::plain(Act::Begin(Rule::LetAt0At0At1)),
+            Self::LetAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LetAt1),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::If => Self::plain(Act::Begin(Rule::If)),
-            Pattern::IfAt0 => PatternDefinition {
+            Self::If => Self::plain(Act::Begin(Rule::If)),
+            Self::IfAt0 => PatternDefinition {
                 act: Act::Begin(Rule::IfAt0),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::IfAt0End | Pattern::IfAt1End | Pattern::IfAt2End => PatternDefinition {
+            Self::IfAt0End | Self::IfAt1End | Self::IfAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::OperatorUnary => Self::plain(Act::Match(scopes![S::KwOperatorUnary])),
-            Pattern::OperatorBinary => Self::plain(Act::Match(scopes![S::KwOperator])),
-            Pattern::ConstantsAt0 => PatternDefinition {
+            Self::OperatorUnary => Self::plain(Act::Match(scopes![S::KwOperatorUnary])),
+            Self::OperatorBinary => Self::plain(Act::Match(scopes![S::KwOperator])),
+            Self::ConstantsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ConstantsAt0),
                 captures: &[(0, scopes![S::ConstLanguage])],
                 nested: &[],
             },
-            Pattern::ConstantsAt1 => PatternDefinition {
+            Self::ConstantsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ConstantsAt1),
                 captures: &[(0, scopes![S::SuppFunction])],
                 nested: &[],
             },
-            Pattern::ConstantsAt2 => PatternDefinition {
+            Self::ConstantsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ConstantsAt2),
                 captures: &[(0, scopes![S::ConstNumeric])],
                 nested: &[],
             },
-            Pattern::ParameterNameAndCont => PatternDefinition {
+            Self::ParameterNameAndCont => PatternDefinition {
                 act: Act::Begin(Rule::ParameterNameAndCont),
                 captures: &[(0, scopes![S::VarParameterName])],
                 nested: &[],
             },
-            Pattern::IfAt1 => PatternDefinition {
+            Self::IfAt1 => PatternDefinition {
                 act: Act::Begin(Rule::IfAt1),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::IfAt2 => PatternDefinition {
+            Self::IfAt2 => PatternDefinition {
                 act: Act::Begin(Rule::IfAt2),
                 captures: &[(0, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::AttrsetOrFunctionAt1 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt1)),
-            Pattern::FunctionDefinitionBraceOpened =>
+            Self::AttrsetOrFunctionAt1 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt1)),
+            Self::FunctionDefinitionBraceOpened =>
                 Self::plain(Act::Begin(Rule::FunctionDefinitionBraceOpened)),
-            Pattern::FunctionDefinitionBraceOpenedAt1 =>
+            Self::FunctionDefinitionBraceOpenedAt1 =>
                 Self::plain(Act::Begin(Rule::FunctionDefinitionBraceOpenedAt1)),
-            Pattern::FunctionHeaderCloseBraceWithArg => PatternDefinition {
+            Self::FunctionHeaderCloseBraceWithArg => PatternDefinition {
                 act: Act::Begin(Rule::FunctionHeaderCloseBraceWithArg),
                 captures: &[(0, scopes![S::PDefinitionEntityFunction])],
                 nested: &[],
             },
-            Pattern::FunctionHeaderTerminalArg =>
+            Self::FunctionHeaderTerminalArg =>
                 Self::plain(Act::Begin(Rule::FunctionHeaderTerminalArg)),
-            Pattern::FunctionHeaderTerminalArgAt0 =>
+            Self::FunctionHeaderTerminalArgAt0 =>
                 Self::plain(Act::Begin(Rule::FunctionHeaderTerminalArgAt0)),
-            Pattern::FunctionHeaderTerminalArgAt0At0 =>
+            Self::FunctionHeaderTerminalArgAt0At0 =>
                 Self::plain(Act::Begin(Rule::FunctionHeaderTerminalArgAt0At0)),
-            Pattern::FunctionDefinitionBraceOpenedAt1At1 =>
+            Self::FunctionDefinitionBraceOpenedAt1At1 =>
                 Self::plain(Act::Begin(Rule::FunctionDefinitionBraceOpenedAt1At1)),
-            Pattern::FunctionParameterAt0 => Self::plain(Act::Begin(Rule::FunctionParameterAt0)),
-            Pattern::FunctionParameterAt1 => PatternDefinition {
+            Self::FunctionParameterAt0 => Self::plain(Act::Begin(Rule::FunctionParameterAt0)),
+            Self::FunctionParameterAt1 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionParameterAt1),
                 captures: &[(0, scopes![S::VarParameterFunction1])],
                 nested: &[],
             },
-            Pattern::FunctionParameterAt1End => PatternDefinition {
+            Self::FunctionParameterAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::KwOperator])],
                 nested: &[],
             },
-            Pattern::FunctionParameterDefault => PatternDefinition {
+            Self::FunctionParameterDefault => PatternDefinition {
                 act: Act::Begin(Rule::FunctionParameterDefault),
                 captures: &[(0, scopes![S::KwOperator])],
                 nested: &[],
             },
-            Pattern::AttrsetOrFunctionAt3 => PatternDefinition {
+            Self::AttrsetOrFunctionAt3 => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetOrFunctionAt3),
                 captures: &[(0, scopes![S::VarParameterFunctionMaybe])],
                 nested: &[],
             },
-            Pattern::AttrsetOrFunctionAt3At0 =>
-                Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At0)),
-            Pattern::AttrsetOrFunctionAt3At1 => PatternDefinition {
+            Self::AttrsetOrFunctionAt3At0 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At0)),
+            Self::AttrsetOrFunctionAt3At1 => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetOrFunctionAt3At1),
                 captures: &[(1, scopes![S::KwOperator])],
                 nested: &[],
             },
-            Pattern::AttrsetOrFunctionAt3At2 =>
-                Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At2)),
-            Pattern::AttrsetOrFunctionAt3At3 =>
-                Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At3)),
-            Pattern::AttrsetOrFunctionAt3At3At1 => PatternDefinition {
+            Self::AttrsetOrFunctionAt3At2 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At2)),
+            Self::AttrsetOrFunctionAt3At3 => Self::plain(Act::Begin(Rule::AttrsetOrFunctionAt3At3)),
+            Self::AttrsetOrFunctionAt3At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::AttrsetOrFunctionAt3At3At1),
                 captures: &[(0, scopes![S::KwOperator])],
                 nested: &[],
             },
-            Pattern::AttributeInheritAt1 => Self::plain(Act::Begin(Rule::AttributeInheritAt1)),
-            Pattern::AttrsetDefinitionAt1 => Self::plain(Act::Begin(Rule::AttrsetDefinitionAt1)),
-            Pattern::FunctionDefinitionAt1 => Self::plain(Act::Begin(Rule::FunctionDefinitionAt1)),
-            Pattern::FunctionDefinitionAt1At0 => PatternDefinition {
+            Self::AttributeInheritAt1 => Self::plain(Act::Begin(Rule::AttributeInheritAt1)),
+            Self::AttrsetDefinitionAt1 => Self::plain(Act::Begin(Rule::AttrsetDefinitionAt1)),
+            Self::FunctionDefinitionAt1 => Self::plain(Act::Begin(Rule::FunctionDefinitionAt1)),
+            Self::FunctionDefinitionAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt1At0),
                 captures: &[(0, scopes![S::VarParameterFunction4])],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt1At0At0 =>
+            Self::FunctionDefinitionAt1At0At0 =>
                 Self::plain(Act::Begin(Rule::FunctionDefinitionAt1At0At0)),
-            Pattern::FunctionHeaderUntilColonNoArg =>
+            Self::FunctionHeaderUntilColonNoArg =>
                 Self::plain(Act::Begin(Rule::FunctionHeaderUntilColonNoArg)),
-            Pattern::FunctionHeaderOpenBrace => PatternDefinition {
+            Self::FunctionHeaderOpenBrace => PatternDefinition {
                 act: Act::Begin(Rule::FunctionHeaderOpenBrace),
                 captures: &[(0, scopes![S::PDefinitionEntityFunction2])],
                 nested: &[],
             },
-            Pattern::FunctionHeaderCloseBraceNoArg => PatternDefinition {
+            Self::FunctionHeaderCloseBraceNoArg => PatternDefinition {
                 act: Act::Begin(Rule::FunctionHeaderCloseBraceNoArg),
                 captures: &[(0, scopes![S::PDefinitionEntityFunction])],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt1At1 =>
+            Self::FunctionDefinitionAt1At1 =>
                 Self::plain(Act::Begin(Rule::FunctionDefinitionAt1At1)),
-            Pattern::FunctionHeaderUntilColonWithArg =>
+            Self::FunctionHeaderUntilColonWithArg =>
                 Self::plain(Act::Begin(Rule::FunctionHeaderUntilColonWithArg)),
-            Pattern::ParameterName => PatternDefinition {
+            Self::ParameterName => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(0, scopes![S::VarParameterName])],
                 nested: &[],
@@ -1338,258 +1327,254 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::ParensAndCont | Pattern::Parens | Pattern::AttributeInheritAt0 => Start {
+            Self::ParensAndCont | Self::Parens | Self::AttributeInheritAt0 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParensAndContEnd | Pattern::ListAndContEnd | Pattern::StringAt0End
-            | Pattern::StringAt1End | Pattern::ExpressionContEnd | Pattern::StringAt2End
-            | Pattern::StringAt3End | Pattern::StringAt4End | Pattern::FunctionForSureAt0End
-            | Pattern::FunctionDefinitionEnd | Pattern::FunctionBodyFromColonEnd
-            | Pattern::AttrsetForSureAt0End | Pattern::AttrsetDefinitionEnd
-            | Pattern::AttrsetForSureAt1End | Pattern::AttrsetOrFunctionAt0End
-            | Pattern::AttrsetDefinitionBraceOpenedAt0End | Pattern::LetEnd | Pattern::LetAt0At0End
-            | Pattern::LetAt0At0At1End | Pattern::LetAt1End | Pattern::IfEnd
-            | Pattern::ConstantsAt0End | Pattern::ConstantsAt1End | Pattern::ConstantsAt2End
-            | Pattern::ParameterNameAndContEnd | Pattern::IfAt2End
-            | Pattern::AttrsetOrFunctionAt1End | Pattern::FunctionDefinitionBraceOpenedEnd
-            | Pattern::AttrsetOrFunctionAt3At0End | Pattern::AttrsetOrFunctionAt3At1End
-            | Pattern::AttrsetOrFunctionAt3At2End | Pattern::AttrsetOrFunctionAt3At3End
-            | Pattern::AttrsetOrFunctionAt3At3At1End | Pattern::AttrsetDefinitionAt1End => Start {
+            Self::ParensAndContEnd | Self::ListAndContEnd | Self::StringAt0End | Self::StringAt1End
+            | Self::ExpressionContEnd | Self::StringAt2End | Self::StringAt3End | Self::StringAt4End
+            | Self::FunctionForSureAt0End | Self::FunctionDefinitionEnd
+            | Self::FunctionBodyFromColonEnd | Self::AttrsetForSureAt0End
+            | Self::AttrsetDefinitionEnd | Self::AttrsetForSureAt1End
+            | Self::AttrsetOrFunctionAt0End | Self::AttrsetDefinitionBraceOpenedAt0End
+            | Self::LetEnd | Self::LetAt0At0End | Self::LetAt0At0At1End | Self::LetAt1End
+            | Self::IfEnd | Self::ConstantsAt0End | Self::ConstantsAt1End | Self::ConstantsAt2End
+            | Self::ParameterNameAndContEnd | Self::IfAt2End | Self::AttrsetOrFunctionAt1End
+            | Self::FunctionDefinitionBraceOpenedEnd | Self::AttrsetOrFunctionAt3At0End
+            | Self::AttrsetOrFunctionAt3At1End | Self::AttrsetOrFunctionAt3At2End
+            | Self::AttrsetOrFunctionAt3At3End | Self::AttrsetOrFunctionAt3At3At1End
+            | Self::AttrsetDefinitionAt1End => Start {
                 bytes: [0x800_1200_0000_0000, 0x2010_0020_2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParensEnd | Pattern::AttributeInheritAt0At0 => Start {
+            Self::ParensEnd | Self::AttributeInheritAt0At0 => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ListAndCont | Pattern::List => Start {
+            Self::ListAndCont | Self::List => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ListEnd => Start {
+            Self::ListEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringAt0 | Pattern::StringAt0At0 | Pattern::StringAt0At0End
-            | Pattern::StringAt0At0At0 => Start {
+            Self::StringAt0 | Self::StringAt0At0 | Self::StringAt0At0End
+            | Self::StringAt0At0At0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Interpolation => Start {
+            Self::Interpolation => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolationEnd | Pattern::AttrsetDefinitionAt0End
-            | Pattern::AttrsetDefinitionBraceOpenedAt1End | Pattern::LetAt0At0At0End
-            | Pattern::FunctionHeaderCloseBraceWithArg
-            | Pattern::FunctionDefinitionBraceOpenedAt1At1End | Pattern::FunctionHeaderOpenBraceEnd
-            | Pattern::FunctionHeaderCloseBraceNoArg => Start {
+            Self::InterpolationEnd | Self::AttrsetDefinitionAt0End
+            | Self::AttrsetDefinitionBraceOpenedAt1End | Self::LetAt0At0At0End
+            | Self::FunctionHeaderCloseBraceWithArg | Self::FunctionDefinitionBraceOpenedAt1At1End
+            | Self::FunctionHeaderOpenBraceEnd | Self::FunctionHeaderCloseBraceNoArg => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringAt1 | Pattern::StringQuoted | Pattern::StringQuotedEnd => Start {
+            Self::StringAt1 | Self::StringQuoted | Self::StringQuotedEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringQuotedAt0 => Start {
+            Self::StringQuotedAt0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ExpressionCont | Pattern::FunctionDefinition | Pattern::CommentAt1End
-            | Pattern::AttrsetDefinitionBraceOpenedAt1 | Pattern::LetAt0At0At1
-            | Pattern::FunctionDefinitionBraceOpened | Pattern::FunctionDefinitionBraceOpenedAt1
-            | Pattern::FunctionDefinitionBraceOpenedAt1At1
-            | Pattern::FunctionDefinitionAt1 => Start {
+            Self::ExpressionCont | Self::FunctionDefinition | Self::CommentAt1End
+            | Self::AttrsetDefinitionBraceOpenedAt1 | Self::LetAt0At0At1
+            | Self::FunctionDefinitionBraceOpened | Self::FunctionDefinitionBraceOpenedAt1
+            | Self::FunctionDefinitionBraceOpenedAt1At1 | Self::FunctionDefinitionAt1 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::StringAt2 => Start {
+            Self::StringAt2 => Start {
                 bytes: [0x3ff_e800_0000_0000, 0x47ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringAt3 => Start {
+            Self::StringAt3 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringAt4 => Start {
+            Self::StringAt4 => Start {
                 bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionForSureAt0 => Start {
+            Self::FunctionForSureAt0 => Start {
                 bytes: [0, 0xfff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionBodyFromColon | Pattern::FunctionDefinitionBraceOpenedAt1End
-            | Pattern::FunctionHeaderCloseBraceWithArgEnd | Pattern::FunctionHeaderTerminalArgEnd
-            | Pattern::FunctionHeaderTerminalArgAt0End | Pattern::FunctionHeaderTerminalArgAt0At0End
-            | Pattern::FunctionDefinitionAt1End | Pattern::FunctionDefinitionAt1At0End
-            | Pattern::FunctionDefinitionAt1At0At0End | Pattern::FunctionHeaderUntilColonNoArgEnd
-            | Pattern::FunctionHeaderCloseBraceNoArgEnd | Pattern::FunctionDefinitionAt1At1End
-            | Pattern::FunctionHeaderUntilColonWithArgEnd => Start {
+            Self::FunctionBodyFromColon | Self::FunctionDefinitionBraceOpenedAt1End
+            | Self::FunctionHeaderCloseBraceWithArgEnd | Self::FunctionHeaderTerminalArgEnd
+            | Self::FunctionHeaderTerminalArgAt0End | Self::FunctionHeaderTerminalArgAt0At0End
+            | Self::FunctionDefinitionAt1End | Self::FunctionDefinitionAt1At0End
+            | Self::FunctionDefinitionAt1At0At0End | Self::FunctionHeaderUntilColonNoArgEnd
+            | Self::FunctionHeaderCloseBraceNoArgEnd | Self::FunctionDefinitionAt1At1End
+            | Self::FunctionHeaderUntilColonWithArgEnd => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::WithAssert => Start {
+            Self::WithAssert => Start {
                 bytes: [0, 0x80_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::WithAssertEnd | Pattern::AttributeInheritEnd | Pattern::AttributeInheritAt0End
-            | Pattern::AttributeInheritAt0At0End | Pattern::AttributeBindFromEqualsEnd
-            | Pattern::AttributeInheritAt1End => Start {
+            Self::WithAssertEnd | Self::AttributeInheritEnd | Self::AttributeInheritAt0End
+            | Self::AttributeInheritAt0At0End | Self::AttributeBindFromEqualsEnd
+            | Self::AttributeInheritAt1End => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetForSureAt0 => Start {
+            Self::AttrsetForSureAt0 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetForSureAt0At0 => Start {
+            Self::AttrsetForSureAt0At0 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttrsetForSureAt0At0End | Pattern::AttrsetDefinition
-            | Pattern::AttrsetDefinitionAt0 | Pattern::AttrsetForSureAt1
-            | Pattern::AttrsetOrFunction | Pattern::LetAt0At0 | Pattern::LetAt0At0At0
-            | Pattern::FunctionHeaderUntilColonNoArg | Pattern::FunctionHeaderOpenBrace
-            | Pattern::FunctionDefinitionAt1At1
-            | Pattern::FunctionHeaderUntilColonWithArg => Start {
+            Self::AttrsetForSureAt0At0End | Self::AttrsetDefinition | Self::AttrsetDefinitionAt0
+            | Self::AttrsetForSureAt1 | Self::AttrsetOrFunction | Self::LetAt0At0
+            | Self::LetAt0At0At0 | Self::FunctionHeaderUntilColonNoArg
+            | Self::FunctionHeaderOpenBrace | Self::FunctionDefinitionAt1At1
+            | Self::FunctionHeaderUntilColonWithArg => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Whitespace => Start {
+            Self::Whitespace => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentAt0 => Start {
+            Self::CommentAt0 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentAt0End => Start {
+            Self::CommentAt0End => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentAt1 => Start {
+            Self::CommentAt1 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Illegal => Start {
+            Self::Illegal => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributeInherit | Pattern::LetAt1 | Pattern::IfAt0 => Start {
+            Self::AttributeInherit | Self::LetAt1 | Self::IfAt0 => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BadReserved => Start {
+            Self::BadReserved => Start {
                 bytes: [0, 0x94_1222_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttributeNameSingle | Pattern::AttributeNameAt0 | Pattern::ParameterNameAndCont
-            | Pattern::FunctionHeaderTerminalArgAt0At0 | Pattern::FunctionParameterAt1
-            | Pattern::AttrsetOrFunctionAt3 | Pattern::FunctionDefinitionAt1At0
-            | Pattern::ParameterName => Start {
+            Self::AttributeNameSingle | Self::AttributeNameAt0 | Self::ParameterNameAndCont
+            | Self::FunctionHeaderTerminalArgAt0At0 | Self::FunctionParameterAt1
+            | Self::AttrsetOrFunctionAt3 | Self::FunctionDefinitionAt1At0
+            | Self::ParameterName => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttrsetOrFunctionEnd | Pattern::AttrsetOrFunctionAt3End => Start {
+            Self::AttrsetOrFunctionEnd | Self::AttrsetOrFunctionAt3End => Start {
                 bytes: [0x800_0200_0000_0000, 0x2010_0020_2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetOrFunctionAt0 => Start {
+            Self::AttrsetOrFunctionAt0 => Start {
                 bytes: [
                     0x15_0000_3e00, 0x27ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetDefinitionBraceOpenedAt0 | Pattern::AttrsetDefinitionAt1 => Start {
+            Self::AttrsetDefinitionBraceOpenedAt0 | Self::AttrsetDefinitionAt1 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::AttributeNameAt1 | Pattern::FunctionParameterAt0
-            | Pattern::AttrsetOrFunctionAt3At0 => Start {
+            Self::AttributeNameAt1 | Self::FunctionParameterAt0
+            | Self::AttrsetOrFunctionAt3At0 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributeBindFromEquals | Pattern::AttrsetOrFunctionAt3At2 => Start {
+            Self::AttributeBindFromEquals | Self::AttrsetOrFunctionAt3At2 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Let => Start {
+            Self::Let => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LetAt0 => Start {
+            Self::LetAt0 => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LetAt0End => Start {
+            Self::LetAt0End => Start {
                 bytes: [0x800_1200_0000_0000, 0x2010_0220_2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::If => Start {
+            Self::If => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::IfAt0End => Start {
+            Self::IfAt0End => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::OperatorUnary => Start {
+            Self::OperatorUnary => Start {
                 bytes: [0x2002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorBinary => Start {
+            Self::OperatorBinary => Start {
                 bytes: [0xf000_ec42_0000_0000, 0x1000_8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstantsAt0 => Start {
+            Self::ConstantsAt0 => Start {
                 bytes: [0, 0x10_4044_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConstantsAt1 => Start {
+            Self::ConstantsAt1 => Start {
                 bytes: [0, 0x1c_2216_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConstantsAt2 => Start {
+            Self::ConstantsAt2 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::IfAt1 => Start {
+            Self::IfAt1 => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::IfAt1End => Start {
+            Self::IfAt1End => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::IfAt2 => Start {
+            Self::IfAt2 => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::AttrsetOrFunctionAt1 => Start {
+            Self::AttrsetOrFunctionAt1 => Start {
                 bytes: [0x4000_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionHeaderTerminalArg | Pattern::FunctionHeaderTerminalArgAt0
-            | Pattern::FunctionDefinitionAt1At0At0 => Start {
+            Self::FunctionHeaderTerminalArg | Self::FunctionHeaderTerminalArgAt0
+            | Self::FunctionDefinitionAt1At0At0 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionParameterAt0End | Pattern::FunctionParameterAt1End
-            | Pattern::FunctionParameterDefaultEnd => Start {
+            Self::FunctionParameterAt0End | Self::FunctionParameterAt1End
+            | Self::FunctionParameterDefaultEnd => Start {
                 bytes: [0x1000_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionParameterDefault | Pattern::AttrsetOrFunctionAt3At3 => Start {
+            Self::FunctionParameterDefault | Self::AttrsetOrFunctionAt3At3 => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetOrFunctionAt3At1 => Start {
+            Self::AttrsetOrFunctionAt3At1 => Start {
                 bytes: [0x1001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrsetOrFunctionAt3At3At1 => Start {
+            Self::AttrsetOrFunctionAt3At3At1 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributeInheritAt1 => Start {
+            Self::AttributeInheritAt1 => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -1621,16 +1606,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::NIX {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

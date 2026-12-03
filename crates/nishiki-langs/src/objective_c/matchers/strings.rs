@@ -21,11 +21,7 @@ where
         if i >= self.lim() {
             return None;
         }
-        let simple: &[u8] = if string {
-            b"\"'?\\abefnprtv"
-        } else {
-            b"\"'?\\abefnrtv"
-        };
+        let simple: &[u8] = if string { b"\"'?\\abefnprtv" } else { b"\"'?\\abefnrtv" };
         if simple.contains(&c) {
             return Some(i + 1);
         }

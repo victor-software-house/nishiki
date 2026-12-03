@@ -169,11 +169,7 @@ impl Lexer<'_> {
     /// `\s*\.?\s*\(` at `from`.
     fn arguments_ahead(&self, from: usize) -> bool {
         let at = self.space_end(from);
-        let at = if at < self.lim() && self.at(at) == b'.' {
-            self.space_end(at + 1)
-        } else {
-            at
-        };
+        let at = if at < self.lim() && self.at(at) == b'.' { self.space_end(at + 1) } else { at };
         at < self.lim() && self.at(at) == b'('
     }
 
@@ -384,7 +380,7 @@ struct Arrows {
 impl Arrows {
     /// The `->` of the text `s`, or `None` when it has none.
     /// A `->` contains no parenthesis, so one pass over the bytes answers all.
-    fn of(s: &[u8]) -> Option<Arrows> {
+    fn of(s: &[u8]) -> Option<Self> {
         let mut first = None;
         let mut last = 0;
         let mut first_paren = s.len();
@@ -404,7 +400,7 @@ impl Arrows {
                 _ => {}
             }
         }
-        Some(Arrows {
+        Some(Self {
             first: first?,
             last,
             first_paren,

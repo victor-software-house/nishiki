@@ -259,16 +259,21 @@ impl<'a> Walk<'a> {
             .iter()
             .map(|&rule| {
                 let obj = &self.grammar.rules[rule];
-                if let Some(inc) = obj.include.as_deref() {
-                    pascal(
-                        inc.strip_prefix('#').unwrap_or(inc),
-                        self.language.key_spellings,
-                    )
-                } else if obj.matched.is_some() {
-                    "Pattern".to_owned()
-                } else {
-                    "Begin".to_owned()
-                }
+                obj.include.as_deref().map_or_else(
+                    || {
+                        if obj.matched.is_some() {
+                            "Pattern".to_owned()
+                        } else {
+                            "Begin".to_owned()
+                        }
+                    },
+                    |inc| {
+                        pascal(
+                            inc.strip_prefix('#').unwrap_or(inc),
+                            self.language.key_spellings,
+                        )
+                    },
+                )
             })
             .collect();
         let base = parts.join("And");
@@ -374,11 +379,7 @@ impl<'a> Walk<'a> {
                                 || self.patterns.contains_key(&base)
                                 || self.tables.rules.iter().any(|known| known.id == base)
                                 || self.nested_ids.values().any(|taken| *taken == base);
-                            let chosen = if shadowed {
-                                format!("{owner}{base}")
-                            } else {
-                                base
-                            };
+                            let chosen = if shadowed { format!("{owner}{base}") } else { base };
                             self.nested_ids.insert(guard, chosen.clone());
                             chosen
                         };

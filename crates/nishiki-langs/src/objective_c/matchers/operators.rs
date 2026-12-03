@@ -83,11 +83,7 @@ where
     /// `\G ?` after `switch`.
     pub(super) fn switch_space(&self, p: usize) -> Option<usize> {
         self.at_g(p).then_some(())?;
-        Some(if self.at(p) == b' ' && p < self.lim() {
-            p + 1
-        } else {
-            p
-        })
+        Some(if self.at(p) == b' ' && p < self.lim() { p + 1 } else { p })
     }
 
     /// `({)|(?=;)` ending the header of a `switch` statement.

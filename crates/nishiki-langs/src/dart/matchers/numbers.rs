@@ -72,11 +72,7 @@ impl Lexer<'_> {
         if !matches!(self.at(i), b'E' | b'e') {
             return None;
         }
-        let digit = if matches!(self.at(i + 1), b'-' | b'+') {
-            i + 2
-        } else {
-            i + 1
-        };
+        let digit = if matches!(self.at(i + 1), b'-' | b'+') { i + 2 } else { i + 1 };
         if !self.at(digit).is_ascii_digit() {
             return None;
         }

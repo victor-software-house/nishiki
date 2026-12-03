@@ -77,7 +77,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             lowered: Cell::new(Lowered {
                 start: usize::MAX,
                 end: 0,

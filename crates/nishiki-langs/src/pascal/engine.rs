@@ -34,7 +34,7 @@ pub(super) struct Lowered {
 
 impl Default for Lowered {
     fn default() -> Self {
-        Lowered {
+        Self {
             start: usize::MAX,
             end: 0,
             len: None,

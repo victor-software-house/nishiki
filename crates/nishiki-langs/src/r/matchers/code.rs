@@ -213,11 +213,7 @@ impl Lexer<'_> {
     pub(super) fn number(&self, p: usize) -> Option<usize> {
         let digits = self.digit_end(p);
         let mut end = if digits > p {
-            if self.at(digits) == b'.' {
-                self.digit_end(digits + 1)
-            } else {
-                digits
-            }
+            if self.at(digits) == b'.' { self.digit_end(digits + 1) } else { digits }
         } else if self.at(p) == b'.' {
             let fraction = self.digit_end(p + 1);
             if fraction == p + 1 {

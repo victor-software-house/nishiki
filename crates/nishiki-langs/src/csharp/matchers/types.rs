@@ -68,7 +68,7 @@ pub(in crate::csharp) struct Shape {
 
 impl Shape {
     /// The type of a field, a tuple element, a cast and the like.
-    pub(in crate::csharp) const STD: Shape = Shape {
+    pub(in crate::csharp) const STD: Self = Self {
         prefix: Prefix::None,
         tuple: Tuple::Plus,
         args: Body::NonEmpty,
@@ -76,48 +76,48 @@ impl Shape {
         tail: Tail::Std,
     };
     /// The type of a member that may be a `ref` or `ref readonly` return.
-    pub(in crate::csharp) const REF_READONLY: Shape = Shape {
+    pub(in crate::csharp) const REF_READONLY: Self = Self {
         prefix: Prefix::RefReadonly,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The type of a parameter or a `foreach` variable.
-    pub(in crate::csharp) const REF: Shape = Shape {
+    pub(in crate::csharp) const REF: Self = Self {
         prefix: Prefix::Ref,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The type of a local variable.
-    pub(in crate::csharp) const LOCAL: Shape = Shape {
+    pub(in crate::csharp) const LOCAL: Self = Self {
         prefix: Prefix::RefReadonly,
         pointers: true,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The type of an array creation.
-    pub(in crate::csharp) const POINTER: Shape = Shape {
+    pub(in crate::csharp) const POINTER: Self = Self {
         pointers: true,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The type after `as`.
-    pub(in crate::csharp) const AS: Shape = Shape {
+    pub(in crate::csharp) const AS: Self = Self {
         tail: Tail::AsExpression,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The return type of a local function.
-    pub(in crate::csharp) const LOCAL_FUNCTION: Shape = Shape {
+    pub(in crate::csharp) const LOCAL_FUNCTION: Self = Self {
         prefix: Prefix::RefReadonly,
         tail: Tail::LocalFunction,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The type of an explicitly typed anonymous function's parameter.
-    pub(in crate::csharp) const LOOSE: Shape = Shape {
+    pub(in crate::csharp) const LOOSE: Self = Self {
         tuple: Tuple::Star,
         args: Body::MayBeEmpty,
-        ..Shape::STD
+        ..Self::STD
     };
     /// The element type of a fixed-size buffer: a name and nothing else.
-    pub(in crate::csharp) const NAME_ONLY: Shape = Shape {
+    pub(in crate::csharp) const NAME_ONLY: Self = Self {
         tuple: Tuple::None,
         tail: Tail::Bare,
-        ..Shape::STD
+        ..Self::STD
     };
 }
 
@@ -338,8 +338,8 @@ impl<'a> Lexer<'a> {
             }
             if self.at(i) == b']' && i < self.lim() {
                 let close = i + 1;
+                let w = self.blanks(close);
                 if std {
-                    let w = self.blanks(close);
                     if self.at(w) == b'?' && w < self.lim() {
                         let next = self.blanks(w + 1);
                         if let found @ Some(_) = self.arrays(start, w + 1, next, shape, parts, k) {
@@ -350,7 +350,6 @@ impl<'a> Lexer<'a> {
                         return found;
                     }
                 } else {
-                    let w = self.blanks(close);
                     let mark = self.at(w) == b'?'
                         && w < self.lim()
                         && (shape.tail == Tail::LocalFunction || self.at(w + 1) != b'?');

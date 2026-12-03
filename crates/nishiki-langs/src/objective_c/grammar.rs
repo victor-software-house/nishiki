@@ -33,13 +33,13 @@ impl Sc {
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
-            Sc::S(scope) => scope as u16,
-            Sc::Group(..) => u16::MAX,
+            Self::S(scope) => scope as u16,
+            Self::Group(..) => u16::MAX,
         }
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// A capture group whose text a rule tokenizes again under the group's scopes.
@@ -201,155 +201,155 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 142] = [
-        Rule::AnonymousPattern1,
-        Rule::PreprocessorRuleEnabledInterface,
-        Rule::PreprocessorRuleEnabledInterfaceAt0,
-        Rule::Disabled,
-        Rule::PreprocessorRuleEnabledInterfaceAt1,
-        Rule::PreprocessorRuleDisabledInterface,
-        Rule::PreprocessorRuleDisabledInterfaceAt0,
-        Rule::PreprocessorRuleDisabledInterfaceAt1,
-        Rule::PreprocessorRuleOtherInterface,
-        Rule::PropertiesAt0,
-        Rule::ProtocolList,
-        Rule::Method,
-        Rule::MethodAt0,
-        Rule::AnonymousPattern2,
-        Rule::PreprocessorRuleEnabledImplementation,
-        Rule::PreprocessorRuleEnabledImplementationAt0,
-        Rule::PreprocessorRuleEnabledImplementationAt1,
-        Rule::PreprocessorRuleDisabledImplementation,
-        Rule::PreprocessorRuleDisabledImplementationAt0,
-        Rule::PreprocessorRuleDisabledImplementationAt1,
-        Rule::PreprocessorRuleOtherImplementation,
-        Rule::MethodSuper,
-        Rule::AnonymousPattern3,
-        Rule::AnonymousPattern4,
-        Rule::AppleFoundationFunctionalMacros,
-        Rule::CPreprocessorRuleEnabledAt0,
-        Rule::CPreprocessorRuleEnabledAt0At0,
-        Rule::CCommentsAt1,
-        Rule::CCommentsAt3,
-        Rule::CCommentsAt3At0,
-        Rule::CStringsAt0,
-        Rule::CStringsAt1,
-        Rule::CNumbers,
-        Rule::CPreprocessorRuleConditionalLineAt5,
-        Rule::COperatorsAt11,
-        Rule::CMethodAccess,
-        Rule::CFunctionCallInnardsAt5,
-        Rule::CFunctionCallInnardsAt6,
-        Rule::CPreprocessorRuleEnabledBlockAt0,
-        Rule::CPreprocessorRuleEnabledBlockAt0At0,
-        Rule::CPreprocessorRuleEnabledBlockAt0At2,
-        Rule::CDisabled,
-        Rule::CPreprocessorRuleEnabledBlockAt0At3,
-        Rule::CPreprocessorRuleEnabledBlockAt0At4,
-        Rule::CPreprocessorRuleDisabledBlockAt0,
-        Rule::CPreprocessorRuleDisabledBlockAt0At0,
-        Rule::CPreprocessorRuleEnabledElifBlock,
-        Rule::CPreprocessorRuleEnabledElifBlockAt0,
-        Rule::CPreprocessorRuleEnabledElifBlockAt2,
-        Rule::CPreprocessorRuleEnabledElifBlockAt2At0,
-        Rule::CPreprocessorRuleEnabledElifBlockAt2At1,
-        Rule::CPreprocessorRuleEnabledElseBlock,
-        Rule::CPreprocessorRuleDisabledElif,
-        Rule::CPreprocessorRuleDisabledElifAt0,
-        Rule::CPreprocessorRuleDisabledElifAt2,
-        Rule::CPreprocessorRuleDisabledBlockAt0At5,
-        Rule::CPreprocessorRuleDisabledBlockAt0At5At0,
-        Rule::CPreprocessorRuleDisabledBlockAt0At6,
-        Rule::CPreprocessorRuleConditionalBlockAt0,
-        Rule::CPreprocessorRuleConditionalBlockAt0At0,
-        Rule::CPreprocessorRuleConditionalBlockAt0At4,
-        Rule::CCFunctionCall,
-        Rule::CBlockInnardsAt6,
-        Rule::CBlockInnardsAt7,
-        Rule::CParensBlock,
-        Rule::CPreprocessorRuleConditionalLineAt10,
-        Rule::CPreprocessorRuleEnabledAt0At2,
-        Rule::CPreprocessorRuleEnabledAt0At3,
-        Rule::CPreprocessorRuleEnabledAt0At4,
-        Rule::CPreprocessorRuleDisabledAt0,
-        Rule::CPreprocessorRuleDisabledAt0At0,
-        Rule::CPreprocessorRuleEnabledElif,
-        Rule::CPreprocessorRuleEnabledElifAt0,
-        Rule::CPreprocessorRuleEnabledElifAt2,
-        Rule::CPreprocessorRuleEnabledElifAt2At0,
-        Rule::CPreprocessorRuleEnabledElifAt2At1,
-        Rule::CPreprocessorRuleEnabledElse,
-        Rule::CPreprocessorRuleDisabledAt0At5,
-        Rule::CPreprocessorRuleDisabledAt0At5At0,
-        Rule::CPreprocessorRuleDisabledAt0At6,
-        Rule::CPreprocessorRuleConditionalAt0,
-        Rule::CPreprocessorRuleConditionalAt0At0,
-        Rule::CPreprocessorRuleConditionalAt0At4,
-        Rule::CSwitchStatement,
-        Rule::CSwitchStatementAt0,
-        Rule::CSwitchConditionalParentheses,
-        Rule::CSwitchStatementAt1,
-        Rule::CDefaultStatement,
-        Rule::CCaseStatement,
-        Rule::CSwitchStatementAt2,
-        Rule::CLangAt18,
-        Rule::CPreprocessorRuleDefineLineContentsAt1,
-        Rule::CPreprocessorRuleDefineLineBlocksAt0,
-        Rule::CPreprocessorRuleDefineLineContentsAt4,
-        Rule::CPreprocessorRuleDefineLineFunctionsAt6,
-        Rule::CPreprocessorRuleDefineLineFunctionsAt7,
-        Rule::CPreprocessorRuleDefineLineContentsAt5,
-        Rule::CPreprocessorRuleDefineLineContentsAt6,
-        Rule::CLangAt19,
-        Rule::CLangAt19At0,
-        Rule::CLangAt19At1,
-        Rule::CLangAt19At2,
-        Rule::CLangAt20,
-        Rule::CLangAt20At1,
-        Rule::CLangAt20At2,
-        Rule::CLangAt22,
-        Rule::CLangAt23,
-        Rule::CLangAt24,
-        Rule::CBlockAt0,
-        Rule::CParens,
-        Rule::CLangAt33,
-        Rule::CFunctionInnardsAt4,
-        Rule::CFunctionInnardsAt5,
-        Rule::CLangAt35,
-        Rule::AnonymousPattern14,
-        Rule::BracketedContent,
-        Rule::BracketedContentAt0,
-        Rule::BracketedContentAt0At2,
-        Rule::BracketedContentAt1,
-        Rule::MethodAt2,
-        Rule::CommentAt0,
-        Rule::CommentAt1,
-        Rule::CommentAt1At0,
-        Rule::Root,
-        Rule::CNumbersAt0Capture2,
-        Rule::CNumbersAt0Capture5,
-        Rule::CNumbersAt0Capture11,
-        Rule::CNumbersAt1Capture2,
-        Rule::CNumbersAt1Capture5,
-        Rule::CNumbersAt1Capture11,
-        Rule::CNumbersAt2Capture2,
-        Rule::CNumbersAt3Capture2,
-        Rule::CNumbersAt4Capture2,
-        Rule::CNumbersAt4Capture8,
-        Rule::CNumbersAt5Capture2,
-        Rule::CNumbersAt5Capture8,
-        Rule::CMethodAccessCapture1,
-        Rule::CMemberAccessCapture1,
-        Rule::CMemberAccessCapture4At2Capture1,
-        Rule::CMemberAccessCapture4,
-        Rule::CMethodAccessCapture4At2Capture1,
-        Rule::CMethodAccessCapture4,
+    pub(crate) const ALL: [Self; 142] = [
+        Self::AnonymousPattern1,
+        Self::PreprocessorRuleEnabledInterface,
+        Self::PreprocessorRuleEnabledInterfaceAt0,
+        Self::Disabled,
+        Self::PreprocessorRuleEnabledInterfaceAt1,
+        Self::PreprocessorRuleDisabledInterface,
+        Self::PreprocessorRuleDisabledInterfaceAt0,
+        Self::PreprocessorRuleDisabledInterfaceAt1,
+        Self::PreprocessorRuleOtherInterface,
+        Self::PropertiesAt0,
+        Self::ProtocolList,
+        Self::Method,
+        Self::MethodAt0,
+        Self::AnonymousPattern2,
+        Self::PreprocessorRuleEnabledImplementation,
+        Self::PreprocessorRuleEnabledImplementationAt0,
+        Self::PreprocessorRuleEnabledImplementationAt1,
+        Self::PreprocessorRuleDisabledImplementation,
+        Self::PreprocessorRuleDisabledImplementationAt0,
+        Self::PreprocessorRuleDisabledImplementationAt1,
+        Self::PreprocessorRuleOtherImplementation,
+        Self::MethodSuper,
+        Self::AnonymousPattern3,
+        Self::AnonymousPattern4,
+        Self::AppleFoundationFunctionalMacros,
+        Self::CPreprocessorRuleEnabledAt0,
+        Self::CPreprocessorRuleEnabledAt0At0,
+        Self::CCommentsAt1,
+        Self::CCommentsAt3,
+        Self::CCommentsAt3At0,
+        Self::CStringsAt0,
+        Self::CStringsAt1,
+        Self::CNumbers,
+        Self::CPreprocessorRuleConditionalLineAt5,
+        Self::COperatorsAt11,
+        Self::CMethodAccess,
+        Self::CFunctionCallInnardsAt5,
+        Self::CFunctionCallInnardsAt6,
+        Self::CPreprocessorRuleEnabledBlockAt0,
+        Self::CPreprocessorRuleEnabledBlockAt0At0,
+        Self::CPreprocessorRuleEnabledBlockAt0At2,
+        Self::CDisabled,
+        Self::CPreprocessorRuleEnabledBlockAt0At3,
+        Self::CPreprocessorRuleEnabledBlockAt0At4,
+        Self::CPreprocessorRuleDisabledBlockAt0,
+        Self::CPreprocessorRuleDisabledBlockAt0At0,
+        Self::CPreprocessorRuleEnabledElifBlock,
+        Self::CPreprocessorRuleEnabledElifBlockAt0,
+        Self::CPreprocessorRuleEnabledElifBlockAt2,
+        Self::CPreprocessorRuleEnabledElifBlockAt2At0,
+        Self::CPreprocessorRuleEnabledElifBlockAt2At1,
+        Self::CPreprocessorRuleEnabledElseBlock,
+        Self::CPreprocessorRuleDisabledElif,
+        Self::CPreprocessorRuleDisabledElifAt0,
+        Self::CPreprocessorRuleDisabledElifAt2,
+        Self::CPreprocessorRuleDisabledBlockAt0At5,
+        Self::CPreprocessorRuleDisabledBlockAt0At5At0,
+        Self::CPreprocessorRuleDisabledBlockAt0At6,
+        Self::CPreprocessorRuleConditionalBlockAt0,
+        Self::CPreprocessorRuleConditionalBlockAt0At0,
+        Self::CPreprocessorRuleConditionalBlockAt0At4,
+        Self::CCFunctionCall,
+        Self::CBlockInnardsAt6,
+        Self::CBlockInnardsAt7,
+        Self::CParensBlock,
+        Self::CPreprocessorRuleConditionalLineAt10,
+        Self::CPreprocessorRuleEnabledAt0At2,
+        Self::CPreprocessorRuleEnabledAt0At3,
+        Self::CPreprocessorRuleEnabledAt0At4,
+        Self::CPreprocessorRuleDisabledAt0,
+        Self::CPreprocessorRuleDisabledAt0At0,
+        Self::CPreprocessorRuleEnabledElif,
+        Self::CPreprocessorRuleEnabledElifAt0,
+        Self::CPreprocessorRuleEnabledElifAt2,
+        Self::CPreprocessorRuleEnabledElifAt2At0,
+        Self::CPreprocessorRuleEnabledElifAt2At1,
+        Self::CPreprocessorRuleEnabledElse,
+        Self::CPreprocessorRuleDisabledAt0At5,
+        Self::CPreprocessorRuleDisabledAt0At5At0,
+        Self::CPreprocessorRuleDisabledAt0At6,
+        Self::CPreprocessorRuleConditionalAt0,
+        Self::CPreprocessorRuleConditionalAt0At0,
+        Self::CPreprocessorRuleConditionalAt0At4,
+        Self::CSwitchStatement,
+        Self::CSwitchStatementAt0,
+        Self::CSwitchConditionalParentheses,
+        Self::CSwitchStatementAt1,
+        Self::CDefaultStatement,
+        Self::CCaseStatement,
+        Self::CSwitchStatementAt2,
+        Self::CLangAt18,
+        Self::CPreprocessorRuleDefineLineContentsAt1,
+        Self::CPreprocessorRuleDefineLineBlocksAt0,
+        Self::CPreprocessorRuleDefineLineContentsAt4,
+        Self::CPreprocessorRuleDefineLineFunctionsAt6,
+        Self::CPreprocessorRuleDefineLineFunctionsAt7,
+        Self::CPreprocessorRuleDefineLineContentsAt5,
+        Self::CPreprocessorRuleDefineLineContentsAt6,
+        Self::CLangAt19,
+        Self::CLangAt19At0,
+        Self::CLangAt19At1,
+        Self::CLangAt19At2,
+        Self::CLangAt20,
+        Self::CLangAt20At1,
+        Self::CLangAt20At2,
+        Self::CLangAt22,
+        Self::CLangAt23,
+        Self::CLangAt24,
+        Self::CBlockAt0,
+        Self::CParens,
+        Self::CLangAt33,
+        Self::CFunctionInnardsAt4,
+        Self::CFunctionInnardsAt5,
+        Self::CLangAt35,
+        Self::AnonymousPattern14,
+        Self::BracketedContent,
+        Self::BracketedContentAt0,
+        Self::BracketedContentAt0At2,
+        Self::BracketedContentAt1,
+        Self::MethodAt2,
+        Self::CommentAt0,
+        Self::CommentAt1,
+        Self::CommentAt1At0,
+        Self::Root,
+        Self::CNumbersAt0Capture2,
+        Self::CNumbersAt0Capture5,
+        Self::CNumbersAt0Capture11,
+        Self::CNumbersAt1Capture2,
+        Self::CNumbersAt1Capture5,
+        Self::CNumbersAt1Capture11,
+        Self::CNumbersAt2Capture2,
+        Self::CNumbersAt3Capture2,
+        Self::CNumbersAt4Capture2,
+        Self::CNumbersAt4Capture8,
+        Self::CNumbersAt5Capture2,
+        Self::CNumbersAt5Capture8,
+        Self::CMethodAccessCapture1,
+        Self::CMemberAccessCapture1,
+        Self::CMemberAccessCapture4At2Capture1,
+        Self::CMemberAccessCapture4,
+        Self::CMethodAccessCapture4At2Capture1,
+        Self::CMethodAccessCapture4,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::AnonymousPattern1 => RuleDefinition {
+            Self::AnonymousPattern1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInterfaceOrProtocol)],
                 content: scopes![Sc::S(S::MetaScopeInterface)],
                 end: Some(Pattern::AnonymousPattern1End),
@@ -453,7 +453,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleEnabledInterface => RuleDefinition {
+            Self::PreprocessorRuleEnabledInterface => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledInterfaceEnd),
@@ -463,21 +463,21 @@ impl Rule {
                     Pattern::PreprocessorRuleEnabledInterfaceAt1,
                 ],
             },
-            Rule::PreprocessorRuleEnabledInterfaceAt0 => RuleDefinition {
+            Self::PreprocessorRuleEnabledInterfaceAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElseBranch)],
                 end: Some(Pattern::PreprocessorRuleEnabledInterfaceAt0End),
                 backref: None,
                 patterns: &[Pattern::Disabled, Pattern::PragmaMark],
             },
-            Rule::Disabled => RuleDefinition {
+            Self::Disabled => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DisabledEnd),
                 backref: None,
                 patterns: &[Pattern::Disabled, Pattern::PragmaMark],
             },
-            Rule::PreprocessorRuleEnabledInterfaceAt1 => RuleDefinition {
+            Self::PreprocessorRuleEnabledInterfaceAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledInterfaceAt1End),
@@ -581,7 +581,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleDisabledInterface => RuleDefinition {
+            Self::PreprocessorRuleDisabledInterface => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledInterfaceEnd),
@@ -591,7 +591,7 @@ impl Rule {
                     Pattern::PreprocessorRuleDisabledInterfaceAt1,
                 ],
             },
-            Rule::PreprocessorRuleDisabledInterfaceAt0 => RuleDefinition {
+            Self::PreprocessorRuleDisabledInterfaceAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledInterfaceAt0End),
@@ -695,14 +695,14 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleDisabledInterfaceAt1 => RuleDefinition {
+            Self::PreprocessorRuleDisabledInterfaceAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockPreprocessorIfBranch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledInterfaceAt1End),
                 backref: None,
                 patterns: &[Pattern::Disabled, Pattern::PragmaMark],
             },
-            Rule::PreprocessorRuleOtherInterface => RuleDefinition {
+            Self::PreprocessorRuleOtherInterface => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleOtherInterfaceEnd),
@@ -806,21 +806,21 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PropertiesAt0 => RuleDefinition {
+            Self::PropertiesAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPropertyWithAttributes)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PropertiesAt0End),
                 backref: None,
                 patterns: &[Pattern::PropertiesAt0At0],
             },
-            Rule::ProtocolList => RuleDefinition {
+            Self::ProtocolList => RuleDefinition {
                 name: scopes![Sc::S(S::MetaProtocolList)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ProtocolListEnd),
                 backref: None,
                 patterns: &[Pattern::ProtocolListAt0],
             },
-            Rule::Method => RuleDefinition {
+            Self::Method => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodEnd),
@@ -833,7 +833,7 @@ impl Rule {
                     Pattern::CommentAt1,
                 ],
             },
-            Rule::MethodAt0 => RuleDefinition {
+            Self::MethodAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaReturnType)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodAt0End),
@@ -932,7 +932,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::AnonymousPattern2 => RuleDefinition {
+            Self::AnonymousPattern2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaImplementation)],
                 content: scopes![Sc::S(S::MetaScopeImplementation)],
                 end: Some(Pattern::AnonymousPattern2End),
@@ -1034,7 +1034,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleEnabledImplementation => RuleDefinition {
+            Self::PreprocessorRuleEnabledImplementation => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledImplementationEnd),
@@ -1044,14 +1044,14 @@ impl Rule {
                     Pattern::PreprocessorRuleEnabledImplementationAt1,
                 ],
             },
-            Rule::PreprocessorRuleEnabledImplementationAt0 => RuleDefinition {
+            Self::PreprocessorRuleEnabledImplementationAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElseBranch)],
                 end: Some(Pattern::PreprocessorRuleEnabledImplementationAt0End),
                 backref: None,
                 patterns: &[Pattern::Disabled, Pattern::PragmaMark],
             },
-            Rule::PreprocessorRuleEnabledImplementationAt1 => RuleDefinition {
+            Self::PreprocessorRuleEnabledImplementationAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledImplementationAt1End),
@@ -1153,7 +1153,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleDisabledImplementation => RuleDefinition {
+            Self::PreprocessorRuleDisabledImplementation => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledImplementationEnd),
@@ -1163,7 +1163,7 @@ impl Rule {
                     Pattern::PreprocessorRuleDisabledImplementationAt1,
                 ],
             },
-            Rule::PreprocessorRuleDisabledImplementationAt0 => RuleDefinition {
+            Self::PreprocessorRuleDisabledImplementationAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledImplementationAt0End),
@@ -1267,14 +1267,14 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::PreprocessorRuleDisabledImplementationAt1 => RuleDefinition {
+            Self::PreprocessorRuleDisabledImplementationAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockPreprocessorIfBranch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledImplementationAt1End),
                 backref: None,
                 patterns: &[Pattern::Disabled, Pattern::PragmaMark],
             },
-            Rule::PreprocessorRuleOtherImplementation => RuleDefinition {
+            Self::PreprocessorRuleOtherImplementation => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleOtherImplementationEnd),
@@ -1376,7 +1376,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::MethodSuper => RuleDefinition {
+            Self::MethodSuper => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionWithBody)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodSuperEnd),
@@ -1474,7 +1474,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::AnonymousPattern3 => RuleDefinition {
+            Self::AnonymousPattern3 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDouble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AnonymousPattern3End),
@@ -1487,14 +1487,14 @@ impl Rule {
                     Pattern::StringPlaceholderAt1,
                 ],
             },
-            Rule::AnonymousPattern4 => RuleDefinition {
+            Self::AnonymousPattern4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaIdWithProtocol)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AnonymousPattern4End),
                 backref: None,
                 patterns: &[Pattern::ProtocolList],
             },
-            Rule::AppleFoundationFunctionalMacros => RuleDefinition {
+            Self::AppleFoundationFunctionalMacros => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorMacroCallableAppleFoundation)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AppleFoundationFunctionalMacrosEnd),
@@ -1560,7 +1560,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledAt0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0End),
@@ -1576,7 +1576,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleEnabledAt0At4,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0At0End),
@@ -1610,28 +1610,28 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CCommentsAt1 => RuleDefinition {
+            Self::CCommentsAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCommentsAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::CCommentsAt3 => RuleDefinition {
+            Self::CCommentsAt3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCommentsAt3End),
                 backref: None,
                 patterns: &[Pattern::CCommentsAt3At0],
             },
-            Rule::CCommentsAt3At0 => RuleDefinition {
+            Self::CCommentsAt3At0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlash)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCommentsAt3At0End),
                 backref: None,
                 patterns: &[Pattern::CLineContinuationCharacterAt0],
             },
-            Rule::CStringsAt0 => RuleDefinition {
+            Self::CStringsAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDouble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CStringsAt0End),
@@ -1644,7 +1644,7 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CStringsAt1 => RuleDefinition {
+            Self::CStringsAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingle)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CStringsAt1End),
@@ -1655,7 +1655,7 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CNumbers => RuleDefinition {
+            Self::CNumbers => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CNumbersEnd),
@@ -1670,7 +1670,7 @@ impl Rule {
                     Pattern::CNumbersAt6,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalLineAt5 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalLineAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalLineAt5End),
@@ -1704,7 +1704,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::COperatorsAt11 => RuleDefinition {
+            Self::COperatorsAt11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::COperatorsAt11End),
@@ -1923,7 +1923,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CMethodAccess => RuleDefinition {
+            Self::CMethodAccess => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaFunctionCallMember)],
                 end: Some(Pattern::CMethodAccessEnd),
@@ -2053,7 +2053,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CFunctionCallInnardsAt5 => RuleDefinition {
+            Self::CFunctionCallInnardsAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionCallInnardsAt5End),
@@ -2183,7 +2183,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CFunctionCallInnardsAt6 => RuleDefinition {
+            Self::CFunctionCallInnardsAt6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionCallInnardsAt6End),
@@ -2313,7 +2313,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledBlockAt0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0End),
@@ -2329,7 +2329,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleEnabledBlockAt0At4,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledBlockAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0At0End),
@@ -2363,28 +2363,28 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledBlockAt0At2 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElseBranchInBlock)],
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0At2End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CDisabled => RuleDefinition {
+            Self::CDisabled => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CDisabledEnd),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledBlockAt0At3 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorIfBranchInBlock)],
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0At3End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledBlockAt0At4 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0At4End),
@@ -2491,7 +2491,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledBlockAt0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0End),
@@ -2509,7 +2509,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleDisabledBlockAt0At6,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledBlockAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0At0End),
@@ -2543,7 +2543,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifBlock => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlock => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockEnd),
@@ -2557,7 +2557,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleEnabledElifBlockAt2,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifBlockAt0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockAt0End),
@@ -2591,7 +2591,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifBlockAt2 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockAt2End),
@@ -2700,21 +2700,21 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifBlockAt2At0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElifBranchInBlock)],
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockAt2At0End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledElifBlockAt2At1 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElifBranch)],
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockAt2At1End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledElseBlock => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElseBlock => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElseBlockEnd),
@@ -2821,7 +2821,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledElif => RuleDefinition {
+            Self::CPreprocessorRuleDisabledElif => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledElifEnd),
@@ -2835,7 +2835,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleDisabledElifAt2,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledElifAt0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledElifAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledElifAt0End),
@@ -2869,14 +2869,14 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledElifAt2 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledElifAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElifBranch)],
                 end: Some(Pattern::CPreprocessorRuleDisabledElifAt2End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleDisabledBlockAt0At5 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0At5End),
@@ -2984,7 +2984,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledBlockAt0At5At0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At5At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0At5At0End),
@@ -3018,14 +3018,14 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledBlockAt0At6 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorIfBranchInBlock)],
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0At6End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleConditionalBlockAt0 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalBlockAt0End),
@@ -3137,7 +3137,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalBlockAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalBlockAt0At0End),
@@ -3171,7 +3171,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalBlockAt0At4 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0At4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalBlockAt0At4End),
@@ -3205,7 +3205,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CCFunctionCall => RuleDefinition {
+            Self::CCFunctionCall => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCall)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCFunctionCallEnd),
@@ -3335,7 +3335,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CBlockInnardsAt6 => RuleDefinition {
+            Self::CBlockInnardsAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitialization)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockInnardsAt6End),
@@ -3465,7 +3465,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CBlockInnardsAt7 => RuleDefinition {
+            Self::CBlockInnardsAt7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockInnardsAt7End),
@@ -3572,7 +3572,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CParensBlock => RuleDefinition {
+            Self::CParensBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CParensBlockEnd),
@@ -3680,7 +3680,7 @@ impl Rule {
                     Pattern::CParensBlockAt1,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalLineAt10 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalLineAt10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalLineAt10End),
@@ -3714,21 +3714,21 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledAt0At2 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElseBranch)],
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0At2End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledAt0At3 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorIfBranch)],
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0At3End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledAt0At4 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0At4End),
@@ -3825,7 +3825,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledAt0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0End),
@@ -3843,7 +3843,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleDisabledAt0At6,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0At0End),
@@ -3877,7 +3877,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElif => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElif => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifEnd),
@@ -3891,7 +3891,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleEnabledElifAt2,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifAt0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifAt0End),
@@ -3925,7 +3925,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifAt2 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifAt2End),
@@ -4024,21 +4024,21 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleEnabledElifAt2At0 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElifBranch)],
                 end: Some(Pattern::CPreprocessorRuleEnabledElifAt2At0End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledElifAt2At1 => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorElifBranch)],
                 end: Some(Pattern::CPreprocessorRuleEnabledElifAt2At1End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleEnabledElse => RuleDefinition {
+            Self::CPreprocessorRuleEnabledElse => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElseEnd),
@@ -4135,7 +4135,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledAt0At5 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0At5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0At5End),
@@ -4233,7 +4233,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledAt0At5At0 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0At5At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0At5At0End),
@@ -4267,14 +4267,14 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleDisabledAt0At6 => RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0At6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtBlockPreprocessorIfBranch)],
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0At6End),
                 backref: None,
                 patterns: &[Pattern::CDisabled, Pattern::CPragmaMark],
             },
-            Rule::CPreprocessorRuleConditionalAt0 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalAt0End),
@@ -4376,7 +4376,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalAt0At0 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalAt0At0End),
@@ -4410,7 +4410,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CPreprocessorRuleConditionalAt0At4 => RuleDefinition {
+            Self::CPreprocessorRuleConditionalAt0At4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalAt0At4End),
@@ -4444,7 +4444,7 @@ impl Rule {
                     Pattern::CPreprocessorRuleConditionalLineAt10,
                 ],
             },
-            Rule::CSwitchStatement => RuleDefinition {
+            Self::CSwitchStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementEnd),
@@ -4455,7 +4455,7 @@ impl Rule {
                     Pattern::CSwitchStatementAt2,
                 ],
             },
-            Rule::CSwitchStatementAt0 => RuleDefinition {
+            Self::CSwitchStatementAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt0End),
@@ -4553,7 +4553,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CSwitchConditionalParentheses => RuleDefinition {
+            Self::CSwitchConditionalParentheses => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchConditionalParenthesesEnd),
@@ -4749,7 +4749,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CSwitchStatementAt1 => RuleDefinition {
+            Self::CSwitchStatementAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodySwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt1End),
@@ -4947,7 +4947,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CDefaultStatement => RuleDefinition {
+            Self::CDefaultStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCase)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CDefaultStatementEnd),
@@ -5143,7 +5143,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CCaseStatement => RuleDefinition {
+            Self::CCaseStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCase)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCaseStatementEnd),
@@ -5339,7 +5339,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CSwitchStatementAt2 => RuleDefinition {
+            Self::CSwitchStatementAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt2End),
@@ -5436,7 +5436,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CLangAt18 => RuleDefinition {
+            Self::CLangAt18 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorMacro)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt18End),
@@ -5542,7 +5542,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineContentsAt1 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt1End),
@@ -5649,7 +5649,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineBlocksAt0 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineBlocksAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineBlocksAt0End),
@@ -5854,7 +5854,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineContentsAt4 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt4End),
@@ -5984,7 +5984,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineFunctionsAt6 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineFunctionsAt6End),
@@ -6114,7 +6114,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineFunctionsAt7 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineFunctionsAt7End),
@@ -6244,7 +6244,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineContentsAt5 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt5 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDouble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt5End),
@@ -6257,7 +6257,7 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CPreprocessorRuleDefineLineContentsAt6 => RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingle)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt6End),
@@ -6268,28 +6268,28 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CLangAt19 => RuleDefinition {
+            Self::CLangAt19 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorDiagnostic)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt19End),
                 backref: None,
                 patterns: &[Pattern::CLangAt19At0, Pattern::CLangAt19At1, Pattern::CLangAt19At2],
             },
-            Rule::CLangAt19At0 => RuleDefinition {
+            Self::CLangAt19At0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDouble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt19At0End),
                 backref: None,
                 patterns: &[Pattern::CLineContinuationCharacterAt0],
             },
-            Rule::CLangAt19At1 => RuleDefinition {
+            Self::CLangAt19At1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingle)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt19At1End),
                 backref: None,
                 patterns: &[Pattern::CLineContinuationCharacterAt0],
             },
-            Rule::CLangAt19At2 => RuleDefinition {
+            Self::CLangAt19At2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrUnquotedSingle)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt19At2End),
@@ -6302,7 +6302,7 @@ impl Rule {
                     Pattern::CCommentsAt3,
                 ],
             },
-            Rule::CLangAt20 => RuleDefinition {
+            Self::CLangAt20 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorInclude)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt20End),
@@ -6313,21 +6313,21 @@ impl Rule {
                     Pattern::CLangAt20At2,
                 ],
             },
-            Rule::CLangAt20At1 => RuleDefinition {
+            Self::CLangAt20At1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleInclude)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt20At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::CLangAt20At2 => RuleDefinition {
+            Self::CLangAt20At2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedOtherLtGtInclude)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt20At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::CLangAt22 => RuleDefinition {
+            Self::CLangAt22 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt22End),
@@ -6339,14 +6339,14 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CLangAt23 => RuleDefinition {
+            Self::CLangAt23 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessor)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt23End),
                 backref: None,
                 patterns: &[Pattern::CLangAt23At0, Pattern::CLineContinuationCharacterAt0],
             },
-            Rule::CLangAt24 => RuleDefinition {
+            Self::CLangAt24 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorPragma)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt24End),
@@ -6359,7 +6359,7 @@ impl Rule {
                     Pattern::CLineContinuationCharacterAt0,
                 ],
             },
-            Rule::CBlockAt0 => RuleDefinition {
+            Self::CBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockAt0End),
@@ -6466,7 +6466,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CParens => RuleDefinition {
+            Self::CParens => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParens)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CParensEnd),
@@ -6563,7 +6563,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CLangAt33 => RuleDefinition {
+            Self::CLangAt33 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt33End),
@@ -6682,7 +6682,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CFunctionInnardsAt4 => RuleDefinition {
+            Self::CFunctionInnardsAt4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionParameters)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionInnardsAt4End),
@@ -6802,7 +6802,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CFunctionInnardsAt5 => RuleDefinition {
+            Self::CFunctionInnardsAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionInnardsAt5End),
@@ -6921,7 +6921,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CLangAt35 => RuleDefinition {
+            Self::CLangAt35 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareAccess)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt35End),
@@ -7051,14 +7051,14 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::AnonymousPattern14 => RuleDefinition {
+            Self::AnonymousPattern14 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaSelector)],
                 content: scopes![Sc::S(S::MetaSelectorMethodName)],
                 end: Some(Pattern::AnonymousPattern14End),
                 backref: None,
                 patterns: &[Pattern::AnonymousPattern14At0],
             },
-            Rule::BracketedContent => RuleDefinition {
+            Self::BracketedContent => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketed)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentEnd),
@@ -7161,7 +7161,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::BracketedContentAt0 => RuleDefinition {
+            Self::BracketedContentAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCallPredicate)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentAt0End),
@@ -7265,7 +7265,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::BracketedContentAt0At2 => RuleDefinition {
+            Self::BracketedContentAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDouble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentAt0At2End),
@@ -7281,7 +7281,7 @@ impl Rule {
                     Pattern::BracketedContentAt0At2At7,
                 ],
             },
-            Rule::BracketedContentAt1 => RuleDefinition {
+            Self::BracketedContentAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCall)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentAt1End),
@@ -7383,7 +7383,7 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::MethodAt2 => RuleDefinition {
+            Self::MethodAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaArgumentType)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodAt2End),
@@ -7482,28 +7482,28 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CommentAt0 => RuleDefinition {
+            Self::CommentAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::CommentAt1 => RuleDefinition {
+            Self::CommentAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentAt1End),
                 backref: None,
                 patterns: &[Pattern::CommentAt1At0],
             },
-            Rule::CommentAt1At0 => RuleDefinition {
+            Self::CommentAt1At0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlash)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentAt1At0End),
                 backref: None,
                 patterns: &[Pattern::CommentAt1At0At0],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7600,91 +7600,91 @@ impl Rule {
                     Pattern::CLangAt38,
                 ],
             },
-            Rule::CNumbersAt0Capture2 => RuleDefinition {
+            Self::CNumbersAt0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt0Capture2At0],
             },
-            Rule::CNumbersAt0Capture5 => RuleDefinition {
+            Self::CNumbersAt0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt0Capture5At0],
             },
-            Rule::CNumbersAt0Capture11 => RuleDefinition {
+            Self::CNumbersAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt0Capture11At0],
             },
-            Rule::CNumbersAt1Capture2 => RuleDefinition {
+            Self::CNumbersAt1Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt1Capture2At0],
             },
-            Rule::CNumbersAt1Capture5 => RuleDefinition {
+            Self::CNumbersAt1Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt1Capture5At0],
             },
-            Rule::CNumbersAt1Capture11 => RuleDefinition {
+            Self::CNumbersAt1Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt1Capture11At0],
             },
-            Rule::CNumbersAt2Capture2 => RuleDefinition {
+            Self::CNumbersAt2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt2Capture2At0],
             },
-            Rule::CNumbersAt3Capture2 => RuleDefinition {
+            Self::CNumbersAt3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt3Capture2At0],
             },
-            Rule::CNumbersAt4Capture2 => RuleDefinition {
+            Self::CNumbersAt4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt4Capture2At0],
             },
-            Rule::CNumbersAt4Capture8 => RuleDefinition {
+            Self::CNumbersAt4Capture8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt4Capture8At0],
             },
-            Rule::CNumbersAt5Capture2 => RuleDefinition {
+            Self::CNumbersAt5Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt5Capture2At0],
             },
-            Rule::CNumbersAt5Capture8 => RuleDefinition {
+            Self::CNumbersAt5Capture8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CNumbersAt5Capture8At0],
             },
-            Rule::CMethodAccessCapture1 => RuleDefinition {
+            Self::CMethodAccessCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7695,7 +7695,7 @@ impl Rule {
                     Pattern::CMethodAccessCapture1At1,
                 ],
             },
-            Rule::CMemberAccessCapture1 => RuleDefinition {
+            Self::CMemberAccessCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7706,7 +7706,7 @@ impl Rule {
                     Pattern::CMemberAccessCapture1At1,
                 ],
             },
-            Rule::CMemberAccessCapture4At2Capture1 => RuleDefinition {
+            Self::CMemberAccessCapture4At2Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7717,7 +7717,7 @@ impl Rule {
                     Pattern::CMemberAccessCapture4At2Capture1At1,
                 ],
             },
-            Rule::CMemberAccessCapture4 => RuleDefinition {
+            Self::CMemberAccessCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7728,7 +7728,7 @@ impl Rule {
                     Pattern::CMemberAccessCapture4At2,
                 ],
             },
-            Rule::CMethodAccessCapture4At2Capture1 => RuleDefinition {
+            Self::CMethodAccessCapture4At2Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7739,7 +7739,7 @@ impl Rule {
                     Pattern::CMethodAccessCapture4At2Capture1At1,
                 ],
             },
-            Rule::CMethodAccessCapture4 => RuleDefinition {
+            Self::CMethodAccessCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7760,7 +7760,7 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn base_definition(self) -> Option<RuleDefinition> {
         match self {
-            Rule::AnonymousPattern1 => Some(RuleDefinition {
+            Self::AnonymousPattern1 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaInterfaceOrProtocol)],
                 content: scopes![Sc::S(S::MetaScopeInterface)],
                 end: Some(Pattern::AnonymousPattern1End),
@@ -7776,50 +7776,50 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleEnabledInterface | Rule::PreprocessorRuleEnabledInterfaceAt0
-            | Rule::Disabled | Rule::PreprocessorRuleDisabledInterface
-            | Rule::PreprocessorRuleDisabledInterfaceAt1 | Rule::PropertiesAt0 | Rule::ProtocolList
-            | Rule::Method | Rule::PreprocessorRuleEnabledImplementation
-            | Rule::PreprocessorRuleEnabledImplementationAt0
-            | Rule::PreprocessorRuleDisabledImplementation
-            | Rule::PreprocessorRuleDisabledImplementationAt1 | Rule::AnonymousPattern3
-            | Rule::AnonymousPattern4 | Rule::AppleFoundationFunctionalMacros
-            | Rule::CPreprocessorRuleEnabledAt0 | Rule::CPreprocessorRuleEnabledAt0At0
-            | Rule::CCommentsAt1 | Rule::CCommentsAt3 | Rule::CCommentsAt3At0 | Rule::CStringsAt0
-            | Rule::CStringsAt1 | Rule::CNumbers | Rule::CPreprocessorRuleConditionalLineAt5
-            | Rule::CPreprocessorRuleEnabledBlockAt0 | Rule::CPreprocessorRuleEnabledBlockAt0At0
-            | Rule::CPreprocessorRuleEnabledBlockAt0At2 | Rule::CDisabled
-            | Rule::CPreprocessorRuleEnabledBlockAt0At3 | Rule::CPreprocessorRuleDisabledBlockAt0
-            | Rule::CPreprocessorRuleDisabledBlockAt0At0 | Rule::CPreprocessorRuleEnabledElifBlock
-            | Rule::CPreprocessorRuleEnabledElifBlockAt0
-            | Rule::CPreprocessorRuleEnabledElifBlockAt2At0
-            | Rule::CPreprocessorRuleEnabledElifBlockAt2At1 | Rule::CPreprocessorRuleDisabledElif
-            | Rule::CPreprocessorRuleDisabledElifAt0 | Rule::CPreprocessorRuleDisabledElifAt2
-            | Rule::CPreprocessorRuleDisabledBlockAt0At5At0
-            | Rule::CPreprocessorRuleDisabledBlockAt0At6
-            | Rule::CPreprocessorRuleConditionalBlockAt0At0
-            | Rule::CPreprocessorRuleConditionalBlockAt0At4
-            | Rule::CPreprocessorRuleConditionalLineAt10 | Rule::CPreprocessorRuleEnabledAt0At2
-            | Rule::CPreprocessorRuleEnabledAt0At3 | Rule::CPreprocessorRuleDisabledAt0
-            | Rule::CPreprocessorRuleDisabledAt0At0 | Rule::CPreprocessorRuleEnabledElif
-            | Rule::CPreprocessorRuleEnabledElifAt0 | Rule::CPreprocessorRuleEnabledElifAt2At0
-            | Rule::CPreprocessorRuleEnabledElifAt2At1 | Rule::CPreprocessorRuleDisabledAt0At5At0
-            | Rule::CPreprocessorRuleDisabledAt0At6 | Rule::CPreprocessorRuleConditionalAt0At0
-            | Rule::CPreprocessorRuleConditionalAt0At4 | Rule::CSwitchStatement
-            | Rule::CPreprocessorRuleDefineLineContentsAt5
-            | Rule::CPreprocessorRuleDefineLineContentsAt6 | Rule::CLangAt19 | Rule::CLangAt19At0
-            | Rule::CLangAt19At1 | Rule::CLangAt19At2 | Rule::CLangAt20 | Rule::CLangAt20At1
-            | Rule::CLangAt20At2 | Rule::CLangAt22 | Rule::CLangAt23 | Rule::CLangAt24
-            | Rule::AnonymousPattern14 | Rule::BracketedContent | Rule::BracketedContentAt0At2
-            | Rule::CommentAt0 | Rule::CommentAt1 | Rule::CommentAt1At0 | Rule::Root
-            | Rule::CNumbersAt0Capture2 | Rule::CNumbersAt0Capture5 | Rule::CNumbersAt0Capture11
-            | Rule::CNumbersAt1Capture2 | Rule::CNumbersAt1Capture5 | Rule::CNumbersAt1Capture11
-            | Rule::CNumbersAt2Capture2 | Rule::CNumbersAt3Capture2 | Rule::CNumbersAt4Capture2
-            | Rule::CNumbersAt4Capture8 | Rule::CNumbersAt5Capture2 | Rule::CNumbersAt5Capture8
-            | Rule::CMethodAccessCapture1 | Rule::CMemberAccessCapture1
-            | Rule::CMemberAccessCapture4At2Capture1 | Rule::CMemberAccessCapture4
-            | Rule::CMethodAccessCapture4At2Capture1 | Rule::CMethodAccessCapture4 => None,
-            Rule::PreprocessorRuleEnabledInterfaceAt1 => Some(RuleDefinition {
+            Self::PreprocessorRuleEnabledInterface | Self::PreprocessorRuleEnabledInterfaceAt0
+            | Self::Disabled | Self::PreprocessorRuleDisabledInterface
+            | Self::PreprocessorRuleDisabledInterfaceAt1 | Self::PropertiesAt0 | Self::ProtocolList
+            | Self::Method | Self::PreprocessorRuleEnabledImplementation
+            | Self::PreprocessorRuleEnabledImplementationAt0
+            | Self::PreprocessorRuleDisabledImplementation
+            | Self::PreprocessorRuleDisabledImplementationAt1 | Self::AnonymousPattern3
+            | Self::AnonymousPattern4 | Self::AppleFoundationFunctionalMacros
+            | Self::CPreprocessorRuleEnabledAt0 | Self::CPreprocessorRuleEnabledAt0At0
+            | Self::CCommentsAt1 | Self::CCommentsAt3 | Self::CCommentsAt3At0 | Self::CStringsAt0
+            | Self::CStringsAt1 | Self::CNumbers | Self::CPreprocessorRuleConditionalLineAt5
+            | Self::CPreprocessorRuleEnabledBlockAt0 | Self::CPreprocessorRuleEnabledBlockAt0At0
+            | Self::CPreprocessorRuleEnabledBlockAt0At2 | Self::CDisabled
+            | Self::CPreprocessorRuleEnabledBlockAt0At3 | Self::CPreprocessorRuleDisabledBlockAt0
+            | Self::CPreprocessorRuleDisabledBlockAt0At0 | Self::CPreprocessorRuleEnabledElifBlock
+            | Self::CPreprocessorRuleEnabledElifBlockAt0
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At0
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At1 | Self::CPreprocessorRuleDisabledElif
+            | Self::CPreprocessorRuleDisabledElifAt0 | Self::CPreprocessorRuleDisabledElifAt2
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0
+            | Self::CPreprocessorRuleDisabledBlockAt0At6
+            | Self::CPreprocessorRuleConditionalBlockAt0At0
+            | Self::CPreprocessorRuleConditionalBlockAt0At4
+            | Self::CPreprocessorRuleConditionalLineAt10 | Self::CPreprocessorRuleEnabledAt0At2
+            | Self::CPreprocessorRuleEnabledAt0At3 | Self::CPreprocessorRuleDisabledAt0
+            | Self::CPreprocessorRuleDisabledAt0At0 | Self::CPreprocessorRuleEnabledElif
+            | Self::CPreprocessorRuleEnabledElifAt0 | Self::CPreprocessorRuleEnabledElifAt2At0
+            | Self::CPreprocessorRuleEnabledElifAt2At1 | Self::CPreprocessorRuleDisabledAt0At5At0
+            | Self::CPreprocessorRuleDisabledAt0At6 | Self::CPreprocessorRuleConditionalAt0At0
+            | Self::CPreprocessorRuleConditionalAt0At4 | Self::CSwitchStatement
+            | Self::CPreprocessorRuleDefineLineContentsAt5
+            | Self::CPreprocessorRuleDefineLineContentsAt6 | Self::CLangAt19 | Self::CLangAt19At0
+            | Self::CLangAt19At1 | Self::CLangAt19At2 | Self::CLangAt20 | Self::CLangAt20At1
+            | Self::CLangAt20At2 | Self::CLangAt22 | Self::CLangAt23 | Self::CLangAt24
+            | Self::AnonymousPattern14 | Self::BracketedContent | Self::BracketedContentAt0At2
+            | Self::CommentAt0 | Self::CommentAt1 | Self::CommentAt1At0 | Self::Root
+            | Self::CNumbersAt0Capture2 | Self::CNumbersAt0Capture5 | Self::CNumbersAt0Capture11
+            | Self::CNumbersAt1Capture2 | Self::CNumbersAt1Capture5 | Self::CNumbersAt1Capture11
+            | Self::CNumbersAt2Capture2 | Self::CNumbersAt3Capture2 | Self::CNumbersAt4Capture2
+            | Self::CNumbersAt4Capture8 | Self::CNumbersAt5Capture2 | Self::CNumbersAt5Capture8
+            | Self::CMethodAccessCapture1 | Self::CMemberAccessCapture1
+            | Self::CMemberAccessCapture4At2Capture1 | Self::CMemberAccessCapture4
+            | Self::CMethodAccessCapture4At2Capture1 | Self::CMethodAccessCapture4 => None,
+            Self::PreprocessorRuleEnabledInterfaceAt1 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledInterfaceAt1End),
@@ -7835,7 +7835,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleDisabledInterfaceAt0 => Some(RuleDefinition {
+            Self::PreprocessorRuleDisabledInterfaceAt0 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledInterfaceAt0End),
@@ -7851,7 +7851,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleOtherInterface => Some(RuleDefinition {
+            Self::PreprocessorRuleOtherInterface => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleOtherInterfaceEnd),
@@ -7867,14 +7867,14 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::MethodAt0 => Some(RuleDefinition {
+            Self::MethodAt0 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaReturnType)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodAt0End),
                 backref: None,
                 patterns: &[Pattern::ProtocolList, Pattern::ProtocolTypeQualifier, Pattern::Base],
             }),
-            Rule::AnonymousPattern2 => Some(RuleDefinition {
+            Self::AnonymousPattern2 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaImplementation)],
                 content: scopes![Sc::S(S::MetaScopeImplementation)],
                 end: Some(Pattern::AnonymousPattern2End),
@@ -7888,7 +7888,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleEnabledImplementationAt1 => Some(RuleDefinition {
+            Self::PreprocessorRuleEnabledImplementationAt1 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleEnabledImplementationAt1End),
@@ -7902,7 +7902,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleDisabledImplementationAt0 => Some(RuleDefinition {
+            Self::PreprocessorRuleDisabledImplementationAt0 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleDisabledImplementationAt0End),
@@ -7918,7 +7918,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::PreprocessorRuleOtherImplementation => Some(RuleDefinition {
+            Self::PreprocessorRuleOtherImplementation => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorRuleOtherImplementationEnd),
@@ -7932,14 +7932,14 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::MethodSuper => Some(RuleDefinition {
+            Self::MethodSuper => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionWithBody)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodSuperEnd),
                 backref: None,
                 patterns: &[Pattern::Method, Pattern::Base],
             }),
-            Rule::COperatorsAt11 => Some(RuleDefinition {
+            Self::COperatorsAt11 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::COperatorsAt11End),
@@ -7982,7 +7982,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CMethodAccess => Some(RuleDefinition {
+            Self::CMethodAccess => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaFunctionCallMember)],
                 end: Some(Pattern::CMethodAccessEnd),
@@ -8024,7 +8024,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CFunctionCallInnardsAt5 => Some(RuleDefinition {
+            Self::CFunctionCallInnardsAt5 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionCallInnardsAt5End),
@@ -8066,7 +8066,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CFunctionCallInnardsAt6 => Some(RuleDefinition {
+            Self::CFunctionCallInnardsAt6 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionCallInnardsAt6End),
@@ -8108,7 +8108,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleEnabledBlockAt0At4 => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At4 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledBlockAt0At4End),
@@ -8127,7 +8127,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleEnabledElifBlockAt2 => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifBlockAt2End),
@@ -8148,7 +8148,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleEnabledElseBlock => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledElseBlock => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElseBlockEnd),
@@ -8167,7 +8167,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDisabledBlockAt0At5 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At5 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledBlockAt0At5End),
@@ -8187,7 +8187,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleConditionalBlockAt0 => Some(RuleDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalBlockAt0End),
@@ -8211,7 +8211,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CCFunctionCall => Some(RuleDefinition {
+            Self::CCFunctionCall => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCall)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCFunctionCallEnd),
@@ -8253,7 +8253,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CBlockInnardsAt6 => Some(RuleDefinition {
+            Self::CBlockInnardsAt6 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitialization)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockInnardsAt6End),
@@ -8295,7 +8295,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CBlockInnardsAt7 => Some(RuleDefinition {
+            Self::CBlockInnardsAt7 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockInnardsAt7End),
@@ -8314,7 +8314,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CParensBlock => Some(RuleDefinition {
+            Self::CParensBlock => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CParensBlockEnd),
@@ -8334,14 +8334,14 @@ impl Rule {
                     Pattern::CParensBlockAt1,
                 ],
             }),
-            Rule::CPreprocessorRuleEnabledAt0At4 => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledAt0At4 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledAt0At4End),
                 backref: None,
                 patterns: &[Pattern::Base],
             }),
-            Rule::CPreprocessorRuleEnabledElifAt2 => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElifAt2End),
@@ -8352,21 +8352,21 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleEnabledElse => Some(RuleDefinition {
+            Self::CPreprocessorRuleEnabledElse => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleEnabledElseEnd),
                 backref: None,
                 patterns: &[Pattern::Base],
             }),
-            Rule::CPreprocessorRuleDisabledAt0At5 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDisabledAt0At5 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDisabledAt0At5End),
                 backref: None,
                 patterns: &[Pattern::CPreprocessorRuleDisabledAt0At5At0, Pattern::Base],
             }),
-            Rule::CPreprocessorRuleConditionalAt0 => Some(RuleDefinition {
+            Self::CPreprocessorRuleConditionalAt0 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleConditionalAt0End),
@@ -8380,14 +8380,14 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CSwitchStatementAt0 => Some(RuleDefinition {
+            Self::CSwitchStatementAt0 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt0End),
                 backref: None,
                 patterns: &[Pattern::CSwitchConditionalParentheses, Pattern::Base],
             }),
-            Rule::CSwitchConditionalParentheses => Some(RuleDefinition {
+            Self::CSwitchConditionalParentheses => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchConditionalParenthesesEnd),
@@ -8407,7 +8407,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CSwitchStatementAt1 => Some(RuleDefinition {
+            Self::CSwitchStatementAt1 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodySwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt1End),
@@ -8429,7 +8429,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CDefaultStatement => Some(RuleDefinition {
+            Self::CDefaultStatement => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCase)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CDefaultStatementEnd),
@@ -8449,7 +8449,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CCaseStatement => Some(RuleDefinition {
+            Self::CCaseStatement => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCase)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CCaseStatementEnd),
@@ -8469,14 +8469,14 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CSwitchStatementAt2 => Some(RuleDefinition {
+            Self::CSwitchStatementAt2 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailSwitch)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CSwitchStatementAt2End),
                 backref: None,
                 patterns: &[Pattern::Base],
             }),
-            Rule::CLangAt18 => Some(RuleDefinition {
+            Self::CLangAt18 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorMacro)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt18End),
@@ -8494,7 +8494,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDefineLineContentsAt1 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt1 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt1End),
@@ -8513,7 +8513,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDefineLineBlocksAt0 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDefineLineBlocksAt0 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineBlocksAt0End),
@@ -8542,7 +8542,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDefineLineContentsAt4 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt4 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineContentsAt4End),
@@ -8584,7 +8584,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDefineLineFunctionsAt6 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt6 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineFunctionsAt6End),
@@ -8626,7 +8626,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CPreprocessorRuleDefineLineFunctionsAt7 => Some(RuleDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt7 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CPreprocessorRuleDefineLineFunctionsAt7End),
@@ -8668,7 +8668,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CBlockAt0 => Some(RuleDefinition {
+            Self::CBlockAt0 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CBlockAt0End),
@@ -8687,14 +8687,14 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CParens => Some(RuleDefinition {
+            Self::CParens => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaParens)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CParensEnd),
                 backref: None,
                 patterns: &[Pattern::Base],
             }),
-            Rule::CLangAt33 => Some(RuleDefinition {
+            Self::CLangAt33 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt33End),
@@ -8725,7 +8725,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CFunctionInnardsAt4 => Some(RuleDefinition {
+            Self::CFunctionInnardsAt4 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionParameters)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionInnardsAt4End),
@@ -8757,7 +8757,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CFunctionInnardsAt5 => Some(RuleDefinition {
+            Self::CFunctionInnardsAt5 => Some(RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CFunctionInnardsAt5End),
@@ -8788,7 +8788,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::CLangAt35 => Some(RuleDefinition {
+            Self::CLangAt35 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareAccess)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CLangAt35End),
@@ -8830,7 +8830,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::BracketedContentAt0 => Some(RuleDefinition {
+            Self::BracketedContentAt0 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCallPredicate)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentAt0End),
@@ -8846,7 +8846,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::BracketedContentAt1 => Some(RuleDefinition {
+            Self::BracketedContentAt1 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionCall)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracketedContentAt1End),
@@ -8860,7 +8860,7 @@ impl Rule {
                     Pattern::Base,
                 ],
             }),
-            Rule::MethodAt2 => Some(RuleDefinition {
+            Self::MethodAt2 => Some(RuleDefinition {
                 name: scopes![Sc::S(S::MetaArgumentType)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodAt2End),
@@ -9637,7 +9637,7 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::AnonymousPattern1 => PatternDefinition {
+            Self::AnonymousPattern1 => PatternDefinition {
                 act: Act::Begin(Rule::AnonymousPattern1),
                 captures: &[
                     (1, scopes![Sc::S(S::StorType)]),
@@ -9650,7 +9650,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AnonymousPattern1End => PatternDefinition {
+            Self::AnonymousPattern1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::StorType)]),
@@ -9663,7 +9663,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledInterface => PatternDefinition {
+            Self::PreprocessorRuleEnabledInterface => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledInterface),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9672,10 +9672,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledInterfaceEnd
-            | Pattern::PreprocessorRuleDisabledInterfaceEnd
-            | Pattern::PreprocessorRuleEnabledImplementationEnd
-            | Pattern::PreprocessorRuleDisabledImplementationEnd => PatternDefinition {
+            Self::PreprocessorRuleEnabledInterfaceEnd | Self::PreprocessorRuleDisabledInterfaceEnd
+            | Self::PreprocessorRuleEnabledImplementationEnd
+            | Self::PreprocessorRuleDisabledImplementationEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9684,7 +9683,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledInterfaceAt0 => PatternDefinition {
+            Self::PreprocessorRuleEnabledInterfaceAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledInterfaceAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9692,10 +9691,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledInterfaceAt0End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt0End
-            | Pattern::PreprocessorRuleEnabledImplementationAt0End
-            | Pattern::PreprocessorRuleDisabledImplementationAt0End => PatternDefinition {
+            Self::PreprocessorRuleEnabledInterfaceAt0End
+            | Self::PreprocessorRuleDisabledInterfaceAt0End
+            | Self::PreprocessorRuleEnabledImplementationAt0End
+            | Self::PreprocessorRuleDisabledImplementationAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9703,60 +9702,53 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Disabled => PatternDefinition {
+            Self::Disabled => PatternDefinition {
                 act: Act::Begin(Rule::Disabled),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DisabledEnd | Pattern::PreprocessorRuleEnabledInterfaceAt1End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt1End | Pattern::MethodEnd
-            | Pattern::PreprocessorRuleEnabledImplementationAt1End
-            | Pattern::PreprocessorRuleDisabledImplementationAt1End | Pattern::MethodSuperEnd
-            | Pattern::AnonymousPattern4End | Pattern::CPreprocessorRuleEnabledAt0At0End
-            | Pattern::CCommentsAt3End | Pattern::CCommentsAt3At0End | Pattern::CNumbersEnd
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At2End | Pattern::CDisabledEnd
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At3End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At4End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleEnabledElifBlockEnd
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt0End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At1End
-            | Pattern::CPreprocessorRuleEnabledElseBlockEnd
-            | Pattern::CPreprocessorRuleDisabledElifEnd
-            | Pattern::CPreprocessorRuleDisabledElifAt0End
-            | Pattern::CPreprocessorRuleDisabledElifAt2End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5At0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At6End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At4End | Pattern::CCFunctionCallEnd
-            | Pattern::CPreprocessorRuleEnabledAt0At2End
-            | Pattern::CPreprocessorRuleEnabledAt0At3End
-            | Pattern::CPreprocessorRuleEnabledAt0At4End
-            | Pattern::CPreprocessorRuleDisabledAt0At0End | Pattern::CPreprocessorRuleEnabledElifEnd
-            | Pattern::CPreprocessorRuleEnabledElifAt0End
-            | Pattern::CPreprocessorRuleEnabledElifAt2End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At1End
-            | Pattern::CPreprocessorRuleEnabledElseEnd | Pattern::CPreprocessorRuleDisabledAt0At5End
-            | Pattern::CPreprocessorRuleDisabledAt0At5At0End
-            | Pattern::CPreprocessorRuleDisabledAt0At6End
-            | Pattern::CPreprocessorRuleConditionalAt0At0End
-            | Pattern::CPreprocessorRuleConditionalAt0At4End | Pattern::CSwitchStatementEnd
-            | Pattern::CSwitchStatementAt2End | Pattern::CLangAt18End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt4End | Pattern::CLangAt19End
-            | Pattern::CLangAt19At2End | Pattern::CLangAt20End | Pattern::CLangAt22End
-            | Pattern::CLangAt23End | Pattern::CLangAt24End | Pattern::CLangAt33End
-            | Pattern::BracketedContentAt0End | Pattern::BracketedContentAt1End
-            | Pattern::CommentAt1End | Pattern::CommentAt1At0End => PatternDefinition {
+            Self::DisabledEnd | Self::PreprocessorRuleEnabledInterfaceAt1End
+            | Self::PreprocessorRuleDisabledInterfaceAt1End | Self::MethodEnd
+            | Self::PreprocessorRuleEnabledImplementationAt1End
+            | Self::PreprocessorRuleDisabledImplementationAt1End | Self::MethodSuperEnd
+            | Self::AnonymousPattern4End | Self::CPreprocessorRuleEnabledAt0At0End
+            | Self::CCommentsAt3End | Self::CCommentsAt3At0End | Self::CNumbersEnd
+            | Self::CPreprocessorRuleEnabledBlockAt0At0End
+            | Self::CPreprocessorRuleEnabledBlockAt0At2End | Self::CDisabledEnd
+            | Self::CPreprocessorRuleEnabledBlockAt0At3End
+            | Self::CPreprocessorRuleEnabledBlockAt0At4End
+            | Self::CPreprocessorRuleDisabledBlockAt0At0End
+            | Self::CPreprocessorRuleEnabledElifBlockEnd
+            | Self::CPreprocessorRuleEnabledElifBlockAt0End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At0End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At1End
+            | Self::CPreprocessorRuleEnabledElseBlockEnd | Self::CPreprocessorRuleDisabledElifEnd
+            | Self::CPreprocessorRuleDisabledElifAt0End | Self::CPreprocessorRuleDisabledElifAt2End
+            | Self::CPreprocessorRuleDisabledBlockAt0At5End
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0End
+            | Self::CPreprocessorRuleDisabledBlockAt0At6End
+            | Self::CPreprocessorRuleConditionalBlockAt0At0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At4End | Self::CCFunctionCallEnd
+            | Self::CPreprocessorRuleEnabledAt0At2End | Self::CPreprocessorRuleEnabledAt0At3End
+            | Self::CPreprocessorRuleEnabledAt0At4End | Self::CPreprocessorRuleDisabledAt0At0End
+            | Self::CPreprocessorRuleEnabledElifEnd | Self::CPreprocessorRuleEnabledElifAt0End
+            | Self::CPreprocessorRuleEnabledElifAt2End | Self::CPreprocessorRuleEnabledElifAt2At0End
+            | Self::CPreprocessorRuleEnabledElifAt2At1End | Self::CPreprocessorRuleEnabledElseEnd
+            | Self::CPreprocessorRuleDisabledAt0At5End | Self::CPreprocessorRuleDisabledAt0At5At0End
+            | Self::CPreprocessorRuleDisabledAt0At6End | Self::CPreprocessorRuleConditionalAt0At0End
+            | Self::CPreprocessorRuleConditionalAt0At4End | Self::CSwitchStatementEnd
+            | Self::CSwitchStatementAt2End | Self::CLangAt18End
+            | Self::CPreprocessorRuleDefineLineContentsAt4End | Self::CLangAt19End
+            | Self::CLangAt19At2End | Self::CLangAt20End | Self::CLangAt22End | Self::CLangAt23End
+            | Self::CLangAt24End | Self::CLangAt33End | Self::BracketedContentAt0End
+            | Self::BracketedContentAt1End | Self::CommentAt1End
+            | Self::CommentAt1At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PragmaMark => PatternDefinition {
+            Self::PragmaMark => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaSection)]),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9765,12 +9757,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledInterfaceAt1 => PatternDefinition {
+            Self::PreprocessorRuleEnabledInterfaceAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledInterfaceAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledInterface => PatternDefinition {
+            Self::PreprocessorRuleDisabledInterface => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledInterface),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9779,7 +9771,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledInterfaceAt0 => PatternDefinition {
+            Self::PreprocessorRuleDisabledInterfaceAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledInterfaceAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9787,12 +9779,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledInterfaceAt1 => PatternDefinition {
+            Self::PreprocessorRuleDisabledInterfaceAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledInterfaceAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleOtherInterface => PatternDefinition {
+            Self::PreprocessorRuleOtherInterface => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleOtherInterface),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9800,8 +9792,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleOtherInterfaceEnd
-            | Pattern::PreprocessorRuleOtherImplementationEnd => PatternDefinition {
+            Self::PreprocessorRuleOtherInterfaceEnd
+            | Self::PreprocessorRuleOtherImplementationEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9809,7 +9801,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PropertiesAt0 => PatternDefinition {
+            Self::PropertiesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PropertiesAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherProperty)]),
@@ -9818,17 +9810,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PropertiesAt0End | Pattern::ProtocolListEnd => PatternDefinition {
+            Self::PropertiesAt0End | Self::ProtocolListEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionScopeEnd)])],
                 nested: &[],
             },
-            Pattern::PropertiesAt0At0 => PatternDefinition {
+            Self::PropertiesAt0At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherPropertyAttribute)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PropertiesAt1 => PatternDefinition {
+            Self::PropertiesAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaProperty)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherProperty)]),
@@ -9836,27 +9828,27 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ProtocolList => PatternDefinition {
+            Self::ProtocolList => PatternDefinition {
                 act: Act::Begin(Rule::ProtocolList),
                 captures: &[(1, scopes![Sc::S(S::PSectionScopeBegin)])],
                 nested: &[],
             },
-            Pattern::ProtocolListAt0 => PatternDefinition {
+            Self::ProtocolListAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppOtherProtocol)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Method => PatternDefinition {
+            Self::Method => PatternDefinition {
                 act: Act::Begin(Rule::Method),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MethodAt0 => PatternDefinition {
+            Self::MethodAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MethodAt0),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionTypeBegin)])],
                 nested: &[],
             },
-            Pattern::MethodAt0End => PatternDefinition {
+            Self::MethodAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionTypeEnd)]),
@@ -9864,12 +9856,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ProtocolTypeQualifier => PatternDefinition {
+            Self::ProtocolTypeQualifier => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifierProtocol)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern2 => PatternDefinition {
+            Self::AnonymousPattern2 => PatternDefinition {
                 act: Act::Begin(Rule::AnonymousPattern2),
                 captures: &[
                     (1, scopes![Sc::S(S::StorType)]),
@@ -9879,7 +9871,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AnonymousPattern2End => PatternDefinition {
+            Self::AnonymousPattern2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::StorType)]),
@@ -9889,7 +9881,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledImplementation => PatternDefinition {
+            Self::PreprocessorRuleEnabledImplementation => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledImplementation),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9898,7 +9890,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledImplementationAt0 => PatternDefinition {
+            Self::PreprocessorRuleEnabledImplementationAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledImplementationAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9906,12 +9898,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleEnabledImplementationAt1 => PatternDefinition {
+            Self::PreprocessorRuleEnabledImplementationAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleEnabledImplementationAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledImplementation => PatternDefinition {
+            Self::PreprocessorRuleDisabledImplementation => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledImplementation),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9920,7 +9912,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledImplementationAt0 => PatternDefinition {
+            Self::PreprocessorRuleDisabledImplementationAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledImplementationAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9928,12 +9920,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleDisabledImplementationAt1 => PatternDefinition {
+            Self::PreprocessorRuleDisabledImplementationAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleDisabledImplementationAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorRuleOtherImplementation => PatternDefinition {
+            Self::PreprocessorRuleOtherImplementation => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorRuleOtherImplementation),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -9941,64 +9933,64 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PropertyDirective => PatternDefinition {
+            Self::PropertyDirective => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherPropertyDirective)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::MethodSuper => PatternDefinition {
+            Self::MethodSuper => PatternDefinition {
                 act: Act::Begin(Rule::MethodSuper),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern3 => PatternDefinition {
+            Self::AnonymousPattern3 => PatternDefinition {
                 act: Act::Begin(Rule::AnonymousPattern3),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern3End | Pattern::CStringsAt0End | Pattern::CStringsAt1End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt5End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt6End | Pattern::CLangAt19At0End
-            | Pattern::CLangAt19At1End | Pattern::CLangAt20At1End | Pattern::CLangAt20At2End
-            | Pattern::BracketedContentAt0At2End => PatternDefinition {
+            Self::AnonymousPattern3End | Self::CStringsAt0End | Self::CStringsAt1End
+            | Self::CPreprocessorRuleDefineLineContentsAt5End
+            | Self::CPreprocessorRuleDefineLineContentsAt6End | Self::CLangAt19At0End
+            | Self::CLangAt19At1End | Self::CLangAt20At1End | Self::CLangAt20At2End
+            | Self::BracketedContentAt0At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEnd)])],
                 nested: &[],
             },
-            Pattern::StringEscapedCharAt0 | Pattern::CStringEscapedCharAt0
-            | Pattern::BracketedContentAt0At2At6 => PatternDefinition {
+            Self::StringEscapedCharAt0 | Self::CStringEscapedCharAt0
+            | Self::BracketedContentAt0At2At6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringEscapedCharAt1 | Pattern::CStringEscapedCharAt1
-            | Pattern::BracketedContentAt0At2At7 => PatternDefinition {
+            Self::StringEscapedCharAt1 | Self::CStringEscapedCharAt1
+            | Self::BracketedContentAt0At2At7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalUnknownEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern3At1 | Pattern::StringPlaceholderAt0
-            | Pattern::CStringPlaceholderAt0 => PatternDefinition {
+            Self::AnonymousPattern3At1 | Self::StringPlaceholderAt0
+            | Self::CStringPlaceholderAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherPlaceholder)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringPlaceholderAt1 | Pattern::CStringPlaceholderAt1 => PatternDefinition {
+            Self::StringPlaceholderAt1 | Self::CStringPlaceholderAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[(1, scopes![Sc::S(S::InvIllegalPlaceholder)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern4 => PatternDefinition {
+            Self::AnonymousPattern4 => PatternDefinition {
                 act: Act::Begin(Rule::AnonymousPattern4),
                 captures: &[(1, scopes![Sc::S(S::StorType)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern5 => PatternDefinition {
+            Self::AnonymousPattern5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlMacro)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AppleFoundationFunctionalMacros => PatternDefinition {
+            Self::AppleFoundationFunctionalMacros => PatternDefinition {
                 act: Act::Begin(Rule::AppleFoundationFunctionalMacros),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionPreprocessorAppleFoundation)]),
@@ -10006,14 +9998,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AppleFoundationFunctionalMacrosEnd => PatternDefinition {
+            Self::AppleFoundationFunctionalMacrosEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionMacroArgumentsEndBracketRoundAppleFoundation)]),
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10023,11 +10015,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0End | Pattern::CPreprocessorRuleEnabledBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledAt0End
-            | Pattern::CPreprocessorRuleConditionalAt0End => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0End | Self::CPreprocessorRuleEnabledBlockAt0End
+            | Self::CPreprocessorRuleDisabledBlockAt0End
+            | Self::CPreprocessorRuleConditionalBlockAt0End | Self::CPreprocessorRuleDisabledAt0End
+            | Self::CPreprocessorRuleConditionalAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10036,72 +10027,72 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlDirectiveConditional)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt1 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalMacroName)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CCommentsAt0 => PatternDefinition {
+            Self::CCommentsAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::CmtBlock)]),
                 captures: &[(1, scopes![Sc::S(S::MetaTocListBannerBlock)])],
                 nested: &[],
             },
-            Pattern::CCommentsAt1 => PatternDefinition {
+            Self::CCommentsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CCommentsAt1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionCommentBegin)])],
                 nested: &[],
             },
-            Pattern::CCommentsAt1End => PatternDefinition {
+            Self::CCommentsAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionCommentEnd)])],
                 nested: &[],
             },
-            Pattern::CCommentsAt2 => PatternDefinition {
+            Self::CCommentsAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::CmtLineBanner)]),
                 captures: &[(1, scopes![Sc::S(S::MetaTocListBannerLine)])],
                 nested: &[],
             },
-            Pattern::CCommentsAt3 => PatternDefinition {
+            Self::CCommentsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::CCommentsAt3),
                 captures: &[(1, scopes![Sc::S(S::PWhitespaceCommentLeading)])],
                 nested: &[],
             },
-            Pattern::CCommentsAt3At0 => PatternDefinition {
+            Self::CCommentsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::CCommentsAt3At0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CLineContinuationCharacterAt0 => PatternDefinition {
+            Self::CLineContinuationCharacterAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[(1, scopes![Sc::S(S::ConstCharacterEscapeLineContinuation)])],
                 nested: &[],
             },
-            Pattern::CStringsAt0 => PatternDefinition {
+            Self::CStringsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CStringsAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CStringsAt1 => PatternDefinition {
+            Self::CStringsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CStringsAt1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CNumbers => PatternDefinition {
+            Self::CNumbers => PatternDefinition {
                 act: Act::Begin(Rule::CNumbers),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CNumbersAt0 => PatternDefinition {
+            Self::CNumbersAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimal)]),
@@ -10137,18 +10128,17 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CNumbersAt0Capture2At0 | Pattern::CNumbersAt0Capture5At0
-            | Pattern::CNumbersAt0Capture11At0 | Pattern::CNumbersAt1Capture2At0
-            | Pattern::CNumbersAt1Capture5At0 | Pattern::CNumbersAt1Capture11At0
-            | Pattern::CNumbersAt2Capture2At0 | Pattern::CNumbersAt3Capture2At0
-            | Pattern::CNumbersAt4Capture2At0 | Pattern::CNumbersAt4Capture8At0
-            | Pattern::CNumbersAt5Capture2At0
-            | Pattern::CNumbersAt5Capture8At0 => PatternDefinition {
+            Self::CNumbersAt0Capture2At0 | Self::CNumbersAt0Capture5At0
+            | Self::CNumbersAt0Capture11At0 | Self::CNumbersAt1Capture2At0
+            | Self::CNumbersAt1Capture5At0 | Self::CNumbersAt1Capture11At0
+            | Self::CNumbersAt2Capture2At0 | Self::CNumbersAt3Capture2At0
+            | Self::CNumbersAt4Capture2At0 | Self::CNumbersAt4Capture8At0
+            | Self::CNumbersAt5Capture2At0 | Self::CNumbersAt5Capture8At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorConstantNumeric)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CNumbersAt1 => PatternDefinition {
+            Self::CNumbersAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::PSeparatorConstantNumeric)]),
@@ -10183,7 +10173,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CNumbersAt2 => PatternDefinition {
+            Self::CNumbersAt2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinary)]),
@@ -10198,7 +10188,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::CNumbersAt3 => PatternDefinition {
+            Self::CNumbersAt3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctal)]),
@@ -10213,7 +10203,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::CNumbersAt4 => PatternDefinition {
+            Self::CNumbersAt4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimal)]),
@@ -10240,7 +10230,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CNumbersAt5 => PatternDefinition {
+            Self::CNumbersAt5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::PSeparatorConstantNumeric)]),
@@ -10266,97 +10256,97 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CNumbersAt6 => PatternDefinition {
+            Self::CNumbersAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalConstantNumeric)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt5 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalLineAt5),
                 captures: &[(0, scopes![Sc::S(S::KwOperatorTernary)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt5End => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::KwOperatorTernary)])],
                 nested: &[],
             },
-            Pattern::COperatorsAt0 => PatternDefinition {
+            Self::COperatorsAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorSizeof)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt1 => PatternDefinition {
+            Self::COperatorsAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorDecrement)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt2 => PatternDefinition {
+            Self::COperatorsAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorIncrement)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt3 => PatternDefinition {
+            Self::COperatorsAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorAssignmentCompound)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt4 => PatternDefinition {
+            Self::COperatorsAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorAssignmentCompoundBitwise)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt5 => PatternDefinition {
+            Self::COperatorsAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorBitwiseShift)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt6 => PatternDefinition {
+            Self::COperatorsAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorComparison)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt7 => PatternDefinition {
+            Self::COperatorsAt7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorLogical)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt8 | Pattern::COperatorsAt10 => PatternDefinition {
+            Self::COperatorsAt8 | Self::COperatorsAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperator)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt9 => PatternDefinition {
+            Self::COperatorsAt9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorAssignment)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::COperatorsAt11 => PatternDefinition {
+            Self::COperatorsAt11 => PatternDefinition {
                 act: Act::Begin(Rule::COperatorsAt11),
                 captures: &[(1, scopes![Sc::S(S::KwOperatorTernary)])],
                 nested: &[],
             },
-            Pattern::COperatorsAt11End => PatternDefinition {
+            Self::COperatorsAt11End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::KwOperatorTernary)])],
                 nested: &[],
             },
-            Pattern::CStorageTypesAt0 => PatternDefinition {
+            Self::CStorageTypesAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeBuiltInPrimitive)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CStorageTypesAt1 => PatternDefinition {
+            Self::CStorageTypesAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeBuiltIn)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CStorageTypesAt2 => PatternDefinition {
+            Self::CStorageTypesAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("storage.type.", 1, ".objc")]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CMethodAccess => PatternDefinition {
+            Self::CMethodAccess => PatternDefinition {
                 act: Act::Begin(Rule::CMethodAccess),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorDotAccess)]),
@@ -10381,29 +10371,29 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CMethodAccessEnd => PatternDefinition {
+            Self::CMethodAccessEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionArgumentsEndBracketRoundFunctionMember)])],
                 nested: &[],
             },
-            Pattern::SpecialVariablesAt0 => PatternDefinition {
+            Self::SpecialVariablesAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherSelector)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialVariablesAt1 => PatternDefinition {
+            Self::SpecialVariablesAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarLanguage)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CMethodAccessCapture1At1 | Pattern::CMemberAccessCapture1At1
-            | Pattern::CMemberAccessCapture4At2Capture1At1
-            | Pattern::CMethodAccessCapture4At2Capture1At1 => PatternDefinition {
+            Self::CMethodAccessCapture1At1 | Self::CMemberAccessCapture1At1
+            | Self::CMemberAccessCapture4At2Capture1At1
+            | Self::CMethodAccessCapture4At2Capture1At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherObjectAccess)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CMemberAccess => PatternDefinition {
+            Self::CMemberAccess => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorDotAccess)]),
@@ -10427,7 +10417,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CMemberAccessCapture4At2 => PatternDefinition {
+            Self::CMemberAccessCapture4At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorDotAccess)]),
@@ -10441,7 +10431,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::CMethodAccessCapture4At2 => PatternDefinition {
+            Self::CMethodAccessCapture4At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorDotAccess)]),
@@ -10455,7 +10445,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::CFunctionCallInnardsAt5 => PatternDefinition {
+            Self::CFunctionCallInnardsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CFunctionCallInnardsAt5),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunction)]),
@@ -10463,24 +10453,24 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CFunctionCallInnardsAt5End => PatternDefinition {
+            Self::CFunctionCallInnardsAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionArgumentsEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::CFunctionCallInnardsAt6 => PatternDefinition {
+            Self::CFunctionCallInnardsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::CFunctionCallInnardsAt6),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CFunctionCallInnardsAt6End | Pattern::CParensBlockEnd
-            | Pattern::CPreprocessorRuleConditionalLineAt10End | Pattern::CParensEnd
-            | Pattern::CFunctionInnardsAt5End => PatternDefinition {
+            Self::CFunctionCallInnardsAt6End | Self::CParensBlockEnd
+            | Self::CPreprocessorRuleConditionalLineAt10End | Self::CParensEnd
+            | Self::CFunctionInnardsAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionParensEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledBlockAt0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledBlockAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10489,12 +10479,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledBlockAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledBlockAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledBlockAt0At2 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledBlockAt0At2),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10503,12 +10493,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CDisabled => PatternDefinition {
+            Self::CDisabled => PatternDefinition {
                 act: Act::Begin(Rule::CDisabled),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPragmaMark => PatternDefinition {
+            Self::CPragmaMark => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaSection)]),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaPreprocessorPragma)]),
@@ -10518,7 +10508,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledBlockAt0At3 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledBlockAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10527,12 +10517,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledBlockAt0At4 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledBlockAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledBlockAt0At4),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledBlockAt0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledBlockAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10541,12 +10531,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledBlockAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledBlockAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifBlock => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifBlock => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10555,17 +10545,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifBlockAt0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifBlockAt2 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifBlockAt2At0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifBlockAt2At0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10574,7 +10564,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifBlockAt2At1 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifBlockAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifBlockAt2At1),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10583,7 +10573,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElseBlock => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElseBlock => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElseBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10592,7 +10582,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledElif => PatternDefinition {
+            Self::CPreprocessorRuleDisabledElif => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledElif),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10601,17 +10591,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledElifAt0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledElifAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledElifAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledElifAt2 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledElifAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledElifAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledBlockAt0At5 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At5 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledBlockAt0At5),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10620,17 +10610,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledBlockAt0At5At0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At5At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledBlockAt0At5At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledBlockAt0At6 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledBlockAt0At6 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledBlockAt0At6),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalBlockAt0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalBlockAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10639,12 +10629,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalBlockAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalBlockAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalBlockAt0At4 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalBlockAt0At4),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveConditional)]),
@@ -10652,18 +10642,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalBlockAt1
-            | Pattern::CPreprocessorRuleConditionalAt1 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalBlockAt1
+            | Self::CPreprocessorRuleConditionalAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[(0, scopes![Sc::Group("invalid.illegal.stray-", 1, ".objc")])],
                 nested: &[],
             },
-            Pattern::CCFunctionCall => PatternDefinition {
+            Self::CCFunctionCall => PatternDefinition {
                 act: Act::Begin(Rule::CCFunctionCall),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CBlockInnardsAt6 => PatternDefinition {
+            Self::CBlockInnardsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::CBlockInnardsAt6),
                 captures: &[
                     (1, scopes![Sc::S(S::VarOther)]),
@@ -10671,51 +10661,50 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CBlockInnardsAt6End => PatternDefinition {
+            Self::CBlockInnardsAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionParensEndBracketRoundInitialization)])],
                 nested: &[],
             },
-            Pattern::CBlockInnardsAt7 => PatternDefinition {
+            Self::CBlockInnardsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::CBlockInnardsAt7),
                 captures: &[(0, scopes![Sc::S(S::PSectionBlockBeginBracketCurly)])],
                 nested: &[],
             },
-            Pattern::CBlockInnardsAt7End | Pattern::CPreprocessorRuleDefineLineContentsAt1End
-            | Pattern::CPreprocessorRuleDefineLineBlocksAt0End
-            | Pattern::CBlockAt0End => PatternDefinition {
+            Self::CBlockInnardsAt7End | Self::CPreprocessorRuleDefineLineContentsAt1End
+            | Self::CPreprocessorRuleDefineLineBlocksAt0End
+            | Self::CBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionBlockEndBracketCurly)])],
                 nested: &[],
             },
-            Pattern::CParensBlock => PatternDefinition {
+            Self::CParensBlock => PatternDefinition {
                 act: Act::Begin(Rule::CParensBlock),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CParensBlockAt1 => PatternDefinition {
+            Self::CParensBlockAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PRangeBased)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt7 | Pattern::CLangAt13
-            | Pattern::AnonymousPattern16 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt7 | Self::CLangAt13
+            | Self::AnonymousPattern16 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstLanguage)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt8
-            | Pattern::CLangAt23At0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt8 | Self::CLangAt23At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameFunctionPreprocessor)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalLineAt10 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalLineAt10 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalLineAt10),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0At2 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledAt0At2),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10724,7 +10713,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0At3 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10733,12 +10722,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledAt0At4 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledAt0At4),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledAt0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10747,12 +10736,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElif => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElif => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElif),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10761,17 +10750,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifAt0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifAt2 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifAt2At0 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifAt2At0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10780,7 +10769,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElifAt2At1 => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElifAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElifAt2At1),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10789,7 +10778,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleEnabledElse => PatternDefinition {
+            Self::CPreprocessorRuleEnabledElse => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleEnabledElse),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10798,7 +10787,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledAt0At5 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledAt0At5 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledAt0At5),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10807,17 +10796,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledAt0At5At0 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledAt0At5At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledAt0At5At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDisabledAt0At6 => PatternDefinition {
+            Self::CPreprocessorRuleDisabledAt0At6 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDisabledAt0At6),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalAt0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaPreprocessor)]),
@@ -10826,12 +10815,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalAt0At0 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleConditionalAt0At4 => PatternDefinition {
+            Self::CPreprocessorRuleConditionalAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleConditionalAt0At4),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveConditional)]),
@@ -10839,7 +10828,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CSwitchStatement => PatternDefinition {
+            Self::CSwitchStatement => PatternDefinition {
                 act: Act::Begin(Rule::CSwitchStatement),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaHeadSwitch)]),
@@ -10847,99 +10836,99 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CSwitchStatementAt0 => PatternDefinition {
+            Self::CSwitchStatementAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CSwitchStatementAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CSwitchStatementAt0End => PatternDefinition {
+            Self::CSwitchStatementAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionBlockBeginBracketCurlySwitch)])],
                 nested: &[],
             },
-            Pattern::CSwitchConditionalParentheses => PatternDefinition {
+            Self::CSwitchConditionalParentheses => PatternDefinition {
                 act: Act::Begin(Rule::CSwitchConditionalParentheses),
                 captures: &[
                     (1, scopes![Sc::S(S::PSectionParensBeginBracketRoundConditionalSwitch)]),
                 ],
                 nested: &[],
             },
-            Pattern::CSwitchConditionalParenthesesEnd => PatternDefinition {
+            Self::CSwitchConditionalParenthesesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionParensEndBracketRoundConditionalSwitch)])],
                 nested: &[],
             },
-            Pattern::CSwitchStatementAt1 => PatternDefinition {
+            Self::CSwitchStatementAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CSwitchStatementAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CSwitchStatementAt1End => PatternDefinition {
+            Self::CSwitchStatementAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionBlockEndBracketCurlySwitch)])],
                 nested: &[],
             },
-            Pattern::CDefaultStatement => PatternDefinition {
+            Self::CDefaultStatement => PatternDefinition {
                 act: Act::Begin(Rule::CDefaultStatement),
                 captures: &[(1, scopes![Sc::S(S::KwControlDefault)])],
                 nested: &[],
             },
-            Pattern::CDefaultStatementEnd => PatternDefinition {
+            Self::CDefaultStatementEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSeparatorCaseDefault)])],
                 nested: &[],
             },
-            Pattern::CCaseStatement => PatternDefinition {
+            Self::CCaseStatement => PatternDefinition {
                 act: Act::Begin(Rule::CCaseStatement),
                 captures: &[(1, scopes![Sc::S(S::KwControlCase)])],
                 nested: &[],
             },
-            Pattern::CCaseStatementEnd => PatternDefinition {
+            Self::CCaseStatementEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSeparatorCase)])],
                 nested: &[],
             },
-            Pattern::CSwitchStatementAt2 => PatternDefinition {
+            Self::CSwitchStatementAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CSwitchStatementAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt5 => PatternDefinition {
+            Self::CLangAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControl)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt7 => PatternDefinition {
+            Self::CLangAt7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherTypedef)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt8 => PatternDefinition {
+            Self::CLangAt8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherIn)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt9 => PatternDefinition {
+            Self::CLangAt9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifier)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt10 => PatternDefinition {
+            Self::CLangAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherVariableMacClassic)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt11 => PatternDefinition {
+            Self::CLangAt11 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherReadwriteGlobalMacClassic)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt12 => PatternDefinition {
+            Self::CLangAt12 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherReadwriteStaticMacClassic)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt18 => PatternDefinition {
+            Self::CLangAt18 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt18),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveDefine)]),
@@ -10952,37 +10941,37 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CVarargEllipses => PatternDefinition {
+            Self::CVarargEllipses => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PVarargEllipses)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt1 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineContentsAt1),
                 captures: &[(0, scopes![Sc::S(S::PSectionBlockBeginBracketCurly)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineBlocksAt0 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineBlocksAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineBlocksAt0),
                 captures: &[(0, scopes![Sc::S(S::PSectionBlockBeginBracketCurly)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt2 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSectionParensBeginBracketRound)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt3 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSectionParensEndBracketRound)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt4 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineContentsAt4),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt6 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineFunctionsAt6),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunction)]),
@@ -10990,32 +10979,32 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt6End => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionArgumentsEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt7 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineFunctionsAt7),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt7End => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineFunctionsAt7End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PSectionParensEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt5 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineContentsAt5),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CPreprocessorRuleDefineLineContentsAt6 => PatternDefinition {
+            Self::CPreprocessorRuleDefineLineContentsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::CPreprocessorRuleDefineLineContentsAt6),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CLangAt19 => PatternDefinition {
+            Self::CLangAt19 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt19),
                 captures: &[
                     (1, scopes![Sc::Group("keyword.control.directive.diagnostic.", 3, ".objc")]),
@@ -11023,22 +11012,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt19At0 => PatternDefinition {
+            Self::CLangAt19At0 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt19At0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CLangAt19At1 => PatternDefinition {
+            Self::CLangAt19At1 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt19At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CLangAt19At2 => PatternDefinition {
+            Self::CLangAt19At2 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt19At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt20 => PatternDefinition {
+            Self::CLangAt20 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt20),
                 captures: &[
                     (1, scopes![Sc::Group("keyword.control.directive.", 3, ".objc")]),
@@ -11046,17 +11035,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt20At1 => PatternDefinition {
+            Self::CLangAt20At1 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt20At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CLangAt20At2 => PatternDefinition {
+            Self::CLangAt20At2 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt20At2),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::CLangAt22 => PatternDefinition {
+            Self::CLangAt22 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt22),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveLine)]),
@@ -11064,7 +11053,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt23 => PatternDefinition {
+            Self::CLangAt23 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt23),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveUndef)]),
@@ -11072,7 +11061,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt24 => PatternDefinition {
+            Self::CLangAt24 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt24),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectivePragma)]),
@@ -11080,57 +11069,57 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt24At1 => PatternDefinition {
+            Self::CLangAt24At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntOtherAttributeNamePragmaPreprocessor)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt25 => PatternDefinition {
+            Self::CLangAt25 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeSysTypes)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt26 => PatternDefinition {
+            Self::CLangAt26 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypePthread)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt27 => PatternDefinition {
+            Self::CLangAt27 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeStdint)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt28 => PatternDefinition {
+            Self::CLangAt28 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantMacClassic)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt29 => PatternDefinition {
+            Self::CLangAt29 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeMacClassic)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt30 => PatternDefinition {
+            Self::CLangAt30 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypePosixReserved)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CBlockAt0 => PatternDefinition {
+            Self::CBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CBlockAt0),
                 captures: &[(0, scopes![Sc::S(S::PSectionBlockBeginBracketCurly)])],
                 nested: &[],
             },
-            Pattern::CParens => PatternDefinition {
+            Self::CParens => PatternDefinition {
                 act: Act::Begin(Rule::CParens),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CLangAt33 => PatternDefinition {
+            Self::CLangAt33 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt33),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CFunctionInnardsAt4 => PatternDefinition {
+            Self::CFunctionInnardsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::CFunctionInnardsAt4),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunction)]),
@@ -11138,22 +11127,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CFunctionInnardsAt4End => PatternDefinition {
+            Self::CFunctionInnardsAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionParametersEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::CProbablyAParameter => PatternDefinition {
+            Self::CProbablyAParameter => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[(1, scopes![Sc::S(S::VarParameterProbably)])],
                 nested: &[],
             },
-            Pattern::CFunctionInnardsAt5 => PatternDefinition {
+            Self::CFunctionInnardsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CFunctionInnardsAt5),
                 captures: &[(0, scopes![Sc::S(S::PSectionParensBeginBracketRound)])],
                 nested: &[],
             },
-            Pattern::CLangAt35 => PatternDefinition {
+            Self::CLangAt35 => PatternDefinition {
                 act: Act::Begin(Rule::CLangAt35),
                 captures: &[
                     (1, scopes![Sc::S(S::VarObject)]),
@@ -11161,62 +11150,62 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CLangAt35End => PatternDefinition {
+            Self::CLangAt35End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionEndBracketSquare)])],
                 nested: &[],
             },
-            Pattern::CLangAt36 => PatternDefinition {
+            Self::CLangAt36 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifierArrayBracketSquare)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt37 => PatternDefinition {
+            Self::CLangAt37 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PTerminatorStatement)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CLangAt38 => PatternDefinition {
+            Self::CLangAt38 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorDelimiter)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern7 => PatternDefinition {
+            Self::AnonymousPattern7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlException)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern8 => PatternDefinition {
+            Self::AnonymousPattern8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlSynchronize)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern9 => PatternDefinition {
+            Self::AnonymousPattern9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlProtocolSpecification)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern10 => PatternDefinition {
+            Self::AnonymousPattern10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOther)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern11 => PatternDefinition {
+            Self::AnonymousPattern11 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeId)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern12 => PatternDefinition {
+            Self::AnonymousPattern12 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorType)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern13 => PatternDefinition {
+            Self::AnonymousPattern13 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorType)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStorageType)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern14 => PatternDefinition {
+            Self::AnonymousPattern14 => PatternDefinition {
                 act: Act::Begin(Rule::AnonymousPattern14),
                 captures: &[
                     (1, scopes![Sc::S(S::StorType)]),
@@ -11225,28 +11214,28 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AnonymousPattern14End => PatternDefinition {
+            Self::AnonymousPattern14End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStorageType)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern14At0 | Pattern::BracketedContentAt0At0
-            | Pattern::BracketedContentAt1At0 => PatternDefinition {
+            Self::AnonymousPattern14At0 | Self::BracketedContentAt0At0
+            | Self::BracketedContentAt1At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppFunctionAnyMethodNameOfParameter)]),
                 captures: &[(1, scopes![Sc::S(S::PSeparatorArguments)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern15 => PatternDefinition {
+            Self::AnonymousPattern15 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifier)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStorageModifier)])],
                 nested: &[],
             },
-            Pattern::AnonymousPattern17 => PatternDefinition {
+            Self::AnonymousPattern17 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppVariableFoundation)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern18 => PatternDefinition {
+            Self::AnonymousPattern18 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PWhitespaceSupportFunctionCocoaLeopard)]),
@@ -11254,7 +11243,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AnonymousPattern19 => PatternDefinition {
+            Self::AnonymousPattern19 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PWhitespaceSupportFunctionLeadingCocoa)]),
@@ -11262,67 +11251,67 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AnonymousPattern20 => PatternDefinition {
+            Self::AnonymousPattern20 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassCocoaLeopard)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern21 => PatternDefinition {
+            Self::AnonymousPattern21 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern22 => PatternDefinition {
+            Self::AnonymousPattern22 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeCocoaLeopard)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern23 => PatternDefinition {
+            Self::AnonymousPattern23 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassQuartz)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern24 => PatternDefinition {
+            Self::AnonymousPattern24 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeQuartz)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern25 => PatternDefinition {
+            Self::AnonymousPattern25 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppTypeCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern26 | Pattern::AnonymousPattern30 => PatternDefinition {
+            Self::AnonymousPattern26 | Self::AnonymousPattern30 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern27 => PatternDefinition {
+            Self::AnonymousPattern27 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantNotificationCocoaLeopard)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern28 => PatternDefinition {
+            Self::AnonymousPattern28 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantNotificationCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AnonymousPattern29 => PatternDefinition {
+            Self::AnonymousPattern29 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantCocoaLeopard)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BracketedContent => PatternDefinition {
+            Self::BracketedContent => PatternDefinition {
                 act: Act::Begin(Rule::BracketedContent),
                 captures: &[(0, scopes![Sc::S(S::PSectionScopeBegin)])],
                 nested: &[],
             },
-            Pattern::BracketedContentEnd => PatternDefinition {
+            Self::BracketedContentEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PSectionScopeEnd)])],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0 => PatternDefinition {
+            Self::BracketedContentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::BracketedContentAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionAnyMethod)]),
@@ -11330,43 +11319,42 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At1 => PatternDefinition {
+            Self::BracketedContentAt0At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalUnknownMethod)]),
                 captures: &[(1, scopes![Sc::S(S::PSeparatorArguments)])],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2 => PatternDefinition {
+            Self::BracketedContentAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::BracketedContentAt0At2),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2At0 => PatternDefinition {
+            Self::BracketedContentAt0At2At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorLogicalPredicateCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2At1
-            | Pattern::BracketedContentAt0At2At2 => PatternDefinition {
+            Self::BracketedContentAt0At2At1 | Self::BracketedContentAt0At2At2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstLanguagePredicateCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2At3 => PatternDefinition {
+            Self::BracketedContentAt0At2At3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorComparisonPredicateCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2At4 => PatternDefinition {
+            Self::BracketedContentAt0At2At4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherModifierPredicateCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BracketedContentAt0At2At5 => PatternDefinition {
+            Self::BracketedContentAt0At2At5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOtherPredicateCocoa)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CFunctionsAt0 => PatternDefinition {
+            Self::CFunctionsAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PWhitespaceSupportFunctionLeading)]),
@@ -11374,7 +11362,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CFunctionsAt1 => PatternDefinition {
+            Self::CFunctionsAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionCall)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PWhitespaceFunctionCallLeading)]),
@@ -11383,7 +11371,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BracketedContentAt1 => PatternDefinition {
+            Self::BracketedContentAt1 => PatternDefinition {
                 act: Act::Begin(Rule::BracketedContentAt1),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionAnyMethod)]),
@@ -11391,12 +11379,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MethodAt1 => PatternDefinition {
+            Self::MethodAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameFunctionNameOfParameter)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MethodAt2 => PatternDefinition {
+            Self::MethodAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MethodAt2),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionNameOfParameter)]),
@@ -11405,7 +11393,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MethodAt2End => PatternDefinition {
+            Self::MethodAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionTypeEnd)]),
@@ -11413,32 +11401,32 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentAt0 => PatternDefinition {
+            Self::CommentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentAt0End => PatternDefinition {
+            Self::CommentAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentAt1 => PatternDefinition {
+            Self::CommentAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt1),
                 captures: &[(1, scopes![Sc::S(S::PWhitespaceCommentLeading)])],
                 nested: &[],
             },
-            Pattern::CommentAt1At0 => PatternDefinition {
+            Self::CommentAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt1At0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentAt1At0At0 => PatternDefinition {
+            Self::CommentAt1At0At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorContinuation)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Base => PatternDefinition {
+            Self::Base => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[],
@@ -11886,222 +11874,222 @@ pub(crate) enum Rx {
 impl Rx {
     /// Every expression, in code order.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Rx; 215] = [
-        Rx::AnonymousPattern1,
-        Rx::AnonymousPattern1End,
-        Rx::PreprocessorRuleEnabledInterface,
-        Rx::PreprocessorRuleEnabledInterfaceEnd,
-        Rx::PreprocessorRuleEnabledInterfaceAt0,
-        Rx::PreprocessorRuleEnabledInterfaceAt0End,
-        Rx::Disabled,
-        Rx::DisabledEnd,
-        Rx::PragmaMark,
-        Rx::PreprocessorRuleEnabledInterfaceAt1,
-        Rx::PreprocessorRuleEnabledInterfaceAt1End,
-        Rx::PreprocessorRuleDisabledInterface,
-        Rx::PreprocessorRuleDisabledInterfaceAt0,
-        Rx::PreprocessorRuleOtherInterface,
-        Rx::PreprocessorRuleOtherInterfaceEnd,
-        Rx::PropertiesAt0,
-        Rx::PropertiesAt0End,
-        Rx::PropertiesAt0At0,
-        Rx::PropertiesAt1,
-        Rx::ProtocolList,
-        Rx::ProtocolListEnd,
-        Rx::ProtocolListAt0,
-        Rx::Method,
-        Rx::MethodEnd,
-        Rx::MethodAt0,
-        Rx::MethodAt0End,
-        Rx::ProtocolTypeQualifier,
-        Rx::AnonymousPattern2,
-        Rx::PropertyDirective,
-        Rx::MethodSuper,
-        Rx::MethodSuperEnd,
-        Rx::AnonymousPattern3,
-        Rx::AnonymousPattern3End,
-        Rx::StringEscapedCharAt0,
-        Rx::StringEscapedCharAt1,
-        Rx::AnonymousPattern3At1,
-        Rx::StringPlaceholderAt0,
-        Rx::StringPlaceholderAt1,
-        Rx::AnonymousPattern4,
-        Rx::AnonymousPattern4End,
-        Rx::AnonymousPattern5,
-        Rx::AppleFoundationFunctionalMacros,
-        Rx::AppleFoundationFunctionalMacrosEnd,
-        Rx::CPreprocessorRuleEnabledAt0,
-        Rx::CPreprocessorRuleEnabledAt0End,
-        Rx::CPreprocessorRuleEnabledAt0At0,
-        Rx::CPreprocessorRuleEnabledAt0At0End,
-        Rx::CPreprocessorRuleConditionalLineAt0,
-        Rx::CPreprocessorRuleConditionalLineAt1,
-        Rx::CCommentsAt0,
-        Rx::CCommentsAt1,
-        Rx::CCommentsAt1End,
-        Rx::CCommentsAt2,
-        Rx::CCommentsAt3,
-        Rx::CCommentsAt3End,
-        Rx::CCommentsAt3At0,
-        Rx::CCommentsAt3At0End,
-        Rx::CLineContinuationCharacterAt0,
-        Rx::CStringsAt1,
-        Rx::CNumbers,
-        Rx::CNumbersEnd,
-        Rx::CNumbersAt0,
-        Rx::CNumbersAt0Capture2At0,
-        Rx::CNumbersAt1,
-        Rx::CNumbersAt2,
-        Rx::CNumbersAt3,
-        Rx::CNumbersAt4,
-        Rx::CNumbersAt5,
-        Rx::CNumbersAt6,
-        Rx::CPreprocessorRuleConditionalLineAt5,
-        Rx::CPreprocessorRuleConditionalLineAt5End,
-        Rx::COperatorsAt0,
-        Rx::COperatorsAt1,
-        Rx::COperatorsAt2,
-        Rx::COperatorsAt3,
-        Rx::COperatorsAt4,
-        Rx::COperatorsAt5,
-        Rx::COperatorsAt6,
-        Rx::COperatorsAt7,
-        Rx::COperatorsAt8,
-        Rx::COperatorsAt9,
-        Rx::COperatorsAt10,
-        Rx::COperatorsAt11,
-        Rx::COperatorsAt11End,
-        Rx::CStorageTypesAt0,
-        Rx::CStorageTypesAt1,
-        Rx::CStorageTypesAt2,
-        Rx::CMethodAccess,
-        Rx::SpecialVariablesAt0,
-        Rx::SpecialVariablesAt1,
-        Rx::CMethodAccessCapture1At1,
-        Rx::CMemberAccess,
-        Rx::CMemberAccessCapture4At2,
-        Rx::CFunctionCallInnardsAt5,
-        Rx::CFunctionCallInnardsAt6,
-        Rx::CPreprocessorRuleEnabledBlockAt0At2,
-        Rx::CPreprocessorRuleEnabledBlockAt0At2End,
-        Rx::CDisabledEnd,
-        Rx::CPragmaMark,
-        Rx::CPreprocessorRuleEnabledBlockAt0At3,
-        Rx::CPreprocessorRuleEnabledBlockAt0At3End,
-        Rx::CPreprocessorRuleEnabledBlockAt0At4,
-        Rx::CPreprocessorRuleDisabledBlockAt0,
-        Rx::CPreprocessorRuleEnabledElifBlock,
-        Rx::CPreprocessorRuleEnabledElifBlockAt0End,
-        Rx::CPreprocessorRuleEnabledElifBlockAt2At0,
-        Rx::CPreprocessorRuleEnabledElifBlockAt2At1,
-        Rx::CPreprocessorRuleDisabledElif,
-        Rx::CPreprocessorRuleDisabledElifEnd,
-        Rx::CPreprocessorRuleConditionalBlockAt0,
-        Rx::CPreprocessorRuleConditionalBlockAt1,
-        Rx::CCFunctionCall,
-        Rx::CCFunctionCallEnd,
-        Rx::CBlockInnardsAt6,
-        Rx::CBlockInnardsAt7,
-        Rx::CBlockInnardsAt7End,
-        Rx::CParensBlockAt1,
-        Rx::CPreprocessorRuleConditionalLineAt7,
-        Rx::CPreprocessorRuleConditionalLineAt8,
-        Rx::CPreprocessorRuleConditionalLineAt10End,
-        Rx::CSwitchStatement,
-        Rx::CSwitchStatementEnd,
-        Rx::CSwitchStatementAt0,
-        Rx::CSwitchStatementAt0End,
-        Rx::CSwitchStatementAt1,
-        Rx::CSwitchStatementAt1End,
-        Rx::CDefaultStatement,
-        Rx::CCaseStatement,
-        Rx::CSwitchStatementAt2,
-        Rx::CSwitchStatementAt2End,
-        Rx::CLangAt5,
-        Rx::CLangAt7,
-        Rx::CLangAt8,
-        Rx::CLangAt9,
-        Rx::CLangAt10,
-        Rx::CLangAt11,
-        Rx::CLangAt12,
-        Rx::CLangAt18,
-        Rx::CLangAt18End,
-        Rx::CVarargEllipses,
-        Rx::CPreprocessorRuleDefineLineContentsAt1End,
-        Rx::CPreprocessorRuleDefineLineContentsAt4,
-        Rx::CPreprocessorRuleDefineLineContentsAt4End,
-        Rx::CPreprocessorRuleDefineLineFunctionsAt6End,
-        Rx::CPreprocessorRuleDefineLineContentsAt5End,
-        Rx::CPreprocessorRuleDefineLineContentsAt6End,
-        Rx::CLangAt19,
-        Rx::CLangAt19End,
-        Rx::CLangAt19At2,
-        Rx::CLangAt19At2End,
-        Rx::CLangAt20,
-        Rx::CLangAt20At2,
-        Rx::CLangAt20At2End,
-        Rx::CLangAt22,
-        Rx::CLangAt23,
-        Rx::CLangAt24,
-        Rx::CLangAt24At1,
-        Rx::CLangAt25,
-        Rx::CLangAt26,
-        Rx::CLangAt27,
-        Rx::CLangAt28,
-        Rx::CLangAt29,
-        Rx::CLangAt30,
-        Rx::CLangAt33,
-        Rx::CLangAt33End,
-        Rx::CProbablyAParameter,
-        Rx::CLangAt35,
-        Rx::CLangAt35End,
-        Rx::CLangAt36,
-        Rx::CLangAt37,
-        Rx::CLangAt38,
-        Rx::AnonymousPattern7,
-        Rx::AnonymousPattern8,
-        Rx::AnonymousPattern9,
-        Rx::AnonymousPattern10,
-        Rx::AnonymousPattern11,
-        Rx::AnonymousPattern12,
-        Rx::AnonymousPattern13,
-        Rx::AnonymousPattern14,
-        Rx::AnonymousPattern14At0,
-        Rx::AnonymousPattern15,
-        Rx::AnonymousPattern16,
-        Rx::AnonymousPattern17,
-        Rx::AnonymousPattern18,
-        Rx::AnonymousPattern19,
-        Rx::AnonymousPattern20,
-        Rx::AnonymousPattern21,
-        Rx::AnonymousPattern22,
-        Rx::AnonymousPattern23,
-        Rx::AnonymousPattern24,
-        Rx::AnonymousPattern25,
-        Rx::AnonymousPattern26,
-        Rx::AnonymousPattern27,
-        Rx::AnonymousPattern28,
-        Rx::AnonymousPattern29,
-        Rx::AnonymousPattern30,
-        Rx::BracketedContent,
-        Rx::BracketedContentAt0,
-        Rx::BracketedContentAt0End,
-        Rx::BracketedContentAt0At0,
-        Rx::BracketedContentAt0At1,
-        Rx::BracketedContentAt0At2At0,
-        Rx::BracketedContentAt0At2At1,
-        Rx::BracketedContentAt0At2At2,
-        Rx::BracketedContentAt0At2At3,
-        Rx::BracketedContentAt0At2At4,
-        Rx::BracketedContentAt0At2At5,
-        Rx::BracketedContentAt0At2At6,
-        Rx::CFunctionsAt0,
-        Rx::CFunctionsAt1,
-        Rx::BracketedContentAt1,
-        Rx::MethodAt1,
-        Rx::MethodAt2,
-        Rx::MethodAt2End,
-        Rx::CommentAt1At0At0,
+    pub(crate) const ALL: [Self; 215] = [
+        Self::AnonymousPattern1,
+        Self::AnonymousPattern1End,
+        Self::PreprocessorRuleEnabledInterface,
+        Self::PreprocessorRuleEnabledInterfaceEnd,
+        Self::PreprocessorRuleEnabledInterfaceAt0,
+        Self::PreprocessorRuleEnabledInterfaceAt0End,
+        Self::Disabled,
+        Self::DisabledEnd,
+        Self::PragmaMark,
+        Self::PreprocessorRuleEnabledInterfaceAt1,
+        Self::PreprocessorRuleEnabledInterfaceAt1End,
+        Self::PreprocessorRuleDisabledInterface,
+        Self::PreprocessorRuleDisabledInterfaceAt0,
+        Self::PreprocessorRuleOtherInterface,
+        Self::PreprocessorRuleOtherInterfaceEnd,
+        Self::PropertiesAt0,
+        Self::PropertiesAt0End,
+        Self::PropertiesAt0At0,
+        Self::PropertiesAt1,
+        Self::ProtocolList,
+        Self::ProtocolListEnd,
+        Self::ProtocolListAt0,
+        Self::Method,
+        Self::MethodEnd,
+        Self::MethodAt0,
+        Self::MethodAt0End,
+        Self::ProtocolTypeQualifier,
+        Self::AnonymousPattern2,
+        Self::PropertyDirective,
+        Self::MethodSuper,
+        Self::MethodSuperEnd,
+        Self::AnonymousPattern3,
+        Self::AnonymousPattern3End,
+        Self::StringEscapedCharAt0,
+        Self::StringEscapedCharAt1,
+        Self::AnonymousPattern3At1,
+        Self::StringPlaceholderAt0,
+        Self::StringPlaceholderAt1,
+        Self::AnonymousPattern4,
+        Self::AnonymousPattern4End,
+        Self::AnonymousPattern5,
+        Self::AppleFoundationFunctionalMacros,
+        Self::AppleFoundationFunctionalMacrosEnd,
+        Self::CPreprocessorRuleEnabledAt0,
+        Self::CPreprocessorRuleEnabledAt0End,
+        Self::CPreprocessorRuleEnabledAt0At0,
+        Self::CPreprocessorRuleEnabledAt0At0End,
+        Self::CPreprocessorRuleConditionalLineAt0,
+        Self::CPreprocessorRuleConditionalLineAt1,
+        Self::CCommentsAt0,
+        Self::CCommentsAt1,
+        Self::CCommentsAt1End,
+        Self::CCommentsAt2,
+        Self::CCommentsAt3,
+        Self::CCommentsAt3End,
+        Self::CCommentsAt3At0,
+        Self::CCommentsAt3At0End,
+        Self::CLineContinuationCharacterAt0,
+        Self::CStringsAt1,
+        Self::CNumbers,
+        Self::CNumbersEnd,
+        Self::CNumbersAt0,
+        Self::CNumbersAt0Capture2At0,
+        Self::CNumbersAt1,
+        Self::CNumbersAt2,
+        Self::CNumbersAt3,
+        Self::CNumbersAt4,
+        Self::CNumbersAt5,
+        Self::CNumbersAt6,
+        Self::CPreprocessorRuleConditionalLineAt5,
+        Self::CPreprocessorRuleConditionalLineAt5End,
+        Self::COperatorsAt0,
+        Self::COperatorsAt1,
+        Self::COperatorsAt2,
+        Self::COperatorsAt3,
+        Self::COperatorsAt4,
+        Self::COperatorsAt5,
+        Self::COperatorsAt6,
+        Self::COperatorsAt7,
+        Self::COperatorsAt8,
+        Self::COperatorsAt9,
+        Self::COperatorsAt10,
+        Self::COperatorsAt11,
+        Self::COperatorsAt11End,
+        Self::CStorageTypesAt0,
+        Self::CStorageTypesAt1,
+        Self::CStorageTypesAt2,
+        Self::CMethodAccess,
+        Self::SpecialVariablesAt0,
+        Self::SpecialVariablesAt1,
+        Self::CMethodAccessCapture1At1,
+        Self::CMemberAccess,
+        Self::CMemberAccessCapture4At2,
+        Self::CFunctionCallInnardsAt5,
+        Self::CFunctionCallInnardsAt6,
+        Self::CPreprocessorRuleEnabledBlockAt0At2,
+        Self::CPreprocessorRuleEnabledBlockAt0At2End,
+        Self::CDisabledEnd,
+        Self::CPragmaMark,
+        Self::CPreprocessorRuleEnabledBlockAt0At3,
+        Self::CPreprocessorRuleEnabledBlockAt0At3End,
+        Self::CPreprocessorRuleEnabledBlockAt0At4,
+        Self::CPreprocessorRuleDisabledBlockAt0,
+        Self::CPreprocessorRuleEnabledElifBlock,
+        Self::CPreprocessorRuleEnabledElifBlockAt0End,
+        Self::CPreprocessorRuleEnabledElifBlockAt2At0,
+        Self::CPreprocessorRuleEnabledElifBlockAt2At1,
+        Self::CPreprocessorRuleDisabledElif,
+        Self::CPreprocessorRuleDisabledElifEnd,
+        Self::CPreprocessorRuleConditionalBlockAt0,
+        Self::CPreprocessorRuleConditionalBlockAt1,
+        Self::CCFunctionCall,
+        Self::CCFunctionCallEnd,
+        Self::CBlockInnardsAt6,
+        Self::CBlockInnardsAt7,
+        Self::CBlockInnardsAt7End,
+        Self::CParensBlockAt1,
+        Self::CPreprocessorRuleConditionalLineAt7,
+        Self::CPreprocessorRuleConditionalLineAt8,
+        Self::CPreprocessorRuleConditionalLineAt10End,
+        Self::CSwitchStatement,
+        Self::CSwitchStatementEnd,
+        Self::CSwitchStatementAt0,
+        Self::CSwitchStatementAt0End,
+        Self::CSwitchStatementAt1,
+        Self::CSwitchStatementAt1End,
+        Self::CDefaultStatement,
+        Self::CCaseStatement,
+        Self::CSwitchStatementAt2,
+        Self::CSwitchStatementAt2End,
+        Self::CLangAt5,
+        Self::CLangAt7,
+        Self::CLangAt8,
+        Self::CLangAt9,
+        Self::CLangAt10,
+        Self::CLangAt11,
+        Self::CLangAt12,
+        Self::CLangAt18,
+        Self::CLangAt18End,
+        Self::CVarargEllipses,
+        Self::CPreprocessorRuleDefineLineContentsAt1End,
+        Self::CPreprocessorRuleDefineLineContentsAt4,
+        Self::CPreprocessorRuleDefineLineContentsAt4End,
+        Self::CPreprocessorRuleDefineLineFunctionsAt6End,
+        Self::CPreprocessorRuleDefineLineContentsAt5End,
+        Self::CPreprocessorRuleDefineLineContentsAt6End,
+        Self::CLangAt19,
+        Self::CLangAt19End,
+        Self::CLangAt19At2,
+        Self::CLangAt19At2End,
+        Self::CLangAt20,
+        Self::CLangAt20At2,
+        Self::CLangAt20At2End,
+        Self::CLangAt22,
+        Self::CLangAt23,
+        Self::CLangAt24,
+        Self::CLangAt24At1,
+        Self::CLangAt25,
+        Self::CLangAt26,
+        Self::CLangAt27,
+        Self::CLangAt28,
+        Self::CLangAt29,
+        Self::CLangAt30,
+        Self::CLangAt33,
+        Self::CLangAt33End,
+        Self::CProbablyAParameter,
+        Self::CLangAt35,
+        Self::CLangAt35End,
+        Self::CLangAt36,
+        Self::CLangAt37,
+        Self::CLangAt38,
+        Self::AnonymousPattern7,
+        Self::AnonymousPattern8,
+        Self::AnonymousPattern9,
+        Self::AnonymousPattern10,
+        Self::AnonymousPattern11,
+        Self::AnonymousPattern12,
+        Self::AnonymousPattern13,
+        Self::AnonymousPattern14,
+        Self::AnonymousPattern14At0,
+        Self::AnonymousPattern15,
+        Self::AnonymousPattern16,
+        Self::AnonymousPattern17,
+        Self::AnonymousPattern18,
+        Self::AnonymousPattern19,
+        Self::AnonymousPattern20,
+        Self::AnonymousPattern21,
+        Self::AnonymousPattern22,
+        Self::AnonymousPattern23,
+        Self::AnonymousPattern24,
+        Self::AnonymousPattern25,
+        Self::AnonymousPattern26,
+        Self::AnonymousPattern27,
+        Self::AnonymousPattern28,
+        Self::AnonymousPattern29,
+        Self::AnonymousPattern30,
+        Self::BracketedContent,
+        Self::BracketedContentAt0,
+        Self::BracketedContentAt0End,
+        Self::BracketedContentAt0At0,
+        Self::BracketedContentAt0At1,
+        Self::BracketedContentAt0At2At0,
+        Self::BracketedContentAt0At2At1,
+        Self::BracketedContentAt0At2At2,
+        Self::BracketedContentAt0At2At3,
+        Self::BracketedContentAt0At2At4,
+        Self::BracketedContentAt0At2At5,
+        Self::BracketedContentAt0At2At6,
+        Self::CFunctionsAt0,
+        Self::CFunctionsAt1,
+        Self::BracketedContentAt1,
+        Self::MethodAt1,
+        Self::MethodAt2,
+        Self::MethodAt2End,
+        Self::CommentAt1At0At0,
     ];
 }
 
@@ -12109,362 +12097,336 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn rx(self) -> Rx {
         match self {
-            Pattern::AnonymousPattern1 => Rx::AnonymousPattern1,
-            Pattern::AnonymousPattern1End | Pattern::AnonymousPattern2End =>
-                Rx::AnonymousPattern1End,
-            Pattern::PreprocessorRuleEnabledInterface
-            | Pattern::PreprocessorRuleEnabledImplementation =>
+            Self::AnonymousPattern1 => Rx::AnonymousPattern1,
+            Self::AnonymousPattern1End | Self::AnonymousPattern2End => Rx::AnonymousPattern1End,
+            Self::PreprocessorRuleEnabledInterface | Self::PreprocessorRuleEnabledImplementation =>
                 Rx::PreprocessorRuleEnabledInterface,
-            Pattern::PreprocessorRuleEnabledInterfaceEnd
-            | Pattern::PreprocessorRuleDisabledInterfaceEnd
-            | Pattern::PreprocessorRuleEnabledImplementationEnd
-            | Pattern::PreprocessorRuleDisabledImplementationEnd =>
+            Self::PreprocessorRuleEnabledInterfaceEnd | Self::PreprocessorRuleDisabledInterfaceEnd
+            | Self::PreprocessorRuleEnabledImplementationEnd
+            | Self::PreprocessorRuleDisabledImplementationEnd =>
                 Rx::PreprocessorRuleEnabledInterfaceEnd,
-            Pattern::PreprocessorRuleEnabledInterfaceAt0
-            | Pattern::PreprocessorRuleEnabledImplementationAt0 =>
+            Self::PreprocessorRuleEnabledInterfaceAt0
+            | Self::PreprocessorRuleEnabledImplementationAt0 =>
                 Rx::PreprocessorRuleEnabledInterfaceAt0,
-            Pattern::PreprocessorRuleEnabledInterfaceAt0End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt0End
-            | Pattern::PreprocessorRuleEnabledImplementationAt0End
-            | Pattern::PreprocessorRuleDisabledImplementationAt0End =>
+            Self::PreprocessorRuleEnabledInterfaceAt0End
+            | Self::PreprocessorRuleDisabledInterfaceAt0End
+            | Self::PreprocessorRuleEnabledImplementationAt0End
+            | Self::PreprocessorRuleDisabledImplementationAt0End =>
                 Rx::PreprocessorRuleEnabledInterfaceAt0End,
-            Pattern::Disabled | Pattern::CDisabled => Rx::Disabled,
-            Pattern::DisabledEnd => Rx::DisabledEnd,
-            Pattern::PragmaMark => Rx::PragmaMark,
-            Pattern::PreprocessorRuleEnabledInterfaceAt1
-            | Pattern::PreprocessorRuleDisabledInterfaceAt1
-            | Pattern::PreprocessorRuleEnabledImplementationAt1
-            | Pattern::PreprocessorRuleDisabledImplementationAt1 | Pattern::Base =>
+            Self::Disabled | Self::CDisabled => Rx::Disabled,
+            Self::DisabledEnd => Rx::DisabledEnd,
+            Self::PragmaMark => Rx::PragmaMark,
+            Self::PreprocessorRuleEnabledInterfaceAt1 | Self::PreprocessorRuleDisabledInterfaceAt1
+            | Self::PreprocessorRuleEnabledImplementationAt1
+            | Self::PreprocessorRuleDisabledImplementationAt1 | Self::Base =>
                 Rx::PreprocessorRuleEnabledInterfaceAt1,
-            Pattern::PreprocessorRuleEnabledInterfaceAt1End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt1End
-            | Pattern::PreprocessorRuleEnabledImplementationAt1End
-            | Pattern::PreprocessorRuleDisabledImplementationAt1End =>
+            Self::PreprocessorRuleEnabledInterfaceAt1End
+            | Self::PreprocessorRuleDisabledInterfaceAt1End
+            | Self::PreprocessorRuleEnabledImplementationAt1End
+            | Self::PreprocessorRuleDisabledImplementationAt1End =>
                 Rx::PreprocessorRuleEnabledInterfaceAt1End,
-            Pattern::PreprocessorRuleDisabledInterface
-            | Pattern::PreprocessorRuleDisabledImplementation =>
-                Rx::PreprocessorRuleDisabledInterface,
-            Pattern::PreprocessorRuleDisabledInterfaceAt0
-            | Pattern::PreprocessorRuleDisabledImplementationAt0 =>
+            Self::PreprocessorRuleDisabledInterface
+            | Self::PreprocessorRuleDisabledImplementation => Rx::PreprocessorRuleDisabledInterface,
+            Self::PreprocessorRuleDisabledInterfaceAt0
+            | Self::PreprocessorRuleDisabledImplementationAt0 =>
                 Rx::PreprocessorRuleDisabledInterfaceAt0,
-            Pattern::PreprocessorRuleOtherInterface
-            | Pattern::PreprocessorRuleOtherImplementation => Rx::PreprocessorRuleOtherInterface,
-            Pattern::PreprocessorRuleOtherInterfaceEnd
-            | Pattern::PreprocessorRuleOtherImplementationEnd =>
-                Rx::PreprocessorRuleOtherInterfaceEnd,
-            Pattern::PropertiesAt0 => Rx::PropertiesAt0,
-            Pattern::PropertiesAt0End | Pattern::CMethodAccessEnd
-            | Pattern::CSwitchConditionalParenthesesEnd | Pattern::AnonymousPattern14End =>
-                Rx::PropertiesAt0End,
-            Pattern::PropertiesAt0At0 => Rx::PropertiesAt0At0,
-            Pattern::PropertiesAt1 => Rx::PropertiesAt1,
-            Pattern::ProtocolList => Rx::ProtocolList,
-            Pattern::ProtocolListEnd => Rx::ProtocolListEnd,
-            Pattern::ProtocolListAt0 => Rx::ProtocolListAt0,
-            Pattern::Method => Rx::Method,
-            Pattern::MethodEnd => Rx::MethodEnd,
-            Pattern::MethodAt0 | Pattern::CSwitchConditionalParentheses => Rx::MethodAt0,
-            Pattern::MethodAt0End => Rx::MethodAt0End,
-            Pattern::ProtocolTypeQualifier => Rx::ProtocolTypeQualifier,
-            Pattern::AnonymousPattern2 => Rx::AnonymousPattern2,
-            Pattern::PropertyDirective => Rx::PropertyDirective,
-            Pattern::MethodSuper => Rx::MethodSuper,
-            Pattern::MethodSuperEnd => Rx::MethodSuperEnd,
-            Pattern::AnonymousPattern3 | Pattern::BracketedContentAt0At2 => Rx::AnonymousPattern3,
-            Pattern::AnonymousPattern3End | Pattern::CStringsAt0 | Pattern::CStringsAt0End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt5 | Pattern::CLangAt19At0
-            | Pattern::CLangAt20At1 | Pattern::CLangAt20At1End
-            | Pattern::BracketedContentAt0At2End => Rx::AnonymousPattern3End,
-            Pattern::StringEscapedCharAt0 | Pattern::CStringEscapedCharAt0 =>
-                Rx::StringEscapedCharAt0,
-            Pattern::StringEscapedCharAt1 | Pattern::CStringEscapedCharAt1
-            | Pattern::BracketedContentAt0At2At7 => Rx::StringEscapedCharAt1,
-            Pattern::AnonymousPattern3At1 => Rx::AnonymousPattern3At1,
-            Pattern::StringPlaceholderAt0 | Pattern::CStringPlaceholderAt0 =>
-                Rx::StringPlaceholderAt0,
-            Pattern::StringPlaceholderAt1 | Pattern::CStringPlaceholderAt1 =>
-                Rx::StringPlaceholderAt1,
-            Pattern::AnonymousPattern4 => Rx::AnonymousPattern4,
-            Pattern::AnonymousPattern4End => Rx::AnonymousPattern4End,
-            Pattern::AnonymousPattern5 => Rx::AnonymousPattern5,
-            Pattern::AppleFoundationFunctionalMacros => Rx::AppleFoundationFunctionalMacros,
-            Pattern::AppleFoundationFunctionalMacrosEnd | Pattern::CFunctionCallInnardsAt5End
-            | Pattern::CFunctionCallInnardsAt6End | Pattern::CBlockInnardsAt6End
-            | Pattern::CParensBlockEnd | Pattern::CPreprocessorRuleDefineLineContentsAt3
-            | Pattern::CParensEnd | Pattern::CFunctionInnardsAt4End
-            | Pattern::CFunctionInnardsAt5End => Rx::AppleFoundationFunctionalMacrosEnd,
-            Pattern::CPreprocessorRuleEnabledAt0 | Pattern::CPreprocessorRuleEnabledBlockAt0 =>
+            Self::PreprocessorRuleOtherInterface | Self::PreprocessorRuleOtherImplementation =>
+                Rx::PreprocessorRuleOtherInterface,
+            Self::PreprocessorRuleOtherInterfaceEnd
+            | Self::PreprocessorRuleOtherImplementationEnd => Rx::PreprocessorRuleOtherInterfaceEnd,
+            Self::PropertiesAt0 => Rx::PropertiesAt0,
+            Self::PropertiesAt0End | Self::CMethodAccessEnd | Self::CSwitchConditionalParenthesesEnd
+            | Self::AnonymousPattern14End => Rx::PropertiesAt0End,
+            Self::PropertiesAt0At0 => Rx::PropertiesAt0At0,
+            Self::PropertiesAt1 => Rx::PropertiesAt1,
+            Self::ProtocolList => Rx::ProtocolList,
+            Self::ProtocolListEnd => Rx::ProtocolListEnd,
+            Self::ProtocolListAt0 => Rx::ProtocolListAt0,
+            Self::Method => Rx::Method,
+            Self::MethodEnd => Rx::MethodEnd,
+            Self::MethodAt0 | Self::CSwitchConditionalParentheses => Rx::MethodAt0,
+            Self::MethodAt0End => Rx::MethodAt0End,
+            Self::ProtocolTypeQualifier => Rx::ProtocolTypeQualifier,
+            Self::AnonymousPattern2 => Rx::AnonymousPattern2,
+            Self::PropertyDirective => Rx::PropertyDirective,
+            Self::MethodSuper => Rx::MethodSuper,
+            Self::MethodSuperEnd => Rx::MethodSuperEnd,
+            Self::AnonymousPattern3 | Self::BracketedContentAt0At2 => Rx::AnonymousPattern3,
+            Self::AnonymousPattern3End | Self::CStringsAt0 | Self::CStringsAt0End
+            | Self::CPreprocessorRuleDefineLineContentsAt5 | Self::CLangAt19At0 | Self::CLangAt20At1
+            | Self::CLangAt20At1End | Self::BracketedContentAt0At2End => Rx::AnonymousPattern3End,
+            Self::StringEscapedCharAt0 | Self::CStringEscapedCharAt0 => Rx::StringEscapedCharAt0,
+            Self::StringEscapedCharAt1 | Self::CStringEscapedCharAt1
+            | Self::BracketedContentAt0At2At7 => Rx::StringEscapedCharAt1,
+            Self::AnonymousPattern3At1 => Rx::AnonymousPattern3At1,
+            Self::StringPlaceholderAt0 | Self::CStringPlaceholderAt0 => Rx::StringPlaceholderAt0,
+            Self::StringPlaceholderAt1 | Self::CStringPlaceholderAt1 => Rx::StringPlaceholderAt1,
+            Self::AnonymousPattern4 => Rx::AnonymousPattern4,
+            Self::AnonymousPattern4End => Rx::AnonymousPattern4End,
+            Self::AnonymousPattern5 => Rx::AnonymousPattern5,
+            Self::AppleFoundationFunctionalMacros => Rx::AppleFoundationFunctionalMacros,
+            Self::AppleFoundationFunctionalMacrosEnd | Self::CFunctionCallInnardsAt5End
+            | Self::CFunctionCallInnardsAt6End | Self::CBlockInnardsAt6End | Self::CParensBlockEnd
+            | Self::CPreprocessorRuleDefineLineContentsAt3 | Self::CParensEnd
+            | Self::CFunctionInnardsAt4End | Self::CFunctionInnardsAt5End =>
+                Rx::AppleFoundationFunctionalMacrosEnd,
+            Self::CPreprocessorRuleEnabledAt0 | Self::CPreprocessorRuleEnabledBlockAt0 =>
                 Rx::CPreprocessorRuleEnabledAt0,
-            Pattern::CPreprocessorRuleEnabledAt0End | Pattern::CPreprocessorRuleEnabledBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledAt0End
-            | Pattern::CPreprocessorRuleConditionalAt0End => Rx::CPreprocessorRuleEnabledAt0End,
-            Pattern::CPreprocessorRuleEnabledAt0At0 | Pattern::CPreprocessorRuleEnabledBlockAt0At0
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At0
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt0
-            | Pattern::CPreprocessorRuleDisabledElifAt0
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5At0
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At0
-            | Pattern::CPreprocessorRuleDisabledAt0At0 | Pattern::CPreprocessorRuleEnabledElifAt0
-            | Pattern::CPreprocessorRuleDisabledAt0At5At0
-            | Pattern::CPreprocessorRuleConditionalAt0At0 => Rx::CPreprocessorRuleEnabledAt0At0,
-            Pattern::CPreprocessorRuleEnabledAt0At0End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleDisabledAt0At0End => Rx::CPreprocessorRuleEnabledAt0At0End,
-            Pattern::CPreprocessorRuleConditionalLineAt0 => Rx::CPreprocessorRuleConditionalLineAt0,
-            Pattern::CPreprocessorRuleConditionalLineAt1 => Rx::CPreprocessorRuleConditionalLineAt1,
-            Pattern::CCommentsAt0 => Rx::CCommentsAt0,
-            Pattern::CCommentsAt1 | Pattern::CommentAt0 => Rx::CCommentsAt1,
-            Pattern::CCommentsAt1End | Pattern::CommentAt0End => Rx::CCommentsAt1End,
-            Pattern::CCommentsAt2 => Rx::CCommentsAt2,
-            Pattern::CCommentsAt3 | Pattern::CommentAt1 => Rx::CCommentsAt3,
-            Pattern::CCommentsAt3End | Pattern::CommentAt1End => Rx::CCommentsAt3End,
-            Pattern::CCommentsAt3At0 | Pattern::CommentAt1At0 => Rx::CCommentsAt3At0,
-            Pattern::CCommentsAt3At0End => Rx::CCommentsAt3At0End,
-            Pattern::CLineContinuationCharacterAt0 => Rx::CLineContinuationCharacterAt0,
-            Pattern::CStringsAt1 | Pattern::CStringsAt1End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt6 | Pattern::CLangAt19At1 =>
-                Rx::CStringsAt1,
-            Pattern::CNumbers => Rx::CNumbers,
-            Pattern::CNumbersEnd => Rx::CNumbersEnd,
-            Pattern::CNumbersAt0 => Rx::CNumbersAt0,
-            Pattern::CNumbersAt0Capture2At0 | Pattern::CNumbersAt0Capture5At0
-            | Pattern::CNumbersAt0Capture11At0 | Pattern::CNumbersAt1Capture2At0
-            | Pattern::CNumbersAt1Capture5At0 | Pattern::CNumbersAt1Capture11At0
-            | Pattern::CNumbersAt2Capture2At0 | Pattern::CNumbersAt3Capture2At0
-            | Pattern::CNumbersAt4Capture2At0 | Pattern::CNumbersAt4Capture8At0
-            | Pattern::CNumbersAt5Capture2At0 | Pattern::CNumbersAt5Capture8At0 =>
+            Self::CPreprocessorRuleEnabledAt0End | Self::CPreprocessorRuleEnabledBlockAt0End
+            | Self::CPreprocessorRuleDisabledBlockAt0End
+            | Self::CPreprocessorRuleConditionalBlockAt0End | Self::CPreprocessorRuleDisabledAt0End
+            | Self::CPreprocessorRuleConditionalAt0End => Rx::CPreprocessorRuleEnabledAt0End,
+            Self::CPreprocessorRuleEnabledAt0At0 | Self::CPreprocessorRuleEnabledBlockAt0At0
+            | Self::CPreprocessorRuleDisabledBlockAt0At0
+            | Self::CPreprocessorRuleEnabledElifBlockAt0 | Self::CPreprocessorRuleDisabledElifAt0
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0
+            | Self::CPreprocessorRuleConditionalBlockAt0At0 | Self::CPreprocessorRuleDisabledAt0At0
+            | Self::CPreprocessorRuleEnabledElifAt0 | Self::CPreprocessorRuleDisabledAt0At5At0
+            | Self::CPreprocessorRuleConditionalAt0At0 => Rx::CPreprocessorRuleEnabledAt0At0,
+            Self::CPreprocessorRuleEnabledAt0At0End | Self::CPreprocessorRuleEnabledBlockAt0At0End
+            | Self::CPreprocessorRuleDisabledBlockAt0At0End
+            | Self::CPreprocessorRuleDisabledAt0At0End => Rx::CPreprocessorRuleEnabledAt0At0End,
+            Self::CPreprocessorRuleConditionalLineAt0 => Rx::CPreprocessorRuleConditionalLineAt0,
+            Self::CPreprocessorRuleConditionalLineAt1 => Rx::CPreprocessorRuleConditionalLineAt1,
+            Self::CCommentsAt0 => Rx::CCommentsAt0,
+            Self::CCommentsAt1 | Self::CommentAt0 => Rx::CCommentsAt1,
+            Self::CCommentsAt1End | Self::CommentAt0End => Rx::CCommentsAt1End,
+            Self::CCommentsAt2 => Rx::CCommentsAt2,
+            Self::CCommentsAt3 | Self::CommentAt1 => Rx::CCommentsAt3,
+            Self::CCommentsAt3End | Self::CommentAt1End => Rx::CCommentsAt3End,
+            Self::CCommentsAt3At0 | Self::CommentAt1At0 => Rx::CCommentsAt3At0,
+            Self::CCommentsAt3At0End => Rx::CCommentsAt3At0End,
+            Self::CLineContinuationCharacterAt0 => Rx::CLineContinuationCharacterAt0,
+            Self::CStringsAt1 | Self::CStringsAt1End | Self::CPreprocessorRuleDefineLineContentsAt6
+            | Self::CLangAt19At1 => Rx::CStringsAt1,
+            Self::CNumbers => Rx::CNumbers,
+            Self::CNumbersEnd => Rx::CNumbersEnd,
+            Self::CNumbersAt0 => Rx::CNumbersAt0,
+            Self::CNumbersAt0Capture2At0 | Self::CNumbersAt0Capture5At0
+            | Self::CNumbersAt0Capture11At0 | Self::CNumbersAt1Capture2At0
+            | Self::CNumbersAt1Capture5At0 | Self::CNumbersAt1Capture11At0
+            | Self::CNumbersAt2Capture2At0 | Self::CNumbersAt3Capture2At0
+            | Self::CNumbersAt4Capture2At0 | Self::CNumbersAt4Capture8At0
+            | Self::CNumbersAt5Capture2At0 | Self::CNumbersAt5Capture8At0 =>
                 Rx::CNumbersAt0Capture2At0,
-            Pattern::CNumbersAt1 => Rx::CNumbersAt1,
-            Pattern::CNumbersAt2 => Rx::CNumbersAt2,
-            Pattern::CNumbersAt3 => Rx::CNumbersAt3,
-            Pattern::CNumbersAt4 => Rx::CNumbersAt4,
-            Pattern::CNumbersAt5 => Rx::CNumbersAt5,
-            Pattern::CNumbersAt6 => Rx::CNumbersAt6,
-            Pattern::CPreprocessorRuleConditionalLineAt5 => Rx::CPreprocessorRuleConditionalLineAt5,
-            Pattern::CPreprocessorRuleConditionalLineAt5End =>
+            Self::CNumbersAt1 => Rx::CNumbersAt1,
+            Self::CNumbersAt2 => Rx::CNumbersAt2,
+            Self::CNumbersAt3 => Rx::CNumbersAt3,
+            Self::CNumbersAt4 => Rx::CNumbersAt4,
+            Self::CNumbersAt5 => Rx::CNumbersAt5,
+            Self::CNumbersAt6 => Rx::CNumbersAt6,
+            Self::CPreprocessorRuleConditionalLineAt5 => Rx::CPreprocessorRuleConditionalLineAt5,
+            Self::CPreprocessorRuleConditionalLineAt5End =>
                 Rx::CPreprocessorRuleConditionalLineAt5End,
-            Pattern::COperatorsAt0 => Rx::COperatorsAt0,
-            Pattern::COperatorsAt1 => Rx::COperatorsAt1,
-            Pattern::COperatorsAt2 => Rx::COperatorsAt2,
-            Pattern::COperatorsAt3 => Rx::COperatorsAt3,
-            Pattern::COperatorsAt4 => Rx::COperatorsAt4,
-            Pattern::COperatorsAt5 => Rx::COperatorsAt5,
-            Pattern::COperatorsAt6 => Rx::COperatorsAt6,
-            Pattern::COperatorsAt7 => Rx::COperatorsAt7,
-            Pattern::COperatorsAt8 => Rx::COperatorsAt8,
-            Pattern::COperatorsAt9 => Rx::COperatorsAt9,
-            Pattern::COperatorsAt10 => Rx::COperatorsAt10,
-            Pattern::COperatorsAt11 => Rx::COperatorsAt11,
-            Pattern::COperatorsAt11End | Pattern::CDefaultStatementEnd
-            | Pattern::CCaseStatementEnd => Rx::COperatorsAt11End,
-            Pattern::CStorageTypesAt0 => Rx::CStorageTypesAt0,
-            Pattern::CStorageTypesAt1 => Rx::CStorageTypesAt1,
-            Pattern::CStorageTypesAt2 => Rx::CStorageTypesAt2,
-            Pattern::CMethodAccess => Rx::CMethodAccess,
-            Pattern::SpecialVariablesAt0 => Rx::SpecialVariablesAt0,
-            Pattern::SpecialVariablesAt1 => Rx::SpecialVariablesAt1,
-            Pattern::CMethodAccessCapture1At1 | Pattern::CMemberAccessCapture1At1
-            | Pattern::CMemberAccessCapture4At2Capture1At1
-            | Pattern::CMethodAccessCapture4At2Capture1At1 => Rx::CMethodAccessCapture1At1,
-            Pattern::CMemberAccess => Rx::CMemberAccess,
-            Pattern::CMemberAccessCapture4At2 | Pattern::CMethodAccessCapture4At2 =>
+            Self::COperatorsAt0 => Rx::COperatorsAt0,
+            Self::COperatorsAt1 => Rx::COperatorsAt1,
+            Self::COperatorsAt2 => Rx::COperatorsAt2,
+            Self::COperatorsAt3 => Rx::COperatorsAt3,
+            Self::COperatorsAt4 => Rx::COperatorsAt4,
+            Self::COperatorsAt5 => Rx::COperatorsAt5,
+            Self::COperatorsAt6 => Rx::COperatorsAt6,
+            Self::COperatorsAt7 => Rx::COperatorsAt7,
+            Self::COperatorsAt8 => Rx::COperatorsAt8,
+            Self::COperatorsAt9 => Rx::COperatorsAt9,
+            Self::COperatorsAt10 => Rx::COperatorsAt10,
+            Self::COperatorsAt11 => Rx::COperatorsAt11,
+            Self::COperatorsAt11End | Self::CDefaultStatementEnd | Self::CCaseStatementEnd =>
+                Rx::COperatorsAt11End,
+            Self::CStorageTypesAt0 => Rx::CStorageTypesAt0,
+            Self::CStorageTypesAt1 => Rx::CStorageTypesAt1,
+            Self::CStorageTypesAt2 => Rx::CStorageTypesAt2,
+            Self::CMethodAccess => Rx::CMethodAccess,
+            Self::SpecialVariablesAt0 => Rx::SpecialVariablesAt0,
+            Self::SpecialVariablesAt1 => Rx::SpecialVariablesAt1,
+            Self::CMethodAccessCapture1At1 | Self::CMemberAccessCapture1At1
+            | Self::CMemberAccessCapture4At2Capture1At1
+            | Self::CMethodAccessCapture4At2Capture1At1 => Rx::CMethodAccessCapture1At1,
+            Self::CMemberAccess => Rx::CMemberAccess,
+            Self::CMemberAccessCapture4At2 | Self::CMethodAccessCapture4At2 =>
                 Rx::CMemberAccessCapture4At2,
-            Pattern::CFunctionCallInnardsAt5 | Pattern::CPreprocessorRuleDefineLineFunctionsAt6
-            | Pattern::CFunctionInnardsAt4 => Rx::CFunctionCallInnardsAt5,
-            Pattern::CFunctionCallInnardsAt6 | Pattern::CParensBlock
-            | Pattern::CPreprocessorRuleConditionalLineAt10
-            | Pattern::CPreprocessorRuleDefineLineContentsAt2
-            | Pattern::CPreprocessorRuleDefineLineFunctionsAt7 | Pattern::CParens
-            | Pattern::CFunctionInnardsAt5 => Rx::CFunctionCallInnardsAt6,
-            Pattern::CPreprocessorRuleEnabledBlockAt0At2
-            | Pattern::CPreprocessorRuleEnabledElseBlock | Pattern::CPreprocessorRuleEnabledAt0At2
-            | Pattern::CPreprocessorRuleEnabledElse => Rx::CPreprocessorRuleEnabledBlockAt0At2,
-            Pattern::CPreprocessorRuleEnabledBlockAt0At2End
-            | Pattern::CPreprocessorRuleEnabledElifBlockEnd
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElseBlockEnd
-            | Pattern::CPreprocessorRuleEnabledAt0At2End | Pattern::CPreprocessorRuleEnabledElifEnd
-            | Pattern::CPreprocessorRuleEnabledElifAt2End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElseEnd =>
+            Self::CFunctionCallInnardsAt5 | Self::CPreprocessorRuleDefineLineFunctionsAt6
+            | Self::CFunctionInnardsAt4 => Rx::CFunctionCallInnardsAt5,
+            Self::CFunctionCallInnardsAt6 | Self::CParensBlock
+            | Self::CPreprocessorRuleConditionalLineAt10
+            | Self::CPreprocessorRuleDefineLineContentsAt2
+            | Self::CPreprocessorRuleDefineLineFunctionsAt7 | Self::CParens
+            | Self::CFunctionInnardsAt5 => Rx::CFunctionCallInnardsAt6,
+            Self::CPreprocessorRuleEnabledBlockAt0At2 | Self::CPreprocessorRuleEnabledElseBlock
+            | Self::CPreprocessorRuleEnabledAt0At2 | Self::CPreprocessorRuleEnabledElse =>
+                Rx::CPreprocessorRuleEnabledBlockAt0At2,
+            Self::CPreprocessorRuleEnabledBlockAt0At2End
+            | Self::CPreprocessorRuleEnabledElifBlockEnd
+            | Self::CPreprocessorRuleEnabledElifBlockAt2End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At0End
+            | Self::CPreprocessorRuleEnabledElseBlockEnd | Self::CPreprocessorRuleEnabledAt0At2End
+            | Self::CPreprocessorRuleEnabledElifEnd | Self::CPreprocessorRuleEnabledElifAt2End
+            | Self::CPreprocessorRuleEnabledElifAt2At0End | Self::CPreprocessorRuleEnabledElseEnd =>
                 Rx::CPreprocessorRuleEnabledBlockAt0At2End,
-            Pattern::CDisabledEnd => Rx::CDisabledEnd,
-            Pattern::CPragmaMark => Rx::CPragmaMark,
-            Pattern::CPreprocessorRuleEnabledBlockAt0At3
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At4
-            | Pattern::CPreprocessorRuleEnabledAt0At3 | Pattern::CPreprocessorRuleDisabledAt0At5
-            | Pattern::CPreprocessorRuleConditionalAt0At4 =>
+            Self::CDisabledEnd => Rx::CDisabledEnd,
+            Self::CPragmaMark => Rx::CPragmaMark,
+            Self::CPreprocessorRuleEnabledBlockAt0At3 | Self::CPreprocessorRuleDisabledBlockAt0At5
+            | Self::CPreprocessorRuleConditionalBlockAt0At4 | Self::CPreprocessorRuleEnabledAt0At3
+            | Self::CPreprocessorRuleDisabledAt0At5 | Self::CPreprocessorRuleConditionalAt0At4 =>
                 Rx::CPreprocessorRuleEnabledBlockAt0At3,
-            Pattern::CPreprocessorRuleEnabledBlockAt0At3End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At4End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At1End
-            | Pattern::CPreprocessorRuleDisabledElifAt2End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At6End
-            | Pattern::CPreprocessorRuleEnabledAt0At3End
-            | Pattern::CPreprocessorRuleEnabledAt0At4End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At1End
-            | Pattern::CPreprocessorRuleDisabledAt0At6End =>
+            Self::CPreprocessorRuleEnabledBlockAt0At3End
+            | Self::CPreprocessorRuleEnabledBlockAt0At4End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At1End
+            | Self::CPreprocessorRuleDisabledElifAt2End
+            | Self::CPreprocessorRuleDisabledBlockAt0At6End
+            | Self::CPreprocessorRuleEnabledAt0At3End | Self::CPreprocessorRuleEnabledAt0At4End
+            | Self::CPreprocessorRuleEnabledElifAt2At1End
+            | Self::CPreprocessorRuleDisabledAt0At6End =>
                 Rx::CPreprocessorRuleEnabledBlockAt0At3End,
-            Pattern::CPreprocessorRuleEnabledBlockAt0At4
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2
-            | Pattern::CPreprocessorRuleDisabledElifAt2
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At6
-            | Pattern::CPreprocessorRuleEnabledAt0At4 | Pattern::CPreprocessorRuleEnabledElifAt2
-            | Pattern::CPreprocessorRuleDisabledAt0At6 | Pattern::CommentAt1At0End =>
+            Self::CPreprocessorRuleEnabledBlockAt0At4 | Self::CPreprocessorRuleEnabledElifBlockAt2
+            | Self::CPreprocessorRuleDisabledElifAt2 | Self::CPreprocessorRuleDisabledBlockAt0At6
+            | Self::CPreprocessorRuleEnabledAt0At4 | Self::CPreprocessorRuleEnabledElifAt2
+            | Self::CPreprocessorRuleDisabledAt0At6 | Self::CommentAt1At0End =>
                 Rx::CPreprocessorRuleEnabledBlockAt0At4,
-            Pattern::CPreprocessorRuleDisabledBlockAt0 | Pattern::CPreprocessorRuleDisabledAt0 =>
+            Self::CPreprocessorRuleDisabledBlockAt0 | Self::CPreprocessorRuleDisabledAt0 =>
                 Rx::CPreprocessorRuleDisabledBlockAt0,
-            Pattern::CPreprocessorRuleEnabledElifBlock | Pattern::CPreprocessorRuleEnabledElif =>
+            Self::CPreprocessorRuleEnabledElifBlock | Self::CPreprocessorRuleEnabledElif =>
                 Rx::CPreprocessorRuleEnabledElifBlock,
-            Pattern::CPreprocessorRuleEnabledElifBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledElifAt0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5At0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At4End
-            | Pattern::CPreprocessorRuleEnabledElifAt0End
-            | Pattern::CPreprocessorRuleDisabledAt0At5At0End
-            | Pattern::CPreprocessorRuleConditionalAt0At0End
-            | Pattern::CPreprocessorRuleConditionalAt0At4End =>
+            Self::CPreprocessorRuleEnabledElifBlockAt0End
+            | Self::CPreprocessorRuleDisabledElifAt0End
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At4End
+            | Self::CPreprocessorRuleEnabledElifAt0End | Self::CPreprocessorRuleDisabledAt0At5At0End
+            | Self::CPreprocessorRuleConditionalAt0At0End
+            | Self::CPreprocessorRuleConditionalAt0At4End =>
                 Rx::CPreprocessorRuleEnabledElifBlockAt0End,
-            Pattern::CPreprocessorRuleEnabledElifBlockAt2At0
-            | Pattern::CPreprocessorRuleEnabledElifAt2At0 =>
+            Self::CPreprocessorRuleEnabledElifBlockAt2At0
+            | Self::CPreprocessorRuleEnabledElifAt2At0 =>
                 Rx::CPreprocessorRuleEnabledElifBlockAt2At0,
-            Pattern::CPreprocessorRuleEnabledElifBlockAt2At1
-            | Pattern::CPreprocessorRuleEnabledElifAt2At1 =>
+            Self::CPreprocessorRuleEnabledElifBlockAt2At1
+            | Self::CPreprocessorRuleEnabledElifAt2At1 =>
                 Rx::CPreprocessorRuleEnabledElifBlockAt2At1,
-            Pattern::CPreprocessorRuleDisabledElif => Rx::CPreprocessorRuleDisabledElif,
-            Pattern::CPreprocessorRuleDisabledElifEnd
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5End
-            | Pattern::CPreprocessorRuleDisabledAt0At5End => Rx::CPreprocessorRuleDisabledElifEnd,
-            Pattern::CPreprocessorRuleConditionalBlockAt0
-            | Pattern::CPreprocessorRuleConditionalAt0 => Rx::CPreprocessorRuleConditionalBlockAt0,
-            Pattern::CPreprocessorRuleConditionalBlockAt1
-            | Pattern::CPreprocessorRuleConditionalAt1 => Rx::CPreprocessorRuleConditionalBlockAt1,
-            Pattern::CCFunctionCall => Rx::CCFunctionCall,
-            Pattern::CCFunctionCallEnd => Rx::CCFunctionCallEnd,
-            Pattern::CBlockInnardsAt6 => Rx::CBlockInnardsAt6,
-            Pattern::CBlockInnardsAt7 | Pattern::CPreprocessorRuleDefineLineContentsAt1
-            | Pattern::CPreprocessorRuleDefineLineBlocksAt0 | Pattern::CBlockAt0 =>
-                Rx::CBlockInnardsAt7,
-            Pattern::CBlockInnardsAt7End | Pattern::CBlockAt0End => Rx::CBlockInnardsAt7End,
-            Pattern::CParensBlockAt1 => Rx::CParensBlockAt1,
-            Pattern::CPreprocessorRuleConditionalLineAt7 | Pattern::CLangAt13 =>
+            Self::CPreprocessorRuleDisabledElif => Rx::CPreprocessorRuleDisabledElif,
+            Self::CPreprocessorRuleDisabledElifEnd | Self::CPreprocessorRuleDisabledBlockAt0At5End
+            | Self::CPreprocessorRuleDisabledAt0At5End => Rx::CPreprocessorRuleDisabledElifEnd,
+            Self::CPreprocessorRuleConditionalBlockAt0 | Self::CPreprocessorRuleConditionalAt0 =>
+                Rx::CPreprocessorRuleConditionalBlockAt0,
+            Self::CPreprocessorRuleConditionalBlockAt1 | Self::CPreprocessorRuleConditionalAt1 =>
+                Rx::CPreprocessorRuleConditionalBlockAt1,
+            Self::CCFunctionCall => Rx::CCFunctionCall,
+            Self::CCFunctionCallEnd => Rx::CCFunctionCallEnd,
+            Self::CBlockInnardsAt6 => Rx::CBlockInnardsAt6,
+            Self::CBlockInnardsAt7 | Self::CPreprocessorRuleDefineLineContentsAt1
+            | Self::CPreprocessorRuleDefineLineBlocksAt0 | Self::CBlockAt0 => Rx::CBlockInnardsAt7,
+            Self::CBlockInnardsAt7End | Self::CBlockAt0End => Rx::CBlockInnardsAt7End,
+            Self::CParensBlockAt1 => Rx::CParensBlockAt1,
+            Self::CPreprocessorRuleConditionalLineAt7 | Self::CLangAt13 =>
                 Rx::CPreprocessorRuleConditionalLineAt7,
-            Pattern::CPreprocessorRuleConditionalLineAt8 | Pattern::CLangAt23At0 =>
+            Self::CPreprocessorRuleConditionalLineAt8 | Self::CLangAt23At0 =>
                 Rx::CPreprocessorRuleConditionalLineAt8,
-            Pattern::CPreprocessorRuleConditionalLineAt10End =>
+            Self::CPreprocessorRuleConditionalLineAt10End =>
                 Rx::CPreprocessorRuleConditionalLineAt10End,
-            Pattern::CSwitchStatement => Rx::CSwitchStatement,
-            Pattern::CSwitchStatementEnd => Rx::CSwitchStatementEnd,
-            Pattern::CSwitchStatementAt0 => Rx::CSwitchStatementAt0,
-            Pattern::CSwitchStatementAt0End => Rx::CSwitchStatementAt0End,
-            Pattern::CSwitchStatementAt1 => Rx::CSwitchStatementAt1,
-            Pattern::CSwitchStatementAt1End => Rx::CSwitchStatementAt1End,
-            Pattern::CDefaultStatement => Rx::CDefaultStatement,
-            Pattern::CCaseStatement => Rx::CCaseStatement,
-            Pattern::CSwitchStatementAt2 => Rx::CSwitchStatementAt2,
-            Pattern::CSwitchStatementAt2End => Rx::CSwitchStatementAt2End,
-            Pattern::CLangAt5 => Rx::CLangAt5,
-            Pattern::CLangAt7 => Rx::CLangAt7,
-            Pattern::CLangAt8 => Rx::CLangAt8,
-            Pattern::CLangAt9 => Rx::CLangAt9,
-            Pattern::CLangAt10 => Rx::CLangAt10,
-            Pattern::CLangAt11 => Rx::CLangAt11,
-            Pattern::CLangAt12 => Rx::CLangAt12,
-            Pattern::CLangAt18 => Rx::CLangAt18,
-            Pattern::CLangAt18End | Pattern::CLangAt20End | Pattern::CLangAt22End
-            | Pattern::CLangAt23End | Pattern::CLangAt24End => Rx::CLangAt18End,
-            Pattern::CVarargEllipses => Rx::CVarargEllipses,
-            Pattern::CPreprocessorRuleDefineLineContentsAt1End
-            | Pattern::CPreprocessorRuleDefineLineBlocksAt0End =>
+            Self::CSwitchStatement => Rx::CSwitchStatement,
+            Self::CSwitchStatementEnd => Rx::CSwitchStatementEnd,
+            Self::CSwitchStatementAt0 => Rx::CSwitchStatementAt0,
+            Self::CSwitchStatementAt0End => Rx::CSwitchStatementAt0End,
+            Self::CSwitchStatementAt1 => Rx::CSwitchStatementAt1,
+            Self::CSwitchStatementAt1End => Rx::CSwitchStatementAt1End,
+            Self::CDefaultStatement => Rx::CDefaultStatement,
+            Self::CCaseStatement => Rx::CCaseStatement,
+            Self::CSwitchStatementAt2 => Rx::CSwitchStatementAt2,
+            Self::CSwitchStatementAt2End => Rx::CSwitchStatementAt2End,
+            Self::CLangAt5 => Rx::CLangAt5,
+            Self::CLangAt7 => Rx::CLangAt7,
+            Self::CLangAt8 => Rx::CLangAt8,
+            Self::CLangAt9 => Rx::CLangAt9,
+            Self::CLangAt10 => Rx::CLangAt10,
+            Self::CLangAt11 => Rx::CLangAt11,
+            Self::CLangAt12 => Rx::CLangAt12,
+            Self::CLangAt18 => Rx::CLangAt18,
+            Self::CLangAt18End | Self::CLangAt20End | Self::CLangAt22End | Self::CLangAt23End
+            | Self::CLangAt24End => Rx::CLangAt18End,
+            Self::CVarargEllipses => Rx::CVarargEllipses,
+            Self::CPreprocessorRuleDefineLineContentsAt1End
+            | Self::CPreprocessorRuleDefineLineBlocksAt0End =>
                 Rx::CPreprocessorRuleDefineLineContentsAt1End,
-            Pattern::CPreprocessorRuleDefineLineContentsAt4 =>
+            Self::CPreprocessorRuleDefineLineContentsAt4 =>
                 Rx::CPreprocessorRuleDefineLineContentsAt4,
-            Pattern::CPreprocessorRuleDefineLineContentsAt4End =>
+            Self::CPreprocessorRuleDefineLineContentsAt4End =>
                 Rx::CPreprocessorRuleDefineLineContentsAt4End,
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt6End
-            | Pattern::CPreprocessorRuleDefineLineFunctionsAt7End =>
+            Self::CPreprocessorRuleDefineLineFunctionsAt6End
+            | Self::CPreprocessorRuleDefineLineFunctionsAt7End =>
                 Rx::CPreprocessorRuleDefineLineFunctionsAt6End,
-            Pattern::CPreprocessorRuleDefineLineContentsAt5End | Pattern::CLangAt19At0End =>
+            Self::CPreprocessorRuleDefineLineContentsAt5End | Self::CLangAt19At0End =>
                 Rx::CPreprocessorRuleDefineLineContentsAt5End,
-            Pattern::CPreprocessorRuleDefineLineContentsAt6End | Pattern::CLangAt19At1End =>
+            Self::CPreprocessorRuleDefineLineContentsAt6End | Self::CLangAt19At1End =>
                 Rx::CPreprocessorRuleDefineLineContentsAt6End,
-            Pattern::CLangAt19 => Rx::CLangAt19,
-            Pattern::CLangAt19End => Rx::CLangAt19End,
-            Pattern::CLangAt19At2 => Rx::CLangAt19At2,
-            Pattern::CLangAt19At2End => Rx::CLangAt19At2End,
-            Pattern::CLangAt20 => Rx::CLangAt20,
-            Pattern::CLangAt20At2 => Rx::CLangAt20At2,
-            Pattern::CLangAt20At2End => Rx::CLangAt20At2End,
-            Pattern::CLangAt22 => Rx::CLangAt22,
-            Pattern::CLangAt23 => Rx::CLangAt23,
-            Pattern::CLangAt24 => Rx::CLangAt24,
-            Pattern::CLangAt24At1 => Rx::CLangAt24At1,
-            Pattern::CLangAt25 => Rx::CLangAt25,
-            Pattern::CLangAt26 => Rx::CLangAt26,
-            Pattern::CLangAt27 => Rx::CLangAt27,
-            Pattern::CLangAt28 => Rx::CLangAt28,
-            Pattern::CLangAt29 => Rx::CLangAt29,
-            Pattern::CLangAt30 => Rx::CLangAt30,
-            Pattern::CLangAt33 => Rx::CLangAt33,
-            Pattern::CLangAt33End => Rx::CLangAt33End,
-            Pattern::CProbablyAParameter => Rx::CProbablyAParameter,
-            Pattern::CLangAt35 => Rx::CLangAt35,
-            Pattern::CLangAt35End | Pattern::BracketedContentEnd => Rx::CLangAt35End,
-            Pattern::CLangAt36 => Rx::CLangAt36,
-            Pattern::CLangAt37 => Rx::CLangAt37,
-            Pattern::CLangAt38 => Rx::CLangAt38,
-            Pattern::AnonymousPattern7 => Rx::AnonymousPattern7,
-            Pattern::AnonymousPattern8 => Rx::AnonymousPattern8,
-            Pattern::AnonymousPattern9 => Rx::AnonymousPattern9,
-            Pattern::AnonymousPattern10 => Rx::AnonymousPattern10,
-            Pattern::AnonymousPattern11 => Rx::AnonymousPattern11,
-            Pattern::AnonymousPattern12 => Rx::AnonymousPattern12,
-            Pattern::AnonymousPattern13 => Rx::AnonymousPattern13,
-            Pattern::AnonymousPattern14 => Rx::AnonymousPattern14,
-            Pattern::AnonymousPattern14At0 => Rx::AnonymousPattern14At0,
-            Pattern::AnonymousPattern15 => Rx::AnonymousPattern15,
-            Pattern::AnonymousPattern16 => Rx::AnonymousPattern16,
-            Pattern::AnonymousPattern17 => Rx::AnonymousPattern17,
-            Pattern::AnonymousPattern18 => Rx::AnonymousPattern18,
-            Pattern::AnonymousPattern19 => Rx::AnonymousPattern19,
-            Pattern::AnonymousPattern20 => Rx::AnonymousPattern20,
-            Pattern::AnonymousPattern21 => Rx::AnonymousPattern21,
-            Pattern::AnonymousPattern22 => Rx::AnonymousPattern22,
-            Pattern::AnonymousPattern23 => Rx::AnonymousPattern23,
-            Pattern::AnonymousPattern24 => Rx::AnonymousPattern24,
-            Pattern::AnonymousPattern25 => Rx::AnonymousPattern25,
-            Pattern::AnonymousPattern26 => Rx::AnonymousPattern26,
-            Pattern::AnonymousPattern27 => Rx::AnonymousPattern27,
-            Pattern::AnonymousPattern28 => Rx::AnonymousPattern28,
-            Pattern::AnonymousPattern29 => Rx::AnonymousPattern29,
-            Pattern::AnonymousPattern30 => Rx::AnonymousPattern30,
-            Pattern::BracketedContent => Rx::BracketedContent,
-            Pattern::BracketedContentAt0 => Rx::BracketedContentAt0,
-            Pattern::BracketedContentAt0End | Pattern::BracketedContentAt1End =>
+            Self::CLangAt19 => Rx::CLangAt19,
+            Self::CLangAt19End => Rx::CLangAt19End,
+            Self::CLangAt19At2 => Rx::CLangAt19At2,
+            Self::CLangAt19At2End => Rx::CLangAt19At2End,
+            Self::CLangAt20 => Rx::CLangAt20,
+            Self::CLangAt20At2 => Rx::CLangAt20At2,
+            Self::CLangAt20At2End => Rx::CLangAt20At2End,
+            Self::CLangAt22 => Rx::CLangAt22,
+            Self::CLangAt23 => Rx::CLangAt23,
+            Self::CLangAt24 => Rx::CLangAt24,
+            Self::CLangAt24At1 => Rx::CLangAt24At1,
+            Self::CLangAt25 => Rx::CLangAt25,
+            Self::CLangAt26 => Rx::CLangAt26,
+            Self::CLangAt27 => Rx::CLangAt27,
+            Self::CLangAt28 => Rx::CLangAt28,
+            Self::CLangAt29 => Rx::CLangAt29,
+            Self::CLangAt30 => Rx::CLangAt30,
+            Self::CLangAt33 => Rx::CLangAt33,
+            Self::CLangAt33End => Rx::CLangAt33End,
+            Self::CProbablyAParameter => Rx::CProbablyAParameter,
+            Self::CLangAt35 => Rx::CLangAt35,
+            Self::CLangAt35End | Self::BracketedContentEnd => Rx::CLangAt35End,
+            Self::CLangAt36 => Rx::CLangAt36,
+            Self::CLangAt37 => Rx::CLangAt37,
+            Self::CLangAt38 => Rx::CLangAt38,
+            Self::AnonymousPattern7 => Rx::AnonymousPattern7,
+            Self::AnonymousPattern8 => Rx::AnonymousPattern8,
+            Self::AnonymousPattern9 => Rx::AnonymousPattern9,
+            Self::AnonymousPattern10 => Rx::AnonymousPattern10,
+            Self::AnonymousPattern11 => Rx::AnonymousPattern11,
+            Self::AnonymousPattern12 => Rx::AnonymousPattern12,
+            Self::AnonymousPattern13 => Rx::AnonymousPattern13,
+            Self::AnonymousPattern14 => Rx::AnonymousPattern14,
+            Self::AnonymousPattern14At0 => Rx::AnonymousPattern14At0,
+            Self::AnonymousPattern15 => Rx::AnonymousPattern15,
+            Self::AnonymousPattern16 => Rx::AnonymousPattern16,
+            Self::AnonymousPattern17 => Rx::AnonymousPattern17,
+            Self::AnonymousPattern18 => Rx::AnonymousPattern18,
+            Self::AnonymousPattern19 => Rx::AnonymousPattern19,
+            Self::AnonymousPattern20 => Rx::AnonymousPattern20,
+            Self::AnonymousPattern21 => Rx::AnonymousPattern21,
+            Self::AnonymousPattern22 => Rx::AnonymousPattern22,
+            Self::AnonymousPattern23 => Rx::AnonymousPattern23,
+            Self::AnonymousPattern24 => Rx::AnonymousPattern24,
+            Self::AnonymousPattern25 => Rx::AnonymousPattern25,
+            Self::AnonymousPattern26 => Rx::AnonymousPattern26,
+            Self::AnonymousPattern27 => Rx::AnonymousPattern27,
+            Self::AnonymousPattern28 => Rx::AnonymousPattern28,
+            Self::AnonymousPattern29 => Rx::AnonymousPattern29,
+            Self::AnonymousPattern30 => Rx::AnonymousPattern30,
+            Self::BracketedContent => Rx::BracketedContent,
+            Self::BracketedContentAt0 => Rx::BracketedContentAt0,
+            Self::BracketedContentAt0End | Self::BracketedContentAt1End =>
                 Rx::BracketedContentAt0End,
-            Pattern::BracketedContentAt0At0 => Rx::BracketedContentAt0At0,
-            Pattern::BracketedContentAt0At1 | Pattern::BracketedContentAt1At0 =>
+            Self::BracketedContentAt0At0 => Rx::BracketedContentAt0At0,
+            Self::BracketedContentAt0At1 | Self::BracketedContentAt1At0 =>
                 Rx::BracketedContentAt0At1,
-            Pattern::BracketedContentAt0At2At0 => Rx::BracketedContentAt0At2At0,
-            Pattern::BracketedContentAt0At2At1 => Rx::BracketedContentAt0At2At1,
-            Pattern::BracketedContentAt0At2At2 => Rx::BracketedContentAt0At2At2,
-            Pattern::BracketedContentAt0At2At3 => Rx::BracketedContentAt0At2At3,
-            Pattern::BracketedContentAt0At2At4 => Rx::BracketedContentAt0At2At4,
-            Pattern::BracketedContentAt0At2At5 => Rx::BracketedContentAt0At2At5,
-            Pattern::BracketedContentAt0At2At6 => Rx::BracketedContentAt0At2At6,
-            Pattern::CFunctionsAt0 => Rx::CFunctionsAt0,
-            Pattern::CFunctionsAt1 => Rx::CFunctionsAt1,
-            Pattern::BracketedContentAt1 => Rx::BracketedContentAt1,
-            Pattern::MethodAt1 => Rx::MethodAt1,
-            Pattern::MethodAt2 => Rx::MethodAt2,
-            Pattern::MethodAt2End => Rx::MethodAt2End,
-            Pattern::CommentAt1At0At0 => Rx::CommentAt1At0At0,
+            Self::BracketedContentAt0At2At0 => Rx::BracketedContentAt0At2At0,
+            Self::BracketedContentAt0At2At1 => Rx::BracketedContentAt0At2At1,
+            Self::BracketedContentAt0At2At2 => Rx::BracketedContentAt0At2At2,
+            Self::BracketedContentAt0At2At3 => Rx::BracketedContentAt0At2At3,
+            Self::BracketedContentAt0At2At4 => Rx::BracketedContentAt0At2At4,
+            Self::BracketedContentAt0At2At5 => Rx::BracketedContentAt0At2At5,
+            Self::BracketedContentAt0At2At6 => Rx::BracketedContentAt0At2At6,
+            Self::CFunctionsAt0 => Rx::CFunctionsAt0,
+            Self::CFunctionsAt1 => Rx::CFunctionsAt1,
+            Self::BracketedContentAt1 => Rx::BracketedContentAt1,
+            Self::MethodAt1 => Rx::MethodAt1,
+            Self::MethodAt2 => Rx::MethodAt2,
+            Self::MethodAt2End => Rx::MethodAt2End,
+            Self::CommentAt1At0At0 => Rx::CommentAt1At0At0,
         }
     }
 }
@@ -12474,540 +12436,514 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::AnonymousPattern1 | Pattern::AnonymousPattern1End | Pattern::PropertiesAt0
-            | Pattern::PropertiesAt1 | Pattern::AnonymousPattern2 | Pattern::AnonymousPattern2End
-            | Pattern::PropertyDirective | Pattern::AnonymousPattern3 | Pattern::AnonymousPattern7
-            | Pattern::AnonymousPattern8 | Pattern::AnonymousPattern9 | Pattern::AnonymousPattern10
-            | Pattern::AnonymousPattern13 | Pattern::AnonymousPattern14
-            | Pattern::AnonymousPattern15 | Pattern::BracketedContentAt0At2 => Start {
+            Self::AnonymousPattern1 | Self::AnonymousPattern1End | Self::PropertiesAt0
+            | Self::PropertiesAt1 | Self::AnonymousPattern2 | Self::AnonymousPattern2End
+            | Self::PropertyDirective | Self::AnonymousPattern3 | Self::AnonymousPattern7
+            | Self::AnonymousPattern8 | Self::AnonymousPattern9 | Self::AnonymousPattern10
+            | Self::AnonymousPattern13 | Self::AnonymousPattern14 | Self::AnonymousPattern15
+            | Self::BracketedContentAt0At2 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PreprocessorRuleEnabledInterface | Pattern::PreprocessorRuleEnabledInterfaceEnd
-            | Pattern::PreprocessorRuleEnabledInterfaceAt0 | Pattern::Disabled
-            | Pattern::DisabledEnd | Pattern::PragmaMark
-            | Pattern::PreprocessorRuleDisabledInterface
-            | Pattern::PreprocessorRuleDisabledInterfaceEnd
-            | Pattern::PreprocessorRuleDisabledInterfaceAt0
-            | Pattern::PreprocessorRuleOtherInterface | Pattern::PreprocessorRuleOtherInterfaceEnd
-            | Pattern::PreprocessorRuleEnabledImplementation
-            | Pattern::PreprocessorRuleEnabledImplementationEnd
-            | Pattern::PreprocessorRuleEnabledImplementationAt0
-            | Pattern::PreprocessorRuleDisabledImplementation
-            | Pattern::PreprocessorRuleDisabledImplementationEnd
-            | Pattern::PreprocessorRuleDisabledImplementationAt0
-            | Pattern::PreprocessorRuleOtherImplementation
-            | Pattern::PreprocessorRuleOtherImplementationEnd | Pattern::CPreprocessorRuleEnabledAt0
-            | Pattern::CPreprocessorRuleEnabledAt0End | Pattern::CPreprocessorRuleEnabledBlockAt0
-            | Pattern::CPreprocessorRuleEnabledBlockAt0End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At2 | Pattern::CDisabled
-            | Pattern::CDisabledEnd | Pattern::CPragmaMark
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At3
-            | Pattern::CPreprocessorRuleDisabledBlockAt0
-            | Pattern::CPreprocessorRuleDisabledBlockAt0End
-            | Pattern::CPreprocessorRuleEnabledElifBlock
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At0
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At1
-            | Pattern::CPreprocessorRuleEnabledElseBlock | Pattern::CPreprocessorRuleDisabledElif
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5
-            | Pattern::CPreprocessorRuleConditionalBlockAt0
-            | Pattern::CPreprocessorRuleConditionalBlockAt0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At4
-            | Pattern::CPreprocessorRuleConditionalBlockAt1
-            | Pattern::CPreprocessorRuleEnabledAt0At2 | Pattern::CPreprocessorRuleEnabledAt0At3
-            | Pattern::CPreprocessorRuleDisabledAt0 | Pattern::CPreprocessorRuleDisabledAt0End
-            | Pattern::CPreprocessorRuleEnabledElif | Pattern::CPreprocessorRuleEnabledElifAt2At0
-            | Pattern::CPreprocessorRuleEnabledElifAt2At1 | Pattern::CPreprocessorRuleEnabledElse
-            | Pattern::CPreprocessorRuleDisabledAt0At5 | Pattern::CPreprocessorRuleConditionalAt0
-            | Pattern::CPreprocessorRuleConditionalAt0End
-            | Pattern::CPreprocessorRuleConditionalAt0At4 | Pattern::CPreprocessorRuleConditionalAt1
-            | Pattern::CLangAt18 | Pattern::CLangAt19 | Pattern::CLangAt20 | Pattern::CLangAt22
-            | Pattern::CLangAt23 | Pattern::CLangAt24 => Start {
+            Self::PreprocessorRuleEnabledInterface | Self::PreprocessorRuleEnabledInterfaceEnd
+            | Self::PreprocessorRuleEnabledInterfaceAt0 | Self::Disabled | Self::DisabledEnd
+            | Self::PragmaMark | Self::PreprocessorRuleDisabledInterface
+            | Self::PreprocessorRuleDisabledInterfaceEnd
+            | Self::PreprocessorRuleDisabledInterfaceAt0 | Self::PreprocessorRuleOtherInterface
+            | Self::PreprocessorRuleOtherInterfaceEnd | Self::PreprocessorRuleEnabledImplementation
+            | Self::PreprocessorRuleEnabledImplementationEnd
+            | Self::PreprocessorRuleEnabledImplementationAt0
+            | Self::PreprocessorRuleDisabledImplementation
+            | Self::PreprocessorRuleDisabledImplementationEnd
+            | Self::PreprocessorRuleDisabledImplementationAt0
+            | Self::PreprocessorRuleOtherImplementation
+            | Self::PreprocessorRuleOtherImplementationEnd | Self::CPreprocessorRuleEnabledAt0
+            | Self::CPreprocessorRuleEnabledAt0End | Self::CPreprocessorRuleEnabledBlockAt0
+            | Self::CPreprocessorRuleEnabledBlockAt0End | Self::CPreprocessorRuleEnabledBlockAt0At2
+            | Self::CDisabled | Self::CDisabledEnd | Self::CPragmaMark
+            | Self::CPreprocessorRuleEnabledBlockAt0At3 | Self::CPreprocessorRuleDisabledBlockAt0
+            | Self::CPreprocessorRuleDisabledBlockAt0End | Self::CPreprocessorRuleEnabledElifBlock
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At0
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At1
+            | Self::CPreprocessorRuleEnabledElseBlock | Self::CPreprocessorRuleDisabledElif
+            | Self::CPreprocessorRuleDisabledBlockAt0At5
+            | Self::CPreprocessorRuleConditionalBlockAt0
+            | Self::CPreprocessorRuleConditionalBlockAt0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At4
+            | Self::CPreprocessorRuleConditionalBlockAt1 | Self::CPreprocessorRuleEnabledAt0At2
+            | Self::CPreprocessorRuleEnabledAt0At3 | Self::CPreprocessorRuleDisabledAt0
+            | Self::CPreprocessorRuleDisabledAt0End | Self::CPreprocessorRuleEnabledElif
+            | Self::CPreprocessorRuleEnabledElifAt2At0 | Self::CPreprocessorRuleEnabledElifAt2At1
+            | Self::CPreprocessorRuleEnabledElse | Self::CPreprocessorRuleDisabledAt0At5
+            | Self::CPreprocessorRuleConditionalAt0 | Self::CPreprocessorRuleConditionalAt0End
+            | Self::CPreprocessorRuleConditionalAt0At4 | Self::CPreprocessorRuleConditionalAt1
+            | Self::CLangAt18 | Self::CLangAt19 | Self::CLangAt20 | Self::CLangAt22
+            | Self::CLangAt23 | Self::CLangAt24 => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::PreprocessorRuleEnabledInterfaceAt0End
-            | Pattern::PreprocessorRuleEnabledInterfaceAt1End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt0End
-            | Pattern::PreprocessorRuleDisabledInterfaceAt1End
-            | Pattern::PreprocessorRuleEnabledImplementationAt0End
-            | Pattern::PreprocessorRuleEnabledImplementationAt1End
-            | Pattern::PreprocessorRuleDisabledImplementationAt0End
-            | Pattern::PreprocessorRuleDisabledImplementationAt1End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At2End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At3End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At4End
-            | Pattern::CPreprocessorRuleEnabledElifBlockEnd
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2At1End
-            | Pattern::CPreprocessorRuleEnabledElseBlockEnd
-            | Pattern::CPreprocessorRuleDisabledElifEnd
-            | Pattern::CPreprocessorRuleDisabledElifAt2End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At6End
-            | Pattern::CPreprocessorRuleEnabledAt0At2End
-            | Pattern::CPreprocessorRuleEnabledAt0At3End
-            | Pattern::CPreprocessorRuleEnabledAt0At4End | Pattern::CPreprocessorRuleEnabledElifEnd
-            | Pattern::CPreprocessorRuleEnabledElifAt2End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At0End
-            | Pattern::CPreprocessorRuleEnabledElifAt2At1End
-            | Pattern::CPreprocessorRuleEnabledElseEnd | Pattern::CPreprocessorRuleDisabledAt0At5End
-            | Pattern::CPreprocessorRuleDisabledAt0At6End => Start {
+            Self::PreprocessorRuleEnabledInterfaceAt0End
+            | Self::PreprocessorRuleEnabledInterfaceAt1End
+            | Self::PreprocessorRuleDisabledInterfaceAt0End
+            | Self::PreprocessorRuleDisabledInterfaceAt1End
+            | Self::PreprocessorRuleEnabledImplementationAt0End
+            | Self::PreprocessorRuleEnabledImplementationAt1End
+            | Self::PreprocessorRuleDisabledImplementationAt0End
+            | Self::PreprocessorRuleDisabledImplementationAt1End
+            | Self::CPreprocessorRuleEnabledBlockAt0At2End
+            | Self::CPreprocessorRuleEnabledBlockAt0At3End
+            | Self::CPreprocessorRuleEnabledBlockAt0At4End
+            | Self::CPreprocessorRuleEnabledElifBlockEnd
+            | Self::CPreprocessorRuleEnabledElifBlockAt2End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At0End
+            | Self::CPreprocessorRuleEnabledElifBlockAt2At1End
+            | Self::CPreprocessorRuleEnabledElseBlockEnd | Self::CPreprocessorRuleDisabledElifEnd
+            | Self::CPreprocessorRuleDisabledElifAt2End
+            | Self::CPreprocessorRuleDisabledBlockAt0At5End
+            | Self::CPreprocessorRuleDisabledBlockAt0At6End
+            | Self::CPreprocessorRuleEnabledAt0At2End | Self::CPreprocessorRuleEnabledAt0At3End
+            | Self::CPreprocessorRuleEnabledAt0At4End | Self::CPreprocessorRuleEnabledElifEnd
+            | Self::CPreprocessorRuleEnabledElifAt2End | Self::CPreprocessorRuleEnabledElifAt2At0End
+            | Self::CPreprocessorRuleEnabledElifAt2At1End | Self::CPreprocessorRuleEnabledElseEnd
+            | Self::CPreprocessorRuleDisabledAt0At5End
+            | Self::CPreprocessorRuleDisabledAt0At6End => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PreprocessorRuleEnabledInterfaceAt1
-            | Pattern::PreprocessorRuleDisabledInterfaceAt1
-            | Pattern::PreprocessorRuleEnabledImplementationAt1
-            | Pattern::PreprocessorRuleDisabledImplementationAt1 | Pattern::MethodSuperEnd
-            | Pattern::CPreprocessorRuleEnabledAt0At0 | Pattern::CCommentsAt3End
-            | Pattern::CNumbersEnd | Pattern::CNumbersAt0 | Pattern::CNumbersAt1
-            | Pattern::CNumbersAt2 | Pattern::CNumbersAt3 | Pattern::CNumbersAt4
-            | Pattern::CNumbersAt5 | Pattern::CPreprocessorRuleEnabledBlockAt0At0
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At0
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt0
-            | Pattern::CPreprocessorRuleDisabledElifAt0
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5At0
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At0
-            | Pattern::CPreprocessorRuleDisabledAt0At0 | Pattern::CPreprocessorRuleEnabledElifAt0
-            | Pattern::CPreprocessorRuleDisabledAt0At5At0
-            | Pattern::CPreprocessorRuleConditionalAt0At0 | Pattern::CSwitchStatementEnd
-            | Pattern::CSwitchStatementAt0 | Pattern::CPreprocessorRuleDefineLineContentsAt4End
-            | Pattern::CommentAt1End | Pattern::Base => Start {
+            Self::PreprocessorRuleEnabledInterfaceAt1 | Self::PreprocessorRuleDisabledInterfaceAt1
+            | Self::PreprocessorRuleEnabledImplementationAt1
+            | Self::PreprocessorRuleDisabledImplementationAt1 | Self::MethodSuperEnd
+            | Self::CPreprocessorRuleEnabledAt0At0 | Self::CCommentsAt3End | Self::CNumbersEnd
+            | Self::CNumbersAt0 | Self::CNumbersAt1 | Self::CNumbersAt2 | Self::CNumbersAt3
+            | Self::CNumbersAt4 | Self::CNumbersAt5 | Self::CPreprocessorRuleEnabledBlockAt0At0
+            | Self::CPreprocessorRuleDisabledBlockAt0At0
+            | Self::CPreprocessorRuleEnabledElifBlockAt0 | Self::CPreprocessorRuleDisabledElifAt0
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0
+            | Self::CPreprocessorRuleConditionalBlockAt0At0 | Self::CPreprocessorRuleDisabledAt0At0
+            | Self::CPreprocessorRuleEnabledElifAt0 | Self::CPreprocessorRuleDisabledAt0At5At0
+            | Self::CPreprocessorRuleConditionalAt0At0 | Self::CSwitchStatementEnd
+            | Self::CSwitchStatementAt0 | Self::CPreprocessorRuleDefineLineContentsAt4End
+            | Self::CommentAt1End | Self::Base => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::PropertiesAt0End | Pattern::MethodAt0End
-            | Pattern::AppleFoundationFunctionalMacrosEnd | Pattern::CMethodAccessEnd
-            | Pattern::CFunctionCallInnardsAt5End | Pattern::CFunctionCallInnardsAt6End
-            | Pattern::CBlockInnardsAt6End | Pattern::CParensBlockEnd
-            | Pattern::CSwitchConditionalParenthesesEnd
-            | Pattern::CPreprocessorRuleDefineLineContentsAt3 | Pattern::CParensEnd
-            | Pattern::CFunctionInnardsAt4End | Pattern::CFunctionInnardsAt5End
-            | Pattern::AnonymousPattern14End | Pattern::MethodAt2End => Start {
+            Self::PropertiesAt0End | Self::MethodAt0End | Self::AppleFoundationFunctionalMacrosEnd
+            | Self::CMethodAccessEnd | Self::CFunctionCallInnardsAt5End
+            | Self::CFunctionCallInnardsAt6End | Self::CBlockInnardsAt6End | Self::CParensBlockEnd
+            | Self::CSwitchConditionalParenthesesEnd | Self::CPreprocessorRuleDefineLineContentsAt3
+            | Self::CParensEnd | Self::CFunctionInnardsAt4End | Self::CFunctionInnardsAt5End
+            | Self::AnonymousPattern14End | Self::MethodAt2End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PropertiesAt0At0 => Start {
+            Self::PropertiesAt0At0 => Start {
                 bytes: [0, 0x8c_409a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ProtocolList | Pattern::CLangAt20At2 => Start {
+            Self::ProtocolList | Self::CLangAt20At2 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ProtocolListEnd | Pattern::CLangAt20At2End => Start {
+            Self::ProtocolListEnd | Self::CLangAt20At2End => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ProtocolListAt0 | Pattern::AnonymousPattern5 | Pattern::AnonymousPattern17
-            | Pattern::AnonymousPattern20 | Pattern::AnonymousPattern21
-            | Pattern::AnonymousPattern22 | Pattern::AnonymousPattern25
-            | Pattern::AnonymousPattern26 | Pattern::AnonymousPattern27
-            | Pattern::AnonymousPattern28 | Pattern::AnonymousPattern29
-            | Pattern::AnonymousPattern30 => Start {
+            Self::ProtocolListAt0 | Self::AnonymousPattern5 | Self::AnonymousPattern17
+            | Self::AnonymousPattern20 | Self::AnonymousPattern21 | Self::AnonymousPattern22
+            | Self::AnonymousPattern25 | Self::AnonymousPattern26 | Self::AnonymousPattern27
+            | Self::AnonymousPattern28 | Self::AnonymousPattern29
+            | Self::AnonymousPattern30 => Start {
                 bytes: [0, 0x4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Method | Pattern::MethodSuper => Start {
+            Self::Method | Self::MethodSuper => Start {
                 bytes: [0x2800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::MethodEnd => Start {
+            Self::MethodEnd => Start {
                 bytes: [0x800_0008_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MethodAt0 | Pattern::CFunctionCallInnardsAt6 | Pattern::CParensBlock
-            | Pattern::CPreprocessorRuleConditionalLineAt10 | Pattern::CSwitchConditionalParentheses
-            | Pattern::CPreprocessorRuleDefineLineContentsAt2
-            | Pattern::CPreprocessorRuleDefineLineFunctionsAt7 | Pattern::CParens
-            | Pattern::CFunctionInnardsAt5 => Start {
+            Self::MethodAt0 | Self::CFunctionCallInnardsAt6 | Self::CParensBlock
+            | Self::CPreprocessorRuleConditionalLineAt10 | Self::CSwitchConditionalParentheses
+            | Self::CPreprocessorRuleDefineLineContentsAt2
+            | Self::CPreprocessorRuleDefineLineFunctionsAt7 | Self::CParens
+            | Self::CFunctionInnardsAt5 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ProtocolTypeQualifier => Start {
+            Self::ProtocolTypeQualifier => Start {
                 bytes: [0, 0xc204_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern3End | Pattern::CStringsAt0 | Pattern::CStringsAt0End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt5 | Pattern::CLangAt19At0
-            | Pattern::CLangAt20At1 | Pattern::CLangAt20At1End
-            | Pattern::BracketedContentAt0At2End => Start {
+            Self::AnonymousPattern3End | Self::CStringsAt0 | Self::CStringsAt0End
+            | Self::CPreprocessorRuleDefineLineContentsAt5 | Self::CLangAt19At0 | Self::CLangAt20At1
+            | Self::CLangAt20At1End | Self::BracketedContentAt0At2End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringEscapedCharAt0 | Pattern::StringEscapedCharAt1
-            | Pattern::CLineContinuationCharacterAt0 | Pattern::CStringEscapedCharAt0
-            | Pattern::CStringEscapedCharAt1 | Pattern::BracketedContentAt0At2At6
-            | Pattern::BracketedContentAt0At2At7 | Pattern::CommentAt1At0At0 => Start {
+            Self::StringEscapedCharAt0 | Self::StringEscapedCharAt1
+            | Self::CLineContinuationCharacterAt0 | Self::CStringEscapedCharAt0
+            | Self::CStringEscapedCharAt1 | Self::BracketedContentAt0At2At6
+            | Self::BracketedContentAt0At2At7 | Self::CommentAt1At0At0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AnonymousPattern3At1 | Pattern::StringPlaceholderAt0
-            | Pattern::StringPlaceholderAt1 | Pattern::CStringPlaceholderAt0
-            | Pattern::CStringPlaceholderAt1 => Start {
+            Self::AnonymousPattern3At1 | Self::StringPlaceholderAt0 | Self::StringPlaceholderAt1
+            | Self::CStringPlaceholderAt0 | Self::CStringPlaceholderAt1 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AnonymousPattern4 | Pattern::CLangAt8 | Pattern::AnonymousPattern11 => Start {
+            Self::AnonymousPattern4 | Self::CLangAt8 | Self::AnonymousPattern11 => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern4End | Pattern::CCFunctionCallEnd
-            | Pattern::CSwitchStatementAt1 | Pattern::CSwitchStatementAt2
-            | Pattern::CLangAt33End => Start {
+            Self::AnonymousPattern4End | Self::CCFunctionCallEnd | Self::CSwitchStatementAt1
+            | Self::CSwitchStatementAt2 | Self::CLangAt33End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::AppleFoundationFunctionalMacros => Start {
+            Self::AppleFoundationFunctionalMacros => Start {
                 bytes: [0, 0x4002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CPreprocessorRuleEnabledAt0At0End
-            | Pattern::CPreprocessorRuleEnabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At0End
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt0End
-            | Pattern::CPreprocessorRuleDisabledElifAt0End
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At5At0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At0End
-            | Pattern::CPreprocessorRuleConditionalBlockAt0At4End
-            | Pattern::CPreprocessorRuleDisabledAt0At0End
-            | Pattern::CPreprocessorRuleEnabledElifAt0End
-            | Pattern::CPreprocessorRuleDisabledAt0At5At0End
-            | Pattern::CPreprocessorRuleConditionalAt0At0End
-            | Pattern::CPreprocessorRuleConditionalAt0At4End | Pattern::CLangAt18End
-            | Pattern::CLangAt20End | Pattern::CLangAt22End | Pattern::CLangAt23End
-            | Pattern::CLangAt24End => Start {
+            Self::CPreprocessorRuleEnabledAt0At0End | Self::CPreprocessorRuleEnabledBlockAt0At0End
+            | Self::CPreprocessorRuleDisabledBlockAt0At0End
+            | Self::CPreprocessorRuleEnabledElifBlockAt0End
+            | Self::CPreprocessorRuleDisabledElifAt0End
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At0End
+            | Self::CPreprocessorRuleConditionalBlockAt0At4End
+            | Self::CPreprocessorRuleDisabledAt0At0End | Self::CPreprocessorRuleEnabledElifAt0End
+            | Self::CPreprocessorRuleDisabledAt0At5At0End
+            | Self::CPreprocessorRuleConditionalAt0At0End
+            | Self::CPreprocessorRuleConditionalAt0At4End | Self::CLangAt18End | Self::CLangAt20End
+            | Self::CLangAt22End | Self::CLangAt23End | Self::CLangAt24End => Start {
                 bytes: [0x8000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt0
-            | Pattern::CPreprocessorRuleConditionalLineAt1 | Pattern::CDefaultStatement => Start {
+            Self::CPreprocessorRuleConditionalLineAt0 | Self::CPreprocessorRuleConditionalLineAt1
+            | Self::CDefaultStatement => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CCommentsAt0 | Pattern::CCommentsAt2 => Start {
+            Self::CCommentsAt0 | Self::CCommentsAt2 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CCommentsAt1 | Pattern::CCommentsAt3At0 | Pattern::CommentAt0
-            | Pattern::CommentAt1At0 => Start {
+            Self::CCommentsAt1 | Self::CCommentsAt3At0 | Self::CommentAt0
+            | Self::CommentAt1At0 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CCommentsAt1End | Pattern::CommentAt0End => Start {
+            Self::CCommentsAt1End | Self::CommentAt0End => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CCommentsAt3 | Pattern::CommentAt1 => Start {
+            Self::CCommentsAt3 | Self::CommentAt1 => Start {
                 bytes: [0x8001_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CCommentsAt3At0End | Pattern::CPreprocessorRuleEnabledBlockAt0At4
-            | Pattern::CPreprocessorRuleEnabledElifBlockAt2
-            | Pattern::CPreprocessorRuleDisabledElifAt2
-            | Pattern::CPreprocessorRuleDisabledBlockAt0At6
-            | Pattern::CPreprocessorRuleEnabledAt0At4 | Pattern::CPreprocessorRuleEnabledElifAt2
-            | Pattern::CPreprocessorRuleDisabledAt0At6 | Pattern::CLangAt19End
-            | Pattern::CommentAt1At0End => Start {
+            Self::CCommentsAt3At0End | Self::CPreprocessorRuleEnabledBlockAt0At4
+            | Self::CPreprocessorRuleEnabledElifBlockAt2 | Self::CPreprocessorRuleDisabledElifAt2
+            | Self::CPreprocessorRuleDisabledBlockAt0At6 | Self::CPreprocessorRuleEnabledAt0At4
+            | Self::CPreprocessorRuleEnabledElifAt2 | Self::CPreprocessorRuleDisabledAt0At6
+            | Self::CLangAt19End | Self::CommentAt1At0End => Start {
                 bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CStringsAt1 | Pattern::CStringsAt1End
-            | Pattern::CPreprocessorRuleDefineLineContentsAt6 | Pattern::CLangAt19At1 => Start {
+            Self::CStringsAt1 | Self::CStringsAt1End | Self::CPreprocessorRuleDefineLineContentsAt6
+            | Self::CLangAt19At1 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CNumbers => Start {
+            Self::CNumbers => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CNumbersAt0Capture2At0 | Pattern::CNumbersAt0Capture5At0
-            | Pattern::CNumbersAt0Capture11At0 | Pattern::CNumbersAt1Capture2At0
-            | Pattern::CNumbersAt1Capture5At0 | Pattern::CNumbersAt1Capture11At0
-            | Pattern::CNumbersAt2Capture2At0 | Pattern::CNumbersAt3Capture2At0
-            | Pattern::CNumbersAt4Capture2At0 | Pattern::CNumbersAt4Capture8At0
-            | Pattern::CNumbersAt5Capture2At0 | Pattern::CNumbersAt5Capture8At0 => Start {
+            Self::CNumbersAt0Capture2At0 | Self::CNumbersAt0Capture5At0
+            | Self::CNumbersAt0Capture11At0 | Self::CNumbersAt1Capture2At0
+            | Self::CNumbersAt1Capture5At0 | Self::CNumbersAt1Capture11At0
+            | Self::CNumbersAt2Capture2At0 | Self::CNumbersAt3Capture2At0
+            | Self::CNumbersAt4Capture2At0 | Self::CNumbersAt4Capture8At0
+            | Self::CNumbersAt5Capture2At0 | Self::CNumbersAt5Capture8At0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::CNumbersAt6 => Start {
+            Self::CNumbersAt6 => Start {
                 bytes: [0x3ff_6880_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt5 | Pattern::COperatorsAt11 => Start {
+            Self::CPreprocessorRuleConditionalLineAt5 | Self::COperatorsAt11 => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt5End | Pattern::COperatorsAt11End
-            | Pattern::CParensBlockAt1 | Pattern::CDefaultStatementEnd | Pattern::CCaseStatementEnd
-            | Pattern::MethodAt2 => Start {
+            Self::CPreprocessorRuleConditionalLineAt5End | Self::COperatorsAt11End
+            | Self::CParensBlockAt1 | Self::CDefaultStatementEnd | Self::CCaseStatementEnd
+            | Self::MethodAt2 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt0 | Pattern::SpecialVariablesAt1 | Pattern::CSwitchStatement
-            | Pattern::CLangAt12 => Start {
+            Self::COperatorsAt0 | Self::SpecialVariablesAt1 | Self::CSwitchStatement
+            | Self::CLangAt12 => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::COperatorsAt1 => Start {
+            Self::COperatorsAt1 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt2 => Start {
+            Self::COperatorsAt2 => Start {
                 bytes: [0x800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt3 | Pattern::COperatorsAt10 => Start {
+            Self::COperatorsAt3 | Self::COperatorsAt10 => Start {
                 bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt4 => Start {
+            Self::COperatorsAt4 => Start {
                 bytes: [0x5000_0040_0000_0000, 0x1000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt5 => Start {
+            Self::COperatorsAt5 => Start {
                 bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt6 => Start {
+            Self::COperatorsAt6 => Start {
                 bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt7 => Start {
+            Self::COperatorsAt7 => Start {
                 bytes: [0x42_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt8 => Start {
+            Self::COperatorsAt8 => Start {
                 bytes: [0x40_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::COperatorsAt9 => Start {
+            Self::COperatorsAt9 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CStorageTypesAt0 => Start {
+            Self::CStorageTypesAt0 => Start {
                 bytes: [0, 0x68_125c_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CStorageTypesAt1 => Start {
+            Self::CStorageTypesAt1 => Start {
                 bytes: [0, 0x3b_eade_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CStorageTypesAt2 => Start {
+            Self::CStorageTypesAt2 => Start {
                 bytes: [0, 0x28_0022_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CMethodAccess | Pattern::CMemberAccess | Pattern::CMemberAccessCapture4At2
-            | Pattern::CMethodAccessCapture4At2 => Start {
+            Self::CMethodAccess | Self::CMemberAccess | Self::CMemberAccessCapture4At2
+            | Self::CMethodAccessCapture4At2 => Start {
                 bytes: [
                     0x6001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialVariablesAt0 => Start {
+            Self::SpecialVariablesAt0 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CMethodAccessCapture1At1 | Pattern::CMemberAccessCapture1At1
-            | Pattern::CMemberAccessCapture4At2Capture1At1
-            | Pattern::CMethodAccessCapture4At2Capture1At1 => Start {
+            Self::CMethodAccessCapture1At1 | Self::CMemberAccessCapture1At1
+            | Self::CMemberAccessCapture4At2Capture1At1
+            | Self::CMethodAccessCapture4At2Capture1At1 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CFunctionCallInnardsAt5 | Pattern::CCFunctionCall
-            | Pattern::CPreprocessorRuleDefineLineContentsAt4
-            | Pattern::CPreprocessorRuleDefineLineFunctionsAt6
-            | Pattern::CFunctionInnardsAt4 => Start {
+            Self::CFunctionCallInnardsAt5 | Self::CCFunctionCall
+            | Self::CPreprocessorRuleDefineLineContentsAt4
+            | Self::CPreprocessorRuleDefineLineFunctionsAt6 | Self::CFunctionInnardsAt4 => Start {
                 bytes: [0x7400_2d42_0000_0000, 0x7ff_fffe_8fff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CBlockInnardsAt6 => Start {
+            Self::CBlockInnardsAt6 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::CBlockInnardsAt7 | Pattern::CPreprocessorRuleDefineLineContentsAt1
-            | Pattern::CPreprocessorRuleDefineLineBlocksAt0 | Pattern::CBlockAt0 => Start {
+            Self::CBlockInnardsAt7 | Self::CPreprocessorRuleDefineLineContentsAt1
+            | Self::CPreprocessorRuleDefineLineBlocksAt0 | Self::CBlockAt0 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CBlockInnardsAt7End | Pattern::CPreprocessorRuleDefineLineContentsAt1End
-            | Pattern::CPreprocessorRuleDefineLineBlocksAt0End | Pattern::CBlockAt0End => Start {
+            Self::CBlockInnardsAt7End | Self::CPreprocessorRuleDefineLineContentsAt1End
+            | Self::CPreprocessorRuleDefineLineBlocksAt0End | Self::CBlockAt0End => Start {
                 bytes: [
                     0x9_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt7 | Pattern::CLangAt13 => Start {
+            Self::CPreprocessorRuleConditionalLineAt7 | Self::CLangAt13 => Start {
                 bytes: [0, 0x10_0040_0010_4040, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt8 | Pattern::CLangAt23At0
-            | Pattern::CLangAt24At1 => Start {
+            Self::CPreprocessorRuleConditionalLineAt8 | Self::CLangAt23At0
+            | Self::CLangAt24At1 => Start {
                 bytes: [0x10_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleConditionalLineAt10End => Start {
+            Self::CPreprocessorRuleConditionalLineAt10End => Start {
                 bytes: [0x8200_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CSwitchStatementAt0End => Start {
+            Self::CSwitchStatementAt0End => Start {
                 bytes: [0x800_0000_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CSwitchStatementAt1End => Start {
+            Self::CSwitchStatementAt1End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CCaseStatement => Start {
+            Self::CCaseStatement => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CSwitchStatementAt2End => Start {
+            Self::CSwitchStatementAt2End => Start {
                 bytes: [0x800_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt5 => Start {
+            Self::CLangAt5 => Start {
                 bytes: [0, 0x84_02fc_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt7 => Start {
+            Self::CLangAt7 => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt9 => Start {
+            Self::CLangAt9 => Start {
                 bytes: [0, 0x4c_0228_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt10 => Start {
+            Self::CLangAt10 => Start {
                 bytes: [0, 0x800_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt11 => Start {
+            Self::CLangAt11 => Start {
                 bytes: [0, 0x80_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CVarargEllipses => Start {
+            Self::CVarargEllipses => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleDefineLineFunctionsAt6End
-            | Pattern::CPreprocessorRuleDefineLineFunctionsAt7End => Start {
+            Self::CPreprocessorRuleDefineLineFunctionsAt6End
+            | Self::CPreprocessorRuleDefineLineFunctionsAt7End => Start {
                 bytes: [0x201_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleDefineLineContentsAt5End | Pattern::CLangAt19At0End => Start {
+            Self::CPreprocessorRuleDefineLineContentsAt5End | Self::CLangAt19At0End => Start {
                 bytes: [0x5_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CPreprocessorRuleDefineLineContentsAt6End | Pattern::CLangAt19At1End => Start {
+            Self::CPreprocessorRuleDefineLineContentsAt6End | Self::CLangAt19At1End => Start {
                 bytes: [0x81_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt19At2 => Start {
+            Self::CLangAt19At2 => Start {
                 bytes: [
                     0xffff_ff7b_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt19At2End => Start {
+            Self::CLangAt19At2End => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt25 => Start {
+            Self::CLangAt25 => Start {
                 bytes: [0, 0x3b_eadc_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt26 => Start {
+            Self::CLangAt26 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt27 => Start {
+            Self::CLangAt27 => Start {
                 bytes: [0, 0x20_0200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt28 => Start {
+            Self::CLangAt28 => Start {
                 bytes: [0, 0x4800_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt29 => Start {
+            Self::CLangAt29 => Start {
                 bytes: [0, 0x3d_935e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt30 => Start {
+            Self::CLangAt30 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CLangAt33 => Start {
+            Self::CLangAt33 => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CProbablyAParameter => Start {
+            Self::CProbablyAParameter => Start {
                 bytes: [
                     0x1_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::CLangAt35 => Start {
+            Self::CLangAt35 => Start {
                 bytes: [0, 0x7ff_fffe_8fff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt35End | Pattern::BracketedContentEnd | Pattern::BracketedContentAt0End
-            | Pattern::BracketedContentAt1End => Start {
+            Self::CLangAt35End | Self::BracketedContentEnd | Self::BracketedContentAt0End
+            | Self::BracketedContentAt1End => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt36 | Pattern::BracketedContent => Start {
+            Self::CLangAt36 | Self::BracketedContent => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt37 => Start {
+            Self::CLangAt37 => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CLangAt38 => Start {
+            Self::CLangAt38 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AnonymousPattern12 => Start {
+            Self::AnonymousPattern12 => Start {
                 bytes: [0, 0x20_0200_0008_020c, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern14At0 => Start {
+            Self::AnonymousPattern14At0 => Start {
                 bytes: [0x400_0000_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern16 => Start {
+            Self::AnonymousPattern16 => Start {
                 bytes: [0, 0x4000_0200_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern18 | Pattern::AnonymousPattern19 => Start {
+            Self::AnonymousPattern18 | Self::AnonymousPattern19 => Start {
                 bytes: [0x1_0000_3e00, 0x4000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AnonymousPattern23 | Pattern::AnonymousPattern24
-            | Pattern::BracketedContentAt0At2At4 => Start {
+            Self::AnonymousPattern23 | Self::AnonymousPattern24
+            | Self::BracketedContentAt0At2At4 => Start {
                 bytes: [0, 0x8, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0 => Start {
+            Self::BracketedContentAt0 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::BracketedContentAt0At0 => Start {
+            Self::BracketedContentAt0At0 => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At1 | Pattern::BracketedContentAt1At0
-            | Pattern::MethodAt1 => Start {
+            Self::BracketedContentAt0At1 | Self::BracketedContentAt1At0 | Self::MethodAt1 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At2At0 => Start {
+            Self::BracketedContentAt0At2At0 => Start {
                 bytes: [0, 0xc202, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At2At1 => Start {
+            Self::BracketedContentAt0At2At1 => Start {
                 bytes: [0, 0x8_4002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At2At2 => Start {
+            Self::BracketedContentAt0At2At2 => Start {
                 bytes: [0, 0x218_5040, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At2At3 => Start {
+            Self::BracketedContentAt0At2At3 => Start {
                 bytes: [0, 0x202c, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt0At2At5 => Start {
+            Self::BracketedContentAt0At2At5 => Start {
                 bytes: [0, 0x18_004a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CFunctionsAt0 => Start {
+            Self::CFunctionsAt0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0xff_73fe_8000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CFunctionsAt1 => Start {
+            Self::CFunctionsAt1 => Start {
                 bytes: [
                     0x400_0001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketedContentAt1 => Start {
+            Self::BracketedContentAt1 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -13036,16 +12972,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::OBJECTIVE_C {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

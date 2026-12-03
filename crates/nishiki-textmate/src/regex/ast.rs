@@ -59,10 +59,10 @@ pub enum Polarity {
 
 impl Polarity {
     /// The other polarity.
-    pub(super) fn inverse(self) -> Polarity {
+    pub(super) fn inverse(self) -> Self {
         match self {
-            Polarity::Positive => Polarity::Negated,
-            Polarity::Negated => Polarity::Positive,
+            Self::Positive => Self::Negated,
+            Self::Negated => Self::Positive,
         }
     }
 }
@@ -122,19 +122,19 @@ pub enum Node {
     /// members.
     Class(Box<Class>),
     /// The nodes in order.
-    Sequence(Vec<Node>),
+    Sequence(Vec<Self>),
     /// The nodes as alternatives, the first that matches taken.
-    Alternation(Vec<Node>),
+    Alternation(Vec<Self>),
     /// The alternatives a case fold adds under `(?i)`, as [`Node::Alternation`]
     /// reads them.
     /// Each is compiled to a split that reads the next byte first.
     /// The split tries only the alternatives that can start with that byte.
     /// A fold therefore costs next to nothing where the text contains none.
-    Folds(Vec<Node>),
+    Folds(Vec<Self>),
     /// A node repeated between `min` and `max` times.
     Repeat {
         /// The node repeated.
-        node: Box<Node>,
+        node: Box<Self>,
         /// The fewest times it matches.
         min: u32,
         /// The most times it matches, or none for no limit.
@@ -147,7 +147,7 @@ pub enum Node {
         /// The capture group's number, counted from 1, when it captures.
         index: Option<usize>,
         /// The node inside the group.
-        node: Box<Node>,
+        node: Box<Self>,
     },
     /// A lookahead or lookbehind.
     Lookaround {
@@ -156,10 +156,10 @@ pub enum Node {
         /// Whether it matches where `node` does not.
         negative: bool,
         /// The node it tests.
-        node: Box<Node>,
+        node: Box<Self>,
     },
     /// `(?>..)`.
-    Atomic(Box<Node>),
+    Atomic(Box<Self>),
     /// `\1`, case-insensitive when the flag is set.
     BackReference(usize, Case),
     /// `\k<name>`.
@@ -183,17 +183,17 @@ impl Node {
     #[must_use]
     pub fn width(&self) -> (usize, Option<usize>) {
         match self {
-            Node::Empty | Node::Anchor(_) | Node::Lookaround { .. } => (0, Some(0)),
-            Node::Subroutine(_)
-            | Node::NamedSubroutine(_)
-            | Node::BackReference(..)
-            | Node::NamedBackReference(..) => (0, None),
-            Node::Char(..) | Node::Any { .. } | Node::Class(..) => (1, Some(1)),
-            Node::Sequence(items) => items.iter().fold((0, Some(0)), |(lo, hi), item| {
+            Self::Empty | Self::Anchor(_) | Self::Lookaround { .. } => (0, Some(0)),
+            Self::Subroutine(_)
+            | Self::NamedSubroutine(_)
+            | Self::BackReference(..)
+            | Self::NamedBackReference(..) => (0, None),
+            Self::Char(..) | Self::Any { .. } | Self::Class(..) => (1, Some(1)),
+            Self::Sequence(items) => items.iter().fold((0, Some(0)), |(lo, hi), item| {
                 let (a, b) = item.width();
                 (lo + a, hi.zip(b).map(|(x, y)| x + y))
             }),
-            Node::Alternation(alts) | Node::Folds(alts) => {
+            Self::Alternation(alts) | Self::Folds(alts) => {
                 let mut lo = usize::MAX;
                 let mut hi = Some(0);
                 for alt in alts {
@@ -203,7 +203,7 @@ impl Node {
                 }
                 (if lo == usize::MAX { 0 } else { lo }, hi)
             }
-            Node::Repeat { node, min, max, .. } => {
+            Self::Repeat { node, min, max, .. } => {
                 let (a, b) = node.width();
                 let min = usize::try_from(*min).unwrap_or(usize::MAX);
                 let high = match (max, b) {
@@ -215,7 +215,7 @@ impl Node {
                 };
                 (a.saturating_mul(min), high)
             }
-            Node::Group { node, .. } | Node::Atomic(node) => node.width(),
+            Self::Group { node, .. } | Self::Atomic(node) => node.width(),
         }
     }
 }

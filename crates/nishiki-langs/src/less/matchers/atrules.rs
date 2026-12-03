@@ -172,11 +172,7 @@ impl Lexer<'_> {
         } else {
             let digits = self.ascii_digits(at);
             let number = if digits > at {
-                if self.at(digits) == b'.' {
-                    self.ascii_digits(digits + 1)
-                } else {
-                    digits
-                }
+                if self.at(digits) == b'.' { self.ascii_digits(digits + 1) } else { digits }
             } else if self.at(at) == b'.' && self.ascii_digits(at + 1) > at + 1 {
                 self.ascii_digits(at + 1)
             } else {
@@ -190,11 +186,7 @@ impl Lexer<'_> {
             number + 1
         };
         let comma = self.spaces(end);
-        let comma = if self.at(comma) == b',' && comma < self.lim() {
-            comma + 1
-        } else {
-            comma
-        };
+        let comma = if self.at(comma) == b',' && comma < self.lim() { comma + 1 } else { comma };
         Some(self.spaces(comma))
     }
 

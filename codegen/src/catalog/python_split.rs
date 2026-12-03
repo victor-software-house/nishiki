@@ -129,10 +129,10 @@ pub(super) fn section(tables: &Tables) -> String {
             code.push(id);
             format!("Split::Code(CodePattern::{id})")
         };
-        if 12 + "Pattern::".len() + id.len() + " => ".len() + rhs.len() < 100 {
-            let _ = writeln!(out, "            Pattern::{id} => {rhs},");
+        if 12 + "Self::".len() + id.len() + " => ".len() + rhs.len() < 100 {
+            let _ = writeln!(out, "            Self::{id} => {rhs},");
         } else {
-            let _ = writeln!(out, "            Pattern::{id} => {{");
+            let _ = writeln!(out, "            Self::{id} => {{");
             let _ = writeln!(out, "                {rhs}");
             out.push_str("            }\n");
         }

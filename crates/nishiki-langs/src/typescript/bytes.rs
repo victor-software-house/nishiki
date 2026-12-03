@@ -6,11 +6,11 @@
 pub(crate) struct Bytes([u64; 4]);
 
 impl Bytes {
-    pub(crate) const NONE: Bytes = Bytes([0; 4]);
+    pub(crate) const NONE: Self = Self([0; 4]);
 
     /// The set with every byte of `list`.
-    pub(crate) const fn of(list: &[u8]) -> Bytes {
-        let mut set = Bytes::NONE;
+    pub(crate) const fn of(list: &[u8]) -> Self {
+        let mut set = Self::NONE;
         let mut i = 0;
         while i < list.len() {
             set = set.with(list[i]);
@@ -20,8 +20,8 @@ impl Bytes {
     }
 
     /// The set with every byte from `low` to `high`.
-    pub(crate) const fn range(low: u8, high: u8) -> Bytes {
-        let mut set = Bytes::NONE;
+    pub(crate) const fn range(low: u8, high: u8) -> Self {
+        let mut set = Self::NONE;
         let mut b = low;
         while b < high {
             set = set.with(b);
@@ -34,20 +34,20 @@ impl Bytes {
         clippy::as_conversions,
         reason = "`usize::from` is not const; the shifted byte is at most 3"
     )]
-    pub(crate) const fn with(self, byte: u8) -> Bytes {
+    pub(crate) const fn with(self, byte: u8) -> Self {
         let mut words = self.0;
         words[(byte >> 6) as usize] |= 1 << (byte & 63);
-        Bytes(words)
+        Self(words)
     }
 
-    pub(crate) const fn or(self, other: Bytes) -> Bytes {
+    pub(crate) const fn or(self, other: Self) -> Self {
         let mut words = self.0;
         let mut i = 0;
         while i < 4 {
             words[i] |= other.0[i];
             i += 1;
         }
-        Bytes(words)
+        Self(words)
     }
 
     pub(crate) fn has(self, byte: u8) -> bool {

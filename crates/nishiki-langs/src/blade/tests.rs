@@ -386,8 +386,8 @@ mod probe {
     impl fmt::Debug for Probed {
         fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
             match self {
-                Probed::Php(pattern) => pattern.fmt(f),
-                Probed::Own(expression) => expression.fmt(f),
+                Self::Php(pattern) => pattern.fmt(f),
+                Self::Own(expression) => expression.fmt(f),
             }
         }
     }

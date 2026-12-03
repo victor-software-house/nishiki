@@ -51,21 +51,21 @@ impl Rule {
     /// included.
     pub(crate) fn scope(self) -> Option<S> {
         match self {
-            Rule::Top
-            | Rule::Brackets
-            | Rule::TupleFor
-            | Rule::ObjectFor
-            | Rule::InlineFor
-            | Rule::Parens
-            | Rule::InlineIf => None,
-            Rule::Block => Some(S::MetaBlock),
-            Rule::Objects => Some(S::MetaBraces),
-            Rule::ObjectKey => Some(S::MetaMappingKey),
-            Rule::Functions => Some(S::MetaFunctionCall),
-            Rule::String => Some(S::StrDouble),
-            Rule::Heredoc => Some(S::Heredoc),
-            Rule::Interpolation => Some(S::MetaInterpolation),
-            Rule::BlockComment => Some(S::CommentBlock),
+            Self::Top
+            | Self::Brackets
+            | Self::TupleFor
+            | Self::ObjectFor
+            | Self::InlineFor
+            | Self::Parens
+            | Self::InlineIf => None,
+            Self::Block => Some(S::MetaBlock),
+            Self::Objects => Some(S::MetaBraces),
+            Self::ObjectKey => Some(S::MetaMappingKey),
+            Self::Functions => Some(S::MetaFunctionCall),
+            Self::String => Some(S::StrDouble),
+            Self::Heredoc => Some(S::Heredoc),
+            Self::Interpolation => Some(S::MetaInterpolation),
+            Self::BlockComment => Some(S::CommentBlock),
         }
     }
 }

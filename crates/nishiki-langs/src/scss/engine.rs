@@ -38,7 +38,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             css: css::Extra::default(),
             custom: Cell::new((usize::MAX, 0, None)),
             name: Cell::new((0, usize::MAX, 0, None)),

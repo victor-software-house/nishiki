@@ -22,178 +22,172 @@ impl Pattern {
     )]
     pub(super) fn act(self) -> Act<C> {
         match self {
-            Pattern::End => Act::End,
-            Pattern::DocLine => Act::Begin(Rule::DocLine),
-            Pattern::DocBlockBegin => Act::Begin(Rule::DocBlock),
-            Pattern::BlockComment => Act::Begin(Rule::BlockComment),
-            Pattern::LineLeading => Act::Begin(Rule::LineLeading),
-            Pattern::LineSlash => Act::Begin(Rule::LineSlash),
-            Pattern::LineComment => Act::Begin(Rule::LineComment),
-            Pattern::DoubleQuote => Act::Begin(Rule::DoubleQuote),
-            Pattern::SingleQuote => Act::Begin(Rule::SingleQuote),
-            Pattern::Ternary => Act::Begin(Rule::Ternary),
-            Pattern::AsmBegin => Act::Begin(Rule::Asm),
-            Pattern::BracketBegin => Act::Begin(Rule::Bracket),
-            Pattern::BlockBegin => Act::Begin(Rule::Block),
-            Pattern::BlockInnerBegin => Act::Begin(Rule::BlockInner),
-            Pattern::ParensBegin => Act::Begin(Rule::Parens),
-            Pattern::ParensBlockBegin => Act::Begin(Rule::ParensBlock),
-            Pattern::FunctionDefinitionBegin => Act::Begin(Rule::FunctionDefinition),
-            Pattern::FunctionParametersBegin => Act::Begin(Rule::FunctionParameters),
-            Pattern::FunctionParensBegin => Act::Begin(Rule::FunctionParens),
-            Pattern::CallBegin => Act::Begin(Rule::CallArguments),
-            Pattern::CallParensBegin => Act::Begin(Rule::CallParens),
-            Pattern::CFunctionCall => Act::Begin(Rule::FunctionCall),
-            Pattern::MethodAccess => Act::Begin(Rule::Method),
-            Pattern::InitializationBegin => Act::Begin(Rule::Initialization),
-            Pattern::DefineBegin => Act::Begin(Rule::Define),
-            Pattern::DiagnosticBegin => Act::Begin(Rule::Diagnostic),
-            Pattern::IncludeBegin => Act::Begin(Rule::Include),
-            Pattern::LineDirectiveBegin => Act::Begin(Rule::LineDirective),
-            Pattern::UndefBegin => Act::Begin(Rule::Undef),
-            Pattern::PragmaDirectiveBegin => Act::Begin(Rule::PragmaDirective),
-            Pattern::DefineBlockBegin => Act::Begin(Rule::DefineBlock),
-            Pattern::DefineBlockInnerBegin => Act::Begin(Rule::DefineBlockInner),
-            Pattern::DefineFunctionBegin => Act::Begin(Rule::DefineFunction),
-            Pattern::DefineCallBegin => Act::Begin(Rule::DefineCall),
-            Pattern::DefineParensBegin => Act::Begin(Rule::DefineParens),
-            Pattern::DefineDoubleQuoteBegin => Act::Begin(Rule::DefineDoubleQuote),
-            Pattern::DefineSingleQuoteBegin => Act::Begin(Rule::DefineSingleQuote),
-            Pattern::DiagnosticDoubleQuoteBegin => Act::Begin(Rule::DiagnosticDoubleQuote),
-            Pattern::DiagnosticSingleQuoteBegin => Act::Begin(Rule::DiagnosticSingleQuote),
-            Pattern::DiagnosticTextBegin => Act::Begin(Rule::DiagnosticText),
-            Pattern::IncludeDoubleQuoteBegin => Act::Begin(Rule::IncludeDoubleQuote),
-            Pattern::IncludeAngleBegin => Act::Begin(Rule::IncludeAngle),
-            Pattern::ConditionalIfBegin => Act::Begin(Rule::ConditionalIf),
-            Pattern::ConditionalIfBlockBegin => Act::Begin(Rule::ConditionalIfBlock),
-            Pattern::EnabledIfBegin => Act::Begin(Rule::EnabledIf),
-            Pattern::EnabledIfBlockBegin => Act::Begin(Rule::EnabledIfBlock),
-            Pattern::DisabledIfBegin => Act::Begin(Rule::DisabledIf),
-            Pattern::DisabledIfBlockBegin => Act::Begin(Rule::DisabledIfBlock),
-            Pattern::HeadContinuationBegin => Act::Begin(Rule::HeadContinuation),
-            Pattern::HeadPlainBegin => Act::Begin(Rule::HeadPlain),
-            Pattern::ConditionalElifBegin => Act::Begin(Rule::ConditionalElif),
-            Pattern::LiveElifBegin => Act::Begin(Rule::LiveElif),
-            Pattern::LiveElifBlockBegin => Act::Begin(Rule::LiveElifBlock),
-            Pattern::LiveElseBegin => Act::Begin(Rule::LiveElse),
-            Pattern::LiveElseBlockBegin => Act::Begin(Rule::LiveElseBlock),
-            Pattern::DisabledElifBegin => Act::Begin(Rule::DisabledElif),
-            Pattern::DisabledElifOtherBegin => Act::Begin(Rule::DisabledElifOther),
-            Pattern::DisabledElifOtherBlockBegin => Act::Begin(Rule::DisabledElifOtherBlock),
-            Pattern::ElseBranchBegin => Act::Begin(Rule::ElseBranch),
-            Pattern::ElseBranchBlockBegin => Act::Begin(Rule::ElseBranchBlock),
-            Pattern::ElifBranchBegin => Act::Begin(Rule::ElifBranch),
-            Pattern::ElifBranchBlockBegin => Act::Begin(Rule::ElifBranchBlock),
-            Pattern::EnabledBodyBegin => Act::Begin(Rule::EnabledBody),
-            Pattern::EnabledBodyBlockBegin => Act::Begin(Rule::EnabledBodyBlock),
-            Pattern::DisabledBodyBegin => Act::Begin(Rule::DisabledBody),
-            Pattern::DisabledBodyBlockBegin => Act::Begin(Rule::DisabledBodyBlock),
-            Pattern::DisabledElifBodyBegin => Act::Begin(Rule::DisabledElifBody),
-            Pattern::ElifTailBegin => Act::Begin(Rule::ElifTail),
-            Pattern::ElifTailBlockBegin => Act::Begin(Rule::ElifTailBlock),
-            Pattern::ElifElseBegin => Act::Begin(Rule::ElifElse),
-            Pattern::ElifElseBlockBegin => Act::Begin(Rule::ElifElseBlock),
-            Pattern::ElifElifBegin => Act::Begin(Rule::ElifElif),
-            Pattern::NestBegin => Act::Begin(Rule::Nest),
-            Pattern::ConditionalTernaryBegin => Act::Begin(Rule::ConditionalTernary),
-            Pattern::ConditionalParensBegin => Act::Begin(Rule::ConditionalParens),
-            Pattern::SwitchBegin => Act::Begin(Rule::Switch),
-            Pattern::SwitchHeadBegin => Act::Begin(Rule::SwitchHead),
-            Pattern::SwitchBodyBegin => Act::Begin(Rule::SwitchBody),
-            Pattern::SwitchTailBegin => Act::Begin(Rule::SwitchTail),
-            Pattern::SwitchParensBegin => Act::Begin(Rule::SwitchParens),
-            Pattern::CaseBegin => Act::Begin(Rule::Case),
-            Pattern::DefaultBegin => Act::Begin(Rule::Default),
-            Pattern::AsmParensBegin => Act::Begin(Rule::AsmParens),
-            Pattern::AsmStringBegin => Act::Begin(Rule::AsmString),
-            Pattern::AsmInnerBegin => Act::Begin(Rule::AsmInner),
-            Pattern::DocBlockOne => Act::Match(scopes![S::CommentBlockDoc]),
-            Pattern::BannerBlock => Act::Match(scopes![S::CommentBlockBanner]),
-            Pattern::BannerLine => Act::Match(scopes![S::CommentLineBanner]),
-            Pattern::DoxygenBare
-            | Pattern::DoxygenWordA
-            | Pattern::DoxygenWordB
-            | Pattern::DoxygenWordC
-            | Pattern::DoxygenWordD => Act::Match(scopes![S::StorageDoxygen]),
-            Pattern::Gtkdoc => Act::Match(scopes![S::StorageGtkdoc]),
-            Pattern::InlineEnd => Act::Match(scopes![S::CommentBlock, S::PunctCommentEnd]),
-            Pattern::InlineStar => Act::Match(scopes![S::CommentBlock]),
-            Pattern::EscChar | Pattern::EscBackslash => Act::Match(scopes![S::EscapeChar]),
-            Pattern::EscInvalid => Act::Match(scopes![S::InvalidEscape]),
-            Pattern::Placeholder => Act::Match(scopes![S::Placeholder]),
-            Pattern::NumberSeparator => Act::Match(scopes![S::PunctSeparatorNumeric]),
-            Pattern::Sizeof => Act::Match(scopes![S::OpSizeof]),
-            Pattern::Decrement => Act::Match(scopes![S::OpDecrement]),
-            Pattern::Increment => Act::Match(scopes![S::OpIncrement]),
-            Pattern::CompoundAssign => Act::Match(scopes![S::OpAssignCompound]),
-            Pattern::BitwiseAssign => Act::Match(scopes![S::OpAssignBitwise]),
-            Pattern::Shift => Act::Match(scopes![S::OpShift]),
-            Pattern::Compare => Act::Match(scopes![S::OpCompare]),
-            Pattern::Logical => Act::Match(scopes![S::OpLogical]),
-            Pattern::BitOperator | Pattern::Arith => Act::Match(scopes![S::Operator]),
-            Pattern::Assign => Act::Match(scopes![S::OpAssign]),
-            Pattern::KeywordControl => Act::Match(scopes![S::KeywordControl]),
-            Pattern::Primitive => Act::Match(scopes![S::StoragePrimitive]),
-            Pattern::BuiltIn => Act::Match(scopes![S::StorageBuiltin]),
-            Pattern::Typedef => Act::Match(scopes![S::KeywordTypedef]),
-            Pattern::Modifier => Act::Match(scopes![S::StorageModifier]),
-            Pattern::MacK => Act::Match(scopes![S::ConstantMacClassic]),
-            Pattern::MacG => Act::Match(scopes![S::VariableMacGlobal]),
-            Pattern::MacS => Act::Match(scopes![S::VariableMacStatic]),
-            Pattern::ConstLang | Pattern::ConditionalConstant => {
-                Act::Match(scopes![S::ConstantLanguage])
-            }
-            Pattern::SysTypes => Act::Match(scopes![S::SupportSysTypes]),
-            Pattern::Pthread => Act::Match(scopes![S::SupportPthread]),
-            Pattern::Stdint => Act::Match(scopes![S::SupportStdint]),
-            Pattern::MacConst => Act::Match(scopes![S::SupportMacConstant]),
-            Pattern::MacType => Act::Match(scopes![S::SupportMacType]),
-            Pattern::PosixReserved => Act::Match(scopes![S::SupportPosix]),
-            Pattern::Semi => Act::Match(scopes![S::PunctTerminator]),
-            Pattern::Comma => Act::Match(scopes![S::PunctDelimiter]),
-            Pattern::BracketEmpty => Act::Match(scopes![S::StorageArray]),
-            Pattern::Vararg => Act::Match(scopes![S::PunctVararg]),
-            Pattern::RangeColon => Act::Match(scopes![S::PunctRangeBased]),
-            Pattern::DefineParameterComma => Act::Match(scopes![S::PunctParameters]),
-            Pattern::DefineParameterEllipsis => {
-                Act::Match(scopes![S::Ellipses, S::PunctVarargParam])
-            }
-            Pattern::PragmaMark => Act::Match(scopes![S::MetaSection]),
-            Pattern::DefineLeftParen => Act::Match(scopes![S::PunctParensBegin]),
-            Pattern::DefineRightParen => Act::Match(scopes![S::PunctParensEnd]),
-            Pattern::UndefName | Pattern::ConditionalNamed => {
-                Act::Match(scopes![S::EntityFunctionPre])
-            }
-            Pattern::PragmaName => Act::Match(scopes![S::EntityAttrPragma]),
-            Pattern::ConditionalDefinedKeyword => Act::Match(scopes![S::DirectiveConditional]),
-            Pattern::ConditionalDefinedInvalid => Act::Match(scopes![S::InvalidMacroName]),
-            Pattern::AsmColon => Act::Match(scopes![S::PunctColonAsm]),
-            Pattern::InvalidNumber => Act::Match(scopes![S::InvalidNumeric]),
-            Pattern::DoxygenItalic
-            | Pattern::DoxygenBold
-            | Pattern::DoxygenRaw
-            | Pattern::DoxygenParameter
-            | Pattern::InlineComment
-            | Pattern::PlaceholderBad
-            | Pattern::LineContinuation
-            | Pattern::Number
-            | Pattern::EnumStructUnion
-            | Pattern::Predefined
-            | Pattern::PredefinedProbably
-            | Pattern::Probably
-            | Pattern::MemberAccess
-            | Pattern::PlainAccess
-            | Pattern::DefineParameterName
-            | Pattern::Stray
-            | Pattern::AsmLineEnd
-            | Pattern::AsmLabel
-            | Pattern::ParameterDirections
-            | Pattern::HexFloat
-            | Pattern::DecFloat
-            | Pattern::Binary
-            | Pattern::Octal
-            | Pattern::HexInt
-            | Pattern::DecInt => Act::Match(S::NO_SCOPES),
+            Self::End => Act::End,
+            Self::DocLine => Act::Begin(Rule::DocLine),
+            Self::DocBlockBegin => Act::Begin(Rule::DocBlock),
+            Self::BlockComment => Act::Begin(Rule::BlockComment),
+            Self::LineLeading => Act::Begin(Rule::LineLeading),
+            Self::LineSlash => Act::Begin(Rule::LineSlash),
+            Self::LineComment => Act::Begin(Rule::LineComment),
+            Self::DoubleQuote => Act::Begin(Rule::DoubleQuote),
+            Self::SingleQuote => Act::Begin(Rule::SingleQuote),
+            Self::Ternary => Act::Begin(Rule::Ternary),
+            Self::AsmBegin => Act::Begin(Rule::Asm),
+            Self::BracketBegin => Act::Begin(Rule::Bracket),
+            Self::BlockBegin => Act::Begin(Rule::Block),
+            Self::BlockInnerBegin => Act::Begin(Rule::BlockInner),
+            Self::ParensBegin => Act::Begin(Rule::Parens),
+            Self::ParensBlockBegin => Act::Begin(Rule::ParensBlock),
+            Self::FunctionDefinitionBegin => Act::Begin(Rule::FunctionDefinition),
+            Self::FunctionParametersBegin => Act::Begin(Rule::FunctionParameters),
+            Self::FunctionParensBegin => Act::Begin(Rule::FunctionParens),
+            Self::CallBegin => Act::Begin(Rule::CallArguments),
+            Self::CallParensBegin => Act::Begin(Rule::CallParens),
+            Self::CFunctionCall => Act::Begin(Rule::FunctionCall),
+            Self::MethodAccess => Act::Begin(Rule::Method),
+            Self::InitializationBegin => Act::Begin(Rule::Initialization),
+            Self::DefineBegin => Act::Begin(Rule::Define),
+            Self::DiagnosticBegin => Act::Begin(Rule::Diagnostic),
+            Self::IncludeBegin => Act::Begin(Rule::Include),
+            Self::LineDirectiveBegin => Act::Begin(Rule::LineDirective),
+            Self::UndefBegin => Act::Begin(Rule::Undef),
+            Self::PragmaDirectiveBegin => Act::Begin(Rule::PragmaDirective),
+            Self::DefineBlockBegin => Act::Begin(Rule::DefineBlock),
+            Self::DefineBlockInnerBegin => Act::Begin(Rule::DefineBlockInner),
+            Self::DefineFunctionBegin => Act::Begin(Rule::DefineFunction),
+            Self::DefineCallBegin => Act::Begin(Rule::DefineCall),
+            Self::DefineParensBegin => Act::Begin(Rule::DefineParens),
+            Self::DefineDoubleQuoteBegin => Act::Begin(Rule::DefineDoubleQuote),
+            Self::DefineSingleQuoteBegin => Act::Begin(Rule::DefineSingleQuote),
+            Self::DiagnosticDoubleQuoteBegin => Act::Begin(Rule::DiagnosticDoubleQuote),
+            Self::DiagnosticSingleQuoteBegin => Act::Begin(Rule::DiagnosticSingleQuote),
+            Self::DiagnosticTextBegin => Act::Begin(Rule::DiagnosticText),
+            Self::IncludeDoubleQuoteBegin => Act::Begin(Rule::IncludeDoubleQuote),
+            Self::IncludeAngleBegin => Act::Begin(Rule::IncludeAngle),
+            Self::ConditionalIfBegin => Act::Begin(Rule::ConditionalIf),
+            Self::ConditionalIfBlockBegin => Act::Begin(Rule::ConditionalIfBlock),
+            Self::EnabledIfBegin => Act::Begin(Rule::EnabledIf),
+            Self::EnabledIfBlockBegin => Act::Begin(Rule::EnabledIfBlock),
+            Self::DisabledIfBegin => Act::Begin(Rule::DisabledIf),
+            Self::DisabledIfBlockBegin => Act::Begin(Rule::DisabledIfBlock),
+            Self::HeadContinuationBegin => Act::Begin(Rule::HeadContinuation),
+            Self::HeadPlainBegin => Act::Begin(Rule::HeadPlain),
+            Self::ConditionalElifBegin => Act::Begin(Rule::ConditionalElif),
+            Self::LiveElifBegin => Act::Begin(Rule::LiveElif),
+            Self::LiveElifBlockBegin => Act::Begin(Rule::LiveElifBlock),
+            Self::LiveElseBegin => Act::Begin(Rule::LiveElse),
+            Self::LiveElseBlockBegin => Act::Begin(Rule::LiveElseBlock),
+            Self::DisabledElifBegin => Act::Begin(Rule::DisabledElif),
+            Self::DisabledElifOtherBegin => Act::Begin(Rule::DisabledElifOther),
+            Self::DisabledElifOtherBlockBegin => Act::Begin(Rule::DisabledElifOtherBlock),
+            Self::ElseBranchBegin => Act::Begin(Rule::ElseBranch),
+            Self::ElseBranchBlockBegin => Act::Begin(Rule::ElseBranchBlock),
+            Self::ElifBranchBegin => Act::Begin(Rule::ElifBranch),
+            Self::ElifBranchBlockBegin => Act::Begin(Rule::ElifBranchBlock),
+            Self::EnabledBodyBegin => Act::Begin(Rule::EnabledBody),
+            Self::EnabledBodyBlockBegin => Act::Begin(Rule::EnabledBodyBlock),
+            Self::DisabledBodyBegin => Act::Begin(Rule::DisabledBody),
+            Self::DisabledBodyBlockBegin => Act::Begin(Rule::DisabledBodyBlock),
+            Self::DisabledElifBodyBegin => Act::Begin(Rule::DisabledElifBody),
+            Self::ElifTailBegin => Act::Begin(Rule::ElifTail),
+            Self::ElifTailBlockBegin => Act::Begin(Rule::ElifTailBlock),
+            Self::ElifElseBegin => Act::Begin(Rule::ElifElse),
+            Self::ElifElseBlockBegin => Act::Begin(Rule::ElifElseBlock),
+            Self::ElifElifBegin => Act::Begin(Rule::ElifElif),
+            Self::NestBegin => Act::Begin(Rule::Nest),
+            Self::ConditionalTernaryBegin => Act::Begin(Rule::ConditionalTernary),
+            Self::ConditionalParensBegin => Act::Begin(Rule::ConditionalParens),
+            Self::SwitchBegin => Act::Begin(Rule::Switch),
+            Self::SwitchHeadBegin => Act::Begin(Rule::SwitchHead),
+            Self::SwitchBodyBegin => Act::Begin(Rule::SwitchBody),
+            Self::SwitchTailBegin => Act::Begin(Rule::SwitchTail),
+            Self::SwitchParensBegin => Act::Begin(Rule::SwitchParens),
+            Self::CaseBegin => Act::Begin(Rule::Case),
+            Self::DefaultBegin => Act::Begin(Rule::Default),
+            Self::AsmParensBegin => Act::Begin(Rule::AsmParens),
+            Self::AsmStringBegin => Act::Begin(Rule::AsmString),
+            Self::AsmInnerBegin => Act::Begin(Rule::AsmInner),
+            Self::DocBlockOne => Act::Match(scopes![S::CommentBlockDoc]),
+            Self::BannerBlock => Act::Match(scopes![S::CommentBlockBanner]),
+            Self::BannerLine => Act::Match(scopes![S::CommentLineBanner]),
+            Self::DoxygenBare
+            | Self::DoxygenWordA
+            | Self::DoxygenWordB
+            | Self::DoxygenWordC
+            | Self::DoxygenWordD => Act::Match(scopes![S::StorageDoxygen]),
+            Self::Gtkdoc => Act::Match(scopes![S::StorageGtkdoc]),
+            Self::InlineEnd => Act::Match(scopes![S::CommentBlock, S::PunctCommentEnd]),
+            Self::InlineStar => Act::Match(scopes![S::CommentBlock]),
+            Self::EscChar | Self::EscBackslash => Act::Match(scopes![S::EscapeChar]),
+            Self::EscInvalid => Act::Match(scopes![S::InvalidEscape]),
+            Self::Placeholder => Act::Match(scopes![S::Placeholder]),
+            Self::NumberSeparator => Act::Match(scopes![S::PunctSeparatorNumeric]),
+            Self::Sizeof => Act::Match(scopes![S::OpSizeof]),
+            Self::Decrement => Act::Match(scopes![S::OpDecrement]),
+            Self::Increment => Act::Match(scopes![S::OpIncrement]),
+            Self::CompoundAssign => Act::Match(scopes![S::OpAssignCompound]),
+            Self::BitwiseAssign => Act::Match(scopes![S::OpAssignBitwise]),
+            Self::Shift => Act::Match(scopes![S::OpShift]),
+            Self::Compare => Act::Match(scopes![S::OpCompare]),
+            Self::Logical => Act::Match(scopes![S::OpLogical]),
+            Self::BitOperator | Self::Arith => Act::Match(scopes![S::Operator]),
+            Self::Assign => Act::Match(scopes![S::OpAssign]),
+            Self::KeywordControl => Act::Match(scopes![S::KeywordControl]),
+            Self::Primitive => Act::Match(scopes![S::StoragePrimitive]),
+            Self::BuiltIn => Act::Match(scopes![S::StorageBuiltin]),
+            Self::Typedef => Act::Match(scopes![S::KeywordTypedef]),
+            Self::Modifier => Act::Match(scopes![S::StorageModifier]),
+            Self::MacK => Act::Match(scopes![S::ConstantMacClassic]),
+            Self::MacG => Act::Match(scopes![S::VariableMacGlobal]),
+            Self::MacS => Act::Match(scopes![S::VariableMacStatic]),
+            Self::ConstLang | Self::ConditionalConstant => Act::Match(scopes![S::ConstantLanguage]),
+            Self::SysTypes => Act::Match(scopes![S::SupportSysTypes]),
+            Self::Pthread => Act::Match(scopes![S::SupportPthread]),
+            Self::Stdint => Act::Match(scopes![S::SupportStdint]),
+            Self::MacConst => Act::Match(scopes![S::SupportMacConstant]),
+            Self::MacType => Act::Match(scopes![S::SupportMacType]),
+            Self::PosixReserved => Act::Match(scopes![S::SupportPosix]),
+            Self::Semi => Act::Match(scopes![S::PunctTerminator]),
+            Self::Comma => Act::Match(scopes![S::PunctDelimiter]),
+            Self::BracketEmpty => Act::Match(scopes![S::StorageArray]),
+            Self::Vararg => Act::Match(scopes![S::PunctVararg]),
+            Self::RangeColon => Act::Match(scopes![S::PunctRangeBased]),
+            Self::DefineParameterComma => Act::Match(scopes![S::PunctParameters]),
+            Self::DefineParameterEllipsis => Act::Match(scopes![S::Ellipses, S::PunctVarargParam]),
+            Self::PragmaMark => Act::Match(scopes![S::MetaSection]),
+            Self::DefineLeftParen => Act::Match(scopes![S::PunctParensBegin]),
+            Self::DefineRightParen => Act::Match(scopes![S::PunctParensEnd]),
+            Self::UndefName | Self::ConditionalNamed => Act::Match(scopes![S::EntityFunctionPre]),
+            Self::PragmaName => Act::Match(scopes![S::EntityAttrPragma]),
+            Self::ConditionalDefinedKeyword => Act::Match(scopes![S::DirectiveConditional]),
+            Self::ConditionalDefinedInvalid => Act::Match(scopes![S::InvalidMacroName]),
+            Self::AsmColon => Act::Match(scopes![S::PunctColonAsm]),
+            Self::InvalidNumber => Act::Match(scopes![S::InvalidNumeric]),
+            Self::DoxygenItalic
+            | Self::DoxygenBold
+            | Self::DoxygenRaw
+            | Self::DoxygenParameter
+            | Self::InlineComment
+            | Self::PlaceholderBad
+            | Self::LineContinuation
+            | Self::Number
+            | Self::EnumStructUnion
+            | Self::Predefined
+            | Self::PredefinedProbably
+            | Self::Probably
+            | Self::MemberAccess
+            | Self::PlainAccess
+            | Self::DefineParameterName
+            | Self::Stray
+            | Self::AsmLineEnd
+            | Self::AsmLabel
+            | Self::ParameterDirections
+            | Self::HexFloat
+            | Self::DecFloat
+            | Self::Binary
+            | Self::Octal
+            | Self::HexInt
+            | Self::DecInt => Act::Match(S::NO_SCOPES),
         }
     }
 }

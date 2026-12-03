@@ -219,7 +219,10 @@ pub struct Theme {
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Theme>() == 24);
+const _: () = assert!(
+    size_of::<Theme>() == 24,
+    "Theme must stay 24 bytes on 64-bit targets"
+);
 
 impl Clone for Theme {
     #[inline]
@@ -279,9 +282,9 @@ impl RuleScope {
     /// Whether Shiki reads the scope as absent: none, or an empty string.
     fn is_absent(&self) -> bool {
         match self {
-            RuleScope::Defaults => true,
-            RuleScope::Selectors(text) => text.is_empty(),
-            RuleScope::List(_) => false,
+            Self::Defaults => true,
+            Self::Selectors(text) => text.is_empty(),
+            Self::List(_) => false,
         }
     }
 }
@@ -295,7 +298,7 @@ impl Theme {
     /// - the editor colours;
     /// - VS Code's fallbacks for its [`ColorScheme`].
     #[must_use]
-    pub fn new(source: ThemeSource) -> Theme {
+    pub fn new(source: ThemeSource) -> Self {
         let color_scheme = source.color_scheme.unwrap_or_default();
         let global = source
             .rules
@@ -335,7 +338,7 @@ impl Theme {
         let (defaults, rules, css_colors) =
             trie::Trie::build(&rules, fallback_colors.0, fallback_colors.1);
         let id = NEXT_THEME.fetch_add(1, Ordering::Relaxed) & !STATIC_THEME_ID_BIT;
-        Theme {
+        Self {
             id,
             repr: ThemeRepr::Owned(Arc::new(OwnedTheme {
                 name: source.name,
@@ -350,8 +353,8 @@ impl Theme {
     /// Wraps a pre-baked static theme with zero heap allocation.
     #[inline]
     #[must_use]
-    pub(crate) const fn from_static(baked: &'static StaticTheme) -> Theme {
-        Theme {
+    pub(crate) const fn from_static(baked: &'static StaticTheme) -> Self {
+        Self {
             id: baked.id | STATIC_THEME_ID_BIT,
             repr: ThemeRepr::Static(baked),
         }
@@ -378,8 +381,8 @@ impl Theme {
     ///
     /// When `json` is not valid JSON, or not a JSON object.
     #[cfg(feature = "json")]
-    pub fn from_json(json: &str) -> Result<Theme, ThemeError> {
-        json::source(json).map(Theme::new)
+    pub fn from_json(json: &str) -> Result<Self, ThemeError> {
+        json::source(json).map(Self::new)
     }
 
     /// The theme's name.

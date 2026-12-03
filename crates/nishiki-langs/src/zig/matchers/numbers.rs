@@ -73,20 +73,15 @@ impl Lexer<'_> {
             if !exponent(self.at(i)) {
                 return None;
             }
-            let digits = if is_sign(self.at(i + 1)) {
-                i + 2
-            } else {
-                i + 1
-            };
+            let digits = if is_sign(self.at(i + 1)) { i + 2 } else { i + 1 };
             run(self.at(digits)).then(|| self.skip(digits, run))
         };
         let fraction = (self.at(whole) == b'.' && digit(self.at(whole + 1)))
             .then(|| self.skip(whole + 2, run));
-        let ends = if let Some(end) = fraction {
-            [exponent_end(end), Some(end), Some(whole)]
-        } else {
-            [exponent_end(whole), Some(whole), None]
-        };
+        let ends = fraction.map_or_else(
+            || [exponent_end(whole), Some(whole), None],
+            |end| [exponent_end(end), Some(end), Some(whole)],
+        );
         ends.into_iter().flatten().find(|&end| self.boundary(end))
     }
 
@@ -204,11 +199,7 @@ impl Lexer<'_> {
                     self.skip(from, is_word)
                 };
             run.set((from, end));
-            if self.boundary(end) {
-                Some(end)
-            } else {
-                self.boundary(from).then_some(from)
-            }
+            if self.boundary(end) { Some(end) } else { self.boundary(from).then_some(from) }
         };
         if matches!(self.at(i), b'E' | b'P' | b'e' | b'p')
             && is_sign(self.at(i + 1))

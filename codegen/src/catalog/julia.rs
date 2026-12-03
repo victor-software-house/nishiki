@@ -144,9 +144,9 @@ fn write_rules_section(
     out.push('\n');
     out.push_str("impl Rule {\n");
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {}] = [", order.len());
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
+        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -155,7 +155,7 @@ fn write_rules_section(
     });
     let mut bad_embed: Option<String> = None;
     let carried_arms = build_arms(
-        "Rule",
+        "Self",
         &order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -217,16 +217,16 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
     out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
     let _ = writeln!(
         out,
-        "    pub(crate) const ALL: [Pattern; {}] = [",
+        "    pub(crate) const ALL: [Self; {}] = [",
         tables.patterns.len()
     );
     for pattern in &tables.patterns {
-        let _ = writeln!(out, "        Pattern::{},", pattern.id);
+        let _ = writeln!(out, "        Self::{},", pattern.id);
     }
     out.push_str("    ];\n");
     out.push('\n');
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,

@@ -48,8 +48,8 @@ pub enum Tail {
 
 impl Default for Tail {
     /// `Tail::Amortized { short: 1024, growth: 8 }`.
-    fn default() -> Tail {
-        Tail::Amortized {
+    fn default() -> Self {
+        Self::Amortized {
             short: 1024,
             growth: 8,
         }

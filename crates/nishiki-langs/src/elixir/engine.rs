@@ -37,7 +37,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             last_arrow: Cell::new((usize::MAX, None)),
         }
     }

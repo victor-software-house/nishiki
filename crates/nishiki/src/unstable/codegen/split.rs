@@ -123,11 +123,7 @@ pub(super) fn alternatives<'n>(
             .map(|alternative| {
                 let w = word(alternative);
                 let head = alternative.split('(').next().unwrap_or(alternative);
-                let sub_text = if head.is_empty() {
-                    w.clone()
-                } else {
-                    head.to_owned()
-                };
+                let sub_text = if head.is_empty() { w.clone() } else { head.to_owned() };
                 Variant {
                     regex: match split {
                         Split::None | Split::SharedEnd => unreachable!("handled above"),

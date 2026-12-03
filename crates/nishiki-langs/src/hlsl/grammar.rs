@@ -32,13 +32,13 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 4] = [
-        Rule::Root, Rule::BlockComment, Rule::LineComment, Rule::String,
+    pub(crate) const ALL: [Self; 4] = [
+        Self::Root, Self::BlockComment, Self::LineComment, Self::String,
     ];
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -60,15 +60,15 @@ impl Rule {
                     Pattern::String,
                 ],
             },
-            Rule::BlockComment => RuleDefinition {
+            Self::BlockComment => RuleDefinition {
                 name: scopes![S::CmtLineBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::BlockCommentEnd), backref: None,
                 patterns: &[] },
-            Rule::LineComment => RuleDefinition {
+            Self::LineComment => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
                 end: Some(Pattern::LineCommentEnd), backref: None,
                 patterns: &[] },
-            Rule::String => RuleDefinition {
+            Self::String => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::StringEnd), backref: None,
                 patterns: &[Pattern::StringAt0] },
@@ -191,21 +191,19 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 53] = [
-        Pattern::BlockComment, Pattern::BlockCommentEnd, Pattern::LineComment,
-        Pattern::LineCommentEnd, Pattern::Float, Pattern::Fraction, Pattern::Integer, Pattern::Hex,
-        Pattern::Bool, Pattern::Preprocessor, Pattern::Control, Pattern::Compile, Pattern::Typedef,
-        Pattern::BasicType, Pattern::Function, Pattern::Semantic, Pattern::SemanticSm4,
-        Pattern::SemanticSm5, Pattern::SemanticSm51, Pattern::Modifier, Pattern::FloatModifier,
-        Pattern::PostfixModifier, Pattern::Interpolation, Pattern::GeometryModifier,
-        Pattern::StringType, Pattern::ObjectType, Pattern::RasterizerOrderedType, Pattern::RwType,
-        Pattern::StreamType, Pattern::LegacySampler, Pattern::Sampler, Pattern::LegacyTexture,
-        Pattern::Texture, Pattern::Structured, Pattern::FxConstant, Pattern::FxStateType,
-        Pattern::Technique, Pattern::BlendStateKey, Pattern::DepthStencilStateKey,
-        Pattern::RasterizerStateKey, Pattern::SamplerStateKey, Pattern::Blend, Pattern::BlendOp,
-        Pattern::DepthWriteMask, Pattern::ComparisonFunc, Pattern::StencilOp, Pattern::FillMode,
-        Pattern::CullMode, Pattern::Filter, Pattern::AddressMode, Pattern::String,
-        Pattern::StringEnd, Pattern::StringAt0,
+    pub(crate) const ALL: [Self; 53] = [
+        Self::BlockComment, Self::BlockCommentEnd, Self::LineComment, Self::LineCommentEnd,
+        Self::Float, Self::Fraction, Self::Integer, Self::Hex, Self::Bool, Self::Preprocessor,
+        Self::Control, Self::Compile, Self::Typedef, Self::BasicType, Self::Function,
+        Self::Semantic, Self::SemanticSm4, Self::SemanticSm5, Self::SemanticSm51, Self::Modifier,
+        Self::FloatModifier, Self::PostfixModifier, Self::Interpolation, Self::GeometryModifier,
+        Self::StringType, Self::ObjectType, Self::RasterizerOrderedType, Self::RwType,
+        Self::StreamType, Self::LegacySampler, Self::Sampler, Self::LegacyTexture, Self::Texture,
+        Self::Structured, Self::FxConstant, Self::FxStateType, Self::Technique, Self::BlendStateKey,
+        Self::DepthStencilStateKey, Self::RasterizerStateKey, Self::SamplerStateKey, Self::Blend,
+        Self::BlendOp, Self::DepthWriteMask, Self::ComparisonFunc, Self::StencilOp, Self::FillMode,
+        Self::CullMode, Self::Filter, Self::AddressMode, Self::String, Self::StringEnd,
+        Self::StringAt0,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -218,73 +216,69 @@ impl Pattern {
 
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::BlockComment => Self::plain(Act::Begin(Rule::BlockComment)),
-            Pattern::BlockCommentEnd | Pattern::LineCommentEnd | Pattern::StringEnd =>
-                Self::plain(Act::End),
-            Pattern::LineComment => Self::plain(Act::Begin(Rule::LineComment)),
-            Pattern::Float | Pattern::Fraction | Pattern::Integer =>
+            Self::BlockComment => Self::plain(Act::Begin(Rule::BlockComment)),
+            Self::BlockCommentEnd | Self::LineCommentEnd | Self::StringEnd => Self::plain(Act::End),
+            Self::LineComment => Self::plain(Act::Begin(Rule::LineComment)),
+            Self::Float | Self::Fraction | Self::Integer =>
                 Self::plain(Act::Match(scopes![S::ConstNumericDecimal])),
-            Pattern::Hex => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
-            Pattern::Bool => Self::plain(Act::Match(scopes![S::ConstLanguage])),
-            Pattern::Preprocessor => Self::plain(Act::Match(scopes![S::KwPreprocessor])),
-            Pattern::Control => Self::plain(Act::Match(scopes![S::KwControl])),
-            Pattern::Compile => Self::plain(Act::Match(scopes![S::KwControlFx])),
-            Pattern::Typedef => Self::plain(Act::Match(scopes![S::KwTypealias])),
-            Pattern::BasicType => Self::plain(Act::Match(scopes![S::StorTypeBasic])),
-            Pattern::Function => Self::plain(Act::Match(scopes![S::SuppFunction])),
-            Pattern::Semantic => Self::plain(Act::Match(scopes![S::SuppVariableSemantic])),
-            Pattern::SemanticSm4 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm4])),
-            Pattern::SemanticSm5 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm5])),
-            Pattern::SemanticSm51 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm51])),
-            Pattern::Modifier => Self::plain(Act::Match(scopes![S::StorModifier])),
-            Pattern::FloatModifier => Self::plain(Act::Match(scopes![S::StorModifierFloat])),
-            Pattern::PostfixModifier => Self::plain(Act::Match(scopes![S::StorModifierPostfix])),
-            Pattern::Interpolation =>
-                Self::plain(Act::Match(scopes![S::StorModifierInterpolation])),
-            Pattern::GeometryModifier =>
+            Self::Hex => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
+            Self::Bool => Self::plain(Act::Match(scopes![S::ConstLanguage])),
+            Self::Preprocessor => Self::plain(Act::Match(scopes![S::KwPreprocessor])),
+            Self::Control => Self::plain(Act::Match(scopes![S::KwControl])),
+            Self::Compile => Self::plain(Act::Match(scopes![S::KwControlFx])),
+            Self::Typedef => Self::plain(Act::Match(scopes![S::KwTypealias])),
+            Self::BasicType => Self::plain(Act::Match(scopes![S::StorTypeBasic])),
+            Self::Function => Self::plain(Act::Match(scopes![S::SuppFunction])),
+            Self::Semantic => Self::plain(Act::Match(scopes![S::SuppVariableSemantic])),
+            Self::SemanticSm4 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm4])),
+            Self::SemanticSm5 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm5])),
+            Self::SemanticSm51 => Self::plain(Act::Match(scopes![S::SuppVariableSemanticSm51])),
+            Self::Modifier => Self::plain(Act::Match(scopes![S::StorModifier])),
+            Self::FloatModifier => Self::plain(Act::Match(scopes![S::StorModifierFloat])),
+            Self::PostfixModifier => Self::plain(Act::Match(scopes![S::StorModifierPostfix])),
+            Self::Interpolation => Self::plain(Act::Match(scopes![S::StorModifierInterpolation])),
+            Self::GeometryModifier =>
                 Self::plain(Act::Match(scopes![S::StorModifierGeometryshader])),
-            Pattern::StringType => Self::plain(Act::Match(scopes![S::SuppTypeOther])),
-            Pattern::ObjectType => Self::plain(Act::Match(scopes![S::SuppTypeObject])),
-            Pattern::RasterizerOrderedType =>
+            Self::StringType => Self::plain(Act::Match(scopes![S::SuppTypeOther])),
+            Self::ObjectType => Self::plain(Act::Match(scopes![S::SuppTypeObject])),
+            Self::RasterizerOrderedType =>
                 Self::plain(Act::Match(scopes![S::SuppTypeObjectRasterizerordered])),
-            Pattern::RwType => Self::plain(Act::Match(scopes![S::SuppTypeObjectRw])),
-            Pattern::StreamType =>
-                Self::plain(Act::Match(scopes![S::SuppTypeObjectGeometryshader])),
-            Pattern::LegacySampler => Self::plain(Act::Match(scopes![S::SuppTypeSamplerLegacy])),
-            Pattern::Sampler => Self::plain(Act::Match(scopes![S::SuppTypeSampler])),
-            Pattern::LegacyTexture => Self::plain(Act::Match(scopes![S::SuppTypeTextureLegacy])),
-            Pattern::Texture => Self::plain(Act::Match(scopes![S::SuppTypeTexture])),
-            Pattern::Structured => Self::plain(Act::Match(scopes![S::StorTypeStructured])),
-            Pattern::FxConstant => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFx])),
-            Pattern::FxStateType => Self::plain(Act::Match(scopes![S::SuppTypeFx])),
-            Pattern::Technique => Self::plain(Act::Match(scopes![S::StorTypeFxTechnique])),
-            Pattern::BlendStateKey =>
+            Self::RwType => Self::plain(Act::Match(scopes![S::SuppTypeObjectRw])),
+            Self::StreamType => Self::plain(Act::Match(scopes![S::SuppTypeObjectGeometryshader])),
+            Self::LegacySampler => Self::plain(Act::Match(scopes![S::SuppTypeSamplerLegacy])),
+            Self::Sampler => Self::plain(Act::Match(scopes![S::SuppTypeSampler])),
+            Self::LegacyTexture => Self::plain(Act::Match(scopes![S::SuppTypeTextureLegacy])),
+            Self::Texture => Self::plain(Act::Match(scopes![S::SuppTypeTexture])),
+            Self::Structured => Self::plain(Act::Match(scopes![S::StorTypeStructured])),
+            Self::FxConstant => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFx])),
+            Self::FxStateType => Self::plain(Act::Match(scopes![S::SuppTypeFx])),
+            Self::Technique => Self::plain(Act::Match(scopes![S::StorTypeFxTechnique])),
+            Self::BlendStateKey =>
                 Self::plain(Act::Match(scopes![S::MetaObjectLiteralKeyFxBlendstate])),
-            Pattern::DepthStencilStateKey =>
+            Self::DepthStencilStateKey =>
                 Self::plain(Act::Match(scopes![S::MetaObjectLiteralKeyFxDepthstencilstate])),
-            Pattern::RasterizerStateKey =>
+            Self::RasterizerStateKey =>
                 Self::plain(Act::Match(scopes![S::MetaObjectLiteralKeyFxRasterizerstate])),
-            Pattern::SamplerStateKey =>
+            Self::SamplerStateKey =>
                 Self::plain(Act::Match(scopes![S::MetaObjectLiteralKeyFxSamplerstate])),
-            Pattern::Blend => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxBlend])),
-            Pattern::BlendOp =>
+            Self::Blend => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxBlend])),
+            Self::BlendOp =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxBlendop])),
-            Pattern::DepthWriteMask =>
+            Self::DepthWriteMask =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxDepthwritemask])),
-            Pattern::ComparisonFunc =>
+            Self::ComparisonFunc =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxComparisonfunc])),
-            Pattern::StencilOp =>
+            Self::StencilOp =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxStencilop])),
-            Pattern::FillMode =>
+            Self::FillMode =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxFillmode])),
-            Pattern::CullMode =>
+            Self::CullMode =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxCullmode])),
-            Pattern::Filter =>
-                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxFilter])),
-            Pattern::AddressMode =>
+            Self::Filter => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxFilter])),
+            Self::AddressMode =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFxTextureaddressmode])),
-            Pattern::String => Self::plain(Act::Begin(Rule::String)),
-            Pattern::StringAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
+            Self::String => Self::plain(Act::Begin(Rule::String)),
+            Self::StringAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
         }
     }
 }
@@ -294,147 +288,147 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::BlockComment | Pattern::LineComment => Start {
+            Self::BlockComment | Self::LineComment => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BlockCommentEnd => Start {
+            Self::BlockCommentEnd => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LineCommentEnd => Start {
+            Self::LineCommentEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::Float | Pattern::Integer => Start {
+            Self::Float | Self::Integer => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Fraction => Start {
+            Self::Fraction => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Hex => Start {
+            Self::Hex => Start {
                 bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Bool => Start {
+            Self::Bool => Start {
                 bytes: [0, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Preprocessor => Start {
+            Self::Preprocessor => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Control => Start {
+            Self::Control => Start {
                 bytes: [0, 0x8c_027c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Compile => Start {
+            Self::Compile => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Typedef | Pattern::LegacyTexture => Start {
+            Self::Typedef | Self::LegacyTexture => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BasicType => Start {
+            Self::BasicType => Start {
                 bytes: [0, 0x60_2354_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Function => Start {
+            Self::Function => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Semantic => Start {
+            Self::Semantic => Start {
                 bytes: [0, 0x51_405c_0051_405c, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::SemanticSm4 | Pattern::SemanticSm5 | Pattern::SemanticSm51 => Start {
+            Self::SemanticSm4 | Self::SemanticSm5 | Self::SemanticSm51 => Start {
                 bytes: [0, 0x8_0000_0008_0000, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::Modifier => Start {
+            Self::Modifier => Start {
                 bytes: [0, 0x6d_82a8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FloatModifier => Start {
+            Self::FloatModifier => Start {
                 bytes: [0, 0x28_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PostfixModifier => Start {
+            Self::PostfixModifier => Start {
                 bytes: [0, 0x5_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Interpolation => Start {
+            Self::Interpolation => Start {
                 bytes: [0, 0x8_5008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GeometryModifier => Start {
+            Self::GeometryModifier => Start {
                 bytes: [0, 0x11_1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StringType | Pattern::LegacySampler => Start {
+            Self::StringType | Self::LegacySampler => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ObjectType => Start {
+            Self::ObjectType => Start {
                 bytes: [0, 0x820e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RasterizerOrderedType | Pattern::RwType => Start {
+            Self::RasterizerOrderedType | Self::RwType => Start {
                 bytes: [0, 0x4_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StreamType => Start {
+            Self::StreamType => Start {
                 bytes: [0, 0x11_1000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Sampler => Start {
+            Self::Sampler => Start {
                 bytes: [0, 0x8_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Texture => Start {
+            Self::Texture => Start {
                 bytes: [0, 0x10_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Structured => Start {
+            Self::Structured => Start {
                 bytes: [0, 0x18_4208_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FxConstant => Start {
+            Self::FxConstant => Start {
                 bytes: [0, 0x10_4040, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FxStateType => Start {
+            Self::FxStateType => Start {
                 bytes: [0, 0x4_0014, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Technique => Start {
+            Self::Technique => Start {
                 bytes: [0, 0x11_0000_0010_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BlendStateKey => Start {
+            Self::BlendStateKey => Start {
                 bytes: [0, 0xc_0016, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DepthStencilStateKey => Start {
+            Self::DepthStencilStateKey => Start {
                 bytes: [0, 0x8_0054, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RasterizerStateKey => Start {
+            Self::RasterizerStateKey => Start {
                 bytes: [0, 0x408_205a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SamplerStateKey => Start {
+            Self::SamplerStateKey => Start {
                 bytes: [0, 0x204e, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Blend => Start {
+            Self::Blend => Start {
                 bytes: [0, 0x408_8214_0408_8214, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BlendOp => Start {
+            Self::BlendOp => Start {
                 bytes: [0, 0xc_2002_000c_2002, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DepthWriteMask => Start {
+            Self::DepthWriteMask => Start {
                 bytes: [0, 0x2_0000_0002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ComparisonFunc => Start {
+            Self::ComparisonFunc => Start {
                 bytes: [0, 0x50a2_0000_50a2, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StencilOp => Start {
+            Self::StencilOp => Start {
                 bytes: [0, 0x4_0a10_0004_0a10, 0, 0x4_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FillMode => Start {
+            Self::FillMode => Start {
                 bytes: [0, 0x88_0000_0088_0000, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CullMode => Start {
+            Self::CullMode => Start {
                 bytes: [0, 0x4044_0000_4044, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Filter => Start {
+            Self::Filter => Start {
                 bytes: [0, 0x10_200a_0010_200a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AddressMode => Start {
+            Self::AddressMode => Start {
                 bytes: [0, 0x80_200c_0080_200c, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::String | Pattern::StringEnd => Start {
+            Self::String | Self::StringEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringAt0 => Start {
+            Self::StringAt0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -466,16 +460,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::HLSL {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

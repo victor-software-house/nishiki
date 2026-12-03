@@ -60,11 +60,8 @@ impl Parser {
             'Z' => Node::Anchor(Anchor::TextEndOrFinalNewline),
             'G' => Node::Anchor(Anchor::LastMatchEnd),
             'p' | 'P' => {
-                let (prop, polarity) = self.property(if c == 'P' {
-                    Polarity::Negated
-                } else {
-                    Polarity::Positive
-                })?;
+                let (prop, polarity) =
+                    self.property(if c == 'P' { Polarity::Negated } else { Polarity::Positive })?;
                 prop_class(prop, polarity)
             }
             'k' => {
@@ -75,10 +72,10 @@ impl Parser {
                 };
                 self.at += 1;
                 let name = self.name_until(close)?;
-                match name.parse::<usize>() {
-                    Ok(n) => Node::BackReference(n, case),
-                    Err(_) => Node::NamedBackReference(name, case),
-                }
+                name.parse::<usize>().map_or_else(
+                    |_| Node::NamedBackReference(name, case),
+                    |n| Node::BackReference(n, case),
+                )
             }
             'g' => {
                 let close = match self.peek() {
@@ -88,10 +85,8 @@ impl Parser {
                 };
                 self.at += 1;
                 let name = self.name_until(close)?;
-                match name.parse::<usize>() {
-                    Ok(n) => Node::Subroutine(n),
-                    Err(_) => Node::NamedSubroutine(name),
-                }
+                name.parse::<usize>()
+                    .map_or_else(|_| Node::NamedSubroutine(name), Node::Subroutine)
             }
             '1'..='9' => Node::BackReference(
                 c.to_digit(10)
@@ -169,16 +164,12 @@ impl Parser {
         if !self.eat('{') {
             return err("bad \\p");
         }
-        let polarity = if self.eat('^') {
-            polarity.inverse()
-        } else {
-            polarity
-        };
+        let polarity = if self.eat('^') { polarity.inverse() } else { polarity };
         let name = self.name_until('}')?;
-        match property_named(&name) {
-            Some(prop) => Ok((prop, polarity)),
-            None => err(format!("unknown property {name}")),
-        }
+        property_named(&name).map_or_else(
+            || err(format!("unknown property {name}")),
+            |prop| Ok((prop, polarity)),
+        )
     }
 }
 

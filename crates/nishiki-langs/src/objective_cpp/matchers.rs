@@ -38,13 +38,10 @@ impl Lexer<'_> {
                 let end = self.keyword(p, b"namespace")?;
                 let name = self.space_end(end);
                 self.capture(1, p, end);
-                match self.bounded_ident(name) {
-                    Some(stop) => {
-                        self.capture(2, name, stop);
-                        Some(stop)
-                    }
-                    None => Some(name),
-                }
+                self.bounded_ident(name).map_or(Some(name), |stop| {
+                    self.capture(2, name, stop);
+                    Some(stop)
+                })
             }
             Rx::CppSpecialBlockAt1End => {
                 if self.prev_is(p, b'}') {
@@ -103,10 +100,9 @@ impl Lexer<'_> {
                 (self.prev_is(p, b'}') || self.word_at(p).is_some() || self.endif_ahead(p))
                     .then_some(p)
             }
-            Rx::CppSpecialBlockAt3At0End => match self.lit(p, b"}") {
-                Some(end) => Some(end),
-                None => self.endif_ahead(p).then_some(p),
-            },
+            Rx::CppSpecialBlockAt3At0End => self
+                .lit(p, b"}")
+                .or_else(|| self.endif_ahead(p).then_some(p)),
             Rx::CppStringsAt0 => match self.encoding(p, b'"') {
                 Some(quote) => {
                     self.capture(1, p, quote);
@@ -359,13 +355,10 @@ impl Lexer<'_> {
     /// The delimiter is also recorded as group [`RAW_DELIMITER`], which the
     /// rule keeps for its end.
     fn raw_begin(&mut self, p: usize) -> Option<usize> {
-        let r = match self.encoding(p, b'R') {
-            Some(r) => {
-                self.capture(1, p, r);
-                r
-            }
-            None => p,
-        };
+        let r = self.encoding(p, b'R').map_or(p, |r| {
+            self.capture(1, p, r);
+            r
+        });
         if self.at(r) != b'R' || self.at(r + 1) != b'"' || r + 1 >= self.lim() {
             return None;
         }

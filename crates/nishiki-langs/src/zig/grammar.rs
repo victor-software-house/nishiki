@@ -31,38 +31,38 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 7] = [
-        Rule::CommentsAt0, Rule::CommentsAt1, Rule::StringsAt0, Rule::StringsAt1,
-        Rule::VariablesAt0At2, Rule::VariablesAt2At1, Rule::Root,
+    pub(crate) const ALL: [Self; 7] = [
+        Self::CommentsAt0, Self::CommentsAt1, Self::StringsAt0, Self::StringsAt1,
+        Self::VariablesAt0At2, Self::VariablesAt2At1, Self::Root,
     ];
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::CommentsAt0 => RuleDefinition {
+            Self::CommentsAt0 => RuleDefinition {
                 name: scopes![S::CmtLineDocumentation], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt0End), backref: None,
                 patterns: &[Pattern::CommentContentsAt0] },
-            Rule::CommentsAt1 => RuleDefinition {
+            Self::CommentsAt1 => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt1End), backref: None,
                 patterns: &[Pattern::CommentContentsAt0] },
-            Rule::StringsAt0 => RuleDefinition {
+            Self::StringsAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::StringsAt0End), backref: None,
                 patterns: &[Pattern::StringcontentAt0, Pattern::StringcontentAt1] },
-            Rule::StringsAt1 => RuleDefinition {
+            Self::StringsAt1 => RuleDefinition {
                 name: scopes![S::StrMultiline], content: S::NO_SCOPES,
                 end: Some(Pattern::StringsAt1End), backref: None,
                 patterns: &[] },
-            Rule::VariablesAt0At2 => RuleDefinition {
+            Self::VariablesAt0At2 => RuleDefinition {
                 name: scopes![S::EntNameFunctionString], content: S::NO_SCOPES,
                 end: Some(Pattern::VariablesAt0At2End), backref: None,
                 patterns: &[Pattern::StringcontentAt0, Pattern::StringcontentAt1] },
-            Rule::VariablesAt2At1 => RuleDefinition {
+            Self::VariablesAt2At1 => RuleDefinition {
                 name: scopes![S::VarString], content: S::NO_SCOPES,
                 end: Some(Pattern::VariablesAt2At1End), backref: None,
                 patterns: &[Pattern::StringcontentAt0, Pattern::StringcontentAt1] },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -92,8 +92,8 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::CommentsAt0 | Rule::CommentsAt1 | Rule::StringsAt0 | Rule::StringsAt1
-            | Rule::VariablesAt0At2 | Rule::VariablesAt2At1 | Rule::Root =>
+            Self::CommentsAt0 | Self::CommentsAt1 | Self::StringsAt0 | Self::StringsAt1
+            | Self::VariablesAt0At2 | Self::VariablesAt2At1 | Self::Root =>
                 rules::CarriedState::None,
         }
     }
@@ -220,23 +220,22 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 56] = [
-        Pattern::CommentsAt0, Pattern::CommentsAt0End, Pattern::CommentContentsAt0,
-        Pattern::CommentsAt1, Pattern::CommentsAt1End, Pattern::StringsAt0, Pattern::StringsAt0End,
-        Pattern::StringcontentAt0, Pattern::StringcontentAt1, Pattern::StringsAt1,
-        Pattern::StringsAt1End, Pattern::StringsAt2, Pattern::KeywordsAt0, Pattern::KeywordsAt1,
-        Pattern::KeywordsAt2, Pattern::KeywordsAt3, Pattern::KeywordsAt4, Pattern::KeywordsAt5,
-        Pattern::KeywordsAt6, Pattern::KeywordsAt7, Pattern::KeywordsAt8, Pattern::KeywordsAt9,
-        Pattern::KeywordsAt10, Pattern::KeywordsAt11, Pattern::KeywordsAt12, Pattern::KeywordsAt13,
-        Pattern::KeywordsAt14, Pattern::OperatorsAt0, Pattern::OperatorsAt1, Pattern::OperatorsAt2,
-        Pattern::OperatorsAt3, Pattern::OperatorsAt4, Pattern::OperatorsAt5, Pattern::OperatorsAt6,
-        Pattern::PunctuationAt0, Pattern::PunctuationAt1, Pattern::PunctuationAt2,
-        Pattern::PunctuationAt3, Pattern::NumbersAt0, Pattern::NumbersAt1, Pattern::NumbersAt2,
-        Pattern::NumbersAt3, Pattern::NumbersAt4, Pattern::NumbersAt5, Pattern::NumbersAt6,
-        Pattern::SupportAt0, Pattern::VariablesAt0At0, Pattern::VariablesAt0At1,
-        Pattern::VariablesAt0At2, Pattern::VariablesAt0At2End, Pattern::VariablesAt0At3,
-        Pattern::VariablesAt1At0, Pattern::VariablesAt1At1, Pattern::VariablesAt2At0,
-        Pattern::VariablesAt2At1, Pattern::VariablesAt2At1End,
+    pub(crate) const ALL: [Self; 56] = [
+        Self::CommentsAt0, Self::CommentsAt0End, Self::CommentContentsAt0, Self::CommentsAt1,
+        Self::CommentsAt1End, Self::StringsAt0, Self::StringsAt0End, Self::StringcontentAt0,
+        Self::StringcontentAt1, Self::StringsAt1, Self::StringsAt1End, Self::StringsAt2,
+        Self::KeywordsAt0, Self::KeywordsAt1, Self::KeywordsAt2, Self::KeywordsAt3,
+        Self::KeywordsAt4, Self::KeywordsAt5, Self::KeywordsAt6, Self::KeywordsAt7,
+        Self::KeywordsAt8, Self::KeywordsAt9, Self::KeywordsAt10, Self::KeywordsAt11,
+        Self::KeywordsAt12, Self::KeywordsAt13, Self::KeywordsAt14, Self::OperatorsAt0,
+        Self::OperatorsAt1, Self::OperatorsAt2, Self::OperatorsAt3, Self::OperatorsAt4,
+        Self::OperatorsAt5, Self::OperatorsAt6, Self::PunctuationAt0, Self::PunctuationAt1,
+        Self::PunctuationAt2, Self::PunctuationAt3, Self::NumbersAt0, Self::NumbersAt1,
+        Self::NumbersAt2, Self::NumbersAt3, Self::NumbersAt4, Self::NumbersAt5, Self::NumbersAt6,
+        Self::SupportAt0, Self::VariablesAt0At0, Self::VariablesAt0At1, Self::VariablesAt0At2,
+        Self::VariablesAt0At2End, Self::VariablesAt0At3, Self::VariablesAt1At0,
+        Self::VariablesAt1At1, Self::VariablesAt2At0, Self::VariablesAt2At1,
+        Self::VariablesAt2At1End,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -249,54 +248,53 @@ impl Pattern {
 
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::CommentsAt0 => Self::plain(Act::Begin(Rule::CommentsAt0)),
-            Pattern::CommentsAt0End | Pattern::CommentsAt1End | Pattern::StringsAt0End
-            | Pattern::StringsAt1End | Pattern::VariablesAt0At2End | Pattern::VariablesAt2At1End =>
-                Self::plain(Act::End),
-            Pattern::CommentContentsAt0 => Self::plain(Act::Match(scopes![S::KwTodo])),
-            Pattern::CommentsAt1 => Self::plain(Act::Begin(Rule::CommentsAt1)),
-            Pattern::StringsAt0 => Self::plain(Act::Begin(Rule::StringsAt0)),
-            Pattern::StringcontentAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
-            Pattern::StringcontentAt1 =>
+            Self::CommentsAt0 => Self::plain(Act::Begin(Rule::CommentsAt0)),
+            Self::CommentsAt0End | Self::CommentsAt1End | Self::StringsAt0End | Self::StringsAt1End
+            | Self::VariablesAt0At2End | Self::VariablesAt2At1End => Self::plain(Act::End),
+            Self::CommentContentsAt0 => Self::plain(Act::Match(scopes![S::KwTodo])),
+            Self::CommentsAt1 => Self::plain(Act::Begin(Rule::CommentsAt1)),
+            Self::StringsAt0 => Self::plain(Act::Begin(Rule::StringsAt0)),
+            Self::StringcontentAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
+            Self::StringcontentAt1 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalUnrecognizedStringEscape])),
-            Pattern::StringsAt1 => Self::plain(Act::Begin(Rule::StringsAt1)),
-            Pattern::StringsAt2 => Self::plain(Act::Match(scopes![S::StrQuotedSingle])),
-            Pattern::KeywordsAt0 | Pattern::KeywordsAt1 =>
+            Self::StringsAt1 => Self::plain(Act::Begin(Rule::StringsAt1)),
+            Self::StringsAt2 => Self::plain(Act::Match(scopes![S::StrQuotedSingle])),
+            Self::KeywordsAt0 | Self::KeywordsAt1 =>
                 Self::plain(Act::Match(scopes![S::KwControlRepeat])),
-            Pattern::KeywordsAt2 => Self::plain(Act::Match(scopes![S::KwStorage])),
-            Pattern::KeywordsAt3 => Self::plain(Act::Match(scopes![S::KwStructure])),
-            Pattern::KeywordsAt4 => Self::plain(Act::Match(scopes![S::KwStatement])),
-            Pattern::KeywordsAt5 => Self::plain(Act::Match(scopes![S::KwControlFlow])),
-            Pattern::KeywordsAt6 => Self::plain(Act::Match(scopes![S::KwControlAsync])),
-            Pattern::KeywordsAt7 => Self::plain(Act::Match(scopes![S::KwControlTrycatch])),
-            Pattern::KeywordsAt8 => Self::plain(Act::Match(scopes![S::KwControlConditional])),
-            Pattern::KeywordsAt9 => Self::plain(Act::Match(scopes![S::KwConstantDefault])),
-            Pattern::KeywordsAt10 => Self::plain(Act::Match(scopes![S::KwConstantBool])),
-            Pattern::KeywordsAt11 | Pattern::VariablesAt0At3 =>
+            Self::KeywordsAt2 => Self::plain(Act::Match(scopes![S::KwStorage])),
+            Self::KeywordsAt3 => Self::plain(Act::Match(scopes![S::KwStructure])),
+            Self::KeywordsAt4 => Self::plain(Act::Match(scopes![S::KwStatement])),
+            Self::KeywordsAt5 => Self::plain(Act::Match(scopes![S::KwControlFlow])),
+            Self::KeywordsAt6 => Self::plain(Act::Match(scopes![S::KwControlAsync])),
+            Self::KeywordsAt7 => Self::plain(Act::Match(scopes![S::KwControlTrycatch])),
+            Self::KeywordsAt8 => Self::plain(Act::Match(scopes![S::KwControlConditional])),
+            Self::KeywordsAt9 => Self::plain(Act::Match(scopes![S::KwConstantDefault])),
+            Self::KeywordsAt10 => Self::plain(Act::Match(scopes![S::KwConstantBool])),
+            Self::KeywordsAt11 | Self::VariablesAt0At3 =>
                 Self::plain(Act::Match(scopes![S::KwDefault])),
-            Pattern::KeywordsAt12 => Self::plain(Act::Match(scopes![S::KwType])),
-            Pattern::KeywordsAt13 => Self::plain(Act::Match(scopes![S::KwTypeInteger])),
-            Pattern::KeywordsAt14 => Self::plain(Act::Match(scopes![S::KwTypeC])),
-            Pattern::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorCPointer])),
-            Pattern::OperatorsAt1 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::OperatorsAt2 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
-            Pattern::OperatorsAt3 => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
-            Pattern::OperatorsAt4 => Self::plain(Act::Match(scopes![S::KwOperatorSpecial])),
-            Pattern::OperatorsAt5 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
-            Pattern::OperatorsAt6 => Self::plain(Act::Match(scopes![S::KwOperatorQuestion])),
-            Pattern::PunctuationAt0 => Self::plain(Act::Match(scopes![S::PAccessor])),
-            Pattern::PunctuationAt1 => Self::plain(Act::Match(scopes![S::PComma])),
-            Pattern::PunctuationAt2 => Self::plain(Act::Match(scopes![S::PSeparatorKeyValue])),
-            Pattern::PunctuationAt3 => Self::plain(Act::Match(scopes![S::PTerminatorStatement])),
-            Pattern::NumbersAt0 => Self::plain(Act::Match(scopes![S::ConstNumericHexfloat])),
-            Pattern::NumbersAt1 => Self::plain(Act::Match(scopes![S::ConstNumericFloat])),
-            Pattern::NumbersAt2 => Self::plain(Act::Match(scopes![S::ConstNumericDecimal])),
-            Pattern::NumbersAt3 => Self::plain(Act::Match(scopes![S::ConstNumericHexadecimal])),
-            Pattern::NumbersAt4 => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
-            Pattern::NumbersAt5 => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
-            Pattern::NumbersAt6 => Self::plain(Act::Match(scopes![S::ConstNumericInvalid])),
-            Pattern::SupportAt0 => Self::plain(Act::Match(scopes![S::SuppFunctionBuiltin])),
-            Pattern::VariablesAt0At0 => PatternDefinition {
+            Self::KeywordsAt12 => Self::plain(Act::Match(scopes![S::KwType])),
+            Self::KeywordsAt13 => Self::plain(Act::Match(scopes![S::KwTypeInteger])),
+            Self::KeywordsAt14 => Self::plain(Act::Match(scopes![S::KwTypeC])),
+            Self::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorCPointer])),
+            Self::OperatorsAt1 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Self::OperatorsAt2 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
+            Self::OperatorsAt3 => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
+            Self::OperatorsAt4 => Self::plain(Act::Match(scopes![S::KwOperatorSpecial])),
+            Self::OperatorsAt5 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
+            Self::OperatorsAt6 => Self::plain(Act::Match(scopes![S::KwOperatorQuestion])),
+            Self::PunctuationAt0 => Self::plain(Act::Match(scopes![S::PAccessor])),
+            Self::PunctuationAt1 => Self::plain(Act::Match(scopes![S::PComma])),
+            Self::PunctuationAt2 => Self::plain(Act::Match(scopes![S::PSeparatorKeyValue])),
+            Self::PunctuationAt3 => Self::plain(Act::Match(scopes![S::PTerminatorStatement])),
+            Self::NumbersAt0 => Self::plain(Act::Match(scopes![S::ConstNumericHexfloat])),
+            Self::NumbersAt1 => Self::plain(Act::Match(scopes![S::ConstNumericFloat])),
+            Self::NumbersAt2 => Self::plain(Act::Match(scopes![S::ConstNumericDecimal])),
+            Self::NumbersAt3 => Self::plain(Act::Match(scopes![S::ConstNumericHexadecimal])),
+            Self::NumbersAt4 => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
+            Self::NumbersAt5 => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
+            Self::NumbersAt6 => Self::plain(Act::Match(scopes![S::ConstNumericInvalid])),
+            Self::SupportAt0 => Self::plain(Act::Match(scopes![S::SuppFunctionBuiltin])),
+            Self::VariablesAt0At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -304,7 +302,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VariablesAt0At1 => PatternDefinition {
+            Self::VariablesAt0At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorTypeFunction]),
@@ -312,15 +310,15 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VariablesAt0At2 => PatternDefinition {
+            Self::VariablesAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::VariablesAt0At2),
                 captures: &[(1, scopes![S::StorTypeFunction])],
                 nested: &[],
             },
-            Pattern::VariablesAt1At0 => Self::plain(Act::Match(scopes![S::EntNameType])),
-            Pattern::VariablesAt1At1 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
-            Pattern::VariablesAt2At0 => Self::plain(Act::Match(scopes![S::Var])),
-            Pattern::VariablesAt2At1 => Self::plain(Act::Begin(Rule::VariablesAt2At1)),
+            Self::VariablesAt1At0 => Self::plain(Act::Match(scopes![S::EntNameType])),
+            Self::VariablesAt1At1 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
+            Self::VariablesAt2At0 => Self::plain(Act::Match(scopes![S::Var])),
+            Self::VariablesAt2At1 => Self::plain(Act::Begin(Rule::VariablesAt2At1)),
         }
     }
 }
@@ -330,148 +328,146 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::CommentsAt0 | Pattern::CommentsAt1 => Start {
+            Self::CommentsAt0 | Self::CommentsAt1 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0End | Pattern::CommentsAt1End | Pattern::StringsAt1End => Start {
+            Self::CommentsAt0End | Self::CommentsAt1End | Self::StringsAt1End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CommentContentsAt0 => Start {
+            Self::CommentContentsAt0 => Start {
                 bytes: [0, 0x110_4040, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StringsAt0 | Pattern::StringsAt0End | Pattern::VariablesAt0At2End
-            | Pattern::VariablesAt2At1End => Start {
+            Self::StringsAt0 | Self::StringsAt0End | Self::VariablesAt0At2End
+            | Self::VariablesAt2At1End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringcontentAt0 | Pattern::StringcontentAt1 | Pattern::StringsAt1 => Start {
+            Self::StringcontentAt0 | Self::StringcontentAt1 | Self::StringsAt1 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringsAt2 => Start {
+            Self::StringsAt2 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KeywordsAt0 => Start {
+            Self::KeywordsAt0 => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt1 => Start {
+            Self::KeywordsAt1 => Start {
                 bytes: [0, 0x80_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt2 => Start {
+            Self::KeywordsAt2 => Start {
                 bytes: [0, 0x51_522a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt3 => Start {
+            Self::KeywordsAt3 => Start {
                 bytes: [0, 0x28_8020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt4 => Start {
+            Self::KeywordsAt4 => Start {
                 bytes: [0, 0x20_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt5 => Start {
+            Self::KeywordsAt5 => Start {
                 bytes: [0, 0x4_003c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt6 => Start {
+            Self::KeywordsAt6 => Start {
                 bytes: [0, 0xc_4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt7 => Start {
+            Self::KeywordsAt7 => Start {
                 bytes: [0, 0x10_0008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt8 => Start {
+            Self::KeywordsAt8 => Start {
                 bytes: [0, 0x8_8220_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt9 => Start {
+            Self::KeywordsAt9 => Start {
                 bytes: [0, 0x20_4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt10 => Start {
+            Self::KeywordsAt10 => Start {
                 bytes: [0, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt11 => Start {
+            Self::KeywordsAt11 => Start {
                 bytes: [0, 0x10_8002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt12 => Start {
+            Self::KeywordsAt12 => Start {
                 bytes: [0, 0x50_4026_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt13 => Start {
+            Self::KeywordsAt13 => Start {
                 bytes: [0, 0x20_0248_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::KeywordsAt14 => Start {
+            Self::KeywordsAt14 => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::OperatorsAt0 => Start {
+            Self::OperatorsAt0 => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::OperatorsAt1 => Start {
+            Self::OperatorsAt1 => Start {
                 bytes: [0x7000_0002_0000_0000, 0x8002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt2 => Start {
+            Self::OperatorsAt2 => Start {
                 bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt3 => Start {
+            Self::OperatorsAt3 => Start {
                 bytes: [0x5000_0042_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt4 => Start {
+            Self::OperatorsAt4 => Start {
                 bytes: [0x2000_2c00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt5 => Start {
+            Self::OperatorsAt5 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt6 => Start {
+            Self::OperatorsAt6 => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PunctuationAt0 => Start {
+            Self::PunctuationAt0 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PunctuationAt1 => Start {
+            Self::PunctuationAt1 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PunctuationAt2 => Start {
+            Self::PunctuationAt2 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PunctuationAt3 => Start {
+            Self::PunctuationAt3 => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NumbersAt0 | Pattern::NumbersAt3 | Pattern::NumbersAt4
-            | Pattern::NumbersAt5 => Start {
+            Self::NumbersAt0 | Self::NumbersAt3 | Self::NumbersAt4 | Self::NumbersAt5 => Start {
                 bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::NumbersAt1 | Pattern::NumbersAt2 | Pattern::NumbersAt6 => Start {
+            Self::NumbersAt1 | Self::NumbersAt2 | Self::NumbersAt6 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SupportAt0 | Pattern::VariablesAt2At1 => Start {
+            Self::SupportAt0 | Self::VariablesAt2At1 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariablesAt0At0 | Pattern::VariablesAt0At1
-            | Pattern::VariablesAt0At2 => Start {
+            Self::VariablesAt0At0 | Self::VariablesAt0At1 | Self::VariablesAt0At2 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::VariablesAt0At3 => Start {
+            Self::VariablesAt0At3 => Start {
                 bytes: [0, 0x40_0048_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::VariablesAt1At0 => Start {
+            Self::VariablesAt1At0 => Start {
                 bytes: [0, 0x7ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariablesAt1At1 => Start {
+            Self::VariablesAt1At1 => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariablesAt2At0 => Start {
+            Self::VariablesAt2At0 => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
         }
@@ -502,16 +498,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::ZIG {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

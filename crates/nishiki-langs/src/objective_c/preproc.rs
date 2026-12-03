@@ -212,13 +212,12 @@ where
             return None;
         }
         let text_end = rest.max(self.lim());
+        self.capture(1, hash, text_end);
         if nested {
-            self.capture(1, hash, text_end);
             self.capture(2, hash, mark + 4);
             self.capture(3, hash, hash + 1);
             self.capture(4, rest, text_end);
         } else {
-            self.capture(1, hash, text_end);
             self.capture(2, pragma, mark + 4);
             self.capture(3, rest, text_end);
         }

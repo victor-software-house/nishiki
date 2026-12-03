@@ -94,8 +94,8 @@ pub struct List {
 impl List {
     /// A list of `rules`.
     #[must_use]
-    pub const fn new(rules: &'static [usize]) -> List {
-        List { rules }
+    pub const fn new(rules: &'static [usize]) -> Self {
+        Self { rules }
     }
 }
 
@@ -183,8 +183,8 @@ pub struct Pattern {
 impl Pattern {
     /// The pattern `source`.
     #[must_use]
-    pub const fn new(source: &'static str) -> Pattern {
-        Pattern {
+    pub const fn new(source: &'static str) -> Self {
+        Self {
             source,
             backrefs: has_backrefs(source),
         }

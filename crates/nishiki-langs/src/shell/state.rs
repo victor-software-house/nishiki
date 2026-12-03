@@ -92,7 +92,7 @@ impl Rule {
     pub(crate) fn is_heredoc(self) -> bool {
         matches!(
             self,
-            Rule::HeredocQuotedIndent | Rule::HeredocQuoted | Rule::HeredocIndent | Rule::Heredoc
+            Self::HeredocQuotedIndent | Self::HeredocQuoted | Self::HeredocIndent | Self::Heredoc
         )
     }
 }

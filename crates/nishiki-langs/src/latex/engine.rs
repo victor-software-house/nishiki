@@ -96,11 +96,7 @@ impl Grammar for Latex {
     }
 
     fn rule_name_suffix(rule: Rule) -> &'static str {
-        if matches!(rule, Rule::SectionsMacro) {
-            ".latex"
-        } else {
-            ""
-        }
+        if matches!(rule, Rule::SectionsMacro) { ".latex" } else { "" }
     }
 
     fn pattern_act(pattern: Pattern) -> Act<Self> {
@@ -422,11 +418,7 @@ fn closes_env(s: &[u8], p: usize, names: &[&[u8]], star: bool) -> bool {
 
 /// Whether `name` is one of `names`, or one of them and a `*` when `star`.
 pub(super) fn is_named(name: &[u8], names: &[&[u8]], star: bool) -> bool {
-    let stem = if star {
-        name.strip_suffix(b"*").unwrap_or(name)
-    } else {
-        name
-    };
+    let stem = if star { name.strip_suffix(b"*").unwrap_or(name) } else { name };
     names.contains(&stem)
 }
 

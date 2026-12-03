@@ -57,11 +57,7 @@ impl<G: CssLike> Lexer<'_, G> {
                 if i + 1 > lim {
                     break None;
                 }
-                i = if i + 1 == lim {
-                    lim + 1
-                } else {
-                    self.char_end(i + 1)
-                };
+                i = if i + 1 == lim { lim + 1 } else { self.char_end(i + 1) };
             } else {
                 i = if i == lim { lim + 1 } else { self.char_end(i) };
             }

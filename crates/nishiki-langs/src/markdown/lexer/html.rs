@@ -14,11 +14,7 @@ use crate::limits::Limit;
 impl Lexer<'_> {
     /// Whether the text the rules see is a line or a capture group.
     pub(super) fn span(&self) -> Span {
-        if self.limit > self.line.len() {
-            Span::Line
-        } else {
-            Span::Capture
-        }
+        if self.limit > self.line.len() { Span::Line } else { Span::Capture }
     }
 
     /// Whether one of html-derivative's root patterns matches at `start`.

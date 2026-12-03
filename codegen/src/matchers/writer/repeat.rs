@@ -113,11 +113,8 @@ impl Writer {
         let limit = bound(max);
         let least = Literal::u32_unsuffixed(min);
         let fail = fail();
-        let give_back = if *ascii {
-            quote!(end -= 1;)
-        } else {
-            quote!(end = prev_boundary(lx, end);)
-        };
+        let give_back =
+            if *ascii { quote!(end -= 1;) } else { quote!(end = prev_boundary(lx, end);) };
         let take = quote! {
             let start = pos;
             let mut end = pos;
@@ -210,11 +207,7 @@ impl Writer {
                 break matched;
             }
         };
-        let tried = if min == 0 {
-            tried
-        } else {
-            quote!(if count >= #least { #tried })
-        };
+        let tried = if min == 0 { tried } else { quote!(if count >= #least { #tried }) };
         let at_most = max.map(|max| {
             let max = Literal::u32_unsuffixed(max);
             quote!(if count >= #max { break None; })
@@ -308,11 +301,7 @@ impl Writer {
                         break matched;
                     }
                 };
-                let tried = if min == 0 {
-                    tried
-                } else {
-                    quote!(if count >= #least { #tried })
-                };
+                let tried = if min == 0 { tried } else { quote!(if count >= #least { #tried }) };
                 let at_most = max.map(|max| {
                     let max = Literal::u32_unsuffixed(max);
                     quote!(if count >= #max { break None; })

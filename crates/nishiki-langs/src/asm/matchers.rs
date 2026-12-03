@@ -195,11 +195,7 @@ impl Lexer<'_> {
             text.chars()
                 .any(|c| case_fold::letters(c).is_some_and(|letters| letters.len() > 1))
         });
-        if ligature {
-            Spelling::Ligature
-        } else {
-            Spelling::Letters
-        }
+        if ligature { Spelling::Ligature } else { Spelling::Letters }
     }
 
     /// The run of `\w` from `p` to `end` as the generated spellings keep it,

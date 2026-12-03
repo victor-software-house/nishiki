@@ -41,17 +41,17 @@ fn tag_valid(tag: &[u8]) -> bool {
     match tag {
         b"!" => true,
         [b'!', b'<', inner @ .., b'>'] => !inner.is_empty() && uri_text(inner, b",!"),
-        [b'!', rest @ ..] => match rest.iter().position(|&b| b == b'!') {
-            None => uri_text(rest, b""),
-            Some(bang) => {
+        [b'!', rest @ ..] => rest.iter().position(|&b| b == b'!').map_or_else(
+            || uri_text(rest, b""),
+            |bang| {
                 let (handle, suffix) = (&rest[..bang], &rest[bang + 1..]);
                 handle
                     .iter()
                     .all(|&b| b.is_ascii_alphanumeric() || b == b'-')
                     && !suffix.is_empty()
                     && uri_text(suffix, b"")
-            }
-        },
+            },
+        ),
         _ => false,
     }
 }
@@ -221,11 +221,7 @@ impl Lexer<'_> {
         let end = self.ascii_blanks_start(at, start);
         self.token(at, end, &[S::MetaDirective]);
         if start < len {
-            return if self.comment_at(start) {
-                self.comment(start)
-            } else {
-                start
-            };
+            return if self.comment_at(start) { self.comment(start) } else { start };
         }
         len
     }
@@ -289,10 +285,6 @@ impl Lexer<'_> {
             return 0;
         }
         let name = self.run_end(from + 1, |b| b.is_ascii_alphanumeric() || b == b'-');
-        if self.at(name) == b'!' {
-            name + 1 - from
-        } else {
-            1
-        }
+        if self.at(name) == b'!' { name + 1 - from } else { 1 }
     }
 }

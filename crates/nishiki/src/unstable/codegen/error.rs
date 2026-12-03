@@ -154,90 +154,90 @@ pub enum GenerateError {
 impl fmt::Display for GenerateError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            GenerateError::Include { rule, include } => {
+            Self::Include { rule, include } => {
                 write!(f, "{rule}: the include {include} names another grammar")
             }
-            GenerateError::NoAct { id } => {
+            Self::NoAct { id } => {
                 write!(
                     f,
                     "{id}: neither a match, a begin with an end or a while, nor patterns"
                 )
             }
-            GenerateError::Split { id, regex } => {
+            Self::Split { id, regex } => {
                 write!(
                     f,
                     "{id}: the scope names name no one group of plain words in {regex}"
                 )
             }
-            GenerateError::NoWord { id, regex } => {
+            Self::NoWord { id, regex } => {
                 write!(f, "{id}: an alternative of {regex} starts with no letter")
             }
-            GenerateError::IdTaken { id } => {
+            Self::IdTaken { id } => {
                 write!(
                     f,
                     "{id}: two patterns or rules with different contents take this id"
                 )
             }
-            GenerateError::ExternalPattern { include } => {
+            Self::ExternalPattern { include } => {
                 write!(
                     f,
                     "{include}: no match without capture lists in the grammars passed"
                 )
             }
-            GenerateError::Injection { selector } => {
+            Self::Injection { selector } => {
                 write!(
                     f,
                     "{selector}: the grammars passed inject no match for each id there"
                 )
             }
-            GenerateError::AddedRule { id } => {
+            Self::AddedRule { id } => {
                 write!(f, "{id}: the grammars passed hold no list at its path")
             }
-            GenerateError::DroppedBeginCaptures { id } => {
+            Self::DroppedBeginCaptures { id } => {
                 write!(f, "{id}: the begin to drop has end captures that add rules")
             }
-            GenerateError::EmbedsBesidePatterns { id } => {
+            Self::EmbedsBesidePatterns { id } => {
                 write!(
                     f,
                     "{id}: the rule embeds a grammar in a body and lists patterns too"
                 )
             }
-            GenerateError::NotWords { id } => {
+            Self::NotWords { id } => {
                 write!(f, "{id}: the pattern to merge is no plain word match")
             }
-            GenerateError::WordsFollow { id } => {
+            Self::WordsFollow { id } => {
                 write!(f, "{id}: a plain word match follows the merged ones")
             }
-            GenerateError::MergedElsewhere { id } => {
+            Self::MergedElsewhere { id } => {
                 write!(f, "{id}: the rule lists a merged match outside the merge")
             }
-            GenerateError::LocalInjection { selector } => {
+            Self::LocalInjection { selector } => {
                 write!(
                     f,
                     "{selector}: missing local injection or target scope rule"
                 )
             }
-            GenerateError::Heredoc { begin } => {
+            Self::Heredoc { begin } => {
                 write!(f, "{begin}: a heredoc with an unexpected end")
             }
-            GenerateError::ScopeClash {
+            Self::ScopeClash {
                 ident,
                 first,
                 second,
             } => write!(f, "{ident}: {first} and {second}"),
-            GenerateError::TooManyRules { count } => {
+            Self::TooManyRules { count } => {
                 write!(f, "{count} rules do not fit one byte")
             }
-            GenerateError::TooManyPatterns { count } => {
+            Self::TooManyPatterns { count } => {
                 write!(f, "{count} patterns do not fit a u16")
             }
-            GenerateError::MultipleBackrefs { id } => {
+            Self::MultipleBackrefs { id } => {
                 write!(f, "{id}: the end repeats more than one group")
             }
-            GenerateError::CaptureGroupOutOfRange { id, group } => {
+            Self::CaptureGroupOutOfRange { id, group } => {
                 write!(f, "{id}: capture group {group} does not fit one byte")
             }
-            GenerateError::UnknownHandNested { id, group } => {
+            Self::UnknownHandNested { id, group } => {
                 write!(f, "{id}: capture {group} matches no hand Nested variant")
             }
         }

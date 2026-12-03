@@ -17,10 +17,10 @@ struct Object {
 impl Object {
     /// An object that is one group, `start..end`, followed by blanks up to
     /// `after`.
-    fn one(group: usize, start: usize, end: usize, after: usize) -> Object {
+    fn one(group: usize, start: usize, end: usize, after: usize) -> Self {
         let mut captures = Few::new();
         captures.push((group, start, end));
-        Object {
+        Self {
             end: after,
             captures,
         }
@@ -241,11 +241,8 @@ impl Lexer<'_> {
                 let (op_end, operator) = lexer.access_operator(object.end)?;
                 let (chain_end, member) = lexer.find_chain_end(op_end, |lexer, chain_end| {
                     let name = lexer.skip_space(chain_end);
-                    let at = if lexer.at(name) == b'~' && name < lexer.lim() {
-                        name + 1
-                    } else {
-                        name
-                    };
+                    let at =
+                        if lexer.at(name) == b'~' && name < lexer.lim() { name + 1 } else { name };
                     let name_end = lexer.ident_ends(at).longest()?;
                     let paren = lexer.skip_space(name_end);
                     (lexer.at(paren) == b'(' && paren < lexer.lim())

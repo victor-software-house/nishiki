@@ -28,11 +28,11 @@ pub(crate) enum Json {
     /// A string.
     String(String),
     /// An array.
-    Array(Vec<Json>),
+    Array(Vec<Self>),
     /// An object, its keys in the order of the text.
     /// A key written twice keeps its first place and its last value, as
     /// `JSON.parse` does.
-    Object(Vec<(String, Json)>),
+    Object(Vec<(String, Self)>),
 }
 
 /// A JSON number. It is kept in the type the parser read it as, so no
@@ -49,47 +49,47 @@ pub(crate) enum Number {
 
 impl Json {
     /// Reads `text` as JSON.
-    pub(crate) fn parse(text: &str) -> Result<Json, serde_json::Error> {
+    pub(crate) fn parse(text: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(text)
     }
 
     /// The value of `key`, when the value is an object that has it.
-    pub(crate) fn get(&self, key: &str) -> Option<&Json> {
+    pub(crate) fn get(&self, key: &str) -> Option<&Self> {
         match self {
-            Json::Object(entries) => entries.iter().find(|(k, _)| k == key).map(|(_, v)| v),
-            Json::Null | Json::Bool(_) | Json::Number(_) | Json::String(_) | Json::Array(_) => None,
+            Self::Object(entries) => entries.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+            Self::Null | Self::Bool(_) | Self::Number(_) | Self::String(_) | Self::Array(_) => None,
         }
     }
 
     /// The value of `key` unless it is missing or `null`, as JavaScript's
     /// `??` reads it.
-    pub(crate) fn present(&self, key: &str) -> Option<&Json> {
-        self.get(key).filter(|value| !matches!(value, Json::Null))
+    pub(crate) fn present(&self, key: &str) -> Option<&Self> {
+        self.get(key).filter(|value| !matches!(value, Self::Null))
     }
 
     /// The value of `key` when it is truthy.
-    pub(crate) fn truthy(&self, key: &str) -> Option<&Json> {
+    pub(crate) fn truthy(&self, key: &str) -> Option<&Self> {
         self.get(key).filter(|value| value.is_truthy())
     }
 
     /// The string value of `key`, when it is a string.
     pub(crate) fn str(&self, key: &str) -> Option<&str> {
         match self.get(key)? {
-            Json::String(text) => Some(text),
-            Json::Null | Json::Bool(_) | Json::Number(_) | Json::Array(_) | Json::Object(_) => None,
+            Self::String(text) => Some(text),
+            Self::Null | Self::Bool(_) | Self::Number(_) | Self::Array(_) | Self::Object(_) => None,
         }
     }
 
     /// Whether JavaScript reads the value as true in a condition.
     pub(crate) fn is_truthy(&self) -> bool {
         match self {
-            Json::Null => false,
-            Json::Bool(value) => *value,
-            Json::Number(Number::Unsigned(n)) => *n != 0,
-            Json::Number(Number::Signed(n)) => *n != 0,
-            Json::Number(Number::Float(n)) => n.abs() > 0.0,
-            Json::String(text) => !text.is_empty(),
-            Json::Array(_) | Json::Object(_) => true,
+            Self::Null => false,
+            Self::Bool(value) => *value,
+            Self::Number(Number::Unsigned(n)) => *n != 0,
+            Self::Number(Number::Signed(n)) => *n != 0,
+            Self::Number(Number::Float(n)) => n.abs() > 0.0,
+            Self::String(text) => !text.is_empty(),
+            Self::Array(_) | Self::Object(_) => true,
         }
     }
 
@@ -97,11 +97,11 @@ impl Json {
     /// `applyEndPatternLast` turns on.
     pub(crate) fn is_one_or_true(&self) -> bool {
         match self {
-            Json::Bool(value) => *value,
-            Json::Number(Number::Unsigned(n)) => *n == 1,
-            Json::Number(Number::Signed(n)) => *n == 1,
-            Json::Number(Number::Float(n)) => n.total_cmp(&1.0).is_eq(),
-            Json::Null | Json::String(_) | Json::Array(_) | Json::Object(_) => false,
+            Self::Bool(value) => *value,
+            Self::Number(Number::Unsigned(n)) => *n == 1,
+            Self::Number(Number::Signed(n)) => *n == 1,
+            Self::Number(Number::Float(n)) => n.total_cmp(&1.0).is_eq(),
+            Self::Null | Self::String(_) | Self::Array(_) | Self::Object(_) => false,
         }
     }
 
@@ -112,19 +112,19 @@ impl Json {
     /// No grammar writes a pattern that way.
     pub(crate) fn js_string(&self) -> String {
         match self {
-            Json::Null => "null".to_owned(),
-            Json::Bool(value) => value.to_string(),
-            Json::Number(Number::Unsigned(n)) => n.to_string(),
-            Json::Number(Number::Signed(n)) => n.to_string(),
-            Json::Number(Number::Float(n)) => n.to_string(),
-            Json::String(text) => text.clone(),
-            Json::Array(_) | Json::Object(_) => "[object Object]".to_owned(),
+            Self::Null => "null".to_owned(),
+            Self::Bool(value) => value.to_string(),
+            Self::Number(Number::Unsigned(n)) => n.to_string(),
+            Self::Number(Number::Signed(n)) => n.to_string(),
+            Self::Number(Number::Float(n)) => n.to_string(),
+            Self::String(text) => text.clone(),
+            Self::Array(_) | Self::Object(_) => "[object Object]".to_owned(),
         }
     }
 }
 
 impl<'de> Deserialize<'de> for Json {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Json, D::Error> {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         deserializer.deserialize_any(JsonVisitor)
     }
 }
@@ -139,28 +139,28 @@ impl<'de> Visitor<'de> for JsonVisitor {
         formatter.write_str("a JSON value")
     }
 
-    fn visit_bool<E>(self, value: bool) -> Result<Json, E> {
-        Ok(Json::Bool(value))
+    fn visit_bool<E>(self, v: bool) -> Result<Json, E> {
+        Ok(Json::Bool(v))
     }
 
-    fn visit_i64<E>(self, value: i64) -> Result<Json, E> {
-        Ok(Json::Number(Number::Signed(value)))
+    fn visit_i64<E>(self, v: i64) -> Result<Json, E> {
+        Ok(Json::Number(Number::Signed(v)))
     }
 
-    fn visit_u64<E>(self, value: u64) -> Result<Json, E> {
-        Ok(Json::Number(Number::Unsigned(value)))
+    fn visit_u64<E>(self, v: u64) -> Result<Json, E> {
+        Ok(Json::Number(Number::Unsigned(v)))
     }
 
-    fn visit_f64<E>(self, value: f64) -> Result<Json, E> {
-        Ok(Json::Number(Number::Float(value)))
+    fn visit_f64<E>(self, v: f64) -> Result<Json, E> {
+        Ok(Json::Number(Number::Float(v)))
     }
 
-    fn visit_str<E>(self, value: &str) -> Result<Json, E> {
-        Ok(Json::String(value.to_owned()))
+    fn visit_str<E>(self, v: &str) -> Result<Json, E> {
+        Ok(Json::String(v.to_owned()))
     }
 
-    fn visit_string<E>(self, value: String) -> Result<Json, E> {
-        Ok(Json::String(value))
+    fn visit_string<E>(self, v: String) -> Result<Json, E> {
+        Ok(Json::String(v))
     }
 
     fn visit_unit<E>(self) -> Result<Json, E> {

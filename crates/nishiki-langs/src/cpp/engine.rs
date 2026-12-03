@@ -47,7 +47,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             blank_run: Cell::new((usize::MAX, 0, 0, false)),
             loops: Cell::new(0),
             nested: 0,

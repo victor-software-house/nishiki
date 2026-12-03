@@ -235,7 +235,7 @@ impl<S: Syntax> Highlighter<S> {
     pub fn with_lexer(lexer: S::Lexer, limits: Limits) -> Self {
         let mut arena = Arena::new(limits.nodes, S::scope_tables(lexer));
         let start = S::start(lexer, &mut arena, ROOT);
-        Highlighter {
+        Self {
             lexer,
             scratch: S::Scratch::default(),
             store: Store {
@@ -332,11 +332,9 @@ impl<S: Syntax> Highlighter<S> {
     #[doc(hidden)]
     #[must_use]
     pub fn frame(&self, state: State) -> Frame {
-        self.store.arena.frame(if state.0 == ROOT {
-            self.store.start
-        } else {
-            state.0
-        })
+        self.store
+            .arena
+            .frame(if state.0 == ROOT { self.store.start } else { state.0 })
     }
 
     /// Mutable access to this syntax's scratch buffers, for engine tests.
@@ -365,11 +363,7 @@ pub fn lex_line<S: Syntax>(
         store,
     } = highlighter;
     let mut report = LineReport::default();
-    let from = if state.0 == ROOT {
-        store.start
-    } else {
-        state.0
-    };
+    let from = if state.0 == ROOT { store.start } else { state.0 };
     if store.limits.line_bytes.is_some_and(|max| line.len() > max) {
         report.record(Limit::LineBytes);
         let stack = Stack(store.arena.frame(from).stack);
@@ -442,7 +436,7 @@ impl Store {
     /// Each intermediate ancestor is cached along the way.
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
-        let Store { arena, styles, .. } = self;
+        let Self { arena, styles, .. } = self;
         let count = arena.stack_count();
         let Some(target) = usize::try_from(stack).ok().filter(|&index| index < count) else {
             return theme.defaults();

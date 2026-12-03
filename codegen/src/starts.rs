@@ -157,11 +157,7 @@ impl Table {
             one_blank: None,
         };
         let items = file.items.iter().filter_map(|item| {
-            if let Item::Impl(block) = item {
-                Some(block.items.iter())
-            } else {
-                None
-            }
+            if let Item::Impl(block) = item { Some(block.items.iter()) } else { None }
         });
         for item in items.flatten() {
             if let ImplItem::Fn(function) = item
@@ -296,8 +292,9 @@ fn listed(block: &syn::Block) -> BTreeSet<String> {
     } else {
         String::new()
     };
-    text.split("Pattern ::")
+    text.split("Self ::")
         .skip(1)
+        .chain(text.split("Pattern ::").skip(1))
         .filter_map(|rest| rest.split_whitespace().next())
         .map(str::to_owned)
         .collect()

@@ -386,25 +386,25 @@ impl<'a, const D: u8> Lexer<'a, D> {
         let rest = self.bytes.get(step..)?;
         let rule = self.top();
         let end = rest.len();
-        let found = if matches!(rule, Rule::CommentLine | Rule::CommentLineNewline) {
-            end
-        } else if rule == Rule::CommentBlock {
-            memchr::memchr(b'*', rest).unwrap_or(end)
-        } else if rule == Rule::ScriptLineComment {
-            memchr::memchr(b'<', rest).unwrap_or(end)
-        } else if rule == Rule::ScriptBlockComment {
-            memchr::memchr2(b'*', b'<', rest).unwrap_or(end)
-        } else if rule == Rule::CommentDoc {
-            let first = memchr::memchr3(b'*', b'@', b'[', rest).unwrap_or(end);
-            memchr::memchr(b'{', &rest[..first]).unwrap_or(first)
-        } else if rule == Rule::StringSingle {
-            memchr::memchr2(b'\'', b'\\', rest).unwrap_or(end)
-        } else if rule == Rule::StringDouble {
-            memchr::memchr2(b'"', b'\\', rest).unwrap_or(end)
-        } else if matches!(rule, Rule::Template | Rule::TemplateType) {
-            memchr::memchr3(b'`', b'$', b'\\', rest).unwrap_or(end)
-        } else {
-            return None;
+        #[expect(
+            clippy::wildcard_enum_match_arm,
+            reason = "only these 9 TypeScript rules have fast byte-scan body skips"
+        )]
+        let found = match rule {
+            Rule::CommentLine | Rule::CommentLineNewline => end,
+            Rule::CommentBlock => memchr::memchr(b'*', rest).unwrap_or(end),
+            Rule::ScriptLineComment => memchr::memchr(b'<', rest).unwrap_or(end),
+            Rule::ScriptBlockComment => memchr::memchr2(b'*', b'<', rest).unwrap_or(end),
+            Rule::CommentDoc => {
+                let first = memchr::memchr3(b'*', b'@', b'[', rest).unwrap_or(end);
+                memchr::memchr(b'{', &rest[..first]).unwrap_or(first)
+            }
+            Rule::StringSingle => memchr::memchr2(b'\'', b'\\', rest).unwrap_or(end),
+            Rule::StringDouble => memchr::memchr2(b'"', b'\\', rest).unwrap_or(end),
+            Rule::Template | Rule::TemplateType => {
+                memchr::memchr3(b'`', b'$', b'\\', rest).unwrap_or(end)
+            }
+            _ => return None,
         };
         let mut target = step + found;
         if matches!(rule, Rule::StringSingle | Rule::StringDouble) {
@@ -599,11 +599,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// The innermost open context.
     pub(crate) fn top(&self) -> Rule {
         let rule = Rule::from_code(self.frame.rule);
-        if rule == Rule::Started {
-            Rule::Top
-        } else {
-            rule
-        }
+        if rule == Rule::Started { Rule::Top } else { rule }
     }
 
     /// The data the innermost context carries.

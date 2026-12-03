@@ -534,11 +534,7 @@ impl Lexer<'_> {
         }
         let rule = self.top_rule();
         let indent = matches!(rule, Rule::HeredocQuotedIndent | Rule::HeredocIndent);
-        let start = if indent {
-            self.skip(0, |b| b == b'\t')
-        } else {
-            0
-        };
+        let start = if indent { self.skip(0, |b| b == b'\t') } else { 0 };
         let e = self.string_end(start, self.top_carried())?;
         if !self.before_separator(e) {
             return None;

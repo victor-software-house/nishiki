@@ -64,9 +64,9 @@ impl Rule {
 
     /// VS Code's specificity order, most specific first: deeper scope
     /// match, then longer parent selectors pairwise, then more of them.
-    fn specificity(a: &Rule, b: &Rule) -> Ordering {
+    fn specificity(a: &Self, b: &Self) -> Ordering {
         b.depth.cmp(&a.depth).then_with(|| {
-            let without_combinators = |rule: &Rule| -> Vec<usize> {
+            let without_combinators = |rule: &Self| -> Vec<usize> {
                 rule.parents
                     .iter()
                     .filter(|selector| *selector != ">")
@@ -160,9 +160,15 @@ pub(super) struct Node {
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Node>() == 32);
+const _: () = assert!(
+    size_of::<Node>() == 32,
+    "Node must stay 32 bytes on 64-bit targets"
+);
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Rule>() == 40);
+const _: () = assert!(
+    size_of::<Rule>() == 40,
+    "Rule must stay 40 bytes on 64-bit targets"
+);
 
 /// A rule as a theme file states it, one per selector.
 struct Parsed {
@@ -262,7 +268,7 @@ impl Trie {
         rules: &[ThemeRule],
         fallback_foreground: Color,
         fallback_background: Color,
-    ) -> (Style, Trie, Vec<Box<str>>) {
+    ) -> (Style, Self, Vec<Box<str>>) {
         let mut found = HashMap::new();
         let (parsed, css_colors) = {
             let mut css = CssInterner::new(&mut found);
@@ -315,7 +321,7 @@ impl Trie {
         let has_css = !css_colors.is_empty();
         (
             defaults,
-            Trie {
+            Self {
                 nodes,
                 children,
                 has_css,

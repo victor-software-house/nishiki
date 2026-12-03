@@ -108,14 +108,14 @@ impl Programs {
     /// No character crosses into it from the ASCII blocks before it.
     #[inline]
     #[must_use]
-    pub fn of(line: &[u8]) -> Programs {
+    pub fn of(line: &[u8]) -> Self {
         let (blocks, tail) = line.as_chunks::<64>();
         let start = match blocks.iter().position(|block| !is_ascii(block)) {
             Some(block) => block * 64,
-            None if is_ascii(tail) => return Programs::Lean,
+            None if is_ascii(tail) => return Self::Lean,
             None => blocks.len() * 64,
         };
-        Programs::beyond_ascii(line.get(start..).unwrap_or_default())
+        Self::beyond_ascii(line.get(start..).unwrap_or_default())
     }
 
     /// The programs `line` runs, when it contains a byte beyond ASCII.
@@ -134,7 +134,7 @@ impl Programs {
     /// looks up.
     /// The rest therefore shrinks by at least a byte every turn.
     #[inline(never)]
-    fn beyond_ascii(line: &[u8]) -> Programs {
+    fn beyond_ascii(line: &[u8]) -> Self {
         let mut rest = line;
         while let Some((&lead, after)) = next_lead(rest)
             .and_then(|start| rest.get(start..))
@@ -154,7 +154,7 @@ impl Programs {
                 continue;
             }
             if lead < 0xe0 {
-                return Programs::Full;
+                return Self::Full;
             }
             let found = rest
                 .get(..2)
@@ -163,10 +163,10 @@ impl Programs {
                 .zip(folds::WIDE_TAILS.get(group))
                 .is_some_and(|(tail, tails)| tails.binary_search(&tail).is_ok());
             if found {
-                return Programs::Full;
+                return Self::Full;
             }
         }
-        Programs::Lean
+        Self::Lean
     }
 }
 
@@ -231,8 +231,8 @@ impl Sketch {
     /// # Errors
     ///
     /// Returns [`Error`] when `pattern` fails to parse.
-    pub fn for_grammar(pattern: &str) -> Result<Sketch, Error> {
-        Sketch::build(pattern, Dialect::Grammar)
+    pub fn for_grammar(pattern: &str) -> Result<Self, Error> {
+        Self::build(pattern, Dialect::Grammar)
     }
 
     /// Parses `pattern` as Oniguruma reads it, and sketches it.
@@ -241,18 +241,18 @@ impl Sketch {
     ///
     /// Returns [`Error`] when `pattern` fails to parse.
     #[cfg(test)]
-    pub fn oniguruma(pattern: &str) -> Result<Sketch, Error> {
-        Sketch::build(pattern, Dialect::Oniguruma)
+    pub fn oniguruma(pattern: &str) -> Result<Self, Error> {
+        Self::build(pattern, Dialect::Oniguruma)
     }
 
-    fn build(pattern: &str, dialect: Dialect) -> Result<Sketch, Error> {
+    fn build(pattern: &str, dialect: Dialect) -> Result<Self, Error> {
         let parsed = parse::parse(pattern, dialect)?;
         let mut set = [false; 256];
         let nullable = first_bytes(&parsed.root, &mut set);
         let relaxed = (!uses_context(&parsed.root))
             .then(|| relax::relaxed(&parsed.root))
             .filter(|relaxed| relaxed.properties().minimum_len().is_none_or(|len| len > 0));
-        Ok(Sketch {
+        Ok(Self {
             first: (!nullable).then(|| Box::new(set)),
             relaxed: relaxed.map(Box::new),
             tree: Mutex::new(Some(Box::new(parsed))),
@@ -290,8 +290,8 @@ impl Regex {
     ///
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     #[cfg(test)]
-    pub fn new(pattern: &str) -> Result<Regex, Error> {
-        Regex::compile(
+    pub fn new(pattern: &str) -> Result<Self, Error> {
+        Self::compile(
             parse::parse(pattern, Dialect::Oniguruma)?,
             Programs::Full,
             Some(MAX_INSTRUCTIONS),
@@ -305,8 +305,8 @@ impl Regex {
     ///
     /// Returns [`Error`] when `pattern` fails to parse or compile.
     #[cfg(test)]
-    pub fn lean(pattern: &str) -> Result<Regex, Error> {
-        Regex::compile(
+    pub fn lean(pattern: &str) -> Result<Self, Error> {
+        Self::compile(
             parse::parse(pattern, Dialect::Oniguruma)?,
             Programs::Lean,
             Some(MAX_INSTRUCTIONS),
@@ -319,8 +319,8 @@ impl Regex {
     /// # Errors
     ///
     /// Returns [`Error`] when `pattern` fails to parse or compile.
-    pub fn for_grammar(pattern: &str, programs: Programs) -> Result<Regex, Error> {
-        Regex::compile(
+    pub fn for_grammar(pattern: &str, programs: Programs) -> Result<Self, Error> {
+        Self::compile(
             parse::parse(pattern, Dialect::Grammar)?,
             programs,
             Some(MAX_INSTRUCTIONS),
@@ -337,8 +337,8 @@ impl Regex {
         pattern: &str,
         programs: Programs,
         max_instructions: Option<usize>,
-    ) -> Result<Regex, Error> {
-        Regex::compile(
+    ) -> Result<Self, Error> {
+        Self::compile(
             parse::parse(pattern, Dialect::Grammar)?,
             programs,
             max_instructions,
@@ -363,20 +363,20 @@ impl Regex {
     /// # Errors
     ///
     /// Returns [`Error`] when `pattern` fails to parse or compile.
-    pub fn from_sketch(sketch: &Sketch, pattern: &str, programs: Programs) -> Result<Regex, Error> {
+    pub fn from_sketch(sketch: &Sketch, pattern: &str, programs: Programs) -> Result<Self, Error> {
         let tree = sketch.tree.lock().ok().and_then(|mut tree| tree.take());
         let parsed = match tree {
             Some(tree) => *tree,
             None => parse::parse(pattern, Dialect::Grammar)?,
         };
-        Regex::compile(parsed, programs, Some(MAX_INSTRUCTIONS))
+        Self::compile(parsed, programs, Some(MAX_INSTRUCTIONS))
     }
 
     fn compile(
         mut parsed: ParsedPattern,
         programs: Programs,
         max_instructions: Option<usize>,
-    ) -> Result<Regex, Error> {
+    ) -> Result<Self, Error> {
         match programs {
             Programs::Lean => {
                 if let Some(root) = ast::lean(&parsed.root) {
@@ -403,7 +403,7 @@ impl Regex {
                 _ => Prefilter::Set(Box::new(set)),
             }
         };
-        Ok(Regex {
+        Ok(Self {
             program,
             prefilter,
             anchored,

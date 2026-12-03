@@ -22,7 +22,7 @@ pub(crate) struct MiniSyntax;
 impl Syntax for MiniSyntax {}
 
 impl SealedSyntax for MiniSyntax {
-    type Lexer = MiniSyntax;
+    type Lexer = Self;
     type Scratch = CoreScratch;
 
     fn scope_tables(_lexer: Self::Lexer) -> &'static [&'static [&'static str]] {
@@ -64,7 +64,7 @@ pub(crate) struct AltSyntax;
 impl Syntax for AltSyntax {}
 
 impl SealedSyntax for AltSyntax {
-    type Lexer = AltSyntax;
+    type Lexer = Self;
     type Scratch = CoreScratch;
 
     fn scope_tables(_lexer: Self::Lexer) -> &'static [&'static [&'static str]] {

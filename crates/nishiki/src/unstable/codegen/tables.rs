@@ -433,10 +433,10 @@ impl Act {
     #[must_use]
     pub const fn role(self) -> &'static str {
         match self {
-            Act::Match => "match",
-            Act::Begin => "begin",
-            Act::End => "end",
-            Act::While => "while",
+            Self::Match => "match",
+            Self::Begin => "begin",
+            Self::End => "end",
+            Self::While => "while",
         }
     }
 }

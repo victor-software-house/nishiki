@@ -349,7 +349,10 @@ pub enum CarriedState {
 
 /// A 16-byte `CarriedState`, with a start function in it, cost Ruby 0.3% at one
 /// codegen unit.
-const _: () = assert!(size_of::<CarriedState>() <= 2);
+const _: () = assert!(
+    size_of::<CarriedState>() <= 2,
+    "CarriedState must stay at most 2 bytes"
+);
 
 /// A scope whose name ends in text of the line, such as the digits of `2>`:
 /// the scope is `prefix`, the text `start..end` spelled as
@@ -436,9 +439,9 @@ impl<G: Grammar> Act<G> {
     #[cfg(feature = "lang-coffee")]
     pub(crate) fn dialect<H: Grammar<Rule = G::Rule, Scope = G::Scope>>(self) -> Act<H> {
         match self {
-            Act::Match(name) => Act::Match(name),
-            Act::Begin(rule) => Act::Begin(rule),
-            Act::End => Act::End,
+            Self::Match(name) => Act::Match(name),
+            Self::Begin(rule) => Act::Begin(rule),
+            Self::End => Act::End,
         }
     }
 }

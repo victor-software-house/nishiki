@@ -115,7 +115,7 @@ pub(super) fn file(root: &Path) -> Result<File, Error> {
         text.push('\n');
     }
     for (index, &(name, ..)) in LISTS.iter().enumerate() {
-        text.push_str("            List::");
+        text.push_str("            Self::");
         text.push_str(&variant(name));
         text.push_str(" => 1 << ");
         text.push_str(&index.to_string());

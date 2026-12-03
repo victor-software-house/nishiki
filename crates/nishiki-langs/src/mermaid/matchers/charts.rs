@@ -104,13 +104,10 @@ impl Lexer<'_> {
 
     /// `(literal)?` at `p`, with the group `group`.
     fn optional_lit(&mut self, group: usize, p: usize, literal: &[u8]) -> usize {
-        match self.lit(p, literal) {
-            Some(end) => {
-                self.capture(group, p, end);
-                end
-            }
-            None => p,
-        }
+        self.lit(p, literal).map_or(p, |end| {
+            self.capture(group, p, end);
+            end
+        })
     }
 
     /// `(C+)?` at `p`, with the group `group`.

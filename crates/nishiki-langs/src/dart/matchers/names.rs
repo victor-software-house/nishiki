@@ -109,11 +109,7 @@ impl Lexer<'_> {
 
     /// `[!?]?\(` at `i`.
     fn call(&self, i: usize) -> Option<usize> {
-        let paren = if matches!(self.at(i), b'!' | b'?') {
-            i + 1
-        } else {
-            i
-        };
+        let paren = if matches!(self.at(i), b'!' | b'?') { i + 1 } else { i };
         (self.at(paren) == b'(').then_some(paren + 1)
     }
 

@@ -262,11 +262,7 @@ impl Lexer<'_> {
                 self.capture(base, at[0], at[1], &[S::VueNameTag]);
             }
             VuePattern::DirectiveControl => {
-                let scope = if hit.bits == 1 {
-                    S::LoopVue
-                } else {
-                    S::ConditionalVue
-                };
+                let scope = if hit.bits == 1 { S::LoopVue } else { S::ConditionalVue };
                 self.capture(base, start, end, &[scope]);
             }
             VuePattern::DirectiveOriginal => {

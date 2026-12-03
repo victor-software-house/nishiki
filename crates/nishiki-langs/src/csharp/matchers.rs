@@ -58,11 +58,8 @@ impl Lexer<'_> {
                 Some(end)
             }
             How::Word { word, dot, group } => {
-                let end = if dot {
-                    self.non_member_keyword(p, word)?
-                } else {
-                    self.keyword(p, word)?
-                };
+                let end =
+                    if dot { self.non_member_keyword(p, word)? } else { self.keyword(p, word)? };
                 if group {
                     self.capture(1, p, end);
                 }
@@ -123,11 +120,8 @@ impl Lexer<'_> {
             Fn::PreprocessorAppDirectivePackageNameAt0 => self.package_name_part(p),
             Fn::PreprocessorAppDirectivePackageNameAt1 => self.plain_ident(p),
             Fn::PreprocessorAppDirectivePackage | Fn::PreprocessorAppDirectiveSdk => {
-                let word: &[u8] = if f == Fn::PreprocessorAppDirectivePackage {
-                    b"package"
-                } else {
-                    b"sdk"
-                };
+                let word: &[u8] =
+                    if f == Fn::PreprocessorAppDirectivePackage { b"package" } else { b"sdk" };
                 self.app_directive_package(p, word)
             }
             Fn::PreprocessorAppDirectiveProperty => self.app_directive_property(p),

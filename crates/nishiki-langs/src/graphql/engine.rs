@@ -68,8 +68,8 @@ pub(super) struct Hit {
 }
 
 impl Hit {
-    pub(super) fn new(start: usize, end: usize) -> Hit {
-        Hit {
+    pub(super) fn new(start: usize, end: usize) -> Self {
+        Self {
             start,
             end,
             captures: [None; 5],
@@ -77,7 +77,7 @@ impl Hit {
     }
 
     /// The match with a group `from..to` that adds `scope`, in slot `slot`.
-    pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Hit {
+    pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Self {
         self.captures[slot] = Some(Capture {
             from,
             to,
@@ -89,7 +89,14 @@ impl Hit {
 
     /// The match with a group `from..to` that adds `scope`.
     /// A nested group over the same bytes adds `inner`.
-    pub(super) fn nested(mut self, slot: usize, from: usize, to: usize, scope: S, inner: S) -> Hit {
+    pub(super) fn nested(
+        mut self,
+        slot: usize,
+        from: usize,
+        to: usize,
+        scope: S,
+        inner: S,
+    ) -> Self {
         self.captures[slot] = Some(Capture {
             from,
             to,

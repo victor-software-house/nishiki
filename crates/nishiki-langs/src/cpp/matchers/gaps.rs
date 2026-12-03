@@ -81,9 +81,9 @@ struct Run {
 impl Run {
     /// The run whose comment opens at `open` in `s`.
     /// `s` has a `/*` there.
-    fn at(s: &[u8], nl: bool, open: usize) -> Option<Run> {
+    fn at(s: &[u8], nl: bool, open: usize) -> Option<Self> {
         let close = comment_close(s, open)?;
-        Some(Run {
+        Some(Self {
             open,
             close,
             end: blank_end(s, nl, close + 2),

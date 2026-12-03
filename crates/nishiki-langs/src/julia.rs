@@ -100,8 +100,8 @@ impl Halt for Close {
     fn first(&self, s: &[u8], from: usize, to: usize) -> Option<usize> {
         let quotes = from + memmem::find(s.get(from..)?, br#"""""#)?;
         let start = match self {
-            Close::Quotes => quotes,
-            Close::Python => chars::space_or_word_start(s, from, quotes),
+            Self::Quotes => quotes,
+            Self::Python => chars::space_or_word_start(s, from, quotes),
         };
         (start <= to).then_some(start)
     }

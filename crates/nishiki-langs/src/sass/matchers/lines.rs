@@ -98,11 +98,7 @@ impl Lexer<'_> {
     /// Giving back a dot leaves a dot where `[/\w]` must start, so neither
     /// the quote nor the dots give anything back.
     pub(super) fn import_quotes(&self, p: usize) -> Option<usize> {
-        let mut i = if matches!(self.at(p), b'"' | b'\'') {
-            p + 1
-        } else {
-            p
-        };
+        let mut i = if matches!(self.at(p), b'"' | b'\'') { p + 1 } else { p };
         for _ in 0..2 {
             if self.at(i) == b'.' {
                 i += 1;
@@ -122,11 +118,7 @@ impl Lexer<'_> {
         if i == from {
             return None;
         }
-        Some(if matches!(self.at(i), b'"' | b'\'') {
-            i + 1
-        } else {
-            i
-        })
+        Some(if matches!(self.at(i), b'"' | b'\'') { i + 1 } else { i })
     }
 
     /// `^@import(.*?)( as.*)?$`.

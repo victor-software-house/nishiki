@@ -81,8 +81,8 @@ impl Language {
     /// assert_eq!(Language::from_name("cobol"), None);
     /// ```
     #[must_use]
-    pub fn from_name(name: &str) -> Option<Language> {
-        Language::ALL.iter().copied().find(|language| {
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|language| {
             language
                 .names()
                 .iter()
@@ -114,7 +114,7 @@ impl Language {
     pub(crate) const fn pops_host(self) -> bool {
         #[cfg(feature = "lang-less")]
         {
-            matches!(self, Language::Less)
+            matches!(self, Self::Less)
         }
         #[cfg(not(feature = "lang-less"))]
         {

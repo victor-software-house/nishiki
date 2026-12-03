@@ -52,15 +52,15 @@ pub(super) enum CommentMark {
 impl CommentMark {
     fn byte(self) -> u8 {
         match self {
-            CommentMark::Hash => b'#',
-            CommentMark::Semicolon => b';',
+            Self::Hash => b'#',
+            Self::Semicolon => b';',
         }
     }
 
     pub(super) fn scope(self) -> S {
         match self {
-            CommentMark::Hash => S::CommentHash,
-            CommentMark::Semicolon => S::CommentSemicolon,
+            Self::Hash => S::CommentHash,
+            Self::Semicolon => S::CommentSemicolon,
         }
     }
 }
@@ -77,24 +77,24 @@ pub(super) enum Quote {
 impl Quote {
     pub(super) fn byte(self) -> u8 {
         match self {
-            Quote::Single => b'\'',
-            Quote::Double => b'"',
+            Self::Single => b'\'',
+            Self::Double => b'"',
         }
     }
 
     /// Whether a backslash in the string starts an escape.
     pub(super) fn escapes(self) -> bool {
         match self {
-            Quote::Single => true,
-            Quote::Double => false,
+            Self::Single => true,
+            Self::Double => false,
         }
     }
 
     /// The frame rule and the scope of the string it opens.
     pub(super) fn opens(self) -> (Rule, S) {
         match self {
-            Quote::Single => (Rule::Single, S::Single),
-            Quote::Double => (Rule::Double, S::Double),
+            Self::Single => (Rule::Single, S::Single),
+            Self::Double => (Rule::Double, S::Double),
         }
     }
 }
@@ -103,9 +103,9 @@ impl Hit {
     /// Where the match starts.
     pub(super) fn start(self) -> usize {
         match self {
-            Hit::Comment { start, .. } | Hit::Key { start, .. } => start,
-            Hit::Section { .. } => 0,
-            Hit::Quote { at, .. } => at,
+            Self::Comment { start, .. } | Self::Key { start, .. } => start,
+            Self::Section { .. } => 0,
+            Self::Quote { at, .. } => at,
         }
     }
 }
@@ -130,11 +130,7 @@ impl<'a> Line<'a> {
     /// The width of the white space character at `i`, 0 when there is none.
     /// The line feed after the line counts.
     fn space_at(&self, i: usize) -> usize {
-        if i == self.s.len() {
-            1
-        } else {
-            space_width(self.s, i)
-        }
+        if i == self.s.len() { 1 } else { space_width(self.s, i) }
     }
 
     /// The end of the white space run from `i`.

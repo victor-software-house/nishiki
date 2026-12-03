@@ -13,16 +13,16 @@ impl Flavour {
     /// The quote text that closes a string of this style.
     fn quote(self) -> &'static [u8] {
         match self {
-            Flavour::SingleOne => b"'",
-            Flavour::DoubleOne => br#"""#,
-            Flavour::SingleThree => b"'''",
-            Flavour::DoubleThree => br#"""""#,
+            Self::SingleOne => b"'",
+            Self::DoubleOne => br#"""#,
+            Self::SingleThree => b"'''",
+            Self::DoubleThree => br#"""""#,
         }
     }
 
     /// Whether the string spans lines.
     fn three(self) -> bool {
-        matches!(self, Flavour::SingleThree | Flavour::DoubleThree)
+        matches!(self, Self::SingleThree | Self::DoubleThree)
     }
 }
 
@@ -351,11 +351,7 @@ impl Lexer<'_> {
         if self.at(p) != b'\\' || p >= self.lim() {
             return None;
         }
-        Some(if p + 1 < self.lim() {
-            self.char_end(p + 1)
-        } else {
-            p + 2
-        })
+        Some(if p + 1 < self.lim() { self.char_end(p + 1) } else { p + 2 })
     }
 
     /// The match `\(\?[Laimsux]+\)`.

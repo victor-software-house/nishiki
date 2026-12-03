@@ -36,15 +36,15 @@ impl Rule {
     /// The scopes the context adds to every token inside it.
     pub(crate) fn scopes(self) -> &'static [S] {
         match self {
-            Rule::Top => &[],
-            Rule::Block => &[S::StrBlock],
-            Rule::Double => &[S::StrDouble],
-            Rule::Single => &[S::StrSingle],
-            Rule::FlowSequence => &[S::MetaFlowSeq],
-            Rule::FlowMapping => &[S::MetaFlowMap],
-            Rule::Pair => &[S::MetaFlowPair, S::MetaFlowPairValue],
-            Rule::Complex => &[S::MetaBlockMap],
-            Rule::Explicit => &[S::MetaFlowPairExplicit],
+            Self::Top => &[],
+            Self::Block => &[S::StrBlock],
+            Self::Double => &[S::StrDouble],
+            Self::Single => &[S::StrSingle],
+            Self::FlowSequence => &[S::MetaFlowSeq],
+            Self::FlowMapping => &[S::MetaFlowMap],
+            Self::Pair => &[S::MetaFlowPair, S::MetaFlowPairValue],
+            Self::Complex => &[S::MetaBlockMap],
+            Self::Explicit => &[S::MetaFlowPairExplicit],
         }
     }
 }

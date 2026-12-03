@@ -100,11 +100,7 @@ impl Lexer<'_> {
     fn commas_end(&self, i: usize) -> usize {
         let mut at = i;
         loop {
-            let width = if self.at(at) == b',' && at < self.lim() {
-                1
-            } else {
-                self.space_at(at)
-            };
+            let width = if self.at(at) == b',' && at < self.lim() { 1 } else { self.space_at(at) };
             if width == 0 {
                 return at;
             }

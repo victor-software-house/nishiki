@@ -33,7 +33,7 @@ pub(super) fn write_end_halt(
 ) -> Result<(), GenerateError> {
     let mut missing: Option<String> = None;
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -101,7 +101,7 @@ pub(super) fn write_end_halt_map(
 ) -> Result<(), GenerateError> {
     let mut missing: Option<String> = None;
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -139,7 +139,7 @@ pub(super) fn write_inline_rule_matches(out: &mut String, ids: &[&str]) {
         if i > 0 {
             out.push_str(" | ");
         }
-        let _ = write!(out, "Rule::{id}");
+        let _ = write!(out, "Self::{id}");
     }
     out.push_str(")\n");
 }
@@ -181,7 +181,7 @@ pub(super) fn write_included_pattern_fn(
     return_enum: &str,
 ) {
     let arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |pattern| &pattern.id,
         |_| None,

@@ -137,13 +137,9 @@ fn a_template_expression_holds_code() {
 #[test]
 fn a_template_expression_ends_at_the_first_closing_brace() {
     let rows = lex(r#""${ f { x } y }""#);
-    let after: Vec<_> = rows[0]
-        .iter()
-        .skip_while(|(t, _)| t != "}")
-        .map(|(t, _)| t.as_str())
-        .collect();
+    let after = rows[0].iter().skip_while(|(t, _)| t != "}").count();
     assert!(
-        after.len() > 1,
+        after > 1,
         "the text after the first brace is outside the expression"
     );
 }

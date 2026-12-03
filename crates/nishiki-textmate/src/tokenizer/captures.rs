@@ -299,11 +299,8 @@ impl Tokenizer<'_> {
                     name: named,
                     content,
                 });
-                let first = if self.last == 0 && s == 0 {
-                    DocStart::Open
-                } else {
-                    DocStart::Passed
-                };
+                let first =
+                    if self.last == 0 && s == 0 { DocStart::Open } else { DocStart::Passed };
                 if self.hand.is_some()
                     && self
                         .grammar

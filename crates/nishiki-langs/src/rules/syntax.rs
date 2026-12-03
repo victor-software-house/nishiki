@@ -73,19 +73,19 @@ impl<G> fmt::Debug for RuleSyntax<G> {
 impl<G: Grammar> Syntax for RuleSyntax<G> {}
 
 impl<G: Grammar> SealedSyntax for RuleSyntax<G> {
-    type Lexer = RuleSyntax<G>;
+    type Lexer = Self;
     type Scratch = RuleScratch<G>;
 
-    fn scope_tables(_: RuleSyntax<G>) -> &'static [&'static [&'static str]] {
+    fn scope_tables(_: Self) -> &'static [&'static [&'static str]] {
         &TABLES
     }
 
-    fn start(_: RuleSyntax<G>, arena: &mut Arena, base: u32) -> u32 {
+    fn start(_: Self, arena: &mut Arena, base: u32) -> u32 {
         start::<G>(arena, base)
     }
 
     fn line(
-        highlighter: &mut Highlighter<RuleSyntax<G>>,
+        highlighter: &mut Highlighter<Self>,
         line: &str,
         state: &mut State,
         out: &mut Vec<Token>,
@@ -113,8 +113,8 @@ impl<G: Grammar> SealedSyntax for RuleSyntax<G> {
 }
 
 impl<G: Grammar> DefaultSyntax for RuleSyntax<G> {
-    fn default_lexer() -> RuleSyntax<G> {
-        RuleSyntax(PhantomData)
+    fn default_lexer() -> Self {
+        Self(PhantomData)
     }
 }
 

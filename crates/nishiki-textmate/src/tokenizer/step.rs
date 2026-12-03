@@ -176,11 +176,7 @@ impl Tokenizer<'_> {
         let Some(&top) = frames.last() else {
             return Flow::Done;
         };
-        let handing = if H::HANDS_OFF {
-            self.region(*pos, frames)
-        } else {
-            None
-        };
+        let handing = if H::HANDS_OFF { self.region(*pos, frames) } else { None };
         let rule: &'static Rule = &self.grammar.rules[handing.map_or(top.rule, |part| part.rule)];
         let mut best: Option<Best> = None;
         let end_pat = (rule.matching == Matching::BeginEnd
@@ -248,14 +244,12 @@ impl Tokenizer<'_> {
             }
             read_caps(&self.s.cur, &mut caps);
         }
-        let saved_root = if H::HANDS_OFF && handing.is_some_and(|part| part.root_slot) {
+        let saved_root = (H::HANDS_OFF && handing.is_some_and(|part| part.root_slot)).then(|| {
             let top_index = frames.len().saturating_sub(1);
             let saved = frames[top_index].content;
             frames[top_index].content = self.arena.frame(frames[top_index].end).stack;
-            Some((top_index, saved))
-        } else {
-            None
-        };
+            (top_index, saved)
+        });
         let finished = self.apply(best.rule, &caps, rule, end, (pos, anchor, allow_a), frames);
         if let Some((top_index, saved)) = saved_root
             && let Some(frame) = frames.get_mut(top_index)
@@ -356,16 +350,8 @@ impl Tokenizer<'_> {
             return false;
         }
         let before = frames.len();
-        let pattern = if child.matching == Matching::BeginEnd {
-            child.end
-        } else {
-            child.until
-        };
-        let built = if opens {
-            self.built_end(pattern, caps)
-        } else {
-            0
-        };
+        let pattern = if child.matching == Matching::BeginEnd { child.end } else { child.until };
+        let built = if opens { self.built_end(pattern, caps) } else { 0 };
         frames.push(Frame {
             rule: id,
             state: NEW,

@@ -143,11 +143,7 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let k = self.ws(j + 1);
-        let rule = if self.eol(k) {
-            Rule::ReturnType2
-        } else {
-            Rule::ReturnType1
-        };
+        let rule = if self.eol(k) { Rule::ReturnType2 } else { Rule::ReturnType1 };
         self.flush(p);
         self.capture(rule, j, j + 1, &[S::KeywordOperatorTypeAnnotation]);
         self.push(rule);
@@ -297,13 +293,11 @@ impl<const D: u8> Lexer<'_, D> {
             (e, false)
         };
         let mut k = self.ws(name_end);
-        let opt = if self.byte(k) == b'?' {
+        let opt = (self.byte(k) == b'?').then(|| {
             let at = k;
             k += 1;
-            Some(at)
-        } else {
-            None
-        };
+            at
+        });
         let function = self.named_function_ahead(k);
         let lookahead_ok = match style {
             ParameterStyle::Parameter => true,

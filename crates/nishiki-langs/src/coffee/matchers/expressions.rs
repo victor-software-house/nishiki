@@ -134,11 +134,7 @@ where
             if matches!(self.at(next), 0 | b'"' | b'#' | b'\'') {
                 return None;
             }
-            let candidate = if next >= self.lim() {
-                next + 1
-            } else {
-                self.char_end(next)
-            };
+            let candidate = if next >= self.lim() { next + 1 } else { self.char_end(next) };
             if self.at(candidate) != close {
                 next = candidate;
                 continue;
@@ -305,11 +301,7 @@ where
         if self.prev(p) == Some(b'$') || !self.boundary(p) || self.at(p) != b'0' {
             return None;
         }
-        let from = if matches!(self.at(p + 1), b'O' | b'o') {
-            p + 2
-        } else {
-            p + 1
-        };
+        let from = if matches!(self.at(p + 1), b'O' | b'o') { p + 2 } else { p + 1 };
         let end = self.skip(from, |b| matches!(b, b'0'..=b'7'));
         self.number_end(from, end)
     }
@@ -394,11 +386,7 @@ where
         if !matches!(self.at(i), b'E' | b'e') {
             return None;
         }
-        let from = if matches!(self.at(i + 1), b'-' | b'+') {
-            i + 2
-        } else {
-            i + 1
-        };
+        let from = if matches!(self.at(i + 1), b'-' | b'+') { i + 2 } else { i + 1 };
         let end = self.digits(from);
         (end > from && self.boundary(end)).then_some(end)
     }

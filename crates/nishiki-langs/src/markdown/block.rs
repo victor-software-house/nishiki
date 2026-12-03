@@ -120,11 +120,7 @@ pub(crate) fn quote(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<us
         return None;
     }
     captures.set(2, i, i + 1);
-    Some(if cx.get(i + 1) == Some(b' ') {
-        i + 2
-    } else {
-        i + 1
-    })
+    Some(if cx.get(i + 1) == Some(b' ') { i + 2 } else { i + 1 })
 }
 
 /// `(^|\G)\s*(>) ?`, which keeps a quote open.
@@ -137,11 +133,7 @@ pub(crate) fn quote_while(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Opt
         return None;
     }
     captures.set(2, i, i + 1);
-    Some(if cx.get(i + 1) == Some(b' ') {
-        i + 2
-    } else {
-        i + 1
-    })
+    Some(if cx.get(i + 1) == Some(b' ') { i + 2 } else { i + 1 })
 }
 
 /// `(^|\G)( {0,3})([-*+])([\t ])`, a bullet list item.
@@ -445,12 +437,10 @@ pub(crate) fn comment_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Op
 
 /// `-->`, which closes a comment.
 pub(crate) fn comment_close(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
-    if cx.starts(p, b"-->") {
+    cx.starts(p, b"-->").then(|| {
         captures.set(1, p, p + 3);
-        Some(p + 3)
-    } else {
-        None
-    }
+        p + 3
+    })
 }
 
 /// `(^|\G) {0,3}(?=[^\t\n ])`, which opens a paragraph.

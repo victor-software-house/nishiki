@@ -184,8 +184,8 @@ fn a_reversed_interval_is_a_possessive_one() {
 fn a_unicode_escape_takes_exactly_four_digits() {
     assert_eq!(find("\\u00410", "A0"), Some((0, 2)));
     assert_eq!(find("[\\u0041-\\u0043]+", "xABCD"), Some((1, 4)));
-    assert!(parse::parse("\\u20", Dialect::Grammar).is_err());
-    assert!(parse::parse("[\\u20]", Dialect::Grammar).is_err());
+    parse::parse("\\u20", Dialect::Grammar).unwrap_err();
+    parse::parse("[\\u20]", Dialect::Grammar).unwrap_err();
     assert_eq!(find("a\\u", "au"), Some((0, 2)));
 }
 
@@ -666,11 +666,7 @@ fn a_line_is_full_exactly_when_it_holds_a_wide_fold_character() {
     let wide = wide_characters();
     let mut buffer = [0; 4];
     for c in (0x80..=0x10_ffff).filter_map(char::from_u32) {
-        let expected = if wide.contains(&c) {
-            Programs::Full
-        } else {
-            Programs::Lean
-        };
+        let expected = if wide.contains(&c) { Programs::Full } else { Programs::Lean };
         assert_eq!(
             Programs::of(c.encode_utf8(&mut buffer).as_bytes()),
             expected,

@@ -138,13 +138,10 @@ impl Lexer<'_> {
             }
             return Some(at);
         }
-        match self.bname(at) {
-            Some(end) => {
-                self.capture(4, at, end);
-                Some(end)
-            }
-            None => Some(at),
-        }
+        self.bname(at).map_or(Some(at), |end| {
+            self.capture(4, at, end);
+            Some(end)
+        })
     }
 
     /// `(->)(\$?\{)`.
@@ -424,12 +421,9 @@ impl Lexer<'_> {
     pub(super) fn scope_member(&mut self, p: usize) -> Option<usize> {
         let colons = self.lit(p, b"::")?;
         self.capture(1, p, colons);
-        match self.bname(colons) {
-            Some(end) => {
-                self.capture(2, colons, end);
-                Some(end)
-            }
-            None => Some(colons),
-        }
+        self.bname(colons).map_or(Some(colons), |end| {
+            self.capture(2, colons, end);
+            Some(end)
+        })
     }
 }

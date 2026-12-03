@@ -197,11 +197,7 @@ fn long_look_ahead(
             return Step::Stop;
         }
         cx.spend(next - at);
-        if cx.over() {
-            Step::GiveUp
-        } else {
-            Step::Next(next)
-        }
+        if cx.over() { Step::GiveUp } else { Step::Next(next) }
     })
 }
 
@@ -239,11 +235,7 @@ fn emphasis_atom(
             }
         }
         b'\\' => {
-            return Some(if cx.get(q + 1).is_some_and(is_escapable) {
-                q + 2
-            } else {
-                q + 1
-            });
+            return Some(if cx.get(q + 1).is_some_and(is_escapable) { q + 2 } else { q + 1 });
         }
         b'[' => {
             if let Some(end) = links::bracketed_link(cx, q) {

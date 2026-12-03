@@ -141,11 +141,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
         if spaces == tag_end {
             return None;
         }
-        let text = if spaces < self.lim() {
-            spaces
-        } else {
-            self.char_start_before(self.lim())
-        };
+        let text = if spaces < self.lim() { spaces } else { self.char_start_before(self.lim()) };
         if text <= tag_end || text >= self.lim() {
             return None;
         }

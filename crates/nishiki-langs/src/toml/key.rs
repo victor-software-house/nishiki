@@ -142,11 +142,8 @@ impl<H: Mode> Lexer<'_, H> {
     /// A quote that never closes still makes the name quoted.
     /// That decides what a failed key remembers.
     fn name(&self, i: usize) -> (Quoting, Option<usize>) {
-        let quoting = if matches!(self.at(i), b'"' | b'\'') {
-            Quoting::Quoted
-        } else {
-            Quoting::Bare
-        };
+        let quoting =
+            if matches!(self.at(i), b'"' | b'\'') { Quoting::Quoted } else { Quoting::Bare };
         (quoting, self.name_end(i))
     }
 

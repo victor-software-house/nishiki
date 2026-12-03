@@ -310,10 +310,10 @@ fn unclosed_tag_open(text: &str, lang: ActiveLang) -> Option<usize> {
         return None;
     }
     let after = bytes.get(lt + 1).copied();
-    let looks_like_tag = match after {
-        None => lang == ActiveLang::Html,
-        Some(byte) => byte.is_ascii_alphabetic() || matches!(byte, b'/' | b'!' | b'?'),
-    };
+    let looks_like_tag = after.map_or_else(
+        || lang == ActiveLang::Html,
+        |byte| byte.is_ascii_alphabetic() || matches!(byte, b'/' | b'!' | b'?'),
+    );
     looks_like_tag.then_some(lt)
 }
 

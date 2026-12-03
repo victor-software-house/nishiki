@@ -103,13 +103,10 @@ impl Lexer<'_> {
     pub(super) fn interface(&mut self, p: usize) -> Option<usize> {
         let (word, at, name) = self.declared(p, b"interface")?;
         let spaces = self.space_end(name);
-        let end = match self.ilit(spaces, b"extends") {
-            Some(extends) => {
-                self.capture(3, spaces, extends);
-                self.space_end(extends)
-            }
-            None => spaces,
-        };
+        let end = self.ilit(spaces, b"extends").map_or(spaces, |extends| {
+            self.capture(3, spaces, extends);
+            self.space_end(extends)
+        });
         self.capture(1, word.0, word.1);
         self.capture(2, at, name);
         Some(end)

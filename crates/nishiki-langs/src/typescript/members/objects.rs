@@ -257,11 +257,7 @@ impl<const D: u8> Lexer<'_, D> {
         if prev == Some(':') {
             let j = self.ws(p);
             let both = [j + "async".len(), j];
-            let ends = if self.starts(j, "async") {
-                &both[..]
-            } else {
-                &both[1..]
-            };
+            let ends = if self.starts(j, "async") { &both[..] } else { &both[1..] };
             for &e in ends {
                 let k = self.ws(e);
                 if self.byte(k) == b'<'

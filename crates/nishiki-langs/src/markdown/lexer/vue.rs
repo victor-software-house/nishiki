@@ -420,13 +420,10 @@ enum WhileOutcome {
 fn vue_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> WhileOutcome {
     match vue::while_state(arena, state) {
         vue::VueWhile::None => WhileOutcome::None,
-        vue::VueWhile::Script => {
-            if vue::script_while_holds(cx.line, pos) {
-                WhileOutcome::Matched(pos)
-            } else {
-                WhileOutcome::Failed
-            }
+        vue::VueWhile::Script if vue::script_while_holds(cx.line, pos) => {
+            WhileOutcome::Matched(pos)
         }
+        vue::VueWhile::Script => WhileOutcome::Failed,
         vue::VueWhile::Markdown(md_state) => markdown_state_while(cx, arena, md_state, pos),
     }
 }
@@ -514,9 +511,5 @@ fn markdown_state_while(cx: &Cx<'_>, arena: &Arena, state: u32, pos: usize) -> W
         local_anchor = Some(end);
         matched = true;
     }
-    if matched {
-        WhileOutcome::Matched(at)
-    } else {
-        WhileOutcome::None
-    }
+    if matched { WhileOutcome::Matched(at) } else { WhileOutcome::None }
 }

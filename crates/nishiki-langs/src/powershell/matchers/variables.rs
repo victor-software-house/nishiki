@@ -161,13 +161,10 @@ impl Lexer<'_> {
     fn with_members(&mut self, name: usize, members: Members, group: usize) -> usize {
         match members {
             Members::Never => name,
-            Members::Kept => match self.members(name) {
-                Some(end) => {
-                    self.capture(group, name, end);
-                    end
-                }
-                None => name,
-            },
+            Members::Kept => self.members(name).map_or(name, |end| {
+                self.capture(group, name, end);
+                end
+            }),
         }
     }
 

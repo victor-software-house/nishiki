@@ -66,11 +66,7 @@ fn attribute(s: &[u8], p: usize) -> Option<(Blade, usize)> {
 /// Patterns 17 and 18 at a `<`.
 fn php(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let end = php_open_end(s, p)?;
-    Some(if closes(s, p + 2) {
-        (Blade::PhpLine, end)
-    } else {
-        (Blade::PhpBlock, end)
-    })
+    Some(if closes(s, p + 2) { (Blade::PhpLine, end) } else { (Blade::PhpBlock, end) })
 }
 
 /// Pattern 16 at the start of the line: blanks, then `<?` that the line does

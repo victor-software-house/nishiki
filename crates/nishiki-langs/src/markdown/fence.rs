@@ -41,9 +41,9 @@ impl Embed {
     /// keyed by a [`Language`].
     pub(crate) fn fence(self) -> Container {
         match self {
-            Embed::Lang(lang) => Container::Fence(lang),
+            Self::Lang(lang) => Container::Fence(lang),
             #[cfg(feature = "lang-html")]
-            Embed::Php => Container::FencePhp,
+            Self::Php => Container::FencePhp,
         }
     }
 }
@@ -439,13 +439,13 @@ struct Entry {
 }
 
 impl Entry {
-    const EMPTY: Entry = Entry {
+    const EMPTY: Self = Self {
         name: 0,
         word: 0,
         spelling: Spelling::Letters,
     };
 
-    const fn of(name: usize, word: usize) -> Entry {
+    const fn of(name: usize, word: usize) -> Self {
         let bytes = NAMES[name].words[word].as_bytes();
         let mut k = 0;
         let mut spelling = Spelling::Letters;
@@ -455,7 +455,7 @@ impl Entry {
             }
             k += 1;
         }
-        Entry {
+        Self {
             name,
             word,
             spelling,

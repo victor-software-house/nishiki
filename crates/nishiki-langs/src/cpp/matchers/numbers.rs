@@ -24,10 +24,10 @@ enum Digits {
 impl Digits {
     fn takes(self, b: u8) -> bool {
         match self {
-            Digits::Decimal => b.is_ascii_digit(),
-            Digits::Hex => b.is_ascii_hexdigit(),
-            Digits::Octal => (b'0'..=b'7').contains(&b),
-            Digits::Binary => b == b'0' || b == b'1',
+            Self::Decimal => b.is_ascii_digit(),
+            Self::Hex => b.is_ascii_hexdigit(),
+            Self::Octal => (b'0'..=b'7').contains(&b),
+            Self::Binary => b == b'0' || b == b'1',
         }
     }
 }

@@ -227,8 +227,7 @@ fn named_iterators_implement_exact_size_double_ended_and_fused() {
     let deltas: StyleDeltas<'_> = doc.take_style_deltas();
     let delta_count = deltas.len();
     assert_ne!(delta_count, 0);
-    let drained: Vec<_> = deltas.collect();
-    assert_eq!(drained.len(), delta_count);
+    assert_eq!(deltas.count(), delta_count);
 
     let line = doc.line(0).unwrap();
     let styled: StyledTokens<'_> = line.styled();

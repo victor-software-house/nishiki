@@ -43,15 +43,15 @@ impl Rule {
     /// The scopes the rule adds to its begin, its content and its end.
     pub(crate) fn name(self) -> Scopes<S> {
         match self {
-            Rule::Bracket => scopes![S::Bracketed],
-            Rule::LineComment => scopes![S::CommentDash],
-            Rule::BlockComment => scopes![S::CommentBlock],
-            Rule::StringSingle => scopes![S::StrSingle],
-            Rule::StringBacktick => scopes![S::StrBacktick],
-            Rule::StringDouble => scopes![S::StrDouble],
-            Rule::StringBrace => scopes![S::StrBraces],
-            Rule::StringRegex => scopes![S::StrModr],
-            Rule::Root | Rule::CommentDash | Rule::CommentHash => S::NO_SCOPES,
+            Self::Bracket => scopes![S::Bracketed],
+            Self::LineComment => scopes![S::CommentDash],
+            Self::BlockComment => scopes![S::CommentBlock],
+            Self::StringSingle => scopes![S::StrSingle],
+            Self::StringBacktick => scopes![S::StrBacktick],
+            Self::StringDouble => scopes![S::StrDouble],
+            Self::StringBrace => scopes![S::StrBraces],
+            Self::StringRegex => scopes![S::StrModr],
+            Self::Root | Self::CommentDash | Self::CommentHash => S::NO_SCOPES,
         }
     }
 }

@@ -363,15 +363,18 @@ impl Lexer<'_> {
                 return Body::Plain;
             }
             if lang.is_none() {
-                lang = if rule == Rule::LangJson {
-                    Some("json")
-                } else if rule == Rule::LangModule {
-                    Some("javascript")
-                } else if rule == Rule::LangNamed {
-                    Some(self.begin_text_of(index))
-                } else {
-                    None
-                };
+                #[expect(
+                    clippy::wildcard_enum_match_arm,
+                    reason = "only the three lang-carrying Astro rules set the body language"
+                )]
+                {
+                    lang = match rule {
+                        Rule::LangJson => Some("json"),
+                        Rule::LangModule => Some("javascript"),
+                        Rule::LangNamed => Some(self.begin_text_of(index)),
+                        _ => None,
+                    };
+                }
             }
         }
         Body::Plain
@@ -554,11 +557,8 @@ impl Lexer<'_> {
         }
         let open = self.space_end(eq + 1);
         let quote = self.at(open);
-        let widths: &[usize] = if matches!(quote, b'"' | b'\'') && open < self.lim() {
-            &[1, 0]
-        } else {
-            &[0]
-        };
+        let widths: &[usize] =
+            if matches!(quote, b'"' | b'\'') && open < self.lim() { &[1, 0] } else { &[0] };
         widths.iter().find_map(|&width| {
             let start = open + width;
             let closes = |end: usize| width == 0 || (self.at(end) == quote && end < self.lim());

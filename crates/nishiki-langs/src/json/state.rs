@@ -34,14 +34,14 @@ impl Rule {
     /// included.
     pub(crate) fn scopes(self) -> &'static [S] {
         match self {
-            Rule::Top => &[],
-            Rule::Array => &[S::MetaArray],
-            Rule::Object => &[S::MetaDict],
-            Rule::Pair => &[S::MetaPair],
-            Rule::Key => &[S::KeyString, S::KeyName],
-            Rule::String => &[S::StrQuoted],
-            Rule::Block => &[S::CommentBlock],
-            Rule::Doc => &[S::CommentDoc],
+            Self::Top => &[],
+            Self::Array => &[S::MetaArray],
+            Self::Object => &[S::MetaDict],
+            Self::Pair => &[S::MetaPair],
+            Self::Key => &[S::KeyString, S::KeyName],
+            Self::String => &[S::StrQuoted],
+            Self::Block => &[S::CommentBlock],
+            Self::Doc => &[S::CommentDoc],
         }
     }
 }

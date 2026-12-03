@@ -95,10 +95,8 @@ impl Cx<'_> {
     /// Before the start it is the last byte of [`LineFacts::before_start`].
     #[inline]
     pub(crate) fn before(&self, p: usize) -> Option<u8> {
-        match p.checked_sub(1) {
-            Some(q) => self.get(q),
-            None => self.facts.before_start.map(last_byte),
-        }
+        p.checked_sub(1)
+            .map_or_else(|| self.facts.before_start.map(last_byte), |q| self.get(q))
     }
 
     /// Whether the text at `p` starts with `prefix`.

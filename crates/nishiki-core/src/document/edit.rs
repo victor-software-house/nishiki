@@ -23,8 +23,8 @@ pub enum EditError {
 impl fmt::Display for EditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            EditError::OutOfBounds => f.write_str("the range is outside the text"),
-            EditError::NotCharBoundary => f.write_str("the range cuts a character"),
+            Self::OutOfBounds => f.write_str("the range is outside the text"),
+            Self::NotCharBoundary => f.write_str("the range cuts a character"),
         }
     }
 }
@@ -173,11 +173,7 @@ impl DocumentBody {
         } else {
             match self.tail.lexed {
                 Some(lexed) if lexed.start >= range.end => {
-                    let start = if grew {
-                        lexed.start + by
-                    } else {
-                        lexed.start - by
-                    };
+                    let start = if grew { lexed.start + by } else { lexed.start - by };
                     self.tail.lexed = Some(Lexed { start, ..lexed });
                 }
                 Some(lexed) if lexed.start >= region_start => {

@@ -38,12 +38,12 @@ pub(super) struct Hit {
 }
 
 impl Hit {
-    fn new(end: usize, segs: &[Seg]) -> Hit {
+    fn new(end: usize, segs: &[Seg]) -> Self {
         let mut out = [None; MAX_SEGS];
         for (slot, seg) in out.iter_mut().zip(segs) {
             *slot = Some(*seg);
         }
-        Hit { end, segs: out }
+        Self { end, segs: out }
     }
 }
 
@@ -93,11 +93,7 @@ impl<'a> Line<'a> {
     /// The width of the white space character at `i`, 0 when there is none;
     /// the line feed after the line counts.
     fn space_at(&self, i: usize) -> usize {
-        if i == self.s.len() {
-            1
-        } else {
-            space_width(self.s, i)
-        }
+        if i == self.s.len() { 1 } else { space_width(self.s, i) }
     }
 
     /// The end of the white space run from `i`.

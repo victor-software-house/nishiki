@@ -90,26 +90,26 @@ pub enum LinkError {
 impl fmt::Display for LinkError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LinkError::NoHalt(id) => {
+            Self::NoHalt(id) => {
                 write!(
                     f,
                     "a hand-off's region has rules or an end where the {id} lexer cannot halt"
                 )
             }
-            LinkError::TooManyHandOffs => {
+            Self::TooManyHandOffs => {
                 write!(f, "the grammar holds more than {MAX_HAND_OFFS} hand-offs")
             }
-            LinkError::TooManyNames => f.write_str("the grammar names too many scopes"),
-            LinkError::TooDeep => {
+            Self::TooManyNames => f.write_str("the grammar names too many scopes"),
+            Self::TooDeep => {
                 write!(f, "rules include each other more than {MAX_DEPTH} deep")
             }
-            LinkError::TooLarge => {
+            Self::TooLarge => {
                 write!(
                     f,
                     "following the includes visits more than {MAX_FLATTEN_STEPS} entries"
                 )
             }
-            LinkError::MixedScopeTables => {
+            Self::MixedScopeTables => {
                 f.write_str("hand-off targets use different static scope tables")
             }
         }
@@ -149,23 +149,21 @@ pub fn link(
 ) -> Result<&'static Grammar, LinkError> {
     let scoped = |&target: &HandOffTarget| (target.identity.grammar_scope, target);
     let named = handed.is_some();
-    let handed: Vec<(&str, HandOffTarget)> = match handed {
-        Some(targets) => targets.iter().map(scoped).collect(),
-        None => default_handed
-            .iter()
-            .map(scoped)
-            .filter(|&(scope, _)| root.scope != scope && set.iter().all(|g| g.scope != scope))
-            .collect(),
-    };
+    let handed: Vec<(&str, HandOffTarget)> = handed.map_or_else(
+        || {
+            default_handed
+                .iter()
+                .map(scoped)
+                .filter(|&(scope, _)| root.scope != scope && set.iter().all(|g| g.scope != scope))
+                .collect()
+        },
+        |targets| targets.iter().map(scoped).collect(),
+    );
     let mut docs: Vec<(&str, Source)> = Vec::new();
     let mut fragments: Vec<(&str, Source)> = Vec::new();
     for (index, grammar) in set.iter().enumerate() {
         let scope = &*grammar.scope;
-        let into = if handed.iter().any(|&(s, _)| s == scope) {
-            &mut fragments
-        } else {
-            &mut docs
-        };
+        let into = if handed.iter().any(|&(s, _)| s == scope) { &mut fragments } else { &mut docs };
         upsert(into, scope, Source::Set(index));
     }
     upsert(&mut docs, &root.scope, Source::Root);

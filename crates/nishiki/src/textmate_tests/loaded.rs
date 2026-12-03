@@ -270,7 +270,7 @@ fn document_streams_and_edits_a_loaded_textmate_grammar() {
             .with_foreground("#8b949e"),
     ]));
     let highlighter = Highlighter::for_grammar(grammar, &grammars).unwrap();
-    let mut doc = Document::for_syntax(highlighter, theme.clone());
+    let mut doc = Document::for_syntax(highlighter, theme);
 
     let initial = indoc! {r#"
         let msg = "héllo";

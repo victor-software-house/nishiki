@@ -42,11 +42,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// The lexer reads the text from `line.start`, where `^` does not match when a
 /// Markdown container began the line.
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
-    let start = if line.start == 0 {
-        TextStart::Line
-    } else {
-        TextStart::MidLine
-    };
+    let start = if line.start == 0 { TextStart::Line } else { TextStart::MidLine };
     cx.lex_from_start(line, |cx, rest| {
         if rest.is_empty() {
             return Finished::unspent(state);
@@ -79,11 +75,7 @@ pub(crate) fn lex_until(
     end: &dyn Halt,
     after: Option<&dyn Halt>,
 ) -> (Finished, Option<Stopped>) {
-    let start = if line.start == 0 {
-        TextStart::Line
-    } else {
-        TextStart::MidLine
-    };
+    let start = if line.start == 0 { TextStart::Line } else { TextStart::MidLine };
     let mut halted = None;
     let next = cx.lex_from_start(line, |cx, rest| {
         if rest.is_empty() {

@@ -51,9 +51,9 @@ impl Rule {
     /// The quote that ends the string.
     fn string(self) -> Option<u8> {
         match self {
-            Rule::Top => None,
-            Rule::Double => Some(b'"'),
-            Rule::Single => Some(b'\''),
+            Self::Top => None,
+            Self::Double => Some(b'"'),
+            Self::Single => Some(b'\''),
         }
     }
 }

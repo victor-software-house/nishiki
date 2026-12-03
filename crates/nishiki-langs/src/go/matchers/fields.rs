@@ -181,12 +181,10 @@ impl Lexer<'_> {
             .iter()
             .rposition(|&b| b == b'}')
             .map(|at| p + at);
-        let needs_retry_check = match close {
-            Some(close) => self.spaces(close + 1).min(stop) < stop,
-            None => {
-                stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some()
-            }
-        };
+        let needs_retry_check = close.map_or_else(
+            || stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some(),
+            |close| self.spaces(close + 1).min(stop) < stop,
+        );
         if needs_retry_check && self.exceeds_retry_limit(p, stop, close) {
             return Some(p);
         }
@@ -291,17 +289,10 @@ impl Lexer<'_> {
             if close == Some(pos[i]) {
                 close_idx = Some(i);
             }
-            atom_end[i] = if i + 1 < count && lead_spaces[i + 1] == 0 {
-                atom_end[i + 1]
-            } else {
-                i + 1
-            };
+            atom_end[i] =
+                if i + 1 < count && lead_spaces[i + 1] == 0 { atom_end[i + 1] } else { i + 1 };
             word_end[i] = if self.word_at(pos[i]).is_some() {
-                if i + 1 < count && lead_spaces[i + 1] == 0 {
-                    word_end[i + 1]
-                } else {
-                    i + 1
-                }
+                if i + 1 < count && lead_spaces[i + 1] == 0 { word_end[i + 1] } else { i + 1 }
             } else {
                 i
             };

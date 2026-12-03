@@ -225,11 +225,7 @@ impl Lexer<'_> {
         if b == stop {
             return None;
         }
-        Some(if at < self.lim() {
-            self.char_end(at)
-        } else {
-            at + 1
-        })
+        Some(if at < self.lim() { self.char_end(at) } else { at + 1 })
     }
 
     /// `(\*\*.+?\*\*)`: bold text, to the first `**` after one character.

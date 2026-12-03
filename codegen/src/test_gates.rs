@@ -432,11 +432,7 @@ fn attribute_at(trees: &[TokenTree], at: usize) -> Option<&Group> {
     if hash.as_char() != '#' {
         return None;
     }
-    let next = if inner_attribute_at(trees, at) {
-        at + 2
-    } else {
-        at + 1
-    };
+    let next = if inner_attribute_at(trees, at) { at + 2 } else { at + 1 };
     match trees.get(next)? {
         TokenTree::Group(group) if group.delimiter() == Delimiter::Bracket => Some(group),
         TokenTree::Group(_) | TokenTree::Punct(_) | TokenTree::Ident(_) | TokenTree::Literal(_) => {

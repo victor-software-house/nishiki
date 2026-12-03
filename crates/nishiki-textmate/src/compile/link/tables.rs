@@ -175,11 +175,7 @@ impl Tables {
                 .ok()
                 .filter(|&id| id < DYNAMIC_NAME)
                 .ok_or(LinkError::TooManyNames)?;
-            out.push(if name.contains('$') {
-                id | DYNAMIC_NAME
-            } else {
-                id
-            });
+            out.push(if name.contains('$') { id | DYNAMIC_NAME } else { id });
         }
         Ok(out)
     }

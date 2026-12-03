@@ -25,11 +25,7 @@ mod tests {
             let mut buffer = [0; 4];
             let bytes = c.encode_utf8(&mut buffer).as_bytes();
             let ascii_blank = c.is_ascii();
-            let expected = if c.is_whitespace() && !ascii_blank {
-                c.len_utf8()
-            } else {
-                0
-            };
+            let expected = if c.is_whitespace() && !ascii_blank { c.len_utf8() } else { 0 };
             assert_eq!(len(bytes), expected, "{c:?}");
         }
     }

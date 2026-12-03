@@ -327,13 +327,13 @@ impl Lexer<'_> {
     /// of a quoter.
     pub(super) fn quasi_quoter(&mut self, p: usize) -> Option<usize> {
         let after = self.lit(p, b"[")?;
-        let (group, quoter) = if let Some(end) = self.lit(after, b"$$") {
-            (Some(2), end)
-        } else if let Some(end) = self.lit(after, b"$") {
-            (Some(3), end)
-        } else {
-            (None, after)
-        };
+        let (group, quoter) = self.lit(after, b"$$").map_or_else(
+            || {
+                self.lit(after, b"$")
+                    .map_or((None, after), |end| (Some(3), end))
+            },
+            |end| (Some(2), end),
+        );
         let mut name = quoter;
         while let Some((c, next)) = self.char_here(name)
             && (matches!(c, '\'' | '.' | '_')

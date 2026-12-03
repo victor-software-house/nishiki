@@ -13,10 +13,8 @@ use crate::scope::{Scopes, scopes};
 impl Lexer<'_> {
     /// Whether the character before `q` is white space.
     fn space_before(&self, q: usize) -> bool {
-        match self.char_ending(q) {
-            Some(c) => self.space_at(q - c.len_utf8()) > 0,
-            None => false,
-        }
+        self.char_ending(q)
+            .is_some_and(|c| self.space_at(q - c.len_utf8()) > 0)
     }
 
     /// The regex `(?:(?:(?:(?:\b|(?<=\W))|(?=\W))|\A)|\Z)`: everywhere but

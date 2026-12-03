@@ -101,11 +101,7 @@ pub(super) fn rebuild<H: Halting>(
             continue;
         }
         let rule = usize::try_from(f.carried & 0xffff).unwrap_or(0);
-        let rule = if rule < grammar.rules.len() {
-            rule
-        } else {
-            grammar.root
-        };
+        let rule = if rule < grammar.rules.len() { rule } else { grammar.root };
         let mut name = f.stack;
         for _ in 0..grammar.rules[rule].content_name.len() {
             name = arena.parent(name);

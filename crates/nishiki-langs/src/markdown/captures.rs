@@ -23,7 +23,7 @@ pub(crate) struct Captures {
 
 impl Captures {
     pub(crate) fn new() -> Self {
-        Captures {
+        Self {
             len: 0,
             groups: [(0, 0, 0); GROUPS],
         }

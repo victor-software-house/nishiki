@@ -119,11 +119,7 @@ impl Lexer<'_> {
         let with_word = self
             .keyword(p, word)
             .map(|end| (Some((p, end)), self.blanks(end)));
-        let starts = if word.is_empty() {
-            [Some((None, p)), None]
-        } else {
-            [with_word, None]
-        };
+        let starts = if word.is_empty() { [Some((None, p)), None] } else { [with_word, None] };
         for (modifier, start) in starts.into_iter().flatten() {
             let found = self.type_name(start, Shape::LOOSE, &mut |lx, ty: Ty| {
                 let name_start = lx.blanks(ty.end);
@@ -153,11 +149,7 @@ impl Lexer<'_> {
         let with_word = self
             .keyword(p, word)
             .and_then(|end| self.blanks1(end).map(|start| (Some((p, end)), start)));
-        let starts = if word.is_empty() {
-            [Some((None, p)), None]
-        } else {
-            [with_word, None]
-        };
+        let starts = if word.is_empty() { [Some((None, p)), None] } else { [with_word, None] };
         for (modifier, start) in starts.into_iter().flatten() {
             let found = self.type_name(start, Shape::REF, &mut |lx, ty: Ty| {
                 let (name_start, ty_end) = lx.plus_blanks(ty)?;

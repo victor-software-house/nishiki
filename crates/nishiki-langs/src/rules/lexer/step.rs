@@ -298,10 +298,7 @@ impl<G: Grammar> Lexer<'_, G> {
             }
         }
         self.note_embedding();
-        match embedded {
-            Some(language) => self.opened_embedding(language, end),
-            None => false,
-        }
+        embedded.is_some_and(|language| self.opened_embedding(language, end))
     }
 
     /// Runs after a rule that embeds `language` opened with a begin match

@@ -158,11 +158,7 @@ pub(super) fn hash_comment_end(s: &[u8], p: usize) -> Option<usize> {
     let from = p + 1;
     let rest = s.get(from..).unwrap_or_default();
     let percent = memmem::find(rest, b"%>")? + from;
-    Some(if percent > from && s[percent - 1] == b'-' {
-        percent - 1
-    } else {
-        percent
-    })
+    Some(if percent > from && s[percent - 1] == b'-' { percent - 1 } else { percent })
 }
 
 /// The halt of the Ruby inside code: its end, `(-?%)>`, or the comment

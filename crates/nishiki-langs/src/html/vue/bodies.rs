@@ -196,11 +196,8 @@ pub(in crate::html) fn target(
     carried: u32,
 ) -> (Option<Lexed>, Option<VueHalt>) {
     if rule == Rule::VueExpression {
-        let halt: VueHalt = if parent == Rule::VueExpressionString {
-            quote_halt(carried)
-        } else {
-            bare_end
-        };
+        let halt: VueHalt =
+            if parent == Rule::VueExpressionString { quote_halt(carried) } else { bare_end };
         return (Some(Lexed::Expression), Some(halt));
     }
     if parent == Rule::VueExpressionString {

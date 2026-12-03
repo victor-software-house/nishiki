@@ -168,11 +168,7 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// `(<…>\s*)?\(`: the position after the `(`.
     pub(crate) fn type_parameters_paren(&self, i: usize) -> Option<usize> {
-        let j = if self.byte(i) == b'<' {
-            self.arrow_type_parameters(i)?
-        } else {
-            i
-        };
+        let j = if self.byte(i) == b'<' { self.arrow_type_parameters(i)? } else { i };
         (self.byte(j) == b'(').then_some(j + 1)
     }
 
@@ -632,13 +628,8 @@ impl<const D: u8> Lexer<'_, D> {
                     }
                     j = self.type_arguments_end_at(j, depth + 1, end)?;
                 }
-                b'>' => {
-                    if j > 0 && self.bytes.get(j - 1) == Some(&b'=') {
-                        j += 1;
-                    } else {
-                        return Some(j + 1);
-                    }
-                }
+                b'>' if j > 0 && self.bytes.get(j - 1) == Some(&b'=') => j += 1,
+                b'>' => return Some(j + 1),
                 _ => j += self.char_len(j),
             }
         }

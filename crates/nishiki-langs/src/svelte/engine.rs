@@ -129,12 +129,14 @@ impl Grammar for Svelte {
     const DEFERS_NESTED: bool = true;
 
     fn defers_nested(nested: Rule) -> Option<Language> {
-        if nested == Rule::NestedTypeScript {
-            Some(Language::TypeScript)
-        } else if nested == Rule::NestedMarkdown {
-            crate::rules::embedded!(Markdown, "lang-markdown")
-        } else {
-            None
+        #[expect(
+            clippy::wildcard_enum_match_arm,
+            reason = "only NestedTypeScript and NestedMarkdown defer to another language"
+        )]
+        match nested {
+            Rule::NestedTypeScript => Some(Language::TypeScript),
+            Rule::NestedMarkdown => crate::rules::embedded!(Markdown, "lang-markdown"),
+            _ => None,
         }
     }
 
@@ -187,16 +189,12 @@ impl Embeds for Svelte {
         if rule == Rule::SpecialTagsModesAt2At2 {
             return None;
         }
-        let dialect = if language == Language::TypeScript {
-            Dialect::TypeScript
-        } else if language == Language::JavaScript {
-            Dialect::JavaScript
-        } else {
+        let dialect = match language {
+            Language::TypeScript => Dialect::TypeScript,
+            Language::JavaScript => Dialect::JavaScript,
             #[cfg(feature = "lang-coffee")]
-            if matches!(language, Language::CoffeeScript) {
-                return Some(coffee_until(cx, line, state, (end, after)));
-            }
-            return None;
+            Language::CoffeeScript => return Some(coffee_until(cx, line, state, (end, after))),
+            _ => return None,
         };
         Some(typescript::lex_until_svelte(
             cx, dialect, line, state, end, after,

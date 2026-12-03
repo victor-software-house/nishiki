@@ -112,11 +112,8 @@ impl Lexer<'_> {
         let end = if matches!(self.at(blanks), b'(' | b')') {
             blanks
         } else {
-            let last = if blanks > self.lim() {
-                self.lim()
-            } else {
-                self.char_start_before(blanks)
-            };
+            let last =
+                if blanks > self.lim() { self.lim() } else { self.char_start_before(blanks) };
             if last == word {
                 return None;
             }
@@ -133,11 +130,7 @@ impl Lexer<'_> {
     /// does.
     pub(super) fn def_struct(&mut self, p: usize) -> Option<usize> {
         let (word, blanks) = self.head(p, words::DEF_STRUCT)?;
-        let name = if self.at(blanks) == b'(' {
-            self.space_end(blanks + 1)
-        } else {
-            blanks
-        };
+        let name = if self.at(blanks) == b'(' { self.space_end(blanks + 1) } else { blanks };
         let end = self.delimited_symbol(name)?;
         self.capture(1, p, word);
         self.capture(2, name, end);

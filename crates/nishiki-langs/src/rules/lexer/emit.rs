@@ -231,8 +231,8 @@ impl<G: Grammar> Lexer<'_, G> {
             if let Some(scope) = span.single {
                 named = self.path_one(named, scope);
             }
-            let node = match span.dynamic {
-                Some(dynamic) => self.dynamic_path(
+            let node = span.dynamic.map_or(named, |dynamic| {
+                self.dynamic_path(
                     named,
                     dynamic.prefix,
                     NameSource::Line {
@@ -241,9 +241,8 @@ impl<G: Grammar> Lexer<'_, G> {
                         case: G::dyn_name_case(dynamic.prefix),
                     },
                     dynamic.suffix,
-                ),
-                None => named,
-            };
+                )
+            });
             match span.retok {
                 Some(rule) if G::skip_retok(rule, &self.s[span.start..span.end]) => {
                     self.emit(span.end, node);

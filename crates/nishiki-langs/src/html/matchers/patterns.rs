@@ -126,11 +126,7 @@ impl Lexer<'_> {
                 .flatten()
                 .map(|end| Hit::new(Pattern::ScriptTag, p, end)),
             Rule::StyleTag => Some(Hit::new(
-                Pattern::Zero(if self.g(p) {
-                    Rule::OpenStyle
-                } else {
-                    Rule::BodyCss
-                }),
+                Pattern::Zero(if self.g(p) { Rule::OpenStyle } else { Rule::BodyCss }),
                 p,
                 p,
             )),
@@ -154,20 +150,12 @@ impl Lexer<'_> {
                 .g(p)
                 .then(|| Hit::new(Pattern::Zero(Rule::BodyJs), p, p)),
             Rule::ScriptTemplateOuter => Some(Hit::new(
-                Pattern::Zero(if self.g(p) {
-                    Rule::OpenScript
-                } else {
-                    Rule::BodyTemplate
-                }),
+                Pattern::Zero(if self.g(p) { Rule::OpenScript } else { Rule::BodyTemplate }),
                 p,
                 p,
             )),
             Rule::ScriptOtherOuter => Some(Hit::new(
-                Pattern::Zero(if self.g(p) {
-                    Rule::OpenScript
-                } else {
-                    Rule::BodyOther
-                }),
+                Pattern::Zero(if self.g(p) { Rule::OpenScript } else { Rule::BodyOther }),
                 p,
                 p,
             )),
@@ -186,11 +174,8 @@ impl Lexer<'_> {
             }
             Rule::AttributeValueCss | Rule::AttributeValueJs => {
                 if self.value_starts(p) {
-                    let wrap = if rule == Rule::AttributeValueCss {
-                        Rule::WrapCss
-                    } else {
-                        Rule::WrapJs
-                    };
+                    let wrap =
+                        if rule == Rule::AttributeValueCss { Rule::WrapCss } else { Rule::WrapJs };
                     return Some(Hit::new(Pattern::Zero(wrap), p, p));
                 }
                 (b == b'=').then(|| Hit::new(Pattern::EqualsIllegal, p, p + 1))
@@ -360,11 +345,7 @@ impl Lexer<'_> {
             }
             self.spend((q - digits) / 8);
             if q > digits && self.at(q) == b';' {
-                let pattern = if hex {
-                    Pattern::EntityHexadecimal
-                } else {
-                    Pattern::EntityDecimal
-                };
+                let pattern = if hex { Pattern::EntityHexadecimal } else { Pattern::EntityDecimal };
                 return Some(Hit::new(pattern, p, q + 1));
             }
             return None;

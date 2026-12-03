@@ -35,16 +35,16 @@ pub(crate) enum Expression {
 
 impl Expression {
     /// Every expression.
-    pub(crate) const ALL: [Expression; 9] = [
-        Expression::BladeAt0At0,
-        Expression::BladeAt0At0End,
-        Expression::BladeAt0At2At0,
-        Expression::BladeAt1End,
-        Expression::BladeAt2End,
-        Expression::BladeAt3End,
-        Expression::BladeAt4End,
-        Expression::BladeAt9End,
-        Expression::BladeAt14,
+    pub(crate) const ALL: [Self; 9] = [
+        Self::BladeAt0At0,
+        Self::BladeAt0At0End,
+        Self::BladeAt0At2At0,
+        Self::BladeAt1End,
+        Self::BladeAt2End,
+        Self::BladeAt3End,
+        Self::BladeAt4End,
+        Self::BladeAt9End,
+        Self::BladeAt14,
     ];
 
     /// Where the expression's match at the case's byte ends, with the
@@ -60,12 +60,12 @@ impl Expression {
             Some((end, vec![Some((start, end))]))
         };
         match self {
-            Expression::BladeAt0At0 => match at(bytes, start)? {
+            Self::BladeAt0At0 => match at(bytes, start)? {
                 (Blade::PhpWrap, end) => Some((end, vec![Some((start, end)), Some((start, end))])),
                 _ => None,
             },
-            Expression::BladeAt0At0End => wrap_end(arena, case),
-            Expression::BladeAt0At2At0 => {
+            Self::BladeAt0At0End => wrap_end(arena, case),
+            Self::BladeAt0At2At0 => {
                 let question_mark = empty_tag(bytes, start).filter(|_| at_anchor)?;
                 let mark_span = Some((question_mark, question_mark + 1));
                 Some((
@@ -78,12 +78,12 @@ impl Expression {
                     ],
                 ))
             }
-            Expression::BladeAt1End => end_of(BladeRule::EchoTriple),
-            Expression::BladeAt2End => end_of(BladeRule::Echo),
-            Expression::BladeAt3End => end_of(BladeRule::EchoRaw),
-            Expression::BladeAt4End => end_of(BladeRule::EchoEscaped),
-            Expression::BladeAt9End => end_of(BladeRule::PhpSection),
-            Expression::BladeAt14 => match at(bytes, start)? {
+            Self::BladeAt1End => end_of(BladeRule::EchoTriple),
+            Self::BladeAt2End => end_of(BladeRule::Echo),
+            Self::BladeAt3End => end_of(BladeRule::EchoRaw),
+            Self::BladeAt4End => end_of(BladeRule::EchoEscaped),
+            Self::BladeAt9End => end_of(BladeRule::PhpSection),
+            Self::BladeAt14 => match at(bytes, start)? {
                 (Blade::Attribute(name_end), end) => Some((
                     end,
                     vec![

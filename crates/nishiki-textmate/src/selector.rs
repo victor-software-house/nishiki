@@ -25,11 +25,11 @@ pub(crate) enum Expr {
     /// The names in order, anywhere in the stack.
     Path(Vec<String>),
     /// None of the expression.
-    Not(Box<Expr>),
+    Not(Box<Self>),
     /// All of the expressions.
-    And(Vec<Expr>),
+    And(Vec<Self>),
     /// Any of the expressions.
-    Or(Vec<Expr>),
+    Or(Vec<Self>),
 }
 
 /// One selector of an injection, with its priority: -1 for `L:`, 1 for `R:`
@@ -44,7 +44,7 @@ impl Expr {
     /// Whether `scopes`, outermost first, satisfy the expression.
     pub(crate) fn matches(&self, scopes: &[&str]) -> bool {
         match self {
-            Expr::Path(names) => {
+            Self::Path(names) => {
                 let mut from = 0;
                 names.iter().all(|name| {
                     let found = scopes
@@ -57,9 +57,9 @@ impl Expr {
                     })
                 })
             }
-            Expr::Not(inner) => !inner.matches(scopes),
-            Expr::And(all) => all.iter().all(|e| e.matches(scopes)),
-            Expr::Or(any) => any.iter().any(|e| e.matches(scopes)),
+            Self::Not(inner) => !inner.matches(scopes),
+            Self::And(all) => all.iter().all(|e| e.matches(scopes)),
+            Self::Or(any) => any.iter().any(|e| e.matches(scopes)),
         }
     }
 }

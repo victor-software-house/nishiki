@@ -47,12 +47,10 @@ fn with_tables(mut definition: RuleDefinition) -> RuleDefinition {
                 mask |= 1 << index.min(7);
             }
         }
-        let slot = if let Some(slot) = masks.iter().position(|&m| m == mask) {
-            slot
-        } else {
+        let slot = masks.iter().position(|&m| m == mask).unwrap_or_else(|| {
             masks.push(mask);
             masks.len() - 1
-        };
+        });
         definition.after[usize::from(b)] = u8::try_from(slot).unwrap_or_default();
     }
     let classes: Vec<([bool; 256], Option<usize>)> = order

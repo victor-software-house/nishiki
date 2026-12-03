@@ -216,10 +216,9 @@ pub(crate) fn lex_embedding<G: Embeds>(
     let (parts, buffers) = cx.parts();
     let (first, embedding) = Lexer::new(parts, text, state, scratch(buffers)).run_embedding();
     let first = settle_deferred(cx, line, scratch, first);
-    match embedding {
-        Some(embedding) => hand_over::<G>(cx, line, scratch, None, first, embedding).0,
-        None => first,
-    }
+    embedding.map_or(first, |embedding| {
+        hand_over::<G>(cx, line, scratch, None, first, embedding).0
+    })
 }
 
 /// Lexes `line` like [`lex_embedding`], for grammar `G` that another grammar

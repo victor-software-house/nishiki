@@ -65,11 +65,7 @@ impl Lexer<'_> {
             return Some(end);
         }
         let found = self.paren_op(p, |l, i| {
-            if colon {
-                l.colon_ops(i, false)
-            } else {
-                l.ops(i, false)
-            }
+            if colon { l.colon_ops(i, false) } else { l.ops(i, false) }
         })?;
         Some(self.capture_paren([2, 3, 4], p, found))
     }
@@ -139,11 +135,8 @@ impl Lexer<'_> {
         if dashes - i >= 2 {
             return !self.here_is(dashes, is_op);
         }
-        let symbols: &[&[u8]] = if stop.colons {
-            &[b"=", b"::", "∷".as_bytes()]
-        } else {
-            &[b"="]
-        };
+        let symbols: &[&[u8]] =
+            if stop.colons { &[b"=", b"::", "∷".as_bytes()] } else { &[b"="] };
         self.alone_after(i, symbols).is_some()
     }
 
@@ -210,11 +203,7 @@ impl Lexer<'_> {
         if blanks == after {
             return None;
         }
-        let keywords: &[&[u8]] = if gadt {
-            &[b"instance"]
-        } else {
-            &[b"family", b"instance"]
-        };
+        let keywords: &[&[u8]] = if gadt { &[b"instance"] } else { &[b"family", b"instance"] };
         if let Some(keyword) = keywords
             .iter()
             .find_map(|keyword| self.lit(blanks, keyword))

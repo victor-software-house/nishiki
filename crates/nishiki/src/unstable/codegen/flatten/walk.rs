@@ -217,11 +217,7 @@ impl<'a> Walk<'a> {
                         || self.patterns.contains_key(&base)
                         || self.tables.rules.iter().any(|known| known.id == base)
                         || self.nested_ids.values().any(|taken| *taken == base);
-                    let chosen = if shadowed {
-                        format!("{owner}{base}")
-                    } else {
-                        base
-                    };
+                    let chosen = if shadowed { format!("{owner}{base}") } else { base };
                     self.nested_ids.insert(guard, chosen.clone());
                     chosen
                 }

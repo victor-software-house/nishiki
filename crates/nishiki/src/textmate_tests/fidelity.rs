@@ -154,9 +154,9 @@ fn result(sample: &str, found: &Outcome, details: &mut String) -> String {
         Outcome::NoGrammar(reason) => format!("no grammar: {} | | | |", cell(reason)),
         Outcome::Panicked(text) => format!("panic: {} | | | |", cell(text)),
         Outcome::Stalled => format!("stalled past {} s | | | |", STALL.as_secs()),
-        Outcome::Compared(comparison) => match &comparison.first {
-            None => format!("equal | 0 of {} | | |", comparison.checked),
-            Some(first) => {
+        Outcome::Compared(comparison) => comparison.first.as_ref().map_or_else(
+            || format!("equal | 0 of {} | | |", comparison.checked),
+            |first| {
                 let _ = writeln!(
                     details,
                     "{sample}: {} of {} bytes differ{}\n",
@@ -171,8 +171,8 @@ fn result(sample: &str, found: &Outcome, details: &mut String) -> String {
                     cell(&first.expected),
                     cell(&first.actual)
                 )
-            }
-        },
+            },
+        ),
     }
 }
 

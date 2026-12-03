@@ -194,11 +194,7 @@ impl Lexer<'_> {
     /// `(\$|--)[-0-9A-Z_a-z]+\b`: the name gives characters back until a
     /// `\b` follows.
     pub(super) fn variables_at1(&mut self, p: usize) -> Option<usize> {
-        let start = if self.at(p) == b'$' {
-            p + 1
-        } else {
-            self.lit(p, b"--")?
-        };
+        let start = if self.at(p) == b'$' { p + 1 } else { self.lit(p, b"--")? };
         if !matches!(self.at(start), b'-' | b'_' | b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z') {
             return None;
         }

@@ -54,9 +54,9 @@ pub(crate) struct Memo {
 }
 
 impl Memo {
-    fn new() -> Memo {
+    fn new() -> Self {
         let none = || Cell::new((usize::MAX, 0, None));
-        Memo {
+        Self {
             keyword: none(),
             record: none(),
             names: none(),
@@ -86,7 +86,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             word_run: Cell::new((usize::MAX, 0)),
             name_run: Cell::new((usize::MAX, 0)),
             ascii_run: Cell::new((usize::MAX, 0)),

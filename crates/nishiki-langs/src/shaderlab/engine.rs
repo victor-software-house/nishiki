@@ -30,7 +30,7 @@ pub(super) struct Word {
 
 impl Default for Word {
     fn default() -> Self {
-        Word {
+        Self {
             start: usize::MAX,
             end: None,
             bits: 0,

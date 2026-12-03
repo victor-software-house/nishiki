@@ -23,11 +23,7 @@ impl Lexer<'_> {
 
     /// The end of the character at `i`, which a `[^...]` class accepts.
     fn step(&self, i: usize) -> usize {
-        if i >= self.lim() {
-            i + 1
-        } else {
-            self.char_end(i)
-        }
+        if i >= self.lim() { i + 1 } else { self.char_end(i) }
     }
 
     /// `\([^()<>]*\)` or `<[^()<>]*>` at `i`: the end of one bracket

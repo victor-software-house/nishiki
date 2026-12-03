@@ -157,21 +157,13 @@ impl Lexer<'_> {
                 if !self.avail(p) || self.at(p) == b'\\' {
                     return None;
                 }
-                let width = if p < self.lim() {
-                    char_len(self.s[p])
-                } else {
-                    1
-                };
+                let width = if p < self.lim() { char_len(self.s[p]) } else { 1 };
                 self.at_eol(p + width).then(|| Hit::new(p, p + width))
             }
             Rule::TargetName => (self.space_w(p) > 0 || self.at_eol(p)).then(zero),
             Rule::Assignment => (p == self.lim() && self.nl).then(|| Hit::new(p, p + 1)),
             Rule::VariableParen | Rule::VariableBrace => {
-                let close = if rule == Rule::VariableParen {
-                    b')'
-                } else {
-                    b'}'
-                };
+                let close = if rule == Rule::VariableParen { b')' } else { b'}' };
                 ((p < self.lim() && self.s[p] == close) || self.plain_newline(p))
                     .then(|| Hit::new(p, p + 1).capture(0, p, p + 1, S::PunctVar))
             }
@@ -385,16 +377,10 @@ impl Lexer<'_> {
             return None;
         }
         let from = self.blanks(0);
-        let (word, scope): (&[u8], S) = if include {
-            (b"include", S::KwInclude)
-        } else {
-            (b"vpath", S::KwVpath)
-        };
-        let word_start = if include && matches!(self.at(from), b's' | b'-') {
-            from + 1
-        } else {
-            from
-        };
+        let (word, scope): (&[u8], S) =
+            if include { (b"include", S::KwInclude) } else { (b"vpath", S::KwVpath) };
+        let word_start =
+            if include && matches!(self.at(from), b's' | b'-') { from + 1 } else { from };
         let end = word_start + word.len();
         (self.starts(word_start, word) && self.boundary_after(end))
             .then(|| Hit::new(0, end).capture(0, from, end, scope))

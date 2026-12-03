@@ -26,11 +26,8 @@ impl Parser {
                 if self.starts("[:") {
                     let save = self.at;
                     self.at += 2;
-                    let polarity = if self.eat('^') {
-                        Polarity::Negated
-                    } else {
-                        Polarity::Positive
-                    };
+                    let polarity =
+                        if self.eat('^') { Polarity::Negated } else { Polarity::Positive };
                     let start = self.at;
                     while self.peek().is_some_and(|c| c.is_ascii_alphabetic()) {
                         self.at += 1;

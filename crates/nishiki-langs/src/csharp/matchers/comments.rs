@@ -22,18 +22,18 @@ enum Marker {
 impl Marker {
     fn text(self) -> &'static [u8] {
         match self {
-            Marker::DocLine => b"///",
-            Marker::Line => b"//",
-            Marker::DocBlock => b"/**",
-            Marker::BlockClose => b"*/",
+            Self::DocLine => b"///",
+            Self::Line => b"//",
+            Self::DocBlock => b"/**",
+            Self::BlockClose => b"*/",
         }
     }
 
     /// Whether the grammar's `(?!/)` follows the marker.
     fn refuses_slash(self) -> bool {
         match self {
-            Marker::DocLine | Marker::DocBlock => true,
-            Marker::Line | Marker::BlockClose => false,
+            Self::DocLine | Self::DocBlock => true,
+            Self::Line | Self::BlockClose => false,
         }
     }
 }

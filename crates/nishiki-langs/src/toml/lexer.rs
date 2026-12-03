@@ -135,11 +135,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
             failed_chain: Cell::new((usize::MAX, 0)),
             mode,
         };
-        lexer.first = if lexer.mode.at_line_start() {
-            lexer.skip_space(0)
-        } else {
-            usize::MAX
-        };
+        lexer.first = if lexer.mode.at_line_start() { lexer.skip_space(0) } else { usize::MAX };
         lexer
     }
 
@@ -346,11 +342,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
                 b'#' if self.blanks(end) => self.tok(end, &[S::CommentLeading]),
                 b'[' => {
                     if let Some((_, double)) = self.header_end() {
-                        let group = if double {
-                            S::MetaGroupDouble
-                        } else {
-                            S::MetaGroup
-                        };
+                        let group = if double { S::MetaGroupDouble } else { S::MetaGroup };
                         self.tok(end, &[group]);
                     }
                 }
@@ -417,11 +409,7 @@ impl<'a, H: Mode> Lexer<'a, H> {
     /// A table header at `p`, the line's first character, which is `[`.
     fn header(&mut self, p: usize) -> Option<usize> {
         let (end, double) = self.header_end()?;
-        let group = if double {
-            S::MetaGroupDouble
-        } else {
-            S::MetaGroup
-        };
+        let group = if double { S::MetaGroupDouble } else { S::MetaGroup };
         let open = p + if double { 2 } else { 1 };
         let close = end - if double { 2 } else { 1 };
         self.tok(open, &[group, S::PunctSection]);

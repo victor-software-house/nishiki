@@ -57,16 +57,16 @@ pub(super) fn write_patterns_section(
     out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
     let _ = writeln!(
         out,
-        "    pub(crate) const ALL: [Pattern; {}] = [",
+        "    pub(crate) const ALL: [Self; {}] = [",
         walker.patterns.len()
     );
     for pattern in &walker.patterns {
-        let _ = writeln!(out, "        Pattern::{},", pattern.id);
+        let _ = writeln!(out, "        Self::{},", pattern.id);
     }
     out.push_str("    ];\n");
     out.push('\n');
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &walker.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -82,16 +82,12 @@ pub(super) fn write_patterns_section(
     );
     if let Some(yields) = opts.yields_to_bodies {
         let yield_arms = build_arms(
-            "Pattern",
+            "Self",
             &walker.patterns,
             |p| p.id.as_str(),
             |_| None,
             |_, pattern, buf| {
-                buf.push_str(if yields.contains(&pattern.id) {
-                    "true"
-                } else {
-                    "false"
-                });
+                buf.push_str(if yields.contains(&pattern.id) { "true" } else { "false" });
             },
         );
         write_match_method(
@@ -164,7 +160,7 @@ pub(super) fn write_starts_and_footer(
     let tables = walker.to_pattern_tables();
     let mut words_at_start = false;
     let start_arms = build_arms(
-        "Pattern",
+        "Self",
         &walker.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -219,11 +215,7 @@ pub(super) fn write_starts_and_footer(
 
 pub(super) fn write_comp_scopes(buf: &mut String, names: &[CompScope], dynamic_sc: bool) {
     if names.is_empty() {
-        buf.push_str(if dynamic_sc {
-            "Sc::NO_SCOPES"
-        } else {
-            "S::NO_SCOPES"
-        });
+        buf.push_str(if dynamic_sc { "Sc::NO_SCOPES" } else { "S::NO_SCOPES" });
         return;
     }
     let formatted: Vec<String> = names

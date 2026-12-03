@@ -57,12 +57,12 @@ impl Ahead {
     /// Its slot in [`Extra`].
     fn slot(self) -> usize {
         match self {
-            Ahead::CloseBrace => 0,
-            Ahead::OpenBrace => 1,
-            Ahead::CloseBracket => 2,
-            Ahead::Import => 3,
-            Ahead::PercentBrace => 4,
-            Ahead::ColonOrBackslash => 5,
+            Self::CloseBrace => 0,
+            Self::OpenBrace => 1,
+            Self::CloseBracket => 2,
+            Self::Import => 3,
+            Self::PercentBrace => 4,
+            Self::ColonOrBackslash => 5,
         }
     }
 }
@@ -80,8 +80,8 @@ impl Stops {
     /// Its slot in [`Extra`].
     fn slot(self) -> usize {
         match self {
-            Stops::QuoteOrClose => 0,
-            Stops::QuoteOrBrace => 1,
+            Self::QuoteOrClose => 0,
+            Self::QuoteOrBrace => 1,
         }
     }
 }
@@ -104,7 +104,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             word_run: Cell::new((usize::MAX, 0)),
             word_mask: Cell::new((usize::MAX, 0)),
             ahead: [const { Cell::new(Seen::Unknown) }; Ahead::COUNT],

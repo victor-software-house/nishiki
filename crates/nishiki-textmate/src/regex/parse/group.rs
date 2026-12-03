@@ -98,11 +98,7 @@ impl Parser {
                         match self.peek() {
                             Some('-') => on = false,
                             Some('i') => {
-                                flags.case = if on {
-                                    Case::Insensitive
-                                } else {
-                                    Case::Sensitive
-                                };
+                                flags.case = if on { Case::Insensitive } else { Case::Sensitive };
                             }
                             Some('m') => flags.dotall = on,
                             Some('x') => flags.extended = on,
@@ -137,11 +133,7 @@ impl Parser {
     }
 
     fn expect_close(&mut self) -> Result<()> {
-        if self.eat(')') {
-            Ok(())
-        } else {
-            err("unterminated group")
-        }
+        if self.eat(')') { Ok(()) } else { err("unterminated group") }
     }
 
     fn close_group(&mut self, index: Option<usize>) -> Result<Node> {

@@ -56,14 +56,14 @@ pub(super) fn write_rg_rules(
     close_block(out);
     out.push_str("impl Rule {\n");
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {len}] = [");
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {len}] = [");
     for &idx in order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
+        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
     out.push_str("    ];\n");
     out.push('\n');
     let def_arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -136,7 +136,7 @@ pub(super) fn write_base_definitions(
     spec: &RuleGenSpec,
 ) {
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -207,7 +207,7 @@ fn write_rg_carried(
     spec: &RuleGenSpec,
 ) {
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -246,7 +246,7 @@ fn write_rg_carried(
 /// Writes `Rule::deferred` inside `impl Rule`.
 fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &RuleGenSpec) {
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -310,9 +310,9 @@ fn write_rg_after_own(
         out.push_str("            self,\n");
         for (i, id) in after_own.iter().enumerate() {
             if i == 0 {
-                let _ = writeln!(out, "            Rule::{id}");
+                let _ = writeln!(out, "            Self::{id}");
             } else {
-                let _ = writeln!(out, "                | Rule::{id}");
+                let _ = writeln!(out, "                | Self::{id}");
             }
         }
         out.push_str("        )\n");
@@ -340,7 +340,7 @@ pub(super) fn write_rg_patterns(
     close_block(out);
     out.push_str("impl Pattern {\n");
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |pattern| &pattern.id,
         |_| None,

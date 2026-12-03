@@ -56,11 +56,7 @@ impl Lexer<'_> {
     /// The width of the white space character at `i`, 0 when there is none.
     /// The line feed at the end of a line is white space.
     pub(super) fn space_w(&self, i: usize) -> usize {
-        if i == self.lim() {
-            usize::from(self.nl)
-        } else {
-            space_width(self.s, i)
-        }
+        if i == self.lim() { usize::from(self.nl) } else { space_width(self.s, i) }
     }
 
     /// Whether a word starts at `i`: a word character after a non-word one.

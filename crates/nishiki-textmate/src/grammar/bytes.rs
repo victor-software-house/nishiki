@@ -121,7 +121,7 @@ impl Writer {
         self.ids(patterns);
         self.repository(repository);
         self.repository(injections);
-        self.option(injection_selector.as_deref(), Writer::string);
+        self.option(injection_selector.as_deref(), Self::string);
         self.strings(inject_to);
     }
 
@@ -143,25 +143,25 @@ impl Writer {
             has_patterns,
             repository,
         } = rule;
-        self.option(include.as_deref(), Writer::string);
+        self.option(include.as_deref(), Self::string);
         self.strings(name);
         self.strings(content_name);
         for text in [matched, begin, end, until] {
-            self.option(text.as_deref(), Writer::string);
+            self.option(text.as_deref(), Self::string);
         }
         for list in [captures, begin_captures, end_captures, while_captures] {
-            self.option(list.as_deref(), Writer::captures);
+            self.option(list.as_deref(), Self::captures);
         }
         self.flag(*apply_end_last);
         self.ids(patterns);
         self.flag(*has_patterns);
-        self.option(repository.as_ref(), Writer::repository);
+        self.option(repository.as_ref(), Self::repository);
     }
 
     fn captures(&mut self, captures: &[UnlinkedCapture]) {
         self.count(captures.len());
         for UnlinkedCapture { index, rule } in captures {
-            self.option(*index, Writer::count);
+            self.option(*index, Self::count);
             self.count(*rule);
         }
     }
@@ -193,7 +193,7 @@ impl Writer {
         self.0.extend_from_slice(text.as_bytes());
     }
 
-    fn option<T>(&mut self, value: Option<T>, write: impl FnOnce(&mut Writer, T)) {
+    fn option<T>(&mut self, value: Option<T>, write: impl FnOnce(&mut Self, T)) {
         self.flag(value.is_some());
         if let Some(value) = value {
             write(self, value);
@@ -318,11 +318,7 @@ impl Reader<'_> {
         &mut self,
         read: impl FnOnce(&mut Self) -> Result<T, Reason>,
     ) -> Result<Option<T>, Reason> {
-        if self.flag()? {
-            read(self).map(Some)
-        } else {
-            Ok(None)
-        }
+        if self.flag()? { read(self).map(Some) } else { Ok(None) }
     }
 
     fn flag(&mut self) -> Result<bool, Reason> {

@@ -104,11 +104,7 @@ pub(super) fn split_words<'n>(
 
 /// Length of a leading `)\b\s+)`? or `)\b\s*)?` tail when present.
 fn optional_tail_len(rest: &str) -> Option<usize> {
-    if rest.starts_with(r")\b\s+)?") || rest.starts_with(r")\b\s*)?") {
-        Some(8)
-    } else {
-        None
-    }
+    (rest.starts_with(r")\b\s+)?") || rest.starts_with(r")\b\s*)?")).then_some(8)
 }
 
 /// Every `$d` single-digit reference (including `$0`) in `name`.

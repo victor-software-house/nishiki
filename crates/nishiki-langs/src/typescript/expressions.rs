@@ -221,11 +221,7 @@ impl<const D: u8> Lexer<'_, D> {
         let b = self.byte(p);
         let b1 = self.byte(p + 1);
         let b2 = self.byte(p + 2);
-        let prev = if p > 0 {
-            self.bytes.get(p - 1).copied()
-        } else {
-            None
-        };
+        let prev = if p > 0 { self.bytes.get(p - 1).copied() } else { None };
         if self.starts(p, "...") {
             return self.token_rule(p, p + 3, S::KeywordOperatorSpread);
         }
@@ -595,10 +591,9 @@ impl<const D: u8> Lexer<'_, D> {
     ///
     /// The regex is `\s*=\s*FUNCTION`.
     fn assigned_function_name(&mut self, p: usize) -> Option<usize> {
-        let (start, accessor) = match self.accessor_at(p) {
-            Some(a) => (self.ws(a), Some(a)),
-            None => (p, None),
-        };
+        let (start, accessor) = self
+            .accessor_at(p)
+            .map_or((p, None), |a| (self.ws(a), Some(a)));
         let e = self.ident(start)?;
         let j = self.ws(e);
         if self.byte(j) != b'=' {

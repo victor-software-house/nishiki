@@ -171,10 +171,10 @@ impl Lexer<'_> {
         let after = self.skip_space(name);
         let (end, tail) = if self.starts(after, b"::") {
             let word = self.skip_space(after + 2);
-            match self.lit(word, b"inline") {
-                Some(e) => (e, Some((after, word, e))),
-                None => (self.skip_space(name), None),
-            }
+            self.lit(word, b"inline").map_or_else(
+                || (self.skip_space(name), None),
+                |e| (e, Some((after, word, e))),
+            )
         } else {
             (after, None)
         };

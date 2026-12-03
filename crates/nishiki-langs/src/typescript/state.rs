@@ -239,13 +239,13 @@ impl Rule {
     /// The `Rule` a frame's code names.
     /// It is [`Rule::Top`] for a code that is not TypeScript's, such as the
     /// empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         if code & 0xff00 != TAG {
-            return Rule::Top;
+            return Self::Top;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Top)
+            .unwrap_or(Self::Top)
     }
 }

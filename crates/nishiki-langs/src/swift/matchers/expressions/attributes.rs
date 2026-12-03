@@ -150,11 +150,9 @@ impl Lexer<'_> {
     /// `ExpressionsWithoutTrailingClosuresOrMemberReferencesParenthesizedExpression`,
     /// `LiteralsStringRawStringGutsAt2At1`, `LiteralsStringStringGutsAt2At1`.
     pub(in crate::swift) fn rx_attributes_at_2_at_0(&mut self, p: usize) -> Option<usize> {
-        if self.at(p) == b'(' {
+        (self.at(p) == b'(').then(|| {
             self.capture(0, p, p + 1);
-            Some(p + 1)
-        } else {
-            None
-        }
+            p + 1
+        })
     }
 }

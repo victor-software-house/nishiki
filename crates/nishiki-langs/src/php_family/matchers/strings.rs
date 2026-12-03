@@ -33,11 +33,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
             {
                 Some(self.char_end(at + 1))
             } else if self.avail(at) && !matches!(self.at(at), b'/') && self.at(at) != quote {
-                Some(if at == self.lim() {
-                    at + 1
-                } else {
-                    self.char_end(at)
-                })
+                Some(if at == self.lim() { at + 1 } else { self.char_end(at) })
             } else {
                 None
             };
@@ -68,11 +64,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
                 return Some(p + 3 + usize::from(tail));
             }
             if self.avail(p + 2) && self.at(p + 2) != b'\'' {
-                return Some(if p + 2 == self.lim() {
-                    p + 3
-                } else {
-                    self.char_end(p + 2)
-                });
+                return Some(if p + 2 == self.lim() { p + 3 } else { self.char_end(p + 2) });
             }
             return Some(p + 2);
         }
@@ -105,11 +97,7 @@ impl<G: PhpFamily> Lexer<'_, G> {
             if self.at(at) == b'\\' && self.at(at + 1) == quote && at + 1 < self.lim() {
                 at += 2;
             } else if self.avail(at) && !(self.at(at) == quote && at < self.lim()) {
-                at = if at == self.lim() {
-                    at + 1
-                } else {
-                    self.char_end(at)
-                };
+                at = if at == self.lim() { at + 1 } else { self.char_end(at) };
             } else {
                 break;
             }

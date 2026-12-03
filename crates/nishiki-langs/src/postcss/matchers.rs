@@ -343,11 +343,7 @@ impl Lexer<'_> {
     /// A sign or dot with no digit after it is given back.
     /// The digits that follow it are then not `[0-9]`, so nothing matches.
     fn numeric(&self, p: usize) -> Option<usize> {
-        let digits = if matches!(self.at(p), b'-' | b'.') {
-            p + 1
-        } else {
-            p
-        };
+        let digits = if matches!(self.at(p), b'-' | b'.') { p + 1 } else { p };
         let end = self.skip(digits, |b| b.is_ascii_digit());
         if end == digits {
             return None;

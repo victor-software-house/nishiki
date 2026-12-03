@@ -28,8 +28,8 @@ pub(super) struct Reader {
 
 impl Reader {
     /// The first reading of the pattern `regex`, whose tree is `root`.
-    pub(super) fn new(root: &Node, regex: &str, backref: BackrefStart) -> Reader {
-        Reader {
+    pub(super) fn new(root: &Node, regex: &str, backref: BackrefStart) -> Self {
+        Self {
             backref,
             reading: Reading::First,
             refs: repeats_or_calls(root),
@@ -159,11 +159,7 @@ impl Reader {
             self.reading != Reading::Strict && one_char(inner) && unbounded && covers && !self.refs;
         let alone = atom.safe_in_word();
         let safe = Some(extends || alone);
-        let moves = Some(if alone {
-            atom.moves == Some(true)
-        } else {
-            extends
-        });
+        let moves = Some(if alone { atom.moves == Some(true) } else { extends });
         if optional {
             return Analysis {
                 empty: Some(Bytes::ALL),
@@ -247,11 +243,7 @@ impl Reader {
             (true, false) => {
                 let body = self.alternation(node);
                 Analysis {
-                    empty: Some(if body.empty.is_none() {
-                        body.set
-                    } else {
-                        Bytes::ALL
-                    }),
+                    empty: Some(if body.empty.is_none() { body.set } else { Bytes::ALL }),
                     ..Analysis::zero_width(Kept::NONE, body.anywhere && body.empty.is_some())
                 }
             }
@@ -351,11 +343,7 @@ fn lead_byte(c: char) -> u8 {
 /// Whether `node` stands for one character, perhaps in one group: a literal,
 /// a class or `.`.
 fn one_char(node: &Node) -> bool {
-    let inner = if let Node::Group { node: inner, .. } = node {
-        inner
-    } else {
-        node
-    };
+    let inner = if let Node::Group { node: inner, .. } = node { inner } else { node };
     single(inner)
 }
 

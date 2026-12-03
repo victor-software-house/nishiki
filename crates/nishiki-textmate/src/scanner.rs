@@ -136,7 +136,7 @@ impl Scanner {
     /// A pattern the engine cannot parse never matches, so it is left out.
     /// When the automaton refuses the patterns together, each is tried alone.
     /// The ones it refuses are searched alone.
-    pub(crate) fn build(cells: &Cells, rules: &'static [usize]) -> Scanner {
+    pub(crate) fn build(cells: &Cells, rules: &'static [usize]) -> Self {
         let mut widened: Vec<(usize, &Hir, &Sketch)> = Vec::new();
         let mut residual = Vec::new();
         for (position, &rule) in rules.iter().enumerate() {
@@ -180,7 +180,7 @@ impl Scanner {
                     .collect()
             })
             .collect();
-        Scanner {
+        Self {
             rules,
             meta,
             set: widened.iter().map(|w| w.0).collect(),

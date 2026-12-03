@@ -222,10 +222,8 @@ fn unquote(token: &str) -> &str {
 }
 
 fn basename(cmd: &str) -> &str {
-    match cmd.rfind('/') {
-        Some(idx) => cmd.get(idx + 1..).unwrap_or(""),
-        None => cmd,
-    }
+    cmd.rfind('/')
+        .map_or(cmd, |idx| cmd.get(idx + 1..).unwrap_or(""))
 }
 
 /// Zero-allocation whitespace + shell-quote tokenizer for a single command
@@ -264,11 +262,7 @@ impl<'a> Iterator for ShellTokens<'a> {
             } else if b.is_ascii_whitespace() || (i > 0 && (b == b'|' || b == b';')) {
                 break;
             } else if i == 0 && (b == b'|' || b == b';') {
-                i = if bytes.get(1) == Some(&b) && b == b'|' {
-                    2
-                } else {
-                    1
-                };
+                i = if bytes.get(1) == Some(&b) && b == b'|' { 2 } else { 1 };
                 break;
             }
             i += 1;

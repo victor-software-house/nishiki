@@ -166,11 +166,8 @@ impl Lexer<'_> {
             Rule::WrapCss => self.path(base, &[S::EmbeddedLineCss]),
             Rule::WrapJs => self.path(base, &[S::EmbeddedLineJs]),
             Rule::StringPlain | Rule::StringCss | Rule::StringJs => {
-                let quote = if carried == u32::from(b'"') {
-                    S::StringDouble
-                } else {
-                    S::StringSingle
-                };
+                let quote =
+                    if carried == u32::from(b'"') { S::StringDouble } else { S::StringSingle };
                 self.path(base, &[quote])
             }
             Rule::JsLineComment => self.path(base, &[S::CommentLineJs]),

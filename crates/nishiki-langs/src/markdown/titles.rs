@@ -27,9 +27,9 @@ pub(crate) enum Shut {
 impl Shut {
     const fn index(self) -> usize {
         match self {
-            Shut::Paren => 0,
-            Shut::Double => 1,
-            Shut::Single => 2,
+            Self::Paren => 0,
+            Self::Double => 1,
+            Self::Single => 2,
         }
     }
 }

@@ -526,7 +526,6 @@ fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
             ]),
     );
     document.set_theme(custom);
-    let after_theme: Vec<_> = document.take_style_deltas().collect();
-    assert!(after_theme.len() >= first.len() + second.len());
+    assert!(document.take_style_deltas().count() >= first.len() + second.len());
     assert!(document.take_style_deltas().next().is_none());
 }

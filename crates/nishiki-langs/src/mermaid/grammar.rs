@@ -70,19 +70,19 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 46] = [
-        Rule::Root, Rule::MermaidCodeBlock, Rule::Architecture, Rule::C4Component,
-        Rule::C4Container, Rule::C4Deployment, Rule::C4Dynamic, Rule::ClassDiagram,
-        Rule::ClassDiagramAt2, Rule::ClassDiagramAt2At1, Rule::ClassDiagramAt2At1At1,
-        Rule::ClassDiagramAt7, Rule::ErDiagram, Rule::ErDiagramAt2, Rule::Gantt, Rule::GanttAt8,
-        Rule::GitGraph, Rule::GitGraphAt1, Rule::Flowchart, Rule::FlowchartAt5,
-        Rule::FlowchartAt5At0, Rule::FlowchartAt5At0At0, Rule::FlowchartAt6, Rule::FlowchartAt13,
-        Rule::Mindmap, Rule::Pie, Rule::PieAt2, Rule::QuadrantChart, Rule::QuadrantChartAt2,
-        Rule::RequirementDiagram, Rule::RequirementDiagramAt1, Rule::RequirementDiagramAt2,
-        Rule::SequenceDiagram, Rule::StateDiagram, Rule::StateDiagramAt6, Rule::StateDiagramAt7,
-        Rule::StateDiagramAt10, Rule::Journey, Rule::JourneyAt2, Rule::XyChart, Rule::XyChartAt2,
-        Rule::XyChartAt2At3, Rule::XyChartAt3, Rule::XyChartAt4,
-        Rule::MermaidCodeBlockWithAttributes, Rule::MermaidAdoCodeBlock,
+    pub(crate) const ALL: [Self; 46] = [
+        Self::Root, Self::MermaidCodeBlock, Self::Architecture, Self::C4Component,
+        Self::C4Container, Self::C4Deployment, Self::C4Dynamic, Self::ClassDiagram,
+        Self::ClassDiagramAt2, Self::ClassDiagramAt2At1, Self::ClassDiagramAt2At1At1,
+        Self::ClassDiagramAt7, Self::ErDiagram, Self::ErDiagramAt2, Self::Gantt, Self::GanttAt8,
+        Self::GitGraph, Self::GitGraphAt1, Self::Flowchart, Self::FlowchartAt5,
+        Self::FlowchartAt5At0, Self::FlowchartAt5At0At0, Self::FlowchartAt6, Self::FlowchartAt13,
+        Self::Mindmap, Self::Pie, Self::PieAt2, Self::QuadrantChart, Self::QuadrantChartAt2,
+        Self::RequirementDiagram, Self::RequirementDiagramAt1, Self::RequirementDiagramAt2,
+        Self::SequenceDiagram, Self::StateDiagram, Self::StateDiagramAt6, Self::StateDiagramAt7,
+        Self::StateDiagramAt10, Self::Journey, Self::JourneyAt2, Self::XyChart, Self::XyChartAt2,
+        Self::XyChartAt2At3, Self::XyChartAt3, Self::XyChartAt4,
+        Self::MermaidCodeBlockWithAttributes, Self::MermaidAdoCodeBlock,
     ];
 
     const P0: &[Pattern] = &[
@@ -101,7 +101,7 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -114,11 +114,11 @@ impl Rule {
                     Pattern::Journey, Pattern::XyChart,
                 ],
             },
-            Rule::MermaidCodeBlock | Rule::MermaidCodeBlockWithAttributes => RuleDefinition {
+            Self::MermaidCodeBlock | Self::MermaidCodeBlockWithAttributes => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaEmbeddedBlock],
                 end: Some(Pattern::MermaidCodeBlockEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::Architecture => RuleDefinition {
+            Self::Architecture => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -126,7 +126,7 @@ impl Rule {
                     Pattern::ArchitectureAt3,
                 ],
             },
-            Rule::C4Component => RuleDefinition {
+            Self::C4Component => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -138,7 +138,7 @@ impl Rule {
                     Pattern::C4ComponentAt14, Pattern::C4ComponentAt16, Pattern::C4ComponentAt17,
                 ],
             },
-            Rule::C4Container => RuleDefinition {
+            Self::C4Container => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -150,7 +150,7 @@ impl Rule {
                     Pattern::C4ComponentAt17,
                 ],
             },
-            Rule::C4Deployment => RuleDefinition {
+            Self::C4Deployment => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -161,7 +161,7 @@ impl Rule {
                     Pattern::C4ComponentAt12, Pattern::C4ComponentAt13,
                 ],
             },
-            Rule::C4Dynamic => RuleDefinition {
+            Self::C4Dynamic => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -173,7 +173,7 @@ impl Rule {
                     Pattern::C4ComponentAt13,
                 ],
             },
-            Rule::ClassDiagram => RuleDefinition {
+            Self::ClassDiagram => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -182,19 +182,19 @@ impl Rule {
                     Pattern::ClassDiagramAt6, Pattern::ClassDiagramAt7, Pattern::ClassDiagramAt8,
                 ],
             },
-            Rule::ClassDiagramAt2 => RuleDefinition {
+            Self::ClassDiagramAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ClassDiagramAt2End), backref: None,
                 patterns: &[Pattern::ArchitectureAt0, Pattern::ClassDiagramAt2At1] },
-            Rule::ClassDiagramAt2At1 | Rule::ClassDiagramAt7 => RuleDefinition {
+            Self::ClassDiagramAt2At1 | Self::ClassDiagramAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ClassDiagramAt2At1End), backref: None,
                 patterns: Self::P1 },
-            Rule::ClassDiagramAt2At1At1 => RuleDefinition {
+            Self::ClassDiagramAt2At1At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ClassDiagramAt2At1At1End), backref: None,
                 patterns: &[Pattern::ClassDiagramAt2At1At1At0] },
-            Rule::ErDiagram => RuleDefinition {
+            Self::ErDiagram => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -202,11 +202,11 @@ impl Rule {
                     Pattern::ErDiagramAt3,
                 ],
             },
-            Rule::ErDiagramAt2 => RuleDefinition {
+            Self::ErDiagramAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ClassDiagramAt2At1End), backref: None,
                 patterns: &[Pattern::ErDiagramAt2At0, Pattern::ArchitectureAt0] },
-            Rule::Gantt => RuleDefinition {
+            Self::Gantt => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -215,11 +215,11 @@ impl Rule {
                     Pattern::GanttAt6, Pattern::GanttAt7, Pattern::GanttAt8,
                 ],
             },
-            Rule::GanttAt8 => RuleDefinition {
+            Self::GanttAt8 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[Pattern::GanttAt8At0, Pattern::ArchitectureAt0] },
-            Rule::GitGraph => RuleDefinition {
+            Self::GitGraph => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -227,14 +227,14 @@ impl Rule {
                     Pattern::GitGraphAt3, Pattern::GitGraphAt4, Pattern::GitGraphAt5,
                 ],
             },
-            Rule::GitGraphAt1 => RuleDefinition {
+            Self::GitGraphAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[
                     Pattern::GitGraphAt1At0, Pattern::GitGraphAt1At1, Pattern::GitGraphAt1At2,
                 ],
             },
-            Rule::Flowchart => RuleDefinition {
+            Self::Flowchart => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -245,27 +245,27 @@ impl Rule {
                     Pattern::FlowchartAt12, Pattern::FlowchartAt13,
                 ],
             },
-            Rule::FlowchartAt5 => RuleDefinition {
+            Self::FlowchartAt5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FlowchartAt5End), backref: None,
                 patterns: &[Pattern::FlowchartAt5At0, Pattern::FlowchartAt5At1] },
-            Rule::FlowchartAt5At0 => RuleDefinition {
+            Self::FlowchartAt5At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FlowchartAt5At0End), backref: None,
                 patterns: &[Pattern::FlowchartAt5At0At0] },
-            Rule::FlowchartAt5At0At0 => RuleDefinition {
+            Self::FlowchartAt5At0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FlowchartAt5At0At0End), backref: None,
                 patterns: &[Pattern::FlowchartAt5At0At0At0] },
-            Rule::FlowchartAt6 => RuleDefinition {
+            Self::FlowchartAt6 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FlowchartAt6End), backref: None,
                 patterns: &[Pattern::FlowchartAt5At0, Pattern::FlowchartAt5At1] },
-            Rule::FlowchartAt13 => RuleDefinition {
+            Self::FlowchartAt13 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ClassDiagramAt2At1End), backref: None,
                 patterns: &[Pattern::FlowchartAt13At0, Pattern::FlowchartAt13At1] },
-            Rule::Mindmap => RuleDefinition {
+            Self::Mindmap => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -273,15 +273,15 @@ impl Rule {
                     Pattern::MindmapAt3, Pattern::MindmapAt4,
                 ],
             },
-            Rule::Pie => RuleDefinition {
+            Self::Pie => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[Pattern::ArchitectureAt0, Pattern::C4ComponentAt1, Pattern::PieAt2] },
-            Rule::PieAt2 => RuleDefinition {
+            Self::PieAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[Pattern::ArchitectureAt0] },
-            Rule::QuadrantChart => RuleDefinition {
+            Self::QuadrantChart => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -289,11 +289,11 @@ impl Rule {
                     Pattern::QuadrantChartAt3, Pattern::QuadrantChartAt4,
                 ],
             },
-            Rule::QuadrantChartAt2 => RuleDefinition {
+            Self::QuadrantChartAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[Pattern::QuadrantChartAt2At0] },
-            Rule::RequirementDiagram => RuleDefinition {
+            Self::RequirementDiagram => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -302,7 +302,7 @@ impl Rule {
                     Pattern::RequirementDiagramAt4,
                 ],
             },
-            Rule::RequirementDiagramAt1 => RuleDefinition {
+            Self::RequirementDiagramAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RequirementDiagramAt1End), backref: None,
                 patterns: &[
@@ -310,11 +310,11 @@ impl Rule {
                     Pattern::RequirementDiagramAt1At2, Pattern::RequirementDiagramAt1At3,
                 ],
             },
-            Rule::RequirementDiagramAt2 => RuleDefinition {
+            Self::RequirementDiagramAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RequirementDiagramAt1End), backref: None,
                 patterns: &[Pattern::RequirementDiagramAt2At0, Pattern::RequirementDiagramAt2At1] },
-            Rule::SequenceDiagram => RuleDefinition {
+            Self::SequenceDiagram => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -326,7 +326,7 @@ impl Rule {
                     Pattern::SequenceDiagramAt10,
                 ],
             },
-            Rule::StateDiagram => RuleDefinition {
+            Self::StateDiagram => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -336,7 +336,7 @@ impl Rule {
                     Pattern::StateDiagramAt9, Pattern::StateDiagramAt10,
                 ],
             },
-            Rule::StateDiagramAt6 => RuleDefinition {
+            Self::StateDiagramAt6 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[
@@ -344,23 +344,23 @@ impl Rule {
                     Pattern::StateDiagramAt6At2,
                 ],
             },
-            Rule::StateDiagramAt7 => RuleDefinition {
+            Self::StateDiagramAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[Pattern::StateDiagramAt7At0, Pattern::StateDiagramAt7At1] },
-            Rule::StateDiagramAt10 => RuleDefinition {
+            Self::StateDiagramAt10 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::StrBare],
                 end: Some(Pattern::StateDiagramAt10End), backref: None,
                 patterns: &[] },
-            Rule::Journey => RuleDefinition {
+            Self::Journey => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[Pattern::ArchitectureAt0, Pattern::JourneyAt1, Pattern::JourneyAt2] },
-            Rule::JourneyAt2 => RuleDefinition {
+            Self::JourneyAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[Pattern::JourneyAt2At0] },
-            Rule::XyChart => RuleDefinition {
+            Self::XyChart => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ArchitectureEnd), backref: None,
                 patterns: &[
@@ -368,7 +368,7 @@ impl Rule {
                     Pattern::XyChartAt3, Pattern::XyChartAt4,
                 ],
             },
-            Rule::XyChartAt2 => RuleDefinition {
+            Self::XyChartAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[
@@ -376,7 +376,7 @@ impl Rule {
                     Pattern::XyChartAt2At3,
                 ],
             },
-            Rule::XyChartAt2At3 => RuleDefinition {
+            Self::XyChartAt2At3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::XyChartAt2At3End), backref: None,
                 patterns: &[
@@ -384,18 +384,18 @@ impl Rule {
                     Pattern::XyChartAt2At3At3,
                 ],
             },
-            Rule::XyChartAt3 => RuleDefinition {
+            Self::XyChartAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GanttAt8End), backref: None,
                 patterns: &[
                     Pattern::XyChartAt2At0, Pattern::XyChartAt2At1, Pattern::XyChartAt2At2,
                 ],
             },
-            Rule::XyChartAt4 => RuleDefinition {
+            Self::XyChartAt4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::XyChartAt2At3End), backref: None,
                 patterns: &[Pattern::XyChartAt2At3At0, Pattern::XyChartAt2At3At3] },
-            Rule::MermaidAdoCodeBlock => RuleDefinition {
+            Self::MermaidAdoCodeBlock => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaEmbeddedBlock],
                 end: Some(Pattern::MermaidAdoCodeBlockEnd), backref: None,
                 patterns: Self::P0 },
@@ -762,64 +762,57 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 175] = [
-        Pattern::MermaidCodeBlock, Pattern::MermaidCodeBlockEnd, Pattern::Architecture,
-        Pattern::ArchitectureEnd, Pattern::ArchitectureAt0, Pattern::ArchitectureAt1,
-        Pattern::ArchitectureAt2, Pattern::ArchitectureAt3, Pattern::C4Component,
-        Pattern::C4ComponentAt1, Pattern::C4ComponentAt2, Pattern::C4ComponentAt3,
-        Pattern::C4ComponentAt4, Pattern::C4ComponentAt5, Pattern::C4ComponentAt6,
-        Pattern::C4ComponentAt7, Pattern::C4ComponentAt8, Pattern::C4ComponentAt9,
-        Pattern::C4ComponentAt10, Pattern::C4ComponentAt11, Pattern::C4ComponentAt12,
-        Pattern::C4ComponentAt13, Pattern::C4ComponentAt14, Pattern::C4ComponentAt16,
-        Pattern::C4ComponentAt17, Pattern::C4Container, Pattern::C4ContainerAt6,
-        Pattern::C4ContainerAt7, Pattern::C4ContainerAt10, Pattern::C4ContainerAt11,
-        Pattern::C4Deployment, Pattern::C4Dynamic, Pattern::C4DynamicAt8, Pattern::C4DynamicAt9,
-        Pattern::ClassDiagram, Pattern::ClassDiagramAt1, Pattern::ClassDiagramAt2,
-        Pattern::ClassDiagramAt2End, Pattern::ClassDiagramAt2At1, Pattern::ClassDiagramAt2At1End,
-        Pattern::ClassDiagramAt2At1At1, Pattern::ClassDiagramAt2At1At1End,
-        Pattern::ClassDiagramAt2At1At1At0, Pattern::ClassDiagramAt2At1At2,
-        Pattern::ClassDiagramAt2At1At3, Pattern::ClassDiagramAt2At1At4,
-        Pattern::ClassDiagramAt2At1At5, Pattern::ClassDiagramAt3, Pattern::ClassDiagramAt4,
-        Pattern::ClassDiagramAt5, Pattern::ClassDiagramAt6, Pattern::ClassDiagramAt7,
-        Pattern::ClassDiagramAt8, Pattern::ErDiagram, Pattern::ErDiagramAt1, Pattern::ErDiagramAt2,
-        Pattern::ErDiagramAt2At0, Pattern::ErDiagramAt3, Pattern::Gantt, Pattern::GanttAt1,
-        Pattern::GanttAt2, Pattern::GanttAt3, Pattern::GanttAt5, Pattern::GanttAt6,
-        Pattern::GanttAt7, Pattern::GanttAt8, Pattern::GanttAt8End, Pattern::GanttAt8At0,
-        Pattern::GitGraph, Pattern::GitGraphAt1, Pattern::GitGraphAt1At0, Pattern::GitGraphAt1At1,
-        Pattern::GitGraphAt1At2, Pattern::GitGraphAt2, Pattern::GitGraphAt3, Pattern::GitGraphAt4,
-        Pattern::GitGraphAt5, Pattern::Flowchart, Pattern::FlowchartAt1, Pattern::FlowchartAt2,
-        Pattern::FlowchartAt3, Pattern::FlowchartAt4, Pattern::FlowchartAt5,
-        Pattern::FlowchartAt5End, Pattern::FlowchartAt5At0, Pattern::FlowchartAt5At0End,
-        Pattern::FlowchartAt5At0At0, Pattern::FlowchartAt5At0At0End, Pattern::FlowchartAt5At0At0At0,
-        Pattern::FlowchartAt5At1, Pattern::FlowchartAt6, Pattern::FlowchartAt6End,
-        Pattern::FlowchartAt7, Pattern::FlowchartAt8, Pattern::FlowchartAt9, Pattern::FlowchartAt10,
-        Pattern::FlowchartAt11, Pattern::FlowchartAt12, Pattern::FlowchartAt13,
-        Pattern::FlowchartAt13At0, Pattern::FlowchartAt13At1, Pattern::Mindmap, Pattern::MindmapAt1,
-        Pattern::MindmapAt2, Pattern::MindmapAt3, Pattern::MindmapAt4, Pattern::Pie,
-        Pattern::PieAt2, Pattern::QuadrantChart, Pattern::QuadrantChartAt1,
-        Pattern::QuadrantChartAt2, Pattern::QuadrantChartAt2At0, Pattern::QuadrantChartAt3,
-        Pattern::QuadrantChartAt4, Pattern::RequirementDiagram, Pattern::RequirementDiagramAt1,
-        Pattern::RequirementDiagramAt1End, Pattern::RequirementDiagramAt1At0,
-        Pattern::RequirementDiagramAt1At1, Pattern::RequirementDiagramAt1At2,
-        Pattern::RequirementDiagramAt1At3, Pattern::RequirementDiagramAt2,
-        Pattern::RequirementDiagramAt2At0, Pattern::RequirementDiagramAt2At1,
-        Pattern::RequirementDiagramAt3, Pattern::RequirementDiagramAt4, Pattern::SequenceDiagram,
-        Pattern::SequenceDiagramAt0, Pattern::SequenceDiagramAt1, Pattern::SequenceDiagramAt2,
-        Pattern::SequenceDiagramAt3, Pattern::SequenceDiagramAt4, Pattern::SequenceDiagramAt5,
-        Pattern::SequenceDiagramAt6, Pattern::SequenceDiagramAt7, Pattern::SequenceDiagramAt8,
-        Pattern::SequenceDiagramAt9, Pattern::SequenceDiagramAt10, Pattern::StateDiagram,
-        Pattern::StateDiagramAt1, Pattern::StateDiagramAt2, Pattern::StateDiagramAt3,
-        Pattern::StateDiagramAt4, Pattern::StateDiagramAt5, Pattern::StateDiagramAt6,
-        Pattern::StateDiagramAt6At0, Pattern::StateDiagramAt6At1, Pattern::StateDiagramAt6At2,
-        Pattern::StateDiagramAt7, Pattern::StateDiagramAt7At0, Pattern::StateDiagramAt7At1,
-        Pattern::StateDiagramAt8, Pattern::StateDiagramAt9, Pattern::StateDiagramAt10,
-        Pattern::StateDiagramAt10End, Pattern::Journey, Pattern::JourneyAt1, Pattern::JourneyAt2,
-        Pattern::JourneyAt2At0, Pattern::XyChart, Pattern::XyChartAt2, Pattern::XyChartAt2At0,
-        Pattern::XyChartAt2At1, Pattern::XyChartAt2At2, Pattern::XyChartAt2At3,
-        Pattern::XyChartAt2At3End, Pattern::XyChartAt2At3At0, Pattern::XyChartAt2At3At1,
-        Pattern::XyChartAt2At3At2, Pattern::XyChartAt2At3At3, Pattern::XyChartAt3,
-        Pattern::XyChartAt4, Pattern::MermaidCodeBlockWithAttributes, Pattern::MermaidAdoCodeBlock,
-        Pattern::MermaidAdoCodeBlockEnd,
+    pub(crate) const ALL: [Self; 175] = [
+        Self::MermaidCodeBlock, Self::MermaidCodeBlockEnd, Self::Architecture,
+        Self::ArchitectureEnd, Self::ArchitectureAt0, Self::ArchitectureAt1, Self::ArchitectureAt2,
+        Self::ArchitectureAt3, Self::C4Component, Self::C4ComponentAt1, Self::C4ComponentAt2,
+        Self::C4ComponentAt3, Self::C4ComponentAt4, Self::C4ComponentAt5, Self::C4ComponentAt6,
+        Self::C4ComponentAt7, Self::C4ComponentAt8, Self::C4ComponentAt9, Self::C4ComponentAt10,
+        Self::C4ComponentAt11, Self::C4ComponentAt12, Self::C4ComponentAt13, Self::C4ComponentAt14,
+        Self::C4ComponentAt16, Self::C4ComponentAt17, Self::C4Container, Self::C4ContainerAt6,
+        Self::C4ContainerAt7, Self::C4ContainerAt10, Self::C4ContainerAt11, Self::C4Deployment,
+        Self::C4Dynamic, Self::C4DynamicAt8, Self::C4DynamicAt9, Self::ClassDiagram,
+        Self::ClassDiagramAt1, Self::ClassDiagramAt2, Self::ClassDiagramAt2End,
+        Self::ClassDiagramAt2At1, Self::ClassDiagramAt2At1End, Self::ClassDiagramAt2At1At1,
+        Self::ClassDiagramAt2At1At1End, Self::ClassDiagramAt2At1At1At0, Self::ClassDiagramAt2At1At2,
+        Self::ClassDiagramAt2At1At3, Self::ClassDiagramAt2At1At4, Self::ClassDiagramAt2At1At5,
+        Self::ClassDiagramAt3, Self::ClassDiagramAt4, Self::ClassDiagramAt5, Self::ClassDiagramAt6,
+        Self::ClassDiagramAt7, Self::ClassDiagramAt8, Self::ErDiagram, Self::ErDiagramAt1,
+        Self::ErDiagramAt2, Self::ErDiagramAt2At0, Self::ErDiagramAt3, Self::Gantt, Self::GanttAt1,
+        Self::GanttAt2, Self::GanttAt3, Self::GanttAt5, Self::GanttAt6, Self::GanttAt7,
+        Self::GanttAt8, Self::GanttAt8End, Self::GanttAt8At0, Self::GitGraph, Self::GitGraphAt1,
+        Self::GitGraphAt1At0, Self::GitGraphAt1At1, Self::GitGraphAt1At2, Self::GitGraphAt2,
+        Self::GitGraphAt3, Self::GitGraphAt4, Self::GitGraphAt5, Self::Flowchart,
+        Self::FlowchartAt1, Self::FlowchartAt2, Self::FlowchartAt3, Self::FlowchartAt4,
+        Self::FlowchartAt5, Self::FlowchartAt5End, Self::FlowchartAt5At0, Self::FlowchartAt5At0End,
+        Self::FlowchartAt5At0At0, Self::FlowchartAt5At0At0End, Self::FlowchartAt5At0At0At0,
+        Self::FlowchartAt5At1, Self::FlowchartAt6, Self::FlowchartAt6End, Self::FlowchartAt7,
+        Self::FlowchartAt8, Self::FlowchartAt9, Self::FlowchartAt10, Self::FlowchartAt11,
+        Self::FlowchartAt12, Self::FlowchartAt13, Self::FlowchartAt13At0, Self::FlowchartAt13At1,
+        Self::Mindmap, Self::MindmapAt1, Self::MindmapAt2, Self::MindmapAt3, Self::MindmapAt4,
+        Self::Pie, Self::PieAt2, Self::QuadrantChart, Self::QuadrantChartAt1,
+        Self::QuadrantChartAt2, Self::QuadrantChartAt2At0, Self::QuadrantChartAt3,
+        Self::QuadrantChartAt4, Self::RequirementDiagram, Self::RequirementDiagramAt1,
+        Self::RequirementDiagramAt1End, Self::RequirementDiagramAt1At0,
+        Self::RequirementDiagramAt1At1, Self::RequirementDiagramAt1At2,
+        Self::RequirementDiagramAt1At3, Self::RequirementDiagramAt2, Self::RequirementDiagramAt2At0,
+        Self::RequirementDiagramAt2At1, Self::RequirementDiagramAt3, Self::RequirementDiagramAt4,
+        Self::SequenceDiagram, Self::SequenceDiagramAt0, Self::SequenceDiagramAt1,
+        Self::SequenceDiagramAt2, Self::SequenceDiagramAt3, Self::SequenceDiagramAt4,
+        Self::SequenceDiagramAt5, Self::SequenceDiagramAt6, Self::SequenceDiagramAt7,
+        Self::SequenceDiagramAt8, Self::SequenceDiagramAt9, Self::SequenceDiagramAt10,
+        Self::StateDiagram, Self::StateDiagramAt1, Self::StateDiagramAt2, Self::StateDiagramAt3,
+        Self::StateDiagramAt4, Self::StateDiagramAt5, Self::StateDiagramAt6,
+        Self::StateDiagramAt6At0, Self::StateDiagramAt6At1, Self::StateDiagramAt6At2,
+        Self::StateDiagramAt7, Self::StateDiagramAt7At0, Self::StateDiagramAt7At1,
+        Self::StateDiagramAt8, Self::StateDiagramAt9, Self::StateDiagramAt10,
+        Self::StateDiagramAt10End, Self::Journey, Self::JourneyAt1, Self::JourneyAt2,
+        Self::JourneyAt2At0, Self::XyChart, Self::XyChartAt2, Self::XyChartAt2At0,
+        Self::XyChartAt2At1, Self::XyChartAt2At2, Self::XyChartAt2At3, Self::XyChartAt2At3End,
+        Self::XyChartAt2At3At0, Self::XyChartAt2At3At1, Self::XyChartAt2At3At2,
+        Self::XyChartAt2At3At3, Self::XyChartAt3, Self::XyChartAt4,
+        Self::MermaidCodeBlockWithAttributes, Self::MermaidAdoCodeBlock,
+        Self::MermaidAdoCodeBlockEnd,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -833,18 +826,17 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::MermaidCodeBlock => Self::plain(Act::Begin(Rule::MermaidCodeBlock)),
-            Pattern::MermaidCodeBlockEnd | Pattern::ArchitectureEnd | Pattern::GanttAt8End
-            | Pattern::FlowchartAt5At0At0End | Pattern::MermaidAdoCodeBlockEnd =>
-                Self::plain(Act::End),
-            Pattern::Architecture => PatternDefinition {
+            Self::MermaidCodeBlock => Self::plain(Act::Begin(Rule::MermaidCodeBlock)),
+            Self::MermaidCodeBlockEnd | Self::ArchitectureEnd | Self::GanttAt8End
+            | Self::FlowchartAt5At0At0End | Self::MermaidAdoCodeBlockEnd => Self::plain(Act::End),
+            Self::Architecture => PatternDefinition {
                 act: Act::Begin(Rule::Architecture),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::ArchitectureAt0 | Pattern::SequenceDiagramAt0 =>
+            Self::ArchitectureAt0 | Self::SequenceDiagramAt0 =>
                 Self::plain(Act::Match(scopes![S::CmtBare])),
-            Pattern::ArchitectureAt1 => PatternDefinition {
+            Self::ArchitectureAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -862,7 +854,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ArchitectureAt2 => PatternDefinition {
+            Self::ArchitectureAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -881,7 +873,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ArchitectureAt3 => PatternDefinition {
+            Self::ArchitectureAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -891,23 +883,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::C4Component => PatternDefinition {
+            Self::C4Component => PatternDefinition {
                 act: Act::Begin(Rule::C4Component),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::C4ComponentAt1 | Pattern::GanttAt3 | Pattern::GanttAt5 | Pattern::GanttAt6
-            | Pattern::GanttAt7 | Pattern::MindmapAt1 | Pattern::QuadrantChartAt1
-            | Pattern::QuadrantChartAt2At0 | Pattern::QuadrantChartAt3
-            | Pattern::RequirementDiagramAt1At1 | Pattern::SequenceDiagramAt5
-            | Pattern::SequenceDiagramAt7 | Pattern::SequenceDiagramAt10
-            | Pattern::JourneyAt1 => PatternDefinition {
+            Self::C4ComponentAt1 | Self::GanttAt3 | Self::GanttAt5 | Self::GanttAt6 | Self::GanttAt7
+            | Self::MindmapAt1 | Self::QuadrantChartAt1 | Self::QuadrantChartAt2At0
+            | Self::QuadrantChartAt3 | Self::RequirementDiagramAt1At1 | Self::SequenceDiagramAt5
+            | Self::SequenceDiagramAt7 | Self::SequenceDiagramAt10
+            | Self::JourneyAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::C4ComponentAt2 | Pattern::C4ComponentAt4
-            | Pattern::C4ComponentAt14 => PatternDefinition {
+            Self::C4ComponentAt2 | Self::C4ComponentAt4
+            | Self::C4ComponentAt14 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -922,18 +913,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::C4ComponentAt3 | Pattern::C4ComponentAt5 | Pattern::C4ComponentAt7
-            | Pattern::C4ComponentAt9 | Pattern::C4ComponentAt10 | Pattern::C4ComponentAt11
-            | Pattern::C4ComponentAt12 | Pattern::C4ComponentAt13 | Pattern::C4ComponentAt16
-            | Pattern::C4ComponentAt17 | Pattern::C4ContainerAt7 | Pattern::C4ContainerAt11
-            | Pattern::C4DynamicAt9 | Pattern::FlowchartAt8 | Pattern::SequenceDiagramAt6
-            | Pattern::StateDiagramAt2 | Pattern::StateDiagramAt3
-            | Pattern::XyChartAt2At3At3 => PatternDefinition {
+            Self::C4ComponentAt3 | Self::C4ComponentAt5 | Self::C4ComponentAt7
+            | Self::C4ComponentAt9 | Self::C4ComponentAt10 | Self::C4ComponentAt11
+            | Self::C4ComponentAt12 | Self::C4ComponentAt13 | Self::C4ComponentAt16
+            | Self::C4ComponentAt17 | Self::C4ContainerAt7 | Self::C4ContainerAt11
+            | Self::C4DynamicAt9 | Self::FlowchartAt8 | Self::SequenceDiagramAt6
+            | Self::StateDiagramAt2 | Self::StateDiagramAt3
+            | Self::XyChartAt2At3At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::C4ComponentAt6 => PatternDefinition {
+            Self::C4ComponentAt6 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -950,8 +941,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::C4ComponentAt8 | Pattern::C4ContainerAt6
-            | Pattern::C4ContainerAt10 => PatternDefinition {
+            Self::C4ComponentAt8 | Self::C4ContainerAt6
+            | Self::C4ContainerAt10 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -968,22 +959,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::C4Container => PatternDefinition {
+            Self::C4Container => PatternDefinition {
                 act: Act::Begin(Rule::C4Container),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::C4Deployment => PatternDefinition {
+            Self::C4Deployment => PatternDefinition {
                 act: Act::Begin(Rule::C4Deployment),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::C4Dynamic => PatternDefinition {
+            Self::C4Dynamic => PatternDefinition {
                 act: Act::Begin(Rule::C4Dynamic),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::C4DynamicAt8 => PatternDefinition {
+            Self::C4DynamicAt8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1002,12 +993,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagram => PatternDefinition {
+            Self::ClassDiagram => PatternDefinition {
                 act: Act::Begin(Rule::ClassDiagram),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt1 => PatternDefinition {
+            Self::ClassDiagramAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1020,7 +1011,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2 => PatternDefinition {
+            Self::ClassDiagramAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ClassDiagramAt2),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1029,14 +1020,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2End | Pattern::ClassDiagramAt2At1End | Pattern::FlowchartAt5End
-            | Pattern::FlowchartAt6End | Pattern::RequirementDiagramAt1End
-            | Pattern::StateDiagramAt10End | Pattern::XyChartAt2At3End => PatternDefinition {
+            Self::ClassDiagramAt2End | Self::ClassDiagramAt2At1End | Self::FlowchartAt5End
+            | Self::FlowchartAt6End | Self::RequirementDiagramAt1End | Self::StateDiagramAt10End
+            | Self::XyChartAt2At3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1 => PatternDefinition {
+            Self::ClassDiagramAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::ClassDiagramAt2At1),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1051,7 +1042,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At1 => PatternDefinition {
+            Self::ClassDiagramAt2At1At1 => PatternDefinition {
                 act: Act::Begin(Rule::ClassDiagramAt2At1At1),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1060,7 +1051,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At1End => PatternDefinition {
+            Self::ClassDiagramAt2At1At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PParenthesisClosed]),
@@ -1072,7 +1063,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At1At0 => PatternDefinition {
+            Self::ClassDiagramAt2At1At1At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorType]),
@@ -1083,7 +1074,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At2 => PatternDefinition {
+            Self::ClassDiagramAt2At1At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlMap]),
@@ -1095,7 +1086,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At3 => PatternDefinition {
+            Self::ClassDiagramAt2At1At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1104,7 +1095,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At4 => PatternDefinition {
+            Self::ClassDiagramAt2At1At4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1116,7 +1107,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt2At1At5 => PatternDefinition {
+            Self::ClassDiagramAt2At1At5 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStereotypeBegin]),
@@ -1126,7 +1117,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt3 => PatternDefinition {
+            Self::ClassDiagramAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBegin]),
@@ -1145,7 +1136,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt4 => PatternDefinition {
+            Self::ClassDiagramAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBegin]),
@@ -1170,7 +1161,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt5 => PatternDefinition {
+            Self::ClassDiagramAt5 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBegin]),
@@ -1187,7 +1178,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt6 => PatternDefinition {
+            Self::ClassDiagramAt6 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStereotypeBegin]),
@@ -1200,7 +1191,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt7 => PatternDefinition {
+            Self::ClassDiagramAt7 => PatternDefinition {
                 act: Act::Begin(Rule::ClassDiagramAt7),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1215,7 +1206,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ClassDiagramAt8 => PatternDefinition {
+            Self::ClassDiagramAt8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1229,12 +1220,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ErDiagram => PatternDefinition {
+            Self::ErDiagram => PatternDefinition {
                 act: Act::Begin(Rule::ErDiagram),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::ErDiagramAt1 | Pattern::MindmapAt3 => PatternDefinition {
+            Self::ErDiagramAt1 | Self::MindmapAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1244,7 +1235,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ErDiagramAt2 => PatternDefinition {
+            Self::ErDiagramAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ErDiagramAt2),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1255,7 +1246,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ErDiagramAt2At0 => PatternDefinition {
+            Self::ErDiagramAt2At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StorType]),
@@ -1265,7 +1256,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ErDiagramAt3 | Pattern::SequenceDiagramAt8 => PatternDefinition {
+            Self::ErDiagramAt3 | Self::SequenceDiagramAt8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1276,36 +1267,36 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Gantt => PatternDefinition {
+            Self::Gantt => PatternDefinition {
                 act: Act::Begin(Rule::Gantt),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::GanttAt1 | Pattern::GanttAt2 | Pattern::FlowchartAt2 | Pattern::FlowchartAt3
-            | Pattern::RequirementDiagramAt1At2 | Pattern::RequirementDiagramAt1At3
-            | Pattern::StateDiagramAt1 => PatternDefinition {
+            Self::GanttAt1 | Self::GanttAt2 | Self::FlowchartAt2 | Self::FlowchartAt3
+            | Self::RequirementDiagramAt1At2 | Self::RequirementDiagramAt1At3
+            | Self::StateDiagramAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::EntNameFunction])],
                 nested: &[],
             },
-            Pattern::GanttAt8 => PatternDefinition {
+            Self::GanttAt8 => PatternDefinition {
                 act: Act::Begin(Rule::GanttAt8),
                 captures: &[(1, scopes![S::StrBare]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::GanttAt8At0 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
-            Pattern::GitGraph => PatternDefinition {
+            Self::GanttAt8At0 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
+            Self::GitGraph => PatternDefinition {
                 act: Act::Begin(Rule::GitGraph),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::GitGraphAt1 => PatternDefinition {
+            Self::GitGraphAt1 => PatternDefinition {
                 act: Act::Begin(Rule::GitGraphAt1),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::GitGraphAt1At0 | Pattern::GitGraphAt1At2 | Pattern::SequenceDiagramAt1
-            | Pattern::StateDiagramAt7At1 => PatternDefinition {
+            Self::GitGraphAt1At0 | Self::GitGraphAt1At2 | Self::SequenceDiagramAt1
+            | Self::StateDiagramAt7At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1314,7 +1305,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::GitGraphAt1At1 => PatternDefinition {
+            Self::GitGraphAt1At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1323,14 +1314,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::GitGraphAt2 | Pattern::RequirementDiagramAt1At0
-            | Pattern::RequirementDiagramAt2At0 | Pattern::RequirementDiagramAt2At1
-            | Pattern::SequenceDiagramAt3 => PatternDefinition {
+            Self::GitGraphAt2 | Self::RequirementDiagramAt1At0 | Self::RequirementDiagramAt2At0
+            | Self::RequirementDiagramAt2At1 | Self::SequenceDiagramAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::VarBare])],
                 nested: &[],
             },
-            Pattern::GitGraphAt3 => PatternDefinition {
+            Self::GitGraphAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1341,7 +1331,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::GitGraphAt4 => PatternDefinition {
+            Self::GitGraphAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1352,7 +1342,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::GitGraphAt5 => PatternDefinition {
+            Self::GitGraphAt5 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1362,12 +1352,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Flowchart => PatternDefinition {
+            Self::Flowchart => PatternDefinition {
                 act: Act::Begin(Rule::Flowchart),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::EntNameFunction])],
                 nested: &[],
             },
-            Pattern::FlowchartAt1 => PatternDefinition {
+            Self::FlowchartAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1378,8 +1368,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FlowchartAt4 => Self::plain(Act::Match(scopes![S::KwControl])),
-            Pattern::FlowchartAt5 => PatternDefinition {
+            Self::FlowchartAt4 => Self::plain(Act::Match(scopes![S::KwControl])),
+            Self::FlowchartAt5 => PatternDefinition {
                 act: Act::Begin(Rule::FlowchartAt5),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1388,38 +1378,38 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FlowchartAt5At0 => PatternDefinition {
+            Self::FlowchartAt5At0 => PatternDefinition {
                 act: Act::Begin(Rule::FlowchartAt5At0),
                 captures: &[(1, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::FlowchartAt5At0End => PatternDefinition {
+            Self::FlowchartAt5At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::FlowchartAt5At0At0 => PatternDefinition {
+            Self::FlowchartAt5At0At0 => PatternDefinition {
                 act: Act::Begin(Rule::FlowchartAt5At0At0),
                 captures: &[(1, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::FlowchartAt5At0At0At0 => PatternDefinition {
+            Self::FlowchartAt5At0At0At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::CmtBare])],
                 nested: &[],
             },
-            Pattern::FlowchartAt5At1 | Pattern::XyChartAt2At1 | Pattern::XyChartAt2At2
-            | Pattern::XyChartAt2At3At1 | Pattern::XyChartAt2At3At2 => PatternDefinition {
+            Self::FlowchartAt5At1 | Self::XyChartAt2At1 | Self::XyChartAt2At2
+            | Self::XyChartAt2At3At1 | Self::XyChartAt2At3At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::FlowchartAt6 => PatternDefinition {
+            Self::FlowchartAt6 => PatternDefinition {
                 act: Act::Begin(Rule::FlowchartAt6),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::FlowchartAt7 | Pattern::FlowchartAt13At1 => PatternDefinition {
+            Self::FlowchartAt7 | Self::FlowchartAt13At1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1428,9 +1418,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FlowchartAt9 | Pattern::StateDiagramAt4 =>
+            Self::FlowchartAt9 | Self::StateDiagramAt4 =>
                 Self::plain(Act::Match(scopes![S::VarBare])),
-            Pattern::FlowchartAt10 | Pattern::FlowchartAt11 => PatternDefinition {
+            Self::FlowchartAt10 | Self::FlowchartAt11 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1439,7 +1429,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FlowchartAt12 => PatternDefinition {
+            Self::FlowchartAt12 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1449,12 +1439,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FlowchartAt13 => PatternDefinition {
+            Self::FlowchartAt13 => PatternDefinition {
                 act: Act::Begin(Rule::FlowchartAt13),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::FlowchartAt13At0 => PatternDefinition {
+            Self::FlowchartAt13At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1463,12 +1453,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Mindmap => PatternDefinition {
+            Self::Mindmap => PatternDefinition {
                 act: Act::Begin(Rule::Mindmap),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::MindmapAt2 => PatternDefinition {
+            Self::MindmapAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1478,28 +1468,28 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MindmapAt4 => Self::plain(Act::Match(scopes![S::StrBare])),
-            Pattern::Pie => PatternDefinition {
+            Self::MindmapAt4 => Self::plain(Act::Match(scopes![S::StrBare])),
+            Self::Pie => PatternDefinition {
                 act: Act::Begin(Rule::Pie),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::PieAt2 => PatternDefinition {
+            Self::PieAt2 => PatternDefinition {
                 act: Act::Begin(Rule::PieAt2),
                 captures: &[(1, scopes![S::StrBare]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::QuadrantChart => PatternDefinition {
+            Self::QuadrantChart => PatternDefinition {
                 act: Act::Begin(Rule::QuadrantChart),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::QuadrantChartAt2 => PatternDefinition {
+            Self::QuadrantChartAt2 => PatternDefinition {
                 act: Act::Begin(Rule::QuadrantChartAt2),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::StrBare])],
                 nested: &[],
             },
-            Pattern::QuadrantChartAt4 => PatternDefinition {
+            Self::QuadrantChartAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StrBare]),
@@ -1512,12 +1502,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RequirementDiagram => PatternDefinition {
+            Self::RequirementDiagram => PatternDefinition {
                 act: Act::Begin(Rule::RequirementDiagram),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::RequirementDiagramAt1 => PatternDefinition {
+            Self::RequirementDiagramAt1 => PatternDefinition {
                 act: Act::Begin(Rule::RequirementDiagramAt1),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1526,7 +1516,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RequirementDiagramAt2 => PatternDefinition {
+            Self::RequirementDiagramAt2 => PatternDefinition {
                 act: Act::Begin(Rule::RequirementDiagramAt2),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1535,7 +1525,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RequirementDiagramAt3 | Pattern::RequirementDiagramAt4 => PatternDefinition {
+            Self::RequirementDiagramAt3 | Self::RequirementDiagramAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1546,12 +1536,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SequenceDiagram => PatternDefinition {
+            Self::SequenceDiagram => PatternDefinition {
                 act: Act::Begin(Rule::SequenceDiagram),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::SequenceDiagramAt2 | Pattern::StateDiagramAt9 => PatternDefinition {
+            Self::SequenceDiagramAt2 | Self::StateDiagramAt9 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1561,7 +1551,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SequenceDiagramAt4 => PatternDefinition {
+            Self::SequenceDiagramAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1574,7 +1564,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SequenceDiagramAt9 => PatternDefinition {
+            Self::SequenceDiagramAt9 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1583,12 +1573,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StateDiagram => PatternDefinition {
+            Self::StateDiagram => PatternDefinition {
                 act: Act::Begin(Rule::StateDiagram),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::StateDiagramAt5 | Pattern::StateDiagramAt7At0 => PatternDefinition {
+            Self::StateDiagramAt5 | Self::StateDiagramAt7At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarBare]),
@@ -1597,12 +1587,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StateDiagramAt6 => PatternDefinition {
+            Self::StateDiagramAt6 => PatternDefinition {
                 act: Act::Begin(Rule::StateDiagramAt6),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::StateDiagramAt6At0 => PatternDefinition {
+            Self::StateDiagramAt6At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::StrBare]),
@@ -1612,17 +1602,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StateDiagramAt6At1 | Pattern::StateDiagramAt6At2 => PatternDefinition {
+            Self::StateDiagramAt6At1 | Self::StateDiagramAt6At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::VarBare]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::StateDiagramAt7 => PatternDefinition {
+            Self::StateDiagramAt7 => PatternDefinition {
                 act: Act::Begin(Rule::StateDiagramAt7),
                 captures: &[(1, scopes![S::VarBare]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::StateDiagramAt8 => PatternDefinition {
+            Self::StateDiagramAt8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1633,17 +1623,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StateDiagramAt10 => PatternDefinition {
+            Self::StateDiagramAt10 => PatternDefinition {
                 act: Act::Begin(Rule::StateDiagramAt10),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::VarBare])],
                 nested: &[],
             },
-            Pattern::Journey => PatternDefinition {
+            Self::Journey => PatternDefinition {
                 act: Act::Begin(Rule::Journey),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::JourneyAt2 => PatternDefinition {
+            Self::JourneyAt2 => PatternDefinition {
                 act: Act::Begin(Rule::JourneyAt2),
                 captures: &[
                     (1, scopes![S::StrBare]),
@@ -1653,22 +1643,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::JourneyAt2At0 => PatternDefinition {
+            Self::JourneyAt2At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::VarBare])],
                 nested: &[],
             },
-            Pattern::XyChart => PatternDefinition {
+            Self::XyChart => PatternDefinition {
                 act: Act::Begin(Rule::XyChart),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::XyChartAt2 => PatternDefinition {
+            Self::XyChartAt2 => PatternDefinition {
                 act: Act::Begin(Rule::XyChartAt2),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::XyChartAt2At0 => PatternDefinition {
+            Self::XyChartAt2At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstNumericDecimal]),
@@ -1677,29 +1667,29 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::XyChartAt2At3 => PatternDefinition {
+            Self::XyChartAt2At3 => PatternDefinition {
                 act: Act::Begin(Rule::XyChartAt2At3),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::XyChartAt2At3At0 => PatternDefinition {
+            Self::XyChartAt2At3At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::ConstNumericDecimal])],
                 nested: &[],
             },
-            Pattern::XyChartAt3 => PatternDefinition {
+            Self::XyChartAt3 => PatternDefinition {
                 act: Act::Begin(Rule::XyChartAt3),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::XyChartAt4 => PatternDefinition {
+            Self::XyChartAt4 => PatternDefinition {
                 act: Act::Begin(Rule::XyChartAt4),
                 captures: &[(1, scopes![S::KwControl]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::MermaidCodeBlockWithAttributes =>
+            Self::MermaidCodeBlockWithAttributes =>
                 Self::plain(Act::Begin(Rule::MermaidCodeBlockWithAttributes)),
-            Pattern::MermaidAdoCodeBlock => Self::plain(Act::Begin(Rule::MermaidAdoCodeBlock)),
+            Self::MermaidAdoCodeBlock => Self::plain(Act::Begin(Rule::MermaidAdoCodeBlock)),
         }
     }
 }
@@ -1709,564 +1699,559 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::MermaidCodeBlock => Start {
+            Self::MermaidCodeBlock => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_2000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::MermaidCodeBlockEnd | Pattern::ArchitectureEnd
-            | Pattern::ClassDiagramAt2At1At1At0 | Pattern::GanttAt8End | Pattern::FlowchartAt5At0At0
-            | Pattern::FlowchartAt5At0At0At0 => Start {
+            Self::MermaidCodeBlockEnd | Self::ArchitectureEnd | Self::ClassDiagramAt2At1At1At0
+            | Self::GanttAt8End | Self::FlowchartAt5At0At0 | Self::FlowchartAt5At0At0At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::Architecture => Start {
+            Self::Architecture => Start {
                 bytes: [0x1_0000_3e00, 0x2_0000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ArchitectureAt0 => Start {
+            Self::ArchitectureAt0 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ArchitectureAt1 => Start {
+            Self::ArchitectureAt1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0080_0008_0080,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ArchitectureAt2 | Pattern::ErDiagramAt2 | Pattern::ErDiagramAt2At0
-            | Pattern::ErDiagramAt3 | Pattern::StateDiagramAt6At1 | Pattern::StateDiagramAt6At2
-            | Pattern::StateDiagramAt7At0 => Start {
+            Self::ArchitectureAt2 | Self::ErDiagramAt2 | Self::ErDiagramAt2At0 | Self::ErDiagramAt3
+            | Self::StateDiagramAt6At1 | Self::StateDiagramAt6At2
+            | Self::StateDiagramAt7At0 => Start {
                 bytes: [
                     0x3ff_2001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ArchitectureAt3 => Start {
+            Self::ArchitectureAt3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x400_0000_0400,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::C4Component | Pattern::C4Container | Pattern::C4Deployment
-            | Pattern::C4Dynamic => Start {
+            Self::C4Component | Self::C4Container | Self::C4Deployment | Self::C4Dynamic => Start {
                 bytes: [0x1_0000_3e00, 0x8, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt1 | Pattern::QuadrantChartAt1 => Start {
+            Self::C4ComponentAt1 | Self::QuadrantChartAt1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0010_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt2 | Pattern::C4ComponentAt3 => Start {
+            Self::C4ComponentAt2 | Self::C4ComponentAt3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1_0000_0001_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt4 | Pattern::C4ComponentAt5 | Pattern::GanttAt7
-            | Pattern::FlowchartAt1 | Pattern::StateDiagramAt6 => Start {
+            Self::C4ComponentAt4 | Self::C4ComponentAt5 | Self::GanttAt7 | Self::FlowchartAt1
+            | Self::StateDiagramAt6 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0000_0008_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt6 | Pattern::C4ComponentAt7 => Start {
+            Self::C4ComponentAt6 | Self::C4ComponentAt7 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4_0004_0004_0004,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt8 | Pattern::C4ComponentAt9 => Start {
+            Self::C4ComponentAt8 | Self::C4ComponentAt9 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0024_0008_0024,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt10 => Start {
+            Self::C4ComponentAt10 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_1100_0008_1100,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt11 | Pattern::C4ComponentAt12 => Start {
+            Self::C4ComponentAt11 | Self::C4ComponentAt12 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x20_0000_0020_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt13 | Pattern::GanttAt2 => Start {
+            Self::C4ComponentAt13 | Self::GanttAt2 => Start {
                 bytes: [0x1_0000_3e00, 0x2_0000_0002, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt14 | Pattern::C4ComponentAt16 | Pattern::C4ContainerAt6
-            | Pattern::C4ContainerAt7 | Pattern::GitGraphAt1 | Pattern::GitGraphAt2
-            | Pattern::GitGraphAt5 => Start {
+            Self::C4ComponentAt14 | Self::C4ComponentAt16 | Self::C4ContainerAt6
+            | Self::C4ContainerAt7 | Self::GitGraphAt1 | Self::GitGraphAt2
+            | Self::GitGraphAt5 => Start {
                 bytes: [0x1_0000_3e00, 0x8_0000_0008, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ComponentAt17 => Start {
+            Self::C4ComponentAt17 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4010_0000_4010,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4ContainerAt10 | Pattern::C4ContainerAt11 => Start {
+            Self::C4ContainerAt10 | Self::C4ContainerAt11 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_002c_0008_002c,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::C4DynamicAt8 | Pattern::C4DynamicAt9 => Start {
+            Self::C4DynamicAt8 | Self::C4DynamicAt9 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4_0000_0004_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ClassDiagram => Start {
+            Self::ClassDiagram => Start {
                 bytes: [0x1_0000_3e00, 0x8_0000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ClassDiagramAt1 | Pattern::ClassDiagramAt2 | Pattern::StateDiagramAt9
-            | Pattern::StateDiagramAt10 => Start {
+            Self::ClassDiagramAt1 | Self::ClassDiagramAt2 | Self::StateDiagramAt9
+            | Self::StateDiagramAt10 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4000_0000_4000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ClassDiagramAt2End => Start {
+            Self::ClassDiagramAt2End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ClassDiagramAt2At1 | Pattern::ClassDiagramAt7
-            | Pattern::ClassDiagramAt8 => Start {
+            Self::ClassDiagramAt2At1 | Self::ClassDiagramAt7 | Self::ClassDiagramAt8 => Start {
                 bytes: [0, 0x8_0000_0008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ClassDiagramAt2At1End => Start {
+            Self::ClassDiagramAt2At1End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ClassDiagramAt2At1At1 | Pattern::ClassDiagramAt2At1At3
-            | Pattern::ClassDiagramAt2At1At4 | Pattern::PieAt2 | Pattern::StateDiagramAt2
-            | Pattern::StateDiagramAt3 | Pattern::XyChartAt2At1 | Pattern::XyChartAt2At2 => Start {
+            Self::ClassDiagramAt2At1At1 | Self::ClassDiagramAt2At1At3 | Self::ClassDiagramAt2At1At4
+            | Self::PieAt2 | Self::StateDiagramAt2 | Self::StateDiagramAt3 | Self::XyChartAt2At1
+            | Self::XyChartAt2At2 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ClassDiagramAt2At1At1End => Start {
+            Self::ClassDiagramAt2At1At1End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ClassDiagramAt2At1At2 | Pattern::GitGraphAt4 => Start {
+            Self::ClassDiagramAt2At1At2 | Self::GitGraphAt4 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_2000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ClassDiagramAt2At1At5 | Pattern::ClassDiagramAt6 => Start {
+            Self::ClassDiagramAt2At1At5 | Self::ClassDiagramAt6 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ClassDiagramAt3 | Pattern::ClassDiagramAt4
-            | Pattern::ClassDiagramAt5 => Start {
+            Self::ClassDiagramAt3 | Self::ClassDiagramAt4 | Self::ClassDiagramAt5 => Start {
                 bytes: [
                     0x3ff_6000_0000_0000, 0x7ff_ffff_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ErDiagram => Start {
+            Self::ErDiagram => Start {
                 bytes: [
                     0x1_0000_3e00, 0x20_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ErDiagramAt1 | Pattern::StateDiagramAt4 => Start {
+            Self::ErDiagramAt1 | Self::StateDiagramAt4 => Start {
                 bytes: [
                     0x3ff_2001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Gantt | Pattern::GitGraph => Start {
+            Self::Gantt | Self::GitGraph => Start {
                 bytes: [
                     0x1_0000_3e00, 0x80_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::GanttAt1 | Pattern::FlowchartAt3 | Pattern::StateDiagramAt1 => Start {
+            Self::GanttAt1 | Self::FlowchartAt3 | Self::StateDiagramAt1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0010,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::GanttAt3 | Pattern::SequenceDiagramAt1 => Start {
+            Self::GanttAt3 | Self::SequenceDiagramAt1 => Start {
                 bytes: [0, 0x10_0000_0010_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GanttAt5 | Pattern::RequirementDiagramAt2 => Start {
+            Self::GanttAt5 | Self::RequirementDiagramAt2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x20_0000_0020,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::GanttAt6 | Pattern::GanttAt8 => Start {
+            Self::GanttAt6 | Self::GanttAt8 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::GanttAt8At0 => Start {
+            Self::GanttAt8At0 => Start {
                 bytes: [0, 0x1a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GitGraphAt1At0 | Pattern::RequirementDiagramAt1At0 => Start {
+            Self::GitGraphAt1At0 | Self::RequirementDiagramAt1At0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x200_0000_0200,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GitGraphAt1At1 | Pattern::GitGraphAt1At2 | Pattern::RequirementDiagramAt1At1
-            | Pattern::RequirementDiagramAt2At0 => Start {
+            Self::GitGraphAt1At1 | Self::GitGraphAt1At2 | Self::RequirementDiagramAt1At1
+            | Self::RequirementDiagramAt2At0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0010_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GitGraphAt3 => Start {
+            Self::GitGraphAt3 => Start {
                 bytes: [0x1_0000_3e00, 0x4_0000_0004, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Flowchart => Start {
+            Self::Flowchart => Start {
                 bytes: [
                     0x1_0000_3e00, 0xc0_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::FlowchartAt2 | Pattern::SequenceDiagram | Pattern::StateDiagram => Start {
+            Self::FlowchartAt2 | Self::SequenceDiagram | Self::StateDiagram => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::FlowchartAt4 => Start {
+            Self::FlowchartAt4 => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FlowchartAt5 | Pattern::FlowchartAt9 => Start {
+            Self::FlowchartAt5 | Self::FlowchartAt9 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FlowchartAt5End => Start {
+            Self::FlowchartAt5End => Start {
                 bytes: [0x200_0000_0000, 0x2000_0000_2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt5At0 | Pattern::StateDiagramAt6At0
-            | Pattern::XyChartAt2At3At1 => Start {
+            Self::FlowchartAt5At0 | Self::StateDiagramAt6At0 | Self::XyChartAt2At3At1 => Start {
                 bytes: [0x5_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt5At0End | Pattern::FlowchartAt5At0At0End => Start {
+            Self::FlowchartAt5At0End | Self::FlowchartAt5At0At0End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt5At1 => Start {
+            Self::FlowchartAt5At1 => Start {
                 bytes: [
                     0xdfff_dcfb_0000_3e00, 0x7ff_fffe_d7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt6 => Start {
+            Self::FlowchartAt6 => Start {
                 bytes: [0x2000_6001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt6End => Start {
+            Self::FlowchartAt6End => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt7 => Start {
+            Self::FlowchartAt7 => Start {
                 bytes: [
                     0x3000_2001_0000_3e00, 0x100_8000_0100_8000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt8 => Start {
+            Self::FlowchartAt8 => Start {
                 bytes: [
                     0x3000_6001_0000_3e00, 0x100_8000_0100_8000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt10 | Pattern::FlowchartAt11 | Pattern::FlowchartAt12 => Start {
+            Self::FlowchartAt10 | Self::FlowchartAt11 | Self::FlowchartAt12 => Start {
                 bytes: [0x1_0000_3e00, 0x8_0000_0008, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt13 => Start {
+            Self::FlowchartAt13 => Start {
                 bytes: [0x1_0000_3e00, 0x1, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt13At0 => Start {
+            Self::FlowchartAt13At0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0000_0008_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FlowchartAt13At1 | Pattern::SequenceDiagramAt5 => Start {
+            Self::FlowchartAt13At1 | Self::SequenceDiagramAt5 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1000_0000_1000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Mindmap => Start {
+            Self::Mindmap => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::MindmapAt1 | Pattern::MindmapAt2 | Pattern::MermaidAdoCodeBlock
-            | Pattern::MermaidAdoCodeBlockEnd => Start {
+            Self::MindmapAt1 | Self::MindmapAt2 | Self::MermaidAdoCodeBlock
+            | Self::MermaidAdoCodeBlockEnd => Start {
                 bytes: [0x400_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MindmapAt3 => Start {
+            Self::MindmapAt3 => Start {
                 bytes: [
                     0xffff_ffdf_0000_3e00, 0xfff_fffe_dfff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MindmapAt4 => Start {
+            Self::MindmapAt4 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::Pie => Start {
+            Self::Pie => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::QuadrantChart => Start {
+            Self::QuadrantChart => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::QuadrantChartAt2 => Start {
+            Self::QuadrantChartAt2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x300_0000_0300_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::QuadrantChartAt2At0 => Start {
+            Self::QuadrantChartAt2At0 => Start {
                 bytes: [0x2001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::QuadrantChartAt3 => Start {
+            Self::QuadrantChartAt3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2_0000_0002_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::QuadrantChartAt4 => Start {
+            Self::QuadrantChartAt4 => Start {
                 bytes: [
                     0xa7ff_fcfb_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RequirementDiagram => Start {
+            Self::RequirementDiagram => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::RequirementDiagramAt1 => Start {
+            Self::RequirementDiagramAt1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x5_0250_0005_0250,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::RequirementDiagramAt1End => Start {
+            Self::RequirementDiagramAt1End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RequirementDiagramAt1At2 => Start {
+            Self::RequirementDiagramAt1At2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4_0000_0004_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RequirementDiagramAt1At3 => Start {
+            Self::RequirementDiagramAt1At3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x40_0000_0040_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RequirementDiagramAt2At1 => Start {
+            Self::RequirementDiagramAt2At1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0010,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RequirementDiagramAt3 | Pattern::RequirementDiagramAt4 => Start {
+            Self::RequirementDiagramAt3 | Self::RequirementDiagramAt4 => Start {
                 bytes: [
                     0x3ff_0001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::SequenceDiagramAt0 => Start {
+            Self::SequenceDiagramAt0 => Start {
                 bytes: [0x28_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt2 => Start {
+            Self::SequenceDiagramAt2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1_0002_0001_0002,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt3 => Start {
+            Self::SequenceDiagramAt3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x12_0000_0012,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt4 => Start {
+            Self::SequenceDiagramAt4 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4000_0000_4000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt6 => Start {
+            Self::SequenceDiagramAt6 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x20_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt7 => Start {
+            Self::SequenceDiagramAt7 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x5_802a_0005_802a,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SequenceDiagramAt8 => Start {
+            Self::SequenceDiagramAt8 => Start {
                 bytes: [
                     0xf3ff_c7ff_0000_3e00, 0x7ff_fffe_d7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SequenceDiagramAt9 | Pattern::SequenceDiagramAt10 => Start {
+            Self::SequenceDiagramAt9 | Self::SequenceDiagramAt10 => Start {
                 bytes: [0x1_0000_3e00, 0x4_0000_0004, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StateDiagramAt5 | Pattern::StateDiagramAt7 => Start {
+            Self::StateDiagramAt5 | Self::StateDiagramAt7 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StateDiagramAt7At1 | Pattern::StateDiagramAt8 => Start {
+            Self::StateDiagramAt7At1 | Self::StateDiagramAt8 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StateDiagramAt10End => Start {
+            Self::StateDiagramAt10End => Start {
                 bytes: [0, 0x20_0000_0020, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Journey => Start {
+            Self::Journey => Start {
                 bytes: [
                     0x1_0000_3e00, 0x400_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::JourneyAt1 => Start {
+            Self::JourneyAt1 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x18_0000_0018_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::JourneyAt2 => Start {
+            Self::JourneyAt2 => Start {
                 bytes: [
                     0xf7ff_fff7_0000_3e00, 0x7ff_fffe_d7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::JourneyAt2At0 => Start {
+            Self::JourneyAt2At0 => Start {
                 bytes: [
                     0xffff_fff7_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChart => Start {
+            Self::XyChart => Start {
                 bytes: [
                     0x1_0000_3e00, 0x100_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::XyChartAt2 => Start {
+            Self::XyChartAt2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x100_0000_0100_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::XyChartAt2At0 | Pattern::XyChartAt2At3At0 => Start {
+            Self::XyChartAt2At0 | Self::XyChartAt2At3At0 => Start {
                 bytes: [0x3ff_2801_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChartAt2At3 => Start {
+            Self::XyChartAt2At3 => Start {
                 bytes: [0x1_0000_3e00, 0x800_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChartAt2At3End => Start {
+            Self::XyChartAt2At3End => Start {
                 bytes: [0x1_0000_3e00, 0x2000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChartAt2At3At2 => Start {
+            Self::XyChartAt2At3At2 => Start {
                 bytes: [
                     0xffff_edfb_0000_3e00, 0x7ff_fffe_d7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChartAt2At3At3 => Start {
+            Self::XyChartAt2At3At3 => Start {
                 bytes: [0x1001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::XyChartAt3 => Start {
+            Self::XyChartAt3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x200_0000_0200_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::XyChartAt4 => Start {
+            Self::XyChartAt4 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1004_0000_1004,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::MermaidCodeBlockWithAttributes => Start {
+            Self::MermaidCodeBlockWithAttributes => Start {
                 bytes: [
                     0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2286,7 +2271,7 @@ impl Pattern {
     /// Such a pattern can match at the last blank of a run and nowhere before
     /// it.
     pub(crate) const fn takes_one_blank(self) -> bool {
-        matches!(self, Pattern::ClassDiagramAt2At1At1 | Pattern::ClassDiagramAt2At1At4)
+        matches!(self, Self::ClassDiagramAt2At1At1 | Self::ClassDiagramAt2At1At4)
     }
 }
 
@@ -2310,16 +2295,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::MERMAID {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

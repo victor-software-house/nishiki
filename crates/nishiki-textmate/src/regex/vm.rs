@@ -202,13 +202,7 @@ impl Machine<'_> {
     fn consume(&self, inst: &Instruction, pc: usize, pos: usize) -> Flow {
         let step = |width: usize| Flow::Go(pc + 1, pos + width);
         match inst {
-            Instruction::Lit(bytes) => {
-                if lit_at(self.text, pos, bytes) {
-                    step(bytes.len())
-                } else {
-                    Flow::Fail
-                }
-            }
+            Instruction::Lit(bytes) if lit_at(self.text, pos, bytes) => step(bytes.len()),
             Instruction::Any(dotall) => match decode(self.text, pos) {
                 Some((code, width)) if *dotall || code != u32::from(b'\n') => step(width),
                 _ => Flow::Fail,
@@ -220,13 +214,11 @@ impl Machine<'_> {
                     _ => Flow::Fail,
                 }
             }
-            Instruction::Backref { group, case } => {
-                match self.backref(as_usize(*group), *case, pos) {
-                    Some(after) => Flow::Go(pc + 1, after),
-                    None => Flow::Fail,
-                }
-            }
-            Instruction::Split { .. }
+            Instruction::Backref { group, case } => self
+                .backref(as_usize(*group), *case, pos)
+                .map_or(Flow::Fail, |after| Flow::Go(pc + 1, after)),
+            Instruction::Lit(_)
+            | Instruction::Split { .. }
             | Instruction::Jump(_)
             | Instruction::Save(_)
             | Instruction::Assert(_)
@@ -292,13 +284,7 @@ impl Machine<'_> {
                 }
                 Flow::Go(pc + 1, pos)
             }
-            Instruction::Assert(anchor) => {
-                if self.assert_at(*anchor, pos) {
-                    Flow::Go(pc + 1, pos)
-                } else {
-                    Flow::Fail
-                }
-            }
+            Instruction::Assert(anchor) if self.assert_at(*anchor, pos) => Flow::Go(pc + 1, pos),
             Instruction::Mark(reg) => {
                 let index = as_usize(*reg);
                 if let Some(old) = self.scratch.regs.get(index).copied() {
@@ -336,7 +322,8 @@ impl Machine<'_> {
                 }
                 _ => Flow::Go(pc + 1, pos),
             },
-            Instruction::Lit(_)
+            Instruction::Assert(_)
+            | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
             | Instruction::Look { .. }
@@ -392,15 +379,10 @@ impl Machine<'_> {
                     None => Flow::Fail,
                 }
             }
-            Instruction::BodyEnd => {
-                if target.is_none_or(|t| t == pos) {
-                    Flow::Done(pos)
-                } else {
-                    Flow::Fail
-                }
-            }
+            Instruction::BodyEnd if target.is_none_or(|t| t == pos) => Flow::Done(pos),
             Instruction::Match => Flow::Done(pos),
-            Instruction::Lit(_)
+            Instruction::BodyEnd
+            | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
             | Instruction::Split { .. }
