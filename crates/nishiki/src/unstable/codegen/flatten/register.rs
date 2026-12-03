@@ -277,7 +277,7 @@ impl<'a> Walk<'a> {
 
     /// Records an opened begin/end rule for pass 2 of
     /// [`super::super::tables::Reentry::WithinWalk`].
-    fn push_opened(&mut self, rule: usize, list: &'a [RuleId], id: &str) {
+    pub(super) fn push_opened(&mut self, rule: usize, list: &'a [RuleId], id: &str) {
         self.opened.push(Opened {
             rule,
             grammar: self.grammar,

@@ -81,8 +81,7 @@ use nishiki_textmate::__internal::compile::{Repository, RuleId, UnlinkedGrammar,
 use self::text::scope_parts;
 use super::error::GenerateError;
 use super::tables::{
-    Act, AddedRule, CaptureLists, CaptureNames, External, Injection, Pattern, Reentry, Rule,
-    RuleTables, Tables,
+    Act, CaptureLists, CaptureNames, External, Pattern, Reentry, Rule, RuleTables, Tables,
 };
 
 /// Optional overrides passed to [`Walk::register_with`].
