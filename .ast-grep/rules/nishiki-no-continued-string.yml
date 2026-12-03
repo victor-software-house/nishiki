@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rust_rule.json
+id: no-continued-string
+language: rust
+severity: error
+message: String literal continues across lines with a backslash line break
+note: >-
+  Fit the text on one line, or write multiline text with indoc!, formatdoc!,
+  or a raw string literal (CODING_STANDARDS 3.10).
+rule:
+  all:
+    - kind: string_literal
+    - regex: '(?m)(?:^|[^\\])(?:\\\\)*\\\r?$'

@@ -112,14 +112,14 @@ queue:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
 
   - id: NSK-025
-    title: Burn file-size ratchet allowlist down to zero
+    title: Burn structure-baseline.toml file-size ratchet down to zero
     scope: hygiene
     outcome: >-
-      Every hand-written Rust file sits at or below 600 lines with zero allowlist
-      entries.
+      Every hand-written Rust file sits within the check:structure ceiling with zero
+      hand-written baseline entries.
     blocked_by: []
     acceptance:
-      - mise-tasks/check/file-size.json is empty and mise run check:file-size passes.
+      - Hand-written entries in structure-baseline.toml are split and check:structure passes.
     plan: openspec/specs/workspace-layout/spec.md
     notes:
       - 2026-12-01, non-breaking internal 0.2.x hygiene work.
@@ -175,20 +175,6 @@ queue:
       - Resolve all 32 IntelliJ DuplicatedCode hotspots in unstable/codegen and codegen/.
       - mise run verify and codegen:check pass with zero token diff.
 
-  - id: NSK-034
-    title: >-
-      Migrate custom lint scripts to ast-grep rules and skip generated files in
-      line-width
-    scope: tooling
-    outcome: >-
-      Literal and file-size checks run via ast-grep rules and check:structure, and
-      line-width skips @generated files.
-    blocked_by: []
-    acceptance:
-      - Move literals.ts and file-size.ts onto .ast-grep/rules/ and check:structure.
-      - Skip // @generated files in line-width.ts and drop per-language exemptions.
-      - mise run verify passes with the retired scripts deleted.
-
   - id: NSK-035
     title: Resolve non-codegen workspace IntelliJ inspection findings
     scope: hygiene
@@ -201,6 +187,20 @@ queue:
       - Fix nishiki-alloc-count, resume_check.rs thread_local, and trait member order.
       - mise run verify and Identity pass with zero output change.
 archive:
+  - id: NSK-034
+    title: >-
+      Migrate custom lint scripts to ast-grep rules and skip generated files in
+      line-width
+    scope: tooling
+    outcome: >-
+      Literal and file-size checks run via ast-grep rules and check:structure, and
+      line-width skips @generated files.
+    completed: 2026-12-03T06:57:35
+    evidence:
+      - Added .ast-grep/rules/nishiki-no-continued-string.yml and tests.
+      - Retired check:literals and check:file-size; skipped @generated in line-width.ts.
+    disposition: completed
+
   - id: NSK-016
     title: Finish rule-table-codegen and delete TS grammar scripts
     scope: codegen

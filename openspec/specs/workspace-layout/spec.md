@@ -40,10 +40,10 @@ Every published crate in the workspace SHALL inherit `version.workspace = true` 
 
 ### Requirement: Hand-written Rust files stay within the file-size ceiling
 
-Every hand-written Rust file outside the shrinking ratchet allowlist SHALL stay at or below 600 lines, and the ratchet allowlist SHALL reach zero entries before the stable `0.2.0` release.
+Every Rust source file outside the shrinking `structure-baseline.toml` ratchet SHALL stay at or below the configured non-test line ceiling, and baseline entries SHALL only shrink until removed.
 
-#### Scenario: File-size check enforces the ceiling and ratchet
+#### Scenario: Structure check enforces the ceiling and ratchet
 
-- **WHEN** `mise run check:file-size` runs in `check:local` or `verify`
-- **THEN** any hand-written Rust file above 600 lines not in `mise-tasks/check/file-size.json` fails the check
-- **AND** any allowlisted file whose line count exceeds its recorded cap, or whose entry is stale because the file is now 600 lines or fewer, fails the check
+- **WHEN** `mise run check:structure` runs in `lint` or `verify`
+- **THEN** any measured Rust file above the ceiling not in `structure-baseline.toml` fails the check
+- **AND** any baselined file whose non-test line count grows past its recorded cap, or whose entry is stale because the file is now within the ceiling, fails the check
