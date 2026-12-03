@@ -134,6 +134,28 @@ queue:
     plan: openspec/changes/bench-later-questions/proposal.md
     notes:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
+
+  - id: NSK-036
+    title: Retire Namespace bench gate and publish fresh SOTA comparison numbers
+    scope: bench, docs
+    outcome: >-
+      Recorded benchmarks capture host hardware characteristics on current
+      non-Namespace machines, compare nishiki against current industry highlighters, and surface
+      reproducible summary numbers in README.md and bench/README.md.
+    blocked_by: []
+    acceptance:
+      - bench/record.ts, bench/compare/record.ts, and mise-tasks/bench/* record machine hardware
+        specs dynamically without requiring /nsc or namespace-8x16.
+      - Fresh comparison benchmarks measure throughput, cold start, streaming latency, binary
+        size, RSS, and Shiki fidelity against syntect, tree-sitter-highlight, Shiki, Pierre,
+        giallo, lumis, arborium, ferriki, and irosashi.
+      - README.md and bench/README.md display a reproducible, machine-generated summary of the
+        current numbers with full hardware characteristics.
+    notes:
+      - >-
+        Operator request, 2026-12-03: keep comparative numbers front and center against
+        industry-standard highlighters, and do not assume Namespace (mention historical machine
+        characteristics only).
 archive:
   - id: NSK-025
     title: Burn structure-baseline.toml file-size ratchet down to zero

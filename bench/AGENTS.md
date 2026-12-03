@@ -14,8 +14,9 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
    Shared CI runners move it by more than any change we care about.
    - A local run compares two commits of one change on one machine.
      It is never recorded.
-   - A recorded run comes from the reference host class, Namespace 8x16, unpinned (design decision 11).
-     `mise run bench:record` checks the host and refuses any other.
+   - A recorded run captures the host hardware characteristics (CPU model, core topology, RAM, OS, and kernel) on a dedicated benchmark machine.
+     Historical records from 2026-11-04 ran on an 8-vCPU / 16 GiB x86_64 Linux box (`namespace-8x16`).
+     Namespace is retired, so future runs do not assume it (operator, 2026-12-03).
    - No host class keeps two runs of one build within 2%.
      Recorded wall-clock figures are therefore indicative, and speed decisions rest on Callgrind instruction counts.
    - A box for a measurement is created for the run and deleted by the run's own script, pass or fail.
