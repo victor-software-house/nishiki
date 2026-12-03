@@ -342,7 +342,9 @@ impl S {
     }
 }
 
-const TABLE: [&str; COUNT_USIZE * 4] = {
+/// The name of every scope of every dialect: `typescript`, then
+/// `javascript`, then `jsx`, then `tsx`.
+pub(crate) const NAMES: &[&str] = &{
     let dialects = [ts::NAMES, js::NAMES, jsx::NAMES, tsx::NAMES];
     let mut table = [""; COUNT_USIZE * 4];
     let mut dialect = 0;
@@ -361,7 +363,3 @@ const TABLE: [&str; COUNT_USIZE * 4] = {
     }
     table
 };
-
-/// The name of every scope of every dialect: `typescript`, then
-/// `javascript`, then `jsx`, then `tsx`.
-pub(crate) const NAMES: &[&str] = &TABLE;

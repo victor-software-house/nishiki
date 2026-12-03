@@ -135,7 +135,7 @@ impl Lexer<'_> {
     /// `^\s*(new)\s+(module)\s+([.0-9A-Z_a-z]+)\b` for [`Module::New`], and
     /// `^\s*(module)\s+([.0-9A-Z_a-z]+)\b` for [`Module::Plain`].
     /// The name gives back trailing dots until `\b` holds.
-    pub(in crate::hack) fn module_declaration(
+    pub(in crate::hack::matchers) fn module_declaration(
         &mut self,
         p: usize,
         module: Module,
