@@ -9,7 +9,7 @@ use nishiki_textmate::__internal::compile::{
 };
 
 use super::super::error::GenerateError;
-use super::super::tables::{Act, CaptureLists, EmptyRules, External, IncludedGrammar};
+use super::super::tables::{Act, CaptureLists, EmptyRules, External, HandCapture, IncludedGrammar};
 use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
 use super::{Opened, Scope, Walk, csharp_split};
 
@@ -55,6 +55,7 @@ impl<'a> Walk<'a> {
         name: Vec<String>,
         captures: Vec<(u8, Vec<String>)>,
         nested: Vec<(u8, usize)>,
+        hand_nested: Vec<HandCapture>,
     ) {
         if !nested.is_empty() {
             let cap_rules: Vec<usize> = nested.iter().map(|&(_, rule)| rule).collect();
@@ -69,6 +70,9 @@ impl<'a> Walk<'a> {
         }
         if pattern.nested.is_empty() {
             pattern.nested = nested;
+        }
+        if pattern.hand_nested.is_empty() {
+            pattern.hand_nested = hand_nested;
         }
     }
 
@@ -216,18 +220,22 @@ impl<'a> Walk<'a> {
             let closed = self.put(end_id.clone(), close.regex.clone(), close.act)?;
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), scope_sub)?;
             let begin_caps = self.captures(begin_captures, id)?;
+            let begin_hand = self.hand_captures(begin_captures);
             self.set_pattern_meta(
                 opened,
                 Vec::new(),
                 capture_scopes(self.grammar, begin_captures, scope_sub),
                 begin_caps,
+                begin_hand,
             );
             let end_caps = self.captures(end_captures, &end_id)?;
+            let end_hand = self.hand_captures(end_captures);
             self.set_pattern_meta(
                 closed,
                 Vec::new(),
                 capture_scopes(self.grammar, end_captures, scope_sub),
                 end_caps,
+                end_hand,
             );
             Ok(OpenBegin::Opened {
                 rules_before,
@@ -243,20 +251,24 @@ impl<'a> Walk<'a> {
             }
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
+            let begin_hand = self.hand_captures(begin_captures);
             self.set_pattern_meta(
                 opened,
                 Vec::new(),
                 capture_scopes(self.grammar, begin_captures, scope_sub),
                 begin_caps,
+                begin_hand,
             );
             self.record_content(content, Some(opened));
             let end_caps = self.captures(end_captures, &end_id)?;
             let closed = self.put(end_id, close.regex.clone(), close.act)?;
+            let end_hand = self.hand_captures(end_captures);
             self.set_pattern_meta(
                 closed,
                 Vec::new(),
                 capture_scopes(self.grammar, end_captures, scope_sub),
                 end_caps,
+                end_hand,
             );
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), scope_sub)?;
             Ok(OpenBegin::Opened {
@@ -344,11 +356,13 @@ impl<'a> Walk<'a> {
             }
             let caps = self.captures(begin_captures, &pid)?;
             let opened = self.put(pid, variant.regex, Act::Begin)?;
+            let hand = self.hand_captures(begin_captures);
             self.set_pattern_meta(
                 opened,
                 Vec::new(),
                 capture_scopes(self.grammar, begin_captures, None),
                 caps,
+                hand,
             );
             out.push(opened);
         }
@@ -368,11 +382,13 @@ impl<'a> Walk<'a> {
             let end_captures = close.captures.or(object.captures.as_deref());
             let end_caps = self.captures(end_captures, &end_id)?;
             let closed = self.put(end_id, close.regex, close.act)?;
+            let end_hand = self.hand_captures(end_captures);
             self.set_pattern_meta(
                 closed,
                 Vec::new(),
                 capture_scopes(self.grammar, end_captures, None),
                 end_caps,
+                end_hand,
             );
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), None)?;
             self.opened.push(Opened {

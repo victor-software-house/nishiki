@@ -330,8 +330,12 @@ impl<'a> Walk<'a> {
                         SplitIds::Positions => {
                             for variant in variants {
                                 let id = self.inline_id(context, index);
+                                let sub = variant
+                                    .scope_sub
+                                    .as_ref()
+                                    .map(|(group, text)| (*group, text.as_str()));
                                 out.extend(self.within(rule, &id, |walk| {
-                                    walk.register(rule, &id, Some(variant.regex))
+                                    walk.register_with(rule, &id, Some(variant.regex), None, sub)
                                 })?);
                                 index += 1;
                             }
@@ -344,8 +348,12 @@ impl<'a> Walk<'a> {
                                 if !seen.insert(named.clone()) {
                                     return Err(GenerateError::IdTaken { id: named });
                                 }
+                                let sub = variant
+                                    .scope_sub
+                                    .as_ref()
+                                    .map(|(group, text)| (*group, text.as_str()));
                                 out.extend(self.within(rule, &named, |walk| {
-                                    walk.register(rule, &named, Some(variant.regex))
+                                    walk.register_with(rule, &named, Some(variant.regex), None, sub)
                                 })?);
                             }
                             index += 1;
@@ -652,7 +660,10 @@ impl<'a> Walk<'a> {
         }
         for (&pattern, id) in patterns.iter().zip(injection.ids) {
             let matched = other.rules[pattern].matched.as_deref().ok_or_else(failed)?;
-            self.put((*id).to_owned(), matched.to_owned(), Act::Match)?;
+            let idx = self.put((*id).to_owned(), matched.to_owned(), Act::Match)?;
+            let name = scope_parts(&other.rules[pattern].name, None);
+            let caps = capture_scopes(other, other.rules[pattern].captures.as_deref(), None);
+            self.set_pattern_meta(idx, name, caps, Vec::new(), Vec::new());
         }
         Ok(())
     }
@@ -901,7 +912,8 @@ impl<'a> Walk<'a> {
         };
         let name = scope_parts(&self.grammar.rules[rule].name, scope_sub);
         let cap_scopes = capture_scopes(self.grammar, captures, scope_sub);
-        self.set_pattern_meta(index, name, cap_scopes, cap_rules);
+        let hand_nested = self.hand_captures(captures);
+        self.set_pattern_meta(index, name, cap_scopes, cap_rules, hand_nested);
         let named = captures.unwrap_or_default().iter().any(|capture| {
             let object = &self.grammar.rules[capture.rule];
             !object.name.is_empty() || !object.patterns.is_empty()
@@ -1239,6 +1251,7 @@ impl<'a> Walk<'a> {
             name: Vec::new(),
             captures: Vec::new(),
             nested: Vec::new(),
+            hand_nested: Vec::new(),
         });
         Ok(index)
     }

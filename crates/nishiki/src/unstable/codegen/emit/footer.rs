@@ -5,16 +5,22 @@ use std::fmt::Write as _;
 
 use super::super::starts::{BackrefStart, Start, start, takes_one_blank};
 use super::super::tables::Tables;
-use super::{EmitSpec, NestedKind, build_arms};
+use super::{EmitSpec, NestedKind, build_arms, is_gated_pattern};
 
 /// Writes `impl Pattern { fn start; const WORDS_AT_START; }` and optionally
 /// `Pattern::takes_one_blank`.
 pub(super) fn write_starts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
     let mut words_at_start = false;
+    let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let start_arms = build_arms(
         "Pattern",
         &tables.patterns,
         |pattern| &pattern.id,
+        |pattern| {
+            is_gated_pattern(&pattern.id, spec)
+                .then_some(gate_attr)
+                .flatten()
+        },
         |_, pattern, buf| {
             let computed = start(&pattern.regex, spec.backref_start);
             words_at_start |= computed.in_word_first;
@@ -158,9 +164,15 @@ fn write_start(buf: &mut String, computed: Start) {
 }
 
 /// Writes the compile-time assertion that `GROUPS` covers every capture group.
-pub(super) fn write_groups_assert(out: &mut String, tables: &Tables, spec: &EmitSpec) {
+pub(super) fn write_groups_assert(
+    out: &mut String,
+    tables: &Tables,
+    backrefs: &[Option<u8>],
+    spec: &EmitSpec,
+) {
     let include_nested = matches!(spec.nested, NestedKind::Rule | NestedKind::RuleAlias);
-    let max_group = tables
+    let include_hand = matches!(spec.nested, NestedKind::HandEnum { .. });
+    let pattern_max = tables
         .patterns
         .iter()
         .flat_map(|pattern| {
@@ -173,11 +185,23 @@ pub(super) fn write_groups_assert(out: &mut String, tables: &Tables, spec: &Emit
             } else {
                 &[]
             };
+            let hand = if include_hand {
+                pattern.hand_nested.as_slice()
+            } else {
+                &[]
+            };
             caps.chain(nested.iter().map(|&(group, _)| usize::from(group)))
+                .chain(hand.iter().map(|entry| usize::from(entry.group)))
         })
         .max()
         .unwrap_or(0);
-    let needed = max_group + 1;
+    let backref_max = backrefs
+        .iter()
+        .flatten()
+        .map(|&group| usize::from(group))
+        .max()
+        .unwrap_or(0);
+    let needed = pattern_max.max(backref_max) + 1;
     let engine = spec.engine;
     let _ = write!(
         out,

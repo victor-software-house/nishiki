@@ -141,6 +141,14 @@ pub enum GenerateError {
         /// The out-of-range capture group number.
         group: usize,
     },
+    /// A capture under `CaptureLists::ByHand` matches no hand-written `Nested`
+    /// variant.
+    UnknownHandNested {
+        /// The owning pattern's id.
+        id: String,
+        /// The unmatched capture group number.
+        group: u8,
+    },
 }
 
 impl fmt::Display for GenerateError {
@@ -228,6 +236,9 @@ impl fmt::Display for GenerateError {
             }
             GenerateError::CaptureGroupOutOfRange { id, group } => {
                 write!(f, "{id}: capture group {group} does not fit one byte")
+            }
+            GenerateError::UnknownHandNested { id, group } => {
+                write!(f, "{id}: capture {group} matches no hand Nested variant")
             }
         }
     }
