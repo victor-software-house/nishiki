@@ -8,14 +8,17 @@ mod options;
 #[cfg(test)]
 mod tests;
 
-use std::{fmt, mem};
+use std::fmt;
 
 use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
-use nishiki_core::{Document, Freshness, Highlighter, State, Style, Syntax, Theme, Token};
+use nishiki_core::{Document, Freshness, Highlighter, Style, Syntax, Theme, Token};
 pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
 
-use crate::{DualStyleKey, StackCache, StyleKey, for_each_run, split_next_line};
+use crate::{
+    DualStyleKey, StackCache, StyleKey, for_each_document_line, for_each_run, for_each_text_line,
+    render_via_scratch,
+};
 
 /// Extension hooks called while [`HtmlRenderer`] opens `<pre>`, `<code>`,
 /// line, and token elements.
@@ -173,32 +176,25 @@ impl HtmlRenderer {
     ) {
         self.prepare_single(highlighter_id(highlighter), theme);
         format::open_wrapper_single(&self.options, theme, hooks, out);
-        let mut state = State::default();
-        let mut line_index = 0_usize;
-        let mut rest = text;
-        while !rest.is_empty() {
-            let (line, next) = split_next_line(rest);
-            self.tokens_scratch.clear();
-            let _ = highlighter.line(line, &mut state, &mut self.tokens_scratch);
-            let mut tokens = Vec::new();
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            self.write_line_single(
-                line,
-                &tokens,
-                Freshness::Exact,
-                line_index,
-                highlighter,
-                theme,
-                hooks,
-                out,
-            );
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            if !next.is_empty() || text.ends_with('\n') {
-                out.push('\n');
-            }
-            line_index += 1;
-            rest = next;
-        }
+        for_each_text_line(
+            self,
+            text,
+            highlighter,
+            out,
+            |r| &mut r.tokens_scratch,
+            |r, line_index, line, tokens, hl, buf| {
+                r.write_line_single(
+                    line,
+                    tokens,
+                    Freshness::Exact,
+                    line_index,
+                    hl,
+                    theme,
+                    hooks,
+                    buf,
+                );
+            },
+        );
         format::close_wrapper(self.options.wrapper, out);
     }
 
@@ -261,27 +257,16 @@ impl HtmlRenderer {
         out: &mut String,
     ) {
         let theme = document.theme();
-        let highlighter = document.highlighter();
-        self.prepare_single(highlighter_id(highlighter), theme);
+        self.prepare_single(highlighter_id(document.highlighter()), theme);
         format::open_wrapper_single(&self.options, theme, hooks, out);
-        let count = document.line_count();
-        for index in 0..count {
-            if let Some(line) = document.line(index) {
-                self.write_line_single(
-                    line.text(),
-                    line.tokens(),
-                    line.freshness(),
-                    index,
-                    highlighter,
-                    theme,
-                    hooks,
-                    out,
-                );
-                if index + 1 < count {
-                    out.push('\n');
-                }
-            }
-        }
+        for_each_document_line(
+            self,
+            document,
+            out,
+            |r, index, line, tokens, freshness, hl, buf| {
+                r.write_line_single(line, tokens, freshness, index, hl, theme, hooks, buf);
+            },
+        );
         format::close_wrapper(self.options.wrapper, out);
     }
 
@@ -295,13 +280,12 @@ impl HtmlRenderer {
         document: &Document<S>,
         writer: &mut W,
     ) -> fmt::Result {
-        self.writer_scratch.clear();
-        let mut scratch = String::new();
-        mem::swap(&mut scratch, &mut self.writer_scratch);
-        self.render_document_into(document, &mut scratch);
-        let result = writer.write_str(&scratch);
-        mem::swap(&mut scratch, &mut self.writer_scratch);
-        result
+        render_via_scratch(
+            self,
+            writer,
+            |r| &mut r.writer_scratch,
+            |r, buf| r.render_document_into(document, buf),
+        )
     }
 
     fn prepare_single(&mut self, hl_id: u64, theme: &Theme) {

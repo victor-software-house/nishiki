@@ -59,48 +59,47 @@ pub(crate) const EXTRA_ALIASES: &[(&str, &str)] = &[
     ("xhtml", "html"),
 ];
 
-/// Binary-searches a sorted `&[(&str, &str)]` table case-insensitively without
-/// allocating.
+/// Trims and ASCII-lowercases `key` into stack buffer `buf`.
 #[inline]
-pub(crate) fn find_ci<'a>(table: &'a [(&'static str, &'static str)], key: &str) -> Option<&'a str> {
+fn fold_key<'a>(key: &str, buf: &'a mut [u8; MAX_KEY_LEN]) -> Option<&'a str> {
     let trimmed = key.trim();
     if trimmed.is_empty() || trimmed.len() > MAX_KEY_LEN {
         return None;
     }
-    let mut buf = [0_u8; MAX_KEY_LEN];
     for (dst, &byte) in buf.iter_mut().zip(trimmed.as_bytes()) {
         *dst = byte.to_ascii_lowercase();
     }
-    let folded = str::from_utf8(buf.get(..trimmed.len())?).ok()?;
-    table
+    str::from_utf8(buf.get(..trimmed.len())?).ok()
+}
+
+/// Binary-searches a sorted `(key, value)` slice for `folded` and returns its
+/// value.
+#[inline]
+fn binary_lookup(table: &[(&'static str, &'static str)], folded: &str) -> Option<&'static str> {
+    let idx = table
         .binary_search_by_key(&folded, |&(entry, _)| entry)
-        .ok()
-        .and_then(|idx| table.get(idx))
-        .map(|&(_, value)| value)
+        .ok()?;
+    table.get(idx).map(|&(_, value)| value)
+}
+
+/// Binary-searches a sorted `&[(&str, &str)]` table case-insensitively without
+/// allocating.
+#[inline]
+pub(crate) fn find_ci<'a>(table: &'a [(&'static str, &'static str)], key: &str) -> Option<&'a str> {
+    let mut buf = [0_u8; MAX_KEY_LEN];
+    let folded = fold_key(key, &mut buf)?;
+    binary_lookup(table, folded)
 }
 
 /// Resolves `name` to its canonical Shiki language id without allocating.
 #[inline]
 pub(crate) fn canonical_id(name: &str) -> Option<&'static str> {
-    let trimmed = name.trim();
-    if trimmed.is_empty() || trimmed.len() > MAX_KEY_LEN {
-        return None;
-    }
     let mut buf = [0_u8; MAX_KEY_LEN];
-    for (dst, &byte) in buf.iter_mut().zip(trimmed.as_bytes()) {
-        *dst = byte.to_ascii_lowercase();
-    }
-    let folded = str::from_utf8(buf.get(..trimmed.len())?).ok()?;
+    let folded = fold_key(name, &mut buf)?;
     if let Ok(idx) = LANGUAGES.binary_search_by_key(&folded, |&(id, _)| id) {
         return LANGUAGES.get(idx).map(|&(id, _)| id);
     }
-    if let Ok(idx) = ALIASES.binary_search_by_key(&folded, |&(alias, _)| alias) {
-        return ALIASES.get(idx).map(|&(_, id)| id);
-    }
-    if let Ok(idx) = EXTRA_ALIASES.binary_search_by_key(&folded, |&(alias, _)| alias) {
-        return EXTRA_ALIASES.get(idx).map(|&(_, id)| id);
-    }
-    None
+    binary_lookup(ALIASES, folded).or_else(|| binary_lookup(EXTRA_ALIASES, folded))
 }
 
 /// Returns the root `TextMate` scope for a canonical Shiki language id.

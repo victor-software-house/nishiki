@@ -167,6 +167,13 @@ unsafe impl GlobalAlloc for CountingAllocator {
         ptr
     }
 
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+        shrink(layout.size());
+        // SAFETY: `ptr` was allocated by this allocator, so by System, with
+        // `layout`.
+        unsafe { System.dealloc(ptr, layout) }
+    }
+
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         // SAFETY: the caller upholds `alloc_zeroed`'s contract for `layout`,
         // which passes to System unchanged.
@@ -189,13 +196,6 @@ unsafe impl GlobalAlloc for CountingAllocator {
             grow(new_size);
         }
         moved
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        shrink(layout.size());
-        // SAFETY: `ptr` was allocated by this allocator, so by System, with
-        // `layout`.
-        unsafe { System.dealloc(ptr, layout) }
     }
 }
 

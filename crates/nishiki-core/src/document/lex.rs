@@ -68,14 +68,10 @@ pub enum Until {
 }
 
 impl DocumentBody {
-    /// Packs the token runs once garbage outweighs the tokens in use.
-    #[cold]
-    #[inline(never)]
-    fn compact(&mut self) {
-        if self.garbage < COMPACT_FLOOR || self.garbage * 2 < self.tokens.len() {
-            return;
-        }
-        let mut packed = Vec::with_capacity(self.tokens.len() - self.garbage);
+    /// Copies every live line's token slice into a dense vector and resets
+    /// `garbage`.
+    pub(super) fn repack_tokens(&mut self) {
+        let mut packed = Vec::with_capacity(self.tokens.len().saturating_sub(self.garbage));
         for line in &mut self.lines {
             let run = self
                 .tokens
@@ -86,6 +82,16 @@ impl DocumentBody {
         }
         self.tokens = packed;
         self.garbage = 0;
+    }
+
+    /// Packs the token runs once garbage outweighs the tokens in use.
+    #[cold]
+    #[inline(never)]
+    fn compact(&mut self) {
+        if self.garbage < COMPACT_FLOOR || self.garbage * 2 < self.tokens.len() {
+            return;
+        }
+        self.repack_tokens();
     }
 
     fn defers(&self, lexed: usize, len: usize) -> bool {

@@ -55,16 +55,8 @@ impl Rule {
             } else {
                 (selector, false)
             };
-            loop {
-                let Some(scope) = scopes.next() else {
-                    return false;
-                };
-                if scope_matches(scope, selector) {
-                    break;
-                }
-                if direct {
-                    return false;
-                }
+            if !match_ancestor(&mut scopes, selector, direct) {
+                return false;
             }
         }
         true
@@ -90,6 +82,55 @@ impl Rule {
                 .unwrap_or_else(|| b.parents.len().cmp(&a.parents.len()))
         })
     }
+}
+
+/// Advances `scopes` until an enclosing scope matches `selector`, failing at
+/// the first scope when `direct` is true.
+#[inline]
+pub(super) fn match_ancestor<'a>(
+    scopes: &mut impl Iterator<Item = &'a str>,
+    selector: &str,
+    direct: bool,
+) -> bool {
+    for scope in scopes {
+        if scope_matches(scope, selector) {
+            return true;
+        }
+        if direct {
+            return false;
+        }
+    }
+    false
+}
+
+/// Walks the dot-separated parts of `scope` from root node `0` via `step`
+/// until no child matches, using a byte scan instead of `memchr`.
+#[expect(
+    clippy::inline_always,
+    reason = "matches Trie::find inline behavior on hot colouring path"
+)]
+#[inline(always)]
+pub(super) fn walk_scope_parts(
+    scope: &str,
+    mut step: impl FnMut(usize, &str) -> Option<usize>,
+) -> usize {
+    let mut index = 0_usize;
+    let mut rest = scope;
+    loop {
+        let end = rest
+            .bytes()
+            .position(|byte| byte == b'.')
+            .unwrap_or(rest.len());
+        match rest.get(..end).and_then(|part| step(index, part)) {
+            Some(child) => index = child,
+            None => break,
+        }
+        match rest.get(end + 1..) {
+            Some(next) => rest = next,
+            None => break,
+        }
+    }
+    index
 }
 
 /// Whether `scope` is `selector` or extends it by dot-separated parts.
@@ -365,22 +406,7 @@ impl Trie {
         let Some((scope, outer)) = path.split_last() else {
             return;
         };
-        let mut index = 0;
-        let mut rest = *scope;
-        loop {
-            let end = rest
-                .bytes()
-                .position(|byte| byte == b'.')
-                .unwrap_or(rest.len());
-            match rest.get(..end).and_then(|part| self.find(index, part)) {
-                Some(child) => index = child,
-                None => break,
-            }
-            match rest.get(end + 1..) {
-                Some(next) => rest = next,
-                None => break,
-            }
-        }
+        let index = walk_scope_parts(scope, |node, part| self.find(node, part));
         let matched = match &*self.nodes[index].ordered {
             [only] if only.parents.is_empty() => Some(only),
             rules => rules

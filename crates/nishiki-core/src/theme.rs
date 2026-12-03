@@ -469,23 +469,16 @@ impl Theme {
         match &self.repr {
             ThemeRepr::Owned(owned) => {
                 let rules = &owned.rules;
-                for depth in (start_depth + 1)..=names.len() {
-                    if let Some(prefix) = names.get(..depth) {
-                        rules.apply(prefix, style);
-                    }
-                    if let Some(slot) = usize::try_from(ids[depth - 1])
-                        .ok()
-                        .and_then(|index| by_stack.get_mut(index))
-                    {
-                        *slot = *style;
-                    }
-                }
+                apply_chain_with(names, ids, start_depth, style, by_stack, |prefix, s| {
+                    rules.apply(prefix, s);
+                });
             }
             ThemeRepr::Static(baked) => {
                 baked.apply_chain(names, ids, start_depth, style, by_stack);
             }
         }
     }
+
     /// The style of a token whose scope stack is `scopes`, innermost first,
     /// as [`Highlighter::scopes`](crate::Highlighter::scopes) lists them.
     ///
@@ -529,6 +522,30 @@ impl Theme {
                 }
                 style
             }
+        }
+    }
+}
+
+/// Applies each scope prefix past `start_depth` via `apply` and stores each
+/// style in `by_stack`.
+#[inline]
+pub(super) fn apply_chain_with(
+    names: &[&str],
+    ids: &[u32],
+    start_depth: usize,
+    style: &mut Style,
+    by_stack: &mut [Style],
+    mut apply: impl FnMut(&[&str], &mut Style),
+) {
+    for depth in (start_depth + 1)..=names.len() {
+        if let Some(prefix) = names.get(..depth) {
+            apply(prefix, style);
+        }
+        if let Some(slot) = usize::try_from(ids[depth - 1])
+            .ok()
+            .and_then(|index| by_stack.get_mut(index))
+        {
+            *slot = *style;
         }
     }
 }

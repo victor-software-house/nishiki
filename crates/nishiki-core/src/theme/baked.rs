@@ -4,16 +4,15 @@
 //! It serializes the finalized trie into packed little-endian byte tables in
 //! `.rodata` (one `.bin` per theme plus a shared UTF-8 string pool).
 //! [`StaticTheme::apply`] walks those bytes directly with zero heap allocation
-//! and zero `unsafe` code, matching [`Trie::apply`](super::trie::Trie::apply)
-//! color-for-color.
+//! and zero `unsafe` code, matching [`Trie::apply`] color-for-color.
 
 use std::collections::HashMap;
 use std::{error, fmt};
 
 use super::trie::children::{EMPTY, Keys, MAX_PROBE, home};
 use super::trie::css::RuleColor;
-use super::trie::{Trie, scope_matches};
-use super::{Color, ColorScheme, FontStyle, Style};
+use super::trie::{Trie, match_ancestor, walk_scope_parts};
+use super::{Color, ColorScheme, FontStyle, Style, apply_chain_with};
 use crate::bytes;
 
 /// Top bit reserved for deterministic compile-time ids of static themes so they
@@ -92,17 +91,9 @@ impl StaticTheme {
         style: &mut Style,
         by_stack: &mut [Style],
     ) {
-        for depth in (start_depth + 1)..=names.len() {
-            if let Some(prefix) = names.get(..depth) {
-                self.apply(prefix, style);
-            }
-            if let Some(slot) = usize::try_from(ids[depth - 1])
-                .ok()
-                .and_then(|index| by_stack.get_mut(index))
-            {
-                *slot = *style;
-            }
-        }
+        apply_chain_with(names, ids, start_depth, style, by_stack, |prefix, s| {
+            self.apply(prefix, s);
+        });
     }
 
     /// Applies the rules for the innermost scope of `path` (outermost first)
@@ -111,22 +102,7 @@ impl StaticTheme {
         let Some((scope, outer)) = path.split_last() else {
             return;
         };
-        let mut index = 0_usize;
-        let mut rest = *scope;
-        loop {
-            let end = rest
-                .bytes()
-                .position(|byte| byte == b'.')
-                .unwrap_or(rest.len());
-            match rest.get(..end).and_then(|part| self.find(index, part)) {
-                Some(child) => index = child,
-                None => break,
-            }
-            match rest.get(end + 1..) {
-                Some(next) => rest = next,
-                None => break,
-            }
-        }
+        let index = walk_scope_parts(scope, |node, part| self.find(node, part));
         let Some((rule_start, rule_len)) = self.node_rules(index) else {
             return;
         };
@@ -269,16 +245,8 @@ impl StaticTheme {
             } else {
                 false
             };
-            loop {
-                let Some(scope) = scopes.next() else {
-                    return false;
-                };
-                if scope_matches(scope, selector) {
-                    break;
-                }
-                if direct {
-                    return false;
-                }
+            if !match_ancestor(&mut scopes, selector, direct) {
+                return false;
             }
         }
         true
