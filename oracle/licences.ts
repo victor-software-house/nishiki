@@ -30,6 +30,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.txt",
   },
+  astro: {
+    bundled: "withastro/language-tools@8e55c37cbcf134dedf0068781245da5a9d46d081",
+    origin: "withastro/language-tools",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   bat: {
     bundled: "microsoft/vscode@df15c8e832a341633acd2e9bb26e1b275d09cfe0",
     origin: "mmims/language-batchfile",

@@ -33,7 +33,6 @@
 "crates/nishiki-langs/src/html/state.rs" = 861
 "crates/nishiki-langs/src/html/vue.rs" = 1516
 "crates/nishiki-langs/src/java/grammar.rs" = 4976
-"crates/nishiki-langs/src/julia/classes.rs" = 2204
 "crates/nishiki-langs/src/julia/grammar.rs" = 2448
 "crates/nishiki-langs/src/language.rs" = 2123
 "crates/nishiki-langs/src/latex/grammar.rs" = 13536

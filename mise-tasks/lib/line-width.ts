@@ -65,6 +65,14 @@ const unbreakable: Unbreakable[] = [
       return target.test(file) && /(\b[A-Za-z_]\w{49,}\b|"[a-z0-9._-]{85,}")/.test(text);
     },
   },
+  {
+    name: "a generated packed word blob byte literal",
+    // Assembly stores its merged lowercase register/mnemonic dictionary in a
+    // single byte-string literal that cannot split without `concat!`.
+    holds: ({ file, text }) =>
+      /^(?:crates\/nishiki-langs\/)?src\/asm\/words\.rs$/.test(file) &&
+      /^pub\(super\) const WORDS: &\[u8; \d+\] = b"[a-z0-9_]+";$/.test(text),
+  },
 ];
 
 /** A Rust doc line's fence: its run of backticks and its info string. */

@@ -13,6 +13,8 @@ Until it does, each script also writes its Rust table.
 | `shiki-themes.json` | [`themes.ts`](../themes.ts) | all 64 audited permissive Shiki themes trimmed to `Theme::from_json` fields |
 | `shiki-grammars.bin` | [`bundle-grammars.ts`](../bundle-grammars.ts) | all 153 audited permissive long-tail Shiki languages and their 60 permissive helper grammars |
 | `detect-model.json` | [`train-detect.ts`](../train-detect.ts) | quantized `int8` sparse linear weights for `nishiki-detect` content classification |
+| `asm-spellings.json` | [`asm-spellings.ts`](../asm-spellings.ts) | `ß` and Latin ligature spellings Oniguruma accepts for Assembly's word alternations |
+| `julia-classes.json` | [`julia-classes.ts`](../julia-classes.ts) | Julia identifier and operator character classes measured on Oniguruma |
 
 - Each file names what answered in `measured`, and the script that asked in `script`.
 - A code point is written in Unicode's notation: four hex digits or more, upper case, such as `00AA`.

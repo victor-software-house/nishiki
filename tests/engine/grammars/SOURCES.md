@@ -8,6 +8,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 |:--|:--|:--|
 | `abap` | [pvl/abap.tmbundle at 92e17e62a9449d2a6f87bfb30b4f920986c24018][abap-source] | [TextMate bundle licence][abap-licence] |
 | `asm` | [13xforever/x86_64-assembly-vscode at 5c1958f4283d260f5dc88fa4f5f31c620e061a5a][asm-source] | [MIT][asm-licence] |
+| `astro` | [withastro/language-tools at 8e55c37cbcf134dedf0068781245da5a9d46d081][astro-source] | [MIT][astro-licence] |
 | `bat` | [microsoft/vscode at df15c8e832a341633acd2e9bb26e1b275d09cfe0][bat-source] | [MIT][bat-licence] |
 | `bibtex` | [microsoft/vscode at 9a2c94d213696a4453b6d9988b003d98e7646e75][bibtex-source] | [MIT][bibtex-licence] |
 | `blade` | [laravel/vs-code-extension at 80726f64975dc935d6b925d8230cdc1ea075802a][blade-source] | [MIT][blade-licence] |
@@ -101,6 +102,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [abap-licence]: https://github.com/pvl/abap.tmbundle/blob/92e17e62a9449d2a6f87bfb30b4f920986c24018/README.md
 [asm-source]: https://github.com/13xforever/x86_64-assembly-vscode/tree/5c1958f4283d260f5dc88fa4f5f31c620e061a5a
 [asm-licence]: https://github.com/13xforever/x86_64-assembly-vscode/blob/5c1958f4283d260f5dc88fa4f5f31c620e061a5a/LICENSE.txt
+[astro-source]: https://github.com/withastro/language-tools/tree/8e55c37cbcf134dedf0068781245da5a9d46d081
+[astro-licence]: https://github.com/withastro/language-tools/blob/8e55c37cbcf134dedf0068781245da5a9d46d081/LICENSE
 [bat-source]: https://github.com/microsoft/vscode/tree/df15c8e832a341633acd2e9bb26e1b275d09cfe0
 [bat-licence]: https://github.com/mmims/language-batchfile/blob/HEAD/LICENSE.md
 [bibtex-source]: https://github.com/microsoft/vscode/tree/9a2c94d213696a4453b6d9988b003d98e7646e75

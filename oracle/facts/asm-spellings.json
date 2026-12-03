@@ -1,0 +1,1246 @@
+{
+  "measured": "Oniguruma, as shiki 4.6.0 bundles it",
+  "script": "oracle/asm-spellings.ts",
+  "merged": [
+    {
+      "spelling": "aesdeclaﬆ",
+      "owners": [
+        81
+      ]
+    },
+    {
+      "spelling": "aesenclaﬆ",
+      "owners": [
+        81
+      ]
+    },
+    {
+      "spelling": "aeskeygenassiﬆ",
+      "owners": [
+        81
+      ]
+    },
+    {
+      "spelling": "aeskeygenaßist",
+      "owners": [
+        81
+      ]
+    },
+    {
+      "spelling": "aeskeygenaßiﬆ",
+      "owners": [
+        81
+      ]
+    },
+    {
+      "spelling": "blcﬁll",
+      "owners": [
+        196
+      ]
+    },
+    {
+      "spelling": "blsﬁll",
+      "owners": [
+        196
+      ]
+    },
+    {
+      "spelling": "bndﬆatus",
+      "owners": [
+        8
+      ]
+    },
+    {
+      "spelling": "bndﬆx",
+      "owners": [
+        152
+      ]
+    },
+    {
+      "spelling": "clrßbsy",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "clﬂush",
+      "owners": [
+        30
+      ]
+    },
+    {
+      "spelling": "clﬂushopt",
+      "owners": [
+        30
+      ]
+    },
+    {
+      "spelling": "comiß",
+      "owners": [
+        51
+      ]
+    },
+    {
+      "spelling": "cteﬆb",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆbe",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆf",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆl",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆle",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆnb",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆnbe",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆnl",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆnle",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆno",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆns",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆnz",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆo",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆs",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆt",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cteﬆz",
+      "owners": [
+        213
+      ]
+    },
+    {
+      "spelling": "cvtsd2ß",
+      "owners": [
+        64
+      ]
+    },
+    {
+      "spelling": "cvtsi2ß",
+      "owners": [
+        54
+      ]
+    },
+    {
+      "spelling": "cvttß2si",
+      "owners": [
+        54
+      ]
+    },
+    {
+      "spelling": "cvtß2sd",
+      "owners": [
+        64
+      ]
+    },
+    {
+      "spelling": "cvtß2si",
+      "owners": [
+        54
+      ]
+    },
+    {
+      "spelling": "eﬂags",
+      "owners": [
+        2
+      ]
+    },
+    {
+      "spelling": "fbﬆp",
+      "owners": [
+        34
+      ]
+    },
+    {
+      "spelling": "fdecﬆp",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fincﬆp",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fiﬆ",
+      "owners": [
+        34
+      ]
+    },
+    {
+      "spelling": "fiﬆp",
+      "owners": [
+        34
+      ]
+    },
+    {
+      "spelling": "fiﬆtp",
+      "owners": [
+        69
+      ]
+    },
+    {
+      "spelling": "fnﬆcw",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fnﬆenv",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fnﬆsw",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "frﬆor",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "ftﬆ",
+      "owners": [
+        37
+      ]
+    },
+    {
+      "spelling": "fxrﬆor",
+      "owners": [
+        41
+      ]
+    },
+    {
+      "spelling": "fxrﬆor64",
+      "owners": [
+        41
+      ]
+    },
+    {
+      "spelling": "fﬆ",
+      "owners": [
+        34
+      ]
+    },
+    {
+      "spelling": "fﬆcw",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fﬆenv",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "fﬆp",
+      "owners": [
+        34
+      ]
+    },
+    {
+      "spelling": "fﬆsw",
+      "owners": [
+        40
+      ]
+    },
+    {
+      "spelling": "gf2p8aﬃneinvqb",
+      "owners": [
+        166
+      ]
+    },
+    {
+      "spelling": "gf2p8aﬃneqb",
+      "owners": [
+        166
+      ]
+    },
+    {
+      "spelling": "incßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "incßpd",
+      "owners": [
+        168
+      ]
+    },
+    {
+      "spelling": "incßpq",
+      "owners": [
+        168
+      ]
+    },
+    {
+      "spelling": "korteﬆb",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "korteﬆd",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "korteﬆq",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "korteﬆw",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "kteﬆb",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "kteﬆd",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "kteﬆq",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "kteﬆw",
+      "owners": [
+        131
+      ]
+    },
+    {
+      "spelling": "movß",
+      "owners": [
+        49
+      ]
+    },
+    {
+      "spelling": "packßdw",
+      "owners": [
+        43
+      ]
+    },
+    {
+      "spelling": "pcmpeﬆri",
+      "owners": [
+        80
+      ]
+    },
+    {
+      "spelling": "pcmpeﬆrm",
+      "owners": [
+        80
+      ]
+    },
+    {
+      "spelling": "pcmpiﬆri",
+      "owners": [
+        80
+      ]
+    },
+    {
+      "spelling": "pcmpiﬆrm",
+      "owners": [
+        80
+      ]
+    },
+    {
+      "spelling": "pconﬁg",
+      "owners": [
+        170
+      ]
+    },
+    {
+      "spelling": "pteﬆ",
+      "owners": [
+        79
+      ]
+    },
+    {
+      "spelling": "rdßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "rdßpd",
+      "owners": [
+        171
+      ]
+    },
+    {
+      "spelling": "rdßpq",
+      "owners": [
+        171
+      ]
+    },
+    {
+      "spelling": "rstorßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "rﬂags",
+      "owners": [
+        2
+      ]
+    },
+    {
+      "spelling": "rﬆorssp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "rﬆorßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "saveprevßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "saveßp",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "setßbsy",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "teﬆ",
+      "owners": [
+        22
+      ]
+    },
+    {
+      "spelling": "teﬆui",
+      "owners": [
+        162
+      ]
+    },
+    {
+      "spelling": "tileﬆored",
+      "owners": [
+        161
+      ]
+    },
+    {
+      "spelling": "ucomiß",
+      "owners": [
+        51
+      ]
+    },
+    {
+      "spelling": "vaesdeclaﬆ",
+      "owners": [
+        83
+      ]
+    },
+    {
+      "spelling": "vaesenclaﬆ",
+      "owners": [
+        83
+      ]
+    },
+    {
+      "spelling": "vaeskeygenassiﬆ",
+      "owners": [
+        83
+      ]
+    },
+    {
+      "spelling": "vaeskeygenaßist",
+      "owners": [
+        83
+      ]
+    },
+    {
+      "spelling": "vaeskeygenaßiﬆ",
+      "owners": [
+        83
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf128",
+      "owners": [
+        82
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf32x2",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf32x4",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf32x8",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf64x2",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆf64x4",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi128",
+      "owners": [
+        105
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi32x2",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi32x4",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi32x8",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi64x2",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆi64x4",
+      "owners": [
+        175
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆsd",
+      "owners": [
+        82
+      ]
+    },
+    {
+      "spelling": "vbroadcaﬆss",
+      "owners": [
+        82
+      ]
+    },
+    {
+      "spelling": "vcompreßpd",
+      "owners": [
+        111
+      ]
+    },
+    {
+      "spelling": "vcompreßps",
+      "owners": [
+        111
+      ]
+    },
+    {
+      "spelling": "vcompreßw",
+      "owners": [
+        176
+      ]
+    },
+    {
+      "spelling": "vcvtsd2ß",
+      "owners": [
+        85
+      ]
+    },
+    {
+      "spelling": "vcvtsi2ß",
+      "owners": [
+        85
+      ]
+    },
+    {
+      "spelling": "vcvttß2si",
+      "owners": [
+        85
+      ]
+    },
+    {
+      "spelling": "vcvtß2sd",
+      "owners": [
+        85
+      ]
+    },
+    {
+      "spelling": "vcvtß2si",
+      "owners": [
+        85
+      ]
+    },
+    {
+      "spelling": "vfpclaßpd",
+      "owners": [
+        123
+      ]
+    },
+    {
+      "spelling": "vfpclaßph",
+      "owners": [
+        135
+      ]
+    },
+    {
+      "spelling": "vfpclaßps",
+      "owners": [
+        123
+      ]
+    },
+    {
+      "spelling": "vfpclaßsd",
+      "owners": [
+        123
+      ]
+    },
+    {
+      "spelling": "vfpclaßsh",
+      "owners": [
+        135
+      ]
+    },
+    {
+      "spelling": "vfpclaßss",
+      "owners": [
+        123
+      ]
+    },
+    {
+      "spelling": "vgf2p8aﬃneinvqb",
+      "owners": [
+        166
+      ]
+    },
+    {
+      "spelling": "vgf2p8aﬃneqb",
+      "owners": [
+        166
+      ]
+    },
+    {
+      "spelling": "vmptrﬆ",
+      "owners": [
+        149
+      ]
+    },
+    {
+      "spelling": "vmxoﬀ",
+      "owners": [
+        149
+      ]
+    },
+    {
+      "spelling": "vp4dpwßd",
+      "owners": [
+        194
+      ]
+    },
+    {
+      "spelling": "vp4dpwßds",
+      "owners": [
+        194
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆb",
+      "owners": [
+        106
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆd",
+      "owners": [
+        106
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆi32x4",
+      "owners": [
+        182
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆmb2q",
+      "owners": [
+        130
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆmw2d",
+      "owners": [
+        130
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆq",
+      "owners": [
+        106
+      ]
+    },
+    {
+      "spelling": "vpbroadcaﬆw",
+      "owners": [
+        106
+      ]
+    },
+    {
+      "spelling": "vpcmpeﬆri",
+      "owners": [
+        84
+      ]
+    },
+    {
+      "spelling": "vpcmpeﬆrm",
+      "owners": [
+        84
+      ]
+    },
+    {
+      "spelling": "vpcmpiﬆri",
+      "owners": [
+        84
+      ]
+    },
+    {
+      "spelling": "vpcmpiﬆrm",
+      "owners": [
+        84
+      ]
+    },
+    {
+      "spelling": "vpcompreßb",
+      "owners": [
+        183
+      ]
+    },
+    {
+      "spelling": "vpcompreßd",
+      "owners": [
+        116
+      ]
+    },
+    {
+      "spelling": "vpcompreßq",
+      "owners": [
+        116
+      ]
+    },
+    {
+      "spelling": "vpcompreßw",
+      "owners": [
+        183
+      ]
+    },
+    {
+      "spelling": "vpconﬂictd",
+      "owners": [
+        130
+      ]
+    },
+    {
+      "spelling": "vpconﬂictq",
+      "owners": [
+        130
+      ]
+    },
+    {
+      "spelling": "vpteﬆ",
+      "owners": [
+        99
+      ]
+    },
+    {
+      "spelling": "vpteﬆmb",
+      "owners": [
+        129
+      ]
+    },
+    {
+      "spelling": "vpteﬆmd",
+      "owners": [
+        118
+      ]
+    },
+    {
+      "spelling": "vpteﬆmq",
+      "owners": [
+        118
+      ]
+    },
+    {
+      "spelling": "vpteﬆmw",
+      "owners": [
+        129
+      ]
+    },
+    {
+      "spelling": "vpteﬆnmb",
+      "owners": [
+        129
+      ]
+    },
+    {
+      "spelling": "vpteﬆnmd",
+      "owners": [
+        118
+      ]
+    },
+    {
+      "spelling": "vpteﬆnmq",
+      "owners": [
+        118
+      ]
+    },
+    {
+      "spelling": "vpteﬆnmw",
+      "owners": [
+        129
+      ]
+    },
+    {
+      "spelling": "vteﬆpd",
+      "owners": [
+        82
+      ]
+    },
+    {
+      "spelling": "vteﬆps",
+      "owners": [
+        82
+      ]
+    },
+    {
+      "spelling": "vﬁxupimmpd",
+      "owners": [
+        114
+      ]
+    },
+    {
+      "spelling": "vﬁxupimmps",
+      "owners": [
+        114
+      ]
+    },
+    {
+      "spelling": "vﬁxupimmsd",
+      "owners": [
+        114
+      ]
+    },
+    {
+      "spelling": "vﬁxupimmss",
+      "owners": [
+        114
+      ]
+    },
+    {
+      "spelling": "vﬆmxcsr",
+      "owners": [
+        101
+      ]
+    },
+    {
+      "spelling": "wruß",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "wrußd",
+      "owners": [
+        193
+      ]
+    },
+    {
+      "spelling": "wrußq",
+      "owners": [
+        193
+      ]
+    },
+    {
+      "spelling": "wrß",
+      "owners": [
+        159
+      ]
+    },
+    {
+      "spelling": "wrßd",
+      "owners": [
+        193
+      ]
+    },
+    {
+      "spelling": "wrßq",
+      "owners": [
+        193
+      ]
+    },
+    {
+      "spelling": "xrﬆor",
+      "owners": [
+        147
+      ]
+    },
+    {
+      "spelling": "xrﬆor64",
+      "owners": [
+        147
+      ]
+    },
+    {
+      "spelling": "xrﬆors",
+      "owners": [
+        147
+      ]
+    },
+    {
+      "spelling": "xrﬆors64",
+      "owners": [
+        147
+      ]
+    },
+    {
+      "spelling": "xteﬆ",
+      "owners": [
+        109
+      ]
+    },
+    {
+      "spelling": "xﬆore",
+      "owners": [
+        211
+      ]
+    },
+    {
+      "spelling": "xﬆorerng",
+      "owners": [
+        211
+      ]
+    },
+    {
+      "spelling": "ﬁsttp",
+      "owners": [
+        69
+      ]
+    },
+    {
+      "spelling": "ﬁﬆtp",
+      "owners": [
+        69
+      ]
+    },
+    {
+      "spelling": "ﬂags",
+      "owners": [
+        2
+      ]
+    },
+    {
+      "spelling": "ﬂd1",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdl2e",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdl2t",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdlg2",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdln2",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdpi",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬂdz",
+      "owners": [
+        39
+      ]
+    },
+    {
+      "spelling": "ﬆ",
+      "owners": [
+        12
+      ]
+    },
+    {
+      "spelling": "ﬆ0",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ1",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ2",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ3",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ4",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ5",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ6",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆ7",
+      "owners": [
+        5
+      ]
+    },
+    {
+      "spelling": "ﬆac",
+      "owners": [
+        145
+      ]
+    },
+    {
+      "spelling": "ﬆc",
+      "owners": [
+        27
+      ]
+    },
+    {
+      "spelling": "ﬆd",
+      "owners": [
+        27
+      ]
+    },
+    {
+      "spelling": "ﬆgi",
+      "owners": [
+        197
+      ]
+    },
+    {
+      "spelling": "ﬆi",
+      "owners": [
+        27
+      ]
+    },
+    {
+      "spelling": "ﬆmxcsr",
+      "owners": [
+        55
+      ]
+    },
+    {
+      "spelling": "ﬆos",
+      "owners": [
+        25
+      ]
+    },
+    {
+      "spelling": "ﬆosb",
+      "owners": [
+        25
+      ]
+    },
+    {
+      "spelling": "ﬆosd",
+      "owners": [
+        25
+      ]
+    },
+    {
+      "spelling": "ﬆosq",
+      "owners": [
+        148
+      ]
+    },
+    {
+      "spelling": "ﬆosw",
+      "owners": [
+        25
+      ]
+    },
+    {
+      "spelling": "ﬆtilecfg",
+      "owners": [
+        161
+      ]
+    },
+    {
+      "spelling": "ﬆui",
+      "owners": [
+        162
+      ]
+    }
+  ],
+  "support": {
+    "SupportAt0": [],
+    "SupportAt1": [],
+    "SupportAt2": [
+      "ﬆrict"
+    ],
+    "SupportAt3": [],
+    "SupportAt4": [],
+    "SupportAt30": []
+  }
+}
