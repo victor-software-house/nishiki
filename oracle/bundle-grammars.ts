@@ -212,7 +212,10 @@ function compressLz(src: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
-const langRs = readFileSync("crates/nishiki-langs/src/language.rs", "utf8");
+const rowFiles = ["rows_a_g.rs", "rows_g_l.rs", "rows_l_r.rs", "rows_s_z.rs"];
+const langRs = rowFiles
+  .map((file) => readFileSync(`crates/nishiki-langs/src/language/${file}`, "utf8"))
+  .join("\n");
 const builtin = new Set<string>();
 for (const m of langRs.matchAll(/names:\s*\["([^"]+)"/g)) builtin.add(m[1]!);
 

@@ -4,7 +4,6 @@
 # `mise run check:structure -- --write-baseline`.
 
 [files]
-"codegen/src/matchers/writer.rs" = 1465
 "crates/nishiki-langs/src/c/lists.rs" = 1135
 "crates/nishiki-langs/src/csharp/matchers/expressions.rs" = 842
 "crates/nishiki-langs/src/hack/matchers/code.rs" = 1151
@@ -14,7 +13,6 @@
 "crates/nishiki-langs/src/html/rules.rs" = 1253
 "crates/nishiki-langs/src/html/state.rs" = 861
 "crates/nishiki-langs/src/html/vue.rs" = 1516
-"crates/nishiki-langs/src/language.rs" = 2123
 "crates/nishiki-langs/src/latex/matchers.rs" = 1809
 "crates/nishiki-langs/src/less/matchers.rs" = 1195
 "crates/nishiki-langs/src/markdown/inline.rs" = 899
@@ -39,5 +37,3 @@
 "crates/nishiki-langs/src/typescript/members.rs" = 1023
 "crates/nishiki-langs/src/typescript/scope.rs" = 1450
 "crates/nishiki-langs/src/yaml/lexer.rs" = 1162
-"crates/nishiki/src/unstable/codegen/flatten.rs" = 1307
-"crates/nishiki/src/unstable/codegen/starts.rs" = 948
