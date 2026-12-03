@@ -2,7 +2,38 @@
 
 use indoc::indoc;
 
-use super::write_template;
+use super::{write_indented, write_template};
+
+#[test]
+fn write_indented_prefixes_non_blank_lines_and_keeps_blank_lines_empty() {
+    let mut out = String::new();
+    write_indented(
+        &mut out,
+        4,
+        indoc!(
+            r"
+
+                /// First line.
+
+                pub(crate) fn f() {
+                    ok()
+                }
+            "
+        ),
+    );
+    assert_eq!(
+        out.split('\n').collect::<Vec<_>>(),
+        [
+            "",
+            "    /// First line.",
+            "",
+            "    pub(crate) fn f() {",
+            "        ok()",
+            "    }",
+            "",
+        ]
+    );
+}
 
 #[test]
 fn write_template_replaces_named_placeholders_and_keeps_single_braces() {

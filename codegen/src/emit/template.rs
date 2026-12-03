@@ -3,6 +3,19 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+/// Appends `text` to `out`, prefixing every non-blank line with `indent`
+/// spaces.
+pub(crate) fn write_indented(out: &mut String, indent: usize, text: &str) {
+    for segment in text.split_inclusive('\n') {
+        if segment != "\n" {
+            for _ in 0..indent {
+                out.push(' ');
+            }
+        }
+        out.push_str(segment);
+    }
+}
+
 /// Appends `template` to `out`, substituting each `{{key}}` placeholder from
 /// `replacements` in one linear pass with zero intermediate allocations.
 pub(crate) fn write_template(out: &mut String, template: &str, replacements: &[(&str, &str)]) {

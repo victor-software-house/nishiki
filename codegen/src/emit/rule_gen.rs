@@ -17,7 +17,7 @@ use super::rule_gen_sections::{
 use super::rule_gen_spec::RuleGenSpec;
 use super::scopes::write_formatted_scopes;
 use super::simple::{ScopeRow, ScopeTemplate, render_scope_file};
-use super::template::write_template;
+use super::template::{write_indented, write_template};
 use super::{EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed};
 use crate::error::Error;
 use crate::format::{scope_ident_split, short_doc};
@@ -56,7 +56,6 @@ const RG_SC_HEAD: &str = indoc!(
 );
 
 const RG_SC_GROUP_VARIANT: &str = indoc!(
-    4,
     r"
         /// A scope built from a prefix, capture group text, and suffix.
         Group(&'static str, u8, &'static str),
@@ -336,7 +335,7 @@ fn write_rg_header(out: &mut String, spec: &RuleGenSpec, has_group: bool) {
     }
     write_template(out, RG_SC_HEAD, &[("engine", spec.engine)]);
     if has_group {
-        out.push_str(RG_SC_GROUP_VARIANT);
+        write_indented(out, 4, RG_SC_GROUP_VARIANT);
     }
     out.push_str(RG_SC_CODE_HEAD);
     if has_group {

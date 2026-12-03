@@ -9,7 +9,7 @@ use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
 use nishiki::unstable::codegen::tables::Tables;
 
-use super::template::{close_block, write_match_method, write_template};
+use super::template::{close_block, write_indented, write_match_method, write_template};
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
 };
@@ -17,7 +17,6 @@ use crate::error::Error;
 use crate::format::fmt_hex_word;
 
 const WORDS_AT_START_DOC: &str = indoc!(
-    4,
     r"
 
         /// Whether a pattern is tried inside a word at a scan's first position
@@ -116,7 +115,9 @@ pub(crate) fn write_start_impl(
         start_arms,
     );
     let flag = if words_at_start { "true" } else { "false" };
-    write_template(out, WORDS_AT_START_DOC, &[("words_at_start", flag)]);
+    let mut block = String::new();
+    write_template(&mut block, WORDS_AT_START_DOC, &[("words_at_start", flag)]);
+    write_indented(out, 4, &block);
     close_block(out);
     if one_blank {
         write_one_blank(out, tables, backref);

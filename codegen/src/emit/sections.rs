@@ -11,7 +11,7 @@ use super::extras::{
     write_embeds_after_own, write_end_halt, write_end_halt_map, write_included_pattern_fn,
     write_pattern_nested,
 };
-use super::template::{close_block, push_embed_map_or, write_match_method};
+use super::template::{close_block, push_embed_map_or, write_indented, write_match_method};
 use super::{
     EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
     scope_list_len, write_scope_list, write_scope_list_at,
@@ -373,19 +373,22 @@ pub(super) fn write_patterns(
         },
     );
     if has_plain {
-        out.push_str(indoc!(
+        write_indented(
+            out,
             4,
-            r"
-                const fn plain(act: Act) -> PatternDefinition {
-                    PatternDefinition {
-                        act,
-                        captures: &[],
-                        nested: &[],
+            indoc!(
+                r"
+                    const fn plain(act: Act) -> PatternDefinition {
+                        PatternDefinition {
+                            act,
+                            captures: &[],
+                            nested: &[],
+                        }
                     }
-                }
 
-            "
-        ));
+                "
+            ),
+        );
     }
     write_match_method(
         out,
