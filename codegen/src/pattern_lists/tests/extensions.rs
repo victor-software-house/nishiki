@@ -2,7 +2,7 @@
 //! begins.
 
 use nishiki::unstable::codegen::tables::{
-    Act, CaptureLists, External, HeredocForms, Identity, LocalInjection, RuleTables,
+    Act, CaptureLists, CaptureNames, External, HeredocForms, Identity, LocalInjection, RuleTables,
 };
 
 use super::{PLAIN, expected, ids, rule_ids, tables, tried};
@@ -253,4 +253,76 @@ fn dropped_self_referential_begin_leaves_no_dangling_index() {
         .find(|rule| rule.id == "Nested0")
         .expect("capture rule survived");
     assert_eq!(nested.patterns, vec![0]);
+}
+
+/// Optional-group split variants renumber retained captures and nested rules
+/// onto each rewritten regex.
+/// Group 0 stays intact, while omitted alternatives and the dynamic `$n` group
+/// drop.
+#[test]
+fn optional_group_split_remaps_shifted_capture_groups() {
+    let json = serde_json::json!({
+        "scopeName": "source.demo",
+        "patterns": [{
+            "match": "(a)(?:(b)|(c)(d))?(e)",
+            "captures": {
+                "0": {"name": "whole.demo"},
+                "1": {"name": "head.demo"},
+                "2": {"name": "alt1.demo"},
+                "3": {"name": "unit.$3.demo"},
+                "4": {"name": "alt2.demo"},
+                "5": {"name": "tail.demo", "patterns": [{"match": "z"}]}
+            }
+        }]
+    });
+    let splits = RuleTables {
+        capture_names: CaptureNames::SplitsOptionalGroup,
+        ..PLAIN
+    };
+    let got = tables(&json.to_string(), &splits).map(|built| {
+        built
+            .patterns
+            .into_iter()
+            .filter(|pattern| pattern.id.starts_with("RootAt"))
+            .map(|pattern| {
+                let nested = pattern.nested.iter().map(|&(group, _)| group).collect();
+                (pattern.regex, pattern.captures, nested)
+            })
+            .collect::<Vec<_>>()
+    });
+    let s = |name: &str| vec![name.to_owned()];
+    assert_eq!(
+        got,
+        Ok(vec![
+            (
+                "(a)(?:(b))(e)".to_owned(),
+                vec![
+                    (0, s("whole.demo")),
+                    (1, s("head.demo")),
+                    (2, s("alt1.demo")),
+                    (3, s("tail.demo")),
+                ],
+                vec![3],
+            ),
+            (
+                "(a)(?:(c)(d))(e)".to_owned(),
+                vec![
+                    (0, s("whole.demo")),
+                    (1, s("head.demo")),
+                    (3, s("alt2.demo")),
+                    (4, s("tail.demo")),
+                ],
+                vec![4],
+            ),
+            (
+                "(a)(e)".to_owned(),
+                vec![
+                    (0, s("whole.demo")),
+                    (1, s("head.demo")),
+                    (2, s("tail.demo")),
+                ],
+                vec![2],
+            ),
+        ])
+    );
 }

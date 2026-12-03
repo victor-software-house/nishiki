@@ -9,12 +9,12 @@ pub(crate) mod coffee;
 pub(crate) mod common_lisp;
 mod cpp;
 mod csharp;
-mod css;
+pub(crate) mod css;
 pub(crate) mod dart;
 pub(crate) mod elixir;
 pub(crate) mod gdscript;
 pub(crate) mod go;
-mod haml;
+pub(crate) mod haml;
 pub(crate) mod java;
 pub(crate) mod jinja;
 mod julia;
@@ -24,8 +24,9 @@ pub(crate) mod lua;
 pub(crate) mod matlab;
 pub(crate) mod objective_c;
 pub(crate) mod objective_cpp;
-mod perl;
+pub(crate) mod perl;
 mod php;
+pub(crate) mod postcss;
 pub(crate) mod powershell;
 pub(crate) mod proto;
 pub(crate) mod python;
@@ -33,7 +34,7 @@ pub(crate) mod r;
 pub(crate) mod ruby;
 pub(crate) mod sass;
 pub(crate) mod scala;
-mod scss;
+pub(crate) mod scss;
 mod swift;
 pub(crate) mod tex;
 pub(crate) mod vb;
@@ -41,7 +42,7 @@ pub(crate) mod vb;
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 34] = [
+pub(crate) const ALL: [RuleTables; 35] = [
     asm::ASM,
     bat::BAT,
     coffee::COFFEE,
@@ -65,6 +66,7 @@ pub(crate) const ALL: [RuleTables; 34] = [
     objective_cpp::OBJECTIVE_CPP,
     perl::PERL,
     php::PHP,
+    postcss::POSTCSS,
     powershell::POWERSHELL,
     proto::PROTO,
     python::PYTHON,

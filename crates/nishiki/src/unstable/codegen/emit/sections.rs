@@ -3,21 +3,25 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use super::super::error::GenerateError;
 use super::super::tables::{Act, Pattern, Rule, Tables};
+use super::extras::{
+    write_embeds_after_own, write_end_halt, write_included_pattern_fn, write_pattern_nested,
+};
 use super::{
-    EmitSpec, NestedKind, RuleLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed,
-    resolve_hand_nested, write_scope_list, write_scope_list_at,
+    EmitSpec, RuleLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed, write_scope_list,
+    write_scope_list_at,
 };
 
 /// Writes `enum Rule`, `Rule::ALL`, `Rule::definition`, and optional
-/// `while_pattern` / `carried_state`.
+/// `while_pattern` / `carried_state` / `end_halt` / `embeds_after_own`.
 pub(super) fn write_rules(
     out: &mut String,
     tables: &Tables,
     scopes: &HashMap<&str, String>,
     backrefs: &[Option<u8>],
     spec: &EmitSpec,
-) {
+) -> Result<(), GenerateError> {
     let order = rule_order(tables, spec.rule_order);
     out.push_str(
         r"/// A rule of the grammar that can be open at the end of a line.
@@ -99,11 +103,18 @@ impl Rule {
     if spec.carried_state {
         write_carried_state(out, tables, &order, backrefs, spec);
     }
+    if let Some(halts) = spec.end_halt {
+        write_end_halt(out, tables, &order, spec, halts)?;
+        if halts.embeds_after_own {
+            write_embeds_after_own(out, tables, &order, spec);
+        }
+    }
     out.push_str(
         r"}
 
 ",
     );
+    Ok(())
 }
 
 /// Writes `Rule::while_pattern`.
@@ -328,6 +339,46 @@ pub(crate) enum Pattern {
 impl Pattern {
 ",
     );
+    write_pattern_consts(out, tables, spec);
+    let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
+    let def_arms = build_arms(
+        "Pattern",
+        &tables.patterns,
+        |pattern| &pattern.id,
+        |pattern| {
+            is_gated_pattern(&pattern.id, spec)
+                .then_some(gate_attr)
+                .flatten()
+        },
+        |_, pattern, buf| write_pattern_def(buf, pattern, tables, scopes, spec),
+    );
+    if def_arms.lines().count() > 95 {
+        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
+    }
+    out.push_str(
+        r"    pub(crate) fn definition(self) -> PatternDefinition {
+        match self {
+",
+    );
+    out.push_str(&def_arms);
+    out.push_str(
+        r"        }
+    }
+",
+    );
+    if let Some((fn_name, ty)) = spec.included_pattern_fn {
+        write_included_pattern_fn(out, tables, fn_name, ty);
+    }
+    out.push_str(
+        r"}
+
+",
+    );
+}
+
+/// Writes optional gated-pattern and `Pattern::ALL` constants inside `impl
+/// Pattern`.
+fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
     if let Some(gated) = spec.gated_patterns {
         let (doc_line, cfg_attr, name, count) = (
             gated.const_doc,
@@ -368,34 +419,6 @@ impl Pattern {
 ",
         );
     }
-    let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
-    let def_arms = build_arms(
-        "Pattern",
-        &tables.patterns,
-        |pattern| &pattern.id,
-        |pattern| {
-            is_gated_pattern(&pattern.id, spec)
-                .then_some(gate_attr)
-                .flatten()
-        },
-        |_, pattern, buf| write_pattern_def(buf, pattern, tables, scopes, spec),
-    );
-    if def_arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn definition(self) -> PatternDefinition {
-        match self {
-",
-    );
-    out.push_str(&def_arms);
-    out.push_str(
-        r"        }
-    }
-}
-
-",
-    );
 }
 
 /// Appends one `PatternDefinition { ... }` arm body into `buf`.
@@ -411,7 +434,7 @@ fn write_pattern_def(
     match pattern.act {
         Act::Match => {
             buf.push_str("Act::Match(");
-            write_scope_list(buf, &pattern.name, scopes);
+            write_scope_list_at(buf, &pattern.name, scopes, 34, "                ");
             buf.push(')');
         }
         Act::Begin => {
@@ -489,57 +512,6 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
                 "                    ",
             );
             buf.push_str("),\n");
-        }
-        buf.push_str("                ],\n");
-    }
-}
-
-/// Appends `nested: &[...],\n` into `buf`.
-fn write_pattern_nested(buf: &mut String, pattern: &Pattern, tables: &Tables, nested: NestedKind) {
-    let entries: Vec<(u8, &str, &str)> = match nested {
-        NestedKind::None | NestedKind::EmptyEnum => Vec::new(),
-        NestedKind::Rule | NestedKind::RuleAlias => pattern
-            .nested
-            .iter()
-            .map(|&(group, rule_idx)| (group, "Rule", tables.rules[rule_idx].id.as_str()))
-            .collect(),
-        NestedKind::HandEnum { variants, .. } => pattern
-            .hand_nested
-            .iter()
-            .filter_map(|hand| Some((hand.group, "Nested", resolve_hand_nested(hand, variants)?)))
-            .collect(),
-    };
-    if entries.is_empty() {
-        buf.push_str("                nested: &[],\n");
-        return;
-    }
-    buf.push_str("                nested: &[");
-    let single_len: usize = entries
-        .iter()
-        .map(|&(group, prefix, name)| {
-            let digits = if group >= 100 {
-                3
-            } else if group >= 10 {
-                2
-            } else {
-                1
-            };
-            digits + 4 + prefix.len() + 2 + name.len()
-        })
-        .sum::<usize>()
-        + entries.len().saturating_sub(1) * 2;
-    if 16 + 10 + single_len + 2 <= 100 {
-        for (i, &(group, prefix, name)) in entries.iter().enumerate() {
-            if i > 0 {
-                buf.push_str(", ");
-            }
-            let _ = write!(buf, "({group}, {prefix}::{name})");
-        }
-        buf.push_str("],\n");
-    } else {
-        buf.push('\n');
-        for &(group, prefix, name) in &entries {
-            let _ = writeln!(buf, "                    ({group}, {prefix}::{name}),");
         }
         buf.push_str("                ],\n");
     }

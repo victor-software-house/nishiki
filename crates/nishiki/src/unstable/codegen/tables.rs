@@ -393,6 +393,9 @@ pub struct Pattern {
     /// Capture groups tokenized by hand under [`CaptureLists::ByHand`], sorted
     /// ascending by group index.
     pub hand_nested: Vec<HandCapture>,
+    /// Unprefixed pattern identifier when this pattern came from an
+    /// [`IncludedGrammar`], or `None` for patterns of the primary grammar.
+    pub from_included: Option<String>,
 }
 
 /// What a match of a pattern does.

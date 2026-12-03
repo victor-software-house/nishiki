@@ -611,7 +611,11 @@ impl<'a> Walk<'a> {
             return Err(failed());
         };
         let id = format!("{}{}", pascal(name, &[]), pascal(key, &[]));
-        self.put(id, matched.to_string(), Act::Match)
+        let idx = self.put(id, matched.to_string(), Act::Match)?;
+        let scope_name = scope_parts(&object.name, None);
+        let caps = capture_scopes(other, object.captures.as_deref(), None);
+        self.set_pattern_meta(idx, scope_name, caps, Vec::new(), Vec::new());
+        Ok(idx)
     }
 
     /// The grammar of `others` named `name`.
@@ -780,7 +784,12 @@ impl<'a> Walk<'a> {
                     .scope_sub
                     .as_ref()
                     .map(|(group, text)| (*group, text.as_str()));
-                out.extend(self.register_with(rule, &named, Some(variant.regex), None, sub)?);
+                if let Some(pat) =
+                    self.register_with(rule, &named, Some(variant.regex), None, sub)?
+                {
+                    self.remap_variant_captures(pat, variant.capture_remap.as_deref());
+                    out.push(pat);
+                }
             }
             out
         } else {
@@ -1191,6 +1200,8 @@ impl<'a> Walk<'a> {
         if let Some(known) = self.known(&id, &regex, act)? {
             return Ok(known);
         }
+        let from_included = (!self.prefix.is_empty())
+            .then(|| id.strip_prefix(self.prefix).unwrap_or(&id).to_owned());
         let index = self.tables.patterns.len();
         self.patterns.insert(id.clone(), index);
         self.tables.patterns.push(Pattern {
@@ -1201,6 +1212,7 @@ impl<'a> Walk<'a> {
             captures: Vec::new(),
             nested: Vec::new(),
             hand_nested: Vec::new(),
+            from_included,
         });
         Ok(index)
     }

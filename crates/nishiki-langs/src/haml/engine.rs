@@ -6,6 +6,7 @@ use super::matchers::halts;
 use super::scope::S;
 use crate::arena::Arena;
 use crate::language::Halt;
+pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 

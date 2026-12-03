@@ -12,6 +12,8 @@
 //! The split ports `expandBackrefs`, `expandDynamic` and the hand-written
 //! splits of the `oracle/<language>-grammar.ts` scripts.
 
+use std::iter;
+
 use super::error::GenerateError;
 use super::tables::Split;
 
@@ -26,6 +28,10 @@ pub(super) struct Variant {
     /// Group number and alternative text to substitute into `$n` /
     /// `${n:/downcase}` scope names, when splitting an alternation.
     pub(super) scope_sub: Option<(usize, String)>,
+    /// When `Some`, `(old_group, new_group)` pairs mapping original capture
+    /// group indices onto the rewritten regex of an optional-group split
+    /// variant (omitting dropped alternatives and the dynamic `$n` group).
+    pub(super) capture_remap: Option<Vec<(u8, u8)>>,
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
@@ -91,14 +97,24 @@ pub(super) fn alternatives<'n>(
     Ok(Some(
         top_level(words)
             .into_iter()
-            .map(|alternative| Variant {
-                regex: match split {
-                    Split::None => unreachable!("returned early for Split::None"),
-                    Split::KeepsGroup => format!("{before}({alternative}){after}"),
-                    Split::DropsGroup => format!("{before}{alternative}{after}"),
-                },
-                word: word(alternative),
-                scope_sub: Some((number, alternative.to_owned())),
+            .map(|alternative| {
+                let w = word(alternative);
+                let head = alternative.split('(').next().unwrap_or(alternative);
+                let sub_text = if head.is_empty() {
+                    w.clone()
+                } else {
+                    head.to_owned()
+                };
+                Variant {
+                    regex: match split {
+                        Split::None => unreachable!("returned early for Split::None"),
+                        Split::KeepsGroup => format!("{before}({alternative}){after}"),
+                        Split::DropsGroup => format!("{before}{alternative}{after}"),
+                    },
+                    word: w,
+                    scope_sub: Some((number, sub_text)),
+                    capture_remap: None,
+                }
             })
             .collect(),
     ))
@@ -174,20 +190,60 @@ pub(super) fn optional_alternatives<'n>(
         }
     }
     let (before, after) = (&regex[..open], &regex[close + 2..]);
-    let mut out = top_level(&regex[open + 3..close])
-        .into_iter()
-        .map(|alternative| Variant {
+    let before_groups = count_captures(before);
+    let inside_groups = count_captures(&regex[open + 3..close]);
+    let after_groups = count_captures(after);
+    let after_start = before_groups + inside_groups + 1;
+    let mut next_group = before_groups + 1;
+    let mut out = Vec::new();
+    for alternative in top_level(&regex[open + 3..close]) {
+        let alt_count = count_captures(alternative);
+        let remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
+            .chain((1..=before_groups).map(|g| (g, g)))
+            .chain((0..alt_count).map(|i| (next_group + i, before_groups + 1 + i)))
+            .chain((0..after_groups).map(|i| (after_start + i, before_groups + alt_count + 1 + i)))
+            .filter(|&(old, _)| old != number)
+            .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
+            .collect();
+        next_group += alt_count;
+        out.push(Variant {
             regex: format!("{before}(?:{alternative}){after}"),
             word: word(alternative),
             scope_sub: None,
-        })
-        .collect::<Vec<_>>();
+            capture_remap: Some(remap),
+        });
+    }
+    let omitted_remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
+        .chain((1..=before_groups).map(|g| (g, g)))
+        .chain((0..after_groups).map(|i| (after_start + i, before_groups + 1 + i)))
+        .filter(|&(old, _)| old != number)
+        .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
+        .collect();
     out.push(Variant {
         regex: format!("{before}{after}"),
         word: "none".to_owned(),
         scope_sub: None,
+        capture_remap: Some(omitted_remap),
     });
     Ok(Some(out))
+}
+
+/// Counts capturing groups in `regex`, ignoring escaped bytes and character
+/// classes.
+fn count_captures(regex: &str) -> usize {
+    let bytes = regex.as_bytes();
+    let mut count = 0_usize;
+    let mut index = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' => index += 1,
+            b'[' => index = class_end(bytes, index),
+            b'(' if captures(&bytes[index + 1..]) => count += 1,
+            _ => {}
+        }
+        index += 1;
+    }
+    count
 }
 
 /// Replaces `$group` and `${group:/downcase}` placeholders in `scope` with

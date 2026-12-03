@@ -1,0 +1,274 @@
+//! Optional rule and pattern methods shared across emitters: `Rule::end_halt`,
+//! `Rule::embeds_after_own`, and `Pattern::<included>`.
+
+use std::fmt::Write as _;
+
+use super::super::error::GenerateError;
+use super::super::tables::{Pattern, Tables};
+use super::{EmitEndHalt, EmitSpec, NestedKind, build_arms, resolve_embed, resolve_hand_nested};
+
+/// Returns whether `text` equals the exact concatenation of `parts`.
+pub(super) fn matches_parts(mut text: &str, parts: &[&str]) -> bool {
+    for part in parts {
+        let Some(rest) = text.strip_prefix(part) else {
+            return false;
+        };
+        text = rest;
+    }
+    text.is_empty()
+}
+
+/// Writes `Rule::end_halt` inside `impl Rule`.
+pub(super) fn write_end_halt(
+    out: &mut String,
+    tables: &Tables,
+    order: &[usize],
+    spec: &EmitSpec,
+    halts: EmitEndHalt,
+) -> Result<(), GenerateError> {
+    let mut missing: Option<String> = None;
+    let arms = build_arms(
+        "Rule",
+        order,
+        |&idx| tables.rules[idx].id.as_str(),
+        |_| None,
+        |_, &idx, buf| {
+            let rule = &tables.rules[idx];
+            if resolve_embed(rule, spec.embeds).is_none() {
+                buf.push_str(halts.otherwise);
+                return;
+            }
+            if let Some(&(_, expr)) = halts.by_rule.iter().find(|&&(id, _)| id == rule.id) {
+                buf.push_str(expr);
+                return;
+            }
+            let end_regex = rule
+                .end
+                .map_or_default(|end_idx| tables.patterns[end_idx].regex.as_str());
+            if !rule.patterns.is_empty()
+                && let Some(&(_, expr)) = halts
+                    .by_end_regex_nonempty
+                    .iter()
+                    .find(|&&(parts, _)| matches_parts(end_regex, parts))
+            {
+                buf.push_str(expr);
+                return;
+            }
+            if let Some(&(_, expr)) = halts
+                .by_end_regex
+                .iter()
+                .find(|&&(parts, _)| matches_parts(end_regex, parts))
+            {
+                buf.push_str(expr);
+                return;
+            }
+            if missing.is_none() {
+                missing = Some(format!("{}: no end_halt for {end_regex}", rule.id));
+            }
+            buf.push_str(halts.otherwise);
+        },
+    );
+    if let Some(id) = missing {
+        return Err(GenerateError::NoAct { id });
+    }
+    let ret = halts.ret_type;
+    out.push_str(
+        r"
+    /// Where the rule takes the line back from the language it embeds.
+",
+    );
+    if arms.lines().count() > 95 {
+        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
+    }
+    let _ = write!(
+        out,
+        r"    pub(crate) fn end_halt(self) -> {ret} {{
+        match self {{
+",
+    );
+    out.push_str(&arms);
+    out.push_str(
+        r"        }
+    }
+",
+    );
+    Ok(())
+}
+
+/// Writes `Rule::embeds_after_own` inside `impl Rule`.
+pub(super) fn write_embeds_after_own(
+    out: &mut String,
+    tables: &Tables,
+    order: &[usize],
+    spec: &EmitSpec,
+) {
+    let after: Vec<&str> = order
+        .iter()
+        .filter_map(|&idx| {
+            let rule = &tables.rules[idx];
+            (rule.embeds_after_own && resolve_embed(rule, spec.embeds).is_some())
+                .then_some(rule.id.as_str())
+        })
+        .collect();
+    out.push_str(
+        r"
+    /// Whether the rule lists its own patterns after the grammar it embeds.
+    pub(crate) fn embeds_after_own(self) -> bool {
+",
+    );
+    if after.is_empty() {
+        out.push_str(
+            r"        let _ = self;
+        false
+    }
+",
+        );
+        return;
+    }
+    out.push_str("        matches!(self, ");
+    for (i, id) in after.iter().enumerate() {
+        if i > 0 {
+            out.push_str(" | ");
+        }
+        let _ = write!(out, "Rule::{id}");
+    }
+    out.push_str(
+        r")
+    }
+",
+    );
+}
+
+/// Writes `Pattern::<fn_name>(self) -> Option<<ty>>` inside `impl Pattern`.
+pub(super) fn write_included_pattern_fn(
+    out: &mut String,
+    tables: &Tables,
+    fn_name: &str,
+    ty: &str,
+) {
+    let arms = build_arms(
+        "Pattern",
+        &tables.patterns,
+        |pattern| &pattern.id,
+        |_| None,
+        |_, pattern, buf| match pattern.from_included.as_deref() {
+            Some(orig) => {
+                let _ = write!(buf, "Some({ty}::{orig})");
+            }
+            None => buf.push_str("None"),
+        },
+    );
+    out.push_str(
+        r"
+    /// The included grammar's pattern this one came from, if any.
+",
+    );
+    if arms.lines().count() > 95 {
+        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
+    }
+    let _ = write!(
+        out,
+        r"    #[inline]
+    pub(crate) fn {fn_name}(self) -> Option<{ty}> {{
+        match self {{
+",
+    );
+    out.push_str(&arms);
+    out.push_str(
+        r"        }
+    }
+",
+    );
+}
+
+/// Appends `nested: &[...],\n` into `buf`.
+pub(super) fn write_pattern_nested(
+    buf: &mut String,
+    pattern: &Pattern,
+    tables: &Tables,
+    nested: NestedKind,
+) {
+    let entries: Vec<(u8, String)> = match nested {
+        NestedKind::None | NestedKind::EmptyEnum => Vec::new(),
+        NestedKind::Rule | NestedKind::RuleAlias => pattern
+            .nested
+            .iter()
+            .map(|&(group, rule_idx)| (group, format!("Rule::{}", tables.rules[rule_idx].id)))
+            .collect(),
+        NestedKind::HandEnum { variants, .. } => pattern
+            .hand_nested
+            .iter()
+            .filter_map(|hand| {
+                Some((
+                    hand.group,
+                    format!("Nested::{}", resolve_hand_nested(hand, variants)?),
+                ))
+            })
+            .collect(),
+        NestedKind::RuleOrIncluded {
+            rule_variant,
+            included_variant,
+            included_type,
+            included_variants,
+            ..
+        } => {
+            let mut combined: Vec<(u8, String)> = pattern
+                .nested
+                .iter()
+                .map(|&(group, rule_idx)| {
+                    (
+                        group,
+                        format!(
+                            "Nested::{rule_variant}(Rule::{})",
+                            tables.rules[rule_idx].id
+                        ),
+                    )
+                })
+                .collect();
+            for hand in &pattern.hand_nested {
+                if let Some(variant) = resolve_hand_nested(hand, included_variants) {
+                    combined.push((
+                        hand.group,
+                        format!("Nested::{included_variant}({included_type}::{variant})"),
+                    ));
+                }
+            }
+            combined.sort_unstable_by_key(|&(group, _)| group);
+            combined
+        }
+    };
+    if entries.is_empty() {
+        buf.push_str("                nested: &[],\n");
+        return;
+    }
+    buf.push_str("                nested: &[");
+    let single_len: usize = entries
+        .iter()
+        .map(|(group, expr)| {
+            let digits = if *group >= 100 {
+                3
+            } else if *group >= 10 {
+                2
+            } else {
+                1
+            };
+            digits + 4 + expr.len()
+        })
+        .sum::<usize>()
+        + entries.len().saturating_sub(1) * 2;
+    if 16 + 10 + single_len + 2 <= 100 {
+        for (i, (group, expr)) in entries.iter().enumerate() {
+            if i > 0 {
+                buf.push_str(", ");
+            }
+            let _ = write!(buf, "({group}, {expr})");
+        }
+        buf.push_str("],\n");
+    } else {
+        buf.push('\n');
+        for (group, expr) in &entries {
+            let _ = writeln!(buf, "                    ({group}, {expr}),");
+        }
+        buf.push_str("                ],\n");
+    }
+}
