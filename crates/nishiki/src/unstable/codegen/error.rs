@@ -134,6 +134,13 @@ pub enum GenerateError {
         /// The rule's id.
         id: String,
     },
+    /// A capture group index exceeds `u8::MAX`.
+    CaptureGroupOutOfRange {
+        /// The owning pattern's id.
+        id: String,
+        /// The out-of-range capture group number.
+        group: usize,
+    },
 }
 
 impl fmt::Display for GenerateError {
@@ -218,6 +225,9 @@ impl fmt::Display for GenerateError {
             }
             GenerateError::MultipleBackrefs { id } => {
                 write!(f, "{id}: the end repeats more than one group")
+            }
+            GenerateError::CaptureGroupOutOfRange { id, group } => {
+                write!(f, "{id}: capture group {group} does not fit one byte")
             }
         }
     }

@@ -66,6 +66,7 @@ mod captures;
 mod csharp_split;
 mod heredoc;
 mod local_injection;
+mod merge_words;
 mod modes;
 mod text;
 
@@ -74,15 +75,14 @@ use std::{mem, ptr};
 
 use nishiki_textmate::__internal::compile::{Repository, RuleId, UnlinkedGrammar, UnlinkedRule};
 use text::{
-    acts, capture_scopes, close_spec, entry, one_backref, pascal, scope_parts, shape, worded, words,
+    acts, capture_scopes, close_spec, entry, one_backref, pascal, scope_parts, shape, worded,
 };
 
 use super::error::GenerateError;
 use super::split::{self, Variant};
 use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity,
-    Injection, LonePattern, MergedWords, Pattern, Reentry, Rule, RuleTables, Split, SplitIds,
-    Tables,
+    Injection, LonePattern, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
 
 /// What [`Walk::contents`] stores for a rule shape under [`Identity::Content`].
@@ -176,7 +176,7 @@ pub fn flatten(
         Some(merged) => walk.merge_words(merged, &root)?,
         None => root,
     };
-    let index = walk.put_rule("Root", None, None)?;
+    let index = walk.put_rule("Root", None, None, None)?;
     walk.tables.rules[index].patterns = root;
     if language.base_slots && walk.saw_base {
         walk.put("Base".to_owned(), String::new(), Act::Match)?;
@@ -381,7 +381,7 @@ impl<'a> Walk<'a> {
                     | External::CaptureRule { .. } => {}
                     External::Begin { begin, end } => {
                         let id = self.inline_id(context, at);
-                        out.push(self.made_begin(&id, begin, end)?);
+                        out.push(self.made_begin(&id, begin, end, Some(include))?);
                     }
                     External::Pattern { grammar: name, key } => {
                         out.push(self.other_match(include, name, key)?);
@@ -437,7 +437,7 @@ impl<'a> Walk<'a> {
         for form in forms {
             let id = format!("{base}{}", form.suffix);
             let added = self.within(rule, &id, |walk| {
-                walk.register_with(rule, &id, Some(form.begin), Some(form.end))
+                walk.register_with(rule, &id, Some(form.begin), Some(form.end), None)
             })?;
             if added.is_none() {
                 self.dropped_missing = true;
@@ -558,7 +558,7 @@ impl<'a> Walk<'a> {
             }
         }
         let list: &'a [RuleId] = &other.rules[rule].patterns;
-        let index = self.put_rule(added.id, None, None)?;
+        let index = self.put_rule(added.id, None, None, None)?;
         self.opened.push(Opened {
             rule: index,
             grammar: other,
@@ -783,7 +783,11 @@ impl<'a> Walk<'a> {
                     named
                 }
             };
-            out.extend(self.register(rule, &named, Some(variant.regex))?);
+            let sub = variant
+                .scope_sub
+                .as_ref()
+                .map(|(group, text)| (*group, text.as_str()));
+            out.extend(self.register_with(rule, &named, Some(variant.regex), None, sub)?);
         }
         Ok(out)
     }
@@ -880,6 +884,7 @@ impl<'a> Walk<'a> {
         rule: RuleId,
         id: &str,
         regex: String,
+        scope_sub: Option<(usize, &str)>,
     ) -> Result<usize, GenerateError> {
         if let Some(known) = self.known(id, &regex, Act::Match)? {
             return Ok(known);
@@ -894,12 +899,9 @@ impl<'a> Walk<'a> {
             let index = self.put(id.to_owned(), regex, Act::Match)?;
             (index, cap_rules)
         };
-        if !cap_rules.is_empty() {
-            self.pattern_captures.insert(index, cap_rules);
-        }
-        let name = scope_parts(&self.grammar.rules[rule].name);
-        let cap_scopes = capture_scopes(self.grammar, captures);
-        self.set_pattern_scopes(index, name, cap_scopes);
+        let name = scope_parts(&self.grammar.rules[rule].name, scope_sub);
+        let cap_scopes = capture_scopes(self.grammar, captures, scope_sub);
+        self.set_pattern_meta(index, name, cap_scopes, cap_rules);
         let named = captures.unwrap_or_default().iter().any(|capture| {
             let object = &self.grammar.rules[capture.rule];
             !object.name.is_empty() || !object.patterns.is_empty()
@@ -908,109 +910,6 @@ impl<'a> Walk<'a> {
             self.named_captures.insert(index);
         }
         Ok(index)
-    }
-
-    /// `Root`'s list after the matches that the first `merged.entries`
-    /// entries of `Root` add merge into the match `merged.id`.
-    ///
-    /// The merged match joins their words in their order.
-    /// It follows every other pattern, and `root`'s list starts with it.
-    ///
-    /// # Errors
-    ///
-    /// - [`GenerateError::NotWords`] when the entries add no match, or one of
-    ///   the matches is not `(?i)\b(…)\b` over plain words, or a capture of it
-    ///   names a scope or lists patterns.
-    /// - [`GenerateError::WordsFollow`] when such a match follows them in
-    ///   `Root`.
-    /// - [`GenerateError::MergedElsewhere`] when a rule lists one of them
-    ///   elsewhere.
-    /// - [`GenerateError::IdTaken`] when a pattern already takes the id.
-    fn merge_words(
-        &mut self,
-        merged: MergedWords,
-        root: &[usize],
-    ) -> Result<Vec<usize>, GenerateError> {
-        let not_words = |id: &str| GenerateError::NotWords { id: id.to_owned() };
-        let entries = self
-            .own
-            .patterns
-            .get(..merged.entries)
-            .ok_or_else(|| not_words(merged.id))?;
-        self.grammar = self.own;
-        self.expanding.clear();
-        self.expanding_top_level.clear();
-        self.expanding_top_level
-            .insert(ptr::from_ref(self.own).addr());
-        let lead = self.list(entries, "Root")?;
-        if lead.is_empty() {
-            return Err(not_words(merged.id));
-        }
-        let mut bodies = Vec::with_capacity(lead.len());
-        for &index in &lead {
-            let pattern = &self.tables.patterns[index];
-            match words(pattern) {
-                Some(body) if !self.named_captures.contains(&index) => bodies.push(body),
-                _ => return Err(not_words(&pattern.id)),
-            }
-        }
-        let regex = format!(r"(?i)\b(?:{})\b", bodies.join("|"));
-        if let Some(&next) = root.get(lead.len())
-            && words(&self.tables.patterns[next]).is_some()
-        {
-            return Err(GenerateError::WordsFollow {
-                id: self.tables.patterns[next].id.clone(),
-            });
-        }
-        if self.patterns.contains_key(merged.id) {
-            return Err(GenerateError::IdTaken {
-                id: merged.id.to_owned(),
-            });
-        }
-        let mut places = Vec::with_capacity(self.tables.patterns.len());
-        let mut kept = Vec::with_capacity(self.tables.patterns.len() + 1 - lead.len());
-        for (index, pattern) in mem::take(&mut self.tables.patterns).into_iter().enumerate() {
-            if lead.contains(&index) {
-                places.push(None);
-            } else {
-                places.push(Some(kept.len()));
-                kept.push(pattern);
-            }
-        }
-        let word = kept.len();
-        kept.push(Pattern {
-            id: merged.id.to_owned(),
-            regex,
-            act: Act::Match,
-            // Merged patterns carry distinct per-word scopes; the language's
-            // word matcher assigns each word its owning pattern's scopes.
-            name: Vec::new(),
-            captures: Vec::new(),
-        });
-        self.tables.patterns = kept;
-        self.patterns = self
-            .tables
-            .patterns
-            .iter()
-            .enumerate()
-            .map(|(index, pattern)| (pattern.id.clone(), index))
-            .collect();
-        let moved = |index: usize, rule: &str| {
-            places[index].ok_or_else(|| GenerateError::MergedElsewhere {
-                id: rule.to_owned(),
-            })
-        };
-        for rule in &mut self.tables.rules {
-            rule.end = rule.end.map(|end| moved(end, &rule.id)).transpose()?;
-            for pattern in &mut rule.patterns {
-                *pattern = moved(*pattern, &rule.id)?;
-            }
-        }
-        let mut out = vec![word];
-        for &index in root.get(lead.len()..).unwrap_or_default() {
-            out.push(moved(index, "Root")?);
-        }
-        Ok(out)
     }
 
     /// The index of the pattern of `rule`, named `id`, which it adds the first
@@ -1043,18 +942,19 @@ impl<'a> Walk<'a> {
         id: &str,
         variant: Option<String>,
     ) -> Result<Option<usize>, GenerateError> {
-        self.register_with(rule, id, variant, None)
+        self.register_with(rule, id, variant, None, None)
     }
 
     /// Registers `rule` under `id`, optionally overriding its match/begin
-    /// expression (`variant`) and its end expression (`end_override`, used for
-    /// split heredocs).
+    /// expression (`variant`), its end expression (`end_override`, used for
+    /// split heredocs), and a split scope substitution (`scope_sub`).
     fn register_with(
         &mut self,
         rule: RuleId,
         id: &str,
         variant: Option<String>,
         end_override: Option<String>,
+        scope_sub: Option<(usize, &str)>,
     ) -> Result<Option<usize>, GenerateError> {
         let content = self.content_key(rule, variant.as_deref(), end_override.as_deref());
         if let Some(key) = &content
@@ -1071,7 +971,7 @@ impl<'a> Walk<'a> {
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
         if let Some(matched) = &object.matched {
             let regex = variant.unwrap_or_else(|| matched.to_string());
-            let index = self.register_match(rule, id, regex)?;
+            let index = self.register_match(rule, id, regex, scope_sub)?;
             self.record_content(content, Some(index));
             return Ok(Some(index));
         }
@@ -1083,15 +983,22 @@ impl<'a> Walk<'a> {
             return Ok(Some(known));
         }
         let sentinel = self.begin_content(content.as_ref());
-        let (rules_before, opened, index) =
-            match self.open_begin(rule, id, begin, &close, content, sentinel)? {
-                modes::OpenBegin::Reused(known) => return Ok(Some(known)),
-                modes::OpenBegin::Opened {
-                    rules_before,
-                    opened,
-                    index,
-                } => (rules_before, opened, index),
-            };
+        let (rules_before, opened, index) = match self.open_begin(modes::BeginOpen {
+            rule,
+            id,
+            begin,
+            close: &close,
+            scope_sub,
+            content,
+            sentinel,
+        })? {
+            modes::OpenBegin::Reused(known) => return Ok(Some(known)),
+            modes::OpenBegin::Opened {
+                rules_before,
+                opened,
+                index,
+            } => (rules_before, opened, index),
+        };
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
@@ -1105,13 +1012,19 @@ impl<'a> Walk<'a> {
         let saved_dropped = mem::replace(&mut self.dropped_missing, false);
         let patterns = self.rule_list(&object.patterns, id)?;
         let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
-        let own = object
+        let own_includes: Vec<(&str, External)> = object
             .patterns
             .iter()
-            .filter_map(|&pattern| self.external(self.grammar.rules[pattern].include.as_deref()?))
-            .collect::<Vec<_>>();
-        let embeds = own.contains(&External::Embeds);
-        if !embeds && patterns.is_empty() && (own.contains(&External::Missing) || child_dropped) {
+            .filter_map(|&pattern| {
+                let inc = self.grammar.rules[pattern].include.as_deref()?;
+                Some((inc, self.external(inc)?))
+            })
+            .collect();
+        let embeds = own_includes.iter().any(|&(_, ext)| ext == External::Embeds);
+        let missing = own_includes
+            .iter()
+            .any(|&(_, ext)| ext == External::Missing);
+        if !embeds && patterns.is_empty() && (missing || child_dropped) {
             if rules_before != index {
                 return Err(GenerateError::DroppedBeginCaptures { id: id.to_owned() });
             }
@@ -1120,18 +1033,58 @@ impl<'a> Walk<'a> {
             return Ok(None);
         }
         self.resolve_sentinel(sentinel, Some(opened));
-        if embeds && close.act == Act::End && one_backref(&close.regex) {
+        let embed_scope = own_includes
+            .iter()
+            .find_map(|&(inc, ext)| (ext == External::Embeds).then_some(inc))
+            .or_else(|| {
+                own_includes
+                    .iter()
+                    .find_map(|&(inc, ext)| (ext == External::AddsNothing).then_some(inc))
+            });
+        let end_backref = (embeds && close.act == Act::End && one_backref(&close.regex))
+            .then_some(close.regex.as_str());
+        self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns)?;
+        Ok(Some(opened))
+    }
+
+    /// Assigns `patterns` to rule `index`, or replaces them with an embedded
+    /// body rule when an [`External::Embeds`] rule repeats a begin capture.
+    fn finish_begin_patterns(
+        &mut self,
+        index: usize,
+        id: &str,
+        object: &UnlinkedRule,
+        embed_scope: Option<&str>,
+        end_backref: Option<&str>,
+        patterns: Vec<usize>,
+    ) -> Result<(), GenerateError> {
+        if let Some(end_regex) = end_backref {
             if !patterns.is_empty() {
                 return Err(GenerateError::EmbedsBesidePatterns { id: id.to_owned() });
             }
-            let body =
-                self.made_begin(&format!("{id}Body"), "\\G", &format!("(?={})", close.regex))?;
+            let body = self.made_begin(
+                &format!("{id}Body"),
+                "\\G",
+                &format!("(?={end_regex})"),
+                embed_scope,
+            )?;
             self.tables.rules[index].patterns = vec![body];
             self.opened.retain(|opened| opened.rule != index);
-            return Ok(Some(opened));
+            return Ok(());
+        }
+        if let Some(scope) = embed_scope {
+            let siblings: Vec<String> = object
+                .patterns
+                .iter()
+                .filter_map(|&pattern| self.grammar.rules[pattern].include.as_deref())
+                .filter(|&inc| inc != scope)
+                .map(str::to_owned)
+                .collect();
+            self.tables.rules[index].embed = Some(scope.to_owned());
+            self.tables.rules[index].sibling_includes = siblings;
         }
         self.tables.rules[index].patterns = patterns;
-        Ok(Some(opened))
+        Ok(())
     }
 
     /// Structural cache key for `rule` under [`Identity::Content`], including
@@ -1227,13 +1180,20 @@ impl<'a> Walk<'a> {
 
     /// The index of a begin that the language makes up, named `id`, which it
     /// adds the first time with its end and a rule with no patterns.
-    fn made_begin(&mut self, id: &str, begin: &str, end: &str) -> Result<usize, GenerateError> {
+    fn made_begin(
+        &mut self,
+        id: &str,
+        begin: &str,
+        end: &str,
+        embed: Option<&str>,
+    ) -> Result<usize, GenerateError> {
         if let Some(known) = self.known(id, begin, Act::Begin)? {
             return Ok(known);
         }
         let opened = self.put(id.to_owned(), begin.to_owned(), Act::Begin)?;
         let closed = self.put(format!("{id}End"), end.to_owned(), Act::End)?;
-        self.put_rule(id, Some(closed), None)?;
+        let rule = self.put_rule(id, Some(closed), None, None)?;
+        self.tables.rules[rule].embed = embed.map(str::to_owned);
         Ok(opened)
     }
 
@@ -1278,6 +1238,7 @@ impl<'a> Walk<'a> {
             act,
             name: Vec::new(),
             captures: Vec::new(),
+            nested: Vec::new(),
         });
         Ok(index)
     }
@@ -1293,14 +1254,15 @@ impl<'a> Walk<'a> {
         id: &str,
         end: Option<usize>,
         origin: Option<(&'a UnlinkedGrammar, RuleId)>,
+        scope_sub: Option<(usize, &str)>,
     ) -> Result<usize, GenerateError> {
         if self.tables.rules.iter().any(|known| known.id == id) {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
         let (name, content, apply_end_last) = match origin {
             Some((grammar, rule)) => (
-                scope_parts(&grammar.rules[rule].name),
-                scope_parts(&grammar.rules[rule].content_name),
+                scope_parts(&grammar.rules[rule].name, scope_sub),
+                scope_parts(&grammar.rules[rule].content_name, scope_sub),
                 grammar.rules[rule].apply_end_last,
             ),
             None => (Vec::new(), Vec::new(), false),
@@ -1311,6 +1273,8 @@ impl<'a> Walk<'a> {
             content,
             end,
             apply_end_last,
+            embed: None,
+            sibling_includes: Vec::new(),
             patterns: Vec::new(),
         });
         self.rule_origins.push(origin);

@@ -7,7 +7,7 @@ use nishiki_textmate::__internal::compile::{
 };
 
 use super::super::error::GenerateError;
-use super::super::split::Variant;
+use super::super::split::{Variant, substitute_scope};
 use super::super::tables::{Act, Pattern};
 
 /// Closing expression, act, id suffix, and capture table for a begin rule.
@@ -46,13 +46,18 @@ pub(super) fn close_spec<'a>(
     }
 }
 
-/// Splits grammar scope texts into individual non-empty scope names.
-pub(super) fn scope_parts(names: &[Text]) -> Vec<String> {
+/// Splits grammar scope texts into individual non-empty scope names, applying
+/// an optional split substitution `(group, text)` to `$group` /
+/// `${group:/downcase}`.
+pub(super) fn scope_parts(names: &[Text], sub: Option<(usize, &str)>) -> Vec<String> {
     names
         .iter()
         .flat_map(|name| name.split(' '))
         .filter(|part| !part.is_empty())
-        .map(str::to_owned)
+        .map(|part| match sub {
+            Some((group, text)) => substitute_scope(part, group, text),
+            None => part.to_owned(),
+        })
         .collect()
 }
 
@@ -60,13 +65,14 @@ pub(super) fn scope_parts(names: &[Text]) -> Vec<String> {
 pub(super) fn capture_scopes(
     grammar: &UnlinkedGrammar,
     captures: Option<&[UnlinkedCapture]>,
+    sub: Option<(usize, &str)>,
 ) -> Vec<(u8, Vec<String>)> {
     let mut out: Vec<(u8, Vec<String>)> = captures
         .unwrap_or_default()
         .iter()
         .filter_map(|capture| {
             let group = u8::try_from(capture.index?).ok()?;
-            let scopes = scope_parts(&grammar.rules[capture.rule].name);
+            let scopes = scope_parts(&grammar.rules[capture.rule].name, sub);
             (!scopes.is_empty()).then_some((group, scopes))
         })
         .collect();

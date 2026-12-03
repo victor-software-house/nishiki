@@ -13,6 +13,24 @@ use super::super::tables::{Act, CaptureLists, EmptyRules, External, IncludedGram
 use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
 use super::{Opened, Scope, Walk, csharp_split};
 
+/// Inputs for opening a begin rule via [`Walk::open_begin`].
+pub(super) struct BeginOpen<'a, 'b> {
+    /// Source rule id in `self.grammar`.
+    pub(super) rule: RuleId,
+    /// Pattern and rule identifier.
+    pub(super) id: &'b str,
+    /// Begin regex (possibly overridden for a split or heredoc).
+    pub(super) begin: String,
+    /// Closing end or while specification.
+    pub(super) close: &'b CloseSpec<'a>,
+    /// Optional split scope substitution `(group, alternative)`.
+    pub(super) scope_sub: Option<(usize, &'b str)>,
+    /// Optional content-deduplication key.
+    pub(super) content: Option<(Vec<usize>, String)>,
+    /// Optional in-progress sentinel pattern index.
+    pub(super) sentinel: Option<usize>,
+}
+
 /// Outcome of [`Walk::open_begin`].
 pub(super) enum OpenBegin {
     /// Walking `beginCaptures` already registered the begin at this index.
@@ -29,20 +47,28 @@ pub(super) enum OpenBegin {
 }
 
 impl<'a> Walk<'a> {
-    /// Sets the scope metadata (`name` and `captures`) on pattern `index` when
-    /// it has not been populated yet.
-    pub(super) fn set_pattern_scopes(
+    /// Sets scope and nested-capture metadata on pattern `index` when not yet
+    /// populated.
+    pub(super) fn set_pattern_meta(
         &mut self,
         index: usize,
         name: Vec<String>,
         captures: Vec<(u8, Vec<String>)>,
+        nested: Vec<(u8, usize)>,
     ) {
+        if !nested.is_empty() {
+            let cap_rules: Vec<usize> = nested.iter().map(|&(_, rule)| rule).collect();
+            self.pattern_captures.insert(index, cap_rules);
+        }
         let pattern = &mut self.tables.patterns[index];
         if pattern.name.is_empty() {
             pattern.name = name;
         }
         if pattern.captures.is_empty() {
             pattern.captures = captures;
+        }
+        if pattern.nested.is_empty() {
+            pattern.nested = nested;
         }
     }
 
@@ -165,13 +191,17 @@ impl<'a> Walk<'a> {
     /// `self.capture_lists_mode`.
     pub(super) fn open_begin(
         &mut self,
-        rule: RuleId,
-        id: &str,
-        begin: String,
-        close: &CloseSpec<'a>,
-        content: Option<(Vec<usize>, String)>,
-        sentinel: Option<usize>,
+        input: BeginOpen<'a, '_>,
     ) -> Result<OpenBegin, GenerateError> {
+        let BeginOpen {
+            rule,
+            id,
+            begin,
+            close,
+            scope_sub,
+            content,
+            sentinel,
+        } = input;
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
         let begin_captures = object
             .begin_captures
@@ -182,27 +212,23 @@ impl<'a> Walk<'a> {
         if self.capture_lists_mode == CaptureLists::OwnerNamed {
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-            self.set_pattern_scopes(
-                opened,
-                Vec::new(),
-                capture_scopes(self.grammar, begin_captures),
-            );
             self.record_content(content, Some(opened));
             let closed = self.put(end_id.clone(), close.regex.clone(), close.act)?;
-            self.set_pattern_scopes(
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), scope_sub)?;
+            let begin_caps = self.captures(begin_captures, id)?;
+            self.set_pattern_meta(
+                opened,
+                Vec::new(),
+                capture_scopes(self.grammar, begin_captures, scope_sub),
+                begin_caps,
+            );
+            let end_caps = self.captures(end_captures, &end_id)?;
+            self.set_pattern_meta(
                 closed,
                 Vec::new(),
-                capture_scopes(self.grammar, end_captures),
+                capture_scopes(self.grammar, end_captures, scope_sub),
+                end_caps,
             );
-            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
-            let begin_caps = self.captures(begin_captures, id)?;
-            if !begin_caps.is_empty() {
-                self.pattern_captures.insert(opened, begin_caps);
-            }
-            let end_caps = self.captures(end_captures, &end_id)?;
-            if !end_caps.is_empty() {
-                self.pattern_captures.insert(closed, end_caps);
-            }
             Ok(OpenBegin::Opened {
                 rules_before,
                 opened,
@@ -217,26 +243,22 @@ impl<'a> Walk<'a> {
             }
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
-            self.set_pattern_scopes(
+            self.set_pattern_meta(
                 opened,
                 Vec::new(),
-                capture_scopes(self.grammar, begin_captures),
+                capture_scopes(self.grammar, begin_captures, scope_sub),
+                begin_caps,
             );
-            if !begin_caps.is_empty() {
-                self.pattern_captures.insert(opened, begin_caps);
-            }
             self.record_content(content, Some(opened));
             let end_caps = self.captures(end_captures, &end_id)?;
             let closed = self.put(end_id, close.regex.clone(), close.act)?;
-            self.set_pattern_scopes(
+            self.set_pattern_meta(
                 closed,
                 Vec::new(),
-                capture_scopes(self.grammar, end_captures),
+                capture_scopes(self.grammar, end_captures, scope_sub),
+                end_caps,
             );
-            if !end_caps.is_empty() {
-                self.pattern_captures.insert(closed, end_caps);
-            }
-            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), scope_sub)?;
             Ok(OpenBegin::Opened {
                 rules_before,
                 opened,
@@ -288,7 +310,7 @@ impl<'a> Walk<'a> {
                     Some(word) => format!("{id}{}", pascal(&word, self.language.key_spellings)),
                     None => id.to_owned(),
                 };
-                out.push(self.register_match(rule, &pid, variant.regex)?);
+                out.push(self.register_match(rule, &pid, variant.regex, None)?);
             }
             return Ok(out);
         }
@@ -322,9 +344,12 @@ impl<'a> Walk<'a> {
             }
             let caps = self.captures(begin_captures, &pid)?;
             let opened = self.put(pid, variant.regex, Act::Begin)?;
-            if !caps.is_empty() {
-                self.pattern_captures.insert(opened, caps);
-            }
+            self.set_pattern_meta(
+                opened,
+                Vec::new(),
+                capture_scopes(self.grammar, begin_captures, None),
+                caps,
+            );
             out.push(opened);
         }
         let same_origin = self
@@ -340,12 +365,16 @@ impl<'a> Walk<'a> {
             });
         if !same_origin {
             let end_id = format!("{id}{}", close.suffix);
-            let end_caps = self.captures(close.captures.or(object.captures.as_deref()), &end_id)?;
+            let end_captures = close.captures.or(object.captures.as_deref());
+            let end_caps = self.captures(end_captures, &end_id)?;
             let closed = self.put(end_id, close.regex, close.act)?;
-            if !end_caps.is_empty() {
-                self.pattern_captures.insert(closed, end_caps);
-            }
-            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)))?;
+            self.set_pattern_meta(
+                closed,
+                Vec::new(),
+                capture_scopes(self.grammar, end_captures, None),
+                end_caps,
+            );
+            let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), None)?;
             self.opened.push(Opened {
                 rule: index,
                 grammar: self.grammar,

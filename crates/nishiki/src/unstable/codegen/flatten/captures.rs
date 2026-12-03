@@ -28,13 +28,13 @@ enum CaptureLookup {
 
 impl<'a> Walk<'a> {
     /// Adds a rule for each capture whose own pattern list is new, in group
-    /// order, when the language reads such lists as rules, and returns the
-    /// referenced capture-list rule indices.
+    /// order, when the language reads such lists as rules, and returns sorted
+    /// `(group, rule_index)` pairs.
     pub(super) fn captures(
         &mut self,
         captures: Option<&[UnlinkedCapture]>,
         owner: &str,
-    ) -> Result<Vec<usize>, GenerateError> {
+    ) -> Result<Vec<(u8, usize)>, GenerateError> {
         match self.capture_lists_mode {
             CaptureLists::ByHand => Ok(Vec::new()),
             CaptureLists::Rules
@@ -50,12 +50,18 @@ impl<'a> Walk<'a> {
                 groups.sort_by_key(|&(group, _)| group);
                 let mut out = Vec::with_capacity(groups.len());
                 for (group, rule) in groups {
+                    let Ok(group_u8) = u8::try_from(group) else {
+                        return Err(GenerateError::CaptureGroupOutOfRange {
+                            id: owner.to_owned(),
+                            group,
+                        });
+                    };
                     let index = if self.capture_lists_mode == CaptureLists::OwnerNamed {
                         self.owner_capture_list(rule, owner, group)?
                     } else {
                         self.capture_list(rule)?
                     };
-                    out.push(index);
+                    out.push((group_u8, index));
                 }
                 Ok(out)
             }
@@ -77,7 +83,7 @@ impl<'a> Walk<'a> {
         if let Some(&index) = self.owner_contexts.get(&patterns) {
             return Ok(index);
         }
-        let index = self.put_rule(&ctx, None, None)?;
+        let index = self.put_rule(&ctx, None, None, None)?;
         self.owner_contexts.insert(patterns.clone(), index);
         self.opened.push(Opened {
             rule: index,
@@ -146,7 +152,7 @@ impl<'a> Walk<'a> {
             if let Some(&index) = self.capture_lists.get(&cache_key) {
                 return Ok(index);
             }
-            let index = self.put_rule(id, None, None)?;
+            let index = self.put_rule(id, None, None, None)?;
             self.capture_lists.insert(cache_key, index);
             return Ok(index);
         }
@@ -161,7 +167,7 @@ impl<'a> Walk<'a> {
             return Ok(index);
         }
         let id = named_id.unwrap_or_else(|| format!("Nested{}", self.capture_lists.len()));
-        let index = self.put_rule(&id, None, None)?;
+        let index = self.put_rule(&id, None, None, None)?;
         self.capture_lists.insert(cache_key, index);
         self.opened.push(Opened {
             rule: index,
