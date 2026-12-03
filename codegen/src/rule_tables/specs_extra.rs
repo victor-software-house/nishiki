@@ -383,4 +383,18 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             ..BASE_EMIT
         },
     },
+    Shipped {
+        tables: languages::swift::SWIFT,
+        emit: EmitSpec {
+            language: "swift",
+            grammar: "swift",
+            engine: "Swift",
+            table: "SWIFT",
+            suffix: "swift",
+            rule_order: RuleOrder::RootLast,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::RuleAlias,
+            ..BASE_EMIT
+        },
+    },
 ];

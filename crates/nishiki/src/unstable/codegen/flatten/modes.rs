@@ -364,21 +364,28 @@ impl<'a> Walk<'a> {
             )
             .map(AsRef::as_ref)
             .collect();
-        let Some(variants) = csharp_split::split_words(regex, all_names, id)? else {
+        let Some(split) = csharp_split::split_words(regex, all_names, id)? else {
             return Ok(self.register(rule, id, None)?.into_iter().collect());
         };
         if object.matched.is_some() {
-            let mut out = Vec::with_capacity(variants.len());
-            for variant in variants {
-                let pid = match variant.word {
-                    Some(word) => format!("{id}{}", pascal(&word, self.language.key_spellings)),
+            let mut out = Vec::with_capacity(split.variants.len());
+            for variant in split.variants {
+                let pid = match &variant.word {
+                    Some(word) => format!("{id}{}", pascal(word, self.language.key_spellings)),
                     None => id.to_owned(),
                 };
-                out.push(self.register_match(rule, &pid, variant.regex, None)?);
+                let sub = variant.word.as_deref().map(|w| (split.group, w));
+                let idx = self.register_match(rule, &pid, variant.regex, sub)?;
+                if variant.word.is_none() {
+                    csharp_split::drop_unexpanded_dollar_scopes(&mut self.tables.patterns[idx]);
+                }
+                self.tables.patterns[idx].split_word = variant.word;
+                self.tables.patterns[idx].split_source = Some(regex.to_owned());
+                out.push(idx);
             }
             return Ok(out);
         }
-        self.register_expanded_begin(rule, id, variants)
+        self.register_expanded_begin(rule, id, regex, split)
     }
 
     /// Registers a split begin under [`CaptureNames::SplitsExpandedWords`]:
@@ -388,7 +395,8 @@ impl<'a> Walk<'a> {
         &mut self,
         rule: RuleId,
         id: &str,
-        variants: Vec<csharp_split::WordVariant>,
+        source_regex: &str,
+        split: csharp_split::WordSplit,
     ) -> Result<Vec<usize>, GenerateError> {
         let object: &'a UnlinkedRule = &self.grammar.rules[rule];
         let close = close_spec(object, None, id)?;
@@ -396,10 +404,10 @@ impl<'a> Walk<'a> {
             .begin_captures
             .as_deref()
             .or(object.captures.as_deref());
-        let mut out = Vec::with_capacity(variants.len());
-        for variant in variants {
-            let pid = match variant.word {
-                Some(word) => format!("{id}{}", pascal(&word, self.language.key_spellings)),
+        let mut out = Vec::with_capacity(split.variants.len());
+        for variant in split.variants {
+            let pid = match &variant.word {
+                Some(word) => format!("{id}{}", pascal(word, self.language.key_spellings)),
                 None => id.to_owned(),
             };
             if let Some(known) = self.known(&pid, &variant.regex, Act::Begin)? {
@@ -409,13 +417,20 @@ impl<'a> Walk<'a> {
             let caps = self.captures(begin_captures, &pid)?;
             let opened = self.put(pid, variant.regex, Act::Begin)?;
             let hand = self.hand_captures(begin_captures);
+            let sub = variant.word.as_deref().map(|w| (split.group, w));
             self.set_pattern_meta(
                 opened,
                 Vec::new(),
-                capture_scopes(self.grammar, begin_captures, None),
+                capture_scopes(self.grammar, begin_captures, sub),
                 caps,
                 hand,
             );
+            if variant.word.is_none() {
+                csharp_split::drop_unexpanded_dollar_scopes(&mut self.tables.patterns[opened]);
+            }
+            self.tables.patterns[opened].split_word = variant.word;
+            self.tables.patterns[opened].split_source = Some(source_regex.to_owned());
+            self.tables.patterns[opened].begin_rule = Some(id.to_owned());
             out.push(opened);
         }
         let same_origin = self

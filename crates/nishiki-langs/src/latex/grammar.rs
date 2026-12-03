@@ -10782,7 +10782,7 @@ impl Pattern {
                     (
                         3,
                         Nested {
-                            rule: Rule::CitationMacroCapture3,
+                            rule: Rule::AutocitesArgAt0Capture6,
                             scopes: Sc::NO_SCOPES,
                         },
                     ),

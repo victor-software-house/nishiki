@@ -404,6 +404,13 @@ pub struct Pattern {
     /// Unprefixed pattern identifier when this pattern came from an
     /// [`IncludedGrammar`], or `None` for patterns of the primary grammar.
     pub from_included: Option<String>,
+    /// Word substituted when split under [`CaptureNames::SplitsExpandedWords`].
+    pub split_word: Option<String>,
+    /// Original pre-split regex under [`CaptureNames::SplitsExpandedWords`].
+    pub split_source: Option<String>,
+    /// Target rule id when a split begin pattern opens a shared rule whose id
+    /// differs from [`Pattern::id`].
+    pub begin_rule: Option<String>,
 }
 
 /// What a match of a pattern does.

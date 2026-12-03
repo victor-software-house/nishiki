@@ -182,7 +182,7 @@ pub(super) fn write_starts(
 
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
 /// optional `Pattern::takes_one_blank`.
-pub(super) fn write_start_impl(
+pub fn write_start_impl(
     out: &mut String,
     start_arms: &str,
     words_at_start: bool,
@@ -259,7 +259,7 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
 }
 
 /// Appends one `Start { bytes, places, matches_at_end }` arm body into `buf`.
-pub(super) fn write_start(buf: &mut String, computed: Start) {
+pub fn write_start(buf: &mut String, computed: Start) {
     buf.push_str("Start {\n");
     buf.push_str("                bytes: [\n");
     for word in computed.bytes {
@@ -385,7 +385,7 @@ pub(super) fn write_groups_assert(
 }
 
 /// Writes `const _: () = assert!(<needed> <= <<engine> as Grammar>::GROUPS)`.
-pub(super) fn write_groups_assert_const(
+pub fn write_groups_assert_const(
     out: &mut String,
     needed: usize,
     engine: &str,
@@ -402,9 +402,89 @@ pub(super) fn write_groups_assert_const(
     }
 }
 
-/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled`.
-pub(super) fn write_rule_codes(out: &mut String, engine: &str, table: &str) {
+/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled` for an
+/// 8-bit (`repr(u8)`) rule enum.
+pub fn write_rule_codes(out: &mut String, engine: &str, table: &str) {
     write_rule_codes_impl(out, engine, table, false);
+}
+
+/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled` with a
+/// custom low-bit width (such as 9 bits for C++'s `repr(u16)` `Rule`).
+pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: u8) {
+    if bits == 8 {
+        write_rule_codes(out, engine, table);
+        return;
+    }
+    let low_mask = (1_u16 << bits) - 1;
+    let high_mask = !low_mask;
+    let repr = if bits > 8 { "u16" } else { "u8" };
+    let bits_str = bits.to_string();
+    let low_hex = format!("0x{low_mask:x}");
+    let high_hex = format!("0x{high_mask:x}");
+    write_template(
+        out,
+        dedent!(
+            r#"
+                impl Rule {
+                    /// The rule as a frame stores it: the language's tag in the high bits, the
+                    /// position in [`Rule::ALL`] in the low {{bits}} bits.
+                    #[expect(
+                        clippy::as_conversions,
+                        reason = "a fieldless `repr({{repr}})` enum has no `From` impl"
+                    )]
+                    pub(crate) const fn code(self) -> u16 {
+                        use crate::tag;
+
+                        tag::{{table}} | self as u16
+                    }
+
+                    /// The rule a frame's code names; [`Rule::Root`] for a code that is
+                    /// not the language's, such as the empty state's.
+                    pub(crate) fn from_code(code: u16) -> Rule {
+                        use crate::tag;
+
+                        if code & {{high_hex}} != tag::{{table}} {
+                            return Rule::Root;
+                        }
+                        Rule::ALL
+                            .get(usize::from(code & {{low_hex}}))
+                            .copied()
+                            .unwrap_or(Rule::Root)
+                    }
+                }
+
+                impl rules::Tabled for {{engine}} {
+                    const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
+                    const MIXED_BLANK_RUNS: bool = rules::blank_runs::{{table}};
+
+                    fn pattern_start(pattern: Pattern) -> rules::Start {
+                        pattern.start()
+                    }
+
+                    fn tables(rule: Rule) -> &'static rules::Tables<Self> {
+                        use std::sync::OnceLock;
+
+                        static TABLES: [OnceLock<rules::Tables<{{engine}}>>; Rule::ALL.len()] =
+                            [const { OnceLock::new() }; Rule::ALL.len()];
+                        #[expect(
+                            clippy::as_conversions,
+                            reason = "a fieldless `repr({{repr}})` enum has no `From` impl"
+                        )]
+                        let index = rule as usize;
+                        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+                    }
+                }
+            "#
+        ),
+        &[
+            ("bits", bits_str.as_str()),
+            ("repr", repr),
+            ("table", table),
+            ("high_hex", high_hex.as_str()),
+            ("low_hex", low_hex.as_str()),
+            ("engine", engine),
+        ],
+    );
 }
 
 /// Shared implementation of `Rule::code`, `Rule::from_code`, and

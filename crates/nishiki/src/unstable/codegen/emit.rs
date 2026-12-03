@@ -14,18 +14,23 @@ pub mod template;
 
 use std::fmt::Write as _;
 
+pub use footer::{
+    write_groups_assert_const, write_rule_codes, write_rule_codes_bits, write_start,
+    write_start_impl,
+};
 pub use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
 pub use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
-pub use scopes::scope_ident_for;
 use scopes::{
-    ScopeRef, abbreviate, collect_scopes, parse_scope_ref, scope_list_len, write_scope_list,
+    ScopeRef, collect_scopes, parse_scope_ref, scope_list_len, write_scope_list,
     write_scope_list_at,
 };
+pub use scopes::{abbreviate, scope_ident_for};
 pub use spec::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, GrammarExtras, HandMatch,
     HandNested, NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
 };
-use template::{build_arms, close_block, dedent, write_template};
+pub use template::{build_arms, write_match_method};
+use template::{close_block, dedent, write_template};
 
 use super::error::GenerateError;
 use super::tables::{Act, HandCapture, Rule, Tables};

@@ -17,13 +17,32 @@ pub(super) struct WordVariant {
     pub(super) regex: String,
 }
 
+/// Result of splitting a regex on its single `$n` reference.
+pub(super) struct WordSplit {
+    /// Capture group referenced by `$n`.
+    pub(super) group: usize,
+    /// Variants produced for each expanded word (plus optional `(?!)`
+    /// fallback).
+    pub(super) variants: Vec<WordVariant>,
+}
+
+/// Drops any scope containing `$` from `pattern` (used for C#'s optional `(?!)`
+/// fallback where the referenced capture group never matches).
+pub(super) fn drop_unexpanded_dollar_scopes(pattern: &mut super::super::tables::Pattern) {
+    pattern.name.retain(|s| !s.contains('$'));
+    for (_, scopes) in &mut pattern.captures {
+        scopes.retain(|s| !s.contains('$'));
+    }
+    pattern.captures.retain(|(_, scopes)| !scopes.is_empty());
+}
+
 /// Splits `regex` on the single `$n` reference (including `$0`) in `names`,
 /// returning `Ok(None)` when `names` contain no `$n` reference.
 pub(super) fn split_words<'n>(
     regex: &str,
     names: impl IntoIterator<Item = &'n str>,
     id: &str,
-) -> Result<Option<Vec<WordVariant>>, GenerateError> {
+) -> Result<Option<WordSplit>, GenerateError> {
     let refused = || GenerateError::Split {
         id: id.to_owned(),
         regex: regex.to_owned(),
@@ -77,7 +96,10 @@ pub(super) fn split_words<'n>(
             regex: format!("{}(?!){}", &regex[..start], &regex[end..]),
         });
     }
-    Ok(Some(out))
+    Ok(Some(WordSplit {
+        group: number,
+        variants: out,
+    }))
 }
 
 /// Length of a leading `)\b\s+)`? or `)\b\s*)?` tail when present.
