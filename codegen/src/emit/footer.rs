@@ -68,7 +68,7 @@ pub(super) fn write_starts(
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let mut words_at_start = false;
     let start_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |pattern| &pattern.id,
         |pattern| {
@@ -137,14 +137,14 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
         out.push_str("        false\n");
     } else {
         let single_len: usize =
-            ids.iter().map(|id| 9 + id.len()).sum::<usize>() + ids.len().saturating_sub(1) * 3;
+            ids.iter().map(|id| 6 + id.len()).sum::<usize>() + ids.len().saturating_sub(1) * 3;
         if 8 + "matches!(self, ".len() + single_len < 100 {
             out.push_str("        matches!(self, ");
             for (i, id) in ids.iter().enumerate() {
                 if i > 0 {
                     out.push_str(" | ");
                 }
-                let _ = write!(out, "Pattern::{id}");
+                let _ = write!(out, "Self::{id}");
             }
             out.push_str(")\n");
         } else {
@@ -153,16 +153,16 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
             let mut line = String::from("            ");
             for (i, id) in ids.iter().enumerate() {
                 let sep = if i == 0 { "" } else { " | " };
-                let token_len = sep.len() + 9 + id.len();
+                let token_len = sep.len() + 6 + id.len();
                 if i > 0 && line.len() + token_len > 100 {
                     out.push_str(&line);
                     out.push('\n');
                     line.clear();
-                    line.push_str("                | Pattern::");
+                    line.push_str("                | Self::");
                     line.push_str(id);
                 } else {
                     line.push_str(sep);
-                    line.push_str("Pattern::");
+                    line.push_str("Self::");
                     line.push_str(id);
                 }
             }

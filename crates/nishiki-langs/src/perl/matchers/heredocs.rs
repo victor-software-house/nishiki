@@ -23,11 +23,11 @@ impl Quote {
     /// The quote before the label, and the one after it.
     fn marks(self) -> (Option<u8>, Option<u8>) {
         match self {
-            Quote::Single => (Some(b'\''), Some(b'\'')),
-            Quote::Double => (Some(b'"'), Some(b'"')),
-            Quote::Backtick => (Some(b'`'), Some(b'`')),
-            Quote::Backslash => (Some(b'\\'), None),
-            Quote::None => (None, None),
+            Self::Single => (Some(b'\''), Some(b'\'')),
+            Self::Double => (Some(b'"'), Some(b'"')),
+            Self::Backtick => (Some(b'`'), Some(b'`')),
+            Self::Backslash => (Some(b'\\'), None),
+            Self::None => (None, None),
         }
     }
 }
@@ -111,10 +111,7 @@ impl Lexer<'_> {
         if p != 0 {
             return None;
         }
-        let label: &[u8] = match label {
-            Some(text) => text,
-            None => self.begin_text().as_bytes(),
-        };
+        let label: &[u8] = label.unwrap_or_else(|| self.begin_text().as_bytes());
         let mut blanks = match tilde {
             Tilde::Yes => self.space_end(0),
             Tilde::No => 0,

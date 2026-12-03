@@ -163,7 +163,7 @@ fn one_set_links_once() {
     let grammar = Grammar::from_json(DEMO).unwrap();
     let set: Grammars = [grammar].into_iter().collect();
     let first = Highlighter::for_grammar(grammar, &set).unwrap();
-    let second = Highlighter::for_grammar(grammar, &set.clone()).unwrap();
+    let second = Highlighter::for_grammar(grammar, &set).unwrap();
     assert!(ptr::eq(first.lexer().table, second.lexer().table));
     assert_eq!(first.grammar(), grammar);
 }
@@ -242,6 +242,10 @@ fn links_of_one_set_on_many_threads_end_with_one_table() {
         Grammar::from_json(r#"{ "scopeName": "source.racing", "patterns": [] }"#).unwrap();
     let set = Grammars::new();
     let tables: Vec<_> = thread::scope(|scope| {
+        #[expect(
+            clippy::needless_collect,
+            reason = "spawn all worker threads before joining so they link concurrently"
+        )]
         let links: Vec<_> = (0..8)
             .map(|_| scope.spawn(|| linked_table(grammar, &set).unwrap()))
             .collect();
@@ -313,7 +317,7 @@ fn a_failed_link_keeps_no_entry() {
             .unwrap();
     let mut set = Grammars::new();
     set.hand_off(NO_HALT_TARGET);
-    assert!(linked_table(grammar, &set).is_err());
+    linked_table(grammar, &set).unwrap_err();
     let tables = LINKED_TABLES.lock().unwrap();
     assert!(!tables.contains_key(&LinkKey::new(grammar, &set)));
 }
@@ -357,7 +361,7 @@ fn a_reversed_interval_repeats_at_most_once() {
 fn json_without_a_scope_fails() {
     let failed = Grammar::from_json(r#"{ "patterns": [] }"#).unwrap_err();
     assert!(matches!(failed.0, Reason::Compile(_)));
-    assert!(Grammar::from_json("not json").is_err());
+    Grammar::from_json("not json").unwrap_err();
 }
 
 #[test]
@@ -385,9 +389,9 @@ fn every_truncation_fails() {
     for end in 0..bytes.len() {
         assert!(bytes::read(&bytes[..end]).is_err(), "cut at {end}");
     }
-    let mut longer = bytes.clone();
+    let mut longer = bytes;
     longer.push(0);
-    assert!(bytes::read(&longer).is_err());
+    bytes::read(&longer).unwrap_err();
 }
 
 #[test]
@@ -406,7 +410,7 @@ fn a_rule_named_twice_fails() {
     let mut grammar = compile(DEMO).unwrap();
     let first = grammar.patterns[0];
     grammar.patterns.to_mut().push(first);
-    assert!(bytes::read(&bytes::write(&grammar)).is_err());
+    bytes::read(&bytes::write(&grammar)).unwrap_err();
 }
 
 #[test]
@@ -423,7 +427,7 @@ fn a_repository_out_of_order_fails() {
         .repository
         .to_mut()
         .sort_unstable_by(|(a, _), (b, _)| a.cmp(b));
-    assert!(bytes::read(&bytes::write(&grammar)).is_ok());
+    bytes::read(&bytes::write(&grammar)).unwrap();
 }
 
 #[test]
@@ -432,7 +436,7 @@ fn a_rule_that_names_itself_fails() {
         patterns: vec![0].into(),
         ..UnlinkedRule::default()
     }]);
-    assert!(bytes::read(&bytes::write(&grammar)).is_err());
+    bytes::read(&bytes::write(&grammar)).unwrap_err();
 }
 
 #[test]
@@ -447,8 +451,8 @@ fn rules_nested_past_the_depth_limit_fail() {
                 .collect(),
         )
     };
-    assert!(bytes::read(&bytes::write(&chain(128))).is_ok());
-    assert!(bytes::read(&bytes::write(&chain(129))).is_err());
+    bytes::read(&bytes::write(&chain(128))).unwrap();
+    bytes::read(&bytes::write(&chain(129))).unwrap_err();
 }
 
 #[test]

@@ -114,13 +114,13 @@ impl Name {
     /// name a capture group spells, and such a name is never cached.
     const fn code(self) -> u16 {
         match self {
-            Name::Fixed(scope) => scope.code(),
-            Name::Group(..) => u16::MAX,
+            Self::Fixed(scope) => scope.code(),
+            Self::Group(..) => u16::MAX,
         }
     }
 
     /// The empty list of names.
-    const NO_SCOPES: Scopes<Name> = &Keyed::new([], []);
+    const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 pub(super) const AFTER: Scope = Scope::dynamic(1);

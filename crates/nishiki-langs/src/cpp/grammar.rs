@@ -38,13 +38,13 @@ impl Sc {
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
-            Sc::S(scope) => scope as u16,
-            Sc::Group(..) => u16::MAX,
+            Self::S(scope) => scope as u16,
+            Self::Group(..) => u16::MAX,
         }
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// A capture group whose text the patterns of a rule tokenize again, under
@@ -753,699 +753,699 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 686] = [
-        Rule::Pragma,
-        Rule::CommentsAt0,
-        Rule::CommentsAt2,
-        Rule::BlockComment,
-        Rule::LineComment,
-        Rule::StringContextAt0,
-        Rule::StringContextAt1,
-        Rule::StringContextAt2,
-        Rule::StringContextAt3,
-        Rule::StringContextAt4,
-        Rule::StringContextAt5,
-        Rule::PreprocessorNumberLiteralCapture0At0,
-        Rule::Line,
-        Rule::Diagnostic,
-        Rule::DiagnosticAt1,
-        Rule::DiagnosticAt2,
-        Rule::DiagnosticAt3,
-        Rule::PreprocessorConditionalRange,
-        Rule::PreprocessorConditionalDefined,
-        Rule::OperatorsAt0,
-        Rule::NumberLiteralCapture0At0,
-        Rule::MethodAccess,
-        Rule::CppAttributes,
-        Rule::CppAttributesAt1,
-        Rule::GccAttributes,
-        Rule::GccAttributesAt1,
-        Rule::MsAttributes,
-        Rule::MsAttributesAt1,
-        Rule::AlignasAttribute,
-        Rule::AlignasAttributeAt1,
-        Rule::Decltype,
-        Rule::TemplateCallRangeHelperAt0Capture1At0,
-        Rule::TemplateCallRangeHelperAt1Capture1At0,
-        Rule::TemplateCallRange,
-        Rule::BuiltinStorageTypeInitializer,
-        Rule::QualifiersAndSpecifiersPostParametersAt0,
-        Rule::Lambdas,
-        Rule::LambdasAt0,
-        Rule::Parameter,
-        Rule::FunctionPointerParameter,
-        Rule::ParameterAt9,
-        Rule::ParameterAt13,
-        Rule::LambdasAt2,
-        Rule::LambdasAt3,
-        Rule::UsingNamespace,
-        Rule::TypedefClass,
-        Rule::TypedefClassAt0,
-        Rule::TypedefClassAt0At0,
-        Rule::TypedefClassAt0At1,
-        Rule::FunctionPointer,
-        Rule::StaticAssert,
-        Rule::StaticAssertAt0,
-        Rule::ConstructorInline,
-        Rule::ConstructorInlineAt0,
-        Rule::ConstructorInlineAt0At3,
-        Rule::ConstructorInlineAt0At3At0,
-        Rule::ConstructorInlineAt0At3At1,
-        Rule::ConstructorInlineAt0At4,
-        Rule::ConstructorRoot,
-        Rule::ConstructorRootAt0,
-        Rule::ConstructorRootAt0At3,
-        Rule::ConstructorRootAt0At3At0,
-        Rule::ConstructorRootAt0At3At1,
-        Rule::ConstructorRootAt0At4,
-        Rule::ConstructorRootAt1,
-        Rule::ConstructorRootAt2,
-        Rule::DestructorRoot,
-        Rule::DestructorRootAt0,
-        Rule::DestructorRootAt0At2,
-        Rule::DestructorRootAt1,
-        Rule::DestructorRootAt2,
-        Rule::FunctionDefinition,
-        Rule::FunctionDefinitionAt0,
-        Rule::FunctionDefinitionAt0At1,
-        Rule::ParameterOrMaybeValue,
-        Rule::CurlyInitializer,
-        Rule::CurlyInitializerAt0,
-        Rule::FunctionCallAt0,
-        Rule::FunctionCallAt1,
-        Rule::ParameterOrMaybeValueAt12,
-        Rule::ParameterOrMaybeValueAt15,
-        Rule::FunctionDefinitionAt1,
-        Rule::FunctionDefinitionAt2,
-        Rule::OperatorOverload,
-        Rule::OperatorOverloadAt0,
-        Rule::OperatorOverloadAt0At2,
-        Rule::OperatorOverloadAt1,
-        Rule::OperatorOverloadAt2,
-        Rule::NamespaceBlock,
-        Rule::NamespaceBlockAt0,
-        Rule::NormalVariableAssignment,
-        Rule::NormalVariableDeclaration,
-        Rule::NamespaceBlockAt1,
-        Rule::NamespaceBlockAt2,
-        Rule::ExternBlock,
-        Rule::ExternBlockAt0,
-        Rule::ExternBlockAt1,
-        Rule::ExternBlockAt2,
-        Rule::TypedefStruct,
-        Rule::TypedefStructAt0,
-        Rule::TypedefStructAt0At0,
-        Rule::TypedefStructAt0At1,
-        Rule::DestructorInline,
-        Rule::DestructorInlineAt0,
-        Rule::DestructorInlineAt0At2,
-        Rule::DestructorInlineAt1,
-        Rule::DestructorInlineAt2,
-        Rule::TypedefStructAt0At2,
-        Rule::TypedefUnion,
-        Rule::TypedefUnionAt0,
-        Rule::TypedefUnionAt0At0,
-        Rule::TypedefUnionAt0At1,
-        Rule::TypedefUnionAt0At2,
-        Rule::ClassBlock,
-        Rule::ClassBlockAt0,
-        Rule::ClassBlockAt1,
-        Rule::ClassBlockAt2,
-        Rule::StructBlock,
-        Rule::StructBlockAt0,
-        Rule::StructBlockAt1,
-        Rule::StructBlockAt2,
-        Rule::UnionBlock,
-        Rule::UnionBlockAt0,
-        Rule::UnionBlockAt1,
-        Rule::UnionBlockAt2,
-        Rule::EnumBlock,
-        Rule::EnumBlockAt0,
-        Rule::EnumBlockAt1,
-        Rule::EnumBlockAt2,
-        Rule::TemplateDefinition,
-        Rule::TemplateDefinitionAt0,
-        Rule::Block,
-        Rule::Assembly,
-        Rule::AssemblyAt2,
-        Rule::AssemblyAt2At0,
-        Rule::AssemblyAt2At1,
-        Rule::ConstructorInlineAt1,
-        Rule::ConstructorInlineAt2,
-        Rule::TypedefClassAt0At2,
-        Rule::SwitchStatement,
-        Rule::SwitchStatementAt0,
-        Rule::SwitchConditionalParentheses,
-        Rule::RangeForInner,
-        Rule::SwitchStatementAt1,
-        Rule::DefaultStatement,
-        Rule::CaseStatement,
-        Rule::SwitchStatementAt2,
-        Rule::Parentheses,
-        Rule::SquareBrackets,
-        Rule::OperatorsAt1,
-        Rule::OperatorsAt2,
-        Rule::OperatorsAt3,
-        Rule::OperatorsAt4,
-        Rule::OperatorsAt5,
-        Rule::TernaryOperator,
-        Rule::Macro,
-        Rule::MacroPragma,
-        Rule::MacroCommentsAt0,
-        Rule::MacroCommentsAt2,
-        Rule::MacroBlockComment,
-        Rule::MacroLineComment,
-        Rule::MacroStringContextAt0,
-        Rule::MacroStringContextAt1,
-        Rule::MacroStringContextAt2,
-        Rule::MacroStringContextAt3,
-        Rule::MacroStringContextAt4,
-        Rule::MacroStringContextAt5,
-        Rule::MacroLine,
-        Rule::MacroDiagnostic,
-        Rule::MacroDiagnosticAt1,
-        Rule::MacroDiagnosticAt2,
-        Rule::MacroDiagnosticAt3,
-        Rule::MacroPreprocessorConditionalRange,
-        Rule::MacroPreprocessorConditionalDefined,
-        Rule::MacroOperatorsAt0,
-        Rule::MacroMethodAccess,
-        Rule::MacroBuiltinStorageTypeInitializer,
-        Rule::MacroQualifiersAndSpecifiersPostParametersAt0,
-        Rule::MacroDecltype,
-        Rule::MacroLambdas,
-        Rule::MacroLambdasAt0,
-        Rule::MacroParameter,
-        Rule::MacroFunctionPointerParameter,
-        Rule::MacroCppAttributes,
-        Rule::MacroCppAttributesAt1,
-        Rule::MacroGccAttributes,
-        Rule::MacroGccAttributesAt1,
-        Rule::MacroMsAttributes,
-        Rule::MacroMsAttributesAt1,
-        Rule::MacroAlignasAttribute,
-        Rule::MacroAlignasAttributeAt1,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0,
-        Rule::MacroTemplateCallRange,
-        Rule::MacroParameterAt9,
-        Rule::MacroParameterAt13,
-        Rule::MacroLambdasAt2,
-        Rule::MacroLambdasAt3,
-        Rule::MacroUsingNamespace,
-        Rule::MacroTypedefClass,
-        Rule::MacroTypedefClassAt0,
-        Rule::MacroTypedefClassAt0At0,
-        Rule::MacroTypedefClassAt0At1,
-        Rule::MacroFunctionPointer,
-        Rule::MacroStaticAssert,
-        Rule::MacroStaticAssertAt0,
-        Rule::MacroConstructorInline,
-        Rule::MacroConstructorInlineAt0,
-        Rule::MacroConstructorInlineAt0At3,
-        Rule::MacroConstructorInlineAt0At3At0,
-        Rule::MacroConstructorInlineAt0At3At1,
-        Rule::MacroConstructorInlineAt0At4,
-        Rule::MacroConstructorInlineAt1,
-        Rule::MacroConstructorInlineAt2,
-        Rule::MacroDestructorInline,
-        Rule::MacroDestructorInlineAt0,
-        Rule::MacroDestructorInlineAt0At2,
-        Rule::MacroDestructorInlineAt1,
-        Rule::MacroDestructorInlineAt2,
-        Rule::MacroOperatorOverload,
-        Rule::MacroOperatorOverloadAt0,
-        Rule::MacroOperatorOverloadAt0At2,
-        Rule::MacroOperatorOverloadAt1,
-        Rule::MacroOperatorOverloadAt2,
-        Rule::MacroNormalVariableDeclaration,
-        Rule::MacroNormalVariableAssignment,
-        Rule::MacroTypedefClassAt0At2,
-        Rule::MacroTypedefStruct,
-        Rule::MacroTypedefStructAt0,
-        Rule::MacroTypedefStructAt0At0,
-        Rule::MacroTypedefStructAt0At1,
-        Rule::MacroTypedefStructAt0At2,
-        Rule::MacroTypedefUnion,
-        Rule::MacroTypedefUnionAt0,
-        Rule::MacroTypedefUnionAt0At0,
-        Rule::MacroTypedefUnionAt0At1,
-        Rule::MacroTypedefUnionAt0At2,
-        Rule::MacroClassBlock,
-        Rule::MacroClassBlockAt0,
-        Rule::MacroClassBlockAt1,
-        Rule::MacroClassBlockAt2,
-        Rule::MacroStructBlock,
-        Rule::MacroStructBlockAt0,
-        Rule::MacroStructBlockAt1,
-        Rule::MacroStructBlockAt2,
-        Rule::MacroUnionBlock,
-        Rule::MacroUnionBlockAt0,
-        Rule::MacroUnionBlockAt1,
-        Rule::MacroUnionBlockAt2,
-        Rule::MacroEnumBlock,
-        Rule::MacroEnumBlockAt0,
-        Rule::MacroEnumBlockAt1,
-        Rule::MacroEnumBlockAt2,
-        Rule::MacroBlock,
-        Rule::MacroAssembly,
-        Rule::MacroAssemblyAt2,
-        Rule::MacroAssemblyAt2At0,
-        Rule::MacroAssemblyAt2At1,
-        Rule::MacroSwitchStatement,
-        Rule::MacroSwitchStatementAt0,
-        Rule::MacroSwitchConditionalParentheses,
-        Rule::MacroRangeForInner,
-        Rule::MacroSwitchStatementAt1,
-        Rule::MacroDefaultStatement,
-        Rule::MacroCaseStatement,
-        Rule::MacroSwitchStatementAt2,
-        Rule::MacroParentheses,
-        Rule::MacroFunctionCallAt0,
-        Rule::MacroFunctionCallAt1,
-        Rule::MacroSquareBrackets,
-        Rule::MacroOperatorsAt1,
-        Rule::MacroOperatorsAt2,
-        Rule::MacroOperatorsAt3,
-        Rule::MacroOperatorsAt4,
-        Rule::MacroOperatorsAt5,
-        Rule::MacroTernaryOperator,
-        Rule::MacroMacro,
-        Rule::MacroConstructorRoot,
-        Rule::MacroConstructorRootAt0,
-        Rule::MacroConstructorRootAt0At3,
-        Rule::MacroConstructorRootAt0At3At0,
-        Rule::MacroConstructorRootAt0At3At1,
-        Rule::MacroConstructorRootAt0At4,
-        Rule::MacroConstructorRootAt1,
-        Rule::MacroConstructorRootAt2,
-        Rule::MacroDestructorRoot,
-        Rule::MacroDestructorRootAt0,
-        Rule::MacroDestructorRootAt0At2,
-        Rule::MacroDestructorRootAt1,
-        Rule::MacroDestructorRootAt2,
-        Rule::MacroFunctionDefinition,
-        Rule::MacroFunctionDefinitionAt0,
-        Rule::MacroFunctionDefinitionAt0At1,
-        Rule::MacroParameterOrMaybeValue,
-        Rule::MacroCurlyInitializer,
-        Rule::MacroCurlyInitializerAt0,
-        Rule::MacroParameterOrMaybeValueAt12,
-        Rule::MacroParameterOrMaybeValueAt15,
-        Rule::MacroFunctionDefinitionAt1,
-        Rule::MacroFunctionDefinitionAt2,
-        Rule::MacroNamespaceBlock,
-        Rule::MacroNamespaceBlockAt0,
-        Rule::MacroNamespaceBlockAt1,
-        Rule::MacroNamespaceBlockAt2,
-        Rule::MacroExternBlock,
-        Rule::MacroExternBlockAt0,
-        Rule::MacroExternBlockAt1,
-        Rule::MacroExternBlockAt2,
-        Rule::MacroTemplateDefinition,
-        Rule::MacroTemplateDefinitionAt0,
-        Rule::PragmaMarkCapture2,
-        Rule::PragmaMarkCapture3,
-        Rule::CommentsAt0At7Capture2,
-        Rule::CommentsAt0At7Capture3,
-        Rule::CommentsAt1Capture2At6Capture2,
-        Rule::CommentsAt1Capture2At6Capture3,
-        Rule::CommentsAt1Capture2,
-        Rule::CommentsAt2At6Capture2,
-        Rule::CommentsAt2At6Capture3,
-        Rule::PreprocessorNumberLiteralCapture0At0At0Capture2,
-        Rule::PreprocessorNumberLiteralCapture0At0At0Capture5,
-        Rule::PreprocessorNumberLiteralCapture0At0At0Capture10,
-        Rule::PreprocessorNumberLiteralCapture0At0At1Capture1,
-        Rule::PreprocessorNumberLiteralCapture0At0At1Capture4,
-        Rule::PreprocessorNumberLiteralCapture0At0At1Capture9,
-        Rule::PreprocessorNumberLiteralCapture0At0At2Capture2,
-        Rule::PreprocessorNumberLiteralCapture0At0At3Capture2,
-        Rule::PreprocessorNumberLiteralCapture0At0At4Capture2,
-        Rule::PreprocessorNumberLiteralCapture0At0At4Capture7,
-        Rule::PreprocessorNumberLiteralCapture0At0At5Capture1,
-        Rule::PreprocessorNumberLiteralCapture0At0At5Capture6,
-        Rule::PreprocessorNumberLiteralCapture0,
-        Rule::IncludeCapture2,
-        Rule::IncludeCapture10,
-        Rule::IncludeCapture15,
-        Rule::IncludeCapture18,
-        Rule::IncludeCapture20,
-        Rule::IncludeCapture22,
-        Rule::UndefCapture3,
-        Rule::UndefCapture6,
-        Rule::NumberLiteralCapture0At0At0Capture2,
-        Rule::NumberLiteralCapture0At0At0Capture5,
-        Rule::NumberLiteralCapture0At0At0Capture10,
-        Rule::NumberLiteralCapture0At0At1Capture1,
-        Rule::NumberLiteralCapture0At0At1Capture4,
-        Rule::NumberLiteralCapture0At0At1Capture9,
-        Rule::NumberLiteralCapture0At0At2Capture2,
-        Rule::NumberLiteralCapture0At0At3Capture2,
-        Rule::NumberLiteralCapture0At0At4Capture2,
-        Rule::NumberLiteralCapture0At0At4Capture7,
-        Rule::NumberLiteralCapture0At0At5Capture1,
-        Rule::NumberLiteralCapture0At0At5Capture6,
-        Rule::NumberLiteralCapture0,
-        Rule::MemberAccessCapture2,
-        Rule::MemberAccessCapture11,
-        Rule::MethodAccessCapture13,
-        Rule::MemoryOperatorsCapture2,
-        Rule::TypeCastingOperatorsCapture2,
-        Rule::ControlFlowKeywordsCapture2,
-        Rule::ExceptionKeywordsCapture2,
-        Rule::TheThisKeywordCapture2,
-        Rule::StorageSpecifiersCapture2,
-        Rule::TypenameCapture3,
-        Rule::TypenameCapture5,
-        Rule::ScopeResolutionInnerGeneratedCapture1,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture2,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture5,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture10,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture1,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture4,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture9,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At2Capture2,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At3Capture2,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At4Capture2,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At4Capture7,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At5Capture1,
-        Rule::TemplateCallRangeHelperAt0Capture1At0At5Capture6,
-        Rule::TemplateCallRangeHelperAt0Capture1,
-        Rule::TemplateCallRangeHelperAt0Capture3,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture2,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture5,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture10,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture1,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture4,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture9,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At2Capture2,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At3Capture2,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At4Capture2,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At4Capture7,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At5Capture1,
-        Rule::TemplateCallRangeHelperAt1Capture1At0At5Capture6,
-        Rule::TemplateCallRangeHelperAt1Capture1,
-        Rule::TemplateCallRangeHelperAt1Capture3,
-        Rule::ScopeResolutionTemplateCallInnerGeneratedCapture1,
-        Rule::ScopeResolutionTemplateCallInnerGeneratedCapture3,
-        Rule::QualifiedTypeCapture0,
-        Rule::QualifiedTypeCapture1,
-        Rule::QualifiedTypeCapture3,
-        Rule::QualifiedTypeCapture5,
-        Rule::QualifiedTypeCapture6,
-        Rule::QualifiedTypeCapture10,
-        Rule::ScopeResolutionInnerGeneratedCapture3,
-        Rule::TypenameCapture6,
-        Rule::TypenameCapture9,
-        Rule::TypenameCapture11,
-        Rule::TypenameCapture12,
-        Rule::TypenameCapture16,
-        Rule::ConstructorBracketCallCapture1,
-        Rule::ConstructorBracketCallCapture4,
-        Rule::ConstructorBracketCallCapture6,
-        Rule::ConstructorBracketCallCapture7,
-        Rule::ConstructorBracketCallCapture11,
-        Rule::ConstructorBracketCallCapture14,
-        Rule::ConstructorBracketCallCapture21,
-        Rule::SimpleConstructorCallCapture1,
-        Rule::SimpleConstructorCallCapture4,
-        Rule::SimpleConstructorCallCapture6,
-        Rule::SimpleConstructorCallCapture7,
-        Rule::SimpleConstructorCallCapture11,
-        Rule::SimpleConstructorCallCapture14,
-        Rule::SimpleConstructorCallCapture16,
-        Rule::SimpleArrayAssignmentCapture1,
-        Rule::SimpleArrayAssignmentCapture4,
-        Rule::SimpleArrayAssignmentCapture6,
-        Rule::SimpleArrayAssignmentCapture7,
-        Rule::SimpleArrayAssignmentCapture11,
-        Rule::SimpleArrayAssignmentCapture13,
-        Rule::SimpleArrayAssignmentCapture15,
-        Rule::SimpleArrayAssignmentCapture17,
-        Rule::SimpleArrayAssignmentCapture19,
-        Rule::SimpleArrayAssignmentCapture28,
-        Rule::QualifiersAndSpecifiersPostParametersAt1Capture1,
-        Rule::LambdasCapture2,
-        Rule::FunctionPointerParameterCapture1,
-        Rule::FunctionPointerParameterCapture11,
-        Rule::FunctionPointerParameterCapture19,
-        Rule::ParameterAt5Capture1,
-        Rule::ScopeResolutionParameterInnerGeneratedCapture1,
-        Rule::ParameterAt16Capture0,
-        Rule::ScopeResolutionNamespaceUsingInnerGeneratedCapture1,
-        Rule::TypeAliasCapture6,
-        Rule::TypeAliasCapture7,
-        Rule::TypeAliasCapture8,
-        Rule::TypeAliasCapture11,
-        Rule::TypeAliasCapture13,
-        Rule::TypeAliasCapture14,
-        Rule::TypeAliasCapture18,
-        Rule::TypeAliasCapture21,
-        Rule::TypeAliasCapture23,
-        Rule::TypeAliasCapture25,
-        Rule::TypeAliasCapture27,
-        Rule::ScopeResolutionNamespaceAliasInnerGeneratedCapture1,
-        Rule::TypedefClassAt0Capture11,
-        Rule::InheritanceContextAt4Capture1,
-        Rule::InheritanceContextAt4Capture4,
-        Rule::InheritanceContextAt4Capture6,
-        Rule::InheritanceContextAt4Capture7,
-        Rule::InheritanceContextAt4Capture11,
-        Rule::FunctionPointerCapture1,
-        Rule::FunctionPointerCapture11,
-        Rule::FunctionPointerCapture19,
-        Rule::ConstructorInlineCapture5,
-        Rule::ConstructorRootCapture6,
-        Rule::ConstructorRootCapture9,
-        Rule::DestructorRootCapture10,
-        Rule::DestructorRootCapture13,
-        Rule::FunctionDefinitionCapture7,
-        Rule::FunctionDefinitionCapture13,
-        Rule::FunctionDefinitionCapture23,
-        Rule::FunctionDefinitionCapture31,
-        Rule::ScopeResolutionFunctionDefinitionInnerGeneratedCapture1,
-        Rule::CurlyInitializerCapture1,
-        Rule::CurlyInitializerCapture11,
-        Rule::ScopeResolutionFunctionCallInnerGeneratedCapture1,
-        Rule::ParameterOrMaybeValueAt18Capture0,
-        Rule::FunctionDefinitionAt0At2Capture6,
-        Rule::FunctionDefinitionAt0At2Capture16,
-        Rule::OperatorOverloadCapture5,
-        Rule::OperatorOverloadCapture15,
-        Rule::OperatorOverloadCapture23,
-        Rule::OperatorOverloadCapture45,
-        Rule::OperatorOverloadCapture58,
-        Rule::OperatorOverloadCapture63,
-        Rule::NormalVariableAssignmentCapture14,
-        Rule::NormalVariableAssignmentCapture24,
-        Rule::NormalVariableAssignmentCapture32,
-        Rule::VariableAssignmentCapture2,
-        Rule::VariableAssignmentCapture4,
-        Rule::VariableAssignmentCapture5,
-        Rule::VariableAssignmentCapture8,
-        Rule::VariableAssignmentCapture10,
-        Rule::VariableAssignmentCapture11,
-        Rule::VariableAssignmentCapture15,
-        Rule::VariableAssignmentCapture17,
-        Rule::VariableAssignmentCapture19,
-        Rule::VariableAssignmentCapture21,
-        Rule::VariableAssignmentCapture23,
-        Rule::VariableAssignmentCapture30,
-        Rule::NormalVariableDeclarationCapture14,
-        Rule::NormalVariableDeclarationCapture24,
-        Rule::NormalVariableDeclarationCapture32,
-        Rule::ScopeResolutionNamespaceBlockInnerGeneratedCapture1,
-        Rule::TypedefStructAt0Capture11,
-        Rule::TypedefStructAt0At2At0Capture1,
-        Rule::TypedefUnionAt0Capture11,
-        Rule::TypedefUnionAt0At2At0Capture1,
-        Rule::MiscKeywordsCapture2,
-        Rule::StandardDeclaresAt0Capture3,
-        Rule::StandardDeclaresAt0Capture5,
-        Rule::StandardDeclaresAt0Capture7,
-        Rule::StandardDeclaresAt0Capture9,
-        Rule::StandardDeclaresAt0Capture11,
-        Rule::StandardDeclaresAt0Capture14,
-        Rule::StandardDeclaresAt1Capture3,
-        Rule::StandardDeclaresAt1Capture5,
-        Rule::StandardDeclaresAt1Capture7,
-        Rule::StandardDeclaresAt1Capture9,
-        Rule::StandardDeclaresAt1Capture11,
-        Rule::StandardDeclaresAt1Capture14,
-        Rule::StandardDeclaresAt2Capture3,
-        Rule::StandardDeclaresAt2Capture5,
-        Rule::StandardDeclaresAt2Capture7,
-        Rule::StandardDeclaresAt2Capture9,
-        Rule::StandardDeclaresAt2Capture11,
-        Rule::StandardDeclaresAt2Capture14,
-        Rule::StandardDeclaresAt3Capture3,
-        Rule::StandardDeclaresAt3Capture5,
-        Rule::StandardDeclaresAt3Capture7,
-        Rule::StandardDeclaresAt3Capture9,
-        Rule::StandardDeclaresAt3Capture11,
-        Rule::StandardDeclaresAt3Capture14,
-        Rule::ClassBlockCapture11,
-        Rule::StructBlockCapture11,
-        Rule::UnionBlockCapture11,
-        Rule::EnumeratorListCapture5,
-        Rule::ScopeResolutionTemplateDefinitionInnerGeneratedCapture1,
-        Rule::TemplateDefinitionArgumentCapture2,
-        Rule::TemplateDefinitionArgumentCapture4,
-        Rule::TemplateIsolatedDefinitionCapture3,
-        Rule::AccessControlKeywordsCapture2,
-        Rule::TypedefClassAt0At2At0Capture1,
-        Rule::OverQualifiedTypesAt0Capture3,
-        Rule::OverQualifiedTypesAt0Capture6,
-        Rule::OverQualifiedTypesAt0Capture7,
-        Rule::OverQualifiedTypesAt0Capture9,
-        Rule::OverQualifiedTypesAt0Capture11,
-        Rule::OverQualifiedTypesAt0Capture13,
-        Rule::OverQualifiedTypesAt0Capture16,
-        Rule::OverQualifiedTypesAt0Capture18,
-        Rule::OverQualifiedTypesAt0Capture20,
-        Rule::OverQualifiedTypesAt1Capture3,
-        Rule::OverQualifiedTypesAt1Capture6,
-        Rule::OverQualifiedTypesAt1Capture7,
-        Rule::OverQualifiedTypesAt1Capture9,
-        Rule::OverQualifiedTypesAt1Capture11,
-        Rule::OverQualifiedTypesAt1Capture13,
-        Rule::OverQualifiedTypesAt1Capture16,
-        Rule::OverQualifiedTypesAt1Capture18,
-        Rule::OverQualifiedTypesAt1Capture20,
-        Rule::OverQualifiedTypesAt2Capture3,
-        Rule::OverQualifiedTypesAt2Capture6,
-        Rule::OverQualifiedTypesAt2Capture7,
-        Rule::OverQualifiedTypesAt2Capture9,
-        Rule::OverQualifiedTypesAt2Capture11,
-        Rule::OverQualifiedTypesAt2Capture13,
-        Rule::OverQualifiedTypesAt2Capture16,
-        Rule::OverQualifiedTypesAt2Capture18,
-        Rule::OverQualifiedTypesAt2Capture20,
-        Rule::OverQualifiedTypesAt3Capture3,
-        Rule::OverQualifiedTypesAt3Capture6,
-        Rule::OverQualifiedTypesAt3Capture7,
-        Rule::OverQualifiedTypesAt3Capture9,
-        Rule::OverQualifiedTypesAt3Capture11,
-        Rule::OverQualifiedTypesAt3Capture13,
-        Rule::OverQualifiedTypesAt3Capture16,
-        Rule::OverQualifiedTypesAt3Capture18,
-        Rule::OverQualifiedTypesAt3Capture20,
-        Rule::RangeForInnerAt0Capture10,
-        Rule::RangeForInnerAt0Capture20,
-        Rule::RangeForInnerAt0Capture28,
-        Rule::RangeForInnerAt1Capture10,
-        Rule::RangeForInnerAt1Capture20,
-        Rule::RangeForInnerAt1Capture28,
-        Rule::GotoStatementCapture2,
-        Rule::GotoStatementCapture5,
-        Rule::LabelCapture2,
-        Rule::LabelCapture5,
-        Rule::MacroAt0Capture2,
-        Rule::MacroCommentsAt0At7Capture2,
-        Rule::MacroCommentsAt0At7Capture3,
-        Rule::MacroCommentsAt1Capture2At6Capture2,
-        Rule::MacroCommentsAt1Capture2At6Capture3,
-        Rule::MacroCommentsAt1Capture2,
-        Rule::MacroCommentsAt2At6Capture2,
-        Rule::MacroCommentsAt2At6Capture3,
-        Rule::MacroMethodAccessCapture13,
-        Rule::MacroQualifiersAndSpecifiersPostParametersAt1Capture1,
-        Rule::MacroLambdasCapture2,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6,
-        Rule::MacroTemplateCallRangeHelperAt0Capture1,
-        Rule::MacroTemplateCallRangeHelperAt0Capture3,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6,
-        Rule::MacroTemplateCallRangeHelperAt1Capture1,
-        Rule::MacroTemplateCallRangeHelperAt1Capture3,
-        Rule::MacroFunctionPointerParameterCapture1,
-        Rule::MacroFunctionPointerParameterCapture2,
-        Rule::MacroFunctionPointerParameterCapture11,
-        Rule::MacroFunctionPointerParameterCapture12,
-        Rule::MacroFunctionPointerParameterCapture19,
-        Rule::MacroParameterAt5Capture1,
-        Rule::MacroParameterAt16Capture0,
-        Rule::MacroTypedefClassAt0Capture11,
-        Rule::MacroInheritanceContextAt4Capture1,
-        Rule::MacroInheritanceContextAt4Capture4,
-        Rule::MacroInheritanceContextAt4Capture6,
-        Rule::MacroInheritanceContextAt4Capture7,
-        Rule::MacroInheritanceContextAt4Capture11,
-        Rule::MacroFunctionPointerCapture1,
-        Rule::MacroFunctionPointerCapture11,
-        Rule::MacroFunctionPointerCapture19,
-        Rule::MacroOperatorOverloadCapture5,
-        Rule::MacroOperatorOverloadCapture15,
-        Rule::MacroOperatorOverloadCapture23,
-        Rule::MacroOperatorOverloadCapture45,
-        Rule::MacroOperatorOverloadCapture58,
-        Rule::MacroOperatorOverloadCapture63,
-        Rule::MacroNormalVariableDeclarationCapture14,
-        Rule::MacroNormalVariableDeclarationCapture24,
-        Rule::MacroNormalVariableDeclarationCapture32,
-        Rule::MacroNormalVariableAssignmentCapture14,
-        Rule::MacroNormalVariableAssignmentCapture24,
-        Rule::MacroNormalVariableAssignmentCapture32,
-        Rule::MacroTypedefClassAt0At2At0Capture1,
-        Rule::MacroTypedefStructAt0Capture11,
-        Rule::MacroTypedefStructAt0At2At0Capture1,
-        Rule::MacroTypedefUnionAt0Capture11,
-        Rule::MacroTypedefUnionAt0At2At0Capture1,
-        Rule::MacroClassBlockCapture11,
-        Rule::MacroStructBlockCapture11,
-        Rule::MacroUnionBlockCapture11,
-        Rule::MacroRangeForInnerAt0Capture10,
-        Rule::MacroRangeForInnerAt0Capture20,
-        Rule::MacroRangeForInnerAt0Capture28,
-        Rule::MacroRangeForInnerAt1Capture10,
-        Rule::MacroRangeForInnerAt1Capture20,
-        Rule::MacroRangeForInnerAt1Capture28,
-        Rule::MacroMacroAt0Capture2,
-        Rule::PreprocessorConditionalStandaloneCapture2,
-        Rule::MacroConstructorRootCapture6,
-        Rule::MacroConstructorRootCapture9,
-        Rule::MacroDestructorRootCapture10,
-        Rule::MacroDestructorRootCapture13,
-        Rule::MacroFunctionDefinitionCapture7,
-        Rule::MacroFunctionDefinitionCapture13,
-        Rule::MacroFunctionDefinitionCapture23,
-        Rule::MacroFunctionDefinitionCapture31,
-        Rule::MacroCurlyInitializerCapture1,
-        Rule::MacroCurlyInitializerCapture11,
-        Rule::MacroParameterOrMaybeValueAt18Capture0,
-        Rule::MacroFunctionDefinitionAt0At2Capture6,
-        Rule::MacroFunctionDefinitionAt0At2Capture16,
-        Rule::FunctionPointerParameterCapture36X125,
-        Rule::MacroFunctionPointerParameterCapture36X321,
-        Rule::Root,
+    pub(crate) const ALL: [Self; 686] = [
+        Self::Pragma,
+        Self::CommentsAt0,
+        Self::CommentsAt2,
+        Self::BlockComment,
+        Self::LineComment,
+        Self::StringContextAt0,
+        Self::StringContextAt1,
+        Self::StringContextAt2,
+        Self::StringContextAt3,
+        Self::StringContextAt4,
+        Self::StringContextAt5,
+        Self::PreprocessorNumberLiteralCapture0At0,
+        Self::Line,
+        Self::Diagnostic,
+        Self::DiagnosticAt1,
+        Self::DiagnosticAt2,
+        Self::DiagnosticAt3,
+        Self::PreprocessorConditionalRange,
+        Self::PreprocessorConditionalDefined,
+        Self::OperatorsAt0,
+        Self::NumberLiteralCapture0At0,
+        Self::MethodAccess,
+        Self::CppAttributes,
+        Self::CppAttributesAt1,
+        Self::GccAttributes,
+        Self::GccAttributesAt1,
+        Self::MsAttributes,
+        Self::MsAttributesAt1,
+        Self::AlignasAttribute,
+        Self::AlignasAttributeAt1,
+        Self::Decltype,
+        Self::TemplateCallRangeHelperAt0Capture1At0,
+        Self::TemplateCallRangeHelperAt1Capture1At0,
+        Self::TemplateCallRange,
+        Self::BuiltinStorageTypeInitializer,
+        Self::QualifiersAndSpecifiersPostParametersAt0,
+        Self::Lambdas,
+        Self::LambdasAt0,
+        Self::Parameter,
+        Self::FunctionPointerParameter,
+        Self::ParameterAt9,
+        Self::ParameterAt13,
+        Self::LambdasAt2,
+        Self::LambdasAt3,
+        Self::UsingNamespace,
+        Self::TypedefClass,
+        Self::TypedefClassAt0,
+        Self::TypedefClassAt0At0,
+        Self::TypedefClassAt0At1,
+        Self::FunctionPointer,
+        Self::StaticAssert,
+        Self::StaticAssertAt0,
+        Self::ConstructorInline,
+        Self::ConstructorInlineAt0,
+        Self::ConstructorInlineAt0At3,
+        Self::ConstructorInlineAt0At3At0,
+        Self::ConstructorInlineAt0At3At1,
+        Self::ConstructorInlineAt0At4,
+        Self::ConstructorRoot,
+        Self::ConstructorRootAt0,
+        Self::ConstructorRootAt0At3,
+        Self::ConstructorRootAt0At3At0,
+        Self::ConstructorRootAt0At3At1,
+        Self::ConstructorRootAt0At4,
+        Self::ConstructorRootAt1,
+        Self::ConstructorRootAt2,
+        Self::DestructorRoot,
+        Self::DestructorRootAt0,
+        Self::DestructorRootAt0At2,
+        Self::DestructorRootAt1,
+        Self::DestructorRootAt2,
+        Self::FunctionDefinition,
+        Self::FunctionDefinitionAt0,
+        Self::FunctionDefinitionAt0At1,
+        Self::ParameterOrMaybeValue,
+        Self::CurlyInitializer,
+        Self::CurlyInitializerAt0,
+        Self::FunctionCallAt0,
+        Self::FunctionCallAt1,
+        Self::ParameterOrMaybeValueAt12,
+        Self::ParameterOrMaybeValueAt15,
+        Self::FunctionDefinitionAt1,
+        Self::FunctionDefinitionAt2,
+        Self::OperatorOverload,
+        Self::OperatorOverloadAt0,
+        Self::OperatorOverloadAt0At2,
+        Self::OperatorOverloadAt1,
+        Self::OperatorOverloadAt2,
+        Self::NamespaceBlock,
+        Self::NamespaceBlockAt0,
+        Self::NormalVariableAssignment,
+        Self::NormalVariableDeclaration,
+        Self::NamespaceBlockAt1,
+        Self::NamespaceBlockAt2,
+        Self::ExternBlock,
+        Self::ExternBlockAt0,
+        Self::ExternBlockAt1,
+        Self::ExternBlockAt2,
+        Self::TypedefStruct,
+        Self::TypedefStructAt0,
+        Self::TypedefStructAt0At0,
+        Self::TypedefStructAt0At1,
+        Self::DestructorInline,
+        Self::DestructorInlineAt0,
+        Self::DestructorInlineAt0At2,
+        Self::DestructorInlineAt1,
+        Self::DestructorInlineAt2,
+        Self::TypedefStructAt0At2,
+        Self::TypedefUnion,
+        Self::TypedefUnionAt0,
+        Self::TypedefUnionAt0At0,
+        Self::TypedefUnionAt0At1,
+        Self::TypedefUnionAt0At2,
+        Self::ClassBlock,
+        Self::ClassBlockAt0,
+        Self::ClassBlockAt1,
+        Self::ClassBlockAt2,
+        Self::StructBlock,
+        Self::StructBlockAt0,
+        Self::StructBlockAt1,
+        Self::StructBlockAt2,
+        Self::UnionBlock,
+        Self::UnionBlockAt0,
+        Self::UnionBlockAt1,
+        Self::UnionBlockAt2,
+        Self::EnumBlock,
+        Self::EnumBlockAt0,
+        Self::EnumBlockAt1,
+        Self::EnumBlockAt2,
+        Self::TemplateDefinition,
+        Self::TemplateDefinitionAt0,
+        Self::Block,
+        Self::Assembly,
+        Self::AssemblyAt2,
+        Self::AssemblyAt2At0,
+        Self::AssemblyAt2At1,
+        Self::ConstructorInlineAt1,
+        Self::ConstructorInlineAt2,
+        Self::TypedefClassAt0At2,
+        Self::SwitchStatement,
+        Self::SwitchStatementAt0,
+        Self::SwitchConditionalParentheses,
+        Self::RangeForInner,
+        Self::SwitchStatementAt1,
+        Self::DefaultStatement,
+        Self::CaseStatement,
+        Self::SwitchStatementAt2,
+        Self::Parentheses,
+        Self::SquareBrackets,
+        Self::OperatorsAt1,
+        Self::OperatorsAt2,
+        Self::OperatorsAt3,
+        Self::OperatorsAt4,
+        Self::OperatorsAt5,
+        Self::TernaryOperator,
+        Self::Macro,
+        Self::MacroPragma,
+        Self::MacroCommentsAt0,
+        Self::MacroCommentsAt2,
+        Self::MacroBlockComment,
+        Self::MacroLineComment,
+        Self::MacroStringContextAt0,
+        Self::MacroStringContextAt1,
+        Self::MacroStringContextAt2,
+        Self::MacroStringContextAt3,
+        Self::MacroStringContextAt4,
+        Self::MacroStringContextAt5,
+        Self::MacroLine,
+        Self::MacroDiagnostic,
+        Self::MacroDiagnosticAt1,
+        Self::MacroDiagnosticAt2,
+        Self::MacroDiagnosticAt3,
+        Self::MacroPreprocessorConditionalRange,
+        Self::MacroPreprocessorConditionalDefined,
+        Self::MacroOperatorsAt0,
+        Self::MacroMethodAccess,
+        Self::MacroBuiltinStorageTypeInitializer,
+        Self::MacroQualifiersAndSpecifiersPostParametersAt0,
+        Self::MacroDecltype,
+        Self::MacroLambdas,
+        Self::MacroLambdasAt0,
+        Self::MacroParameter,
+        Self::MacroFunctionPointerParameter,
+        Self::MacroCppAttributes,
+        Self::MacroCppAttributesAt1,
+        Self::MacroGccAttributes,
+        Self::MacroGccAttributesAt1,
+        Self::MacroMsAttributes,
+        Self::MacroMsAttributesAt1,
+        Self::MacroAlignasAttribute,
+        Self::MacroAlignasAttributeAt1,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0,
+        Self::MacroTemplateCallRange,
+        Self::MacroParameterAt9,
+        Self::MacroParameterAt13,
+        Self::MacroLambdasAt2,
+        Self::MacroLambdasAt3,
+        Self::MacroUsingNamespace,
+        Self::MacroTypedefClass,
+        Self::MacroTypedefClassAt0,
+        Self::MacroTypedefClassAt0At0,
+        Self::MacroTypedefClassAt0At1,
+        Self::MacroFunctionPointer,
+        Self::MacroStaticAssert,
+        Self::MacroStaticAssertAt0,
+        Self::MacroConstructorInline,
+        Self::MacroConstructorInlineAt0,
+        Self::MacroConstructorInlineAt0At3,
+        Self::MacroConstructorInlineAt0At3At0,
+        Self::MacroConstructorInlineAt0At3At1,
+        Self::MacroConstructorInlineAt0At4,
+        Self::MacroConstructorInlineAt1,
+        Self::MacroConstructorInlineAt2,
+        Self::MacroDestructorInline,
+        Self::MacroDestructorInlineAt0,
+        Self::MacroDestructorInlineAt0At2,
+        Self::MacroDestructorInlineAt1,
+        Self::MacroDestructorInlineAt2,
+        Self::MacroOperatorOverload,
+        Self::MacroOperatorOverloadAt0,
+        Self::MacroOperatorOverloadAt0At2,
+        Self::MacroOperatorOverloadAt1,
+        Self::MacroOperatorOverloadAt2,
+        Self::MacroNormalVariableDeclaration,
+        Self::MacroNormalVariableAssignment,
+        Self::MacroTypedefClassAt0At2,
+        Self::MacroTypedefStruct,
+        Self::MacroTypedefStructAt0,
+        Self::MacroTypedefStructAt0At0,
+        Self::MacroTypedefStructAt0At1,
+        Self::MacroTypedefStructAt0At2,
+        Self::MacroTypedefUnion,
+        Self::MacroTypedefUnionAt0,
+        Self::MacroTypedefUnionAt0At0,
+        Self::MacroTypedefUnionAt0At1,
+        Self::MacroTypedefUnionAt0At2,
+        Self::MacroClassBlock,
+        Self::MacroClassBlockAt0,
+        Self::MacroClassBlockAt1,
+        Self::MacroClassBlockAt2,
+        Self::MacroStructBlock,
+        Self::MacroStructBlockAt0,
+        Self::MacroStructBlockAt1,
+        Self::MacroStructBlockAt2,
+        Self::MacroUnionBlock,
+        Self::MacroUnionBlockAt0,
+        Self::MacroUnionBlockAt1,
+        Self::MacroUnionBlockAt2,
+        Self::MacroEnumBlock,
+        Self::MacroEnumBlockAt0,
+        Self::MacroEnumBlockAt1,
+        Self::MacroEnumBlockAt2,
+        Self::MacroBlock,
+        Self::MacroAssembly,
+        Self::MacroAssemblyAt2,
+        Self::MacroAssemblyAt2At0,
+        Self::MacroAssemblyAt2At1,
+        Self::MacroSwitchStatement,
+        Self::MacroSwitchStatementAt0,
+        Self::MacroSwitchConditionalParentheses,
+        Self::MacroRangeForInner,
+        Self::MacroSwitchStatementAt1,
+        Self::MacroDefaultStatement,
+        Self::MacroCaseStatement,
+        Self::MacroSwitchStatementAt2,
+        Self::MacroParentheses,
+        Self::MacroFunctionCallAt0,
+        Self::MacroFunctionCallAt1,
+        Self::MacroSquareBrackets,
+        Self::MacroOperatorsAt1,
+        Self::MacroOperatorsAt2,
+        Self::MacroOperatorsAt3,
+        Self::MacroOperatorsAt4,
+        Self::MacroOperatorsAt5,
+        Self::MacroTernaryOperator,
+        Self::MacroMacro,
+        Self::MacroConstructorRoot,
+        Self::MacroConstructorRootAt0,
+        Self::MacroConstructorRootAt0At3,
+        Self::MacroConstructorRootAt0At3At0,
+        Self::MacroConstructorRootAt0At3At1,
+        Self::MacroConstructorRootAt0At4,
+        Self::MacroConstructorRootAt1,
+        Self::MacroConstructorRootAt2,
+        Self::MacroDestructorRoot,
+        Self::MacroDestructorRootAt0,
+        Self::MacroDestructorRootAt0At2,
+        Self::MacroDestructorRootAt1,
+        Self::MacroDestructorRootAt2,
+        Self::MacroFunctionDefinition,
+        Self::MacroFunctionDefinitionAt0,
+        Self::MacroFunctionDefinitionAt0At1,
+        Self::MacroParameterOrMaybeValue,
+        Self::MacroCurlyInitializer,
+        Self::MacroCurlyInitializerAt0,
+        Self::MacroParameterOrMaybeValueAt12,
+        Self::MacroParameterOrMaybeValueAt15,
+        Self::MacroFunctionDefinitionAt1,
+        Self::MacroFunctionDefinitionAt2,
+        Self::MacroNamespaceBlock,
+        Self::MacroNamespaceBlockAt0,
+        Self::MacroNamespaceBlockAt1,
+        Self::MacroNamespaceBlockAt2,
+        Self::MacroExternBlock,
+        Self::MacroExternBlockAt0,
+        Self::MacroExternBlockAt1,
+        Self::MacroExternBlockAt2,
+        Self::MacroTemplateDefinition,
+        Self::MacroTemplateDefinitionAt0,
+        Self::PragmaMarkCapture2,
+        Self::PragmaMarkCapture3,
+        Self::CommentsAt0At7Capture2,
+        Self::CommentsAt0At7Capture3,
+        Self::CommentsAt1Capture2At6Capture2,
+        Self::CommentsAt1Capture2At6Capture3,
+        Self::CommentsAt1Capture2,
+        Self::CommentsAt2At6Capture2,
+        Self::CommentsAt2At6Capture3,
+        Self::PreprocessorNumberLiteralCapture0At0At0Capture2,
+        Self::PreprocessorNumberLiteralCapture0At0At0Capture5,
+        Self::PreprocessorNumberLiteralCapture0At0At0Capture10,
+        Self::PreprocessorNumberLiteralCapture0At0At1Capture1,
+        Self::PreprocessorNumberLiteralCapture0At0At1Capture4,
+        Self::PreprocessorNumberLiteralCapture0At0At1Capture9,
+        Self::PreprocessorNumberLiteralCapture0At0At2Capture2,
+        Self::PreprocessorNumberLiteralCapture0At0At3Capture2,
+        Self::PreprocessorNumberLiteralCapture0At0At4Capture2,
+        Self::PreprocessorNumberLiteralCapture0At0At4Capture7,
+        Self::PreprocessorNumberLiteralCapture0At0At5Capture1,
+        Self::PreprocessorNumberLiteralCapture0At0At5Capture6,
+        Self::PreprocessorNumberLiteralCapture0,
+        Self::IncludeCapture2,
+        Self::IncludeCapture10,
+        Self::IncludeCapture15,
+        Self::IncludeCapture18,
+        Self::IncludeCapture20,
+        Self::IncludeCapture22,
+        Self::UndefCapture3,
+        Self::UndefCapture6,
+        Self::NumberLiteralCapture0At0At0Capture2,
+        Self::NumberLiteralCapture0At0At0Capture5,
+        Self::NumberLiteralCapture0At0At0Capture10,
+        Self::NumberLiteralCapture0At0At1Capture1,
+        Self::NumberLiteralCapture0At0At1Capture4,
+        Self::NumberLiteralCapture0At0At1Capture9,
+        Self::NumberLiteralCapture0At0At2Capture2,
+        Self::NumberLiteralCapture0At0At3Capture2,
+        Self::NumberLiteralCapture0At0At4Capture2,
+        Self::NumberLiteralCapture0At0At4Capture7,
+        Self::NumberLiteralCapture0At0At5Capture1,
+        Self::NumberLiteralCapture0At0At5Capture6,
+        Self::NumberLiteralCapture0,
+        Self::MemberAccessCapture2,
+        Self::MemberAccessCapture11,
+        Self::MethodAccessCapture13,
+        Self::MemoryOperatorsCapture2,
+        Self::TypeCastingOperatorsCapture2,
+        Self::ControlFlowKeywordsCapture2,
+        Self::ExceptionKeywordsCapture2,
+        Self::TheThisKeywordCapture2,
+        Self::StorageSpecifiersCapture2,
+        Self::TypenameCapture3,
+        Self::TypenameCapture5,
+        Self::ScopeResolutionInnerGeneratedCapture1,
+        Self::TemplateCallRangeHelperAt0Capture1At0At0Capture2,
+        Self::TemplateCallRangeHelperAt0Capture1At0At0Capture5,
+        Self::TemplateCallRangeHelperAt0Capture1At0At0Capture10,
+        Self::TemplateCallRangeHelperAt0Capture1At0At1Capture1,
+        Self::TemplateCallRangeHelperAt0Capture1At0At1Capture4,
+        Self::TemplateCallRangeHelperAt0Capture1At0At1Capture9,
+        Self::TemplateCallRangeHelperAt0Capture1At0At2Capture2,
+        Self::TemplateCallRangeHelperAt0Capture1At0At3Capture2,
+        Self::TemplateCallRangeHelperAt0Capture1At0At4Capture2,
+        Self::TemplateCallRangeHelperAt0Capture1At0At4Capture7,
+        Self::TemplateCallRangeHelperAt0Capture1At0At5Capture1,
+        Self::TemplateCallRangeHelperAt0Capture1At0At5Capture6,
+        Self::TemplateCallRangeHelperAt0Capture1,
+        Self::TemplateCallRangeHelperAt0Capture3,
+        Self::TemplateCallRangeHelperAt1Capture1At0At0Capture2,
+        Self::TemplateCallRangeHelperAt1Capture1At0At0Capture5,
+        Self::TemplateCallRangeHelperAt1Capture1At0At0Capture10,
+        Self::TemplateCallRangeHelperAt1Capture1At0At1Capture1,
+        Self::TemplateCallRangeHelperAt1Capture1At0At1Capture4,
+        Self::TemplateCallRangeHelperAt1Capture1At0At1Capture9,
+        Self::TemplateCallRangeHelperAt1Capture1At0At2Capture2,
+        Self::TemplateCallRangeHelperAt1Capture1At0At3Capture2,
+        Self::TemplateCallRangeHelperAt1Capture1At0At4Capture2,
+        Self::TemplateCallRangeHelperAt1Capture1At0At4Capture7,
+        Self::TemplateCallRangeHelperAt1Capture1At0At5Capture1,
+        Self::TemplateCallRangeHelperAt1Capture1At0At5Capture6,
+        Self::TemplateCallRangeHelperAt1Capture1,
+        Self::TemplateCallRangeHelperAt1Capture3,
+        Self::ScopeResolutionTemplateCallInnerGeneratedCapture1,
+        Self::ScopeResolutionTemplateCallInnerGeneratedCapture3,
+        Self::QualifiedTypeCapture0,
+        Self::QualifiedTypeCapture1,
+        Self::QualifiedTypeCapture3,
+        Self::QualifiedTypeCapture5,
+        Self::QualifiedTypeCapture6,
+        Self::QualifiedTypeCapture10,
+        Self::ScopeResolutionInnerGeneratedCapture3,
+        Self::TypenameCapture6,
+        Self::TypenameCapture9,
+        Self::TypenameCapture11,
+        Self::TypenameCapture12,
+        Self::TypenameCapture16,
+        Self::ConstructorBracketCallCapture1,
+        Self::ConstructorBracketCallCapture4,
+        Self::ConstructorBracketCallCapture6,
+        Self::ConstructorBracketCallCapture7,
+        Self::ConstructorBracketCallCapture11,
+        Self::ConstructorBracketCallCapture14,
+        Self::ConstructorBracketCallCapture21,
+        Self::SimpleConstructorCallCapture1,
+        Self::SimpleConstructorCallCapture4,
+        Self::SimpleConstructorCallCapture6,
+        Self::SimpleConstructorCallCapture7,
+        Self::SimpleConstructorCallCapture11,
+        Self::SimpleConstructorCallCapture14,
+        Self::SimpleConstructorCallCapture16,
+        Self::SimpleArrayAssignmentCapture1,
+        Self::SimpleArrayAssignmentCapture4,
+        Self::SimpleArrayAssignmentCapture6,
+        Self::SimpleArrayAssignmentCapture7,
+        Self::SimpleArrayAssignmentCapture11,
+        Self::SimpleArrayAssignmentCapture13,
+        Self::SimpleArrayAssignmentCapture15,
+        Self::SimpleArrayAssignmentCapture17,
+        Self::SimpleArrayAssignmentCapture19,
+        Self::SimpleArrayAssignmentCapture28,
+        Self::QualifiersAndSpecifiersPostParametersAt1Capture1,
+        Self::LambdasCapture2,
+        Self::FunctionPointerParameterCapture1,
+        Self::FunctionPointerParameterCapture11,
+        Self::FunctionPointerParameterCapture19,
+        Self::ParameterAt5Capture1,
+        Self::ScopeResolutionParameterInnerGeneratedCapture1,
+        Self::ParameterAt16Capture0,
+        Self::ScopeResolutionNamespaceUsingInnerGeneratedCapture1,
+        Self::TypeAliasCapture6,
+        Self::TypeAliasCapture7,
+        Self::TypeAliasCapture8,
+        Self::TypeAliasCapture11,
+        Self::TypeAliasCapture13,
+        Self::TypeAliasCapture14,
+        Self::TypeAliasCapture18,
+        Self::TypeAliasCapture21,
+        Self::TypeAliasCapture23,
+        Self::TypeAliasCapture25,
+        Self::TypeAliasCapture27,
+        Self::ScopeResolutionNamespaceAliasInnerGeneratedCapture1,
+        Self::TypedefClassAt0Capture11,
+        Self::InheritanceContextAt4Capture1,
+        Self::InheritanceContextAt4Capture4,
+        Self::InheritanceContextAt4Capture6,
+        Self::InheritanceContextAt4Capture7,
+        Self::InheritanceContextAt4Capture11,
+        Self::FunctionPointerCapture1,
+        Self::FunctionPointerCapture11,
+        Self::FunctionPointerCapture19,
+        Self::ConstructorInlineCapture5,
+        Self::ConstructorRootCapture6,
+        Self::ConstructorRootCapture9,
+        Self::DestructorRootCapture10,
+        Self::DestructorRootCapture13,
+        Self::FunctionDefinitionCapture7,
+        Self::FunctionDefinitionCapture13,
+        Self::FunctionDefinitionCapture23,
+        Self::FunctionDefinitionCapture31,
+        Self::ScopeResolutionFunctionDefinitionInnerGeneratedCapture1,
+        Self::CurlyInitializerCapture1,
+        Self::CurlyInitializerCapture11,
+        Self::ScopeResolutionFunctionCallInnerGeneratedCapture1,
+        Self::ParameterOrMaybeValueAt18Capture0,
+        Self::FunctionDefinitionAt0At2Capture6,
+        Self::FunctionDefinitionAt0At2Capture16,
+        Self::OperatorOverloadCapture5,
+        Self::OperatorOverloadCapture15,
+        Self::OperatorOverloadCapture23,
+        Self::OperatorOverloadCapture45,
+        Self::OperatorOverloadCapture58,
+        Self::OperatorOverloadCapture63,
+        Self::NormalVariableAssignmentCapture14,
+        Self::NormalVariableAssignmentCapture24,
+        Self::NormalVariableAssignmentCapture32,
+        Self::VariableAssignmentCapture2,
+        Self::VariableAssignmentCapture4,
+        Self::VariableAssignmentCapture5,
+        Self::VariableAssignmentCapture8,
+        Self::VariableAssignmentCapture10,
+        Self::VariableAssignmentCapture11,
+        Self::VariableAssignmentCapture15,
+        Self::VariableAssignmentCapture17,
+        Self::VariableAssignmentCapture19,
+        Self::VariableAssignmentCapture21,
+        Self::VariableAssignmentCapture23,
+        Self::VariableAssignmentCapture30,
+        Self::NormalVariableDeclarationCapture14,
+        Self::NormalVariableDeclarationCapture24,
+        Self::NormalVariableDeclarationCapture32,
+        Self::ScopeResolutionNamespaceBlockInnerGeneratedCapture1,
+        Self::TypedefStructAt0Capture11,
+        Self::TypedefStructAt0At2At0Capture1,
+        Self::TypedefUnionAt0Capture11,
+        Self::TypedefUnionAt0At2At0Capture1,
+        Self::MiscKeywordsCapture2,
+        Self::StandardDeclaresAt0Capture3,
+        Self::StandardDeclaresAt0Capture5,
+        Self::StandardDeclaresAt0Capture7,
+        Self::StandardDeclaresAt0Capture9,
+        Self::StandardDeclaresAt0Capture11,
+        Self::StandardDeclaresAt0Capture14,
+        Self::StandardDeclaresAt1Capture3,
+        Self::StandardDeclaresAt1Capture5,
+        Self::StandardDeclaresAt1Capture7,
+        Self::StandardDeclaresAt1Capture9,
+        Self::StandardDeclaresAt1Capture11,
+        Self::StandardDeclaresAt1Capture14,
+        Self::StandardDeclaresAt2Capture3,
+        Self::StandardDeclaresAt2Capture5,
+        Self::StandardDeclaresAt2Capture7,
+        Self::StandardDeclaresAt2Capture9,
+        Self::StandardDeclaresAt2Capture11,
+        Self::StandardDeclaresAt2Capture14,
+        Self::StandardDeclaresAt3Capture3,
+        Self::StandardDeclaresAt3Capture5,
+        Self::StandardDeclaresAt3Capture7,
+        Self::StandardDeclaresAt3Capture9,
+        Self::StandardDeclaresAt3Capture11,
+        Self::StandardDeclaresAt3Capture14,
+        Self::ClassBlockCapture11,
+        Self::StructBlockCapture11,
+        Self::UnionBlockCapture11,
+        Self::EnumeratorListCapture5,
+        Self::ScopeResolutionTemplateDefinitionInnerGeneratedCapture1,
+        Self::TemplateDefinitionArgumentCapture2,
+        Self::TemplateDefinitionArgumentCapture4,
+        Self::TemplateIsolatedDefinitionCapture3,
+        Self::AccessControlKeywordsCapture2,
+        Self::TypedefClassAt0At2At0Capture1,
+        Self::OverQualifiedTypesAt0Capture3,
+        Self::OverQualifiedTypesAt0Capture6,
+        Self::OverQualifiedTypesAt0Capture7,
+        Self::OverQualifiedTypesAt0Capture9,
+        Self::OverQualifiedTypesAt0Capture11,
+        Self::OverQualifiedTypesAt0Capture13,
+        Self::OverQualifiedTypesAt0Capture16,
+        Self::OverQualifiedTypesAt0Capture18,
+        Self::OverQualifiedTypesAt0Capture20,
+        Self::OverQualifiedTypesAt1Capture3,
+        Self::OverQualifiedTypesAt1Capture6,
+        Self::OverQualifiedTypesAt1Capture7,
+        Self::OverQualifiedTypesAt1Capture9,
+        Self::OverQualifiedTypesAt1Capture11,
+        Self::OverQualifiedTypesAt1Capture13,
+        Self::OverQualifiedTypesAt1Capture16,
+        Self::OverQualifiedTypesAt1Capture18,
+        Self::OverQualifiedTypesAt1Capture20,
+        Self::OverQualifiedTypesAt2Capture3,
+        Self::OverQualifiedTypesAt2Capture6,
+        Self::OverQualifiedTypesAt2Capture7,
+        Self::OverQualifiedTypesAt2Capture9,
+        Self::OverQualifiedTypesAt2Capture11,
+        Self::OverQualifiedTypesAt2Capture13,
+        Self::OverQualifiedTypesAt2Capture16,
+        Self::OverQualifiedTypesAt2Capture18,
+        Self::OverQualifiedTypesAt2Capture20,
+        Self::OverQualifiedTypesAt3Capture3,
+        Self::OverQualifiedTypesAt3Capture6,
+        Self::OverQualifiedTypesAt3Capture7,
+        Self::OverQualifiedTypesAt3Capture9,
+        Self::OverQualifiedTypesAt3Capture11,
+        Self::OverQualifiedTypesAt3Capture13,
+        Self::OverQualifiedTypesAt3Capture16,
+        Self::OverQualifiedTypesAt3Capture18,
+        Self::OverQualifiedTypesAt3Capture20,
+        Self::RangeForInnerAt0Capture10,
+        Self::RangeForInnerAt0Capture20,
+        Self::RangeForInnerAt0Capture28,
+        Self::RangeForInnerAt1Capture10,
+        Self::RangeForInnerAt1Capture20,
+        Self::RangeForInnerAt1Capture28,
+        Self::GotoStatementCapture2,
+        Self::GotoStatementCapture5,
+        Self::LabelCapture2,
+        Self::LabelCapture5,
+        Self::MacroAt0Capture2,
+        Self::MacroCommentsAt0At7Capture2,
+        Self::MacroCommentsAt0At7Capture3,
+        Self::MacroCommentsAt1Capture2At6Capture2,
+        Self::MacroCommentsAt1Capture2At6Capture3,
+        Self::MacroCommentsAt1Capture2,
+        Self::MacroCommentsAt2At6Capture2,
+        Self::MacroCommentsAt2At6Capture3,
+        Self::MacroMethodAccessCapture13,
+        Self::MacroQualifiersAndSpecifiersPostParametersAt1Capture1,
+        Self::MacroLambdasCapture2,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6,
+        Self::MacroTemplateCallRangeHelperAt0Capture1,
+        Self::MacroTemplateCallRangeHelperAt0Capture3,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1,
+        Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6,
+        Self::MacroTemplateCallRangeHelperAt1Capture1,
+        Self::MacroTemplateCallRangeHelperAt1Capture3,
+        Self::MacroFunctionPointerParameterCapture1,
+        Self::MacroFunctionPointerParameterCapture2,
+        Self::MacroFunctionPointerParameterCapture11,
+        Self::MacroFunctionPointerParameterCapture12,
+        Self::MacroFunctionPointerParameterCapture19,
+        Self::MacroParameterAt5Capture1,
+        Self::MacroParameterAt16Capture0,
+        Self::MacroTypedefClassAt0Capture11,
+        Self::MacroInheritanceContextAt4Capture1,
+        Self::MacroInheritanceContextAt4Capture4,
+        Self::MacroInheritanceContextAt4Capture6,
+        Self::MacroInheritanceContextAt4Capture7,
+        Self::MacroInheritanceContextAt4Capture11,
+        Self::MacroFunctionPointerCapture1,
+        Self::MacroFunctionPointerCapture11,
+        Self::MacroFunctionPointerCapture19,
+        Self::MacroOperatorOverloadCapture5,
+        Self::MacroOperatorOverloadCapture15,
+        Self::MacroOperatorOverloadCapture23,
+        Self::MacroOperatorOverloadCapture45,
+        Self::MacroOperatorOverloadCapture58,
+        Self::MacroOperatorOverloadCapture63,
+        Self::MacroNormalVariableDeclarationCapture14,
+        Self::MacroNormalVariableDeclarationCapture24,
+        Self::MacroNormalVariableDeclarationCapture32,
+        Self::MacroNormalVariableAssignmentCapture14,
+        Self::MacroNormalVariableAssignmentCapture24,
+        Self::MacroNormalVariableAssignmentCapture32,
+        Self::MacroTypedefClassAt0At2At0Capture1,
+        Self::MacroTypedefStructAt0Capture11,
+        Self::MacroTypedefStructAt0At2At0Capture1,
+        Self::MacroTypedefUnionAt0Capture11,
+        Self::MacroTypedefUnionAt0At2At0Capture1,
+        Self::MacroClassBlockCapture11,
+        Self::MacroStructBlockCapture11,
+        Self::MacroUnionBlockCapture11,
+        Self::MacroRangeForInnerAt0Capture10,
+        Self::MacroRangeForInnerAt0Capture20,
+        Self::MacroRangeForInnerAt0Capture28,
+        Self::MacroRangeForInnerAt1Capture10,
+        Self::MacroRangeForInnerAt1Capture20,
+        Self::MacroRangeForInnerAt1Capture28,
+        Self::MacroMacroAt0Capture2,
+        Self::PreprocessorConditionalStandaloneCapture2,
+        Self::MacroConstructorRootCapture6,
+        Self::MacroConstructorRootCapture9,
+        Self::MacroDestructorRootCapture10,
+        Self::MacroDestructorRootCapture13,
+        Self::MacroFunctionDefinitionCapture7,
+        Self::MacroFunctionDefinitionCapture13,
+        Self::MacroFunctionDefinitionCapture23,
+        Self::MacroFunctionDefinitionCapture31,
+        Self::MacroCurlyInitializerCapture1,
+        Self::MacroCurlyInitializerCapture11,
+        Self::MacroParameterOrMaybeValueAt18Capture0,
+        Self::MacroFunctionDefinitionAt0At2Capture6,
+        Self::MacroFunctionDefinitionAt0At2Capture16,
+        Self::FunctionPointerParameterCapture36X125,
+        Self::MacroFunctionPointerParameterCapture36X321,
+        Self::Root,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Pragma => RuleDefinition {
+            Self::Pragma => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorPragmaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PragmaEnd),
@@ -1459,7 +1459,7 @@ impl Rule {
                     Pattern::PreprocessorNumberLiteral, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::CommentsAt0 => RuleDefinition {
+            Self::CommentsAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashDocumentationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentsAt0End),
@@ -1471,7 +1471,7 @@ impl Rule {
                     Pattern::CommentsAt0At8, Pattern::CommentsAt0At9, Pattern::CommentsAt0At10,
                 ],
             },
-            Rule::CommentsAt2 => RuleDefinition {
+            Self::CommentsAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockDocumentationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentsAt2End),
@@ -1483,21 +1483,21 @@ impl Rule {
                     Pattern::CommentsAt2At9,
                 ],
             },
-            Rule::BlockComment => RuleDefinition {
+            Self::BlockComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockCpp)],
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BlockCommentAt0, Pattern::BlockCommentEnd],
             },
-            Rule::LineComment => RuleDefinition {
+            Self::LineComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LineCommentEnd),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::StringContextAt0 => RuleDefinition {
+            Self::StringContextAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt0End),
@@ -1509,7 +1509,7 @@ impl Rule {
                     Pattern::StringEscapesContextCAt2,
                 ],
             },
-            Rule::StringContextAt1 => RuleDefinition {
+            Self::StringContextAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt1End),
@@ -1520,35 +1520,35 @@ impl Rule {
                     Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::StringContextAt2 => RuleDefinition {
+            Self::StringContextAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleRawRegexCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::StringContextAt3 => RuleDefinition {
+            Self::StringContextAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaStringQuotedDoubleRawGlslCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt3End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::StringContextAt4 => RuleDefinition {
+            Self::StringContextAt4 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleRawCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt4End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::StringContextAt5 => RuleDefinition {
+            Self::StringContextAt5 => RuleDefinition {
                 name: scopes![Sc::Group("string.quoted.double.raw.", 2, "")],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StringContextAt5End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorNumberLiteralCapture0At0End),
@@ -1563,7 +1563,7 @@ impl Rule {
                     Pattern::PreprocessorNumberLiteralCapture0At0At6,
                 ],
             },
-            Rule::Line => RuleDefinition {
+            Self::Line => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorLineCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LineEnd),
@@ -1574,7 +1574,7 @@ impl Rule {
                     Pattern::PreprocessorNumberLiteral, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::Diagnostic => RuleDefinition {
+            Self::Diagnostic => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaPreprocessorDiagnosticReferenceDirectiveCpp),
                     ],
@@ -1588,21 +1588,21 @@ impl Rule {
                     Pattern::DiagnosticAt3,
                 ],
             },
-            Rule::DiagnosticAt1 => RuleDefinition {
+            Self::DiagnosticAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DiagnosticAt1End),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::DiagnosticAt2 => RuleDefinition {
+            Self::DiagnosticAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DiagnosticAt2End),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::DiagnosticAt3 => RuleDefinition {
+            Self::DiagnosticAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::StrUnquotedCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DiagnosticAt3End),
@@ -1613,7 +1613,7 @@ impl Rule {
                     Pattern::LineComment, Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::PreprocessorConditionalRange => RuleDefinition {
+            Self::PreprocessorConditionalRange => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaPreprocessorConditional)],
                 end: Some(Pattern::PreprocessorConditionalRangeEnd),
@@ -1635,14 +1635,14 @@ impl Rule {
                     Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::PreprocessorConditionalDefined => RuleDefinition {
+            Self::PreprocessorConditionalDefined => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::PreprocessorConditionalDefinedEnd),
                 backref: None,
                 patterns: &[Pattern::MacroName],
             },
-            Rule::OperatorsAt0 => RuleDefinition {
+            Self::OperatorsAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorSizeof)],
                 end: Some(Pattern::OperatorsAt0End),
@@ -1680,7 +1680,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::NumberLiteralCapture0At0 => RuleDefinition {
+            Self::NumberLiteralCapture0At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NumberLiteralCapture0At0End),
@@ -1692,7 +1692,7 @@ impl Rule {
                     Pattern::NumberLiteralCapture0At0At6,
                 ],
             },
-            Rule::MethodAccess => RuleDefinition {
+            Self::MethodAccess => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MethodAccessEnd),
@@ -1730,7 +1730,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::CppAttributes => RuleDefinition {
+            Self::CppAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CppAttributesEnd),
@@ -1748,7 +1748,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::CppAttributesAt1 => RuleDefinition {
+            Self::CppAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CppAttributesAt1End),
@@ -1766,7 +1766,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::GccAttributes => RuleDefinition {
+            Self::GccAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::GccAttributesEnd),
@@ -1784,7 +1784,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::GccAttributesAt1 => RuleDefinition {
+            Self::GccAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::GccAttributesAt1End),
@@ -1802,7 +1802,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MsAttributes => RuleDefinition {
+            Self::MsAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MsAttributesEnd),
@@ -1820,7 +1820,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MsAttributesAt1 => RuleDefinition {
+            Self::MsAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MsAttributesAt1End),
@@ -1838,7 +1838,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::AlignasAttribute => RuleDefinition {
+            Self::AlignasAttribute => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AlignasAttributeEnd),
@@ -1857,7 +1857,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::AlignasAttributeAt1 => RuleDefinition {
+            Self::AlignasAttributeAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AlignasAttributeAt1End),
@@ -1875,7 +1875,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::Decltype => RuleDefinition {
+            Self::Decltype => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsDecltype)],
                 end: Some(Pattern::DecltypeEnd),
@@ -1913,7 +1913,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TemplateCallRangeHelperAt0Capture1At0End),
@@ -1928,7 +1928,7 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt0Capture1At0At6,
                 ],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TemplateCallRangeHelperAt1Capture1At0End),
@@ -1943,7 +1943,7 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1Capture1At0At6,
                 ],
             },
-            Rule::TemplateCallRange => RuleDefinition {
+            Self::TemplateCallRange => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTemplateCallCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TemplateCallRangeEnd),
@@ -1970,7 +1970,7 @@ impl Rule {
                     Pattern::CommaInTemplateArgument, Pattern::QualifiedType,
                 ],
             },
-            Rule::BuiltinStorageTypeInitializer => RuleDefinition {
+            Self::BuiltinStorageTypeInitializer => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BuiltinStorageTypeInitializerEnd),
@@ -2008,7 +2008,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::QualifiersAndSpecifiersPostParametersAt0 => RuleDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsRequires)],
                 end: Some(Pattern::QualifiersAndSpecifiersPostParametersAt0End),
@@ -2046,7 +2046,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::Lambdas => RuleDefinition {
+            Self::Lambdas => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LambdasEnd),
@@ -2056,7 +2056,7 @@ impl Rule {
                     Pattern::LambdasAt3,
                 ],
             },
-            Rule::LambdasAt0 => RuleDefinition {
+            Self::LambdasAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionParametersLambdaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LambdasAt0End),
@@ -2071,7 +2071,7 @@ impl Rule {
                     Pattern::LineContinuationCharacter, Pattern::Parameter, Pattern::Comma,
                 ],
             },
-            Rule::Parameter => RuleDefinition {
+            Self::Parameter => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterEnd),
@@ -2103,7 +2103,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::FunctionPointerParameter => RuleDefinition {
+            Self::FunctionPointerParameter => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionPointerParameterEnd),
@@ -2118,7 +2118,7 @@ impl Rule {
                     Pattern::LineContinuationCharacter, Pattern::Parameter, Pattern::Comma,
                 ],
             },
-            Rule::ParameterAt9 => RuleDefinition {
+            Self::ParameterAt9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterAt9End),
@@ -2156,7 +2156,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ParameterAt13 => RuleDefinition {
+            Self::ParameterAt13 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareArrayCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterAt13End),
@@ -2194,7 +2194,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::LambdasAt2 => RuleDefinition {
+            Self::LambdasAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LambdasAt2End),
@@ -2205,7 +2205,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LambdasAt2At1,
                 ],
             },
-            Rule::LambdasAt3 => RuleDefinition {
+            Self::LambdasAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionBodyLambdaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LambdasAt3End),
@@ -2261,21 +2261,21 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::UsingNamespace => RuleDefinition {
+            Self::UsingNamespace => RuleDefinition {
                 name: scopes![Sc::S(S::MetaUsingNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::UsingNamespaceEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::TypedefClass => RuleDefinition {
+            Self::TypedefClass => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefClassEnd),
                 backref: None,
                 patterns: &[Pattern::TypedefClassAt0],
             },
-            Rule::TypedefClassAt0 => RuleDefinition {
+            Self::TypedefClassAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefClassAt0End),
@@ -2285,7 +2285,7 @@ impl Rule {
                     Pattern::TypedefClassAt0At2,
                 ],
             },
-            Rule::TypedefClassAt0At0 => RuleDefinition {
+            Self::TypedefClassAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefClassAt0At0End),
@@ -2310,7 +2310,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::TypedefClassAt0At1 => RuleDefinition {
+            Self::TypedefClassAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefClassAt0At1End),
@@ -2369,7 +2369,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionPointer => RuleDefinition {
+            Self::FunctionPointer => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionPointerEnd),
@@ -2384,7 +2384,7 @@ impl Rule {
                     Pattern::LineContinuationCharacter, Pattern::Parameter, Pattern::Comma,
                 ],
             },
-            Rule::StaticAssert => RuleDefinition {
+            Self::StaticAssert => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StaticAssertEnd),
@@ -2422,7 +2422,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::StaticAssertAt0 => RuleDefinition {
+            Self::StaticAssertAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaStaticAssertMessageCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StaticAssertAt0End),
@@ -2432,7 +2432,7 @@ impl Rule {
                     Pattern::StringContextAt3, Pattern::StringContextAt4, Pattern::StringContextAt5,
                 ],
             },
-            Rule::ConstructorInline => RuleDefinition {
+            Self::ConstructorInline => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2444,7 +2444,7 @@ impl Rule {
                     Pattern::ConstructorInlineAt2,
                 ],
             },
-            Rule::ConstructorInlineAt0 => RuleDefinition {
+            Self::ConstructorInlineAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2512,7 +2512,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorInlineAt0At3 => RuleDefinition {
+            Self::ConstructorInlineAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ConstructorInlineAt0At3End),
@@ -2524,7 +2524,7 @@ impl Rule {
                     Pattern::LineComment, Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::ConstructorInlineAt0At3At0 => RuleDefinition {
+            Self::ConstructorInlineAt0At3At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::ConstructorInlineAt0At3At0End),
@@ -2562,7 +2562,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorInlineAt0At3At1 => RuleDefinition {
+            Self::ConstructorInlineAt0At3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::ConstructorInlineAt0At3At1End),
@@ -2600,7 +2600,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorInlineAt0At4 => RuleDefinition {
+            Self::ConstructorInlineAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialConstructor),
@@ -2647,7 +2647,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorRoot => RuleDefinition {
+            Self::ConstructorRoot => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2659,7 +2659,7 @@ impl Rule {
                     Pattern::ConstructorRootAt2,
                 ],
             },
-            Rule::ConstructorRootAt0 => RuleDefinition {
+            Self::ConstructorRootAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2727,7 +2727,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorRootAt0At3 => RuleDefinition {
+            Self::ConstructorRootAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ConstructorRootAt0At3End),
@@ -2739,7 +2739,7 @@ impl Rule {
                     Pattern::LineComment, Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::ConstructorRootAt0At3At0 => RuleDefinition {
+            Self::ConstructorRootAt0At3At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::ConstructorRootAt0At3At0End),
@@ -2777,7 +2777,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorRootAt0At3At1 => RuleDefinition {
+            Self::ConstructorRootAt0At3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::ConstructorRootAt0At3At1End),
@@ -2815,7 +2815,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorRootAt0At4 => RuleDefinition {
+            Self::ConstructorRootAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialConstructor),
@@ -2862,7 +2862,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorRootAt1 => RuleDefinition {
+            Self::ConstructorRootAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2920,7 +2920,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::ConstructorRootAt2 => RuleDefinition {
+            Self::ConstructorRootAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -2978,7 +2978,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::DestructorRoot => RuleDefinition {
+            Self::DestructorRoot => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -2990,7 +2990,7 @@ impl Rule {
                     Pattern::DestructorRootAt2,
                 ],
             },
-            Rule::DestructorRootAt0 => RuleDefinition {
+            Self::DestructorRootAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -3057,7 +3057,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::DestructorRootAt0At2 => RuleDefinition {
+            Self::DestructorRootAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialMemberDestructor),
@@ -3066,7 +3066,7 @@ impl Rule {
                 backref: None,
                 patterns: &[],
             },
-            Rule::DestructorRootAt1 => RuleDefinition {
+            Self::DestructorRootAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -3124,7 +3124,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::DestructorRootAt2 => RuleDefinition {
+            Self::DestructorRootAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -3182,7 +3182,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionDefinition => RuleDefinition {
+            Self::FunctionDefinition => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionEnd),
@@ -3192,7 +3192,7 @@ impl Rule {
                     Pattern::FunctionDefinitionAt2,
                 ],
             },
-            Rule::FunctionDefinitionAt0 => RuleDefinition {
+            Self::FunctionDefinitionAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt0End),
@@ -3255,7 +3255,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionDefinitionAt0At1 => RuleDefinition {
+            Self::FunctionDefinitionAt0At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaFunctionDefinitionParameters)],
                 end: Some(Pattern::FunctionDefinitionAt0At1End),
@@ -3300,7 +3300,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ParameterOrMaybeValue => RuleDefinition {
+            Self::ParameterOrMaybeValue => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterOrMaybeValueEnd),
@@ -3364,7 +3364,7 @@ impl Rule {
                     Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::CurlyInitializer => RuleDefinition {
+            Self::CurlyInitializer => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitializationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CurlyInitializerEnd),
@@ -3402,7 +3402,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Comma,
                 ],
             },
-            Rule::CurlyInitializerAt0 => RuleDefinition {
+            Self::CurlyInitializerAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitializationParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CurlyInitializerAt0End),
@@ -3440,7 +3440,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionCallAt0 => RuleDefinition {
+            Self::FunctionCallAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionCallAt0End),
@@ -3478,7 +3478,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionCallAt1 => RuleDefinition {
+            Self::FunctionCallAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionCallAt1End),
@@ -3516,7 +3516,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ParameterOrMaybeValueAt12 => RuleDefinition {
+            Self::ParameterOrMaybeValueAt12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterOrMaybeValueAt12End),
@@ -3554,7 +3554,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ParameterOrMaybeValueAt15 => RuleDefinition {
+            Self::ParameterOrMaybeValueAt15 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareArrayCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParameterOrMaybeValueAt15End),
@@ -3592,7 +3592,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionDefinitionAt1 => RuleDefinition {
+            Self::FunctionDefinitionAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt1End),
@@ -3648,7 +3648,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::FunctionDefinitionAt2 => RuleDefinition {
+            Self::FunctionDefinitionAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt2End),
@@ -3704,7 +3704,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorOverload => RuleDefinition {
+            Self::OperatorOverload => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -3716,7 +3716,7 @@ impl Rule {
                     Pattern::OperatorOverloadAt2,
                 ],
             },
-            Rule::OperatorOverloadAt0 => RuleDefinition {
+            Self::OperatorOverloadAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -3785,7 +3785,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorOverloadAt0At2 => RuleDefinition {
+            Self::OperatorOverloadAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialOperatorOverload),
@@ -3832,7 +3832,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorOverloadAt1 => RuleDefinition {
+            Self::OperatorOverloadAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -3890,7 +3890,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::OperatorOverloadAt2 => RuleDefinition {
+            Self::OperatorOverloadAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -3948,7 +3948,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::NamespaceBlock => RuleDefinition {
+            Self::NamespaceBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NamespaceBlockEnd),
@@ -3958,7 +3958,7 @@ impl Rule {
                     Pattern::NamespaceBlockAt2,
                 ],
             },
-            Rule::NamespaceBlockAt0 => RuleDefinition {
+            Self::NamespaceBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NamespaceBlockAt0End),
@@ -3976,7 +3976,7 @@ impl Rule {
                     Pattern::NamespaceBlockAt0At4,
                 ],
             },
-            Rule::NormalVariableAssignment => RuleDefinition {
+            Self::NormalVariableAssignment => RuleDefinition {
                 name: scopes![Sc::S(S::MetaAssignmentCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NormalVariableAssignmentEnd),
@@ -4033,7 +4033,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::NormalVariableDeclaration => RuleDefinition {
+            Self::NormalVariableDeclaration => RuleDefinition {
                 name: scopes![Sc::S(S::MetaDeclarationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NormalVariableDeclarationEnd),
@@ -4090,7 +4090,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::NamespaceBlockAt1 => RuleDefinition {
+            Self::NamespaceBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NamespaceBlockAt1End),
@@ -4146,7 +4146,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::NamespaceBlockAt2 => RuleDefinition {
+            Self::NamespaceBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NamespaceBlockAt2End),
@@ -4202,7 +4202,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ExternBlock => RuleDefinition {
+            Self::ExternBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ExternBlockEnd),
@@ -4259,7 +4259,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ExternBlockAt0 => RuleDefinition {
+            Self::ExternBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ExternBlockAt0End),
@@ -4315,7 +4315,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ExternBlockAt1 => RuleDefinition {
+            Self::ExternBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ExternBlockAt1End),
@@ -4371,7 +4371,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ExternBlockAt2 => RuleDefinition {
+            Self::ExternBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ExternBlockAt2End),
@@ -4427,14 +4427,14 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TypedefStruct => RuleDefinition {
+            Self::TypedefStruct => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefStructEnd),
                 backref: None,
                 patterns: &[Pattern::TypedefStructAt0],
             },
-            Rule::TypedefStructAt0 => RuleDefinition {
+            Self::TypedefStructAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefStructAt0End),
@@ -4444,7 +4444,7 @@ impl Rule {
                     Pattern::TypedefStructAt0At2,
                 ],
             },
-            Rule::TypedefStructAt0At0 => RuleDefinition {
+            Self::TypedefStructAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefStructAt0At0End),
@@ -4469,7 +4469,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::TypedefStructAt0At1 => RuleDefinition {
+            Self::TypedefStructAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefStructAt0At1End),
@@ -4528,7 +4528,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::DestructorInline => RuleDefinition {
+            Self::DestructorInline => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -4540,7 +4540,7 @@ impl Rule {
                     Pattern::DestructorInlineAt2,
                 ],
             },
-            Rule::DestructorInlineAt0 => RuleDefinition {
+            Self::DestructorInlineAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -4607,7 +4607,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::DestructorInlineAt0At2 => RuleDefinition {
+            Self::DestructorInlineAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialMemberDestructor),
@@ -4616,7 +4616,7 @@ impl Rule {
                 backref: None,
                 patterns: &[],
             },
-            Rule::DestructorInlineAt1 => RuleDefinition {
+            Self::DestructorInlineAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -4674,7 +4674,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::DestructorInlineAt2 => RuleDefinition {
+            Self::DestructorInlineAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -4732,21 +4732,21 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TypedefStructAt0At2 => RuleDefinition {
+            Self::TypedefStructAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefStructAt0At2End),
                 backref: None,
                 patterns: &[Pattern::TypedefStructAt0At2At0, Pattern::TypedefStructAt0At2At1],
             },
-            Rule::TypedefUnion => RuleDefinition {
+            Self::TypedefUnion => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefUnionEnd),
                 backref: None,
                 patterns: &[Pattern::TypedefUnionAt0],
             },
-            Rule::TypedefUnionAt0 => RuleDefinition {
+            Self::TypedefUnionAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefUnionAt0End),
@@ -4756,7 +4756,7 @@ impl Rule {
                     Pattern::TypedefUnionAt0At2,
                 ],
             },
-            Rule::TypedefUnionAt0At0 => RuleDefinition {
+            Self::TypedefUnionAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefUnionAt0At0End),
@@ -4781,7 +4781,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::TypedefUnionAt0At1 => RuleDefinition {
+            Self::TypedefUnionAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefUnionAt0At1End),
@@ -4840,21 +4840,21 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TypedefUnionAt0At2 => RuleDefinition {
+            Self::TypedefUnionAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefUnionAt0At2End),
                 backref: None,
                 patterns: &[Pattern::TypedefUnionAt0At2At0, Pattern::TypedefUnionAt0At2At1],
             },
-            Rule::ClassBlock => RuleDefinition {
+            Self::ClassBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ClassBlockEnd),
                 backref: None,
                 patterns: &[Pattern::ClassBlockAt0, Pattern::ClassBlockAt1, Pattern::ClassBlockAt2],
             },
-            Rule::ClassBlockAt0 => RuleDefinition {
+            Self::ClassBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ClassBlockAt0End),
@@ -4879,7 +4879,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::ClassBlockAt1 => RuleDefinition {
+            Self::ClassBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ClassBlockAt1End),
@@ -4938,7 +4938,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ClassBlockAt2 => RuleDefinition {
+            Self::ClassBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ClassBlockAt2End),
@@ -4994,7 +4994,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::StructBlock => RuleDefinition {
+            Self::StructBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StructBlockEnd),
@@ -5003,7 +5003,7 @@ impl Rule {
                     Pattern::StructBlockAt0, Pattern::StructBlockAt1, Pattern::StructBlockAt2,
                 ],
             },
-            Rule::StructBlockAt0 => RuleDefinition {
+            Self::StructBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StructBlockAt0End),
@@ -5028,7 +5028,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::StructBlockAt1 => RuleDefinition {
+            Self::StructBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StructBlockAt1End),
@@ -5087,7 +5087,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::StructBlockAt2 => RuleDefinition {
+            Self::StructBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::StructBlockAt2End),
@@ -5143,14 +5143,14 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::UnionBlock => RuleDefinition {
+            Self::UnionBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::UnionBlockEnd),
                 backref: None,
                 patterns: &[Pattern::UnionBlockAt0, Pattern::UnionBlockAt1, Pattern::UnionBlockAt2],
             },
-            Rule::UnionBlockAt0 => RuleDefinition {
+            Self::UnionBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::UnionBlockAt0End),
@@ -5175,7 +5175,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::UnionBlockAt1 => RuleDefinition {
+            Self::UnionBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::UnionBlockAt1End),
@@ -5234,7 +5234,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::UnionBlockAt2 => RuleDefinition {
+            Self::UnionBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::UnionBlockAt2End),
@@ -5290,14 +5290,14 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::EnumBlock => RuleDefinition {
+            Self::EnumBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EnumBlockEnd),
                 backref: None,
                 patterns: &[Pattern::EnumBlockAt0, Pattern::EnumBlockAt1, Pattern::EnumBlockAt2],
             },
-            Rule::EnumBlockAt0 => RuleDefinition {
+            Self::EnumBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EnumBlockAt0End),
@@ -5353,7 +5353,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::EnumBlockAt1 => RuleDefinition {
+            Self::EnumBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EnumBlockAt1End),
@@ -5371,7 +5371,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::Comma, Pattern::Semicolon,
                 ],
             },
-            Rule::EnumBlockAt2 => RuleDefinition {
+            Self::EnumBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EnumBlockAt2End),
@@ -5427,7 +5427,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TemplateDefinition => RuleDefinition {
+            Self::TemplateDefinition => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTemplateDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TemplateDefinitionEnd),
@@ -5468,7 +5468,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TemplateDefinitionAt0 => RuleDefinition {
+            Self::TemplateDefinitionAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TemplateDefinitionAt0End),
@@ -5495,7 +5495,7 @@ impl Rule {
                     Pattern::CommaInTemplateArgument, Pattern::QualifiedType,
                 ],
             },
-            Rule::Block => RuleDefinition {
+            Self::Block => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BlockEnd),
@@ -5551,7 +5551,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::Assembly => RuleDefinition {
+            Self::Assembly => RuleDefinition {
                 name: scopes![Sc::S(S::MetaAsmCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AssemblyEnd),
@@ -5562,7 +5562,7 @@ impl Rule {
                     Pattern::LineComment, Pattern::InvalidCommentEnd, Pattern::AssemblyAt2,
                 ],
             },
-            Rule::AssemblyAt2 => RuleDefinition {
+            Self::AssemblyAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AssemblyAt2End),
@@ -5574,14 +5574,14 @@ impl Rule {
                     Pattern::LineComment, Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::AssemblyAt2At0 => RuleDefinition {
+            Self::AssemblyAt2At0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: scopes![Sc::S(S::MetaEmbeddedAssembly)],
                 end: Some(Pattern::AssemblyAt2At0End),
                 backref: None,
                 patterns: &[Pattern::BackslashEscapes, Pattern::StringEscapedChar],
             },
-            Rule::AssemblyAt2At1 => RuleDefinition {
+            Self::AssemblyAt2At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AssemblyAt2At1End),
@@ -5619,7 +5619,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::ConstructorInlineAt1 => RuleDefinition {
+            Self::ConstructorInlineAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -5677,7 +5677,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::ConstructorInlineAt2 => RuleDefinition {
+            Self::ConstructorInlineAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -5735,14 +5735,14 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TypedefClassAt0At2 => RuleDefinition {
+            Self::TypedefClassAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TypedefClassAt0At2End),
                 backref: None,
                 patterns: &[Pattern::TypedefClassAt0At2At0, Pattern::TypedefClassAt0At2At1],
             },
-            Rule::SwitchStatement => RuleDefinition {
+            Self::SwitchStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SwitchStatementEnd),
@@ -5752,7 +5752,7 @@ impl Rule {
                     Pattern::SwitchStatementAt2,
                 ],
             },
-            Rule::SwitchStatementAt0 => RuleDefinition {
+            Self::SwitchStatementAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SwitchStatementAt0End),
@@ -5808,7 +5808,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::SwitchConditionalParentheses => RuleDefinition {
+            Self::SwitchConditionalParentheses => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SwitchConditionalParenthesesEnd),
@@ -5846,7 +5846,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::RangeForInner => RuleDefinition {
+            Self::RangeForInner => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensControlForCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::RangeForInnerEnd),
@@ -5884,7 +5884,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::SwitchStatementAt1 => RuleDefinition {
+            Self::SwitchStatementAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodySwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SwitchStatementAt1End),
@@ -5940,7 +5940,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::DefaultStatement => RuleDefinition {
+            Self::DefaultStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCaseCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DefaultStatementEnd),
@@ -5978,7 +5978,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::CaseStatement => RuleDefinition {
+            Self::CaseStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCaseCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CaseStatementEnd),
@@ -6016,7 +6016,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::SwitchStatementAt2 => RuleDefinition {
+            Self::SwitchStatementAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SwitchStatementAt2End),
@@ -6072,7 +6072,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::Parentheses => RuleDefinition {
+            Self::Parentheses => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ParenthesesEnd),
@@ -6112,7 +6112,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::SquareBrackets => RuleDefinition {
+            Self::SquareBrackets => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareAccess)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SquareBracketsEnd),
@@ -6150,7 +6150,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorsAt1 => RuleDefinition {
+            Self::OperatorsAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorAlignof)],
                 end: Some(Pattern::OperatorsAt1End),
@@ -6188,7 +6188,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorsAt2 => RuleDefinition {
+            Self::OperatorsAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorAlignas)],
                 end: Some(Pattern::OperatorsAt2End),
@@ -6226,7 +6226,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorsAt3 => RuleDefinition {
+            Self::OperatorsAt3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorTypeid)],
                 end: Some(Pattern::OperatorsAt3End),
@@ -6264,7 +6264,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorsAt4 => RuleDefinition {
+            Self::OperatorsAt4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorNoexcept)],
                 end: Some(Pattern::OperatorsAt4End),
@@ -6302,7 +6302,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::OperatorsAt5 => RuleDefinition {
+            Self::OperatorsAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorSizeofVariadic)],
                 end: Some(Pattern::OperatorsAt5End),
@@ -6340,7 +6340,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::TernaryOperator => RuleDefinition {
+            Self::TernaryOperator => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -6379,7 +6379,7 @@ impl Rule {
                     Pattern::TernaryOperatorEnd,
                 ],
             },
-            Rule::Macro => RuleDefinition {
+            Self::Macro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorMacroCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroEnd),
@@ -6442,7 +6442,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::MacroArgument,
                 ],
             },
-            Rule::MacroPragma => RuleDefinition {
+            Self::MacroPragma => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorPragmaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroPragmaEnd),
@@ -6457,7 +6457,7 @@ impl Rule {
                     Pattern::PreprocessorNumberLiteral, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroCommentsAt0 => RuleDefinition {
+            Self::MacroCommentsAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashDocumentationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCommentsAt0End),
@@ -6471,7 +6471,7 @@ impl Rule {
                     Pattern::MacroCommentsAt0At10,
                 ],
             },
-            Rule::MacroCommentsAt2 => RuleDefinition {
+            Self::MacroCommentsAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockDocumentationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCommentsAt2End),
@@ -6484,21 +6484,21 @@ impl Rule {
                     Pattern::MacroCommentsAt2At8, Pattern::MacroCommentsAt2At9,
                 ],
             },
-            Rule::MacroBlockComment => RuleDefinition {
+            Self::MacroBlockComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockCpp)],
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroBlockCommentAt0, Pattern::MacroBlockCommentEnd],
             },
-            Rule::MacroLineComment => RuleDefinition {
+            Self::MacroLineComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLineCommentEnd),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::MacroStringContextAt0 => RuleDefinition {
+            Self::MacroStringContextAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt0End),
@@ -6510,7 +6510,7 @@ impl Rule {
                     Pattern::StringEscapesContextCAt2,
                 ],
             },
-            Rule::MacroStringContextAt1 => RuleDefinition {
+            Self::MacroStringContextAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt1End),
@@ -6521,35 +6521,35 @@ impl Rule {
                     Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroStringContextAt2 => RuleDefinition {
+            Self::MacroStringContextAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleRawRegexCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroStringContextAt3 => RuleDefinition {
+            Self::MacroStringContextAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaStringQuotedDoubleRawGlslCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt3End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroStringContextAt4 => RuleDefinition {
+            Self::MacroStringContextAt4 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleRawCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt4End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroStringContextAt5 => RuleDefinition {
+            Self::MacroStringContextAt5 => RuleDefinition {
                 name: scopes![Sc::Group("string.quoted.double.raw.", 2, "")],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStringContextAt5End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroLine => RuleDefinition {
+            Self::MacroLine => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorLineCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLineEnd),
@@ -6561,7 +6561,7 @@ impl Rule {
                     Pattern::PreprocessorNumberLiteral, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroDiagnostic => RuleDefinition {
+            Self::MacroDiagnostic => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaPreprocessorDiagnosticReferenceDirectiveCpp),
                     ],
@@ -6575,21 +6575,21 @@ impl Rule {
                     Pattern::MacroDiagnosticAt2, Pattern::MacroDiagnosticAt3,
                 ],
             },
-            Rule::MacroDiagnosticAt1 => RuleDefinition {
+            Self::MacroDiagnosticAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroDiagnosticAt1End),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::MacroDiagnosticAt2 => RuleDefinition {
+            Self::MacroDiagnosticAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingleCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroDiagnosticAt2End),
                 backref: None,
                 patterns: &[Pattern::LineContinuationCharacter],
             },
-            Rule::MacroDiagnosticAt3 => RuleDefinition {
+            Self::MacroDiagnosticAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::StrUnquotedCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroDiagnosticAt3End),
@@ -6601,7 +6601,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::MacroPreprocessorConditionalRange => RuleDefinition {
+            Self::MacroPreprocessorConditionalRange => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaPreprocessorConditional)],
                 end: Some(Pattern::MacroPreprocessorConditionalRangeEnd),
@@ -6626,14 +6626,14 @@ impl Rule {
                     Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroPreprocessorConditionalDefined => RuleDefinition {
+            Self::MacroPreprocessorConditionalDefined => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroPreprocessorConditionalDefinedEnd),
                 backref: None,
                 patterns: &[Pattern::MacroName],
             },
-            Rule::MacroOperatorsAt0 => RuleDefinition {
+            Self::MacroOperatorsAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorSizeof)],
                 end: Some(Pattern::MacroOperatorsAt0End),
@@ -6676,7 +6676,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroMethodAccess => RuleDefinition {
+            Self::MacroMethodAccess => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroMethodAccessEnd),
@@ -6719,7 +6719,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroBuiltinStorageTypeInitializer => RuleDefinition {
+            Self::MacroBuiltinStorageTypeInitializer => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroBuiltinStorageTypeInitializerEnd),
@@ -6762,7 +6762,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroQualifiersAndSpecifiersPostParametersAt0 => RuleDefinition {
+            Self::MacroQualifiersAndSpecifiersPostParametersAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsRequires)],
                 end: Some(Pattern::MacroQualifiersAndSpecifiersPostParametersAt0End),
@@ -6805,7 +6805,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDecltype => RuleDefinition {
+            Self::MacroDecltype => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsDecltype)],
                 end: Some(Pattern::MacroDecltypeEnd),
@@ -6848,7 +6848,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroLambdas => RuleDefinition {
+            Self::MacroLambdas => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLambdasEnd),
@@ -6858,7 +6858,7 @@ impl Rule {
                     Pattern::MacroLambdasAt3,
                 ],
             },
-            Rule::MacroLambdasAt0 => RuleDefinition {
+            Self::MacroLambdasAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionParametersLambdaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLambdasAt0End),
@@ -6874,7 +6874,7 @@ impl Rule {
                     Pattern::MacroParameter, Pattern::Comma,
                 ],
             },
-            Rule::MacroParameter => RuleDefinition {
+            Self::MacroParameter => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterEnd),
@@ -6909,7 +6909,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroFunctionPointerParameter => RuleDefinition {
+            Self::MacroFunctionPointerParameter => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionPointerParameterEnd),
@@ -6925,7 +6925,7 @@ impl Rule {
                     Pattern::MacroParameter, Pattern::Comma,
                 ],
             },
-            Rule::MacroCppAttributes => RuleDefinition {
+            Self::MacroCppAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCppAttributesEnd),
@@ -6945,7 +6945,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroCppAttributesAt1 => RuleDefinition {
+            Self::MacroCppAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCppAttributesAt1End),
@@ -6965,7 +6965,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroGccAttributes => RuleDefinition {
+            Self::MacroGccAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroGccAttributesEnd),
@@ -6985,7 +6985,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroGccAttributesAt1 => RuleDefinition {
+            Self::MacroGccAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroGccAttributesAt1End),
@@ -7005,7 +7005,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroMsAttributes => RuleDefinition {
+            Self::MacroMsAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroMsAttributesEnd),
@@ -7025,7 +7025,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroMsAttributesAt1 => RuleDefinition {
+            Self::MacroMsAttributesAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroMsAttributesAt1End),
@@ -7045,7 +7045,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroAlignasAttribute => RuleDefinition {
+            Self::MacroAlignasAttribute => RuleDefinition {
                 name: scopes![Sc::S(S::SuppOtherAttributeCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroAlignasAttributeEnd),
@@ -7065,7 +7065,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroAlignasAttributeAt1 => RuleDefinition {
+            Self::MacroAlignasAttributeAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroAlignasAttributeAt1End),
@@ -7085,7 +7085,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTemplateCallRangeHelperAt0Capture1At0End),
@@ -7100,7 +7100,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At6,
                 ],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTemplateCallRangeHelperAt1Capture1At0End),
@@ -7115,7 +7115,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At6,
                 ],
             },
-            Rule::MacroTemplateCallRange => RuleDefinition {
+            Self::MacroTemplateCallRange => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTemplateCallCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTemplateCallRangeEnd),
@@ -7147,7 +7147,7 @@ impl Rule {
                     Pattern::QualifiedType,
                 ],
             },
-            Rule::MacroParameterAt9 => RuleDefinition {
+            Self::MacroParameterAt9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterAt9End),
@@ -7190,7 +7190,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroParameterAt13 => RuleDefinition {
+            Self::MacroParameterAt13 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareArrayCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterAt13End),
@@ -7233,7 +7233,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroLambdasAt2 => RuleDefinition {
+            Self::MacroLambdasAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLambdasAt2End),
@@ -7244,7 +7244,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::MacroLambdasAt2At1,
                 ],
             },
-            Rule::MacroLambdasAt3 => RuleDefinition {
+            Self::MacroLambdasAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionBodyLambdaCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroLambdasAt3End),
@@ -7307,21 +7307,21 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroUsingNamespace => RuleDefinition {
+            Self::MacroUsingNamespace => RuleDefinition {
                 name: scopes![Sc::S(S::MetaUsingNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroUsingNamespaceEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroTypedefClass => RuleDefinition {
+            Self::MacroTypedefClass => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefClassEnd),
                 backref: None,
                 patterns: &[Pattern::MacroTypedefClassAt0],
             },
-            Rule::MacroTypedefClassAt0 => RuleDefinition {
+            Self::MacroTypedefClassAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefClassAt0End),
@@ -7331,7 +7331,7 @@ impl Rule {
                     Pattern::MacroTypedefClassAt0At2,
                 ],
             },
-            Rule::MacroTypedefClassAt0At0 => RuleDefinition {
+            Self::MacroTypedefClassAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefClassAt0At0End),
@@ -7357,7 +7357,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroTypedefClassAt0At1 => RuleDefinition {
+            Self::MacroTypedefClassAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefClassAt0At1End),
@@ -7424,7 +7424,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionPointer => RuleDefinition {
+            Self::MacroFunctionPointer => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionPointerEnd),
@@ -7440,7 +7440,7 @@ impl Rule {
                     Pattern::MacroParameter, Pattern::Comma,
                 ],
             },
-            Rule::MacroStaticAssert => RuleDefinition {
+            Self::MacroStaticAssert => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStaticAssertEnd),
@@ -7483,7 +7483,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroStaticAssertAt0 => RuleDefinition {
+            Self::MacroStaticAssertAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaStaticAssertMessageCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStaticAssertAt0End),
@@ -7494,7 +7494,7 @@ impl Rule {
                     Pattern::MacroStringContextAt4, Pattern::MacroStringContextAt5,
                 ],
             },
-            Rule::MacroConstructorInline => RuleDefinition {
+            Self::MacroConstructorInline => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -7506,7 +7506,7 @@ impl Rule {
                     Pattern::MacroConstructorInlineAt2,
                 ],
             },
-            Rule::MacroConstructorInlineAt0 => RuleDefinition {
+            Self::MacroConstructorInlineAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -7583,7 +7583,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorInlineAt0At3 => RuleDefinition {
+            Self::MacroConstructorInlineAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroConstructorInlineAt0At3End),
@@ -7597,7 +7597,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::MacroConstructorInlineAt0At3At0 => RuleDefinition {
+            Self::MacroConstructorInlineAt0At3At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::MacroConstructorInlineAt0At3At0End),
@@ -7640,7 +7640,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorInlineAt0At3At1 => RuleDefinition {
+            Self::MacroConstructorInlineAt0At3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::MacroConstructorInlineAt0At3At1End),
@@ -7683,7 +7683,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorInlineAt0At4 => RuleDefinition {
+            Self::MacroConstructorInlineAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialConstructor),
@@ -7736,7 +7736,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorInlineAt1 => RuleDefinition {
+            Self::MacroConstructorInlineAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -7801,7 +7801,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroConstructorInlineAt2 => RuleDefinition {
+            Self::MacroConstructorInlineAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -7866,7 +7866,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDestructorInline => RuleDefinition {
+            Self::MacroDestructorInline => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -7878,7 +7878,7 @@ impl Rule {
                     Pattern::MacroDestructorInlineAt2,
                 ],
             },
-            Rule::MacroDestructorInlineAt0 => RuleDefinition {
+            Self::MacroDestructorInlineAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -7953,7 +7953,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDestructorInlineAt0At2 => RuleDefinition {
+            Self::MacroDestructorInlineAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialMemberDestructor),
@@ -7962,7 +7962,7 @@ impl Rule {
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroDestructorInlineAt1 => RuleDefinition {
+            Self::MacroDestructorInlineAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -8027,7 +8027,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroDestructorInlineAt2 => RuleDefinition {
+            Self::MacroDestructorInlineAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -8092,7 +8092,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorOverload => RuleDefinition {
+            Self::MacroOperatorOverload => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -8104,7 +8104,7 @@ impl Rule {
                     Pattern::MacroOperatorOverloadAt2,
                 ],
             },
-            Rule::MacroOperatorOverloadAt0 => RuleDefinition {
+            Self::MacroOperatorOverloadAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -8181,7 +8181,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorOverloadAt0At2 => RuleDefinition {
+            Self::MacroOperatorOverloadAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialOperatorOverload),
@@ -8234,7 +8234,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorOverloadAt1 => RuleDefinition {
+            Self::MacroOperatorOverloadAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -8299,7 +8299,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroOperatorOverloadAt2 => RuleDefinition {
+            Self::MacroOperatorOverloadAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialOperatorOverloadCpp),
                     ],
@@ -8364,7 +8364,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroNormalVariableDeclaration => RuleDefinition {
+            Self::MacroNormalVariableDeclaration => RuleDefinition {
                 name: scopes![Sc::S(S::MetaDeclarationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNormalVariableDeclarationEnd),
@@ -8428,7 +8428,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroNormalVariableAssignment => RuleDefinition {
+            Self::MacroNormalVariableAssignment => RuleDefinition {
                 name: scopes![Sc::S(S::MetaAssignmentCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNormalVariableAssignmentEnd),
@@ -8492,7 +8492,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTypedefClassAt0At2 => RuleDefinition {
+            Self::MacroTypedefClassAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefClassAt0At2End),
@@ -8501,14 +8501,14 @@ impl Rule {
                     Pattern::MacroTypedefClassAt0At2At0, Pattern::MacroTypedefClassAt0At2At1,
                 ],
             },
-            Rule::MacroTypedefStruct => RuleDefinition {
+            Self::MacroTypedefStruct => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefStructEnd),
                 backref: None,
                 patterns: &[Pattern::MacroTypedefStructAt0],
             },
-            Rule::MacroTypedefStructAt0 => RuleDefinition {
+            Self::MacroTypedefStructAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefStructAt0End),
@@ -8518,7 +8518,7 @@ impl Rule {
                     Pattern::MacroTypedefStructAt0At2,
                 ],
             },
-            Rule::MacroTypedefStructAt0At0 => RuleDefinition {
+            Self::MacroTypedefStructAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefStructAt0At0End),
@@ -8544,7 +8544,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroTypedefStructAt0At1 => RuleDefinition {
+            Self::MacroTypedefStructAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefStructAt0At1End),
@@ -8611,7 +8611,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTypedefStructAt0At2 => RuleDefinition {
+            Self::MacroTypedefStructAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefStructAt0At2End),
@@ -8620,14 +8620,14 @@ impl Rule {
                     Pattern::MacroTypedefStructAt0At2At0, Pattern::MacroTypedefStructAt0At2At1,
                 ],
             },
-            Rule::MacroTypedefUnion => RuleDefinition {
+            Self::MacroTypedefUnion => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefUnionEnd),
                 backref: None,
                 patterns: &[Pattern::MacroTypedefUnionAt0],
             },
-            Rule::MacroTypedefUnionAt0 => RuleDefinition {
+            Self::MacroTypedefUnionAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefUnionAt0End),
@@ -8637,7 +8637,7 @@ impl Rule {
                     Pattern::MacroTypedefUnionAt0At2,
                 ],
             },
-            Rule::MacroTypedefUnionAt0At0 => RuleDefinition {
+            Self::MacroTypedefUnionAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefUnionAt0At0End),
@@ -8663,7 +8663,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroTypedefUnionAt0At1 => RuleDefinition {
+            Self::MacroTypedefUnionAt0At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefUnionAt0At1End),
@@ -8730,7 +8730,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTypedefUnionAt0At2 => RuleDefinition {
+            Self::MacroTypedefUnionAt0At2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTypedefUnionAt0At2End),
@@ -8739,7 +8739,7 @@ impl Rule {
                     Pattern::MacroTypedefUnionAt0At2At0, Pattern::MacroTypedefUnionAt0At2At1,
                 ],
             },
-            Rule::MacroClassBlock => RuleDefinition {
+            Self::MacroClassBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroClassBlockEnd),
@@ -8749,7 +8749,7 @@ impl Rule {
                     Pattern::MacroClassBlockAt2,
                 ],
             },
-            Rule::MacroClassBlockAt0 => RuleDefinition {
+            Self::MacroClassBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroClassBlockAt0End),
@@ -8775,7 +8775,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroClassBlockAt1 => RuleDefinition {
+            Self::MacroClassBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroClassBlockAt1End),
@@ -8842,7 +8842,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroClassBlockAt2 => RuleDefinition {
+            Self::MacroClassBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailClassCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroClassBlockAt2End),
@@ -8905,7 +8905,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroStructBlock => RuleDefinition {
+            Self::MacroStructBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStructBlockEnd),
@@ -8915,7 +8915,7 @@ impl Rule {
                     Pattern::MacroStructBlockAt2,
                 ],
             },
-            Rule::MacroStructBlockAt0 => RuleDefinition {
+            Self::MacroStructBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStructBlockAt0End),
@@ -8941,7 +8941,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroStructBlockAt1 => RuleDefinition {
+            Self::MacroStructBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStructBlockAt1End),
@@ -9008,7 +9008,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroStructBlockAt2 => RuleDefinition {
+            Self::MacroStructBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailStructCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroStructBlockAt2End),
@@ -9071,7 +9071,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroUnionBlock => RuleDefinition {
+            Self::MacroUnionBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroUnionBlockEnd),
@@ -9081,7 +9081,7 @@ impl Rule {
                     Pattern::MacroUnionBlockAt2,
                 ],
             },
-            Rule::MacroUnionBlockAt0 => RuleDefinition {
+            Self::MacroUnionBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroUnionBlockAt0End),
@@ -9107,7 +9107,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroUnionBlockAt1 => RuleDefinition {
+            Self::MacroUnionBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroUnionBlockAt1End),
@@ -9174,7 +9174,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroUnionBlockAt2 => RuleDefinition {
+            Self::MacroUnionBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailUnionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroUnionBlockAt2End),
@@ -9237,7 +9237,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroEnumBlock => RuleDefinition {
+            Self::MacroEnumBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroEnumBlockEnd),
@@ -9247,7 +9247,7 @@ impl Rule {
                     Pattern::MacroEnumBlockAt2,
                 ],
             },
-            Rule::MacroEnumBlockAt0 => RuleDefinition {
+            Self::MacroEnumBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroEnumBlockAt0End),
@@ -9310,7 +9310,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroEnumBlockAt1 => RuleDefinition {
+            Self::MacroEnumBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroEnumBlockAt1End),
@@ -9329,7 +9329,7 @@ impl Rule {
                     Pattern::Semicolon,
                 ],
             },
-            Rule::MacroEnumBlockAt2 => RuleDefinition {
+            Self::MacroEnumBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailEnumCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroEnumBlockAt2End),
@@ -9392,7 +9392,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroBlock => RuleDefinition {
+            Self::MacroBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroBlockEnd),
@@ -9455,7 +9455,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroAssembly => RuleDefinition {
+            Self::MacroAssembly => RuleDefinition {
                 name: scopes![Sc::S(S::MetaAsmCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroAssemblyEnd),
@@ -9467,7 +9467,7 @@ impl Rule {
                     Pattern::MacroAssemblyAt2,
                 ],
             },
-            Rule::MacroAssemblyAt2 => RuleDefinition {
+            Self::MacroAssemblyAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroAssemblyAt2End),
@@ -9480,14 +9480,14 @@ impl Rule {
                     Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::MacroAssemblyAt2At0 => RuleDefinition {
+            Self::MacroAssemblyAt2At0 => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleCpp)],
                 content: scopes![Sc::S(S::MetaEmbeddedAssembly)],
                 end: Some(Pattern::MacroAssemblyAt2At0End),
                 backref: None,
                 patterns: &[Pattern::BackslashEscapes, Pattern::StringEscapedChar],
             },
-            Rule::MacroAssemblyAt2At1 => RuleDefinition {
+            Self::MacroAssemblyAt2At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroAssemblyAt2At1End),
@@ -9530,7 +9530,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroSwitchStatement => RuleDefinition {
+            Self::MacroSwitchStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSwitchStatementEnd),
@@ -9540,7 +9540,7 @@ impl Rule {
                     Pattern::MacroSwitchStatementAt2,
                 ],
             },
-            Rule::MacroSwitchStatementAt0 => RuleDefinition {
+            Self::MacroSwitchStatementAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSwitchStatementAt0End),
@@ -9604,7 +9604,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroSwitchConditionalParentheses => RuleDefinition {
+            Self::MacroSwitchConditionalParentheses => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSwitchConditionalParenthesesEnd),
@@ -9647,7 +9647,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroRangeForInner => RuleDefinition {
+            Self::MacroRangeForInner => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensControlForCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroRangeForInnerEnd),
@@ -9691,7 +9691,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroSwitchStatementAt1 => RuleDefinition {
+            Self::MacroSwitchStatementAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodySwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSwitchStatementAt1End),
@@ -9755,7 +9755,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDefaultStatement => RuleDefinition {
+            Self::MacroDefaultStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCaseCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroDefaultStatementEnd),
@@ -9798,7 +9798,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroCaseStatement => RuleDefinition {
+            Self::MacroCaseStatement => RuleDefinition {
                 name: scopes![Sc::S(S::MetaConditionalCaseCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCaseStatementEnd),
@@ -9841,7 +9841,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroSwitchStatementAt2 => RuleDefinition {
+            Self::MacroSwitchStatementAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailSwitchCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSwitchStatementAt2End),
@@ -9904,7 +9904,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroParentheses => RuleDefinition {
+            Self::MacroParentheses => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParensCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParenthesesEnd),
@@ -9950,7 +9950,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionCallAt0 => RuleDefinition {
+            Self::MacroFunctionCallAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionCallAt0End),
@@ -9993,7 +9993,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionCallAt1 => RuleDefinition {
+            Self::MacroFunctionCallAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionCallAt1End),
@@ -10036,7 +10036,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroSquareBrackets => RuleDefinition {
+            Self::MacroSquareBrackets => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareAccess)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroSquareBracketsEnd),
@@ -10079,7 +10079,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorsAt1 => RuleDefinition {
+            Self::MacroOperatorsAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorAlignof)],
                 end: Some(Pattern::MacroOperatorsAt1End),
@@ -10122,7 +10122,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorsAt2 => RuleDefinition {
+            Self::MacroOperatorsAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorAlignas)],
                 end: Some(Pattern::MacroOperatorsAt2End),
@@ -10165,7 +10165,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorsAt3 => RuleDefinition {
+            Self::MacroOperatorsAt3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorTypeid)],
                 end: Some(Pattern::MacroOperatorsAt3End),
@@ -10208,7 +10208,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorsAt4 => RuleDefinition {
+            Self::MacroOperatorsAt4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorNoexcept)],
                 end: Some(Pattern::MacroOperatorsAt4End),
@@ -10251,7 +10251,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroOperatorsAt5 => RuleDefinition {
+            Self::MacroOperatorsAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaArgumentsOperatorSizeofVariadic)],
                 end: Some(Pattern::MacroOperatorsAt5End),
@@ -10294,7 +10294,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTernaryOperator => RuleDefinition {
+            Self::MacroTernaryOperator => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -10337,7 +10337,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::MacroTernaryOperatorEnd,
                 ],
             },
-            Rule::MacroMacro => RuleDefinition {
+            Self::MacroMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreprocessorMacroCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroMacroEnd),
@@ -10400,7 +10400,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::MacroArgument,
                 ],
             },
-            Rule::MacroConstructorRoot => RuleDefinition {
+            Self::MacroConstructorRoot => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -10412,7 +10412,7 @@ impl Rule {
                     Pattern::MacroConstructorRootAt2,
                 ],
             },
-            Rule::MacroConstructorRootAt0 => RuleDefinition {
+            Self::MacroConstructorRootAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -10488,7 +10488,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorRootAt0At3 => RuleDefinition {
+            Self::MacroConstructorRootAt0At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroConstructorRootAt0At3End),
@@ -10501,7 +10501,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd,
                 ],
             },
-            Rule::MacroConstructorRootAt0At3At0 => RuleDefinition {
+            Self::MacroConstructorRootAt0At3At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::MacroConstructorRootAt0At3At0End),
@@ -10544,7 +10544,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorRootAt0At3At1 => RuleDefinition {
+            Self::MacroConstructorRootAt0At3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParameterInitialization)],
                 end: Some(Pattern::MacroConstructorRootAt0At3At1End),
@@ -10587,7 +10587,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorRootAt0At4 => RuleDefinition {
+            Self::MacroConstructorRootAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialConstructor),
@@ -10640,7 +10640,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroConstructorRootAt1 => RuleDefinition {
+            Self::MacroConstructorRootAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -10705,7 +10705,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroConstructorRootAt2 => RuleDefinition {
+            Self::MacroConstructorRootAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialConstructorCpp),
                     ],
@@ -10770,7 +10770,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDestructorRoot => RuleDefinition {
+            Self::MacroDestructorRoot => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -10782,7 +10782,7 @@ impl Rule {
                     Pattern::MacroDestructorRootAt2,
                 ],
             },
-            Rule::MacroDestructorRootAt0 => RuleDefinition {
+            Self::MacroDestructorRootAt0 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaHeadFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -10857,7 +10857,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroDestructorRootAt0At2 => RuleDefinition {
+            Self::MacroDestructorRootAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![
                         Sc::S(S::MetaFunctionDefinitionParametersSpecialMemberDestructor),
@@ -10866,7 +10866,7 @@ impl Rule {
                 backref: None,
                 patterns: &[],
             },
-            Rule::MacroDestructorRootAt1 => RuleDefinition {
+            Self::MacroDestructorRootAt1 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaBodyFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -10931,7 +10931,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroDestructorRootAt2 => RuleDefinition {
+            Self::MacroDestructorRootAt2 => RuleDefinition {
                 name: scopes![
                         Sc::S(S::MetaTailFunctionDefinitionSpecialMemberDestructorCpp),
                     ],
@@ -10996,7 +10996,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionDefinition => RuleDefinition {
+            Self::MacroFunctionDefinition => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionDefinitionEnd),
@@ -11006,7 +11006,7 @@ impl Rule {
                     Pattern::MacroFunctionDefinitionAt2,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt0 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionDefinitionAt0End),
@@ -11077,7 +11077,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt0At1 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt0At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaFunctionDefinitionParameters)],
                 end: Some(Pattern::MacroFunctionDefinitionAt0At1End),
@@ -11128,7 +11128,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroParameterOrMaybeValue => RuleDefinition {
+            Self::MacroParameterOrMaybeValue => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterOrMaybeValueEnd),
@@ -11200,7 +11200,7 @@ impl Rule {
                     Pattern::InvalidCommentEnd, Pattern::LineContinuationCharacter,
                 ],
             },
-            Rule::MacroCurlyInitializer => RuleDefinition {
+            Self::MacroCurlyInitializer => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitializationCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCurlyInitializerEnd),
@@ -11243,7 +11243,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Comma,
                 ],
             },
-            Rule::MacroCurlyInitializerAt0 => RuleDefinition {
+            Self::MacroCurlyInitializerAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInitializationParameterCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroCurlyInitializerAt0End),
@@ -11286,7 +11286,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroParameterOrMaybeValueAt12 => RuleDefinition {
+            Self::MacroParameterOrMaybeValueAt12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterOrMaybeValueAt12End),
@@ -11329,7 +11329,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroParameterOrMaybeValueAt15 => RuleDefinition {
+            Self::MacroParameterOrMaybeValueAt15 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBracketSquareArrayCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroParameterOrMaybeValueAt15End),
@@ -11372,7 +11372,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt1 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionDefinitionAt1End),
@@ -11435,7 +11435,7 @@ impl Rule {
                     Pattern::UnknownVariable, Pattern::Label,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt2 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailFunctionDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroFunctionDefinitionAt2End),
@@ -11498,7 +11498,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroNamespaceBlock => RuleDefinition {
+            Self::MacroNamespaceBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNamespaceBlockEnd),
@@ -11508,7 +11508,7 @@ impl Rule {
                     Pattern::MacroNamespaceBlockAt2,
                 ],
             },
-            Rule::MacroNamespaceBlockAt0 => RuleDefinition {
+            Self::MacroNamespaceBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNamespaceBlockAt0End),
@@ -11527,7 +11527,7 @@ impl Rule {
                     Pattern::MacroNamespaceBlockAt0At4,
                 ],
             },
-            Rule::MacroNamespaceBlockAt1 => RuleDefinition {
+            Self::MacroNamespaceBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNamespaceBlockAt1End),
@@ -11590,7 +11590,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroNamespaceBlockAt2 => RuleDefinition {
+            Self::MacroNamespaceBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailNamespaceCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroNamespaceBlockAt2End),
@@ -11653,7 +11653,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroExternBlock => RuleDefinition {
+            Self::MacroExternBlock => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBlockExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroExternBlockEnd),
@@ -11717,7 +11717,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroExternBlockAt0 => RuleDefinition {
+            Self::MacroExternBlockAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaHeadExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroExternBlockAt0End),
@@ -11780,7 +11780,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroExternBlockAt1 => RuleDefinition {
+            Self::MacroExternBlockAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaBodyExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroExternBlockAt1End),
@@ -11843,7 +11843,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroExternBlockAt2 => RuleDefinition {
+            Self::MacroExternBlockAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTailExternCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroExternBlockAt2End),
@@ -11906,7 +11906,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTemplateDefinition => RuleDefinition {
+            Self::MacroTemplateDefinition => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTemplateDefinitionCpp)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTemplateDefinitionEnd),
@@ -11952,7 +11952,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTemplateDefinitionAt0 => RuleDefinition {
+            Self::MacroTemplateDefinitionAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MacroTemplateDefinitionAt0End),
@@ -11984,42 +11984,42 @@ impl Rule {
                     Pattern::QualifiedType,
                 ],
             },
-            Rule::PragmaMarkCapture2 => RuleDefinition {
+            Self::PragmaMarkCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::InlineComment],
             },
-            Rule::PragmaMarkCapture3 => RuleDefinition {
+            Self::PragmaMarkCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PragmaMarkCapture3At0],
             },
-            Rule::CommentsAt0At7Capture2 => RuleDefinition {
+            Self::CommentsAt0At7Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CommentsAt0At7Capture2At0],
             },
-            Rule::CommentsAt0At7Capture3 => RuleDefinition {
+            Self::CommentsAt0At7Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CommentsAt0At7Capture3At0, Pattern::CommentsAt0At7Capture3At1],
             },
-            Rule::CommentsAt1Capture2At6Capture2 => RuleDefinition {
+            Self::CommentsAt1Capture2At6Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CommentsAt1Capture2At6Capture2At0],
             },
-            Rule::CommentsAt1Capture2At6Capture3 => RuleDefinition {
+            Self::CommentsAt1Capture2At6Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12029,7 +12029,7 @@ impl Rule {
                     Pattern::CommentsAt1Capture2At6Capture3At1,
                 ],
             },
-            Rule::CommentsAt1Capture2 => RuleDefinition {
+            Self::CommentsAt1Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12042,266 +12042,266 @@ impl Rule {
                     Pattern::CommentsAt1Capture2At8, Pattern::CommentsAt1Capture2At9,
                 ],
             },
-            Rule::CommentsAt2At6Capture2 => RuleDefinition {
+            Self::CommentsAt2At6Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CommentsAt2At6Capture2At0],
             },
-            Rule::CommentsAt2At6Capture3 => RuleDefinition {
+            Self::CommentsAt2At6Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::CommentsAt2At6Capture3At0, Pattern::CommentsAt2At6Capture3At1],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At0Capture2 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At0Capture2At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At0Capture5 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At0Capture5At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At0Capture10 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At0Capture10At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At1Capture1 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At1Capture1At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At1Capture4 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At1Capture4At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At1Capture9 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At1Capture9At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At2Capture2 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At2Capture2At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At3Capture2 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At3Capture2At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At4Capture2 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At4Capture2At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At4Capture7 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At4Capture7At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At5Capture1 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At5Capture1At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0At0At5Capture6 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0At5Capture6At0],
             },
-            Rule::PreprocessorNumberLiteralCapture0 => RuleDefinition {
+            Self::PreprocessorNumberLiteralCapture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorNumberLiteralCapture0At0],
             },
-            Rule::IncludeCapture2 => RuleDefinition {
+            Self::IncludeCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture2At0],
             },
-            Rule::IncludeCapture10 => RuleDefinition {
+            Self::IncludeCapture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture10At0],
             },
-            Rule::IncludeCapture15 => RuleDefinition {
+            Self::IncludeCapture15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture15At0],
             },
-            Rule::IncludeCapture18 => RuleDefinition {
+            Self::IncludeCapture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture18At0],
             },
-            Rule::IncludeCapture20 => RuleDefinition {
+            Self::IncludeCapture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture20At0],
             },
-            Rule::IncludeCapture22 => RuleDefinition {
+            Self::IncludeCapture22 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::IncludeCapture22At0],
             },
-            Rule::UndefCapture3 => RuleDefinition {
+            Self::UndefCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::UndefCapture3At0],
             },
-            Rule::UndefCapture6 => RuleDefinition {
+            Self::UndefCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::UndefCapture6At0],
             },
-            Rule::NumberLiteralCapture0At0At0Capture2 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At0Capture2At0],
             },
-            Rule::NumberLiteralCapture0At0At0Capture5 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At0Capture5At0],
             },
-            Rule::NumberLiteralCapture0At0At0Capture10 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At0Capture10At0],
             },
-            Rule::NumberLiteralCapture0At0At1Capture1 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At1Capture1At0],
             },
-            Rule::NumberLiteralCapture0At0At1Capture4 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At1Capture4At0],
             },
-            Rule::NumberLiteralCapture0At0At1Capture9 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At1Capture9At0],
             },
-            Rule::NumberLiteralCapture0At0At2Capture2 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At2Capture2At0],
             },
-            Rule::NumberLiteralCapture0At0At3Capture2 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At3Capture2At0],
             },
-            Rule::NumberLiteralCapture0At0At4Capture2 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At4Capture2At0],
             },
-            Rule::NumberLiteralCapture0At0At4Capture7 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At4Capture7At0],
             },
-            Rule::NumberLiteralCapture0At0At5Capture1 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At5Capture1At0],
             },
-            Rule::NumberLiteralCapture0At0At5Capture6 => RuleDefinition {
+            Self::NumberLiteralCapture0At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0At5Capture6At0],
             },
-            Rule::NumberLiteralCapture0 => RuleDefinition {
+            Self::NumberLiteralCapture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NumberLiteralCapture0At0],
             },
-            Rule::MemberAccessCapture2 => RuleDefinition {
+            Self::MemberAccessCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MemberAccessCapture2At0],
             },
-            Rule::MemberAccessCapture11 => RuleDefinition {
+            Self::MemberAccessCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12311,7 +12311,7 @@ impl Rule {
                     Pattern::MemberAccess, Pattern::MethodAccess,
                 ],
             },
-            Rule::MethodAccessCapture13 => RuleDefinition {
+            Self::MethodAccessCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12321,274 +12321,274 @@ impl Rule {
                     Pattern::MemberAccess, Pattern::MethodAccess,
                 ],
             },
-            Rule::MemoryOperatorsCapture2 => RuleDefinition {
+            Self::MemoryOperatorsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MemoryOperatorsCapture2At0],
             },
-            Rule::TypeCastingOperatorsCapture2 => RuleDefinition {
+            Self::TypeCastingOperatorsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeCastingOperatorsCapture2At0],
             },
-            Rule::ControlFlowKeywordsCapture2 => RuleDefinition {
+            Self::ControlFlowKeywordsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ControlFlowKeywordsCapture2At0],
             },
-            Rule::ExceptionKeywordsCapture2 => RuleDefinition {
+            Self::ExceptionKeywordsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ExceptionKeywordsCapture2At0],
             },
-            Rule::TheThisKeywordCapture2 => RuleDefinition {
+            Self::TheThisKeywordCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TheThisKeywordCapture2At0],
             },
-            Rule::StorageSpecifiersCapture2 => RuleDefinition {
+            Self::StorageSpecifiersCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StorageSpecifiersCapture2At0],
             },
-            Rule::TypenameCapture3 => RuleDefinition {
+            Self::TypenameCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypenameCapture3At0],
             },
-            Rule::TypenameCapture5 => RuleDefinition {
+            Self::TypenameCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypenameCapture5At0],
             },
-            Rule::ScopeResolutionInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionInnerGenerated],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture5 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At0Capture10 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture4 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At1Capture9 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At2Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At3Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At4Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At4Capture7 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At5Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1At0At5Capture6 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt0Capture3 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt0Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt0Capture3At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture5 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At0Capture10 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture4 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At1Capture9 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At2Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At3Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At4Capture2 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At4Capture7 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At5Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1At0At5Capture6 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture1 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture1At0],
             },
-            Rule::TemplateCallRangeHelperAt1Capture3 => RuleDefinition {
+            Self::TemplateCallRangeHelperAt1Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateCallRangeHelperAt1Capture3At0],
             },
-            Rule::ScopeResolutionTemplateCallInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionTemplateCallInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionTemplateCallInnerGenerated],
             },
-            Rule::ScopeResolutionTemplateCallInnerGeneratedCapture3
-            | Rule::ScopeResolutionInnerGeneratedCapture3 => RuleDefinition {
+            Self::ScopeResolutionTemplateCallInnerGeneratedCapture3
+            | Self::ScopeResolutionInnerGeneratedCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12598,7 +12598,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::QualifiedTypeCapture0 => RuleDefinition {
+            Self::QualifiedTypeCapture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12616,7 +12616,7 @@ impl Rule {
                     Pattern::QualifiedTypeCapture0At9,
                 ],
             },
-            Rule::QualifiedTypeCapture1 => RuleDefinition {
+            Self::QualifiedTypeCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12626,21 +12626,21 @@ impl Rule {
                     Pattern::AlignasAttribute, Pattern::NumberLiteral,
                 ],
             },
-            Rule::QualifiedTypeCapture3 => RuleDefinition {
+            Self::QualifiedTypeCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::QualifiedTypeCapture3At0],
             },
-            Rule::QualifiedTypeCapture5 => RuleDefinition {
+            Self::QualifiedTypeCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::QualifiedTypeCapture5At0],
             },
-            Rule::QualifiedTypeCapture6 => RuleDefinition {
+            Self::QualifiedTypeCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12651,14 +12651,14 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::QualifiedTypeCapture10 => RuleDefinition {
+            Self::QualifiedTypeCapture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::QualifiedTypeCapture10At0],
             },
-            Rule::TypenameCapture6 => RuleDefinition {
+            Self::TypenameCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12676,21 +12676,21 @@ impl Rule {
                     Pattern::TypenameCapture6At9,
                 ],
             },
-            Rule::TypenameCapture9 => RuleDefinition {
+            Self::TypenameCapture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypenameCapture9At0],
             },
-            Rule::TypenameCapture11 => RuleDefinition {
+            Self::TypenameCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypenameCapture11At0],
             },
-            Rule::TypenameCapture12 => RuleDefinition {
+            Self::TypenameCapture12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12701,14 +12701,14 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::TypenameCapture16 => RuleDefinition {
+            Self::TypenameCapture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypenameCapture16At0],
             },
-            Rule::ConstructorBracketCallCapture1 => RuleDefinition {
+            Self::ConstructorBracketCallCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12726,21 +12726,21 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::ConstructorBracketCallCapture1At9,
                 ],
             },
-            Rule::ConstructorBracketCallCapture4 => RuleDefinition {
+            Self::ConstructorBracketCallCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ConstructorBracketCallCapture4At0],
             },
-            Rule::ConstructorBracketCallCapture6 => RuleDefinition {
+            Self::ConstructorBracketCallCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ConstructorBracketCallCapture6At0],
             },
-            Rule::ConstructorBracketCallCapture7 => RuleDefinition {
+            Self::ConstructorBracketCallCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12751,28 +12751,28 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::ConstructorBracketCallCapture11 => RuleDefinition {
+            Self::ConstructorBracketCallCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ConstructorBracketCallCapture11At0],
             },
-            Rule::ConstructorBracketCallCapture14 => RuleDefinition {
+            Self::ConstructorBracketCallCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ConstructorBracketCallCapture14At0],
             },
-            Rule::ConstructorBracketCallCapture21 => RuleDefinition {
+            Self::ConstructorBracketCallCapture21 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ConstructorBracketCallCapture21At0],
             },
-            Rule::SimpleConstructorCallCapture1 => RuleDefinition {
+            Self::SimpleConstructorCallCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12790,21 +12790,21 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::SimpleConstructorCallCapture1At9,
                 ],
             },
-            Rule::SimpleConstructorCallCapture4 => RuleDefinition {
+            Self::SimpleConstructorCallCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleConstructorCallCapture4At0],
             },
-            Rule::SimpleConstructorCallCapture6 => RuleDefinition {
+            Self::SimpleConstructorCallCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleConstructorCallCapture6At0],
             },
-            Rule::SimpleConstructorCallCapture7 => RuleDefinition {
+            Self::SimpleConstructorCallCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12815,28 +12815,28 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::SimpleConstructorCallCapture11 => RuleDefinition {
+            Self::SimpleConstructorCallCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleConstructorCallCapture11At0],
             },
-            Rule::SimpleConstructorCallCapture14 => RuleDefinition {
+            Self::SimpleConstructorCallCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleConstructorCallCapture14At0],
             },
-            Rule::SimpleConstructorCallCapture16 => RuleDefinition {
+            Self::SimpleConstructorCallCapture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleConstructorCallCapture16At0],
             },
-            Rule::SimpleArrayAssignmentCapture1 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12854,21 +12854,21 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::SimpleArrayAssignmentCapture1At9,
                 ],
             },
-            Rule::SimpleArrayAssignmentCapture4 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture4At0],
             },
-            Rule::SimpleArrayAssignmentCapture6 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture6At0],
             },
-            Rule::SimpleArrayAssignmentCapture7 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12879,14 +12879,14 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::SimpleArrayAssignmentCapture11 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture11At0],
             },
-            Rule::SimpleArrayAssignmentCapture13 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12897,42 +12897,42 @@ impl Rule {
                     Pattern::SimpleArrayAssignmentCapture13At2,
                 ],
             },
-            Rule::SimpleArrayAssignmentCapture15 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture15At0],
             },
-            Rule::SimpleArrayAssignmentCapture17 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture17At0],
             },
-            Rule::SimpleArrayAssignmentCapture19 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture19At0],
             },
-            Rule::SimpleArrayAssignmentCapture28 => RuleDefinition {
+            Self::SimpleArrayAssignmentCapture28 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::SimpleArrayAssignmentCapture28At0],
             },
-            Rule::QualifiersAndSpecifiersPostParametersAt1Capture1 => RuleDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::QualifiersAndSpecifiersPostParametersAt1Capture1At0],
             },
-            Rule::LambdasCapture2 => RuleDefinition {
+            Self::LambdasCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12970,7 +12970,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::FunctionPointerParameterCapture1 => RuleDefinition {
+            Self::FunctionPointerParameterCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -12988,7 +12988,7 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::FunctionPointerParameterCapture1At9,
                 ],
             },
-            Rule::FunctionPointerParameterCapture11 => RuleDefinition {
+            Self::FunctionPointerParameterCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13000,7 +13000,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::FunctionPointerParameterCapture19 => RuleDefinition {
+            Self::FunctionPointerParameterCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13011,7 +13011,7 @@ impl Rule {
                     Pattern::FunctionPointerParameterCapture19At2,
                 ],
             },
-            Rule::ParameterAt5Capture1 => RuleDefinition {
+            Self::ParameterAt5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13021,14 +13021,14 @@ impl Rule {
                     Pattern::Decltype, Pattern::Typename,
                 ],
             },
-            Rule::ScopeResolutionParameterInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionParameterInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionParameterInnerGenerated],
             },
-            Rule::ParameterAt16Capture0 => RuleDefinition {
+            Self::ParameterAt16Capture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13038,28 +13038,28 @@ impl Rule {
                     Pattern::ParameterAt16Capture0At2,
                 ],
             },
-            Rule::ScopeResolutionNamespaceUsingInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionNamespaceUsingInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionNamespaceUsingInnerGenerated],
             },
-            Rule::TypeAliasCapture6 => RuleDefinition {
+            Self::TypeAliasCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StorageSpecifiers],
             },
-            Rule::TypeAliasCapture7 => RuleDefinition {
+            Self::TypeAliasCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture7At0],
             },
-            Rule::TypeAliasCapture8 => RuleDefinition {
+            Self::TypeAliasCapture8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13077,21 +13077,21 @@ impl Rule {
                     Pattern::TypeAliasCapture8At9,
                 ],
             },
-            Rule::TypeAliasCapture11 => RuleDefinition {
+            Self::TypeAliasCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture11At0],
             },
-            Rule::TypeAliasCapture13 => RuleDefinition {
+            Self::TypeAliasCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture13At0],
             },
-            Rule::TypeAliasCapture14 => RuleDefinition {
+            Self::TypeAliasCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13102,14 +13102,14 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::TypeAliasCapture18 => RuleDefinition {
+            Self::TypeAliasCapture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture18At0],
             },
-            Rule::TypeAliasCapture21 => RuleDefinition {
+            Self::TypeAliasCapture21 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13119,35 +13119,35 @@ impl Rule {
                     Pattern::TypeAliasCapture21At2,
                 ],
             },
-            Rule::TypeAliasCapture23 => RuleDefinition {
+            Self::TypeAliasCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture23At0],
             },
-            Rule::TypeAliasCapture25 => RuleDefinition {
+            Self::TypeAliasCapture25 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture25At0],
             },
-            Rule::TypeAliasCapture27 => RuleDefinition {
+            Self::TypeAliasCapture27 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TypeAliasCapture27At0],
             },
-            Rule::ScopeResolutionNamespaceAliasInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionNamespaceAliasInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionNamespaceAliasInnerGenerated],
             },
-            Rule::TypedefClassAt0Capture11 => RuleDefinition {
+            Self::TypedefClassAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13157,7 +13157,7 @@ impl Rule {
                     Pattern::TypedefClassAt0Capture11At2, Pattern::TypedefClassAt0Capture11At3,
                 ],
             },
-            Rule::InheritanceContextAt4Capture1 => RuleDefinition {
+            Self::InheritanceContextAt4Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13175,21 +13175,21 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::InheritanceContextAt4Capture1At9,
                 ],
             },
-            Rule::InheritanceContextAt4Capture4 => RuleDefinition {
+            Self::InheritanceContextAt4Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::InheritanceContextAt4Capture4At0],
             },
-            Rule::InheritanceContextAt4Capture6 => RuleDefinition {
+            Self::InheritanceContextAt4Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::InheritanceContextAt4Capture6At0],
             },
-            Rule::InheritanceContextAt4Capture7 => RuleDefinition {
+            Self::InheritanceContextAt4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13200,14 +13200,14 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::InheritanceContextAt4Capture11 => RuleDefinition {
+            Self::InheritanceContextAt4Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::InheritanceContextAt4Capture11At0],
             },
-            Rule::FunctionPointerCapture1 => RuleDefinition {
+            Self::FunctionPointerCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13225,7 +13225,7 @@ impl Rule {
                     Pattern::FunctionPointerCapture1At9,
                 ],
             },
-            Rule::FunctionPointerCapture11 => RuleDefinition {
+            Self::FunctionPointerCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13236,7 +13236,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::FunctionPointerCapture19 => RuleDefinition {
+            Self::FunctionPointerCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13246,14 +13246,14 @@ impl Rule {
                     Pattern::FunctionPointerCapture19At2,
                 ],
             },
-            Rule::ConstructorInlineCapture5 => RuleDefinition {
+            Self::ConstructorInlineCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::FunctionalSpecifiersPreParameters],
             },
-            Rule::ConstructorRootCapture6 => RuleDefinition {
+            Self::ConstructorRootCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13264,7 +13264,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::ConstructorRootCapture9 => RuleDefinition {
+            Self::ConstructorRootCapture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13274,7 +13274,7 @@ impl Rule {
                     Pattern::ConstructorRootCapture9At2,
                 ],
             },
-            Rule::DestructorRootCapture10 => RuleDefinition {
+            Self::DestructorRootCapture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13285,7 +13285,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::DestructorRootCapture13 => RuleDefinition {
+            Self::DestructorRootCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13295,14 +13295,14 @@ impl Rule {
                     Pattern::DestructorRootCapture13At2,
                 ],
             },
-            Rule::FunctionDefinitionCapture7 => RuleDefinition {
+            Self::FunctionDefinitionCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::FunctionDefinitionCapture7At0],
             },
-            Rule::FunctionDefinitionCapture13 => RuleDefinition {
+            Self::FunctionDefinitionCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13320,7 +13320,7 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::FunctionDefinitionCapture13At9,
                 ],
             },
-            Rule::FunctionDefinitionCapture23 => RuleDefinition {
+            Self::FunctionDefinitionCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13331,7 +13331,7 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::FunctionDefinitionCapture31 => RuleDefinition {
+            Self::FunctionDefinitionCapture31 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13342,14 +13342,14 @@ impl Rule {
                     Pattern::FunctionDefinitionCapture31At2,
                 ],
             },
-            Rule::ScopeResolutionFunctionDefinitionInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionFunctionDefinitionInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionFunctionDefinitionInnerGenerated],
             },
-            Rule::CurlyInitializerCapture1 => RuleDefinition {
+            Self::CurlyInitializerCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13367,7 +13367,7 @@ impl Rule {
                     Pattern::CurlyInitializerCapture1At9,
                 ],
             },
-            Rule::CurlyInitializerCapture11 => RuleDefinition {
+            Self::CurlyInitializerCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13378,14 +13378,14 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::ScopeResolutionFunctionCallInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionFunctionCallInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionFunctionCallInnerGenerated],
             },
-            Rule::ParameterOrMaybeValueAt18Capture0 => RuleDefinition {
+            Self::ParameterOrMaybeValueAt18Capture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13396,7 +13396,7 @@ impl Rule {
                     Pattern::ParameterOrMaybeValueAt18Capture0At2,
                 ],
             },
-            Rule::FunctionDefinitionAt0At2Capture6 => RuleDefinition {
+            Self::FunctionDefinitionAt0At2Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13414,7 +13414,7 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::FunctionDefinitionAt0At2Capture6At9,
                 ],
             },
-            Rule::FunctionDefinitionAt0At2Capture16 => RuleDefinition {
+            Self::FunctionDefinitionAt0At2Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13426,7 +13426,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::OperatorOverloadCapture5 => RuleDefinition {
+            Self::OperatorOverloadCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13444,7 +13444,7 @@ impl Rule {
                     Pattern::OperatorOverloadCapture5At9,
                 ],
             },
-            Rule::OperatorOverloadCapture15 => RuleDefinition {
+            Self::OperatorOverloadCapture15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13455,7 +13455,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::OperatorOverloadCapture23 => RuleDefinition {
+            Self::OperatorOverloadCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13465,7 +13465,7 @@ impl Rule {
                     Pattern::OperatorOverloadCapture23At2,
                 ],
             },
-            Rule::OperatorOverloadCapture45 => RuleDefinition {
+            Self::OperatorOverloadCapture45 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13476,7 +13476,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::OperatorOverloadCapture58 => RuleDefinition {
+            Self::OperatorOverloadCapture58 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13487,7 +13487,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::OperatorOverloadCapture63 => RuleDefinition {
+            Self::OperatorOverloadCapture63 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13497,7 +13497,7 @@ impl Rule {
                     Pattern::OperatorOverloadCapture63At2,
                 ],
             },
-            Rule::NormalVariableAssignmentCapture14 => RuleDefinition {
+            Self::NormalVariableAssignmentCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13515,7 +13515,7 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::NormalVariableAssignmentCapture14At9,
                 ],
             },
-            Rule::NormalVariableAssignmentCapture24 => RuleDefinition {
+            Self::NormalVariableAssignmentCapture24 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13527,7 +13527,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::NormalVariableAssignmentCapture32 => RuleDefinition {
+            Self::NormalVariableAssignmentCapture32 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13538,21 +13538,21 @@ impl Rule {
                     Pattern::NormalVariableAssignmentCapture32At2,
                 ],
             },
-            Rule::VariableAssignmentCapture2 => RuleDefinition {
+            Self::VariableAssignmentCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture2At0],
             },
-            Rule::VariableAssignmentCapture4 => RuleDefinition {
+            Self::VariableAssignmentCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture4At0],
             },
-            Rule::VariableAssignmentCapture5 => RuleDefinition {
+            Self::VariableAssignmentCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13570,21 +13570,21 @@ impl Rule {
                     Pattern::VariableAssignmentCapture5At9,
                 ],
             },
-            Rule::VariableAssignmentCapture8 => RuleDefinition {
+            Self::VariableAssignmentCapture8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture8At0],
             },
-            Rule::VariableAssignmentCapture10 => RuleDefinition {
+            Self::VariableAssignmentCapture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture10At0],
             },
-            Rule::VariableAssignmentCapture11 => RuleDefinition {
+            Self::VariableAssignmentCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13595,14 +13595,14 @@ impl Rule {
                     Pattern::TemplateCallRangeHelperAt1, Pattern::TemplateCallRange,
                 ],
             },
-            Rule::VariableAssignmentCapture15 => RuleDefinition {
+            Self::VariableAssignmentCapture15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture15At0],
             },
-            Rule::VariableAssignmentCapture17 => RuleDefinition {
+            Self::VariableAssignmentCapture17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13613,35 +13613,35 @@ impl Rule {
                     Pattern::VariableAssignmentCapture17At2,
                 ],
             },
-            Rule::VariableAssignmentCapture19 => RuleDefinition {
+            Self::VariableAssignmentCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture19At0],
             },
-            Rule::VariableAssignmentCapture21 => RuleDefinition {
+            Self::VariableAssignmentCapture21 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture21At0],
             },
-            Rule::VariableAssignmentCapture23 => RuleDefinition {
+            Self::VariableAssignmentCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture23At0],
             },
-            Rule::VariableAssignmentCapture30 => RuleDefinition {
+            Self::VariableAssignmentCapture30 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::VariableAssignmentCapture30At0],
             },
-            Rule::NormalVariableDeclarationCapture14 => RuleDefinition {
+            Self::NormalVariableDeclarationCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13659,7 +13659,7 @@ impl Rule {
                     Pattern::TemplateCallRange, Pattern::NormalVariableDeclarationCapture14At9,
                 ],
             },
-            Rule::NormalVariableDeclarationCapture24 => RuleDefinition {
+            Self::NormalVariableDeclarationCapture24 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13671,7 +13671,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::NormalVariableDeclarationCapture32 => RuleDefinition {
+            Self::NormalVariableDeclarationCapture32 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13682,14 +13682,14 @@ impl Rule {
                     Pattern::NormalVariableDeclarationCapture32At2,
                 ],
             },
-            Rule::ScopeResolutionNamespaceBlockInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionNamespaceBlockInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionNamespaceBlockInnerGenerated],
             },
-            Rule::TypedefStructAt0Capture11 => RuleDefinition {
+            Self::TypedefStructAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13699,7 +13699,7 @@ impl Rule {
                     Pattern::TypedefStructAt0Capture11At2, Pattern::TypedefStructAt0Capture11At3,
                 ],
             },
-            Rule::TypedefStructAt0At2At0Capture1 => RuleDefinition {
+            Self::TypedefStructAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13710,7 +13710,7 @@ impl Rule {
                     Pattern::TypedefStructAt0At2At0Capture1At2,
                 ],
             },
-            Rule::TypedefUnionAt0Capture11 => RuleDefinition {
+            Self::TypedefUnionAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13720,7 +13720,7 @@ impl Rule {
                     Pattern::TypedefUnionAt0Capture11At2, Pattern::TypedefUnionAt0Capture11At3,
                 ],
             },
-            Rule::TypedefUnionAt0At2At0Capture1 => RuleDefinition {
+            Self::TypedefUnionAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13731,21 +13731,21 @@ impl Rule {
                     Pattern::TypedefUnionAt0At2At0Capture1At2,
                 ],
             },
-            Rule::MiscKeywordsCapture2 => RuleDefinition {
+            Self::MiscKeywordsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MiscKeywordsCapture2At0],
             },
-            Rule::StandardDeclaresAt0Capture3 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt0Capture3At0],
             },
-            Rule::StandardDeclaresAt0Capture5 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13756,42 +13756,42 @@ impl Rule {
                     Pattern::StandardDeclaresAt0Capture5At2,
                 ],
             },
-            Rule::StandardDeclaresAt0Capture7 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt0Capture7At0],
             },
-            Rule::StandardDeclaresAt0Capture9 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt0Capture9At0],
             },
-            Rule::StandardDeclaresAt0Capture11 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt0Capture11At0],
             },
-            Rule::StandardDeclaresAt0Capture14 => RuleDefinition {
+            Self::StandardDeclaresAt0Capture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt0Capture14At0],
             },
-            Rule::StandardDeclaresAt1Capture3 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt1Capture3At0],
             },
-            Rule::StandardDeclaresAt1Capture5 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13802,42 +13802,42 @@ impl Rule {
                     Pattern::StandardDeclaresAt1Capture5At2,
                 ],
             },
-            Rule::StandardDeclaresAt1Capture7 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt1Capture7At0],
             },
-            Rule::StandardDeclaresAt1Capture9 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt1Capture9At0],
             },
-            Rule::StandardDeclaresAt1Capture11 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt1Capture11At0],
             },
-            Rule::StandardDeclaresAt1Capture14 => RuleDefinition {
+            Self::StandardDeclaresAt1Capture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt1Capture14At0],
             },
-            Rule::StandardDeclaresAt2Capture3 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt2Capture3At0],
             },
-            Rule::StandardDeclaresAt2Capture5 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13848,42 +13848,42 @@ impl Rule {
                     Pattern::StandardDeclaresAt2Capture5At2,
                 ],
             },
-            Rule::StandardDeclaresAt2Capture7 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt2Capture7At0],
             },
-            Rule::StandardDeclaresAt2Capture9 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt2Capture9At0],
             },
-            Rule::StandardDeclaresAt2Capture11 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt2Capture11At0],
             },
-            Rule::StandardDeclaresAt2Capture14 => RuleDefinition {
+            Self::StandardDeclaresAt2Capture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt2Capture14At0],
             },
-            Rule::StandardDeclaresAt3Capture3 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt3Capture3At0],
             },
-            Rule::StandardDeclaresAt3Capture5 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13894,35 +13894,35 @@ impl Rule {
                     Pattern::StandardDeclaresAt3Capture5At2,
                 ],
             },
-            Rule::StandardDeclaresAt3Capture7 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt3Capture7At0],
             },
-            Rule::StandardDeclaresAt3Capture9 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt3Capture9At0],
             },
-            Rule::StandardDeclaresAt3Capture11 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt3Capture11At0],
             },
-            Rule::StandardDeclaresAt3Capture14 => RuleDefinition {
+            Self::StandardDeclaresAt3Capture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StandardDeclaresAt3Capture14At0],
             },
-            Rule::ClassBlockCapture11 => RuleDefinition {
+            Self::ClassBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13932,7 +13932,7 @@ impl Rule {
                     Pattern::ClassBlockCapture11At2, Pattern::ClassBlockCapture11At3,
                 ],
             },
-            Rule::StructBlockCapture11 => RuleDefinition {
+            Self::StructBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13942,7 +13942,7 @@ impl Rule {
                     Pattern::StructBlockCapture11At2, Pattern::StructBlockCapture11At3,
                 ],
             },
-            Rule::UnionBlockCapture11 => RuleDefinition {
+            Self::UnionBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -13952,35 +13952,35 @@ impl Rule {
                     Pattern::UnionBlockCapture11At2, Pattern::UnionBlockCapture11At3,
                 ],
             },
-            Rule::EnumeratorListCapture5 => RuleDefinition {
+            Self::EnumeratorListCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::Comma, Pattern::Semicolon],
             },
-            Rule::ScopeResolutionTemplateDefinitionInnerGeneratedCapture1 => RuleDefinition {
+            Self::ScopeResolutionTemplateDefinitionInnerGeneratedCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScopeResolutionTemplateDefinitionInnerGenerated],
             },
-            Rule::TemplateDefinitionArgumentCapture2 => RuleDefinition {
+            Self::TemplateDefinitionArgumentCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateDefinitionArgumentCapture2At0],
             },
-            Rule::TemplateDefinitionArgumentCapture4 => RuleDefinition {
+            Self::TemplateDefinitionArgumentCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TemplateDefinitionArgumentCapture4At0],
             },
-            Rule::TemplateIsolatedDefinitionCapture3 => RuleDefinition {
+            Self::TemplateIsolatedDefinitionCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14020,14 +14020,14 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::AccessControlKeywordsCapture2 => RuleDefinition {
+            Self::AccessControlKeywordsCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::AccessControlKeywordsCapture2At0],
             },
-            Rule::TypedefClassAt0At2At0Capture1 => RuleDefinition {
+            Self::TypedefClassAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14038,21 +14038,21 @@ impl Rule {
                     Pattern::TypedefClassAt0At2At0Capture1At2,
                 ],
             },
-            Rule::OverQualifiedTypesAt0Capture3 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture3At0],
             },
-            Rule::OverQualifiedTypesAt0Capture6 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture6At0],
             },
-            Rule::OverQualifiedTypesAt0Capture7 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14063,63 +14063,63 @@ impl Rule {
                     Pattern::OverQualifiedTypesAt0Capture7At2,
                 ],
             },
-            Rule::OverQualifiedTypesAt0Capture9 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture9At0],
             },
-            Rule::OverQualifiedTypesAt0Capture11 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture11At0],
             },
-            Rule::OverQualifiedTypesAt0Capture13 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture13At0],
             },
-            Rule::OverQualifiedTypesAt0Capture16 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture16At0],
             },
-            Rule::OverQualifiedTypesAt0Capture18 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture18At0],
             },
-            Rule::OverQualifiedTypesAt0Capture20 => RuleDefinition {
+            Self::OverQualifiedTypesAt0Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt0Capture20At0],
             },
-            Rule::OverQualifiedTypesAt1Capture3 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture3At0],
             },
-            Rule::OverQualifiedTypesAt1Capture6 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture6At0],
             },
-            Rule::OverQualifiedTypesAt1Capture7 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14130,63 +14130,63 @@ impl Rule {
                     Pattern::OverQualifiedTypesAt1Capture7At2,
                 ],
             },
-            Rule::OverQualifiedTypesAt1Capture9 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture9At0],
             },
-            Rule::OverQualifiedTypesAt1Capture11 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture11At0],
             },
-            Rule::OverQualifiedTypesAt1Capture13 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture13At0],
             },
-            Rule::OverQualifiedTypesAt1Capture16 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture16At0],
             },
-            Rule::OverQualifiedTypesAt1Capture18 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture18At0],
             },
-            Rule::OverQualifiedTypesAt1Capture20 => RuleDefinition {
+            Self::OverQualifiedTypesAt1Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt1Capture20At0],
             },
-            Rule::OverQualifiedTypesAt2Capture3 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture3At0],
             },
-            Rule::OverQualifiedTypesAt2Capture6 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture6At0],
             },
-            Rule::OverQualifiedTypesAt2Capture7 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14197,63 +14197,63 @@ impl Rule {
                     Pattern::OverQualifiedTypesAt2Capture7At2,
                 ],
             },
-            Rule::OverQualifiedTypesAt2Capture9 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture9At0],
             },
-            Rule::OverQualifiedTypesAt2Capture11 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture11At0],
             },
-            Rule::OverQualifiedTypesAt2Capture13 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture13At0],
             },
-            Rule::OverQualifiedTypesAt2Capture16 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture16At0],
             },
-            Rule::OverQualifiedTypesAt2Capture18 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture18At0],
             },
-            Rule::OverQualifiedTypesAt2Capture20 => RuleDefinition {
+            Self::OverQualifiedTypesAt2Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt2Capture20At0],
             },
-            Rule::OverQualifiedTypesAt3Capture3 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture3At0],
             },
-            Rule::OverQualifiedTypesAt3Capture6 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture6At0],
             },
-            Rule::OverQualifiedTypesAt3Capture7 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14264,49 +14264,49 @@ impl Rule {
                     Pattern::OverQualifiedTypesAt3Capture7At2,
                 ],
             },
-            Rule::OverQualifiedTypesAt3Capture9 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture9At0],
             },
-            Rule::OverQualifiedTypesAt3Capture11 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture11At0],
             },
-            Rule::OverQualifiedTypesAt3Capture13 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture13At0],
             },
-            Rule::OverQualifiedTypesAt3Capture16 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture16At0],
             },
-            Rule::OverQualifiedTypesAt3Capture18 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture18At0],
             },
-            Rule::OverQualifiedTypesAt3Capture20 => RuleDefinition {
+            Self::OverQualifiedTypesAt3Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OverQualifiedTypesAt3Capture20At0],
             },
-            Rule::RangeForInnerAt0Capture10 => RuleDefinition {
+            Self::RangeForInnerAt0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14324,7 +14324,7 @@ impl Rule {
                     Pattern::RangeForInnerAt0Capture10At9,
                 ],
             },
-            Rule::RangeForInnerAt0Capture20 => RuleDefinition {
+            Self::RangeForInnerAt0Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14335,7 +14335,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::RangeForInnerAt0Capture28 => RuleDefinition {
+            Self::RangeForInnerAt0Capture28 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14345,7 +14345,7 @@ impl Rule {
                     Pattern::RangeForInnerAt0Capture28At2,
                 ],
             },
-            Rule::RangeForInnerAt1Capture10 => RuleDefinition {
+            Self::RangeForInnerAt1Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14363,7 +14363,7 @@ impl Rule {
                     Pattern::RangeForInnerAt1Capture10At9,
                 ],
             },
-            Rule::RangeForInnerAt1Capture20 => RuleDefinition {
+            Self::RangeForInnerAt1Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14374,7 +14374,7 @@ impl Rule {
                     Pattern::TemplateCallRange,
                 ],
             },
-            Rule::RangeForInnerAt1Capture28 => RuleDefinition {
+            Self::RangeForInnerAt1Capture28 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14384,35 +14384,35 @@ impl Rule {
                     Pattern::RangeForInnerAt1Capture28At2,
                 ],
             },
-            Rule::GotoStatementCapture2 => RuleDefinition {
+            Self::GotoStatementCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::GotoStatementCapture2At0],
             },
-            Rule::GotoStatementCapture5 => RuleDefinition {
+            Self::GotoStatementCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::GotoStatementCapture5At0],
             },
-            Rule::LabelCapture2 => RuleDefinition {
+            Self::LabelCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::LabelCapture2At0],
             },
-            Rule::LabelCapture5 => RuleDefinition {
+            Self::LabelCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::LabelCapture5At0],
             },
-            Rule::MacroAt0Capture2 => RuleDefinition {
+            Self::MacroAt0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14422,14 +14422,14 @@ impl Rule {
                     Pattern::MacroAt0Capture2At2,
                 ],
             },
-            Rule::MacroCommentsAt0At7Capture2 => RuleDefinition {
+            Self::MacroCommentsAt0At7Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroCommentsAt0At7Capture2At0],
             },
-            Rule::MacroCommentsAt0At7Capture3 => RuleDefinition {
+            Self::MacroCommentsAt0At7Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14439,14 +14439,14 @@ impl Rule {
                     Pattern::MacroCommentsAt0At7Capture3At1,
                 ],
             },
-            Rule::MacroCommentsAt1Capture2At6Capture2 => RuleDefinition {
+            Self::MacroCommentsAt1Capture2At6Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroCommentsAt1Capture2At6Capture2At0],
             },
-            Rule::MacroCommentsAt1Capture2At6Capture3 => RuleDefinition {
+            Self::MacroCommentsAt1Capture2At6Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14456,7 +14456,7 @@ impl Rule {
                     Pattern::MacroCommentsAt1Capture2At6Capture3At1,
                 ],
             },
-            Rule::MacroCommentsAt1Capture2 => RuleDefinition {
+            Self::MacroCommentsAt1Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14469,14 +14469,14 @@ impl Rule {
                     Pattern::MacroCommentsAt1Capture2At8, Pattern::MacroCommentsAt1Capture2At9,
                 ],
             },
-            Rule::MacroCommentsAt2At6Capture2 => RuleDefinition {
+            Self::MacroCommentsAt2At6Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroCommentsAt2At6Capture2At0],
             },
-            Rule::MacroCommentsAt2At6Capture3 => RuleDefinition {
+            Self::MacroCommentsAt2At6Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14486,7 +14486,7 @@ impl Rule {
                     Pattern::MacroCommentsAt2At6Capture3At1,
                 ],
             },
-            Rule::MacroMethodAccessCapture13 => RuleDefinition {
+            Self::MacroMethodAccessCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14496,14 +14496,14 @@ impl Rule {
                     Pattern::MemberAccess, Pattern::MacroMethodAccess,
                 ],
             },
-            Rule::MacroQualifiersAndSpecifiersPostParametersAt1Capture1 => RuleDefinition {
+            Self::MacroQualifiersAndSpecifiersPostParametersAt1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0],
             },
-            Rule::MacroLambdasCapture2 => RuleDefinition {
+            Self::MacroLambdasCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14547,203 +14547,203 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt0Capture3 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt0Capture3At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture1 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture1At0],
             },
-            Rule::MacroTemplateCallRangeHelperAt1Capture3 => RuleDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroTemplateCallRangeHelperAt1Capture3At0],
             },
-            Rule::MacroFunctionPointerParameterCapture1 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14764,7 +14764,7 @@ impl Rule {
                     Pattern::MacroFunctionPointerParameterCapture1At9,
                 ],
             },
-            Rule::MacroFunctionPointerParameterCapture2 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14775,7 +14775,7 @@ impl Rule {
                     Pattern::NumberLiteral,
                 ],
             },
-            Rule::MacroFunctionPointerParameterCapture11 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14787,7 +14787,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroFunctionPointerParameterCapture12 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14797,7 +14797,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroFunctionPointerParameterCapture19 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14808,7 +14808,7 @@ impl Rule {
                     Pattern::MacroFunctionPointerParameterCapture19At2,
                 ],
             },
-            Rule::MacroParameterAt5Capture1 => RuleDefinition {
+            Self::MacroParameterAt5Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14818,7 +14818,7 @@ impl Rule {
                     Pattern::MacroDecltype, Pattern::Typename,
                 ],
             },
-            Rule::MacroParameterAt16Capture0 => RuleDefinition {
+            Self::MacroParameterAt16Capture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14828,7 +14828,7 @@ impl Rule {
                     Pattern::MacroParameterAt16Capture0At2,
                 ],
             },
-            Rule::MacroTypedefClassAt0Capture11 => RuleDefinition {
+            Self::MacroTypedefClassAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14840,7 +14840,7 @@ impl Rule {
                     Pattern::MacroTypedefClassAt0Capture11At3,
                 ],
             },
-            Rule::MacroInheritanceContextAt4Capture1 => RuleDefinition {
+            Self::MacroInheritanceContextAt4Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14861,21 +14861,21 @@ impl Rule {
                     Pattern::MacroInheritanceContextAt4Capture1At9,
                 ],
             },
-            Rule::MacroInheritanceContextAt4Capture4 => RuleDefinition {
+            Self::MacroInheritanceContextAt4Capture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroInheritanceContextAt4Capture4At0],
             },
-            Rule::MacroInheritanceContextAt4Capture6 => RuleDefinition {
+            Self::MacroInheritanceContextAt4Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroInheritanceContextAt4Capture6At0],
             },
-            Rule::MacroInheritanceContextAt4Capture7 => RuleDefinition {
+            Self::MacroInheritanceContextAt4Capture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14887,14 +14887,14 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroInheritanceContextAt4Capture11 => RuleDefinition {
+            Self::MacroInheritanceContextAt4Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroInheritanceContextAt4Capture11At0],
             },
-            Rule::MacroFunctionPointerCapture1 => RuleDefinition {
+            Self::MacroFunctionPointerCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14915,7 +14915,7 @@ impl Rule {
                     Pattern::MacroFunctionPointerCapture1At9,
                 ],
             },
-            Rule::MacroFunctionPointerCapture11 => RuleDefinition {
+            Self::MacroFunctionPointerCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14927,7 +14927,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroFunctionPointerCapture19 => RuleDefinition {
+            Self::MacroFunctionPointerCapture19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14938,7 +14938,7 @@ impl Rule {
                     Pattern::MacroFunctionPointerCapture19At2,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture5 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14959,7 +14959,7 @@ impl Rule {
                     Pattern::MacroOperatorOverloadCapture5At9,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture15 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14971,7 +14971,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture23 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14982,7 +14982,7 @@ impl Rule {
                     Pattern::MacroOperatorOverloadCapture23At2,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture45 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture45 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -14994,7 +14994,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture58 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture58 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15006,7 +15006,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroOperatorOverloadCapture63 => RuleDefinition {
+            Self::MacroOperatorOverloadCapture63 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15017,7 +15017,7 @@ impl Rule {
                     Pattern::MacroOperatorOverloadCapture63At2,
                 ],
             },
-            Rule::MacroNormalVariableDeclarationCapture14 => RuleDefinition {
+            Self::MacroNormalVariableDeclarationCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15038,7 +15038,7 @@ impl Rule {
                     Pattern::MacroNormalVariableDeclarationCapture14At9,
                 ],
             },
-            Rule::MacroNormalVariableDeclarationCapture24 => RuleDefinition {
+            Self::MacroNormalVariableDeclarationCapture24 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15050,7 +15050,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroNormalVariableDeclarationCapture32 => RuleDefinition {
+            Self::MacroNormalVariableDeclarationCapture32 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15061,7 +15061,7 @@ impl Rule {
                     Pattern::MacroNormalVariableDeclarationCapture32At2,
                 ],
             },
-            Rule::MacroNormalVariableAssignmentCapture14 => RuleDefinition {
+            Self::MacroNormalVariableAssignmentCapture14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15082,7 +15082,7 @@ impl Rule {
                     Pattern::MacroNormalVariableAssignmentCapture14At9,
                 ],
             },
-            Rule::MacroNormalVariableAssignmentCapture24 => RuleDefinition {
+            Self::MacroNormalVariableAssignmentCapture24 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15094,7 +15094,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroNormalVariableAssignmentCapture32 => RuleDefinition {
+            Self::MacroNormalVariableAssignmentCapture32 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15105,7 +15105,7 @@ impl Rule {
                     Pattern::MacroNormalVariableAssignmentCapture32At2,
                 ],
             },
-            Rule::MacroTypedefClassAt0At2At0Capture1 => RuleDefinition {
+            Self::MacroTypedefClassAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15116,7 +15116,7 @@ impl Rule {
                     Pattern::MacroTypedefClassAt0At2At0Capture1At2,
                 ],
             },
-            Rule::MacroTypedefStructAt0Capture11 => RuleDefinition {
+            Self::MacroTypedefStructAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15128,7 +15128,7 @@ impl Rule {
                     Pattern::MacroTypedefStructAt0Capture11At3,
                 ],
             },
-            Rule::MacroTypedefStructAt0At2At0Capture1 => RuleDefinition {
+            Self::MacroTypedefStructAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15139,7 +15139,7 @@ impl Rule {
                     Pattern::MacroTypedefStructAt0At2At0Capture1At2,
                 ],
             },
-            Rule::MacroTypedefUnionAt0Capture11 => RuleDefinition {
+            Self::MacroTypedefUnionAt0Capture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15151,7 +15151,7 @@ impl Rule {
                     Pattern::MacroTypedefUnionAt0Capture11At3,
                 ],
             },
-            Rule::MacroTypedefUnionAt0At2At0Capture1 => RuleDefinition {
+            Self::MacroTypedefUnionAt0At2At0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15162,7 +15162,7 @@ impl Rule {
                     Pattern::MacroTypedefUnionAt0At2At0Capture1At2,
                 ],
             },
-            Rule::MacroClassBlockCapture11 => RuleDefinition {
+            Self::MacroClassBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15172,7 +15172,7 @@ impl Rule {
                     Pattern::MacroClassBlockCapture11At2, Pattern::MacroClassBlockCapture11At3,
                 ],
             },
-            Rule::MacroStructBlockCapture11 => RuleDefinition {
+            Self::MacroStructBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15182,7 +15182,7 @@ impl Rule {
                     Pattern::MacroStructBlockCapture11At2, Pattern::MacroStructBlockCapture11At3,
                 ],
             },
-            Rule::MacroUnionBlockCapture11 => RuleDefinition {
+            Self::MacroUnionBlockCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15192,7 +15192,7 @@ impl Rule {
                     Pattern::MacroUnionBlockCapture11At2, Pattern::MacroUnionBlockCapture11At3,
                 ],
             },
-            Rule::MacroRangeForInnerAt0Capture10 => RuleDefinition {
+            Self::MacroRangeForInnerAt0Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15213,7 +15213,7 @@ impl Rule {
                     Pattern::MacroRangeForInnerAt0Capture10At9,
                 ],
             },
-            Rule::MacroRangeForInnerAt0Capture20 => RuleDefinition {
+            Self::MacroRangeForInnerAt0Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15225,7 +15225,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroRangeForInnerAt0Capture28 => RuleDefinition {
+            Self::MacroRangeForInnerAt0Capture28 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15236,7 +15236,7 @@ impl Rule {
                     Pattern::MacroRangeForInnerAt0Capture28At2,
                 ],
             },
-            Rule::MacroRangeForInnerAt1Capture10 => RuleDefinition {
+            Self::MacroRangeForInnerAt1Capture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15257,7 +15257,7 @@ impl Rule {
                     Pattern::MacroRangeForInnerAt1Capture10At9,
                 ],
             },
-            Rule::MacroRangeForInnerAt1Capture20 => RuleDefinition {
+            Self::MacroRangeForInnerAt1Capture20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15269,7 +15269,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroRangeForInnerAt1Capture28 => RuleDefinition {
+            Self::MacroRangeForInnerAt1Capture28 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15280,7 +15280,7 @@ impl Rule {
                     Pattern::MacroRangeForInnerAt1Capture28At2,
                 ],
             },
-            Rule::MacroMacroAt0Capture2 => RuleDefinition {
+            Self::MacroMacroAt0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15290,14 +15290,14 @@ impl Rule {
                     Pattern::MacroMacroAt0Capture2At2,
                 ],
             },
-            Rule::PreprocessorConditionalStandaloneCapture2 => RuleDefinition {
+            Self::PreprocessorConditionalStandaloneCapture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::PreprocessorConditionalStandaloneCapture2At0],
             },
-            Rule::MacroConstructorRootCapture6 => RuleDefinition {
+            Self::MacroConstructorRootCapture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15309,7 +15309,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroConstructorRootCapture9 => RuleDefinition {
+            Self::MacroConstructorRootCapture9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15320,7 +15320,7 @@ impl Rule {
                     Pattern::MacroConstructorRootCapture9At2,
                 ],
             },
-            Rule::MacroDestructorRootCapture10 => RuleDefinition {
+            Self::MacroDestructorRootCapture10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15332,7 +15332,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroDestructorRootCapture13 => RuleDefinition {
+            Self::MacroDestructorRootCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15343,14 +15343,14 @@ impl Rule {
                     Pattern::MacroDestructorRootCapture13At2,
                 ],
             },
-            Rule::MacroFunctionDefinitionCapture7 => RuleDefinition {
+            Self::MacroFunctionDefinitionCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroFunctionDefinitionCapture7At0],
             },
-            Rule::MacroFunctionDefinitionCapture13 => RuleDefinition {
+            Self::MacroFunctionDefinitionCapture13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15371,7 +15371,7 @@ impl Rule {
                     Pattern::MacroFunctionDefinitionCapture13At9,
                 ],
             },
-            Rule::MacroFunctionDefinitionCapture23 => RuleDefinition {
+            Self::MacroFunctionDefinitionCapture23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15383,7 +15383,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroFunctionDefinitionCapture31 => RuleDefinition {
+            Self::MacroFunctionDefinitionCapture31 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15394,7 +15394,7 @@ impl Rule {
                     Pattern::MacroFunctionDefinitionCapture31At2,
                 ],
             },
-            Rule::MacroCurlyInitializerCapture1 => RuleDefinition {
+            Self::MacroCurlyInitializerCapture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15415,7 +15415,7 @@ impl Rule {
                     Pattern::MacroCurlyInitializerCapture1At9,
                 ],
             },
-            Rule::MacroCurlyInitializerCapture11 => RuleDefinition {
+            Self::MacroCurlyInitializerCapture11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15427,7 +15427,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::MacroParameterOrMaybeValueAt18Capture0 => RuleDefinition {
+            Self::MacroParameterOrMaybeValueAt18Capture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15438,7 +15438,7 @@ impl Rule {
                     Pattern::MacroParameterOrMaybeValueAt18Capture0At2,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt0At2Capture6 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt0At2Capture6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15459,7 +15459,7 @@ impl Rule {
                     Pattern::MacroFunctionDefinitionAt0At2Capture6At9,
                 ],
             },
-            Rule::MacroFunctionDefinitionAt0At2Capture16 => RuleDefinition {
+            Self::MacroFunctionDefinitionAt0At2Capture16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15471,7 +15471,7 @@ impl Rule {
                     Pattern::MacroTemplateCallRangeHelperAt1, Pattern::MacroTemplateCallRange,
                 ],
             },
-            Rule::FunctionPointerParameterCapture36X125 => RuleDefinition {
+            Self::FunctionPointerParameterCapture36X125 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15509,7 +15509,7 @@ impl Rule {
                     Pattern::Semicolon, Pattern::Comma, Pattern::UnknownVariable,
                 ],
             },
-            Rule::MacroFunctionPointerParameterCapture36X321 => RuleDefinition {
+            Self::MacroFunctionPointerParameterCapture36X321 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -15552,7 +15552,7 @@ impl Rule {
                     Pattern::UnknownVariable,
                 ],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -18668,7 +18668,7 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::PragmaMark => PatternDefinition {
+            Self::PragmaMark => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaPreprocessorPragmaCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectivePragmaPragmaMarkCpp)]),
@@ -18680,85 +18680,71 @@ impl Pattern {
                     (3, Nested { rule: Rule::PragmaMarkCapture3, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::InlineComment | Pattern::PragmaMarkCapture3At0 | Pattern::IncludeCapture2At0
-            | Pattern::IncludeCapture10At0 | Pattern::IncludeCapture15At0
-            | Pattern::IncludeCapture18At0 | Pattern::IncludeCapture20At0
-            | Pattern::IncludeCapture22At0 | Pattern::UndefCapture3At0 | Pattern::UndefCapture6At0
-            | Pattern::MemberAccessCapture2At0 | Pattern::MemoryOperatorsCapture2At0
-            | Pattern::TypeCastingOperatorsCapture2At0 | Pattern::ControlFlowKeywordsCapture2At0
-            | Pattern::ExceptionKeywordsCapture2At0 | Pattern::TheThisKeywordCapture2At0
-            | Pattern::StorageSpecifiersCapture2At0 | Pattern::TypenameCapture3At0
-            | Pattern::TypenameCapture5At0 | Pattern::TemplateCallRangeHelperAt0Capture3At0
-            | Pattern::TemplateCallRangeHelperAt1Capture3At0 | Pattern::QualifiedTypeCapture3At0
-            | Pattern::QualifiedTypeCapture5At0 | Pattern::QualifiedTypeCapture10At0
-            | Pattern::TypenameCapture9At0 | Pattern::TypenameCapture11At0
-            | Pattern::TypenameCapture16At0 | Pattern::ConstructorBracketCallCapture4At0
-            | Pattern::ConstructorBracketCallCapture6At0
-            | Pattern::ConstructorBracketCallCapture11At0
-            | Pattern::ConstructorBracketCallCapture14At0
-            | Pattern::ConstructorBracketCallCapture21At0
-            | Pattern::SimpleConstructorCallCapture4At0 | Pattern::SimpleConstructorCallCapture6At0
-            | Pattern::SimpleConstructorCallCapture11At0
-            | Pattern::SimpleConstructorCallCapture14At0
-            | Pattern::SimpleConstructorCallCapture16At0 | Pattern::SimpleArrayAssignmentCapture4At0
-            | Pattern::SimpleArrayAssignmentCapture6At0 | Pattern::SimpleArrayAssignmentCapture11At0
-            | Pattern::SimpleArrayAssignmentCapture15At0
-            | Pattern::SimpleArrayAssignmentCapture17At0
-            | Pattern::SimpleArrayAssignmentCapture19At0
-            | Pattern::SimpleArrayAssignmentCapture28At0 | Pattern::TypeAliasCapture7At0
-            | Pattern::TypeAliasCapture11At0 | Pattern::TypeAliasCapture13At0
-            | Pattern::TypeAliasCapture18At0 | Pattern::TypeAliasCapture23At0
-            | Pattern::TypeAliasCapture25At0 | Pattern::TypeAliasCapture27At0
-            | Pattern::InheritanceContextAt4Capture4At0 | Pattern::InheritanceContextAt4Capture6At0
-            | Pattern::InheritanceContextAt4Capture11At0 | Pattern::VariableAssignmentCapture2At0
-            | Pattern::VariableAssignmentCapture4At0 | Pattern::VariableAssignmentCapture8At0
-            | Pattern::VariableAssignmentCapture10At0 | Pattern::VariableAssignmentCapture15At0
-            | Pattern::VariableAssignmentCapture19At0 | Pattern::VariableAssignmentCapture21At0
-            | Pattern::VariableAssignmentCapture23At0 | Pattern::VariableAssignmentCapture30At0
-            | Pattern::MiscKeywordsCapture2At0 | Pattern::StandardDeclaresAt0Capture3At0
-            | Pattern::StandardDeclaresAt0Capture7At0 | Pattern::StandardDeclaresAt0Capture9At0
-            | Pattern::StandardDeclaresAt0Capture11At0 | Pattern::StandardDeclaresAt0Capture14At0
-            | Pattern::StandardDeclaresAt1Capture3At0 | Pattern::StandardDeclaresAt1Capture7At0
-            | Pattern::StandardDeclaresAt1Capture9At0 | Pattern::StandardDeclaresAt1Capture11At0
-            | Pattern::StandardDeclaresAt1Capture14At0 | Pattern::StandardDeclaresAt2Capture3At0
-            | Pattern::StandardDeclaresAt2Capture7At0 | Pattern::StandardDeclaresAt2Capture9At0
-            | Pattern::StandardDeclaresAt2Capture11At0 | Pattern::StandardDeclaresAt2Capture14At0
-            | Pattern::StandardDeclaresAt3Capture3At0 | Pattern::StandardDeclaresAt3Capture7At0
-            | Pattern::StandardDeclaresAt3Capture9At0 | Pattern::StandardDeclaresAt3Capture11At0
-            | Pattern::StandardDeclaresAt3Capture14At0
-            | Pattern::TemplateDefinitionArgumentCapture2At0
-            | Pattern::AccessControlKeywordsCapture2At0 | Pattern::OverQualifiedTypesAt0Capture3At0
-            | Pattern::OverQualifiedTypesAt0Capture6At0 | Pattern::OverQualifiedTypesAt0Capture9At0
-            | Pattern::OverQualifiedTypesAt0Capture11At0
-            | Pattern::OverQualifiedTypesAt0Capture13At0
-            | Pattern::OverQualifiedTypesAt0Capture16At0
-            | Pattern::OverQualifiedTypesAt0Capture18At0
-            | Pattern::OverQualifiedTypesAt0Capture20At0 | Pattern::OverQualifiedTypesAt1Capture3At0
-            | Pattern::OverQualifiedTypesAt1Capture6At0 | Pattern::OverQualifiedTypesAt1Capture9At0
-            | Pattern::OverQualifiedTypesAt1Capture11At0
-            | Pattern::OverQualifiedTypesAt1Capture13At0
-            | Pattern::OverQualifiedTypesAt1Capture16At0
-            | Pattern::OverQualifiedTypesAt1Capture18At0
-            | Pattern::OverQualifiedTypesAt1Capture20At0 | Pattern::OverQualifiedTypesAt2Capture3At0
-            | Pattern::OverQualifiedTypesAt2Capture6At0 | Pattern::OverQualifiedTypesAt2Capture9At0
-            | Pattern::OverQualifiedTypesAt2Capture11At0
-            | Pattern::OverQualifiedTypesAt2Capture13At0
-            | Pattern::OverQualifiedTypesAt2Capture16At0
-            | Pattern::OverQualifiedTypesAt2Capture18At0
-            | Pattern::OverQualifiedTypesAt2Capture20At0 | Pattern::OverQualifiedTypesAt3Capture3At0
-            | Pattern::OverQualifiedTypesAt3Capture6At0 | Pattern::OverQualifiedTypesAt3Capture9At0
-            | Pattern::OverQualifiedTypesAt3Capture11At0
-            | Pattern::OverQualifiedTypesAt3Capture13At0
-            | Pattern::OverQualifiedTypesAt3Capture16At0
-            | Pattern::OverQualifiedTypesAt3Capture18At0
-            | Pattern::OverQualifiedTypesAt3Capture20At0 | Pattern::GotoStatementCapture2At0
-            | Pattern::GotoStatementCapture5At0 | Pattern::LabelCapture2At0
-            | Pattern::LabelCapture5At0 | Pattern::MacroTemplateCallRangeHelperAt0Capture3At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture3At0
-            | Pattern::MacroInheritanceContextAt4Capture4At0
-            | Pattern::MacroInheritanceContextAt4Capture6At0
-            | Pattern::MacroInheritanceContextAt4Capture11At0
-            | Pattern::PreprocessorConditionalStandaloneCapture2At0 => PatternDefinition {
+            Self::InlineComment | Self::PragmaMarkCapture3At0 | Self::IncludeCapture2At0
+            | Self::IncludeCapture10At0 | Self::IncludeCapture15At0 | Self::IncludeCapture18At0
+            | Self::IncludeCapture20At0 | Self::IncludeCapture22At0 | Self::UndefCapture3At0
+            | Self::UndefCapture6At0 | Self::MemberAccessCapture2At0
+            | Self::MemoryOperatorsCapture2At0 | Self::TypeCastingOperatorsCapture2At0
+            | Self::ControlFlowKeywordsCapture2At0 | Self::ExceptionKeywordsCapture2At0
+            | Self::TheThisKeywordCapture2At0 | Self::StorageSpecifiersCapture2At0
+            | Self::TypenameCapture3At0 | Self::TypenameCapture5At0
+            | Self::TemplateCallRangeHelperAt0Capture3At0
+            | Self::TemplateCallRangeHelperAt1Capture3At0 | Self::QualifiedTypeCapture3At0
+            | Self::QualifiedTypeCapture5At0 | Self::QualifiedTypeCapture10At0
+            | Self::TypenameCapture9At0 | Self::TypenameCapture11At0 | Self::TypenameCapture16At0
+            | Self::ConstructorBracketCallCapture4At0 | Self::ConstructorBracketCallCapture6At0
+            | Self::ConstructorBracketCallCapture11At0 | Self::ConstructorBracketCallCapture14At0
+            | Self::ConstructorBracketCallCapture21At0 | Self::SimpleConstructorCallCapture4At0
+            | Self::SimpleConstructorCallCapture6At0 | Self::SimpleConstructorCallCapture11At0
+            | Self::SimpleConstructorCallCapture14At0 | Self::SimpleConstructorCallCapture16At0
+            | Self::SimpleArrayAssignmentCapture4At0 | Self::SimpleArrayAssignmentCapture6At0
+            | Self::SimpleArrayAssignmentCapture11At0 | Self::SimpleArrayAssignmentCapture15At0
+            | Self::SimpleArrayAssignmentCapture17At0 | Self::SimpleArrayAssignmentCapture19At0
+            | Self::SimpleArrayAssignmentCapture28At0 | Self::TypeAliasCapture7At0
+            | Self::TypeAliasCapture11At0 | Self::TypeAliasCapture13At0
+            | Self::TypeAliasCapture18At0 | Self::TypeAliasCapture23At0
+            | Self::TypeAliasCapture25At0 | Self::TypeAliasCapture27At0
+            | Self::InheritanceContextAt4Capture4At0 | Self::InheritanceContextAt4Capture6At0
+            | Self::InheritanceContextAt4Capture11At0 | Self::VariableAssignmentCapture2At0
+            | Self::VariableAssignmentCapture4At0 | Self::VariableAssignmentCapture8At0
+            | Self::VariableAssignmentCapture10At0 | Self::VariableAssignmentCapture15At0
+            | Self::VariableAssignmentCapture19At0 | Self::VariableAssignmentCapture21At0
+            | Self::VariableAssignmentCapture23At0 | Self::VariableAssignmentCapture30At0
+            | Self::MiscKeywordsCapture2At0 | Self::StandardDeclaresAt0Capture3At0
+            | Self::StandardDeclaresAt0Capture7At0 | Self::StandardDeclaresAt0Capture9At0
+            | Self::StandardDeclaresAt0Capture11At0 | Self::StandardDeclaresAt0Capture14At0
+            | Self::StandardDeclaresAt1Capture3At0 | Self::StandardDeclaresAt1Capture7At0
+            | Self::StandardDeclaresAt1Capture9At0 | Self::StandardDeclaresAt1Capture11At0
+            | Self::StandardDeclaresAt1Capture14At0 | Self::StandardDeclaresAt2Capture3At0
+            | Self::StandardDeclaresAt2Capture7At0 | Self::StandardDeclaresAt2Capture9At0
+            | Self::StandardDeclaresAt2Capture11At0 | Self::StandardDeclaresAt2Capture14At0
+            | Self::StandardDeclaresAt3Capture3At0 | Self::StandardDeclaresAt3Capture7At0
+            | Self::StandardDeclaresAt3Capture9At0 | Self::StandardDeclaresAt3Capture11At0
+            | Self::StandardDeclaresAt3Capture14At0 | Self::TemplateDefinitionArgumentCapture2At0
+            | Self::AccessControlKeywordsCapture2At0 | Self::OverQualifiedTypesAt0Capture3At0
+            | Self::OverQualifiedTypesAt0Capture6At0 | Self::OverQualifiedTypesAt0Capture9At0
+            | Self::OverQualifiedTypesAt0Capture11At0 | Self::OverQualifiedTypesAt0Capture13At0
+            | Self::OverQualifiedTypesAt0Capture16At0 | Self::OverQualifiedTypesAt0Capture18At0
+            | Self::OverQualifiedTypesAt0Capture20At0 | Self::OverQualifiedTypesAt1Capture3At0
+            | Self::OverQualifiedTypesAt1Capture6At0 | Self::OverQualifiedTypesAt1Capture9At0
+            | Self::OverQualifiedTypesAt1Capture11At0 | Self::OverQualifiedTypesAt1Capture13At0
+            | Self::OverQualifiedTypesAt1Capture16At0 | Self::OverQualifiedTypesAt1Capture18At0
+            | Self::OverQualifiedTypesAt1Capture20At0 | Self::OverQualifiedTypesAt2Capture3At0
+            | Self::OverQualifiedTypesAt2Capture6At0 | Self::OverQualifiedTypesAt2Capture9At0
+            | Self::OverQualifiedTypesAt2Capture11At0 | Self::OverQualifiedTypesAt2Capture13At0
+            | Self::OverQualifiedTypesAt2Capture16At0 | Self::OverQualifiedTypesAt2Capture18At0
+            | Self::OverQualifiedTypesAt2Capture20At0 | Self::OverQualifiedTypesAt3Capture3At0
+            | Self::OverQualifiedTypesAt3Capture6At0 | Self::OverQualifiedTypesAt3Capture9At0
+            | Self::OverQualifiedTypesAt3Capture11At0 | Self::OverQualifiedTypesAt3Capture13At0
+            | Self::OverQualifiedTypesAt3Capture16At0 | Self::OverQualifiedTypesAt3Capture18At0
+            | Self::OverQualifiedTypesAt3Capture20At0 | Self::GotoStatementCapture2At0
+            | Self::GotoStatementCapture5At0 | Self::LabelCapture2At0 | Self::LabelCapture5At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture3At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture3At0
+            | Self::MacroInheritanceContextAt4Capture4At0
+            | Self::MacroInheritanceContextAt4Capture6At0
+            | Self::MacroInheritanceContextAt4Capture11At0
+            | Self::PreprocessorConditionalStandaloneCapture2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -18773,7 +18759,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Pragma => PatternDefinition {
+            Self::Pragma => PatternDefinition {
                 act: Act::Begin(Rule::Pragma),
                 captures: &[
                     (0, scopes![Sc::S(S::KwControlDirectivePragmaCpp)]),
@@ -18792,91 +18778,86 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::PragmaEnd | Pattern::CommentsAt0End | Pattern::LineCommentEnd
-            | Pattern::PreprocessorNumberLiteralCapture0At0End | Pattern::LineEnd
-            | Pattern::DiagnosticEnd | Pattern::DiagnosticAt3End
-            | Pattern::PreprocessorConditionalRangeEnd | Pattern::NumberLiteralCapture0At0End
-            | Pattern::CppAttributesAt1End | Pattern::GccAttributesAt1End
-            | Pattern::MsAttributesAt1End | Pattern::AlignasAttributeAt1End
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0End | Pattern::LambdasEnd
-            | Pattern::LambdasAt2End | Pattern::TypedefClassEnd | Pattern::StaticAssertAt0End
-            | Pattern::ConstructorInlineEnd | Pattern::ConstructorInlineAt0At3End
-            | Pattern::ConstructorRootEnd | Pattern::ConstructorRootAt0At3End
-            | Pattern::ConstructorRootAt2End | Pattern::DestructorRootEnd
-            | Pattern::DestructorRootAt2End | Pattern::FunctionDefinitionEnd
-            | Pattern::FunctionDefinitionAt2End | Pattern::OperatorOverloadEnd
-            | Pattern::OperatorOverloadAt2End | Pattern::NamespaceBlockEnd
-            | Pattern::NormalVariableAssignmentEnd | Pattern::NormalVariableDeclarationEnd
-            | Pattern::NamespaceBlockAt2End | Pattern::ExternBlockAt2End | Pattern::TypedefStructEnd
-            | Pattern::DestructorInlineEnd | Pattern::DestructorInlineAt2End
-            | Pattern::TypedefStructAt0At2End | Pattern::TypedefUnionEnd
-            | Pattern::TypedefUnionAt0At2End | Pattern::ClassBlockAt2End
-            | Pattern::StructBlockAt2End | Pattern::UnionBlockAt2End | Pattern::EnumBlockAt2End
-            | Pattern::AssemblyEnd | Pattern::ConstructorInlineAt2End
-            | Pattern::TypedefClassAt0At2End | Pattern::SwitchStatementEnd
-            | Pattern::RangeForInnerEnd | Pattern::SwitchStatementAt2End | Pattern::MacroEnd
-            | Pattern::MacroPragmaEnd | Pattern::MacroCommentsAt0End | Pattern::MacroLineCommentEnd
-            | Pattern::MacroLineEnd | Pattern::MacroDiagnosticEnd | Pattern::MacroDiagnosticAt3End
-            | Pattern::MacroPreprocessorConditionalRangeEnd | Pattern::MacroLambdasEnd
-            | Pattern::MacroCppAttributesAt1End | Pattern::MacroGccAttributesAt1End
-            | Pattern::MacroMsAttributesAt1End | Pattern::MacroAlignasAttributeAt1End
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0End | Pattern::MacroLambdasAt2End
-            | Pattern::MacroTypedefClassEnd | Pattern::MacroStaticAssertAt0End
-            | Pattern::MacroConstructorInlineEnd | Pattern::MacroConstructorInlineAt0At3End
-            | Pattern::MacroConstructorInlineAt2End | Pattern::MacroDestructorInlineEnd
-            | Pattern::MacroDestructorInlineAt2End | Pattern::MacroOperatorOverloadEnd
-            | Pattern::MacroOperatorOverloadAt2End | Pattern::MacroNormalVariableDeclarationEnd
-            | Pattern::MacroNormalVariableAssignmentEnd | Pattern::MacroTypedefClassAt0At2End
-            | Pattern::MacroTypedefStructEnd | Pattern::MacroTypedefStructAt0At2End
-            | Pattern::MacroTypedefUnionEnd | Pattern::MacroTypedefUnionAt0At2End
-            | Pattern::MacroClassBlockAt2End | Pattern::MacroStructBlockAt2End
-            | Pattern::MacroUnionBlockAt2End | Pattern::MacroEnumBlockAt2End
-            | Pattern::MacroAssemblyEnd | Pattern::MacroSwitchStatementEnd
-            | Pattern::MacroRangeForInnerEnd | Pattern::MacroSwitchStatementAt2End
-            | Pattern::MacroMacroEnd | Pattern::MacroConstructorRootEnd
-            | Pattern::MacroConstructorRootAt0At3End | Pattern::MacroConstructorRootAt2End
-            | Pattern::MacroDestructorRootEnd | Pattern::MacroDestructorRootAt2End
-            | Pattern::MacroFunctionDefinitionEnd | Pattern::MacroFunctionDefinitionAt2End
-            | Pattern::MacroNamespaceBlockEnd | Pattern::MacroNamespaceBlockAt2End
-            | Pattern::MacroExternBlockAt2End => PatternDefinition {
+            Self::PragmaEnd | Self::CommentsAt0End | Self::LineCommentEnd
+            | Self::PreprocessorNumberLiteralCapture0At0End | Self::LineEnd | Self::DiagnosticEnd
+            | Self::DiagnosticAt3End | Self::PreprocessorConditionalRangeEnd
+            | Self::NumberLiteralCapture0At0End | Self::CppAttributesAt1End
+            | Self::GccAttributesAt1End | Self::MsAttributesAt1End | Self::AlignasAttributeAt1End
+            | Self::TemplateCallRangeHelperAt0Capture1At0End
+            | Self::TemplateCallRangeHelperAt1Capture1At0End | Self::LambdasEnd
+            | Self::LambdasAt2End | Self::TypedefClassEnd | Self::StaticAssertAt0End
+            | Self::ConstructorInlineEnd | Self::ConstructorInlineAt0At3End
+            | Self::ConstructorRootEnd | Self::ConstructorRootAt0At3End
+            | Self::ConstructorRootAt2End | Self::DestructorRootEnd | Self::DestructorRootAt2End
+            | Self::FunctionDefinitionEnd | Self::FunctionDefinitionAt2End
+            | Self::OperatorOverloadEnd | Self::OperatorOverloadAt2End | Self::NamespaceBlockEnd
+            | Self::NormalVariableAssignmentEnd | Self::NormalVariableDeclarationEnd
+            | Self::NamespaceBlockAt2End | Self::ExternBlockAt2End | Self::TypedefStructEnd
+            | Self::DestructorInlineEnd | Self::DestructorInlineAt2End
+            | Self::TypedefStructAt0At2End | Self::TypedefUnionEnd | Self::TypedefUnionAt0At2End
+            | Self::ClassBlockAt2End | Self::StructBlockAt2End | Self::UnionBlockAt2End
+            | Self::EnumBlockAt2End | Self::AssemblyEnd | Self::ConstructorInlineAt2End
+            | Self::TypedefClassAt0At2End | Self::SwitchStatementEnd | Self::RangeForInnerEnd
+            | Self::SwitchStatementAt2End | Self::MacroEnd | Self::MacroPragmaEnd
+            | Self::MacroCommentsAt0End | Self::MacroLineCommentEnd | Self::MacroLineEnd
+            | Self::MacroDiagnosticEnd | Self::MacroDiagnosticAt3End
+            | Self::MacroPreprocessorConditionalRangeEnd | Self::MacroLambdasEnd
+            | Self::MacroCppAttributesAt1End | Self::MacroGccAttributesAt1End
+            | Self::MacroMsAttributesAt1End | Self::MacroAlignasAttributeAt1End
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0End
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0End | Self::MacroLambdasAt2End
+            | Self::MacroTypedefClassEnd | Self::MacroStaticAssertAt0End
+            | Self::MacroConstructorInlineEnd | Self::MacroConstructorInlineAt0At3End
+            | Self::MacroConstructorInlineAt2End | Self::MacroDestructorInlineEnd
+            | Self::MacroDestructorInlineAt2End | Self::MacroOperatorOverloadEnd
+            | Self::MacroOperatorOverloadAt2End | Self::MacroNormalVariableDeclarationEnd
+            | Self::MacroNormalVariableAssignmentEnd | Self::MacroTypedefClassAt0At2End
+            | Self::MacroTypedefStructEnd | Self::MacroTypedefStructAt0At2End
+            | Self::MacroTypedefUnionEnd | Self::MacroTypedefUnionAt0At2End
+            | Self::MacroClassBlockAt2End | Self::MacroStructBlockAt2End
+            | Self::MacroUnionBlockAt2End | Self::MacroEnumBlockAt2End | Self::MacroAssemblyEnd
+            | Self::MacroSwitchStatementEnd | Self::MacroRangeForInnerEnd
+            | Self::MacroSwitchStatementAt2End | Self::MacroMacroEnd | Self::MacroConstructorRootEnd
+            | Self::MacroConstructorRootAt0At3End | Self::MacroConstructorRootAt2End
+            | Self::MacroDestructorRootEnd | Self::MacroDestructorRootAt2End
+            | Self::MacroFunctionDefinitionEnd | Self::MacroFunctionDefinitionAt2End
+            | Self::MacroNamespaceBlockEnd | Self::MacroNamespaceBlockAt2End
+            | Self::MacroExternBlockAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0 => PatternDefinition {
+            Self::CommentsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentDocumentationCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::LineContinuationCharacter => PatternDefinition {
+            Self::LineContinuationCharacter => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeLineContinuationCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0At1 | Pattern::CommentsAt0At5 | Pattern::CommentsAt0At6
-            | Pattern::CommentsAt0At8 | Pattern::CommentsAt0At9 | Pattern::CommentsAt1Capture2At0
-            | Pattern::CommentsAt1Capture2At4 | Pattern::CommentsAt1Capture2At5
-            | Pattern::CommentsAt1Capture2At7 | Pattern::CommentsAt1Capture2At8
-            | Pattern::CommentsAt2At0 | Pattern::CommentsAt2At4 | Pattern::CommentsAt2At5
-            | Pattern::CommentsAt2At7 | Pattern::CommentsAt2At8 | Pattern::MacroCommentsAt0At1
-            | Pattern::MacroCommentsAt0At5 | Pattern::MacroCommentsAt0At6
-            | Pattern::MacroCommentsAt0At8 | Pattern::MacroCommentsAt0At9
-            | Pattern::MacroCommentsAt1Capture2At0 | Pattern::MacroCommentsAt1Capture2At4
-            | Pattern::MacroCommentsAt1Capture2At5 | Pattern::MacroCommentsAt1Capture2At7
-            | Pattern::MacroCommentsAt1Capture2At8 | Pattern::MacroCommentsAt2At0
-            | Pattern::MacroCommentsAt2At4 | Pattern::MacroCommentsAt2At5
-            | Pattern::MacroCommentsAt2At7 | Pattern::MacroCommentsAt2At8 => PatternDefinition {
+            Self::CommentsAt0At1 | Self::CommentsAt0At5 | Self::CommentsAt0At6
+            | Self::CommentsAt0At8 | Self::CommentsAt0At9 | Self::CommentsAt1Capture2At0
+            | Self::CommentsAt1Capture2At4 | Self::CommentsAt1Capture2At5
+            | Self::CommentsAt1Capture2At7 | Self::CommentsAt1Capture2At8 | Self::CommentsAt2At0
+            | Self::CommentsAt2At4 | Self::CommentsAt2At5 | Self::CommentsAt2At7
+            | Self::CommentsAt2At8 | Self::MacroCommentsAt0At1 | Self::MacroCommentsAt0At5
+            | Self::MacroCommentsAt0At6 | Self::MacroCommentsAt0At8 | Self::MacroCommentsAt0At9
+            | Self::MacroCommentsAt1Capture2At0 | Self::MacroCommentsAt1Capture2At4
+            | Self::MacroCommentsAt1Capture2At5 | Self::MacroCommentsAt1Capture2At7
+            | Self::MacroCommentsAt1Capture2At8 | Self::MacroCommentsAt2At0
+            | Self::MacroCommentsAt2At4 | Self::MacroCommentsAt2At5 | Self::MacroCommentsAt2At7
+            | Self::MacroCommentsAt2At8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0At2 | Pattern::CommentsAt1Capture2At1 | Pattern::CommentsAt2At1
-            | Pattern::MacroCommentsAt0At2 | Pattern::MacroCommentsAt1Capture2At1
-            | Pattern::MacroCommentsAt2At1 => PatternDefinition {
+            Self::CommentsAt0At2 | Self::CommentsAt1Capture2At1 | Self::CommentsAt2At1
+            | Self::MacroCommentsAt0At2 | Self::MacroCommentsAt1Capture2At1
+            | Self::MacroCommentsAt2At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -18884,9 +18865,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0At3 | Pattern::CommentsAt1Capture2At2 | Pattern::CommentsAt2At2
-            | Pattern::MacroCommentsAt0At3 | Pattern::MacroCommentsAt1Capture2At2
-            | Pattern::MacroCommentsAt2At2 => PatternDefinition {
+            Self::CommentsAt0At3 | Self::CommentsAt1Capture2At2 | Self::CommentsAt2At2
+            | Self::MacroCommentsAt0At3 | Self::MacroCommentsAt1Capture2At2
+            | Self::MacroCommentsAt2At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -18894,9 +18875,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0At4 | Pattern::CommentsAt1Capture2At3 | Pattern::CommentsAt2At3
-            | Pattern::MacroCommentsAt0At4 | Pattern::MacroCommentsAt1Capture2At3
-            | Pattern::MacroCommentsAt2At3 => PatternDefinition {
+            Self::CommentsAt0At4 | Self::CommentsAt1Capture2At3 | Self::CommentsAt2At3
+            | Self::MacroCommentsAt0At4 | Self::MacroCommentsAt1Capture2At3
+            | Self::MacroCommentsAt2At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -18904,7 +18885,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0At7 => PatternDefinition {
+            Self::CommentsAt0At7 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -18917,40 +18898,40 @@ impl Pattern {
                     (3, Nested { rule: Rule::CommentsAt0At7Capture3, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::CommentsAt0At7Capture2At0 | Pattern::CommentsAt1Capture2At6Capture2At0
-            | Pattern::CommentsAt2At6Capture2At0 | Pattern::MacroCommentsAt0At7Capture2At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture2At0
-            | Pattern::MacroCommentsAt2At6Capture2At0 => PatternDefinition {
+            Self::CommentsAt0At7Capture2At0 | Self::CommentsAt1Capture2At6Capture2At0
+            | Self::CommentsAt2At6Capture2At0 | Self::MacroCommentsAt0At7Capture2At0
+            | Self::MacroCommentsAt1Capture2At6Capture2At0
+            | Self::MacroCommentsAt2At6Capture2At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group("keyword.other.parameter.direction.", 0, ".cpp"),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0At7Capture3At0 | Pattern::CommentsAt1Capture2At6Capture3At0
-            | Pattern::CommentsAt2At6Capture3At0 | Pattern::MacroCommentsAt0At7Capture3At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At0
-            | Pattern::MacroCommentsAt2At6Capture3At0 => PatternDefinition {
+            Self::CommentsAt0At7Capture3At0 | Self::CommentsAt1Capture2At6Capture3At0
+            | Self::CommentsAt2At6Capture3At0 | Self::MacroCommentsAt0At7Capture3At0
+            | Self::MacroCommentsAt1Capture2At6Capture3At0
+            | Self::MacroCommentsAt2At6Capture3At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarParameterCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0At7Capture3At1 | Pattern::CommentsAt1Capture2At6Capture3At1
-            | Pattern::CommentsAt2At6Capture3At1 | Pattern::MacroCommentsAt0At7Capture3At1
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At1
-            | Pattern::MacroCommentsAt2At6Capture3At1 => PatternDefinition {
+            Self::CommentsAt0At7Capture3At1 | Self::CommentsAt1Capture2At6Capture3At1
+            | Self::CommentsAt2At6Capture3At1 | Self::MacroCommentsAt0At7Capture3At1
+            | Self::MacroCommentsAt1Capture2At6Capture3At1
+            | Self::MacroCommentsAt2At6Capture3At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt0At10 | Pattern::CommentsAt1Capture2At9 | Pattern::CommentsAt2At9
-            | Pattern::MacroCommentsAt0At10 | Pattern::MacroCommentsAt1Capture2At9
-            | Pattern::MacroCommentsAt2At9 => PatternDefinition {
+            Self::CommentsAt0At10 | Self::CommentsAt1Capture2At9 | Self::CommentsAt2At9
+            | Self::MacroCommentsAt0At10 | Self::MacroCommentsAt1Capture2At9
+            | Self::MacroCommentsAt2At9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeClassGtkdocCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentsAt1 => PatternDefinition {
+            Self::CommentsAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::CmtBlockDocumentationCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentBeginDocumentationCpp)]),
@@ -18960,7 +18941,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::CommentsAt1Capture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::CommentsAt1Capture2At6 => PatternDefinition {
+            Self::CommentsAt1Capture2At6 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -18985,21 +18966,21 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CommentsAt2 => PatternDefinition {
+            Self::CommentsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentBeginDocumentationCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt2End | Pattern::MacroCommentsAt2End => PatternDefinition {
+            Self::CommentsAt2End | Self::MacroCommentsAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentEndDocumentationCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt2At6 => PatternDefinition {
+            Self::CommentsAt2At6 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -19012,7 +18993,7 @@ impl Pattern {
                     (3, Nested { rule: Rule::CommentsAt2At6Capture3, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::EmacsFileBanner => PatternDefinition {
+            Self::EmacsFileBanner => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTocListBannerDoubleSlashCpp)]),
@@ -19026,44 +19007,43 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BlockComment => PatternDefinition {
+            Self::BlockComment => PatternDefinition {
                 act: Act::Begin(Rule::BlockComment),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::BlockCommentEnd | Pattern::MacroBlockCommentEnd => PatternDefinition {
+            Self::BlockCommentEnd | Self::MacroBlockCommentEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentEndCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::BlockCommentAt0 | Pattern::TypedefStructAt0At2At1
-            | Pattern::TypedefUnionAt0At2At1 | Pattern::TypedefClassAt0At2At1
-            | Pattern::MacroBlockCommentAt0 | Pattern::MacroTypedefClassAt0At2At1
-            | Pattern::MacroTypedefStructAt0At2At1
-            | Pattern::MacroTypedefUnionAt0At2At1 => PatternDefinition {
+            Self::BlockCommentAt0 | Self::TypedefStructAt0At2At1 | Self::TypedefUnionAt0At2At1
+            | Self::TypedefClassAt0At2At1 | Self::MacroBlockCommentAt0
+            | Self::MacroTypedefClassAt0At2At1 | Self::MacroTypedefStructAt0At2At1
+            | Self::MacroTypedefUnionAt0At2At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LineComment => PatternDefinition {
+            Self::LineComment => PatternDefinition {
                 act: Act::Begin(Rule::LineComment),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::InvalidCommentEnd => PatternDefinition {
+            Self::InvalidCommentEnd => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::InvIllegalUnexpectedPunctuationDefinitionCommentEndCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringContextAt0 => PatternDefinition {
+            Self::StringContextAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -19071,7 +19051,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt0End | Pattern::MacroStringContextAt0End => PatternDefinition {
+            Self::StringContextAt0End | Self::MacroStringContextAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionStringEndCpp)]),
@@ -19082,17 +19062,15 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt0At0 | Pattern::StringContextAt0At1
-            | Pattern::StringContextAt0At2 | Pattern::MacroStringContextAt0At0
-            | Pattern::MacroStringContextAt0At1
-            | Pattern::MacroStringContextAt0At2 => PatternDefinition {
+            Self::StringContextAt0At0 | Self::StringContextAt0At1 | Self::StringContextAt0At2
+            | Self::MacroStringContextAt0At0 | Self::MacroStringContextAt0At1
+            | Self::MacroStringContextAt0At2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringContextAt0At3 | Pattern::StringContextAt1At0
-            | Pattern::MacroStringContextAt0At3
-            | Pattern::MacroStringContextAt1At0 => PatternDefinition {
+            Self::StringContextAt0At3 | Self::StringContextAt1At0 | Self::MacroStringContextAt0At3
+            | Self::MacroStringContextAt1At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::ConstCharacterEscapeCpp)]),
@@ -19100,23 +19078,23 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringEscapesContextCAt0 | Pattern::BackslashEscapes
-            | Pattern::StringEscapedChar => PatternDefinition {
+            Self::StringEscapesContextCAt0 | Self::BackslashEscapes
+            | Self::StringEscapedChar => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringEscapesContextCAt1 => PatternDefinition {
+            Self::StringEscapesContextCAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalUnknownEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringEscapesContextCAt2 => PatternDefinition {
+            Self::StringEscapesContextCAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherPlaceholder)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StringContextAt1 => PatternDefinition {
+            Self::StringContextAt1 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt1),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -19124,7 +19102,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt1End | Pattern::MacroStringContextAt1End => PatternDefinition {
+            Self::StringContextAt1End | Self::MacroStringContextAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionStringEndCpp)]),
@@ -19137,7 +19115,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt2 => PatternDefinition {
+            Self::StringContextAt2 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -19145,17 +19123,16 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt2End | Pattern::StringContextAt3End
-            | Pattern::StringContextAt4End | Pattern::MacroStringContextAt2End
-            | Pattern::MacroStringContextAt3End
-            | Pattern::MacroStringContextAt4End => PatternDefinition {
+            Self::StringContextAt2End | Self::StringContextAt3End | Self::StringContextAt4End
+            | Self::MacroStringContextAt2End | Self::MacroStringContextAt3End
+            | Self::MacroStringContextAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringEndCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt3 => PatternDefinition {
+            Self::StringContextAt3 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt3),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -19163,7 +19140,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt4 => PatternDefinition {
+            Self::StringContextAt4 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt4),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -19171,7 +19148,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt5 => PatternDefinition {
+            Self::StringContextAt5 => PatternDefinition {
                 act: Act::Begin(Rule::StringContextAt5),
                 captures: &[
                     (0, scopes![
@@ -19182,7 +19159,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContextAt5End | Pattern::MacroStringContextAt5End => PatternDefinition {
+            Self::StringContextAt5End | Self::MacroStringContextAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![
@@ -19196,14 +19173,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PragmaAt2 | Pattern::MacroPragmaAt2 => PatternDefinition {
+            Self::PragmaAt2 | Self::MacroPragmaAt2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::EntOtherAttributeNamePragmaPreprocessorCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorNumberLiteral => PatternDefinition {
+            Self::PreprocessorNumberLiteral => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -19216,12 +19193,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0 => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorNumberLiteralCapture0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At0 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -19260,83 +19237,83 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At0Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture5At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture10At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture4At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture9At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At2Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At3Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture7At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture6At0
-            | Pattern::NumberLiteralCapture0At0At0Capture2At0
-            | Pattern::NumberLiteralCapture0At0At0Capture5At0
-            | Pattern::NumberLiteralCapture0At0At0Capture10At0
-            | Pattern::NumberLiteralCapture0At0At1Capture1At0
-            | Pattern::NumberLiteralCapture0At0At1Capture4At0
-            | Pattern::NumberLiteralCapture0At0At1Capture9At0
-            | Pattern::NumberLiteralCapture0At0At2Capture2At0
-            | Pattern::NumberLiteralCapture0At0At3Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture7At0
-            | Pattern::NumberLiteralCapture0At0At5Capture1At0
-            | Pattern::NumberLiteralCapture0At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture5At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture10At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture4At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture9At0
+            | Self::PreprocessorNumberLiteralCapture0At0At2Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At3Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture7At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture6At0
+            | Self::NumberLiteralCapture0At0At0Capture2At0
+            | Self::NumberLiteralCapture0At0At0Capture5At0
+            | Self::NumberLiteralCapture0At0At0Capture10At0
+            | Self::NumberLiteralCapture0At0At1Capture1At0
+            | Self::NumberLiteralCapture0At0At1Capture4At0
+            | Self::NumberLiteralCapture0At0At1Capture9At0
+            | Self::NumberLiteralCapture0At0At2Capture2At0
+            | Self::NumberLiteralCapture0At0At3Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture7At0
+            | Self::NumberLiteralCapture0At0At5Capture1At0
+            | Self::NumberLiteralCapture0At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At1 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -19374,7 +19351,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At2 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -19394,7 +19371,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At3 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -19414,7 +19391,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At4 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -19444,7 +19421,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At5 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -19473,16 +19450,16 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::PreprocessorNumberLiteralCapture0At0At6 | Pattern::NumberLiteralCapture0At0At6
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At6 => PatternDefinition {
+            Self::PreprocessorNumberLiteralCapture0At0At6 | Self::NumberLiteralCapture0At0At6
+            | Self::TemplateCallRangeHelperAt0Capture1At0At6
+            | Self::TemplateCallRangeHelperAt1Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalConstantNumericCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Include => PatternDefinition {
+            Self::Include => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaPreprocessorIncludeCpp)]),
                 captures: &[
                     (3, scopes![Sc::Group("keyword.control.directive.", 5, ".cpp")]),
@@ -19510,7 +19487,7 @@ impl Pattern {
                     (22, Nested { rule: Rule::IncludeCapture22, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Line => PatternDefinition {
+            Self::Line => PatternDefinition {
                 act: Act::Begin(Rule::Line),
                 captures: &[
                     (0, scopes![Sc::S(S::KwControlDirectiveLineCpp)]),
@@ -19529,7 +19506,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Diagnostic => PatternDefinition {
+            Self::Diagnostic => PatternDefinition {
                 act: Act::Begin(Rule::Diagnostic),
                 captures: &[
                     (1, scopes![
@@ -19550,34 +19527,34 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DiagnosticAt1 => PatternDefinition {
+            Self::DiagnosticAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DiagnosticAt1),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::DiagnosticAt1End | Pattern::DiagnosticAt2End | Pattern::MacroDiagnosticAt1End
-            | Pattern::MacroDiagnosticAt2End => PatternDefinition {
+            Self::DiagnosticAt1End | Self::DiagnosticAt2End | Self::MacroDiagnosticAt1End
+            | Self::MacroDiagnosticAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionStringEndCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::DiagnosticAt2 => PatternDefinition {
+            Self::DiagnosticAt2 => PatternDefinition {
                 act: Act::Begin(Rule::DiagnosticAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::DiagnosticAt3 => PatternDefinition {
+            Self::DiagnosticAt3 => PatternDefinition {
                 act: Act::Begin(Rule::DiagnosticAt3),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Undef => PatternDefinition {
+            Self::Undef => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaPreprocessorUndefCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveUndefCpp)]),
@@ -19591,7 +19568,7 @@ impl Pattern {
                     (6, Nested { rule: Rule::UndefCapture6, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::PreprocessorConditionalRange => PatternDefinition {
+            Self::PreprocessorConditionalRange => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorConditionalRange),
                 captures: &[
                     (0, scopes![
@@ -19612,7 +19589,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::PreprocessorConditionalDefined => PatternDefinition {
+            Self::PreprocessorConditionalDefined => PatternDefinition {
                 act: Act::Begin(Rule::PreprocessorConditionalDefined),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveConditionalDefinedCpp)]),
@@ -19620,25 +19597,25 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PreprocessorConditionalDefinedEnd
-            | Pattern::MacroPreprocessorConditionalDefinedEnd => PatternDefinition {
+            Self::PreprocessorConditionalDefinedEnd
+            | Self::MacroPreprocessorConditionalDefinedEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParensControlDefinedCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroName => PatternDefinition {
+            Self::MacroName => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameFunctionPreprocessorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LanguageConstants => PatternDefinition {
+            Self::LanguageConstants => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("constant.language.", 0, ".cpp")]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt0 => PatternDefinition {
+            Self::OperatorsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt0),
                 captures: &[
                     (1, scopes![
@@ -19662,7 +19639,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt0End | Pattern::MacroOperatorsAt0End => PatternDefinition {
+            Self::OperatorsAt0End | Self::MacroOperatorsAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -19671,19 +19648,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NumberLiteral => PatternDefinition {
+            Self::NumberLiteral => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
                     (0, Nested { rule: Rule::NumberLiteralCapture0, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0 => PatternDefinition {
+            Self::NumberLiteralCapture0At0 => PatternDefinition {
                 act: Act::Begin(Rule::NumberLiteralCapture0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NumberLiteralCapture0At0At0 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -19726,7 +19703,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0At1 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -19768,7 +19745,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0At2 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -19792,7 +19769,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0At3 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -19816,7 +19793,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0At4 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -19850,7 +19827,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NumberLiteralCapture0At0At5 => PatternDefinition {
+            Self::NumberLiteralCapture0At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -19883,7 +19860,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MethodAccess => PatternDefinition {
+            Self::MethodAccess => PatternDefinition {
                 act: Act::Begin(Rule::MethodAccess),
                 captures: &[
                     (2, scopes![
@@ -19925,7 +19902,7 @@ impl Pattern {
                     (13, Nested { rule: Rule::MethodAccessCapture13, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MethodAccessEnd | Pattern::MacroMethodAccessEnd => PatternDefinition {
+            Self::MethodAccessEnd | Self::MacroMethodAccessEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -19934,8 +19911,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MethodAccessCapture13At0 | Pattern::MemberAccessCapture11At0
-            | Pattern::MacroMethodAccessCapture13At0 => PatternDefinition {
+            Self::MethodAccessCapture13At0 | Self::MemberAccessCapture11At0
+            | Self::MacroMethodAccessCapture13At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -19972,8 +19949,8 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MethodAccessCapture13At1 | Pattern::MemberAccessCapture11At1
-            | Pattern::MacroMethodAccessCapture13At1 => PatternDefinition {
+            Self::MethodAccessCapture13At1 | Self::MemberAccessCapture11At1
+            | Self::MacroMethodAccessCapture13At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -20010,7 +19987,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MemberAccess => PatternDefinition {
+            Self::MemberAccess => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::VarLanguageThisCpp)]),
@@ -20041,7 +20018,7 @@ impl Pattern {
                     (11, Nested { rule: Rule::MemberAccessCapture11, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::PredefinedMacrosAt0 => PatternDefinition {
+            Self::PredefinedMacrosAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -20050,7 +20027,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PredefinedMacrosAt1 => PatternDefinition {
+            Self::PredefinedMacrosAt1 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group(
                             "entity.name.other.preprocessor.macro.predefined.probably.",
@@ -20061,7 +20038,7 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MemoryOperators => PatternDefinition {
+            Self::MemoryOperators => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::KwOperatorWordlikeCpp)]),
@@ -20075,7 +20052,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::MemoryOperatorsCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::WordlikeOperatorsAt0 => PatternDefinition {
+            Self::WordlikeOperatorsAt0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::KwOperatorWordlikeCpp),
                         Sc::Group("keyword.operator.", 0, ".cpp"),
@@ -20083,7 +20060,7 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypeCastingOperators => PatternDefinition {
+            Self::TypeCastingOperators => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -20096,7 +20073,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::TypeCastingOperatorsCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ControlFlowKeywords => PatternDefinition {
+            Self::ControlFlowKeywords => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::Group("keyword.control.", 3, ".cpp")]),
@@ -20106,7 +20083,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::ControlFlowKeywordsCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ExceptionKeywords => PatternDefinition {
+            Self::ExceptionKeywords => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::Group("keyword.control.exception.", 3, ".cpp")]),
@@ -20116,7 +20093,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::ExceptionKeywordsCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TheThisKeyword => PatternDefinition {
+            Self::TheThisKeyword => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::VarLanguageThisCpp)]),
@@ -20126,7 +20103,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::TheThisKeywordCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ConstructorBracketCall => PatternDefinition {
+            Self::ConstructorBracketCall => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (15, scopes![
@@ -20212,26 +20189,23 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ConstructorBracketCallCapture1At0 | Pattern::TypenameCapture6At0
-            | Pattern::QualifiedTypeCapture0At0 | Pattern::SimpleConstructorCallCapture1At0
-            | Pattern::SimpleArrayAssignmentCapture1At0
-            | Pattern::FunctionPointerParameterCapture1At0 | Pattern::TypeAliasCapture8At0
-            | Pattern::InheritanceContextAt4Capture1At0 | Pattern::FunctionPointerCapture1At0
-            | Pattern::FunctionDefinitionCapture13At0 | Pattern::CurlyInitializerCapture1At0
-            | Pattern::FunctionDefinitionAt0At2Capture6At0 | Pattern::OperatorOverloadCapture5At0
-            | Pattern::NormalVariableAssignmentCapture14At0 | Pattern::VariableAssignmentCapture5At0
-            | Pattern::NormalVariableDeclarationCapture14At0 | Pattern::RangeForInnerAt0Capture10At0
-            | Pattern::RangeForInnerAt1Capture10At0
-            | Pattern::MacroFunctionPointerParameterCapture1At0
-            | Pattern::MacroInheritanceContextAt4Capture1At0
-            | Pattern::MacroFunctionPointerCapture1At0 | Pattern::MacroOperatorOverloadCapture5At0
-            | Pattern::MacroNormalVariableDeclarationCapture14At0
-            | Pattern::MacroNormalVariableAssignmentCapture14At0
-            | Pattern::MacroRangeForInnerAt0Capture10At0
-            | Pattern::MacroRangeForInnerAt1Capture10At0
-            | Pattern::MacroFunctionDefinitionCapture13At0
-            | Pattern::MacroCurlyInitializerCapture1At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At0 => PatternDefinition {
+            Self::ConstructorBracketCallCapture1At0 | Self::TypenameCapture6At0
+            | Self::QualifiedTypeCapture0At0 | Self::SimpleConstructorCallCapture1At0
+            | Self::SimpleArrayAssignmentCapture1At0 | Self::FunctionPointerParameterCapture1At0
+            | Self::TypeAliasCapture8At0 | Self::InheritanceContextAt4Capture1At0
+            | Self::FunctionPointerCapture1At0 | Self::FunctionDefinitionCapture13At0
+            | Self::CurlyInitializerCapture1At0 | Self::FunctionDefinitionAt0At2Capture6At0
+            | Self::OperatorOverloadCapture5At0 | Self::NormalVariableAssignmentCapture14At0
+            | Self::VariableAssignmentCapture5At0 | Self::NormalVariableDeclarationCapture14At0
+            | Self::RangeForInnerAt0Capture10At0 | Self::RangeForInnerAt1Capture10At0
+            | Self::MacroFunctionPointerParameterCapture1At0
+            | Self::MacroInheritanceContextAt4Capture1At0 | Self::MacroFunctionPointerCapture1At0
+            | Self::MacroOperatorOverloadCapture5At0
+            | Self::MacroNormalVariableDeclarationCapture14At0
+            | Self::MacroNormalVariableAssignmentCapture14At0
+            | Self::MacroRangeForInnerAt0Capture10At0 | Self::MacroRangeForInnerAt1Capture10At0
+            | Self::MacroFunctionDefinitionCapture13At0 | Self::MacroCurlyInitializerCapture1At0
+            | Self::MacroFunctionDefinitionAt0At2Capture6At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionCpp),
@@ -20239,57 +20213,53 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorBracketCallCapture1At1 | Pattern::TypenameCapture6At1
-            | Pattern::QualifiedTypeCapture0At1 | Pattern::SimpleConstructorCallCapture1At1
-            | Pattern::SimpleArrayAssignmentCapture1At1
-            | Pattern::FunctionPointerParameterCapture1At1 | Pattern::ParameterAt8
-            | Pattern::TypeAliasCapture8At1 | Pattern::InheritanceContextAt4Capture1At1
-            | Pattern::FunctionPointerCapture1At1 | Pattern::FunctionDefinitionCapture13At1
-            | Pattern::CurlyInitializerCapture1At1 | Pattern::ParameterOrMaybeValueAt11
-            | Pattern::FunctionDefinitionAt0At2Capture6At1 | Pattern::OperatorOverloadCapture5At1
-            | Pattern::NormalVariableAssignmentCapture14At1 | Pattern::VariableAssignmentCapture5At1
-            | Pattern::NormalVariableDeclarationCapture14At1 | Pattern::RangeForInnerAt0Capture10At1
-            | Pattern::RangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionPointerParameterCapture1At1 | Pattern::MacroParameterAt8
-            | Pattern::MacroInheritanceContextAt4Capture1At1
-            | Pattern::MacroFunctionPointerCapture1At1 | Pattern::MacroOperatorOverloadCapture5At1
-            | Pattern::MacroNormalVariableDeclarationCapture14At1
-            | Pattern::MacroNormalVariableAssignmentCapture14At1
-            | Pattern::MacroRangeForInnerAt0Capture10At1
-            | Pattern::MacroRangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionDefinitionCapture13At1
-            | Pattern::MacroCurlyInitializerCapture1At1 | Pattern::MacroParameterOrMaybeValueAt11
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At1 => PatternDefinition {
+            Self::ConstructorBracketCallCapture1At1 | Self::TypenameCapture6At1
+            | Self::QualifiedTypeCapture0At1 | Self::SimpleConstructorCallCapture1At1
+            | Self::SimpleArrayAssignmentCapture1At1 | Self::FunctionPointerParameterCapture1At1
+            | Self::ParameterAt8 | Self::TypeAliasCapture8At1
+            | Self::InheritanceContextAt4Capture1At1 | Self::FunctionPointerCapture1At1
+            | Self::FunctionDefinitionCapture13At1 | Self::CurlyInitializerCapture1At1
+            | Self::ParameterOrMaybeValueAt11 | Self::FunctionDefinitionAt0At2Capture6At1
+            | Self::OperatorOverloadCapture5At1 | Self::NormalVariableAssignmentCapture14At1
+            | Self::VariableAssignmentCapture5At1 | Self::NormalVariableDeclarationCapture14At1
+            | Self::RangeForInnerAt0Capture10At1 | Self::RangeForInnerAt1Capture10At1
+            | Self::MacroFunctionPointerParameterCapture1At1 | Self::MacroParameterAt8
+            | Self::MacroInheritanceContextAt4Capture1At1 | Self::MacroFunctionPointerCapture1At1
+            | Self::MacroOperatorOverloadCapture5At1
+            | Self::MacroNormalVariableDeclarationCapture14At1
+            | Self::MacroNormalVariableAssignmentCapture14At1
+            | Self::MacroRangeForInnerAt0Capture10At1 | Self::MacroRangeForInnerAt1Capture10At1
+            | Self::MacroFunctionDefinitionCapture13At1 | Self::MacroCurlyInitializerCapture1At1
+            | Self::MacroParameterOrMaybeValueAt11
+            | Self::MacroFunctionDefinitionAt0At2Capture6At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("storage.type.", 0, ".cpp")]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CppAttributes => PatternDefinition {
+            Self::CppAttributes => PatternDefinition {
                 act: Act::Begin(Rule::CppAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::CppAttributesEnd | Pattern::GccAttributesEnd | Pattern::MsAttributesEnd
-            | Pattern::AlignasAttributeEnd | Pattern::MacroCppAttributesEnd
-            | Pattern::MacroGccAttributesEnd | Pattern::MacroMsAttributesEnd
-            | Pattern::MacroAlignasAttributeEnd => PatternDefinition {
+            Self::CppAttributesEnd | Self::GccAttributesEnd | Self::MsAttributesEnd
+            | Self::AlignasAttributeEnd | Self::MacroCppAttributesEnd | Self::MacroGccAttributesEnd
+            | Self::MacroMsAttributesEnd | Self::MacroAlignasAttributeEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeEndCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::CppAttributesAt1 => PatternDefinition {
+            Self::CppAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CppAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CppAttributesAt2 | Pattern::GccAttributesAt2 | Pattern::MsAttributesAt2
-            | Pattern::AlignasAttributeAt2 | Pattern::MacroCppAttributesAt2
-            | Pattern::MacroGccAttributesAt2 | Pattern::MacroMsAttributesAt2
-            | Pattern::MacroAlignasAttributeAt2 => PatternDefinition {
+            Self::CppAttributesAt2 | Self::GccAttributesAt2 | Self::MsAttributesAt2
+            | Self::AlignasAttributeAt2 | Self::MacroCppAttributesAt2 | Self::MacroGccAttributesAt2
+            | Self::MacroMsAttributesAt2 | Self::MacroAlignasAttributeAt2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUsingDirectiveCpp)]),
@@ -20297,75 +20267,71 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CppAttributesAt3 | Pattern::GccAttributesAt3 | Pattern::MsAttributesAt3
-            | Pattern::AlignasAttributeAt3 | Pattern::MacroCppAttributesAt3
-            | Pattern::MacroGccAttributesAt3 | Pattern::MacroMsAttributesAt3
-            | Pattern::MacroAlignasAttributeAt3 => PatternDefinition {
+            Self::CppAttributesAt3 | Self::GccAttributesAt3 | Self::MsAttributesAt3
+            | Self::AlignasAttributeAt3 | Self::MacroCppAttributesAt3 | Self::MacroGccAttributesAt3
+            | Self::MacroMsAttributesAt3 | Self::MacroAlignasAttributeAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorAttributeCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CppAttributesAt4 | Pattern::GccAttributesAt4 | Pattern::MsAttributesAt4
-            | Pattern::AlignasAttributeAt4 | Pattern::MacroCppAttributesAt4
-            | Pattern::MacroGccAttributesAt4 | Pattern::MacroMsAttributesAt4
-            | Pattern::MacroAlignasAttributeAt4 => PatternDefinition {
+            Self::CppAttributesAt4 | Self::GccAttributesAt4 | Self::MsAttributesAt4
+            | Self::AlignasAttributeAt4 | Self::MacroCppAttributesAt4 | Self::MacroGccAttributesAt4
+            | Self::MacroMsAttributesAt4 | Self::MacroAlignasAttributeAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PAccessorAttributeCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CppAttributesAt5 | Pattern::GccAttributesAt5 | Pattern::MsAttributesAt5
-            | Pattern::AlignasAttributeAt5 | Pattern::MacroCppAttributesAt5
-            | Pattern::MacroGccAttributesAt5 | Pattern::MacroMsAttributesAt5
-            | Pattern::MacroAlignasAttributeAt5 => PatternDefinition {
+            Self::CppAttributesAt5 | Self::GccAttributesAt5 | Self::MsAttributesAt5
+            | Self::AlignasAttributeAt5 | Self::MacroCppAttributesAt5 | Self::MacroGccAttributesAt5
+            | Self::MacroMsAttributesAt5 | Self::MacroAlignasAttributeAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameNamespaceCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CppAttributesAt6 | Pattern::GccAttributesAt6 | Pattern::MsAttributesAt6
-            | Pattern::AlignasAttributeAt6 | Pattern::MacroCppAttributesAt6
-            | Pattern::MacroGccAttributesAt6 | Pattern::MacroMsAttributesAt6
-            | Pattern::MacroAlignasAttributeAt6 => PatternDefinition {
+            Self::CppAttributesAt6 | Self::GccAttributesAt6 | Self::MsAttributesAt6
+            | Self::AlignasAttributeAt6 | Self::MacroCppAttributesAt6 | Self::MacroGccAttributesAt6
+            | Self::MacroMsAttributesAt6 | Self::MacroAlignasAttributeAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("entity.other.attribute.", 0, ".cpp")]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::GccAttributes => PatternDefinition {
+            Self::GccAttributes => PatternDefinition {
                 act: Act::Begin(Rule::GccAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::GccAttributesAt1 => PatternDefinition {
+            Self::GccAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::GccAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MsAttributes => PatternDefinition {
+            Self::MsAttributes => PatternDefinition {
                 act: Act::Begin(Rule::MsAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MsAttributesAt1 => PatternDefinition {
+            Self::MsAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MsAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AlignasAttribute => PatternDefinition {
+            Self::AlignasAttribute => PatternDefinition {
                 act: Act::Begin(Rule::AlignasAttribute),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::AlignasAttributeAt1 => PatternDefinition {
+            Self::AlignasAttributeAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AlignasAttributeAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StorageSpecifiers => PatternDefinition {
+            Self::StorageSpecifiers => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::Group("storage.modifier.specifier.", 3, ".cpp")]),
@@ -20375,7 +20341,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::StorageSpecifiersCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::InlineBuiltinStorageType => PatternDefinition {
+            Self::InlineBuiltinStorageType => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -20394,7 +20360,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Decltype => PatternDefinition {
+            Self::Decltype => PatternDefinition {
                 act: Act::Begin(Rule::Decltype),
                 captures: &[
                     (1, scopes![
@@ -20419,7 +20385,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DecltypeEnd | Pattern::MacroDecltypeEnd => PatternDefinition {
+            Self::DecltypeEnd | Self::MacroDecltypeEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -20428,7 +20394,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Typename => PatternDefinition {
+            Self::Typename => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorModifierCpp)]),
@@ -20462,14 +20428,14 @@ impl Pattern {
                     (16, Nested { rule: Rule::TypenameCapture16, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Comma | Pattern::ConstructorInlineAt0At3At2 | Pattern::ConstructorRootAt0At3At2
-            | Pattern::MacroConstructorInlineAt0At3At2
-            | Pattern::MacroConstructorRootAt0At3At2 => PatternDefinition {
+            Self::Comma | Self::ConstructorInlineAt0At3At2 | Self::ConstructorRootAt0At3At2
+            | Self::MacroConstructorInlineAt0At3At2
+            | Self::MacroConstructorRootAt0At3At2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorDelimiterCommaCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ScopeResolutionInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -20515,7 +20481,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (4, scopes![Sc::S(S::KwOperatorBitwiseShiftCpp)]),
@@ -20538,12 +20504,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0 => PatternDefinition {
                 act: Act::Begin(Rule::TemplateCallRangeHelperAt0Capture1At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At0 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -20586,7 +20552,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At1 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -20628,7 +20594,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At2 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -20652,7 +20618,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At3 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -20676,7 +20642,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At4 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -20710,7 +20676,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt0Capture1At0At5 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt0Capture1At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -20743,7 +20709,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (4, scopes![Sc::S(S::KwOperatorComparisonCpp)]),
@@ -20766,12 +20732,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0 => PatternDefinition {
                 act: Act::Begin(Rule::TemplateCallRangeHelperAt1Capture1At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At0 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -20814,7 +20780,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At1 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -20856,7 +20822,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At2 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -20880,7 +20846,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At3 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -20904,7 +20870,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At4 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -20938,7 +20904,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRangeHelperAt1Capture1At0At5 => PatternDefinition {
+            Self::TemplateCallRangeHelperAt1Capture1At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -20971,23 +20937,23 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateCallRange => PatternDefinition {
+            Self::TemplateCallRange => PatternDefinition {
                 act: Act::Begin(Rule::TemplateCallRange),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAngleBracketsBeginTemplateCallCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TemplateCallRangeEnd | Pattern::TemplateDefinitionAt0End
-            | Pattern::MacroTemplateCallRangeEnd
-            | Pattern::MacroTemplateDefinitionAt0End => PatternDefinition {
+            Self::TemplateCallRangeEnd | Self::TemplateDefinitionAt0End
+            | Self::MacroTemplateCallRangeEnd
+            | Self::MacroTemplateDefinitionAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAngleBracketsEndTemplateCallCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ScopeResolutionTemplateCallInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionTemplateCallInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -21033,14 +20999,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::CommaInTemplateArgument => PatternDefinition {
+            Self::CommaInTemplateArgument => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorDelimiterCommaTemplateArgumentCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::QualifiedType => PatternDefinition {
+            Self::QualifiedType => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaQualifiedTypeCpp)]),
                 captures: &[],
                 nested: &[
@@ -21062,51 +21028,44 @@ impl Pattern {
                     (10, Nested { rule: Rule::QualifiedTypeCapture10, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::QualifiedTypeCapture0At9 | Pattern::TypenameCapture6At9
-            | Pattern::ConstructorBracketCallCapture1At9 | Pattern::SimpleConstructorCallCapture1At9
-            | Pattern::SimpleArrayAssignmentCapture1At9
-            | Pattern::FunctionPointerParameterCapture1At9 | Pattern::TypeAliasCapture8At9
-            | Pattern::InheritanceContextAt4Capture1At9 | Pattern::FunctionPointerCapture1At9
-            | Pattern::FunctionDefinitionCapture13At9 | Pattern::CurlyInitializerCapture1At9
-            | Pattern::FunctionDefinitionAt0At2Capture6At9 | Pattern::OperatorOverloadCapture5At9
-            | Pattern::NormalVariableAssignmentCapture14At9 | Pattern::VariableAssignmentCapture5At9
-            | Pattern::NormalVariableDeclarationCapture14At9 | Pattern::RangeForInnerAt0Capture10At9
-            | Pattern::RangeForInnerAt1Capture10At9
-            | Pattern::MacroFunctionPointerParameterCapture1At9
-            | Pattern::MacroInheritanceContextAt4Capture1At9
-            | Pattern::MacroFunctionPointerCapture1At9 | Pattern::MacroOperatorOverloadCapture5At9
-            | Pattern::MacroNormalVariableDeclarationCapture14At9
-            | Pattern::MacroNormalVariableAssignmentCapture14At9
-            | Pattern::MacroRangeForInnerAt0Capture10At9
-            | Pattern::MacroRangeForInnerAt1Capture10At9
-            | Pattern::MacroFunctionDefinitionCapture13At9
-            | Pattern::MacroCurlyInitializerCapture1At9
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At9 => PatternDefinition {
+            Self::QualifiedTypeCapture0At9 | Self::TypenameCapture6At9
+            | Self::ConstructorBracketCallCapture1At9 | Self::SimpleConstructorCallCapture1At9
+            | Self::SimpleArrayAssignmentCapture1At9 | Self::FunctionPointerParameterCapture1At9
+            | Self::TypeAliasCapture8At9 | Self::InheritanceContextAt4Capture1At9
+            | Self::FunctionPointerCapture1At9 | Self::FunctionDefinitionCapture13At9
+            | Self::CurlyInitializerCapture1At9 | Self::FunctionDefinitionAt0At2Capture6At9
+            | Self::OperatorOverloadCapture5At9 | Self::NormalVariableAssignmentCapture14At9
+            | Self::VariableAssignmentCapture5At9 | Self::NormalVariableDeclarationCapture14At9
+            | Self::RangeForInnerAt0Capture10At9 | Self::RangeForInnerAt1Capture10At9
+            | Self::MacroFunctionPointerParameterCapture1At9
+            | Self::MacroInheritanceContextAt4Capture1At9 | Self::MacroFunctionPointerCapture1At9
+            | Self::MacroOperatorOverloadCapture5At9
+            | Self::MacroNormalVariableDeclarationCapture14At9
+            | Self::MacroNormalVariableAssignmentCapture14At9
+            | Self::MacroRangeForInnerAt0Capture10At9 | Self::MacroRangeForInnerAt1Capture10At9
+            | Self::MacroFunctionDefinitionCapture13At9 | Self::MacroCurlyInitializerCapture1At9
+            | Self::MacroFunctionDefinitionAt0At2Capture6At9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameTypeCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::QualifiedTypeCapture6At0 | Pattern::TypenameCapture12At0
-            | Pattern::ConstructorBracketCallCapture7At0 | Pattern::SimpleConstructorCallCapture7At0
-            | Pattern::SimpleArrayAssignmentCapture7At0
-            | Pattern::FunctionPointerParameterCapture11At0 | Pattern::TypeAliasCapture14At0
-            | Pattern::InheritanceContextAt4Capture7At0 | Pattern::FunctionPointerCapture11At0
-            | Pattern::FunctionDefinitionCapture23At0 | Pattern::CurlyInitializerCapture11At0
-            | Pattern::FunctionDefinitionAt0At2Capture16At0 | Pattern::OperatorOverloadCapture15At0
-            | Pattern::NormalVariableAssignmentCapture24At0
-            | Pattern::VariableAssignmentCapture11At0
-            | Pattern::NormalVariableDeclarationCapture24At0 | Pattern::RangeForInnerAt0Capture20At0
-            | Pattern::RangeForInnerAt1Capture20At0
-            | Pattern::MacroFunctionPointerParameterCapture11At0
-            | Pattern::MacroInheritanceContextAt4Capture7At0
-            | Pattern::MacroFunctionPointerCapture11At0 | Pattern::MacroOperatorOverloadCapture15At0
-            | Pattern::MacroNormalVariableDeclarationCapture24At0
-            | Pattern::MacroNormalVariableAssignmentCapture24At0
-            | Pattern::MacroRangeForInnerAt0Capture20At0
-            | Pattern::MacroRangeForInnerAt1Capture20At0
-            | Pattern::MacroFunctionDefinitionCapture23At0
-            | Pattern::MacroCurlyInitializerCapture11At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At0 => PatternDefinition {
+            Self::QualifiedTypeCapture6At0 | Self::TypenameCapture12At0
+            | Self::ConstructorBracketCallCapture7At0 | Self::SimpleConstructorCallCapture7At0
+            | Self::SimpleArrayAssignmentCapture7At0 | Self::FunctionPointerParameterCapture11At0
+            | Self::TypeAliasCapture14At0 | Self::InheritanceContextAt4Capture7At0
+            | Self::FunctionPointerCapture11At0 | Self::FunctionDefinitionCapture23At0
+            | Self::CurlyInitializerCapture11At0 | Self::FunctionDefinitionAt0At2Capture16At0
+            | Self::OperatorOverloadCapture15At0 | Self::NormalVariableAssignmentCapture24At0
+            | Self::VariableAssignmentCapture11At0 | Self::NormalVariableDeclarationCapture24At0
+            | Self::RangeForInnerAt0Capture20At0 | Self::RangeForInnerAt1Capture20At0
+            | Self::MacroFunctionPointerParameterCapture11At0
+            | Self::MacroInheritanceContextAt4Capture7At0 | Self::MacroFunctionPointerCapture11At0
+            | Self::MacroOperatorOverloadCapture15At0
+            | Self::MacroNormalVariableDeclarationCapture24At0
+            | Self::MacroNormalVariableAssignmentCapture24At0
+            | Self::MacroRangeForInnerAt0Capture20At0 | Self::MacroRangeForInnerAt1Capture20At0
+            | Self::MacroFunctionDefinitionCapture23At0 | Self::MacroCurlyInitializerCapture11At0
+            | Self::MacroFunctionDefinitionAt0At2Capture16At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionTypeCpp),
@@ -21114,32 +21073,28 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::QualifiedTypeCapture6At1 | Pattern::TypenameCapture12At1
-            | Pattern::ConstructorBracketCallCapture7At1 | Pattern::SimpleConstructorCallCapture7At1
-            | Pattern::SimpleArrayAssignmentCapture7At1
-            | Pattern::FunctionPointerParameterCapture11At1 | Pattern::TypeAliasCapture14At1
-            | Pattern::InheritanceContextAt4Capture7At1 | Pattern::FunctionPointerCapture11At1
-            | Pattern::FunctionDefinitionCapture23At1 | Pattern::CurlyInitializerCapture11At1
-            | Pattern::FunctionDefinitionAt0At2Capture16At1 | Pattern::OperatorOverloadCapture15At1
-            | Pattern::NormalVariableAssignmentCapture24At1
-            | Pattern::VariableAssignmentCapture11At1
-            | Pattern::NormalVariableDeclarationCapture24At1 | Pattern::RangeForInnerAt0Capture20At1
-            | Pattern::RangeForInnerAt1Capture20At1
-            | Pattern::MacroFunctionPointerParameterCapture11At1
-            | Pattern::MacroInheritanceContextAt4Capture7At1
-            | Pattern::MacroFunctionPointerCapture11At1 | Pattern::MacroOperatorOverloadCapture15At1
-            | Pattern::MacroNormalVariableDeclarationCapture24At1
-            | Pattern::MacroNormalVariableAssignmentCapture24At1
-            | Pattern::MacroRangeForInnerAt0Capture20At1
-            | Pattern::MacroRangeForInnerAt1Capture20At1
-            | Pattern::MacroFunctionDefinitionCapture23At1
-            | Pattern::MacroCurlyInitializerCapture11At1
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At1 => PatternDefinition {
+            Self::QualifiedTypeCapture6At1 | Self::TypenameCapture12At1
+            | Self::ConstructorBracketCallCapture7At1 | Self::SimpleConstructorCallCapture7At1
+            | Self::SimpleArrayAssignmentCapture7At1 | Self::FunctionPointerParameterCapture11At1
+            | Self::TypeAliasCapture14At1 | Self::InheritanceContextAt4Capture7At1
+            | Self::FunctionPointerCapture11At1 | Self::FunctionDefinitionCapture23At1
+            | Self::CurlyInitializerCapture11At1 | Self::FunctionDefinitionAt0At2Capture16At1
+            | Self::OperatorOverloadCapture15At1 | Self::NormalVariableAssignmentCapture24At1
+            | Self::VariableAssignmentCapture11At1 | Self::NormalVariableDeclarationCapture24At1
+            | Self::RangeForInnerAt0Capture20At1 | Self::RangeForInnerAt1Capture20At1
+            | Self::MacroFunctionPointerParameterCapture11At1
+            | Self::MacroInheritanceContextAt4Capture7At1 | Self::MacroFunctionPointerCapture11At1
+            | Self::MacroOperatorOverloadCapture15At1
+            | Self::MacroNormalVariableDeclarationCapture24At1
+            | Self::MacroNormalVariableAssignmentCapture24At1
+            | Self::MacroRangeForInnerAt0Capture20At1 | Self::MacroRangeForInnerAt1Capture20At1
+            | Self::MacroFunctionDefinitionCapture23At1 | Self::MacroCurlyInitializerCapture11At1
+            | Self::MacroFunctionDefinitionAt0At2Capture16At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameScopeResolutionTypeCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SimpleConstructorCall => PatternDefinition {
+            Self::SimpleConstructorCall => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -21207,7 +21162,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::SimpleArrayAssignment => PatternDefinition {
+            Self::SimpleArrayAssignment => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (20, scopes![
@@ -21321,65 +21276,53 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::SimpleArrayAssignmentCapture13At0
-            | Pattern::FunctionPointerParameterCapture19At0 | Pattern::ParameterAt16Capture0At0
-            | Pattern::TypeAliasCapture21At0 | Pattern::FunctionPointerCapture19At0
-            | Pattern::FunctionDefinitionCapture31At0
-            | Pattern::ParameterOrMaybeValueAt18Capture0At0 | Pattern::OperatorOverloadCapture23At0
-            | Pattern::NormalVariableAssignmentCapture32At0
-            | Pattern::VariableAssignmentCapture17At0
-            | Pattern::NormalVariableDeclarationCapture32At0
-            | Pattern::TypedefStructAt0At2At0Capture1At0 | Pattern::TypedefUnionAt0At2At0Capture1At0
-            | Pattern::StandardDeclaresAt0Capture5At0 | Pattern::StandardDeclaresAt1Capture5At0
-            | Pattern::StandardDeclaresAt2Capture5At0 | Pattern::StandardDeclaresAt3Capture5At0
-            | Pattern::TypedefClassAt0At2At0Capture1At0 | Pattern::OverQualifiedTypesAt0Capture7At0
-            | Pattern::OverQualifiedTypesAt1Capture7At0 | Pattern::OverQualifiedTypesAt2Capture7At0
-            | Pattern::OverQualifiedTypesAt3Capture7At0 | Pattern::RangeForInnerAt0Capture28At0
-            | Pattern::RangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionPointerParameterCapture19At0
-            | Pattern::MacroParameterAt16Capture0At0 | Pattern::MacroFunctionPointerCapture19At0
-            | Pattern::MacroOperatorOverloadCapture23At0
-            | Pattern::MacroNormalVariableDeclarationCapture32At0
-            | Pattern::MacroNormalVariableAssignmentCapture32At0
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At0
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At0
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At0
-            | Pattern::MacroRangeForInnerAt0Capture28At0
-            | Pattern::MacroRangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionDefinitionCapture31At0
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At0 => PatternDefinition {
+            Self::SimpleArrayAssignmentCapture13At0 | Self::FunctionPointerParameterCapture19At0
+            | Self::ParameterAt16Capture0At0 | Self::TypeAliasCapture21At0
+            | Self::FunctionPointerCapture19At0 | Self::FunctionDefinitionCapture31At0
+            | Self::ParameterOrMaybeValueAt18Capture0At0 | Self::OperatorOverloadCapture23At0
+            | Self::NormalVariableAssignmentCapture32At0 | Self::VariableAssignmentCapture17At0
+            | Self::NormalVariableDeclarationCapture32At0 | Self::TypedefStructAt0At2At0Capture1At0
+            | Self::TypedefUnionAt0At2At0Capture1At0 | Self::StandardDeclaresAt0Capture5At0
+            | Self::StandardDeclaresAt1Capture5At0 | Self::StandardDeclaresAt2Capture5At0
+            | Self::StandardDeclaresAt3Capture5At0 | Self::TypedefClassAt0At2At0Capture1At0
+            | Self::OverQualifiedTypesAt0Capture7At0 | Self::OverQualifiedTypesAt1Capture7At0
+            | Self::OverQualifiedTypesAt2Capture7At0 | Self::OverQualifiedTypesAt3Capture7At0
+            | Self::RangeForInnerAt0Capture28At0 | Self::RangeForInnerAt1Capture28At0
+            | Self::MacroFunctionPointerParameterCapture19At0 | Self::MacroParameterAt16Capture0At0
+            | Self::MacroFunctionPointerCapture19At0 | Self::MacroOperatorOverloadCapture23At0
+            | Self::MacroNormalVariableDeclarationCapture32At0
+            | Self::MacroNormalVariableAssignmentCapture32At0
+            | Self::MacroTypedefClassAt0At2At0Capture1At0
+            | Self::MacroTypedefStructAt0At2At0Capture1At0
+            | Self::MacroTypedefUnionAt0At2At0Capture1At0 | Self::MacroRangeForInnerAt0Capture28At0
+            | Self::MacroRangeForInnerAt1Capture28At0 | Self::MacroFunctionDefinitionCapture31At0
+            | Self::MacroParameterOrMaybeValueAt18Capture0At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifierPointerCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SimpleArrayAssignmentCapture13At1
-            | Pattern::FunctionPointerParameterCapture19At1 | Pattern::ParameterAt16Capture0At1
-            | Pattern::TypeAliasCapture21At1 | Pattern::FunctionPointerCapture19At1
-            | Pattern::FunctionDefinitionCapture31At1
-            | Pattern::ParameterOrMaybeValueAt18Capture0At1 | Pattern::OperatorOverloadCapture23At1
-            | Pattern::OperatorOverloadCapture63At1 | Pattern::NormalVariableAssignmentCapture32At1
-            | Pattern::VariableAssignmentCapture17At1
-            | Pattern::NormalVariableDeclarationCapture32At1
-            | Pattern::TypedefStructAt0At2At0Capture1At1 | Pattern::TypedefUnionAt0At2At0Capture1At1
-            | Pattern::StandardDeclaresAt0Capture5At1 | Pattern::StandardDeclaresAt1Capture5At1
-            | Pattern::StandardDeclaresAt2Capture5At1 | Pattern::StandardDeclaresAt3Capture5At1
-            | Pattern::TypedefClassAt0At2At0Capture1At1 | Pattern::OverQualifiedTypesAt0Capture7At1
-            | Pattern::OverQualifiedTypesAt1Capture7At1 | Pattern::OverQualifiedTypesAt2Capture7At1
-            | Pattern::OverQualifiedTypesAt3Capture7At1 | Pattern::RangeForInnerAt0Capture28At1
-            | Pattern::RangeForInnerAt1Capture28At1
-            | Pattern::MacroFunctionPointerParameterCapture19At1
-            | Pattern::MacroParameterAt16Capture0At1 | Pattern::MacroFunctionPointerCapture19At1
-            | Pattern::MacroOperatorOverloadCapture23At1
-            | Pattern::MacroOperatorOverloadCapture63At1
-            | Pattern::MacroNormalVariableDeclarationCapture32At1
-            | Pattern::MacroNormalVariableAssignmentCapture32At1
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At1
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At1
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At1
-            | Pattern::MacroRangeForInnerAt0Capture28At1
-            | Pattern::MacroRangeForInnerAt1Capture28At1
-            | Pattern::MacroFunctionDefinitionCapture31At1
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At1 => PatternDefinition {
+            Self::SimpleArrayAssignmentCapture13At1 | Self::FunctionPointerParameterCapture19At1
+            | Self::ParameterAt16Capture0At1 | Self::TypeAliasCapture21At1
+            | Self::FunctionPointerCapture19At1 | Self::FunctionDefinitionCapture31At1
+            | Self::ParameterOrMaybeValueAt18Capture0At1 | Self::OperatorOverloadCapture23At1
+            | Self::OperatorOverloadCapture63At1 | Self::NormalVariableAssignmentCapture32At1
+            | Self::VariableAssignmentCapture17At1 | Self::NormalVariableDeclarationCapture32At1
+            | Self::TypedefStructAt0At2At0Capture1At1 | Self::TypedefUnionAt0At2At0Capture1At1
+            | Self::StandardDeclaresAt0Capture5At1 | Self::StandardDeclaresAt1Capture5At1
+            | Self::StandardDeclaresAt2Capture5At1 | Self::StandardDeclaresAt3Capture5At1
+            | Self::TypedefClassAt0At2At0Capture1At1 | Self::OverQualifiedTypesAt0Capture7At1
+            | Self::OverQualifiedTypesAt1Capture7At1 | Self::OverQualifiedTypesAt2Capture7At1
+            | Self::OverQualifiedTypesAt3Capture7At1 | Self::RangeForInnerAt0Capture28At1
+            | Self::RangeForInnerAt1Capture28At1 | Self::MacroFunctionPointerParameterCapture19At1
+            | Self::MacroParameterAt16Capture0At1 | Self::MacroFunctionPointerCapture19At1
+            | Self::MacroOperatorOverloadCapture23At1 | Self::MacroOperatorOverloadCapture63At1
+            | Self::MacroNormalVariableDeclarationCapture32At1
+            | Self::MacroNormalVariableAssignmentCapture32At1
+            | Self::MacroTypedefClassAt0At2At0Capture1At1
+            | Self::MacroTypedefStructAt0At2At0Capture1At1
+            | Self::MacroTypedefUnionAt0At2At0Capture1At1 | Self::MacroRangeForInnerAt0Capture28At1
+            | Self::MacroRangeForInnerAt1Capture28At1 | Self::MacroFunctionDefinitionCapture31At1
+            | Self::MacroParameterOrMaybeValueAt18Capture0At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalReferenceTypeCpp)]),
                 captures: &[
                     (2, scopes![
@@ -21396,38 +21339,32 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::SimpleArrayAssignmentCapture13At2
-            | Pattern::FunctionPointerParameterCapture19At2 | Pattern::ParameterAt16Capture0At2
-            | Pattern::TypeAliasCapture21At2 | Pattern::FunctionPointerCapture19At2
-            | Pattern::FunctionDefinitionCapture31At2
-            | Pattern::ParameterOrMaybeValueAt18Capture0At2 | Pattern::OperatorOverloadCapture23At2
-            | Pattern::NormalVariableAssignmentCapture32At2
-            | Pattern::VariableAssignmentCapture17At2
-            | Pattern::NormalVariableDeclarationCapture32At2
-            | Pattern::TypedefStructAt0At2At0Capture1At2 | Pattern::TypedefUnionAt0At2At0Capture1At2
-            | Pattern::StandardDeclaresAt0Capture5At2 | Pattern::StandardDeclaresAt1Capture5At2
-            | Pattern::StandardDeclaresAt2Capture5At2 | Pattern::StandardDeclaresAt3Capture5At2
-            | Pattern::TypedefClassAt0At2At0Capture1At2 | Pattern::OverQualifiedTypesAt0Capture7At2
-            | Pattern::OverQualifiedTypesAt1Capture7At2 | Pattern::OverQualifiedTypesAt2Capture7At2
-            | Pattern::OverQualifiedTypesAt3Capture7At2 | Pattern::RangeForInnerAt0Capture28At2
-            | Pattern::RangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionPointerParameterCapture19At2
-            | Pattern::MacroParameterAt16Capture0At2 | Pattern::MacroFunctionPointerCapture19At2
-            | Pattern::MacroOperatorOverloadCapture23At2
-            | Pattern::MacroNormalVariableDeclarationCapture32At2
-            | Pattern::MacroNormalVariableAssignmentCapture32At2
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At2
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At2
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At2
-            | Pattern::MacroRangeForInnerAt0Capture28At2
-            | Pattern::MacroRangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionDefinitionCapture31At2
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At2 => PatternDefinition {
+            Self::SimpleArrayAssignmentCapture13At2 | Self::FunctionPointerParameterCapture19At2
+            | Self::ParameterAt16Capture0At2 | Self::TypeAliasCapture21At2
+            | Self::FunctionPointerCapture19At2 | Self::FunctionDefinitionCapture31At2
+            | Self::ParameterOrMaybeValueAt18Capture0At2 | Self::OperatorOverloadCapture23At2
+            | Self::NormalVariableAssignmentCapture32At2 | Self::VariableAssignmentCapture17At2
+            | Self::NormalVariableDeclarationCapture32At2 | Self::TypedefStructAt0At2At0Capture1At2
+            | Self::TypedefUnionAt0At2At0Capture1At2 | Self::StandardDeclaresAt0Capture5At2
+            | Self::StandardDeclaresAt1Capture5At2 | Self::StandardDeclaresAt2Capture5At2
+            | Self::StandardDeclaresAt3Capture5At2 | Self::TypedefClassAt0At2At0Capture1At2
+            | Self::OverQualifiedTypesAt0Capture7At2 | Self::OverQualifiedTypesAt1Capture7At2
+            | Self::OverQualifiedTypesAt2Capture7At2 | Self::OverQualifiedTypesAt3Capture7At2
+            | Self::RangeForInnerAt0Capture28At2 | Self::RangeForInnerAt1Capture28At2
+            | Self::MacroFunctionPointerParameterCapture19At2 | Self::MacroParameterAt16Capture0At2
+            | Self::MacroFunctionPointerCapture19At2 | Self::MacroOperatorOverloadCapture23At2
+            | Self::MacroNormalVariableDeclarationCapture32At2
+            | Self::MacroNormalVariableAssignmentCapture32At2
+            | Self::MacroTypedefClassAt0At2At0Capture1At2
+            | Self::MacroTypedefStructAt0At2At0Capture1At2
+            | Self::MacroTypedefUnionAt0At2At0Capture1At2 | Self::MacroRangeForInnerAt0Capture28At2
+            | Self::MacroRangeForInnerAt1Capture28At2 | Self::MacroFunctionDefinitionCapture31At2
+            | Self::MacroParameterOrMaybeValueAt18Capture0At2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorModifierReferenceCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BuiltinStorageTypeInitializer => PatternDefinition {
+            Self::BuiltinStorageTypeInitializer => PatternDefinition {
                 act: Act::Begin(Rule::BuiltinStorageTypeInitializer),
                 captures: &[
                     (1, scopes![
@@ -21449,8 +21386,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BuiltinStorageTypeInitializerEnd
-            | Pattern::MacroBuiltinStorageTypeInitializerEnd => PatternDefinition {
+            Self::BuiltinStorageTypeInitializerEnd
+            | Self::MacroBuiltinStorageTypeInitializerEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -21459,7 +21396,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::QualifiersAndSpecifiersPostParametersAt0 => PatternDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt0 => PatternDefinition {
                 act: Act::Begin(Rule::QualifiersAndSpecifiersPostParametersAt0),
                 captures: &[
                     (1, scopes![
@@ -21483,8 +21420,8 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::QualifiersAndSpecifiersPostParametersAt0End
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt0End => PatternDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt0End
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -21493,7 +21430,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::QualifiersAndSpecifiersPostParametersAt1 => PatternDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -21506,8 +21443,8 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::QualifiersAndSpecifiersPostParametersAt1Capture1At0
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 => PatternDefinition {
+            Self::QualifiersAndSpecifiersPostParametersAt1Capture1At0
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -21531,7 +21468,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::FunctionalSpecifiersPreParameters => PatternDefinition {
+            Self::FunctionalSpecifiersPreParameters => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group(
                             "storage.modifier.specifier.functional.pre-parameters.",
@@ -21542,7 +21479,7 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Lambdas => PatternDefinition {
+            Self::Lambdas => PatternDefinition {
                 act: Act::Begin(Rule::Lambdas),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCaptureBeginLambdaCpp)]),
@@ -21568,7 +21505,7 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::LambdasCapture2At1 | Pattern::MacroLambdasCapture2At1 => PatternDefinition {
+            Self::LambdasCapture2At1 | Self::MacroLambdasCapture2At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::VarParameterCaptureCpp)]),
@@ -21588,21 +21525,21 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::LambdasAt0 => PatternDefinition {
+            Self::LambdasAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LambdasAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionParametersBeginLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::LambdasAt0End | Pattern::MacroLambdasAt0End => PatternDefinition {
+            Self::LambdasAt0End | Self::MacroLambdasAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionParametersEndLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::Parameter => PatternDefinition {
+            Self::Parameter => PatternDefinition {
                 act: Act::Begin(Rule::Parameter),
                 captures: &[
                     (2, scopes![
@@ -21619,18 +21556,18 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ParameterEnd | Pattern::ParameterAt9End | Pattern::ParameterOrMaybeValueEnd
-            | Pattern::CurlyInitializerAt0End | Pattern::ParameterOrMaybeValueAt12End
-            | Pattern::MacroParameterEnd | Pattern::MacroParameterAt9End
-            | Pattern::MacroParameterOrMaybeValueEnd | Pattern::MacroCurlyInitializerAt0End
-            | Pattern::MacroParameterOrMaybeValueAt12End => PatternDefinition {
+            Self::ParameterEnd | Self::ParameterAt9End | Self::ParameterOrMaybeValueEnd
+            | Self::CurlyInitializerAt0End | Self::ParameterOrMaybeValueAt12End
+            | Self::MacroParameterEnd | Self::MacroParameterAt9End
+            | Self::MacroParameterOrMaybeValueEnd | Self::MacroCurlyInitializerAt0End
+            | Self::MacroParameterOrMaybeValueAt12End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PSeparatorDelimiterCommaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::FunctionPointerParameter => PatternDefinition {
+            Self::FunctionPointerParameter => PatternDefinition {
                 act: Act::Begin(Rule::FunctionPointerParameter),
                 captures: &[
                     (4, scopes![
@@ -21746,9 +21683,9 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::FunctionPointerParameterEnd | Pattern::FunctionPointerEnd
-            | Pattern::MacroFunctionPointerParameterEnd
-            | Pattern::MacroFunctionPointerEnd => PatternDefinition {
+            Self::FunctionPointerParameterEnd | Self::FunctionPointerEnd
+            | Self::MacroFunctionPointerParameterEnd
+            | Self::MacroFunctionPointerEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![
@@ -21795,12 +21732,12 @@ impl Pattern {
                     (11, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::VarargEllipses => PatternDefinition {
+            Self::VarargEllipses => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PVarargEllipsesCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ParameterAt5 | Pattern::ParameterOrMaybeValueAt7 => PatternDefinition {
+            Self::ParameterAt5 | Self::ParameterOrMaybeValueAt7 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::StorModifierSpecifierParameterCpp)]),
@@ -21853,7 +21790,7 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ScopeResolutionParameterInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionParameterInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -21899,19 +21836,18 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ParameterAt9 => PatternDefinition {
+            Self::ParameterAt9 => PatternDefinition {
                 act: Act::Begin(Rule::ParameterAt9),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ParameterAt10 | Pattern::MacroParameterAt10 => PatternDefinition {
+            Self::ParameterAt10 | Self::MacroParameterAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorAssignmentCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ParameterAt11 | Pattern::ParameterOrMaybeValueAt13
-            | Pattern::MacroParameterAt11
-            | Pattern::MacroParameterOrMaybeValueAt13 => PatternDefinition {
+            Self::ParameterAt11 | Self::ParameterOrMaybeValueAt13 | Self::MacroParameterAt11
+            | Self::MacroParameterOrMaybeValueAt13 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -21939,30 +21875,29 @@ impl Pattern {
                     (6, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ParameterAt13 => PatternDefinition {
+            Self::ParameterAt13 => PatternDefinition {
                 act: Act::Begin(Rule::ParameterAt13),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionBeginBracketSquareArrayTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParameterAt13End | Pattern::ParameterOrMaybeValueAt15End
-            | Pattern::MacroParameterAt13End
-            | Pattern::MacroParameterOrMaybeValueAt15End => PatternDefinition {
+            Self::ParameterAt13End | Self::ParameterOrMaybeValueAt15End
+            | Self::MacroParameterAt13End
+            | Self::MacroParameterOrMaybeValueAt15End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionEndBracketSquareArrayTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParameterAt14 | Pattern::ParameterOrMaybeValueAt16
-            | Pattern::MacroParameterAt14
-            | Pattern::MacroParameterOrMaybeValueAt16 => PatternDefinition {
+            Self::ParameterAt14 | Self::ParameterOrMaybeValueAt16 | Self::MacroParameterAt14
+            | Self::MacroParameterOrMaybeValueAt16 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameTypeParameterCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ParameterAt16 => PatternDefinition {
+            Self::ParameterAt16 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -21990,38 +21925,38 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::LambdasAt1 | Pattern::MacroLambdasAt1 => PatternDefinition {
+            Self::LambdasAt1 | Self::MacroLambdasAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("storage.modifier.lambda.", 0, ".cpp")]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LambdasAt2 => PatternDefinition {
+            Self::LambdasAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LambdasAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionLambdaReturnTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::LambdasAt2At1 | Pattern::MacroLambdasAt2At1 => PatternDefinition {
+            Self::LambdasAt2At1 | Self::MacroLambdasAt2At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeReturnTypeLambdaCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LambdasAt3 => PatternDefinition {
+            Self::LambdasAt3 => PatternDefinition {
                 act: Act::Begin(Rule::LambdasAt3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::LambdasAt3End | Pattern::MacroLambdasAt3End => PatternDefinition {
+            Self::LambdasAt3End | Self::MacroLambdasAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::UsingNamespace => PatternDefinition {
+            Self::UsingNamespace => PatternDefinition {
                 act: Act::Begin(Rule::UsingNamespace),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUsingDirectiveCpp)]),
@@ -22052,14 +21987,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::UsingNamespaceEnd | Pattern::MacroUsingNamespaceEnd => PatternDefinition {
+            Self::UsingNamespaceEnd | Self::MacroUsingNamespaceEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PTerminatorStatementCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ScopeResolutionNamespaceUsingInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionNamespaceUsingInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -22105,7 +22040,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TypeAlias => PatternDefinition {
+            Self::TypeAlias => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaDeclarationTypeAliasCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUsingDirectiveCpp)]),
@@ -22165,14 +22100,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::UsingName => PatternDefinition {
+            Self::UsingName => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUsingDirectiveCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::NamespaceAlias => PatternDefinition {
+            Self::NamespaceAlias => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaDeclarationNamespaceAliasCpp)]),
                 captures: &[
                     (1, scopes![
@@ -22206,7 +22141,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ScopeResolutionNamespaceAliasInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionNamespaceAliasInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -22252,14 +22187,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TypedefClass => PatternDefinition {
+            Self::TypedefClass => PatternDefinition {
                 act: Act::Begin(Rule::TypedefClass),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0 => PatternDefinition {
+            Self::TypedefClassAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefClassAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadClassCpp)]),
@@ -22311,13 +22246,12 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefClassAt0End | Pattern::ExternBlockEnd | Pattern::TypedefStructAt0End
-            | Pattern::TypedefUnionAt0End | Pattern::ClassBlockEnd | Pattern::StructBlockEnd
-            | Pattern::UnionBlockEnd | Pattern::EnumBlockEnd | Pattern::MacroTypedefClassAt0End
-            | Pattern::MacroTypedefStructAt0End | Pattern::MacroTypedefUnionAt0End
-            | Pattern::MacroClassBlockEnd | Pattern::MacroStructBlockEnd
-            | Pattern::MacroUnionBlockEnd | Pattern::MacroEnumBlockEnd
-            | Pattern::MacroExternBlockEnd => PatternDefinition {
+            Self::TypedefClassAt0End | Self::ExternBlockEnd | Self::TypedefStructAt0End
+            | Self::TypedefUnionAt0End | Self::ClassBlockEnd | Self::StructBlockEnd
+            | Self::UnionBlockEnd | Self::EnumBlockEnd | Self::MacroTypedefClassAt0End
+            | Self::MacroTypedefStructAt0End | Self::MacroTypedefUnionAt0End
+            | Self::MacroClassBlockEnd | Self::MacroStructBlockEnd | Self::MacroUnionBlockEnd
+            | Self::MacroEnumBlockEnd | Self::MacroExternBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::PTerminatorStatementCpp)]),
@@ -22325,13 +22259,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0Capture11At0 | Pattern::TypedefStructAt0Capture11At0
-            | Pattern::TypedefUnionAt0Capture11At0 | Pattern::ClassBlockCapture11At0
-            | Pattern::StructBlockCapture11At0 | Pattern::UnionBlockCapture11At0
-            | Pattern::MacroTypedefClassAt0Capture11At0 | Pattern::MacroTypedefStructAt0Capture11At0
-            | Pattern::MacroTypedefUnionAt0Capture11At0 | Pattern::MacroClassBlockCapture11At0
-            | Pattern::MacroStructBlockCapture11At0
-            | Pattern::MacroUnionBlockCapture11At0 => PatternDefinition {
+            Self::TypedefClassAt0Capture11At0 | Self::TypedefStructAt0Capture11At0
+            | Self::TypedefUnionAt0Capture11At0 | Self::ClassBlockCapture11At0
+            | Self::StructBlockCapture11At0 | Self::UnionBlockCapture11At0
+            | Self::MacroTypedefClassAt0Capture11At0 | Self::MacroTypedefStructAt0Capture11At0
+            | Self::MacroTypedefUnionAt0Capture11At0 | Self::MacroClassBlockCapture11At0
+            | Self::MacroStructBlockCapture11At0
+            | Self::MacroUnionBlockCapture11At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeModifierFinalCpp)]),
@@ -22349,9 +22283,9 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefClassAt0Capture11At1 | Pattern::ClassBlockCapture11At1
-            | Pattern::MacroTypedefClassAt0Capture11At1
-            | Pattern::MacroClassBlockCapture11At1 => PatternDefinition {
+            Self::TypedefClassAt0Capture11At1 | Self::ClassBlockCapture11At1
+            | Self::MacroTypedefClassAt0Capture11At1
+            | Self::MacroClassBlockCapture11At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameTypeClassCpp)]),
@@ -22380,26 +22314,26 @@ impl Pattern {
                     (7, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefClassAt0Capture11At2 | Pattern::TypedefStructAt0Capture11At2
-            | Pattern::TypedefUnionAt0Capture11At2 | Pattern::ClassBlockCapture11At2
-            | Pattern::StructBlockCapture11At2 | Pattern::UnionBlockCapture11At2
-            | Pattern::MacroTypedefClassAt0Capture11At2 | Pattern::MacroTypedefStructAt0Capture11At2
-            | Pattern::MacroTypedefUnionAt0Capture11At2 | Pattern::MacroClassBlockCapture11At2
-            | Pattern::MacroStructBlockCapture11At2
-            | Pattern::MacroUnionBlockCapture11At2 => PatternDefinition {
+            Self::TypedefClassAt0Capture11At2 | Self::TypedefStructAt0Capture11At2
+            | Self::TypedefUnionAt0Capture11At2 | Self::ClassBlockCapture11At2
+            | Self::StructBlockCapture11At2 | Self::UnionBlockCapture11At2
+            | Self::MacroTypedefClassAt0Capture11At2 | Self::MacroTypedefStructAt0Capture11At2
+            | Self::MacroTypedefUnionAt0Capture11At2 | Self::MacroClassBlockCapture11At2
+            | Self::MacroStructBlockCapture11At2
+            | Self::MacroUnionBlockCapture11At2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::EntNameOtherPreprocessorMacroPredefinedDLLEXPORTCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0Capture11At3 | Pattern::TypedefStructAt0Capture11At3
-            | Pattern::TypedefUnionAt0Capture11At3 | Pattern::ClassBlockCapture11At3
-            | Pattern::StructBlockCapture11At3 | Pattern::UnionBlockCapture11At3
-            | Pattern::MacroTypedefClassAt0Capture11At3 | Pattern::MacroTypedefStructAt0Capture11At3
-            | Pattern::MacroTypedefUnionAt0Capture11At3 | Pattern::MacroClassBlockCapture11At3
-            | Pattern::MacroStructBlockCapture11At3
-            | Pattern::MacroUnionBlockCapture11At3 => PatternDefinition {
+            Self::TypedefClassAt0Capture11At3 | Self::TypedefStructAt0Capture11At3
+            | Self::TypedefUnionAt0Capture11At3 | Self::ClassBlockCapture11At3
+            | Self::StructBlockCapture11At3 | Self::UnionBlockCapture11At3
+            | Self::MacroTypedefClassAt0Capture11At3 | Self::MacroTypedefStructAt0Capture11At3
+            | Self::MacroTypedefUnionAt0Capture11At3 | Self::MacroClassBlockCapture11At3
+            | Self::MacroStructBlockCapture11At3
+            | Self::MacroUnionBlockCapture11At3 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group(
                             "entity.name.other.preprocessor.macro.predefined.probably.",
@@ -22410,41 +22344,37 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0At0 => PatternDefinition {
+            Self::TypedefClassAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefClassAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0At0End | Pattern::ClassBlockAt0End
-            | Pattern::MacroTypedefClassAt0At0End
-            | Pattern::MacroClassBlockAt0End => PatternDefinition {
+            Self::TypedefClassAt0At0End | Self::ClassBlockAt0End | Self::MacroTypedefClassAt0At0End
+            | Self::MacroClassBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyClassCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::InheritanceContextAt1
-            | Pattern::MacroInheritanceContextAt1 => PatternDefinition {
+            Self::InheritanceContextAt1 | Self::MacroInheritanceContextAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorDelimiterCommaInheritanceCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::InheritanceContextAt2
-            | Pattern::MacroInheritanceContextAt2 => PatternDefinition {
+            Self::InheritanceContextAt2 | Self::MacroInheritanceContextAt2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group("storage.type.modifier.access.", 0, ".cpp"),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::InheritanceContextAt3
-            | Pattern::MacroInheritanceContextAt3 => PatternDefinition {
+            Self::InheritanceContextAt3 | Self::MacroInheritanceContextAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorTypeModifierVirtualCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::InheritanceContextAt4 => PatternDefinition {
+            Self::InheritanceContextAt4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -22496,21 +22426,20 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TypedefClassAt0At1 => PatternDefinition {
+            Self::TypedefClassAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefClassAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0At1End | Pattern::ClassBlockAt1End
-            | Pattern::MacroTypedefClassAt0At1End
-            | Pattern::MacroClassBlockAt1End => PatternDefinition {
+            Self::TypedefClassAt0At1End | Self::ClassBlockAt1End | Self::MacroTypedefClassAt0At1End
+            | Self::MacroClassBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyClassCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::FunctionPointer => PatternDefinition {
+            Self::FunctionPointer => PatternDefinition {
                 act: Act::Begin(Rule::FunctionPointer),
                 captures: &[
                     (4, scopes![
@@ -22614,7 +22543,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::StaticAssert => PatternDefinition {
+            Self::StaticAssert => PatternDefinition {
                 act: Act::Begin(Rule::StaticAssert),
                 captures: &[
                     (2, scopes![
@@ -22645,7 +22574,7 @@ impl Pattern {
                     (6, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::StaticAssertEnd | Pattern::MacroStaticAssertEnd => PatternDefinition {
+            Self::StaticAssertEnd | Self::MacroStaticAssertEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -22654,14 +22583,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StaticAssertAt0 => PatternDefinition {
+            Self::StaticAssertAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StaticAssertAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::PSeparatorDelimiterCommaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInline => PatternDefinition {
+            Self::ConstructorInline => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInline),
                 captures: &[
                     (0, scopes![
@@ -22707,14 +22636,14 @@ impl Pattern {
                     (11, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ConstructorInlineAt0 => PatternDefinition {
+            Self::ConstructorInlineAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0End | Pattern::ConstructorRootAt0End
-            | Pattern::MacroConstructorInlineAt0End
-            | Pattern::MacroConstructorRootAt0End => PatternDefinition {
+            Self::ConstructorInlineAt0End | Self::ConstructorRootAt0End
+            | Self::MacroConstructorInlineAt0End
+            | Self::MacroConstructorRootAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -22723,9 +22652,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0At1 | Pattern::ConstructorRootAt0At1
-            | Pattern::MacroConstructorInlineAt0At1
-            | Pattern::MacroConstructorRootAt0At1 => PatternDefinition {
+            Self::ConstructorInlineAt0At1 | Self::ConstructorRootAt0At1
+            | Self::MacroConstructorInlineAt0At1
+            | Self::MacroConstructorRootAt0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOperatorAssignmentCpp)]),
@@ -22751,14 +22680,14 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ConstructorInlineAt0At3 => PatternDefinition {
+            Self::ConstructorInlineAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorInitializersCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0At3At0 => PatternDefinition {
+            Self::ConstructorInlineAt0At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt0At3At0),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -22785,12 +22714,11 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ConstructorInlineAt0At3At0End | Pattern::ConstructorInlineAt0At3At1End
-            | Pattern::ConstructorRootAt0At3At0End | Pattern::ConstructorRootAt0At3At1End
-            | Pattern::MacroConstructorInlineAt0At3At0End
-            | Pattern::MacroConstructorInlineAt0At3At1End
-            | Pattern::MacroConstructorRootAt0At3At0End
-            | Pattern::MacroConstructorRootAt0At3At1End => PatternDefinition {
+            Self::ConstructorInlineAt0At3At0End | Self::ConstructorInlineAt0At3At1End
+            | Self::ConstructorRootAt0At3At0End | Self::ConstructorRootAt0At3At1End
+            | Self::MacroConstructorInlineAt0At3At0End | Self::MacroConstructorInlineAt0At3At1End
+            | Self::MacroConstructorRootAt0At3At0End
+            | Self::MacroConstructorRootAt0At3At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -22799,7 +22727,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0At3At1 => PatternDefinition {
+            Self::ConstructorInlineAt0At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt0At3At1),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -22809,7 +22737,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0At4 => PatternDefinition {
+            Self::ConstructorInlineAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt0At4),
                 captures: &[
                     (0, scopes![
@@ -22818,9 +22746,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt0At4End | Pattern::ConstructorRootAt0At4End
-            | Pattern::MacroConstructorInlineAt0At4End
-            | Pattern::MacroConstructorRootAt0At4End => PatternDefinition {
+            Self::ConstructorInlineAt0At4End | Self::ConstructorRootAt0At4End
+            | Self::MacroConstructorInlineAt0At4End
+            | Self::MacroConstructorRootAt0At4End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -22829,7 +22757,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorRoot => PatternDefinition {
+            Self::ConstructorRoot => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRoot),
                 captures: &[
                     (0, scopes![
@@ -22889,9 +22817,9 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ConstructorRootCapture6At0 | Pattern::ConstructorRootCapture9At2
-            | Pattern::MacroConstructorRootCapture6At0
-            | Pattern::MacroConstructorRootCapture9At2 => PatternDefinition {
+            Self::ConstructorRootCapture6At0 | Self::ConstructorRootCapture9At2
+            | Self::MacroConstructorRootCapture6At0
+            | Self::MacroConstructorRootCapture9At2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionConstructorCpp),
@@ -22899,39 +22827,39 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootCapture6At1
-            | Pattern::MacroConstructorRootCapture6At1 => PatternDefinition {
+            Self::ConstructorRootCapture6At1
+            | Self::MacroConstructorRootCapture6At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameScopeResolutionConstructorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootCapture9At0
-            | Pattern::MacroConstructorRootCapture9At0 => PatternDefinition {
+            Self::ConstructorRootCapture9At0
+            | Self::MacroConstructorRootCapture9At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameTypeConstructorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootCapture9At1
-            | Pattern::MacroConstructorRootCapture9At1 => PatternDefinition {
+            Self::ConstructorRootCapture9At1
+            | Self::MacroConstructorRootCapture9At1 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::EntNameFunctionDefinitionSpecialConstructorCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt0 => PatternDefinition {
+            Self::ConstructorRootAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt0At3 => PatternDefinition {
+            Self::ConstructorRootAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorInitializersCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt0At3At0 => PatternDefinition {
+            Self::ConstructorRootAt0At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt0At3At0),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -22958,7 +22886,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ConstructorRootAt0At3At1 => PatternDefinition {
+            Self::ConstructorRootAt0At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt0At3At1),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -22968,7 +22896,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt0At4 => PatternDefinition {
+            Self::ConstructorRootAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt0At4),
                 captures: &[
                     (0, scopes![
@@ -22977,14 +22905,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt1 => PatternDefinition {
+            Self::ConstructorRootAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt1End | Pattern::ConstructorInlineAt1End
-            | Pattern::MacroConstructorInlineAt1End
-            | Pattern::MacroConstructorRootAt1End => PatternDefinition {
+            Self::ConstructorRootAt1End | Self::ConstructorInlineAt1End
+            | Self::MacroConstructorInlineAt1End
+            | Self::MacroConstructorRootAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -22993,12 +22921,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstructorRootAt2 => PatternDefinition {
+            Self::ConstructorRootAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorRootAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRoot => PatternDefinition {
+            Self::DestructorRoot => PatternDefinition {
                 act: Act::Begin(Rule::DestructorRoot),
                 captures: &[
                     (0, scopes![
@@ -23068,9 +22996,9 @@ impl Pattern {
                     (23, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DestructorRootCapture10At0 | Pattern::DestructorRootCapture13At2
-            | Pattern::MacroDestructorRootCapture10At0
-            | Pattern::MacroDestructorRootCapture13At2 => PatternDefinition {
+            Self::DestructorRootCapture10At0 | Self::DestructorRootCapture13At2
+            | Self::MacroDestructorRootCapture10At0
+            | Self::MacroDestructorRootCapture13At2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionDestructorCpp),
@@ -23078,34 +23006,34 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootCapture10At1
-            | Pattern::MacroDestructorRootCapture10At1 => PatternDefinition {
+            Self::DestructorRootCapture10At1
+            | Self::MacroDestructorRootCapture10At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameScopeResolutionDestructorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootCapture13At0
-            | Pattern::MacroDestructorRootCapture13At0 => PatternDefinition {
+            Self::DestructorRootCapture13At0
+            | Self::MacroDestructorRootCapture13At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameTypeDestructorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootCapture13At1
-            | Pattern::MacroDestructorRootCapture13At1 => PatternDefinition {
+            Self::DestructorRootCapture13At1
+            | Self::MacroDestructorRootCapture13At1 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::EntNameFunctionDefinitionSpecialMemberDestructorCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootAt0 => PatternDefinition {
+            Self::DestructorRootAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorRootAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootAt0End | Pattern::DestructorInlineAt0End
-            | Pattern::MacroDestructorInlineAt0End
-            | Pattern::MacroDestructorRootAt0End => PatternDefinition {
+            Self::DestructorRootAt0End | Self::DestructorInlineAt0End
+            | Self::MacroDestructorInlineAt0End
+            | Self::MacroDestructorRootAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23114,9 +23042,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DestructorRootAt0At1 | Pattern::DestructorInlineAt0At1
-            | Pattern::MacroDestructorInlineAt0At1
-            | Pattern::MacroDestructorRootAt0At1 => PatternDefinition {
+            Self::DestructorRootAt0At1 | Self::DestructorInlineAt0At1
+            | Self::MacroDestructorInlineAt0At1
+            | Self::MacroDestructorRootAt0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOperatorAssignmentCpp)]),
@@ -23144,7 +23072,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DestructorRootAt0At2 => PatternDefinition {
+            Self::DestructorRootAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorRootAt0At2),
                 captures: &[
                     (0, scopes![
@@ -23153,9 +23081,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DestructorRootAt0At2End | Pattern::DestructorInlineAt0At2End
-            | Pattern::MacroDestructorInlineAt0At2End
-            | Pattern::MacroDestructorRootAt0At2End => PatternDefinition {
+            Self::DestructorRootAt0At2End | Self::DestructorInlineAt0At2End
+            | Self::MacroDestructorInlineAt0At2End
+            | Self::MacroDestructorRootAt0At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23164,14 +23092,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DestructorRootAt1 => PatternDefinition {
+            Self::DestructorRootAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorRootAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorRootAt1End | Pattern::DestructorInlineAt1End
-            | Pattern::MacroDestructorInlineAt1End
-            | Pattern::MacroDestructorRootAt1End => PatternDefinition {
+            Self::DestructorRootAt1End | Self::DestructorInlineAt1End
+            | Self::MacroDestructorInlineAt1End
+            | Self::MacroDestructorRootAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23180,12 +23108,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DestructorRootAt2 => PatternDefinition {
+            Self::DestructorRootAt2 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorRootAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::FunctionDefinition => PatternDefinition {
+            Self::FunctionDefinition => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinition),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadFunctionDefinitionCpp)]),
@@ -23334,8 +23262,8 @@ impl Pattern {
                     (54, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::FunctionDefinitionCapture7At0
-            | Pattern::MacroFunctionDefinitionCapture7At0 => PatternDefinition {
+            Self::FunctionDefinitionCapture7At0
+            | Self::MacroFunctionDefinitionCapture7At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::Group("storage.modifier.", 1, ".cpp")]),
@@ -23353,7 +23281,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ScopeResolutionFunctionDefinitionInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionFunctionDefinitionInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -23401,13 +23329,13 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::FunctionDefinitionAt0 => PatternDefinition {
+            Self::FunctionDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt0End
-            | Pattern::MacroFunctionDefinitionAt0End => PatternDefinition {
+            Self::FunctionDefinitionAt0End
+            | Self::MacroFunctionDefinitionAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23416,22 +23344,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt0At1 => PatternDefinition {
+            Self::FunctionDefinitionAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt0At1),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParametersBeginBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt0At1End
-            | Pattern::MacroFunctionDefinitionAt0At1End => PatternDefinition {
+            Self::FunctionDefinitionAt0At1End
+            | Self::MacroFunctionDefinitionAt0At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParametersEndBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParameterOrMaybeValue => PatternDefinition {
+            Self::ParameterOrMaybeValue => PatternDefinition {
                 act: Act::Begin(Rule::ParameterOrMaybeValue),
                 captures: &[
                     (2, scopes![
@@ -23448,7 +23376,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::CurlyInitializer => PatternDefinition {
+            Self::CurlyInitializer => PatternDefinition {
                 act: Act::Begin(Rule::CurlyInitializer),
                 captures: &[
                     (4, scopes![
@@ -23514,7 +23442,7 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::CurlyInitializerEnd | Pattern::MacroCurlyInitializerEnd => PatternDefinition {
+            Self::CurlyInitializerEnd | Self::MacroCurlyInitializerEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23523,7 +23451,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CurlyInitializerAt0 => PatternDefinition {
+            Self::CurlyInitializerAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CurlyInitializerAt0),
                 captures: &[
                     (1, scopes![
@@ -23534,7 +23462,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionCallAt0 => PatternDefinition {
+            Self::FunctionCallAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionCallAt0),
                 captures: &[
                     (2, scopes![
@@ -23593,7 +23521,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::FunctionCallAt0End | Pattern::MacroFunctionCallAt0End => PatternDefinition {
+            Self::FunctionCallAt0End | Self::MacroFunctionCallAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23603,7 +23531,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ScopeResolutionFunctionCallInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionFunctionCallInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -23649,7 +23577,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::FunctionCallAt1 => PatternDefinition {
+            Self::FunctionCallAt1 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionCallAt1),
                 captures: &[
                     (2, scopes![
@@ -23704,7 +23632,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::FunctionCallAt1End | Pattern::MacroFunctionCallAt1End => PatternDefinition {
+            Self::FunctionCallAt1End | Self::MacroFunctionCallAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23713,19 +23641,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ParameterOrMaybeValueAt12 => PatternDefinition {
+            Self::ParameterOrMaybeValueAt12 => PatternDefinition {
                 act: Act::Begin(Rule::ParameterOrMaybeValueAt12),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ParameterOrMaybeValueAt15 => PatternDefinition {
+            Self::ParameterOrMaybeValueAt15 => PatternDefinition {
                 act: Act::Begin(Rule::ParameterOrMaybeValueAt15),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionBeginBracketSquareArrayTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParameterOrMaybeValueAt18 => PatternDefinition {
+            Self::ParameterOrMaybeValueAt18 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -23759,7 +23687,7 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::FunctionDefinitionAt0At2 => PatternDefinition {
+            Self::FunctionDefinitionAt0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionFunctionReturnTypeCpp)]),
@@ -23829,13 +23757,13 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::FunctionDefinitionAt1 => PatternDefinition {
+            Self::FunctionDefinitionAt1 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt1End
-            | Pattern::MacroFunctionDefinitionAt1End => PatternDefinition {
+            Self::FunctionDefinitionAt1End
+            | Self::MacroFunctionDefinitionAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -23844,12 +23772,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt2 => PatternDefinition {
+            Self::FunctionDefinitionAt2 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverload => PatternDefinition {
+            Self::OperatorOverload => PatternDefinition {
                 act: Act::Begin(Rule::OperatorOverload),
                 captures: &[
                     (0, scopes![
@@ -24061,8 +23989,8 @@ impl Pattern {
                     (83, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorOverloadCapture45At0
-            | Pattern::MacroOperatorOverloadCapture45At0 => PatternDefinition {
+            Self::OperatorOverloadCapture45At0
+            | Self::MacroOperatorOverloadCapture45At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionOperatorCpp),
@@ -24070,14 +23998,14 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadCapture45At1
-            | Pattern::MacroOperatorOverloadCapture45At1 => PatternDefinition {
+            Self::OperatorOverloadCapture45At1
+            | Self::MacroOperatorOverloadCapture45At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameScopeResolutionOperatorCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadCapture58At0
-            | Pattern::MacroOperatorOverloadCapture58At0 => PatternDefinition {
+            Self::OperatorOverloadCapture58At0
+            | Self::MacroOperatorOverloadCapture58At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PSeparatorNamespaceAccessCpp),
                         Sc::S(S::PSeparatorScopeResolutionOperatorOverloadCpp),
@@ -24085,31 +24013,30 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadCapture58At1
-            | Pattern::MacroOperatorOverloadCapture58At1 => PatternDefinition {
+            Self::OperatorOverloadCapture58At1
+            | Self::MacroOperatorOverloadCapture58At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameScopeResolutionOperatorOverloadCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadCapture63At0
-            | Pattern::MacroOperatorOverloadCapture63At0 => PatternDefinition {
+            Self::OperatorOverloadCapture63At0
+            | Self::MacroOperatorOverloadCapture63At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameOperatorTypePointerCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadCapture63At2
-            | Pattern::MacroOperatorOverloadCapture63At2 => PatternDefinition {
+            Self::OperatorOverloadCapture63At2
+            | Self::MacroOperatorOverloadCapture63At2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameOperatorTypeReferenceCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt0 => PatternDefinition {
+            Self::OperatorOverloadAt0 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorOverloadAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt0End
-            | Pattern::MacroOperatorOverloadAt0End => PatternDefinition {
+            Self::OperatorOverloadAt0End | Self::MacroOperatorOverloadAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -24118,7 +24045,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt0At2 => PatternDefinition {
+            Self::OperatorOverloadAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorOverloadAt0At2),
                 captures: &[
                     (0, scopes![
@@ -24127,8 +24054,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt0At2End
-            | Pattern::MacroOperatorOverloadAt0At2End => PatternDefinition {
+            Self::OperatorOverloadAt0At2End
+            | Self::MacroOperatorOverloadAt0At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -24137,8 +24064,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt0At4
-            | Pattern::MacroOperatorOverloadAt0At4 => PatternDefinition {
+            Self::OperatorOverloadAt0At4 | Self::MacroOperatorOverloadAt0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOperatorAssignmentCpp)]),
@@ -24158,13 +24084,12 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorOverloadAt1 => PatternDefinition {
+            Self::OperatorOverloadAt1 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorOverloadAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt1End
-            | Pattern::MacroOperatorOverloadAt1End => PatternDefinition {
+            Self::OperatorOverloadAt1End | Self::MacroOperatorOverloadAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -24173,12 +24098,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorOverloadAt2 => PatternDefinition {
+            Self::OperatorOverloadAt2 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorOverloadAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NamespaceBlock => PatternDefinition {
+            Self::NamespaceBlock => PatternDefinition {
                 act: Act::Begin(Rule::NamespaceBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadNamespaceCpp)]),
@@ -24189,13 +24114,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NamespaceBlockAt0 => PatternDefinition {
+            Self::NamespaceBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::NamespaceBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NamespaceBlockAt0End
-            | Pattern::MacroNamespaceBlockAt0End => PatternDefinition {
+            Self::NamespaceBlockAt0End | Self::MacroNamespaceBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -24204,7 +24128,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NormalVariableAssignment => PatternDefinition {
+            Self::NormalVariableAssignment => PatternDefinition {
                 act: Act::Begin(Rule::NormalVariableAssignment),
                 captures: &[
                     (2, scopes![
@@ -24361,7 +24285,7 @@ impl Pattern {
                     (50, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::VariableAssignment => PatternDefinition {
+            Self::VariableAssignment => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaAssignmentCpp)]),
                 captures: &[
                     (24, scopes![
@@ -24423,7 +24347,7 @@ impl Pattern {
                     (30, Nested { rule: Rule::VariableAssignmentCapture30, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::NormalVariableDeclaration => PatternDefinition {
+            Self::NormalVariableDeclaration => PatternDefinition {
                 act: Act::Begin(Rule::NormalVariableDeclaration),
                 captures: &[
                     (2, scopes![
@@ -24577,7 +24501,7 @@ impl Pattern {
                     (50, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::NamespaceBlockAt0At4 => PatternDefinition {
+            Self::NamespaceBlockAt0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -24607,7 +24531,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ScopeResolutionNamespaceBlockInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionNamespaceBlockInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -24653,25 +24577,24 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::NamespaceBlockAt1 => PatternDefinition {
+            Self::NamespaceBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::NamespaceBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NamespaceBlockAt1End
-            | Pattern::MacroNamespaceBlockAt1End => PatternDefinition {
+            Self::NamespaceBlockAt1End | Self::MacroNamespaceBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyNamespaceCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::NamespaceBlockAt2 => PatternDefinition {
+            Self::NamespaceBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::NamespaceBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ExternBlock => PatternDefinition {
+            Self::ExternBlock => PatternDefinition {
                 act: Act::Begin(Rule::ExternBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadExternCpp)]),
@@ -24690,43 +24613,43 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ExternBlockAt0 => PatternDefinition {
+            Self::ExternBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ExternBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ExternBlockAt0End | Pattern::MacroExternBlockAt0End => PatternDefinition {
+            Self::ExternBlockAt0End | Self::MacroExternBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyExternCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ExternBlockAt1 => PatternDefinition {
+            Self::ExternBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ExternBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ExternBlockAt1End | Pattern::MacroExternBlockAt1End => PatternDefinition {
+            Self::ExternBlockAt1End | Self::MacroExternBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyExternCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ExternBlockAt2 => PatternDefinition {
+            Self::ExternBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ExternBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefStruct => PatternDefinition {
+            Self::TypedefStruct => PatternDefinition {
                 act: Act::Begin(Rule::TypedefStruct),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0 => PatternDefinition {
+            Self::TypedefStructAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefStructAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadStructCpp)]),
@@ -24778,9 +24701,9 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefStructAt0Capture11At1 | Pattern::StructBlockCapture11At1
-            | Pattern::MacroTypedefStructAt0Capture11At1
-            | Pattern::MacroStructBlockCapture11At1 => PatternDefinition {
+            Self::TypedefStructAt0Capture11At1 | Self::StructBlockCapture11At1
+            | Self::MacroTypedefStructAt0Capture11At1
+            | Self::MacroStructBlockCapture11At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameTypeStructCpp)]),
@@ -24809,35 +24732,35 @@ impl Pattern {
                     (7, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefStructAt0At0 => PatternDefinition {
+            Self::TypedefStructAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefStructAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0At0End | Pattern::StructBlockAt0End
-            | Pattern::MacroTypedefStructAt0At0End
-            | Pattern::MacroStructBlockAt0End => PatternDefinition {
+            Self::TypedefStructAt0At0End | Self::StructBlockAt0End
+            | Self::MacroTypedefStructAt0At0End
+            | Self::MacroStructBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyStructCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0At1 => PatternDefinition {
+            Self::TypedefStructAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefStructAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0At1End | Pattern::StructBlockAt1End
-            | Pattern::MacroTypedefStructAt0At1End
-            | Pattern::MacroStructBlockAt1End => PatternDefinition {
+            Self::TypedefStructAt0At1End | Self::StructBlockAt1End
+            | Self::MacroTypedefStructAt0At1End
+            | Self::MacroStructBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyStructCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::DestructorInline => PatternDefinition {
+            Self::DestructorInline => PatternDefinition {
                 act: Act::Begin(Rule::DestructorInline),
                 captures: &[
                     (0, scopes![
@@ -24883,12 +24806,12 @@ impl Pattern {
                     (11, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DestructorInlineAt0 => PatternDefinition {
+            Self::DestructorInlineAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorInlineAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorInlineAt0At2 => PatternDefinition {
+            Self::DestructorInlineAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorInlineAt0At2),
                 captures: &[
                     (0, scopes![
@@ -24897,22 +24820,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DestructorInlineAt1 => PatternDefinition {
+            Self::DestructorInlineAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorInlineAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructorInlineAt2 => PatternDefinition {
+            Self::DestructorInlineAt2 => PatternDefinition {
                 act: Act::Begin(Rule::DestructorInlineAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0At2 => PatternDefinition {
+            Self::TypedefStructAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefStructAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefStructAt0At2At0 => PatternDefinition {
+            Self::TypedefStructAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -24957,14 +24880,14 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefUnion => PatternDefinition {
+            Self::TypedefUnion => PatternDefinition {
                 act: Act::Begin(Rule::TypedefUnion),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0 => PatternDefinition {
+            Self::TypedefUnionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefUnionAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadUnionCpp)]),
@@ -25016,9 +24939,9 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefUnionAt0Capture11At1 | Pattern::UnionBlockCapture11At1
-            | Pattern::MacroTypedefUnionAt0Capture11At1
-            | Pattern::MacroUnionBlockCapture11At1 => PatternDefinition {
+            Self::TypedefUnionAt0Capture11At1 | Self::UnionBlockCapture11At1
+            | Self::MacroTypedefUnionAt0Capture11At1
+            | Self::MacroUnionBlockCapture11At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameTypeUnionCpp)]),
@@ -25047,40 +24970,38 @@ impl Pattern {
                     (7, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::TypedefUnionAt0At0 => PatternDefinition {
+            Self::TypedefUnionAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefUnionAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0At0End | Pattern::UnionBlockAt0End
-            | Pattern::MacroTypedefUnionAt0At0End
-            | Pattern::MacroUnionBlockAt0End => PatternDefinition {
+            Self::TypedefUnionAt0At0End | Self::UnionBlockAt0End | Self::MacroTypedefUnionAt0At0End
+            | Self::MacroUnionBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyUnionCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0At1 => PatternDefinition {
+            Self::TypedefUnionAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefUnionAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0At1End | Pattern::UnionBlockAt1End
-            | Pattern::MacroTypedefUnionAt0At1End
-            | Pattern::MacroUnionBlockAt1End => PatternDefinition {
+            Self::TypedefUnionAt0At1End | Self::UnionBlockAt1End | Self::MacroTypedefUnionAt0At1End
+            | Self::MacroUnionBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyUnionCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0At2 => PatternDefinition {
+            Self::TypedefUnionAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefUnionAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefUnionAt0At2At0 => PatternDefinition {
+            Self::TypedefUnionAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -25125,7 +25046,7 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MiscKeywords => PatternDefinition {
+            Self::MiscKeywords => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::Group("keyword.other.", 3, ".cpp")]),
@@ -25135,7 +25056,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::MiscKeywordsCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::StandardDeclaresAt0 => PatternDefinition {
+            Self::StandardDeclaresAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeStructDeclareCpp)]),
@@ -25168,7 +25089,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::StandardDeclaresAt1 => PatternDefinition {
+            Self::StandardDeclaresAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeUnionDeclareCpp)]),
@@ -25201,7 +25122,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::StandardDeclaresAt2 => PatternDefinition {
+            Self::StandardDeclaresAt2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeEnumDeclareCpp)]),
@@ -25234,7 +25155,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::StandardDeclaresAt3 => PatternDefinition {
+            Self::StandardDeclaresAt3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDeclareCpp)]),
@@ -25267,7 +25188,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ClassBlock => PatternDefinition {
+            Self::ClassBlock => PatternDefinition {
                 act: Act::Begin(Rule::ClassBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadClassCpp)]),
@@ -25319,22 +25240,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::ClassBlockAt0 => PatternDefinition {
+            Self::ClassBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ClassBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ClassBlockAt1 => PatternDefinition {
+            Self::ClassBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ClassBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ClassBlockAt2 => PatternDefinition {
+            Self::ClassBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ClassBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StructBlock => PatternDefinition {
+            Self::StructBlock => PatternDefinition {
                 act: Act::Begin(Rule::StructBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadStructCpp)]),
@@ -25386,22 +25307,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::StructBlockAt0 => PatternDefinition {
+            Self::StructBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StructBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StructBlockAt1 => PatternDefinition {
+            Self::StructBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::StructBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StructBlockAt2 => PatternDefinition {
+            Self::StructBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::StructBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::UnionBlock => PatternDefinition {
+            Self::UnionBlock => PatternDefinition {
                 act: Act::Begin(Rule::UnionBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadUnionCpp)]),
@@ -25453,22 +25374,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::UnionBlockAt0 => PatternDefinition {
+            Self::UnionBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::UnionBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::UnionBlockAt1 => PatternDefinition {
+            Self::UnionBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::UnionBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::UnionBlockAt2 => PatternDefinition {
+            Self::UnionBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::UnionBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EnumBlock => PatternDefinition {
+            Self::EnumBlock => PatternDefinition {
                 act: Act::Begin(Rule::EnumBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadEnumCpp)]),
@@ -25521,31 +25442,31 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::EnumBlockAt0 => PatternDefinition {
+            Self::EnumBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::EnumBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EnumBlockAt0End | Pattern::MacroEnumBlockAt0End => PatternDefinition {
+            Self::EnumBlockAt0End | Self::MacroEnumBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyEnumCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::EnumBlockAt1 => PatternDefinition {
+            Self::EnumBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::EnumBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EnumBlockAt1End | Pattern::MacroEnumBlockAt1End => PatternDefinition {
+            Self::EnumBlockAt1End | Self::MacroEnumBlockAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyEnumCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::EnumeratorList => PatternDefinition {
+            Self::EnumeratorList => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaEnumDefinitionCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::VarOtherEnummemberCpp)]),
@@ -25563,17 +25484,17 @@ impl Pattern {
                     (5, Nested { rule: Rule::EnumeratorListCapture5, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Semicolon => PatternDefinition {
+            Self::Semicolon => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PTerminatorStatementCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EnumBlockAt2 => PatternDefinition {
+            Self::EnumBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::EnumBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TemplateIsolatedDefinition => PatternDefinition {
+            Self::TemplateIsolatedDefinition => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeTemplateCpp)]),
@@ -25594,7 +25515,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::ScopeResolutionTemplateDefinitionInnerGenerated => PatternDefinition {
+            Self::ScopeResolutionTemplateDefinitionInnerGenerated => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -25642,7 +25563,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateDefinitionArgument => PatternDefinition {
+            Self::TemplateDefinitionArgument => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -25692,14 +25613,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateDefinitionArgumentCapture4At0 => PatternDefinition {
+            Self::TemplateDefinitionArgumentCapture4At0 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group("storage.type.template.argument.", 0, ".cpp"),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TemplateArgumentDefaulted => PatternDefinition {
+            Self::TemplateArgumentDefaulted => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -25710,7 +25631,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TemplateCallInnards => PatternDefinition {
+            Self::TemplateCallInnards => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaTemplateCallCpp)]),
                 captures: &[
                     (2, scopes![
@@ -25733,7 +25654,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::TemplateDefinition => PatternDefinition {
+            Self::TemplateDefinition => PatternDefinition {
                 act: Act::Begin(Rule::TemplateDefinition),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeTemplateCpp)]),
@@ -25743,8 +25664,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TemplateDefinitionEnd
-            | Pattern::MacroTemplateDefinitionEnd => PatternDefinition {
+            Self::TemplateDefinitionEnd | Self::MacroTemplateDefinitionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -25753,14 +25673,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TemplateDefinitionAt0 => PatternDefinition {
+            Self::TemplateDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TemplateDefinitionAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAngleBracketsBeginTemplateCallCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TemplateExplicitInstantiation => PatternDefinition {
+            Self::TemplateExplicitInstantiation => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaTemplateExplicitInstantiationCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::StorModifierSpecifierExternCpp)]),
@@ -25768,7 +25688,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AccessControlKeywords => PatternDefinition {
+            Self::AccessControlKeywords => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -25787,21 +25707,21 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::Block => PatternDefinition {
+            Self::Block => PatternDefinition {
                 act: Act::Begin(Rule::Block),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::BlockEnd | Pattern::MacroBlockEnd => PatternDefinition {
+            Self::BlockEnd | Self::MacroBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlyCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::Assembly => PatternDefinition {
+            Self::Assembly => PatternDefinition {
                 act: Act::Begin(Rule::Assembly),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeAsmCpp)]),
@@ -25809,7 +25729,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt0 | Pattern::MacroAssemblyAt0 => PatternDefinition {
+            Self::AssemblyAt0 | Self::MacroAssemblyAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -25826,7 +25746,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::AssemblyAt2 => PatternDefinition {
+            Self::AssemblyAt2 => PatternDefinition {
                 act: Act::Begin(Rule::AssemblyAt2),
                 captures: &[
                     (0, scopes![
@@ -25846,14 +25766,14 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::AssemblyAt2End | Pattern::MacroAssemblyAt2End => PatternDefinition {
+            Self::AssemblyAt2End | Self::MacroAssemblyAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParensEndBracketRoundAssemblyCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt2At0 => PatternDefinition {
+            Self::AssemblyAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::AssemblyAt2At0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaEncodingCpp)]),
@@ -25861,14 +25781,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt2At0End | Pattern::MacroAssemblyAt2At0End => PatternDefinition {
+            Self::AssemblyAt2At0End | Self::MacroAssemblyAt2At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringEndAssemblyCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt2At1 => PatternDefinition {
+            Self::AssemblyAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::AssemblyAt2At1),
                 captures: &[
                     (0, scopes![
@@ -25877,7 +25797,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt2At1End | Pattern::MacroAssemblyAt2At1End => PatternDefinition {
+            Self::AssemblyAt2At1End | Self::MacroAssemblyAt2At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -25886,7 +25806,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AssemblyAt2At2 | Pattern::MacroAssemblyAt2At2 => PatternDefinition {
+            Self::AssemblyAt2At2 | Self::MacroAssemblyAt2At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -25914,27 +25834,27 @@ impl Pattern {
                     (6, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::AssemblyAt2At3 | Pattern::MacroAssemblyAt2At3 => PatternDefinition {
+            Self::AssemblyAt2At3 | Self::MacroAssemblyAt2At3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorDelimiterColonAssemblyCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt1 => PatternDefinition {
+            Self::ConstructorInlineAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstructorInlineAt2 => PatternDefinition {
+            Self::ConstructorInlineAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ConstructorInlineAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0At2 => PatternDefinition {
+            Self::TypedefClassAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::TypedefClassAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TypedefClassAt0At2At0 => PatternDefinition {
+            Self::TypedefClassAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -25979,7 +25899,7 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OverQualifiedTypesAt0 => PatternDefinition {
+            Self::OverQualifiedTypesAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeStructParameterCpp)]),
@@ -26060,7 +25980,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::OverQualifiedTypesAt1 => PatternDefinition {
+            Self::OverQualifiedTypesAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeEnumParameterCpp)]),
@@ -26141,7 +26061,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::OverQualifiedTypesAt2 => PatternDefinition {
+            Self::OverQualifiedTypesAt2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeUnionParameterCpp)]),
@@ -26222,7 +26142,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::OverQualifiedTypesAt3 => PatternDefinition {
+            Self::OverQualifiedTypesAt3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassParameterCpp)]),
@@ -26303,7 +26223,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::SwitchStatement => PatternDefinition {
+            Self::SwitchStatement => PatternDefinition {
                 act: Act::Begin(Rule::SwitchStatement),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadSwitchCpp)]),
@@ -26322,20 +26242,19 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::SwitchStatementAt0 => PatternDefinition {
+            Self::SwitchStatementAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SwitchStatementAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SwitchStatementAt0End
-            | Pattern::MacroSwitchStatementAt0End => PatternDefinition {
+            Self::SwitchStatementAt0End | Self::MacroSwitchStatementAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlySwitchCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::SwitchConditionalParentheses => PatternDefinition {
+            Self::SwitchConditionalParentheses => PatternDefinition {
                 act: Act::Begin(Rule::SwitchConditionalParentheses),
                 captures: &[
                     (2, scopes![
@@ -26355,8 +26274,8 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::SwitchConditionalParenthesesEnd
-            | Pattern::MacroSwitchConditionalParenthesesEnd => PatternDefinition {
+            Self::SwitchConditionalParenthesesEnd
+            | Self::MacroSwitchConditionalParenthesesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26365,12 +26284,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RangeForInner => PatternDefinition {
+            Self::RangeForInner => PatternDefinition {
                 act: Act::Begin(Rule::RangeForInner),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::RangeForInnerAt0 => PatternDefinition {
+            Self::RangeForInnerAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTypeCpp)]),
@@ -26487,7 +26406,7 @@ impl Pattern {
                     (42, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::RangeForInnerAt1 => PatternDefinition {
+            Self::RangeForInnerAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaBindingCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTypeCpp)]),
@@ -26648,20 +26567,19 @@ impl Pattern {
                     (62, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::SwitchStatementAt1 => PatternDefinition {
+            Self::SwitchStatementAt1 => PatternDefinition {
                 act: Act::Begin(Rule::SwitchStatementAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SwitchStatementAt1End
-            | Pattern::MacroSwitchStatementAt1End => PatternDefinition {
+            Self::SwitchStatementAt1End | Self::MacroSwitchStatementAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockEndBracketCurlySwitchCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::DefaultStatement => PatternDefinition {
+            Self::DefaultStatement => PatternDefinition {
                 act: Act::Begin(Rule::DefaultStatement),
                 captures: &[
                     (2, scopes![
@@ -26679,14 +26597,14 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::DefaultStatementEnd | Pattern::MacroDefaultStatementEnd => PatternDefinition {
+            Self::DefaultStatementEnd | Self::MacroDefaultStatementEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorColonCaseDefaultCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::CaseStatement => PatternDefinition {
+            Self::CaseStatement => PatternDefinition {
                 act: Act::Begin(Rule::CaseStatement),
                 captures: &[
                     (2, scopes![
@@ -26704,19 +26622,19 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::CaseStatementEnd | Pattern::MacroCaseStatementEnd => PatternDefinition {
+            Self::CaseStatementEnd | Self::MacroCaseStatementEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorColonCaseCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::SwitchStatementAt2 => PatternDefinition {
+            Self::SwitchStatementAt2 => PatternDefinition {
                 act: Act::Begin(Rule::SwitchStatementAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::GotoStatement => PatternDefinition {
+            Self::GotoStatement => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::KwControlGotoCpp)]),
@@ -26729,7 +26647,7 @@ impl Pattern {
                     (5, Nested { rule: Rule::GotoStatementCapture5, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Label => PatternDefinition {
+            Self::Label => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::EntNameLabelCpp)]),
@@ -26742,26 +26660,26 @@ impl Pattern {
                     (5, Nested { rule: Rule::LabelCapture5, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::Parentheses => PatternDefinition {
+            Self::Parentheses => PatternDefinition {
                 act: Act::Begin(Rule::Parentheses),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParensBeginBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParenthesesEnd | Pattern::MacroParenthesesEnd => PatternDefinition {
+            Self::ParenthesesEnd | Self::MacroParenthesesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParensEndBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::ParenthesesAt2 | Pattern::MacroParenthesesAt2 => PatternDefinition {
+            Self::ParenthesesAt2 | Self::MacroParenthesesAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorColonRangeBasedCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SquareBrackets => PatternDefinition {
+            Self::SquareBrackets => PatternDefinition {
                 act: Act::Begin(Rule::SquareBrackets),
                 captures: &[
                     (1, scopes![Sc::S(S::VarOtherObject)]),
@@ -26769,14 +26687,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SquareBracketsEnd | Pattern::MacroSquareBracketsEnd => PatternDefinition {
+            Self::SquareBracketsEnd | Self::MacroSquareBracketsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionEndBracketSquare)]),
                 ],
                 nested: &[],
             },
-            Pattern::UnknownVariable => PatternDefinition {
+            Self::UnknownVariable => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -26799,7 +26717,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt1 => PatternDefinition {
+            Self::OperatorsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt1),
                 captures: &[
                     (1, scopes![
@@ -26823,7 +26741,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt1End | Pattern::MacroOperatorsAt1End => PatternDefinition {
+            Self::OperatorsAt1End | Self::MacroOperatorsAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26832,7 +26750,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt2 => PatternDefinition {
+            Self::OperatorsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt2),
                 captures: &[
                     (1, scopes![
@@ -26856,7 +26774,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt2End | Pattern::MacroOperatorsAt2End => PatternDefinition {
+            Self::OperatorsAt2End | Self::MacroOperatorsAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26865,7 +26783,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt3 => PatternDefinition {
+            Self::OperatorsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt3),
                 captures: &[
                     (1, scopes![
@@ -26889,7 +26807,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt3End | Pattern::MacroOperatorsAt3End => PatternDefinition {
+            Self::OperatorsAt3End | Self::MacroOperatorsAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26898,7 +26816,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt4 => PatternDefinition {
+            Self::OperatorsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt4),
                 captures: &[
                     (1, scopes![
@@ -26922,7 +26840,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt4End | Pattern::MacroOperatorsAt4End => PatternDefinition {
+            Self::OperatorsAt4End | Self::MacroOperatorsAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26931,7 +26849,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt5 => PatternDefinition {
+            Self::OperatorsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::OperatorsAt5),
                 captures: &[
                     (1, scopes![
@@ -26955,7 +26873,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::OperatorsAt5End | Pattern::MacroOperatorsAt5End => PatternDefinition {
+            Self::OperatorsAt5End | Self::MacroOperatorsAt5End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![
@@ -26964,37 +26882,37 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt6 | Pattern::MacroOperatorsAt6 => PatternDefinition {
+            Self::OperatorsAt6 | Self::MacroOperatorsAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorDecrementCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt7 | Pattern::MacroOperatorsAt7 => PatternDefinition {
+            Self::OperatorsAt7 | Self::MacroOperatorsAt7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorIncrementCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt8 | Pattern::MacroOperatorsAt8 => PatternDefinition {
+            Self::OperatorsAt8 | Self::MacroOperatorsAt8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorBitwiseShiftCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt9 | Pattern::MacroOperatorsAt9 => PatternDefinition {
+            Self::OperatorsAt9 | Self::MacroOperatorsAt9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorComparisonCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt10 | Pattern::MacroOperatorsAt10 => PatternDefinition {
+            Self::OperatorsAt10 | Self::MacroOperatorsAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorLogicalCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt11 | Pattern::MacroOperatorsAt11 => PatternDefinition {
+            Self::OperatorsAt11 | Self::MacroOperatorsAt11 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorBitwiseCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::OperatorsAt12 | Pattern::MacroOperatorsAt12 => PatternDefinition {
+            Self::OperatorsAt12 | Self::MacroOperatorsAt12 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOperatorAssignmentCompoundCpp)]),
@@ -27003,26 +26921,26 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt13 | Pattern::MacroOperatorsAt13 => PatternDefinition {
+            Self::OperatorsAt13 | Self::MacroOperatorsAt13 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwOperatorArithmeticCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TernaryOperator => PatternDefinition {
+            Self::TernaryOperator => PatternDefinition {
                 act: Act::Begin(Rule::TernaryOperator),
                 captures: &[
                     (0, scopes![Sc::S(S::KwOperatorTernaryCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::TernaryOperatorEnd | Pattern::MacroTernaryOperatorEnd => PatternDefinition {
+            Self::TernaryOperatorEnd | Self::MacroTernaryOperatorEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::KwOperatorTernaryCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::Macro => PatternDefinition {
+            Self::Macro => PatternDefinition {
                 act: Act::Begin(Rule::Macro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveDefineCpp)]),
@@ -27042,7 +26960,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroAt0 => PatternDefinition {
+            Self::MacroAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionParametersBeginPreprocessorCpp)]),
@@ -27058,26 +26976,26 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroAt0Capture2At0 | Pattern::MacroMacroAt0Capture2At0 => PatternDefinition {
+            Self::MacroAt0Capture2At0 | Self::MacroMacroAt0Capture2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::VarParameterPreprocessorCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroAt0Capture2At1 | Pattern::MacroMacroAt0Capture2At1 => PatternDefinition {
+            Self::MacroAt0Capture2At1 | Self::MacroMacroAt0Capture2At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PSeparatorParametersCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroAt0Capture2At2 | Pattern::MacroMacroAt0Capture2At2 => PatternDefinition {
+            Self::MacroAt0Capture2At2 | Self::MacroMacroAt0Capture2At2 => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::S(S::PVarargEllipsesVariableParameterPreprocessorCpp),
                     ]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroPragma => PatternDefinition {
+            Self::MacroPragma => PatternDefinition {
                 act: Act::Begin(Rule::MacroPragma),
                 captures: &[
                     (0, scopes![Sc::S(S::KwControlDirectivePragmaCpp)]),
@@ -27096,14 +27014,14 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCommentsAt0 => PatternDefinition {
+            Self::MacroCommentsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroCommentsAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentDocumentationCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroCommentsAt0At7 => PatternDefinition {
+            Self::MacroCommentsAt0At7 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -27116,7 +27034,7 @@ impl Pattern {
                     (3, Nested { rule: Rule::MacroCommentsAt0At7Capture3, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCommentsAt1 => PatternDefinition {
+            Self::MacroCommentsAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::CmtBlockDocumentationCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentBeginDocumentationCpp)]),
@@ -27126,7 +27044,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::MacroCommentsAt1Capture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCommentsAt1Capture2At6 => PatternDefinition {
+            Self::MacroCommentsAt1Capture2At6 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -27151,14 +27069,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroCommentsAt2 => PatternDefinition {
+            Self::MacroCommentsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroCommentsAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentBeginDocumentationCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroCommentsAt2At6 => PatternDefinition {
+            Self::MacroCommentsAt2At6 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeClassDoxygenCpp)]),
@@ -27171,21 +27089,21 @@ impl Pattern {
                     (3, Nested { rule: Rule::MacroCommentsAt2At6Capture3, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroBlockComment => PatternDefinition {
+            Self::MacroBlockComment => PatternDefinition {
                 act: Act::Begin(Rule::MacroBlockComment),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroLineComment => PatternDefinition {
+            Self::MacroLineComment => PatternDefinition {
                 act: Act::Begin(Rule::MacroLineComment),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCommentCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt0 => PatternDefinition {
+            Self::MacroStringContextAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -27193,7 +27111,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt1 => PatternDefinition {
+            Self::MacroStringContextAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt1),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -27201,7 +27119,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt2 => PatternDefinition {
+            Self::MacroStringContextAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -27209,7 +27127,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt3 => PatternDefinition {
+            Self::MacroStringContextAt3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt3),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -27217,7 +27135,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt4 => PatternDefinition {
+            Self::MacroStringContextAt4 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt4),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
@@ -27225,7 +27143,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroStringContextAt5 => PatternDefinition {
+            Self::MacroStringContextAt5 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStringContextAt5),
                 captures: &[
                     (0, scopes![
@@ -27236,7 +27154,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroLine => PatternDefinition {
+            Self::MacroLine => PatternDefinition {
                 act: Act::Begin(Rule::MacroLine),
                 captures: &[
                     (0, scopes![Sc::S(S::KwControlDirectiveLineCpp)]),
@@ -27255,7 +27173,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroDiagnostic => PatternDefinition {
+            Self::MacroDiagnostic => PatternDefinition {
                 act: Act::Begin(Rule::MacroDiagnostic),
                 captures: &[
                     (1, scopes![
@@ -27276,26 +27194,26 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroDiagnosticAt1 => PatternDefinition {
+            Self::MacroDiagnosticAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDiagnosticAt1),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroDiagnosticAt2 => PatternDefinition {
+            Self::MacroDiagnosticAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDiagnosticAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroDiagnosticAt3 => PatternDefinition {
+            Self::MacroDiagnosticAt3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDiagnosticAt3),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroPreprocessorConditionalRange => PatternDefinition {
+            Self::MacroPreprocessorConditionalRange => PatternDefinition {
                 act: Act::Begin(Rule::MacroPreprocessorConditionalRange),
                 captures: &[
                     (0, scopes![
@@ -27316,7 +27234,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroPreprocessorConditionalDefined => PatternDefinition {
+            Self::MacroPreprocessorConditionalDefined => PatternDefinition {
                 act: Act::Begin(Rule::MacroPreprocessorConditionalDefined),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveConditionalDefinedCpp)]),
@@ -27324,7 +27242,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroOperatorsAt0 => PatternDefinition {
+            Self::MacroOperatorsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt0),
                 captures: &[
                     (1, scopes![
@@ -27348,7 +27266,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroMethodAccess => PatternDefinition {
+            Self::MacroMethodAccess => PatternDefinition {
                 act: Act::Begin(Rule::MacroMethodAccess),
                 captures: &[
                     (2, scopes![
@@ -27390,7 +27308,7 @@ impl Pattern {
                     (13, Nested { rule: Rule::MacroMethodAccessCapture13, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroBuiltinStorageTypeInitializer => PatternDefinition {
+            Self::MacroBuiltinStorageTypeInitializer => PatternDefinition {
                 act: Act::Begin(Rule::MacroBuiltinStorageTypeInitializer),
                 captures: &[
                     (1, scopes![
@@ -27412,7 +27330,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroQualifiersAndSpecifiersPostParametersAt0 => PatternDefinition {
+            Self::MacroQualifiersAndSpecifiersPostParametersAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroQualifiersAndSpecifiersPostParametersAt0),
                 captures: &[
                     (1, scopes![
@@ -27436,7 +27354,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroQualifiersAndSpecifiersPostParametersAt1 => PatternDefinition {
+            Self::MacroQualifiersAndSpecifiersPostParametersAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -27449,7 +27367,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroDecltype => PatternDefinition {
+            Self::MacroDecltype => PatternDefinition {
                 act: Act::Begin(Rule::MacroDecltype),
                 captures: &[
                     (1, scopes![
@@ -27474,7 +27392,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroLambdas => PatternDefinition {
+            Self::MacroLambdas => PatternDefinition {
                 act: Act::Begin(Rule::MacroLambdas),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionCaptureBeginLambdaCpp)]),
@@ -27500,14 +27418,14 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroLambdasAt0 => PatternDefinition {
+            Self::MacroLambdasAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroLambdasAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionParametersBeginLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameter => PatternDefinition {
+            Self::MacroParameter => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameter),
                 captures: &[
                     (2, scopes![
@@ -27524,7 +27442,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroFunctionPointerParameter => PatternDefinition {
+            Self::MacroFunctionPointerParameter => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionPointerParameter),
                 captures: &[
                     (4, scopes![
@@ -27646,55 +27564,55 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroCppAttributes => PatternDefinition {
+            Self::MacroCppAttributes => PatternDefinition {
                 act: Act::Begin(Rule::MacroCppAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroCppAttributesAt1 => PatternDefinition {
+            Self::MacroCppAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroCppAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroGccAttributes => PatternDefinition {
+            Self::MacroGccAttributes => PatternDefinition {
                 act: Act::Begin(Rule::MacroGccAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroGccAttributesAt1 => PatternDefinition {
+            Self::MacroGccAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroGccAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroMsAttributes => PatternDefinition {
+            Self::MacroMsAttributes => PatternDefinition {
                 act: Act::Begin(Rule::MacroMsAttributes),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroMsAttributesAt1 => PatternDefinition {
+            Self::MacroMsAttributesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroMsAttributesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroAlignasAttribute => PatternDefinition {
+            Self::MacroAlignasAttribute => PatternDefinition {
                 act: Act::Begin(Rule::MacroAlignasAttribute),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAttributeBeginCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroAlignasAttributeAt1 => PatternDefinition {
+            Self::MacroAlignasAttributeAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroAlignasAttributeAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (4, scopes![Sc::S(S::KwOperatorBitwiseShiftCpp)]),
@@ -27717,12 +27635,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTemplateCallRangeHelperAt0Capture1At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -27765,7 +27683,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -27807,7 +27725,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -27831,7 +27749,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -27855,7 +27773,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -27889,7 +27807,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -27922,7 +27840,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (4, scopes![Sc::S(S::KwOperatorComparisonCpp)]),
@@ -27945,12 +27863,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTemplateCallRangeHelperAt1Capture1At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -27993,7 +27911,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -28035,7 +27953,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitBinaryCpp)]),
@@ -28059,7 +27977,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At3 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitOctalCpp)]),
@@ -28083,7 +28001,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUnitHexadecimalCpp)]),
@@ -28117,7 +28035,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5 => PatternDefinition {
+            Self::MacroTemplateCallRangeHelperAt1Capture1At0At5 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::PSeparatorConstantNumericCpp)]),
@@ -28150,15 +28068,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTemplateCallRange => PatternDefinition {
+            Self::MacroTemplateCallRange => PatternDefinition {
                 act: Act::Begin(Rule::MacroTemplateCallRange),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAngleBracketsBeginTemplateCallCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameterAt5
-            | Pattern::MacroParameterOrMaybeValueAt7 => PatternDefinition {
+            Self::MacroParameterAt5 | Self::MacroParameterOrMaybeValueAt7 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![Sc::S(S::StorModifierSpecifierParameterCpp)]),
@@ -28211,19 +28128,19 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroParameterAt9 => PatternDefinition {
+            Self::MacroParameterAt9 => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameterAt9),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroParameterAt13 => PatternDefinition {
+            Self::MacroParameterAt13 => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameterAt13),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionBeginBracketSquareArrayTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameterAt16 => PatternDefinition {
+            Self::MacroParameterAt16 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -28251,21 +28168,21 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroLambdasAt2 => PatternDefinition {
+            Self::MacroLambdasAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroLambdasAt2),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionLambdaReturnTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroLambdasAt3 => PatternDefinition {
+            Self::MacroLambdasAt3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroLambdasAt3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyLambdaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroUsingNamespace => PatternDefinition {
+            Self::MacroUsingNamespace => PatternDefinition {
                 act: Act::Begin(Rule::MacroUsingNamespace),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherUsingDirectiveCpp)]),
@@ -28296,14 +28213,14 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTypedefClass => PatternDefinition {
+            Self::MacroTypedefClass => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefClass),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroTypedefClassAt0 => PatternDefinition {
+            Self::MacroTypedefClassAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefClassAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadClassCpp)]),
@@ -28367,12 +28284,12 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefClassAt0At0 => PatternDefinition {
+            Self::MacroTypedefClassAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefClassAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroInheritanceContextAt4 => PatternDefinition {
+            Self::MacroInheritanceContextAt4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
@@ -28430,12 +28347,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroTypedefClassAt0At1 => PatternDefinition {
+            Self::MacroTypedefClassAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefClassAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroFunctionPointer => PatternDefinition {
+            Self::MacroFunctionPointer => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionPointer),
                 captures: &[
                     (4, scopes![
@@ -28557,7 +28474,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroStaticAssert => PatternDefinition {
+            Self::MacroStaticAssert => PatternDefinition {
                 act: Act::Begin(Rule::MacroStaticAssert),
                 captures: &[
                     (2, scopes![
@@ -28588,14 +28505,14 @@ impl Pattern {
                     (6, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroStaticAssertAt0 => PatternDefinition {
+            Self::MacroStaticAssertAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStaticAssertAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::PSeparatorDelimiterCommaCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorInline => PatternDefinition {
+            Self::MacroConstructorInline => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInline),
                 captures: &[
                     (0, scopes![
@@ -28641,19 +28558,19 @@ impl Pattern {
                     (11, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroConstructorInlineAt0 => PatternDefinition {
+            Self::MacroConstructorInlineAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroConstructorInlineAt0At3 => PatternDefinition {
+            Self::MacroConstructorInlineAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorInitializersCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorInlineAt0At3At0 => PatternDefinition {
+            Self::MacroConstructorInlineAt0At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt0At3At0),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -28680,7 +28597,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroConstructorInlineAt0At3At1 => PatternDefinition {
+            Self::MacroConstructorInlineAt0At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt0At3At1),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -28690,7 +28607,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorInlineAt0At4 => PatternDefinition {
+            Self::MacroConstructorInlineAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt0At4),
                 captures: &[
                     (0, scopes![
@@ -28699,17 +28616,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorInlineAt1 => PatternDefinition {
+            Self::MacroConstructorInlineAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroConstructorInlineAt2 => PatternDefinition {
+            Self::MacroConstructorInlineAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorInlineAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorInline => PatternDefinition {
+            Self::MacroDestructorInline => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorInline),
                 captures: &[
                     (0, scopes![
@@ -28755,12 +28672,12 @@ impl Pattern {
                     (11, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroDestructorInlineAt0 => PatternDefinition {
+            Self::MacroDestructorInlineAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorInlineAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorInlineAt0At2 => PatternDefinition {
+            Self::MacroDestructorInlineAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorInlineAt0At2),
                 captures: &[
                     (0, scopes![
@@ -28769,17 +28686,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroDestructorInlineAt1 => PatternDefinition {
+            Self::MacroDestructorInlineAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorInlineAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorInlineAt2 => PatternDefinition {
+            Self::MacroDestructorInlineAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorInlineAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroOperatorOverload => PatternDefinition {
+            Self::MacroOperatorOverload => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorOverload),
                 captures: &[
                     (0, scopes![
@@ -29027,12 +28944,12 @@ impl Pattern {
                     (83, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroOperatorOverloadAt0 => PatternDefinition {
+            Self::MacroOperatorOverloadAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorOverloadAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroOperatorOverloadAt0At2 => PatternDefinition {
+            Self::MacroOperatorOverloadAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorOverloadAt0At2),
                 captures: &[
                     (0, scopes![
@@ -29041,17 +28958,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroOperatorOverloadAt1 => PatternDefinition {
+            Self::MacroOperatorOverloadAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorOverloadAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroOperatorOverloadAt2 => PatternDefinition {
+            Self::MacroOperatorOverloadAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorOverloadAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroNormalVariableDeclaration => PatternDefinition {
+            Self::MacroNormalVariableDeclaration => PatternDefinition {
                 act: Act::Begin(Rule::MacroNormalVariableDeclaration),
                 captures: &[
                     (2, scopes![
@@ -29211,7 +29128,7 @@ impl Pattern {
                     (50, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroNormalVariableAssignment => PatternDefinition {
+            Self::MacroNormalVariableAssignment => PatternDefinition {
                 act: Act::Begin(Rule::MacroNormalVariableAssignment),
                 captures: &[
                     (2, scopes![
@@ -29374,12 +29291,12 @@ impl Pattern {
                     (50, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefClassAt0At2 => PatternDefinition {
+            Self::MacroTypedefClassAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefClassAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefClassAt0At2At0 => PatternDefinition {
+            Self::MacroTypedefClassAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -29424,14 +29341,14 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefStruct => PatternDefinition {
+            Self::MacroTypedefStruct => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefStruct),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroTypedefStructAt0 => PatternDefinition {
+            Self::MacroTypedefStructAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefStructAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadStructCpp)]),
@@ -29495,22 +29412,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefStructAt0At0 => PatternDefinition {
+            Self::MacroTypedefStructAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefStructAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefStructAt0At1 => PatternDefinition {
+            Self::MacroTypedefStructAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefStructAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefStructAt0At2 => PatternDefinition {
+            Self::MacroTypedefStructAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefStructAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefStructAt0At2At0 => PatternDefinition {
+            Self::MacroTypedefStructAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -29555,14 +29472,14 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefUnion => PatternDefinition {
+            Self::MacroTypedefUnion => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefUnion),
                 captures: &[
                     (1, scopes![Sc::S(S::KwOtherTypedefCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroTypedefUnionAt0 => PatternDefinition {
+            Self::MacroTypedefUnionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefUnionAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadUnionCpp)]),
@@ -29626,22 +29543,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTypedefUnionAt0At0 => PatternDefinition {
+            Self::MacroTypedefUnionAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefUnionAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefUnionAt0At1 => PatternDefinition {
+            Self::MacroTypedefUnionAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefUnionAt0At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefUnionAt0At2 => PatternDefinition {
+            Self::MacroTypedefUnionAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTypedefUnionAt0At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTypedefUnionAt0At2At0 => PatternDefinition {
+            Self::MacroTypedefUnionAt0At2At0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![
@@ -29686,7 +29603,7 @@ impl Pattern {
                     (10, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroClassBlock => PatternDefinition {
+            Self::MacroClassBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroClassBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadClassCpp)]),
@@ -29744,22 +29661,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroClassBlockAt0 => PatternDefinition {
+            Self::MacroClassBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroClassBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroClassBlockAt1 => PatternDefinition {
+            Self::MacroClassBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroClassBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroClassBlockAt2 => PatternDefinition {
+            Self::MacroClassBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroClassBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroStructBlock => PatternDefinition {
+            Self::MacroStructBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroStructBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadStructCpp)]),
@@ -29817,22 +29734,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroStructBlockAt0 => PatternDefinition {
+            Self::MacroStructBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStructBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroStructBlockAt1 => PatternDefinition {
+            Self::MacroStructBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStructBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroStructBlockAt2 => PatternDefinition {
+            Self::MacroStructBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroStructBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroUnionBlock => PatternDefinition {
+            Self::MacroUnionBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroUnionBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadUnionCpp)]),
@@ -29890,22 +29807,22 @@ impl Pattern {
                     (16, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroUnionBlockAt0 => PatternDefinition {
+            Self::MacroUnionBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroUnionBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroUnionBlockAt1 => PatternDefinition {
+            Self::MacroUnionBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroUnionBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroUnionBlockAt2 => PatternDefinition {
+            Self::MacroUnionBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroUnionBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroEnumBlock => PatternDefinition {
+            Self::MacroEnumBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroEnumBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadEnumCpp)]),
@@ -29964,29 +29881,29 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroEnumBlockAt0 => PatternDefinition {
+            Self::MacroEnumBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroEnumBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroEnumBlockAt1 => PatternDefinition {
+            Self::MacroEnumBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroEnumBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroEnumBlockAt2 => PatternDefinition {
+            Self::MacroEnumBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroEnumBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroBlock => PatternDefinition {
+            Self::MacroBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionBlockBeginBracketCurlyCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroAssembly => PatternDefinition {
+            Self::MacroAssembly => PatternDefinition {
                 act: Act::Begin(Rule::MacroAssembly),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeAsmCpp)]),
@@ -29994,7 +29911,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroAssemblyAt2 => PatternDefinition {
+            Self::MacroAssemblyAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroAssemblyAt2),
                 captures: &[
                     (0, scopes![
@@ -30014,7 +29931,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroAssemblyAt2At0 => PatternDefinition {
+            Self::MacroAssemblyAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroAssemblyAt2At0),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaEncodingCpp)]),
@@ -30022,7 +29939,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroAssemblyAt2At1 => PatternDefinition {
+            Self::MacroAssemblyAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroAssemblyAt2At1),
                 captures: &[
                     (0, scopes![
@@ -30031,7 +29948,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroSwitchStatement => PatternDefinition {
+            Self::MacroSwitchStatement => PatternDefinition {
                 act: Act::Begin(Rule::MacroSwitchStatement),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadSwitchCpp)]),
@@ -30050,12 +29967,12 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroSwitchStatementAt0 => PatternDefinition {
+            Self::MacroSwitchStatementAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroSwitchStatementAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroSwitchConditionalParentheses => PatternDefinition {
+            Self::MacroSwitchConditionalParentheses => PatternDefinition {
                 act: Act::Begin(Rule::MacroSwitchConditionalParentheses),
                 captures: &[
                     (2, scopes![
@@ -30075,12 +29992,12 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroRangeForInner => PatternDefinition {
+            Self::MacroRangeForInner => PatternDefinition {
                 act: Act::Begin(Rule::MacroRangeForInner),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroRangeForInnerAt0 => PatternDefinition {
+            Self::MacroRangeForInnerAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTypeCpp)]),
@@ -30215,7 +30132,7 @@ impl Pattern {
                     (42, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroRangeForInnerAt1 => PatternDefinition {
+            Self::MacroRangeForInnerAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaBindingCpp)]),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTypeCpp)]),
@@ -30394,12 +30311,12 @@ impl Pattern {
                     (62, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroSwitchStatementAt1 => PatternDefinition {
+            Self::MacroSwitchStatementAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroSwitchStatementAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDefaultStatement => PatternDefinition {
+            Self::MacroDefaultStatement => PatternDefinition {
                 act: Act::Begin(Rule::MacroDefaultStatement),
                 captures: &[
                     (2, scopes![
@@ -30417,7 +30334,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCaseStatement => PatternDefinition {
+            Self::MacroCaseStatement => PatternDefinition {
                 act: Act::Begin(Rule::MacroCaseStatement),
                 captures: &[
                     (2, scopes![
@@ -30435,19 +30352,19 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroSwitchStatementAt2 => PatternDefinition {
+            Self::MacroSwitchStatementAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroSwitchStatementAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroParentheses => PatternDefinition {
+            Self::MacroParentheses => PatternDefinition {
                 act: Act::Begin(Rule::MacroParentheses),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParensBeginBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroFunctionCallAt0 => PatternDefinition {
+            Self::MacroFunctionCallAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionCallAt0),
                 captures: &[
                     (2, scopes![
@@ -30506,7 +30423,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroFunctionCallAt1 => PatternDefinition {
+            Self::MacroFunctionCallAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionCallAt1),
                 captures: &[
                     (2, scopes![
@@ -30561,7 +30478,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroSquareBrackets => PatternDefinition {
+            Self::MacroSquareBrackets => PatternDefinition {
                 act: Act::Begin(Rule::MacroSquareBrackets),
                 captures: &[
                     (1, scopes![Sc::S(S::VarOtherObject)]),
@@ -30569,7 +30486,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroOperatorsAt1 => PatternDefinition {
+            Self::MacroOperatorsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt1),
                 captures: &[
                     (1, scopes![
@@ -30593,7 +30510,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroOperatorsAt2 => PatternDefinition {
+            Self::MacroOperatorsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt2),
                 captures: &[
                     (1, scopes![
@@ -30617,7 +30534,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroOperatorsAt3 => PatternDefinition {
+            Self::MacroOperatorsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt3),
                 captures: &[
                     (1, scopes![
@@ -30641,7 +30558,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroOperatorsAt4 => PatternDefinition {
+            Self::MacroOperatorsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt4),
                 captures: &[
                     (1, scopes![
@@ -30665,7 +30582,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroOperatorsAt5 => PatternDefinition {
+            Self::MacroOperatorsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::MacroOperatorsAt5),
                 captures: &[
                     (1, scopes![
@@ -30689,14 +30606,14 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroTernaryOperator => PatternDefinition {
+            Self::MacroTernaryOperator => PatternDefinition {
                 act: Act::Begin(Rule::MacroTernaryOperator),
                 captures: &[
                     (0, scopes![Sc::S(S::KwOperatorTernaryCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroMacro => PatternDefinition {
+            Self::MacroMacro => PatternDefinition {
                 act: Act::Begin(Rule::MacroMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlDirectiveDefineCpp)]),
@@ -30716,7 +30633,7 @@ impl Pattern {
                     (2, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroMacroAt0 => PatternDefinition {
+            Self::MacroMacroAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionParametersBeginPreprocessorCpp)]),
@@ -30732,12 +30649,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroArgument => PatternDefinition {
+            Self::MacroArgument => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherMacroArgumentCpp)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::PreprocessorConditionalStandalone => PatternDefinition {
+            Self::PreprocessorConditionalStandalone => PatternDefinition {
                 act: Act::Match(scopes![Sc::Group("keyword.control.directive.", 4, ".cpp")]),
                 captures: &[
                     (3, scopes![Sc::S(S::PDefinitionDirectiveCpp)]),
@@ -30753,7 +30670,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroConstructorRoot => PatternDefinition {
+            Self::MacroConstructorRoot => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRoot),
                 captures: &[
                     (0, scopes![
@@ -30813,19 +30730,19 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroConstructorRootAt0 => PatternDefinition {
+            Self::MacroConstructorRootAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroConstructorRootAt0At3 => PatternDefinition {
+            Self::MacroConstructorRootAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt0At3),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorInitializersCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorRootAt0At3At0 => PatternDefinition {
+            Self::MacroConstructorRootAt0At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt0At3At0),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -30852,7 +30769,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroConstructorRootAt0At3At1 => PatternDefinition {
+            Self::MacroConstructorRootAt0At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt0At3At1),
                 captures: &[
                     (1, scopes![Sc::S(S::EntNameFunctionCallInitializerCpp)]),
@@ -30862,7 +30779,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorRootAt0At4 => PatternDefinition {
+            Self::MacroConstructorRootAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt0At4),
                 captures: &[
                     (0, scopes![
@@ -30871,17 +30788,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroConstructorRootAt1 => PatternDefinition {
+            Self::MacroConstructorRootAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroConstructorRootAt2 => PatternDefinition {
+            Self::MacroConstructorRootAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroConstructorRootAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorRoot => PatternDefinition {
+            Self::MacroDestructorRoot => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorRoot),
                 captures: &[
                     (0, scopes![
@@ -30963,12 +30880,12 @@ impl Pattern {
                     (23, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroDestructorRootAt0 => PatternDefinition {
+            Self::MacroDestructorRootAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorRootAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorRootAt0At2 => PatternDefinition {
+            Self::MacroDestructorRootAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorRootAt0At2),
                 captures: &[
                     (0, scopes![
@@ -30977,17 +30894,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroDestructorRootAt1 => PatternDefinition {
+            Self::MacroDestructorRootAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorRootAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroDestructorRootAt2 => PatternDefinition {
+            Self::MacroDestructorRootAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroDestructorRootAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroFunctionDefinition => PatternDefinition {
+            Self::MacroFunctionDefinition => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionDefinition),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadFunctionDefinitionCpp)]),
@@ -31166,19 +31083,19 @@ impl Pattern {
                     (54, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroFunctionDefinitionAt0 => PatternDefinition {
+            Self::MacroFunctionDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionDefinitionAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroFunctionDefinitionAt0At1 => PatternDefinition {
+            Self::MacroFunctionDefinitionAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionDefinitionAt0At1),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionParametersBeginBracketRoundCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameterOrMaybeValue => PatternDefinition {
+            Self::MacroParameterOrMaybeValue => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameterOrMaybeValue),
                 captures: &[
                     (2, scopes![
@@ -31195,7 +31112,7 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCurlyInitializer => PatternDefinition {
+            Self::MacroCurlyInitializer => PatternDefinition {
                 act: Act::Begin(Rule::MacroCurlyInitializer),
                 captures: &[
                     (4, scopes![
@@ -31273,7 +31190,7 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroCurlyInitializerAt0 => PatternDefinition {
+            Self::MacroCurlyInitializerAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroCurlyInitializerAt0),
                 captures: &[
                     (1, scopes![
@@ -31284,19 +31201,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameterOrMaybeValueAt12 => PatternDefinition {
+            Self::MacroParameterOrMaybeValueAt12 => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameterOrMaybeValueAt12),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroParameterOrMaybeValueAt15 => PatternDefinition {
+            Self::MacroParameterOrMaybeValueAt15 => PatternDefinition {
                 act: Act::Begin(Rule::MacroParameterOrMaybeValueAt15),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionBeginBracketSquareArrayTypeCpp)]),
                 ],
                 nested: &[],
             },
-            Pattern::MacroParameterOrMaybeValueAt18 => PatternDefinition {
+            Self::MacroParameterOrMaybeValueAt18 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -31330,7 +31247,7 @@ impl Pattern {
                     (5, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroFunctionDefinitionAt0At2 => PatternDefinition {
+            Self::MacroFunctionDefinitionAt0At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionFunctionReturnTypeCpp)]),
@@ -31406,17 +31323,17 @@ impl Pattern {
                     (19, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroFunctionDefinitionAt1 => PatternDefinition {
+            Self::MacroFunctionDefinitionAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionDefinitionAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroFunctionDefinitionAt2 => PatternDefinition {
+            Self::MacroFunctionDefinitionAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroFunctionDefinitionAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroNamespaceBlock => PatternDefinition {
+            Self::MacroNamespaceBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroNamespaceBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadNamespaceCpp)]),
@@ -31427,12 +31344,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroNamespaceBlockAt0 => PatternDefinition {
+            Self::MacroNamespaceBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroNamespaceBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroNamespaceBlockAt0At4 => PatternDefinition {
+            Self::MacroNamespaceBlockAt0At4 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (2, scopes![
@@ -31462,17 +31379,17 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::MacroNamespaceBlockAt1 => PatternDefinition {
+            Self::MacroNamespaceBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroNamespaceBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroNamespaceBlockAt2 => PatternDefinition {
+            Self::MacroNamespaceBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroNamespaceBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroExternBlock => PatternDefinition {
+            Self::MacroExternBlock => PatternDefinition {
                 act: Act::Begin(Rule::MacroExternBlock),
                 captures: &[
                     (0, scopes![Sc::S(S::MetaHeadExternCpp)]),
@@ -31491,22 +31408,22 @@ impl Pattern {
                     (1, Nested { rule: Rule::PragmaMarkCapture2, scopes: Sc::NO_SCOPES }),
                 ],
             },
-            Pattern::MacroExternBlockAt0 => PatternDefinition {
+            Self::MacroExternBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroExternBlockAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroExternBlockAt1 => PatternDefinition {
+            Self::MacroExternBlockAt1 => PatternDefinition {
                 act: Act::Begin(Rule::MacroExternBlockAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroExternBlockAt2 => PatternDefinition {
+            Self::MacroExternBlockAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MacroExternBlockAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroTemplateDefinition => PatternDefinition {
+            Self::MacroTemplateDefinition => PatternDefinition {
                 act: Act::Begin(Rule::MacroTemplateDefinition),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeTemplateCpp)]),
@@ -31516,7 +31433,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MacroTemplateDefinitionAt0 => PatternDefinition {
+            Self::MacroTemplateDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MacroTemplateDefinitionAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionAngleBracketsBeginTemplateCallCpp)]),
@@ -32136,307 +32053,307 @@ pub(crate) enum Rx {
 impl Rx {
     /// Every expression, in code order.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Rx; 300] = [
-        Rx::PragmaMark,
-        Rx::InlineComment,
-        Rx::PragmaMarkCapture3At0,
-        Rx::Pragma,
-        Rx::PragmaEnd,
-        Rx::CommentsAt0,
-        Rx::CommentsAt0End,
-        Rx::LineContinuationCharacter,
-        Rx::CommentsAt0At1,
-        Rx::CommentsAt0At2,
-        Rx::CommentsAt0At3,
-        Rx::CommentsAt0At4,
-        Rx::CommentsAt0At5,
-        Rx::CommentsAt0At6,
-        Rx::CommentsAt0At7,
-        Rx::CommentsAt0At7Capture2At0,
-        Rx::CommentsAt0At7Capture3At0,
-        Rx::CommentsAt0At7Capture3At1,
-        Rx::CommentsAt0At8,
-        Rx::CommentsAt0At9,
-        Rx::CommentsAt0At10,
-        Rx::CommentsAt1,
-        Rx::CommentsAt2,
-        Rx::CommentsAt2End,
-        Rx::EmacsFileBanner,
-        Rx::BlockComment,
-        Rx::BlockCommentEnd,
-        Rx::BlockCommentAt0,
-        Rx::LineComment,
-        Rx::StringContextAt0,
-        Rx::StringContextAt0End,
-        Rx::StringContextAt0At0,
-        Rx::StringContextAt0At1,
-        Rx::StringContextAt0At2,
-        Rx::StringContextAt0At3,
-        Rx::StringEscapesContextCAt0,
-        Rx::StringEscapesContextCAt1,
-        Rx::StringEscapesContextCAt2,
-        Rx::StringContextAt1,
-        Rx::StringContextAt1End,
-        Rx::StringContextAt2,
-        Rx::StringContextAt2End,
-        Rx::StringContextAt3,
-        Rx::StringContextAt3End,
-        Rx::StringContextAt4,
-        Rx::StringContextAt4End,
-        Rx::StringContextAt5,
-        Rx::StringContextAt5End,
-        Rx::PragmaAt2,
-        Rx::PreprocessorNumberLiteral,
-        Rx::PreprocessorNumberLiteralCapture0At0,
-        Rx::PreprocessorNumberLiteralCapture0At0End,
-        Rx::PreprocessorNumberLiteralCapture0At0At0,
-        Rx::PreprocessorNumberLiteralCapture0At0At0Capture2At0,
-        Rx::PreprocessorNumberLiteralCapture0At0At1,
-        Rx::PreprocessorNumberLiteralCapture0At0At2,
-        Rx::PreprocessorNumberLiteralCapture0At0At3,
-        Rx::PreprocessorNumberLiteralCapture0At0At4,
-        Rx::PreprocessorNumberLiteralCapture0At0At5,
-        Rx::PreprocessorNumberLiteralCapture0At0At6,
-        Rx::Include,
-        Rx::Line,
-        Rx::Diagnostic,
-        Rx::DiagnosticAt1,
-        Rx::DiagnosticAt1End,
-        Rx::DiagnosticAt2,
-        Rx::DiagnosticAt2End,
-        Rx::DiagnosticAt3,
-        Rx::Undef,
-        Rx::PreprocessorConditionalRange,
-        Rx::PreprocessorConditionalDefined,
-        Rx::PreprocessorConditionalDefinedEnd,
-        Rx::LanguageConstants,
-        Rx::OperatorsAt0,
-        Rx::OperatorsAt0End,
-        Rx::NumberLiteralCapture0At0At0,
-        Rx::NumberLiteralCapture0At0At1,
-        Rx::NumberLiteralCapture0At0At2,
-        Rx::NumberLiteralCapture0At0At3,
-        Rx::NumberLiteralCapture0At0At4,
-        Rx::NumberLiteralCapture0At0At5,
-        Rx::MethodAccess,
-        Rx::MethodAccessCapture13At0,
-        Rx::MethodAccessCapture13At1,
-        Rx::MemberAccess,
-        Rx::PredefinedMacrosAt0,
-        Rx::PredefinedMacrosAt1,
-        Rx::MemoryOperators,
-        Rx::WordlikeOperatorsAt0,
-        Rx::TypeCastingOperators,
-        Rx::ControlFlowKeywords,
-        Rx::ExceptionKeywords,
-        Rx::TheThisKeyword,
-        Rx::ConstructorBracketCall,
-        Rx::ConstructorBracketCallCapture1At0,
-        Rx::ConstructorBracketCallCapture1At1,
-        Rx::CppAttributes,
-        Rx::CppAttributesEnd,
-        Rx::CppAttributesAt1,
-        Rx::CppAttributesAt2,
-        Rx::CppAttributesAt4,
-        Rx::CppAttributesAt5,
-        Rx::GccAttributes,
-        Rx::GccAttributesEnd,
-        Rx::MsAttributes,
-        Rx::AlignasAttribute,
-        Rx::StorageSpecifiers,
-        Rx::InlineBuiltinStorageType,
-        Rx::Decltype,
-        Rx::Typename,
-        Rx::ScopeResolutionInnerGenerated,
-        Rx::TemplateCallRangeHelperAt0,
-        Rx::TemplateCallRangeHelperAt1,
-        Rx::TemplateCallRange,
-        Rx::TemplateCallRangeEnd,
-        Rx::QualifiedType,
-        Rx::QualifiedTypeCapture0At9,
-        Rx::SimpleConstructorCall,
-        Rx::SimpleArrayAssignment,
-        Rx::SimpleArrayAssignmentCapture13At0,
-        Rx::SimpleArrayAssignmentCapture13At1,
-        Rx::SimpleArrayAssignmentCapture13At2,
-        Rx::BuiltinStorageTypeInitializer,
-        Rx::QualifiersAndSpecifiersPostParametersAt0,
-        Rx::QualifiersAndSpecifiersPostParametersAt1,
-        Rx::QualifiersAndSpecifiersPostParametersAt1Capture1At0,
-        Rx::FunctionalSpecifiersPreParameters,
-        Rx::Lambdas,
-        Rx::LambdasEnd,
-        Rx::LambdasCapture2At1,
-        Rx::Parameter,
-        Rx::ParameterEnd,
-        Rx::FunctionPointerParameter,
-        Rx::FunctionPointerParameterEnd,
-        Rx::VarargEllipses,
-        Rx::ParameterAt5,
-        Rx::ParameterAt9,
-        Rx::ParameterAt10,
-        Rx::ParameterAt11,
-        Rx::ParameterAt13,
-        Rx::ParameterAt13End,
-        Rx::ParameterAt14,
-        Rx::ParameterAt16,
-        Rx::LambdasAt1,
-        Rx::LambdasAt2,
-        Rx::LambdasAt2End,
-        Rx::LambdasAt2At1,
-        Rx::LambdasAt3,
-        Rx::LambdasAt3End,
-        Rx::UsingNamespace,
-        Rx::UsingNamespaceEnd,
-        Rx::TypeAlias,
-        Rx::UsingName,
-        Rx::NamespaceAlias,
-        Rx::TypedefClass,
-        Rx::TypedefClassEnd,
-        Rx::TypedefClassAt0,
-        Rx::TypedefClassAt0End,
-        Rx::TypedefClassAt0Capture11At0,
-        Rx::TypedefClassAt0Capture11At1,
-        Rx::TypedefClassAt0Capture11At2,
-        Rx::TypedefClassAt0At0,
-        Rx::TypedefClassAt0At0End,
-        Rx::InheritanceContextAt2,
-        Rx::InheritanceContextAt3,
-        Rx::InheritanceContextAt4,
-        Rx::TypedefClassAt0At1,
-        Rx::TypedefClassAt0At1End,
-        Rx::StaticAssert,
-        Rx::StaticAssertAt0,
-        Rx::StaticAssertAt0End,
-        Rx::ConstructorInline,
-        Rx::ConstructorInlineEnd,
-        Rx::ConstructorInlineAt0At1,
-        Rx::ConstructorInlineAt0At3At0,
-        Rx::ConstructorInlineAt0At3At1,
-        Rx::ConstructorRoot,
-        Rx::ConstructorRootCapture9At0,
-        Rx::ConstructorRootCapture9At1,
-        Rx::ConstructorRootAt2,
-        Rx::ConstructorRootAt2End,
-        Rx::DestructorRoot,
-        Rx::DestructorRootCapture13At1,
-        Rx::FunctionDefinition,
-        Rx::FunctionDefinitionCapture7At0,
-        Rx::CurlyInitializer,
-        Rx::CurlyInitializerAt0,
-        Rx::CurlyInitializerAt0End,
-        Rx::FunctionCallAt0,
-        Rx::FunctionCallAt1,
-        Rx::ParameterOrMaybeValueAt13,
-        Rx::FunctionDefinitionAt0At2,
-        Rx::OperatorOverload,
-        Rx::NamespaceBlock,
-        Rx::NormalVariableAssignment,
-        Rx::NormalVariableAssignmentEnd,
-        Rx::VariableAssignment,
-        Rx::NormalVariableDeclaration,
-        Rx::NamespaceBlockAt0At4,
-        Rx::ExternBlock,
-        Rx::TypedefStruct,
-        Rx::TypedefStructAt0,
-        Rx::DestructorInline,
-        Rx::TypedefStructAt0At2At0,
-        Rx::TypedefUnion,
-        Rx::TypedefUnionAt0,
-        Rx::MiscKeywords,
-        Rx::StandardDeclaresAt0,
-        Rx::StandardDeclaresAt1,
-        Rx::StandardDeclaresAt2,
-        Rx::StandardDeclaresAt3,
-        Rx::EnumBlock,
-        Rx::EnumeratorList,
-        Rx::TemplateIsolatedDefinition,
-        Rx::TemplateDefinitionArgument,
-        Rx::TemplateArgumentDefaulted,
-        Rx::TemplateCallInnards,
-        Rx::TemplateDefinition,
-        Rx::TemplateDefinitionAt0,
-        Rx::TemplateExplicitInstantiation,
-        Rx::AccessControlKeywords,
-        Rx::Assembly,
-        Rx::AssemblyEnd,
-        Rx::AssemblyAt0,
-        Rx::AssemblyAt2,
-        Rx::AssemblyAt2At0,
-        Rx::AssemblyAt2At2,
-        Rx::OverQualifiedTypesAt0,
-        Rx::OverQualifiedTypesAt1,
-        Rx::OverQualifiedTypesAt2,
-        Rx::OverQualifiedTypesAt3,
-        Rx::SwitchStatement,
-        Rx::SwitchConditionalParentheses,
-        Rx::RangeForInner,
-        Rx::RangeForInnerAt0,
-        Rx::RangeForInnerAt1,
-        Rx::DefaultStatement,
-        Rx::CaseStatement,
-        Rx::GotoStatement,
-        Rx::Label,
-        Rx::ParenthesesAt2,
-        Rx::SquareBrackets,
-        Rx::UnknownVariable,
-        Rx::OperatorsAt1,
-        Rx::OperatorsAt2,
-        Rx::OperatorsAt3,
-        Rx::OperatorsAt4,
-        Rx::OperatorsAt5,
-        Rx::OperatorsAt6,
-        Rx::OperatorsAt7,
-        Rx::OperatorsAt8,
-        Rx::OperatorsAt9,
-        Rx::OperatorsAt10,
-        Rx::OperatorsAt11,
-        Rx::OperatorsAt12,
-        Rx::OperatorsAt13,
-        Rx::TernaryOperator,
-        Rx::Macro,
-        Rx::MacroAt0,
-        Rx::MacroAt0Capture2At0,
-        Rx::MacroAt0Capture2At2,
-        Rx::MacroPragmaEnd,
-        Rx::MacroCommentsAt0End,
-        Rx::MacroCommentsAt2End,
-        Rx::MacroBlockCommentEnd,
-        Rx::MacroStringContextAt0End,
-        Rx::MacroStringContextAt1End,
-        Rx::MacroStringContextAt2End,
-        Rx::MacroStringContextAt3End,
-        Rx::MacroStringContextAt4End,
-        Rx::MacroStringContextAt5End,
-        Rx::MacroDiagnosticAt1End,
-        Rx::MacroDiagnosticAt2End,
-        Rx::MacroPreprocessorConditionalDefinedEnd,
-        Rx::MacroOperatorsAt0End,
-        Rx::MacroLambdasEnd,
-        Rx::MacroParameterEnd,
-        Rx::MacroFunctionPointerParameterEnd,
-        Rx::MacroCppAttributesEnd,
-        Rx::MacroGccAttributesEnd,
-        Rx::MacroTemplateCallRangeHelperAt0Capture1At0End,
-        Rx::MacroTemplateCallRangeEnd,
-        Rx::MacroParameterAt13End,
-        Rx::MacroLambdasAt2End,
-        Rx::MacroLambdasAt3End,
-        Rx::MacroUsingNamespaceEnd,
-        Rx::MacroTypedefClassEnd,
-        Rx::MacroTypedefClassAt0End,
-        Rx::MacroTypedefClassAt0At0End,
-        Rx::MacroTypedefClassAt0At1End,
-        Rx::MacroStaticAssertAt0End,
-        Rx::MacroConstructorInlineEnd,
-        Rx::MacroConstructorInlineAt2End,
-        Rx::MacroNormalVariableDeclarationEnd,
-        Rx::MacroAssemblyEnd,
-        Rx::MacroAssemblyAt2At0End,
-        Rx::MacroDefaultStatementEnd,
-        Rx::MacroArgument,
-        Rx::PreprocessorConditionalStandalone,
-        Rx::MacroCurlyInitializerAt0End,
+    pub(crate) const ALL: [Self; 300] = [
+        Self::PragmaMark,
+        Self::InlineComment,
+        Self::PragmaMarkCapture3At0,
+        Self::Pragma,
+        Self::PragmaEnd,
+        Self::CommentsAt0,
+        Self::CommentsAt0End,
+        Self::LineContinuationCharacter,
+        Self::CommentsAt0At1,
+        Self::CommentsAt0At2,
+        Self::CommentsAt0At3,
+        Self::CommentsAt0At4,
+        Self::CommentsAt0At5,
+        Self::CommentsAt0At6,
+        Self::CommentsAt0At7,
+        Self::CommentsAt0At7Capture2At0,
+        Self::CommentsAt0At7Capture3At0,
+        Self::CommentsAt0At7Capture3At1,
+        Self::CommentsAt0At8,
+        Self::CommentsAt0At9,
+        Self::CommentsAt0At10,
+        Self::CommentsAt1,
+        Self::CommentsAt2,
+        Self::CommentsAt2End,
+        Self::EmacsFileBanner,
+        Self::BlockComment,
+        Self::BlockCommentEnd,
+        Self::BlockCommentAt0,
+        Self::LineComment,
+        Self::StringContextAt0,
+        Self::StringContextAt0End,
+        Self::StringContextAt0At0,
+        Self::StringContextAt0At1,
+        Self::StringContextAt0At2,
+        Self::StringContextAt0At3,
+        Self::StringEscapesContextCAt0,
+        Self::StringEscapesContextCAt1,
+        Self::StringEscapesContextCAt2,
+        Self::StringContextAt1,
+        Self::StringContextAt1End,
+        Self::StringContextAt2,
+        Self::StringContextAt2End,
+        Self::StringContextAt3,
+        Self::StringContextAt3End,
+        Self::StringContextAt4,
+        Self::StringContextAt4End,
+        Self::StringContextAt5,
+        Self::StringContextAt5End,
+        Self::PragmaAt2,
+        Self::PreprocessorNumberLiteral,
+        Self::PreprocessorNumberLiteralCapture0At0,
+        Self::PreprocessorNumberLiteralCapture0At0End,
+        Self::PreprocessorNumberLiteralCapture0At0At0,
+        Self::PreprocessorNumberLiteralCapture0At0At0Capture2At0,
+        Self::PreprocessorNumberLiteralCapture0At0At1,
+        Self::PreprocessorNumberLiteralCapture0At0At2,
+        Self::PreprocessorNumberLiteralCapture0At0At3,
+        Self::PreprocessorNumberLiteralCapture0At0At4,
+        Self::PreprocessorNumberLiteralCapture0At0At5,
+        Self::PreprocessorNumberLiteralCapture0At0At6,
+        Self::Include,
+        Self::Line,
+        Self::Diagnostic,
+        Self::DiagnosticAt1,
+        Self::DiagnosticAt1End,
+        Self::DiagnosticAt2,
+        Self::DiagnosticAt2End,
+        Self::DiagnosticAt3,
+        Self::Undef,
+        Self::PreprocessorConditionalRange,
+        Self::PreprocessorConditionalDefined,
+        Self::PreprocessorConditionalDefinedEnd,
+        Self::LanguageConstants,
+        Self::OperatorsAt0,
+        Self::OperatorsAt0End,
+        Self::NumberLiteralCapture0At0At0,
+        Self::NumberLiteralCapture0At0At1,
+        Self::NumberLiteralCapture0At0At2,
+        Self::NumberLiteralCapture0At0At3,
+        Self::NumberLiteralCapture0At0At4,
+        Self::NumberLiteralCapture0At0At5,
+        Self::MethodAccess,
+        Self::MethodAccessCapture13At0,
+        Self::MethodAccessCapture13At1,
+        Self::MemberAccess,
+        Self::PredefinedMacrosAt0,
+        Self::PredefinedMacrosAt1,
+        Self::MemoryOperators,
+        Self::WordlikeOperatorsAt0,
+        Self::TypeCastingOperators,
+        Self::ControlFlowKeywords,
+        Self::ExceptionKeywords,
+        Self::TheThisKeyword,
+        Self::ConstructorBracketCall,
+        Self::ConstructorBracketCallCapture1At0,
+        Self::ConstructorBracketCallCapture1At1,
+        Self::CppAttributes,
+        Self::CppAttributesEnd,
+        Self::CppAttributesAt1,
+        Self::CppAttributesAt2,
+        Self::CppAttributesAt4,
+        Self::CppAttributesAt5,
+        Self::GccAttributes,
+        Self::GccAttributesEnd,
+        Self::MsAttributes,
+        Self::AlignasAttribute,
+        Self::StorageSpecifiers,
+        Self::InlineBuiltinStorageType,
+        Self::Decltype,
+        Self::Typename,
+        Self::ScopeResolutionInnerGenerated,
+        Self::TemplateCallRangeHelperAt0,
+        Self::TemplateCallRangeHelperAt1,
+        Self::TemplateCallRange,
+        Self::TemplateCallRangeEnd,
+        Self::QualifiedType,
+        Self::QualifiedTypeCapture0At9,
+        Self::SimpleConstructorCall,
+        Self::SimpleArrayAssignment,
+        Self::SimpleArrayAssignmentCapture13At0,
+        Self::SimpleArrayAssignmentCapture13At1,
+        Self::SimpleArrayAssignmentCapture13At2,
+        Self::BuiltinStorageTypeInitializer,
+        Self::QualifiersAndSpecifiersPostParametersAt0,
+        Self::QualifiersAndSpecifiersPostParametersAt1,
+        Self::QualifiersAndSpecifiersPostParametersAt1Capture1At0,
+        Self::FunctionalSpecifiersPreParameters,
+        Self::Lambdas,
+        Self::LambdasEnd,
+        Self::LambdasCapture2At1,
+        Self::Parameter,
+        Self::ParameterEnd,
+        Self::FunctionPointerParameter,
+        Self::FunctionPointerParameterEnd,
+        Self::VarargEllipses,
+        Self::ParameterAt5,
+        Self::ParameterAt9,
+        Self::ParameterAt10,
+        Self::ParameterAt11,
+        Self::ParameterAt13,
+        Self::ParameterAt13End,
+        Self::ParameterAt14,
+        Self::ParameterAt16,
+        Self::LambdasAt1,
+        Self::LambdasAt2,
+        Self::LambdasAt2End,
+        Self::LambdasAt2At1,
+        Self::LambdasAt3,
+        Self::LambdasAt3End,
+        Self::UsingNamespace,
+        Self::UsingNamespaceEnd,
+        Self::TypeAlias,
+        Self::UsingName,
+        Self::NamespaceAlias,
+        Self::TypedefClass,
+        Self::TypedefClassEnd,
+        Self::TypedefClassAt0,
+        Self::TypedefClassAt0End,
+        Self::TypedefClassAt0Capture11At0,
+        Self::TypedefClassAt0Capture11At1,
+        Self::TypedefClassAt0Capture11At2,
+        Self::TypedefClassAt0At0,
+        Self::TypedefClassAt0At0End,
+        Self::InheritanceContextAt2,
+        Self::InheritanceContextAt3,
+        Self::InheritanceContextAt4,
+        Self::TypedefClassAt0At1,
+        Self::TypedefClassAt0At1End,
+        Self::StaticAssert,
+        Self::StaticAssertAt0,
+        Self::StaticAssertAt0End,
+        Self::ConstructorInline,
+        Self::ConstructorInlineEnd,
+        Self::ConstructorInlineAt0At1,
+        Self::ConstructorInlineAt0At3At0,
+        Self::ConstructorInlineAt0At3At1,
+        Self::ConstructorRoot,
+        Self::ConstructorRootCapture9At0,
+        Self::ConstructorRootCapture9At1,
+        Self::ConstructorRootAt2,
+        Self::ConstructorRootAt2End,
+        Self::DestructorRoot,
+        Self::DestructorRootCapture13At1,
+        Self::FunctionDefinition,
+        Self::FunctionDefinitionCapture7At0,
+        Self::CurlyInitializer,
+        Self::CurlyInitializerAt0,
+        Self::CurlyInitializerAt0End,
+        Self::FunctionCallAt0,
+        Self::FunctionCallAt1,
+        Self::ParameterOrMaybeValueAt13,
+        Self::FunctionDefinitionAt0At2,
+        Self::OperatorOverload,
+        Self::NamespaceBlock,
+        Self::NormalVariableAssignment,
+        Self::NormalVariableAssignmentEnd,
+        Self::VariableAssignment,
+        Self::NormalVariableDeclaration,
+        Self::NamespaceBlockAt0At4,
+        Self::ExternBlock,
+        Self::TypedefStruct,
+        Self::TypedefStructAt0,
+        Self::DestructorInline,
+        Self::TypedefStructAt0At2At0,
+        Self::TypedefUnion,
+        Self::TypedefUnionAt0,
+        Self::MiscKeywords,
+        Self::StandardDeclaresAt0,
+        Self::StandardDeclaresAt1,
+        Self::StandardDeclaresAt2,
+        Self::StandardDeclaresAt3,
+        Self::EnumBlock,
+        Self::EnumeratorList,
+        Self::TemplateIsolatedDefinition,
+        Self::TemplateDefinitionArgument,
+        Self::TemplateArgumentDefaulted,
+        Self::TemplateCallInnards,
+        Self::TemplateDefinition,
+        Self::TemplateDefinitionAt0,
+        Self::TemplateExplicitInstantiation,
+        Self::AccessControlKeywords,
+        Self::Assembly,
+        Self::AssemblyEnd,
+        Self::AssemblyAt0,
+        Self::AssemblyAt2,
+        Self::AssemblyAt2At0,
+        Self::AssemblyAt2At2,
+        Self::OverQualifiedTypesAt0,
+        Self::OverQualifiedTypesAt1,
+        Self::OverQualifiedTypesAt2,
+        Self::OverQualifiedTypesAt3,
+        Self::SwitchStatement,
+        Self::SwitchConditionalParentheses,
+        Self::RangeForInner,
+        Self::RangeForInnerAt0,
+        Self::RangeForInnerAt1,
+        Self::DefaultStatement,
+        Self::CaseStatement,
+        Self::GotoStatement,
+        Self::Label,
+        Self::ParenthesesAt2,
+        Self::SquareBrackets,
+        Self::UnknownVariable,
+        Self::OperatorsAt1,
+        Self::OperatorsAt2,
+        Self::OperatorsAt3,
+        Self::OperatorsAt4,
+        Self::OperatorsAt5,
+        Self::OperatorsAt6,
+        Self::OperatorsAt7,
+        Self::OperatorsAt8,
+        Self::OperatorsAt9,
+        Self::OperatorsAt10,
+        Self::OperatorsAt11,
+        Self::OperatorsAt12,
+        Self::OperatorsAt13,
+        Self::TernaryOperator,
+        Self::Macro,
+        Self::MacroAt0,
+        Self::MacroAt0Capture2At0,
+        Self::MacroAt0Capture2At2,
+        Self::MacroPragmaEnd,
+        Self::MacroCommentsAt0End,
+        Self::MacroCommentsAt2End,
+        Self::MacroBlockCommentEnd,
+        Self::MacroStringContextAt0End,
+        Self::MacroStringContextAt1End,
+        Self::MacroStringContextAt2End,
+        Self::MacroStringContextAt3End,
+        Self::MacroStringContextAt4End,
+        Self::MacroStringContextAt5End,
+        Self::MacroDiagnosticAt1End,
+        Self::MacroDiagnosticAt2End,
+        Self::MacroPreprocessorConditionalDefinedEnd,
+        Self::MacroOperatorsAt0End,
+        Self::MacroLambdasEnd,
+        Self::MacroParameterEnd,
+        Self::MacroFunctionPointerParameterEnd,
+        Self::MacroCppAttributesEnd,
+        Self::MacroGccAttributesEnd,
+        Self::MacroTemplateCallRangeHelperAt0Capture1At0End,
+        Self::MacroTemplateCallRangeEnd,
+        Self::MacroParameterAt13End,
+        Self::MacroLambdasAt2End,
+        Self::MacroLambdasAt3End,
+        Self::MacroUsingNamespaceEnd,
+        Self::MacroTypedefClassEnd,
+        Self::MacroTypedefClassAt0End,
+        Self::MacroTypedefClassAt0At0End,
+        Self::MacroTypedefClassAt0At1End,
+        Self::MacroStaticAssertAt0End,
+        Self::MacroConstructorInlineEnd,
+        Self::MacroConstructorInlineAt2End,
+        Self::MacroNormalVariableDeclarationEnd,
+        Self::MacroAssemblyEnd,
+        Self::MacroAssemblyAt2At0End,
+        Self::MacroDefaultStatementEnd,
+        Self::MacroArgument,
+        Self::PreprocessorConditionalStandalone,
+        Self::MacroCurlyInitializerAt0End,
     ];
 
 /// The other expression of the end pattern of a rule of the macro grammar.
@@ -32446,47 +32363,47 @@ impl Rx {
     clippy::wildcard_enum_match_arm,
     reason = "the 37 macro end patterns are the exception"
 )]
-pub(crate) fn macro_base(self) -> Option<Rx> {
+pub(crate) fn macro_base(self) -> Option<Self> {
     match self {
-            Rx::MacroPragmaEnd => Some(Rx::PragmaEnd),
-            Rx::MacroCommentsAt0End => Some(Rx::CommentsAt0End),
-            Rx::MacroCommentsAt2End => Some(Rx::CommentsAt2End),
-            Rx::MacroBlockCommentEnd => Some(Rx::BlockCommentEnd),
-            Rx::MacroStringContextAt0End => Some(Rx::StringContextAt0End),
-            Rx::MacroStringContextAt1End => Some(Rx::StringContextAt1End),
-            Rx::MacroStringContextAt2End => Some(Rx::StringContextAt2End),
-            Rx::MacroStringContextAt3End => Some(Rx::StringContextAt3End),
-            Rx::MacroStringContextAt4End => Some(Rx::StringContextAt4End),
-            Rx::MacroStringContextAt5End => Some(Rx::StringContextAt5End),
-            Rx::MacroDiagnosticAt1End => Some(Rx::DiagnosticAt1End),
-            Rx::MacroDiagnosticAt2End => Some(Rx::DiagnosticAt2End),
-            Rx::MacroPreprocessorConditionalDefinedEnd =>
-                Some(Rx::PreprocessorConditionalDefinedEnd),
-            Rx::MacroOperatorsAt0End => Some(Rx::OperatorsAt0End),
-            Rx::MacroLambdasEnd => Some(Rx::LambdasEnd),
-            Rx::MacroParameterEnd => Some(Rx::ParameterEnd),
-            Rx::MacroFunctionPointerParameterEnd => Some(Rx::FunctionPointerParameterEnd),
-            Rx::MacroCppAttributesEnd => Some(Rx::CppAttributesEnd),
-            Rx::MacroGccAttributesEnd => Some(Rx::GccAttributesEnd),
-            Rx::MacroTemplateCallRangeHelperAt0Capture1At0End =>
-                Some(Rx::PreprocessorNumberLiteralCapture0At0End),
-            Rx::MacroTemplateCallRangeEnd => Some(Rx::TemplateCallRangeEnd),
-            Rx::MacroParameterAt13End => Some(Rx::ParameterAt13End),
-            Rx::MacroLambdasAt2End => Some(Rx::LambdasAt2End),
-            Rx::MacroLambdasAt3End => Some(Rx::LambdasAt3End),
-            Rx::MacroUsingNamespaceEnd => Some(Rx::UsingNamespaceEnd),
-            Rx::MacroTypedefClassEnd => Some(Rx::TypedefClassEnd),
-            Rx::MacroTypedefClassAt0End => Some(Rx::TypedefClassAt0End),
-            Rx::MacroTypedefClassAt0At0End => Some(Rx::TypedefClassAt0At0End),
-            Rx::MacroTypedefClassAt0At1End => Some(Rx::TypedefClassAt0At1End),
-            Rx::MacroStaticAssertAt0End => Some(Rx::StaticAssertAt0End),
-            Rx::MacroConstructorInlineEnd => Some(Rx::ConstructorInlineEnd),
-            Rx::MacroConstructorInlineAt2End => Some(Rx::ConstructorRootAt2End),
-            Rx::MacroNormalVariableDeclarationEnd => Some(Rx::NormalVariableAssignmentEnd),
-            Rx::MacroAssemblyEnd => Some(Rx::AssemblyEnd),
-            Rx::MacroAssemblyAt2At0End => Some(Rx::DiagnosticAt1),
-            Rx::MacroDefaultStatementEnd => Some(Rx::CppAttributesAt4),
-            Rx::MacroCurlyInitializerAt0End => Some(Rx::CurlyInitializerAt0End),
+            Self::MacroPragmaEnd => Some(Self::PragmaEnd),
+            Self::MacroCommentsAt0End => Some(Self::CommentsAt0End),
+            Self::MacroCommentsAt2End => Some(Self::CommentsAt2End),
+            Self::MacroBlockCommentEnd => Some(Self::BlockCommentEnd),
+            Self::MacroStringContextAt0End => Some(Self::StringContextAt0End),
+            Self::MacroStringContextAt1End => Some(Self::StringContextAt1End),
+            Self::MacroStringContextAt2End => Some(Self::StringContextAt2End),
+            Self::MacroStringContextAt3End => Some(Self::StringContextAt3End),
+            Self::MacroStringContextAt4End => Some(Self::StringContextAt4End),
+            Self::MacroStringContextAt5End => Some(Self::StringContextAt5End),
+            Self::MacroDiagnosticAt1End => Some(Self::DiagnosticAt1End),
+            Self::MacroDiagnosticAt2End => Some(Self::DiagnosticAt2End),
+            Self::MacroPreprocessorConditionalDefinedEnd =>
+                Some(Self::PreprocessorConditionalDefinedEnd),
+            Self::MacroOperatorsAt0End => Some(Self::OperatorsAt0End),
+            Self::MacroLambdasEnd => Some(Self::LambdasEnd),
+            Self::MacroParameterEnd => Some(Self::ParameterEnd),
+            Self::MacroFunctionPointerParameterEnd => Some(Self::FunctionPointerParameterEnd),
+            Self::MacroCppAttributesEnd => Some(Self::CppAttributesEnd),
+            Self::MacroGccAttributesEnd => Some(Self::GccAttributesEnd),
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0End =>
+                Some(Self::PreprocessorNumberLiteralCapture0At0End),
+            Self::MacroTemplateCallRangeEnd => Some(Self::TemplateCallRangeEnd),
+            Self::MacroParameterAt13End => Some(Self::ParameterAt13End),
+            Self::MacroLambdasAt2End => Some(Self::LambdasAt2End),
+            Self::MacroLambdasAt3End => Some(Self::LambdasAt3End),
+            Self::MacroUsingNamespaceEnd => Some(Self::UsingNamespaceEnd),
+            Self::MacroTypedefClassEnd => Some(Self::TypedefClassEnd),
+            Self::MacroTypedefClassAt0End => Some(Self::TypedefClassAt0End),
+            Self::MacroTypedefClassAt0At0End => Some(Self::TypedefClassAt0At0End),
+            Self::MacroTypedefClassAt0At1End => Some(Self::TypedefClassAt0At1End),
+            Self::MacroStaticAssertAt0End => Some(Self::StaticAssertAt0End),
+            Self::MacroConstructorInlineEnd => Some(Self::ConstructorInlineEnd),
+            Self::MacroConstructorInlineAt2End => Some(Self::ConstructorRootAt2End),
+            Self::MacroNormalVariableDeclarationEnd => Some(Self::NormalVariableAssignmentEnd),
+            Self::MacroAssemblyEnd => Some(Self::AssemblyEnd),
+            Self::MacroAssemblyAt2At0End => Some(Self::DiagnosticAt1),
+            Self::MacroDefaultStatementEnd => Some(Self::CppAttributesAt4),
+            Self::MacroCurlyInitializerAt0End => Some(Self::CurlyInitializerAt0End),
             _ => None,
         }
     }
@@ -32496,1024 +32413,940 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn rx(self) -> Rx {
         match self {
-            Pattern::PragmaMark => Rx::PragmaMark,
-            Pattern::InlineComment => Rx::InlineComment,
-            Pattern::PragmaMarkCapture3At0 | Pattern::IncludeCapture2At0
-            | Pattern::IncludeCapture10At0 | Pattern::IncludeCapture15At0
-            | Pattern::IncludeCapture18At0 | Pattern::IncludeCapture20At0
-            | Pattern::IncludeCapture22At0 | Pattern::UndefCapture3At0 | Pattern::UndefCapture6At0
-            | Pattern::MemberAccessCapture2At0 | Pattern::MemoryOperatorsCapture2At0
-            | Pattern::TypeCastingOperatorsCapture2At0 | Pattern::ControlFlowKeywordsCapture2At0
-            | Pattern::ExceptionKeywordsCapture2At0 | Pattern::TheThisKeywordCapture2At0
-            | Pattern::StorageSpecifiersCapture2At0 | Pattern::TypenameCapture3At0
-            | Pattern::TypenameCapture5At0 | Pattern::TemplateCallRangeHelperAt0Capture3At0
-            | Pattern::TemplateCallRangeHelperAt1Capture3At0 | Pattern::QualifiedTypeCapture3At0
-            | Pattern::QualifiedTypeCapture5At0 | Pattern::QualifiedTypeCapture10At0
-            | Pattern::TypenameCapture9At0 | Pattern::TypenameCapture11At0
-            | Pattern::TypenameCapture16At0 | Pattern::ConstructorBracketCallCapture4At0
-            | Pattern::ConstructorBracketCallCapture6At0
-            | Pattern::ConstructorBracketCallCapture11At0
-            | Pattern::ConstructorBracketCallCapture14At0
-            | Pattern::ConstructorBracketCallCapture21At0
-            | Pattern::SimpleConstructorCallCapture4At0 | Pattern::SimpleConstructorCallCapture6At0
-            | Pattern::SimpleConstructorCallCapture11At0
-            | Pattern::SimpleConstructorCallCapture14At0
-            | Pattern::SimpleConstructorCallCapture16At0 | Pattern::SimpleArrayAssignmentCapture4At0
-            | Pattern::SimpleArrayAssignmentCapture6At0 | Pattern::SimpleArrayAssignmentCapture11At0
-            | Pattern::SimpleArrayAssignmentCapture15At0
-            | Pattern::SimpleArrayAssignmentCapture17At0
-            | Pattern::SimpleArrayAssignmentCapture19At0
-            | Pattern::SimpleArrayAssignmentCapture28At0 | Pattern::TypeAliasCapture7At0
-            | Pattern::TypeAliasCapture11At0 | Pattern::TypeAliasCapture13At0
-            | Pattern::TypeAliasCapture18At0 | Pattern::TypeAliasCapture23At0
-            | Pattern::TypeAliasCapture25At0 | Pattern::TypeAliasCapture27At0
-            | Pattern::InheritanceContextAt4Capture4At0 | Pattern::InheritanceContextAt4Capture6At0
-            | Pattern::InheritanceContextAt4Capture11At0 | Pattern::VariableAssignmentCapture2At0
-            | Pattern::VariableAssignmentCapture4At0 | Pattern::VariableAssignmentCapture8At0
-            | Pattern::VariableAssignmentCapture10At0 | Pattern::VariableAssignmentCapture15At0
-            | Pattern::VariableAssignmentCapture19At0 | Pattern::VariableAssignmentCapture21At0
-            | Pattern::VariableAssignmentCapture23At0 | Pattern::VariableAssignmentCapture30At0
-            | Pattern::MiscKeywordsCapture2At0 | Pattern::StandardDeclaresAt0Capture3At0
-            | Pattern::StandardDeclaresAt0Capture7At0 | Pattern::StandardDeclaresAt0Capture9At0
-            | Pattern::StandardDeclaresAt0Capture11At0 | Pattern::StandardDeclaresAt0Capture14At0
-            | Pattern::StandardDeclaresAt1Capture3At0 | Pattern::StandardDeclaresAt1Capture7At0
-            | Pattern::StandardDeclaresAt1Capture9At0 | Pattern::StandardDeclaresAt1Capture11At0
-            | Pattern::StandardDeclaresAt1Capture14At0 | Pattern::StandardDeclaresAt2Capture3At0
-            | Pattern::StandardDeclaresAt2Capture7At0 | Pattern::StandardDeclaresAt2Capture9At0
-            | Pattern::StandardDeclaresAt2Capture11At0 | Pattern::StandardDeclaresAt2Capture14At0
-            | Pattern::StandardDeclaresAt3Capture3At0 | Pattern::StandardDeclaresAt3Capture7At0
-            | Pattern::StandardDeclaresAt3Capture9At0 | Pattern::StandardDeclaresAt3Capture11At0
-            | Pattern::StandardDeclaresAt3Capture14At0
-            | Pattern::TemplateDefinitionArgumentCapture2At0
-            | Pattern::AccessControlKeywordsCapture2At0 | Pattern::OverQualifiedTypesAt0Capture3At0
-            | Pattern::OverQualifiedTypesAt0Capture6At0 | Pattern::OverQualifiedTypesAt0Capture9At0
-            | Pattern::OverQualifiedTypesAt0Capture11At0
-            | Pattern::OverQualifiedTypesAt0Capture13At0
-            | Pattern::OverQualifiedTypesAt0Capture16At0
-            | Pattern::OverQualifiedTypesAt0Capture18At0
-            | Pattern::OverQualifiedTypesAt0Capture20At0 | Pattern::OverQualifiedTypesAt1Capture3At0
-            | Pattern::OverQualifiedTypesAt1Capture6At0 | Pattern::OverQualifiedTypesAt1Capture9At0
-            | Pattern::OverQualifiedTypesAt1Capture11At0
-            | Pattern::OverQualifiedTypesAt1Capture13At0
-            | Pattern::OverQualifiedTypesAt1Capture16At0
-            | Pattern::OverQualifiedTypesAt1Capture18At0
-            | Pattern::OverQualifiedTypesAt1Capture20At0 | Pattern::OverQualifiedTypesAt2Capture3At0
-            | Pattern::OverQualifiedTypesAt2Capture6At0 | Pattern::OverQualifiedTypesAt2Capture9At0
-            | Pattern::OverQualifiedTypesAt2Capture11At0
-            | Pattern::OverQualifiedTypesAt2Capture13At0
-            | Pattern::OverQualifiedTypesAt2Capture16At0
-            | Pattern::OverQualifiedTypesAt2Capture18At0
-            | Pattern::OverQualifiedTypesAt2Capture20At0 | Pattern::OverQualifiedTypesAt3Capture3At0
-            | Pattern::OverQualifiedTypesAt3Capture6At0 | Pattern::OverQualifiedTypesAt3Capture9At0
-            | Pattern::OverQualifiedTypesAt3Capture11At0
-            | Pattern::OverQualifiedTypesAt3Capture13At0
-            | Pattern::OverQualifiedTypesAt3Capture16At0
-            | Pattern::OverQualifiedTypesAt3Capture18At0
-            | Pattern::OverQualifiedTypesAt3Capture20At0 | Pattern::GotoStatementCapture2At0
-            | Pattern::GotoStatementCapture5At0 | Pattern::LabelCapture2At0
-            | Pattern::LabelCapture5At0 | Pattern::MacroTemplateCallRangeHelperAt0Capture3At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture3At0
-            | Pattern::MacroInheritanceContextAt4Capture4At0
-            | Pattern::MacroInheritanceContextAt4Capture6At0
-            | Pattern::MacroInheritanceContextAt4Capture11At0
-            | Pattern::PreprocessorConditionalStandaloneCapture2At0 => Rx::PragmaMarkCapture3At0,
-            Pattern::Pragma | Pattern::MacroPragma => Rx::Pragma,
-            Pattern::PragmaEnd | Pattern::LineCommentEnd | Pattern::LineEnd | Pattern::DiagnosticEnd
-            | Pattern::DiagnosticAt3End | Pattern::PreprocessorConditionalRangeEnd
-            | Pattern::MacroEnd => Rx::PragmaEnd,
-            Pattern::CommentsAt0 | Pattern::MacroCommentsAt0 => Rx::CommentsAt0,
-            Pattern::CommentsAt0End => Rx::CommentsAt0End,
-            Pattern::LineContinuationCharacter => Rx::LineContinuationCharacter,
-            Pattern::CommentsAt0At1 | Pattern::CommentsAt1Capture2At0 | Pattern::CommentsAt2At0
-            | Pattern::MacroCommentsAt0At1 | Pattern::MacroCommentsAt1Capture2At0
-            | Pattern::MacroCommentsAt2At0 => Rx::CommentsAt0At1,
-            Pattern::CommentsAt0At2 | Pattern::CommentsAt1Capture2At1 | Pattern::CommentsAt2At1
-            | Pattern::MacroCommentsAt0At2 | Pattern::MacroCommentsAt1Capture2At1
-            | Pattern::MacroCommentsAt2At1 => Rx::CommentsAt0At2,
-            Pattern::CommentsAt0At3 | Pattern::CommentsAt1Capture2At2 | Pattern::CommentsAt2At2
-            | Pattern::MacroCommentsAt0At3 | Pattern::MacroCommentsAt1Capture2At2
-            | Pattern::MacroCommentsAt2At2 => Rx::CommentsAt0At3,
-            Pattern::CommentsAt0At4 | Pattern::CommentsAt1Capture2At3 | Pattern::CommentsAt2At3
-            | Pattern::MacroCommentsAt0At4 | Pattern::MacroCommentsAt1Capture2At3
-            | Pattern::MacroCommentsAt2At3 => Rx::CommentsAt0At4,
-            Pattern::CommentsAt0At5 | Pattern::CommentsAt1Capture2At4 | Pattern::CommentsAt2At4
-            | Pattern::MacroCommentsAt0At5 | Pattern::MacroCommentsAt1Capture2At4
-            | Pattern::MacroCommentsAt2At4 => Rx::CommentsAt0At5,
-            Pattern::CommentsAt0At6 | Pattern::CommentsAt1Capture2At5 | Pattern::CommentsAt2At5
-            | Pattern::MacroCommentsAt0At6 | Pattern::MacroCommentsAt1Capture2At5
-            | Pattern::MacroCommentsAt2At5 => Rx::CommentsAt0At6,
-            Pattern::CommentsAt0At7 | Pattern::CommentsAt1Capture2At6 | Pattern::CommentsAt2At6
-            | Pattern::MacroCommentsAt0At7 | Pattern::MacroCommentsAt1Capture2At6
-            | Pattern::MacroCommentsAt2At6 => Rx::CommentsAt0At7,
-            Pattern::CommentsAt0At7Capture2At0 | Pattern::CommentsAt1Capture2At6Capture2At0
-            | Pattern::CommentsAt2At6Capture2At0 | Pattern::MacroCommentsAt0At7Capture2At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture2At0
-            | Pattern::MacroCommentsAt2At6Capture2At0 => Rx::CommentsAt0At7Capture2At0,
-            Pattern::CommentsAt0At7Capture3At0 | Pattern::CommentsAt1Capture2At6Capture3At0
-            | Pattern::CommentsAt2At6Capture3At0 | Pattern::MacroName | Pattern::CppAttributesAt6
-            | Pattern::GccAttributesAt6 | Pattern::MsAttributesAt6 | Pattern::AlignasAttributeAt6
-            | Pattern::QualifiedTypeCapture6At1 | Pattern::TypenameCapture12At1
-            | Pattern::ConstructorBracketCallCapture7At1 | Pattern::SimpleConstructorCallCapture7At1
-            | Pattern::SimpleArrayAssignmentCapture7At1
-            | Pattern::FunctionPointerParameterCapture11At1 | Pattern::TypeAliasCapture14At1
-            | Pattern::InheritanceContextAt4Capture7At1 | Pattern::FunctionPointerCapture11At1
-            | Pattern::ConstructorRootCapture6At1 | Pattern::DestructorRootCapture10At1
-            | Pattern::FunctionDefinitionCapture23At1 | Pattern::CurlyInitializerCapture11At1
-            | Pattern::FunctionDefinitionAt0At2Capture16At1 | Pattern::OperatorOverloadCapture15At1
-            | Pattern::OperatorOverloadCapture45At1 | Pattern::OperatorOverloadCapture58At1
-            | Pattern::NormalVariableAssignmentCapture24At1
-            | Pattern::VariableAssignmentCapture11At1
-            | Pattern::NormalVariableDeclarationCapture24At1 | Pattern::RangeForInnerAt0Capture20At1
-            | Pattern::RangeForInnerAt1Capture20At1 | Pattern::MacroCommentsAt0At7Capture3At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At0
-            | Pattern::MacroCommentsAt2At6Capture3At0 | Pattern::MacroCppAttributesAt6
-            | Pattern::MacroGccAttributesAt6 | Pattern::MacroMsAttributesAt6
-            | Pattern::MacroAlignasAttributeAt6 | Pattern::MacroFunctionPointerParameterCapture11At1
-            | Pattern::MacroInheritanceContextAt4Capture7At1
-            | Pattern::MacroFunctionPointerCapture11At1 | Pattern::MacroOperatorOverloadCapture15At1
-            | Pattern::MacroOperatorOverloadCapture45At1
-            | Pattern::MacroOperatorOverloadCapture58At1
-            | Pattern::MacroNormalVariableDeclarationCapture24At1
-            | Pattern::MacroNormalVariableAssignmentCapture24At1
-            | Pattern::MacroRangeForInnerAt0Capture20At1
-            | Pattern::MacroRangeForInnerAt1Capture20At1 | Pattern::MacroConstructorRootCapture6At1
-            | Pattern::MacroDestructorRootCapture10At1
-            | Pattern::MacroFunctionDefinitionCapture23At1
-            | Pattern::MacroCurlyInitializerCapture11At1
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At1 => Rx::CommentsAt0At7Capture3At0,
-            Pattern::CommentsAt0At7Capture3At1 | Pattern::CommentsAt1Capture2At6Capture3At1
-            | Pattern::CommentsAt2At6Capture3At1 | Pattern::CppAttributesAt3
-            | Pattern::GccAttributesAt3 | Pattern::MsAttributesAt3 | Pattern::AlignasAttributeAt3
-            | Pattern::Comma | Pattern::CommaInTemplateArgument | Pattern::InheritanceContextAt1
-            | Pattern::ConstructorInlineAt0At3At2 | Pattern::ConstructorRootAt0At3At2
-            | Pattern::TypedefStructAt0At2At1 | Pattern::TypedefUnionAt0At2At1
-            | Pattern::TypedefClassAt0At2At1 | Pattern::MacroAt0Capture2At1
-            | Pattern::MacroCommentsAt0At7Capture3At1
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At1
-            | Pattern::MacroCommentsAt2At6Capture3At1 | Pattern::MacroCppAttributesAt3
-            | Pattern::MacroGccAttributesAt3 | Pattern::MacroMsAttributesAt3
-            | Pattern::MacroAlignasAttributeAt3 | Pattern::MacroInheritanceContextAt1
-            | Pattern::MacroConstructorInlineAt0At3At2 | Pattern::MacroTypedefClassAt0At2At1
-            | Pattern::MacroTypedefStructAt0At2At1 | Pattern::MacroTypedefUnionAt0At2At1
-            | Pattern::MacroMacroAt0Capture2At1 | Pattern::MacroConstructorRootAt0At3At2 =>
+            Self::PragmaMark => Rx::PragmaMark,
+            Self::InlineComment => Rx::InlineComment,
+            Self::PragmaMarkCapture3At0 | Self::IncludeCapture2At0 | Self::IncludeCapture10At0
+            | Self::IncludeCapture15At0 | Self::IncludeCapture18At0 | Self::IncludeCapture20At0
+            | Self::IncludeCapture22At0 | Self::UndefCapture3At0 | Self::UndefCapture6At0
+            | Self::MemberAccessCapture2At0 | Self::MemoryOperatorsCapture2At0
+            | Self::TypeCastingOperatorsCapture2At0 | Self::ControlFlowKeywordsCapture2At0
+            | Self::ExceptionKeywordsCapture2At0 | Self::TheThisKeywordCapture2At0
+            | Self::StorageSpecifiersCapture2At0 | Self::TypenameCapture3At0
+            | Self::TypenameCapture5At0 | Self::TemplateCallRangeHelperAt0Capture3At0
+            | Self::TemplateCallRangeHelperAt1Capture3At0 | Self::QualifiedTypeCapture3At0
+            | Self::QualifiedTypeCapture5At0 | Self::QualifiedTypeCapture10At0
+            | Self::TypenameCapture9At0 | Self::TypenameCapture11At0 | Self::TypenameCapture16At0
+            | Self::ConstructorBracketCallCapture4At0 | Self::ConstructorBracketCallCapture6At0
+            | Self::ConstructorBracketCallCapture11At0 | Self::ConstructorBracketCallCapture14At0
+            | Self::ConstructorBracketCallCapture21At0 | Self::SimpleConstructorCallCapture4At0
+            | Self::SimpleConstructorCallCapture6At0 | Self::SimpleConstructorCallCapture11At0
+            | Self::SimpleConstructorCallCapture14At0 | Self::SimpleConstructorCallCapture16At0
+            | Self::SimpleArrayAssignmentCapture4At0 | Self::SimpleArrayAssignmentCapture6At0
+            | Self::SimpleArrayAssignmentCapture11At0 | Self::SimpleArrayAssignmentCapture15At0
+            | Self::SimpleArrayAssignmentCapture17At0 | Self::SimpleArrayAssignmentCapture19At0
+            | Self::SimpleArrayAssignmentCapture28At0 | Self::TypeAliasCapture7At0
+            | Self::TypeAliasCapture11At0 | Self::TypeAliasCapture13At0
+            | Self::TypeAliasCapture18At0 | Self::TypeAliasCapture23At0
+            | Self::TypeAliasCapture25At0 | Self::TypeAliasCapture27At0
+            | Self::InheritanceContextAt4Capture4At0 | Self::InheritanceContextAt4Capture6At0
+            | Self::InheritanceContextAt4Capture11At0 | Self::VariableAssignmentCapture2At0
+            | Self::VariableAssignmentCapture4At0 | Self::VariableAssignmentCapture8At0
+            | Self::VariableAssignmentCapture10At0 | Self::VariableAssignmentCapture15At0
+            | Self::VariableAssignmentCapture19At0 | Self::VariableAssignmentCapture21At0
+            | Self::VariableAssignmentCapture23At0 | Self::VariableAssignmentCapture30At0
+            | Self::MiscKeywordsCapture2At0 | Self::StandardDeclaresAt0Capture3At0
+            | Self::StandardDeclaresAt0Capture7At0 | Self::StandardDeclaresAt0Capture9At0
+            | Self::StandardDeclaresAt0Capture11At0 | Self::StandardDeclaresAt0Capture14At0
+            | Self::StandardDeclaresAt1Capture3At0 | Self::StandardDeclaresAt1Capture7At0
+            | Self::StandardDeclaresAt1Capture9At0 | Self::StandardDeclaresAt1Capture11At0
+            | Self::StandardDeclaresAt1Capture14At0 | Self::StandardDeclaresAt2Capture3At0
+            | Self::StandardDeclaresAt2Capture7At0 | Self::StandardDeclaresAt2Capture9At0
+            | Self::StandardDeclaresAt2Capture11At0 | Self::StandardDeclaresAt2Capture14At0
+            | Self::StandardDeclaresAt3Capture3At0 | Self::StandardDeclaresAt3Capture7At0
+            | Self::StandardDeclaresAt3Capture9At0 | Self::StandardDeclaresAt3Capture11At0
+            | Self::StandardDeclaresAt3Capture14At0 | Self::TemplateDefinitionArgumentCapture2At0
+            | Self::AccessControlKeywordsCapture2At0 | Self::OverQualifiedTypesAt0Capture3At0
+            | Self::OverQualifiedTypesAt0Capture6At0 | Self::OverQualifiedTypesAt0Capture9At0
+            | Self::OverQualifiedTypesAt0Capture11At0 | Self::OverQualifiedTypesAt0Capture13At0
+            | Self::OverQualifiedTypesAt0Capture16At0 | Self::OverQualifiedTypesAt0Capture18At0
+            | Self::OverQualifiedTypesAt0Capture20At0 | Self::OverQualifiedTypesAt1Capture3At0
+            | Self::OverQualifiedTypesAt1Capture6At0 | Self::OverQualifiedTypesAt1Capture9At0
+            | Self::OverQualifiedTypesAt1Capture11At0 | Self::OverQualifiedTypesAt1Capture13At0
+            | Self::OverQualifiedTypesAt1Capture16At0 | Self::OverQualifiedTypesAt1Capture18At0
+            | Self::OverQualifiedTypesAt1Capture20At0 | Self::OverQualifiedTypesAt2Capture3At0
+            | Self::OverQualifiedTypesAt2Capture6At0 | Self::OverQualifiedTypesAt2Capture9At0
+            | Self::OverQualifiedTypesAt2Capture11At0 | Self::OverQualifiedTypesAt2Capture13At0
+            | Self::OverQualifiedTypesAt2Capture16At0 | Self::OverQualifiedTypesAt2Capture18At0
+            | Self::OverQualifiedTypesAt2Capture20At0 | Self::OverQualifiedTypesAt3Capture3At0
+            | Self::OverQualifiedTypesAt3Capture6At0 | Self::OverQualifiedTypesAt3Capture9At0
+            | Self::OverQualifiedTypesAt3Capture11At0 | Self::OverQualifiedTypesAt3Capture13At0
+            | Self::OverQualifiedTypesAt3Capture16At0 | Self::OverQualifiedTypesAt3Capture18At0
+            | Self::OverQualifiedTypesAt3Capture20At0 | Self::GotoStatementCapture2At0
+            | Self::GotoStatementCapture5At0 | Self::LabelCapture2At0 | Self::LabelCapture5At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture3At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture3At0
+            | Self::MacroInheritanceContextAt4Capture4At0
+            | Self::MacroInheritanceContextAt4Capture6At0
+            | Self::MacroInheritanceContextAt4Capture11At0
+            | Self::PreprocessorConditionalStandaloneCapture2At0 => Rx::PragmaMarkCapture3At0,
+            Self::Pragma | Self::MacroPragma => Rx::Pragma,
+            Self::PragmaEnd | Self::LineCommentEnd | Self::LineEnd | Self::DiagnosticEnd
+            | Self::DiagnosticAt3End | Self::PreprocessorConditionalRangeEnd | Self::MacroEnd =>
+                Rx::PragmaEnd,
+            Self::CommentsAt0 | Self::MacroCommentsAt0 => Rx::CommentsAt0,
+            Self::CommentsAt0End => Rx::CommentsAt0End,
+            Self::LineContinuationCharacter => Rx::LineContinuationCharacter,
+            Self::CommentsAt0At1 | Self::CommentsAt1Capture2At0 | Self::CommentsAt2At0
+            | Self::MacroCommentsAt0At1 | Self::MacroCommentsAt1Capture2At0
+            | Self::MacroCommentsAt2At0 => Rx::CommentsAt0At1,
+            Self::CommentsAt0At2 | Self::CommentsAt1Capture2At1 | Self::CommentsAt2At1
+            | Self::MacroCommentsAt0At2 | Self::MacroCommentsAt1Capture2At1
+            | Self::MacroCommentsAt2At1 => Rx::CommentsAt0At2,
+            Self::CommentsAt0At3 | Self::CommentsAt1Capture2At2 | Self::CommentsAt2At2
+            | Self::MacroCommentsAt0At3 | Self::MacroCommentsAt1Capture2At2
+            | Self::MacroCommentsAt2At2 => Rx::CommentsAt0At3,
+            Self::CommentsAt0At4 | Self::CommentsAt1Capture2At3 | Self::CommentsAt2At3
+            | Self::MacroCommentsAt0At4 | Self::MacroCommentsAt1Capture2At3
+            | Self::MacroCommentsAt2At3 => Rx::CommentsAt0At4,
+            Self::CommentsAt0At5 | Self::CommentsAt1Capture2At4 | Self::CommentsAt2At4
+            | Self::MacroCommentsAt0At5 | Self::MacroCommentsAt1Capture2At4
+            | Self::MacroCommentsAt2At4 => Rx::CommentsAt0At5,
+            Self::CommentsAt0At6 | Self::CommentsAt1Capture2At5 | Self::CommentsAt2At5
+            | Self::MacroCommentsAt0At6 | Self::MacroCommentsAt1Capture2At5
+            | Self::MacroCommentsAt2At5 => Rx::CommentsAt0At6,
+            Self::CommentsAt0At7 | Self::CommentsAt1Capture2At6 | Self::CommentsAt2At6
+            | Self::MacroCommentsAt0At7 | Self::MacroCommentsAt1Capture2At6
+            | Self::MacroCommentsAt2At6 => Rx::CommentsAt0At7,
+            Self::CommentsAt0At7Capture2At0 | Self::CommentsAt1Capture2At6Capture2At0
+            | Self::CommentsAt2At6Capture2At0 | Self::MacroCommentsAt0At7Capture2At0
+            | Self::MacroCommentsAt1Capture2At6Capture2At0 | Self::MacroCommentsAt2At6Capture2At0 =>
+                Rx::CommentsAt0At7Capture2At0,
+            Self::CommentsAt0At7Capture3At0 | Self::CommentsAt1Capture2At6Capture3At0
+            | Self::CommentsAt2At6Capture3At0 | Self::MacroName | Self::CppAttributesAt6
+            | Self::GccAttributesAt6 | Self::MsAttributesAt6 | Self::AlignasAttributeAt6
+            | Self::QualifiedTypeCapture6At1 | Self::TypenameCapture12At1
+            | Self::ConstructorBracketCallCapture7At1 | Self::SimpleConstructorCallCapture7At1
+            | Self::SimpleArrayAssignmentCapture7At1 | Self::FunctionPointerParameterCapture11At1
+            | Self::TypeAliasCapture14At1 | Self::InheritanceContextAt4Capture7At1
+            | Self::FunctionPointerCapture11At1 | Self::ConstructorRootCapture6At1
+            | Self::DestructorRootCapture10At1 | Self::FunctionDefinitionCapture23At1
+            | Self::CurlyInitializerCapture11At1 | Self::FunctionDefinitionAt0At2Capture16At1
+            | Self::OperatorOverloadCapture15At1 | Self::OperatorOverloadCapture45At1
+            | Self::OperatorOverloadCapture58At1 | Self::NormalVariableAssignmentCapture24At1
+            | Self::VariableAssignmentCapture11At1 | Self::NormalVariableDeclarationCapture24At1
+            | Self::RangeForInnerAt0Capture20At1 | Self::RangeForInnerAt1Capture20At1
+            | Self::MacroCommentsAt0At7Capture3At0 | Self::MacroCommentsAt1Capture2At6Capture3At0
+            | Self::MacroCommentsAt2At6Capture3At0 | Self::MacroCppAttributesAt6
+            | Self::MacroGccAttributesAt6 | Self::MacroMsAttributesAt6
+            | Self::MacroAlignasAttributeAt6 | Self::MacroFunctionPointerParameterCapture11At1
+            | Self::MacroInheritanceContextAt4Capture7At1 | Self::MacroFunctionPointerCapture11At1
+            | Self::MacroOperatorOverloadCapture15At1 | Self::MacroOperatorOverloadCapture45At1
+            | Self::MacroOperatorOverloadCapture58At1
+            | Self::MacroNormalVariableDeclarationCapture24At1
+            | Self::MacroNormalVariableAssignmentCapture24At1
+            | Self::MacroRangeForInnerAt0Capture20At1 | Self::MacroRangeForInnerAt1Capture20At1
+            | Self::MacroConstructorRootCapture6At1 | Self::MacroDestructorRootCapture10At1
+            | Self::MacroFunctionDefinitionCapture23At1 | Self::MacroCurlyInitializerCapture11At1
+            | Self::MacroFunctionDefinitionAt0At2Capture16At1 => Rx::CommentsAt0At7Capture3At0,
+            Self::CommentsAt0At7Capture3At1 | Self::CommentsAt1Capture2At6Capture3At1
+            | Self::CommentsAt2At6Capture3At1 | Self::CppAttributesAt3 | Self::GccAttributesAt3
+            | Self::MsAttributesAt3 | Self::AlignasAttributeAt3 | Self::Comma
+            | Self::CommaInTemplateArgument | Self::InheritanceContextAt1
+            | Self::ConstructorInlineAt0At3At2 | Self::ConstructorRootAt0At3At2
+            | Self::TypedefStructAt0At2At1 | Self::TypedefUnionAt0At2At1
+            | Self::TypedefClassAt0At2At1 | Self::MacroAt0Capture2At1
+            | Self::MacroCommentsAt0At7Capture3At1 | Self::MacroCommentsAt1Capture2At6Capture3At1
+            | Self::MacroCommentsAt2At6Capture3At1 | Self::MacroCppAttributesAt3
+            | Self::MacroGccAttributesAt3 | Self::MacroMsAttributesAt3
+            | Self::MacroAlignasAttributeAt3 | Self::MacroInheritanceContextAt1
+            | Self::MacroConstructorInlineAt0At3At2 | Self::MacroTypedefClassAt0At2At1
+            | Self::MacroTypedefStructAt0At2At1 | Self::MacroTypedefUnionAt0At2At1
+            | Self::MacroMacroAt0Capture2At1 | Self::MacroConstructorRootAt0At3At2 =>
                 Rx::CommentsAt0At7Capture3At1,
-            Pattern::CommentsAt0At8 | Pattern::CommentsAt1Capture2At7 | Pattern::CommentsAt2At7
-            | Pattern::MacroCommentsAt0At8 | Pattern::MacroCommentsAt1Capture2At7
-            | Pattern::MacroCommentsAt2At7 => Rx::CommentsAt0At8,
-            Pattern::CommentsAt0At9 | Pattern::CommentsAt1Capture2At8 | Pattern::CommentsAt2At8
-            | Pattern::MacroCommentsAt0At9 | Pattern::MacroCommentsAt1Capture2At8
-            | Pattern::MacroCommentsAt2At8 => Rx::CommentsAt0At9,
-            Pattern::CommentsAt0At10 | Pattern::CommentsAt1Capture2At9 | Pattern::CommentsAt2At9
-            | Pattern::MacroCommentsAt0At10 | Pattern::MacroCommentsAt1Capture2At9
-            | Pattern::MacroCommentsAt2At9 => Rx::CommentsAt0At10,
-            Pattern::CommentsAt1 | Pattern::MacroCommentsAt1 => Rx::CommentsAt1,
-            Pattern::CommentsAt2 | Pattern::MacroCommentsAt2 => Rx::CommentsAt2,
-            Pattern::CommentsAt2End => Rx::CommentsAt2End,
-            Pattern::EmacsFileBanner => Rx::EmacsFileBanner,
-            Pattern::BlockComment | Pattern::MacroBlockComment => Rx::BlockComment,
-            Pattern::BlockCommentEnd | Pattern::InvalidCommentEnd => Rx::BlockCommentEnd,
-            Pattern::BlockCommentAt0 | Pattern::MacroBlockCommentAt0 => Rx::BlockCommentAt0,
-            Pattern::LineComment | Pattern::MacroLineComment => Rx::LineComment,
-            Pattern::StringContextAt0 | Pattern::MacroStringContextAt0 => Rx::StringContextAt0,
-            Pattern::StringContextAt0End => Rx::StringContextAt0End,
-            Pattern::StringContextAt0At0 | Pattern::MacroStringContextAt0At0 =>
-                Rx::StringContextAt0At0,
-            Pattern::StringContextAt0At1 | Pattern::MacroStringContextAt0At1 =>
-                Rx::StringContextAt0At1,
-            Pattern::StringContextAt0At2 | Pattern::MacroStringContextAt0At2 =>
-                Rx::StringContextAt0At2,
-            Pattern::StringContextAt0At3 | Pattern::StringContextAt1At0
-            | Pattern::MacroStringContextAt0At3 | Pattern::MacroStringContextAt1At0 =>
-                Rx::StringContextAt0At3,
-            Pattern::StringEscapesContextCAt0 | Pattern::BackslashEscapes
-            | Pattern::StringEscapedChar => Rx::StringEscapesContextCAt0,
-            Pattern::StringEscapesContextCAt1 => Rx::StringEscapesContextCAt1,
-            Pattern::StringEscapesContextCAt2 => Rx::StringEscapesContextCAt2,
-            Pattern::StringContextAt1 | Pattern::MacroStringContextAt1 => Rx::StringContextAt1,
-            Pattern::StringContextAt1End => Rx::StringContextAt1End,
-            Pattern::StringContextAt2 | Pattern::MacroStringContextAt2 => Rx::StringContextAt2,
-            Pattern::StringContextAt2End => Rx::StringContextAt2End,
-            Pattern::StringContextAt3 | Pattern::MacroStringContextAt3 => Rx::StringContextAt3,
-            Pattern::StringContextAt3End => Rx::StringContextAt3End,
-            Pattern::StringContextAt4 | Pattern::MacroStringContextAt4 => Rx::StringContextAt4,
-            Pattern::StringContextAt4End => Rx::StringContextAt4End,
-            Pattern::StringContextAt5 | Pattern::MacroStringContextAt5 => Rx::StringContextAt5,
-            Pattern::StringContextAt5End => Rx::StringContextAt5End,
-            Pattern::PragmaAt2 | Pattern::MacroPragmaAt2 => Rx::PragmaAt2,
-            Pattern::PreprocessorNumberLiteral | Pattern::NumberLiteral =>
-                Rx::PreprocessorNumberLiteral,
-            Pattern::PreprocessorNumberLiteralCapture0At0 | Pattern::NumberLiteralCapture0At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0 =>
+            Self::CommentsAt0At8 | Self::CommentsAt1Capture2At7 | Self::CommentsAt2At7
+            | Self::MacroCommentsAt0At8 | Self::MacroCommentsAt1Capture2At7
+            | Self::MacroCommentsAt2At7 => Rx::CommentsAt0At8,
+            Self::CommentsAt0At9 | Self::CommentsAt1Capture2At8 | Self::CommentsAt2At8
+            | Self::MacroCommentsAt0At9 | Self::MacroCommentsAt1Capture2At8
+            | Self::MacroCommentsAt2At8 => Rx::CommentsAt0At9,
+            Self::CommentsAt0At10 | Self::CommentsAt1Capture2At9 | Self::CommentsAt2At9
+            | Self::MacroCommentsAt0At10 | Self::MacroCommentsAt1Capture2At9
+            | Self::MacroCommentsAt2At9 => Rx::CommentsAt0At10,
+            Self::CommentsAt1 | Self::MacroCommentsAt1 => Rx::CommentsAt1,
+            Self::CommentsAt2 | Self::MacroCommentsAt2 => Rx::CommentsAt2,
+            Self::CommentsAt2End => Rx::CommentsAt2End,
+            Self::EmacsFileBanner => Rx::EmacsFileBanner,
+            Self::BlockComment | Self::MacroBlockComment => Rx::BlockComment,
+            Self::BlockCommentEnd | Self::InvalidCommentEnd => Rx::BlockCommentEnd,
+            Self::BlockCommentAt0 | Self::MacroBlockCommentAt0 => Rx::BlockCommentAt0,
+            Self::LineComment | Self::MacroLineComment => Rx::LineComment,
+            Self::StringContextAt0 | Self::MacroStringContextAt0 => Rx::StringContextAt0,
+            Self::StringContextAt0End => Rx::StringContextAt0End,
+            Self::StringContextAt0At0 | Self::MacroStringContextAt0At0 => Rx::StringContextAt0At0,
+            Self::StringContextAt0At1 | Self::MacroStringContextAt0At1 => Rx::StringContextAt0At1,
+            Self::StringContextAt0At2 | Self::MacroStringContextAt0At2 => Rx::StringContextAt0At2,
+            Self::StringContextAt0At3 | Self::StringContextAt1At0 | Self::MacroStringContextAt0At3
+            | Self::MacroStringContextAt1At0 => Rx::StringContextAt0At3,
+            Self::StringEscapesContextCAt0 | Self::BackslashEscapes | Self::StringEscapedChar =>
+                Rx::StringEscapesContextCAt0,
+            Self::StringEscapesContextCAt1 => Rx::StringEscapesContextCAt1,
+            Self::StringEscapesContextCAt2 => Rx::StringEscapesContextCAt2,
+            Self::StringContextAt1 | Self::MacroStringContextAt1 => Rx::StringContextAt1,
+            Self::StringContextAt1End => Rx::StringContextAt1End,
+            Self::StringContextAt2 | Self::MacroStringContextAt2 => Rx::StringContextAt2,
+            Self::StringContextAt2End => Rx::StringContextAt2End,
+            Self::StringContextAt3 | Self::MacroStringContextAt3 => Rx::StringContextAt3,
+            Self::StringContextAt3End => Rx::StringContextAt3End,
+            Self::StringContextAt4 | Self::MacroStringContextAt4 => Rx::StringContextAt4,
+            Self::StringContextAt4End => Rx::StringContextAt4End,
+            Self::StringContextAt5 | Self::MacroStringContextAt5 => Rx::StringContextAt5,
+            Self::StringContextAt5End => Rx::StringContextAt5End,
+            Self::PragmaAt2 | Self::MacroPragmaAt2 => Rx::PragmaAt2,
+            Self::PreprocessorNumberLiteral | Self::NumberLiteral => Rx::PreprocessorNumberLiteral,
+            Self::PreprocessorNumberLiteralCapture0At0 | Self::NumberLiteralCapture0At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0 =>
                 Rx::PreprocessorNumberLiteralCapture0At0,
-            Pattern::PreprocessorNumberLiteralCapture0At0End | Pattern::NumberLiteralCapture0At0End
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0End =>
+            Self::PreprocessorNumberLiteralCapture0At0End | Self::NumberLiteralCapture0At0End
+            | Self::TemplateCallRangeHelperAt0Capture1At0End
+            | Self::TemplateCallRangeHelperAt1Capture1At0End =>
                 Rx::PreprocessorNumberLiteralCapture0At0End,
-            Pattern::PreprocessorNumberLiteralCapture0At0At0 =>
+            Self::PreprocessorNumberLiteralCapture0At0At0 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At0,
-            Pattern::PreprocessorNumberLiteralCapture0At0At0Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture5At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture10At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture4At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture9At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At2Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At3Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture7At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture6At0
-            | Pattern::NumberLiteralCapture0At0At0Capture2At0
-            | Pattern::NumberLiteralCapture0At0At0Capture5At0
-            | Pattern::NumberLiteralCapture0At0At0Capture10At0
-            | Pattern::NumberLiteralCapture0At0At1Capture1At0
-            | Pattern::NumberLiteralCapture0At0At1Capture4At0
-            | Pattern::NumberLiteralCapture0At0At1Capture9At0
-            | Pattern::NumberLiteralCapture0At0At2Capture2At0
-            | Pattern::NumberLiteralCapture0At0At3Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture7At0
-            | Pattern::NumberLiteralCapture0At0At5Capture1At0
-            | Pattern::NumberLiteralCapture0At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 =>
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture5At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture10At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture4At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture9At0
+            | Self::PreprocessorNumberLiteralCapture0At0At2Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At3Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture7At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture6At0
+            | Self::NumberLiteralCapture0At0At0Capture2At0
+            | Self::NumberLiteralCapture0At0At0Capture5At0
+            | Self::NumberLiteralCapture0At0At0Capture10At0
+            | Self::NumberLiteralCapture0At0At1Capture1At0
+            | Self::NumberLiteralCapture0At0At1Capture4At0
+            | Self::NumberLiteralCapture0At0At1Capture9At0
+            | Self::NumberLiteralCapture0At0At2Capture2At0
+            | Self::NumberLiteralCapture0At0At3Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture7At0
+            | Self::NumberLiteralCapture0At0At5Capture1At0
+            | Self::NumberLiteralCapture0At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At0Capture2At0,
-            Pattern::PreprocessorNumberLiteralCapture0At0At1 =>
+            Self::PreprocessorNumberLiteralCapture0At0At1 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At1,
-            Pattern::PreprocessorNumberLiteralCapture0At0At2 =>
+            Self::PreprocessorNumberLiteralCapture0At0At2 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At2,
-            Pattern::PreprocessorNumberLiteralCapture0At0At3 =>
+            Self::PreprocessorNumberLiteralCapture0At0At3 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At3,
-            Pattern::PreprocessorNumberLiteralCapture0At0At4 =>
+            Self::PreprocessorNumberLiteralCapture0At0At4 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At4,
-            Pattern::PreprocessorNumberLiteralCapture0At0At5 =>
+            Self::PreprocessorNumberLiteralCapture0At0At5 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At5,
-            Pattern::PreprocessorNumberLiteralCapture0At0At6 | Pattern::NumberLiteralCapture0At0At6
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At6 =>
+            Self::PreprocessorNumberLiteralCapture0At0At6 | Self::NumberLiteralCapture0At0At6
+            | Self::TemplateCallRangeHelperAt0Capture1At0At6
+            | Self::TemplateCallRangeHelperAt1Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At6 =>
                 Rx::PreprocessorNumberLiteralCapture0At0At6,
-            Pattern::Include => Rx::Include,
-            Pattern::Line | Pattern::MacroLine => Rx::Line,
-            Pattern::Diagnostic | Pattern::MacroDiagnostic => Rx::Diagnostic,
-            Pattern::DiagnosticAt1 | Pattern::AssemblyAt2At0End | Pattern::MacroDiagnosticAt1 =>
+            Self::Include => Rx::Include,
+            Self::Line | Self::MacroLine => Rx::Line,
+            Self::Diagnostic | Self::MacroDiagnostic => Rx::Diagnostic,
+            Self::DiagnosticAt1 | Self::AssemblyAt2At0End | Self::MacroDiagnosticAt1 =>
                 Rx::DiagnosticAt1,
-            Pattern::DiagnosticAt1End => Rx::DiagnosticAt1End,
-            Pattern::DiagnosticAt2 | Pattern::MacroDiagnosticAt2 => Rx::DiagnosticAt2,
-            Pattern::DiagnosticAt2End => Rx::DiagnosticAt2End,
-            Pattern::DiagnosticAt3 | Pattern::MacroDiagnosticAt3 => Rx::DiagnosticAt3,
-            Pattern::Undef => Rx::Undef,
-            Pattern::PreprocessorConditionalRange | Pattern::MacroPreprocessorConditionalRange =>
+            Self::DiagnosticAt1End => Rx::DiagnosticAt1End,
+            Self::DiagnosticAt2 | Self::MacroDiagnosticAt2 => Rx::DiagnosticAt2,
+            Self::DiagnosticAt2End => Rx::DiagnosticAt2End,
+            Self::DiagnosticAt3 | Self::MacroDiagnosticAt3 => Rx::DiagnosticAt3,
+            Self::Undef => Rx::Undef,
+            Self::PreprocessorConditionalRange | Self::MacroPreprocessorConditionalRange =>
                 Rx::PreprocessorConditionalRange,
-            Pattern::PreprocessorConditionalDefined
-            | Pattern::MacroPreprocessorConditionalDefined => Rx::PreprocessorConditionalDefined,
-            Pattern::PreprocessorConditionalDefinedEnd => Rx::PreprocessorConditionalDefinedEnd,
-            Pattern::LanguageConstants => Rx::LanguageConstants,
-            Pattern::OperatorsAt0 | Pattern::MacroOperatorsAt0 => Rx::OperatorsAt0,
-            Pattern::OperatorsAt0End | Pattern::MethodAccessEnd | Pattern::CppAttributesAt1End
-            | Pattern::GccAttributesAt1End | Pattern::MsAttributesEnd | Pattern::MsAttributesAt1End
-            | Pattern::AlignasAttributeEnd | Pattern::AlignasAttributeAt1End | Pattern::DecltypeEnd
-            | Pattern::BuiltinStorageTypeInitializerEnd
-            | Pattern::QualifiersAndSpecifiersPostParametersAt0End | Pattern::LambdasAt0End
-            | Pattern::StaticAssertEnd | Pattern::ConstructorInlineAt0At3At0End
-            | Pattern::ConstructorInlineAt0At4End | Pattern::ConstructorRootAt0At3At0End
-            | Pattern::ConstructorRootAt0At4End | Pattern::DestructorRootAt0At2End
-            | Pattern::FunctionDefinitionAt0At1End | Pattern::FunctionCallAt0End
-            | Pattern::FunctionCallAt1End | Pattern::OperatorOverloadAt0At2End
-            | Pattern::DestructorInlineAt0At2End | Pattern::AssemblyAt2End
-            | Pattern::AssemblyAt2At1End | Pattern::SwitchConditionalParenthesesEnd
-            | Pattern::ParenthesesEnd | Pattern::OperatorsAt1End | Pattern::OperatorsAt2End
-            | Pattern::OperatorsAt3End | Pattern::OperatorsAt4End | Pattern::OperatorsAt5End =>
-                Rx::OperatorsAt0End,
-            Pattern::NumberLiteralCapture0At0At0 | Pattern::TemplateCallRangeHelperAt0Capture1At0At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0 =>
+            Self::PreprocessorConditionalDefined | Self::MacroPreprocessorConditionalDefined =>
+                Rx::PreprocessorConditionalDefined,
+            Self::PreprocessorConditionalDefinedEnd => Rx::PreprocessorConditionalDefinedEnd,
+            Self::LanguageConstants => Rx::LanguageConstants,
+            Self::OperatorsAt0 | Self::MacroOperatorsAt0 => Rx::OperatorsAt0,
+            Self::OperatorsAt0End | Self::MethodAccessEnd | Self::CppAttributesAt1End
+            | Self::GccAttributesAt1End | Self::MsAttributesEnd | Self::MsAttributesAt1End
+            | Self::AlignasAttributeEnd | Self::AlignasAttributeAt1End | Self::DecltypeEnd
+            | Self::BuiltinStorageTypeInitializerEnd
+            | Self::QualifiersAndSpecifiersPostParametersAt0End | Self::LambdasAt0End
+            | Self::StaticAssertEnd | Self::ConstructorInlineAt0At3At0End
+            | Self::ConstructorInlineAt0At4End | Self::ConstructorRootAt0At3At0End
+            | Self::ConstructorRootAt0At4End | Self::DestructorRootAt0At2End
+            | Self::FunctionDefinitionAt0At1End | Self::FunctionCallAt0End
+            | Self::FunctionCallAt1End | Self::OperatorOverloadAt0At2End
+            | Self::DestructorInlineAt0At2End | Self::AssemblyAt2End | Self::AssemblyAt2At1End
+            | Self::SwitchConditionalParenthesesEnd | Self::ParenthesesEnd | Self::OperatorsAt1End
+            | Self::OperatorsAt2End | Self::OperatorsAt3End | Self::OperatorsAt4End
+            | Self::OperatorsAt5End => Rx::OperatorsAt0End,
+            Self::NumberLiteralCapture0At0At0 | Self::TemplateCallRangeHelperAt0Capture1At0At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0 =>
                 Rx::NumberLiteralCapture0At0At0,
-            Pattern::NumberLiteralCapture0At0At1 | Pattern::TemplateCallRangeHelperAt0Capture1At0At1
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1 =>
+            Self::NumberLiteralCapture0At0At1 | Self::TemplateCallRangeHelperAt0Capture1At0At1
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1 =>
                 Rx::NumberLiteralCapture0At0At1,
-            Pattern::NumberLiteralCapture0At0At2 | Pattern::TemplateCallRangeHelperAt0Capture1At0At2
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At2
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2 =>
+            Self::NumberLiteralCapture0At0At2 | Self::TemplateCallRangeHelperAt0Capture1At0At2
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2 =>
                 Rx::NumberLiteralCapture0At0At2,
-            Pattern::NumberLiteralCapture0At0At3 | Pattern::TemplateCallRangeHelperAt0Capture1At0At3
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At3
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3 =>
+            Self::NumberLiteralCapture0At0At3 | Self::TemplateCallRangeHelperAt0Capture1At0At3
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3 =>
                 Rx::NumberLiteralCapture0At0At3,
-            Pattern::NumberLiteralCapture0At0At4 | Pattern::TemplateCallRangeHelperAt0Capture1At0At4
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4 =>
+            Self::NumberLiteralCapture0At0At4 | Self::TemplateCallRangeHelperAt0Capture1At0At4
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4 =>
                 Rx::NumberLiteralCapture0At0At4,
-            Pattern::NumberLiteralCapture0At0At5 | Pattern::TemplateCallRangeHelperAt0Capture1At0At5
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5 =>
+            Self::NumberLiteralCapture0At0At5 | Self::TemplateCallRangeHelperAt0Capture1At0At5
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5 =>
                 Rx::NumberLiteralCapture0At0At5,
-            Pattern::MethodAccess | Pattern::MacroMethodAccess => Rx::MethodAccess,
-            Pattern::MethodAccessCapture13At0 | Pattern::MemberAccessCapture11At0
-            | Pattern::MacroMethodAccessCapture13At0 => Rx::MethodAccessCapture13At0,
-            Pattern::MethodAccessCapture13At1 | Pattern::MemberAccessCapture11At1
-            | Pattern::MacroMethodAccessCapture13At1 => Rx::MethodAccessCapture13At1,
-            Pattern::MemberAccess => Rx::MemberAccess,
-            Pattern::PredefinedMacrosAt0 => Rx::PredefinedMacrosAt0,
-            Pattern::PredefinedMacrosAt1 => Rx::PredefinedMacrosAt1,
-            Pattern::MemoryOperators => Rx::MemoryOperators,
-            Pattern::WordlikeOperatorsAt0 => Rx::WordlikeOperatorsAt0,
-            Pattern::TypeCastingOperators => Rx::TypeCastingOperators,
-            Pattern::ControlFlowKeywords => Rx::ControlFlowKeywords,
-            Pattern::ExceptionKeywords => Rx::ExceptionKeywords,
-            Pattern::TheThisKeyword => Rx::TheThisKeyword,
-            Pattern::ConstructorBracketCall => Rx::ConstructorBracketCall,
-            Pattern::ConstructorBracketCallCapture1At0 | Pattern::TypenameCapture6At0
-            | Pattern::QualifiedTypeCapture0At0 | Pattern::QualifiedTypeCapture6At0
-            | Pattern::TypenameCapture12At0 | Pattern::ConstructorBracketCallCapture7At0
-            | Pattern::SimpleConstructorCallCapture1At0 | Pattern::SimpleConstructorCallCapture7At0
-            | Pattern::SimpleArrayAssignmentCapture1At0 | Pattern::SimpleArrayAssignmentCapture7At0
-            | Pattern::FunctionPointerParameterCapture1At0
-            | Pattern::FunctionPointerParameterCapture11At0 | Pattern::TypeAliasCapture8At0
-            | Pattern::TypeAliasCapture14At0 | Pattern::InheritanceContextAt4Capture1At0
-            | Pattern::InheritanceContextAt4Capture7At0 | Pattern::FunctionPointerCapture1At0
-            | Pattern::FunctionPointerCapture11At0 | Pattern::ConstructorRootCapture6At0
-            | Pattern::ConstructorRootCapture9At2 | Pattern::DestructorRootCapture10At0
-            | Pattern::DestructorRootCapture13At2 | Pattern::FunctionDefinitionCapture13At0
-            | Pattern::FunctionDefinitionCapture23At0 | Pattern::CurlyInitializerCapture1At0
-            | Pattern::CurlyInitializerCapture11At0 | Pattern::FunctionDefinitionAt0At2Capture6At0
-            | Pattern::FunctionDefinitionAt0At2Capture16At0 | Pattern::OperatorOverloadCapture5At0
-            | Pattern::OperatorOverloadCapture15At0 | Pattern::OperatorOverloadCapture45At0
-            | Pattern::OperatorOverloadCapture58At0 | Pattern::NormalVariableAssignmentCapture14At0
-            | Pattern::NormalVariableAssignmentCapture24At0 | Pattern::VariableAssignmentCapture5At0
-            | Pattern::VariableAssignmentCapture11At0
-            | Pattern::NormalVariableDeclarationCapture14At0
-            | Pattern::NormalVariableDeclarationCapture24At0 | Pattern::RangeForInnerAt0Capture10At0
-            | Pattern::RangeForInnerAt0Capture20At0 | Pattern::RangeForInnerAt1Capture10At0
-            | Pattern::RangeForInnerAt1Capture20At0
-            | Pattern::MacroFunctionPointerParameterCapture1At0
-            | Pattern::MacroFunctionPointerParameterCapture11At0
-            | Pattern::MacroInheritanceContextAt4Capture1At0
-            | Pattern::MacroInheritanceContextAt4Capture7At0
-            | Pattern::MacroFunctionPointerCapture1At0 | Pattern::MacroFunctionPointerCapture11At0
-            | Pattern::MacroOperatorOverloadCapture5At0 | Pattern::MacroOperatorOverloadCapture15At0
-            | Pattern::MacroOperatorOverloadCapture45At0
-            | Pattern::MacroOperatorOverloadCapture58At0
-            | Pattern::MacroNormalVariableDeclarationCapture14At0
-            | Pattern::MacroNormalVariableDeclarationCapture24At0
-            | Pattern::MacroNormalVariableAssignmentCapture14At0
-            | Pattern::MacroNormalVariableAssignmentCapture24At0
-            | Pattern::MacroRangeForInnerAt0Capture10At0
-            | Pattern::MacroRangeForInnerAt0Capture20At0
-            | Pattern::MacroRangeForInnerAt1Capture10At0
-            | Pattern::MacroRangeForInnerAt1Capture20At0 | Pattern::MacroConstructorRootCapture6At0
-            | Pattern::MacroConstructorRootCapture9At2 | Pattern::MacroDestructorRootCapture10At0
-            | Pattern::MacroDestructorRootCapture13At2
-            | Pattern::MacroFunctionDefinitionCapture13At0
-            | Pattern::MacroFunctionDefinitionCapture23At0
-            | Pattern::MacroCurlyInitializerCapture1At0 | Pattern::MacroCurlyInitializerCapture11At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At0 =>
+            Self::MethodAccess | Self::MacroMethodAccess => Rx::MethodAccess,
+            Self::MethodAccessCapture13At0 | Self::MemberAccessCapture11At0
+            | Self::MacroMethodAccessCapture13At0 => Rx::MethodAccessCapture13At0,
+            Self::MethodAccessCapture13At1 | Self::MemberAccessCapture11At1
+            | Self::MacroMethodAccessCapture13At1 => Rx::MethodAccessCapture13At1,
+            Self::MemberAccess => Rx::MemberAccess,
+            Self::PredefinedMacrosAt0 => Rx::PredefinedMacrosAt0,
+            Self::PredefinedMacrosAt1 => Rx::PredefinedMacrosAt1,
+            Self::MemoryOperators => Rx::MemoryOperators,
+            Self::WordlikeOperatorsAt0 => Rx::WordlikeOperatorsAt0,
+            Self::TypeCastingOperators => Rx::TypeCastingOperators,
+            Self::ControlFlowKeywords => Rx::ControlFlowKeywords,
+            Self::ExceptionKeywords => Rx::ExceptionKeywords,
+            Self::TheThisKeyword => Rx::TheThisKeyword,
+            Self::ConstructorBracketCall => Rx::ConstructorBracketCall,
+            Self::ConstructorBracketCallCapture1At0 | Self::TypenameCapture6At0
+            | Self::QualifiedTypeCapture0At0 | Self::QualifiedTypeCapture6At0
+            | Self::TypenameCapture12At0 | Self::ConstructorBracketCallCapture7At0
+            | Self::SimpleConstructorCallCapture1At0 | Self::SimpleConstructorCallCapture7At0
+            | Self::SimpleArrayAssignmentCapture1At0 | Self::SimpleArrayAssignmentCapture7At0
+            | Self::FunctionPointerParameterCapture1At0 | Self::FunctionPointerParameterCapture11At0
+            | Self::TypeAliasCapture8At0 | Self::TypeAliasCapture14At0
+            | Self::InheritanceContextAt4Capture1At0 | Self::InheritanceContextAt4Capture7At0
+            | Self::FunctionPointerCapture1At0 | Self::FunctionPointerCapture11At0
+            | Self::ConstructorRootCapture6At0 | Self::ConstructorRootCapture9At2
+            | Self::DestructorRootCapture10At0 | Self::DestructorRootCapture13At2
+            | Self::FunctionDefinitionCapture13At0 | Self::FunctionDefinitionCapture23At0
+            | Self::CurlyInitializerCapture1At0 | Self::CurlyInitializerCapture11At0
+            | Self::FunctionDefinitionAt0At2Capture6At0 | Self::FunctionDefinitionAt0At2Capture16At0
+            | Self::OperatorOverloadCapture5At0 | Self::OperatorOverloadCapture15At0
+            | Self::OperatorOverloadCapture45At0 | Self::OperatorOverloadCapture58At0
+            | Self::NormalVariableAssignmentCapture14At0
+            | Self::NormalVariableAssignmentCapture24At0 | Self::VariableAssignmentCapture5At0
+            | Self::VariableAssignmentCapture11At0 | Self::NormalVariableDeclarationCapture14At0
+            | Self::NormalVariableDeclarationCapture24At0 | Self::RangeForInnerAt0Capture10At0
+            | Self::RangeForInnerAt0Capture20At0 | Self::RangeForInnerAt1Capture10At0
+            | Self::RangeForInnerAt1Capture20At0 | Self::MacroFunctionPointerParameterCapture1At0
+            | Self::MacroFunctionPointerParameterCapture11At0
+            | Self::MacroInheritanceContextAt4Capture1At0
+            | Self::MacroInheritanceContextAt4Capture7At0 | Self::MacroFunctionPointerCapture1At0
+            | Self::MacroFunctionPointerCapture11At0 | Self::MacroOperatorOverloadCapture5At0
+            | Self::MacroOperatorOverloadCapture15At0 | Self::MacroOperatorOverloadCapture45At0
+            | Self::MacroOperatorOverloadCapture58At0
+            | Self::MacroNormalVariableDeclarationCapture14At0
+            | Self::MacroNormalVariableDeclarationCapture24At0
+            | Self::MacroNormalVariableAssignmentCapture14At0
+            | Self::MacroNormalVariableAssignmentCapture24At0
+            | Self::MacroRangeForInnerAt0Capture10At0 | Self::MacroRangeForInnerAt0Capture20At0
+            | Self::MacroRangeForInnerAt1Capture10At0 | Self::MacroRangeForInnerAt1Capture20At0
+            | Self::MacroConstructorRootCapture6At0 | Self::MacroConstructorRootCapture9At2
+            | Self::MacroDestructorRootCapture10At0 | Self::MacroDestructorRootCapture13At2
+            | Self::MacroFunctionDefinitionCapture13At0 | Self::MacroFunctionDefinitionCapture23At0
+            | Self::MacroCurlyInitializerCapture1At0 | Self::MacroCurlyInitializerCapture11At0
+            | Self::MacroFunctionDefinitionAt0At2Capture6At0
+            | Self::MacroFunctionDefinitionAt0At2Capture16At0 =>
                 Rx::ConstructorBracketCallCapture1At0,
-            Pattern::ConstructorBracketCallCapture1At1 | Pattern::TypenameCapture6At1
-            | Pattern::QualifiedTypeCapture0At1 | Pattern::SimpleConstructorCallCapture1At1
-            | Pattern::SimpleArrayAssignmentCapture1At1
-            | Pattern::FunctionPointerParameterCapture1At1 | Pattern::ParameterAt8
-            | Pattern::TypeAliasCapture8At1 | Pattern::InheritanceContextAt4Capture1At1
-            | Pattern::FunctionPointerCapture1At1 | Pattern::FunctionDefinitionCapture13At1
-            | Pattern::CurlyInitializerCapture1At1 | Pattern::ParameterOrMaybeValueAt11
-            | Pattern::FunctionDefinitionAt0At2Capture6At1 | Pattern::OperatorOverloadCapture5At1
-            | Pattern::NormalVariableAssignmentCapture14At1 | Pattern::VariableAssignmentCapture5At1
-            | Pattern::NormalVariableDeclarationCapture14At1 | Pattern::RangeForInnerAt0Capture10At1
-            | Pattern::RangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionPointerParameterCapture1At1 | Pattern::MacroParameterAt8
-            | Pattern::MacroInheritanceContextAt4Capture1At1
-            | Pattern::MacroFunctionPointerCapture1At1 | Pattern::MacroOperatorOverloadCapture5At1
-            | Pattern::MacroNormalVariableDeclarationCapture14At1
-            | Pattern::MacroNormalVariableAssignmentCapture14At1
-            | Pattern::MacroRangeForInnerAt0Capture10At1
-            | Pattern::MacroRangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionDefinitionCapture13At1
-            | Pattern::MacroCurlyInitializerCapture1At1 | Pattern::MacroParameterOrMaybeValueAt11
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At1 =>
+            Self::ConstructorBracketCallCapture1At1 | Self::TypenameCapture6At1
+            | Self::QualifiedTypeCapture0At1 | Self::SimpleConstructorCallCapture1At1
+            | Self::SimpleArrayAssignmentCapture1At1 | Self::FunctionPointerParameterCapture1At1
+            | Self::ParameterAt8 | Self::TypeAliasCapture8At1
+            | Self::InheritanceContextAt4Capture1At1 | Self::FunctionPointerCapture1At1
+            | Self::FunctionDefinitionCapture13At1 | Self::CurlyInitializerCapture1At1
+            | Self::ParameterOrMaybeValueAt11 | Self::FunctionDefinitionAt0At2Capture6At1
+            | Self::OperatorOverloadCapture5At1 | Self::NormalVariableAssignmentCapture14At1
+            | Self::VariableAssignmentCapture5At1 | Self::NormalVariableDeclarationCapture14At1
+            | Self::RangeForInnerAt0Capture10At1 | Self::RangeForInnerAt1Capture10At1
+            | Self::MacroFunctionPointerParameterCapture1At1 | Self::MacroParameterAt8
+            | Self::MacroInheritanceContextAt4Capture1At1 | Self::MacroFunctionPointerCapture1At1
+            | Self::MacroOperatorOverloadCapture5At1
+            | Self::MacroNormalVariableDeclarationCapture14At1
+            | Self::MacroNormalVariableAssignmentCapture14At1
+            | Self::MacroRangeForInnerAt0Capture10At1 | Self::MacroRangeForInnerAt1Capture10At1
+            | Self::MacroFunctionDefinitionCapture13At1 | Self::MacroCurlyInitializerCapture1At1
+            | Self::MacroParameterOrMaybeValueAt11
+            | Self::MacroFunctionDefinitionAt0At2Capture6At1 =>
                 Rx::ConstructorBracketCallCapture1At1,
-            Pattern::CppAttributes | Pattern::MacroCppAttributes => Rx::CppAttributes,
-            Pattern::CppAttributesEnd => Rx::CppAttributesEnd,
-            Pattern::CppAttributesAt1 | Pattern::GccAttributesAt1 | Pattern::MsAttributesAt1
-            | Pattern::AlignasAttributeAt1 | Pattern::LambdasAt0 | Pattern::ConstructorInlineAt0At4
-            | Pattern::ConstructorRootAt0At4 | Pattern::DestructorRootAt0At2
-            | Pattern::FunctionDefinitionAt0At1 | Pattern::OperatorOverloadAt0At2
-            | Pattern::DestructorInlineAt0At2 | Pattern::AssemblyAt2At1 | Pattern::Parentheses
-            | Pattern::MacroLambdasAt0 | Pattern::MacroCppAttributesAt1
-            | Pattern::MacroGccAttributesAt1 | Pattern::MacroMsAttributesAt1
-            | Pattern::MacroAlignasAttributeAt1 | Pattern::MacroConstructorInlineAt0At4
-            | Pattern::MacroDestructorInlineAt0At2 | Pattern::MacroOperatorOverloadAt0At2
-            | Pattern::MacroAssemblyAt2At1 | Pattern::MacroParentheses
-            | Pattern::MacroConstructorRootAt0At4 | Pattern::MacroDestructorRootAt0At2
-            | Pattern::MacroFunctionDefinitionAt0At1 => Rx::CppAttributesAt1,
-            Pattern::CppAttributesAt2 | Pattern::GccAttributesAt2 | Pattern::MsAttributesAt2
-            | Pattern::AlignasAttributeAt2 | Pattern::MacroCppAttributesAt2
-            | Pattern::MacroGccAttributesAt2 | Pattern::MacroMsAttributesAt2
-            | Pattern::MacroAlignasAttributeAt2 => Rx::CppAttributesAt2,
-            Pattern::CppAttributesAt4 | Pattern::GccAttributesAt4 | Pattern::MsAttributesAt4
-            | Pattern::AlignasAttributeAt4 | Pattern::ConstructorInlineAt0At3
-            | Pattern::ConstructorRootAt0At3 | Pattern::AssemblyAt2At3
-            | Pattern::DefaultStatementEnd | Pattern::CaseStatementEnd | Pattern::TernaryOperatorEnd
-            | Pattern::MacroCppAttributesAt4 | Pattern::MacroGccAttributesAt4
-            | Pattern::MacroMsAttributesAt4 | Pattern::MacroAlignasAttributeAt4
-            | Pattern::MacroConstructorInlineAt0At3 | Pattern::MacroAssemblyAt2At3
-            | Pattern::MacroConstructorRootAt0At3 => Rx::CppAttributesAt4,
-            Pattern::CppAttributesAt5 | Pattern::GccAttributesAt5 | Pattern::MsAttributesAt5
-            | Pattern::AlignasAttributeAt5 | Pattern::MacroCppAttributesAt5
-            | Pattern::MacroGccAttributesAt5 | Pattern::MacroMsAttributesAt5
-            | Pattern::MacroAlignasAttributeAt5 => Rx::CppAttributesAt5,
-            Pattern::GccAttributes | Pattern::MacroGccAttributes => Rx::GccAttributes,
-            Pattern::GccAttributesEnd => Rx::GccAttributesEnd,
-            Pattern::MsAttributes | Pattern::MacroMsAttributes => Rx::MsAttributes,
-            Pattern::AlignasAttribute | Pattern::MacroAlignasAttribute => Rx::AlignasAttribute,
-            Pattern::StorageSpecifiers => Rx::StorageSpecifiers,
-            Pattern::InlineBuiltinStorageType => Rx::InlineBuiltinStorageType,
-            Pattern::Decltype | Pattern::MacroDecltype => Rx::Decltype,
-            Pattern::Typename => Rx::Typename,
-            Pattern::ScopeResolutionInnerGenerated
-            | Pattern::ScopeResolutionTemplateCallInnerGenerated
-            | Pattern::ScopeResolutionParameterInnerGenerated
-            | Pattern::ScopeResolutionNamespaceUsingInnerGenerated
-            | Pattern::ScopeResolutionNamespaceAliasInnerGenerated
-            | Pattern::ScopeResolutionFunctionDefinitionInnerGenerated
-            | Pattern::ScopeResolutionFunctionCallInnerGenerated
-            | Pattern::ScopeResolutionNamespaceBlockInnerGenerated
-            | Pattern::ScopeResolutionTemplateDefinitionInnerGenerated =>
+            Self::CppAttributes | Self::MacroCppAttributes => Rx::CppAttributes,
+            Self::CppAttributesEnd => Rx::CppAttributesEnd,
+            Self::CppAttributesAt1 | Self::GccAttributesAt1 | Self::MsAttributesAt1
+            | Self::AlignasAttributeAt1 | Self::LambdasAt0 | Self::ConstructorInlineAt0At4
+            | Self::ConstructorRootAt0At4 | Self::DestructorRootAt0At2
+            | Self::FunctionDefinitionAt0At1 | Self::OperatorOverloadAt0At2
+            | Self::DestructorInlineAt0At2 | Self::AssemblyAt2At1 | Self::Parentheses
+            | Self::MacroLambdasAt0 | Self::MacroCppAttributesAt1 | Self::MacroGccAttributesAt1
+            | Self::MacroMsAttributesAt1 | Self::MacroAlignasAttributeAt1
+            | Self::MacroConstructorInlineAt0At4 | Self::MacroDestructorInlineAt0At2
+            | Self::MacroOperatorOverloadAt0At2 | Self::MacroAssemblyAt2At1 | Self::MacroParentheses
+            | Self::MacroConstructorRootAt0At4 | Self::MacroDestructorRootAt0At2
+            | Self::MacroFunctionDefinitionAt0At1 => Rx::CppAttributesAt1,
+            Self::CppAttributesAt2 | Self::GccAttributesAt2 | Self::MsAttributesAt2
+            | Self::AlignasAttributeAt2 | Self::MacroCppAttributesAt2 | Self::MacroGccAttributesAt2
+            | Self::MacroMsAttributesAt2 | Self::MacroAlignasAttributeAt2 => Rx::CppAttributesAt2,
+            Self::CppAttributesAt4 | Self::GccAttributesAt4 | Self::MsAttributesAt4
+            | Self::AlignasAttributeAt4 | Self::ConstructorInlineAt0At3
+            | Self::ConstructorRootAt0At3 | Self::AssemblyAt2At3 | Self::DefaultStatementEnd
+            | Self::CaseStatementEnd | Self::TernaryOperatorEnd | Self::MacroCppAttributesAt4
+            | Self::MacroGccAttributesAt4 | Self::MacroMsAttributesAt4
+            | Self::MacroAlignasAttributeAt4 | Self::MacroConstructorInlineAt0At3
+            | Self::MacroAssemblyAt2At3 | Self::MacroConstructorRootAt0At3 => Rx::CppAttributesAt4,
+            Self::CppAttributesAt5 | Self::GccAttributesAt5 | Self::MsAttributesAt5
+            | Self::AlignasAttributeAt5 | Self::MacroCppAttributesAt5 | Self::MacroGccAttributesAt5
+            | Self::MacroMsAttributesAt5 | Self::MacroAlignasAttributeAt5 => Rx::CppAttributesAt5,
+            Self::GccAttributes | Self::MacroGccAttributes => Rx::GccAttributes,
+            Self::GccAttributesEnd => Rx::GccAttributesEnd,
+            Self::MsAttributes | Self::MacroMsAttributes => Rx::MsAttributes,
+            Self::AlignasAttribute | Self::MacroAlignasAttribute => Rx::AlignasAttribute,
+            Self::StorageSpecifiers => Rx::StorageSpecifiers,
+            Self::InlineBuiltinStorageType => Rx::InlineBuiltinStorageType,
+            Self::Decltype | Self::MacroDecltype => Rx::Decltype,
+            Self::Typename => Rx::Typename,
+            Self::ScopeResolutionInnerGenerated | Self::ScopeResolutionTemplateCallInnerGenerated
+            | Self::ScopeResolutionParameterInnerGenerated
+            | Self::ScopeResolutionNamespaceUsingInnerGenerated
+            | Self::ScopeResolutionNamespaceAliasInnerGenerated
+            | Self::ScopeResolutionFunctionDefinitionInnerGenerated
+            | Self::ScopeResolutionFunctionCallInnerGenerated
+            | Self::ScopeResolutionNamespaceBlockInnerGenerated
+            | Self::ScopeResolutionTemplateDefinitionInnerGenerated =>
                 Rx::ScopeResolutionInnerGenerated,
-            Pattern::TemplateCallRangeHelperAt0 | Pattern::MacroTemplateCallRangeHelperAt0 =>
+            Self::TemplateCallRangeHelperAt0 | Self::MacroTemplateCallRangeHelperAt0 =>
                 Rx::TemplateCallRangeHelperAt0,
-            Pattern::TemplateCallRangeHelperAt1 | Pattern::MacroTemplateCallRangeHelperAt1 =>
+            Self::TemplateCallRangeHelperAt1 | Self::MacroTemplateCallRangeHelperAt1 =>
                 Rx::TemplateCallRangeHelperAt1,
-            Pattern::TemplateCallRange | Pattern::MacroTemplateCallRange => Rx::TemplateCallRange,
-            Pattern::TemplateCallRangeEnd | Pattern::TemplateDefinitionEnd
-            | Pattern::TemplateDefinitionAt0End => Rx::TemplateCallRangeEnd,
-            Pattern::QualifiedType => Rx::QualifiedType,
-            Pattern::QualifiedTypeCapture0At9 | Pattern::TypenameCapture6At9
-            | Pattern::ConstructorBracketCallCapture1At9 | Pattern::SimpleConstructorCallCapture1At9
-            | Pattern::SimpleArrayAssignmentCapture1At9
-            | Pattern::FunctionPointerParameterCapture1At9 | Pattern::TypeAliasCapture8At9
-            | Pattern::TypedefClassAt0Capture11At3 | Pattern::InheritanceContextAt4Capture1At9
-            | Pattern::FunctionPointerCapture1At9 | Pattern::FunctionDefinitionCapture13At9
-            | Pattern::CurlyInitializerCapture1At9 | Pattern::FunctionDefinitionAt0At2Capture6At9
-            | Pattern::OperatorOverloadCapture5At9 | Pattern::NormalVariableAssignmentCapture14At9
-            | Pattern::VariableAssignmentCapture5At9
-            | Pattern::NormalVariableDeclarationCapture14At9 | Pattern::TypedefStructAt0Capture11At3
-            | Pattern::TypedefUnionAt0Capture11At3 | Pattern::ClassBlockCapture11At3
-            | Pattern::StructBlockCapture11At3 | Pattern::UnionBlockCapture11At3
-            | Pattern::TemplateDefinitionArgumentCapture4At0 | Pattern::RangeForInnerAt0Capture10At9
-            | Pattern::RangeForInnerAt1Capture10At9
-            | Pattern::MacroFunctionPointerParameterCapture1At9
-            | Pattern::MacroTypedefClassAt0Capture11At3
-            | Pattern::MacroInheritanceContextAt4Capture1At9
-            | Pattern::MacroFunctionPointerCapture1At9 | Pattern::MacroOperatorOverloadCapture5At9
-            | Pattern::MacroNormalVariableDeclarationCapture14At9
-            | Pattern::MacroNormalVariableAssignmentCapture14At9
-            | Pattern::MacroTypedefStructAt0Capture11At3 | Pattern::MacroTypedefUnionAt0Capture11At3
-            | Pattern::MacroClassBlockCapture11At3 | Pattern::MacroStructBlockCapture11At3
-            | Pattern::MacroUnionBlockCapture11At3 | Pattern::MacroRangeForInnerAt0Capture10At9
-            | Pattern::MacroRangeForInnerAt1Capture10At9
-            | Pattern::MacroFunctionDefinitionCapture13At9
-            | Pattern::MacroCurlyInitializerCapture1At9
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At9 => Rx::QualifiedTypeCapture0At9,
-            Pattern::SimpleConstructorCall => Rx::SimpleConstructorCall,
-            Pattern::SimpleArrayAssignment => Rx::SimpleArrayAssignment,
-            Pattern::SimpleArrayAssignmentCapture13At0
-            | Pattern::FunctionPointerParameterCapture19At0 | Pattern::ParameterAt16Capture0At0
-            | Pattern::TypeAliasCapture21At0 | Pattern::FunctionPointerCapture19At0
-            | Pattern::FunctionDefinitionCapture31At0
-            | Pattern::ParameterOrMaybeValueAt18Capture0At0 | Pattern::OperatorOverloadCapture23At0
-            | Pattern::OperatorOverloadCapture63At0 | Pattern::NormalVariableAssignmentCapture32At0
-            | Pattern::VariableAssignmentCapture17At0
-            | Pattern::NormalVariableDeclarationCapture32At0
-            | Pattern::TypedefStructAt0At2At0Capture1At0 | Pattern::TypedefUnionAt0At2At0Capture1At0
-            | Pattern::StandardDeclaresAt0Capture5At0 | Pattern::StandardDeclaresAt1Capture5At0
-            | Pattern::StandardDeclaresAt2Capture5At0 | Pattern::StandardDeclaresAt3Capture5At0
-            | Pattern::TypedefClassAt0At2At0Capture1At0 | Pattern::OverQualifiedTypesAt0Capture7At0
-            | Pattern::OverQualifiedTypesAt1Capture7At0 | Pattern::OverQualifiedTypesAt2Capture7At0
-            | Pattern::OverQualifiedTypesAt3Capture7At0 | Pattern::RangeForInnerAt0Capture28At0
-            | Pattern::RangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionPointerParameterCapture19At0
-            | Pattern::MacroParameterAt16Capture0At0 | Pattern::MacroFunctionPointerCapture19At0
-            | Pattern::MacroOperatorOverloadCapture23At0
-            | Pattern::MacroOperatorOverloadCapture63At0
-            | Pattern::MacroNormalVariableDeclarationCapture32At0
-            | Pattern::MacroNormalVariableAssignmentCapture32At0
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At0
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At0
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At0
-            | Pattern::MacroRangeForInnerAt0Capture28At0
-            | Pattern::MacroRangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionDefinitionCapture31At0
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At0 =>
+            Self::TemplateCallRange | Self::MacroTemplateCallRange => Rx::TemplateCallRange,
+            Self::TemplateCallRangeEnd | Self::TemplateDefinitionEnd
+            | Self::TemplateDefinitionAt0End => Rx::TemplateCallRangeEnd,
+            Self::QualifiedType => Rx::QualifiedType,
+            Self::QualifiedTypeCapture0At9 | Self::TypenameCapture6At9
+            | Self::ConstructorBracketCallCapture1At9 | Self::SimpleConstructorCallCapture1At9
+            | Self::SimpleArrayAssignmentCapture1At9 | Self::FunctionPointerParameterCapture1At9
+            | Self::TypeAliasCapture8At9 | Self::TypedefClassAt0Capture11At3
+            | Self::InheritanceContextAt4Capture1At9 | Self::FunctionPointerCapture1At9
+            | Self::FunctionDefinitionCapture13At9 | Self::CurlyInitializerCapture1At9
+            | Self::FunctionDefinitionAt0At2Capture6At9 | Self::OperatorOverloadCapture5At9
+            | Self::NormalVariableAssignmentCapture14At9 | Self::VariableAssignmentCapture5At9
+            | Self::NormalVariableDeclarationCapture14At9 | Self::TypedefStructAt0Capture11At3
+            | Self::TypedefUnionAt0Capture11At3 | Self::ClassBlockCapture11At3
+            | Self::StructBlockCapture11At3 | Self::UnionBlockCapture11At3
+            | Self::TemplateDefinitionArgumentCapture4At0 | Self::RangeForInnerAt0Capture10At9
+            | Self::RangeForInnerAt1Capture10At9 | Self::MacroFunctionPointerParameterCapture1At9
+            | Self::MacroTypedefClassAt0Capture11At3 | Self::MacroInheritanceContextAt4Capture1At9
+            | Self::MacroFunctionPointerCapture1At9 | Self::MacroOperatorOverloadCapture5At9
+            | Self::MacroNormalVariableDeclarationCapture14At9
+            | Self::MacroNormalVariableAssignmentCapture14At9
+            | Self::MacroTypedefStructAt0Capture11At3 | Self::MacroTypedefUnionAt0Capture11At3
+            | Self::MacroClassBlockCapture11At3 | Self::MacroStructBlockCapture11At3
+            | Self::MacroUnionBlockCapture11At3 | Self::MacroRangeForInnerAt0Capture10At9
+            | Self::MacroRangeForInnerAt1Capture10At9 | Self::MacroFunctionDefinitionCapture13At9
+            | Self::MacroCurlyInitializerCapture1At9
+            | Self::MacroFunctionDefinitionAt0At2Capture6At9 => Rx::QualifiedTypeCapture0At9,
+            Self::SimpleConstructorCall => Rx::SimpleConstructorCall,
+            Self::SimpleArrayAssignment => Rx::SimpleArrayAssignment,
+            Self::SimpleArrayAssignmentCapture13At0 | Self::FunctionPointerParameterCapture19At0
+            | Self::ParameterAt16Capture0At0 | Self::TypeAliasCapture21At0
+            | Self::FunctionPointerCapture19At0 | Self::FunctionDefinitionCapture31At0
+            | Self::ParameterOrMaybeValueAt18Capture0At0 | Self::OperatorOverloadCapture23At0
+            | Self::OperatorOverloadCapture63At0 | Self::NormalVariableAssignmentCapture32At0
+            | Self::VariableAssignmentCapture17At0 | Self::NormalVariableDeclarationCapture32At0
+            | Self::TypedefStructAt0At2At0Capture1At0 | Self::TypedefUnionAt0At2At0Capture1At0
+            | Self::StandardDeclaresAt0Capture5At0 | Self::StandardDeclaresAt1Capture5At0
+            | Self::StandardDeclaresAt2Capture5At0 | Self::StandardDeclaresAt3Capture5At0
+            | Self::TypedefClassAt0At2At0Capture1At0 | Self::OverQualifiedTypesAt0Capture7At0
+            | Self::OverQualifiedTypesAt1Capture7At0 | Self::OverQualifiedTypesAt2Capture7At0
+            | Self::OverQualifiedTypesAt3Capture7At0 | Self::RangeForInnerAt0Capture28At0
+            | Self::RangeForInnerAt1Capture28At0 | Self::MacroFunctionPointerParameterCapture19At0
+            | Self::MacroParameterAt16Capture0At0 | Self::MacroFunctionPointerCapture19At0
+            | Self::MacroOperatorOverloadCapture23At0 | Self::MacroOperatorOverloadCapture63At0
+            | Self::MacroNormalVariableDeclarationCapture32At0
+            | Self::MacroNormalVariableAssignmentCapture32At0
+            | Self::MacroTypedefClassAt0At2At0Capture1At0
+            | Self::MacroTypedefStructAt0At2At0Capture1At0
+            | Self::MacroTypedefUnionAt0At2At0Capture1At0 | Self::MacroRangeForInnerAt0Capture28At0
+            | Self::MacroRangeForInnerAt1Capture28At0 | Self::MacroFunctionDefinitionCapture31At0
+            | Self::MacroParameterOrMaybeValueAt18Capture0At0 =>
                 Rx::SimpleArrayAssignmentCapture13At0,
-            Pattern::SimpleArrayAssignmentCapture13At1
-            | Pattern::FunctionPointerParameterCapture19At1 | Pattern::ParameterAt16Capture0At1
-            | Pattern::TypeAliasCapture21At1 | Pattern::FunctionPointerCapture19At1
-            | Pattern::FunctionDefinitionCapture31At1
-            | Pattern::ParameterOrMaybeValueAt18Capture0At1 | Pattern::OperatorOverloadCapture23At1
-            | Pattern::OperatorOverloadCapture63At1 | Pattern::NormalVariableAssignmentCapture32At1
-            | Pattern::VariableAssignmentCapture17At1
-            | Pattern::NormalVariableDeclarationCapture32At1
-            | Pattern::TypedefStructAt0At2At0Capture1At1 | Pattern::TypedefUnionAt0At2At0Capture1At1
-            | Pattern::StandardDeclaresAt0Capture5At1 | Pattern::StandardDeclaresAt1Capture5At1
-            | Pattern::StandardDeclaresAt2Capture5At1 | Pattern::StandardDeclaresAt3Capture5At1
-            | Pattern::TypedefClassAt0At2At0Capture1At1 | Pattern::OverQualifiedTypesAt0Capture7At1
-            | Pattern::OverQualifiedTypesAt1Capture7At1 | Pattern::OverQualifiedTypesAt2Capture7At1
-            | Pattern::OverQualifiedTypesAt3Capture7At1 | Pattern::RangeForInnerAt0Capture28At1
-            | Pattern::RangeForInnerAt1Capture28At1
-            | Pattern::MacroFunctionPointerParameterCapture19At1
-            | Pattern::MacroParameterAt16Capture0At1 | Pattern::MacroFunctionPointerCapture19At1
-            | Pattern::MacroOperatorOverloadCapture23At1
-            | Pattern::MacroOperatorOverloadCapture63At1
-            | Pattern::MacroNormalVariableDeclarationCapture32At1
-            | Pattern::MacroNormalVariableAssignmentCapture32At1
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At1
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At1
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At1
-            | Pattern::MacroRangeForInnerAt0Capture28At1
-            | Pattern::MacroRangeForInnerAt1Capture28At1
-            | Pattern::MacroFunctionDefinitionCapture31At1
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At1 =>
+            Self::SimpleArrayAssignmentCapture13At1 | Self::FunctionPointerParameterCapture19At1
+            | Self::ParameterAt16Capture0At1 | Self::TypeAliasCapture21At1
+            | Self::FunctionPointerCapture19At1 | Self::FunctionDefinitionCapture31At1
+            | Self::ParameterOrMaybeValueAt18Capture0At1 | Self::OperatorOverloadCapture23At1
+            | Self::OperatorOverloadCapture63At1 | Self::NormalVariableAssignmentCapture32At1
+            | Self::VariableAssignmentCapture17At1 | Self::NormalVariableDeclarationCapture32At1
+            | Self::TypedefStructAt0At2At0Capture1At1 | Self::TypedefUnionAt0At2At0Capture1At1
+            | Self::StandardDeclaresAt0Capture5At1 | Self::StandardDeclaresAt1Capture5At1
+            | Self::StandardDeclaresAt2Capture5At1 | Self::StandardDeclaresAt3Capture5At1
+            | Self::TypedefClassAt0At2At0Capture1At1 | Self::OverQualifiedTypesAt0Capture7At1
+            | Self::OverQualifiedTypesAt1Capture7At1 | Self::OverQualifiedTypesAt2Capture7At1
+            | Self::OverQualifiedTypesAt3Capture7At1 | Self::RangeForInnerAt0Capture28At1
+            | Self::RangeForInnerAt1Capture28At1 | Self::MacroFunctionPointerParameterCapture19At1
+            | Self::MacroParameterAt16Capture0At1 | Self::MacroFunctionPointerCapture19At1
+            | Self::MacroOperatorOverloadCapture23At1 | Self::MacroOperatorOverloadCapture63At1
+            | Self::MacroNormalVariableDeclarationCapture32At1
+            | Self::MacroNormalVariableAssignmentCapture32At1
+            | Self::MacroTypedefClassAt0At2At0Capture1At1
+            | Self::MacroTypedefStructAt0At2At0Capture1At1
+            | Self::MacroTypedefUnionAt0At2At0Capture1At1 | Self::MacroRangeForInnerAt0Capture28At1
+            | Self::MacroRangeForInnerAt1Capture28At1 | Self::MacroFunctionDefinitionCapture31At1
+            | Self::MacroParameterOrMaybeValueAt18Capture0At1 =>
                 Rx::SimpleArrayAssignmentCapture13At1,
-            Pattern::SimpleArrayAssignmentCapture13At2
-            | Pattern::FunctionPointerParameterCapture19At2 | Pattern::ParameterAt16Capture0At2
-            | Pattern::TypeAliasCapture21At2 | Pattern::FunctionPointerCapture19At2
-            | Pattern::FunctionDefinitionCapture31At2
-            | Pattern::ParameterOrMaybeValueAt18Capture0At2 | Pattern::OperatorOverloadCapture23At2
-            | Pattern::OperatorOverloadCapture63At2 | Pattern::NormalVariableAssignmentCapture32At2
-            | Pattern::VariableAssignmentCapture17At2
-            | Pattern::NormalVariableDeclarationCapture32At2
-            | Pattern::TypedefStructAt0At2At0Capture1At2 | Pattern::TypedefUnionAt0At2At0Capture1At2
-            | Pattern::StandardDeclaresAt0Capture5At2 | Pattern::StandardDeclaresAt1Capture5At2
-            | Pattern::StandardDeclaresAt2Capture5At2 | Pattern::StandardDeclaresAt3Capture5At2
-            | Pattern::TypedefClassAt0At2At0Capture1At2 | Pattern::OverQualifiedTypesAt0Capture7At2
-            | Pattern::OverQualifiedTypesAt1Capture7At2 | Pattern::OverQualifiedTypesAt2Capture7At2
-            | Pattern::OverQualifiedTypesAt3Capture7At2 | Pattern::RangeForInnerAt0Capture28At2
-            | Pattern::RangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionPointerParameterCapture19At2
-            | Pattern::MacroParameterAt16Capture0At2 | Pattern::MacroFunctionPointerCapture19At2
-            | Pattern::MacroOperatorOverloadCapture23At2
-            | Pattern::MacroOperatorOverloadCapture63At2
-            | Pattern::MacroNormalVariableDeclarationCapture32At2
-            | Pattern::MacroNormalVariableAssignmentCapture32At2
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At2
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At2
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At2
-            | Pattern::MacroRangeForInnerAt0Capture28At2
-            | Pattern::MacroRangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionDefinitionCapture31At2
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At2 =>
+            Self::SimpleArrayAssignmentCapture13At2 | Self::FunctionPointerParameterCapture19At2
+            | Self::ParameterAt16Capture0At2 | Self::TypeAliasCapture21At2
+            | Self::FunctionPointerCapture19At2 | Self::FunctionDefinitionCapture31At2
+            | Self::ParameterOrMaybeValueAt18Capture0At2 | Self::OperatorOverloadCapture23At2
+            | Self::OperatorOverloadCapture63At2 | Self::NormalVariableAssignmentCapture32At2
+            | Self::VariableAssignmentCapture17At2 | Self::NormalVariableDeclarationCapture32At2
+            | Self::TypedefStructAt0At2At0Capture1At2 | Self::TypedefUnionAt0At2At0Capture1At2
+            | Self::StandardDeclaresAt0Capture5At2 | Self::StandardDeclaresAt1Capture5At2
+            | Self::StandardDeclaresAt2Capture5At2 | Self::StandardDeclaresAt3Capture5At2
+            | Self::TypedefClassAt0At2At0Capture1At2 | Self::OverQualifiedTypesAt0Capture7At2
+            | Self::OverQualifiedTypesAt1Capture7At2 | Self::OverQualifiedTypesAt2Capture7At2
+            | Self::OverQualifiedTypesAt3Capture7At2 | Self::RangeForInnerAt0Capture28At2
+            | Self::RangeForInnerAt1Capture28At2 | Self::MacroFunctionPointerParameterCapture19At2
+            | Self::MacroParameterAt16Capture0At2 | Self::MacroFunctionPointerCapture19At2
+            | Self::MacroOperatorOverloadCapture23At2 | Self::MacroOperatorOverloadCapture63At2
+            | Self::MacroNormalVariableDeclarationCapture32At2
+            | Self::MacroNormalVariableAssignmentCapture32At2
+            | Self::MacroTypedefClassAt0At2At0Capture1At2
+            | Self::MacroTypedefStructAt0At2At0Capture1At2
+            | Self::MacroTypedefUnionAt0At2At0Capture1At2 | Self::MacroRangeForInnerAt0Capture28At2
+            | Self::MacroRangeForInnerAt1Capture28At2 | Self::MacroFunctionDefinitionCapture31At2
+            | Self::MacroParameterOrMaybeValueAt18Capture0At2 =>
                 Rx::SimpleArrayAssignmentCapture13At2,
-            Pattern::BuiltinStorageTypeInitializer | Pattern::MacroBuiltinStorageTypeInitializer =>
+            Self::BuiltinStorageTypeInitializer | Self::MacroBuiltinStorageTypeInitializer =>
                 Rx::BuiltinStorageTypeInitializer,
-            Pattern::QualifiersAndSpecifiersPostParametersAt0
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt0 =>
+            Self::QualifiersAndSpecifiersPostParametersAt0
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt0 =>
                 Rx::QualifiersAndSpecifiersPostParametersAt0,
-            Pattern::QualifiersAndSpecifiersPostParametersAt1
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt1 =>
+            Self::QualifiersAndSpecifiersPostParametersAt1
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt1 =>
                 Rx::QualifiersAndSpecifiersPostParametersAt1,
-            Pattern::QualifiersAndSpecifiersPostParametersAt1Capture1At0
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 =>
+            Self::QualifiersAndSpecifiersPostParametersAt1Capture1At0
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 =>
                 Rx::QualifiersAndSpecifiersPostParametersAt1Capture1At0,
-            Pattern::FunctionalSpecifiersPreParameters => Rx::FunctionalSpecifiersPreParameters,
-            Pattern::Lambdas | Pattern::MacroLambdas => Rx::Lambdas,
-            Pattern::LambdasEnd => Rx::LambdasEnd,
-            Pattern::LambdasCapture2At1 | Pattern::MacroLambdasCapture2At1 =>
-                Rx::LambdasCapture2At1,
-            Pattern::Parameter | Pattern::ParameterOrMaybeValue | Pattern::MacroParameter
-            | Pattern::MacroParameterOrMaybeValue => Rx::Parameter,
-            Pattern::ParameterEnd | Pattern::ParameterAt9End | Pattern::ParameterOrMaybeValueEnd
-            | Pattern::ParameterOrMaybeValueAt12End => Rx::ParameterEnd,
-            Pattern::FunctionPointerParameter | Pattern::FunctionPointer
-            | Pattern::MacroFunctionPointerParameter | Pattern::MacroFunctionPointer =>
+            Self::FunctionalSpecifiersPreParameters => Rx::FunctionalSpecifiersPreParameters,
+            Self::Lambdas | Self::MacroLambdas => Rx::Lambdas,
+            Self::LambdasEnd => Rx::LambdasEnd,
+            Self::LambdasCapture2At1 | Self::MacroLambdasCapture2At1 => Rx::LambdasCapture2At1,
+            Self::Parameter | Self::ParameterOrMaybeValue | Self::MacroParameter
+            | Self::MacroParameterOrMaybeValue => Rx::Parameter,
+            Self::ParameterEnd | Self::ParameterAt9End | Self::ParameterOrMaybeValueEnd
+            | Self::ParameterOrMaybeValueAt12End => Rx::ParameterEnd,
+            Self::FunctionPointerParameter | Self::FunctionPointer
+            | Self::MacroFunctionPointerParameter | Self::MacroFunctionPointer =>
                 Rx::FunctionPointerParameter,
-            Pattern::FunctionPointerParameterEnd | Pattern::FunctionPointerEnd =>
+            Self::FunctionPointerParameterEnd | Self::FunctionPointerEnd =>
                 Rx::FunctionPointerParameterEnd,
-            Pattern::VarargEllipses => Rx::VarargEllipses,
-            Pattern::ParameterAt5 | Pattern::ParameterOrMaybeValueAt7 | Pattern::MacroParameterAt5
-            | Pattern::MacroParameterOrMaybeValueAt7 => Rx::ParameterAt5,
-            Pattern::ParameterAt9 | Pattern::ParameterOrMaybeValueAt12 | Pattern::MacroParameterAt9
-            | Pattern::MacroParameterOrMaybeValueAt12 => Rx::ParameterAt9,
-            Pattern::ParameterAt10 | Pattern::MacroParameterAt10 => Rx::ParameterAt10,
-            Pattern::ParameterAt11 | Pattern::MacroParameterAt11 => Rx::ParameterAt11,
-            Pattern::ParameterAt13 | Pattern::ParameterOrMaybeValueAt15
-            | Pattern::MacroParameterAt13 | Pattern::MacroParameterOrMaybeValueAt15 =>
-                Rx::ParameterAt13,
-            Pattern::ParameterAt13End | Pattern::ParameterOrMaybeValueAt15End
-            | Pattern::SquareBracketsEnd => Rx::ParameterAt13End,
-            Pattern::ParameterAt14 | Pattern::ParameterOrMaybeValueAt16
-            | Pattern::MacroParameterAt14 | Pattern::MacroParameterOrMaybeValueAt16 =>
-                Rx::ParameterAt14,
-            Pattern::ParameterAt16 | Pattern::ParameterOrMaybeValueAt18
-            | Pattern::MacroParameterAt16 | Pattern::MacroParameterOrMaybeValueAt18 =>
-                Rx::ParameterAt16,
-            Pattern::LambdasAt1 | Pattern::MacroLambdasAt1 => Rx::LambdasAt1,
-            Pattern::LambdasAt2 | Pattern::MacroLambdasAt2 => Rx::LambdasAt2,
-            Pattern::LambdasAt2End | Pattern::ConstructorInlineAt0At3End
-            | Pattern::ConstructorRootAt0At3End => Rx::LambdasAt2End,
-            Pattern::LambdasAt2At1 | Pattern::MacroLambdasAt2At1 => Rx::LambdasAt2At1,
-            Pattern::LambdasAt3 | Pattern::Block | Pattern::MacroLambdasAt3 | Pattern::MacroBlock =>
+            Self::VarargEllipses => Rx::VarargEllipses,
+            Self::ParameterAt5 | Self::ParameterOrMaybeValueAt7 | Self::MacroParameterAt5
+            | Self::MacroParameterOrMaybeValueAt7 => Rx::ParameterAt5,
+            Self::ParameterAt9 | Self::ParameterOrMaybeValueAt12 | Self::MacroParameterAt9
+            | Self::MacroParameterOrMaybeValueAt12 => Rx::ParameterAt9,
+            Self::ParameterAt10 | Self::MacroParameterAt10 => Rx::ParameterAt10,
+            Self::ParameterAt11 | Self::MacroParameterAt11 => Rx::ParameterAt11,
+            Self::ParameterAt13 | Self::ParameterOrMaybeValueAt15 | Self::MacroParameterAt13
+            | Self::MacroParameterOrMaybeValueAt15 => Rx::ParameterAt13,
+            Self::ParameterAt13End | Self::ParameterOrMaybeValueAt15End | Self::SquareBracketsEnd =>
+                Rx::ParameterAt13End,
+            Self::ParameterAt14 | Self::ParameterOrMaybeValueAt16 | Self::MacroParameterAt14
+            | Self::MacroParameterOrMaybeValueAt16 => Rx::ParameterAt14,
+            Self::ParameterAt16 | Self::ParameterOrMaybeValueAt18 | Self::MacroParameterAt16
+            | Self::MacroParameterOrMaybeValueAt18 => Rx::ParameterAt16,
+            Self::LambdasAt1 | Self::MacroLambdasAt1 => Rx::LambdasAt1,
+            Self::LambdasAt2 | Self::MacroLambdasAt2 => Rx::LambdasAt2,
+            Self::LambdasAt2End | Self::ConstructorInlineAt0At3End
+            | Self::ConstructorRootAt0At3End => Rx::LambdasAt2End,
+            Self::LambdasAt2At1 | Self::MacroLambdasAt2At1 => Rx::LambdasAt2At1,
+            Self::LambdasAt3 | Self::Block | Self::MacroLambdasAt3 | Self::MacroBlock =>
                 Rx::LambdasAt3,
-            Pattern::LambdasAt3End | Pattern::ConstructorInlineAt0At3At1End
-            | Pattern::ConstructorRootAt0At3At1End | Pattern::CurlyInitializerEnd
-            | Pattern::BlockEnd => Rx::LambdasAt3End,
-            Pattern::UsingNamespace | Pattern::MacroUsingNamespace => Rx::UsingNamespace,
-            Pattern::UsingNamespaceEnd | Pattern::Semicolon => Rx::UsingNamespaceEnd,
-            Pattern::TypeAlias => Rx::TypeAlias,
-            Pattern::UsingName => Rx::UsingName,
-            Pattern::NamespaceAlias => Rx::NamespaceAlias,
-            Pattern::TypedefClass | Pattern::MacroTypedefClass => Rx::TypedefClass,
-            Pattern::TypedefClassEnd | Pattern::TypedefStructEnd | Pattern::TypedefUnionEnd =>
+            Self::LambdasAt3End | Self::ConstructorInlineAt0At3At1End
+            | Self::ConstructorRootAt0At3At1End | Self::CurlyInitializerEnd | Self::BlockEnd =>
+                Rx::LambdasAt3End,
+            Self::UsingNamespace | Self::MacroUsingNamespace => Rx::UsingNamespace,
+            Self::UsingNamespaceEnd | Self::Semicolon => Rx::UsingNamespaceEnd,
+            Self::TypeAlias => Rx::TypeAlias,
+            Self::UsingName => Rx::UsingName,
+            Self::NamespaceAlias => Rx::NamespaceAlias,
+            Self::TypedefClass | Self::MacroTypedefClass => Rx::TypedefClass,
+            Self::TypedefClassEnd | Self::TypedefStructEnd | Self::TypedefUnionEnd =>
                 Rx::TypedefClassEnd,
-            Pattern::TypedefClassAt0 | Pattern::ClassBlock | Pattern::MacroTypedefClassAt0
-            | Pattern::MacroClassBlock => Rx::TypedefClassAt0,
-            Pattern::TypedefClassAt0End | Pattern::ExternBlockEnd | Pattern::TypedefStructAt0End
-            | Pattern::TypedefUnionAt0End | Pattern::ClassBlockEnd | Pattern::StructBlockEnd
-            | Pattern::UnionBlockEnd | Pattern::EnumBlockEnd => Rx::TypedefClassAt0End,
-            Pattern::TypedefClassAt0Capture11At0 | Pattern::TypedefStructAt0Capture11At0
-            | Pattern::TypedefUnionAt0Capture11At0 | Pattern::ClassBlockCapture11At0
-            | Pattern::StructBlockCapture11At0 | Pattern::UnionBlockCapture11At0
-            | Pattern::MacroTypedefClassAt0Capture11At0 | Pattern::MacroTypedefStructAt0Capture11At0
-            | Pattern::MacroTypedefUnionAt0Capture11At0 | Pattern::MacroClassBlockCapture11At0
-            | Pattern::MacroStructBlockCapture11At0 | Pattern::MacroUnionBlockCapture11At0 =>
+            Self::TypedefClassAt0 | Self::ClassBlock | Self::MacroTypedefClassAt0
+            | Self::MacroClassBlock => Rx::TypedefClassAt0,
+            Self::TypedefClassAt0End | Self::ExternBlockEnd | Self::TypedefStructAt0End
+            | Self::TypedefUnionAt0End | Self::ClassBlockEnd | Self::StructBlockEnd
+            | Self::UnionBlockEnd | Self::EnumBlockEnd => Rx::TypedefClassAt0End,
+            Self::TypedefClassAt0Capture11At0 | Self::TypedefStructAt0Capture11At0
+            | Self::TypedefUnionAt0Capture11At0 | Self::ClassBlockCapture11At0
+            | Self::StructBlockCapture11At0 | Self::UnionBlockCapture11At0
+            | Self::MacroTypedefClassAt0Capture11At0 | Self::MacroTypedefStructAt0Capture11At0
+            | Self::MacroTypedefUnionAt0Capture11At0 | Self::MacroClassBlockCapture11At0
+            | Self::MacroStructBlockCapture11At0 | Self::MacroUnionBlockCapture11At0 =>
                 Rx::TypedefClassAt0Capture11At0,
-            Pattern::TypedefClassAt0Capture11At1 | Pattern::TypedefStructAt0Capture11At1
-            | Pattern::TypedefUnionAt0Capture11At1 | Pattern::ClassBlockCapture11At1
-            | Pattern::StructBlockCapture11At1 | Pattern::UnionBlockCapture11At1
-            | Pattern::MacroTypedefClassAt0Capture11At1 | Pattern::MacroTypedefStructAt0Capture11At1
-            | Pattern::MacroTypedefUnionAt0Capture11At1 | Pattern::MacroClassBlockCapture11At1
-            | Pattern::MacroStructBlockCapture11At1 | Pattern::MacroUnionBlockCapture11At1 =>
+            Self::TypedefClassAt0Capture11At1 | Self::TypedefStructAt0Capture11At1
+            | Self::TypedefUnionAt0Capture11At1 | Self::ClassBlockCapture11At1
+            | Self::StructBlockCapture11At1 | Self::UnionBlockCapture11At1
+            | Self::MacroTypedefClassAt0Capture11At1 | Self::MacroTypedefStructAt0Capture11At1
+            | Self::MacroTypedefUnionAt0Capture11At1 | Self::MacroClassBlockCapture11At1
+            | Self::MacroStructBlockCapture11At1 | Self::MacroUnionBlockCapture11At1 =>
                 Rx::TypedefClassAt0Capture11At1,
-            Pattern::TypedefClassAt0Capture11At2 | Pattern::TypedefStructAt0Capture11At2
-            | Pattern::TypedefUnionAt0Capture11At2 | Pattern::ClassBlockCapture11At2
-            | Pattern::StructBlockCapture11At2 | Pattern::UnionBlockCapture11At2
-            | Pattern::MacroTypedefClassAt0Capture11At2 | Pattern::MacroTypedefStructAt0Capture11At2
-            | Pattern::MacroTypedefUnionAt0Capture11At2 | Pattern::MacroClassBlockCapture11At2
-            | Pattern::MacroStructBlockCapture11At2 | Pattern::MacroUnionBlockCapture11At2 =>
+            Self::TypedefClassAt0Capture11At2 | Self::TypedefStructAt0Capture11At2
+            | Self::TypedefUnionAt0Capture11At2 | Self::ClassBlockCapture11At2
+            | Self::StructBlockCapture11At2 | Self::UnionBlockCapture11At2
+            | Self::MacroTypedefClassAt0Capture11At2 | Self::MacroTypedefStructAt0Capture11At2
+            | Self::MacroTypedefUnionAt0Capture11At2 | Self::MacroClassBlockCapture11At2
+            | Self::MacroStructBlockCapture11At2 | Self::MacroUnionBlockCapture11At2 =>
                 Rx::TypedefClassAt0Capture11At2,
-            Pattern::TypedefClassAt0At0 | Pattern::ConstructorInlineAt0
-            | Pattern::ConstructorRootAt0 | Pattern::DestructorRootAt0
-            | Pattern::FunctionDefinitionAt0 | Pattern::OperatorOverloadAt0
-            | Pattern::NamespaceBlockAt0 | Pattern::ExternBlockAt0 | Pattern::TypedefStructAt0At0
-            | Pattern::DestructorInlineAt0 | Pattern::TypedefUnionAt0At0 | Pattern::ClassBlockAt0
-            | Pattern::StructBlockAt0 | Pattern::UnionBlockAt0 | Pattern::EnumBlockAt0
-            | Pattern::SwitchStatementAt0 | Pattern::MacroTypedefClassAt0At0
-            | Pattern::MacroConstructorInlineAt0 | Pattern::MacroDestructorInlineAt0
-            | Pattern::MacroOperatorOverloadAt0 | Pattern::MacroTypedefStructAt0At0
-            | Pattern::MacroTypedefUnionAt0At0 | Pattern::MacroClassBlockAt0
-            | Pattern::MacroStructBlockAt0 | Pattern::MacroUnionBlockAt0
-            | Pattern::MacroEnumBlockAt0 | Pattern::MacroSwitchStatementAt0
-            | Pattern::MacroConstructorRootAt0 | Pattern::MacroDestructorRootAt0
-            | Pattern::MacroFunctionDefinitionAt0 | Pattern::MacroNamespaceBlockAt0
-            | Pattern::MacroExternBlockAt0 => Rx::TypedefClassAt0At0,
-            Pattern::TypedefClassAt0At0End | Pattern::ConstructorInlineAt0End
-            | Pattern::ConstructorRootAt0End | Pattern::DestructorRootAt0End
-            | Pattern::FunctionDefinitionAt0End | Pattern::OperatorOverloadAt0End
-            | Pattern::NamespaceBlockAt0End | Pattern::ExternBlockAt0End
-            | Pattern::TypedefStructAt0At0End | Pattern::DestructorInlineAt0End
-            | Pattern::TypedefUnionAt0At0End | Pattern::ClassBlockAt0End
-            | Pattern::StructBlockAt0End | Pattern::UnionBlockAt0End | Pattern::EnumBlockAt0End
-            | Pattern::SwitchStatementAt0End => Rx::TypedefClassAt0At0End,
-            Pattern::InheritanceContextAt2 | Pattern::MacroInheritanceContextAt2 =>
+            Self::TypedefClassAt0At0 | Self::ConstructorInlineAt0 | Self::ConstructorRootAt0
+            | Self::DestructorRootAt0 | Self::FunctionDefinitionAt0 | Self::OperatorOverloadAt0
+            | Self::NamespaceBlockAt0 | Self::ExternBlockAt0 | Self::TypedefStructAt0At0
+            | Self::DestructorInlineAt0 | Self::TypedefUnionAt0At0 | Self::ClassBlockAt0
+            | Self::StructBlockAt0 | Self::UnionBlockAt0 | Self::EnumBlockAt0
+            | Self::SwitchStatementAt0 | Self::MacroTypedefClassAt0At0
+            | Self::MacroConstructorInlineAt0 | Self::MacroDestructorInlineAt0
+            | Self::MacroOperatorOverloadAt0 | Self::MacroTypedefStructAt0At0
+            | Self::MacroTypedefUnionAt0At0 | Self::MacroClassBlockAt0 | Self::MacroStructBlockAt0
+            | Self::MacroUnionBlockAt0 | Self::MacroEnumBlockAt0 | Self::MacroSwitchStatementAt0
+            | Self::MacroConstructorRootAt0 | Self::MacroDestructorRootAt0
+            | Self::MacroFunctionDefinitionAt0 | Self::MacroNamespaceBlockAt0
+            | Self::MacroExternBlockAt0 => Rx::TypedefClassAt0At0,
+            Self::TypedefClassAt0At0End | Self::ConstructorInlineAt0End
+            | Self::ConstructorRootAt0End | Self::DestructorRootAt0End
+            | Self::FunctionDefinitionAt0End | Self::OperatorOverloadAt0End
+            | Self::NamespaceBlockAt0End | Self::ExternBlockAt0End | Self::TypedefStructAt0At0End
+            | Self::DestructorInlineAt0End | Self::TypedefUnionAt0At0End | Self::ClassBlockAt0End
+            | Self::StructBlockAt0End | Self::UnionBlockAt0End | Self::EnumBlockAt0End
+            | Self::SwitchStatementAt0End => Rx::TypedefClassAt0At0End,
+            Self::InheritanceContextAt2 | Self::MacroInheritanceContextAt2 =>
                 Rx::InheritanceContextAt2,
-            Pattern::InheritanceContextAt3 | Pattern::MacroInheritanceContextAt3 =>
+            Self::InheritanceContextAt3 | Self::MacroInheritanceContextAt3 =>
                 Rx::InheritanceContextAt3,
-            Pattern::InheritanceContextAt4 | Pattern::MacroInheritanceContextAt4 =>
+            Self::InheritanceContextAt4 | Self::MacroInheritanceContextAt4 =>
                 Rx::InheritanceContextAt4,
-            Pattern::TypedefClassAt0At1 | Pattern::ConstructorRootAt1 | Pattern::DestructorRootAt1
-            | Pattern::FunctionDefinitionAt1 | Pattern::OperatorOverloadAt1
-            | Pattern::NamespaceBlockAt1 | Pattern::ExternBlockAt1 | Pattern::TypedefStructAt0At1
-            | Pattern::DestructorInlineAt1 | Pattern::TypedefUnionAt0At1 | Pattern::ClassBlockAt1
-            | Pattern::StructBlockAt1 | Pattern::UnionBlockAt1 | Pattern::EnumBlockAt1
-            | Pattern::ConstructorInlineAt1 | Pattern::SwitchStatementAt1
-            | Pattern::MacroTypedefClassAt0At1 | Pattern::MacroConstructorInlineAt1
-            | Pattern::MacroDestructorInlineAt1 | Pattern::MacroOperatorOverloadAt1
-            | Pattern::MacroTypedefStructAt0At1 | Pattern::MacroTypedefUnionAt0At1
-            | Pattern::MacroClassBlockAt1 | Pattern::MacroStructBlockAt1
-            | Pattern::MacroUnionBlockAt1 | Pattern::MacroEnumBlockAt1
-            | Pattern::MacroSwitchStatementAt1 | Pattern::MacroConstructorRootAt1
-            | Pattern::MacroDestructorRootAt1 | Pattern::MacroFunctionDefinitionAt1
-            | Pattern::MacroNamespaceBlockAt1 | Pattern::MacroExternBlockAt1 =>
-                Rx::TypedefClassAt0At1,
-            Pattern::TypedefClassAt0At1End | Pattern::ConstructorRootAt1End
-            | Pattern::DestructorRootAt1End | Pattern::FunctionDefinitionAt1End
-            | Pattern::OperatorOverloadAt1End | Pattern::NamespaceBlockAt1End
-            | Pattern::ExternBlockAt1End | Pattern::TypedefStructAt0At1End
-            | Pattern::DestructorInlineAt1End | Pattern::TypedefUnionAt0At1End
-            | Pattern::ClassBlockAt1End | Pattern::StructBlockAt1End | Pattern::UnionBlockAt1End
-            | Pattern::EnumBlockAt1End | Pattern::ConstructorInlineAt1End
-            | Pattern::SwitchStatementAt1End => Rx::TypedefClassAt0At1End,
-            Pattern::StaticAssert | Pattern::MacroStaticAssert => Rx::StaticAssert,
-            Pattern::StaticAssertAt0 | Pattern::MacroStaticAssertAt0 => Rx::StaticAssertAt0,
-            Pattern::StaticAssertAt0End | Pattern::RangeForInnerEnd => Rx::StaticAssertAt0End,
-            Pattern::ConstructorInline | Pattern::MacroConstructorInline => Rx::ConstructorInline,
-            Pattern::ConstructorInlineEnd | Pattern::ConstructorRootEnd | Pattern::DestructorRootEnd
-            | Pattern::FunctionDefinitionEnd | Pattern::OperatorOverloadEnd
-            | Pattern::NamespaceBlockEnd | Pattern::DestructorInlineEnd
-            | Pattern::SwitchStatementEnd => Rx::ConstructorInlineEnd,
-            Pattern::ConstructorInlineAt0At1 | Pattern::ConstructorRootAt0At1
-            | Pattern::DestructorRootAt0At1 | Pattern::OperatorOverloadAt0At4
-            | Pattern::DestructorInlineAt0At1 | Pattern::MacroConstructorInlineAt0At1
-            | Pattern::MacroDestructorInlineAt0At1 | Pattern::MacroOperatorOverloadAt0At4
-            | Pattern::MacroConstructorRootAt0At1 | Pattern::MacroDestructorRootAt0At1 =>
-                Rx::ConstructorInlineAt0At1,
-            Pattern::ConstructorInlineAt0At3At0 | Pattern::ConstructorRootAt0At3At0
-            | Pattern::MacroConstructorInlineAt0At3At0 | Pattern::MacroConstructorRootAt0At3At0 =>
+            Self::TypedefClassAt0At1 | Self::ConstructorRootAt1 | Self::DestructorRootAt1
+            | Self::FunctionDefinitionAt1 | Self::OperatorOverloadAt1 | Self::NamespaceBlockAt1
+            | Self::ExternBlockAt1 | Self::TypedefStructAt0At1 | Self::DestructorInlineAt1
+            | Self::TypedefUnionAt0At1 | Self::ClassBlockAt1 | Self::StructBlockAt1
+            | Self::UnionBlockAt1 | Self::EnumBlockAt1 | Self::ConstructorInlineAt1
+            | Self::SwitchStatementAt1 | Self::MacroTypedefClassAt0At1
+            | Self::MacroConstructorInlineAt1 | Self::MacroDestructorInlineAt1
+            | Self::MacroOperatorOverloadAt1 | Self::MacroTypedefStructAt0At1
+            | Self::MacroTypedefUnionAt0At1 | Self::MacroClassBlockAt1 | Self::MacroStructBlockAt1
+            | Self::MacroUnionBlockAt1 | Self::MacroEnumBlockAt1 | Self::MacroSwitchStatementAt1
+            | Self::MacroConstructorRootAt1 | Self::MacroDestructorRootAt1
+            | Self::MacroFunctionDefinitionAt1 | Self::MacroNamespaceBlockAt1
+            | Self::MacroExternBlockAt1 => Rx::TypedefClassAt0At1,
+            Self::TypedefClassAt0At1End | Self::ConstructorRootAt1End | Self::DestructorRootAt1End
+            | Self::FunctionDefinitionAt1End | Self::OperatorOverloadAt1End
+            | Self::NamespaceBlockAt1End | Self::ExternBlockAt1End | Self::TypedefStructAt0At1End
+            | Self::DestructorInlineAt1End | Self::TypedefUnionAt0At1End | Self::ClassBlockAt1End
+            | Self::StructBlockAt1End | Self::UnionBlockAt1End | Self::EnumBlockAt1End
+            | Self::ConstructorInlineAt1End | Self::SwitchStatementAt1End =>
+                Rx::TypedefClassAt0At1End,
+            Self::StaticAssert | Self::MacroStaticAssert => Rx::StaticAssert,
+            Self::StaticAssertAt0 | Self::MacroStaticAssertAt0 => Rx::StaticAssertAt0,
+            Self::StaticAssertAt0End | Self::RangeForInnerEnd => Rx::StaticAssertAt0End,
+            Self::ConstructorInline | Self::MacroConstructorInline => Rx::ConstructorInline,
+            Self::ConstructorInlineEnd | Self::ConstructorRootEnd | Self::DestructorRootEnd
+            | Self::FunctionDefinitionEnd | Self::OperatorOverloadEnd | Self::NamespaceBlockEnd
+            | Self::DestructorInlineEnd | Self::SwitchStatementEnd => Rx::ConstructorInlineEnd,
+            Self::ConstructorInlineAt0At1 | Self::ConstructorRootAt0At1 | Self::DestructorRootAt0At1
+            | Self::OperatorOverloadAt0At4 | Self::DestructorInlineAt0At1
+            | Self::MacroConstructorInlineAt0At1 | Self::MacroDestructorInlineAt0At1
+            | Self::MacroOperatorOverloadAt0At4 | Self::MacroConstructorRootAt0At1
+            | Self::MacroDestructorRootAt0At1 => Rx::ConstructorInlineAt0At1,
+            Self::ConstructorInlineAt0At3At0 | Self::ConstructorRootAt0At3At0
+            | Self::MacroConstructorInlineAt0At3At0 | Self::MacroConstructorRootAt0At3At0 =>
                 Rx::ConstructorInlineAt0At3At0,
-            Pattern::ConstructorInlineAt0At3At1 | Pattern::ConstructorRootAt0At3At1
-            | Pattern::MacroConstructorInlineAt0At3At1 | Pattern::MacroConstructorRootAt0At3At1 =>
+            Self::ConstructorInlineAt0At3At1 | Self::ConstructorRootAt0At3At1
+            | Self::MacroConstructorInlineAt0At3At1 | Self::MacroConstructorRootAt0At3At1 =>
                 Rx::ConstructorInlineAt0At3At1,
-            Pattern::ConstructorRoot | Pattern::MacroConstructorRoot => Rx::ConstructorRoot,
-            Pattern::ConstructorRootCapture9At0 | Pattern::DestructorRootCapture13At0
-            | Pattern::MacroConstructorRootCapture9At0 | Pattern::MacroDestructorRootCapture13At0 =>
+            Self::ConstructorRoot | Self::MacroConstructorRoot => Rx::ConstructorRoot,
+            Self::ConstructorRootCapture9At0 | Self::DestructorRootCapture13At0
+            | Self::MacroConstructorRootCapture9At0 | Self::MacroDestructorRootCapture13At0 =>
                 Rx::ConstructorRootCapture9At0,
-            Pattern::ConstructorRootCapture9At1 | Pattern::MacroConstructorRootCapture9At1 =>
+            Self::ConstructorRootCapture9At1 | Self::MacroConstructorRootCapture9At1 =>
                 Rx::ConstructorRootCapture9At1,
-            Pattern::ConstructorRootAt2 | Pattern::DestructorRootAt2
-            | Pattern::FunctionDefinitionAt2 | Pattern::OperatorOverloadAt2
-            | Pattern::NamespaceBlockAt2 | Pattern::ExternBlockAt2 | Pattern::DestructorInlineAt2
-            | Pattern::TypedefStructAt0At2 | Pattern::TypedefUnionAt0At2 | Pattern::ClassBlockAt2
-            | Pattern::StructBlockAt2 | Pattern::UnionBlockAt2 | Pattern::EnumBlockAt2
-            | Pattern::ConstructorInlineAt2 | Pattern::TypedefClassAt0At2
-            | Pattern::SwitchStatementAt2 | Pattern::MacroConstructorInlineAt2
-            | Pattern::MacroDestructorInlineAt2 | Pattern::MacroOperatorOverloadAt2
-            | Pattern::MacroTypedefClassAt0At2 | Pattern::MacroTypedefStructAt0At2
-            | Pattern::MacroTypedefUnionAt0At2 | Pattern::MacroClassBlockAt2
-            | Pattern::MacroStructBlockAt2 | Pattern::MacroUnionBlockAt2
-            | Pattern::MacroEnumBlockAt2 | Pattern::MacroSwitchStatementAt2
-            | Pattern::MacroConstructorRootAt2 | Pattern::MacroDestructorRootAt2
-            | Pattern::MacroFunctionDefinitionAt2 | Pattern::MacroNamespaceBlockAt2
-            | Pattern::MacroExternBlockAt2 => Rx::ConstructorRootAt2,
-            Pattern::ConstructorRootAt2End | Pattern::DestructorRootAt2End
-            | Pattern::FunctionDefinitionAt2End | Pattern::OperatorOverloadAt2End
-            | Pattern::NamespaceBlockAt2End | Pattern::ExternBlockAt2End
-            | Pattern::DestructorInlineAt2End | Pattern::TypedefStructAt0At2End
-            | Pattern::TypedefUnionAt0At2End | Pattern::ClassBlockAt2End
-            | Pattern::StructBlockAt2End | Pattern::UnionBlockAt2End | Pattern::EnumBlockAt2End
-            | Pattern::ConstructorInlineAt2End | Pattern::TypedefClassAt0At2End
-            | Pattern::SwitchStatementAt2End => Rx::ConstructorRootAt2End,
-            Pattern::DestructorRoot | Pattern::MacroDestructorRoot => Rx::DestructorRoot,
-            Pattern::DestructorRootCapture13At1 | Pattern::MacroDestructorRootCapture13At1 =>
+            Self::ConstructorRootAt2 | Self::DestructorRootAt2 | Self::FunctionDefinitionAt2
+            | Self::OperatorOverloadAt2 | Self::NamespaceBlockAt2 | Self::ExternBlockAt2
+            | Self::DestructorInlineAt2 | Self::TypedefStructAt0At2 | Self::TypedefUnionAt0At2
+            | Self::ClassBlockAt2 | Self::StructBlockAt2 | Self::UnionBlockAt2 | Self::EnumBlockAt2
+            | Self::ConstructorInlineAt2 | Self::TypedefClassAt0At2 | Self::SwitchStatementAt2
+            | Self::MacroConstructorInlineAt2 | Self::MacroDestructorInlineAt2
+            | Self::MacroOperatorOverloadAt2 | Self::MacroTypedefClassAt0At2
+            | Self::MacroTypedefStructAt0At2 | Self::MacroTypedefUnionAt0At2
+            | Self::MacroClassBlockAt2 | Self::MacroStructBlockAt2 | Self::MacroUnionBlockAt2
+            | Self::MacroEnumBlockAt2 | Self::MacroSwitchStatementAt2
+            | Self::MacroConstructorRootAt2 | Self::MacroDestructorRootAt2
+            | Self::MacroFunctionDefinitionAt2 | Self::MacroNamespaceBlockAt2
+            | Self::MacroExternBlockAt2 => Rx::ConstructorRootAt2,
+            Self::ConstructorRootAt2End | Self::DestructorRootAt2End
+            | Self::FunctionDefinitionAt2End | Self::OperatorOverloadAt2End
+            | Self::NamespaceBlockAt2End | Self::ExternBlockAt2End | Self::DestructorInlineAt2End
+            | Self::TypedefStructAt0At2End | Self::TypedefUnionAt0At2End | Self::ClassBlockAt2End
+            | Self::StructBlockAt2End | Self::UnionBlockAt2End | Self::EnumBlockAt2End
+            | Self::ConstructorInlineAt2End | Self::TypedefClassAt0At2End
+            | Self::SwitchStatementAt2End => Rx::ConstructorRootAt2End,
+            Self::DestructorRoot | Self::MacroDestructorRoot => Rx::DestructorRoot,
+            Self::DestructorRootCapture13At1 | Self::MacroDestructorRootCapture13At1 =>
                 Rx::DestructorRootCapture13At1,
-            Pattern::FunctionDefinition | Pattern::MacroFunctionDefinition =>
-                Rx::FunctionDefinition,
-            Pattern::FunctionDefinitionCapture7At0 | Pattern::MacroFunctionDefinitionCapture7At0 =>
+            Self::FunctionDefinition | Self::MacroFunctionDefinition => Rx::FunctionDefinition,
+            Self::FunctionDefinitionCapture7At0 | Self::MacroFunctionDefinitionCapture7At0 =>
                 Rx::FunctionDefinitionCapture7At0,
-            Pattern::CurlyInitializer | Pattern::MacroCurlyInitializer => Rx::CurlyInitializer,
-            Pattern::CurlyInitializerAt0 | Pattern::MacroCurlyInitializerAt0 =>
-                Rx::CurlyInitializerAt0,
-            Pattern::CurlyInitializerAt0End => Rx::CurlyInitializerAt0End,
-            Pattern::FunctionCallAt0 | Pattern::MacroFunctionCallAt0 => Rx::FunctionCallAt0,
-            Pattern::FunctionCallAt1 | Pattern::MacroFunctionCallAt1 => Rx::FunctionCallAt1,
-            Pattern::ParameterOrMaybeValueAt13 | Pattern::MacroParameterOrMaybeValueAt13 =>
+            Self::CurlyInitializer | Self::MacroCurlyInitializer => Rx::CurlyInitializer,
+            Self::CurlyInitializerAt0 | Self::MacroCurlyInitializerAt0 => Rx::CurlyInitializerAt0,
+            Self::CurlyInitializerAt0End => Rx::CurlyInitializerAt0End,
+            Self::FunctionCallAt0 | Self::MacroFunctionCallAt0 => Rx::FunctionCallAt0,
+            Self::FunctionCallAt1 | Self::MacroFunctionCallAt1 => Rx::FunctionCallAt1,
+            Self::ParameterOrMaybeValueAt13 | Self::MacroParameterOrMaybeValueAt13 =>
                 Rx::ParameterOrMaybeValueAt13,
-            Pattern::FunctionDefinitionAt0At2 | Pattern::MacroFunctionDefinitionAt0At2 =>
+            Self::FunctionDefinitionAt0At2 | Self::MacroFunctionDefinitionAt0At2 =>
                 Rx::FunctionDefinitionAt0At2,
-            Pattern::OperatorOverload | Pattern::MacroOperatorOverload => Rx::OperatorOverload,
-            Pattern::NamespaceBlock | Pattern::MacroNamespaceBlock => Rx::NamespaceBlock,
-            Pattern::NormalVariableAssignment | Pattern::MacroNormalVariableAssignment =>
+            Self::OperatorOverload | Self::MacroOperatorOverload => Rx::OperatorOverload,
+            Self::NamespaceBlock | Self::MacroNamespaceBlock => Rx::NamespaceBlock,
+            Self::NormalVariableAssignment | Self::MacroNormalVariableAssignment =>
                 Rx::NormalVariableAssignment,
-            Pattern::NormalVariableAssignmentEnd | Pattern::NormalVariableDeclarationEnd =>
+            Self::NormalVariableAssignmentEnd | Self::NormalVariableDeclarationEnd =>
                 Rx::NormalVariableAssignmentEnd,
-            Pattern::VariableAssignment => Rx::VariableAssignment,
-            Pattern::NormalVariableDeclaration | Pattern::MacroNormalVariableDeclaration =>
+            Self::VariableAssignment => Rx::VariableAssignment,
+            Self::NormalVariableDeclaration | Self::MacroNormalVariableDeclaration =>
                 Rx::NormalVariableDeclaration,
-            Pattern::NamespaceBlockAt0At4 | Pattern::MacroNamespaceBlockAt0At4 =>
+            Self::NamespaceBlockAt0At4 | Self::MacroNamespaceBlockAt0At4 =>
                 Rx::NamespaceBlockAt0At4,
-            Pattern::ExternBlock | Pattern::MacroExternBlock => Rx::ExternBlock,
-            Pattern::TypedefStruct | Pattern::MacroTypedefStruct => Rx::TypedefStruct,
-            Pattern::TypedefStructAt0 | Pattern::StructBlock | Pattern::MacroTypedefStructAt0
-            | Pattern::MacroStructBlock => Rx::TypedefStructAt0,
-            Pattern::DestructorInline | Pattern::MacroDestructorInline => Rx::DestructorInline,
-            Pattern::TypedefStructAt0At2At0 | Pattern::TypedefUnionAt0At2At0
-            | Pattern::TypedefClassAt0At2At0 | Pattern::MacroTypedefClassAt0At2At0
-            | Pattern::MacroTypedefStructAt0At2At0 | Pattern::MacroTypedefUnionAt0At2At0 =>
-                Rx::TypedefStructAt0At2At0,
-            Pattern::TypedefUnion | Pattern::MacroTypedefUnion => Rx::TypedefUnion,
-            Pattern::TypedefUnionAt0 | Pattern::UnionBlock | Pattern::MacroTypedefUnionAt0
-            | Pattern::MacroUnionBlock => Rx::TypedefUnionAt0,
-            Pattern::MiscKeywords => Rx::MiscKeywords,
-            Pattern::StandardDeclaresAt0 => Rx::StandardDeclaresAt0,
-            Pattern::StandardDeclaresAt1 => Rx::StandardDeclaresAt1,
-            Pattern::StandardDeclaresAt2 => Rx::StandardDeclaresAt2,
-            Pattern::StandardDeclaresAt3 => Rx::StandardDeclaresAt3,
-            Pattern::EnumBlock | Pattern::MacroEnumBlock => Rx::EnumBlock,
-            Pattern::EnumeratorList => Rx::EnumeratorList,
-            Pattern::TemplateIsolatedDefinition => Rx::TemplateIsolatedDefinition,
-            Pattern::TemplateDefinitionArgument => Rx::TemplateDefinitionArgument,
-            Pattern::TemplateArgumentDefaulted => Rx::TemplateArgumentDefaulted,
-            Pattern::TemplateCallInnards => Rx::TemplateCallInnards,
-            Pattern::TemplateDefinition | Pattern::MacroTemplateDefinition =>
-                Rx::TemplateDefinition,
-            Pattern::TemplateDefinitionAt0 | Pattern::MacroTemplateDefinitionAt0 =>
+            Self::ExternBlock | Self::MacroExternBlock => Rx::ExternBlock,
+            Self::TypedefStruct | Self::MacroTypedefStruct => Rx::TypedefStruct,
+            Self::TypedefStructAt0 | Self::StructBlock | Self::MacroTypedefStructAt0
+            | Self::MacroStructBlock => Rx::TypedefStructAt0,
+            Self::DestructorInline | Self::MacroDestructorInline => Rx::DestructorInline,
+            Self::TypedefStructAt0At2At0 | Self::TypedefUnionAt0At2At0 | Self::TypedefClassAt0At2At0
+            | Self::MacroTypedefClassAt0At2At0 | Self::MacroTypedefStructAt0At2At0
+            | Self::MacroTypedefUnionAt0At2At0 => Rx::TypedefStructAt0At2At0,
+            Self::TypedefUnion | Self::MacroTypedefUnion => Rx::TypedefUnion,
+            Self::TypedefUnionAt0 | Self::UnionBlock | Self::MacroTypedefUnionAt0
+            | Self::MacroUnionBlock => Rx::TypedefUnionAt0,
+            Self::MiscKeywords => Rx::MiscKeywords,
+            Self::StandardDeclaresAt0 => Rx::StandardDeclaresAt0,
+            Self::StandardDeclaresAt1 => Rx::StandardDeclaresAt1,
+            Self::StandardDeclaresAt2 => Rx::StandardDeclaresAt2,
+            Self::StandardDeclaresAt3 => Rx::StandardDeclaresAt3,
+            Self::EnumBlock | Self::MacroEnumBlock => Rx::EnumBlock,
+            Self::EnumeratorList => Rx::EnumeratorList,
+            Self::TemplateIsolatedDefinition => Rx::TemplateIsolatedDefinition,
+            Self::TemplateDefinitionArgument => Rx::TemplateDefinitionArgument,
+            Self::TemplateArgumentDefaulted => Rx::TemplateArgumentDefaulted,
+            Self::TemplateCallInnards => Rx::TemplateCallInnards,
+            Self::TemplateDefinition | Self::MacroTemplateDefinition => Rx::TemplateDefinition,
+            Self::TemplateDefinitionAt0 | Self::MacroTemplateDefinitionAt0 =>
                 Rx::TemplateDefinitionAt0,
-            Pattern::TemplateExplicitInstantiation => Rx::TemplateExplicitInstantiation,
-            Pattern::AccessControlKeywords => Rx::AccessControlKeywords,
-            Pattern::Assembly | Pattern::MacroAssembly => Rx::Assembly,
-            Pattern::AssemblyEnd => Rx::AssemblyEnd,
-            Pattern::AssemblyAt0 | Pattern::MacroAssemblyAt0 => Rx::AssemblyAt0,
-            Pattern::AssemblyAt2 | Pattern::MacroAssemblyAt2 => Rx::AssemblyAt2,
-            Pattern::AssemblyAt2At0 | Pattern::MacroAssemblyAt2At0 => Rx::AssemblyAt2At0,
-            Pattern::AssemblyAt2At2 | Pattern::MacroAssemblyAt2At2 => Rx::AssemblyAt2At2,
-            Pattern::OverQualifiedTypesAt0 => Rx::OverQualifiedTypesAt0,
-            Pattern::OverQualifiedTypesAt1 => Rx::OverQualifiedTypesAt1,
-            Pattern::OverQualifiedTypesAt2 => Rx::OverQualifiedTypesAt2,
-            Pattern::OverQualifiedTypesAt3 => Rx::OverQualifiedTypesAt3,
-            Pattern::SwitchStatement | Pattern::MacroSwitchStatement => Rx::SwitchStatement,
-            Pattern::SwitchConditionalParentheses | Pattern::MacroSwitchConditionalParentheses =>
+            Self::TemplateExplicitInstantiation => Rx::TemplateExplicitInstantiation,
+            Self::AccessControlKeywords => Rx::AccessControlKeywords,
+            Self::Assembly | Self::MacroAssembly => Rx::Assembly,
+            Self::AssemblyEnd => Rx::AssemblyEnd,
+            Self::AssemblyAt0 | Self::MacroAssemblyAt0 => Rx::AssemblyAt0,
+            Self::AssemblyAt2 | Self::MacroAssemblyAt2 => Rx::AssemblyAt2,
+            Self::AssemblyAt2At0 | Self::MacroAssemblyAt2At0 => Rx::AssemblyAt2At0,
+            Self::AssemblyAt2At2 | Self::MacroAssemblyAt2At2 => Rx::AssemblyAt2At2,
+            Self::OverQualifiedTypesAt0 => Rx::OverQualifiedTypesAt0,
+            Self::OverQualifiedTypesAt1 => Rx::OverQualifiedTypesAt1,
+            Self::OverQualifiedTypesAt2 => Rx::OverQualifiedTypesAt2,
+            Self::OverQualifiedTypesAt3 => Rx::OverQualifiedTypesAt3,
+            Self::SwitchStatement | Self::MacroSwitchStatement => Rx::SwitchStatement,
+            Self::SwitchConditionalParentheses | Self::MacroSwitchConditionalParentheses =>
                 Rx::SwitchConditionalParentheses,
-            Pattern::RangeForInner | Pattern::MacroRangeForInner => Rx::RangeForInner,
-            Pattern::RangeForInnerAt0 | Pattern::MacroRangeForInnerAt0 => Rx::RangeForInnerAt0,
-            Pattern::RangeForInnerAt1 | Pattern::MacroRangeForInnerAt1 => Rx::RangeForInnerAt1,
-            Pattern::DefaultStatement | Pattern::MacroDefaultStatement => Rx::DefaultStatement,
-            Pattern::CaseStatement | Pattern::MacroCaseStatement => Rx::CaseStatement,
-            Pattern::GotoStatement => Rx::GotoStatement,
-            Pattern::Label => Rx::Label,
-            Pattern::ParenthesesAt2 | Pattern::MacroParenthesesAt2 => Rx::ParenthesesAt2,
-            Pattern::SquareBrackets | Pattern::MacroSquareBrackets => Rx::SquareBrackets,
-            Pattern::UnknownVariable => Rx::UnknownVariable,
-            Pattern::OperatorsAt1 | Pattern::MacroOperatorsAt1 => Rx::OperatorsAt1,
-            Pattern::OperatorsAt2 | Pattern::MacroOperatorsAt2 => Rx::OperatorsAt2,
-            Pattern::OperatorsAt3 | Pattern::MacroOperatorsAt3 => Rx::OperatorsAt3,
-            Pattern::OperatorsAt4 | Pattern::MacroOperatorsAt4 => Rx::OperatorsAt4,
-            Pattern::OperatorsAt5 | Pattern::MacroOperatorsAt5 => Rx::OperatorsAt5,
-            Pattern::OperatorsAt6 | Pattern::MacroOperatorsAt6 => Rx::OperatorsAt6,
-            Pattern::OperatorsAt7 | Pattern::MacroOperatorsAt7 => Rx::OperatorsAt7,
-            Pattern::OperatorsAt8 | Pattern::MacroOperatorsAt8 => Rx::OperatorsAt8,
-            Pattern::OperatorsAt9 | Pattern::MacroOperatorsAt9 => Rx::OperatorsAt9,
-            Pattern::OperatorsAt10 | Pattern::MacroOperatorsAt10 => Rx::OperatorsAt10,
-            Pattern::OperatorsAt11 | Pattern::MacroOperatorsAt11 => Rx::OperatorsAt11,
-            Pattern::OperatorsAt12 | Pattern::MacroOperatorsAt12 => Rx::OperatorsAt12,
-            Pattern::OperatorsAt13 | Pattern::MacroOperatorsAt13 => Rx::OperatorsAt13,
-            Pattern::TernaryOperator | Pattern::MacroTernaryOperator => Rx::TernaryOperator,
-            Pattern::Macro | Pattern::MacroMacro => Rx::Macro,
-            Pattern::MacroAt0 | Pattern::MacroMacroAt0 => Rx::MacroAt0,
-            Pattern::MacroAt0Capture2At0 | Pattern::MacroMacroAt0Capture2At0 =>
-                Rx::MacroAt0Capture2At0,
-            Pattern::MacroAt0Capture2At2 | Pattern::MacroMacroAt0Capture2At2 =>
-                Rx::MacroAt0Capture2At2,
-            Pattern::MacroPragmaEnd | Pattern::MacroLineCommentEnd | Pattern::MacroLineEnd
-            | Pattern::MacroDiagnosticEnd | Pattern::MacroDiagnosticAt3End
-            | Pattern::MacroPreprocessorConditionalRangeEnd | Pattern::MacroMacroEnd =>
+            Self::RangeForInner | Self::MacroRangeForInner => Rx::RangeForInner,
+            Self::RangeForInnerAt0 | Self::MacroRangeForInnerAt0 => Rx::RangeForInnerAt0,
+            Self::RangeForInnerAt1 | Self::MacroRangeForInnerAt1 => Rx::RangeForInnerAt1,
+            Self::DefaultStatement | Self::MacroDefaultStatement => Rx::DefaultStatement,
+            Self::CaseStatement | Self::MacroCaseStatement => Rx::CaseStatement,
+            Self::GotoStatement => Rx::GotoStatement,
+            Self::Label => Rx::Label,
+            Self::ParenthesesAt2 | Self::MacroParenthesesAt2 => Rx::ParenthesesAt2,
+            Self::SquareBrackets | Self::MacroSquareBrackets => Rx::SquareBrackets,
+            Self::UnknownVariable => Rx::UnknownVariable,
+            Self::OperatorsAt1 | Self::MacroOperatorsAt1 => Rx::OperatorsAt1,
+            Self::OperatorsAt2 | Self::MacroOperatorsAt2 => Rx::OperatorsAt2,
+            Self::OperatorsAt3 | Self::MacroOperatorsAt3 => Rx::OperatorsAt3,
+            Self::OperatorsAt4 | Self::MacroOperatorsAt4 => Rx::OperatorsAt4,
+            Self::OperatorsAt5 | Self::MacroOperatorsAt5 => Rx::OperatorsAt5,
+            Self::OperatorsAt6 | Self::MacroOperatorsAt6 => Rx::OperatorsAt6,
+            Self::OperatorsAt7 | Self::MacroOperatorsAt7 => Rx::OperatorsAt7,
+            Self::OperatorsAt8 | Self::MacroOperatorsAt8 => Rx::OperatorsAt8,
+            Self::OperatorsAt9 | Self::MacroOperatorsAt9 => Rx::OperatorsAt9,
+            Self::OperatorsAt10 | Self::MacroOperatorsAt10 => Rx::OperatorsAt10,
+            Self::OperatorsAt11 | Self::MacroOperatorsAt11 => Rx::OperatorsAt11,
+            Self::OperatorsAt12 | Self::MacroOperatorsAt12 => Rx::OperatorsAt12,
+            Self::OperatorsAt13 | Self::MacroOperatorsAt13 => Rx::OperatorsAt13,
+            Self::TernaryOperator | Self::MacroTernaryOperator => Rx::TernaryOperator,
+            Self::Macro | Self::MacroMacro => Rx::Macro,
+            Self::MacroAt0 | Self::MacroMacroAt0 => Rx::MacroAt0,
+            Self::MacroAt0Capture2At0 | Self::MacroMacroAt0Capture2At0 => Rx::MacroAt0Capture2At0,
+            Self::MacroAt0Capture2At2 | Self::MacroMacroAt0Capture2At2 => Rx::MacroAt0Capture2At2,
+            Self::MacroPragmaEnd | Self::MacroLineCommentEnd | Self::MacroLineEnd
+            | Self::MacroDiagnosticEnd | Self::MacroDiagnosticAt3End
+            | Self::MacroPreprocessorConditionalRangeEnd | Self::MacroMacroEnd =>
                 Rx::MacroPragmaEnd,
-            Pattern::MacroCommentsAt0End => Rx::MacroCommentsAt0End,
-            Pattern::MacroCommentsAt2End => Rx::MacroCommentsAt2End,
-            Pattern::MacroBlockCommentEnd => Rx::MacroBlockCommentEnd,
-            Pattern::MacroStringContextAt0End => Rx::MacroStringContextAt0End,
-            Pattern::MacroStringContextAt1End => Rx::MacroStringContextAt1End,
-            Pattern::MacroStringContextAt2End => Rx::MacroStringContextAt2End,
-            Pattern::MacroStringContextAt3End => Rx::MacroStringContextAt3End,
-            Pattern::MacroStringContextAt4End => Rx::MacroStringContextAt4End,
-            Pattern::MacroStringContextAt5End => Rx::MacroStringContextAt5End,
-            Pattern::MacroDiagnosticAt1End => Rx::MacroDiagnosticAt1End,
-            Pattern::MacroDiagnosticAt2End => Rx::MacroDiagnosticAt2End,
-            Pattern::MacroPreprocessorConditionalDefinedEnd =>
+            Self::MacroCommentsAt0End => Rx::MacroCommentsAt0End,
+            Self::MacroCommentsAt2End => Rx::MacroCommentsAt2End,
+            Self::MacroBlockCommentEnd => Rx::MacroBlockCommentEnd,
+            Self::MacroStringContextAt0End => Rx::MacroStringContextAt0End,
+            Self::MacroStringContextAt1End => Rx::MacroStringContextAt1End,
+            Self::MacroStringContextAt2End => Rx::MacroStringContextAt2End,
+            Self::MacroStringContextAt3End => Rx::MacroStringContextAt3End,
+            Self::MacroStringContextAt4End => Rx::MacroStringContextAt4End,
+            Self::MacroStringContextAt5End => Rx::MacroStringContextAt5End,
+            Self::MacroDiagnosticAt1End => Rx::MacroDiagnosticAt1End,
+            Self::MacroDiagnosticAt2End => Rx::MacroDiagnosticAt2End,
+            Self::MacroPreprocessorConditionalDefinedEnd =>
                 Rx::MacroPreprocessorConditionalDefinedEnd,
-            Pattern::MacroOperatorsAt0End | Pattern::MacroMethodAccessEnd
-            | Pattern::MacroBuiltinStorageTypeInitializerEnd
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt0End | Pattern::MacroDecltypeEnd
-            | Pattern::MacroLambdasAt0End | Pattern::MacroCppAttributesAt1End
-            | Pattern::MacroGccAttributesAt1End | Pattern::MacroMsAttributesEnd
-            | Pattern::MacroMsAttributesAt1End | Pattern::MacroAlignasAttributeEnd
-            | Pattern::MacroAlignasAttributeAt1End | Pattern::MacroStaticAssertEnd
-            | Pattern::MacroConstructorInlineAt0At3At0End | Pattern::MacroConstructorInlineAt0At4End
-            | Pattern::MacroDestructorInlineAt0At2End | Pattern::MacroOperatorOverloadAt0At2End
-            | Pattern::MacroAssemblyAt2End | Pattern::MacroAssemblyAt2At1End
-            | Pattern::MacroSwitchConditionalParenthesesEnd | Pattern::MacroParenthesesEnd
-            | Pattern::MacroFunctionCallAt0End | Pattern::MacroFunctionCallAt1End
-            | Pattern::MacroOperatorsAt1End | Pattern::MacroOperatorsAt2End
-            | Pattern::MacroOperatorsAt3End | Pattern::MacroOperatorsAt4End
-            | Pattern::MacroOperatorsAt5End | Pattern::MacroConstructorRootAt0At3At0End
-            | Pattern::MacroConstructorRootAt0At4End | Pattern::MacroDestructorRootAt0At2End
-            | Pattern::MacroFunctionDefinitionAt0At1End => Rx::MacroOperatorsAt0End,
-            Pattern::MacroLambdasEnd => Rx::MacroLambdasEnd,
-            Pattern::MacroParameterEnd | Pattern::MacroParameterAt9End
-            | Pattern::MacroParameterOrMaybeValueEnd | Pattern::MacroParameterOrMaybeValueAt12End =>
+            Self::MacroOperatorsAt0End | Self::MacroMethodAccessEnd
+            | Self::MacroBuiltinStorageTypeInitializerEnd
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt0End | Self::MacroDecltypeEnd
+            | Self::MacroLambdasAt0End | Self::MacroCppAttributesAt1End
+            | Self::MacroGccAttributesAt1End | Self::MacroMsAttributesEnd
+            | Self::MacroMsAttributesAt1End | Self::MacroAlignasAttributeEnd
+            | Self::MacroAlignasAttributeAt1End | Self::MacroStaticAssertEnd
+            | Self::MacroConstructorInlineAt0At3At0End | Self::MacroConstructorInlineAt0At4End
+            | Self::MacroDestructorInlineAt0At2End | Self::MacroOperatorOverloadAt0At2End
+            | Self::MacroAssemblyAt2End | Self::MacroAssemblyAt2At1End
+            | Self::MacroSwitchConditionalParenthesesEnd | Self::MacroParenthesesEnd
+            | Self::MacroFunctionCallAt0End | Self::MacroFunctionCallAt1End
+            | Self::MacroOperatorsAt1End | Self::MacroOperatorsAt2End | Self::MacroOperatorsAt3End
+            | Self::MacroOperatorsAt4End | Self::MacroOperatorsAt5End
+            | Self::MacroConstructorRootAt0At3At0End | Self::MacroConstructorRootAt0At4End
+            | Self::MacroDestructorRootAt0At2End | Self::MacroFunctionDefinitionAt0At1End =>
+                Rx::MacroOperatorsAt0End,
+            Self::MacroLambdasEnd => Rx::MacroLambdasEnd,
+            Self::MacroParameterEnd | Self::MacroParameterAt9End
+            | Self::MacroParameterOrMaybeValueEnd | Self::MacroParameterOrMaybeValueAt12End =>
                 Rx::MacroParameterEnd,
-            Pattern::MacroFunctionPointerParameterEnd | Pattern::MacroFunctionPointerEnd =>
+            Self::MacroFunctionPointerParameterEnd | Self::MacroFunctionPointerEnd =>
                 Rx::MacroFunctionPointerParameterEnd,
-            Pattern::MacroCppAttributesEnd => Rx::MacroCppAttributesEnd,
-            Pattern::MacroGccAttributesEnd => Rx::MacroGccAttributesEnd,
-            Pattern::MacroTemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0End =>
+            Self::MacroCppAttributesEnd => Rx::MacroCppAttributesEnd,
+            Self::MacroGccAttributesEnd => Rx::MacroGccAttributesEnd,
+            Self::MacroTemplateCallRangeHelperAt0Capture1At0End
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0End =>
                 Rx::MacroTemplateCallRangeHelperAt0Capture1At0End,
-            Pattern::MacroTemplateCallRangeEnd | Pattern::MacroTemplateDefinitionEnd
-            | Pattern::MacroTemplateDefinitionAt0End => Rx::MacroTemplateCallRangeEnd,
-            Pattern::MacroParameterAt13End | Pattern::MacroSquareBracketsEnd
-            | Pattern::MacroParameterOrMaybeValueAt15End => Rx::MacroParameterAt13End,
-            Pattern::MacroLambdasAt2End | Pattern::MacroConstructorInlineAt0At3End
-            | Pattern::MacroConstructorRootAt0At3End => Rx::MacroLambdasAt2End,
-            Pattern::MacroLambdasAt3End | Pattern::MacroConstructorInlineAt0At3At1End
-            | Pattern::MacroBlockEnd | Pattern::MacroConstructorRootAt0At3At1End
-            | Pattern::MacroCurlyInitializerEnd => Rx::MacroLambdasAt3End,
-            Pattern::MacroUsingNamespaceEnd => Rx::MacroUsingNamespaceEnd,
-            Pattern::MacroTypedefClassEnd | Pattern::MacroTypedefStructEnd
-            | Pattern::MacroTypedefUnionEnd => Rx::MacroTypedefClassEnd,
-            Pattern::MacroTypedefClassAt0End | Pattern::MacroTypedefStructAt0End
-            | Pattern::MacroTypedefUnionAt0End | Pattern::MacroClassBlockEnd
-            | Pattern::MacroStructBlockEnd | Pattern::MacroUnionBlockEnd
-            | Pattern::MacroEnumBlockEnd | Pattern::MacroExternBlockEnd =>
+            Self::MacroTemplateCallRangeEnd | Self::MacroTemplateDefinitionEnd
+            | Self::MacroTemplateDefinitionAt0End => Rx::MacroTemplateCallRangeEnd,
+            Self::MacroParameterAt13End | Self::MacroSquareBracketsEnd
+            | Self::MacroParameterOrMaybeValueAt15End => Rx::MacroParameterAt13End,
+            Self::MacroLambdasAt2End | Self::MacroConstructorInlineAt0At3End
+            | Self::MacroConstructorRootAt0At3End => Rx::MacroLambdasAt2End,
+            Self::MacroLambdasAt3End | Self::MacroConstructorInlineAt0At3At1End
+            | Self::MacroBlockEnd | Self::MacroConstructorRootAt0At3At1End
+            | Self::MacroCurlyInitializerEnd => Rx::MacroLambdasAt3End,
+            Self::MacroUsingNamespaceEnd => Rx::MacroUsingNamespaceEnd,
+            Self::MacroTypedefClassEnd | Self::MacroTypedefStructEnd | Self::MacroTypedefUnionEnd =>
+                Rx::MacroTypedefClassEnd,
+            Self::MacroTypedefClassAt0End | Self::MacroTypedefStructAt0End
+            | Self::MacroTypedefUnionAt0End | Self::MacroClassBlockEnd | Self::MacroStructBlockEnd
+            | Self::MacroUnionBlockEnd | Self::MacroEnumBlockEnd | Self::MacroExternBlockEnd =>
                 Rx::MacroTypedefClassAt0End,
-            Pattern::MacroTypedefClassAt0At0End | Pattern::MacroConstructorInlineAt0End
-            | Pattern::MacroDestructorInlineAt0End | Pattern::MacroOperatorOverloadAt0End
-            | Pattern::MacroTypedefStructAt0At0End | Pattern::MacroTypedefUnionAt0At0End
-            | Pattern::MacroClassBlockAt0End | Pattern::MacroStructBlockAt0End
-            | Pattern::MacroUnionBlockAt0End | Pattern::MacroEnumBlockAt0End
-            | Pattern::MacroSwitchStatementAt0End | Pattern::MacroConstructorRootAt0End
-            | Pattern::MacroDestructorRootAt0End | Pattern::MacroFunctionDefinitionAt0End
-            | Pattern::MacroNamespaceBlockAt0End | Pattern::MacroExternBlockAt0End =>
+            Self::MacroTypedefClassAt0At0End | Self::MacroConstructorInlineAt0End
+            | Self::MacroDestructorInlineAt0End | Self::MacroOperatorOverloadAt0End
+            | Self::MacroTypedefStructAt0At0End | Self::MacroTypedefUnionAt0At0End
+            | Self::MacroClassBlockAt0End | Self::MacroStructBlockAt0End
+            | Self::MacroUnionBlockAt0End | Self::MacroEnumBlockAt0End
+            | Self::MacroSwitchStatementAt0End | Self::MacroConstructorRootAt0End
+            | Self::MacroDestructorRootAt0End | Self::MacroFunctionDefinitionAt0End
+            | Self::MacroNamespaceBlockAt0End | Self::MacroExternBlockAt0End =>
                 Rx::MacroTypedefClassAt0At0End,
-            Pattern::MacroTypedefClassAt0At1End | Pattern::MacroConstructorInlineAt1End
-            | Pattern::MacroDestructorInlineAt1End | Pattern::MacroOperatorOverloadAt1End
-            | Pattern::MacroTypedefStructAt0At1End | Pattern::MacroTypedefUnionAt0At1End
-            | Pattern::MacroClassBlockAt1End | Pattern::MacroStructBlockAt1End
-            | Pattern::MacroUnionBlockAt1End | Pattern::MacroEnumBlockAt1End
-            | Pattern::MacroSwitchStatementAt1End | Pattern::MacroConstructorRootAt1End
-            | Pattern::MacroDestructorRootAt1End | Pattern::MacroFunctionDefinitionAt1End
-            | Pattern::MacroNamespaceBlockAt1End | Pattern::MacroExternBlockAt1End =>
+            Self::MacroTypedefClassAt0At1End | Self::MacroConstructorInlineAt1End
+            | Self::MacroDestructorInlineAt1End | Self::MacroOperatorOverloadAt1End
+            | Self::MacroTypedefStructAt0At1End | Self::MacroTypedefUnionAt0At1End
+            | Self::MacroClassBlockAt1End | Self::MacroStructBlockAt1End
+            | Self::MacroUnionBlockAt1End | Self::MacroEnumBlockAt1End
+            | Self::MacroSwitchStatementAt1End | Self::MacroConstructorRootAt1End
+            | Self::MacroDestructorRootAt1End | Self::MacroFunctionDefinitionAt1End
+            | Self::MacroNamespaceBlockAt1End | Self::MacroExternBlockAt1End =>
                 Rx::MacroTypedefClassAt0At1End,
-            Pattern::MacroStaticAssertAt0End | Pattern::MacroRangeForInnerEnd =>
+            Self::MacroStaticAssertAt0End | Self::MacroRangeForInnerEnd =>
                 Rx::MacroStaticAssertAt0End,
-            Pattern::MacroConstructorInlineEnd | Pattern::MacroDestructorInlineEnd
-            | Pattern::MacroOperatorOverloadEnd | Pattern::MacroSwitchStatementEnd
-            | Pattern::MacroConstructorRootEnd | Pattern::MacroDestructorRootEnd
-            | Pattern::MacroFunctionDefinitionEnd | Pattern::MacroNamespaceBlockEnd =>
+            Self::MacroConstructorInlineEnd | Self::MacroDestructorInlineEnd
+            | Self::MacroOperatorOverloadEnd | Self::MacroSwitchStatementEnd
+            | Self::MacroConstructorRootEnd | Self::MacroDestructorRootEnd
+            | Self::MacroFunctionDefinitionEnd | Self::MacroNamespaceBlockEnd =>
                 Rx::MacroConstructorInlineEnd,
-            Pattern::MacroConstructorInlineAt2End | Pattern::MacroDestructorInlineAt2End
-            | Pattern::MacroOperatorOverloadAt2End | Pattern::MacroTypedefClassAt0At2End
-            | Pattern::MacroTypedefStructAt0At2End | Pattern::MacroTypedefUnionAt0At2End
-            | Pattern::MacroClassBlockAt2End | Pattern::MacroStructBlockAt2End
-            | Pattern::MacroUnionBlockAt2End | Pattern::MacroEnumBlockAt2End
-            | Pattern::MacroSwitchStatementAt2End | Pattern::MacroConstructorRootAt2End
-            | Pattern::MacroDestructorRootAt2End | Pattern::MacroFunctionDefinitionAt2End
-            | Pattern::MacroNamespaceBlockAt2End | Pattern::MacroExternBlockAt2End =>
+            Self::MacroConstructorInlineAt2End | Self::MacroDestructorInlineAt2End
+            | Self::MacroOperatorOverloadAt2End | Self::MacroTypedefClassAt0At2End
+            | Self::MacroTypedefStructAt0At2End | Self::MacroTypedefUnionAt0At2End
+            | Self::MacroClassBlockAt2End | Self::MacroStructBlockAt2End
+            | Self::MacroUnionBlockAt2End | Self::MacroEnumBlockAt2End
+            | Self::MacroSwitchStatementAt2End | Self::MacroConstructorRootAt2End
+            | Self::MacroDestructorRootAt2End | Self::MacroFunctionDefinitionAt2End
+            | Self::MacroNamespaceBlockAt2End | Self::MacroExternBlockAt2End =>
                 Rx::MacroConstructorInlineAt2End,
-            Pattern::MacroNormalVariableDeclarationEnd
-            | Pattern::MacroNormalVariableAssignmentEnd => Rx::MacroNormalVariableDeclarationEnd,
-            Pattern::MacroAssemblyEnd => Rx::MacroAssemblyEnd,
-            Pattern::MacroAssemblyAt2At0End => Rx::MacroAssemblyAt2At0End,
-            Pattern::MacroDefaultStatementEnd | Pattern::MacroCaseStatementEnd
-            | Pattern::MacroTernaryOperatorEnd => Rx::MacroDefaultStatementEnd,
-            Pattern::MacroArgument => Rx::MacroArgument,
-            Pattern::PreprocessorConditionalStandalone => Rx::PreprocessorConditionalStandalone,
-            Pattern::MacroCurlyInitializerAt0End => Rx::MacroCurlyInitializerAt0End,
+            Self::MacroNormalVariableDeclarationEnd | Self::MacroNormalVariableAssignmentEnd =>
+                Rx::MacroNormalVariableDeclarationEnd,
+            Self::MacroAssemblyEnd => Rx::MacroAssemblyEnd,
+            Self::MacroAssemblyAt2At0End => Rx::MacroAssemblyAt2At0End,
+            Self::MacroDefaultStatementEnd | Self::MacroCaseStatementEnd
+            | Self::MacroTernaryOperatorEnd => Rx::MacroDefaultStatementEnd,
+            Self::MacroArgument => Rx::MacroArgument,
+            Self::PreprocessorConditionalStandalone => Rx::PreprocessorConditionalStandalone,
+            Self::MacroCurlyInitializerAt0End => Rx::MacroCurlyInitializerAt0End,
         }
     }
 }
@@ -33523,1393 +33356,1308 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::PragmaMark | Pattern::Pragma | Pattern::Include | Pattern::Line
-            | Pattern::Diagnostic | Pattern::Undef | Pattern::PreprocessorConditionalRange
-            | Pattern::Macro | Pattern::MacroPragma | Pattern::MacroLine | Pattern::MacroDiagnostic
-            | Pattern::MacroPreprocessorConditionalRange | Pattern::MacroMacro
-            | Pattern::PreprocessorConditionalStandalone => Start {
+            Self::PragmaMark | Self::Pragma | Self::Include | Self::Line | Self::Diagnostic
+            | Self::Undef | Self::PreprocessorConditionalRange | Self::Macro | Self::MacroPragma
+            | Self::MacroLine | Self::MacroDiagnostic | Self::MacroPreprocessorConditionalRange
+            | Self::MacroMacro | Self::PreprocessorConditionalStandalone => Start {
                 bytes: [0x8009_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::InlineComment | Pattern::CommentsAt1 | Pattern::MacroCommentsAt1 => Start {
+            Self::InlineComment | Self::CommentsAt1 | Self::MacroCommentsAt1 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PragmaMarkCapture3At0 | Pattern::CommentsAt2 | Pattern::BlockComment
-            | Pattern::LineComment | Pattern::IncludeCapture2At0 | Pattern::IncludeCapture10At0
-            | Pattern::IncludeCapture15At0 | Pattern::IncludeCapture18At0
-            | Pattern::IncludeCapture20At0 | Pattern::IncludeCapture22At0
-            | Pattern::UndefCapture3At0 | Pattern::UndefCapture6At0
-            | Pattern::MemberAccessCapture2At0 | Pattern::MemoryOperatorsCapture2At0
-            | Pattern::TypeCastingOperatorsCapture2At0 | Pattern::ControlFlowKeywordsCapture2At0
-            | Pattern::ExceptionKeywordsCapture2At0 | Pattern::TheThisKeywordCapture2At0
-            | Pattern::StorageSpecifiersCapture2At0 | Pattern::TypenameCapture3At0
-            | Pattern::TypenameCapture5At0 | Pattern::TemplateCallRangeHelperAt0Capture3At0
-            | Pattern::TemplateCallRangeHelperAt1Capture3At0 | Pattern::QualifiedTypeCapture3At0
-            | Pattern::QualifiedTypeCapture5At0 | Pattern::QualifiedTypeCapture10At0
-            | Pattern::TypenameCapture9At0 | Pattern::TypenameCapture11At0
-            | Pattern::TypenameCapture16At0 | Pattern::ConstructorBracketCallCapture4At0
-            | Pattern::ConstructorBracketCallCapture6At0
-            | Pattern::ConstructorBracketCallCapture11At0
-            | Pattern::ConstructorBracketCallCapture14At0
-            | Pattern::ConstructorBracketCallCapture21At0
-            | Pattern::SimpleConstructorCallCapture4At0 | Pattern::SimpleConstructorCallCapture6At0
-            | Pattern::SimpleConstructorCallCapture11At0
-            | Pattern::SimpleConstructorCallCapture14At0
-            | Pattern::SimpleConstructorCallCapture16At0 | Pattern::SimpleArrayAssignmentCapture4At0
-            | Pattern::SimpleArrayAssignmentCapture6At0 | Pattern::SimpleArrayAssignmentCapture11At0
-            | Pattern::SimpleArrayAssignmentCapture15At0
-            | Pattern::SimpleArrayAssignmentCapture17At0
-            | Pattern::SimpleArrayAssignmentCapture19At0
-            | Pattern::SimpleArrayAssignmentCapture28At0 | Pattern::TypeAliasCapture7At0
-            | Pattern::TypeAliasCapture11At0 | Pattern::TypeAliasCapture13At0
-            | Pattern::TypeAliasCapture18At0 | Pattern::TypeAliasCapture23At0
-            | Pattern::TypeAliasCapture25At0 | Pattern::TypeAliasCapture27At0
-            | Pattern::InheritanceContextAt4Capture4At0 | Pattern::InheritanceContextAt4Capture6At0
-            | Pattern::InheritanceContextAt4Capture11At0 | Pattern::VariableAssignmentCapture2At0
-            | Pattern::VariableAssignmentCapture4At0 | Pattern::VariableAssignmentCapture8At0
-            | Pattern::VariableAssignmentCapture10At0 | Pattern::VariableAssignmentCapture15At0
-            | Pattern::VariableAssignmentCapture19At0 | Pattern::VariableAssignmentCapture21At0
-            | Pattern::VariableAssignmentCapture23At0 | Pattern::VariableAssignmentCapture30At0
-            | Pattern::MiscKeywordsCapture2At0 | Pattern::StandardDeclaresAt0Capture3At0
-            | Pattern::StandardDeclaresAt0Capture7At0 | Pattern::StandardDeclaresAt0Capture9At0
-            | Pattern::StandardDeclaresAt0Capture11At0 | Pattern::StandardDeclaresAt0Capture14At0
-            | Pattern::StandardDeclaresAt1Capture3At0 | Pattern::StandardDeclaresAt1Capture7At0
-            | Pattern::StandardDeclaresAt1Capture9At0 | Pattern::StandardDeclaresAt1Capture11At0
-            | Pattern::StandardDeclaresAt1Capture14At0 | Pattern::StandardDeclaresAt2Capture3At0
-            | Pattern::StandardDeclaresAt2Capture7At0 | Pattern::StandardDeclaresAt2Capture9At0
-            | Pattern::StandardDeclaresAt2Capture11At0 | Pattern::StandardDeclaresAt2Capture14At0
-            | Pattern::StandardDeclaresAt3Capture3At0 | Pattern::StandardDeclaresAt3Capture7At0
-            | Pattern::StandardDeclaresAt3Capture9At0 | Pattern::StandardDeclaresAt3Capture11At0
-            | Pattern::StandardDeclaresAt3Capture14At0
-            | Pattern::TemplateDefinitionArgumentCapture2At0
-            | Pattern::AccessControlKeywordsCapture2At0 | Pattern::OverQualifiedTypesAt0Capture3At0
-            | Pattern::OverQualifiedTypesAt0Capture6At0 | Pattern::OverQualifiedTypesAt0Capture9At0
-            | Pattern::OverQualifiedTypesAt0Capture11At0
-            | Pattern::OverQualifiedTypesAt0Capture13At0
-            | Pattern::OverQualifiedTypesAt0Capture16At0
-            | Pattern::OverQualifiedTypesAt0Capture18At0
-            | Pattern::OverQualifiedTypesAt0Capture20At0 | Pattern::OverQualifiedTypesAt1Capture3At0
-            | Pattern::OverQualifiedTypesAt1Capture6At0 | Pattern::OverQualifiedTypesAt1Capture9At0
-            | Pattern::OverQualifiedTypesAt1Capture11At0
-            | Pattern::OverQualifiedTypesAt1Capture13At0
-            | Pattern::OverQualifiedTypesAt1Capture16At0
-            | Pattern::OverQualifiedTypesAt1Capture18At0
-            | Pattern::OverQualifiedTypesAt1Capture20At0 | Pattern::OverQualifiedTypesAt2Capture3At0
-            | Pattern::OverQualifiedTypesAt2Capture6At0 | Pattern::OverQualifiedTypesAt2Capture9At0
-            | Pattern::OverQualifiedTypesAt2Capture11At0
-            | Pattern::OverQualifiedTypesAt2Capture13At0
-            | Pattern::OverQualifiedTypesAt2Capture16At0
-            | Pattern::OverQualifiedTypesAt2Capture18At0
-            | Pattern::OverQualifiedTypesAt2Capture20At0 | Pattern::OverQualifiedTypesAt3Capture3At0
-            | Pattern::OverQualifiedTypesAt3Capture6At0 | Pattern::OverQualifiedTypesAt3Capture9At0
-            | Pattern::OverQualifiedTypesAt3Capture11At0
-            | Pattern::OverQualifiedTypesAt3Capture13At0
-            | Pattern::OverQualifiedTypesAt3Capture16At0
-            | Pattern::OverQualifiedTypesAt3Capture18At0
-            | Pattern::OverQualifiedTypesAt3Capture20At0 | Pattern::GotoStatementCapture2At0
-            | Pattern::GotoStatementCapture5At0 | Pattern::LabelCapture2At0
-            | Pattern::LabelCapture5At0 | Pattern::MacroCommentsAt2 | Pattern::MacroBlockComment
-            | Pattern::MacroLineComment | Pattern::MacroTemplateCallRangeHelperAt0Capture3At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture3At0
-            | Pattern::MacroInheritanceContextAt4Capture4At0
-            | Pattern::MacroInheritanceContextAt4Capture6At0
-            | Pattern::MacroInheritanceContextAt4Capture11At0
-            | Pattern::PreprocessorConditionalStandaloneCapture2At0 => Start {
+            Self::PragmaMarkCapture3At0 | Self::CommentsAt2 | Self::BlockComment | Self::LineComment
+            | Self::IncludeCapture2At0 | Self::IncludeCapture10At0 | Self::IncludeCapture15At0
+            | Self::IncludeCapture18At0 | Self::IncludeCapture20At0 | Self::IncludeCapture22At0
+            | Self::UndefCapture3At0 | Self::UndefCapture6At0 | Self::MemberAccessCapture2At0
+            | Self::MemoryOperatorsCapture2At0 | Self::TypeCastingOperatorsCapture2At0
+            | Self::ControlFlowKeywordsCapture2At0 | Self::ExceptionKeywordsCapture2At0
+            | Self::TheThisKeywordCapture2At0 | Self::StorageSpecifiersCapture2At0
+            | Self::TypenameCapture3At0 | Self::TypenameCapture5At0
+            | Self::TemplateCallRangeHelperAt0Capture3At0
+            | Self::TemplateCallRangeHelperAt1Capture3At0 | Self::QualifiedTypeCapture3At0
+            | Self::QualifiedTypeCapture5At0 | Self::QualifiedTypeCapture10At0
+            | Self::TypenameCapture9At0 | Self::TypenameCapture11At0 | Self::TypenameCapture16At0
+            | Self::ConstructorBracketCallCapture4At0 | Self::ConstructorBracketCallCapture6At0
+            | Self::ConstructorBracketCallCapture11At0 | Self::ConstructorBracketCallCapture14At0
+            | Self::ConstructorBracketCallCapture21At0 | Self::SimpleConstructorCallCapture4At0
+            | Self::SimpleConstructorCallCapture6At0 | Self::SimpleConstructorCallCapture11At0
+            | Self::SimpleConstructorCallCapture14At0 | Self::SimpleConstructorCallCapture16At0
+            | Self::SimpleArrayAssignmentCapture4At0 | Self::SimpleArrayAssignmentCapture6At0
+            | Self::SimpleArrayAssignmentCapture11At0 | Self::SimpleArrayAssignmentCapture15At0
+            | Self::SimpleArrayAssignmentCapture17At0 | Self::SimpleArrayAssignmentCapture19At0
+            | Self::SimpleArrayAssignmentCapture28At0 | Self::TypeAliasCapture7At0
+            | Self::TypeAliasCapture11At0 | Self::TypeAliasCapture13At0
+            | Self::TypeAliasCapture18At0 | Self::TypeAliasCapture23At0
+            | Self::TypeAliasCapture25At0 | Self::TypeAliasCapture27At0
+            | Self::InheritanceContextAt4Capture4At0 | Self::InheritanceContextAt4Capture6At0
+            | Self::InheritanceContextAt4Capture11At0 | Self::VariableAssignmentCapture2At0
+            | Self::VariableAssignmentCapture4At0 | Self::VariableAssignmentCapture8At0
+            | Self::VariableAssignmentCapture10At0 | Self::VariableAssignmentCapture15At0
+            | Self::VariableAssignmentCapture19At0 | Self::VariableAssignmentCapture21At0
+            | Self::VariableAssignmentCapture23At0 | Self::VariableAssignmentCapture30At0
+            | Self::MiscKeywordsCapture2At0 | Self::StandardDeclaresAt0Capture3At0
+            | Self::StandardDeclaresAt0Capture7At0 | Self::StandardDeclaresAt0Capture9At0
+            | Self::StandardDeclaresAt0Capture11At0 | Self::StandardDeclaresAt0Capture14At0
+            | Self::StandardDeclaresAt1Capture3At0 | Self::StandardDeclaresAt1Capture7At0
+            | Self::StandardDeclaresAt1Capture9At0 | Self::StandardDeclaresAt1Capture11At0
+            | Self::StandardDeclaresAt1Capture14At0 | Self::StandardDeclaresAt2Capture3At0
+            | Self::StandardDeclaresAt2Capture7At0 | Self::StandardDeclaresAt2Capture9At0
+            | Self::StandardDeclaresAt2Capture11At0 | Self::StandardDeclaresAt2Capture14At0
+            | Self::StandardDeclaresAt3Capture3At0 | Self::StandardDeclaresAt3Capture7At0
+            | Self::StandardDeclaresAt3Capture9At0 | Self::StandardDeclaresAt3Capture11At0
+            | Self::StandardDeclaresAt3Capture14At0 | Self::TemplateDefinitionArgumentCapture2At0
+            | Self::AccessControlKeywordsCapture2At0 | Self::OverQualifiedTypesAt0Capture3At0
+            | Self::OverQualifiedTypesAt0Capture6At0 | Self::OverQualifiedTypesAt0Capture9At0
+            | Self::OverQualifiedTypesAt0Capture11At0 | Self::OverQualifiedTypesAt0Capture13At0
+            | Self::OverQualifiedTypesAt0Capture16At0 | Self::OverQualifiedTypesAt0Capture18At0
+            | Self::OverQualifiedTypesAt0Capture20At0 | Self::OverQualifiedTypesAt1Capture3At0
+            | Self::OverQualifiedTypesAt1Capture6At0 | Self::OverQualifiedTypesAt1Capture9At0
+            | Self::OverQualifiedTypesAt1Capture11At0 | Self::OverQualifiedTypesAt1Capture13At0
+            | Self::OverQualifiedTypesAt1Capture16At0 | Self::OverQualifiedTypesAt1Capture18At0
+            | Self::OverQualifiedTypesAt1Capture20At0 | Self::OverQualifiedTypesAt2Capture3At0
+            | Self::OverQualifiedTypesAt2Capture6At0 | Self::OverQualifiedTypesAt2Capture9At0
+            | Self::OverQualifiedTypesAt2Capture11At0 | Self::OverQualifiedTypesAt2Capture13At0
+            | Self::OverQualifiedTypesAt2Capture16At0 | Self::OverQualifiedTypesAt2Capture18At0
+            | Self::OverQualifiedTypesAt2Capture20At0 | Self::OverQualifiedTypesAt3Capture3At0
+            | Self::OverQualifiedTypesAt3Capture6At0 | Self::OverQualifiedTypesAt3Capture9At0
+            | Self::OverQualifiedTypesAt3Capture11At0 | Self::OverQualifiedTypesAt3Capture13At0
+            | Self::OverQualifiedTypesAt3Capture16At0 | Self::OverQualifiedTypesAt3Capture18At0
+            | Self::OverQualifiedTypesAt3Capture20At0 | Self::GotoStatementCapture2At0
+            | Self::GotoStatementCapture5At0 | Self::LabelCapture2At0 | Self::LabelCapture5At0
+            | Self::MacroCommentsAt2 | Self::MacroBlockComment | Self::MacroLineComment
+            | Self::MacroTemplateCallRangeHelperAt0Capture3At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture3At0
+            | Self::MacroInheritanceContextAt4Capture4At0
+            | Self::MacroInheritanceContextAt4Capture6At0
+            | Self::MacroInheritanceContextAt4Capture11At0
+            | Self::PreprocessorConditionalStandaloneCapture2At0 => Start {
                 bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PragmaEnd | Pattern::LineCommentEnd
-            | Pattern::PreprocessorNumberLiteralCapture0At0End
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1
-            | Pattern::PreprocessorNumberLiteralCapture0At0At2
-            | Pattern::PreprocessorNumberLiteralCapture0At0At3
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5 | Pattern::LineEnd
-            | Pattern::DiagnosticEnd | Pattern::DiagnosticAt1End | Pattern::DiagnosticAt2End
-            | Pattern::DiagnosticAt3End | Pattern::PreprocessorConditionalRangeEnd
-            | Pattern::PreprocessorConditionalDefinedEnd | Pattern::NumberLiteralCapture0At0End
-            | Pattern::NumberLiteralCapture0At0At0 | Pattern::NumberLiteralCapture0At0At1
-            | Pattern::NumberLiteralCapture0At0At2 | Pattern::NumberLiteralCapture0At0At3
-            | Pattern::NumberLiteralCapture0At0At4 | Pattern::NumberLiteralCapture0At0At5
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At2
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At3
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0End
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At2
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At3
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5 | Pattern::TypedefClassAt0At0
-            | Pattern::ConstructorInlineEnd | Pattern::ConstructorInlineAt0
-            | Pattern::ConstructorRootEnd | Pattern::ConstructorRootAt0 | Pattern::DestructorRootEnd
-            | Pattern::DestructorRootAt0 | Pattern::FunctionDefinition
-            | Pattern::FunctionDefinitionEnd | Pattern::FunctionDefinitionAt0
-            | Pattern::OperatorOverloadEnd | Pattern::OperatorOverloadAt0
-            | Pattern::NamespaceBlockEnd | Pattern::NamespaceBlockAt0 | Pattern::ExternBlockAt0
-            | Pattern::TypedefStructAt0At0 | Pattern::DestructorInlineEnd
-            | Pattern::DestructorInlineAt0 | Pattern::TypedefUnionAt0At0 | Pattern::ClassBlockAt0
-            | Pattern::StructBlockAt0 | Pattern::UnionBlockAt0 | Pattern::EnumBlockAt0
-            | Pattern::AssemblyEnd | Pattern::SwitchStatementEnd | Pattern::SwitchStatementAt0
-            | Pattern::MacroEnd | Pattern::MacroAt0 | Pattern::MacroPragmaEnd
-            | Pattern::MacroCommentsAt0End | Pattern::MacroLineCommentEnd | Pattern::MacroLineEnd
-            | Pattern::MacroDiagnosticEnd | Pattern::MacroDiagnosticAt1End
-            | Pattern::MacroDiagnosticAt2End | Pattern::MacroDiagnosticAt3End
-            | Pattern::MacroPreprocessorConditionalRangeEnd
-            | Pattern::MacroPreprocessorConditionalDefinedEnd | Pattern::MacroLambdasEnd
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0End
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0End
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5 | Pattern::MacroTypedefClassEnd
-            | Pattern::MacroTypedefClassAt0At0 | Pattern::MacroConstructorInlineEnd
-            | Pattern::MacroConstructorInlineAt0 | Pattern::MacroDestructorInlineEnd
-            | Pattern::MacroDestructorInlineAt0 | Pattern::MacroOperatorOverloadEnd
-            | Pattern::MacroOperatorOverloadAt0 | Pattern::MacroTypedefStructEnd
-            | Pattern::MacroTypedefStructAt0At0 | Pattern::MacroTypedefUnionEnd
-            | Pattern::MacroTypedefUnionAt0At0 | Pattern::MacroClassBlockAt0
-            | Pattern::MacroStructBlockAt0 | Pattern::MacroUnionBlockAt0
-            | Pattern::MacroEnumBlockAt0 | Pattern::MacroAssemblyEnd
-            | Pattern::MacroSwitchStatementEnd | Pattern::MacroSwitchStatementAt0
-            | Pattern::MacroMacroEnd | Pattern::MacroMacroAt0 | Pattern::MacroConstructorRootEnd
-            | Pattern::MacroConstructorRootAt0 | Pattern::MacroDestructorRootEnd
-            | Pattern::MacroDestructorRootAt0 | Pattern::MacroFunctionDefinition
-            | Pattern::MacroFunctionDefinitionEnd | Pattern::MacroFunctionDefinitionAt0
-            | Pattern::MacroNamespaceBlockEnd | Pattern::MacroNamespaceBlockAt0
-            | Pattern::MacroExternBlockAt0 => Start {
+            Self::PragmaEnd | Self::LineCommentEnd | Self::PreprocessorNumberLiteralCapture0At0End
+            | Self::PreprocessorNumberLiteralCapture0At0At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1
+            | Self::PreprocessorNumberLiteralCapture0At0At2
+            | Self::PreprocessorNumberLiteralCapture0At0At3
+            | Self::PreprocessorNumberLiteralCapture0At0At4
+            | Self::PreprocessorNumberLiteralCapture0At0At5 | Self::LineEnd | Self::DiagnosticEnd
+            | Self::DiagnosticAt1End | Self::DiagnosticAt2End | Self::DiagnosticAt3End
+            | Self::PreprocessorConditionalRangeEnd | Self::PreprocessorConditionalDefinedEnd
+            | Self::NumberLiteralCapture0At0End | Self::NumberLiteralCapture0At0At0
+            | Self::NumberLiteralCapture0At0At1 | Self::NumberLiteralCapture0At0At2
+            | Self::NumberLiteralCapture0At0At3 | Self::NumberLiteralCapture0At0At4
+            | Self::NumberLiteralCapture0At0At5 | Self::TemplateCallRangeHelperAt0Capture1At0End
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1
+            | Self::TemplateCallRangeHelperAt0Capture1At0At2
+            | Self::TemplateCallRangeHelperAt0Capture1At0At3
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5
+            | Self::TemplateCallRangeHelperAt1Capture1At0End
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5 | Self::TypedefClassAt0At0
+            | Self::ConstructorInlineEnd | Self::ConstructorInlineAt0 | Self::ConstructorRootEnd
+            | Self::ConstructorRootAt0 | Self::DestructorRootEnd | Self::DestructorRootAt0
+            | Self::FunctionDefinition | Self::FunctionDefinitionEnd | Self::FunctionDefinitionAt0
+            | Self::OperatorOverloadEnd | Self::OperatorOverloadAt0 | Self::NamespaceBlockEnd
+            | Self::NamespaceBlockAt0 | Self::ExternBlockAt0 | Self::TypedefStructAt0At0
+            | Self::DestructorInlineEnd | Self::DestructorInlineAt0 | Self::TypedefUnionAt0At0
+            | Self::ClassBlockAt0 | Self::StructBlockAt0 | Self::UnionBlockAt0 | Self::EnumBlockAt0
+            | Self::AssemblyEnd | Self::SwitchStatementEnd | Self::SwitchStatementAt0
+            | Self::MacroEnd | Self::MacroAt0 | Self::MacroPragmaEnd | Self::MacroCommentsAt0End
+            | Self::MacroLineCommentEnd | Self::MacroLineEnd | Self::MacroDiagnosticEnd
+            | Self::MacroDiagnosticAt1End | Self::MacroDiagnosticAt2End
+            | Self::MacroDiagnosticAt3End | Self::MacroPreprocessorConditionalRangeEnd
+            | Self::MacroPreprocessorConditionalDefinedEnd | Self::MacroLambdasEnd
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0End
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0End
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5 | Self::MacroTypedefClassEnd
+            | Self::MacroTypedefClassAt0At0 | Self::MacroConstructorInlineEnd
+            | Self::MacroConstructorInlineAt0 | Self::MacroDestructorInlineEnd
+            | Self::MacroDestructorInlineAt0 | Self::MacroOperatorOverloadEnd
+            | Self::MacroOperatorOverloadAt0 | Self::MacroTypedefStructEnd
+            | Self::MacroTypedefStructAt0At0 | Self::MacroTypedefUnionEnd
+            | Self::MacroTypedefUnionAt0At0 | Self::MacroClassBlockAt0 | Self::MacroStructBlockAt0
+            | Self::MacroUnionBlockAt0 | Self::MacroEnumBlockAt0 | Self::MacroAssemblyEnd
+            | Self::MacroSwitchStatementEnd | Self::MacroSwitchStatementAt0 | Self::MacroMacroEnd
+            | Self::MacroMacroAt0 | Self::MacroConstructorRootEnd | Self::MacroConstructorRootAt0
+            | Self::MacroDestructorRootEnd | Self::MacroDestructorRootAt0
+            | Self::MacroFunctionDefinition | Self::MacroFunctionDefinitionEnd
+            | Self::MacroFunctionDefinitionAt0 | Self::MacroNamespaceBlockEnd
+            | Self::MacroNamespaceBlockAt0 | Self::MacroExternBlockAt0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CommentsAt0 | Pattern::EmacsFileBanner | Pattern::MacroCommentsAt0 => Start {
+            Self::CommentsAt0 | Self::EmacsFileBanner | Self::MacroCommentsAt0 => Start {
                 bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CommentsAt0End | Pattern::LambdasEnd | Pattern::ParameterAt9
-            | Pattern::TypedefClassEnd | Pattern::ParameterOrMaybeValueAt12
-            | Pattern::TypedefStructEnd | Pattern::TypedefUnionEnd | Pattern::MacroParameterAt9
-            | Pattern::MacroParameterOrMaybeValueAt12 => Start {
+            Self::CommentsAt0End | Self::LambdasEnd | Self::ParameterAt9 | Self::TypedefClassEnd
+            | Self::ParameterOrMaybeValueAt12 | Self::TypedefStructEnd | Self::TypedefUnionEnd
+            | Self::MacroParameterAt9 | Self::MacroParameterOrMaybeValueAt12 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::LineContinuationCharacter | Pattern::StringContextAt0At0
-            | Pattern::StringContextAt0At1 | Pattern::StringContextAt0At2
-            | Pattern::StringContextAt0At3 | Pattern::StringEscapesContextCAt0
-            | Pattern::StringEscapesContextCAt1 | Pattern::StringContextAt1At0
-            | Pattern::BackslashEscapes | Pattern::StringEscapedChar
-            | Pattern::MacroStringContextAt0At0 | Pattern::MacroStringContextAt0At1
-            | Pattern::MacroStringContextAt0At2 | Pattern::MacroStringContextAt0At3
-            | Pattern::MacroStringContextAt1At0 => Start {
+            Self::LineContinuationCharacter | Self::StringContextAt0At0 | Self::StringContextAt0At1
+            | Self::StringContextAt0At2 | Self::StringContextAt0At3 | Self::StringEscapesContextCAt0
+            | Self::StringEscapesContextCAt1 | Self::StringContextAt1At0 | Self::BackslashEscapes
+            | Self::StringEscapedChar | Self::MacroStringContextAt0At0
+            | Self::MacroStringContextAt0At1 | Self::MacroStringContextAt0At2
+            | Self::MacroStringContextAt0At3 | Self::MacroStringContextAt1At0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0At1 | Pattern::CommentsAt0At2 | Pattern::CommentsAt0At3
-            | Pattern::CommentsAt0At4 | Pattern::CommentsAt0At5 | Pattern::CommentsAt0At6
-            | Pattern::CommentsAt0At7 | Pattern::CommentsAt0At8 | Pattern::CommentsAt0At9
-            | Pattern::CommentsAt1Capture2At0 | Pattern::CommentsAt1Capture2At1
-            | Pattern::CommentsAt1Capture2At2 | Pattern::CommentsAt1Capture2At3
-            | Pattern::CommentsAt1Capture2At4 | Pattern::CommentsAt1Capture2At5
-            | Pattern::CommentsAt1Capture2At6 | Pattern::CommentsAt1Capture2At7
-            | Pattern::CommentsAt1Capture2At8 | Pattern::CommentsAt2At0 | Pattern::CommentsAt2At1
-            | Pattern::CommentsAt2At2 | Pattern::CommentsAt2At3 | Pattern::CommentsAt2At4
-            | Pattern::CommentsAt2At5 | Pattern::CommentsAt2At6 | Pattern::CommentsAt2At7
-            | Pattern::CommentsAt2At8 | Pattern::MacroCommentsAt0At1 | Pattern::MacroCommentsAt0At2
-            | Pattern::MacroCommentsAt0At3 | Pattern::MacroCommentsAt0At4
-            | Pattern::MacroCommentsAt0At5 | Pattern::MacroCommentsAt0At6
-            | Pattern::MacroCommentsAt0At7 | Pattern::MacroCommentsAt0At8
-            | Pattern::MacroCommentsAt0At9 | Pattern::MacroCommentsAt1Capture2At0
-            | Pattern::MacroCommentsAt1Capture2At1 | Pattern::MacroCommentsAt1Capture2At2
-            | Pattern::MacroCommentsAt1Capture2At3 | Pattern::MacroCommentsAt1Capture2At4
-            | Pattern::MacroCommentsAt1Capture2At5 | Pattern::MacroCommentsAt1Capture2At6
-            | Pattern::MacroCommentsAt1Capture2At7 | Pattern::MacroCommentsAt1Capture2At8
-            | Pattern::MacroCommentsAt2At0 | Pattern::MacroCommentsAt2At1
-            | Pattern::MacroCommentsAt2At2 | Pattern::MacroCommentsAt2At3
-            | Pattern::MacroCommentsAt2At4 | Pattern::MacroCommentsAt2At5
-            | Pattern::MacroCommentsAt2At6 | Pattern::MacroCommentsAt2At7
-            | Pattern::MacroCommentsAt2At8 => Start {
+            Self::CommentsAt0At1 | Self::CommentsAt0At2 | Self::CommentsAt0At3
+            | Self::CommentsAt0At4 | Self::CommentsAt0At5 | Self::CommentsAt0At6
+            | Self::CommentsAt0At7 | Self::CommentsAt0At8 | Self::CommentsAt0At9
+            | Self::CommentsAt1Capture2At0 | Self::CommentsAt1Capture2At1
+            | Self::CommentsAt1Capture2At2 | Self::CommentsAt1Capture2At3
+            | Self::CommentsAt1Capture2At4 | Self::CommentsAt1Capture2At5
+            | Self::CommentsAt1Capture2At6 | Self::CommentsAt1Capture2At7
+            | Self::CommentsAt1Capture2At8 | Self::CommentsAt2At0 | Self::CommentsAt2At1
+            | Self::CommentsAt2At2 | Self::CommentsAt2At3 | Self::CommentsAt2At4
+            | Self::CommentsAt2At5 | Self::CommentsAt2At6 | Self::CommentsAt2At7
+            | Self::CommentsAt2At8 | Self::MacroCommentsAt0At1 | Self::MacroCommentsAt0At2
+            | Self::MacroCommentsAt0At3 | Self::MacroCommentsAt0At4 | Self::MacroCommentsAt0At5
+            | Self::MacroCommentsAt0At6 | Self::MacroCommentsAt0At7 | Self::MacroCommentsAt0At8
+            | Self::MacroCommentsAt0At9 | Self::MacroCommentsAt1Capture2At0
+            | Self::MacroCommentsAt1Capture2At1 | Self::MacroCommentsAt1Capture2At2
+            | Self::MacroCommentsAt1Capture2At3 | Self::MacroCommentsAt1Capture2At4
+            | Self::MacroCommentsAt1Capture2At5 | Self::MacroCommentsAt1Capture2At6
+            | Self::MacroCommentsAt1Capture2At7 | Self::MacroCommentsAt1Capture2At8
+            | Self::MacroCommentsAt2At0 | Self::MacroCommentsAt2At1 | Self::MacroCommentsAt2At2
+            | Self::MacroCommentsAt2At3 | Self::MacroCommentsAt2At4 | Self::MacroCommentsAt2At5
+            | Self::MacroCommentsAt2At6 | Self::MacroCommentsAt2At7
+            | Self::MacroCommentsAt2At8 => Start {
                 bytes: [0, 0x1000_0001, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::CommentsAt0At7Capture2At0 | Pattern::CommentsAt1Capture2At6Capture2At0
-            | Pattern::CommentsAt2At6Capture2At0 | Pattern::MacroCommentsAt0At7Capture2At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture2At0
-            | Pattern::MacroCommentsAt2At6Capture2At0 => Start {
+            Self::CommentsAt0At7Capture2At0 | Self::CommentsAt1Capture2At6Capture2At0
+            | Self::CommentsAt2At6Capture2At0 | Self::MacroCommentsAt0At7Capture2At0
+            | Self::MacroCommentsAt1Capture2At6Capture2At0
+            | Self::MacroCommentsAt2At6Capture2At0 => Start {
                 bytes: [0, 0x8200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0At7Capture3At0 | Pattern::CommentsAt1Capture2At6Capture3At0
-            | Pattern::CommentsAt2At6Capture3At0 | Pattern::MacroName | Pattern::CppAttributesAt5
-            | Pattern::CppAttributesAt6 | Pattern::GccAttributesAt5 | Pattern::GccAttributesAt6
-            | Pattern::MsAttributesAt5 | Pattern::MsAttributesAt6 | Pattern::AlignasAttributeAt5
-            | Pattern::AlignasAttributeAt6 | Pattern::QualifiedTypeCapture6At1
-            | Pattern::TypenameCapture12At1 | Pattern::ConstructorBracketCallCapture7At1
-            | Pattern::SimpleConstructorCallCapture7At1 | Pattern::SimpleArrayAssignmentCapture7At1
-            | Pattern::FunctionPointerParameterCapture11At1 | Pattern::TypeAliasCapture14At1
-            | Pattern::TypedefClassAt0Capture11At1 | Pattern::InheritanceContextAt4Capture7At1
-            | Pattern::FunctionPointerCapture11At1 | Pattern::ConstructorInlineAt0At3At0
-            | Pattern::ConstructorInlineAt0At3At1 | Pattern::ConstructorRootCapture6At1
-            | Pattern::ConstructorRootAt0At3At0 | Pattern::ConstructorRootAt0At3At1
-            | Pattern::DestructorRootCapture10At1 | Pattern::FunctionDefinitionCapture23At1
-            | Pattern::CurlyInitializerCapture11At1 | Pattern::FunctionDefinitionAt0At2Capture16At1
-            | Pattern::OperatorOverloadCapture15At1 | Pattern::OperatorOverloadCapture45At1
-            | Pattern::OperatorOverloadCapture58At1 | Pattern::NormalVariableAssignmentCapture24At1
-            | Pattern::VariableAssignmentCapture11At1
-            | Pattern::NormalVariableDeclarationCapture24At1 | Pattern::TypedefStructAt0Capture11At1
-            | Pattern::TypedefUnionAt0Capture11At1 | Pattern::ClassBlockCapture11At1
-            | Pattern::StructBlockCapture11At1 | Pattern::UnionBlockCapture11At1
-            | Pattern::EnumeratorList | Pattern::RangeForInnerAt0Capture20At1
-            | Pattern::RangeForInnerAt1Capture20At1 | Pattern::MacroCommentsAt0At7Capture3At0
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At0
-            | Pattern::MacroCommentsAt2At6Capture3At0 | Pattern::MacroCppAttributesAt5
-            | Pattern::MacroCppAttributesAt6 | Pattern::MacroGccAttributesAt5
-            | Pattern::MacroGccAttributesAt6 | Pattern::MacroMsAttributesAt5
-            | Pattern::MacroMsAttributesAt6 | Pattern::MacroAlignasAttributeAt5
-            | Pattern::MacroAlignasAttributeAt6 | Pattern::MacroFunctionPointerParameterCapture11At1
-            | Pattern::MacroTypedefClassAt0Capture11At1
-            | Pattern::MacroInheritanceContextAt4Capture7At1
-            | Pattern::MacroFunctionPointerCapture11At1 | Pattern::MacroConstructorInlineAt0At3At0
-            | Pattern::MacroConstructorInlineAt0At3At1 | Pattern::MacroOperatorOverloadCapture15At1
-            | Pattern::MacroOperatorOverloadCapture45At1
-            | Pattern::MacroOperatorOverloadCapture58At1
-            | Pattern::MacroNormalVariableDeclarationCapture24At1
-            | Pattern::MacroNormalVariableAssignmentCapture24At1
-            | Pattern::MacroTypedefStructAt0Capture11At1 | Pattern::MacroTypedefUnionAt0Capture11At1
-            | Pattern::MacroClassBlockCapture11At1 | Pattern::MacroStructBlockCapture11At1
-            | Pattern::MacroUnionBlockCapture11At1 | Pattern::MacroRangeForInnerAt0Capture20At1
-            | Pattern::MacroRangeForInnerAt1Capture20At1 | Pattern::MacroConstructorRootCapture6At1
-            | Pattern::MacroConstructorRootAt0At3At0 | Pattern::MacroConstructorRootAt0At3At1
-            | Pattern::MacroDestructorRootCapture10At1
-            | Pattern::MacroFunctionDefinitionCapture23At1
-            | Pattern::MacroCurlyInitializerCapture11At1
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At1 => Start {
+            Self::CommentsAt0At7Capture3At0 | Self::CommentsAt1Capture2At6Capture3At0
+            | Self::CommentsAt2At6Capture3At0 | Self::MacroName | Self::CppAttributesAt5
+            | Self::CppAttributesAt6 | Self::GccAttributesAt5 | Self::GccAttributesAt6
+            | Self::MsAttributesAt5 | Self::MsAttributesAt6 | Self::AlignasAttributeAt5
+            | Self::AlignasAttributeAt6 | Self::QualifiedTypeCapture6At1
+            | Self::TypenameCapture12At1 | Self::ConstructorBracketCallCapture7At1
+            | Self::SimpleConstructorCallCapture7At1 | Self::SimpleArrayAssignmentCapture7At1
+            | Self::FunctionPointerParameterCapture11At1 | Self::TypeAliasCapture14At1
+            | Self::TypedefClassAt0Capture11At1 | Self::InheritanceContextAt4Capture7At1
+            | Self::FunctionPointerCapture11At1 | Self::ConstructorInlineAt0At3At0
+            | Self::ConstructorInlineAt0At3At1 | Self::ConstructorRootCapture6At1
+            | Self::ConstructorRootAt0At3At0 | Self::ConstructorRootAt0At3At1
+            | Self::DestructorRootCapture10At1 | Self::FunctionDefinitionCapture23At1
+            | Self::CurlyInitializerCapture11At1 | Self::FunctionDefinitionAt0At2Capture16At1
+            | Self::OperatorOverloadCapture15At1 | Self::OperatorOverloadCapture45At1
+            | Self::OperatorOverloadCapture58At1 | Self::NormalVariableAssignmentCapture24At1
+            | Self::VariableAssignmentCapture11At1 | Self::NormalVariableDeclarationCapture24At1
+            | Self::TypedefStructAt0Capture11At1 | Self::TypedefUnionAt0Capture11At1
+            | Self::ClassBlockCapture11At1 | Self::StructBlockCapture11At1
+            | Self::UnionBlockCapture11At1 | Self::EnumeratorList
+            | Self::RangeForInnerAt0Capture20At1 | Self::RangeForInnerAt1Capture20At1
+            | Self::MacroCommentsAt0At7Capture3At0 | Self::MacroCommentsAt1Capture2At6Capture3At0
+            | Self::MacroCommentsAt2At6Capture3At0 | Self::MacroCppAttributesAt5
+            | Self::MacroCppAttributesAt6 | Self::MacroGccAttributesAt5
+            | Self::MacroGccAttributesAt6 | Self::MacroMsAttributesAt5 | Self::MacroMsAttributesAt6
+            | Self::MacroAlignasAttributeAt5 | Self::MacroAlignasAttributeAt6
+            | Self::MacroFunctionPointerParameterCapture11At1
+            | Self::MacroTypedefClassAt0Capture11At1 | Self::MacroInheritanceContextAt4Capture7At1
+            | Self::MacroFunctionPointerCapture11At1 | Self::MacroConstructorInlineAt0At3At0
+            | Self::MacroConstructorInlineAt0At3At1 | Self::MacroOperatorOverloadCapture15At1
+            | Self::MacroOperatorOverloadCapture45At1 | Self::MacroOperatorOverloadCapture58At1
+            | Self::MacroNormalVariableDeclarationCapture24At1
+            | Self::MacroNormalVariableAssignmentCapture24At1
+            | Self::MacroTypedefStructAt0Capture11At1 | Self::MacroTypedefUnionAt0Capture11At1
+            | Self::MacroClassBlockCapture11At1 | Self::MacroStructBlockCapture11At1
+            | Self::MacroUnionBlockCapture11At1 | Self::MacroRangeForInnerAt0Capture20At1
+            | Self::MacroRangeForInnerAt1Capture20At1 | Self::MacroConstructorRootCapture6At1
+            | Self::MacroConstructorRootAt0At3At0 | Self::MacroConstructorRootAt0At3At1
+            | Self::MacroDestructorRootCapture10At1 | Self::MacroFunctionDefinitionCapture23At1
+            | Self::MacroCurlyInitializerCapture11At1
+            | Self::MacroFunctionDefinitionAt0At2Capture16At1 => Start {
                 bytes: [0, 0x7ff_fffe_97ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CommentsAt0At7Capture3At1 | Pattern::CommentsAt1Capture2At6Capture3At1
-            | Pattern::CommentsAt2At6Capture3At1 | Pattern::CppAttributesAt3
-            | Pattern::GccAttributesAt3 | Pattern::MsAttributesAt3 | Pattern::AlignasAttributeAt3
-            | Pattern::Comma | Pattern::CommaInTemplateArgument | Pattern::InheritanceContextAt1
-            | Pattern::StaticAssertAt0 | Pattern::ConstructorInlineAt0At3At2
-            | Pattern::ConstructorRootAt0At3At2 | Pattern::TypedefStructAt0At2At1
-            | Pattern::TypedefUnionAt0At2At1 | Pattern::TypedefClassAt0At2At1
-            | Pattern::MacroAt0Capture2At1 | Pattern::MacroCommentsAt0At7Capture3At1
-            | Pattern::MacroCommentsAt1Capture2At6Capture3At1
-            | Pattern::MacroCommentsAt2At6Capture3At1 | Pattern::MacroCppAttributesAt3
-            | Pattern::MacroGccAttributesAt3 | Pattern::MacroMsAttributesAt3
-            | Pattern::MacroAlignasAttributeAt3 | Pattern::MacroInheritanceContextAt1
-            | Pattern::MacroStaticAssertAt0 | Pattern::MacroConstructorInlineAt0At3At2
-            | Pattern::MacroTypedefClassAt0At2At1 | Pattern::MacroTypedefStructAt0At2At1
-            | Pattern::MacroTypedefUnionAt0At2At1 | Pattern::MacroMacroAt0Capture2At1
-            | Pattern::MacroConstructorRootAt0At3At2 => Start {
+            Self::CommentsAt0At7Capture3At1 | Self::CommentsAt1Capture2At6Capture3At1
+            | Self::CommentsAt2At6Capture3At1 | Self::CppAttributesAt3 | Self::GccAttributesAt3
+            | Self::MsAttributesAt3 | Self::AlignasAttributeAt3 | Self::Comma
+            | Self::CommaInTemplateArgument | Self::InheritanceContextAt1 | Self::StaticAssertAt0
+            | Self::ConstructorInlineAt0At3At2 | Self::ConstructorRootAt0At3At2
+            | Self::TypedefStructAt0At2At1 | Self::TypedefUnionAt0At2At1
+            | Self::TypedefClassAt0At2At1 | Self::MacroAt0Capture2At1
+            | Self::MacroCommentsAt0At7Capture3At1 | Self::MacroCommentsAt1Capture2At6Capture3At1
+            | Self::MacroCommentsAt2At6Capture3At1 | Self::MacroCppAttributesAt3
+            | Self::MacroGccAttributesAt3 | Self::MacroMsAttributesAt3
+            | Self::MacroAlignasAttributeAt3 | Self::MacroInheritanceContextAt1
+            | Self::MacroStaticAssertAt0 | Self::MacroConstructorInlineAt0At3At2
+            | Self::MacroTypedefClassAt0At2At1 | Self::MacroTypedefStructAt0At2At1
+            | Self::MacroTypedefUnionAt0At2At1 | Self::MacroMacroAt0Capture2At1
+            | Self::MacroConstructorRootAt0At3At2 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0At10 | Pattern::CommentsAt1Capture2At9 | Pattern::CommentsAt2At9
-            | Pattern::MacroCommentsAt0At10 | Pattern::MacroCommentsAt1Capture2At9
-            | Pattern::MacroCommentsAt2At9 => Start {
+            Self::CommentsAt0At10 | Self::CommentsAt1Capture2At9 | Self::CommentsAt2At9
+            | Self::MacroCommentsAt0At10 | Self::MacroCommentsAt1Capture2At9
+            | Self::MacroCommentsAt2At9 => Start {
                 bytes: [0, 0x7ff_ffff, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt2End => Start {
+            Self::CommentsAt2End => Start {
                 bytes: [0x402_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BlockCommentEnd | Pattern::InvalidCommentEnd
-            | Pattern::SimpleArrayAssignmentCapture13At0
-            | Pattern::FunctionPointerParameterCapture19At0 | Pattern::ParameterAt16Capture0At0
-            | Pattern::TypeAliasCapture21At0 | Pattern::FunctionPointerCapture19At0
-            | Pattern::FunctionDefinitionCapture31At0
-            | Pattern::ParameterOrMaybeValueAt18Capture0At0 | Pattern::OperatorOverloadCapture23At0
-            | Pattern::OperatorOverloadCapture63At0 | Pattern::NormalVariableAssignmentCapture32At0
-            | Pattern::VariableAssignmentCapture17At0
-            | Pattern::NormalVariableDeclarationCapture32At0
-            | Pattern::TypedefStructAt0At2At0Capture1At0 | Pattern::TypedefUnionAt0At2At0Capture1At0
-            | Pattern::StandardDeclaresAt0Capture5At0 | Pattern::StandardDeclaresAt1Capture5At0
-            | Pattern::StandardDeclaresAt2Capture5At0 | Pattern::StandardDeclaresAt3Capture5At0
-            | Pattern::TypedefClassAt0At2At0Capture1At0 | Pattern::OverQualifiedTypesAt0Capture7At0
-            | Pattern::OverQualifiedTypesAt1Capture7At0 | Pattern::OverQualifiedTypesAt2Capture7At0
-            | Pattern::OverQualifiedTypesAt3Capture7At0 | Pattern::RangeForInnerAt0Capture28At0
-            | Pattern::RangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionPointerParameterCapture19At0
-            | Pattern::MacroParameterAt16Capture0At0 | Pattern::MacroFunctionPointerCapture19At0
-            | Pattern::MacroOperatorOverloadCapture23At0
-            | Pattern::MacroOperatorOverloadCapture63At0
-            | Pattern::MacroNormalVariableDeclarationCapture32At0
-            | Pattern::MacroNormalVariableAssignmentCapture32At0
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At0
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At0
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At0
-            | Pattern::MacroRangeForInnerAt0Capture28At0
-            | Pattern::MacroRangeForInnerAt1Capture28At0
-            | Pattern::MacroFunctionDefinitionCapture31At0
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At0 => Start {
+            Self::BlockCommentEnd | Self::InvalidCommentEnd
+            | Self::SimpleArrayAssignmentCapture13At0 | Self::FunctionPointerParameterCapture19At0
+            | Self::ParameterAt16Capture0At0 | Self::TypeAliasCapture21At0
+            | Self::FunctionPointerCapture19At0 | Self::FunctionDefinitionCapture31At0
+            | Self::ParameterOrMaybeValueAt18Capture0At0 | Self::OperatorOverloadCapture23At0
+            | Self::OperatorOverloadCapture63At0 | Self::NormalVariableAssignmentCapture32At0
+            | Self::VariableAssignmentCapture17At0 | Self::NormalVariableDeclarationCapture32At0
+            | Self::TypedefStructAt0At2At0Capture1At0 | Self::TypedefUnionAt0At2At0Capture1At0
+            | Self::StandardDeclaresAt0Capture5At0 | Self::StandardDeclaresAt1Capture5At0
+            | Self::StandardDeclaresAt2Capture5At0 | Self::StandardDeclaresAt3Capture5At0
+            | Self::TypedefClassAt0At2At0Capture1At0 | Self::OverQualifiedTypesAt0Capture7At0
+            | Self::OverQualifiedTypesAt1Capture7At0 | Self::OverQualifiedTypesAt2Capture7At0
+            | Self::OverQualifiedTypesAt3Capture7At0 | Self::RangeForInnerAt0Capture28At0
+            | Self::RangeForInnerAt1Capture28At0 | Self::MacroFunctionPointerParameterCapture19At0
+            | Self::MacroParameterAt16Capture0At0 | Self::MacroFunctionPointerCapture19At0
+            | Self::MacroOperatorOverloadCapture23At0 | Self::MacroOperatorOverloadCapture63At0
+            | Self::MacroNormalVariableDeclarationCapture32At0
+            | Self::MacroNormalVariableAssignmentCapture32At0
+            | Self::MacroTypedefClassAt0At2At0Capture1At0
+            | Self::MacroTypedefStructAt0At2At0Capture1At0
+            | Self::MacroTypedefUnionAt0At2At0Capture1At0 | Self::MacroRangeForInnerAt0Capture28At0
+            | Self::MacroRangeForInnerAt1Capture28At0 | Self::MacroFunctionDefinitionCapture31At0
+            | Self::MacroParameterOrMaybeValueAt18Capture0At0 => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BlockCommentAt0 | Pattern::MacroBlockCommentAt0 => Start {
+            Self::BlockCommentAt0 | Self::MacroBlockCommentAt0 => Start {
                 bytes: [
                     0xffff_fbff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt0 | Pattern::MacroStringContextAt0 => Start {
+            Self::StringContextAt0 | Self::MacroStringContextAt0 => Start {
                 bytes: [0x4_0000_0000, 0x20_0000_0020_1000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt0End | Pattern::DiagnosticAt1 | Pattern::AssemblyAt2At0End
-            | Pattern::MacroDiagnosticAt1 => Start {
+            Self::StringContextAt0End | Self::DiagnosticAt1 | Self::AssemblyAt2At0End
+            | Self::MacroDiagnosticAt1 => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringEscapesContextCAt2 => Start {
+            Self::StringEscapesContextCAt2 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt1 | Pattern::MacroStringContextAt1 => Start {
+            Self::StringContextAt1 | Self::MacroStringContextAt1 => Start {
                 bytes: [0x80_0000_0000, 0x20_0000_0020_1000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt1End | Pattern::DiagnosticAt2
-            | Pattern::MacroDiagnosticAt2 => Start {
+            Self::StringContextAt1End | Self::DiagnosticAt2 | Self::MacroDiagnosticAt2 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt2 | Pattern::StringContextAt3 | Pattern::StringContextAt4
-            | Pattern::StringContextAt5 | Pattern::MacroStringContextAt2
-            | Pattern::MacroStringContextAt3 | Pattern::MacroStringContextAt4
-            | Pattern::MacroStringContextAt5 => Start {
+            Self::StringContextAt2 | Self::StringContextAt3 | Self::StringContextAt4
+            | Self::StringContextAt5 | Self::MacroStringContextAt2 | Self::MacroStringContextAt3
+            | Self::MacroStringContextAt4 | Self::MacroStringContextAt5 => Start {
                 bytes: [0, 0x20_0000_0024_1000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContextAt2End | Pattern::StringContextAt3End
-            | Pattern::StringContextAt4End | Pattern::StringContextAt5End | Pattern::OperatorsAt0End
-            | Pattern::MethodAccessEnd | Pattern::CppAttributesAt1End | Pattern::GccAttributesEnd
-            | Pattern::GccAttributesAt1End | Pattern::MsAttributesEnd | Pattern::MsAttributesAt1End
-            | Pattern::AlignasAttributeEnd | Pattern::AlignasAttributeAt1End | Pattern::DecltypeEnd
-            | Pattern::BuiltinStorageTypeInitializerEnd
-            | Pattern::QualifiersAndSpecifiersPostParametersAt0End | Pattern::LambdasAt0End
-            | Pattern::FunctionPointerParameterEnd | Pattern::FunctionPointerEnd
-            | Pattern::StaticAssertEnd | Pattern::StaticAssertAt0End
-            | Pattern::ConstructorInlineAt0At3At0End | Pattern::ConstructorInlineAt0At4End
-            | Pattern::ConstructorRootAt0At3At0End | Pattern::ConstructorRootAt0At4End
-            | Pattern::DestructorRootAt0At2End | Pattern::FunctionDefinitionAt0At1End
-            | Pattern::FunctionCallAt0End | Pattern::FunctionCallAt1End
-            | Pattern::OperatorOverloadAt0At2End | Pattern::DestructorInlineAt0At2End
-            | Pattern::AssemblyAt2End | Pattern::AssemblyAt2At1End
-            | Pattern::SwitchConditionalParenthesesEnd | Pattern::RangeForInnerEnd
-            | Pattern::ParenthesesEnd | Pattern::OperatorsAt1End | Pattern::OperatorsAt2End
-            | Pattern::OperatorsAt3End | Pattern::OperatorsAt4End
-            | Pattern::OperatorsAt5End => Start {
+            Self::StringContextAt2End | Self::StringContextAt3End | Self::StringContextAt4End
+            | Self::StringContextAt5End | Self::OperatorsAt0End | Self::MethodAccessEnd
+            | Self::CppAttributesAt1End | Self::GccAttributesEnd | Self::GccAttributesAt1End
+            | Self::MsAttributesEnd | Self::MsAttributesAt1End | Self::AlignasAttributeEnd
+            | Self::AlignasAttributeAt1End | Self::DecltypeEnd
+            | Self::BuiltinStorageTypeInitializerEnd
+            | Self::QualifiersAndSpecifiersPostParametersAt0End | Self::LambdasAt0End
+            | Self::FunctionPointerParameterEnd | Self::FunctionPointerEnd | Self::StaticAssertEnd
+            | Self::StaticAssertAt0End | Self::ConstructorInlineAt0At3At0End
+            | Self::ConstructorInlineAt0At4End | Self::ConstructorRootAt0At3At0End
+            | Self::ConstructorRootAt0At4End | Self::DestructorRootAt0At2End
+            | Self::FunctionDefinitionAt0At1End | Self::FunctionCallAt0End
+            | Self::FunctionCallAt1End | Self::OperatorOverloadAt0At2End
+            | Self::DestructorInlineAt0At2End | Self::AssemblyAt2End | Self::AssemblyAt2At1End
+            | Self::SwitchConditionalParenthesesEnd | Self::RangeForInnerEnd | Self::ParenthesesEnd
+            | Self::OperatorsAt1End | Self::OperatorsAt2End | Self::OperatorsAt3End
+            | Self::OperatorsAt4End | Self::OperatorsAt5End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PragmaAt2 | Pattern::MacroPragmaAt2 => Start {
+            Self::PragmaAt2 | Self::MacroPragmaAt2 => Start {
                 bytes: [0x10_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PreprocessorNumberLiteral | Pattern::NumberLiteral
-            | Pattern::TemplateCallRangeHelperAt0 | Pattern::TemplateCallRangeHelperAt1
-            | Pattern::MacroTemplateCallRangeHelperAt0
-            | Pattern::MacroTemplateCallRangeHelperAt1 => Start {
+            Self::PreprocessorNumberLiteral | Self::NumberLiteral | Self::TemplateCallRangeHelperAt0
+            | Self::TemplateCallRangeHelperAt1 | Self::MacroTemplateCallRangeHelperAt0
+            | Self::MacroTemplateCallRangeHelperAt1 => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PreprocessorNumberLiteralCapture0At0 | Pattern::NumberLiteralCapture0At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0 => Start {
+            Self::PreprocessorNumberLiteralCapture0At0 | Self::NumberLiteralCapture0At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PreprocessorNumberLiteralCapture0At0At0Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture5At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At0Capture10At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture4At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At1Capture9At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At2Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At3Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture2At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At4Capture7At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture1At0
-            | Pattern::PreprocessorNumberLiteralCapture0At0At5Capture6At0
-            | Pattern::NumberLiteralCapture0At0At0Capture2At0
-            | Pattern::NumberLiteralCapture0At0At0Capture5At0
-            | Pattern::NumberLiteralCapture0At0At0Capture10At0
-            | Pattern::NumberLiteralCapture0At0At1Capture1At0
-            | Pattern::NumberLiteralCapture0At0At1Capture4At0
-            | Pattern::NumberLiteralCapture0At0At1Capture9At0
-            | Pattern::NumberLiteralCapture0At0At2Capture2At0
-            | Pattern::NumberLiteralCapture0At0At3Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture2At0
-            | Pattern::NumberLiteralCapture0At0At4Capture7At0
-            | Pattern::NumberLiteralCapture0At0At5Capture1At0
-            | Pattern::NumberLiteralCapture0At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 => Start {
+            Self::PreprocessorNumberLiteralCapture0At0At0Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture5At0
+            | Self::PreprocessorNumberLiteralCapture0At0At0Capture10At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture4At0
+            | Self::PreprocessorNumberLiteralCapture0At0At1Capture9At0
+            | Self::PreprocessorNumberLiteralCapture0At0At2Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At3Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture2At0
+            | Self::PreprocessorNumberLiteralCapture0At0At4Capture7At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture1At0
+            | Self::PreprocessorNumberLiteralCapture0At0At5Capture6At0
+            | Self::NumberLiteralCapture0At0At0Capture2At0
+            | Self::NumberLiteralCapture0At0At0Capture5At0
+            | Self::NumberLiteralCapture0At0At0Capture10At0
+            | Self::NumberLiteralCapture0At0At1Capture1At0
+            | Self::NumberLiteralCapture0At0At1Capture4At0
+            | Self::NumberLiteralCapture0At0At1Capture9At0
+            | Self::NumberLiteralCapture0At0At2Capture2At0
+            | Self::NumberLiteralCapture0At0At3Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture2At0
+            | Self::NumberLiteralCapture0At0At4Capture7At0
+            | Self::NumberLiteralCapture0At0At5Capture1At0
+            | Self::NumberLiteralCapture0At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5Capture6At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture5At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0Capture10At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture4At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1Capture9At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture2At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4Capture7At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture1At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::PreprocessorNumberLiteralCapture0At0At6 | Pattern::NumberLiteralCapture0At0At6
-            | Pattern::TemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::TemplateCallRangeHelperAt1Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt0Capture1At0At6
-            | Pattern::MacroTemplateCallRangeHelperAt1Capture1At0At6 => Start {
+            Self::PreprocessorNumberLiteralCapture0At0At6 | Self::NumberLiteralCapture0At0At6
+            | Self::TemplateCallRangeHelperAt0Capture1At0At6
+            | Self::TemplateCallRangeHelperAt1Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At6
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At6 => Start {
                 bytes: [0x3ff_6880_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DiagnosticAt3 | Pattern::MacroDiagnosticAt3 => Start {
+            Self::DiagnosticAt3 | Self::MacroDiagnosticAt3 => Start {
                 bytes: [
                     0xffff_ff7b_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PreprocessorConditionalDefined | Pattern::Decltype
-            | Pattern::MacroPreprocessorConditionalDefined | Pattern::MacroDecltype => Start {
+            Self::PreprocessorConditionalDefined | Self::Decltype
+            | Self::MacroPreprocessorConditionalDefined | Self::MacroDecltype => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LanguageConstants => Start {
+            Self::LanguageConstants => Start {
                 bytes: [0, 0x10_4040_0000_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::OperatorsAt0 | Pattern::TypedefStructAt0 | Pattern::StandardDeclaresAt0
-            | Pattern::StructBlock | Pattern::OverQualifiedTypesAt0 | Pattern::OperatorsAt5
-            | Pattern::MacroOperatorsAt0 | Pattern::MacroTypedefStructAt0
-            | Pattern::MacroStructBlock | Pattern::MacroOperatorsAt5 => Start {
+            Self::OperatorsAt0 | Self::TypedefStructAt0 | Self::StandardDeclaresAt0
+            | Self::StructBlock | Self::OverQualifiedTypesAt0 | Self::OperatorsAt5
+            | Self::MacroOperatorsAt0 | Self::MacroTypedefStructAt0 | Self::MacroStructBlock
+            | Self::MacroOperatorsAt5 => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MethodAccess | Pattern::MethodAccessCapture13At1 | Pattern::MemberAccess
-            | Pattern::MemberAccessCapture11At1 | Pattern::MacroMethodAccess
-            | Pattern::MacroMethodAccessCapture13At1 => Start {
+            Self::MethodAccess | Self::MethodAccessCapture13At1 | Self::MemberAccess
+            | Self::MemberAccessCapture11At1 | Self::MacroMethodAccess
+            | Self::MacroMethodAccessCapture13At1 => Start {
                 bytes: [
                     0x3ff_e001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MethodAccessCapture13At0 | Pattern::MemberAccessCapture11At0
-            | Pattern::MacroMethodAccessCapture13At0 => Start {
+            Self::MethodAccessCapture13At0 | Self::MemberAccessCapture11At0
+            | Self::MacroMethodAccessCapture13At0 => Start {
                 bytes: [
                     0x3ff_e001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::PredefinedMacrosAt0 => Start {
+            Self::PredefinedMacrosAt0 => Start {
                 bytes: [0, 0x8000_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PredefinedMacrosAt1 => Start {
+            Self::PredefinedMacrosAt1 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MemoryOperators => Start {
+            Self::MemoryOperators => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x4010_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::WordlikeOperatorsAt0 => Start {
+            Self::WordlikeOperatorsAt0 => Start {
                 bytes: [0, 0x100_c01e_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TypeCastingOperators => Start {
+            Self::TypeCastingOperators => Start {
                 bytes: [
                     0x8001_0000_3e00, 0xc_0018_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ControlFlowKeywords => Start {
+            Self::ControlFlowKeywords => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x9c_02fc_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ExceptionKeywords => Start {
+            Self::ExceptionKeywords => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x10_0008_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TheThisKeyword | Pattern::Typename => Start {
+            Self::TheThisKeyword | Self::Typename => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x10_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConstructorBracketCall | Pattern::SimpleConstructorCall => Start {
+            Self::ConstructorBracketCall | Self::SimpleConstructorCall => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_9fff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConstructorBracketCallCapture1At0 | Pattern::CppAttributesAt4
-            | Pattern::GccAttributesAt4 | Pattern::MsAttributesAt4 | Pattern::AlignasAttributeAt4
-            | Pattern::TypenameCapture6At0 | Pattern::QualifiedTypeCapture0At0
-            | Pattern::QualifiedTypeCapture6At0 | Pattern::TypenameCapture12At0
-            | Pattern::ConstructorBracketCallCapture7At0 | Pattern::SimpleConstructorCallCapture1At0
-            | Pattern::SimpleConstructorCallCapture7At0 | Pattern::SimpleArrayAssignmentCapture1At0
-            | Pattern::SimpleArrayAssignmentCapture7At0
-            | Pattern::FunctionPointerParameterCapture1At0
-            | Pattern::FunctionPointerParameterCapture11At0 | Pattern::TypeAliasCapture8At0
-            | Pattern::TypeAliasCapture14At0 | Pattern::InheritanceContextAt4Capture1At0
-            | Pattern::InheritanceContextAt4Capture7At0 | Pattern::FunctionPointerCapture1At0
-            | Pattern::FunctionPointerCapture11At0 | Pattern::ConstructorInlineAt0At3
-            | Pattern::ConstructorRootCapture6At0 | Pattern::ConstructorRootCapture9At2
-            | Pattern::ConstructorRootAt0At3 | Pattern::DestructorRootCapture10At0
-            | Pattern::DestructorRootCapture13At2 | Pattern::FunctionDefinitionCapture13At0
-            | Pattern::FunctionDefinitionCapture23At0 | Pattern::CurlyInitializerCapture1At0
-            | Pattern::CurlyInitializerCapture11At0 | Pattern::FunctionDefinitionAt0At2Capture6At0
-            | Pattern::FunctionDefinitionAt0At2Capture16At0 | Pattern::OperatorOverloadCapture5At0
-            | Pattern::OperatorOverloadCapture15At0 | Pattern::OperatorOverloadCapture45At0
-            | Pattern::OperatorOverloadCapture58At0 | Pattern::NormalVariableAssignmentCapture14At0
-            | Pattern::NormalVariableAssignmentCapture24At0 | Pattern::VariableAssignmentCapture5At0
-            | Pattern::VariableAssignmentCapture11At0
-            | Pattern::NormalVariableDeclarationCapture14At0
-            | Pattern::NormalVariableDeclarationCapture24At0 | Pattern::AssemblyAt2At3
-            | Pattern::RangeForInnerAt0Capture10At0 | Pattern::RangeForInnerAt0Capture20At0
-            | Pattern::RangeForInnerAt1Capture10At0 | Pattern::RangeForInnerAt1Capture20At0
-            | Pattern::DefaultStatementEnd | Pattern::CaseStatementEnd | Pattern::ParenthesesAt2
-            | Pattern::TernaryOperatorEnd | Pattern::MacroFunctionPointerParameterCapture1At0
-            | Pattern::MacroCppAttributesAt4 | Pattern::MacroGccAttributesAt4
-            | Pattern::MacroMsAttributesAt4 | Pattern::MacroAlignasAttributeAt4
-            | Pattern::MacroFunctionPointerParameterCapture11At0
-            | Pattern::MacroInheritanceContextAt4Capture1At0
-            | Pattern::MacroInheritanceContextAt4Capture7At0
-            | Pattern::MacroFunctionPointerCapture1At0 | Pattern::MacroFunctionPointerCapture11At0
-            | Pattern::MacroConstructorInlineAt0At3 | Pattern::MacroOperatorOverloadCapture5At0
-            | Pattern::MacroOperatorOverloadCapture15At0
-            | Pattern::MacroOperatorOverloadCapture45At0
-            | Pattern::MacroOperatorOverloadCapture58At0
-            | Pattern::MacroNormalVariableDeclarationCapture14At0
-            | Pattern::MacroNormalVariableDeclarationCapture24At0
-            | Pattern::MacroNormalVariableAssignmentCapture14At0
-            | Pattern::MacroNormalVariableAssignmentCapture24At0 | Pattern::MacroAssemblyAt2At3
-            | Pattern::MacroRangeForInnerAt0Capture10At0
-            | Pattern::MacroRangeForInnerAt0Capture20At0
-            | Pattern::MacroRangeForInnerAt1Capture10At0
-            | Pattern::MacroRangeForInnerAt1Capture20At0 | Pattern::MacroParenthesesAt2
-            | Pattern::MacroConstructorRootCapture6At0 | Pattern::MacroConstructorRootCapture9At2
-            | Pattern::MacroConstructorRootAt0At3 | Pattern::MacroDestructorRootCapture10At0
-            | Pattern::MacroDestructorRootCapture13At2
-            | Pattern::MacroFunctionDefinitionCapture13At0
-            | Pattern::MacroFunctionDefinitionCapture23At0
-            | Pattern::MacroCurlyInitializerCapture1At0 | Pattern::MacroCurlyInitializerCapture11At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At0
-            | Pattern::MacroFunctionDefinitionAt0At2Capture16At0 => Start {
+            Self::ConstructorBracketCallCapture1At0 | Self::CppAttributesAt4
+            | Self::GccAttributesAt4 | Self::MsAttributesAt4 | Self::AlignasAttributeAt4
+            | Self::TypenameCapture6At0 | Self::QualifiedTypeCapture0At0
+            | Self::QualifiedTypeCapture6At0 | Self::TypenameCapture12At0
+            | Self::ConstructorBracketCallCapture7At0 | Self::SimpleConstructorCallCapture1At0
+            | Self::SimpleConstructorCallCapture7At0 | Self::SimpleArrayAssignmentCapture1At0
+            | Self::SimpleArrayAssignmentCapture7At0 | Self::FunctionPointerParameterCapture1At0
+            | Self::FunctionPointerParameterCapture11At0 | Self::TypeAliasCapture8At0
+            | Self::TypeAliasCapture14At0 | Self::InheritanceContextAt4Capture1At0
+            | Self::InheritanceContextAt4Capture7At0 | Self::FunctionPointerCapture1At0
+            | Self::FunctionPointerCapture11At0 | Self::ConstructorInlineAt0At3
+            | Self::ConstructorRootCapture6At0 | Self::ConstructorRootCapture9At2
+            | Self::ConstructorRootAt0At3 | Self::DestructorRootCapture10At0
+            | Self::DestructorRootCapture13At2 | Self::FunctionDefinitionCapture13At0
+            | Self::FunctionDefinitionCapture23At0 | Self::CurlyInitializerCapture1At0
+            | Self::CurlyInitializerCapture11At0 | Self::FunctionDefinitionAt0At2Capture6At0
+            | Self::FunctionDefinitionAt0At2Capture16At0 | Self::OperatorOverloadCapture5At0
+            | Self::OperatorOverloadCapture15At0 | Self::OperatorOverloadCapture45At0
+            | Self::OperatorOverloadCapture58At0 | Self::NormalVariableAssignmentCapture14At0
+            | Self::NormalVariableAssignmentCapture24At0 | Self::VariableAssignmentCapture5At0
+            | Self::VariableAssignmentCapture11At0 | Self::NormalVariableDeclarationCapture14At0
+            | Self::NormalVariableDeclarationCapture24At0 | Self::AssemblyAt2At3
+            | Self::RangeForInnerAt0Capture10At0 | Self::RangeForInnerAt0Capture20At0
+            | Self::RangeForInnerAt1Capture10At0 | Self::RangeForInnerAt1Capture20At0
+            | Self::DefaultStatementEnd | Self::CaseStatementEnd | Self::ParenthesesAt2
+            | Self::TernaryOperatorEnd | Self::MacroFunctionPointerParameterCapture1At0
+            | Self::MacroCppAttributesAt4 | Self::MacroGccAttributesAt4 | Self::MacroMsAttributesAt4
+            | Self::MacroAlignasAttributeAt4 | Self::MacroFunctionPointerParameterCapture11At0
+            | Self::MacroInheritanceContextAt4Capture1At0
+            | Self::MacroInheritanceContextAt4Capture7At0 | Self::MacroFunctionPointerCapture1At0
+            | Self::MacroFunctionPointerCapture11At0 | Self::MacroConstructorInlineAt0At3
+            | Self::MacroOperatorOverloadCapture5At0 | Self::MacroOperatorOverloadCapture15At0
+            | Self::MacroOperatorOverloadCapture45At0 | Self::MacroOperatorOverloadCapture58At0
+            | Self::MacroNormalVariableDeclarationCapture14At0
+            | Self::MacroNormalVariableDeclarationCapture24At0
+            | Self::MacroNormalVariableAssignmentCapture14At0
+            | Self::MacroNormalVariableAssignmentCapture24At0 | Self::MacroAssemblyAt2At3
+            | Self::MacroRangeForInnerAt0Capture10At0 | Self::MacroRangeForInnerAt0Capture20At0
+            | Self::MacroRangeForInnerAt1Capture10At0 | Self::MacroRangeForInnerAt1Capture20At0
+            | Self::MacroParenthesesAt2 | Self::MacroConstructorRootCapture6At0
+            | Self::MacroConstructorRootCapture9At2 | Self::MacroConstructorRootAt0At3
+            | Self::MacroDestructorRootCapture10At0 | Self::MacroDestructorRootCapture13At2
+            | Self::MacroFunctionDefinitionCapture13At0 | Self::MacroFunctionDefinitionCapture23At0
+            | Self::MacroCurlyInitializerCapture1At0 | Self::MacroCurlyInitializerCapture11At0
+            | Self::MacroFunctionDefinitionAt0At2Capture6At0
+            | Self::MacroFunctionDefinitionAt0At2Capture16At0 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstructorBracketCallCapture1At1 | Pattern::TypenameCapture6At1
-            | Pattern::QualifiedTypeCapture0At1 | Pattern::SimpleConstructorCallCapture1At1
-            | Pattern::SimpleArrayAssignmentCapture1At1
-            | Pattern::FunctionPointerParameterCapture1At1 | Pattern::ParameterAt8
-            | Pattern::TypeAliasCapture8At1 | Pattern::InheritanceContextAt4Capture1At1
-            | Pattern::FunctionPointerCapture1At1 | Pattern::FunctionDefinitionCapture13At1
-            | Pattern::CurlyInitializerCapture1At1 | Pattern::ParameterOrMaybeValueAt11
-            | Pattern::FunctionDefinitionAt0At2Capture6At1 | Pattern::OperatorOverloadCapture5At1
-            | Pattern::NormalVariableAssignmentCapture14At1 | Pattern::VariableAssignmentCapture5At1
-            | Pattern::NormalVariableDeclarationCapture14At1 | Pattern::RangeForInnerAt0Capture10At1
-            | Pattern::RangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionPointerParameterCapture1At1 | Pattern::MacroParameterAt8
-            | Pattern::MacroInheritanceContextAt4Capture1At1
-            | Pattern::MacroFunctionPointerCapture1At1 | Pattern::MacroOperatorOverloadCapture5At1
-            | Pattern::MacroNormalVariableDeclarationCapture14At1
-            | Pattern::MacroNormalVariableAssignmentCapture14At1
-            | Pattern::MacroRangeForInnerAt0Capture10At1
-            | Pattern::MacroRangeForInnerAt1Capture10At1
-            | Pattern::MacroFunctionDefinitionCapture13At1
-            | Pattern::MacroCurlyInitializerCapture1At1 | Pattern::MacroParameterOrMaybeValueAt11
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At1 => Start {
+            Self::ConstructorBracketCallCapture1At1 | Self::TypenameCapture6At1
+            | Self::QualifiedTypeCapture0At1 | Self::SimpleConstructorCallCapture1At1
+            | Self::SimpleArrayAssignmentCapture1At1 | Self::FunctionPointerParameterCapture1At1
+            | Self::ParameterAt8 | Self::TypeAliasCapture8At1
+            | Self::InheritanceContextAt4Capture1At1 | Self::FunctionPointerCapture1At1
+            | Self::FunctionDefinitionCapture13At1 | Self::CurlyInitializerCapture1At1
+            | Self::ParameterOrMaybeValueAt11 | Self::FunctionDefinitionAt0At2Capture6At1
+            | Self::OperatorOverloadCapture5At1 | Self::NormalVariableAssignmentCapture14At1
+            | Self::VariableAssignmentCapture5At1 | Self::NormalVariableDeclarationCapture14At1
+            | Self::RangeForInnerAt0Capture10At1 | Self::RangeForInnerAt1Capture10At1
+            | Self::MacroFunctionPointerParameterCapture1At1 | Self::MacroParameterAt8
+            | Self::MacroInheritanceContextAt4Capture1At1 | Self::MacroFunctionPointerCapture1At1
+            | Self::MacroOperatorOverloadCapture5At1
+            | Self::MacroNormalVariableDeclarationCapture14At1
+            | Self::MacroNormalVariableAssignmentCapture14At1
+            | Self::MacroRangeForInnerAt0Capture10At1 | Self::MacroRangeForInnerAt1Capture10At1
+            | Self::MacroFunctionDefinitionCapture13At1 | Self::MacroCurlyInitializerCapture1At1
+            | Self::MacroParameterOrMaybeValueAt11
+            | Self::MacroFunctionDefinitionAt0At2Capture6At1 => Start {
                 bytes: [0, 0x28_0028_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CppAttributes | Pattern::ParameterAt13 | Pattern::ParameterOrMaybeValueAt15
-            | Pattern::AssemblyAt2At2 | Pattern::MacroCppAttributes | Pattern::MacroParameterAt13
-            | Pattern::MacroAssemblyAt2At2 | Pattern::MacroParameterOrMaybeValueAt15 => Start {
+            Self::CppAttributes | Self::ParameterAt13 | Self::ParameterOrMaybeValueAt15
+            | Self::AssemblyAt2At2 | Self::MacroCppAttributes | Self::MacroParameterAt13
+            | Self::MacroAssemblyAt2At2 | Self::MacroParameterOrMaybeValueAt15 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CppAttributesEnd | Pattern::ParameterAt13End
-            | Pattern::ParameterOrMaybeValueAt15End | Pattern::SquareBracketsEnd => Start {
+            Self::CppAttributesEnd | Self::ParameterAt13End | Self::ParameterOrMaybeValueAt15End
+            | Self::SquareBracketsEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CppAttributesAt1 | Pattern::GccAttributesAt1 | Pattern::MsAttributesAt1
-            | Pattern::AlignasAttributeAt1 | Pattern::LambdasAt0 | Pattern::ConstructorInlineAt0At4
-            | Pattern::ConstructorRootAt0At4 | Pattern::DestructorRootAt0At2
-            | Pattern::FunctionDefinitionAt0At1 | Pattern::OperatorOverloadAt0At2
-            | Pattern::DestructorInlineAt0At2 | Pattern::AssemblyAt2At1 | Pattern::Parentheses
-            | Pattern::MacroLambdasAt0 | Pattern::MacroCppAttributesAt1
-            | Pattern::MacroGccAttributesAt1 | Pattern::MacroMsAttributesAt1
-            | Pattern::MacroAlignasAttributeAt1 | Pattern::MacroConstructorInlineAt0At4
-            | Pattern::MacroDestructorInlineAt0At2 | Pattern::MacroOperatorOverloadAt0At2
-            | Pattern::MacroAssemblyAt2At1 | Pattern::MacroParentheses
-            | Pattern::MacroConstructorRootAt0At4 | Pattern::MacroDestructorRootAt0At2
-            | Pattern::MacroFunctionDefinitionAt0At1 => Start {
+            Self::CppAttributesAt1 | Self::GccAttributesAt1 | Self::MsAttributesAt1
+            | Self::AlignasAttributeAt1 | Self::LambdasAt0 | Self::ConstructorInlineAt0At4
+            | Self::ConstructorRootAt0At4 | Self::DestructorRootAt0At2
+            | Self::FunctionDefinitionAt0At1 | Self::OperatorOverloadAt0At2
+            | Self::DestructorInlineAt0At2 | Self::AssemblyAt2At1 | Self::Parentheses
+            | Self::MacroLambdasAt0 | Self::MacroCppAttributesAt1 | Self::MacroGccAttributesAt1
+            | Self::MacroMsAttributesAt1 | Self::MacroAlignasAttributeAt1
+            | Self::MacroConstructorInlineAt0At4 | Self::MacroDestructorInlineAt0At2
+            | Self::MacroOperatorOverloadAt0At2 | Self::MacroAssemblyAt2At1 | Self::MacroParentheses
+            | Self::MacroConstructorRootAt0At4 | Self::MacroDestructorRootAt0At2
+            | Self::MacroFunctionDefinitionAt0At1 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CppAttributesAt2 | Pattern::GccAttributesAt2 | Pattern::MsAttributesAt2
-            | Pattern::AlignasAttributeAt2 | Pattern::TypeAlias | Pattern::UsingName
-            | Pattern::MacroCppAttributesAt2 | Pattern::MacroGccAttributesAt2
-            | Pattern::MacroMsAttributesAt2 | Pattern::MacroAlignasAttributeAt2 => Start {
+            Self::CppAttributesAt2 | Self::GccAttributesAt2 | Self::MsAttributesAt2
+            | Self::AlignasAttributeAt2 | Self::TypeAlias | Self::UsingName
+            | Self::MacroCppAttributesAt2 | Self::MacroGccAttributesAt2 | Self::MacroMsAttributesAt2
+            | Self::MacroAlignasAttributeAt2 => Start {
                 bytes: [0, 0x20_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GccAttributes | Pattern::MsAttributes | Pattern::MacroGccAttributes
-            | Pattern::MacroMsAttributes => Start {
+            Self::GccAttributes | Self::MsAttributes | Self::MacroGccAttributes
+            | Self::MacroMsAttributes => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AlignasAttribute | Pattern::MacroAlignasAttribute => Start {
+            Self::AlignasAttribute | Self::MacroAlignasAttribute => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StorageSpecifiers => Start {
+            Self::StorageSpecifiers => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x5c_0028_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::InlineBuiltinStorageType | Pattern::BuiltinStorageTypeInitializer
-            | Pattern::MacroBuiltinStorageTypeInitializer => Start {
+            Self::InlineBuiltinStorageType | Self::BuiltinStorageTypeInitializer
+            | Self::MacroBuiltinStorageTypeInitializer => Start {
                 bytes: [
                     0x1_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ScopeResolutionInnerGenerated
-            | Pattern::ScopeResolutionTemplateCallInnerGenerated
-            | Pattern::ScopeResolutionParameterInnerGenerated
-            | Pattern::ScopeResolutionNamespaceUsingInnerGenerated
-            | Pattern::ScopeResolutionNamespaceAliasInnerGenerated
-            | Pattern::ScopeResolutionFunctionDefinitionInnerGenerated
-            | Pattern::ScopeResolutionFunctionCallInnerGenerated | Pattern::NamespaceBlockAt0At4
-            | Pattern::ScopeResolutionNamespaceBlockInnerGenerated
-            | Pattern::ScopeResolutionTemplateDefinitionInnerGenerated
-            | Pattern::MacroNamespaceBlockAt0At4 => Start {
+            Self::ScopeResolutionInnerGenerated | Self::ScopeResolutionTemplateCallInnerGenerated
+            | Self::ScopeResolutionParameterInnerGenerated
+            | Self::ScopeResolutionNamespaceUsingInnerGenerated
+            | Self::ScopeResolutionNamespaceAliasInnerGenerated
+            | Self::ScopeResolutionFunctionDefinitionInnerGenerated
+            | Self::ScopeResolutionFunctionCallInnerGenerated | Self::NamespaceBlockAt0At4
+            | Self::ScopeResolutionNamespaceBlockInnerGenerated
+            | Self::ScopeResolutionTemplateDefinitionInnerGenerated
+            | Self::MacroNamespaceBlockAt0At4 => Start {
                 bytes: [
                     0x400_0001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TemplateCallRange | Pattern::TemplateCallInnards
-            | Pattern::MacroTemplateCallRange => Start {
+            Self::TemplateCallRange | Self::TemplateCallInnards
+            | Self::MacroTemplateCallRange => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TemplateCallRangeEnd | Pattern::TemplateDefinitionEnd
-            | Pattern::TemplateDefinitionAt0End => Start {
+            Self::TemplateCallRangeEnd | Self::TemplateDefinitionEnd
+            | Self::TemplateDefinitionAt0End => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::QualifiedType | Pattern::SimpleArrayAssignment
-            | Pattern::FunctionPointerParameter | Pattern::FunctionPointer
-            | Pattern::CurlyInitializer | Pattern::OperatorOverload | Pattern::VariableAssignment
-            | Pattern::RangeForInnerAt0 | Pattern::RangeForInnerAt1
-            | Pattern::MacroFunctionPointerParameter | Pattern::MacroFunctionPointer
-            | Pattern::MacroOperatorOverload | Pattern::MacroRangeForInnerAt0
-            | Pattern::MacroRangeForInnerAt1 | Pattern::MacroCurlyInitializer => Start {
+            Self::QualifiedType | Self::SimpleArrayAssignment | Self::FunctionPointerParameter
+            | Self::FunctionPointer | Self::CurlyInitializer | Self::OperatorOverload
+            | Self::VariableAssignment | Self::RangeForInnerAt0 | Self::RangeForInnerAt1
+            | Self::MacroFunctionPointerParameter | Self::MacroFunctionPointer
+            | Self::MacroOperatorOverload | Self::MacroRangeForInnerAt0
+            | Self::MacroRangeForInnerAt1 | Self::MacroCurlyInitializer => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_9fff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::QualifiedTypeCapture0At9 | Pattern::TypenameCapture6At9
-            | Pattern::ConstructorBracketCallCapture1At9 | Pattern::SimpleConstructorCallCapture1At9
-            | Pattern::SimpleArrayAssignmentCapture1At9 | Pattern::LambdasCapture2At1
-            | Pattern::FunctionPointerParameterCapture1At9 | Pattern::ParameterAt14
-            | Pattern::TypeAliasCapture8At9 | Pattern::TypedefClassAt0Capture11At3
-            | Pattern::InheritanceContextAt4Capture1At9 | Pattern::FunctionPointerCapture1At9
-            | Pattern::ConstructorRootCapture9At0 | Pattern::DestructorRootCapture13At0
-            | Pattern::FunctionDefinitionCapture13At9 | Pattern::CurlyInitializerCapture1At9
-            | Pattern::ParameterOrMaybeValueAt16 | Pattern::FunctionDefinitionAt0At2Capture6At9
-            | Pattern::OperatorOverloadCapture5At9 | Pattern::NormalVariableAssignmentCapture14At9
-            | Pattern::VariableAssignmentCapture5At9
-            | Pattern::NormalVariableDeclarationCapture14At9 | Pattern::TypedefStructAt0Capture11At3
-            | Pattern::TypedefUnionAt0Capture11At3 | Pattern::ClassBlockCapture11At3
-            | Pattern::StructBlockCapture11At3 | Pattern::UnionBlockCapture11At3
-            | Pattern::TemplateDefinitionArgumentCapture4At0 | Pattern::RangeForInnerAt0Capture10At9
-            | Pattern::RangeForInnerAt1Capture10At9 | Pattern::MacroLambdasCapture2At1
-            | Pattern::MacroFunctionPointerParameterCapture1At9 | Pattern::MacroParameterAt14
-            | Pattern::MacroTypedefClassAt0Capture11At3
-            | Pattern::MacroInheritanceContextAt4Capture1At9
-            | Pattern::MacroFunctionPointerCapture1At9 | Pattern::MacroOperatorOverloadCapture5At9
-            | Pattern::MacroNormalVariableDeclarationCapture14At9
-            | Pattern::MacroNormalVariableAssignmentCapture14At9
-            | Pattern::MacroTypedefStructAt0Capture11At3 | Pattern::MacroTypedefUnionAt0Capture11At3
-            | Pattern::MacroClassBlockCapture11At3 | Pattern::MacroStructBlockCapture11At3
-            | Pattern::MacroUnionBlockCapture11At3 | Pattern::MacroRangeForInnerAt0Capture10At9
-            | Pattern::MacroRangeForInnerAt1Capture10At9 | Pattern::MacroConstructorRootCapture9At0
-            | Pattern::MacroDestructorRootCapture13At0
-            | Pattern::MacroFunctionDefinitionCapture13At9
-            | Pattern::MacroCurlyInitializerCapture1At9 | Pattern::MacroParameterOrMaybeValueAt16
-            | Pattern::MacroFunctionDefinitionAt0At2Capture6At9 => Start {
+            Self::QualifiedTypeCapture0At9 | Self::TypenameCapture6At9
+            | Self::ConstructorBracketCallCapture1At9 | Self::SimpleConstructorCallCapture1At9
+            | Self::SimpleArrayAssignmentCapture1At9 | Self::LambdasCapture2At1
+            | Self::FunctionPointerParameterCapture1At9 | Self::ParameterAt14
+            | Self::TypeAliasCapture8At9 | Self::TypedefClassAt0Capture11At3
+            | Self::InheritanceContextAt4Capture1At9 | Self::FunctionPointerCapture1At9
+            | Self::ConstructorRootCapture9At0 | Self::DestructorRootCapture13At0
+            | Self::FunctionDefinitionCapture13At9 | Self::CurlyInitializerCapture1At9
+            | Self::ParameterOrMaybeValueAt16 | Self::FunctionDefinitionAt0At2Capture6At9
+            | Self::OperatorOverloadCapture5At9 | Self::NormalVariableAssignmentCapture14At9
+            | Self::VariableAssignmentCapture5At9 | Self::NormalVariableDeclarationCapture14At9
+            | Self::TypedefStructAt0Capture11At3 | Self::TypedefUnionAt0Capture11At3
+            | Self::ClassBlockCapture11At3 | Self::StructBlockCapture11At3
+            | Self::UnionBlockCapture11At3 | Self::TemplateDefinitionArgumentCapture4At0
+            | Self::RangeForInnerAt0Capture10At9 | Self::RangeForInnerAt1Capture10At9
+            | Self::MacroLambdasCapture2At1 | Self::MacroFunctionPointerParameterCapture1At9
+            | Self::MacroParameterAt14 | Self::MacroTypedefClassAt0Capture11At3
+            | Self::MacroInheritanceContextAt4Capture1At9 | Self::MacroFunctionPointerCapture1At9
+            | Self::MacroOperatorOverloadCapture5At9
+            | Self::MacroNormalVariableDeclarationCapture14At9
+            | Self::MacroNormalVariableAssignmentCapture14At9
+            | Self::MacroTypedefStructAt0Capture11At3 | Self::MacroTypedefUnionAt0Capture11At3
+            | Self::MacroClassBlockCapture11At3 | Self::MacroStructBlockCapture11At3
+            | Self::MacroUnionBlockCapture11At3 | Self::MacroRangeForInnerAt0Capture10At9
+            | Self::MacroRangeForInnerAt1Capture10At9 | Self::MacroConstructorRootCapture9At0
+            | Self::MacroDestructorRootCapture13At0 | Self::MacroFunctionDefinitionCapture13At9
+            | Self::MacroCurlyInitializerCapture1At9 | Self::MacroParameterOrMaybeValueAt16
+            | Self::MacroFunctionDefinitionAt0At2Capture6At9 => Start {
                 bytes: [0, 0x7ff_fffe_97ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SimpleArrayAssignmentCapture13At1 | Pattern::SimpleArrayAssignmentCapture13At2
-            | Pattern::FunctionPointerParameterCapture19At1
-            | Pattern::FunctionPointerParameterCapture19At2 | Pattern::ParameterAt16Capture0At1
-            | Pattern::ParameterAt16Capture0At2 | Pattern::TypeAliasCapture21At1
-            | Pattern::TypeAliasCapture21At2 | Pattern::FunctionPointerCapture19At1
-            | Pattern::FunctionPointerCapture19At2 | Pattern::FunctionDefinitionCapture31At1
-            | Pattern::FunctionDefinitionCapture31At2
-            | Pattern::ParameterOrMaybeValueAt18Capture0At1
-            | Pattern::ParameterOrMaybeValueAt18Capture0At2 | Pattern::OperatorOverloadCapture23At1
-            | Pattern::OperatorOverloadCapture23At2 | Pattern::OperatorOverloadCapture63At1
-            | Pattern::OperatorOverloadCapture63At2 | Pattern::NormalVariableAssignmentCapture32At1
-            | Pattern::NormalVariableAssignmentCapture32At2
-            | Pattern::VariableAssignmentCapture17At1 | Pattern::VariableAssignmentCapture17At2
-            | Pattern::NormalVariableDeclarationCapture32At1
-            | Pattern::NormalVariableDeclarationCapture32At2
-            | Pattern::TypedefStructAt0At2At0Capture1At1
-            | Pattern::TypedefStructAt0At2At0Capture1At2 | Pattern::TypedefUnionAt0At2At0Capture1At1
-            | Pattern::TypedefUnionAt0At2At0Capture1At2 | Pattern::StandardDeclaresAt0Capture5At1
-            | Pattern::StandardDeclaresAt0Capture5At2 | Pattern::StandardDeclaresAt1Capture5At1
-            | Pattern::StandardDeclaresAt1Capture5At2 | Pattern::StandardDeclaresAt2Capture5At1
-            | Pattern::StandardDeclaresAt2Capture5At2 | Pattern::StandardDeclaresAt3Capture5At1
-            | Pattern::StandardDeclaresAt3Capture5At2 | Pattern::TypedefClassAt0At2At0Capture1At1
-            | Pattern::TypedefClassAt0At2At0Capture1At2 | Pattern::OverQualifiedTypesAt0Capture7At1
-            | Pattern::OverQualifiedTypesAt0Capture7At2 | Pattern::OverQualifiedTypesAt1Capture7At1
-            | Pattern::OverQualifiedTypesAt1Capture7At2 | Pattern::OverQualifiedTypesAt2Capture7At1
-            | Pattern::OverQualifiedTypesAt2Capture7At2 | Pattern::OverQualifiedTypesAt3Capture7At1
-            | Pattern::OverQualifiedTypesAt3Capture7At2 | Pattern::RangeForInnerAt0Capture28At1
-            | Pattern::RangeForInnerAt0Capture28At2 | Pattern::RangeForInnerAt1Capture28At1
-            | Pattern::RangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionPointerParameterCapture19At1
-            | Pattern::MacroFunctionPointerParameterCapture19At2
-            | Pattern::MacroParameterAt16Capture0At1 | Pattern::MacroParameterAt16Capture0At2
-            | Pattern::MacroFunctionPointerCapture19At1 | Pattern::MacroFunctionPointerCapture19At2
-            | Pattern::MacroOperatorOverloadCapture23At1
-            | Pattern::MacroOperatorOverloadCapture23At2
-            | Pattern::MacroOperatorOverloadCapture63At1
-            | Pattern::MacroOperatorOverloadCapture63At2
-            | Pattern::MacroNormalVariableDeclarationCapture32At1
-            | Pattern::MacroNormalVariableDeclarationCapture32At2
-            | Pattern::MacroNormalVariableAssignmentCapture32At1
-            | Pattern::MacroNormalVariableAssignmentCapture32At2
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At1
-            | Pattern::MacroTypedefClassAt0At2At0Capture1At2
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At1
-            | Pattern::MacroTypedefStructAt0At2At0Capture1At2
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At1
-            | Pattern::MacroTypedefUnionAt0At2At0Capture1At2
-            | Pattern::MacroRangeForInnerAt0Capture28At1
-            | Pattern::MacroRangeForInnerAt0Capture28At2
-            | Pattern::MacroRangeForInnerAt1Capture28At1
-            | Pattern::MacroRangeForInnerAt1Capture28At2
-            | Pattern::MacroFunctionDefinitionCapture31At1
-            | Pattern::MacroFunctionDefinitionCapture31At2
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At1
-            | Pattern::MacroParameterOrMaybeValueAt18Capture0At2 => Start {
+            Self::SimpleArrayAssignmentCapture13At1 | Self::SimpleArrayAssignmentCapture13At2
+            | Self::FunctionPointerParameterCapture19At1
+            | Self::FunctionPointerParameterCapture19At2 | Self::ParameterAt16Capture0At1
+            | Self::ParameterAt16Capture0At2 | Self::TypeAliasCapture21At1
+            | Self::TypeAliasCapture21At2 | Self::FunctionPointerCapture19At1
+            | Self::FunctionPointerCapture19At2 | Self::FunctionDefinitionCapture31At1
+            | Self::FunctionDefinitionCapture31At2 | Self::ParameterOrMaybeValueAt18Capture0At1
+            | Self::ParameterOrMaybeValueAt18Capture0At2 | Self::OperatorOverloadCapture23At1
+            | Self::OperatorOverloadCapture23At2 | Self::OperatorOverloadCapture63At1
+            | Self::OperatorOverloadCapture63At2 | Self::NormalVariableAssignmentCapture32At1
+            | Self::NormalVariableAssignmentCapture32At2 | Self::VariableAssignmentCapture17At1
+            | Self::VariableAssignmentCapture17At2 | Self::NormalVariableDeclarationCapture32At1
+            | Self::NormalVariableDeclarationCapture32At2 | Self::TypedefStructAt0At2At0Capture1At1
+            | Self::TypedefStructAt0At2At0Capture1At2 | Self::TypedefUnionAt0At2At0Capture1At1
+            | Self::TypedefUnionAt0At2At0Capture1At2 | Self::StandardDeclaresAt0Capture5At1
+            | Self::StandardDeclaresAt0Capture5At2 | Self::StandardDeclaresAt1Capture5At1
+            | Self::StandardDeclaresAt1Capture5At2 | Self::StandardDeclaresAt2Capture5At1
+            | Self::StandardDeclaresAt2Capture5At2 | Self::StandardDeclaresAt3Capture5At1
+            | Self::StandardDeclaresAt3Capture5At2 | Self::TypedefClassAt0At2At0Capture1At1
+            | Self::TypedefClassAt0At2At0Capture1At2 | Self::OverQualifiedTypesAt0Capture7At1
+            | Self::OverQualifiedTypesAt0Capture7At2 | Self::OverQualifiedTypesAt1Capture7At1
+            | Self::OverQualifiedTypesAt1Capture7At2 | Self::OverQualifiedTypesAt2Capture7At1
+            | Self::OverQualifiedTypesAt2Capture7At2 | Self::OverQualifiedTypesAt3Capture7At1
+            | Self::OverQualifiedTypesAt3Capture7At2 | Self::RangeForInnerAt0Capture28At1
+            | Self::RangeForInnerAt0Capture28At2 | Self::RangeForInnerAt1Capture28At1
+            | Self::RangeForInnerAt1Capture28At2 | Self::MacroFunctionPointerParameterCapture19At1
+            | Self::MacroFunctionPointerParameterCapture19At2 | Self::MacroParameterAt16Capture0At1
+            | Self::MacroParameterAt16Capture0At2 | Self::MacroFunctionPointerCapture19At1
+            | Self::MacroFunctionPointerCapture19At2 | Self::MacroOperatorOverloadCapture23At1
+            | Self::MacroOperatorOverloadCapture23At2 | Self::MacroOperatorOverloadCapture63At1
+            | Self::MacroOperatorOverloadCapture63At2
+            | Self::MacroNormalVariableDeclarationCapture32At1
+            | Self::MacroNormalVariableDeclarationCapture32At2
+            | Self::MacroNormalVariableAssignmentCapture32At1
+            | Self::MacroNormalVariableAssignmentCapture32At2
+            | Self::MacroTypedefClassAt0At2At0Capture1At1
+            | Self::MacroTypedefClassAt0At2At0Capture1At2
+            | Self::MacroTypedefStructAt0At2At0Capture1At1
+            | Self::MacroTypedefStructAt0At2At0Capture1At2
+            | Self::MacroTypedefUnionAt0At2At0Capture1At1
+            | Self::MacroTypedefUnionAt0At2At0Capture1At2 | Self::MacroRangeForInnerAt0Capture28At1
+            | Self::MacroRangeForInnerAt0Capture28At2 | Self::MacroRangeForInnerAt1Capture28At1
+            | Self::MacroRangeForInnerAt1Capture28At2 | Self::MacroFunctionDefinitionCapture31At1
+            | Self::MacroFunctionDefinitionCapture31At2
+            | Self::MacroParameterOrMaybeValueAt18Capture0At1
+            | Self::MacroParameterOrMaybeValueAt18Capture0At2 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::QualifiersAndSpecifiersPostParametersAt0
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt0 => Start {
+            Self::QualifiersAndSpecifiersPostParametersAt0
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt0 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::QualifiersAndSpecifiersPostParametersAt1
-            | Pattern::QualifiersAndSpecifiersPostParametersAt1Capture1At0
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt1
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 => Start {
+            Self::QualifiersAndSpecifiersPostParametersAt1
+            | Self::QualifiersAndSpecifiersPostParametersAt1Capture1At0
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt1
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt1Capture1At0 => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x40_c048_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FunctionalSpecifiersPreParameters => Start {
+            Self::FunctionalSpecifiersPreParameters => Start {
                 bytes: [0, 0x40_2268_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Lambdas | Pattern::MacroLambdas => Start {
+            Self::Lambdas | Self::MacroLambdas => Start {
                 bytes: [0x1_0000_3e00, 0x800_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Parameter | Pattern::ParameterOrMaybeValue | Pattern::MacroParameter
-            | Pattern::MacroParameterOrMaybeValue => Start {
+            Self::Parameter | Self::ParameterOrMaybeValue | Self::MacroParameter
+            | Self::MacroParameterOrMaybeValue => Start {
                 bytes: [
                     0x3ff_8001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParameterEnd | Pattern::ParameterAt9End | Pattern::ParameterOrMaybeValueEnd
-            | Pattern::ParameterOrMaybeValueAt12End => Start {
+            Self::ParameterEnd | Self::ParameterAt9End | Self::ParameterOrMaybeValueEnd
+            | Self::ParameterOrMaybeValueAt12End => Start {
                 bytes: [0x1200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VarargEllipses | Pattern::CurlyInitializerAt0 | Pattern::MacroAt0Capture2At2
-            | Pattern::MacroMacroAt0Capture2At2 | Pattern::MacroCurlyInitializerAt0 => Start {
+            Self::VarargEllipses | Self::CurlyInitializerAt0 | Self::MacroAt0Capture2At2
+            | Self::MacroMacroAt0Capture2At2 | Self::MacroCurlyInitializerAt0 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParameterAt5 | Pattern::ParameterOrMaybeValueAt7 | Pattern::MacroParameterAt5
-            | Pattern::MacroParameterOrMaybeValueAt7 => Start {
+            Self::ParameterAt5 | Self::ParameterOrMaybeValueAt7 | Self::MacroParameterAt5
+            | Self::MacroParameterOrMaybeValueAt7 => Start {
                 bytes: [0, 0x5c_0028_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParameterAt10 | Pattern::ConstructorInlineAt0At1
-            | Pattern::ConstructorRootAt0At1 | Pattern::DestructorRootAt0At1
-            | Pattern::OperatorOverloadAt0At4 | Pattern::DestructorInlineAt0At1
-            | Pattern::MacroParameterAt10 | Pattern::MacroConstructorInlineAt0At1
-            | Pattern::MacroDestructorInlineAt0At1 | Pattern::MacroOperatorOverloadAt0At4
-            | Pattern::MacroConstructorRootAt0At1 | Pattern::MacroDestructorRootAt0At1 => Start {
+            Self::ParameterAt10 | Self::ConstructorInlineAt0At1 | Self::ConstructorRootAt0At1
+            | Self::DestructorRootAt0At1 | Self::OperatorOverloadAt0At4
+            | Self::DestructorInlineAt0At1 | Self::MacroParameterAt10
+            | Self::MacroConstructorInlineAt0At1 | Self::MacroDestructorInlineAt0At1
+            | Self::MacroOperatorOverloadAt0At4 | Self::MacroConstructorRootAt0At1
+            | Self::MacroDestructorRootAt0At1 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParameterAt11 | Pattern::ParameterOrMaybeValueAt13
-            | Pattern::TemplateDefinitionArgument | Pattern::MacroParameterAt11
-            | Pattern::MacroParameterOrMaybeValueAt13 => Start {
+            Self::ParameterAt11 | Self::ParameterOrMaybeValueAt13 | Self::TemplateDefinitionArgument
+            | Self::MacroParameterAt11 | Self::MacroParameterOrMaybeValueAt13 => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParameterAt16 | Pattern::ParameterOrMaybeValueAt18
-            | Pattern::MacroParameterAt16 | Pattern::MacroParameterOrMaybeValueAt18 => Start {
+            Self::ParameterAt16 | Self::ParameterOrMaybeValueAt18 | Self::MacroParameterAt16
+            | Self::MacroParameterOrMaybeValueAt18 => Start {
                 bytes: [0x8441_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LambdasAt1 | Pattern::MacroLambdasAt1 => Start {
+            Self::LambdasAt1 | Self::MacroLambdasAt1 => Start {
                 bytes: [0, 0x2008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LambdasAt2 | Pattern::OperatorsAt6 | Pattern::MacroLambdasAt2
-            | Pattern::MacroOperatorsAt6 => Start {
+            Self::LambdasAt2 | Self::OperatorsAt6 | Self::MacroLambdasAt2
+            | Self::MacroOperatorsAt6 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LambdasAt2End | Pattern::LambdasAt3 | Pattern::ConstructorInlineAt0At3End
-            | Pattern::ConstructorRootAt0At3End | Pattern::Block | Pattern::MacroLambdasAt3
-            | Pattern::MacroBlock => Start {
+            Self::LambdasAt2End | Self::LambdasAt3 | Self::ConstructorInlineAt0At3End
+            | Self::ConstructorRootAt0At3End | Self::Block | Self::MacroLambdasAt3
+            | Self::MacroBlock => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LambdasAt2At1 | Pattern::MacroLambdasAt2At1 => Start {
+            Self::LambdasAt2At1 | Self::MacroLambdasAt2At1 => Start {
                 bytes: [
                     0xffff_fffe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LambdasAt3End | Pattern::ConstructorInlineAt0At3At1End
-            | Pattern::ConstructorRootAt0At3At1End | Pattern::CurlyInitializerEnd
-            | Pattern::BlockEnd => Start {
+            Self::LambdasAt3End | Self::ConstructorInlineAt0At3At1End
+            | Self::ConstructorRootAt0At3At1End | Self::CurlyInitializerEnd
+            | Self::BlockEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::UsingNamespace | Pattern::TypedefUnionAt0 | Pattern::StandardDeclaresAt1
-            | Pattern::UnionBlock | Pattern::OverQualifiedTypesAt2 | Pattern::MacroUsingNamespace
-            | Pattern::MacroTypedefUnionAt0 | Pattern::MacroUnionBlock => Start {
+            Self::UsingNamespace | Self::TypedefUnionAt0 | Self::StandardDeclaresAt1
+            | Self::UnionBlock | Self::OverQualifiedTypesAt2 | Self::MacroUsingNamespace
+            | Self::MacroTypedefUnionAt0 | Self::MacroUnionBlock => Start {
                 bytes: [0, 0x20_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::UsingNamespaceEnd | Pattern::NormalVariableAssignmentEnd
-            | Pattern::NormalVariableDeclarationEnd | Pattern::Semicolon => Start {
+            Self::UsingNamespaceEnd | Self::NormalVariableAssignmentEnd
+            | Self::NormalVariableDeclarationEnd | Self::Semicolon => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NamespaceAlias | Pattern::NamespaceBlock | Pattern::OperatorsAt4
-            | Pattern::MacroOperatorsAt4 | Pattern::MacroNamespaceBlock => Start {
+            Self::NamespaceAlias | Self::NamespaceBlock | Self::OperatorsAt4
+            | Self::MacroOperatorsAt4 | Self::MacroNamespaceBlock => Start {
                 bytes: [0, 0x4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TypedefClass | Pattern::TypedefStruct | Pattern::TypedefUnion
-            | Pattern::TemplateIsolatedDefinition | Pattern::TemplateDefinition
-            | Pattern::OperatorsAt3 | Pattern::MacroTypedefClass | Pattern::MacroTypedefStruct
-            | Pattern::MacroTypedefUnion | Pattern::MacroOperatorsAt3
-            | Pattern::MacroTemplateDefinition => Start {
+            Self::TypedefClass | Self::TypedefStruct | Self::TypedefUnion
+            | Self::TemplateIsolatedDefinition | Self::TemplateDefinition | Self::OperatorsAt3
+            | Self::MacroTypedefClass | Self::MacroTypedefStruct | Self::MacroTypedefUnion
+            | Self::MacroOperatorsAt3 | Self::MacroTemplateDefinition => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TypedefClassAt0 | Pattern::StandardDeclaresAt3 | Pattern::ClassBlock
-            | Pattern::OverQualifiedTypesAt3 | Pattern::MacroTypedefClassAt0
-            | Pattern::MacroClassBlock => Start {
+            Self::TypedefClassAt0 | Self::StandardDeclaresAt3 | Self::ClassBlock
+            | Self::OverQualifiedTypesAt3 | Self::MacroTypedefClassAt0
+            | Self::MacroClassBlock => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TypedefClassAt0End | Pattern::ExternBlockEnd | Pattern::TypedefStructAt0End
-            | Pattern::TypedefUnionAt0End | Pattern::ClassBlockEnd | Pattern::StructBlockEnd
-            | Pattern::UnionBlockEnd | Pattern::EnumBlockEnd | Pattern::MacroTypedefClassAt0End
-            | Pattern::MacroTypedefStructAt0End | Pattern::MacroTypedefUnionAt0End
-            | Pattern::MacroClassBlockEnd | Pattern::MacroStructBlockEnd
-            | Pattern::MacroUnionBlockEnd | Pattern::MacroEnumBlockEnd
-            | Pattern::MacroExternBlockEnd => Start {
+            Self::TypedefClassAt0End | Self::ExternBlockEnd | Self::TypedefStructAt0End
+            | Self::TypedefUnionAt0End | Self::ClassBlockEnd | Self::StructBlockEnd
+            | Self::UnionBlockEnd | Self::EnumBlockEnd | Self::MacroTypedefClassAt0End
+            | Self::MacroTypedefStructAt0End | Self::MacroTypedefUnionAt0End
+            | Self::MacroClassBlockEnd | Self::MacroStructBlockEnd | Self::MacroUnionBlockEnd
+            | Self::MacroEnumBlockEnd | Self::MacroExternBlockEnd => Start {
                 bytes: [
                     0x6800_0001_0000_3e00, 0x2800_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TypedefClassAt0Capture11At0 | Pattern::TypedefStructAt0Capture11At0
-            | Pattern::TypedefUnionAt0Capture11At0 | Pattern::ClassBlockCapture11At0
-            | Pattern::StructBlockCapture11At0 | Pattern::UnionBlockCapture11At0
-            | Pattern::MacroTypedefClassAt0Capture11At0 | Pattern::MacroTypedefStructAt0Capture11At0
-            | Pattern::MacroTypedefUnionAt0Capture11At0 | Pattern::MacroClassBlockCapture11At0
-            | Pattern::MacroStructBlockCapture11At0
-            | Pattern::MacroUnionBlockCapture11At0 => Start {
+            Self::TypedefClassAt0Capture11At0 | Self::TypedefStructAt0Capture11At0
+            | Self::TypedefUnionAt0Capture11At0 | Self::ClassBlockCapture11At0
+            | Self::StructBlockCapture11At0 | Self::UnionBlockCapture11At0
+            | Self::MacroTypedefClassAt0Capture11At0 | Self::MacroTypedefStructAt0Capture11At0
+            | Self::MacroTypedefUnionAt0Capture11At0 | Self::MacroClassBlockCapture11At0
+            | Self::MacroStructBlockCapture11At0 | Self::MacroUnionBlockCapture11At0 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TypedefClassAt0Capture11At2 | Pattern::TypedefStructAt0Capture11At2
-            | Pattern::TypedefUnionAt0Capture11At2 | Pattern::ClassBlockCapture11At2
-            | Pattern::StructBlockCapture11At2 | Pattern::UnionBlockCapture11At2
-            | Pattern::MacroTypedefClassAt0Capture11At2 | Pattern::MacroTypedefStructAt0Capture11At2
-            | Pattern::MacroTypedefUnionAt0Capture11At2 | Pattern::MacroClassBlockCapture11At2
-            | Pattern::MacroStructBlockCapture11At2
-            | Pattern::MacroUnionBlockCapture11At2 => Start {
+            Self::TypedefClassAt0Capture11At2 | Self::TypedefStructAt0Capture11At2
+            | Self::TypedefUnionAt0Capture11At2 | Self::ClassBlockCapture11At2
+            | Self::StructBlockCapture11At2 | Self::UnionBlockCapture11At2
+            | Self::MacroTypedefClassAt0Capture11At2 | Self::MacroTypedefStructAt0Capture11At2
+            | Self::MacroTypedefUnionAt0Capture11At2 | Self::MacroClassBlockCapture11At2
+            | Self::MacroStructBlockCapture11At2 | Self::MacroUnionBlockCapture11At2 => Start {
                 bytes: [0, 0x10, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TypedefClassAt0At0End | Pattern::ConstructorInlineAt0End
-            | Pattern::ConstructorRootAt0End | Pattern::DestructorRootAt0End
-            | Pattern::FunctionDefinitionAt0End | Pattern::OperatorOverloadAt0End
-            | Pattern::NamespaceBlockAt0End | Pattern::ExternBlockAt0End
-            | Pattern::TypedefStructAt0At0End | Pattern::DestructorInlineAt0End
-            | Pattern::TypedefUnionAt0At0End | Pattern::ClassBlockAt0End
-            | Pattern::StructBlockAt0End | Pattern::UnionBlockAt0End | Pattern::EnumBlockAt0End
-            | Pattern::SwitchStatementAt0End => Start {
+            Self::TypedefClassAt0At0End | Self::ConstructorInlineAt0End
+            | Self::ConstructorRootAt0End | Self::DestructorRootAt0End
+            | Self::FunctionDefinitionAt0End | Self::OperatorOverloadAt0End
+            | Self::NamespaceBlockAt0End | Self::ExternBlockAt0End | Self::TypedefStructAt0At0End
+            | Self::DestructorInlineAt0End | Self::TypedefUnionAt0At0End | Self::ClassBlockAt0End
+            | Self::StructBlockAt0End | Self::UnionBlockAt0End | Self::EnumBlockAt0End
+            | Self::SwitchStatementAt0End => Start {
                 bytes: [0x9800_0000_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InheritanceContextAt2 | Pattern::MacroInheritanceContextAt2 => Start {
+            Self::InheritanceContextAt2 | Self::MacroInheritanceContextAt2 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::InheritanceContextAt3 | Pattern::MacroInheritanceContextAt3 => Start {
+            Self::InheritanceContextAt3 | Self::MacroInheritanceContextAt3 => Start {
                 bytes: [0, 0x40_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::InheritanceContextAt4 | Pattern::MacroInheritanceContextAt4 => Start {
+            Self::InheritanceContextAt4 | Self::MacroInheritanceContextAt4 => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_9fff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::TypedefClassAt0At1 | Pattern::ConstructorRootAt1 | Pattern::ConstructorRootAt2
-            | Pattern::DestructorRootAt1 | Pattern::DestructorRootAt2
-            | Pattern::FunctionDefinitionAt1 | Pattern::FunctionDefinitionAt2
-            | Pattern::OperatorOverloadAt1 | Pattern::OperatorOverloadAt2
-            | Pattern::NamespaceBlockAt1 | Pattern::NamespaceBlockAt2 | Pattern::ExternBlockAt1
-            | Pattern::ExternBlockAt2 | Pattern::TypedefStructAt0At1 | Pattern::DestructorInlineAt1
-            | Pattern::DestructorInlineAt2 | Pattern::TypedefStructAt0At2
-            | Pattern::TypedefUnionAt0At1 | Pattern::TypedefUnionAt0At2 | Pattern::ClassBlockAt1
-            | Pattern::ClassBlockAt2 | Pattern::StructBlockAt1 | Pattern::StructBlockAt2
-            | Pattern::UnionBlockAt1 | Pattern::UnionBlockAt2 | Pattern::EnumBlockAt1
-            | Pattern::EnumBlockAt2 | Pattern::ConstructorInlineAt1 | Pattern::ConstructorInlineAt2
-            | Pattern::TypedefClassAt0At2 | Pattern::RangeForInner | Pattern::SwitchStatementAt1
-            | Pattern::SwitchStatementAt2 | Pattern::MacroTypedefClassAt0At1
-            | Pattern::MacroConstructorInlineAt1 | Pattern::MacroConstructorInlineAt2
-            | Pattern::MacroDestructorInlineAt1 | Pattern::MacroDestructorInlineAt2
-            | Pattern::MacroOperatorOverloadAt1 | Pattern::MacroOperatorOverloadAt2
-            | Pattern::MacroTypedefClassAt0At2 | Pattern::MacroTypedefStructAt0At1
-            | Pattern::MacroTypedefStructAt0At2 | Pattern::MacroTypedefUnionAt0At1
-            | Pattern::MacroTypedefUnionAt0At2 | Pattern::MacroClassBlockAt1
-            | Pattern::MacroClassBlockAt2 | Pattern::MacroStructBlockAt1
-            | Pattern::MacroStructBlockAt2 | Pattern::MacroUnionBlockAt1
-            | Pattern::MacroUnionBlockAt2 | Pattern::MacroEnumBlockAt1 | Pattern::MacroEnumBlockAt2
-            | Pattern::MacroRangeForInner | Pattern::MacroSwitchStatementAt1
-            | Pattern::MacroSwitchStatementAt2 | Pattern::MacroConstructorRootAt1
-            | Pattern::MacroConstructorRootAt2 | Pattern::MacroDestructorRootAt1
-            | Pattern::MacroDestructorRootAt2 | Pattern::MacroFunctionDefinitionAt1
-            | Pattern::MacroFunctionDefinitionAt2 | Pattern::MacroNamespaceBlockAt1
-            | Pattern::MacroNamespaceBlockAt2 | Pattern::MacroExternBlockAt1
-            | Pattern::MacroExternBlockAt2 => Start {
+            Self::TypedefClassAt0At1 | Self::ConstructorRootAt1 | Self::ConstructorRootAt2
+            | Self::DestructorRootAt1 | Self::DestructorRootAt2 | Self::FunctionDefinitionAt1
+            | Self::FunctionDefinitionAt2 | Self::OperatorOverloadAt1 | Self::OperatorOverloadAt2
+            | Self::NamespaceBlockAt1 | Self::NamespaceBlockAt2 | Self::ExternBlockAt1
+            | Self::ExternBlockAt2 | Self::TypedefStructAt0At1 | Self::DestructorInlineAt1
+            | Self::DestructorInlineAt2 | Self::TypedefStructAt0At2 | Self::TypedefUnionAt0At1
+            | Self::TypedefUnionAt0At2 | Self::ClassBlockAt1 | Self::ClassBlockAt2
+            | Self::StructBlockAt1 | Self::StructBlockAt2 | Self::UnionBlockAt1
+            | Self::UnionBlockAt2 | Self::EnumBlockAt1 | Self::EnumBlockAt2
+            | Self::ConstructorInlineAt1 | Self::ConstructorInlineAt2 | Self::TypedefClassAt0At2
+            | Self::RangeForInner | Self::SwitchStatementAt1 | Self::SwitchStatementAt2
+            | Self::MacroTypedefClassAt0At1 | Self::MacroConstructorInlineAt1
+            | Self::MacroConstructorInlineAt2 | Self::MacroDestructorInlineAt1
+            | Self::MacroDestructorInlineAt2 | Self::MacroOperatorOverloadAt1
+            | Self::MacroOperatorOverloadAt2 | Self::MacroTypedefClassAt0At2
+            | Self::MacroTypedefStructAt0At1 | Self::MacroTypedefStructAt0At2
+            | Self::MacroTypedefUnionAt0At1 | Self::MacroTypedefUnionAt0At2
+            | Self::MacroClassBlockAt1 | Self::MacroClassBlockAt2 | Self::MacroStructBlockAt1
+            | Self::MacroStructBlockAt2 | Self::MacroUnionBlockAt1 | Self::MacroUnionBlockAt2
+            | Self::MacroEnumBlockAt1 | Self::MacroEnumBlockAt2 | Self::MacroRangeForInner
+            | Self::MacroSwitchStatementAt1 | Self::MacroSwitchStatementAt2
+            | Self::MacroConstructorRootAt1 | Self::MacroConstructorRootAt2
+            | Self::MacroDestructorRootAt1 | Self::MacroDestructorRootAt2
+            | Self::MacroFunctionDefinitionAt1 | Self::MacroFunctionDefinitionAt2
+            | Self::MacroNamespaceBlockAt1 | Self::MacroNamespaceBlockAt2
+            | Self::MacroExternBlockAt1 | Self::MacroExternBlockAt2 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: true },
-            Pattern::TypedefClassAt0At1End | Pattern::ConstructorRootAt1End
-            | Pattern::DestructorRootAt1End | Pattern::FunctionDefinitionAt1End
-            | Pattern::OperatorOverloadAt1End | Pattern::NamespaceBlockAt1End
-            | Pattern::ExternBlockAt1End | Pattern::TypedefStructAt0At1End
-            | Pattern::DestructorInlineAt1End | Pattern::TypedefUnionAt0At1End
-            | Pattern::ClassBlockAt1End | Pattern::StructBlockAt1End | Pattern::UnionBlockAt1End
-            | Pattern::EnumBlockAt1End | Pattern::ConstructorInlineAt1End
-            | Pattern::SwitchStatementAt1End => Start {
+            Self::TypedefClassAt0At1End | Self::ConstructorRootAt1End | Self::DestructorRootAt1End
+            | Self::FunctionDefinitionAt1End | Self::OperatorOverloadAt1End
+            | Self::NamespaceBlockAt1End | Self::ExternBlockAt1End | Self::TypedefStructAt0At1End
+            | Self::DestructorInlineAt1End | Self::TypedefUnionAt0At1End | Self::ClassBlockAt1End
+            | Self::StructBlockAt1End | Self::UnionBlockAt1End | Self::EnumBlockAt1End
+            | Self::ConstructorInlineAt1End | Self::SwitchStatementAt1End => Start {
                 bytes: [0x8000_0020_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StaticAssert | Pattern::MacroStaticAssert => Start {
+            Self::StaticAssert | Self::MacroStaticAssert => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x8_0000_8000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstructorInline | Pattern::MacroConstructorInline => Start {
+            Self::ConstructorInline | Self::MacroConstructorInline => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ConstructorRoot | Pattern::DestructorRoot | Pattern::MacroConstructorRoot
-            | Pattern::MacroDestructorRoot => Start {
+            Self::ConstructorRoot | Self::DestructorRoot | Self::MacroConstructorRoot
+            | Self::MacroDestructorRoot => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstructorRootCapture9At1
-            | Pattern::MacroConstructorRootCapture9At1 => Start {
+            Self::ConstructorRootCapture9At1 | Self::MacroConstructorRootCapture9At1 => Start {
                 bytes: [0, 0x7ff_fffe_97ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::ConstructorRootAt2End | Pattern::DestructorRootAt2End
-            | Pattern::FunctionDefinitionAt2End | Pattern::OperatorOverloadAt2End
-            | Pattern::NamespaceBlockAt2End | Pattern::ExternBlockAt2End
-            | Pattern::DestructorInlineAt2End | Pattern::TypedefStructAt0At2End
-            | Pattern::TypedefUnionAt0At2End | Pattern::ClassBlockAt2End
-            | Pattern::StructBlockAt2End | Pattern::UnionBlockAt2End | Pattern::EnumBlockAt2End
-            | Pattern::ConstructorInlineAt2End | Pattern::TypedefClassAt0At2End
-            | Pattern::SwitchStatementAt2End | Pattern::MacroConstructorInlineAt2End
-            | Pattern::MacroDestructorInlineAt2End | Pattern::MacroOperatorOverloadAt2End
-            | Pattern::MacroTypedefClassAt0At2End | Pattern::MacroTypedefStructAt0At2End
-            | Pattern::MacroTypedefUnionAt0At2End | Pattern::MacroClassBlockAt2End
-            | Pattern::MacroStructBlockAt2End | Pattern::MacroUnionBlockAt2End
-            | Pattern::MacroEnumBlockAt2End | Pattern::MacroSwitchStatementAt2End
-            | Pattern::MacroConstructorRootAt2End | Pattern::MacroDestructorRootAt2End
-            | Pattern::MacroFunctionDefinitionAt2End | Pattern::MacroNamespaceBlockAt2End
-            | Pattern::MacroExternBlockAt2End => Start {
+            Self::ConstructorRootAt2End | Self::DestructorRootAt2End
+            | Self::FunctionDefinitionAt2End | Self::OperatorOverloadAt2End
+            | Self::NamespaceBlockAt2End | Self::ExternBlockAt2End | Self::DestructorInlineAt2End
+            | Self::TypedefStructAt0At2End | Self::TypedefUnionAt0At2End | Self::ClassBlockAt2End
+            | Self::StructBlockAt2End | Self::UnionBlockAt2End | Self::EnumBlockAt2End
+            | Self::ConstructorInlineAt2End | Self::TypedefClassAt0At2End
+            | Self::SwitchStatementAt2End | Self::MacroConstructorInlineAt2End
+            | Self::MacroDestructorInlineAt2End | Self::MacroOperatorOverloadAt2End
+            | Self::MacroTypedefClassAt0At2End | Self::MacroTypedefStructAt0At2End
+            | Self::MacroTypedefUnionAt0At2End | Self::MacroClassBlockAt2End
+            | Self::MacroStructBlockAt2End | Self::MacroUnionBlockAt2End
+            | Self::MacroEnumBlockAt2End | Self::MacroSwitchStatementAt2End
+            | Self::MacroConstructorRootAt2End | Self::MacroDestructorRootAt2End
+            | Self::MacroFunctionDefinitionAt2End | Self::MacroNamespaceBlockAt2End
+            | Self::MacroExternBlockAt2End => Start {
                 bytes: [0x800_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DestructorRootCapture13At1
-            | Pattern::MacroDestructorRootCapture13At1 => Start {
+            Self::DestructorRootCapture13At1 | Self::MacroDestructorRootCapture13At1 => Start {
                 bytes: [0, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::FunctionDefinitionCapture7At0
-            | Pattern::MacroFunctionDefinitionCapture7At0 => Start {
+            Self::FunctionDefinitionCapture7At0
+            | Self::MacroFunctionDefinitionCapture7At0 => Start {
                 bytes: [0, 0x5c_2268_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CurlyInitializerAt0End => Start {
+            Self::CurlyInitializerAt0End => Start {
                 bytes: [0x1000_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionCallAt0 | Pattern::FunctionCallAt1 | Pattern::MacroFunctionCallAt0
-            | Pattern::MacroFunctionCallAt1 => Start {
+            Self::FunctionCallAt0 | Self::FunctionCallAt1 | Self::MacroFunctionCallAt0
+            | Self::MacroFunctionCallAt1 => Start {
                 bytes: [
                     0x400_0001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionDefinitionAt0At2 | Pattern::MacroFunctionDefinitionAt0At2 => Start {
+            Self::FunctionDefinitionAt0At2 | Self::MacroFunctionDefinitionAt0At2 => Start {
                 bytes: [0x2001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NormalVariableAssignment | Pattern::NormalVariableDeclaration
-            | Pattern::MacroNormalVariableDeclaration
-            | Pattern::MacroNormalVariableAssignment => Start {
+            Self::NormalVariableAssignment | Self::NormalVariableDeclaration
+            | Self::MacroNormalVariableDeclaration | Self::MacroNormalVariableAssignment => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_9fff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::ExternBlock | Pattern::MacroExternBlock => Start {
+            Self::ExternBlock | Self::MacroExternBlock => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x20_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DestructorInline | Pattern::MacroDestructorInline => Start {
+            Self::DestructorInline | Self::MacroDestructorInline => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x4040_2268_8000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::TypedefStructAt0At2At0 | Pattern::TypedefUnionAt0At2At0
-            | Pattern::TypedefClassAt0At2At0 | Pattern::MacroTypedefClassAt0At2At0
-            | Pattern::MacroTypedefStructAt0At2At0 | Pattern::MacroTypedefUnionAt0At2At0 => Start {
+            Self::TypedefStructAt0At2At0 | Self::TypedefUnionAt0At2At0 | Self::TypedefClassAt0At2At0
+            | Self::MacroTypedefClassAt0At2At0 | Self::MacroTypedefStructAt0At2At0
+            | Self::MacroTypedefUnionAt0At2At0 => Start {
                 bytes: [
                     0x8441_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MiscKeywords => Start {
+            Self::MiscKeywords => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x10_2028_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StandardDeclaresAt2 | Pattern::EnumBlock | Pattern::OverQualifiedTypesAt1
-            | Pattern::MacroEnumBlock => Start {
+            Self::StandardDeclaresAt2 | Self::EnumBlock | Self::OverQualifiedTypesAt1
+            | Self::MacroEnumBlock => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TemplateArgumentDefaulted | Pattern::MacroAt0Capture2At0
-            | Pattern::MacroMacroAt0Capture2At0 => Start {
+            Self::TemplateArgumentDefaulted | Self::MacroAt0Capture2At0
+            | Self::MacroMacroAt0Capture2At0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::TemplateDefinitionAt0 | Pattern::MacroTemplateDefinitionAt0 => Start {
+            Self::TemplateDefinitionAt0 | Self::MacroTemplateDefinitionAt0 => Start {
                 bytes: [0x1000_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::TemplateExplicitInstantiation => Start {
+            Self::TemplateExplicitInstantiation => Start {
                 bytes: [0, 0x10_0020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AccessControlKeywords => Start {
+            Self::AccessControlKeywords => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x1_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Assembly | Pattern::MacroAssembly => Start {
+            Self::Assembly | Self::MacroAssembly => Start {
                 bytes: [0, 0x2_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AssemblyAt0 | Pattern::MacroAssemblyAt0 => Start {
+            Self::AssemblyAt0 | Self::MacroAssemblyAt0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::AssemblyAt2 | Pattern::SwitchConditionalParentheses | Pattern::MacroAssemblyAt2
-            | Pattern::MacroSwitchConditionalParentheses => Start {
+            Self::AssemblyAt2 | Self::SwitchConditionalParentheses | Self::MacroAssemblyAt2
+            | Self::MacroSwitchConditionalParentheses => Start {
                 bytes: [0x8101_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AssemblyAt2At0 | Pattern::MacroAssemblyAt2At0 => Start {
+            Self::AssemblyAt2At0 | Self::MacroAssemblyAt2At0 => Start {
                 bytes: [0x4_0000_0000, 0x4_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SwitchStatement | Pattern::MacroSwitchStatement => Start {
+            Self::SwitchStatement | Self::MacroSwitchStatement => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x8_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DefaultStatement | Pattern::MacroDefaultStatement => Start {
+            Self::DefaultStatement | Self::MacroDefaultStatement => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x10_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CaseStatement | Pattern::MacroCaseStatement => Start {
+            Self::CaseStatement | Self::MacroCaseStatement => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x8_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GotoStatement => Start {
+            Self::GotoStatement => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x80_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Label => Start {
+            Self::Label => Start {
                 bytes: [
                     0x8001_0000_3e00, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SquareBrackets | Pattern::MacroSquareBrackets => Start {
+            Self::SquareBrackets | Self::MacroSquareBrackets => Start {
                 bytes: [0, 0x7ff_fffe_8fff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::UnknownVariable => Start {
+            Self::UnknownVariable => Start {
                 bytes: [0x3ff_0000_0000_0000, 0x7ff_fffe_97ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::OperatorsAt1 | Pattern::OperatorsAt2 | Pattern::MacroOperatorsAt1
-            | Pattern::MacroOperatorsAt2 => Start {
+            Self::OperatorsAt1 | Self::OperatorsAt2 | Self::MacroOperatorsAt1
+            | Self::MacroOperatorsAt2 => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::OperatorsAt7 | Pattern::MacroOperatorsAt7 => Start {
+            Self::OperatorsAt7 | Self::MacroOperatorsAt7 => Start {
                 bytes: [0x800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt8 | Pattern::MacroOperatorsAt8 => Start {
+            Self::OperatorsAt8 | Self::MacroOperatorsAt8 => Start {
                 bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt9 | Pattern::MacroOperatorsAt9 => Start {
+            Self::OperatorsAt9 | Self::MacroOperatorsAt9 => Start {
                 bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt10 | Pattern::MacroOperatorsAt10 => Start {
+            Self::OperatorsAt10 | Self::MacroOperatorsAt10 => Start {
                 bytes: [0x42_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt11 | Pattern::MacroOperatorsAt11 => Start {
+            Self::OperatorsAt11 | Self::MacroOperatorsAt11 => Start {
                 bytes: [0x40_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt12 | Pattern::MacroOperatorsAt12 => Start {
+            Self::OperatorsAt12 | Self::MacroOperatorsAt12 => Start {
                 bytes: [0x7000_ac60_0000_0000, 0x1000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OperatorsAt13 | Pattern::MacroOperatorsAt13 => Start {
+            Self::OperatorsAt13 | Self::MacroOperatorsAt13 => Start {
                 bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TernaryOperator | Pattern::MacroTernaryOperator => Start {
+            Self::TernaryOperator | Self::MacroTernaryOperator => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroCommentsAt2End => Start {
+            Self::MacroCommentsAt2End => Start {
                 bytes: [0x402_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroBlockCommentEnd => Start {
+            Self::MacroBlockCommentEnd => Start {
                 bytes: [0x400_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroStringContextAt0End | Pattern::MacroAssemblyAt2At0End => Start {
+            Self::MacroStringContextAt0End | Self::MacroAssemblyAt2At0End => Start {
                 bytes: [0x4_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroStringContextAt1End => Start {
+            Self::MacroStringContextAt1End => Start {
                 bytes: [0x80_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroStringContextAt2End | Pattern::MacroStringContextAt3End
-            | Pattern::MacroStringContextAt4End | Pattern::MacroStringContextAt5End
-            | Pattern::MacroOperatorsAt0End | Pattern::MacroMethodAccessEnd
-            | Pattern::MacroBuiltinStorageTypeInitializerEnd
-            | Pattern::MacroQualifiersAndSpecifiersPostParametersAt0End | Pattern::MacroDecltypeEnd
-            | Pattern::MacroLambdasAt0End | Pattern::MacroFunctionPointerParameterEnd
-            | Pattern::MacroCppAttributesAt1End | Pattern::MacroGccAttributesEnd
-            | Pattern::MacroGccAttributesAt1End | Pattern::MacroMsAttributesEnd
-            | Pattern::MacroMsAttributesAt1End | Pattern::MacroAlignasAttributeEnd
-            | Pattern::MacroAlignasAttributeAt1End | Pattern::MacroFunctionPointerEnd
-            | Pattern::MacroStaticAssertEnd | Pattern::MacroStaticAssertAt0End
-            | Pattern::MacroConstructorInlineAt0At3At0End | Pattern::MacroConstructorInlineAt0At4End
-            | Pattern::MacroDestructorInlineAt0At2End | Pattern::MacroOperatorOverloadAt0At2End
-            | Pattern::MacroAssemblyAt2End | Pattern::MacroAssemblyAt2At1End
-            | Pattern::MacroSwitchConditionalParenthesesEnd | Pattern::MacroRangeForInnerEnd
-            | Pattern::MacroParenthesesEnd | Pattern::MacroFunctionCallAt0End
-            | Pattern::MacroFunctionCallAt1End | Pattern::MacroOperatorsAt1End
-            | Pattern::MacroOperatorsAt2End | Pattern::MacroOperatorsAt3End
-            | Pattern::MacroOperatorsAt4End | Pattern::MacroOperatorsAt5End
-            | Pattern::MacroConstructorRootAt0At3At0End | Pattern::MacroConstructorRootAt0At4End
-            | Pattern::MacroDestructorRootAt0At2End
-            | Pattern::MacroFunctionDefinitionAt0At1End => Start {
+            Self::MacroStringContextAt2End | Self::MacroStringContextAt3End
+            | Self::MacroStringContextAt4End | Self::MacroStringContextAt5End
+            | Self::MacroOperatorsAt0End | Self::MacroMethodAccessEnd
+            | Self::MacroBuiltinStorageTypeInitializerEnd
+            | Self::MacroQualifiersAndSpecifiersPostParametersAt0End | Self::MacroDecltypeEnd
+            | Self::MacroLambdasAt0End | Self::MacroFunctionPointerParameterEnd
+            | Self::MacroCppAttributesAt1End | Self::MacroGccAttributesEnd
+            | Self::MacroGccAttributesAt1End | Self::MacroMsAttributesEnd
+            | Self::MacroMsAttributesAt1End | Self::MacroAlignasAttributeEnd
+            | Self::MacroAlignasAttributeAt1End | Self::MacroFunctionPointerEnd
+            | Self::MacroStaticAssertEnd | Self::MacroStaticAssertAt0End
+            | Self::MacroConstructorInlineAt0At3At0End | Self::MacroConstructorInlineAt0At4End
+            | Self::MacroDestructorInlineAt0At2End | Self::MacroOperatorOverloadAt0At2End
+            | Self::MacroAssemblyAt2End | Self::MacroAssemblyAt2At1End
+            | Self::MacroSwitchConditionalParenthesesEnd | Self::MacroRangeForInnerEnd
+            | Self::MacroParenthesesEnd | Self::MacroFunctionCallAt0End
+            | Self::MacroFunctionCallAt1End | Self::MacroOperatorsAt1End
+            | Self::MacroOperatorsAt2End | Self::MacroOperatorsAt3End | Self::MacroOperatorsAt4End
+            | Self::MacroOperatorsAt5End | Self::MacroConstructorRootAt0At3At0End
+            | Self::MacroConstructorRootAt0At4End | Self::MacroDestructorRootAt0At2End
+            | Self::MacroFunctionDefinitionAt0At1End => Start {
                 bytes: [0x200_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroParameterEnd | Pattern::MacroParameterAt9End
-            | Pattern::MacroParameterOrMaybeValueEnd
-            | Pattern::MacroParameterOrMaybeValueAt12End => Start {
+            Self::MacroParameterEnd | Self::MacroParameterAt9End
+            | Self::MacroParameterOrMaybeValueEnd
+            | Self::MacroParameterOrMaybeValueAt12End => Start {
                 bytes: [0x1200_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroCppAttributesEnd | Pattern::MacroParameterAt13End
-            | Pattern::MacroSquareBracketsEnd
-            | Pattern::MacroParameterOrMaybeValueAt15End => Start {
+            Self::MacroCppAttributesEnd | Self::MacroParameterAt13End | Self::MacroSquareBracketsEnd
+            | Self::MacroParameterOrMaybeValueAt15End => Start {
                 bytes: [0x400, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroTemplateCallRangeEnd | Pattern::MacroTemplateDefinitionEnd
-            | Pattern::MacroTemplateDefinitionAt0End => Start {
+            Self::MacroTemplateCallRangeEnd | Self::MacroTemplateDefinitionEnd
+            | Self::MacroTemplateDefinitionAt0End => Start {
                 bytes: [0x4000_0000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroLambdasAt2End | Pattern::MacroConstructorInlineAt0At3End
-            | Pattern::MacroConstructorRootAt0At3End => Start {
+            Self::MacroLambdasAt2End | Self::MacroConstructorInlineAt0At3End
+            | Self::MacroConstructorRootAt0At3End => Start {
                 bytes: [0x400, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroLambdasAt3End | Pattern::MacroConstructorInlineAt0At3At1End
-            | Pattern::MacroBlockEnd | Pattern::MacroConstructorRootAt0At3At1End
-            | Pattern::MacroCurlyInitializerEnd => Start {
+            Self::MacroLambdasAt3End | Self::MacroConstructorInlineAt0At3At1End
+            | Self::MacroBlockEnd | Self::MacroConstructorRootAt0At3At1End
+            | Self::MacroCurlyInitializerEnd => Start {
                 bytes: [0x400, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroUsingNamespaceEnd | Pattern::MacroNormalVariableDeclarationEnd
-            | Pattern::MacroNormalVariableAssignmentEnd => Start {
+            Self::MacroUsingNamespaceEnd | Self::MacroNormalVariableDeclarationEnd
+            | Self::MacroNormalVariableAssignmentEnd => Start {
                 bytes: [0x800_0000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroTypedefClassAt0At0End | Pattern::MacroConstructorInlineAt0End
-            | Pattern::MacroDestructorInlineAt0End | Pattern::MacroOperatorOverloadAt0End
-            | Pattern::MacroTypedefStructAt0At0End | Pattern::MacroTypedefUnionAt0At0End
-            | Pattern::MacroClassBlockAt0End | Pattern::MacroStructBlockAt0End
-            | Pattern::MacroUnionBlockAt0End | Pattern::MacroEnumBlockAt0End
-            | Pattern::MacroSwitchStatementAt0End | Pattern::MacroConstructorRootAt0End
-            | Pattern::MacroDestructorRootAt0End | Pattern::MacroFunctionDefinitionAt0End
-            | Pattern::MacroNamespaceBlockAt0End | Pattern::MacroExternBlockAt0End => Start {
+            Self::MacroTypedefClassAt0At0End | Self::MacroConstructorInlineAt0End
+            | Self::MacroDestructorInlineAt0End | Self::MacroOperatorOverloadAt0End
+            | Self::MacroTypedefStructAt0At0End | Self::MacroTypedefUnionAt0At0End
+            | Self::MacroClassBlockAt0End | Self::MacroStructBlockAt0End
+            | Self::MacroUnionBlockAt0End | Self::MacroEnumBlockAt0End
+            | Self::MacroSwitchStatementAt0End | Self::MacroConstructorRootAt0End
+            | Self::MacroDestructorRootAt0End | Self::MacroFunctionDefinitionAt0End
+            | Self::MacroNamespaceBlockAt0End | Self::MacroExternBlockAt0End => Start {
                 bytes: [0x9800_0000_0000_0400, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroTypedefClassAt0At1End | Pattern::MacroConstructorInlineAt1End
-            | Pattern::MacroDestructorInlineAt1End | Pattern::MacroOperatorOverloadAt1End
-            | Pattern::MacroTypedefStructAt0At1End | Pattern::MacroTypedefUnionAt0At1End
-            | Pattern::MacroClassBlockAt1End | Pattern::MacroStructBlockAt1End
-            | Pattern::MacroUnionBlockAt1End | Pattern::MacroEnumBlockAt1End
-            | Pattern::MacroSwitchStatementAt1End | Pattern::MacroConstructorRootAt1End
-            | Pattern::MacroDestructorRootAt1End | Pattern::MacroFunctionDefinitionAt1End
-            | Pattern::MacroNamespaceBlockAt1End | Pattern::MacroExternBlockAt1End => Start {
+            Self::MacroTypedefClassAt0At1End | Self::MacroConstructorInlineAt1End
+            | Self::MacroDestructorInlineAt1End | Self::MacroOperatorOverloadAt1End
+            | Self::MacroTypedefStructAt0At1End | Self::MacroTypedefUnionAt0At1End
+            | Self::MacroClassBlockAt1End | Self::MacroStructBlockAt1End
+            | Self::MacroUnionBlockAt1End | Self::MacroEnumBlockAt1End
+            | Self::MacroSwitchStatementAt1End | Self::MacroConstructorRootAt1End
+            | Self::MacroDestructorRootAt1End | Self::MacroFunctionDefinitionAt1End
+            | Self::MacroNamespaceBlockAt1End | Self::MacroExternBlockAt1End => Start {
                 bytes: [0x8000_0020_0000_0400, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroDefaultStatementEnd | Pattern::MacroCaseStatementEnd
-            | Pattern::MacroTernaryOperatorEnd => Start {
+            Self::MacroDefaultStatementEnd | Self::MacroCaseStatementEnd
+            | Self::MacroTernaryOperatorEnd => Start {
                 bytes: [0x400_0000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroArgument => Start {
+            Self::MacroArgument => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroCurlyInitializerAt0End => Start {
+            Self::MacroCurlyInitializerAt0End => Start {
                 bytes: [0x1000_0000_0400, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -34936,16 +34684,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xfe00 != tag::CPP {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0x1ff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

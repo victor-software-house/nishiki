@@ -205,9 +205,9 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
     out.push('\n');
     out.push_str("impl Rule {\n");
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {}] = [", order.len());
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
+        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -240,7 +240,7 @@ fn write_patterns_section(out: &mut String, tables: &Tables, scopes: &HashMap<&s
     out.push('\n');
     out.push_str("impl Pattern {\n");
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -301,12 +301,12 @@ fn write_rx_probe(out: &mut String, tables: &Tables, merged_pats: &[&Pattern]) {
                 /// Every expression.
         "#
     ));
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rx; {total}] = [");
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {total}] = [");
     for p in merged_pats {
-        let _ = writeln!(out, "        Rx::{},", p.id);
+        let _ = writeln!(out, "        Self::{},", p.id);
     }
     for &id in &rest {
-        let _ = writeln!(out, "        Rx::{id},");
+        let _ = writeln!(out, "        Self::{id},");
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -314,15 +314,15 @@ fn write_rx_probe(out: &mut String, tables: &Tables, merged_pats: &[&Pattern]) {
     out.push_str("    pub(crate) fn answer(self) -> Answer {\n");
     out.push_str("        match self {\n");
     for (idx, p) in merged_pats.iter().enumerate() {
-        let _ = writeln!(out, "            Rx::{} => Answer::List({idx}),", p.id);
+        let _ = writeln!(out, "            Self::{} => Answer::List({idx}),", p.id);
     }
     for &id in &rest {
-        let line = format!("            Rx::{id} => Answer::Pattern(Pattern::{id}),");
+        let line = format!("            Self::{id} => Answer::Pattern(Pattern::{id}),");
         if line.len() <= 100 {
             out.push_str(&line);
             out.push('\n');
         } else {
-            let _ = writeln!(out, "            Rx::{id} =>");
+            let _ = writeln!(out, "            Self::{id} =>");
             let _ = writeln!(out, "                Answer::Pattern(Pattern::{id}),");
         }
     }

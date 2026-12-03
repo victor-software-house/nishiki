@@ -40,7 +40,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             runs_end: Cell::new(usize::MAX),
             word: Runs::default(),
             space_run: Cell::new((usize::MAX, 0)),

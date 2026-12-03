@@ -38,12 +38,12 @@ pub(super) struct Hit {
 }
 
 impl Hit {
-    fn new(end: usize, segs: &[Seg]) -> Hit {
+    fn new(end: usize, segs: &[Seg]) -> Self {
         let mut out = [None; MAX_SEGS];
         for (slot, seg) in out.iter_mut().zip(segs) {
             *slot = Some(*seg);
         }
-        Hit { end, segs: out }
+        Self { end, segs: out }
     }
 }
 

@@ -225,7 +225,11 @@ fn pops_host(root: &Path) -> Result<Vec<String>, Error> {
         .lines()
         .skip_while(|line| !line.contains("fn pops_host"))
         .take_while(|line| *line != METHOD_END)
-        .flat_map(|line| line.split("Language::").skip(1))
+        .flat_map(|line| {
+            line.split("Self::")
+                .skip(1)
+                .chain(line.split("Language::").skip(1))
+        })
         .map(|rest| {
             let variant = rest
                 .split(|c: char| !c.is_ascii_alphanumeric())

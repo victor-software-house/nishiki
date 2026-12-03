@@ -296,10 +296,13 @@ pub struct State(pub(crate) u32);
 
 // Compile-time layout pins for hot value types.
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Token>() == 16);
-const _: () = assert!(size_of::<Stack>() == 4);
-const _: () = assert!(size_of::<State>() == 4);
-const _: () = assert!(size_of::<Color>() == 4);
-const _: () = assert!(size_of::<FontStyle>() == 1);
-const _: () = assert!(size_of::<Style>() <= 12);
-const _: () = assert!(size_of::<LineReport>() == 2);
+const _: () = assert!(
+    size_of::<Token>() == 16,
+    "Token must stay 16 bytes on 64-bit targets"
+);
+const _: () = assert!(size_of::<Stack>() == 4, "Stack must stay 4 bytes");
+const _: () = assert!(size_of::<State>() == 4, "State must stay 4 bytes");
+const _: () = assert!(size_of::<Color>() == 4, "Color must stay 4 bytes");
+const _: () = assert!(size_of::<FontStyle>() == 1, "FontStyle must stay 1 byte");
+const _: () = assert!(size_of::<Style>() <= 12, "Style must fit within 12 bytes");
+const _: () = assert!(size_of::<LineReport>() == 2, "LineReport must stay 2 bytes");

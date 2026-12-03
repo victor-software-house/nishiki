@@ -1242,7 +1242,7 @@ fn speed(grammar: &'static Grammar, language: &str, limits: &Limits, scanners: S
         let warm = (0..5)
             .map(|_| pass(&mut scratch, None))
             .fold(f64::MAX, f64::min);
-        let mut sorted = worst.clone();
+        let mut sorted = worst;
         sorted.sort_by(f64::total_cmp);
         let p99 = sorted[sorted.len() * 99 / 100];
         let max = sorted[sorted.len() - 1];
@@ -1959,8 +1959,8 @@ mod hand_offs {
     }
 
     impl Document {
-        fn new(grammar: &'static Grammar) -> Document {
-            Document {
+        fn new(grammar: &'static Grammar) -> Self {
+            Self {
                 grammar,
                 arena: Arena::new(None, &TABLES),
                 scratch: TextMateScratch::default(),

@@ -129,13 +129,10 @@ impl Lexer<'_> {
             }
             return Some(at);
         }
-        match self.name(at) {
-            Some(end) => {
-                self.capture(4, at, end);
-                Some(end)
-            }
-            None => Some(at),
-        }
+        self.name(at).map_or(Some(at), |end| {
+            self.capture(4, at, end);
+            Some(end)
+        })
     }
 
     /// `(?i)((\$+)NAME)\s*(\()`.

@@ -11,10 +11,8 @@ impl Lexer<'_> {
     /// `\s*` is greedy, and the group is optional.
     fn blanks_and_generics(&self, from: usize) -> (usize, Option<(usize, usize)>) {
         let blanks = self.space_end(from);
-        match self.angle_group(blanks) {
-            Some(end) => (end, Some((blanks, end))),
-            None => (blanks, None),
-        }
+        self.angle_group(blanks)
+            .map_or((blanks, None), |end| (end, Some((blanks, end))))
     }
 
     /// `\b(class|(?:fun\s+)?interface)\s+(name)\s*(?<GROUP>…)?`.

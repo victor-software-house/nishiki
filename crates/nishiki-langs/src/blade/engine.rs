@@ -187,21 +187,21 @@ impl Halt for End {
 
     fn holds(&self, s: &[u8], p: usize) -> bool {
         match *self {
-            End::Heredoc(label) => closes(s, p, label) || interpolation(s, p),
-            End::Nowdoc(label) => closes(s, p, label),
-            End::DoubleSql => {
+            Self::Heredoc(label) => closes(s, p, label) || interpolation(s, p),
+            Self::Nowdoc(label) => closes(s, p, label),
+            Self::DoubleSql => {
                 matches!(s.get(p), Some(b'"' | b'#' | b'\'' | b'`'))
                     || sql_common(s, p)
                     || interpolation(s, p)
             }
-            End::SingleSql => match s.get(p) {
+            Self::SingleSql => match s.get(p) {
                 Some(b'\'' | b'#') => true,
                 Some(b'N') => s.get(p + 1) == Some(&b'\''),
                 Some(b'`') => quoted_to(s, p + 1, b'`', b'\''),
                 Some(b'"') => quoted_to(s, p + 1, b'"', b'\''),
                 _ => sql_common(s, p),
             },
-            End::Never => false,
+            Self::Never => false,
         }
     }
 }

@@ -96,10 +96,10 @@ impl Pattern {
     pub(super) fn anchored(self) -> bool {
         matches!(
             self,
-            Pattern::CommandNameBegin
-                | Pattern::ContinuationDoubleBegin
-                | Pattern::ContinuationSingleBegin
-                | Pattern::FunctionBlank
+            Self::CommandNameBegin
+                | Self::ContinuationDoubleBegin
+                | Self::ContinuationSingleBegin
+                | Self::FunctionBlank
         )
     }
 
@@ -108,7 +108,7 @@ impl Pattern {
     pub(super) fn at_line_start(self) -> bool {
         matches!(
             self,
-            Pattern::EndHeredoc | Pattern::MathOperator | Pattern::NormalStatementBegin
+            Self::EndHeredoc | Self::MathOperator | Self::NormalStatementBegin
         )
     }
 
@@ -116,121 +116,116 @@ impl Pattern {
     pub(super) fn start(self) -> Start {
         use Start::{After, Any, Bytes, Class, Never};
         match self {
-            Pattern::Comment => Bytes(b" \t#"),
-            Pattern::PipeTime | Pattern::Boolean | Pattern::BooleanArgument => Bytes(b"tf"),
-            Pattern::PipeOperator => Bytes(b"!|"),
-            Pattern::Separator => Bytes(b";&|"),
-            Pattern::LineContinuation
-            | Pattern::Escape
-            | Pattern::DoubleQuoteEscape
-            | Pattern::BacktickEscape
-            | Pattern::AnsiEscape
-            | Pattern::AnsiOctal
-            | Pattern::AnsiHex
-            | Pattern::AnsiControl => Bytes(b"\\"),
-            Pattern::VariableAt
-            | Pattern::VariableDigit
-            | Pattern::VariableSpecial
-            | Pattern::VariableName
-            | Pattern::StringAnsiBegin
-            | Pattern::SubshellBegin
-            | Pattern::VariablePositionalBegin
-            | Pattern::VariableBraceBegin => Bytes(b"$"),
-            Pattern::HerestringWord
-            | Pattern::HeredocQuotedIndentBegin
-            | Pattern::HeredocQuotedBegin
-            | Pattern::HeredocIndentBegin
-            | Pattern::HeredocBegin
-            | Pattern::HerestringSingleBegin
-            | Pattern::HerestringDoubleBegin => Bytes(b"<"),
-            Pattern::RedirectOperator => Class(redirect_start),
-            Pattern::RedirectNumber
-            | Pattern::ParameterDigits
-            | Pattern::MathOther
-            | Pattern::MathInteger => Class(digit),
-            Pattern::Tilde => Bytes(b"~"),
-            Pattern::Glob => Bytes(b"*?"),
-            Pattern::FloatingKeyword => Bytes(b"tedif"),
-            Pattern::Support => Bytes(b".:"),
-            Pattern::Numeric => Class(number_start),
-            Pattern::Unquoted => Class(is_unquoted),
-            Pattern::CaseDefault => Bytes(b" \t*"),
-            Pattern::CaseStar | Pattern::WildcardStar => Bytes(b"*"),
-            Pattern::CasePlus => Bytes(b"+"),
-            Pattern::CaseQuestion => Bytes(b"?"),
-            Pattern::CaseAt => Bytes(b"@"),
-            Pattern::CasePipe => Bytes(b"|"),
-            Pattern::CaseParenOpen
-            | Pattern::CaseGroupBegin
-            | Pattern::ArithmeticDoubleBegin
-            | Pattern::ArithmeticSingleBegin
-            | Pattern::FunctionParenBegin
-            | Pattern::ParenBegin => Bytes(b"("),
-            Pattern::CaseChar => Class(case_char),
-            Pattern::MathOperator => Class(math_operator),
-            Pattern::MathHex | Pattern::MathOctal => Bytes(b"0"),
-            Pattern::MathSemicolon => Bytes(b";"),
-            Pattern::MathName => Class(math_name),
-            Pattern::SpecialExpansion => Bytes(b"!:*@#%/"),
-            Pattern::ArrayAccess
-            | Pattern::ArrayBracketEquals
-            | Pattern::CaseClassBegin
-            | Pattern::LogicalDoubleBegin
-            | Pattern::LogicalSingleBegin => Bytes(b"["),
-            Pattern::ParameterName | Pattern::ArrayNameEquals | Pattern::ModifiedMatch => {
-                Class(is_name)
+            Self::Comment => Bytes(b" \t#"),
+            Self::PipeTime | Self::Boolean | Self::BooleanArgument => Bytes(b"tf"),
+            Self::PipeOperator => Bytes(b"!|"),
+            Self::Separator => Bytes(b";&|"),
+            Self::LineContinuation
+            | Self::Escape
+            | Self::DoubleQuoteEscape
+            | Self::BacktickEscape
+            | Self::AnsiEscape
+            | Self::AnsiOctal
+            | Self::AnsiHex
+            | Self::AnsiControl => Bytes(b"\\"),
+            Self::VariableAt
+            | Self::VariableDigit
+            | Self::VariableSpecial
+            | Self::VariableName
+            | Self::StringAnsiBegin
+            | Self::SubshellBegin
+            | Self::VariablePositionalBegin
+            | Self::VariableBraceBegin => Bytes(b"$"),
+            Self::HerestringWord
+            | Self::HeredocQuotedIndentBegin
+            | Self::HeredocQuotedBegin
+            | Self::HeredocIndentBegin
+            | Self::HeredocBegin
+            | Self::HerestringSingleBegin
+            | Self::HerestringDoubleBegin => Bytes(b"<"),
+            Self::RedirectOperator => Class(redirect_start),
+            Self::RedirectNumber | Self::ParameterDigits | Self::MathOther | Self::MathInteger => {
+                Class(digit)
             }
-            Pattern::ArgumentMatch => Class(blank_or_unquoted),
-            Pattern::CommandKeyword => Bytes(b"crb"),
-            Pattern::CommandBuiltin => Class(builtin_start),
-            Pattern::CommandName => Class(is_command_name),
-            Pattern::ModifiedOption | Pattern::LogicalTest => Bytes(b"-"),
-            Pattern::LogicalOperator => Bytes(b"=!<>&|"),
-            Pattern::RegexCompare => Bytes(b"="),
-            Pattern::RedirectFix => Bytes(b">"),
-            Pattern::AliasBegin => Bytes(b" \ta"),
-            Pattern::ArgumentBegin | Pattern::OptionBegin => Bytes(b" \t"),
-            Pattern::ArrayValueBegin | Pattern::NormalAssignBegin => Class(name_or_blank),
-            Pattern::ModifiedBegin => Bytes(b"rdtel"),
-            Pattern::CaseBegin => Bytes(b"c"),
-            Pattern::CasePatternBegin | Pattern::EndBacktickComment => Any,
-            Pattern::CaseBodyBegin => After(b")"),
-            Pattern::CommandStatementBegin => Class(command_statement_start),
-            Pattern::CommandNameBegin
-            | Pattern::ContinuationDoubleBegin
-            | Pattern::ContinuationSingleBegin
-            | Pattern::FunctionBlank
-            | Pattern::EndHeredoc
-            | Pattern::EndLiteral => Never,
-            Pattern::CommandQuotedBegin => Bytes(br#"$"'"#),
-            Pattern::ForInBegin | Pattern::ForBegin | Pattern::LoopForBegin | Pattern::EndFi => {
-                Bytes(b"f")
-            }
-            Pattern::FunctionBegin => Class(function_start),
-            Pattern::FunctionBraceBegin | Pattern::GroupBegin => Bytes(b"{"),
-            Pattern::BacktickBegin | Pattern::EndBacktickCommentLine => Bytes(b"`"),
-            Pattern::BacktickCommentBegin | Pattern::BacktickCommentLineBegin => Bytes(b"#"),
-            Pattern::LoopWhileBegin | Pattern::WhileBegin => Bytes(b"wu"),
-            Pattern::LoopSelectBegin => Bytes(b"s"),
-            Pattern::LoopIfBegin => Bytes(b"i"),
-            Pattern::EnvCommandBegin => After(b" \t"),
-            Pattern::NormalStatementBegin => After(b"!&(;`{| "),
-            Pattern::ExtglobBegin => Bytes(b"!*+?@"),
-            Pattern::ProcessSubstitutionBegin => Bytes(b"<>"),
-            Pattern::StringSingleBegin => Bytes(b"'"),
-            Pattern::StringDoubleBegin => Bytes(br#"$""#),
-            Pattern::EndStatement | Pattern::EndOption => Bytes(b"&);`{|}] \t#\n"),
-            Pattern::EndArgument => Bytes(b" \t&;|)`\n"),
-            Pattern::EndAlias => Bytes(b" \t;&|\n"),
-            Pattern::EndArithmeticDouble => Bytes(b")"),
-            Pattern::EndCase => Bytes(b"e"),
-            Pattern::EndCasePattern => Bytes(b"e)"),
-            Pattern::EndCaseBody => Bytes(b";e"),
-            Pattern::EndCommandName => Bytes(b" \t&;|)`<\n"),
-            Pattern::EndCommandQuotedDouble => After(br#"""#),
-            Pattern::EndCommandQuotedSingle => After(b"'"),
-            Pattern::EndFunction => After(b")}"),
-            Pattern::EndDone => Bytes(b"d"),
+            Self::Tilde => Bytes(b"~"),
+            Self::Glob => Bytes(b"*?"),
+            Self::FloatingKeyword => Bytes(b"tedif"),
+            Self::Support => Bytes(b".:"),
+            Self::Numeric => Class(number_start),
+            Self::Unquoted => Class(is_unquoted),
+            Self::CaseDefault => Bytes(b" \t*"),
+            Self::CaseStar | Self::WildcardStar => Bytes(b"*"),
+            Self::CasePlus => Bytes(b"+"),
+            Self::CaseQuestion => Bytes(b"?"),
+            Self::CaseAt => Bytes(b"@"),
+            Self::CasePipe => Bytes(b"|"),
+            Self::CaseParenOpen
+            | Self::CaseGroupBegin
+            | Self::ArithmeticDoubleBegin
+            | Self::ArithmeticSingleBegin
+            | Self::FunctionParenBegin
+            | Self::ParenBegin => Bytes(b"("),
+            Self::CaseChar => Class(case_char),
+            Self::MathOperator => Class(math_operator),
+            Self::MathHex | Self::MathOctal => Bytes(b"0"),
+            Self::MathSemicolon => Bytes(b";"),
+            Self::MathName => Class(math_name),
+            Self::SpecialExpansion => Bytes(b"!:*@#%/"),
+            Self::ArrayAccess
+            | Self::ArrayBracketEquals
+            | Self::CaseClassBegin
+            | Self::LogicalDoubleBegin
+            | Self::LogicalSingleBegin => Bytes(b"["),
+            Self::ParameterName | Self::ArrayNameEquals | Self::ModifiedMatch => Class(is_name),
+            Self::ArgumentMatch => Class(blank_or_unquoted),
+            Self::CommandKeyword => Bytes(b"crb"),
+            Self::CommandBuiltin => Class(builtin_start),
+            Self::CommandName => Class(is_command_name),
+            Self::ModifiedOption | Self::LogicalTest => Bytes(b"-"),
+            Self::LogicalOperator => Bytes(b"=!<>&|"),
+            Self::RegexCompare => Bytes(b"="),
+            Self::RedirectFix => Bytes(b">"),
+            Self::AliasBegin => Bytes(b" \ta"),
+            Self::ArgumentBegin | Self::OptionBegin => Bytes(b" \t"),
+            Self::ArrayValueBegin | Self::NormalAssignBegin => Class(name_or_blank),
+            Self::ModifiedBegin => Bytes(b"rdtel"),
+            Self::CaseBegin => Bytes(b"c"),
+            Self::CasePatternBegin | Self::EndBacktickComment => Any,
+            Self::CaseBodyBegin => After(b")"),
+            Self::CommandStatementBegin => Class(command_statement_start),
+            Self::CommandNameBegin
+            | Self::ContinuationDoubleBegin
+            | Self::ContinuationSingleBegin
+            | Self::FunctionBlank
+            | Self::EndHeredoc
+            | Self::EndLiteral => Never,
+            Self::CommandQuotedBegin => Bytes(br#"$"'"#),
+            Self::ForInBegin | Self::ForBegin | Self::LoopForBegin | Self::EndFi => Bytes(b"f"),
+            Self::FunctionBegin => Class(function_start),
+            Self::FunctionBraceBegin | Self::GroupBegin => Bytes(b"{"),
+            Self::BacktickBegin | Self::EndBacktickCommentLine => Bytes(b"`"),
+            Self::BacktickCommentBegin | Self::BacktickCommentLineBegin => Bytes(b"#"),
+            Self::LoopWhileBegin | Self::WhileBegin => Bytes(b"wu"),
+            Self::LoopSelectBegin => Bytes(b"s"),
+            Self::LoopIfBegin => Bytes(b"i"),
+            Self::EnvCommandBegin => After(b" \t"),
+            Self::NormalStatementBegin => After(b"!&(;`{| "),
+            Self::ExtglobBegin => Bytes(b"!*+?@"),
+            Self::ProcessSubstitutionBegin => Bytes(b"<>"),
+            Self::StringSingleBegin => Bytes(b"'"),
+            Self::StringDoubleBegin => Bytes(br#"$""#),
+            Self::EndStatement | Self::EndOption => Bytes(b"&);`{|}] \t#\n"),
+            Self::EndArgument => Bytes(b" \t&;|)`\n"),
+            Self::EndAlias => Bytes(b" \t;&|\n"),
+            Self::EndArithmeticDouble => Bytes(b")"),
+            Self::EndCase => Bytes(b"e"),
+            Self::EndCasePattern => Bytes(b"e)"),
+            Self::EndCaseBody => Bytes(b";e"),
+            Self::EndCommandName => Bytes(b" \t&;|)`<\n"),
+            Self::EndCommandQuotedDouble => After(br#"""#),
+            Self::EndCommandQuotedSingle => After(b"'"),
+            Self::EndFunction => After(b")}"),
+            Self::EndDone => Bytes(b"d"),
         }
     }
 }

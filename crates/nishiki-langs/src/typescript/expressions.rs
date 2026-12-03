@@ -591,10 +591,9 @@ impl<const D: u8> Lexer<'_, D> {
     ///
     /// The regex is `\s*=\s*FUNCTION`.
     fn assigned_function_name(&mut self, p: usize) -> Option<usize> {
-        let (start, accessor) = match self.accessor_at(p) {
-            Some(a) => (self.ws(a), Some(a)),
-            None => (p, None),
-        };
+        let (start, accessor) = self
+            .accessor_at(p)
+            .map_or((p, None), |a| (self.ws(a), Some(a)));
         let e = self.ident(start)?;
         let j = self.ws(e);
         if self.byte(j) != b'=' {

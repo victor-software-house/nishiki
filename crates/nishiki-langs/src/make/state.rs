@@ -82,67 +82,67 @@ impl Rule {
     /// The scopes the rule adds to its begin, its content and its end.
     pub(crate) fn name(self) -> Scopes<S> {
         match self {
-            Rule::CommentHash => scopes![S::CommentLine],
-            Rule::Define | Rule::Conditional => scopes![S::MetaConditional],
-            Rule::Condition => scopes![S::MetaCondition],
-            Rule::Target => scopes![S::MetaTarget],
-            Rule::Prerequisites => scopes![S::MetaPrereq],
-            Rule::TargetName => scopes![S::TargetName],
-            Rule::Recipe => scopes![S::MetaRecipe],
-            Rule::VariableParen | Rule::VariableBrace => scopes![S::StringInterp],
-            Rule::FunctionParen | Rule::FunctionBrace | Rule::FlavorParen | Rule::FlavorBrace => {
+            Self::CommentHash => scopes![S::CommentLine],
+            Self::Define | Self::Conditional => scopes![S::MetaConditional],
+            Self::Condition => scopes![S::MetaCondition],
+            Self::Target => scopes![S::MetaTarget],
+            Self::Prerequisites => scopes![S::MetaPrereq],
+            Self::TargetName => scopes![S::TargetName],
+            Self::Recipe => scopes![S::MetaRecipe],
+            Self::VariableParen | Self::VariableBrace => scopes![S::StringInterp],
+            Self::FunctionParen | Self::FunctionBrace | Self::FlavorParen | Self::FlavorBrace => {
                 scopes![S::MetaFunc]
             }
-            Rule::VariableNameParen | Rule::VariableNameBrace => scopes![S::VarOther],
-            Rule::Root
-            | Rule::Comment
-            | Rule::Include
-            | Rule::Vpath
-            | Rule::DefineHead
-            | Rule::Export
-            | Rule::OverridePrivate
-            | Rule::Unexport
-            | Rule::Else
-            | Rule::Assignment
-            | Rule::NestedParen
-            | Rule::NestedBrace
-            | Rule::RetokenisedTargets
-            | Rule::RetokenisedVariable => S::NO_SCOPES,
+            Self::VariableNameParen | Self::VariableNameBrace => scopes![S::VarOther],
+            Self::Root
+            | Self::Comment
+            | Self::Include
+            | Self::Vpath
+            | Self::DefineHead
+            | Self::Export
+            | Self::OverridePrivate
+            | Self::Unexport
+            | Self::Else
+            | Self::Assignment
+            | Self::NestedParen
+            | Self::NestedBrace
+            | Self::RetokenisedTargets
+            | Self::RetokenisedVariable => S::NO_SCOPES,
         }
     }
 
     /// The scopes the rule adds to its content only, after its begin.
     pub(crate) fn content(self) -> Scopes<S> {
         match self {
-            Rule::FlavorParen | Rule::FlavorBrace => scopes![S::VarOther],
-            Rule::Root
-            | Rule::Comment
-            | Rule::CommentHash
-            | Rule::Include
-            | Rule::Vpath
-            | Rule::Define
-            | Rule::DefineHead
-            | Rule::Export
-            | Rule::OverridePrivate
-            | Rule::Unexport
-            | Rule::Conditional
-            | Rule::Condition
-            | Rule::Else
-            | Rule::Target
-            | Rule::Prerequisites
-            | Rule::TargetName
-            | Rule::Recipe
-            | Rule::Assignment
-            | Rule::VariableParen
-            | Rule::VariableBrace
-            | Rule::FunctionParen
-            | Rule::FunctionBrace
-            | Rule::VariableNameParen
-            | Rule::VariableNameBrace
-            | Rule::NestedParen
-            | Rule::NestedBrace
-            | Rule::RetokenisedTargets
-            | Rule::RetokenisedVariable => S::NO_SCOPES,
+            Self::FlavorParen | Self::FlavorBrace => scopes![S::VarOther],
+            Self::Root
+            | Self::Comment
+            | Self::CommentHash
+            | Self::Include
+            | Self::Vpath
+            | Self::Define
+            | Self::DefineHead
+            | Self::Export
+            | Self::OverridePrivate
+            | Self::Unexport
+            | Self::Conditional
+            | Self::Condition
+            | Self::Else
+            | Self::Target
+            | Self::Prerequisites
+            | Self::TargetName
+            | Self::Recipe
+            | Self::Assignment
+            | Self::VariableParen
+            | Self::VariableBrace
+            | Self::FunctionParen
+            | Self::FunctionBrace
+            | Self::VariableNameParen
+            | Self::VariableNameBrace
+            | Self::NestedParen
+            | Self::NestedBrace
+            | Self::RetokenisedTargets
+            | Self::RetokenisedVariable => S::NO_SCOPES,
         }
     }
 }

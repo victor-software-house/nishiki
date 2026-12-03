@@ -16,9 +16,9 @@ impl Pattern {
     /// so the HTML engine calls each step from one place.
     pub(in crate::html) fn blade(blade: Blade) -> Self {
         if Lexer::blade_opens(blade).is_some() {
-            Pattern::Blade(blade)
+            Self::Blade(blade)
         } else {
-            Pattern::BladeMatch(blade)
+            Self::BladeMatch(blade)
         }
     }
 }

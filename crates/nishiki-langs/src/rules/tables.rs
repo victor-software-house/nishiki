@@ -47,9 +47,9 @@ pub(crate) enum Place {
 impl Place {
     const fn index(self) -> usize {
         match self {
-            Place::Away => 0,
-            Place::LineStart => 1,
-            Place::InWord => 2,
+            Self::Away => 0,
+            Self::LineStart => 1,
+            Self::InWord => 2,
         }
     }
 }
@@ -66,7 +66,7 @@ impl PlaceSet {
             bits |= 1 << place.index();
             places = rest;
         }
-        PlaceSet(bits)
+        Self(bits)
     }
 
     /// Whether the set contains `place`.
@@ -195,7 +195,7 @@ impl<G: Tabled> Tables<G> {
             &[]
         };
         let (in_word_skip, any_place_skip) = build_skip_tables(&byte_class, G::BLANK_RUNS);
-        Tables(Box::new(CompiledTables {
+        Self(Box::new(CompiledTables {
             all: all
                 .iter()
                 .zip(&starts)

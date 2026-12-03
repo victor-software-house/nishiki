@@ -44,12 +44,12 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 20] = [
-        Rule::Root, Rule::Nested0, Rule::BracketsAt0, Rule::Roxygen, Rule::MarkdownAt0,
-        Rule::RoxygenTokensAt1, Rule::BracketsAt1, Rule::BracketsAt2, Rule::RawStringsAt0,
-        Rule::RawStringsAt1, Rule::RawStringsAt2, Rule::RawStringsAt3, Rule::RawStringsAt4,
-        Rule::RawStringsAt5, Rule::Qstring, Rule::Qqstring, Rule::FunctionDefinition,
-        Rule::FunctionDefinitionAt0, Rule::IdentifierQuoted, Rule::RoxygenExample,
+    pub(crate) const ALL: [Self; 20] = [
+        Self::Root, Self::Nested0, Self::BracketsAt0, Self::Roxygen, Self::MarkdownAt0,
+        Self::RoxygenTokensAt1, Self::BracketsAt1, Self::BracketsAt2, Self::RawStringsAt0,
+        Self::RawStringsAt1, Self::RawStringsAt2, Self::RawStringsAt3, Self::RawStringsAt4,
+        Self::RawStringsAt5, Self::Qstring, Self::Qqstring, Self::FunctionDefinition,
+        Self::FunctionDefinitionAt0, Self::IdentifierQuoted, Self::RoxygenExample,
     ];
 
     const P0: &[Pattern] = &[
@@ -78,7 +78,7 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -93,7 +93,7 @@ impl Rule {
                     Pattern::Operators,
                 ],
             },
-            Rule::Nested0 => RuleDefinition {
+            Self::Nested0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -107,11 +107,11 @@ impl Rule {
                     Pattern::Operators,
                 ],
             },
-            Rule::BracketsAt0 => RuleDefinition {
+            Self::BracketsAt0 => RuleDefinition {
                 name: scopes![S::MetaBracketBare], content: S::NO_SCOPES,
                 end: Some(Pattern::BracketsAt0End), backref: None,
                 patterns: Self::P0 },
-            Rule::Roxygen => RuleDefinition {
+            Self::Roxygen => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RoxygenEnd), backref: None,
                 patterns: &[
@@ -122,55 +122,55 @@ impl Rule {
                     Pattern::RoxygenAt3,
                 ],
             },
-            Rule::MarkdownAt0 => RuleDefinition {
+            Self::MarkdownAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MarkdownAt0End), backref: Some(1),
                 patterns: &[Pattern::MarkdownAt0At0] },
-            Rule::RoxygenTokensAt1 => RuleDefinition {
+            Self::RoxygenTokensAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RoxygenTokensAt1End), backref: None,
                 patterns: &[Pattern::RoxygenTokensAt1At0, Pattern::RoxygenTokensAt1At1] },
-            Rule::BracketsAt1 => RuleDefinition {
+            Self::BracketsAt1 => RuleDefinition {
                 name: scopes![S::MetaBracketBare], content: S::NO_SCOPES,
                 end: Some(Pattern::BracketsAt1End), backref: None,
                 patterns: Self::P1 },
-            Rule::BracketsAt2 => RuleDefinition {
+            Self::BracketsAt2 => RuleDefinition {
                 name: scopes![S::MetaBracketBare], content: S::NO_SCOPES,
                 end: Some(Pattern::BracketsAt2End), backref: None,
                 patterns: Self::P1 },
-            Rule::RawStringsAt0 => RuleDefinition {
+            Self::RawStringsAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt0End), backref: Some(1),
                 patterns: &[] },
-            Rule::RawStringsAt1 => RuleDefinition {
+            Self::RawStringsAt1 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt1End), backref: Some(1),
                 patterns: &[] },
-            Rule::RawStringsAt2 => RuleDefinition {
+            Self::RawStringsAt2 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt2End), backref: Some(1),
                 patterns: &[] },
-            Rule::RawStringsAt3 => RuleDefinition {
+            Self::RawStringsAt3 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt3End), backref: Some(1),
                 patterns: &[] },
-            Rule::RawStringsAt4 => RuleDefinition {
+            Self::RawStringsAt4 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt4End), backref: Some(1),
                 patterns: &[] },
-            Rule::RawStringsAt5 => RuleDefinition {
+            Self::RawStringsAt5 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherBare], content: S::NO_SCOPES,
                 end: Some(Pattern::RawStringsAt5End), backref: Some(1),
                 patterns: &[] },
-            Rule::Qstring => RuleDefinition {
+            Self::Qstring => RuleDefinition {
                 name: scopes![S::StrQuotedSingleBare], content: S::NO_SCOPES,
                 end: Some(Pattern::QstringEnd), backref: None,
                 patterns: Self::P2 },
-            Rule::Qqstring => RuleDefinition {
+            Self::Qqstring => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleBare], content: S::NO_SCOPES,
                 end: Some(Pattern::QqstringEnd), backref: None,
                 patterns: Self::P2 },
-            Rule::FunctionDefinition => RuleDefinition {
+            Self::FunctionDefinition => RuleDefinition {
                 name: scopes![S::MetaFunctionDefinitionBare], content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionEnd), backref: None,
                 patterns: &[
@@ -185,15 +185,15 @@ impl Rule {
                     Pattern::Operators,
                 ],
             },
-            Rule::FunctionDefinitionAt0 => RuleDefinition {
+            Self::FunctionDefinitionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionDefinitionAt0End), backref: None,
                 patterns: Self::P0 },
-            Rule::IdentifierQuoted => RuleDefinition {
+            Self::IdentifierQuoted => RuleDefinition {
                 name: scopes![S::VarObjectBare], content: S::NO_SCOPES,
                 end: Some(Pattern::IdentifierQuotedEnd), backref: None,
                 patterns: &[Pattern::IdentifierQuotedAt0] },
-            Rule::RoxygenExample => RuleDefinition {
+            Self::RoxygenExample => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RoxygenExampleEnd), backref: None,
                 patterns: &[
@@ -217,12 +217,12 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root | Rule::Nested0 | Rule::BracketsAt0 | Rule::Roxygen | Rule::RoxygenTokensAt1
-            | Rule::BracketsAt1 | Rule::BracketsAt2 | Rule::Qstring | Rule::Qqstring
-            | Rule::FunctionDefinition | Rule::FunctionDefinitionAt0 | Rule::IdentifierQuoted
-            | Rule::RoxygenExample => rules::CarriedState::None,
-            Rule::MarkdownAt0 | Rule::RawStringsAt0 | Rule::RawStringsAt1 | Rule::RawStringsAt2
-            | Rule::RawStringsAt3 | Rule::RawStringsAt4 | Rule::RawStringsAt5 =>
+            Self::Root | Self::Nested0 | Self::BracketsAt0 | Self::Roxygen | Self::RoxygenTokensAt1
+            | Self::BracketsAt1 | Self::BracketsAt2 | Self::Qstring | Self::Qqstring
+            | Self::FunctionDefinition | Self::FunctionDefinitionAt0 | Self::IdentifierQuoted
+            | Self::RoxygenExample => rules::CarriedState::None,
+            Self::MarkdownAt0 | Self::RawStringsAt0 | Self::RawStringsAt1 | Self::RawStringsAt2
+            | Self::RawStringsAt3 | Self::RawStringsAt4 | Self::RawStringsAt5 =>
                 rules::CarriedState::Backref(1),
         }
     }
@@ -373,28 +373,25 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 68] = [
-        Pattern::BracketsAt0, Pattern::BracketsAt0End, Pattern::Roxygen, Pattern::RoxygenEnd,
-        Pattern::MarkdownAt0, Pattern::MarkdownAt0End, Pattern::MarkdownAt0At0,
-        Pattern::MarkdownAt1, Pattern::MarkdownAt2, Pattern::MarkdownAt3, Pattern::MarkdownAt4,
-        Pattern::MarkdownAt5, Pattern::MarkdownAt6, Pattern::MarkdownAt7, Pattern::RoxygenTokensAt0,
-        Pattern::RoxygenTokensAt1, Pattern::RoxygenTokensAt1End, Pattern::RoxygenTokensAt1At0,
-        Pattern::RoxygenTokensAt1At1, Pattern::RoxygenTokensAt2, Pattern::Latex,
-        Pattern::RoxygenAt3, Pattern::Comment, Pattern::BracketsAt1, Pattern::BracketsAt1End,
-        Pattern::BracketsAt1At0, Pattern::BracketsAt2, Pattern::BracketsAt2End,
-        Pattern::RawStringsAt0, Pattern::RawStringsAt0End, Pattern::RawStringsAt1,
-        Pattern::RawStringsAt1End, Pattern::RawStringsAt2, Pattern::RawStringsAt2End,
-        Pattern::RawStringsAt3, Pattern::RawStringsAt3End, Pattern::RawStringsAt4,
-        Pattern::RawStringsAt4End, Pattern::RawStringsAt5, Pattern::RawStringsAt5End,
-        Pattern::Qstring, Pattern::QstringEnd, Pattern::EscapeCode, Pattern::EscapeHex,
-        Pattern::EscapeOctal, Pattern::EscapeUnicode, Pattern::EscapeInvalid, Pattern::Qqstring,
-        Pattern::QqstringEnd, Pattern::FunctionDefinition, Pattern::FunctionDefinitionEnd,
-        Pattern::FunctionDefinitionAt0, Pattern::FunctionDefinitionAt0End, Pattern::KeywordsControl,
-        Pattern::KeywordsBuiltin, Pattern::KeywordsConstant, Pattern::NamespaceCall,
-        Pattern::FunctionCall, Pattern::IdentifierSyntactic, Pattern::IdentifierQuoted,
-        Pattern::IdentifierQuotedEnd, Pattern::IdentifierQuotedAt0, Pattern::NumbersAt0,
-        Pattern::NumbersAt1, Pattern::Operators, Pattern::RoxygenExample,
-        Pattern::RoxygenExampleEnd, Pattern::RoxygenExampleAt1,
+    pub(crate) const ALL: [Self; 68] = [
+        Self::BracketsAt0, Self::BracketsAt0End, Self::Roxygen, Self::RoxygenEnd, Self::MarkdownAt0,
+        Self::MarkdownAt0End, Self::MarkdownAt0At0, Self::MarkdownAt1, Self::MarkdownAt2,
+        Self::MarkdownAt3, Self::MarkdownAt4, Self::MarkdownAt5, Self::MarkdownAt6,
+        Self::MarkdownAt7, Self::RoxygenTokensAt0, Self::RoxygenTokensAt1,
+        Self::RoxygenTokensAt1End, Self::RoxygenTokensAt1At0, Self::RoxygenTokensAt1At1,
+        Self::RoxygenTokensAt2, Self::Latex, Self::RoxygenAt3, Self::Comment, Self::BracketsAt1,
+        Self::BracketsAt1End, Self::BracketsAt1At0, Self::BracketsAt2, Self::BracketsAt2End,
+        Self::RawStringsAt0, Self::RawStringsAt0End, Self::RawStringsAt1, Self::RawStringsAt1End,
+        Self::RawStringsAt2, Self::RawStringsAt2End, Self::RawStringsAt3, Self::RawStringsAt3End,
+        Self::RawStringsAt4, Self::RawStringsAt4End, Self::RawStringsAt5, Self::RawStringsAt5End,
+        Self::Qstring, Self::QstringEnd, Self::EscapeCode, Self::EscapeHex, Self::EscapeOctal,
+        Self::EscapeUnicode, Self::EscapeInvalid, Self::Qqstring, Self::QqstringEnd,
+        Self::FunctionDefinition, Self::FunctionDefinitionEnd, Self::FunctionDefinitionAt0,
+        Self::FunctionDefinitionAt0End, Self::KeywordsControl, Self::KeywordsBuiltin,
+        Self::KeywordsConstant, Self::NamespaceCall, Self::FunctionCall, Self::IdentifierSyntactic,
+        Self::IdentifierQuoted, Self::IdentifierQuotedEnd, Self::IdentifierQuotedAt0,
+        Self::NumbersAt0, Self::NumbersAt1, Self::Operators, Self::RoxygenExample,
+        Self::RoxygenExampleEnd, Self::RoxygenExampleAt1,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -408,19 +405,19 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::BracketsAt0 => Self::plain(Act::Begin(Rule::BracketsAt0)),
-            Pattern::BracketsAt0End | Pattern::RoxygenEnd | Pattern::RoxygenTokensAt1End
-            | Pattern::BracketsAt1End | Pattern::BracketsAt2End | Pattern::RawStringsAt0End
-            | Pattern::RawStringsAt1End | Pattern::RawStringsAt2End | Pattern::RawStringsAt3End
-            | Pattern::RawStringsAt4End | Pattern::RawStringsAt5End | Pattern::QstringEnd
-            | Pattern::QqstringEnd | Pattern::FunctionDefinitionAt0End
-            | Pattern::IdentifierQuotedEnd | Pattern::RoxygenExampleEnd => Self::plain(Act::End),
-            Pattern::Roxygen => PatternDefinition {
+            Self::BracketsAt0 => Self::plain(Act::Begin(Rule::BracketsAt0)),
+            Self::BracketsAt0End | Self::RoxygenEnd | Self::RoxygenTokensAt1End
+            | Self::BracketsAt1End | Self::BracketsAt2End | Self::RawStringsAt0End
+            | Self::RawStringsAt1End | Self::RawStringsAt2End | Self::RawStringsAt3End
+            | Self::RawStringsAt4End | Self::RawStringsAt5End | Self::QstringEnd | Self::QqstringEnd
+            | Self::FunctionDefinitionAt0End | Self::IdentifierQuotedEnd
+            | Self::RoxygenExampleEnd => Self::plain(Act::End),
+            Self::Roxygen => PatternDefinition {
                 act: Act::Begin(Rule::Roxygen),
                 captures: &[(1, scopes![S::CmtLineRoxygenBare])],
                 nested: &[],
             },
-            Pattern::MarkdownAt0 => PatternDefinition {
+            Self::MarkdownAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MarkdownAt0),
                 captures: &[
                     (1, scopes![S::CmtLineBare]),
@@ -428,14 +425,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MarkdownAt0End => PatternDefinition {
+            Self::MarkdownAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::CmtLineBare])],
                 nested: &[],
             },
-            Pattern::MarkdownAt0At0 | Pattern::RoxygenAt3 | Pattern::Comment =>
+            Self::MarkdownAt0At0 | Self::RoxygenAt3 | Self::Comment =>
                 Self::plain(Act::Match(scopes![S::CmtLineBare])),
-            Pattern::MarkdownAt1 => PatternDefinition {
+            Self::MarkdownAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::MetaBracketBare]),
@@ -447,44 +444,43 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MarkdownAt2 | Pattern::MarkdownAt4 =>
+            Self::MarkdownAt2 | Self::MarkdownAt4 =>
                 Self::plain(Act::Match(scopes![S::MarkdownBoldBare])),
-            Pattern::MarkdownAt3 | Pattern::MarkdownAt5 =>
+            Self::MarkdownAt3 | Self::MarkdownAt5 =>
                 Self::plain(Act::Match(scopes![S::MarkdownItalicBare])),
-            Pattern::MarkdownAt6 => Self::plain(Act::Match(scopes![S::MarkupQuoteBare])),
-            Pattern::MarkdownAt7 => Self::plain(Act::Match(scopes![S::MarkupUnderlineLinkBare])),
-            Pattern::RoxygenTokensAt0 | Pattern::EscapeCode | Pattern::EscapeOctal
-            | Pattern::EscapeUnicode =>
+            Self::MarkdownAt6 => Self::plain(Act::Match(scopes![S::MarkupQuoteBare])),
+            Self::MarkdownAt7 => Self::plain(Act::Match(scopes![S::MarkupUnderlineLinkBare])),
+            Self::RoxygenTokensAt0 | Self::EscapeCode | Self::EscapeOctal | Self::EscapeUnicode =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeBare])),
-            Pattern::RoxygenTokensAt1 => PatternDefinition {
+            Self::RoxygenTokensAt1 => PatternDefinition {
                 act: Act::Begin(Rule::RoxygenTokensAt1),
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::RoxygenTokensAt1At0 => Self::plain(Act::Match(scopes![S::VarParameterBare])),
-            Pattern::RoxygenTokensAt1At1 | Pattern::Operators =>
+            Self::RoxygenTokensAt1At0 => Self::plain(Act::Match(scopes![S::VarParameterBare])),
+            Self::RoxygenTokensAt1At1 | Self::Operators =>
                 Self::plain(Act::Match(scopes![S::KwOperatorBare])),
-            Pattern::RoxygenTokensAt2 | Pattern::Latex | Pattern::KeywordsBuiltin =>
+            Self::RoxygenTokensAt2 | Self::Latex | Self::KeywordsBuiltin =>
                 Self::plain(Act::Match(scopes![S::KwOtherBare])),
-            Pattern::BracketsAt1 => Self::plain(Act::Begin(Rule::BracketsAt1)),
-            Pattern::BracketsAt1At0 => PatternDefinition {
+            Self::BracketsAt1 => Self::plain(Act::Begin(Rule::BracketsAt1)),
+            Self::BracketsAt1At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::VarParameterBare])],
                 nested: &[],
             },
-            Pattern::BracketsAt2 => Self::plain(Act::Begin(Rule::BracketsAt2)),
-            Pattern::RawStringsAt0 => Self::plain(Act::Begin(Rule::RawStringsAt0)),
-            Pattern::RawStringsAt1 => Self::plain(Act::Begin(Rule::RawStringsAt1)),
-            Pattern::RawStringsAt2 => Self::plain(Act::Begin(Rule::RawStringsAt2)),
-            Pattern::RawStringsAt3 => Self::plain(Act::Begin(Rule::RawStringsAt3)),
-            Pattern::RawStringsAt4 => Self::plain(Act::Begin(Rule::RawStringsAt4)),
-            Pattern::RawStringsAt5 => Self::plain(Act::Begin(Rule::RawStringsAt5)),
-            Pattern::Qstring => Self::plain(Act::Begin(Rule::Qstring)),
-            Pattern::EscapeHex | Pattern::NumbersAt0 | Pattern::NumbersAt1 =>
+            Self::BracketsAt2 => Self::plain(Act::Begin(Rule::BracketsAt2)),
+            Self::RawStringsAt0 => Self::plain(Act::Begin(Rule::RawStringsAt0)),
+            Self::RawStringsAt1 => Self::plain(Act::Begin(Rule::RawStringsAt1)),
+            Self::RawStringsAt2 => Self::plain(Act::Begin(Rule::RawStringsAt2)),
+            Self::RawStringsAt3 => Self::plain(Act::Begin(Rule::RawStringsAt3)),
+            Self::RawStringsAt4 => Self::plain(Act::Begin(Rule::RawStringsAt4)),
+            Self::RawStringsAt5 => Self::plain(Act::Begin(Rule::RawStringsAt5)),
+            Self::Qstring => Self::plain(Act::Begin(Rule::Qstring)),
+            Self::EscapeHex | Self::NumbersAt0 | Self::NumbersAt1 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericBare])),
-            Pattern::EscapeInvalid => Self::plain(Act::Match(scopes![S::InvBare])),
-            Pattern::Qqstring => Self::plain(Act::Begin(Rule::Qqstring)),
-            Pattern::FunctionDefinition => PatternDefinition {
+            Self::EscapeInvalid => Self::plain(Act::Match(scopes![S::InvBare])),
+            Self::Qqstring => Self::plain(Act::Begin(Rule::Qqstring)),
+            Self::FunctionDefinition => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinition),
                 captures: &[
                     (1, scopes![S::KwOtherBare]),
@@ -492,19 +488,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionEnd => PatternDefinition {
+            Self::FunctionDefinitionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::MetaBracketBare])],
                 nested: &[],
             },
-            Pattern::FunctionDefinitionAt0 => PatternDefinition {
+            Self::FunctionDefinitionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionDefinitionAt0),
                 captures: &[(1, scopes![S::VarParameterBare])],
                 nested: &[],
             },
-            Pattern::KeywordsControl => Self::plain(Act::Match(scopes![S::KwBare])),
-            Pattern::KeywordsConstant => Self::plain(Act::Match(scopes![S::ConstLanguageBare])),
-            Pattern::NamespaceCall => PatternDefinition {
+            Self::KeywordsControl => Self::plain(Act::Match(scopes![S::KwBare])),
+            Self::KeywordsConstant => Self::plain(Act::Match(scopes![S::ConstLanguageBare])),
+            Self::NamespaceCall => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameNamespace]),
@@ -512,7 +508,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionCall => PatternDefinition {
+            Self::FunctionCall => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::MetaFunctionCallBare]),
@@ -520,10 +516,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::IdentifierSyntactic => Self::plain(Act::Match(scopes![S::VarObjectBare])),
-            Pattern::IdentifierQuoted => Self::plain(Act::Begin(Rule::IdentifierQuoted)),
-            Pattern::IdentifierQuotedAt0 => Self::plain(Act::Match(S::NO_SCOPES)),
-            Pattern::RoxygenExample => PatternDefinition {
+            Self::IdentifierSyntactic => Self::plain(Act::Match(scopes![S::VarObjectBare])),
+            Self::IdentifierQuoted => Self::plain(Act::Begin(Rule::IdentifierQuoted)),
+            Self::IdentifierQuotedAt0 => Self::plain(Act::Match(S::NO_SCOPES)),
+            Self::RoxygenExample => PatternDefinition {
                 act: Act::Begin(Rule::RoxygenExample),
                 captures: &[
                     (1, scopes![S::CmtLineBare]),
@@ -532,7 +528,7 @@ impl Pattern {
                 ],
                 nested: &[(4, Rule::Nested0)],
             },
-            Pattern::RoxygenExampleAt1 => Self::plain(Act::Match(scopes![S::MetaBracketBare])),
+            Self::RoxygenExampleAt1 => Self::plain(Act::Match(scopes![S::MetaBracketBare])),
         }
     }
 }
@@ -542,157 +538,153 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::BracketsAt0 => Start {
+            Self::BracketsAt0 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketsAt0End | Pattern::RawStringsAt0End
-            | Pattern::RawStringsAt1End => Start {
+            Self::BracketsAt0End | Self::RawStringsAt0End | Self::RawStringsAt1End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Roxygen | Pattern::MarkdownAt0At0 | Pattern::RoxygenExample => Start {
+            Self::Roxygen | Self::MarkdownAt0At0 | Self::RoxygenExample => Start {
                 bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::RoxygenEnd | Pattern::MarkdownAt0End | Pattern::RoxygenTokensAt1End => Start {
+            Self::RoxygenEnd | Self::MarkdownAt0End | Self::RoxygenTokensAt1End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::MarkdownAt0 | Pattern::MarkdownAt6 | Pattern::IdentifierQuoted
-            | Pattern::IdentifierQuotedEnd => Start {
+            Self::MarkdownAt0 | Self::MarkdownAt6 | Self::IdentifierQuoted
+            | Self::IdentifierQuotedEnd => Start {
                 bytes: [0, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MarkdownAt1 | Pattern::BracketsAt1 => Start {
+            Self::MarkdownAt1 | Self::BracketsAt1 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MarkdownAt2 | Pattern::MarkdownAt3 => Start {
+            Self::MarkdownAt2 | Self::MarkdownAt3 => Start {
                 bytes: [0x1_0000_3e00, 0x8000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MarkdownAt4 | Pattern::MarkdownAt5 => Start {
+            Self::MarkdownAt4 | Self::MarkdownAt5 => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MarkdownAt7 => Start {
+            Self::MarkdownAt7 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RoxygenTokensAt0 | Pattern::RoxygenTokensAt1
-            | Pattern::RoxygenTokensAt2 => Start {
+            Self::RoxygenTokensAt0 | Self::RoxygenTokensAt1 | Self::RoxygenTokensAt2 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RoxygenTokensAt1At0 | Pattern::BracketsAt1At0 | Pattern::FunctionDefinitionAt0
-            | Pattern::FunctionCall => Start {
+            Self::RoxygenTokensAt1At0 | Self::BracketsAt1At0 | Self::FunctionDefinitionAt0
+            | Self::FunctionCall => Start {
                 bytes: [
                     0x3ff_4000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RoxygenTokensAt1At1 => Start {
+            Self::RoxygenTokensAt1At1 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Latex | Pattern::EscapeCode | Pattern::EscapeHex | Pattern::EscapeOctal
-            | Pattern::EscapeUnicode | Pattern::EscapeInvalid
-            | Pattern::IdentifierQuotedAt0 => Start {
+            Self::Latex | Self::EscapeCode | Self::EscapeHex | Self::EscapeOctal
+            | Self::EscapeUnicode | Self::EscapeInvalid | Self::IdentifierQuotedAt0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RoxygenAt3 => Start {
+            Self::RoxygenAt3 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Comment => Start {
+            Self::Comment => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketsAt1End | Pattern::RawStringsAt2End
-            | Pattern::RawStringsAt3End => Start {
+            Self::BracketsAt1End | Self::RawStringsAt2End | Self::RawStringsAt3End => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketsAt2 => Start {
+            Self::BracketsAt2 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketsAt2End | Pattern::RawStringsAt4End | Pattern::RawStringsAt5End
-            | Pattern::FunctionDefinitionEnd => Start {
+            Self::BracketsAt2End | Self::RawStringsAt4End | Self::RawStringsAt5End
+            | Self::FunctionDefinitionEnd => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RawStringsAt0 | Pattern::RawStringsAt1 | Pattern::RawStringsAt2
-            | Pattern::RawStringsAt3 | Pattern::RawStringsAt4 | Pattern::RawStringsAt5 => Start {
+            Self::RawStringsAt0 | Self::RawStringsAt1 | Self::RawStringsAt2 | Self::RawStringsAt3
+            | Self::RawStringsAt4 | Self::RawStringsAt5 => Start {
                 bytes: [0, 0x4_0000_0004_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Qstring | Pattern::QstringEnd => Start {
+            Self::Qstring | Self::QstringEnd => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Qqstring | Pattern::QqstringEnd => Start {
+            Self::Qqstring | Self::QqstringEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionDefinition => Start {
+            Self::FunctionDefinition => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionDefinitionAt0End => Start {
+            Self::FunctionDefinitionAt0End => Start {
                 bytes: [0x1200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KeywordsControl => Start {
+            Self::KeywordsControl => Start {
                 bytes: [0, 0x84_4264_1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KeywordsBuiltin => Start {
+            Self::KeywordsBuiltin => Start {
                 bytes: [0, 0x9c_1012_0024_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KeywordsConstant => Start {
+            Self::KeywordsConstant => Start {
                 bytes: [0, 0x10_4240, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NamespaceCall => Start {
+            Self::NamespaceCall => Start {
                 bytes: [0x4000_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::IdentifierSyntactic => Start {
+            Self::IdentifierSyntactic => Start {
                 bytes: [
                     0x4000_0000_0000, 0x7ff_fffe_07ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NumbersAt0 => Start {
+            Self::NumbersAt0 => Start {
                 bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NumbersAt1 => Start {
+            Self::NumbersAt1 => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Operators => Start {
+            Self::Operators => Start {
                 bytes: [0xf400_bc72_0000_0000, 0x5000_0000_4000_0001, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RoxygenExampleEnd => Start {
+            Self::RoxygenExampleEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::RoxygenExampleAt1 => Start {
+            Self::RoxygenExampleAt1 => Start {
                 bytes: [0x300_0000_0000, 0x2800_0000_2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -724,16 +716,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::R {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

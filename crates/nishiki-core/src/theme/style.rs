@@ -66,7 +66,7 @@ impl Color {
     /// assert_eq!(Color::from_hex("red"), None);
     /// ```
     #[must_use]
-    pub fn from_hex(text: &str) -> Option<Color> {
+    pub fn from_hex(text: &str) -> Option<Self> {
         let digits = text.strip_prefix('#')?.as_bytes();
         let nibble = |byte: u8| {
             char::from(byte)
@@ -82,7 +82,7 @@ impl Color {
             8 => [long(0)?, long(2)?, long(4)?, long(6)?],
             _ => return None,
         };
-        Some(Color { r, g, b, a })
+        Some(Self { r, g, b, a })
     }
 }
 
@@ -101,7 +101,7 @@ impl FromStr for Color {
     type Err = ParseColorError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        Color::from_hex(text).ok_or(ParseColorError)
+        Self::from_hex(text).ok_or(ParseColorError)
     }
 }
 
@@ -123,38 +123,37 @@ impl<'de> Deserialize<'de> for FontStyle {
         if bits & !0x0f != 0 {
             return Err(de::Error::custom("unknown font style bits"));
         }
-        Ok(FontStyle(bits))
+        Ok(Self(bits))
     }
 }
 
 impl FontStyle {
     /// Sentinel value used internally by the highlighter's style cache for an
     /// unpopulated slot; real `FontStyle` values only ever set bits `0..4`.
-    pub(crate) const UNCACHED: FontStyle = FontStyle(0x80);
+    pub(crate) const UNCACHED: Self = Self(0x80);
 
     /// No style.
-    pub const NONE: FontStyle = FontStyle(0);
+    pub const NONE: Self = Self(0);
     /// Italic.
-    pub const ITALIC: FontStyle = FontStyle(1);
+    pub const ITALIC: Self = Self(1);
     /// Bold.
-    pub const BOLD: FontStyle = FontStyle(2);
+    pub const BOLD: Self = Self(2);
     /// Underline.
-    pub const UNDERLINE: FontStyle = FontStyle(4);
+    pub const UNDERLINE: Self = Self(4);
     /// Strikethrough.
-    pub const STRIKETHROUGH: FontStyle = FontStyle(8);
+    pub const STRIKETHROUGH: Self = Self(8);
 
     /// The styles a theme's `fontStyle` names, such as `"italic bold"`;
     /// unknown words are ignored and `""` is no style.
     #[must_use]
-    pub fn parse(text: &str) -> FontStyle {
-        text.split(' ')
-            .fold(FontStyle::NONE, |style, word| match word {
-                "italic" => style | FontStyle::ITALIC,
-                "bold" => style | FontStyle::BOLD,
-                "underline" => style | FontStyle::UNDERLINE,
-                "strikethrough" => style | FontStyle::STRIKETHROUGH,
-                _ => style,
-            })
+    pub fn parse(text: &str) -> Self {
+        text.split(' ').fold(Self::NONE, |style, word| match word {
+            "italic" => style | Self::ITALIC,
+            "bold" => style | Self::BOLD,
+            "underline" => style | Self::UNDERLINE,
+            "strikethrough" => style | Self::STRIKETHROUGH,
+            _ => style,
+        })
     }
 
     /// Whether no style flags are set.
@@ -167,7 +166,7 @@ impl FontStyle {
     /// Whether every style in `other` is in `self`.
     #[inline]
     #[must_use]
-    pub fn contains(self, other: FontStyle) -> bool {
+    pub fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
     }
 
@@ -191,34 +190,34 @@ impl FontStyle {
 }
 
 impl BitOr for FontStyle {
-    type Output = FontStyle;
+    type Output = Self;
 
     #[inline]
-    fn bitor(self, other: FontStyle) -> FontStyle {
-        FontStyle(self.0 | other.0)
+    fn bitor(self, rhs: Self) -> Self {
+        Self(self.0 | rhs.0)
     }
 }
 
 impl BitOrAssign for FontStyle {
     #[inline]
-    fn bitor_assign(&mut self, other: FontStyle) {
-        self.0 |= other.0;
+    fn bitor_assign(&mut self, rhs: Self) {
+        self.0 |= rhs.0;
     }
 }
 
 impl BitAnd for FontStyle {
-    type Output = FontStyle;
+    type Output = Self;
 
     #[inline]
-    fn bitand(self, other: FontStyle) -> FontStyle {
-        FontStyle(self.0 & other.0)
+    fn bitand(self, rhs: Self) -> Self {
+        Self(self.0 & rhs.0)
     }
 }
 
 impl BitAndAssign for FontStyle {
     #[inline]
-    fn bitand_assign(&mut self, other: FontStyle) {
-        self.0 &= other.0;
+    fn bitand_assign(&mut self, rhs: Self) {
+        self.0 &= rhs.0;
     }
 }
 
@@ -323,11 +322,14 @@ pub struct Style {
     css: CssPair,
 }
 
-const _: () = assert!(size_of::<Style>() <= 12);
+const _: () = assert!(
+    size_of::<Style>() <= 12,
+    "Style must fit within 12 bytes to stay cache-compact"
+);
 
 impl Style {
     /// Sentinel value for unpopulated entries in the highlighter's style cache.
-    pub(crate) const UNCACHED: Style = Style {
+    pub(crate) const UNCACHED: Self = Self {
         foreground: Color {
             r: 0,
             g: 0,

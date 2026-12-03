@@ -17,10 +17,10 @@ struct Object {
 impl Object {
     /// An object that is one group, `start..end`, followed by blanks up to
     /// `after`.
-    fn one(group: usize, start: usize, end: usize, after: usize) -> Object {
+    fn one(group: usize, start: usize, end: usize, after: usize) -> Self {
         let mut captures = Few::new();
         captures.push((group, start, end));
-        Object {
+        Self {
             end: after,
             captures,
         }

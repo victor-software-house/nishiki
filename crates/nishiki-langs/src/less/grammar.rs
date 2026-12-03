@@ -257,83 +257,83 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 229] = [
-        Rule::CommentBlockAt0, Rule::LessNamespaceAccessorsAt0, Rule::LessMixinGuardsAt0,
-        Rule::LessMixinGuardsAt0At0, Rule::LessVariableComparisonAt0, Rule::AttrFunction,
-        Rule::AttrFunctionAt0, Rule::LiteralStringAt0, Rule::LiteralStringAt1, Rule::LessStringsAt0,
-        Rule::AttrFunctionAt0At2, Rule::CubicBezierFunction, Rule::LessBooleanFunction,
-        Rule::LessBooleanFunctionAt0, Rule::LessLogicalComparisonsAt1, Rule::CalcFunction,
-        Rule::CalcFunctionAt0, Rule::VarFunction, Rule::VarFunctionAt0, Rule::ColorFunctionsAt0,
-        Rule::ColorFunctionsAt0At0, Rule::ColorFunctionsAt1, Rule::ColorFunctionsAt1At0,
-        Rule::ColorFunctionsAt2, Rule::ColorFunctionsAt2At0, Rule::LessColorBlendFunctionsAt0,
-        Rule::LessColorBlendFunctionsAt0At0, Rule::LessColorChannelFunctionsAt0,
-        Rule::LessColorChannelFunctionsAt0At0, Rule::LessColorDefinitionFunctionsAt0,
-        Rule::LessColorDefinitionFunctionsAt0At0, Rule::LessColorDefinitionFunctionsAt1,
-        Rule::LessColorDefinitionFunctionsAt1At0, Rule::LessColorOperationFunctionsAt0,
-        Rule::LessColorOperationFunctionsAt0At0, Rule::LessColorOperationFunctionsAt1,
-        Rule::LessColorOperationFunctionsAt1At0, Rule::LessColorOperationFunctionsAt2,
-        Rule::LessColorOperationFunctionsAt2At0, Rule::LessColorOperationFunctionsAt3,
-        Rule::LessColorOperationFunctionsAt3At0, Rule::LessColorOperationFunctionsAt4,
-        Rule::LessColorOperationFunctionsAt4At0, Rule::LessColorOperationFunctionsAt5,
-        Rule::LessColorOperationFunctionsAt5At0, Rule::LessIfFunction, Rule::LessIfFunctionAt0,
-        Rule::CounterFunctionsAt0, Rule::CounterFunctionsAt0At0, Rule::CounterFunctionsAt0At0At4,
-        Rule::CounterFunctionsAt1, Rule::CounterFunctionsAt1At0, Rule::CounterFunctionsAt1At0At1,
-        Rule::CrossFadeFunctionAt0, Rule::CrossFadeFunctionAt0At0, Rule::LessListFunctionsAt0,
-        Rule::LessListFunctionsAt0At0, Rule::FilterFunction, Rule::FilterFunctionAt0,
-        Rule::GradientFunctionsAt0, Rule::GradientFunctionsAt0At0, Rule::LessListFunctionsAt1,
-        Rule::LessListFunctionsAt1At0, Rule::FitContentFunction, Rule::FitContentFunctionAt0,
-        Rule::FormatFunctionAt0, Rule::FormatFunctionAt0At0, Rule::GradientFunctionsAt1,
-        Rule::GradientFunctionsAt1At0, Rule::LessListFunctionsAt2, Rule::LessListFunctionsAt2At0,
-        Rule::GridRepeatFunction, Rule::GridRepeatFunctionAt0, Rule::MinmaxFunction,
-        Rule::MinmaxFunctionAt0, Rule::ImageFunction, Rule::ImageFunctionAt0, Rule::UrlFunction,
-        Rule::UrlFunctionAt0, Rule::LessMathFunctionsAt0, Rule::LessMathFunctionsAt0At0,
-        Rule::LessMathFunctionsAt2, Rule::LessMathFunctionsAt2At0, Rule::LessMiscFunctionsAt0,
-        Rule::LessMiscFunctionsAt0At0, Rule::LessMiscFunctionsAt1, Rule::LessMiscFunctionsAt1At0,
-        Rule::LessMiscFunctionsAt2, Rule::LessMiscFunctionsAt2At0, Rule::LessMiscFunctionsAt3,
-        Rule::LessMiscFunctionsAt3At0, Rule::LessMiscFunctionsAt5, Rule::LessMiscFunctionsAt5At0,
-        Rule::LessMiscFunctionsAt6, Rule::LessMiscFunctionsAt6At0, Rule::LessStringFunctionsAt0,
-        Rule::LessStringFunctionsAt0At0, Rule::LessStringFunctionsAt1,
-        Rule::LessStringFunctionsAt1At0, Rule::LessStringFunctionsAt2,
-        Rule::LessStringFunctionsAt2At0, Rule::LessTypeFunctionsAt0, Rule::LessTypeFunctionsAt0At0,
-        Rule::LessTypeFunctionsAt1, Rule::LessTypeFunctionsAt1At0, Rule::LessTypeFunctionsAt2,
-        Rule::LessTypeFunctionsAt2At0, Rule::LocalFunction, Rule::LocalFunctionAt0,
-        Rule::RegexpFunction, Rule::RegexpFunctionAt0, Rule::ShapeFunctionsAt0,
-        Rule::ShapeFunctionsAt0At0, Rule::ShapeFunctionsAt1, Rule::ShapeFunctionsAt1At0,
-        Rule::ShapeFunctionsAt2, Rule::ShapeFunctionsAt2At0, Rule::ShapeFunctionsAt3,
-        Rule::ShapeFunctionsAt3At0, Rule::StepsFunction, Rule::SymbolsFunction,
-        Rule::SymbolsFunctionAt0, Rule::TransformFunctionsAt0, Rule::TransformFunctionsAt0At0,
-        Rule::TransformFunctionsAt1, Rule::TransformFunctionsAt1At0, Rule::TransformFunctionsAt2,
-        Rule::TransformFunctionsAt2At0, Rule::TransformFunctionsAt3, Rule::TransformFunctionsAt3At0,
-        Rule::TransformFunctionsAt4, Rule::TransformFunctionsAt4At0, Rule::TransformFunctionsAt5,
-        Rule::TransformFunctionsAt5At0, Rule::TransformFunctionsAt6, Rule::TransformFunctionsAt6At0,
-        Rule::TransformFunctionsAt7, Rule::TransformFunctionsAt7At0, Rule::LessMathAt1,
-        Rule::FilterFunctionsAt1, Rule::FilterFunctionsAt1At0, Rule::FilterFunctionsAt2,
-        Rule::FilterFunctionsAt2At0, Rule::FilterFunctionsAt3, Rule::FilterFunctionsAt3At0,
-        Rule::FilterFunctionsAt4, Rule::FilterFunctionsAt4At0, Rule::SelectorsAt2,
-        Rule::SelectorsAt3, Rule::SelectorsAt4, Rule::PseudoSelectorsAt0,
-        Rule::PseudoSelectorsAt0At0, Rule::PseudoSelectorsAt1, Rule::PseudoSelectorsAt1At0,
-        Rule::PseudoSelectorsAt2, Rule::PseudoSelectorsAt2At0, Rule::PseudoSelectorsAt3,
-        Rule::PseudoSelectorsAt3At0, Rule::PseudoSelectorsAt4, Rule::PseudoSelectorsAt4At0,
-        Rule::PseudoSelectorsAt6, Rule::PseudoSelectorsAt6At0, Rule::PseudoSelectorsAt7,
-        Rule::PseudoSelectorsAt7At0, Rule::LessExtend, Rule::LessExtendAt0, Rule::SelectorsAt10,
-        Rule::SelectorsAt10At3, Rule::LessNamespaceAccessorsAt1, Rule::LessVariableAssignmentAt0,
-        Rule::PropertyListAt0, Rule::RuleListAt0, Rule::AtCharset, Rule::AtContainer,
-        Rule::AtContainerAt0, Rule::AtContainerAt0At0, Rule::AtContainerAt0At0At1,
-        Rule::StyleFunction, Rule::StyleFunctionAt0, Rule::AtCounterStyle, Rule::AtCustomMedia,
-        Rule::MediaQueryList, Rule::MediaQuery, Rule::MediaQueryAt2, Rule::MediaQueryAt2At0,
-        Rule::AtFontFace, Rule::AtMedia, Rule::AtMediaAt0, Rule::AtMediaAt1, Rule::AtImport,
-        Rule::AtImportAt2, Rule::AtImportAt3, Rule::AtKeyframes, Rule::AtKeyframesAt0,
-        Rule::AtNamespace, Rule::AtSupports, Rule::AtSupportsAt0, Rule::AtSupportsParens,
-        Rule::RuleListBodyAt4, Rule::RuleListBodyAt4At0, Rule::RuleListBodyAt4At1,
-        Rule::RuleListBodyAt5, Rule::RuleListBodyAt5At1, Rule::RuleListBodyAt5At1At0,
-        Rule::RuleListBodyAt5At3, Rule::RuleListBodyAt5At3At0, Rule::RuleListBodyAt5At5,
-        Rule::RuleListBodyAt5At6, Rule::RuleListBodyAt5At6At0, Rule::ScrollFunction,
-        Rule::ViewFunction, Rule::ViewFunctionAt0, Rule::RuleListBodyAt5At7,
-        Rule::RuleListBodyAt5At7At0, Rule::RuleListBodyAt5At8, Rule::RuleListBodyAt5At8At0,
-        Rule::RuleListBodyAt5At9, Rule::RuleListBodyAt5At10, Rule::RuleListBodyAt5At11,
-        Rule::RuleListBodyAt5At12, Rule::RuleListBodyAt5At12At0, Rule::SelectorAt0,
-        Rule::RuleListBodyAt6, Rule::AtSupportsAt1, Rule::AtKeyframesAt1, Rule::KeyframeName,
-        Rule::AtContainerAt1, Rule::LessNamespaceAccessorsAt0At3, Rule::Root,
+    pub(crate) const ALL: [Self; 229] = [
+        Self::CommentBlockAt0, Self::LessNamespaceAccessorsAt0, Self::LessMixinGuardsAt0,
+        Self::LessMixinGuardsAt0At0, Self::LessVariableComparisonAt0, Self::AttrFunction,
+        Self::AttrFunctionAt0, Self::LiteralStringAt0, Self::LiteralStringAt1, Self::LessStringsAt0,
+        Self::AttrFunctionAt0At2, Self::CubicBezierFunction, Self::LessBooleanFunction,
+        Self::LessBooleanFunctionAt0, Self::LessLogicalComparisonsAt1, Self::CalcFunction,
+        Self::CalcFunctionAt0, Self::VarFunction, Self::VarFunctionAt0, Self::ColorFunctionsAt0,
+        Self::ColorFunctionsAt0At0, Self::ColorFunctionsAt1, Self::ColorFunctionsAt1At0,
+        Self::ColorFunctionsAt2, Self::ColorFunctionsAt2At0, Self::LessColorBlendFunctionsAt0,
+        Self::LessColorBlendFunctionsAt0At0, Self::LessColorChannelFunctionsAt0,
+        Self::LessColorChannelFunctionsAt0At0, Self::LessColorDefinitionFunctionsAt0,
+        Self::LessColorDefinitionFunctionsAt0At0, Self::LessColorDefinitionFunctionsAt1,
+        Self::LessColorDefinitionFunctionsAt1At0, Self::LessColorOperationFunctionsAt0,
+        Self::LessColorOperationFunctionsAt0At0, Self::LessColorOperationFunctionsAt1,
+        Self::LessColorOperationFunctionsAt1At0, Self::LessColorOperationFunctionsAt2,
+        Self::LessColorOperationFunctionsAt2At0, Self::LessColorOperationFunctionsAt3,
+        Self::LessColorOperationFunctionsAt3At0, Self::LessColorOperationFunctionsAt4,
+        Self::LessColorOperationFunctionsAt4At0, Self::LessColorOperationFunctionsAt5,
+        Self::LessColorOperationFunctionsAt5At0, Self::LessIfFunction, Self::LessIfFunctionAt0,
+        Self::CounterFunctionsAt0, Self::CounterFunctionsAt0At0, Self::CounterFunctionsAt0At0At4,
+        Self::CounterFunctionsAt1, Self::CounterFunctionsAt1At0, Self::CounterFunctionsAt1At0At1,
+        Self::CrossFadeFunctionAt0, Self::CrossFadeFunctionAt0At0, Self::LessListFunctionsAt0,
+        Self::LessListFunctionsAt0At0, Self::FilterFunction, Self::FilterFunctionAt0,
+        Self::GradientFunctionsAt0, Self::GradientFunctionsAt0At0, Self::LessListFunctionsAt1,
+        Self::LessListFunctionsAt1At0, Self::FitContentFunction, Self::FitContentFunctionAt0,
+        Self::FormatFunctionAt0, Self::FormatFunctionAt0At0, Self::GradientFunctionsAt1,
+        Self::GradientFunctionsAt1At0, Self::LessListFunctionsAt2, Self::LessListFunctionsAt2At0,
+        Self::GridRepeatFunction, Self::GridRepeatFunctionAt0, Self::MinmaxFunction,
+        Self::MinmaxFunctionAt0, Self::ImageFunction, Self::ImageFunctionAt0, Self::UrlFunction,
+        Self::UrlFunctionAt0, Self::LessMathFunctionsAt0, Self::LessMathFunctionsAt0At0,
+        Self::LessMathFunctionsAt2, Self::LessMathFunctionsAt2At0, Self::LessMiscFunctionsAt0,
+        Self::LessMiscFunctionsAt0At0, Self::LessMiscFunctionsAt1, Self::LessMiscFunctionsAt1At0,
+        Self::LessMiscFunctionsAt2, Self::LessMiscFunctionsAt2At0, Self::LessMiscFunctionsAt3,
+        Self::LessMiscFunctionsAt3At0, Self::LessMiscFunctionsAt5, Self::LessMiscFunctionsAt5At0,
+        Self::LessMiscFunctionsAt6, Self::LessMiscFunctionsAt6At0, Self::LessStringFunctionsAt0,
+        Self::LessStringFunctionsAt0At0, Self::LessStringFunctionsAt1,
+        Self::LessStringFunctionsAt1At0, Self::LessStringFunctionsAt2,
+        Self::LessStringFunctionsAt2At0, Self::LessTypeFunctionsAt0, Self::LessTypeFunctionsAt0At0,
+        Self::LessTypeFunctionsAt1, Self::LessTypeFunctionsAt1At0, Self::LessTypeFunctionsAt2,
+        Self::LessTypeFunctionsAt2At0, Self::LocalFunction, Self::LocalFunctionAt0,
+        Self::RegexpFunction, Self::RegexpFunctionAt0, Self::ShapeFunctionsAt0,
+        Self::ShapeFunctionsAt0At0, Self::ShapeFunctionsAt1, Self::ShapeFunctionsAt1At0,
+        Self::ShapeFunctionsAt2, Self::ShapeFunctionsAt2At0, Self::ShapeFunctionsAt3,
+        Self::ShapeFunctionsAt3At0, Self::StepsFunction, Self::SymbolsFunction,
+        Self::SymbolsFunctionAt0, Self::TransformFunctionsAt0, Self::TransformFunctionsAt0At0,
+        Self::TransformFunctionsAt1, Self::TransformFunctionsAt1At0, Self::TransformFunctionsAt2,
+        Self::TransformFunctionsAt2At0, Self::TransformFunctionsAt3, Self::TransformFunctionsAt3At0,
+        Self::TransformFunctionsAt4, Self::TransformFunctionsAt4At0, Self::TransformFunctionsAt5,
+        Self::TransformFunctionsAt5At0, Self::TransformFunctionsAt6, Self::TransformFunctionsAt6At0,
+        Self::TransformFunctionsAt7, Self::TransformFunctionsAt7At0, Self::LessMathAt1,
+        Self::FilterFunctionsAt1, Self::FilterFunctionsAt1At0, Self::FilterFunctionsAt2,
+        Self::FilterFunctionsAt2At0, Self::FilterFunctionsAt3, Self::FilterFunctionsAt3At0,
+        Self::FilterFunctionsAt4, Self::FilterFunctionsAt4At0, Self::SelectorsAt2,
+        Self::SelectorsAt3, Self::SelectorsAt4, Self::PseudoSelectorsAt0,
+        Self::PseudoSelectorsAt0At0, Self::PseudoSelectorsAt1, Self::PseudoSelectorsAt1At0,
+        Self::PseudoSelectorsAt2, Self::PseudoSelectorsAt2At0, Self::PseudoSelectorsAt3,
+        Self::PseudoSelectorsAt3At0, Self::PseudoSelectorsAt4, Self::PseudoSelectorsAt4At0,
+        Self::PseudoSelectorsAt6, Self::PseudoSelectorsAt6At0, Self::PseudoSelectorsAt7,
+        Self::PseudoSelectorsAt7At0, Self::LessExtend, Self::LessExtendAt0, Self::SelectorsAt10,
+        Self::SelectorsAt10At3, Self::LessNamespaceAccessorsAt1, Self::LessVariableAssignmentAt0,
+        Self::PropertyListAt0, Self::RuleListAt0, Self::AtCharset, Self::AtContainer,
+        Self::AtContainerAt0, Self::AtContainerAt0At0, Self::AtContainerAt0At0At1,
+        Self::StyleFunction, Self::StyleFunctionAt0, Self::AtCounterStyle, Self::AtCustomMedia,
+        Self::MediaQueryList, Self::MediaQuery, Self::MediaQueryAt2, Self::MediaQueryAt2At0,
+        Self::AtFontFace, Self::AtMedia, Self::AtMediaAt0, Self::AtMediaAt1, Self::AtImport,
+        Self::AtImportAt2, Self::AtImportAt3, Self::AtKeyframes, Self::AtKeyframesAt0,
+        Self::AtNamespace, Self::AtSupports, Self::AtSupportsAt0, Self::AtSupportsParens,
+        Self::RuleListBodyAt4, Self::RuleListBodyAt4At0, Self::RuleListBodyAt4At1,
+        Self::RuleListBodyAt5, Self::RuleListBodyAt5At1, Self::RuleListBodyAt5At1At0,
+        Self::RuleListBodyAt5At3, Self::RuleListBodyAt5At3At0, Self::RuleListBodyAt5At5,
+        Self::RuleListBodyAt5At6, Self::RuleListBodyAt5At6At0, Self::ScrollFunction,
+        Self::ViewFunction, Self::ViewFunctionAt0, Self::RuleListBodyAt5At7,
+        Self::RuleListBodyAt5At7At0, Self::RuleListBodyAt5At8, Self::RuleListBodyAt5At8At0,
+        Self::RuleListBodyAt5At9, Self::RuleListBodyAt5At10, Self::RuleListBodyAt5At11,
+        Self::RuleListBodyAt5At12, Self::RuleListBodyAt5At12At0, Self::SelectorAt0,
+        Self::RuleListBodyAt6, Self::AtSupportsAt1, Self::AtKeyframesAt1, Self::KeyframeName,
+        Self::AtContainerAt1, Self::LessNamespaceAccessorsAt0At3, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -810,11 +810,11 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::CommentBlockAt0 => RuleDefinition {
+            Self::CommentBlockAt0 => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentBlockAt0End), backref: None,
                 patterns: &[] },
-            Rule::LessNamespaceAccessorsAt0 => RuleDefinition {
+            Self::LessNamespaceAccessorsAt0 => RuleDefinition {
                 name: scopes![S::MetaConditionalGuardedNamespace], content: S::NO_SCOPES,
                 end: Some(Pattern::LessNamespaceAccessorsAt0End), backref: None,
                 patterns: &[
@@ -831,11 +831,11 @@ impl Rule {
                     Pattern::ArbitraryRepetition, Pattern::SelectorsAt12,
                 ],
             },
-            Rule::LessMixinGuardsAt0 => RuleDefinition {
+            Self::LessMixinGuardsAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMixinGuardsAt0End), backref: None,
                 patterns: &[Pattern::LessMixinGuardsAt0At0] },
-            Rule::LessMixinGuardsAt0At0 => RuleDefinition {
+            Self::LessMixinGuardsAt0At0 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMixinGuardsAt0At0End), backref: None,
                 patterns: &[
@@ -1100,7 +1100,7 @@ impl Rule {
                     Pattern::SelectorAt0,
                 ],
             },
-            Rule::LessVariableComparisonAt0 => RuleDefinition {
+            Self::LessVariableComparisonAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessVariableComparisonAt0End), backref: None,
                 patterns: &[
@@ -1236,11 +1236,11 @@ impl Rule {
                     Pattern::UnquotedString, Pattern::LessVariableComparisonAt0At5,
                 ],
             },
-            Rule::AttrFunction => RuleDefinition {
+            Self::AttrFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::AttrFunctionEnd), backref: None,
                 patterns: &[Pattern::AttrFunctionAt0] },
-            Rule::AttrFunctionAt0 => RuleDefinition {
+            Self::AttrFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AttrFunctionAt0End), backref: None,
                 patterns: &[
@@ -1280,19 +1280,19 @@ impl Rule {
                     Pattern::ColorValuesAt7, Pattern::RelativeColorAt0, Pattern::RelativeColorAt1,
                 ],
             },
-            Rule::LiteralStringAt0 => RuleDefinition {
+            Self::LiteralStringAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralStringAt0End), backref: None,
                 patterns: Self::P0 },
-            Rule::LiteralStringAt1 => RuleDefinition {
+            Self::LiteralStringAt1 => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::LiteralStringAt1End), backref: None,
                 patterns: Self::P0 },
-            Rule::LessStringsAt0 => RuleDefinition {
+            Self::LessStringsAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedOther], content: scopes![S::MarkupRawInline],
                 end: Some(Pattern::LessStringsAt0End), backref: None,
                 patterns: Self::P0 },
-            Rule::AttrFunctionAt0At2 => RuleDefinition {
+            Self::AttrFunctionAt0At2 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeName], content: S::NO_SCOPES,
                 end: Some(Pattern::AttrFunctionAt0At2End), backref: None,
                 patterns: &[
@@ -1309,7 +1309,7 @@ impl Rule {
                     Pattern::PercentageType, Pattern::NumberType,
                 ],
             },
-            Rule::CubicBezierFunction => RuleDefinition {
+            Self::CubicBezierFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: scopes![S::MetaGroup],
                 end: Some(Pattern::CubicBezierFunctionEnd), backref: None,
                 patterns: &[
@@ -1336,23 +1336,23 @@ impl Rule {
                     Pattern::CommaDelimiter, Pattern::NumberType,
                 ],
             },
-            Rule::LessBooleanFunction => RuleDefinition {
+            Self::LessBooleanFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessBooleanFunctionEnd), backref: None,
                 patterns: &[Pattern::LessBooleanFunctionAt0] },
-            Rule::LessBooleanFunctionAt0 => RuleDefinition {
+            Self::LessBooleanFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessBooleanFunctionAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::LessLogicalComparisonsAt1 => RuleDefinition {
+            Self::LessLogicalComparisonsAt1 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::LessLogicalComparisonsAt1End), backref: None,
                 patterns: Self::P1 },
-            Rule::CalcFunction => RuleDefinition {
+            Self::CalcFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::CalcFunctionEnd), backref: None,
                 patterns: &[Pattern::CalcFunctionAt0] },
-            Rule::CalcFunctionAt0 => RuleDefinition {
+            Self::CalcFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CalcFunctionAt0End), backref: None,
                 patterns: &[
@@ -1365,11 +1365,11 @@ impl Rule {
                     Pattern::RelativeColorAt1,
                 ],
             },
-            Rule::VarFunction => RuleDefinition {
+            Self::VarFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::VarFunctionEnd), backref: None,
                 patterns: &[Pattern::VarFunctionAt0] },
-            Rule::VarFunctionAt0 => RuleDefinition {
+            Self::VarFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::VarFunctionAt0End), backref: None,
                 patterns: &[
@@ -1497,11 +1497,11 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::ColorFunctionsAt0 => RuleDefinition {
+            Self::ColorFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt0End), backref: None,
                 patterns: &[Pattern::ColorFunctionsAt0At0] },
-            Rule::ColorFunctionsAt0At0 => RuleDefinition {
+            Self::ColorFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -1511,11 +1511,11 @@ impl Rule {
                     Pattern::NumberType,
                 ],
             },
-            Rule::ColorFunctionsAt1 => RuleDefinition {
+            Self::ColorFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt1End), backref: None,
                 patterns: &[Pattern::ColorFunctionsAt1At0] },
-            Rule::ColorFunctionsAt1At0 => RuleDefinition {
+            Self::ColorFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -1557,11 +1557,11 @@ impl Rule {
                     Pattern::NumberType, Pattern::CalcFunction, Pattern::ValueSeparator,
                 ],
             },
-            Rule::ColorFunctionsAt2 => RuleDefinition {
+            Self::ColorFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt2End), backref: None,
                 patterns: &[Pattern::ColorFunctionsAt2At0] },
-            Rule::ColorFunctionsAt2At0 => RuleDefinition {
+            Self::ColorFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ColorFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -1600,11 +1600,11 @@ impl Rule {
                     Pattern::CommaDelimiter,
                 ],
             },
-            Rule::LessColorBlendFunctionsAt0 => RuleDefinition {
+            Self::LessColorBlendFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorBlendFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessColorBlendFunctionsAt0At0] },
-            Rule::LessColorBlendFunctionsAt0At0 => RuleDefinition {
+            Self::LessColorBlendFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorBlendFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -1644,19 +1644,19 @@ impl Rule {
                     Pattern::ColorValuesAt7, Pattern::RelativeColorAt0, Pattern::RelativeColorAt1,
                 ],
             },
-            Rule::LessColorChannelFunctionsAt0 => RuleDefinition {
+            Self::LessColorChannelFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorChannelFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessColorChannelFunctionsAt0At0] },
-            Rule::LessColorChannelFunctionsAt0At0 => RuleDefinition {
+            Self::LessColorChannelFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorChannelFunctionsAt0At0End), backref: None,
                 patterns: Self::P2 },
-            Rule::LessColorDefinitionFunctionsAt0 => RuleDefinition {
+            Self::LessColorDefinitionFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorDefinitionFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessColorDefinitionFunctionsAt0At0] },
-            Rule::LessColorDefinitionFunctionsAt0At0 => RuleDefinition {
+            Self::LessColorDefinitionFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorDefinitionFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -1695,11 +1695,11 @@ impl Rule {
                     Pattern::ColorValuesAt7, Pattern::RelativeColorAt0, Pattern::RelativeColorAt1,
                 ],
             },
-            Rule::LessColorDefinitionFunctionsAt1 => RuleDefinition {
+            Self::LessColorDefinitionFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorDefinitionFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessColorDefinitionFunctionsAt1At0] },
-            Rule::LessColorDefinitionFunctionsAt1At0 => RuleDefinition {
+            Self::LessColorDefinitionFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorDefinitionFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -1709,19 +1709,19 @@ impl Rule {
                     Pattern::CommaDelimiter,
                 ],
             },
-            Rule::LessColorOperationFunctionsAt0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt0At0] },
-            Rule::LessColorOperationFunctionsAt0At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt0At0End), backref: None,
                 patterns: Self::P3 },
-            Rule::LessColorOperationFunctionsAt1 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt1At0] },
-            Rule::LessColorOperationFunctionsAt1At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -1760,11 +1760,11 @@ impl Rule {
                     Pattern::CommaDelimiter, Pattern::NumberType,
                 ],
             },
-            Rule::LessColorOperationFunctionsAt2 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt2At0] },
-            Rule::LessColorOperationFunctionsAt2At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -1804,27 +1804,27 @@ impl Rule {
                     Pattern::LessColorOperationFunctionsAt2At0At3,
                 ],
             },
-            Rule::LessColorOperationFunctionsAt3 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt3End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt3At0] },
-            Rule::LessColorOperationFunctionsAt3At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt3At0End), backref: None,
                 patterns: Self::P3 },
-            Rule::LessColorOperationFunctionsAt4 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt4 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt4End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt4At0] },
-            Rule::LessColorOperationFunctionsAt4At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt4At0End), backref: None,
                 patterns: Self::P2 },
-            Rule::LessColorOperationFunctionsAt5 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt5 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt5End), backref: None,
                 patterns: &[Pattern::LessColorOperationFunctionsAt5At0] },
-            Rule::LessColorOperationFunctionsAt5At0 => RuleDefinition {
+            Self::LessColorOperationFunctionsAt5At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessColorOperationFunctionsAt5At0End), backref: None,
                 patterns: &[
@@ -1867,11 +1867,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::PercentageType,
                 ],
             },
-            Rule::LessIfFunction => RuleDefinition {
+            Self::LessIfFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessIfFunctionEnd), backref: None,
                 patterns: &[Pattern::LessIfFunctionAt0] },
-            Rule::LessIfFunctionAt0 => RuleDefinition {
+            Self::LessIfFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessIfFunctionAt0End), backref: None,
                 patterns: &[
@@ -1998,11 +1998,11 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::CounterFunctionsAt0 => RuleDefinition {
+            Self::CounterFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt0End), backref: None,
                 patterns: &[Pattern::CounterFunctionsAt0At0] },
-            Rule::CounterFunctionsAt0At0 => RuleDefinition {
+            Self::CounterFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2011,22 +2011,22 @@ impl Rule {
                     Pattern::CounterFunctionsAt0At0At3, Pattern::CounterFunctionsAt0At0At4,
                 ],
             },
-            Rule::CounterFunctionsAt0At0At4 => RuleDefinition {
+            Self::CounterFunctionsAt0At0At4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt0At0At4End), backref: None,
                 patterns: &[Pattern::CommaDelimiter, Pattern::CounterFunctionsAt0At0At4At1] },
-            Rule::CounterFunctionsAt1 => RuleDefinition {
+            Self::CounterFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt1End), backref: None,
                 patterns: &[Pattern::CounterFunctionsAt1At0] },
-            Rule::CounterFunctionsAt1At0 => RuleDefinition {
+            Self::CounterFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt1At0End), backref: None,
                 patterns: &[
                     Pattern::CounterFunctionsAt1At0At0, Pattern::CounterFunctionsAt1At0At1,
                 ],
             },
-            Rule::CounterFunctionsAt1At0At1 => RuleDefinition {
+            Self::CounterFunctionsAt1At0At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CounterFunctionsAt1At0At1End), backref: None,
                 patterns: &[
@@ -2036,11 +2036,11 @@ impl Rule {
                     Pattern::CommaDelimiter, Pattern::CounterFunctionsAt1At0At1At5,
                 ],
             },
-            Rule::CrossFadeFunctionAt0 => RuleDefinition {
+            Self::CrossFadeFunctionAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::CrossFadeFunctionAt0End), backref: None,
                 patterns: &[Pattern::CrossFadeFunctionAt0At0] },
-            Rule::CrossFadeFunctionAt0At0 => RuleDefinition {
+            Self::CrossFadeFunctionAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CrossFadeFunctionAt0At0End), backref: None,
                 patterns: &[
@@ -2083,11 +2083,11 @@ impl Rule {
                     Pattern::UnquotedString,
                 ],
             },
-            Rule::LessListFunctionsAt0 => RuleDefinition {
+            Self::LessListFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessListFunctionsAt0At0] },
-            Rule::LessListFunctionsAt0At0 => RuleDefinition {
+            Self::LessListFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2213,11 +2213,11 @@ impl Rule {
                     Pattern::Important, Pattern::CommaDelimiter,
                 ],
             },
-            Rule::FilterFunction => RuleDefinition {
+            Self::FilterFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionEnd), backref: None,
                 patterns: &[Pattern::FilterFunctionAt0] },
-            Rule::FilterFunctionAt0 => RuleDefinition {
+            Self::FilterFunctionAt0 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionAt0End), backref: None,
                 patterns: &[
@@ -2248,11 +2248,11 @@ impl Rule {
                     Pattern::FilterFunctionsAt4,
                 ],
             },
-            Rule::GradientFunctionsAt0 => RuleDefinition {
+            Self::GradientFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::GradientFunctionsAt0End), backref: None,
                 patterns: &[Pattern::GradientFunctionsAt0At0] },
-            Rule::GradientFunctionsAt0At0 => RuleDefinition {
+            Self::GradientFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GradientFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2295,19 +2295,19 @@ impl Rule {
                     Pattern::GradientFunctionsAt0At0At8,
                 ],
             },
-            Rule::LessListFunctionsAt1 => RuleDefinition {
+            Self::LessListFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessListFunctionsAt1At0] },
-            Rule::LessListFunctionsAt1At0 => RuleDefinition {
+            Self::LessListFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt1At0End), backref: None,
                 patterns: Self::P4 },
-            Rule::FitContentFunction => RuleDefinition {
+            Self::FitContentFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FitContentFunctionEnd), backref: None,
                 patterns: &[Pattern::FitContentFunctionAt0] },
-            Rule::FitContentFunctionAt0 => RuleDefinition {
+            Self::FitContentFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FitContentFunctionAt0End), backref: None,
                 patterns: &[
@@ -2316,19 +2316,19 @@ impl Rule {
                     Pattern::LengthTypeAt0, Pattern::LengthTypeAt1,
                 ],
             },
-            Rule::FormatFunctionAt0 => RuleDefinition {
+            Self::FormatFunctionAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FormatFunctionAt0End), backref: None,
                 patterns: &[Pattern::FormatFunctionAt0At0] },
-            Rule::FormatFunctionAt0At0 => RuleDefinition {
+            Self::FormatFunctionAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FormatFunctionAt0At0End), backref: None,
                 patterns: Self::P5 },
-            Rule::GradientFunctionsAt1 => RuleDefinition {
+            Self::GradientFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::GradientFunctionsAt1End), backref: None,
                 patterns: &[Pattern::GradientFunctionsAt1At0] },
-            Rule::GradientFunctionsAt1At0 => RuleDefinition {
+            Self::GradientFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GradientFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -2370,19 +2370,19 @@ impl Rule {
                     Pattern::GradientFunctionsAt1At0At7,
                 ],
             },
-            Rule::LessListFunctionsAt2 => RuleDefinition {
+            Self::LessListFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessListFunctionsAt2At0] },
-            Rule::LessListFunctionsAt2At0 => RuleDefinition {
+            Self::LessListFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessListFunctionsAt2At0End), backref: None,
                 patterns: Self::P4 },
-            Rule::GridRepeatFunction => RuleDefinition {
+            Self::GridRepeatFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::GridRepeatFunctionEnd), backref: None,
                 patterns: &[Pattern::GridRepeatFunctionAt0] },
-            Rule::GridRepeatFunctionAt0 => RuleDefinition {
+            Self::GridRepeatFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::GridRepeatFunctionAt0End), backref: None,
                 patterns: &[
@@ -2392,11 +2392,11 @@ impl Rule {
                     Pattern::GridRepeatFunctionAt0At7,
                 ],
             },
-            Rule::MinmaxFunction => RuleDefinition {
+            Self::MinmaxFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::MinmaxFunctionEnd), backref: None,
                 patterns: &[Pattern::MinmaxFunctionAt0] },
-            Rule::MinmaxFunctionAt0 => RuleDefinition {
+            Self::MinmaxFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MinmaxFunctionAt0End), backref: None,
                 patterns: &[
@@ -2405,11 +2405,11 @@ impl Rule {
                     Pattern::CommaDelimiter, Pattern::MinmaxFunctionAt0At4,
                 ],
             },
-            Rule::ImageFunction => RuleDefinition {
+            Self::ImageFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ImageFunctionEnd), backref: None,
                 patterns: &[Pattern::ImageFunctionAt0] },
-            Rule::ImageFunctionAt0 => RuleDefinition {
+            Self::ImageFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ImageFunctionAt0End), backref: None,
                 patterns: &[
@@ -2451,11 +2451,11 @@ impl Rule {
                     Pattern::CommaDelimiter, Pattern::UnquotedString,
                 ],
             },
-            Rule::UrlFunction => RuleDefinition {
+            Self::UrlFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::UrlFunctionEnd), backref: None,
                 patterns: &[Pattern::UrlFunctionAt0] },
-            Rule::UrlFunctionAt0 => RuleDefinition {
+            Self::UrlFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::UrlFunctionAt0End), backref: None,
                 patterns: &[
@@ -2464,11 +2464,11 @@ impl Rule {
                     Pattern::UnquotedString, Pattern::VarFunction,
                 ],
             },
-            Rule::LessMathFunctionsAt0 => RuleDefinition {
+            Self::LessMathFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMathFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessMathFunctionsAt0At0] },
-            Rule::LessMathFunctionsAt0At0 => RuleDefinition {
+            Self::LessMathFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMathFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2478,11 +2478,11 @@ impl Rule {
                     Pattern::PercentageType, Pattern::NumberType,
                 ],
             },
-            Rule::LessMathFunctionsAt2 => RuleDefinition {
+            Self::LessMathFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMathFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessMathFunctionsAt2At0] },
-            Rule::LessMathFunctionsAt2At0 => RuleDefinition {
+            Self::LessMathFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMathFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -2492,19 +2492,19 @@ impl Rule {
                     Pattern::PercentageType, Pattern::NumberType, Pattern::CommaDelimiter,
                 ],
             },
-            Rule::LessMiscFunctionsAt0 => RuleDefinition {
+            Self::LessMiscFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt0At0] },
-            Rule::LessMiscFunctionsAt0At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt0At0End), backref: None,
                 patterns: Self::P5 },
-            Rule::LessMiscFunctionsAt1 => RuleDefinition {
+            Self::LessMiscFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt1At0] },
-            Rule::LessMiscFunctionsAt1At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -2512,11 +2512,11 @@ impl Rule {
                     Pattern::UnquotedString,
                 ],
             },
-            Rule::LessMiscFunctionsAt2 => RuleDefinition {
+            Self::LessMiscFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt2At0] },
-            Rule::LessMiscFunctionsAt2At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -2528,11 +2528,11 @@ impl Rule {
                     Pattern::LessMiscFunctionsAt2At0At4,
                 ],
             },
-            Rule::LessMiscFunctionsAt3 => RuleDefinition {
+            Self::LessMiscFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt3End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt3At0] },
-            Rule::LessMiscFunctionsAt3At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt3At0End), backref: None,
                 patterns: &[
@@ -2541,11 +2541,11 @@ impl Rule {
                     Pattern::LessMiscFunctionsAt3At0At2,
                 ],
             },
-            Rule::LessMiscFunctionsAt5 => RuleDefinition {
+            Self::LessMiscFunctionsAt5 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt5End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt5At0] },
-            Rule::LessMiscFunctionsAt5At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt5At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt5At0End), backref: None,
                 patterns: &[
@@ -2553,11 +2553,11 @@ impl Rule {
                     Pattern::PercentageType, Pattern::LengthTypeAt0, Pattern::LengthTypeAt1,
                 ],
             },
-            Rule::LessMiscFunctionsAt6 => RuleDefinition {
+            Self::LessMiscFunctionsAt6 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt6End), backref: None,
                 patterns: &[Pattern::LessMiscFunctionsAt6At0] },
-            Rule::LessMiscFunctionsAt6At0 => RuleDefinition {
+            Self::LessMiscFunctionsAt6At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessMiscFunctionsAt6At0End), backref: None,
                 patterns: &[
@@ -2599,11 +2599,11 @@ impl Rule {
                     Pattern::LessMiscFunctionsAt6At0At7,
                 ],
             },
-            Rule::LessStringFunctionsAt0 => RuleDefinition {
+            Self::LessStringFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessStringFunctionsAt0At0] },
-            Rule::LessStringFunctionsAt0At0 => RuleDefinition {
+            Self::LessStringFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2612,35 +2612,35 @@ impl Rule {
                     Pattern::LessStringsAt0, Pattern::UnquotedString,
                 ],
             },
-            Rule::LessStringFunctionsAt1 => RuleDefinition {
+            Self::LessStringFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessStringFunctionsAt1At0] },
-            Rule::LessStringFunctionsAt1At0 => RuleDefinition {
+            Self::LessStringFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt1At0End), backref: None,
                 patterns: Self::P6 },
-            Rule::LessStringFunctionsAt2 => RuleDefinition {
+            Self::LessStringFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessStringFunctionsAt2At0] },
-            Rule::LessStringFunctionsAt2At0 => RuleDefinition {
+            Self::LessStringFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessStringFunctionsAt2At0End), backref: None,
                 patterns: Self::P6 },
-            Rule::LessTypeFunctionsAt0 => RuleDefinition {
+            Self::LessTypeFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt0End), backref: None,
                 patterns: &[Pattern::LessTypeFunctionsAt0At0] },
-            Rule::LessTypeFunctionsAt0At0 => RuleDefinition {
+            Self::LessTypeFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt0At0End), backref: None,
                 patterns: Self::P7 },
-            Rule::LessTypeFunctionsAt1 => RuleDefinition {
+            Self::LessTypeFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt1End), backref: None,
                 patterns: &[Pattern::LessTypeFunctionsAt1At0] },
-            Rule::LessTypeFunctionsAt1At0 => RuleDefinition {
+            Self::LessTypeFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -2767,35 +2767,35 @@ impl Rule {
                     Pattern::LessTypeFunctionsAt1At0At2,
                 ],
             },
-            Rule::LessTypeFunctionsAt2 => RuleDefinition {
+            Self::LessTypeFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt2End), backref: None,
                 patterns: &[Pattern::LessTypeFunctionsAt2At0] },
-            Rule::LessTypeFunctionsAt2At0 => RuleDefinition {
+            Self::LessTypeFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessTypeFunctionsAt2At0End), backref: None,
                 patterns: &[Pattern::LessVariablesAt0, Pattern::LessVariableInterpolation] },
-            Rule::LocalFunction => RuleDefinition {
+            Self::LocalFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LocalFunctionEnd), backref: None,
                 patterns: &[Pattern::LocalFunctionAt0] },
-            Rule::LocalFunctionAt0 => RuleDefinition {
+            Self::LocalFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LocalFunctionAt0End), backref: None,
                 patterns: &[Pattern::UnquotedString] },
-            Rule::RegexpFunction => RuleDefinition {
+            Self::RegexpFunction => RuleDefinition {
                 name: scopes![S::SuppFunctionRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::RegexpFunctionEnd), backref: None,
                 patterns: &[Pattern::RegexpFunctionAt0] },
-            Rule::RegexpFunctionAt0 => RuleDefinition {
+            Self::RegexpFunctionAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::RegexpFunctionAt0End), backref: None,
                 patterns: Self::P5 },
-            Rule::ShapeFunctionsAt0 => RuleDefinition {
+            Self::ShapeFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt0End), backref: None,
                 patterns: &[Pattern::ShapeFunctionsAt0At0] },
-            Rule::ShapeFunctionsAt0At0 => RuleDefinition {
+            Self::ShapeFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2803,11 +2803,11 @@ impl Rule {
                     Pattern::LengthTypeAt1, Pattern::CommaDelimiter,
                 ],
             },
-            Rule::ShapeFunctionsAt1 => RuleDefinition {
+            Self::ShapeFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt1End), backref: None,
                 patterns: &[Pattern::ShapeFunctionsAt1At0] },
-            Rule::ShapeFunctionsAt1At0 => RuleDefinition {
+            Self::ShapeFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -2815,11 +2815,11 @@ impl Rule {
                     Pattern::LengthTypeAt1, Pattern::PercentageType,
                 ],
             },
-            Rule::ShapeFunctionsAt2 => RuleDefinition {
+            Self::ShapeFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt2End), backref: None,
                 patterns: &[Pattern::ShapeFunctionsAt2At0] },
-            Rule::ShapeFunctionsAt2At0 => RuleDefinition {
+            Self::ShapeFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -2827,11 +2827,11 @@ impl Rule {
                     Pattern::LengthTypeAt0, Pattern::LengthTypeAt1, Pattern::PercentageType,
                 ],
             },
-            Rule::ShapeFunctionsAt3 => RuleDefinition {
+            Self::ShapeFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt3End), backref: None,
                 patterns: &[Pattern::ShapeFunctionsAt3At0] },
-            Rule::ShapeFunctionsAt3At0 => RuleDefinition {
+            Self::ShapeFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ShapeFunctionsAt3At0End), backref: None,
                 patterns: &[
@@ -2839,7 +2839,7 @@ impl Rule {
                     Pattern::LengthTypeAt1, Pattern::PercentageType,
                 ],
             },
-            Rule::StepsFunction => RuleDefinition {
+            Self::StepsFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: scopes![S::MetaGroup],
                 end: Some(Pattern::StepsFunctionEnd), backref: None,
                 patterns: &[
@@ -2848,11 +2848,11 @@ impl Rule {
                     Pattern::VarFunction, Pattern::CalcFunction,
                 ],
             },
-            Rule::SymbolsFunction => RuleDefinition {
+            Self::SymbolsFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::SymbolsFunctionEnd), backref: None,
                 patterns: &[Pattern::SymbolsFunctionAt0] },
-            Rule::SymbolsFunctionAt0 => RuleDefinition {
+            Self::SymbolsFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SymbolsFunctionAt0End), backref: None,
                 patterns: &[
@@ -2862,11 +2862,11 @@ impl Rule {
                     Pattern::GradientFunctionsAt1, Pattern::ImageFunction, Pattern::UrlFunction,
                 ],
             },
-            Rule::TransformFunctionsAt0 => RuleDefinition {
+            Self::TransformFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt0End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt0At0] },
-            Rule::TransformFunctionsAt0At0 => RuleDefinition {
+            Self::TransformFunctionsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt0At0End), backref: None,
                 patterns: &[
@@ -2874,11 +2874,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt1 => RuleDefinition {
+            Self::TransformFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt1End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt1At0] },
-            Rule::TransformFunctionsAt1At0 => RuleDefinition {
+            Self::TransformFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt1At0End), backref: None,
                 patterns: &[
@@ -2887,11 +2887,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt2 => RuleDefinition {
+            Self::TransformFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt2End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt2At0] },
-            Rule::TransformFunctionsAt2At0 => RuleDefinition {
+            Self::TransformFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -2900,11 +2900,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt3 => RuleDefinition {
+            Self::TransformFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt3End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt3At0] },
-            Rule::TransformFunctionsAt3At0 => RuleDefinition {
+            Self::TransformFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt3At0End), backref: None,
                 patterns: &[
@@ -2912,11 +2912,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::CalcFunction, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt4 => RuleDefinition {
+            Self::TransformFunctionsAt4 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt4End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt4At0] },
-            Rule::TransformFunctionsAt4At0 => RuleDefinition {
+            Self::TransformFunctionsAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt4At0End), backref: None,
                 patterns: &[
@@ -2924,11 +2924,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::CalcFunction, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt5 => RuleDefinition {
+            Self::TransformFunctionsAt5 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt5End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt5At0] },
-            Rule::TransformFunctionsAt5At0 => RuleDefinition {
+            Self::TransformFunctionsAt5At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt5At0End), backref: None,
                 patterns: &[
@@ -2936,11 +2936,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::CalcFunction, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt6 => RuleDefinition {
+            Self::TransformFunctionsAt6 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt6End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt6At0] },
-            Rule::TransformFunctionsAt6At0 => RuleDefinition {
+            Self::TransformFunctionsAt6At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt6At0End), backref: None,
                 patterns: &[
@@ -2949,11 +2949,11 @@ impl Rule {
                     Pattern::CalcFunction, Pattern::VarFunction,
                 ],
             },
-            Rule::TransformFunctionsAt7 => RuleDefinition {
+            Self::TransformFunctionsAt7 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt7End), backref: None,
                 patterns: &[Pattern::TransformFunctionsAt7At0] },
-            Rule::TransformFunctionsAt7At0 => RuleDefinition {
+            Self::TransformFunctionsAt7At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::TransformFunctionsAt7At0End), backref: None,
                 patterns: &[
@@ -2961,7 +2961,7 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::CalcFunction, Pattern::VarFunction,
                 ],
             },
-            Rule::LessMathAt1 => RuleDefinition {
+            Self::LessMathAt1 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::LessMathAt1End), backref: None,
                 patterns: &[
@@ -2972,19 +2972,19 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::FilterFunctionsAt1 => RuleDefinition {
+            Self::FilterFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt1End), backref: None,
                 patterns: &[Pattern::FilterFunctionsAt1At0] },
-            Rule::FilterFunctionsAt1At0 => RuleDefinition {
+            Self::FilterFunctionsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt1At0End), backref: None,
                 patterns: &[Pattern::LengthTypeAt0, Pattern::LengthTypeAt1] },
-            Rule::FilterFunctionsAt2 => RuleDefinition {
+            Self::FilterFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt2End), backref: None,
                 patterns: &[Pattern::FilterFunctionsAt2At0] },
-            Rule::FilterFunctionsAt2At0 => RuleDefinition {
+            Self::FilterFunctionsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt2At0End), backref: None,
                 patterns: &[
@@ -3010,11 +3010,11 @@ impl Rule {
                     Pattern::LessTypeFunctionsAt2,
                 ],
             },
-            Rule::FilterFunctionsAt3 => RuleDefinition {
+            Self::FilterFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt3End), backref: None,
                 patterns: &[Pattern::FilterFunctionsAt3At0] },
-            Rule::FilterFunctionsAt3At0 => RuleDefinition {
+            Self::FilterFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt3At0End), backref: None,
                 patterns: &[
@@ -3053,23 +3053,23 @@ impl Rule {
                     Pattern::ColorValuesAt7, Pattern::RelativeColorAt0, Pattern::RelativeColorAt1,
                 ],
             },
-            Rule::FilterFunctionsAt4 => RuleDefinition {
+            Self::FilterFunctionsAt4 => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt4End), backref: None,
                 patterns: &[Pattern::FilterFunctionsAt4At0] },
-            Rule::FilterFunctionsAt4At0 => RuleDefinition {
+            Self::FilterFunctionsAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FilterFunctionsAt4At0End), backref: None,
                 patterns: &[Pattern::AngleType] },
-            Rule::SelectorsAt2 => RuleDefinition {
+            Self::SelectorsAt2 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNameClass], content: S::NO_SCOPES,
                 end: Some(Pattern::SelectorsAt2End), backref: None,
                 patterns: &[Pattern::LessVariableInterpolation] },
-            Rule::SelectorsAt3 => RuleDefinition {
+            Self::SelectorsAt3 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNameId], content: S::NO_SCOPES,
                 end: Some(Pattern::SelectorsAt3End), backref: None,
                 patterns: &[Pattern::LessVariableInterpolation] },
-            Rule::SelectorsAt4 => RuleDefinition {
+            Self::SelectorsAt4 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNameParent],
                 content: scopes![S::EntOtherAttributeNameParent],
                 end: Some(Pattern::SelectorsAt4End), backref: None,
@@ -3085,11 +3085,11 @@ impl Rule {
                     Pattern::SelectorsAt10, Pattern::ArbitraryRepetition, Pattern::SelectorsAt12,
                 ],
             },
-            Rule::PseudoSelectorsAt0 => RuleDefinition {
+            Self::PseudoSelectorsAt0 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoClass], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt0End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt0At0] },
-            Rule::PseudoSelectorsAt0At0 => RuleDefinition {
+            Self::PseudoSelectorsAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt0At0End), backref: None,
                 patterns: &[
@@ -3097,11 +3097,11 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::PseudoSelectorsAt1 => RuleDefinition {
+            Self::PseudoSelectorsAt1 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoClass], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt1End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt1At0] },
-            Rule::PseudoSelectorsAt1At0 => RuleDefinition {
+            Self::PseudoSelectorsAt1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt1At0End), backref: None,
                 patterns: &[
@@ -3110,20 +3110,20 @@ impl Rule {
                     Pattern::UnquotedString,
                 ],
             },
-            Rule::PseudoSelectorsAt2 => RuleDefinition {
+            Self::PseudoSelectorsAt2 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoClass], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt2End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt2At0] },
-            Rule::PseudoSelectorsAt2At0 => RuleDefinition {
+            Self::PseudoSelectorsAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt2At0End), backref: None,
                 patterns: Self::P8 },
-            Rule::PseudoSelectorsAt3 => RuleDefinition {
+            Self::PseudoSelectorsAt3 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoClass],
                 content: scopes![S::MetaFunctionCall],
                 end: Some(Pattern::PseudoSelectorsAt3End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt3At0] },
-            Rule::PseudoSelectorsAt3At0 => RuleDefinition {
+            Self::PseudoSelectorsAt3At0 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt3At0End), backref: None,
                 patterns: &[
@@ -3136,19 +3136,19 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::PseudoSelectorsAt4 => RuleDefinition {
+            Self::PseudoSelectorsAt4 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoClass], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt4End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt4At0] },
-            Rule::PseudoSelectorsAt4At0 => RuleDefinition {
+            Self::PseudoSelectorsAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt4At0End), backref: None,
                 patterns: Self::P8 },
-            Rule::PseudoSelectorsAt6 => RuleDefinition {
+            Self::PseudoSelectorsAt6 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoElement], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt6End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt6At0] },
-            Rule::PseudoSelectorsAt6At0 => RuleDefinition {
+            Self::PseudoSelectorsAt6At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt6At0End), backref: None,
                 patterns: &[
@@ -3156,20 +3156,20 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::PseudoSelectorsAt7 => RuleDefinition {
+            Self::PseudoSelectorsAt7 => RuleDefinition {
                 name: scopes![S::EntOtherAttributeNamePseudoElement],
                 content: scopes![S::MetaFunctionCall],
                 end: Some(Pattern::PseudoSelectorsAt7End), backref: None,
                 patterns: &[Pattern::PseudoSelectorsAt7At0] },
-            Rule::PseudoSelectorsAt7At0 => RuleDefinition {
+            Self::PseudoSelectorsAt7At0 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::PseudoSelectorsAt7At0End), backref: None,
                 patterns: Self::P8 },
-            Rule::LessExtend => RuleDefinition {
+            Self::LessExtend => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::LessExtendEnd), backref: None,
                 patterns: &[Pattern::LessExtendAt0] },
-            Rule::LessExtendAt0 => RuleDefinition {
+            Self::LessExtendAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::LessExtendAt0End), backref: None,
                 patterns: &[
@@ -3184,7 +3184,7 @@ impl Rule {
                     Pattern::SelectorsAt10, Pattern::ArbitraryRepetition, Pattern::SelectorsAt12,
                 ],
             },
-            Rule::SelectorsAt10 => RuleDefinition {
+            Self::SelectorsAt10 => RuleDefinition {
                 name: scopes![S::MetaAttributeSelector], content: S::NO_SCOPES,
                 end: Some(Pattern::SelectorsAt10End), backref: None,
                 patterns: &[
@@ -3192,7 +3192,7 @@ impl Rule {
                     Pattern::SelectorsAt10At2, Pattern::SelectorsAt10At3,
                 ],
             },
-            Rule::SelectorsAt10At3 => RuleDefinition {
+            Self::SelectorsAt10At3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SelectorsAt10At3End), backref: None,
                 patterns: &[
@@ -3201,7 +3201,7 @@ impl Rule {
                     Pattern::SelectorsAt10At3At3, Pattern::SelectorsAt10At3At4,
                 ],
             },
-            Rule::LessNamespaceAccessorsAt1 => RuleDefinition {
+            Self::LessNamespaceAccessorsAt1 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::LessNamespaceAccessorsAt1End), backref: None,
                 patterns: &[
@@ -3341,7 +3341,7 @@ impl Rule {
                     Pattern::SelectorAt0,
                 ],
             },
-            Rule::LessVariableAssignmentAt0 => RuleDefinition {
+            Self::LessVariableAssignmentAt0 => RuleDefinition {
                 name: scopes![S::MetaPropertyValue], content: S::NO_SCOPES,
                 end: Some(Pattern::LessVariableAssignmentAt0End), backref: None,
                 patterns: &[
@@ -3469,11 +3469,11 @@ impl Rule {
                     Pattern::UnquotedString,
                 ],
             },
-            Rule::PropertyListAt0 => RuleDefinition {
+            Self::PropertyListAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PropertyListAt0End), backref: None,
                 patterns: &[Pattern::RuleListAt0] },
-            Rule::RuleListAt0 => RuleDefinition {
+            Self::RuleListAt0 => RuleDefinition {
                 name: scopes![S::MetaPropertyList], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListAt0End), backref: None,
                 patterns: &[
@@ -3493,19 +3493,19 @@ impl Rule {
                     Pattern::SelectorAt0, Pattern::LessExtend,
                 ],
             },
-            Rule::AtCharset => RuleDefinition {
+            Self::AtCharset => RuleDefinition {
                 name: scopes![S::MetaAtRuleCharset], content: S::NO_SCOPES,
                 end: Some(Pattern::AtCharsetEnd), backref: None,
                 patterns: Self::P5 },
-            Rule::AtContainer => RuleDefinition {
+            Self::AtContainer => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtContainerEnd), backref: None,
                 patterns: &[Pattern::AtContainerAt0, Pattern::AtContainerAt1] },
-            Rule::AtContainerAt0 => RuleDefinition {
+            Self::AtContainerAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleContainer], content: S::NO_SCOPES,
                 end: Some(Pattern::AtContainerAt0End), backref: None,
                 patterns: &[Pattern::AtContainerAt0At0] },
-            Rule::AtContainerAt0At0 => RuleDefinition {
+            Self::AtContainerAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtContainerAt0At0End), backref: None,
                 patterns: &[
@@ -3515,7 +3515,7 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::AtContainerAt0At0At1 => RuleDefinition {
+            Self::AtContainerAt0At0At1 => RuleDefinition {
                 name: scopes![S::MetaAtRuleContainerQuery], content: S::NO_SCOPES,
                 end: Some(Pattern::AtContainerAt0At0At1End), backref: None,
                 patterns: &[
@@ -3528,30 +3528,30 @@ impl Rule {
                     Pattern::LessVariableInterpolation, Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::StyleFunction => RuleDefinition {
+            Self::StyleFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::StyleFunctionEnd), backref: None,
                 patterns: &[Pattern::StyleFunctionAt0] },
-            Rule::StyleFunctionAt0 => RuleDefinition {
+            Self::StyleFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::StyleFunctionAt0End), backref: None,
                 patterns: Self::P9 },
-            Rule::AtCounterStyle => RuleDefinition {
+            Self::AtCounterStyle => RuleDefinition {
                 name: scopes![S::MetaAtRuleCounterStyle], content: S::NO_SCOPES,
                 end: Some(Pattern::AtCounterStyleEnd), backref: None,
                 patterns: Self::P10 },
-            Rule::AtCustomMedia => RuleDefinition {
+            Self::AtCustomMedia => RuleDefinition {
                 name: scopes![S::MetaAtRuleCustomMedia], content: S::NO_SCOPES,
                 end: Some(Pattern::AtCustomMediaEnd), backref: None,
                 patterns: &[
                     Pattern::AtCustomMediaAt0, Pattern::AtCustomMediaAt1, Pattern::MediaQueryList,
                 ],
             },
-            Rule::MediaQueryList => RuleDefinition {
+            Self::MediaQueryList => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MediaQueryListEnd), backref: None,
                 patterns: &[Pattern::MediaQuery] },
-            Rule::MediaQuery => RuleDefinition {
+            Self::MediaQuery => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MediaQueryEnd), backref: None,
                 patterns: &[
@@ -3559,7 +3559,7 @@ impl Rule {
                     Pattern::CustomPropertyName, Pattern::MediaQueryAt2,
                 ],
             },
-            Rule::MediaQueryAt2 => RuleDefinition {
+            Self::MediaQueryAt2 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::MediaQueryAt2End), backref: None,
                 patterns: &[
@@ -3571,27 +3571,27 @@ impl Rule {
                     Pattern::LessVariableInterpolation,
                 ],
             },
-            Rule::MediaQueryAt2At0 => RuleDefinition {
+            Self::MediaQueryAt2At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MediaQueryAt2At0End), backref: None,
                 patterns: &[] },
-            Rule::AtFontFace => RuleDefinition {
+            Self::AtFontFace => RuleDefinition {
                 name: scopes![S::MetaAtRuleFontFace], content: S::NO_SCOPES,
                 end: Some(Pattern::AtFontFaceEnd), backref: None,
                 patterns: Self::P10 },
-            Rule::AtMedia => RuleDefinition {
+            Self::AtMedia => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtMediaEnd), backref: None,
                 patterns: &[Pattern::AtMediaAt0, Pattern::AtMediaAt1] },
-            Rule::AtMediaAt0 => RuleDefinition {
+            Self::AtMediaAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleMedia], content: S::NO_SCOPES,
                 end: Some(Pattern::AtMediaAt0End), backref: None,
                 patterns: &[Pattern::MediaQueryList] },
-            Rule::AtMediaAt1 => RuleDefinition {
+            Self::AtMediaAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtMediaAt1End), backref: None,
                 patterns: Self::P11 },
-            Rule::AtImport => RuleDefinition {
+            Self::AtImport => RuleDefinition {
                 name: scopes![S::MetaAtRuleImport], content: S::NO_SCOPES,
                 end: Some(Pattern::AtImportEnd), backref: None,
                 patterns: &[
@@ -3600,19 +3600,19 @@ impl Rule {
                     Pattern::LiteralStringAt0, Pattern::LiteralStringAt1, Pattern::LessStringsAt0,
                 ],
             },
-            Rule::AtImportAt2 => RuleDefinition {
+            Self::AtImportAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtImportAt2End), backref: None,
                 patterns: &[Pattern::MediaQuery] },
-            Rule::AtImportAt3 => RuleDefinition {
+            Self::AtImportAt3 => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::AtImportAt3End), backref: None,
                 patterns: &[Pattern::AtImportAt3At0, Pattern::CommaDelimiter] },
-            Rule::AtKeyframes => RuleDefinition {
+            Self::AtKeyframes => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtKeyframesEnd), backref: None,
                 patterns: &[Pattern::AtKeyframesAt0, Pattern::AtKeyframesAt1] },
-            Rule::AtKeyframesAt0 => RuleDefinition {
+            Self::AtKeyframesAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtKeyframesAt0End), backref: None,
                 patterns: &[
@@ -3626,7 +3626,7 @@ impl Rule {
                     Pattern::SelectorAt0,
                 ],
             },
-            Rule::AtNamespace => RuleDefinition {
+            Self::AtNamespace => RuleDefinition {
                 name: scopes![S::MetaAtRuleNamespace], content: S::NO_SCOPES,
                 end: Some(Pattern::AtNamespaceEnd), backref: None,
                 patterns: &[
@@ -3634,15 +3634,15 @@ impl Rule {
                     Pattern::LessStringsAt0, Pattern::AtNamespaceAt2,
                 ],
             },
-            Rule::AtSupports => RuleDefinition {
+            Self::AtSupports => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtSupportsEnd), backref: None,
                 patterns: &[Pattern::AtSupportsAt0, Pattern::AtSupportsAt1] },
-            Rule::AtSupportsAt0 => RuleDefinition {
+            Self::AtSupportsAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleSupports], content: S::NO_SCOPES,
                 end: Some(Pattern::AtSupportsAt0End), backref: None,
                 patterns: &[Pattern::AtSupportsOperators, Pattern::AtSupportsParens] },
-            Rule::AtSupportsParens => RuleDefinition {
+            Self::AtSupportsParens => RuleDefinition {
                 name: scopes![S::MetaGroup], content: S::NO_SCOPES,
                 end: Some(Pattern::AtSupportsParensEnd), backref: None,
                 patterns: &[
@@ -3663,19 +3663,19 @@ impl Rule {
                     Pattern::SelectorAt0,
                 ],
             },
-            Rule::RuleListBodyAt4 => RuleDefinition {
+            Self::RuleListBodyAt4 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt4End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt4At0, Pattern::RuleListBodyAt4At1] },
-            Rule::RuleListBodyAt4At0 => RuleDefinition {
+            Self::RuleListBodyAt4At0 => RuleDefinition {
                 name: scopes![S::SuppTypePropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt4At0End), backref: None,
                 patterns: &[Pattern::LessVariableInterpolation] },
-            Rule::RuleListBodyAt4At1 => RuleDefinition {
+            Self::RuleListBodyAt4At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::SuppTypePropertyName],
                 end: Some(Pattern::RuleListBodyAt4At1End), backref: None,
                 patterns: Self::P7 },
-            Rule::RuleListBodyAt5 => RuleDefinition {
+            Self::RuleListBodyAt5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5End), backref: None,
                 patterns: &[
@@ -3696,11 +3696,11 @@ impl Rule {
                     Pattern::SelectorAt0,
                 ],
             },
-            Rule::RuleListBodyAt5At1 => RuleDefinition {
+            Self::RuleListBodyAt5At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At1End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At1At0] },
-            Rule::RuleListBodyAt5At1At0 => RuleDefinition {
+            Self::RuleListBodyAt5At1At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At1At0End), backref: None,
                 patterns: &[
@@ -3826,11 +3826,11 @@ impl Rule {
                     Pattern::Important, Pattern::RuleListBodyAt5At1At0At1,
                 ],
             },
-            Rule::RuleListBodyAt5At3 => RuleDefinition {
+            Self::RuleListBodyAt5At3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At3End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At3At0] },
-            Rule::RuleListBodyAt5At3At0 => RuleDefinition {
+            Self::RuleListBodyAt5At3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At3At0End), backref: None,
                 patterns: &[
@@ -3957,7 +3957,7 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::RuleListBodyAt5At5 => RuleDefinition {
+            Self::RuleListBodyAt5At5 => RuleDefinition {
                 name: scopes![S::MetaPropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At5End), backref: None,
                 patterns: &[
@@ -4085,11 +4085,11 @@ impl Rule {
                     Pattern::RuleListBodyAt5At5At3,
                 ],
             },
-            Rule::RuleListBodyAt5At6 => RuleDefinition {
+            Self::RuleListBodyAt5At6 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At6End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At6At0] },
-            Rule::RuleListBodyAt5At6At0 => RuleDefinition {
+            Self::RuleListBodyAt5At6At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At6At0End), backref: None,
                 patterns: &[
@@ -4219,7 +4219,7 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::ScrollFunction => RuleDefinition {
+            Self::ScrollFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ScrollFunctionEnd), backref: None,
                 patterns: &[
@@ -4228,11 +4228,11 @@ impl Rule {
                     Pattern::VarFunction,
                 ],
             },
-            Rule::ViewFunction => RuleDefinition {
+            Self::ViewFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::ViewFunctionEnd), backref: None,
                 patterns: &[Pattern::ViewFunctionAt0] },
-            Rule::ViewFunctionAt0 => RuleDefinition {
+            Self::ViewFunctionAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ViewFunctionAt0End), backref: None,
                 patterns: &[
@@ -4242,11 +4242,11 @@ impl Rule {
                     Pattern::ArbitraryRepetition,
                 ],
             },
-            Rule::RuleListBodyAt5At7 => RuleDefinition {
+            Self::RuleListBodyAt5At7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At7End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At7At0] },
-            Rule::RuleListBodyAt5At7At0 => RuleDefinition {
+            Self::RuleListBodyAt5At7At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At7At0End), backref: None,
                 patterns: &[
@@ -4329,11 +4329,11 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::RuleListBodyAt5At8 => RuleDefinition {
+            Self::RuleListBodyAt5At8 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At8End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At8At0] },
-            Rule::RuleListBodyAt5At8At0 => RuleDefinition {
+            Self::RuleListBodyAt5At8At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At8At0End), backref: None,
                 patterns: &[
@@ -4461,7 +4461,7 @@ impl Rule {
                     Pattern::ArbitraryRepetition,
                 ],
             },
-            Rule::RuleListBodyAt5At9 => RuleDefinition {
+            Self::RuleListBodyAt5At9 => RuleDefinition {
                 name: scopes![S::MetaPropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At9End), backref: None,
                 patterns: &[
@@ -4489,7 +4489,7 @@ impl Rule {
                     Pattern::FilterFunctionsAt4,
                 ],
             },
-            Rule::RuleListBodyAt5At10 => RuleDefinition {
+            Self::RuleListBodyAt5At10 => RuleDefinition {
                 name: scopes![S::MetaPropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At10End), backref: None,
                 patterns: &[
@@ -4497,7 +4497,7 @@ impl Rule {
                     Pattern::RuleListBodyAt5At10At2, Pattern::ArbitraryRepetition,
                 ],
             },
-            Rule::RuleListBodyAt5At11 => RuleDefinition {
+            Self::RuleListBodyAt5At11 => RuleDefinition {
                 name: scopes![S::MetaPropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At11End), backref: None,
                 patterns: &[
@@ -4505,11 +4505,11 @@ impl Rule {
                     Pattern::IntegerType, Pattern::RuleListBodyAt5At11At3,
                 ],
             },
-            Rule::RuleListBodyAt5At12 => RuleDefinition {
+            Self::RuleListBodyAt5At12 => RuleDefinition {
                 name: scopes![S::SuppTypePropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::RuleListBodyAt5At12End), backref: None,
                 patterns: &[Pattern::RuleListBodyAt5At12At0] },
-            Rule::RuleListBodyAt5At12At0 => RuleDefinition {
+            Self::RuleListBodyAt5At12At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt5At12At0End), backref: None,
                 patterns: &[
@@ -4637,7 +4637,7 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::SelectorAt0 => RuleDefinition {
+            Self::SelectorAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaSelector],
                 end: Some(Pattern::SelectorAt0End), backref: None,
                 patterns: &[
@@ -4655,31 +4655,31 @@ impl Rule {
                     Pattern::Important,
                 ],
             },
-            Rule::RuleListBodyAt6 => RuleDefinition {
+            Self::RuleListBodyAt6 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::RuleListBodyAt6End), backref: None,
                 patterns: Self::P7 },
-            Rule::AtSupportsAt1 => RuleDefinition {
+            Self::AtSupportsAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtSupportsAt1End), backref: None,
                 patterns: Self::P11 },
-            Rule::AtKeyframesAt1 => RuleDefinition {
+            Self::AtKeyframesAt1 => RuleDefinition {
                 name: scopes![S::MetaAtRuleKeyframe], content: S::NO_SCOPES,
                 end: Some(Pattern::AtKeyframesAt1End), backref: None,
                 patterns: &[Pattern::KeyframeName, Pattern::ArbitraryRepetition] },
-            Rule::KeyframeName => RuleDefinition {
+            Self::KeyframeName => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::KeyframeNameEnd), backref: None,
                 patterns: &[] },
-            Rule::AtContainerAt1 => RuleDefinition {
+            Self::AtContainerAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtContainerAt1End), backref: None,
                 patterns: Self::P11 },
-            Rule::LessNamespaceAccessorsAt0At3 => RuleDefinition {
+            Self::LessNamespaceAccessorsAt0At3 => RuleDefinition {
                 name: scopes![S::MetaBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::LessNamespaceAccessorsAt0At3End), backref: None,
                 patterns: Self::P9 },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -5895,31 +5895,30 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::CommentBlockAt0 => PatternDefinition {
+            Self::CommentBlockAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentBlockAt0),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentBlockAt0End => PatternDefinition {
+            Self::CommentBlockAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentLine => PatternDefinition {
+            Self::CommentLine => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineDoubleSlash]),
                 captures: &[(1, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::LessNamespaceAccessorsAt0 =>
+            Self::LessNamespaceAccessorsAt0 =>
                 Self::plain(Act::Begin(Rule::LessNamespaceAccessorsAt0)),
-            Pattern::LessNamespaceAccessorsAt0End | Pattern::AtContainerEnd | Pattern::AtFontFaceEnd
-            | Pattern::AtMediaEnd | Pattern::AtKeyframesEnd
-            | Pattern::AtSupportsEnd => PatternDefinition {
+            Self::LessNamespaceAccessorsAt0End | Self::AtContainerEnd | Self::AtFontFaceEnd
+            | Self::AtMediaEnd | Self::AtKeyframesEnd | Self::AtSupportsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionBlockEnd])],
                 nested: &[],
             },
-            Pattern::LessNamespaceAccessorsAt0At0 => PatternDefinition {
+            Self::LessNamespaceAccessorsAt0At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlConditional]),
@@ -5927,123 +5926,112 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessMixinGuardsAt0 => PatternDefinition {
+            Self::LessMixinGuardsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMixinGuardsAt0),
                 captures: &[(1, scopes![S::KwOperatorLogical])],
                 nested: &[],
             },
-            Pattern::LessMixinGuardsAt0End | Pattern::AttrFunctionEnd
-            | Pattern::CubicBezierFunctionEnd | Pattern::LessBooleanFunctionEnd
-            | Pattern::LessLogicalComparisonsAt1End | Pattern::CalcFunctionEnd
-            | Pattern::VarFunctionEnd | Pattern::ColorFunctionsAt0End
-            | Pattern::ColorFunctionsAt1End | Pattern::ColorFunctionsAt2End
-            | Pattern::LessColorBlendFunctionsAt0End | Pattern::LessColorChannelFunctionsAt0End
-            | Pattern::LessColorDefinitionFunctionsAt0End
-            | Pattern::LessColorDefinitionFunctionsAt1End
-            | Pattern::LessColorOperationFunctionsAt0End
-            | Pattern::LessColorOperationFunctionsAt1End
-            | Pattern::LessColorOperationFunctionsAt2End
-            | Pattern::LessColorOperationFunctionsAt3End
-            | Pattern::LessColorOperationFunctionsAt4End
-            | Pattern::LessColorOperationFunctionsAt5End | Pattern::LessIfFunctionEnd
-            | Pattern::CounterFunctionsAt0End | Pattern::CounterFunctionsAt1End
-            | Pattern::CrossFadeFunctionAt0End | Pattern::LessListFunctionsAt0End
-            | Pattern::FilterFunctionEnd | Pattern::GradientFunctionsAt0End
-            | Pattern::LessListFunctionsAt1End | Pattern::FitContentFunctionEnd
-            | Pattern::FormatFunctionAt0End | Pattern::GradientFunctionsAt1End
-            | Pattern::LessListFunctionsAt2End | Pattern::GridRepeatFunctionEnd
-            | Pattern::MinmaxFunctionEnd | Pattern::ImageFunctionEnd | Pattern::UrlFunctionEnd
-            | Pattern::LessMathFunctionsAt0End | Pattern::LessMathFunctionsAt2End
-            | Pattern::LessMiscFunctionsAt0End | Pattern::LessMiscFunctionsAt1End
-            | Pattern::LessMiscFunctionsAt2End | Pattern::LessMiscFunctionsAt3End
-            | Pattern::LessMiscFunctionsAt5End | Pattern::LessMiscFunctionsAt6End
-            | Pattern::LessStringFunctionsAt0End | Pattern::LessStringFunctionsAt1End
-            | Pattern::LessStringFunctionsAt2End | Pattern::LessTypeFunctionsAt0End
-            | Pattern::LessTypeFunctionsAt1End | Pattern::LessTypeFunctionsAt2End
-            | Pattern::LocalFunctionEnd | Pattern::RegexpFunctionEnd | Pattern::ShapeFunctionsAt0End
-            | Pattern::ShapeFunctionsAt1End | Pattern::ShapeFunctionsAt2End
-            | Pattern::ShapeFunctionsAt3End | Pattern::StepsFunctionEnd
-            | Pattern::SymbolsFunctionEnd | Pattern::TransformFunctionsAt0End
-            | Pattern::TransformFunctionsAt1End | Pattern::TransformFunctionsAt2End
-            | Pattern::TransformFunctionsAt3End | Pattern::TransformFunctionsAt4End
-            | Pattern::TransformFunctionsAt5End | Pattern::TransformFunctionsAt6End
-            | Pattern::TransformFunctionsAt7End | Pattern::LessMathAt1End
-            | Pattern::FilterFunctionsAt1End | Pattern::FilterFunctionsAt2End
-            | Pattern::FilterFunctionsAt3End | Pattern::FilterFunctionsAt4End
-            | Pattern::PseudoSelectorsAt0End | Pattern::PseudoSelectorsAt1End
-            | Pattern::PseudoSelectorsAt2End | Pattern::PseudoSelectorsAt3End
-            | Pattern::PseudoSelectorsAt4End | Pattern::PseudoSelectorsAt6End
-            | Pattern::PseudoSelectorsAt7End | Pattern::LessExtendEnd
-            | Pattern::AtContainerAt0At0At1End | Pattern::StyleFunctionEnd
-            | Pattern::MediaQueryAt2End | Pattern::AtImportAt3End | Pattern::AtSupportsParensEnd
-            | Pattern::ScrollFunctionEnd | Pattern::ViewFunctionEnd => PatternDefinition {
+            Self::LessMixinGuardsAt0End | Self::AttrFunctionEnd | Self::CubicBezierFunctionEnd
+            | Self::LessBooleanFunctionEnd | Self::LessLogicalComparisonsAt1End
+            | Self::CalcFunctionEnd | Self::VarFunctionEnd | Self::ColorFunctionsAt0End
+            | Self::ColorFunctionsAt1End | Self::ColorFunctionsAt2End
+            | Self::LessColorBlendFunctionsAt0End | Self::LessColorChannelFunctionsAt0End
+            | Self::LessColorDefinitionFunctionsAt0End | Self::LessColorDefinitionFunctionsAt1End
+            | Self::LessColorOperationFunctionsAt0End | Self::LessColorOperationFunctionsAt1End
+            | Self::LessColorOperationFunctionsAt2End | Self::LessColorOperationFunctionsAt3End
+            | Self::LessColorOperationFunctionsAt4End | Self::LessColorOperationFunctionsAt5End
+            | Self::LessIfFunctionEnd | Self::CounterFunctionsAt0End | Self::CounterFunctionsAt1End
+            | Self::CrossFadeFunctionAt0End | Self::LessListFunctionsAt0End
+            | Self::FilterFunctionEnd | Self::GradientFunctionsAt0End
+            | Self::LessListFunctionsAt1End | Self::FitContentFunctionEnd
+            | Self::FormatFunctionAt0End | Self::GradientFunctionsAt1End
+            | Self::LessListFunctionsAt2End | Self::GridRepeatFunctionEnd | Self::MinmaxFunctionEnd
+            | Self::ImageFunctionEnd | Self::UrlFunctionEnd | Self::LessMathFunctionsAt0End
+            | Self::LessMathFunctionsAt2End | Self::LessMiscFunctionsAt0End
+            | Self::LessMiscFunctionsAt1End | Self::LessMiscFunctionsAt2End
+            | Self::LessMiscFunctionsAt3End | Self::LessMiscFunctionsAt5End
+            | Self::LessMiscFunctionsAt6End | Self::LessStringFunctionsAt0End
+            | Self::LessStringFunctionsAt1End | Self::LessStringFunctionsAt2End
+            | Self::LessTypeFunctionsAt0End | Self::LessTypeFunctionsAt1End
+            | Self::LessTypeFunctionsAt2End | Self::LocalFunctionEnd | Self::RegexpFunctionEnd
+            | Self::ShapeFunctionsAt0End | Self::ShapeFunctionsAt1End | Self::ShapeFunctionsAt2End
+            | Self::ShapeFunctionsAt3End | Self::StepsFunctionEnd | Self::SymbolsFunctionEnd
+            | Self::TransformFunctionsAt0End | Self::TransformFunctionsAt1End
+            | Self::TransformFunctionsAt2End | Self::TransformFunctionsAt3End
+            | Self::TransformFunctionsAt4End | Self::TransformFunctionsAt5End
+            | Self::TransformFunctionsAt6End | Self::TransformFunctionsAt7End | Self::LessMathAt1End
+            | Self::FilterFunctionsAt1End | Self::FilterFunctionsAt2End
+            | Self::FilterFunctionsAt3End | Self::FilterFunctionsAt4End
+            | Self::PseudoSelectorsAt0End | Self::PseudoSelectorsAt1End
+            | Self::PseudoSelectorsAt2End | Self::PseudoSelectorsAt3End
+            | Self::PseudoSelectorsAt4End | Self::PseudoSelectorsAt6End
+            | Self::PseudoSelectorsAt7End | Self::LessExtendEnd | Self::AtContainerAt0At0At1End
+            | Self::StyleFunctionEnd | Self::MediaQueryAt2End | Self::AtImportAt3End
+            | Self::AtSupportsParensEnd | Self::ScrollFunctionEnd
+            | Self::ViewFunctionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionGroupEnd])],
                 nested: &[],
             },
-            Pattern::LessMixinGuardsAt0At0 => PatternDefinition {
+            Self::LessMixinGuardsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMixinGuardsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMixinGuardsAt0At0End | Pattern::AttrFunctionAt0End
-            | Pattern::AttrFunctionAt0At2End | Pattern::LessBooleanFunctionAt0End
-            | Pattern::CalcFunctionAt0End | Pattern::VarFunctionAt0End
-            | Pattern::ColorFunctionsAt0At0End | Pattern::ColorFunctionsAt1At0End
-            | Pattern::ColorFunctionsAt2At0End | Pattern::LessColorBlendFunctionsAt0At0End
-            | Pattern::LessColorChannelFunctionsAt0At0End
-            | Pattern::LessColorDefinitionFunctionsAt0At0End
-            | Pattern::LessColorDefinitionFunctionsAt1At0End
-            | Pattern::LessColorOperationFunctionsAt0At0End
-            | Pattern::LessColorOperationFunctionsAt1At0End
-            | Pattern::LessColorOperationFunctionsAt2At0End
-            | Pattern::LessColorOperationFunctionsAt3At0End
-            | Pattern::LessColorOperationFunctionsAt4At0End
-            | Pattern::LessColorOperationFunctionsAt5At0End | Pattern::LessIfFunctionAt0End
-            | Pattern::CounterFunctionsAt0At0End | Pattern::CounterFunctionsAt0At0At4End
-            | Pattern::CounterFunctionsAt1At0End | Pattern::CounterFunctionsAt1At0At1End
-            | Pattern::CrossFadeFunctionAt0At0End | Pattern::LessListFunctionsAt0At0End
-            | Pattern::FilterFunctionAt0End | Pattern::GradientFunctionsAt0At0End
-            | Pattern::LessListFunctionsAt1At0End | Pattern::FitContentFunctionAt0End
-            | Pattern::FormatFunctionAt0At0End | Pattern::GradientFunctionsAt1At0End
-            | Pattern::LessListFunctionsAt2At0End | Pattern::GridRepeatFunctionAt0End
-            | Pattern::MinmaxFunctionAt0End | Pattern::ImageFunctionAt0End
-            | Pattern::UrlFunctionAt0End | Pattern::LessMathFunctionsAt0At0End
-            | Pattern::LessMathFunctionsAt2At0End | Pattern::LessMiscFunctionsAt0At0End
-            | Pattern::LessMiscFunctionsAt1At0End | Pattern::LessMiscFunctionsAt2At0End
-            | Pattern::LessMiscFunctionsAt3At0End | Pattern::LessMiscFunctionsAt5At0End
-            | Pattern::LessMiscFunctionsAt6At0End | Pattern::LessStringFunctionsAt0At0End
-            | Pattern::LessStringFunctionsAt1At0End | Pattern::LessStringFunctionsAt2At0End
-            | Pattern::LessTypeFunctionsAt0At0End | Pattern::LessTypeFunctionsAt1At0End
-            | Pattern::LessTypeFunctionsAt2At0End | Pattern::LocalFunctionAt0End
-            | Pattern::RegexpFunctionAt0End | Pattern::ShapeFunctionsAt0At0End
-            | Pattern::ShapeFunctionsAt1At0End | Pattern::ShapeFunctionsAt2At0End
-            | Pattern::ShapeFunctionsAt3At0End | Pattern::SymbolsFunctionAt0End
-            | Pattern::TransformFunctionsAt0At0End | Pattern::TransformFunctionsAt1At0End
-            | Pattern::TransformFunctionsAt2At0End | Pattern::TransformFunctionsAt3At0End
-            | Pattern::TransformFunctionsAt4At0End | Pattern::TransformFunctionsAt5At0End
-            | Pattern::TransformFunctionsAt6At0End | Pattern::TransformFunctionsAt7At0End
-            | Pattern::FilterFunctionsAt1At0End | Pattern::FilterFunctionsAt2At0End
-            | Pattern::FilterFunctionsAt3At0End | Pattern::FilterFunctionsAt4At0End
-            | Pattern::SelectorsAt2End | Pattern::SelectorsAt3End | Pattern::SelectorsAt4End
-            | Pattern::PseudoSelectorsAt0At0End | Pattern::PseudoSelectorsAt1At0End
-            | Pattern::PseudoSelectorsAt2At0End | Pattern::PseudoSelectorsAt3At0End
-            | Pattern::PseudoSelectorsAt4At0End | Pattern::PseudoSelectorsAt6At0End
-            | Pattern::PseudoSelectorsAt7At0End | Pattern::LessExtendAt0End
-            | Pattern::SelectorsAt10At3End | Pattern::RuleListAt0End | Pattern::AtCharsetEnd
-            | Pattern::AtContainerAt0End | Pattern::AtContainerAt0At0End
-            | Pattern::StyleFunctionAt0End | Pattern::AtCustomMediaEnd | Pattern::MediaQueryListEnd
-            | Pattern::AtMediaAt0End | Pattern::AtMediaAt1End | Pattern::AtImportAt2End
-            | Pattern::AtKeyframesAt0End | Pattern::AtSupportsAt0End | Pattern::RuleListBodyAt4End
-            | Pattern::RuleListBodyAt4At0End | Pattern::RuleListBodyAt4At1End
-            | Pattern::RuleListBodyAt5End | Pattern::RuleListBodyAt5At1At0End
-            | Pattern::RuleListBodyAt5At3At0End | Pattern::RuleListBodyAt5At6At0End
-            | Pattern::ViewFunctionAt0End | Pattern::RuleListBodyAt5At7At0End
-            | Pattern::RuleListBodyAt5At8At0End | Pattern::RuleListBodyAt5At12At0End
-            | Pattern::SelectorAt0End | Pattern::AtSupportsAt1End | Pattern::AtKeyframesAt1End
-            | Pattern::AtContainerAt1End | Pattern::LessNamespaceAccessorsAt0At3End =>
+            Self::LessMixinGuardsAt0At0End | Self::AttrFunctionAt0End | Self::AttrFunctionAt0At2End
+            | Self::LessBooleanFunctionAt0End | Self::CalcFunctionAt0End | Self::VarFunctionAt0End
+            | Self::ColorFunctionsAt0At0End | Self::ColorFunctionsAt1At0End
+            | Self::ColorFunctionsAt2At0End | Self::LessColorBlendFunctionsAt0At0End
+            | Self::LessColorChannelFunctionsAt0At0End | Self::LessColorDefinitionFunctionsAt0At0End
+            | Self::LessColorDefinitionFunctionsAt1At0End
+            | Self::LessColorOperationFunctionsAt0At0End
+            | Self::LessColorOperationFunctionsAt1At0End
+            | Self::LessColorOperationFunctionsAt2At0End
+            | Self::LessColorOperationFunctionsAt3At0End
+            | Self::LessColorOperationFunctionsAt4At0End
+            | Self::LessColorOperationFunctionsAt5At0End | Self::LessIfFunctionAt0End
+            | Self::CounterFunctionsAt0At0End | Self::CounterFunctionsAt0At0At4End
+            | Self::CounterFunctionsAt1At0End | Self::CounterFunctionsAt1At0At1End
+            | Self::CrossFadeFunctionAt0At0End | Self::LessListFunctionsAt0At0End
+            | Self::FilterFunctionAt0End | Self::GradientFunctionsAt0At0End
+            | Self::LessListFunctionsAt1At0End | Self::FitContentFunctionAt0End
+            | Self::FormatFunctionAt0At0End | Self::GradientFunctionsAt1At0End
+            | Self::LessListFunctionsAt2At0End | Self::GridRepeatFunctionAt0End
+            | Self::MinmaxFunctionAt0End | Self::ImageFunctionAt0End | Self::UrlFunctionAt0End
+            | Self::LessMathFunctionsAt0At0End | Self::LessMathFunctionsAt2At0End
+            | Self::LessMiscFunctionsAt0At0End | Self::LessMiscFunctionsAt1At0End
+            | Self::LessMiscFunctionsAt2At0End | Self::LessMiscFunctionsAt3At0End
+            | Self::LessMiscFunctionsAt5At0End | Self::LessMiscFunctionsAt6At0End
+            | Self::LessStringFunctionsAt0At0End | Self::LessStringFunctionsAt1At0End
+            | Self::LessStringFunctionsAt2At0End | Self::LessTypeFunctionsAt0At0End
+            | Self::LessTypeFunctionsAt1At0End | Self::LessTypeFunctionsAt2At0End
+            | Self::LocalFunctionAt0End | Self::RegexpFunctionAt0End | Self::ShapeFunctionsAt0At0End
+            | Self::ShapeFunctionsAt1At0End | Self::ShapeFunctionsAt2At0End
+            | Self::ShapeFunctionsAt3At0End | Self::SymbolsFunctionAt0End
+            | Self::TransformFunctionsAt0At0End | Self::TransformFunctionsAt1At0End
+            | Self::TransformFunctionsAt2At0End | Self::TransformFunctionsAt3At0End
+            | Self::TransformFunctionsAt4At0End | Self::TransformFunctionsAt5At0End
+            | Self::TransformFunctionsAt6At0End | Self::TransformFunctionsAt7At0End
+            | Self::FilterFunctionsAt1At0End | Self::FilterFunctionsAt2At0End
+            | Self::FilterFunctionsAt3At0End | Self::FilterFunctionsAt4At0End
+            | Self::SelectorsAt2End | Self::SelectorsAt3End | Self::SelectorsAt4End
+            | Self::PseudoSelectorsAt0At0End | Self::PseudoSelectorsAt1At0End
+            | Self::PseudoSelectorsAt2At0End | Self::PseudoSelectorsAt3At0End
+            | Self::PseudoSelectorsAt4At0End | Self::PseudoSelectorsAt6At0End
+            | Self::PseudoSelectorsAt7At0End | Self::LessExtendAt0End | Self::SelectorsAt10At3End
+            | Self::RuleListAt0End | Self::AtCharsetEnd | Self::AtContainerAt0End
+            | Self::AtContainerAt0At0End | Self::StyleFunctionAt0End | Self::AtCustomMediaEnd
+            | Self::MediaQueryListEnd | Self::AtMediaAt0End | Self::AtMediaAt1End
+            | Self::AtImportAt2End | Self::AtKeyframesAt0End | Self::AtSupportsAt0End
+            | Self::RuleListBodyAt4End | Self::RuleListBodyAt4At0End | Self::RuleListBodyAt4At1End
+            | Self::RuleListBodyAt5End | Self::RuleListBodyAt5At1At0End
+            | Self::RuleListBodyAt5At3At0End | Self::RuleListBodyAt5At6At0End
+            | Self::ViewFunctionAt0End | Self::RuleListBodyAt5At7At0End
+            | Self::RuleListBodyAt5At8At0End | Self::RuleListBodyAt5At12At0End
+            | Self::SelectorAt0End | Self::AtSupportsAt1End | Self::AtKeyframesAt1End
+            | Self::AtContainerAt1End | Self::LessNamespaceAccessorsAt0At3End =>
                 Self::plain(Act::End),
-            Pattern::LessVariableComparisonAt0 => PatternDefinition {
+            Self::LessVariableComparisonAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessVariableComparisonAt0),
                 captures: &[
                     (0, scopes![S::VarOtherReadwrite]),
@@ -6052,35 +6040,35 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariableComparisonAt0End | Pattern::RuleListBodyAt5At1End
-            | Pattern::RuleListBodyAt5At3End | Pattern::RuleListBodyAt5At5End
-            | Pattern::RuleListBodyAt5At6End | Pattern::RuleListBodyAt5At7End
-            | Pattern::RuleListBodyAt5At8End | Pattern::RuleListBodyAt5At9End
-            | Pattern::RuleListBodyAt5At10End | Pattern::RuleListBodyAt5At11End
-            | Pattern::RuleListBodyAt5At12End | Pattern::RuleListBodyAt6End => PatternDefinition {
+            Self::LessVariableComparisonAt0End | Self::RuleListBodyAt5At1End
+            | Self::RuleListBodyAt5At3End | Self::RuleListBodyAt5At5End
+            | Self::RuleListBodyAt5At6End | Self::RuleListBodyAt5At7End
+            | Self::RuleListBodyAt5At8End | Self::RuleListBodyAt5At9End
+            | Self::RuleListBodyAt5At10End | Self::RuleListBodyAt5At11End
+            | Self::RuleListBodyAt5At12End | Self::RuleListBodyAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PTerminatorRule])],
                 nested: &[],
             },
-            Pattern::LessVariableComparisonAt0At0
-            | Pattern::LessLogicalComparisonsAt0 => PatternDefinition {
+            Self::LessVariableComparisonAt0At0
+            | Self::LessLogicalComparisonsAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwOperatorLogical])],
                 nested: &[],
             },
-            Pattern::LessVariableComparisonAt0At1 | Pattern::LessLogicalComparisonsAt2 =>
+            Self::LessVariableComparisonAt0At1 | Self::LessLogicalComparisonsAt2 =>
                 Self::plain(Act::Match(scopes![S::ConstLanguage])),
-            Pattern::AttrFunction => PatternDefinition {
+            Self::AttrFunction => PatternDefinition {
                 act: Act::Begin(Rule::AttrFunction),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::AttrFunctionAt0 => PatternDefinition {
+            Self::AttrFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttrFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::QualifiedName => PatternDefinition {
+            Self::QualifiedName => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameConstant]),
@@ -6089,13 +6077,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LiteralStringAt0 => PatternDefinition {
+            Self::LiteralStringAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralStringAt0),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LiteralStringAt0End | Pattern::LiteralStringAt1End
-            | Pattern::LessStringsAt0End => PatternDefinition {
+            Self::LiteralStringAt0End | Self::LiteralStringAt1End
+            | Self::LessStringsAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionStringEnd]),
@@ -6103,7 +6091,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariableInterpolation => PatternDefinition {
+            Self::LessVariableInterpolation => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwrite]),
                 captures: &[
                     (1, scopes![S::PDefinitionVariable]),
@@ -6113,15 +6101,15 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringContentAt1 =>
+            Self::StringContentAt1 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeNewline])),
-            Pattern::StringContentAt2 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
-            Pattern::LiteralStringAt1 => PatternDefinition {
+            Self::StringContentAt2 => Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
+            Self::LiteralStringAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LiteralStringAt1),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::LessStringsAt0 => PatternDefinition {
+            Self::LessStringsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringsAt0),
                 captures: &[
                     (1, scopes![S::ConstCharacterEscape]),
@@ -6129,31 +6117,29 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttrFunctionAt0At2 => Self::plain(Act::Begin(Rule::AttrFunctionAt0At2)),
-            Pattern::AttrFunctionAt0At2At0 | Pattern::LessMiscFunctionsAt2At0At4
-            | Pattern::LessTypeFunctionsAt1At0At2 =>
-                Self::plain(Act::Match(scopes![S::KwOtherUnit])),
-            Pattern::CommaDelimiter | Pattern::ValueSeparator
-            | Pattern::LessMiscFunctionsAt3At0At2 => PatternDefinition {
+            Self::AttrFunctionAt0At2 => Self::plain(Act::Begin(Rule::AttrFunctionAt0At2)),
+            Self::AttrFunctionAt0At2At0 | Self::LessMiscFunctionsAt2At0At4
+            | Self::LessTypeFunctionsAt1At0At2 => Self::plain(Act::Match(scopes![S::KwOtherUnit])),
+            Self::CommaDelimiter | Self::ValueSeparator
+            | Self::LessMiscFunctionsAt3At0At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::PSeparator])],
                 nested: &[],
             },
-            Pattern::PropertyValueConstantsAt0 | Pattern::PropertyValueConstantsAt1
-            | Pattern::GlobalPropertyValues | Pattern::MinmaxFunctionAt0At4
-            | Pattern::GridRepeatFunctionAt0At7 | Pattern::ShapeFunctionsAt0At0At0
-            | Pattern::ShapeFunctionsAt2At0At1 | Pattern::ShapeFunctionsAt3At0At0
-            | Pattern::PropertyValueConstantsAt5 | Pattern::PropertyValueConstantsAt6
-            | Pattern::PropertyValueConstantsAt7 | Pattern::PropertyValueConstantsAt8
-            | Pattern::PropertyValueConstantsAt9 | Pattern::PropertyValueConstantsAt10
-            | Pattern::PropertyValueConstantsAt11 | Pattern::PropertyValueConstantsAt12
-            | Pattern::LessMiscFunctionsAt6At0At6 | Pattern::GradientFunctionsAt1At0At7
-            | Pattern::GradientFunctionsAt0At0At8 | Pattern::AtContainerAt0At0At1At3
-            | Pattern::MediaQueryAt2At1 | Pattern::RuleListBodyAt5At1At0At1
-            | Pattern::ViewFunctionAt0At0 | Pattern::RuleListBodyAt5At10At2
-            | Pattern::RuleListBodyAt5At12At0At3 =>
+            Self::PropertyValueConstantsAt0 | Self::PropertyValueConstantsAt1
+            | Self::GlobalPropertyValues | Self::MinmaxFunctionAt0At4
+            | Self::GridRepeatFunctionAt0At7 | Self::ShapeFunctionsAt0At0At0
+            | Self::ShapeFunctionsAt2At0At1 | Self::ShapeFunctionsAt3At0At0
+            | Self::PropertyValueConstantsAt5 | Self::PropertyValueConstantsAt6
+            | Self::PropertyValueConstantsAt7 | Self::PropertyValueConstantsAt8
+            | Self::PropertyValueConstantsAt9 | Self::PropertyValueConstantsAt10
+            | Self::PropertyValueConstantsAt11 | Self::PropertyValueConstantsAt12
+            | Self::LessMiscFunctionsAt6At0At6 | Self::GradientFunctionsAt1At0At7
+            | Self::GradientFunctionsAt0At0At8 | Self::AtContainerAt0At0At1At3
+            | Self::MediaQueryAt2At1 | Self::RuleListBodyAt5At1At0At1 | Self::ViewFunctionAt0At0
+            | Self::RuleListBodyAt5At10At2 | Self::RuleListBodyAt5At12At0At3 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValue])),
-            Pattern::CubicBezierFunction => PatternDefinition {
+            Self::CubicBezierFunction => PatternDefinition {
                 act: Act::Begin(Rule::CubicBezierFunction),
                 captures: &[
                     (1, scopes![S::SuppFunctionTiming]),
@@ -6161,44 +6147,44 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessBooleanFunction => PatternDefinition {
+            Self::LessBooleanFunction => PatternDefinition {
                 act: Act::Begin(Rule::LessBooleanFunction),
                 captures: &[(1, scopes![S::SuppFunctionBoolean])],
                 nested: &[],
             },
-            Pattern::LessBooleanFunctionAt0 => PatternDefinition {
+            Self::LessBooleanFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessBooleanFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessLogicalComparisonsAt1 => PatternDefinition {
+            Self::LessLogicalComparisonsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessLogicalComparisonsAt1),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessLogicalComparisonsAt3 | Pattern::LessVariableComparisonAt0At5
-            | Pattern::RuleListBodyAt5At5At3 => Self::plain(Act::Match(scopes![S::PSeparator])),
-            Pattern::CalcFunction => PatternDefinition {
+            Self::LessLogicalComparisonsAt3 | Self::LessVariableComparisonAt0At5
+            | Self::RuleListBodyAt5At5At3 => Self::plain(Act::Match(scopes![S::PSeparator])),
+            Self::CalcFunction => PatternDefinition {
                 act: Act::Begin(Rule::CalcFunction),
                 captures: &[(1, scopes![S::SuppFunctionCalc])],
                 nested: &[],
             },
-            Pattern::CalcFunctionAt0 => PatternDefinition {
+            Self::CalcFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CalcFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::VarFunction => PatternDefinition {
+            Self::VarFunction => PatternDefinition {
                 act: Act::Begin(Rule::VarFunction),
                 captures: &[(1, scopes![S::SuppFunctionVar])],
                 nested: &[],
             },
-            Pattern::VarFunctionAt0 => PatternDefinition {
+            Self::VarFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::VarFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CustomPropertyName => PatternDefinition {
+            Self::CustomPropertyName => PatternDefinition {
                 act: Act::Match(scopes![S::SuppTypeCustomProperty]),
                 captures: &[
                     (1, scopes![S::PDefinitionCustomProperty]),
@@ -6206,7 +6192,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariablesAt0 => PatternDefinition {
+            Self::LessVariablesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwrite]),
                 captures: &[
                     (1, scopes![S::PDefinitionVariable]),
@@ -6214,329 +6200,329 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ColorFunctionsAt0 => PatternDefinition {
+            Self::ColorFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColor])],
                 nested: &[],
             },
-            Pattern::ColorFunctionsAt0At0 => PatternDefinition {
+            Self::ColorFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PercentageType | Pattern::AngleType | Pattern::LengthTypeAt0
-            | Pattern::FrequencyType | Pattern::TimeType => PatternDefinition {
+            Self::PercentageType | Self::AngleType | Self::LengthTypeAt0 | Self::FrequencyType
+            | Self::TimeType => PatternDefinition {
                 act: Act::Match(scopes![S::ConstNumeric]),
                 captures: &[(1, scopes![S::KwOtherUnit])],
                 nested: &[],
             },
-            Pattern::NumberType | Pattern::IntegerType | Pattern::LengthTypeAt1 =>
+            Self::NumberType | Self::IntegerType | Self::LengthTypeAt1 =>
                 Self::plain(Act::Match(scopes![S::ConstNumeric])),
-            Pattern::ColorFunctionsAt1 => PatternDefinition {
+            Self::ColorFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionColor])],
                 nested: &[],
             },
-            Pattern::ColorFunctionsAt1At0 => PatternDefinition {
+            Self::ColorFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ColorFunctionsAt2 => PatternDefinition {
+            Self::ColorFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionColor])],
                 nested: &[],
             },
-            Pattern::ColorFunctionsAt2At0 => PatternDefinition {
+            Self::ColorFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::ColorFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorBlendFunctionsAt0 => PatternDefinition {
+            Self::LessColorBlendFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorBlendFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColorBlend])],
                 nested: &[],
             },
-            Pattern::LessColorBlendFunctionsAt0At0 => PatternDefinition {
+            Self::LessColorBlendFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorBlendFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorChannelFunctionsAt0 => PatternDefinition {
+            Self::LessColorChannelFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorChannelFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColorDefinition])],
                 nested: &[],
             },
-            Pattern::LessColorChannelFunctionsAt0At0 => PatternDefinition {
+            Self::LessColorChannelFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorChannelFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorDefinitionFunctionsAt0 => PatternDefinition {
+            Self::LessColorDefinitionFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorDefinitionFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColorDefinition])],
                 nested: &[],
             },
-            Pattern::LessColorDefinitionFunctionsAt0At0 => PatternDefinition {
+            Self::LessColorDefinitionFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorDefinitionFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorDefinitionFunctionsAt1 => PatternDefinition {
+            Self::LessColorDefinitionFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorDefinitionFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionColor])],
                 nested: &[],
             },
-            Pattern::LessColorDefinitionFunctionsAt1At0 => PatternDefinition {
+            Self::LessColorDefinitionFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorDefinitionFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt0At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt1 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt1At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt2 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt2At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt3 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt3),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt3At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt4 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt4),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt4At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt4At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt4At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt5 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt5),
                 captures: &[(1, scopes![S::SuppFunctionColorOperation])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt5At0 => PatternDefinition {
+            Self::LessColorOperationFunctionsAt5At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessColorOperationFunctionsAt5At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessIfFunction => PatternDefinition {
+            Self::LessIfFunction => PatternDefinition {
                 act: Act::Begin(Rule::LessIfFunction),
                 captures: &[(1, scopes![S::SuppFunctionIf])],
                 nested: &[],
             },
-            Pattern::LessIfFunctionAt0 => PatternDefinition {
+            Self::LessIfFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessIfFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CounterFunctionsAt0 => PatternDefinition {
+            Self::CounterFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CounterFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::CounterFunctionsAt0At0 => PatternDefinition {
+            Self::CounterFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CounterFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CounterFunctionsAt0At0At3 =>
+            Self::CounterFunctionsAt0At0At3 =>
                 Self::plain(Act::Match(scopes![S::EntOtherCounterName])),
-            Pattern::CounterFunctionsAt0At0At4 =>
+            Self::CounterFunctionsAt0At0At4 =>
                 Self::plain(Act::Begin(Rule::CounterFunctionsAt0At0At4)),
-            Pattern::CounterFunctionsAt0At0At4At1 | Pattern::CounterFunctionsAt1At0At1At5 =>
+            Self::CounterFunctionsAt0At0At4At1 | Self::CounterFunctionsAt1At0At1At5 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueCounterStyle])),
-            Pattern::CounterFunctionsAt1 => PatternDefinition {
+            Self::CounterFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CounterFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::CounterFunctionsAt1At0 => PatternDefinition {
+            Self::CounterFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::CounterFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CounterFunctionsAt1At0At0 =>
+            Self::CounterFunctionsAt1At0At0 =>
                 Self::plain(Act::Match(scopes![S::EntOtherCounterName, S::StrUnquoted])),
-            Pattern::CounterFunctionsAt1At0At1 =>
+            Self::CounterFunctionsAt1At0At1 =>
                 Self::plain(Act::Begin(Rule::CounterFunctionsAt1At0At1)),
-            Pattern::CrossFadeFunctionAt0 => PatternDefinition {
+            Self::CrossFadeFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CrossFadeFunctionAt0),
                 captures: &[(1, scopes![S::SuppFunctionImage])],
                 nested: &[],
             },
-            Pattern::CrossFadeFunctionAt0At0 => PatternDefinition {
+            Self::CrossFadeFunctionAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::CrossFadeFunctionAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt0 => PatternDefinition {
+            Self::LessListFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionLength])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt0At0 => PatternDefinition {
+            Self::LessListFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FilterFunction => PatternDefinition {
+            Self::FilterFunction => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunction),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::FilterFunctionAt0 => PatternDefinition {
+            Self::FilterFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::GradientFunctionsAt0 => PatternDefinition {
+            Self::GradientFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::GradientFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionGradient])],
                 nested: &[],
             },
-            Pattern::GradientFunctionsAt0At0 => PatternDefinition {
+            Self::GradientFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::GradientFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt1 => PatternDefinition {
+            Self::LessListFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionExtract])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt1At0 => PatternDefinition {
+            Self::LessListFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FitContentFunction => PatternDefinition {
+            Self::FitContentFunction => PatternDefinition {
                 act: Act::Begin(Rule::FitContentFunction),
                 captures: &[(1, scopes![S::SuppFunctionGrid])],
                 nested: &[],
             },
-            Pattern::FitContentFunctionAt0 => PatternDefinition {
+            Self::FitContentFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FitContentFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FormatFunctionAt0 => PatternDefinition {
+            Self::FormatFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FormatFunctionAt0),
                 captures: &[(0, scopes![S::SuppFunctionFormat])],
                 nested: &[],
             },
-            Pattern::FormatFunctionAt0At0 => PatternDefinition {
+            Self::FormatFunctionAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::FormatFunctionAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::GradientFunctionsAt1 => PatternDefinition {
+            Self::GradientFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::GradientFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionGradient])],
                 nested: &[],
             },
-            Pattern::GradientFunctionsAt1At0 => PatternDefinition {
+            Self::GradientFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::GradientFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt2 => PatternDefinition {
+            Self::LessListFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionRange])],
                 nested: &[],
             },
-            Pattern::LessListFunctionsAt2At0 => PatternDefinition {
+            Self::LessListFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessListFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::GridRepeatFunction => PatternDefinition {
+            Self::GridRepeatFunction => PatternDefinition {
                 act: Act::Begin(Rule::GridRepeatFunction),
                 captures: &[(1, scopes![S::SuppFunctionGrid])],
                 nested: &[],
             },
-            Pattern::GridRepeatFunctionAt0 => PatternDefinition {
+            Self::GridRepeatFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::GridRepeatFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::MinmaxFunction => PatternDefinition {
+            Self::MinmaxFunction => PatternDefinition {
                 act: Act::Begin(Rule::MinmaxFunction),
                 captures: &[(1, scopes![S::SuppFunctionGrid])],
                 nested: &[],
             },
-            Pattern::MinmaxFunctionAt0 => PatternDefinition {
+            Self::MinmaxFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MinmaxFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::GridRepeatFunctionAt0At6 =>
+            Self::GridRepeatFunctionAt0At6 =>
                 Self::plain(Act::Match(scopes![S::SuppKeywordRepetitions])),
-            Pattern::ImageFunction => PatternDefinition {
+            Self::ImageFunction => PatternDefinition {
                 act: Act::Begin(Rule::ImageFunction),
                 captures: &[(1, scopes![S::SuppFunctionImage])],
                 nested: &[],
             },
-            Pattern::ImageFunctionAt0 => PatternDefinition {
+            Self::ImageFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ImageFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::UrlFunction => PatternDefinition {
+            Self::UrlFunction => PatternDefinition {
                 act: Act::Begin(Rule::UrlFunction),
                 captures: &[(1, scopes![S::SuppFunctionUrl])],
                 nested: &[],
             },
-            Pattern::UrlFunctionAt0 => PatternDefinition {
+            Self::UrlFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::UrlFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::UnquotedString | Pattern::SelectorsAt10At3At1
-            | Pattern::RuleListBodyAt5At5At2 => Self::plain(Act::Match(scopes![S::StrUnquoted])),
-            Pattern::LessMathFunctionsAt0 => PatternDefinition {
+            Self::UnquotedString | Self::SelectorsAt10At3At1 | Self::RuleListBodyAt5At5At2 =>
+                Self::plain(Act::Match(scopes![S::StrUnquoted])),
+            Self::LessMathFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMathFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionMath])],
                 nested: &[],
             },
-            Pattern::LessMathFunctionsAt0At0 => PatternDefinition {
+            Self::LessMathFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMathFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMathFunctionsAt1 => PatternDefinition {
+            Self::LessMathFunctionsAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaFunctionCall]),
                 captures: &[
                     (2, scopes![S::SuppFunctionMath]),
@@ -6545,57 +6531,57 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessMathFunctionsAt2 => PatternDefinition {
+            Self::LessMathFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessMathFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionMath])],
                 nested: &[],
             },
-            Pattern::LessMathFunctionsAt2At0 => PatternDefinition {
+            Self::LessMathFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMathFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt0 => PatternDefinition {
+            Self::LessMiscFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionColor])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt0At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt1 => PatternDefinition {
+            Self::LessMiscFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionImage])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt1At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt2 => PatternDefinition {
+            Self::LessMiscFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionConvert])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt2At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt3 => PatternDefinition {
+            Self::LessMiscFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt3),
                 captures: &[(1, scopes![S::SuppFunctionDataUri])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt3At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt4 => PatternDefinition {
+            Self::LessMiscFunctionsAt4 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppFunctionDefault]),
                 captures: &[
                     (2, scopes![S::PDefinitionGroupBegin]),
@@ -6603,148 +6589,147 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt5 => PatternDefinition {
+            Self::LessMiscFunctionsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt5),
                 captures: &[(1, scopes![S::SuppFunctionGetUnit])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt5At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt5At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt5At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt6 => PatternDefinition {
+            Self::LessMiscFunctionsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt6),
                 captures: &[(1, scopes![S::SuppFunctionSvgGradient])],
                 nested: &[],
             },
-            Pattern::LessMiscFunctionsAt6At0 => PatternDefinition {
+            Self::LessMiscFunctionsAt6At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessMiscFunctionsAt6At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt0 => PatternDefinition {
+            Self::LessStringFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionEscape])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt0At0 => PatternDefinition {
+            Self::LessStringFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt1 => PatternDefinition {
+            Self::LessStringFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionFormat])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt1At0 => PatternDefinition {
+            Self::LessStringFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt2 => PatternDefinition {
+            Self::LessStringFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionReplace])],
                 nested: &[],
             },
-            Pattern::LessStringFunctionsAt2At0 => PatternDefinition {
+            Self::LessStringFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessStringFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt0 => PatternDefinition {
+            Self::LessTypeFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt0),
                 captures: &[(1, scopes![S::SuppFunctionType])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt0At0 => PatternDefinition {
+            Self::LessTypeFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt1 => PatternDefinition {
+            Self::LessTypeFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionType])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt1At0 => PatternDefinition {
+            Self::LessTypeFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt2 => PatternDefinition {
+            Self::LessTypeFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionType])],
                 nested: &[],
             },
-            Pattern::LessTypeFunctionsAt2At0 => PatternDefinition {
+            Self::LessTypeFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::LessTypeFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LocalFunction => PatternDefinition {
+            Self::LocalFunction => PatternDefinition {
                 act: Act::Begin(Rule::LocalFunction),
                 captures: &[(0, scopes![S::SuppFunctionFontFace])],
                 nested: &[],
             },
-            Pattern::LocalFunctionAt0 => PatternDefinition {
+            Self::LocalFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LocalFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::RegexpFunction => Self::plain(Act::Begin(Rule::RegexpFunction)),
-            Pattern::RegexpFunctionAt0 => PatternDefinition {
+            Self::RegexpFunction => Self::plain(Act::Begin(Rule::RegexpFunction)),
+            Self::RegexpFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::RegexpFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt0 => PatternDefinition {
+            Self::ShapeFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt0),
                 captures: &[(0, scopes![S::SuppFunctionShape])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt0At0 => PatternDefinition {
+            Self::ShapeFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt1 => PatternDefinition {
+            Self::ShapeFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt1),
                 captures: &[(0, scopes![S::SuppFunctionShape])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt1At0 => PatternDefinition {
+            Self::ShapeFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt1At0At0 | Pattern::ShapeFunctionsAt2At0At0
-            | Pattern::RelativeColorAt0 | Pattern::RelativeColorAt1
-            | Pattern::LessMiscFunctionsAt6At0At5 | Pattern::LessMiscFunctionsAt6At0At7
-            | Pattern::GradientFunctionsAt1At0At6 | Pattern::GradientFunctionsAt0At0At7 =>
-                Self::plain(Act::Match(scopes![S::KwOther])),
-            Pattern::ShapeFunctionsAt2 => PatternDefinition {
+            Self::ShapeFunctionsAt1At0At0 | Self::ShapeFunctionsAt2At0At0 | Self::RelativeColorAt0
+            | Self::RelativeColorAt1 | Self::LessMiscFunctionsAt6At0At5
+            | Self::LessMiscFunctionsAt6At0At7 | Self::GradientFunctionsAt1At0At6
+            | Self::GradientFunctionsAt0At0At7 => Self::plain(Act::Match(scopes![S::KwOther])),
+            Self::ShapeFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt2),
                 captures: &[(0, scopes![S::SuppFunctionShape])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt2At0 => PatternDefinition {
+            Self::ShapeFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt3 => PatternDefinition {
+            Self::ShapeFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt3),
                 captures: &[(0, scopes![S::SuppFunctionShape])],
                 nested: &[],
             },
-            Pattern::ShapeFunctionsAt3At0 => PatternDefinition {
+            Self::ShapeFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::ShapeFunctionsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::StepsFunction => PatternDefinition {
+            Self::StepsFunction => PatternDefinition {
                 act: Act::Begin(Rule::StepsFunction),
                 captures: &[
                     (1, scopes![S::SuppFunctionTiming]),
@@ -6752,101 +6737,100 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StepsFunctionAt0 =>
-                Self::plain(Act::Match(scopes![S::SuppConstantStepPosition])),
-            Pattern::SymbolsFunction => PatternDefinition {
+            Self::StepsFunctionAt0 => Self::plain(Act::Match(scopes![S::SuppConstantStepPosition])),
+            Self::SymbolsFunction => PatternDefinition {
                 act: Act::Begin(Rule::SymbolsFunction),
                 captures: &[(1, scopes![S::SuppFunctionCounter])],
                 nested: &[],
             },
-            Pattern::SymbolsFunctionAt0 => PatternDefinition {
+            Self::SymbolsFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SymbolsFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::SymbolsFunctionAt0At0 =>
+            Self::SymbolsFunctionAt0At0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantSymbolType])),
-            Pattern::TransformFunctionsAt0 => PatternDefinition {
+            Self::TransformFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt0),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt0At0 => PatternDefinition {
+            Self::TransformFunctionsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt1 => PatternDefinition {
+            Self::TransformFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt1),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt1At0 => PatternDefinition {
+            Self::TransformFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt2 => PatternDefinition {
+            Self::TransformFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt2),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt2At0 => PatternDefinition {
+            Self::TransformFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt3 => PatternDefinition {
+            Self::TransformFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt3),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt3At0 => PatternDefinition {
+            Self::TransformFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt4 => PatternDefinition {
+            Self::TransformFunctionsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt4),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt4At0 => PatternDefinition {
+            Self::TransformFunctionsAt4At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt4At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt5 => PatternDefinition {
+            Self::TransformFunctionsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt5),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt5At0 => PatternDefinition {
+            Self::TransformFunctionsAt5At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt5At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt6 => PatternDefinition {
+            Self::TransformFunctionsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt6),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt6At0 => PatternDefinition {
+            Self::TransformFunctionsAt6At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt6At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt7 => PatternDefinition {
+            Self::TransformFunctionsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt7),
                 captures: &[(0, scopes![S::SuppFunctionTransform])],
                 nested: &[],
             },
-            Pattern::TransformFunctionsAt7At0 => PatternDefinition {
+            Self::TransformFunctionsAt7At0 => PatternDefinition {
                 act: Act::Begin(Rule::TransformFunctionsAt7At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::UnicodeRange => PatternDefinition {
+            Self::UnicodeRange => PatternDefinition {
                 act: Act::Match(scopes![S::SuppUnicodeRange]),
                 captures: &[
                     (1, scopes![S::SuppConstantUnicodeRangePrefix]),
@@ -6855,123 +6839,122 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ColorValuesAt4 =>
+            Self::ColorValuesAt4 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorW3cStandardColorName])),
-            Pattern::ColorValuesAt5 =>
+            Self::ColorValuesAt5 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorW3cExtendedColorKeywords])),
-            Pattern::ColorValuesAt6 =>
+            Self::ColorValuesAt6 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorW3cSpecialColorKeyword])),
-            Pattern::ColorValuesAt7 => PatternDefinition {
+            Self::ColorValuesAt7 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherColorRgbValue]),
                 captures: &[(1, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::PropertyValueConstantsAt13 =>
+            Self::PropertyValueConstantsAt13 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantFontName])),
-            Pattern::LessMathAt0 | Pattern::AtContainerAt0At0At1At5 =>
+            Self::LessMathAt0 | Self::AtContainerAt0At0At1At5 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
-            Pattern::LessMathAt1 => PatternDefinition {
+            Self::LessMathAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessMathAt1),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::Important => PatternDefinition {
+            Self::Important => PatternDefinition {
                 act: Act::Match(scopes![S::KwOtherImportant]),
                 captures: &[(1, scopes![S::PSeparator])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt1 => PatternDefinition {
+            Self::FilterFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt1),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt1At0 => PatternDefinition {
+            Self::FilterFunctionsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt2 => PatternDefinition {
+            Self::FilterFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt2),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt2At0 => PatternDefinition {
+            Self::FilterFunctionsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt3 => PatternDefinition {
+            Self::FilterFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt3),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt3At0 => PatternDefinition {
+            Self::FilterFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt4 => PatternDefinition {
+            Self::FilterFunctionsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt4),
                 captures: &[(1, scopes![S::SuppFunctionFilter])],
                 nested: &[],
             },
-            Pattern::FilterFunctionsAt4At0 => PatternDefinition {
+            Self::FilterFunctionsAt4At0 => PatternDefinition {
                 act: Act::Begin(Rule::FilterFunctionsAt4At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessColorOperationFunctionsAt2At0At3 =>
+            Self::LessColorOperationFunctionsAt2At0At3 =>
                 Self::plain(Act::Match(scopes![S::ConstLanguageRelative])),
-            Pattern::SelectorsAt0 => Self::plain(Act::Match(scopes![S::EntNameTagCustom])),
-            Pattern::SelectorsAt1 => Self::plain(Act::Match(scopes![S::EntNameTag])),
-            Pattern::SelectorsAt2 => PatternDefinition {
+            Self::SelectorsAt0 => Self::plain(Act::Match(scopes![S::EntNameTagCustom])),
+            Self::SelectorsAt1 => Self::plain(Act::Match(scopes![S::EntNameTag])),
+            Self::SelectorsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorsAt2),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::SelectorsAt3 => PatternDefinition {
+            Self::SelectorsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorsAt3),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::SelectorsAt4 => PatternDefinition {
+            Self::SelectorsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorsAt4),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt0 => PatternDefinition {
+            Self::PseudoSelectorsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt0),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt0At0 => PatternDefinition {
+            Self::PseudoSelectorsAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt0At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt0At0At0 =>
-                Self::plain(Act::Match(scopes![S::VarParameterDir])),
-            Pattern::PseudoSelectorsAt1 => PatternDefinition {
+            Self::PseudoSelectorsAt0At0At0 => Self::plain(Act::Match(scopes![S::VarParameterDir])),
+            Self::PseudoSelectorsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt1),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt1At0 => PatternDefinition {
+            Self::PseudoSelectorsAt1At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt1At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt2 => PatternDefinition {
+            Self::PseudoSelectorsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt2),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt2At0 => PatternDefinition {
+            Self::PseudoSelectorsAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt2At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt3 => PatternDefinition {
+            Self::PseudoSelectorsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt3),
                 captures: &[
                     (1, scopes![S::PDefinitionEntity]),
@@ -6979,14 +6962,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt3At0 => PatternDefinition {
+            Self::PseudoSelectorsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt3At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt3At0At0 =>
+            Self::PseudoSelectorsAt3At0At0 =>
                 Self::plain(Act::Match(scopes![S::KwOtherPseudoClass])),
-            Pattern::PseudoSelectorsAt3At0At1 => PatternDefinition {
+            Self::PseudoSelectorsAt3At0At1 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstNumeric]),
                 captures: &[
                     (1, scopes![S::KwOperatorArithmetic]),
@@ -6995,17 +6978,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt4 => PatternDefinition {
+            Self::PseudoSelectorsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt4),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt4At0 => PatternDefinition {
+            Self::PseudoSelectorsAt4At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt4At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt5 => PatternDefinition {
+            Self::PseudoSelectorsAt5 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaFunctionCall]),
                 captures: &[
                     (1, scopes![S::PDefinitionEntity]),
@@ -7013,33 +6996,33 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt6 => PatternDefinition {
+            Self::PseudoSelectorsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt6),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt6At0 => PatternDefinition {
+            Self::PseudoSelectorsAt6At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt6At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt6At0At0 => Self::plain(Act::Match(scopes![S::VarParameter])),
-            Pattern::PseudoSelectorsAt7 => PatternDefinition {
+            Self::PseudoSelectorsAt6At0At0 => Self::plain(Act::Match(scopes![S::VarParameter])),
+            Self::PseudoSelectorsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt7),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt7At0 => PatternDefinition {
+            Self::PseudoSelectorsAt7At0 => PatternDefinition {
                 act: Act::Begin(Rule::PseudoSelectorsAt7At0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt8 => PatternDefinition {
+            Self::PseudoSelectorsAt8 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNamePseudoElement]),
                 captures: &[(1, scopes![S::PDefinitionEntity])],
                 nested: &[],
             },
-            Pattern::PseudoSelectorsAt9 => PatternDefinition {
+            Self::PseudoSelectorsAt9 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNamePseudoElement]),
                 captures: &[
                     (1, scopes![S::PDefinitionEntity]),
@@ -7047,7 +7030,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessExtend => PatternDefinition {
+            Self::LessExtend => PatternDefinition {
                 act: Act::Begin(Rule::LessExtend),
                 captures: &[
                     (1, scopes![S::PDefinitionEntity]),
@@ -7055,44 +7038,44 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessExtendAt0 => PatternDefinition {
+            Self::LessExtendAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessExtendAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessExtendAt0At0 => Self::plain(Act::Match(scopes![S::ConstLanguageAll])),
-            Pattern::SelectorsAt7 => Self::plain(Act::Match(scopes![S::PSeparatorCombinator])),
-            Pattern::SelectorsAt8 | Pattern::SelectorsAt9 =>
+            Self::LessExtendAt0At0 => Self::plain(Act::Match(scopes![S::ConstLanguageAll])),
+            Self::SelectorsAt7 => Self::plain(Act::Match(scopes![S::PSeparatorCombinator])),
+            Self::SelectorsAt8 | Self::SelectorsAt9 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalCombinator])),
-            Pattern::SelectorsAt10 => PatternDefinition {
+            Self::SelectorsAt10 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorsAt10),
                 captures: &[(0, scopes![S::PSectionBracesBegin])],
                 nested: &[],
             },
-            Pattern::SelectorsAt10End => PatternDefinition {
+            Self::SelectorsAt10End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionBracesEnd])],
                 nested: &[],
             },
-            Pattern::SelectorsAt10At2 => Self::plain(Act::Match(scopes![S::EntOtherAttributeName])),
-            Pattern::SelectorsAt10At3 => PatternDefinition {
+            Self::SelectorsAt10At2 => Self::plain(Act::Match(scopes![S::EntOtherAttributeName])),
+            Self::SelectorsAt10At3 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorsAt10At3),
                 captures: &[(1, scopes![S::KwOperatorAttributeSelector])],
                 nested: &[],
             },
-            Pattern::SelectorsAt10At3At3 => PatternDefinition {
+            Self::SelectorsAt10At3At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::SelectorsAt10At3At4 => Self::plain(Act::Match(scopes![S::PDefinitionEntity])),
-            Pattern::ArbitraryRepetition => PatternDefinition {
+            Self::SelectorsAt10At3At4 => Self::plain(Act::Match(scopes![S::PDefinitionEntity])),
+            Self::ArbitraryRepetition => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::PDefinitionArbitraryRepetition])],
                 nested: &[],
             },
-            Pattern::SelectorsAt12 => Self::plain(Act::Match(scopes![S::EntNameTagWildcard])),
-            Pattern::LessMixinGuardsAt0At0At1 => PatternDefinition {
+            Self::SelectorsAt12 => Self::plain(Act::Match(scopes![S::EntNameTagWildcard])),
+            Self::LessMixinGuardsAt0At0At1 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppFunctionDefault]),
                 captures: &[
                     (1, scopes![S::MetaGroup]),
@@ -7101,12 +7084,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessNamespaceAccessorsAt1 => PatternDefinition {
+            Self::LessNamespaceAccessorsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::LessNamespaceAccessorsAt1),
                 captures: &[(1, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::LessNamespaceAccessorsAt1End => PatternDefinition {
+            Self::LessNamespaceAccessorsAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionGroupEnd]),
@@ -7114,7 +7097,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariableAssignmentAt0 => PatternDefinition {
+            Self::LessVariableAssignmentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::LessVariableAssignmentAt0),
                 captures: &[
                     (0, scopes![S::VarOtherReadwrite]),
@@ -7123,7 +7106,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariableAssignmentAt0End => PatternDefinition {
+            Self::LessVariableAssignmentAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PTerminatorRule]),
@@ -7131,9 +7114,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LessVariableAssignmentAt0At0 | Pattern::RuleListBodyAt5At5At0
-            | Pattern::RuleListBodyAt5At9At0 | Pattern::RuleListBodyAt5At10At0
-            | Pattern::RuleListBodyAt5At11At0 => PatternDefinition {
+            Self::LessVariableAssignmentAt0At0 | Self::RuleListBodyAt5At5At0
+            | Self::RuleListBodyAt5At9At0 | Self::RuleListBodyAt5At10At0
+            | Self::RuleListBodyAt5At11At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorKeyValue]),
@@ -7141,23 +7124,23 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PropertyListAt0 => Self::plain(Act::Begin(Rule::PropertyListAt0)),
-            Pattern::PropertyListAt0End => PatternDefinition {
+            Self::PropertyListAt0 => Self::plain(Act::Begin(Rule::PropertyListAt0)),
+            Self::PropertyListAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionBlockEnd])],
                 nested: &[],
             },
-            Pattern::RuleListAt0 => PatternDefinition {
+            Self::RuleListAt0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListAt0),
                 captures: &[(0, scopes![S::PDefinitionBlockBegin])],
                 nested: &[],
             },
-            Pattern::RuleListAt0At0 | Pattern::LessNamespaceAccessorsAt2 => PatternDefinition {
+            Self::RuleListAt0At0 | Self::LessNamespaceAccessorsAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::PTerminatorRule])],
                 nested: &[],
             },
-            Pattern::AtCharset => PatternDefinition {
+            Self::AtCharset => PatternDefinition {
                 act: Act::Begin(Rule::AtCharset),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCharset]),
@@ -7165,8 +7148,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtContainer => Self::plain(Act::Begin(Rule::AtContainer)),
-            Pattern::AtContainerAt0 => PatternDefinition {
+            Self::AtContainer => Self::plain(Act::Begin(Rule::AtContainer)),
+            Self::AtContainerAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtContainerAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleContainer]),
@@ -7175,32 +7158,32 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtContainerAt0At0 => Self::plain(Act::Begin(Rule::AtContainerAt0At0)),
-            Pattern::AtContainerAt0At0At0 | Pattern::AtContainerAt0At0At1At1 =>
+            Self::AtContainerAt0At0 => Self::plain(Act::Begin(Rule::AtContainerAt0At0)),
+            Self::AtContainerAt0At0At0 | Self::AtContainerAt0At0At1At1 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::AtContainerAt0At0At1 => PatternDefinition {
+            Self::AtContainerAt0At0At1 => PatternDefinition {
                 act: Act::Begin(Rule::AtContainerAt0At0At1),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::AtContainerAt0At0At1At0 => PatternDefinition {
+            Self::AtContainerAt0At0At1At0 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppConstantSizeFeature]),
                 captures: &[(1, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::AtContainerAt0At0At1At2 =>
+            Self::AtContainerAt0At0At1At2 =>
                 Self::plain(Act::Match(scopes![S::PSeparatorKeyValue])),
-            Pattern::StyleFunction => PatternDefinition {
+            Self::StyleFunction => PatternDefinition {
                 act: Act::Begin(Rule::StyleFunction),
                 captures: &[(0, scopes![S::SuppFunctionStyle])],
                 nested: &[],
             },
-            Pattern::StyleFunctionAt0 => PatternDefinition {
+            Self::StyleFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StyleFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::AtCounterStyle => PatternDefinition {
+            Self::AtCounterStyle => PatternDefinition {
                 act: Act::Begin(Rule::AtCounterStyle),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCounterStyle]),
@@ -7210,18 +7193,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtCounterStyleEnd => PatternDefinition {
+            Self::AtCounterStyleEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionBlockBegin])],
                 nested: &[],
             },
-            Pattern::AtCustomMedia => Self::plain(Act::Begin(Rule::AtCustomMedia)),
-            Pattern::AtCustomMediaAt0 => PatternDefinition {
+            Self::AtCustomMedia => Self::plain(Act::Begin(Rule::AtCustomMedia)),
+            Self::AtCustomMediaAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(0, scopes![S::PSectionPropertyList])],
                 nested: &[],
             },
-            Pattern::AtCustomMediaAt1 => PatternDefinition {
+            Self::AtCustomMediaAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCustomMedia]),
@@ -7230,8 +7213,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MediaQueryList => Self::plain(Act::Begin(Rule::MediaQueryList)),
-            Pattern::MediaQuery => PatternDefinition {
+            Self::MediaQueryList => Self::plain(Act::Begin(Rule::MediaQueryList)),
+            Self::MediaQuery => PatternDefinition {
                 act: Act::Begin(Rule::MediaQuery),
                 captures: &[
                     (1, scopes![S::KwOperatorLogicMedia]),
@@ -7239,12 +7222,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MediaQueryEnd | Pattern::KeyframeNameEnd => PatternDefinition {
+            Self::MediaQueryEnd | Self::KeyframeNameEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionArbitraryRepetition])],
                 nested: &[],
             },
-            Pattern::MediaQueryAt2 => PatternDefinition {
+            Self::MediaQueryAt2 => PatternDefinition {
                 act: Act::Begin(Rule::MediaQueryAt2),
                 captures: &[
                     (1, scopes![S::KwOperatorLogicMedia]),
@@ -7252,17 +7235,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MediaQueryAt2At0 => PatternDefinition {
+            Self::MediaQueryAt2At0 => PatternDefinition {
                 act: Act::Begin(Rule::MediaQueryAt2At0),
                 captures: &[(0, scopes![S::SuppTypePropertyNameMedia])],
                 nested: &[],
             },
-            Pattern::MediaQueryAt2At0End => PatternDefinition {
+            Self::MediaQueryAt2At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::MediaQueryAt2At2 => PatternDefinition {
+            Self::MediaQueryAt2At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstNumeric]),
@@ -7271,7 +7254,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtFontFace => PatternDefinition {
+            Self::AtFontFace => PatternDefinition {
                 act: Act::Begin(Rule::AtFontFace),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleFontFace]),
@@ -7279,8 +7262,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtMedia => Self::plain(Act::Begin(Rule::AtMedia)),
-            Pattern::AtMediaAt0 => PatternDefinition {
+            Self::AtMedia => Self::plain(Act::Begin(Rule::AtMedia)),
+            Self::AtMediaAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtMediaAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleMedia]),
@@ -7289,12 +7272,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtMediaAt1 => PatternDefinition {
+            Self::AtMediaAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AtMediaAt1),
                 captures: &[(1, scopes![S::PDefinitionBlockBegin])],
                 nested: &[],
             },
-            Pattern::AtImport => PatternDefinition {
+            Self::AtImport => PatternDefinition {
                 act: Act::Begin(Rule::AtImport),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleImport]),
@@ -7302,20 +7285,20 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtImportEnd | Pattern::AtNamespaceEnd => PatternDefinition {
+            Self::AtImportEnd | Self::AtNamespaceEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PTerminatorRule])],
                 nested: &[],
             },
-            Pattern::AtImportAt2 => Self::plain(Act::Begin(Rule::AtImportAt2)),
-            Pattern::AtImportAt3 => PatternDefinition {
+            Self::AtImportAt2 => Self::plain(Act::Begin(Rule::AtImportAt2)),
+            Self::AtImportAt3 => PatternDefinition {
                 act: Act::Begin(Rule::AtImportAt3),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::AtImportAt3At0 =>
+            Self::AtImportAt3At0 =>
                 Self::plain(Act::Match(scopes![S::ConstLanguageImportDirective])),
-            Pattern::AtKeyframes => PatternDefinition {
+            Self::AtKeyframes => PatternDefinition {
                 act: Act::Begin(Rule::AtKeyframes),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleKeyframe]),
@@ -7324,12 +7307,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtKeyframesAt0 => PatternDefinition {
+            Self::AtKeyframesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtKeyframesAt0),
                 captures: &[(1, scopes![S::PDefinitionBlockBegin])],
                 nested: &[],
             },
-            Pattern::AtKeyframesAt0At0 => PatternDefinition {
+            Self::AtKeyframesAt0At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOtherKeyframeSelector]),
@@ -7338,7 +7321,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtNamespace => PatternDefinition {
+            Self::AtNamespace => PatternDefinition {
                 act: Act::Begin(Rule::AtNamespace),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleNamespace]),
@@ -7346,9 +7329,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtNamespaceAt2 =>
+            Self::AtNamespaceAt2 =>
                 Self::plain(Act::Match(scopes![S::EntNameConstantNamespacePrefix])),
-            Pattern::AtPage => PatternDefinition {
+            Self::AtPage => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRulePage]),
                 captures: &[
                     (1, scopes![S::KwControlAtRulePage]),
@@ -7358,8 +7341,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtSupports => Self::plain(Act::Begin(Rule::AtSupports)),
-            Pattern::AtSupportsAt0 => PatternDefinition {
+            Self::AtSupports => Self::plain(Act::Begin(Rule::AtSupports)),
+            Self::AtSupportsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtSupportsAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleSupports]),
@@ -7368,21 +7351,21 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtSupportsOperators => Self::plain(Act::Match(scopes![S::KwOperatorLogic])),
-            Pattern::AtSupportsParens => PatternDefinition {
+            Self::AtSupportsOperators => Self::plain(Act::Match(scopes![S::KwOperatorLogic])),
+            Self::AtSupportsParens => PatternDefinition {
                 act: Act::Begin(Rule::AtSupportsParens),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt4 => Self::plain(Act::Begin(Rule::RuleListBodyAt4)),
-            Pattern::RuleListBodyAt4At0 => Self::plain(Act::Begin(Rule::RuleListBodyAt4At0)),
-            Pattern::RuleListBodyAt4At1 => PatternDefinition {
+            Self::RuleListBodyAt4 => Self::plain(Act::Begin(Rule::RuleListBodyAt4)),
+            Self::RuleListBodyAt4At0 => Self::plain(Act::Begin(Rule::RuleListBodyAt4At0)),
+            Self::RuleListBodyAt4At1 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt4At1),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5 => Self::plain(Act::Begin(Rule::RuleListBodyAt5)),
-            Pattern::RuleListBodyAt5At1 => PatternDefinition {
+            Self::RuleListBodyAt5 => Self::plain(Act::Begin(Rule::RuleListBodyAt5)),
+            Self::RuleListBodyAt5At1 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At1),
                 captures: &[
                     (0, scopes![S::SuppTypePropertyName]),
@@ -7390,22 +7373,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At1At0 => PatternDefinition {
+            Self::RuleListBodyAt5At1At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At1At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At3 => PatternDefinition {
+            Self::RuleListBodyAt5At3 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At3),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At3At0 => PatternDefinition {
+            Self::RuleListBodyAt5At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At3At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At4 => PatternDefinition {
+            Self::RuleListBodyAt5At4 => PatternDefinition {
                 act: Act::Match(scopes![S::InvDeprecatedCustomProperty]),
                 captures: &[
                     (1, scopes![S::KwOtherCustomPropertyPrefix]),
@@ -7413,22 +7396,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At5 => PatternDefinition {
+            Self::RuleListBodyAt5At5 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At5),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At6 => PatternDefinition {
+            Self::RuleListBodyAt5At6 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At6),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At6At0 => PatternDefinition {
+            Self::RuleListBodyAt5At6At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At6At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::ScrollFunction => PatternDefinition {
+            Self::ScrollFunction => PatternDefinition {
                 act: Act::Begin(Rule::ScrollFunction),
                 captures: &[
                     (1, scopes![S::SuppFunctionScroll]),
@@ -7436,72 +7419,71 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ScrollFunctionAt0 => Self::plain(Act::Match(scopes![S::SuppConstantScroller])),
-            Pattern::ScrollFunctionAt1 => Self::plain(Act::Match(scopes![S::SuppConstantAxis])),
-            Pattern::ViewFunction => PatternDefinition {
+            Self::ScrollFunctionAt0 => Self::plain(Act::Match(scopes![S::SuppConstantScroller])),
+            Self::ScrollFunctionAt1 => Self::plain(Act::Match(scopes![S::SuppConstantAxis])),
+            Self::ViewFunction => PatternDefinition {
                 act: Act::Begin(Rule::ViewFunction),
                 captures: &[(1, scopes![S::SuppFunctionView])],
                 nested: &[],
             },
-            Pattern::ViewFunctionAt0 => PatternDefinition {
+            Self::ViewFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ViewFunctionAt0),
                 captures: &[(0, scopes![S::PDefinitionGroupBegin])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At7 => PatternDefinition {
+            Self::RuleListBodyAt5At7 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At7),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At7At0 => PatternDefinition {
+            Self::RuleListBodyAt5At7At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At7At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At7At0At6 =>
+            Self::RuleListBodyAt5At7At0At6 =>
                 Self::plain(Act::Match(scopes![S::VarOtherConstantAnimationName, S::StrUnquoted])),
-            Pattern::RuleListBodyAt5At8 => PatternDefinition {
+            Self::RuleListBodyAt5At8 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At8),
                 captures: &[(1, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At8At0 => PatternDefinition {
+            Self::RuleListBodyAt5At8At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At8At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At9 => PatternDefinition {
+            Self::RuleListBodyAt5At9 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At9),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At9At1 =>
-                Self::plain(Act::Match(scopes![S::MetaPropertyValue])),
-            Pattern::RuleListBodyAt5At10 => PatternDefinition {
+            Self::RuleListBodyAt5At9At1 => Self::plain(Act::Match(scopes![S::MetaPropertyValue])),
+            Self::RuleListBodyAt5At10 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At10),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At10At1 | Pattern::RuleListBodyAt5At11At3
-            | Pattern::RuleListBodyAt5At12At0At0 =>
+            Self::RuleListBodyAt5At10At1 | Self::RuleListBodyAt5At11At3
+            | Self::RuleListBodyAt5At12At0At0 =>
                 Self::plain(Act::Match(scopes![S::InvIllegalPropertyValue])),
-            Pattern::RuleListBodyAt5At11 => PatternDefinition {
+            Self::RuleListBodyAt5At11 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At11),
                 captures: &[(0, scopes![S::SuppTypePropertyName])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At11At1 =>
+            Self::RuleListBodyAt5At11At1 =>
                 Self::plain(Act::Match(scopes![S::EntNameConstantCounterName])),
-            Pattern::RuleListBodyAt5At12 => Self::plain(Act::Begin(Rule::RuleListBodyAt5At12)),
-            Pattern::RuleListBodyAt5At12At0 => PatternDefinition {
+            Self::RuleListBodyAt5At12 => Self::plain(Act::Begin(Rule::RuleListBodyAt5At12)),
+            Self::RuleListBodyAt5At12At0 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt5At12At0),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::RuleListBodyAt5At13 | Pattern::RuleListBodyAt5At14 =>
+            Self::RuleListBodyAt5At13 | Self::RuleListBodyAt5At14 =>
                 Self::plain(Act::Match(scopes![S::SuppTypePropertyName])),
-            Pattern::SelectorAt0 => Self::plain(Act::Begin(Rule::SelectorAt0)),
-            Pattern::RuleListBodyAt6 => PatternDefinition {
+            Self::SelectorAt0 => Self::plain(Act::Begin(Rule::SelectorAt0)),
+            Self::RuleListBodyAt6 => PatternDefinition {
                 act: Act::Begin(Rule::RuleListBodyAt6),
                 captures: &[
                     (1, scopes![S::PSeparatorKeyValue]),
@@ -7509,25 +7491,25 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtSupportsAt1 => PatternDefinition {
+            Self::AtSupportsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AtSupportsAt1),
                 captures: &[(1, scopes![S::PSectionPropertyListBegin])],
                 nested: &[],
             },
-            Pattern::AtKeyframesAt1 => Self::plain(Act::Begin(Rule::AtKeyframesAt1)),
-            Pattern::KeyframeName => PatternDefinition {
+            Self::AtKeyframesAt1 => Self::plain(Act::Begin(Rule::AtKeyframesAt1)),
+            Self::KeyframeName => PatternDefinition {
                 act: Act::Begin(Rule::KeyframeName),
                 captures: &[(1, scopes![S::VarOtherConstantAnimationName])],
                 nested: &[],
             },
-            Pattern::AtContainerAt0At0At3 =>
+            Self::AtContainerAt0At0At3 =>
                 Self::plain(Act::Match(scopes![S::VarParameterContainerNameCss])),
-            Pattern::AtContainerAt1 => PatternDefinition {
+            Self::AtContainerAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AtContainerAt1),
                 captures: &[(1, scopes![S::PDefinitionBlockBegin])],
                 nested: &[],
             },
-            Pattern::LessNamespaceAccessorsAt0At3 => PatternDefinition {
+            Self::LessNamespaceAccessorsAt0At3 => PatternDefinition {
                 act: Act::Begin(Rule::LessNamespaceAccessorsAt0At3),
                 captures: &[(1, scopes![S::PSectionPropertyListBegin])],
                 nested: &[],
@@ -7541,807 +7523,777 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::CommentBlockAt0 | Pattern::CommentLine | Pattern::SelectorsAt9
-            | Pattern::AtContainerAt0At0At1At5 => Start {
+            Self::CommentBlockAt0 | Self::CommentLine | Self::SelectorsAt9
+            | Self::AtContainerAt0At0At1At5 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentBlockAt0End | Pattern::SelectorsAt12 => Start {
+            Self::CommentBlockAt0End | Self::SelectorsAt12 => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessNamespaceAccessorsAt0 | Pattern::LessNamespaceAccessorsAt0At0 => Start {
+            Self::LessNamespaceAccessorsAt0 | Self::LessNamespaceAccessorsAt0At0 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x80_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessNamespaceAccessorsAt0End | Pattern::MediaQueryEnd
-            | Pattern::KeyframeNameEnd => Start {
+            Self::LessNamespaceAccessorsAt0End | Self::MediaQueryEnd
+            | Self::KeyframeNameEnd => Start {
                 bytes: [
                     0x800_1001_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMixinGuardsAt0 => Start {
+            Self::LessMixinGuardsAt0 => Start {
                 bytes: [
                     0x101_0000_3e00, 0xc002_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMixinGuardsAt0End | Pattern::LessMixinGuardsAt0At0End
-            | Pattern::AttrFunctionEnd | Pattern::AttrFunctionAt0End
-            | Pattern::AttrFunctionAt0At2End | Pattern::CubicBezierFunctionEnd
-            | Pattern::LessBooleanFunctionEnd | Pattern::LessBooleanFunctionAt0End
-            | Pattern::LessLogicalComparisonsAt1End | Pattern::CalcFunctionEnd
-            | Pattern::CalcFunctionAt0End | Pattern::VarFunctionEnd | Pattern::VarFunctionAt0End
-            | Pattern::ColorFunctionsAt0End | Pattern::ColorFunctionsAt0At0End
-            | Pattern::ColorFunctionsAt1End | Pattern::ColorFunctionsAt1At0End
-            | Pattern::ColorFunctionsAt2End | Pattern::ColorFunctionsAt2At0End
-            | Pattern::LessColorBlendFunctionsAt0End | Pattern::LessColorBlendFunctionsAt0At0End
-            | Pattern::LessColorChannelFunctionsAt0End | Pattern::LessColorChannelFunctionsAt0At0End
-            | Pattern::LessColorDefinitionFunctionsAt0End
-            | Pattern::LessColorDefinitionFunctionsAt0At0End
-            | Pattern::LessColorDefinitionFunctionsAt1End
-            | Pattern::LessColorDefinitionFunctionsAt1At0End
-            | Pattern::LessColorOperationFunctionsAt0End
-            | Pattern::LessColorOperationFunctionsAt0At0End
-            | Pattern::LessColorOperationFunctionsAt1End
-            | Pattern::LessColorOperationFunctionsAt1At0End
-            | Pattern::LessColorOperationFunctionsAt2End
-            | Pattern::LessColorOperationFunctionsAt2At0End
-            | Pattern::LessColorOperationFunctionsAt3End
-            | Pattern::LessColorOperationFunctionsAt3At0End
-            | Pattern::LessColorOperationFunctionsAt4End
-            | Pattern::LessColorOperationFunctionsAt4At0End
-            | Pattern::LessColorOperationFunctionsAt5End
-            | Pattern::LessColorOperationFunctionsAt5At0End | Pattern::LessIfFunctionEnd
-            | Pattern::LessIfFunctionAt0End | Pattern::CounterFunctionsAt0End
-            | Pattern::CounterFunctionsAt0At0End | Pattern::CounterFunctionsAt0At0At4End
-            | Pattern::CounterFunctionsAt1End | Pattern::CounterFunctionsAt1At0End
-            | Pattern::CounterFunctionsAt1At0At1End | Pattern::CrossFadeFunctionAt0End
-            | Pattern::CrossFadeFunctionAt0At0End | Pattern::LessListFunctionsAt0End
-            | Pattern::LessListFunctionsAt0At0End | Pattern::FilterFunctionEnd
-            | Pattern::FilterFunctionAt0End | Pattern::GradientFunctionsAt0End
-            | Pattern::GradientFunctionsAt0At0End | Pattern::LessListFunctionsAt1End
-            | Pattern::LessListFunctionsAt1At0End | Pattern::FitContentFunctionEnd
-            | Pattern::FitContentFunctionAt0End | Pattern::FormatFunctionAt0End
-            | Pattern::FormatFunctionAt0At0End | Pattern::GradientFunctionsAt1End
-            | Pattern::GradientFunctionsAt1At0End | Pattern::LessListFunctionsAt2End
-            | Pattern::LessListFunctionsAt2At0End | Pattern::GridRepeatFunctionEnd
-            | Pattern::GridRepeatFunctionAt0End | Pattern::MinmaxFunctionEnd
-            | Pattern::MinmaxFunctionAt0End | Pattern::ImageFunctionEnd
-            | Pattern::ImageFunctionAt0End | Pattern::UrlFunctionEnd | Pattern::UrlFunctionAt0End
-            | Pattern::LessMathFunctionsAt0End | Pattern::LessMathFunctionsAt0At0End
-            | Pattern::LessMathFunctionsAt2End | Pattern::LessMathFunctionsAt2At0End
-            | Pattern::LessMiscFunctionsAt0End | Pattern::LessMiscFunctionsAt0At0End
-            | Pattern::LessMiscFunctionsAt1End | Pattern::LessMiscFunctionsAt1At0End
-            | Pattern::LessMiscFunctionsAt2End | Pattern::LessMiscFunctionsAt2At0End
-            | Pattern::LessMiscFunctionsAt3End | Pattern::LessMiscFunctionsAt3At0End
-            | Pattern::LessMiscFunctionsAt5End | Pattern::LessMiscFunctionsAt5At0End
-            | Pattern::LessMiscFunctionsAt6End | Pattern::LessMiscFunctionsAt6At0End
-            | Pattern::LessStringFunctionsAt0End | Pattern::LessStringFunctionsAt0At0End
-            | Pattern::LessStringFunctionsAt1End | Pattern::LessStringFunctionsAt1At0End
-            | Pattern::LessStringFunctionsAt2End | Pattern::LessStringFunctionsAt2At0End
-            | Pattern::LessTypeFunctionsAt0End | Pattern::LessTypeFunctionsAt0At0End
-            | Pattern::LessTypeFunctionsAt1End | Pattern::LessTypeFunctionsAt1At0End
-            | Pattern::LessTypeFunctionsAt2End | Pattern::LessTypeFunctionsAt2At0End
-            | Pattern::LocalFunctionEnd | Pattern::LocalFunctionAt0End | Pattern::RegexpFunctionEnd
-            | Pattern::RegexpFunctionAt0End | Pattern::ShapeFunctionsAt0End
-            | Pattern::ShapeFunctionsAt0At0End | Pattern::ShapeFunctionsAt1End
-            | Pattern::ShapeFunctionsAt1At0End | Pattern::ShapeFunctionsAt2End
-            | Pattern::ShapeFunctionsAt2At0End | Pattern::ShapeFunctionsAt3End
-            | Pattern::ShapeFunctionsAt3At0End | Pattern::StepsFunctionEnd
-            | Pattern::SymbolsFunctionEnd | Pattern::SymbolsFunctionAt0End
-            | Pattern::TransformFunctionsAt0End | Pattern::TransformFunctionsAt0At0End
-            | Pattern::TransformFunctionsAt1End | Pattern::TransformFunctionsAt1At0End
-            | Pattern::TransformFunctionsAt2End | Pattern::TransformFunctionsAt2At0End
-            | Pattern::TransformFunctionsAt3End | Pattern::TransformFunctionsAt3At0End
-            | Pattern::TransformFunctionsAt4End | Pattern::TransformFunctionsAt4At0End
-            | Pattern::TransformFunctionsAt5End | Pattern::TransformFunctionsAt5At0End
-            | Pattern::TransformFunctionsAt6End | Pattern::TransformFunctionsAt6At0End
-            | Pattern::TransformFunctionsAt7End | Pattern::TransformFunctionsAt7At0End
-            | Pattern::LessMathAt1End | Pattern::FilterFunctionsAt1End
-            | Pattern::FilterFunctionsAt1At0End | Pattern::FilterFunctionsAt2End
-            | Pattern::FilterFunctionsAt2At0End | Pattern::FilterFunctionsAt3End
-            | Pattern::FilterFunctionsAt3At0End | Pattern::FilterFunctionsAt4End
-            | Pattern::FilterFunctionsAt4At0End | Pattern::PseudoSelectorsAt0End
-            | Pattern::PseudoSelectorsAt0At0End | Pattern::PseudoSelectorsAt1End
-            | Pattern::PseudoSelectorsAt1At0End | Pattern::PseudoSelectorsAt2End
-            | Pattern::PseudoSelectorsAt2At0End | Pattern::PseudoSelectorsAt3End
-            | Pattern::PseudoSelectorsAt3At0End | Pattern::PseudoSelectorsAt4End
-            | Pattern::PseudoSelectorsAt4At0End | Pattern::PseudoSelectorsAt6End
-            | Pattern::PseudoSelectorsAt6At0End | Pattern::PseudoSelectorsAt7End
-            | Pattern::PseudoSelectorsAt7At0End | Pattern::LessExtendEnd | Pattern::LessExtendAt0End
-            | Pattern::LessNamespaceAccessorsAt1End | Pattern::AtContainerAt0At0At1End
-            | Pattern::StyleFunctionEnd | Pattern::StyleFunctionAt0End | Pattern::MediaQueryAt2End
-            | Pattern::AtImportAt3End | Pattern::AtSupportsParensEnd | Pattern::ScrollFunctionEnd
-            | Pattern::ViewFunctionEnd | Pattern::ViewFunctionAt0End => Start {
+            Self::LessMixinGuardsAt0End | Self::LessMixinGuardsAt0At0End | Self::AttrFunctionEnd
+            | Self::AttrFunctionAt0End | Self::AttrFunctionAt0At2End | Self::CubicBezierFunctionEnd
+            | Self::LessBooleanFunctionEnd | Self::LessBooleanFunctionAt0End
+            | Self::LessLogicalComparisonsAt1End | Self::CalcFunctionEnd | Self::CalcFunctionAt0End
+            | Self::VarFunctionEnd | Self::VarFunctionAt0End | Self::ColorFunctionsAt0End
+            | Self::ColorFunctionsAt0At0End | Self::ColorFunctionsAt1End
+            | Self::ColorFunctionsAt1At0End | Self::ColorFunctionsAt2End
+            | Self::ColorFunctionsAt2At0End | Self::LessColorBlendFunctionsAt0End
+            | Self::LessColorBlendFunctionsAt0At0End | Self::LessColorChannelFunctionsAt0End
+            | Self::LessColorChannelFunctionsAt0At0End | Self::LessColorDefinitionFunctionsAt0End
+            | Self::LessColorDefinitionFunctionsAt0At0End | Self::LessColorDefinitionFunctionsAt1End
+            | Self::LessColorDefinitionFunctionsAt1At0End | Self::LessColorOperationFunctionsAt0End
+            | Self::LessColorOperationFunctionsAt0At0End | Self::LessColorOperationFunctionsAt1End
+            | Self::LessColorOperationFunctionsAt1At0End | Self::LessColorOperationFunctionsAt2End
+            | Self::LessColorOperationFunctionsAt2At0End | Self::LessColorOperationFunctionsAt3End
+            | Self::LessColorOperationFunctionsAt3At0End | Self::LessColorOperationFunctionsAt4End
+            | Self::LessColorOperationFunctionsAt4At0End | Self::LessColorOperationFunctionsAt5End
+            | Self::LessColorOperationFunctionsAt5At0End | Self::LessIfFunctionEnd
+            | Self::LessIfFunctionAt0End | Self::CounterFunctionsAt0End
+            | Self::CounterFunctionsAt0At0End | Self::CounterFunctionsAt0At0At4End
+            | Self::CounterFunctionsAt1End | Self::CounterFunctionsAt1At0End
+            | Self::CounterFunctionsAt1At0At1End | Self::CrossFadeFunctionAt0End
+            | Self::CrossFadeFunctionAt0At0End | Self::LessListFunctionsAt0End
+            | Self::LessListFunctionsAt0At0End | Self::FilterFunctionEnd
+            | Self::FilterFunctionAt0End | Self::GradientFunctionsAt0End
+            | Self::GradientFunctionsAt0At0End | Self::LessListFunctionsAt1End
+            | Self::LessListFunctionsAt1At0End | Self::FitContentFunctionEnd
+            | Self::FitContentFunctionAt0End | Self::FormatFunctionAt0End
+            | Self::FormatFunctionAt0At0End | Self::GradientFunctionsAt1End
+            | Self::GradientFunctionsAt1At0End | Self::LessListFunctionsAt2End
+            | Self::LessListFunctionsAt2At0End | Self::GridRepeatFunctionEnd
+            | Self::GridRepeatFunctionAt0End | Self::MinmaxFunctionEnd | Self::MinmaxFunctionAt0End
+            | Self::ImageFunctionEnd | Self::ImageFunctionAt0End | Self::UrlFunctionEnd
+            | Self::UrlFunctionAt0End | Self::LessMathFunctionsAt0End
+            | Self::LessMathFunctionsAt0At0End | Self::LessMathFunctionsAt2End
+            | Self::LessMathFunctionsAt2At0End | Self::LessMiscFunctionsAt0End
+            | Self::LessMiscFunctionsAt0At0End | Self::LessMiscFunctionsAt1End
+            | Self::LessMiscFunctionsAt1At0End | Self::LessMiscFunctionsAt2End
+            | Self::LessMiscFunctionsAt2At0End | Self::LessMiscFunctionsAt3End
+            | Self::LessMiscFunctionsAt3At0End | Self::LessMiscFunctionsAt5End
+            | Self::LessMiscFunctionsAt5At0End | Self::LessMiscFunctionsAt6End
+            | Self::LessMiscFunctionsAt6At0End | Self::LessStringFunctionsAt0End
+            | Self::LessStringFunctionsAt0At0End | Self::LessStringFunctionsAt1End
+            | Self::LessStringFunctionsAt1At0End | Self::LessStringFunctionsAt2End
+            | Self::LessStringFunctionsAt2At0End | Self::LessTypeFunctionsAt0End
+            | Self::LessTypeFunctionsAt0At0End | Self::LessTypeFunctionsAt1End
+            | Self::LessTypeFunctionsAt1At0End | Self::LessTypeFunctionsAt2End
+            | Self::LessTypeFunctionsAt2At0End | Self::LocalFunctionEnd | Self::LocalFunctionAt0End
+            | Self::RegexpFunctionEnd | Self::RegexpFunctionAt0End | Self::ShapeFunctionsAt0End
+            | Self::ShapeFunctionsAt0At0End | Self::ShapeFunctionsAt1End
+            | Self::ShapeFunctionsAt1At0End | Self::ShapeFunctionsAt2End
+            | Self::ShapeFunctionsAt2At0End | Self::ShapeFunctionsAt3End
+            | Self::ShapeFunctionsAt3At0End | Self::StepsFunctionEnd | Self::SymbolsFunctionEnd
+            | Self::SymbolsFunctionAt0End | Self::TransformFunctionsAt0End
+            | Self::TransformFunctionsAt0At0End | Self::TransformFunctionsAt1End
+            | Self::TransformFunctionsAt1At0End | Self::TransformFunctionsAt2End
+            | Self::TransformFunctionsAt2At0End | Self::TransformFunctionsAt3End
+            | Self::TransformFunctionsAt3At0End | Self::TransformFunctionsAt4End
+            | Self::TransformFunctionsAt4At0End | Self::TransformFunctionsAt5End
+            | Self::TransformFunctionsAt5At0End | Self::TransformFunctionsAt6End
+            | Self::TransformFunctionsAt6At0End | Self::TransformFunctionsAt7End
+            | Self::TransformFunctionsAt7At0End | Self::LessMathAt1End | Self::FilterFunctionsAt1End
+            | Self::FilterFunctionsAt1At0End | Self::FilterFunctionsAt2End
+            | Self::FilterFunctionsAt2At0End | Self::FilterFunctionsAt3End
+            | Self::FilterFunctionsAt3At0End | Self::FilterFunctionsAt4End
+            | Self::FilterFunctionsAt4At0End | Self::PseudoSelectorsAt0End
+            | Self::PseudoSelectorsAt0At0End | Self::PseudoSelectorsAt1End
+            | Self::PseudoSelectorsAt1At0End | Self::PseudoSelectorsAt2End
+            | Self::PseudoSelectorsAt2At0End | Self::PseudoSelectorsAt3End
+            | Self::PseudoSelectorsAt3At0End | Self::PseudoSelectorsAt4End
+            | Self::PseudoSelectorsAt4At0End | Self::PseudoSelectorsAt6End
+            | Self::PseudoSelectorsAt6At0End | Self::PseudoSelectorsAt7End
+            | Self::PseudoSelectorsAt7At0End | Self::LessExtendEnd | Self::LessExtendAt0End
+            | Self::LessNamespaceAccessorsAt1End | Self::AtContainerAt0At0At1End
+            | Self::StyleFunctionEnd | Self::StyleFunctionAt0End | Self::MediaQueryAt2End
+            | Self::AtImportAt3End | Self::AtSupportsParensEnd | Self::ScrollFunctionEnd
+            | Self::ViewFunctionEnd | Self::ViewFunctionAt0End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMixinGuardsAt0At0 | Pattern::AttrFunctionAt0
-            | Pattern::LessBooleanFunctionAt0 | Pattern::LessLogicalComparisonsAt1
-            | Pattern::CalcFunctionAt0 | Pattern::VarFunctionAt0 | Pattern::ColorFunctionsAt0At0
-            | Pattern::ColorFunctionsAt1At0 | Pattern::ColorFunctionsAt2At0
-            | Pattern::LessColorBlendFunctionsAt0At0 | Pattern::LessColorChannelFunctionsAt0At0
-            | Pattern::LessColorDefinitionFunctionsAt0At0
-            | Pattern::LessColorDefinitionFunctionsAt1At0
-            | Pattern::LessColorOperationFunctionsAt0At0
-            | Pattern::LessColorOperationFunctionsAt1At0
-            | Pattern::LessColorOperationFunctionsAt2At0
-            | Pattern::LessColorOperationFunctionsAt3At0
-            | Pattern::LessColorOperationFunctionsAt4At0
-            | Pattern::LessColorOperationFunctionsAt5At0 | Pattern::LessIfFunctionAt0
-            | Pattern::CounterFunctionsAt0At0 | Pattern::CounterFunctionsAt1At0
-            | Pattern::CrossFadeFunctionAt0At0 | Pattern::LessListFunctionsAt0At0
-            | Pattern::FilterFunctionAt0 | Pattern::GradientFunctionsAt0At0
-            | Pattern::LessListFunctionsAt1At0 | Pattern::FitContentFunctionAt0
-            | Pattern::FormatFunctionAt0At0 | Pattern::GradientFunctionsAt1At0
-            | Pattern::LessListFunctionsAt2At0 | Pattern::GridRepeatFunctionAt0
-            | Pattern::MinmaxFunctionAt0 | Pattern::ImageFunctionAt0 | Pattern::UrlFunctionAt0
-            | Pattern::LessMathFunctionsAt0At0 | Pattern::LessMathFunctionsAt2At0
-            | Pattern::LessMiscFunctionsAt0At0 | Pattern::LessMiscFunctionsAt1At0
-            | Pattern::LessMiscFunctionsAt2At0 | Pattern::LessMiscFunctionsAt3At0
-            | Pattern::LessMiscFunctionsAt5At0 | Pattern::LessMiscFunctionsAt6At0
-            | Pattern::LessStringFunctionsAt0At0 | Pattern::LessStringFunctionsAt1At0
-            | Pattern::LessStringFunctionsAt2At0 | Pattern::LessTypeFunctionsAt0At0
-            | Pattern::LessTypeFunctionsAt1At0 | Pattern::LessTypeFunctionsAt2At0
-            | Pattern::LocalFunctionAt0 | Pattern::RegexpFunctionAt0 | Pattern::ShapeFunctionsAt0At0
-            | Pattern::ShapeFunctionsAt1At0 | Pattern::ShapeFunctionsAt2At0
-            | Pattern::ShapeFunctionsAt3At0 | Pattern::SymbolsFunctionAt0
-            | Pattern::TransformFunctionsAt0At0 | Pattern::TransformFunctionsAt1At0
-            | Pattern::TransformFunctionsAt2At0 | Pattern::TransformFunctionsAt3At0
-            | Pattern::TransformFunctionsAt4At0 | Pattern::TransformFunctionsAt5At0
-            | Pattern::TransformFunctionsAt6At0 | Pattern::TransformFunctionsAt7At0
-            | Pattern::LessMathAt1 | Pattern::FilterFunctionsAt1At0 | Pattern::FilterFunctionsAt2At0
-            | Pattern::FilterFunctionsAt3At0 | Pattern::FilterFunctionsAt4At0
-            | Pattern::PseudoSelectorsAt0At0 | Pattern::PseudoSelectorsAt1At0
-            | Pattern::PseudoSelectorsAt2At0 | Pattern::PseudoSelectorsAt3At0
-            | Pattern::PseudoSelectorsAt4At0 | Pattern::PseudoSelectorsAt6At0
-            | Pattern::PseudoSelectorsAt7At0 | Pattern::LessExtendAt0
-            | Pattern::LessNamespaceAccessorsAt1 | Pattern::AtContainerAt0At0At1
-            | Pattern::StyleFunctionAt0 | Pattern::AtImportAt3 | Pattern::AtSupportsParens
-            | Pattern::ViewFunctionAt0 => Start {
+            Self::LessMixinGuardsAt0At0 | Self::AttrFunctionAt0 | Self::LessBooleanFunctionAt0
+            | Self::LessLogicalComparisonsAt1 | Self::CalcFunctionAt0 | Self::VarFunctionAt0
+            | Self::ColorFunctionsAt0At0 | Self::ColorFunctionsAt1At0 | Self::ColorFunctionsAt2At0
+            | Self::LessColorBlendFunctionsAt0At0 | Self::LessColorChannelFunctionsAt0At0
+            | Self::LessColorDefinitionFunctionsAt0At0 | Self::LessColorDefinitionFunctionsAt1At0
+            | Self::LessColorOperationFunctionsAt0At0 | Self::LessColorOperationFunctionsAt1At0
+            | Self::LessColorOperationFunctionsAt2At0 | Self::LessColorOperationFunctionsAt3At0
+            | Self::LessColorOperationFunctionsAt4At0 | Self::LessColorOperationFunctionsAt5At0
+            | Self::LessIfFunctionAt0 | Self::CounterFunctionsAt0At0 | Self::CounterFunctionsAt1At0
+            | Self::CrossFadeFunctionAt0At0 | Self::LessListFunctionsAt0At0
+            | Self::FilterFunctionAt0 | Self::GradientFunctionsAt0At0
+            | Self::LessListFunctionsAt1At0 | Self::FitContentFunctionAt0
+            | Self::FormatFunctionAt0At0 | Self::GradientFunctionsAt1At0
+            | Self::LessListFunctionsAt2At0 | Self::GridRepeatFunctionAt0 | Self::MinmaxFunctionAt0
+            | Self::ImageFunctionAt0 | Self::UrlFunctionAt0 | Self::LessMathFunctionsAt0At0
+            | Self::LessMathFunctionsAt2At0 | Self::LessMiscFunctionsAt0At0
+            | Self::LessMiscFunctionsAt1At0 | Self::LessMiscFunctionsAt2At0
+            | Self::LessMiscFunctionsAt3At0 | Self::LessMiscFunctionsAt5At0
+            | Self::LessMiscFunctionsAt6At0 | Self::LessStringFunctionsAt0At0
+            | Self::LessStringFunctionsAt1At0 | Self::LessStringFunctionsAt2At0
+            | Self::LessTypeFunctionsAt0At0 | Self::LessTypeFunctionsAt1At0
+            | Self::LessTypeFunctionsAt2At0 | Self::LocalFunctionAt0 | Self::RegexpFunctionAt0
+            | Self::ShapeFunctionsAt0At0 | Self::ShapeFunctionsAt1At0 | Self::ShapeFunctionsAt2At0
+            | Self::ShapeFunctionsAt3At0 | Self::SymbolsFunctionAt0 | Self::TransformFunctionsAt0At0
+            | Self::TransformFunctionsAt1At0 | Self::TransformFunctionsAt2At0
+            | Self::TransformFunctionsAt3At0 | Self::TransformFunctionsAt4At0
+            | Self::TransformFunctionsAt5At0 | Self::TransformFunctionsAt6At0
+            | Self::TransformFunctionsAt7At0 | Self::LessMathAt1 | Self::FilterFunctionsAt1At0
+            | Self::FilterFunctionsAt2At0 | Self::FilterFunctionsAt3At0
+            | Self::FilterFunctionsAt4At0 | Self::PseudoSelectorsAt0At0
+            | Self::PseudoSelectorsAt1At0 | Self::PseudoSelectorsAt2At0
+            | Self::PseudoSelectorsAt3At0 | Self::PseudoSelectorsAt4At0
+            | Self::PseudoSelectorsAt6At0 | Self::PseudoSelectorsAt7At0 | Self::LessExtendAt0
+            | Self::LessNamespaceAccessorsAt1 | Self::AtContainerAt0At0At1 | Self::StyleFunctionAt0
+            | Self::AtImportAt3 | Self::AtSupportsParens | Self::ViewFunctionAt0 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableComparisonAt0 | Pattern::LessVariableInterpolation
-            | Pattern::LessVariableAssignmentAt0 | Pattern::AtContainerAt0 => Start {
+            Self::LessVariableComparisonAt0 | Self::LessVariableInterpolation
+            | Self::LessVariableAssignmentAt0 | Self::AtContainerAt0 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableComparisonAt0End => Start {
+            Self::LessVariableComparisonAt0End => Start {
                 bytes: [0x201_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableComparisonAt0At0 | Pattern::LessLogicalComparisonsAt0 => Start {
+            Self::LessVariableComparisonAt0At0 | Self::LessLogicalComparisonsAt0 => Start {
                 bytes: [0x7000_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableComparisonAt0At1 | Pattern::TransformFunctionsAt1
-            | Pattern::TransformFunctionsAt2 | Pattern::LessMiscFunctionsAt6At0At5
-            | Pattern::GradientFunctionsAt0At0At7 | Pattern::RuleListBodyAt5At8 => Start {
+            Self::LessVariableComparisonAt0At1 | Self::TransformFunctionsAt1
+            | Self::TransformFunctionsAt2 | Self::LessMiscFunctionsAt6At0At5
+            | Self::GradientFunctionsAt0At0At7 | Self::RuleListBodyAt5At8 => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AttrFunction | Pattern::LessColorDefinitionFunctionsAt0
-            | Pattern::GridRepeatFunctionAt0At6 | Pattern::ShapeFunctionsAt0At0At0
-            | Pattern::ShapeFunctionsAt2At0At0 | Pattern::LessExtendAt0At0
-            | Pattern::RuleListBodyAt5At6 | Pattern::RuleListBodyAt5At7 => Start {
+            Self::AttrFunction | Self::LessColorDefinitionFunctionsAt0
+            | Self::GridRepeatFunctionAt0At6 | Self::ShapeFunctionsAt0At0At0
+            | Self::ShapeFunctionsAt2At0At0 | Self::LessExtendAt0At0 | Self::RuleListBodyAt5At6
+            | Self::RuleListBodyAt5At7 => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::QualifiedName => Start {
+            Self::QualifiedName => Start {
                 bytes: [
                     0x3ff_2400_0000_0000, 0x17ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralStringAt0 => Start {
+            Self::LiteralStringAt0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralStringAt0End => Start {
+            Self::LiteralStringAt0End => Start {
                 bytes: [0x80_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringContentAt1 | Pattern::StringContentAt2 => Start {
+            Self::StringContentAt1 | Self::StringContentAt2 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralStringAt1 => Start {
+            Self::LiteralStringAt1 => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LiteralStringAt1End => Start {
+            Self::LiteralStringAt1End => Start {
                 bytes: [0x4_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessStringsAt0 => Start {
+            Self::LessStringsAt0 => Start {
                 bytes: [0, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessStringsAt0End => Start {
+            Self::LessStringsAt0End => Start {
                 bytes: [0x84_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrFunctionAt0At2 | Pattern::CounterFunctionsAt0At0At3
-            | Pattern::CounterFunctionsAt1At0At0 | Pattern::SelectorsAt10At2
-            | Pattern::AtNamespaceAt2 | Pattern::RuleListBodyAt5At5At2 => Start {
+            Self::AttrFunctionAt0At2 | Self::CounterFunctionsAt0At0At3
+            | Self::CounterFunctionsAt1At0At0 | Self::SelectorsAt10At2 | Self::AtNamespaceAt2
+            | Self::RuleListBodyAt5At5At2 => Start {
                 bytes: [
                     0x2000_0000_0000, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttrFunctionAt0At2At0 | Pattern::LessTypeFunctionsAt1At0At2 => Start {
+            Self::AttrFunctionAt0At2At0 | Self::LessTypeFunctionsAt1At0At2 => Start {
                 bytes: [0, 0x5f_2bf8_005f_2bf8, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CommaDelimiter | Pattern::LessMiscFunctionsAt3At0At2
-            | Pattern::ArbitraryRepetition => Start {
+            Self::CommaDelimiter | Self::LessMiscFunctionsAt3At0At2
+            | Self::ArbitraryRepetition => Start {
                 bytes: [0x1001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PropertyValueConstantsAt0 => Start {
+            Self::PropertyValueConstantsAt0 => Start {
                 bytes: [0, 0x28_1066_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt1 => Start {
+            Self::PropertyValueConstantsAt1 => Start {
                 bytes: [0, 0x10_230e_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GlobalPropertyValues => Start {
+            Self::GlobalPropertyValues => Start {
                 bytes: [0, 0x24_0200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CubicBezierFunction | Pattern::CalcFunction
-            | Pattern::LessColorOperationFunctionsAt3 | Pattern::CounterFunctionsAt0
-            | Pattern::CounterFunctionsAt1 | Pattern::CrossFadeFunctionAt0
-            | Pattern::LessMiscFunctionsAt0 | Pattern::RuleListBodyAt5At11
-            | Pattern::RuleListBodyAt5At12 => Start {
+            Self::CubicBezierFunction | Self::CalcFunction | Self::LessColorOperationFunctionsAt3
+            | Self::CounterFunctionsAt0 | Self::CounterFunctionsAt1 | Self::CrossFadeFunctionAt0
+            | Self::LessMiscFunctionsAt0 | Self::RuleListBodyAt5At11
+            | Self::RuleListBodyAt5At12 => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessBooleanFunction | Pattern::FilterFunctionsAt1
-            | Pattern::RuleListBodyAt5At3 => Start {
+            Self::LessBooleanFunction | Self::FilterFunctionsAt1
+            | Self::RuleListBodyAt5At3 => Start {
                 bytes: [0, 0x4_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessLogicalComparisonsAt2 => Start {
+            Self::LessLogicalComparisonsAt2 => Start {
                 bytes: [0, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessLogicalComparisonsAt3 | Pattern::CounterFunctionsAt0At0At4
-            | Pattern::CounterFunctionsAt1At0At1 | Pattern::LessVariableComparisonAt0At5
-            | Pattern::RuleListBodyAt5At5At3 => Start {
+            Self::LessLogicalComparisonsAt3 | Self::CounterFunctionsAt0At0At4
+            | Self::CounterFunctionsAt1At0At1 | Self::LessVariableComparisonAt0At5
+            | Self::RuleListBodyAt5At5At3 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VarFunction | Pattern::RuleListBodyAt5At4 | Pattern::ViewFunction => Start {
+            Self::VarFunction | Self::RuleListBodyAt5At4 | Self::ViewFunction => Start {
                 bytes: [0, 0x40_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CustomPropertyName => Start {
+            Self::CustomPropertyName => Start {
                 bytes: [0x2001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariablesAt0 | Pattern::AtCharset | Pattern::AtContainer
-            | Pattern::AtCounterStyle | Pattern::AtCustomMedia | Pattern::AtCustomMediaAt1
-            | Pattern::AtFontFace | Pattern::AtMedia | Pattern::AtMediaAt0 | Pattern::AtImport
-            | Pattern::AtKeyframes | Pattern::AtNamespace | Pattern::AtPage | Pattern::AtSupports
-            | Pattern::AtSupportsAt0 => Start {
+            Self::LessVariablesAt0 | Self::AtCharset | Self::AtContainer | Self::AtCounterStyle
+            | Self::AtCustomMedia | Self::AtCustomMediaAt1 | Self::AtFontFace | Self::AtMedia
+            | Self::AtMediaAt0 | Self::AtImport | Self::AtKeyframes | Self::AtNamespace
+            | Self::AtPage | Self::AtSupports | Self::AtSupportsAt0 => Start {
                 bytes: [0x1_0000_3e00, 0x1, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ColorFunctionsAt0 | Pattern::GradientFunctionsAt1
-            | Pattern::LessListFunctionsAt2 | Pattern::GridRepeatFunction
-            | Pattern::LessStringFunctionsAt2 | Pattern::RegexpFunction | Pattern::ShapeFunctionsAt0
-            | Pattern::ShapeFunctionsAt1At0At0 | Pattern::TransformFunctionsAt6
-            | Pattern::LessColorOperationFunctionsAt2At0At3 => Start {
+            Self::ColorFunctionsAt0 | Self::GradientFunctionsAt1 | Self::LessListFunctionsAt2
+            | Self::GridRepeatFunction | Self::LessStringFunctionsAt2 | Self::RegexpFunction
+            | Self::ShapeFunctionsAt0 | Self::ShapeFunctionsAt1At0At0 | Self::TransformFunctionsAt6
+            | Self::LessColorOperationFunctionsAt2At0At3 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ValueSeparator => Start {
+            Self::ValueSeparator => Start {
                 bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PercentageType | Pattern::NumberType | Pattern::AngleType
-            | Pattern::LengthTypeAt0 | Pattern::FrequencyType | Pattern::TimeType => Start {
+            Self::PercentageType | Self::NumberType | Self::AngleType | Self::LengthTypeAt0
+            | Self::FrequencyType | Self::TimeType => Start {
                 bytes: [0x3ff_6800_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ColorFunctionsAt1 => Start {
+            Self::ColorFunctionsAt1 => Start {
                 bytes: [0, 0x9100_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ColorFunctionsAt2 | Pattern::LessListFunctionsAt0
-            | Pattern::LocalFunction => Start {
+            Self::ColorFunctionsAt2 | Self::LessListFunctionsAt0 | Self::LocalFunction => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorBlendFunctionsAt0 => Start {
+            Self::LessColorBlendFunctionsAt0 => Start {
                 bytes: [0, 0x8_e132_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorChannelFunctionsAt0 => Start {
+            Self::LessColorChannelFunctionsAt0 => Start {
                 bytes: [0, 0xc_1186_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorDefinitionFunctionsAt1 | Pattern::FilterFunctionsAt4 => Start {
+            Self::LessColorDefinitionFunctionsAt1 | Self::FilterFunctionsAt4 => Start {
                 bytes: [0, 0x100_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::IntegerType => Start {
+            Self::IntegerType => Start {
                 bytes: [0x3ff_2800_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessColorOperationFunctionsAt0 => Start {
+            Self::LessColorOperationFunctionsAt0 => Start {
                 bytes: [0, 0x18_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorOperationFunctionsAt1 | Pattern::LessMiscFunctionsAt6
-            | Pattern::StepsFunction | Pattern::SymbolsFunction | Pattern::TransformFunctionsAt4
-            | Pattern::TransformFunctionsAt7 | Pattern::StyleFunction
-            | Pattern::ScrollFunction => Start {
+            Self::LessColorOperationFunctionsAt1 | Self::LessMiscFunctionsAt6 | Self::StepsFunction
+            | Self::SymbolsFunction | Self::TransformFunctionsAt4 | Self::TransformFunctionsAt7
+            | Self::StyleFunction | Self::ScrollFunction => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorOperationFunctionsAt2 => Start {
+            Self::LessColorOperationFunctionsAt2 => Start {
                 bytes: [0, 0x8_1050_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorOperationFunctionsAt4 | Pattern::LessMiscFunctionsAt5 => Start {
+            Self::LessColorOperationFunctionsAt4 | Self::LessMiscFunctionsAt5 => Start {
                 bytes: [0, 0x80_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessColorOperationFunctionsAt5 | Pattern::MinmaxFunction
-            | Pattern::MinmaxFunctionAt0At4 => Start {
+            Self::LessColorOperationFunctionsAt5 | Self::MinmaxFunction
+            | Self::MinmaxFunctionAt0At4 => Start {
                 bytes: [0, 0x2000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessIfFunction | Pattern::ImageFunction | Pattern::LessMiscFunctionsAt1
-            | Pattern::LessTypeFunctionsAt0 | Pattern::LessTypeFunctionsAt1
-            | Pattern::LessTypeFunctionsAt2 | Pattern::ShapeFunctionsAt1
-            | Pattern::PropertyValueConstantsAt8 => Start {
+            Self::LessIfFunction | Self::ImageFunction | Self::LessMiscFunctionsAt1
+            | Self::LessTypeFunctionsAt0 | Self::LessTypeFunctionsAt1 | Self::LessTypeFunctionsAt2
+            | Self::ShapeFunctionsAt1 | Self::PropertyValueConstantsAt8 => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CounterFunctionsAt0At0At4At1 | Pattern::CounterFunctionsAt1At0At1At5 => Start {
+            Self::CounterFunctionsAt0At0At4At1 | Self::CounterFunctionsAt1At0At1At5 => Start {
                 bytes: [0, 0x39_fdbe_0039_fdbe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FilterFunction | Pattern::FitContentFunction | Pattern::FormatFunctionAt0
-            | Pattern::RuleListBodyAt5At5 => Start {
+            Self::FilterFunction | Self::FitContentFunction | Self::FormatFunctionAt0
+            | Self::RuleListBodyAt5At5 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GradientFunctionsAt0 => Start {
+            Self::GradientFunctionsAt0 => Start {
                 bytes: [0, 0x4_1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessListFunctionsAt1 | Pattern::LessStringFunctionsAt0
-            | Pattern::PropertyValueConstantsAt10 => Start {
+            Self::LessListFunctionsAt1 | Self::LessStringFunctionsAt0
+            | Self::PropertyValueConstantsAt10 => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LengthTypeAt1 => Start {
+            Self::LengthTypeAt1 => Start {
                 bytes: [0x1_2800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GridRepeatFunctionAt0At7 => Start {
+            Self::GridRepeatFunctionAt0At7 => Start {
                 bytes: [0, 0x2002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::UrlFunction => Start {
+            Self::UrlFunction => Start {
                 bytes: [0, 0x20_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::UnquotedString => Start {
+            Self::UnquotedString => Start {
                 bytes: [
                     0xffff_ff7a_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMathFunctionsAt0 => Start {
+            Self::LessMathFunctionsAt0 => Start {
                 bytes: [0, 0x1d_004a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessMathFunctionsAt1 => Start {
+            Self::LessMathFunctionsAt1 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMathFunctionsAt2 => Start {
+            Self::LessMathFunctionsAt2 => Start {
                 bytes: [0, 0x1_2000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessMiscFunctionsAt2 => Start {
+            Self::LessMiscFunctionsAt2 => Start {
                 bytes: [0, 0x20_0008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessMiscFunctionsAt2At0At4 => Start {
+            Self::LessMiscFunctionsAt2At0At4 => Start {
                 bytes: [0x20_0000_0000, 0x1d_22b8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMiscFunctionsAt3 | Pattern::LessMiscFunctionsAt4
-            | Pattern::FilterFunctionsAt3 | Pattern::RuleListBodyAt5At12At0At0 => Start {
+            Self::LessMiscFunctionsAt3 | Self::LessMiscFunctionsAt4 | Self::FilterFunctionsAt3
+            | Self::RuleListBodyAt5At12At0At0 => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessStringFunctionsAt1 => Start {
+            Self::LessStringFunctionsAt1 => Start {
                 bytes: [0x21_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ShapeFunctionsAt2 => Start {
+            Self::ShapeFunctionsAt2 => Start {
                 bytes: [0, 0x28_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ShapeFunctionsAt2At0At1 | Pattern::GradientFunctionsAt1At0At7 => Start {
+            Self::ShapeFunctionsAt2At0At1 | Self::GradientFunctionsAt1At0At7 => Start {
                 bytes: [0, 0x14_104c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ShapeFunctionsAt3 => Start {
+            Self::ShapeFunctionsAt3 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ShapeFunctionsAt3At0At0 => Start {
+            Self::ShapeFunctionsAt3At0At0 => Start {
                 bytes: [0, 0x4020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StepsFunctionAt0 => Start {
+            Self::StepsFunctionAt0 => Start {
                 bytes: [0, 0x8_0420_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SymbolsFunctionAt0At0 => Start {
+            Self::SymbolsFunctionAt0At0 => Start {
                 bytes: [0, 0x8_404a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TransformFunctionsAt0 => Start {
+            Self::TransformFunctionsAt0 => Start {
                 bytes: [0, 0x8_2000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TransformFunctionsAt3 => Start {
+            Self::TransformFunctionsAt3 => Start {
                 bytes: [0, 0xc_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TransformFunctionsAt5 => Start {
+            Self::TransformFunctionsAt5 => Start {
                 bytes: [0, 0x11_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::UnicodeRange => Start {
+            Self::UnicodeRange => Start {
                 bytes: [0, 0x20_0000_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ColorValuesAt4 => Start {
+            Self::ColorValuesAt4 => Start {
                 bytes: [0, 0x29d_f0c6_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ColorValuesAt5 => Start {
+            Self::ColorValuesAt5 => Start {
                 bytes: [0, 0x2dd_fbde_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ColorValuesAt6 => Start {
+            Self::ColorValuesAt6 => Start {
                 bytes: [0, 0x10_0008_0010_0008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ColorValuesAt7 | Pattern::SelectorsAt3 => Start {
+            Self::ColorValuesAt7 | Self::SelectorsAt3 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RelativeColorAt0 => Start {
+            Self::RelativeColorAt0 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RelativeColorAt1 => Start {
+            Self::RelativeColorAt1 => Start {
                 bytes: [0, 0x88_110e_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt5 => Start {
+            Self::PropertyValueConstantsAt5 => Start {
                 bytes: [0, 0x4_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt6 => Start {
+            Self::PropertyValueConstantsAt6 => Start {
                 bytes: [0, 0x4_4002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt7 | Pattern::RuleListBodyAt5At9 => Start {
+            Self::PropertyValueConstantsAt7 | Self::RuleListBodyAt5At9 => Start {
                 bytes: [0, 0x44_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt9 => Start {
+            Self::PropertyValueConstantsAt9 => Start {
                 bytes: [0, 0x5_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt11 => Start {
+            Self::PropertyValueConstantsAt11 => Start {
                 bytes: [0, 0x8_1020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt12 => Start {
+            Self::PropertyValueConstantsAt12 => Start {
                 bytes: [0, 0x5fd_fffe_0000_0020, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValueConstantsAt13 => Start {
+            Self::PropertyValueConstantsAt13 => Start {
                 bytes: [0, 0x8_2048_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessMathAt0 => Start {
+            Self::LessMathAt0 => Start {
                 bytes: [0xac00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Important => Start {
+            Self::Important => Start {
                 bytes: [0x2_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMiscFunctionsAt6At0At6 => Start {
+            Self::LessMiscFunctionsAt6At0At6 => Start {
                 bytes: [0, 0x14_100c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LessMiscFunctionsAt6At0At7 | Pattern::GradientFunctionsAt1At0At6 => Start {
+            Self::LessMiscFunctionsAt6At0At7 | Self::GradientFunctionsAt1At0At6 => Start {
                 bytes: [0, 0x2a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GradientFunctionsAt0At0At8 => Start {
+            Self::GradientFunctionsAt0At0At8 => Start {
                 bytes: [0, 0x14_1004_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FilterFunctionsAt2 => Start {
+            Self::FilterFunctionsAt2 => Start {
                 bytes: [0, 0x8_828c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SelectorsAt0 => Start {
+            Self::SelectorsAt0 => Start {
                 bytes: [0, 0x7ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SelectorsAt1 => Start {
+            Self::SelectorsAt1 => Start {
                 bytes: [0, 0x1ff_fbfe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SelectorsAt2 => Start {
+            Self::SelectorsAt2 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt2End | Pattern::SelectorsAt3End | Pattern::SelectorsAt4End
-            | Pattern::SelectorsAt10At3At3 | Pattern::AtCharsetEnd | Pattern::MediaQuery
-            | Pattern::RuleListBodyAt4End | Pattern::RuleListBodyAt4At1End
-            | Pattern::RuleListBodyAt5End | Pattern::RuleListBodyAt5At1At0End
-            | Pattern::RuleListBodyAt5At3At0End | Pattern::RuleListBodyAt5At6At0End
-            | Pattern::RuleListBodyAt5At7At0End | Pattern::RuleListBodyAt5At8At0End
-            | Pattern::RuleListBodyAt5At12At0End | Pattern::KeyframeName => Start {
+            Self::SelectorsAt2End | Self::SelectorsAt3End | Self::SelectorsAt4End
+            | Self::SelectorsAt10At3At3 | Self::AtCharsetEnd | Self::MediaQuery
+            | Self::RuleListBodyAt4End | Self::RuleListBodyAt4At1End | Self::RuleListBodyAt5End
+            | Self::RuleListBodyAt5At1At0End | Self::RuleListBodyAt5At3At0End
+            | Self::RuleListBodyAt5At6At0End | Self::RuleListBodyAt5At7At0End
+            | Self::RuleListBodyAt5At8At0End | Self::RuleListBodyAt5At12At0End
+            | Self::KeyframeName => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::SelectorsAt4 => Start {
+            Self::SelectorsAt4 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PseudoSelectorsAt0 | Pattern::PseudoSelectorsAt1 | Pattern::PseudoSelectorsAt2
-            | Pattern::PseudoSelectorsAt3 | Pattern::PseudoSelectorsAt4
-            | Pattern::PseudoSelectorsAt5 | Pattern::PseudoSelectorsAt6
-            | Pattern::PseudoSelectorsAt7 | Pattern::PseudoSelectorsAt8
-            | Pattern::PseudoSelectorsAt9 | Pattern::LessExtend
-            | Pattern::AtContainerAt0At0At1At2 => Start {
+            Self::PseudoSelectorsAt0 | Self::PseudoSelectorsAt1 | Self::PseudoSelectorsAt2
+            | Self::PseudoSelectorsAt3 | Self::PseudoSelectorsAt4 | Self::PseudoSelectorsAt5
+            | Self::PseudoSelectorsAt6 | Self::PseudoSelectorsAt7 | Self::PseudoSelectorsAt8
+            | Self::PseudoSelectorsAt9 | Self::LessExtend | Self::AtContainerAt0At0At1At2 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PseudoSelectorsAt0At0At0 => Start {
+            Self::PseudoSelectorsAt0At0At0 => Start {
                 bytes: [0, 0x4_1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PseudoSelectorsAt3At0At0 => Start {
+            Self::PseudoSelectorsAt3At0At0 => Start {
                 bytes: [0, 0x8020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PseudoSelectorsAt3At0At1 => Start {
+            Self::PseudoSelectorsAt3At0At1 => Start {
                 bytes: [
                     0x3ff_2801_0000_3e00, 0x4000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PseudoSelectorsAt6At0At0 | Pattern::MediaQueryAt2At0
-            | Pattern::RuleListBodyAt5At12At0At3 | Pattern::AtContainerAt0At0At3 => Start {
+            Self::PseudoSelectorsAt6At0At0 | Self::MediaQueryAt2At0
+            | Self::RuleListBodyAt5At12At0At3 | Self::AtContainerAt0At0At3 => Start {
                 bytes: [0x2000_0000_0000, 0x7ff_fffe_97ff_fffe, 0, 0xf_bfff_ffff_fffc],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt7 | Pattern::SelectorsAt8 => Start {
+            Self::SelectorsAt7 | Self::SelectorsAt8 => Start {
                 bytes: [0x4000_0800_0000_0000, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt10 => Start {
+            Self::SelectorsAt10 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt10End | Pattern::SelectorsAt10At3At4 => Start {
+            Self::SelectorsAt10End | Self::SelectorsAt10At3At4 => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt10At3 => Start {
+            Self::SelectorsAt10At3 => Start {
                 bytes: [
                     0x2000_0411_0000_3e00, 0x5000_0000_4000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt10At3End => Start {
+            Self::SelectorsAt10At3End => Start {
                 bytes: [0x1_0000_3e00, 0x2000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorsAt10At3At1 => Start {
+            Self::SelectorsAt10At3At1 => Start {
                 bytes: [
                     0xffff_ff7a_ffff_c1ff, 0xffff_ffff_d7ff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessMixinGuardsAt0At0At1 => Start {
+            Self::LessMixinGuardsAt0At0At1 => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableAssignmentAt0End => Start {
+            Self::LessVariableAssignmentAt0End => Start {
                 bytes: [0x800_4201_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessVariableAssignmentAt0At0 | Pattern::RuleListBodyAt4At0End
-            | Pattern::RuleListBodyAt4At1 | Pattern::RuleListBodyAt5At1At0
-            | Pattern::RuleListBodyAt5At3At0 | Pattern::RuleListBodyAt5At5At0
-            | Pattern::RuleListBodyAt5At6At0 | Pattern::RuleListBodyAt5At7At0
-            | Pattern::RuleListBodyAt5At8At0 | Pattern::RuleListBodyAt5At9At0
-            | Pattern::RuleListBodyAt5At10At0 | Pattern::RuleListBodyAt5At11At0
-            | Pattern::RuleListBodyAt5At12At0 => Start {
+            Self::LessVariableAssignmentAt0At0 | Self::RuleListBodyAt4At0End
+            | Self::RuleListBodyAt4At1 | Self::RuleListBodyAt5At1At0 | Self::RuleListBodyAt5At3At0
+            | Self::RuleListBodyAt5At5At0 | Self::RuleListBodyAt5At6At0
+            | Self::RuleListBodyAt5At7At0 | Self::RuleListBodyAt5At8At0
+            | Self::RuleListBodyAt5At9At0 | Self::RuleListBodyAt5At10At0
+            | Self::RuleListBodyAt5At11At0 | Self::RuleListBodyAt5At12At0 => Start {
                 bytes: [0x400_0800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PropertyListAt0 | Pattern::RuleListAt0 | Pattern::AtContainerAt0End => Start {
+            Self::PropertyListAt0 | Self::RuleListAt0 | Self::AtContainerAt0End => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::PropertyListAt0End | Pattern::AtMediaAt1End | Pattern::AtKeyframesAt0End
-            | Pattern::AtSupportsEnd | Pattern::AtSupportsAt1End | Pattern::AtContainerAt1End
-            | Pattern::LessNamespaceAccessorsAt0At3End => Start {
+            Self::PropertyListAt0End | Self::AtMediaAt1End | Self::AtKeyframesAt0End
+            | Self::AtSupportsEnd | Self::AtSupportsAt1End | Self::AtContainerAt1End
+            | Self::LessNamespaceAccessorsAt0At3End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListAt0End | Pattern::AtContainerEnd | Pattern::AtCounterStyleEnd
-            | Pattern::AtFontFaceEnd | Pattern::AtMediaEnd | Pattern::AtKeyframesEnd => Start {
+            Self::RuleListAt0End | Self::AtContainerEnd | Self::AtCounterStyleEnd
+            | Self::AtFontFaceEnd | Self::AtMediaEnd | Self::AtKeyframesEnd => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListAt0At0 | Pattern::RuleListBodyAt5At1End
-            | Pattern::RuleListBodyAt5At3End | Pattern::RuleListBodyAt5At5End
-            | Pattern::RuleListBodyAt5At6End | Pattern::RuleListBodyAt5At7End
-            | Pattern::RuleListBodyAt5At8End | Pattern::RuleListBodyAt5At9End
-            | Pattern::RuleListBodyAt5At10End | Pattern::RuleListBodyAt5At11End
-            | Pattern::RuleListBodyAt5At12End | Pattern::RuleListBodyAt6End => Start {
+            Self::RuleListAt0At0 | Self::RuleListBodyAt5At1End | Self::RuleListBodyAt5At3End
+            | Self::RuleListBodyAt5At5End | Self::RuleListBodyAt5At6End
+            | Self::RuleListBodyAt5At7End | Self::RuleListBodyAt5At8End
+            | Self::RuleListBodyAt5At9End | Self::RuleListBodyAt5At10End
+            | Self::RuleListBodyAt5At11End | Self::RuleListBodyAt5At12End
+            | Self::RuleListBodyAt6End => Start {
                 bytes: [
                     0x800_0201_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtContainerAt0At0 | Pattern::MediaQueryList
-            | Pattern::AtKeyframesAt1 => Start {
+            Self::AtContainerAt0At0 | Self::MediaQueryList | Self::AtKeyframesAt1 => Start {
                 bytes: [
                     0xf7ff_ffff_ffff_ffff, 0xf7ff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtContainerAt0At0End | Pattern::MediaQueryListEnd => Start {
+            Self::AtContainerAt0At0End | Self::MediaQueryListEnd => Start {
                 bytes: [
                     0x800_0001_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtContainerAt0At0At0 | Pattern::AtSupportsOperators => Start {
+            Self::AtContainerAt0At0At0 | Self::AtSupportsOperators => Start {
                 bytes: [0, 0xc002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtContainerAt0At0At1At0 => Start {
+            Self::AtContainerAt0At0At1At0 => Start {
                 bytes: [0, 0x80_8306_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtContainerAt0At0At1At1 => Start {
+            Self::AtContainerAt0At0At1At1 => Start {
                 bytes: [0x7000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtContainerAt0At0At1At3 => Start {
+            Self::AtContainerAt0At0At1At3 => Start {
                 bytes: [0, 0x1_1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtCustomMediaEnd | Pattern::AtCustomMediaAt0
-            | Pattern::AtImportAt2End => Start {
+            Self::AtCustomMediaEnd | Self::AtCustomMediaAt0 | Self::AtImportAt2End => Start {
                 bytes: [0x800_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MediaQueryAt2 => Start {
+            Self::MediaQueryAt2 => Start {
                 bytes: [
                     0x101_0000_3e00, 0x2_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MediaQueryAt2At0End => Start {
+            Self::MediaQueryAt2At0End => Start {
                 bytes: [0x400_0a00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MediaQueryAt2At1 => Start {
+            Self::MediaQueryAt2At1 => Start {
                 bytes: [0, 0x1_1200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MediaQueryAt2At2 => Start {
+            Self::MediaQueryAt2At2 => Start {
                 bytes: [0x3ff_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtMediaAt0End | Pattern::AtMediaAt1 | Pattern::AtKeyframesAt0
-            | Pattern::AtSupportsAt0End | Pattern::AtSupportsAt1 | Pattern::AtKeyframesAt1End
-            | Pattern::AtContainerAt1 | Pattern::LessNamespaceAccessorsAt0At3 => Start {
+            Self::AtMediaAt0End | Self::AtMediaAt1 | Self::AtKeyframesAt0 | Self::AtSupportsAt0End
+            | Self::AtSupportsAt1 | Self::AtKeyframesAt1End | Self::AtContainerAt1
+            | Self::LessNamespaceAccessorsAt0At3 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtImportEnd | Pattern::AtNamespaceEnd => Start {
+            Self::AtImportEnd | Self::AtNamespaceEnd => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtImportAt2 => Start {
+            Self::AtImportAt2 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: true },
-            Pattern::AtImportAt3At0 => Start {
+            Self::AtImportAt3At0 => Start {
                 bytes: [0, 0x4_b208_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtKeyframesAt0At0 => Start {
+            Self::AtKeyframesAt0At0 => Start {
                 bytes: [
                     0x3ff_4001_0000_3e00, 0x10_0040_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LessNamespaceAccessorsAt2 => Start {
+            Self::LessNamespaceAccessorsAt2 => Start {
                 bytes: [0x800_0200_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt4 => Start {
+            Self::RuleListBodyAt4 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt4At0 => Start {
+            Self::RuleListBodyAt4At0 => Start {
                 bytes: [
                     0xfbff_fffe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5 => Start {
+            Self::RuleListBodyAt5 => Start {
                 bytes: [0x2000_0000_0000, 0x7ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At1 => Start {
+            Self::RuleListBodyAt5At1 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At1At0At1 => Start {
+            Self::RuleListBodyAt5At1At0At1 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ScrollFunctionAt0 => Start {
+            Self::ScrollFunctionAt0 => Start {
                 bytes: [0, 0xc_4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ScrollFunctionAt1 => Start {
+            Self::ScrollFunctionAt1 => Start {
                 bytes: [0, 0x300_0204_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ViewFunctionAt0At0 => Start {
+            Self::ViewFunctionAt0At0 => Start {
                 bytes: [0, 0x300_0206_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At7At0At6 => Start {
+            Self::RuleListBodyAt5At7At0At6 => Start {
                 bytes: [
                     0x400_2000_0000_0000, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At9At1 => Start {
+            Self::RuleListBodyAt5At9At1 => Start {
                 bytes: [0, 0x20_4200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RuleListBodyAt5At10 => Start {
+            Self::RuleListBodyAt5At10 => Start {
                 bytes: [0, 0x80_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RuleListBodyAt5At10At1 => Start {
+            Self::RuleListBodyAt5At10At1 => Start {
                 bytes: [0, 0xa8_020a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At10At2 | Pattern::RuleListBodyAt5At11At1 => Start {
+            Self::RuleListBodyAt5At10At2 | Self::RuleListBodyAt5At11At1 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At11At3 => Start {
+            Self::RuleListBodyAt5At11At3 => Start {
                 bytes: [0, 0x20_0202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt5At13 => Start {
+            Self::RuleListBodyAt5At13 => Start {
                 bytes: [0, 0x4ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RuleListBodyAt5At14 => Start {
+            Self::RuleListBodyAt5At14 => Start {
                 bytes: [0x2000_0000_0000, 0x220c_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SelectorAt0 => Start {
+            Self::SelectorAt0 => Start {
                 bytes: [0x4400_cc48_0000_0000, 0x47ff_fffe_0fff_ffff, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorAt0End => Start {
+            Self::SelectorAt0End => Start {
                 bytes: [0x800_0000_0000_0000, 0x800_0000_0000_0001, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RuleListBodyAt6 => Start {
+            Self::RuleListBodyAt6 => Start {
                 bytes: [0x400_0800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
         }
@@ -8372,16 +8324,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::LESS {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

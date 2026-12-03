@@ -33,7 +33,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             end: Cell::new(usize::MAX),
             run: Cell::new((usize::MAX, 0)),
         }

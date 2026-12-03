@@ -34,13 +34,13 @@ impl Sc {
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
-            Sc::S(scope) => scope as u16,
-            Sc::Group(..) => u16::MAX,
+            Self::S(scope) => scope as u16,
+            Self::Group(..) => u16::MAX,
         }
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// A capture group whose text a rule tokenizes again under the group's scopes.
@@ -275,228 +275,228 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 215] = [
-        Rule::SongsEnvAt0,
-        Rule::EmbeddedCodeEnvAt0,
-        Rule::MultilineOptionalArgNoHighlight,
-        Rule::EmbeddedCodeEnvAt0At2,
-        Rule::EmbeddedCodeEnvAt0At4,
-        Rule::EmbeddedCodeEnvAt0At6,
-        Rule::EmbeddedCodeEnvAt0At7,
-        Rule::EmbeddedCodeEnvAt0At8,
-        Rule::EmbeddedCodeEnvAt0At9,
-        Rule::EmbeddedCodeEnvAt0At10,
-        Rule::EmbeddedCodeEnvAt0At11,
-        Rule::EmbeddedCodeEnvAt0At12,
-        Rule::EmbeddedCodeEnvAt0At13,
-        Rule::EmbeddedCodeEnvAt0At14,
-        Rule::EmbeddedCodeEnvAt0At15,
-        Rule::EmbeddedCodeEnvAt0At16,
-        Rule::EmbeddedCodeEnvAt0At17,
-        Rule::EmbeddedCodeEnvAt0At18,
-        Rule::EmbeddedCodeEnvAt1,
-        Rule::EmbeddedCodeEnvAt1At1,
-        Rule::EmbeddedCodeEnvAt2,
-        Rule::EmbeddedCodeEnvAt2At1,
-        Rule::EmbeddedCodeEnvAt3,
-        Rule::EmbeddedCodeEnvAt3At1,
-        Rule::EmbeddedCodeEnvAt4,
-        Rule::EmbeddedCodeEnvAt4At1,
-        Rule::EmbeddedCodeEnvAt5,
-        Rule::EmbeddedCodeEnvAt5At1,
-        Rule::EmbeddedCodeEnvAt5At2,
-        Rule::EmbeddedCodeEnvAt6,
-        Rule::EmbeddedCodeEnvAt6At1,
-        Rule::EmbeddedCodeEnvAt6At2,
-        Rule::EmbeddedCodeEnvAt7,
-        Rule::EmbeddedCodeEnvAt7At1,
-        Rule::EmbeddedCodeEnvAt7At2,
-        Rule::EmbeddedCodeEnvAt8,
-        Rule::EmbeddedCodeEnvAt8At1,
-        Rule::EmbeddedCodeEnvAt8At2,
-        Rule::EmbeddedCodeEnvAt9,
-        Rule::EmbeddedCodeEnvAt9At1,
-        Rule::EmbeddedCodeEnvAt9At2,
-        Rule::EmbeddedCodeEnvAt10,
-        Rule::EmbeddedCodeEnvAt10At1,
-        Rule::EmbeddedCodeEnvAt10At2,
-        Rule::EmbeddedCodeEnvAt11,
-        Rule::EmbeddedCodeEnvAt11At1,
-        Rule::EmbeddedCodeEnvAt11At2,
-        Rule::EmbeddedCodeEnvAt12,
-        Rule::EmbeddedCodeEnvAt12At1,
-        Rule::EmbeddedCodeEnvAt12At2,
-        Rule::EmbeddedCodeEnvAt13,
-        Rule::EmbeddedCodeEnvAt13At1,
-        Rule::EmbeddedCodeEnvAt13At2,
-        Rule::EmbeddedCodeEnvAt14,
-        Rule::EmbeddedCodeEnvAt14At1,
-        Rule::EmbeddedCodeEnvAt14At2,
-        Rule::EmbeddedCodeEnvAt15,
-        Rule::EmbeddedCodeEnvAt16,
-        Rule::EmbeddedCodeEnvAt16At0,
-        Rule::EmbeddedCodeEnvAt16At0At0,
-        Rule::TexBraces,
-        Rule::EmbeddedCodeEnvAt16At1,
-        Rule::EmbeddedCodeEnvAt16At1At0,
-        Rule::EmbeddedCodeEnvAt16At1At1,
-        Rule::EmbeddedCodeEnvAt16At2,
-        Rule::EmbeddedCodeEnvAt16At2At0,
-        Rule::EmbeddedCodeEnvAt16At3,
-        Rule::EmbeddedCodeEnvAt16At3At0,
-        Rule::EmbeddedCodeEnvAt16At3At1,
-        Rule::EmbeddedCodeEnvAt16At4,
-        Rule::EmbeddedCodeEnvAt16At4At0,
-        Rule::EmbeddedCodeEnvAt16At5,
-        Rule::EmbeddedCodeEnvAt16At5At0,
-        Rule::EmbeddedCodeEnvAt16At5At1,
-        Rule::EmbeddedCodeEnvAt16At6,
-        Rule::EmbeddedCodeEnvAt16At6At0,
-        Rule::EmbeddedCodeEnvAt16At6At1,
-        Rule::EmbeddedCodeEnvAt16At7,
-        Rule::EmbeddedCodeEnvAt16At7At0,
-        Rule::EmbeddedCodeEnvAt16At7At1,
-        Rule::EmbeddedCodeEnvAt16At8,
-        Rule::EmbeddedCodeEnvAt16At8At0,
-        Rule::EmbeddedCodeEnvAt16At8At1,
-        Rule::EmbeddedCodeEnvAt16At9,
-        Rule::EmbeddedCodeEnvAt16At9At0,
-        Rule::EmbeddedCodeEnvAt16At9At1,
-        Rule::EmbeddedCodeEnvAt16At10,
-        Rule::EmbeddedCodeEnvAt16At10At0,
-        Rule::EmbeddedCodeEnvAt16At10At1,
-        Rule::EmbeddedCodeEnvAt16At11,
-        Rule::EmbeddedCodeEnvAt16At11At0,
-        Rule::EmbeddedCodeEnvAt16At11At1,
-        Rule::EmbeddedCodeEnvAt16At12,
-        Rule::EmbeddedCodeEnvAt16At12At0,
-        Rule::EmbeddedCodeEnvAt16At12At1,
-        Rule::EmbeddedCodeEnvAt16At13,
-        Rule::EmbeddedCodeEnvAt16At13At0,
-        Rule::EmbeddedCodeEnvAt16At13At1,
-        Rule::EmbeddedCodeEnvAt16At14,
-        Rule::EmbeddedCodeEnvAt16At14At0,
-        Rule::EmbeddedCodeEnvAt16At14At1,
-        Rule::EmbeddedCodeEnvAt16At15,
-        Rule::EmbeddedCodeEnvAt16At15At0,
-        Rule::EmbeddedCodeEnvAt16At15At1,
-        Rule::EmbeddedCodeEnvAt16At16,
-        Rule::EmbeddedCodeEnvAt16At16At0,
-        Rule::EmbeddedCodeEnvAt16At16At1,
-        Rule::EmbeddedCodeEnvAt16At17,
-        Rule::EmbeddedCodeEnvAt16At17At0,
-        Rule::EmbeddedCodeEnvAt16At17At1,
-        Rule::EmbeddedCodeEnvAt16At18,
-        Rule::EmbeddedCodeEnvAt16At18At0,
-        Rule::EmbeddedCodeEnvAt16At18At1,
-        Rule::EmbeddedCodeEnvAt17,
-        Rule::EmbeddedCodeEnvAt17At1,
-        Rule::VerbatimEnvAt0,
-        Rule::VerbatimEnvAt1,
-        Rule::VerbatimEnvAt2,
-        Rule::VerbatimEnvAt3,
-        Rule::AllBalancedEnvAt0,
-        Rule::LabelMacro,
-        Rule::TexMathContentAt0,
-        Rule::TexIffalseBlock,
-        Rule::TexComment,
-        Rule::TexCommentAt0,
-        Rule::TexCommentAt1,
-        Rule::TexConditionals,
-        Rule::TexDollarMath,
-        Rule::TexMathContentAt6,
-        Rule::TexMathContentAt6At0,
-        Rule::AllBalancedEnvAt1,
-        Rule::AllBalancedEnvAt2,
-        Rule::AllBalancedEnvAt3,
-        Rule::AllBalancedEnvAt4,
-        Rule::AllBalancedEnvAt5,
-        Rule::AllBalancedEnvAt6,
-        Rule::AllBalancedEnvAt8,
-        Rule::DocumentclassUsepackageMacro,
-        Rule::MultilineOptionalArg,
-        Rule::DocumentclassUsepackageMacroAt1,
-        Rule::InputMacro,
-        Rule::SectionsMacro,
-        Rule::Braces,
-        Rule::TextFontMacroAt0,
-        Rule::TextFontMacroAt1,
-        Rule::TextFontMacroAt2,
-        Rule::TextFontMacroAt3,
-        Rule::CitationMacro,
-        Rule::ReferencesMacroAt0,
-        Rule::ReferencesMacroAt2,
-        Rule::AllOtherMacroAt1,
-        Rule::AllOtherMacroAt2,
-        Rule::HyperrefMacroAt0,
-        Rule::HyperrefMacroAt0At1,
-        Rule::HyperrefMacroAt0At2,
-        Rule::NewcommandMacro,
-        Rule::VerbMacroAt0,
-        Rule::InlineCodeMacroAt0,
-        Rule::InlineCodeMacroAt0At0,
-        Rule::InlineCodeMacroAt5,
-        Rule::InlineCodeMacroAt6,
-        Rule::InlineCodeMacroAt7,
-        Rule::InlineCodeMacroAt7At1,
-        Rule::InlineCodeMacroAt8,
-        Rule::InlineCodeMacroAt9,
-        Rule::InlineCodeMacroAt9At1,
-        Rule::InlineCodeMacroAt10,
-        Rule::InlineCodeMacroAt11,
-        Rule::InlineCodeMacroAt11At1,
-        Rule::InlineCodeMacroAt12,
-        Rule::InlineCodeMacroAt12At1,
-        Rule::InlineCodeMacroAt13,
-        Rule::InlineCodeMacroAt13At1,
-        Rule::InlineCodeMacroAt14,
-        Rule::InlineCodeMacroAt14At1,
-        Rule::InlineCodeMacroAt15,
-        Rule::InlineCodeMacroAt15At1,
-        Rule::InlineCodeMacroAt16,
-        Rule::InlineCodeMacroAt16At1,
-        Rule::InlineCodeMacroAt17,
-        Rule::InlineCodeMacroAt17At1,
-        Rule::InlineCodeMacroAt18,
-        Rule::InlineCodeMacroAt18At1,
-        Rule::InlineCodeMacroAt19,
-        Rule::InlineCodeMacroAt19At1,
-        Rule::InlineCodeMacroAt20,
-        Rule::InlineCodeMacroAt20At1,
-        Rule::InlineCodeMacroAt21,
-        Rule::InlineCodeMacroAt21At1,
-        Rule::InlineCodeMacroAt22,
-        Rule::InlineCodeMacroAt22At1,
-        Rule::InlineCodeMacroAt23,
-        Rule::InlineCodeMacroAt23At1,
-        Rule::InlineCodeMacroAt24,
-        Rule::InlineCodeMacroAt24At1,
-        Rule::InlineCodeMacroAt25,
-        Rule::DisplayMathAt0,
-        Rule::DisplayMathAt1,
-        Rule::InlineMathAt0,
-        Rule::InlineMathAt1,
-        Rule::SongsChordsAt0,
-        Rule::SongsEnvAt1,
-        Rule::MultilineArgNoHighlight,
-        Rule::SongsEnvAt1At2,
-        Rule::Root,
-        Rule::EmbeddedCodeEnvAt0Capture0,
-        Rule::LabelMacroCapture3,
-        Rule::AutocitesArgAt0Capture1,
-        Rule::AutocitesArgAt0Capture2,
-        Rule::AutocitesArgAt0Capture6,
-        Rule::CitationMacroCapture3,
-        Rule::CitationMacroCapture4,
-        Rule::InlineCodeMacroAt3Capture5,
-        Rule::InlineCodeMacroAt4Capture5,
-        Rule::MacroWithArgsTokenizerCapture7,
+    pub(crate) const ALL: [Self; 215] = [
+        Self::SongsEnvAt0,
+        Self::EmbeddedCodeEnvAt0,
+        Self::MultilineOptionalArgNoHighlight,
+        Self::EmbeddedCodeEnvAt0At2,
+        Self::EmbeddedCodeEnvAt0At4,
+        Self::EmbeddedCodeEnvAt0At6,
+        Self::EmbeddedCodeEnvAt0At7,
+        Self::EmbeddedCodeEnvAt0At8,
+        Self::EmbeddedCodeEnvAt0At9,
+        Self::EmbeddedCodeEnvAt0At10,
+        Self::EmbeddedCodeEnvAt0At11,
+        Self::EmbeddedCodeEnvAt0At12,
+        Self::EmbeddedCodeEnvAt0At13,
+        Self::EmbeddedCodeEnvAt0At14,
+        Self::EmbeddedCodeEnvAt0At15,
+        Self::EmbeddedCodeEnvAt0At16,
+        Self::EmbeddedCodeEnvAt0At17,
+        Self::EmbeddedCodeEnvAt0At18,
+        Self::EmbeddedCodeEnvAt1,
+        Self::EmbeddedCodeEnvAt1At1,
+        Self::EmbeddedCodeEnvAt2,
+        Self::EmbeddedCodeEnvAt2At1,
+        Self::EmbeddedCodeEnvAt3,
+        Self::EmbeddedCodeEnvAt3At1,
+        Self::EmbeddedCodeEnvAt4,
+        Self::EmbeddedCodeEnvAt4At1,
+        Self::EmbeddedCodeEnvAt5,
+        Self::EmbeddedCodeEnvAt5At1,
+        Self::EmbeddedCodeEnvAt5At2,
+        Self::EmbeddedCodeEnvAt6,
+        Self::EmbeddedCodeEnvAt6At1,
+        Self::EmbeddedCodeEnvAt6At2,
+        Self::EmbeddedCodeEnvAt7,
+        Self::EmbeddedCodeEnvAt7At1,
+        Self::EmbeddedCodeEnvAt7At2,
+        Self::EmbeddedCodeEnvAt8,
+        Self::EmbeddedCodeEnvAt8At1,
+        Self::EmbeddedCodeEnvAt8At2,
+        Self::EmbeddedCodeEnvAt9,
+        Self::EmbeddedCodeEnvAt9At1,
+        Self::EmbeddedCodeEnvAt9At2,
+        Self::EmbeddedCodeEnvAt10,
+        Self::EmbeddedCodeEnvAt10At1,
+        Self::EmbeddedCodeEnvAt10At2,
+        Self::EmbeddedCodeEnvAt11,
+        Self::EmbeddedCodeEnvAt11At1,
+        Self::EmbeddedCodeEnvAt11At2,
+        Self::EmbeddedCodeEnvAt12,
+        Self::EmbeddedCodeEnvAt12At1,
+        Self::EmbeddedCodeEnvAt12At2,
+        Self::EmbeddedCodeEnvAt13,
+        Self::EmbeddedCodeEnvAt13At1,
+        Self::EmbeddedCodeEnvAt13At2,
+        Self::EmbeddedCodeEnvAt14,
+        Self::EmbeddedCodeEnvAt14At1,
+        Self::EmbeddedCodeEnvAt14At2,
+        Self::EmbeddedCodeEnvAt15,
+        Self::EmbeddedCodeEnvAt16,
+        Self::EmbeddedCodeEnvAt16At0,
+        Self::EmbeddedCodeEnvAt16At0At0,
+        Self::TexBraces,
+        Self::EmbeddedCodeEnvAt16At1,
+        Self::EmbeddedCodeEnvAt16At1At0,
+        Self::EmbeddedCodeEnvAt16At1At1,
+        Self::EmbeddedCodeEnvAt16At2,
+        Self::EmbeddedCodeEnvAt16At2At0,
+        Self::EmbeddedCodeEnvAt16At3,
+        Self::EmbeddedCodeEnvAt16At3At0,
+        Self::EmbeddedCodeEnvAt16At3At1,
+        Self::EmbeddedCodeEnvAt16At4,
+        Self::EmbeddedCodeEnvAt16At4At0,
+        Self::EmbeddedCodeEnvAt16At5,
+        Self::EmbeddedCodeEnvAt16At5At0,
+        Self::EmbeddedCodeEnvAt16At5At1,
+        Self::EmbeddedCodeEnvAt16At6,
+        Self::EmbeddedCodeEnvAt16At6At0,
+        Self::EmbeddedCodeEnvAt16At6At1,
+        Self::EmbeddedCodeEnvAt16At7,
+        Self::EmbeddedCodeEnvAt16At7At0,
+        Self::EmbeddedCodeEnvAt16At7At1,
+        Self::EmbeddedCodeEnvAt16At8,
+        Self::EmbeddedCodeEnvAt16At8At0,
+        Self::EmbeddedCodeEnvAt16At8At1,
+        Self::EmbeddedCodeEnvAt16At9,
+        Self::EmbeddedCodeEnvAt16At9At0,
+        Self::EmbeddedCodeEnvAt16At9At1,
+        Self::EmbeddedCodeEnvAt16At10,
+        Self::EmbeddedCodeEnvAt16At10At0,
+        Self::EmbeddedCodeEnvAt16At10At1,
+        Self::EmbeddedCodeEnvAt16At11,
+        Self::EmbeddedCodeEnvAt16At11At0,
+        Self::EmbeddedCodeEnvAt16At11At1,
+        Self::EmbeddedCodeEnvAt16At12,
+        Self::EmbeddedCodeEnvAt16At12At0,
+        Self::EmbeddedCodeEnvAt16At12At1,
+        Self::EmbeddedCodeEnvAt16At13,
+        Self::EmbeddedCodeEnvAt16At13At0,
+        Self::EmbeddedCodeEnvAt16At13At1,
+        Self::EmbeddedCodeEnvAt16At14,
+        Self::EmbeddedCodeEnvAt16At14At0,
+        Self::EmbeddedCodeEnvAt16At14At1,
+        Self::EmbeddedCodeEnvAt16At15,
+        Self::EmbeddedCodeEnvAt16At15At0,
+        Self::EmbeddedCodeEnvAt16At15At1,
+        Self::EmbeddedCodeEnvAt16At16,
+        Self::EmbeddedCodeEnvAt16At16At0,
+        Self::EmbeddedCodeEnvAt16At16At1,
+        Self::EmbeddedCodeEnvAt16At17,
+        Self::EmbeddedCodeEnvAt16At17At0,
+        Self::EmbeddedCodeEnvAt16At17At1,
+        Self::EmbeddedCodeEnvAt16At18,
+        Self::EmbeddedCodeEnvAt16At18At0,
+        Self::EmbeddedCodeEnvAt16At18At1,
+        Self::EmbeddedCodeEnvAt17,
+        Self::EmbeddedCodeEnvAt17At1,
+        Self::VerbatimEnvAt0,
+        Self::VerbatimEnvAt1,
+        Self::VerbatimEnvAt2,
+        Self::VerbatimEnvAt3,
+        Self::AllBalancedEnvAt0,
+        Self::LabelMacro,
+        Self::TexMathContentAt0,
+        Self::TexIffalseBlock,
+        Self::TexComment,
+        Self::TexCommentAt0,
+        Self::TexCommentAt1,
+        Self::TexConditionals,
+        Self::TexDollarMath,
+        Self::TexMathContentAt6,
+        Self::TexMathContentAt6At0,
+        Self::AllBalancedEnvAt1,
+        Self::AllBalancedEnvAt2,
+        Self::AllBalancedEnvAt3,
+        Self::AllBalancedEnvAt4,
+        Self::AllBalancedEnvAt5,
+        Self::AllBalancedEnvAt6,
+        Self::AllBalancedEnvAt8,
+        Self::DocumentclassUsepackageMacro,
+        Self::MultilineOptionalArg,
+        Self::DocumentclassUsepackageMacroAt1,
+        Self::InputMacro,
+        Self::SectionsMacro,
+        Self::Braces,
+        Self::TextFontMacroAt0,
+        Self::TextFontMacroAt1,
+        Self::TextFontMacroAt2,
+        Self::TextFontMacroAt3,
+        Self::CitationMacro,
+        Self::ReferencesMacroAt0,
+        Self::ReferencesMacroAt2,
+        Self::AllOtherMacroAt1,
+        Self::AllOtherMacroAt2,
+        Self::HyperrefMacroAt0,
+        Self::HyperrefMacroAt0At1,
+        Self::HyperrefMacroAt0At2,
+        Self::NewcommandMacro,
+        Self::VerbMacroAt0,
+        Self::InlineCodeMacroAt0,
+        Self::InlineCodeMacroAt0At0,
+        Self::InlineCodeMacroAt5,
+        Self::InlineCodeMacroAt6,
+        Self::InlineCodeMacroAt7,
+        Self::InlineCodeMacroAt7At1,
+        Self::InlineCodeMacroAt8,
+        Self::InlineCodeMacroAt9,
+        Self::InlineCodeMacroAt9At1,
+        Self::InlineCodeMacroAt10,
+        Self::InlineCodeMacroAt11,
+        Self::InlineCodeMacroAt11At1,
+        Self::InlineCodeMacroAt12,
+        Self::InlineCodeMacroAt12At1,
+        Self::InlineCodeMacroAt13,
+        Self::InlineCodeMacroAt13At1,
+        Self::InlineCodeMacroAt14,
+        Self::InlineCodeMacroAt14At1,
+        Self::InlineCodeMacroAt15,
+        Self::InlineCodeMacroAt15At1,
+        Self::InlineCodeMacroAt16,
+        Self::InlineCodeMacroAt16At1,
+        Self::InlineCodeMacroAt17,
+        Self::InlineCodeMacroAt17At1,
+        Self::InlineCodeMacroAt18,
+        Self::InlineCodeMacroAt18At1,
+        Self::InlineCodeMacroAt19,
+        Self::InlineCodeMacroAt19At1,
+        Self::InlineCodeMacroAt20,
+        Self::InlineCodeMacroAt20At1,
+        Self::InlineCodeMacroAt21,
+        Self::InlineCodeMacroAt21At1,
+        Self::InlineCodeMacroAt22,
+        Self::InlineCodeMacroAt22At1,
+        Self::InlineCodeMacroAt23,
+        Self::InlineCodeMacroAt23At1,
+        Self::InlineCodeMacroAt24,
+        Self::InlineCodeMacroAt24At1,
+        Self::InlineCodeMacroAt25,
+        Self::DisplayMathAt0,
+        Self::DisplayMathAt1,
+        Self::InlineMathAt0,
+        Self::InlineMathAt1,
+        Self::SongsChordsAt0,
+        Self::SongsEnvAt1,
+        Self::MultilineArgNoHighlight,
+        Self::SongsEnvAt1At2,
+        Self::Root,
+        Self::EmbeddedCodeEnvAt0Capture0,
+        Self::LabelMacroCapture3,
+        Self::AutocitesArgAt0Capture1,
+        Self::AutocitesArgAt0Capture2,
+        Self::AutocitesArgAt0Capture6,
+        Self::CitationMacroCapture3,
+        Self::CitationMacroCapture4,
+        Self::InlineCodeMacroAt3Capture5,
+        Self::InlineCodeMacroAt4Capture5,
+        Self::MacroWithArgsTokenizerCapture7,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::SongsEnvAt0 => RuleDefinition {
+            Self::SongsEnvAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentSongs)],
                 content: scopes![Sc::S(S::MetaDataEnvironmentSongs)],
                 end: Some(Pattern::SongsEnvAt0End),
@@ -607,7 +607,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt0End),
@@ -631,7 +631,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt0At18,
                 ],
             },
-            Rule::MultilineOptionalArgNoHighlight => RuleDefinition {
+            Self::MultilineOptionalArgNoHighlight => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterOptional)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MultilineOptionalArgNoHighlightEnd),
@@ -740,112 +740,112 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt0At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceShell)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At4 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceCss)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At4End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At6 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceHaskell)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At6End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At7 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextHtml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At7End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At8 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJava)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At8End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At9 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJulia)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At9End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At10 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJs)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At10End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At11 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceLua)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At11End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At12 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At12End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At13 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRuby)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At13End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At14 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRust)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At14End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At15 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceTs)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At15End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At16 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextXml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At16End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At17 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceYaml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At17End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt0At18 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0At18 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlockGeneric)],
                 content: scopes![Sc::S(S::MetaFunctionEmbedded)],
                 end: Some(Pattern::EmbeddedCodeEnvAt0At18End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt1End),
@@ -855,14 +855,14 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt1At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt1At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt1At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt1At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt2End),
@@ -872,14 +872,14 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt2At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt2At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt2At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt2At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt3 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt3End),
@@ -889,14 +889,14 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt3At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt3At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt3At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt4 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt4End),
@@ -906,14 +906,14 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt4At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt4At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt4At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt4At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt5 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt5End),
@@ -924,21 +924,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt5At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt5At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt5At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt5At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt5At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt5At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceHaskell)],
                 end: Some(Pattern::EmbeddedCodeEnvAt5At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt6 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt6End),
@@ -949,21 +949,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt6At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt6At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt6At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt6At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt6At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt6At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJava)],
                 end: Some(Pattern::EmbeddedCodeEnvAt6At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt7 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt7End),
@@ -974,21 +974,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt7At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt7At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt7At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt7At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt7At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt7At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJulia)],
                 end: Some(Pattern::EmbeddedCodeEnvAt7At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt8 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt8End),
@@ -999,21 +999,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt8At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt8At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt8At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt8At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt8At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt8At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJulia)],
                 end: Some(Pattern::EmbeddedCodeEnvAt8At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt9 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt9End),
@@ -1024,21 +1024,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt9At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt9At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt9At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt9At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt9At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt9At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceLua)],
                 end: Some(Pattern::EmbeddedCodeEnvAt9At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt10 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt10End),
@@ -1049,21 +1049,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt10At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt10At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt10At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt10At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt10At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt10At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt10At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt11 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt11End),
@@ -1074,21 +1074,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt11At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt11At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt11At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt11At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt11At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt11At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt11At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt12 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt12End),
@@ -1099,21 +1099,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt12At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt12At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt12At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt12At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt12At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt12At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt12At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt13 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt13End),
@@ -1124,21 +1124,21 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt13At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt13At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt13At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt13At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt13At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt13At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceScala)],
                 end: Some(Pattern::EmbeddedCodeEnvAt13At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt14 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt14End),
@@ -1149,28 +1149,28 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt14At2,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt14At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt14At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::EmbeddedCodeEnvAt14At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt14At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt14At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt14At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt15 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt15 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlockGeneric)],
                 content: scopes![Sc::S(S::MetaFunctionEmbedded)],
                 end: Some(Pattern::EmbeddedCodeEnvAt15End),
                 backref: Some(1),
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16End),
@@ -1197,14 +1197,14 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At18,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At0End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At0At0],
             },
-            Rule::EmbeddedCodeEnvAt16At0At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At0At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At0At0End),
@@ -1314,21 +1314,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TexBraces => RuleDefinition {
+            Self::TexBraces => RuleDefinition {
                 name: scopes![Sc::S(S::MetaGroupBracesTex)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexBracesEnd),
                 backref: None,
                 patterns: &[Pattern::TexBraces],
             },
-            Rule::EmbeddedCodeEnvAt16At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At1End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At1At0, Pattern::EmbeddedCodeEnvAt16At1At1],
             },
-            Rule::EmbeddedCodeEnvAt16At1At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At1At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At1At0End),
@@ -1438,21 +1438,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At1At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At1At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceShell)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At1At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At2 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At2End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At2At0],
             },
-            Rule::EmbeddedCodeEnvAt16At2At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At2At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At2At0End),
@@ -1562,14 +1562,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At3 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At3End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At3At0, Pattern::EmbeddedCodeEnvAt16At3At1],
             },
-            Rule::EmbeddedCodeEnvAt16At3At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At3At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At3At0End),
@@ -1679,21 +1679,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At3At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At3At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceCss)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At3At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At4 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At4End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At4At0],
             },
-            Rule::EmbeddedCodeEnvAt16At4At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At4At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At4At0End),
@@ -1803,14 +1803,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At5 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At5End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At5At0, Pattern::EmbeddedCodeEnvAt16At5At1],
             },
-            Rule::EmbeddedCodeEnvAt16At5At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At5At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At5At0End),
@@ -1920,21 +1920,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At5At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At5At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceHaskell)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At5At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At6 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At6End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At6At0, Pattern::EmbeddedCodeEnvAt16At6At1],
             },
-            Rule::EmbeddedCodeEnvAt16At6At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At6At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At6At0End),
@@ -2044,21 +2044,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At6At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At6At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextHtml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At6At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At7 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At7End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At7At0, Pattern::EmbeddedCodeEnvAt16At7At1],
             },
-            Rule::EmbeddedCodeEnvAt16At7At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At7At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At7At0End),
@@ -2168,21 +2168,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At7At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At7At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJava)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At7At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At8 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At8End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At8At0, Pattern::EmbeddedCodeEnvAt16At8At1],
             },
-            Rule::EmbeddedCodeEnvAt16At8At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At8At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At8At0End),
@@ -2292,21 +2292,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At8At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At8At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJulia)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At8At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At9 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At9End),
                 backref: None,
                 patterns: &[Pattern::EmbeddedCodeEnvAt16At9At0, Pattern::EmbeddedCodeEnvAt16At9At1],
             },
-            Rule::EmbeddedCodeEnvAt16At9At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At9At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At9At0End),
@@ -2416,14 +2416,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At9At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At9At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJs)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At9At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At10 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At10End),
@@ -2433,7 +2433,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At10At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At10At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At10At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At10At0End),
@@ -2543,14 +2543,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At10At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At10At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceLua)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At10At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At11 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At11End),
@@ -2560,7 +2560,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At11At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At11At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At11At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At11At0End),
@@ -2670,14 +2670,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At11At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At11At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At11At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At12 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At12End),
@@ -2687,7 +2687,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At12At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At12At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At12At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At12At0End),
@@ -2797,14 +2797,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At12At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At12At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRuby)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At12At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At13 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At13End),
@@ -2814,7 +2814,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At13At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At13At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At13At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At13At0End),
@@ -2924,14 +2924,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At13At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At13At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRust)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At13At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At14 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At14End),
@@ -2941,7 +2941,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At14At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At14At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At14At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At14At0End),
@@ -3051,14 +3051,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At14At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At14At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceTs)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At14At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At15 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At15End),
@@ -3068,7 +3068,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At15At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At15At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At15At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At15At0End),
@@ -3178,14 +3178,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At15At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At15At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextXml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At15At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At16 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At16End),
@@ -3195,7 +3195,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At16At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At16At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At16At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At16At0End),
@@ -3305,14 +3305,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At16At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At16At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceYaml)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At16At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt16At17 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At17End),
@@ -3322,7 +3322,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At17At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At17At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At17At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At17At0End),
@@ -3432,7 +3432,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At17At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At17At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::Source)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At17At1End),
@@ -3541,7 +3541,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At18 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At18End),
@@ -3551,7 +3551,7 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt16At18At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At18At0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At18At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt16At18At0End),
@@ -3661,14 +3661,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt16At18At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt16At18At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlockGeneric)],
                 content: scopes![Sc::S(S::MetaFunctionEmbedded)],
                 end: Some(Pattern::EmbeddedCodeEnvAt16At18At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::EmbeddedCodeEnvAt17 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EmbeddedCodeEnvAt17End),
@@ -3678,42 +3678,42 @@ impl Rule {
                     Pattern::EmbeddedCodeEnvAt17At1,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt17At1 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt17At1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlockGeneric)],
                 content: scopes![Sc::S(S::MetaFunctionEmbedded)],
                 end: Some(Pattern::EmbeddedCodeEnvAt17At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::VerbatimEnvAt0 => RuleDefinition {
+            Self::VerbatimEnvAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionVerbatim)],
                 content: scopes![Sc::S(S::MarkupRawVerbatim)],
                 end: Some(Pattern::VerbatimEnvAt0End),
                 backref: Some(2),
                 patterns: &[],
             },
-            Rule::VerbatimEnvAt1 => RuleDefinition {
+            Self::VerbatimEnvAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionVerbatim)],
                 content: scopes![Sc::S(S::MarkupRawVerbatim)],
                 end: Some(Pattern::VerbatimEnvAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::VerbatimEnvAt2 => RuleDefinition {
+            Self::VerbatimEnvAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionAlltt)],
                 content: scopes![Sc::S(S::MarkupRawVerbatim)],
                 end: Some(Pattern::VerbatimEnvAt2End),
                 backref: None,
                 patterns: &[Pattern::VerbatimEnvAt2At0],
             },
-            Rule::VerbatimEnvAt3 => RuleDefinition {
+            Self::VerbatimEnvAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionVerbatim)],
                 content: scopes![Sc::S(S::CmtLinePercentage)],
                 end: Some(Pattern::VerbatimEnvAt3End),
                 backref: Some(2),
                 patterns: &[],
             },
-            Rule::AllBalancedEnvAt0 => RuleDefinition {
+            Self::AllBalancedEnvAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentMath)],
                 content: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlockEnvironment)],
                 end: Some(Pattern::AllBalancedEnvAt0End),
@@ -3839,14 +3839,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::LabelMacro => RuleDefinition {
+            Self::LabelMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaDefinitionLabel)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LabelMacroEnd),
                 backref: None,
                 patterns: &[Pattern::LabelMacroAt0],
             },
-            Rule::TexMathContentAt0 => RuleDefinition {
+            Self::TexMathContentAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaTextNormalTex)],
                 end: Some(Pattern::TexMathContentAt0End),
@@ -3880,42 +3880,42 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TexIffalseBlock => RuleDefinition {
+            Self::TexIffalseBlock => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtLinePercentageTex)],
                 end: Some(Pattern::TexIffalseBlockEnd),
                 backref: None,
                 patterns: &[Pattern::TexComment, Pattern::TexBraces, Pattern::TexConditionals],
             },
-            Rule::TexComment => RuleDefinition {
+            Self::TexComment => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexCommentEnd),
                 backref: None,
                 patterns: &[Pattern::TexCommentAt0, Pattern::TexCommentAt1],
             },
-            Rule::TexCommentAt0 => RuleDefinition {
+            Self::TexCommentAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLinePercentageTex)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexCommentAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::TexCommentAt1 => RuleDefinition {
+            Self::TexCommentAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLinePercentageDirectiveTex)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexCommentAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::TexConditionals => RuleDefinition {
+            Self::TexConditionals => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexConditionalsEnd),
                 backref: None,
                 patterns: &[Pattern::TexComment, Pattern::TexConditionals],
             },
-            Rule::TexDollarMath => RuleDefinition {
+            Self::TexDollarMath => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlockTex), Sc::S(S::SuppClassMathBlockTex)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexDollarMathEnd),
@@ -3950,21 +3950,21 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TexMathContentAt6 => RuleDefinition {
+            Self::TexMathContentAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedLineR)],
                 content: scopes![Sc::S(S::SuppFunctionSexprMathTex)],
                 end: Some(Pattern::TexMathContentAt6End),
                 backref: None,
                 patterns: &[Pattern::TexMathContentAt6At0],
             },
-            Rule::TexMathContentAt6At0 => RuleDefinition {
+            Self::TexMathContentAt6At0 => RuleDefinition {
                 name: scopes![Sc::S(S::SourceR)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TexMathContentAt6At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::AllBalancedEnvAt1 => RuleDefinition {
+            Self::AllBalancedEnvAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentMath)],
                 content: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlockEnvironment)],
                 end: Some(Pattern::AllBalancedEnvAt1End),
@@ -4090,7 +4090,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllBalancedEnvAt2 => RuleDefinition {
+            Self::AllBalancedEnvAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentTabular)],
                 content: scopes![Sc::S(S::MetaDataEnvironmentTabular)],
                 end: Some(Pattern::AllBalancedEnvAt2End),
@@ -4201,7 +4201,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllBalancedEnvAt3 => RuleDefinition {
+            Self::AllBalancedEnvAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentList)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AllBalancedEnvAt3End),
@@ -4310,7 +4310,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllBalancedEnvAt4 => RuleDefinition {
+            Self::AllBalancedEnvAt4 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentLatexTikz)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AllBalancedEnvAt4End),
@@ -4419,7 +4419,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllBalancedEnvAt5 => RuleDefinition {
+            Self::AllBalancedEnvAt5 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentFrame)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AllBalancedEnvAt5End),
@@ -4528,14 +4528,14 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllBalancedEnvAt6 => RuleDefinition {
+            Self::AllBalancedEnvAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentLatexMpost)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AllBalancedEnvAt6End),
                 backref: Some(2),
                 patterns: &[],
             },
-            Rule::AllBalancedEnvAt8 => RuleDefinition {
+            Self::AllBalancedEnvAt8 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentGeneral)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AllBalancedEnvAt8End),
@@ -4644,7 +4644,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::DocumentclassUsepackageMacro => RuleDefinition {
+            Self::DocumentclassUsepackageMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaPreamble)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DocumentclassUsepackageMacroEnd),
@@ -4654,7 +4654,7 @@ impl Rule {
                     Pattern::DocumentclassUsepackageMacroAt1,
                 ],
             },
-            Rule::MultilineOptionalArg => RuleDefinition {
+            Self::MultilineOptionalArg => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterOptional)],
                 content: scopes![Sc::S(S::VarParameterFunction)],
                 end: Some(Pattern::MultilineOptionalArgEnd),
@@ -4763,7 +4763,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::DocumentclassUsepackageMacroAt1 => RuleDefinition {
+            Self::DocumentclassUsepackageMacroAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SuppClass)],
                 end: Some(Pattern::DocumentclassUsepackageMacroAt1End),
@@ -4872,7 +4872,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::InputMacro => RuleDefinition {
+            Self::InputMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaInclude)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InputMacroEnd),
@@ -4981,7 +4981,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::SectionsMacro => RuleDefinition {
+            Self::SectionsMacro => RuleDefinition {
                 name: scopes![Sc::Group("meta.function.section.", 3, ".latex")],
                 content: scopes![Sc::S(S::EntNameSection)],
                 end: Some(Pattern::SectionsMacroEnd),
@@ -5091,7 +5091,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::Braces => RuleDefinition {
+            Self::Braces => RuleDefinition {
                 name: scopes![Sc::S(S::MetaGroupBraces)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracesEnd),
@@ -5128,7 +5128,7 @@ impl Rule {
                     Pattern::Braces,
                 ],
             },
-            Rule::TextFontMacroAt0 => RuleDefinition {
+            Self::TextFontMacroAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEmph)],
                 content: scopes![Sc::S(S::MarkupItalicEmph)],
                 end: Some(Pattern::TextFontMacroAt0End),
@@ -5238,7 +5238,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TextFontMacroAt1 => RuleDefinition {
+            Self::TextFontMacroAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionTextit)],
                 content: scopes![Sc::S(S::MarkupItalicTextit)],
                 end: Some(Pattern::TextFontMacroAt1End),
@@ -5348,7 +5348,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TextFontMacroAt2 => RuleDefinition {
+            Self::TextFontMacroAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionTextbf)],
                 content: scopes![Sc::S(S::MarkupBoldTextbf)],
                 end: Some(Pattern::TextFontMacroAt2End),
@@ -5458,7 +5458,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::TextFontMacroAt3 => RuleDefinition {
+            Self::TextFontMacroAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionTexttt)],
                 content: scopes![Sc::S(S::MarkupRawTexttt)],
                 end: Some(Pattern::TextFontMacroAt3End),
@@ -5568,28 +5568,28 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::CitationMacro => RuleDefinition {
+            Self::CitationMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaCitation)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CitationMacroEnd),
                 backref: None,
                 patterns: &[Pattern::CitationMacroAt0, Pattern::CitationMacroAt1],
             },
-            Rule::ReferencesMacroAt0 => RuleDefinition {
+            Self::ReferencesMacroAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaReferenceLabel)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ReferencesMacroAt0End),
                 backref: None,
                 patterns: &[Pattern::ReferencesMacroAt0At0],
             },
-            Rule::ReferencesMacroAt2 => RuleDefinition {
+            Self::ReferencesMacroAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaCitation)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ReferencesMacroAt2End),
                 backref: None,
                 patterns: &[Pattern::ReferencesMacroAt2At0],
             },
-            Rule::AllOtherMacroAt1 => RuleDefinition {
+            Self::AllOtherMacroAt1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaParagraphMargin)],
                 end: Some(Pattern::AllOtherMacroAt1End),
@@ -5699,7 +5699,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::AllOtherMacroAt2 => RuleDefinition {
+            Self::AllOtherMacroAt2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::EntNameFootnote)],
                 end: Some(Pattern::AllOtherMacroAt2End),
@@ -5809,7 +5809,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::HyperrefMacroAt0 => RuleDefinition {
+            Self::HyperrefMacroAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionHyperlink)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::HyperrefMacroAt0End),
@@ -5820,7 +5820,7 @@ impl Rule {
                     Pattern::HyperrefMacroAt0At2,
                 ],
             },
-            Rule::HyperrefMacroAt0At1 => RuleDefinition {
+            Self::HyperrefMacroAt0At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaVariableParameterFunction)],
                 end: Some(Pattern::HyperrefMacroAt0At1End),
@@ -5929,7 +5929,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::HyperrefMacroAt0At2 => RuleDefinition {
+            Self::HyperrefMacroAt0At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaVariableParameterFunction)],
                 end: Some(Pattern::HyperrefMacroAt0At2End),
@@ -6038,7 +6038,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::NewcommandMacro => RuleDefinition {
+            Self::NewcommandMacro => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameterNewcommand)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::NewcommandMacroEnd),
@@ -6114,7 +6114,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::VerbMacroAt0 => RuleDefinition {
+            Self::VerbMacroAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionVerb)],
                 content: scopes![Sc::S(S::MarkupRawVerb)],
                 end: Some(Pattern::VerbMacroAt0End),
@@ -6223,35 +6223,35 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::InlineCodeMacroAt0 => RuleDefinition {
+            Self::InlineCodeMacroAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt0End),
                 backref: None,
                 patterns: &[Pattern::InlineCodeMacroAt0At0],
             },
-            Rule::InlineCodeMacroAt0At0 => RuleDefinition {
+            Self::InlineCodeMacroAt0At0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLinePercentage)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt0At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt5 => RuleDefinition {
+            Self::InlineCodeMacroAt5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceLua)],
                 end: Some(Pattern::InlineCodeMacroAt5End),
                 backref: None,
                 patterns: &[Pattern::TexBraces],
             },
-            Rule::InlineCodeMacroAt6 => RuleDefinition {
+            Self::InlineCodeMacroAt6 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt6End),
                 backref: None,
                 patterns: &[Pattern::MultilineOptionalArgNoHighlight],
             },
-            Rule::InlineCodeMacroAt7 => RuleDefinition {
+            Self::InlineCodeMacroAt7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt7End),
@@ -6261,21 +6261,21 @@ impl Rule {
                     Pattern::InlineCodeMacroAt7At1,
                 ],
             },
-            Rule::InlineCodeMacroAt7At1 => RuleDefinition {
+            Self::InlineCodeMacroAt7At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceShell)],
                 end: Some(Pattern::InlineCodeMacroAt7At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt8 => RuleDefinition {
+            Self::InlineCodeMacroAt8 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt8End),
                 backref: None,
                 patterns: &[Pattern::MultilineOptionalArgNoHighlight],
             },
-            Rule::InlineCodeMacroAt9 => RuleDefinition {
+            Self::InlineCodeMacroAt9 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt9End),
@@ -6285,21 +6285,21 @@ impl Rule {
                     Pattern::InlineCodeMacroAt9At1,
                 ],
             },
-            Rule::InlineCodeMacroAt9At1 => RuleDefinition {
+            Self::InlineCodeMacroAt9At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceCss)],
                 end: Some(Pattern::InlineCodeMacroAt9At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt10 => RuleDefinition {
+            Self::InlineCodeMacroAt10 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt10End),
                 backref: None,
                 patterns: &[Pattern::MultilineOptionalArgNoHighlight],
             },
-            Rule::InlineCodeMacroAt11 => RuleDefinition {
+            Self::InlineCodeMacroAt11 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt11End),
@@ -6309,14 +6309,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt11At1,
                 ],
             },
-            Rule::InlineCodeMacroAt11At1 => RuleDefinition {
+            Self::InlineCodeMacroAt11At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceHaskell)],
                 end: Some(Pattern::InlineCodeMacroAt11At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt12 => RuleDefinition {
+            Self::InlineCodeMacroAt12 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt12End),
@@ -6326,14 +6326,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt12At1,
                 ],
             },
-            Rule::InlineCodeMacroAt12At1 => RuleDefinition {
+            Self::InlineCodeMacroAt12At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextHtml)],
                 end: Some(Pattern::InlineCodeMacroAt12At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt13 => RuleDefinition {
+            Self::InlineCodeMacroAt13 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt13End),
@@ -6343,14 +6343,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt13At1,
                 ],
             },
-            Rule::InlineCodeMacroAt13At1 => RuleDefinition {
+            Self::InlineCodeMacroAt13At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJava)],
                 end: Some(Pattern::InlineCodeMacroAt13At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt14 => RuleDefinition {
+            Self::InlineCodeMacroAt14 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt14End),
@@ -6360,14 +6360,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt14At1,
                 ],
             },
-            Rule::InlineCodeMacroAt14At1 => RuleDefinition {
+            Self::InlineCodeMacroAt14At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJulia)],
                 end: Some(Pattern::InlineCodeMacroAt14At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt15 => RuleDefinition {
+            Self::InlineCodeMacroAt15 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt15End),
@@ -6377,14 +6377,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt15At1,
                 ],
             },
-            Rule::InlineCodeMacroAt15At1 => RuleDefinition {
+            Self::InlineCodeMacroAt15At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceJs)],
                 end: Some(Pattern::InlineCodeMacroAt15At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt16 => RuleDefinition {
+            Self::InlineCodeMacroAt16 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt16End),
@@ -6394,14 +6394,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt16At1,
                 ],
             },
-            Rule::InlineCodeMacroAt16At1 => RuleDefinition {
+            Self::InlineCodeMacroAt16At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceLua)],
                 end: Some(Pattern::InlineCodeMacroAt16At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt17 => RuleDefinition {
+            Self::InlineCodeMacroAt17 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt17End),
@@ -6411,14 +6411,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt17At1,
                 ],
             },
-            Rule::InlineCodeMacroAt17At1 => RuleDefinition {
+            Self::InlineCodeMacroAt17At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourcePython)],
                 end: Some(Pattern::InlineCodeMacroAt17At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt18 => RuleDefinition {
+            Self::InlineCodeMacroAt18 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt18End),
@@ -6428,14 +6428,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt18At1,
                 ],
             },
-            Rule::InlineCodeMacroAt18At1 => RuleDefinition {
+            Self::InlineCodeMacroAt18At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRuby)],
                 end: Some(Pattern::InlineCodeMacroAt18At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt19 => RuleDefinition {
+            Self::InlineCodeMacroAt19 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt19End),
@@ -6445,14 +6445,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt19At1,
                 ],
             },
-            Rule::InlineCodeMacroAt19At1 => RuleDefinition {
+            Self::InlineCodeMacroAt19At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceRust)],
                 end: Some(Pattern::InlineCodeMacroAt19At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt20 => RuleDefinition {
+            Self::InlineCodeMacroAt20 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt20End),
@@ -6462,14 +6462,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt20At1,
                 ],
             },
-            Rule::InlineCodeMacroAt20At1 => RuleDefinition {
+            Self::InlineCodeMacroAt20At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceTs)],
                 end: Some(Pattern::InlineCodeMacroAt20At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt21 => RuleDefinition {
+            Self::InlineCodeMacroAt21 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt21End),
@@ -6479,14 +6479,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt21At1,
                 ],
             },
-            Rule::InlineCodeMacroAt21At1 => RuleDefinition {
+            Self::InlineCodeMacroAt21At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::TextXml)],
                 end: Some(Pattern::InlineCodeMacroAt21At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt22 => RuleDefinition {
+            Self::InlineCodeMacroAt22 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt22End),
@@ -6496,14 +6496,14 @@ impl Rule {
                     Pattern::InlineCodeMacroAt22At1,
                 ],
             },
-            Rule::InlineCodeMacroAt22At1 => RuleDefinition {
+            Self::InlineCodeMacroAt22At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceYaml)],
                 end: Some(Pattern::InlineCodeMacroAt22At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::InlineCodeMacroAt23 => RuleDefinition {
+            Self::InlineCodeMacroAt23 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt23End),
@@ -6513,7 +6513,7 @@ impl Rule {
                     Pattern::InlineCodeMacroAt23At1,
                 ],
             },
-            Rule::InlineCodeMacroAt23At1 => RuleDefinition {
+            Self::InlineCodeMacroAt23At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::Source)],
                 end: Some(Pattern::InlineCodeMacroAt23At1End),
@@ -6622,7 +6622,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::InlineCodeMacroAt24 => RuleDefinition {
+            Self::InlineCodeMacroAt24 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineCodeMacroAt24End),
@@ -6632,21 +6632,21 @@ impl Rule {
                     Pattern::InlineCodeMacroAt24At1,
                 ],
             },
-            Rule::InlineCodeMacroAt24At1 => RuleDefinition {
+            Self::InlineCodeMacroAt24At1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaEmbeddedBlockGeneric)],
                 end: Some(Pattern::InlineCodeMacroAt24At1End),
                 backref: None,
                 patterns: &[Pattern::TexBraces],
             },
-            Rule::InlineCodeMacroAt25 => RuleDefinition {
+            Self::InlineCodeMacroAt25 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MarkupRawVerb)],
                 end: Some(Pattern::InlineCodeMacroAt25End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::DisplayMathAt0 => RuleDefinition {
+            Self::DisplayMathAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlockEnvironment)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DisplayMathAt0End),
@@ -6769,7 +6769,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::DisplayMathAt1 => RuleDefinition {
+            Self::DisplayMathAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlockEnvironment)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DisplayMathAt1End),
@@ -6893,7 +6893,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::InlineMathAt0 => RuleDefinition {
+            Self::InlineMathAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlockEnvironment)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineMathAt0End),
@@ -7016,7 +7016,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::InlineMathAt1 => RuleDefinition {
+            Self::InlineMathAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlockTex), Sc::S(S::SuppClassMathBlockTex)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InlineMathAt1End),
@@ -7140,7 +7140,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::SongsChordsAt0 => RuleDefinition {
+            Self::SongsChordsAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaChordBlock), Sc::S(S::SuppClassChordBlockEnvironment)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SongsChordsAt0End),
@@ -7249,7 +7249,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::SongsEnvAt1 => RuleDefinition {
+            Self::SongsEnvAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionEnvironmentSong)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::SongsEnvAt1End),
@@ -7260,7 +7260,7 @@ impl Rule {
                     Pattern::SongsEnvAt1At2,
                 ],
             },
-            Rule::MultilineArgNoHighlight => RuleDefinition {
+            Self::MultilineArgNoHighlight => RuleDefinition {
                 name: scopes![Sc::S(S::MetaParameter)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MultilineArgNoHighlightEnd),
@@ -7335,7 +7335,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::SongsEnvAt1At2 => RuleDefinition {
+            Self::SongsEnvAt1At2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaDataEnvironmentSong)],
                 end: Some(Pattern::SongsEnvAt1At2End),
@@ -7446,7 +7446,7 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::Root | Rule::MacroWithArgsTokenizerCapture7 => RuleDefinition {
+            Self::Root | Self::MacroWithArgsTokenizerCapture7 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7555,49 +7555,49 @@ impl Rule {
                     Pattern::TexMacroGeneralAt3,
                 ],
             },
-            Rule::EmbeddedCodeEnvAt0Capture0 => RuleDefinition {
+            Self::EmbeddedCodeEnvAt0Capture0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::MacroWithArgsTokenizer],
             },
-            Rule::LabelMacroCapture3 => RuleDefinition {
+            Self::LabelMacroCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OptionalArgBracketAt0],
             },
-            Rule::AutocitesArgAt0Capture1 => RuleDefinition {
+            Self::AutocitesArgAt0Capture1 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OptionalArgParenthesisNoHighlightAt0],
             },
-            Rule::AutocitesArgAt0Capture2 => RuleDefinition {
+            Self::AutocitesArgAt0Capture2 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OptionalArgBracketNoHighlightAt0],
             },
-            Rule::AutocitesArgAt0Capture6 | Rule::CitationMacroCapture3 => RuleDefinition {
+            Self::AutocitesArgAt0Capture6 | Self::CitationMacroCapture3 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::AutocitesArgAt0],
             },
-            Rule::CitationMacroCapture4 => RuleDefinition {
+            Self::CitationMacroCapture4 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::OptionalArgAngleNoHighlightAt0],
             },
-            Rule::InlineCodeMacroAt3Capture5 | Rule::InlineCodeMacroAt4Capture5 => RuleDefinition {
+            Self::InlineCodeMacroAt3Capture5 | Self::InlineCodeMacroAt4Capture5 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -7614,122 +7614,122 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::SongsEnvAt0 | Rule::MultilineOptionalArgNoHighlight | Rule::EmbeddedCodeEnvAt0At18
-            | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1 | Rule::EmbeddedCodeEnvAt2
-            | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3 | Rule::EmbeddedCodeEnvAt3At1
-            | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1 | Rule::EmbeddedCodeEnvAt5
-            | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt6 | Rule::EmbeddedCodeEnvAt6At1
-            | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1 | Rule::EmbeddedCodeEnvAt8
-            | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt9 | Rule::EmbeddedCodeEnvAt9At1
-            | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1 | Rule::EmbeddedCodeEnvAt11
-            | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt12
-            | Rule::EmbeddedCodeEnvAt12At1 | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt14
-            | Rule::EmbeddedCodeEnvAt14At1 | Rule::EmbeddedCodeEnvAt16At0
-            | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces | Rule::EmbeddedCodeEnvAt16At1
-            | Rule::EmbeddedCodeEnvAt16At1At0 | Rule::EmbeddedCodeEnvAt16At2
-            | Rule::EmbeddedCodeEnvAt16At2At0 | Rule::EmbeddedCodeEnvAt16At3
-            | Rule::EmbeddedCodeEnvAt16At3At0 | Rule::EmbeddedCodeEnvAt16At4
-            | Rule::EmbeddedCodeEnvAt16At4At0 | Rule::EmbeddedCodeEnvAt16At5
-            | Rule::EmbeddedCodeEnvAt16At5At0 | Rule::EmbeddedCodeEnvAt16At6
-            | Rule::EmbeddedCodeEnvAt16At6At0 | Rule::EmbeddedCodeEnvAt16At7
-            | Rule::EmbeddedCodeEnvAt16At7At0 | Rule::EmbeddedCodeEnvAt16At8
-            | Rule::EmbeddedCodeEnvAt16At8At0 | Rule::EmbeddedCodeEnvAt16At9
-            | Rule::EmbeddedCodeEnvAt16At9At0 | Rule::EmbeddedCodeEnvAt16At10
-            | Rule::EmbeddedCodeEnvAt16At10At0 | Rule::EmbeddedCodeEnvAt16At11
-            | Rule::EmbeddedCodeEnvAt16At11At0 | Rule::EmbeddedCodeEnvAt16At12
-            | Rule::EmbeddedCodeEnvAt16At12At0 | Rule::EmbeddedCodeEnvAt16At13
-            | Rule::EmbeddedCodeEnvAt16At13At0 | Rule::EmbeddedCodeEnvAt16At14
-            | Rule::EmbeddedCodeEnvAt16At14At0 | Rule::EmbeddedCodeEnvAt16At15
-            | Rule::EmbeddedCodeEnvAt16At15At0 | Rule::EmbeddedCodeEnvAt16At16
-            | Rule::EmbeddedCodeEnvAt16At16At0 | Rule::EmbeddedCodeEnvAt16At17
-            | Rule::EmbeddedCodeEnvAt16At17At0 | Rule::EmbeddedCodeEnvAt16At17At1
-            | Rule::EmbeddedCodeEnvAt16At18 | Rule::EmbeddedCodeEnvAt16At18At0
-            | Rule::EmbeddedCodeEnvAt16At18At1 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt1
-            | Rule::VerbatimEnvAt2 | Rule::LabelMacro | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
-            | Rule::TexConditionals | Rule::TexMathContentAt6 | Rule::AllBalancedEnvAt1
-            | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5 | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
-            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt6
-            | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9
-            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt12
-            | Rule::InlineCodeMacroAt13 | Rule::InlineCodeMacroAt14 | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt16 | Rule::InlineCodeMacroAt17 | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt19 | Rule::InlineCodeMacroAt20 | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt22 | Rule::InlineCodeMacroAt23 | Rule::InlineCodeMacroAt23At1
-            | Rule::InlineCodeMacroAt24 | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25
-            | Rule::DisplayMathAt0 | Rule::DisplayMathAt1 | Rule::InlineMathAt0
-            | Rule::InlineMathAt1 | Rule::SongsChordsAt0 | Rule::SongsEnvAt1
-            | Rule::MultilineArgNoHighlight | Rule::SongsEnvAt1At2 | Rule::Root
-            | Rule::EmbeddedCodeEnvAt0Capture0 | Rule::LabelMacroCapture3
-            | Rule::AutocitesArgAt0Capture1 | Rule::AutocitesArgAt0Capture2
-            | Rule::AutocitesArgAt0Capture6 | Rule::CitationMacroCapture3
-            | Rule::CitationMacroCapture4 | Rule::InlineCodeMacroAt3Capture5
-            | Rule::InlineCodeMacroAt4Capture5 | Rule::MacroWithArgsTokenizerCapture7 =>
+            Self::SongsEnvAt0 | Self::MultilineOptionalArgNoHighlight | Self::EmbeddedCodeEnvAt0At18
+            | Self::EmbeddedCodeEnvAt1 | Self::EmbeddedCodeEnvAt1At1 | Self::EmbeddedCodeEnvAt2
+            | Self::EmbeddedCodeEnvAt2At1 | Self::EmbeddedCodeEnvAt3 | Self::EmbeddedCodeEnvAt3At1
+            | Self::EmbeddedCodeEnvAt4 | Self::EmbeddedCodeEnvAt4At1 | Self::EmbeddedCodeEnvAt5
+            | Self::EmbeddedCodeEnvAt5At1 | Self::EmbeddedCodeEnvAt6 | Self::EmbeddedCodeEnvAt6At1
+            | Self::EmbeddedCodeEnvAt7 | Self::EmbeddedCodeEnvAt7At1 | Self::EmbeddedCodeEnvAt8
+            | Self::EmbeddedCodeEnvAt8At1 | Self::EmbeddedCodeEnvAt9 | Self::EmbeddedCodeEnvAt9At1
+            | Self::EmbeddedCodeEnvAt10 | Self::EmbeddedCodeEnvAt10At1 | Self::EmbeddedCodeEnvAt11
+            | Self::EmbeddedCodeEnvAt11At1 | Self::EmbeddedCodeEnvAt12
+            | Self::EmbeddedCodeEnvAt12At1 | Self::EmbeddedCodeEnvAt13
+            | Self::EmbeddedCodeEnvAt13At1 | Self::EmbeddedCodeEnvAt14
+            | Self::EmbeddedCodeEnvAt14At1 | Self::EmbeddedCodeEnvAt16At0
+            | Self::EmbeddedCodeEnvAt16At0At0 | Self::TexBraces | Self::EmbeddedCodeEnvAt16At1
+            | Self::EmbeddedCodeEnvAt16At1At0 | Self::EmbeddedCodeEnvAt16At2
+            | Self::EmbeddedCodeEnvAt16At2At0 | Self::EmbeddedCodeEnvAt16At3
+            | Self::EmbeddedCodeEnvAt16At3At0 | Self::EmbeddedCodeEnvAt16At4
+            | Self::EmbeddedCodeEnvAt16At4At0 | Self::EmbeddedCodeEnvAt16At5
+            | Self::EmbeddedCodeEnvAt16At5At0 | Self::EmbeddedCodeEnvAt16At6
+            | Self::EmbeddedCodeEnvAt16At6At0 | Self::EmbeddedCodeEnvAt16At7
+            | Self::EmbeddedCodeEnvAt16At7At0 | Self::EmbeddedCodeEnvAt16At8
+            | Self::EmbeddedCodeEnvAt16At8At0 | Self::EmbeddedCodeEnvAt16At9
+            | Self::EmbeddedCodeEnvAt16At9At0 | Self::EmbeddedCodeEnvAt16At10
+            | Self::EmbeddedCodeEnvAt16At10At0 | Self::EmbeddedCodeEnvAt16At11
+            | Self::EmbeddedCodeEnvAt16At11At0 | Self::EmbeddedCodeEnvAt16At12
+            | Self::EmbeddedCodeEnvAt16At12At0 | Self::EmbeddedCodeEnvAt16At13
+            | Self::EmbeddedCodeEnvAt16At13At0 | Self::EmbeddedCodeEnvAt16At14
+            | Self::EmbeddedCodeEnvAt16At14At0 | Self::EmbeddedCodeEnvAt16At15
+            | Self::EmbeddedCodeEnvAt16At15At0 | Self::EmbeddedCodeEnvAt16At16
+            | Self::EmbeddedCodeEnvAt16At16At0 | Self::EmbeddedCodeEnvAt16At17
+            | Self::EmbeddedCodeEnvAt16At17At0 | Self::EmbeddedCodeEnvAt16At17At1
+            | Self::EmbeddedCodeEnvAt16At18 | Self::EmbeddedCodeEnvAt16At18At0
+            | Self::EmbeddedCodeEnvAt16At18At1 | Self::EmbeddedCodeEnvAt17At1 | Self::VerbatimEnvAt1
+            | Self::VerbatimEnvAt2 | Self::LabelMacro | Self::TexMathContentAt0
+            | Self::TexIffalseBlock | Self::TexComment | Self::TexCommentAt0 | Self::TexCommentAt1
+            | Self::TexConditionals | Self::TexMathContentAt6 | Self::AllBalancedEnvAt1
+            | Self::AllBalancedEnvAt4 | Self::AllBalancedEnvAt5 | Self::DocumentclassUsepackageMacro
+            | Self::MultilineOptionalArg | Self::DocumentclassUsepackageMacroAt1 | Self::InputMacro
+            | Self::SectionsMacro | Self::Braces | Self::TextFontMacroAt0 | Self::TextFontMacroAt1
+            | Self::TextFontMacroAt2 | Self::TextFontMacroAt3 | Self::CitationMacro
+            | Self::ReferencesMacroAt0 | Self::ReferencesMacroAt2 | Self::AllOtherMacroAt1
+            | Self::AllOtherMacroAt2 | Self::HyperrefMacroAt0 | Self::HyperrefMacroAt0At1
+            | Self::HyperrefMacroAt0At2 | Self::NewcommandMacro | Self::VerbMacroAt0
+            | Self::InlineCodeMacroAt0 | Self::InlineCodeMacroAt0At0 | Self::InlineCodeMacroAt6
+            | Self::InlineCodeMacroAt7 | Self::InlineCodeMacroAt8 | Self::InlineCodeMacroAt9
+            | Self::InlineCodeMacroAt10 | Self::InlineCodeMacroAt11 | Self::InlineCodeMacroAt12
+            | Self::InlineCodeMacroAt13 | Self::InlineCodeMacroAt14 | Self::InlineCodeMacroAt15
+            | Self::InlineCodeMacroAt16 | Self::InlineCodeMacroAt17 | Self::InlineCodeMacroAt18
+            | Self::InlineCodeMacroAt19 | Self::InlineCodeMacroAt20 | Self::InlineCodeMacroAt21
+            | Self::InlineCodeMacroAt22 | Self::InlineCodeMacroAt23 | Self::InlineCodeMacroAt23At1
+            | Self::InlineCodeMacroAt24 | Self::InlineCodeMacroAt24At1 | Self::InlineCodeMacroAt25
+            | Self::DisplayMathAt0 | Self::DisplayMathAt1 | Self::InlineMathAt0
+            | Self::InlineMathAt1 | Self::SongsChordsAt0 | Self::SongsEnvAt1
+            | Self::MultilineArgNoHighlight | Self::SongsEnvAt1At2 | Self::Root
+            | Self::EmbeddedCodeEnvAt0Capture0 | Self::LabelMacroCapture3
+            | Self::AutocitesArgAt0Capture1 | Self::AutocitesArgAt0Capture2
+            | Self::AutocitesArgAt0Capture6 | Self::CitationMacroCapture3
+            | Self::CitationMacroCapture4 | Self::InlineCodeMacroAt3Capture5
+            | Self::InlineCodeMacroAt4Capture5 | Self::MacroWithArgsTokenizerCapture7 =>
                 rules::CarriedState::None,
-            Rule::EmbeddedCodeEnvAt0 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt17
-            | Rule::TexDollarMath => rules::CarriedState::Backref(1),
-            Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt16At1At1
-            | Rule::InlineCodeMacroAt7At1 => rules::embedded!(Shell, "lang-shell")
+            Self::EmbeddedCodeEnvAt0 | Self::EmbeddedCodeEnvAt15 | Self::EmbeddedCodeEnvAt17
+            | Self::TexDollarMath => rules::CarriedState::Backref(1),
+            Self::EmbeddedCodeEnvAt0At2 | Self::EmbeddedCodeEnvAt16At1At1
+            | Self::InlineCodeMacroAt7At1 => rules::embedded!(Shell, "lang-shell")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At4 | Rule::EmbeddedCodeEnvAt16At3At1
-            | Rule::InlineCodeMacroAt9At1 => rules::embedded!(Css, "lang-css")
+            Self::EmbeddedCodeEnvAt0At4 | Self::EmbeddedCodeEnvAt16At3At1
+            | Self::InlineCodeMacroAt9At1 => rules::embedded!(Css, "lang-css")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At6 | Rule::EmbeddedCodeEnvAt5At2
-            | Rule::EmbeddedCodeEnvAt16At5At1
-            | Rule::InlineCodeMacroAt11At1 => rules::embedded!(Haskell, "lang-haskell")
+            Self::EmbeddedCodeEnvAt0At6 | Self::EmbeddedCodeEnvAt5At2
+            | Self::EmbeddedCodeEnvAt16At5At1
+            | Self::InlineCodeMacroAt11At1 => rules::embedded!(Haskell, "lang-haskell")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At7 | Rule::EmbeddedCodeEnvAt16At6At1
-            | Rule::InlineCodeMacroAt12At1 => rules::embedded!(Html, "lang-html")
+            Self::EmbeddedCodeEnvAt0At7 | Self::EmbeddedCodeEnvAt16At6At1
+            | Self::InlineCodeMacroAt12At1 => rules::embedded!(Html, "lang-html")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At8 | Rule::EmbeddedCodeEnvAt6At2
-            | Rule::EmbeddedCodeEnvAt16At7At1
-            | Rule::InlineCodeMacroAt13At1 => rules::embedded!(Java, "lang-java")
+            Self::EmbeddedCodeEnvAt0At8 | Self::EmbeddedCodeEnvAt6At2
+            | Self::EmbeddedCodeEnvAt16At7At1
+            | Self::InlineCodeMacroAt13At1 => rules::embedded!(Java, "lang-java")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At9 | Rule::EmbeddedCodeEnvAt7At2 | Rule::EmbeddedCodeEnvAt8At2
-            | Rule::EmbeddedCodeEnvAt16At8At1
-            | Rule::InlineCodeMacroAt14At1 => rules::embedded!(Julia, "lang-julia")
+            Self::EmbeddedCodeEnvAt0At9 | Self::EmbeddedCodeEnvAt7At2 | Self::EmbeddedCodeEnvAt8At2
+            | Self::EmbeddedCodeEnvAt16At8At1
+            | Self::InlineCodeMacroAt14At1 => rules::embedded!(Julia, "lang-julia")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At10 | Rule::EmbeddedCodeEnvAt16At9At1
-            | Rule::InlineCodeMacroAt15At1 => rules::embedded!(JavaScript, "lang-javascript")
+            Self::EmbeddedCodeEnvAt0At10 | Self::EmbeddedCodeEnvAt16At9At1
+            | Self::InlineCodeMacroAt15At1 => rules::embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At11 | Rule::EmbeddedCodeEnvAt9At2
-            | Rule::EmbeddedCodeEnvAt16At10At1 | Rule::InlineCodeMacroAt5
-            | Rule::InlineCodeMacroAt16At1 => rules::embedded!(Lua, "lang-lua")
+            Self::EmbeddedCodeEnvAt0At11 | Self::EmbeddedCodeEnvAt9At2
+            | Self::EmbeddedCodeEnvAt16At10At1 | Self::InlineCodeMacroAt5
+            | Self::InlineCodeMacroAt16At1 => rules::embedded!(Lua, "lang-lua")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At12 | Rule::EmbeddedCodeEnvAt10At2
-            | Rule::EmbeddedCodeEnvAt11At2 | Rule::EmbeddedCodeEnvAt12At2
-            | Rule::EmbeddedCodeEnvAt14At2 | Rule::EmbeddedCodeEnvAt16At11At1
-            | Rule::InlineCodeMacroAt17At1 => rules::embedded!(Python, "lang-python")
+            Self::EmbeddedCodeEnvAt0At12 | Self::EmbeddedCodeEnvAt10At2
+            | Self::EmbeddedCodeEnvAt11At2 | Self::EmbeddedCodeEnvAt12At2
+            | Self::EmbeddedCodeEnvAt14At2 | Self::EmbeddedCodeEnvAt16At11At1
+            | Self::InlineCodeMacroAt17At1 => rules::embedded!(Python, "lang-python")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At13 | Rule::EmbeddedCodeEnvAt16At12At1
-            | Rule::InlineCodeMacroAt18At1 => rules::embedded!(Ruby, "lang-ruby")
+            Self::EmbeddedCodeEnvAt0At13 | Self::EmbeddedCodeEnvAt16At12At1
+            | Self::InlineCodeMacroAt18At1 => rules::embedded!(Ruby, "lang-ruby")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At14 | Rule::EmbeddedCodeEnvAt16At13At1
-            | Rule::InlineCodeMacroAt19At1 => rules::embedded!(Rust, "lang-rust")
+            Self::EmbeddedCodeEnvAt0At14 | Self::EmbeddedCodeEnvAt16At13At1
+            | Self::InlineCodeMacroAt19At1 => rules::embedded!(Rust, "lang-rust")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At15 | Rule::EmbeddedCodeEnvAt16At14At1
-            | Rule::InlineCodeMacroAt20At1 => rules::embedded!(TypeScript, "lang-typescript")
+            Self::EmbeddedCodeEnvAt0At15 | Self::EmbeddedCodeEnvAt16At14At1
+            | Self::InlineCodeMacroAt20At1 => rules::embedded!(TypeScript, "lang-typescript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At16 | Rule::EmbeddedCodeEnvAt16At15At1
-            | Rule::InlineCodeMacroAt21At1 => rules::embedded!(Xml, "lang-xml")
+            Self::EmbeddedCodeEnvAt0At16 | Self::EmbeddedCodeEnvAt16At15At1
+            | Self::InlineCodeMacroAt21At1 => rules::embedded!(Xml, "lang-xml")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At17 | Rule::EmbeddedCodeEnvAt16At16At1
-            | Rule::InlineCodeMacroAt22At1 => rules::embedded!(Yaml, "lang-yaml")
+            Self::EmbeddedCodeEnvAt0At17 | Self::EmbeddedCodeEnvAt16At16At1
+            | Self::InlineCodeMacroAt22At1 => rules::embedded!(Yaml, "lang-yaml")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt13At2 => rules::embedded!(Scala, "lang-scala")
+            Self::EmbeddedCodeEnvAt13At2 => rules::embedded!(Scala, "lang-scala")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt16 | Rule::VerbatimEnvAt0 | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt2 | Rule::AllBalancedEnvAt3 | Rule::AllBalancedEnvAt6
-            | Rule::AllBalancedEnvAt8 => rules::CarriedState::Backref(2),
-            Rule::AllBalancedEnvAt0 => rules::CarriedState::Backref(4),
-            Rule::TexMathContentAt6At0 => rules::embedded!(R, "lang-r")
+            Self::EmbeddedCodeEnvAt16 | Self::VerbatimEnvAt0 | Self::VerbatimEnvAt3
+            | Self::AllBalancedEnvAt2 | Self::AllBalancedEnvAt3 | Self::AllBalancedEnvAt6
+            | Self::AllBalancedEnvAt8 => rules::CarriedState::Backref(2),
+            Self::AllBalancedEnvAt0 => rules::CarriedState::Backref(4),
+            Self::TexMathContentAt6At0 => rules::embedded!(R, "lang-r")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
         }
     }
@@ -7737,103 +7737,103 @@ impl Rule {
     /// The language that lexes a capture group whose list embeds it.
     pub(crate) fn deferred(self) -> Option<crate::Language> {
         match self {
-            Rule::SongsEnvAt0 | Rule::EmbeddedCodeEnvAt0 | Rule::MultilineOptionalArgNoHighlight
-            | Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt0At4
-            | Rule::EmbeddedCodeEnvAt0At6 | Rule::EmbeddedCodeEnvAt0At7
-            | Rule::EmbeddedCodeEnvAt0At8 | Rule::EmbeddedCodeEnvAt0At9
-            | Rule::EmbeddedCodeEnvAt0At10 | Rule::EmbeddedCodeEnvAt0At11
-            | Rule::EmbeddedCodeEnvAt0At12 | Rule::EmbeddedCodeEnvAt0At13
-            | Rule::EmbeddedCodeEnvAt0At14 | Rule::EmbeddedCodeEnvAt0At15
-            | Rule::EmbeddedCodeEnvAt0At16 | Rule::EmbeddedCodeEnvAt0At17
-            | Rule::EmbeddedCodeEnvAt0At18 | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1
-            | Rule::EmbeddedCodeEnvAt2 | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3
-            | Rule::EmbeddedCodeEnvAt3At1 | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1
-            | Rule::EmbeddedCodeEnvAt5 | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt5At2
-            | Rule::EmbeddedCodeEnvAt6 | Rule::EmbeddedCodeEnvAt6At1 | Rule::EmbeddedCodeEnvAt6At2
-            | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1 | Rule::EmbeddedCodeEnvAt7At2
-            | Rule::EmbeddedCodeEnvAt8 | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt8At2
-            | Rule::EmbeddedCodeEnvAt9 | Rule::EmbeddedCodeEnvAt9At1 | Rule::EmbeddedCodeEnvAt9At2
-            | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1
-            | Rule::EmbeddedCodeEnvAt10At2 | Rule::EmbeddedCodeEnvAt11
-            | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt11At2
-            | Rule::EmbeddedCodeEnvAt12 | Rule::EmbeddedCodeEnvAt12At1
-            | Rule::EmbeddedCodeEnvAt12At2 | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt13At2
-            | Rule::EmbeddedCodeEnvAt14 | Rule::EmbeddedCodeEnvAt14At1
-            | Rule::EmbeddedCodeEnvAt14At2 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt16
-            | Rule::EmbeddedCodeEnvAt16At0 | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces
-            | Rule::EmbeddedCodeEnvAt16At1 | Rule::EmbeddedCodeEnvAt16At1At0
-            | Rule::EmbeddedCodeEnvAt16At1At1 | Rule::EmbeddedCodeEnvAt16At2
-            | Rule::EmbeddedCodeEnvAt16At2At0 | Rule::EmbeddedCodeEnvAt16At3
-            | Rule::EmbeddedCodeEnvAt16At3At0 | Rule::EmbeddedCodeEnvAt16At3At1
-            | Rule::EmbeddedCodeEnvAt16At4 | Rule::EmbeddedCodeEnvAt16At4At0
-            | Rule::EmbeddedCodeEnvAt16At5 | Rule::EmbeddedCodeEnvAt16At5At0
-            | Rule::EmbeddedCodeEnvAt16At5At1 | Rule::EmbeddedCodeEnvAt16At6
-            | Rule::EmbeddedCodeEnvAt16At6At0 | Rule::EmbeddedCodeEnvAt16At6At1
-            | Rule::EmbeddedCodeEnvAt16At7 | Rule::EmbeddedCodeEnvAt16At7At0
-            | Rule::EmbeddedCodeEnvAt16At7At1 | Rule::EmbeddedCodeEnvAt16At8
-            | Rule::EmbeddedCodeEnvAt16At8At0 | Rule::EmbeddedCodeEnvAt16At8At1
-            | Rule::EmbeddedCodeEnvAt16At9 | Rule::EmbeddedCodeEnvAt16At9At0
-            | Rule::EmbeddedCodeEnvAt16At9At1 | Rule::EmbeddedCodeEnvAt16At10
-            | Rule::EmbeddedCodeEnvAt16At10At0 | Rule::EmbeddedCodeEnvAt16At10At1
-            | Rule::EmbeddedCodeEnvAt16At11 | Rule::EmbeddedCodeEnvAt16At11At0
-            | Rule::EmbeddedCodeEnvAt16At11At1 | Rule::EmbeddedCodeEnvAt16At12
-            | Rule::EmbeddedCodeEnvAt16At12At0 | Rule::EmbeddedCodeEnvAt16At12At1
-            | Rule::EmbeddedCodeEnvAt16At13 | Rule::EmbeddedCodeEnvAt16At13At0
-            | Rule::EmbeddedCodeEnvAt16At13At1 | Rule::EmbeddedCodeEnvAt16At14
-            | Rule::EmbeddedCodeEnvAt16At14At0 | Rule::EmbeddedCodeEnvAt16At14At1
-            | Rule::EmbeddedCodeEnvAt16At15 | Rule::EmbeddedCodeEnvAt16At15At0
-            | Rule::EmbeddedCodeEnvAt16At15At1 | Rule::EmbeddedCodeEnvAt16At16
-            | Rule::EmbeddedCodeEnvAt16At16At0 | Rule::EmbeddedCodeEnvAt16At16At1
-            | Rule::EmbeddedCodeEnvAt16At17 | Rule::EmbeddedCodeEnvAt16At17At0
-            | Rule::EmbeddedCodeEnvAt16At17At1 | Rule::EmbeddedCodeEnvAt16At18
-            | Rule::EmbeddedCodeEnvAt16At18At0 | Rule::EmbeddedCodeEnvAt16At18At1
-            | Rule::EmbeddedCodeEnvAt17 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt0
-            | Rule::VerbatimEnvAt1 | Rule::VerbatimEnvAt2 | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt0 | Rule::LabelMacro | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
-            | Rule::TexConditionals | Rule::TexDollarMath | Rule::TexMathContentAt6
-            | Rule::TexMathContentAt6At0 | Rule::AllBalancedEnvAt1 | Rule::AllBalancedEnvAt2
-            | Rule::AllBalancedEnvAt3 | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5
-            | Rule::AllBalancedEnvAt6 | Rule::AllBalancedEnvAt8 | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
-            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt5
-            | Rule::InlineCodeMacroAt6 | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt7At1
-            | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9 | Rule::InlineCodeMacroAt9At1
-            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt11At1
-            | Rule::InlineCodeMacroAt12 | Rule::InlineCodeMacroAt12At1 | Rule::InlineCodeMacroAt13
-            | Rule::InlineCodeMacroAt13At1 | Rule::InlineCodeMacroAt14
-            | Rule::InlineCodeMacroAt14At1 | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt15At1 | Rule::InlineCodeMacroAt16
-            | Rule::InlineCodeMacroAt16At1 | Rule::InlineCodeMacroAt17
-            | Rule::InlineCodeMacroAt17At1 | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt18At1 | Rule::InlineCodeMacroAt19
-            | Rule::InlineCodeMacroAt19At1 | Rule::InlineCodeMacroAt20
-            | Rule::InlineCodeMacroAt20At1 | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt21At1 | Rule::InlineCodeMacroAt22
-            | Rule::InlineCodeMacroAt22At1 | Rule::InlineCodeMacroAt23
-            | Rule::InlineCodeMacroAt23At1 | Rule::InlineCodeMacroAt24
-            | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25 | Rule::DisplayMathAt0
-            | Rule::DisplayMathAt1 | Rule::InlineMathAt0 | Rule::InlineMathAt1
-            | Rule::SongsChordsAt0 | Rule::SongsEnvAt1 | Rule::MultilineArgNoHighlight
-            | Rule::SongsEnvAt1At2 | Rule::Root | Rule::EmbeddedCodeEnvAt0Capture0
-            | Rule::LabelMacroCapture3 | Rule::AutocitesArgAt0Capture1
-            | Rule::AutocitesArgAt0Capture2 | Rule::AutocitesArgAt0Capture6
-            | Rule::CitationMacroCapture3 | Rule::CitationMacroCapture4
-            | Rule::MacroWithArgsTokenizerCapture7 => None,
-            Rule::InlineCodeMacroAt3Capture5 => rules::embedded!(Python, "lang-python"),
-            Rule::InlineCodeMacroAt4Capture5 => rules::embedded!(Julia, "lang-julia"),
+            Self::SongsEnvAt0 | Self::EmbeddedCodeEnvAt0 | Self::MultilineOptionalArgNoHighlight
+            | Self::EmbeddedCodeEnvAt0At2 | Self::EmbeddedCodeEnvAt0At4
+            | Self::EmbeddedCodeEnvAt0At6 | Self::EmbeddedCodeEnvAt0At7
+            | Self::EmbeddedCodeEnvAt0At8 | Self::EmbeddedCodeEnvAt0At9
+            | Self::EmbeddedCodeEnvAt0At10 | Self::EmbeddedCodeEnvAt0At11
+            | Self::EmbeddedCodeEnvAt0At12 | Self::EmbeddedCodeEnvAt0At13
+            | Self::EmbeddedCodeEnvAt0At14 | Self::EmbeddedCodeEnvAt0At15
+            | Self::EmbeddedCodeEnvAt0At16 | Self::EmbeddedCodeEnvAt0At17
+            | Self::EmbeddedCodeEnvAt0At18 | Self::EmbeddedCodeEnvAt1 | Self::EmbeddedCodeEnvAt1At1
+            | Self::EmbeddedCodeEnvAt2 | Self::EmbeddedCodeEnvAt2At1 | Self::EmbeddedCodeEnvAt3
+            | Self::EmbeddedCodeEnvAt3At1 | Self::EmbeddedCodeEnvAt4 | Self::EmbeddedCodeEnvAt4At1
+            | Self::EmbeddedCodeEnvAt5 | Self::EmbeddedCodeEnvAt5At1 | Self::EmbeddedCodeEnvAt5At2
+            | Self::EmbeddedCodeEnvAt6 | Self::EmbeddedCodeEnvAt6At1 | Self::EmbeddedCodeEnvAt6At2
+            | Self::EmbeddedCodeEnvAt7 | Self::EmbeddedCodeEnvAt7At1 | Self::EmbeddedCodeEnvAt7At2
+            | Self::EmbeddedCodeEnvAt8 | Self::EmbeddedCodeEnvAt8At1 | Self::EmbeddedCodeEnvAt8At2
+            | Self::EmbeddedCodeEnvAt9 | Self::EmbeddedCodeEnvAt9At1 | Self::EmbeddedCodeEnvAt9At2
+            | Self::EmbeddedCodeEnvAt10 | Self::EmbeddedCodeEnvAt10At1
+            | Self::EmbeddedCodeEnvAt10At2 | Self::EmbeddedCodeEnvAt11
+            | Self::EmbeddedCodeEnvAt11At1 | Self::EmbeddedCodeEnvAt11At2
+            | Self::EmbeddedCodeEnvAt12 | Self::EmbeddedCodeEnvAt12At1
+            | Self::EmbeddedCodeEnvAt12At2 | Self::EmbeddedCodeEnvAt13
+            | Self::EmbeddedCodeEnvAt13At1 | Self::EmbeddedCodeEnvAt13At2
+            | Self::EmbeddedCodeEnvAt14 | Self::EmbeddedCodeEnvAt14At1
+            | Self::EmbeddedCodeEnvAt14At2 | Self::EmbeddedCodeEnvAt15 | Self::EmbeddedCodeEnvAt16
+            | Self::EmbeddedCodeEnvAt16At0 | Self::EmbeddedCodeEnvAt16At0At0 | Self::TexBraces
+            | Self::EmbeddedCodeEnvAt16At1 | Self::EmbeddedCodeEnvAt16At1At0
+            | Self::EmbeddedCodeEnvAt16At1At1 | Self::EmbeddedCodeEnvAt16At2
+            | Self::EmbeddedCodeEnvAt16At2At0 | Self::EmbeddedCodeEnvAt16At3
+            | Self::EmbeddedCodeEnvAt16At3At0 | Self::EmbeddedCodeEnvAt16At3At1
+            | Self::EmbeddedCodeEnvAt16At4 | Self::EmbeddedCodeEnvAt16At4At0
+            | Self::EmbeddedCodeEnvAt16At5 | Self::EmbeddedCodeEnvAt16At5At0
+            | Self::EmbeddedCodeEnvAt16At5At1 | Self::EmbeddedCodeEnvAt16At6
+            | Self::EmbeddedCodeEnvAt16At6At0 | Self::EmbeddedCodeEnvAt16At6At1
+            | Self::EmbeddedCodeEnvAt16At7 | Self::EmbeddedCodeEnvAt16At7At0
+            | Self::EmbeddedCodeEnvAt16At7At1 | Self::EmbeddedCodeEnvAt16At8
+            | Self::EmbeddedCodeEnvAt16At8At0 | Self::EmbeddedCodeEnvAt16At8At1
+            | Self::EmbeddedCodeEnvAt16At9 | Self::EmbeddedCodeEnvAt16At9At0
+            | Self::EmbeddedCodeEnvAt16At9At1 | Self::EmbeddedCodeEnvAt16At10
+            | Self::EmbeddedCodeEnvAt16At10At0 | Self::EmbeddedCodeEnvAt16At10At1
+            | Self::EmbeddedCodeEnvAt16At11 | Self::EmbeddedCodeEnvAt16At11At0
+            | Self::EmbeddedCodeEnvAt16At11At1 | Self::EmbeddedCodeEnvAt16At12
+            | Self::EmbeddedCodeEnvAt16At12At0 | Self::EmbeddedCodeEnvAt16At12At1
+            | Self::EmbeddedCodeEnvAt16At13 | Self::EmbeddedCodeEnvAt16At13At0
+            | Self::EmbeddedCodeEnvAt16At13At1 | Self::EmbeddedCodeEnvAt16At14
+            | Self::EmbeddedCodeEnvAt16At14At0 | Self::EmbeddedCodeEnvAt16At14At1
+            | Self::EmbeddedCodeEnvAt16At15 | Self::EmbeddedCodeEnvAt16At15At0
+            | Self::EmbeddedCodeEnvAt16At15At1 | Self::EmbeddedCodeEnvAt16At16
+            | Self::EmbeddedCodeEnvAt16At16At0 | Self::EmbeddedCodeEnvAt16At16At1
+            | Self::EmbeddedCodeEnvAt16At17 | Self::EmbeddedCodeEnvAt16At17At0
+            | Self::EmbeddedCodeEnvAt16At17At1 | Self::EmbeddedCodeEnvAt16At18
+            | Self::EmbeddedCodeEnvAt16At18At0 | Self::EmbeddedCodeEnvAt16At18At1
+            | Self::EmbeddedCodeEnvAt17 | Self::EmbeddedCodeEnvAt17At1 | Self::VerbatimEnvAt0
+            | Self::VerbatimEnvAt1 | Self::VerbatimEnvAt2 | Self::VerbatimEnvAt3
+            | Self::AllBalancedEnvAt0 | Self::LabelMacro | Self::TexMathContentAt0
+            | Self::TexIffalseBlock | Self::TexComment | Self::TexCommentAt0 | Self::TexCommentAt1
+            | Self::TexConditionals | Self::TexDollarMath | Self::TexMathContentAt6
+            | Self::TexMathContentAt6At0 | Self::AllBalancedEnvAt1 | Self::AllBalancedEnvAt2
+            | Self::AllBalancedEnvAt3 | Self::AllBalancedEnvAt4 | Self::AllBalancedEnvAt5
+            | Self::AllBalancedEnvAt6 | Self::AllBalancedEnvAt8 | Self::DocumentclassUsepackageMacro
+            | Self::MultilineOptionalArg | Self::DocumentclassUsepackageMacroAt1 | Self::InputMacro
+            | Self::SectionsMacro | Self::Braces | Self::TextFontMacroAt0 | Self::TextFontMacroAt1
+            | Self::TextFontMacroAt2 | Self::TextFontMacroAt3 | Self::CitationMacro
+            | Self::ReferencesMacroAt0 | Self::ReferencesMacroAt2 | Self::AllOtherMacroAt1
+            | Self::AllOtherMacroAt2 | Self::HyperrefMacroAt0 | Self::HyperrefMacroAt0At1
+            | Self::HyperrefMacroAt0At2 | Self::NewcommandMacro | Self::VerbMacroAt0
+            | Self::InlineCodeMacroAt0 | Self::InlineCodeMacroAt0At0 | Self::InlineCodeMacroAt5
+            | Self::InlineCodeMacroAt6 | Self::InlineCodeMacroAt7 | Self::InlineCodeMacroAt7At1
+            | Self::InlineCodeMacroAt8 | Self::InlineCodeMacroAt9 | Self::InlineCodeMacroAt9At1
+            | Self::InlineCodeMacroAt10 | Self::InlineCodeMacroAt11 | Self::InlineCodeMacroAt11At1
+            | Self::InlineCodeMacroAt12 | Self::InlineCodeMacroAt12At1 | Self::InlineCodeMacroAt13
+            | Self::InlineCodeMacroAt13At1 | Self::InlineCodeMacroAt14
+            | Self::InlineCodeMacroAt14At1 | Self::InlineCodeMacroAt15
+            | Self::InlineCodeMacroAt15At1 | Self::InlineCodeMacroAt16
+            | Self::InlineCodeMacroAt16At1 | Self::InlineCodeMacroAt17
+            | Self::InlineCodeMacroAt17At1 | Self::InlineCodeMacroAt18
+            | Self::InlineCodeMacroAt18At1 | Self::InlineCodeMacroAt19
+            | Self::InlineCodeMacroAt19At1 | Self::InlineCodeMacroAt20
+            | Self::InlineCodeMacroAt20At1 | Self::InlineCodeMacroAt21
+            | Self::InlineCodeMacroAt21At1 | Self::InlineCodeMacroAt22
+            | Self::InlineCodeMacroAt22At1 | Self::InlineCodeMacroAt23
+            | Self::InlineCodeMacroAt23At1 | Self::InlineCodeMacroAt24
+            | Self::InlineCodeMacroAt24At1 | Self::InlineCodeMacroAt25 | Self::DisplayMathAt0
+            | Self::DisplayMathAt1 | Self::InlineMathAt0 | Self::InlineMathAt1
+            | Self::SongsChordsAt0 | Self::SongsEnvAt1 | Self::MultilineArgNoHighlight
+            | Self::SongsEnvAt1At2 | Self::Root | Self::EmbeddedCodeEnvAt0Capture0
+            | Self::LabelMacroCapture3 | Self::AutocitesArgAt0Capture1
+            | Self::AutocitesArgAt0Capture2 | Self::AutocitesArgAt0Capture6
+            | Self::CitationMacroCapture3 | Self::CitationMacroCapture4
+            | Self::MacroWithArgsTokenizerCapture7 => None,
+            Self::InlineCodeMacroAt3Capture5 => rules::embedded!(Python, "lang-python"),
+            Self::InlineCodeMacroAt4Capture5 => rules::embedded!(Julia, "lang-julia"),
         }
     }
 
     /// Whether the rule lists patterns of its own after the language it embeds.
     pub(crate) fn embeds_after_own(self) -> bool {
-        matches!(self, Rule::InlineCodeMacroAt5)
+        matches!(self, Self::InlineCodeMacroAt5)
     }
 }
 
@@ -7843,102 +7843,102 @@ impl Rule {
     /// A rule that embeds nothing gets one the engine never asks for.
     pub(crate) fn end_halt(self) -> rules::FnHalt {
         match self {
-            Rule::SongsEnvAt0 | Rule::EmbeddedCodeEnvAt0 | Rule::MultilineOptionalArgNoHighlight
-            | Rule::EmbeddedCodeEnvAt0At18 | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1
-            | Rule::EmbeddedCodeEnvAt2 | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3
-            | Rule::EmbeddedCodeEnvAt3At1 | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1
-            | Rule::EmbeddedCodeEnvAt5 | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt6
-            | Rule::EmbeddedCodeEnvAt6At1 | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1
-            | Rule::EmbeddedCodeEnvAt8 | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt9
-            | Rule::EmbeddedCodeEnvAt9At1 | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1
-            | Rule::EmbeddedCodeEnvAt11 | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt12
-            | Rule::EmbeddedCodeEnvAt12At1 | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt14
-            | Rule::EmbeddedCodeEnvAt14At1 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt16
-            | Rule::EmbeddedCodeEnvAt16At0 | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces
-            | Rule::EmbeddedCodeEnvAt16At1 | Rule::EmbeddedCodeEnvAt16At1At0
-            | Rule::EmbeddedCodeEnvAt16At2 | Rule::EmbeddedCodeEnvAt16At2At0
-            | Rule::EmbeddedCodeEnvAt16At3 | Rule::EmbeddedCodeEnvAt16At3At0
-            | Rule::EmbeddedCodeEnvAt16At4 | Rule::EmbeddedCodeEnvAt16At4At0
-            | Rule::EmbeddedCodeEnvAt16At5 | Rule::EmbeddedCodeEnvAt16At5At0
-            | Rule::EmbeddedCodeEnvAt16At6 | Rule::EmbeddedCodeEnvAt16At6At0
-            | Rule::EmbeddedCodeEnvAt16At7 | Rule::EmbeddedCodeEnvAt16At7At0
-            | Rule::EmbeddedCodeEnvAt16At8 | Rule::EmbeddedCodeEnvAt16At8At0
-            | Rule::EmbeddedCodeEnvAt16At9 | Rule::EmbeddedCodeEnvAt16At9At0
-            | Rule::EmbeddedCodeEnvAt16At10 | Rule::EmbeddedCodeEnvAt16At10At0
-            | Rule::EmbeddedCodeEnvAt16At11 | Rule::EmbeddedCodeEnvAt16At11At0
-            | Rule::EmbeddedCodeEnvAt16At12 | Rule::EmbeddedCodeEnvAt16At12At0
-            | Rule::EmbeddedCodeEnvAt16At13 | Rule::EmbeddedCodeEnvAt16At13At0
-            | Rule::EmbeddedCodeEnvAt16At14 | Rule::EmbeddedCodeEnvAt16At14At0
-            | Rule::EmbeddedCodeEnvAt16At15 | Rule::EmbeddedCodeEnvAt16At15At0
-            | Rule::EmbeddedCodeEnvAt16At16 | Rule::EmbeddedCodeEnvAt16At16At0
-            | Rule::EmbeddedCodeEnvAt16At17 | Rule::EmbeddedCodeEnvAt16At17At0
-            | Rule::EmbeddedCodeEnvAt16At17At1 | Rule::EmbeddedCodeEnvAt16At18
-            | Rule::EmbeddedCodeEnvAt16At18At0 | Rule::EmbeddedCodeEnvAt16At18At1
-            | Rule::EmbeddedCodeEnvAt17 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt0
-            | Rule::VerbatimEnvAt1 | Rule::VerbatimEnvAt2 | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt0 | Rule::LabelMacro | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
-            | Rule::TexConditionals | Rule::TexDollarMath | Rule::TexMathContentAt6
-            | Rule::AllBalancedEnvAt1 | Rule::AllBalancedEnvAt2 | Rule::AllBalancedEnvAt3
-            | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5 | Rule::AllBalancedEnvAt6
-            | Rule::AllBalancedEnvAt8 | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
-            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt6
-            | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9
-            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt12
-            | Rule::InlineCodeMacroAt13 | Rule::InlineCodeMacroAt14 | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt16 | Rule::InlineCodeMacroAt17 | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt19 | Rule::InlineCodeMacroAt20 | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt22 | Rule::InlineCodeMacroAt23 | Rule::InlineCodeMacroAt23At1
-            | Rule::InlineCodeMacroAt24 | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25
-            | Rule::DisplayMathAt0 | Rule::DisplayMathAt1 | Rule::InlineMathAt0
-            | Rule::InlineMathAt1 | Rule::SongsChordsAt0 | Rule::SongsEnvAt1
-            | Rule::MultilineArgNoHighlight | Rule::SongsEnvAt1At2 | Rule::Root
-            | Rule::EmbeddedCodeEnvAt0Capture0 | Rule::LabelMacroCapture3
-            | Rule::AutocitesArgAt0Capture1 | Rule::AutocitesArgAt0Capture2
-            | Rule::AutocitesArgAt0Capture6 | Rule::CitationMacroCapture3
-            | Rule::CitationMacroCapture4 | Rule::InlineCodeMacroAt3Capture5
-            | Rule::InlineCodeMacroAt4Capture5 | Rule::MacroWithArgsTokenizerCapture7 =>
+            Self::SongsEnvAt0 | Self::EmbeddedCodeEnvAt0 | Self::MultilineOptionalArgNoHighlight
+            | Self::EmbeddedCodeEnvAt0At18 | Self::EmbeddedCodeEnvAt1 | Self::EmbeddedCodeEnvAt1At1
+            | Self::EmbeddedCodeEnvAt2 | Self::EmbeddedCodeEnvAt2At1 | Self::EmbeddedCodeEnvAt3
+            | Self::EmbeddedCodeEnvAt3At1 | Self::EmbeddedCodeEnvAt4 | Self::EmbeddedCodeEnvAt4At1
+            | Self::EmbeddedCodeEnvAt5 | Self::EmbeddedCodeEnvAt5At1 | Self::EmbeddedCodeEnvAt6
+            | Self::EmbeddedCodeEnvAt6At1 | Self::EmbeddedCodeEnvAt7 | Self::EmbeddedCodeEnvAt7At1
+            | Self::EmbeddedCodeEnvAt8 | Self::EmbeddedCodeEnvAt8At1 | Self::EmbeddedCodeEnvAt9
+            | Self::EmbeddedCodeEnvAt9At1 | Self::EmbeddedCodeEnvAt10 | Self::EmbeddedCodeEnvAt10At1
+            | Self::EmbeddedCodeEnvAt11 | Self::EmbeddedCodeEnvAt11At1 | Self::EmbeddedCodeEnvAt12
+            | Self::EmbeddedCodeEnvAt12At1 | Self::EmbeddedCodeEnvAt13
+            | Self::EmbeddedCodeEnvAt13At1 | Self::EmbeddedCodeEnvAt14
+            | Self::EmbeddedCodeEnvAt14At1 | Self::EmbeddedCodeEnvAt15 | Self::EmbeddedCodeEnvAt16
+            | Self::EmbeddedCodeEnvAt16At0 | Self::EmbeddedCodeEnvAt16At0At0 | Self::TexBraces
+            | Self::EmbeddedCodeEnvAt16At1 | Self::EmbeddedCodeEnvAt16At1At0
+            | Self::EmbeddedCodeEnvAt16At2 | Self::EmbeddedCodeEnvAt16At2At0
+            | Self::EmbeddedCodeEnvAt16At3 | Self::EmbeddedCodeEnvAt16At3At0
+            | Self::EmbeddedCodeEnvAt16At4 | Self::EmbeddedCodeEnvAt16At4At0
+            | Self::EmbeddedCodeEnvAt16At5 | Self::EmbeddedCodeEnvAt16At5At0
+            | Self::EmbeddedCodeEnvAt16At6 | Self::EmbeddedCodeEnvAt16At6At0
+            | Self::EmbeddedCodeEnvAt16At7 | Self::EmbeddedCodeEnvAt16At7At0
+            | Self::EmbeddedCodeEnvAt16At8 | Self::EmbeddedCodeEnvAt16At8At0
+            | Self::EmbeddedCodeEnvAt16At9 | Self::EmbeddedCodeEnvAt16At9At0
+            | Self::EmbeddedCodeEnvAt16At10 | Self::EmbeddedCodeEnvAt16At10At0
+            | Self::EmbeddedCodeEnvAt16At11 | Self::EmbeddedCodeEnvAt16At11At0
+            | Self::EmbeddedCodeEnvAt16At12 | Self::EmbeddedCodeEnvAt16At12At0
+            | Self::EmbeddedCodeEnvAt16At13 | Self::EmbeddedCodeEnvAt16At13At0
+            | Self::EmbeddedCodeEnvAt16At14 | Self::EmbeddedCodeEnvAt16At14At0
+            | Self::EmbeddedCodeEnvAt16At15 | Self::EmbeddedCodeEnvAt16At15At0
+            | Self::EmbeddedCodeEnvAt16At16 | Self::EmbeddedCodeEnvAt16At16At0
+            | Self::EmbeddedCodeEnvAt16At17 | Self::EmbeddedCodeEnvAt16At17At0
+            | Self::EmbeddedCodeEnvAt16At17At1 | Self::EmbeddedCodeEnvAt16At18
+            | Self::EmbeddedCodeEnvAt16At18At0 | Self::EmbeddedCodeEnvAt16At18At1
+            | Self::EmbeddedCodeEnvAt17 | Self::EmbeddedCodeEnvAt17At1 | Self::VerbatimEnvAt0
+            | Self::VerbatimEnvAt1 | Self::VerbatimEnvAt2 | Self::VerbatimEnvAt3
+            | Self::AllBalancedEnvAt0 | Self::LabelMacro | Self::TexMathContentAt0
+            | Self::TexIffalseBlock | Self::TexComment | Self::TexCommentAt0 | Self::TexCommentAt1
+            | Self::TexConditionals | Self::TexDollarMath | Self::TexMathContentAt6
+            | Self::AllBalancedEnvAt1 | Self::AllBalancedEnvAt2 | Self::AllBalancedEnvAt3
+            | Self::AllBalancedEnvAt4 | Self::AllBalancedEnvAt5 | Self::AllBalancedEnvAt6
+            | Self::AllBalancedEnvAt8 | Self::DocumentclassUsepackageMacro
+            | Self::MultilineOptionalArg | Self::DocumentclassUsepackageMacroAt1 | Self::InputMacro
+            | Self::SectionsMacro | Self::Braces | Self::TextFontMacroAt0 | Self::TextFontMacroAt1
+            | Self::TextFontMacroAt2 | Self::TextFontMacroAt3 | Self::CitationMacro
+            | Self::ReferencesMacroAt0 | Self::ReferencesMacroAt2 | Self::AllOtherMacroAt1
+            | Self::AllOtherMacroAt2 | Self::HyperrefMacroAt0 | Self::HyperrefMacroAt0At1
+            | Self::HyperrefMacroAt0At2 | Self::NewcommandMacro | Self::VerbMacroAt0
+            | Self::InlineCodeMacroAt0 | Self::InlineCodeMacroAt0At0 | Self::InlineCodeMacroAt6
+            | Self::InlineCodeMacroAt7 | Self::InlineCodeMacroAt8 | Self::InlineCodeMacroAt9
+            | Self::InlineCodeMacroAt10 | Self::InlineCodeMacroAt11 | Self::InlineCodeMacroAt12
+            | Self::InlineCodeMacroAt13 | Self::InlineCodeMacroAt14 | Self::InlineCodeMacroAt15
+            | Self::InlineCodeMacroAt16 | Self::InlineCodeMacroAt17 | Self::InlineCodeMacroAt18
+            | Self::InlineCodeMacroAt19 | Self::InlineCodeMacroAt20 | Self::InlineCodeMacroAt21
+            | Self::InlineCodeMacroAt22 | Self::InlineCodeMacroAt23 | Self::InlineCodeMacroAt23At1
+            | Self::InlineCodeMacroAt24 | Self::InlineCodeMacroAt24At1 | Self::InlineCodeMacroAt25
+            | Self::DisplayMathAt0 | Self::DisplayMathAt1 | Self::InlineMathAt0
+            | Self::InlineMathAt1 | Self::SongsChordsAt0 | Self::SongsEnvAt1
+            | Self::MultilineArgNoHighlight | Self::SongsEnvAt1At2 | Self::Root
+            | Self::EmbeddedCodeEnvAt0Capture0 | Self::LabelMacroCapture3
+            | Self::AutocitesArgAt0Capture1 | Self::AutocitesArgAt0Capture2
+            | Self::AutocitesArgAt0Capture6 | Self::CitationMacroCapture3
+            | Self::CitationMacroCapture4 | Self::InlineCodeMacroAt3Capture5
+            | Self::InlineCodeMacroAt4Capture5 | Self::MacroWithArgsTokenizerCapture7 =>
                 super::engine::never,
-            Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt0At4 | Rule::EmbeddedCodeEnvAt0At6
-            | Rule::EmbeddedCodeEnvAt0At7 | Rule::EmbeddedCodeEnvAt0At8
-            | Rule::EmbeddedCodeEnvAt0At9 | Rule::EmbeddedCodeEnvAt0At10
-            | Rule::EmbeddedCodeEnvAt0At11 | Rule::EmbeddedCodeEnvAt0At12
-            | Rule::EmbeddedCodeEnvAt0At13 | Rule::EmbeddedCodeEnvAt0At14
-            | Rule::EmbeddedCodeEnvAt0At15 | Rule::EmbeddedCodeEnvAt0At16
-            | Rule::EmbeddedCodeEnvAt0At17 => super::engine::closes_listing,
-            Rule::EmbeddedCodeEnvAt5At2 => super::engine::closes_hscode,
-            Rule::EmbeddedCodeEnvAt6At2 => super::engine::closes_java,
-            Rule::EmbeddedCodeEnvAt7At2 => super::engine::closes_jl,
-            Rule::EmbeddedCodeEnvAt8At2 => super::engine::closes_julia,
-            Rule::EmbeddedCodeEnvAt9At2 => super::engine::closes_lua,
-            Rule::EmbeddedCodeEnvAt10At2 => super::engine::closes_py,
-            Rule::EmbeddedCodeEnvAt11At2 => super::engine::closes_pylab,
-            Rule::EmbeddedCodeEnvAt12At2 => super::engine::closes_sage,
-            Rule::EmbeddedCodeEnvAt13At2 => super::engine::closes_scalacode,
-            Rule::EmbeddedCodeEnvAt14At2 => super::engine::closes_sympy,
-            Rule::EmbeddedCodeEnvAt16At1At1 | Rule::EmbeddedCodeEnvAt16At3At1
-            | Rule::EmbeddedCodeEnvAt16At5At1 | Rule::EmbeddedCodeEnvAt16At6At1
-            | Rule::EmbeddedCodeEnvAt16At7At1 | Rule::EmbeddedCodeEnvAt16At8At1
-            | Rule::EmbeddedCodeEnvAt16At9At1 | Rule::EmbeddedCodeEnvAt16At10At1
-            | Rule::EmbeddedCodeEnvAt16At11At1 | Rule::EmbeddedCodeEnvAt16At12At1
-            | Rule::EmbeddedCodeEnvAt16At13At1 | Rule::EmbeddedCodeEnvAt16At14At1
-            | Rule::EmbeddedCodeEnvAt16At15At1 | Rule::EmbeddedCodeEnvAt16At16At1 =>
+            Self::EmbeddedCodeEnvAt0At2 | Self::EmbeddedCodeEnvAt0At4 | Self::EmbeddedCodeEnvAt0At6
+            | Self::EmbeddedCodeEnvAt0At7 | Self::EmbeddedCodeEnvAt0At8
+            | Self::EmbeddedCodeEnvAt0At9 | Self::EmbeddedCodeEnvAt0At10
+            | Self::EmbeddedCodeEnvAt0At11 | Self::EmbeddedCodeEnvAt0At12
+            | Self::EmbeddedCodeEnvAt0At13 | Self::EmbeddedCodeEnvAt0At14
+            | Self::EmbeddedCodeEnvAt0At15 | Self::EmbeddedCodeEnvAt0At16
+            | Self::EmbeddedCodeEnvAt0At17 => super::engine::closes_listing,
+            Self::EmbeddedCodeEnvAt5At2 => super::engine::closes_hscode,
+            Self::EmbeddedCodeEnvAt6At2 => super::engine::closes_java,
+            Self::EmbeddedCodeEnvAt7At2 => super::engine::closes_jl,
+            Self::EmbeddedCodeEnvAt8At2 => super::engine::closes_julia,
+            Self::EmbeddedCodeEnvAt9At2 => super::engine::closes_lua,
+            Self::EmbeddedCodeEnvAt10At2 => super::engine::closes_py,
+            Self::EmbeddedCodeEnvAt11At2 => super::engine::closes_pylab,
+            Self::EmbeddedCodeEnvAt12At2 => super::engine::closes_sage,
+            Self::EmbeddedCodeEnvAt13At2 => super::engine::closes_scalacode,
+            Self::EmbeddedCodeEnvAt14At2 => super::engine::closes_sympy,
+            Self::EmbeddedCodeEnvAt16At1At1 | Self::EmbeddedCodeEnvAt16At3At1
+            | Self::EmbeddedCodeEnvAt16At5At1 | Self::EmbeddedCodeEnvAt16At6At1
+            | Self::EmbeddedCodeEnvAt16At7At1 | Self::EmbeddedCodeEnvAt16At8At1
+            | Self::EmbeddedCodeEnvAt16At9At1 | Self::EmbeddedCodeEnvAt16At10At1
+            | Self::EmbeddedCodeEnvAt16At11At1 | Self::EmbeddedCodeEnvAt16At12At1
+            | Self::EmbeddedCodeEnvAt16At13At1 | Self::EmbeddedCodeEnvAt16At14At1
+            | Self::EmbeddedCodeEnvAt16At15At1 | Self::EmbeddedCodeEnvAt16At16At1 =>
                 super::engine::closes_cache,
-            Rule::TexMathContentAt6At0 | Rule::InlineCodeMacroAt5 | Rule::InlineCodeMacroAt7At1
-            | Rule::InlineCodeMacroAt9At1 | Rule::InlineCodeMacroAt11At1
-            | Rule::InlineCodeMacroAt12At1 | Rule::InlineCodeMacroAt13At1
-            | Rule::InlineCodeMacroAt14At1 | Rule::InlineCodeMacroAt15At1
-            | Rule::InlineCodeMacroAt16At1 | Rule::InlineCodeMacroAt17At1
-            | Rule::InlineCodeMacroAt18At1 | Rule::InlineCodeMacroAt19At1
-            | Rule::InlineCodeMacroAt20At1 | Rule::InlineCodeMacroAt21At1
-            | Rule::InlineCodeMacroAt22At1 => super::engine::closes_brace,
+            Self::TexMathContentAt6At0 | Self::InlineCodeMacroAt5 | Self::InlineCodeMacroAt7At1
+            | Self::InlineCodeMacroAt9At1 | Self::InlineCodeMacroAt11At1
+            | Self::InlineCodeMacroAt12At1 | Self::InlineCodeMacroAt13At1
+            | Self::InlineCodeMacroAt14At1 | Self::InlineCodeMacroAt15At1
+            | Self::InlineCodeMacroAt16At1 | Self::InlineCodeMacroAt17At1
+            | Self::InlineCodeMacroAt18At1 | Self::InlineCodeMacroAt19At1
+            | Self::InlineCodeMacroAt20At1 | Self::InlineCodeMacroAt21At1
+            | Self::InlineCodeMacroAt22At1 => super::engine::closes_brace,
         }
     }
 }
@@ -8887,12 +8887,12 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::RootAt0 => PatternDefinition {
+            Self::RootAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaSpaceAfterCommand)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SongsEnvAt0 => PatternDefinition {
+            Self::SongsEnvAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SongsEnvAt0),
                 captures: &[],
                 nested: &[(
@@ -8903,12 +8903,11 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::SongsEnvAt0End | Pattern::EmbeddedCodeEnvAt16End | Pattern::VerbatimEnvAt0End
-            | Pattern::VerbatimEnvAt1End | Pattern::VerbatimEnvAt2End | Pattern::VerbatimEnvAt3End
-            | Pattern::AllBalancedEnvAt1End | Pattern::AllBalancedEnvAt2End
-            | Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt4End
-            | Pattern::AllBalancedEnvAt5End | Pattern::AllBalancedEnvAt6End
-            | Pattern::AllBalancedEnvAt8End => PatternDefinition {
+            Self::SongsEnvAt0End | Self::EmbeddedCodeEnvAt16End | Self::VerbatimEnvAt0End
+            | Self::VerbatimEnvAt1End | Self::VerbatimEnvAt2End | Self::VerbatimEnvAt3End
+            | Self::AllBalancedEnvAt1End | Self::AllBalancedEnvAt2End | Self::AllBalancedEnvAt3End
+            | Self::AllBalancedEnvAt4End | Self::AllBalancedEnvAt5End | Self::AllBalancedEnvAt6End
+            | Self::AllBalancedEnvAt8End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[(
@@ -8919,7 +8918,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::MacroWithArgsTokenizer => PatternDefinition {
+            Self::MacroWithArgsTokenizer => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -8941,7 +8940,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0),
                 captures: &[],
                 nested: &[(
@@ -8952,15 +8951,14 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt0End | Pattern::EmbeddedCodeEnvAt1End
-            | Pattern::EmbeddedCodeEnvAt2End | Pattern::EmbeddedCodeEnvAt3End
-            | Pattern::EmbeddedCodeEnvAt4End | Pattern::EmbeddedCodeEnvAt5End
-            | Pattern::EmbeddedCodeEnvAt6End | Pattern::EmbeddedCodeEnvAt7End
-            | Pattern::EmbeddedCodeEnvAt8End | Pattern::EmbeddedCodeEnvAt9End
-            | Pattern::EmbeddedCodeEnvAt10End | Pattern::EmbeddedCodeEnvAt11End
-            | Pattern::EmbeddedCodeEnvAt12End | Pattern::EmbeddedCodeEnvAt13End
-            | Pattern::EmbeddedCodeEnvAt14End | Pattern::EmbeddedCodeEnvAt15End
-            | Pattern::EmbeddedCodeEnvAt17End => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0End | Self::EmbeddedCodeEnvAt1End | Self::EmbeddedCodeEnvAt2End
+            | Self::EmbeddedCodeEnvAt3End | Self::EmbeddedCodeEnvAt4End
+            | Self::EmbeddedCodeEnvAt5End | Self::EmbeddedCodeEnvAt6End
+            | Self::EmbeddedCodeEnvAt7End | Self::EmbeddedCodeEnvAt8End
+            | Self::EmbeddedCodeEnvAt9End | Self::EmbeddedCodeEnvAt10End
+            | Self::EmbeddedCodeEnvAt11End | Self::EmbeddedCodeEnvAt12End
+            | Self::EmbeddedCodeEnvAt13End | Self::EmbeddedCodeEnvAt14End
+            | Self::EmbeddedCodeEnvAt15End | Self::EmbeddedCodeEnvAt17End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[(
@@ -8971,18 +8969,18 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::MultilineOptionalArgNoHighlight => PatternDefinition {
+            Self::MultilineOptionalArgNoHighlight => PatternDefinition {
                 act: Act::Begin(Rule::MultilineOptionalArgNoHighlight),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsOptionalBegin)])],
                 nested: &[],
             },
-            Pattern::MultilineOptionalArgNoHighlightEnd
-            | Pattern::MultilineOptionalArgEnd => PatternDefinition {
+            Self::MultilineOptionalArgNoHighlightEnd
+            | Self::MultilineOptionalArgEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsOptionalEnd)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At2),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -8991,56 +8989,55 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End
-            | Pattern::EmbeddedCodeEnvAt0At18End | Pattern::EmbeddedCodeEnvAt5At2End
-            | Pattern::EmbeddedCodeEnvAt6At2End | Pattern::EmbeddedCodeEnvAt7At2End
-            | Pattern::EmbeddedCodeEnvAt8At2End | Pattern::EmbeddedCodeEnvAt9At2End
-            | Pattern::EmbeddedCodeEnvAt10At2End | Pattern::EmbeddedCodeEnvAt11At2End
-            | Pattern::EmbeddedCodeEnvAt12At2End | Pattern::EmbeddedCodeEnvAt13At2End
-            | Pattern::EmbeddedCodeEnvAt14At2End | Pattern::EmbeddedCodeEnvAt16At0End
-            | Pattern::EmbeddedCodeEnvAt16At1End | Pattern::EmbeddedCodeEnvAt16At1At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At3At1End | Pattern::EmbeddedCodeEnvAt16At4End
-            | Pattern::EmbeddedCodeEnvAt16At5End | Pattern::EmbeddedCodeEnvAt16At5At1End
-            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At6At1End
-            | Pattern::EmbeddedCodeEnvAt16At7End | Pattern::EmbeddedCodeEnvAt16At7At1End
-            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At8At1End
-            | Pattern::EmbeddedCodeEnvAt16At9End | Pattern::EmbeddedCodeEnvAt16At9At1End
-            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At10At1End
-            | Pattern::EmbeddedCodeEnvAt16At11End | Pattern::EmbeddedCodeEnvAt16At11At1End
-            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At12At1End
-            | Pattern::EmbeddedCodeEnvAt16At13End | Pattern::EmbeddedCodeEnvAt16At13At1End
-            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At14At1End
-            | Pattern::EmbeddedCodeEnvAt16At15End | Pattern::EmbeddedCodeEnvAt16At15At1End
-            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At16At1End
-            | Pattern::EmbeddedCodeEnvAt16At17End | Pattern::EmbeddedCodeEnvAt16At17At1End
-            | Pattern::EmbeddedCodeEnvAt16At18End | Pattern::EmbeddedCodeEnvAt16At18At1End
-            | Pattern::EmbeddedCodeEnvAt17At1End | Pattern::TexCommentEnd
-            | Pattern::TexCommentAt0End | Pattern::TexCommentAt1End | Pattern::TexConditionalsEnd
-            | Pattern::TexMathContentAt6At0End | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End | Pattern::InlineCodeMacroAt0At0End
-            | Pattern::InlineCodeMacroAt6End | Pattern::InlineCodeMacroAt7End
-            | Pattern::InlineCodeMacroAt8End | Pattern::InlineCodeMacroAt9End
-            | Pattern::InlineCodeMacroAt10End | Pattern::InlineCodeMacroAt11End
-            | Pattern::InlineCodeMacroAt12End | Pattern::InlineCodeMacroAt13End
-            | Pattern::InlineCodeMacroAt14End | Pattern::InlineCodeMacroAt15End
-            | Pattern::InlineCodeMacroAt16End | Pattern::InlineCodeMacroAt17End
-            | Pattern::InlineCodeMacroAt18End | Pattern::InlineCodeMacroAt19End
-            | Pattern::InlineCodeMacroAt20End | Pattern::InlineCodeMacroAt21End
-            | Pattern::InlineCodeMacroAt22End | Pattern::InlineCodeMacroAt23End
-            | Pattern::InlineCodeMacroAt24End | Pattern::SongsChordsAt0End
-            | Pattern::SongsEnvAt1At2End => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At2End | Self::EmbeddedCodeEnvAt0At4End
+            | Self::EmbeddedCodeEnvAt0At6End | Self::EmbeddedCodeEnvAt0At7End
+            | Self::EmbeddedCodeEnvAt0At8End | Self::EmbeddedCodeEnvAt0At9End
+            | Self::EmbeddedCodeEnvAt0At10End | Self::EmbeddedCodeEnvAt0At11End
+            | Self::EmbeddedCodeEnvAt0At12End | Self::EmbeddedCodeEnvAt0At13End
+            | Self::EmbeddedCodeEnvAt0At14End | Self::EmbeddedCodeEnvAt0At15End
+            | Self::EmbeddedCodeEnvAt0At16End | Self::EmbeddedCodeEnvAt0At17End
+            | Self::EmbeddedCodeEnvAt0At18End | Self::EmbeddedCodeEnvAt5At2End
+            | Self::EmbeddedCodeEnvAt6At2End | Self::EmbeddedCodeEnvAt7At2End
+            | Self::EmbeddedCodeEnvAt8At2End | Self::EmbeddedCodeEnvAt9At2End
+            | Self::EmbeddedCodeEnvAt10At2End | Self::EmbeddedCodeEnvAt11At2End
+            | Self::EmbeddedCodeEnvAt12At2End | Self::EmbeddedCodeEnvAt13At2End
+            | Self::EmbeddedCodeEnvAt14At2End | Self::EmbeddedCodeEnvAt16At0End
+            | Self::EmbeddedCodeEnvAt16At1End | Self::EmbeddedCodeEnvAt16At1At1End
+            | Self::EmbeddedCodeEnvAt16At2End | Self::EmbeddedCodeEnvAt16At3End
+            | Self::EmbeddedCodeEnvAt16At3At1End | Self::EmbeddedCodeEnvAt16At4End
+            | Self::EmbeddedCodeEnvAt16At5End | Self::EmbeddedCodeEnvAt16At5At1End
+            | Self::EmbeddedCodeEnvAt16At6End | Self::EmbeddedCodeEnvAt16At6At1End
+            | Self::EmbeddedCodeEnvAt16At7End | Self::EmbeddedCodeEnvAt16At7At1End
+            | Self::EmbeddedCodeEnvAt16At8End | Self::EmbeddedCodeEnvAt16At8At1End
+            | Self::EmbeddedCodeEnvAt16At9End | Self::EmbeddedCodeEnvAt16At9At1End
+            | Self::EmbeddedCodeEnvAt16At10End | Self::EmbeddedCodeEnvAt16At10At1End
+            | Self::EmbeddedCodeEnvAt16At11End | Self::EmbeddedCodeEnvAt16At11At1End
+            | Self::EmbeddedCodeEnvAt16At12End | Self::EmbeddedCodeEnvAt16At12At1End
+            | Self::EmbeddedCodeEnvAt16At13End | Self::EmbeddedCodeEnvAt16At13At1End
+            | Self::EmbeddedCodeEnvAt16At14End | Self::EmbeddedCodeEnvAt16At14At1End
+            | Self::EmbeddedCodeEnvAt16At15End | Self::EmbeddedCodeEnvAt16At15At1End
+            | Self::EmbeddedCodeEnvAt16At16End | Self::EmbeddedCodeEnvAt16At16At1End
+            | Self::EmbeddedCodeEnvAt16At17End | Self::EmbeddedCodeEnvAt16At17At1End
+            | Self::EmbeddedCodeEnvAt16At18End | Self::EmbeddedCodeEnvAt16At18At1End
+            | Self::EmbeddedCodeEnvAt17At1End | Self::TexCommentEnd | Self::TexCommentAt0End
+            | Self::TexCommentAt1End | Self::TexConditionalsEnd | Self::TexMathContentAt6At0End
+            | Self::HyperrefMacroAt0At1End | Self::HyperrefMacroAt0At2End
+            | Self::InlineCodeMacroAt0At0End | Self::InlineCodeMacroAt6End
+            | Self::InlineCodeMacroAt7End | Self::InlineCodeMacroAt8End
+            | Self::InlineCodeMacroAt9End | Self::InlineCodeMacroAt10End
+            | Self::InlineCodeMacroAt11End | Self::InlineCodeMacroAt12End
+            | Self::InlineCodeMacroAt13End | Self::InlineCodeMacroAt14End
+            | Self::InlineCodeMacroAt15End | Self::InlineCodeMacroAt16End
+            | Self::InlineCodeMacroAt17End | Self::InlineCodeMacroAt18End
+            | Self::InlineCodeMacroAt19End | Self::InlineCodeMacroAt20End
+            | Self::InlineCodeMacroAt21End | Self::InlineCodeMacroAt22End
+            | Self::InlineCodeMacroAt23End | Self::InlineCodeMacroAt24End | Self::SongsChordsAt0End
+            | Self::SongsEnvAt1At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At4 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At4),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9049,7 +9046,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At6 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At6 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At6),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9058,7 +9055,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At7 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At7 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At7),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9067,7 +9064,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At8 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At8 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At8),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9076,7 +9073,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At9 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At9 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At9),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9085,7 +9082,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At10 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At10 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At10),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9094,7 +9091,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At11 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At11 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At11),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9103,7 +9100,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At12 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At12 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At12),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9112,7 +9109,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At13 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At13 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At13),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9121,7 +9118,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At14 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At14 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At14),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9130,7 +9127,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At15 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At15 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At15),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9139,7 +9136,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At16 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At16 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At16),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9148,7 +9145,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At17 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At17 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At17),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9157,7 +9154,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At18 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt0At18 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt0At18),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9166,7 +9163,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt1),
                 captures: &[],
                 nested: &[(
@@ -9177,34 +9174,33 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt1At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt1At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt1At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::EmbeddedCodeEnvAt16At1At0End
-            | Pattern::EmbeddedCodeEnvAt16At2At0End | Pattern::EmbeddedCodeEnvAt16At3At0End
-            | Pattern::EmbeddedCodeEnvAt16At4At0End | Pattern::EmbeddedCodeEnvAt16At5At0End
-            | Pattern::EmbeddedCodeEnvAt16At6At0End | Pattern::EmbeddedCodeEnvAt16At7At0End
-            | Pattern::EmbeddedCodeEnvAt16At8At0End | Pattern::EmbeddedCodeEnvAt16At9At0End
-            | Pattern::EmbeddedCodeEnvAt16At10At0End | Pattern::EmbeddedCodeEnvAt16At11At0End
-            | Pattern::EmbeddedCodeEnvAt16At12At0End | Pattern::EmbeddedCodeEnvAt16At13At0End
-            | Pattern::EmbeddedCodeEnvAt16At14At0End | Pattern::EmbeddedCodeEnvAt16At15At0End
-            | Pattern::EmbeddedCodeEnvAt16At16At0End | Pattern::EmbeddedCodeEnvAt16At17At0End
-            | Pattern::EmbeddedCodeEnvAt16At18At0End
-            | Pattern::HyperrefMacroAt0End => PatternDefinition {
+            Self::EmbeddedCodeEnvAt1At1End | Self::EmbeddedCodeEnvAt2At1End
+            | Self::EmbeddedCodeEnvAt3At1End | Self::EmbeddedCodeEnvAt4At1End
+            | Self::EmbeddedCodeEnvAt5At1End | Self::EmbeddedCodeEnvAt6At1End
+            | Self::EmbeddedCodeEnvAt7At1End | Self::EmbeddedCodeEnvAt8At1End
+            | Self::EmbeddedCodeEnvAt9At1End | Self::EmbeddedCodeEnvAt10At1End
+            | Self::EmbeddedCodeEnvAt11At1End | Self::EmbeddedCodeEnvAt12At1End
+            | Self::EmbeddedCodeEnvAt13At1End | Self::EmbeddedCodeEnvAt14At1End
+            | Self::EmbeddedCodeEnvAt16At0At0End | Self::EmbeddedCodeEnvAt16At1At0End
+            | Self::EmbeddedCodeEnvAt16At2At0End | Self::EmbeddedCodeEnvAt16At3At0End
+            | Self::EmbeddedCodeEnvAt16At4At0End | Self::EmbeddedCodeEnvAt16At5At0End
+            | Self::EmbeddedCodeEnvAt16At6At0End | Self::EmbeddedCodeEnvAt16At7At0End
+            | Self::EmbeddedCodeEnvAt16At8At0End | Self::EmbeddedCodeEnvAt16At9At0End
+            | Self::EmbeddedCodeEnvAt16At10At0End | Self::EmbeddedCodeEnvAt16At11At0End
+            | Self::EmbeddedCodeEnvAt16At12At0End | Self::EmbeddedCodeEnvAt16At13At0End
+            | Self::EmbeddedCodeEnvAt16At14At0End | Self::EmbeddedCodeEnvAt16At15At0End
+            | Self::EmbeddedCodeEnvAt16At16At0End | Self::EmbeddedCodeEnvAt16At17At0End
+            | Self::EmbeddedCodeEnvAt16At18At0End | Self::HyperrefMacroAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsEnd)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt2),
                 captures: &[],
                 nested: &[(
@@ -9215,12 +9211,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt2At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt2At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt3 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt3 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt3),
                 captures: &[],
                 nested: &[(
@@ -9231,12 +9227,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt3At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt3At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt3At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt4 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt4 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt4),
                 captures: &[],
                 nested: &[(
@@ -9247,12 +9243,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt4At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt4At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt4At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt5 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt5 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt5),
                 captures: &[],
                 nested: &[(
@@ -9263,17 +9259,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt5At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt5At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt5At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt5At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt5At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt5At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt6 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt6 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt6),
                 captures: &[],
                 nested: &[(
@@ -9284,17 +9280,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt6At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt6At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt6At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt6At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt6At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt6At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt7 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt7 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt7),
                 captures: &[],
                 nested: &[(
@@ -9305,17 +9301,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt7At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt7At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt7At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt7At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt7At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt7At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt8 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt8 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt8),
                 captures: &[],
                 nested: &[(
@@ -9326,17 +9322,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt8At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt8At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt8At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt8At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt8At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt8At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt9 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt9 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt9),
                 captures: &[],
                 nested: &[(
@@ -9347,17 +9343,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt9At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt9At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt9At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt9At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt9At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt9At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt10 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt10 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt10),
                 captures: &[],
                 nested: &[(
@@ -9368,17 +9364,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt10At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt10At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt10At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt10At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt10At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt10At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt11 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt11 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt11),
                 captures: &[],
                 nested: &[(
@@ -9389,17 +9385,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt11At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt11At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt11At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt11At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt11At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt11At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt12 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt12 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt12),
                 captures: &[],
                 nested: &[(
@@ -9410,17 +9406,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt12At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt12At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt12At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt12At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt12At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt12At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt13 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt13 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt13),
                 captures: &[],
                 nested: &[(
@@ -9431,17 +9427,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt13At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt13At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt13At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt13At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt13At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt13At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt14 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt14 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt14),
                 captures: &[],
                 nested: &[(
@@ -9452,17 +9448,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt14At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt14At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt14At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt14At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt14At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt14At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt15 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt15 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt15),
                 captures: &[],
                 nested: &[(
@@ -9473,7 +9469,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt16 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16),
                 captures: &[],
                 nested: &[(
@@ -9484,287 +9480,287 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt16At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At0),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At0At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At0At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexBraces => PatternDefinition {
+            Self::TexBraces => PatternDefinition {
                 act: Act::Begin(Rule::TexBraces),
                 captures: &[(0, scopes![Sc::S(S::PGroupBeginTex)])],
                 nested: &[],
             },
-            Pattern::TexBracesEnd => PatternDefinition {
+            Self::TexBracesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PGroupEndTex)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At1At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At1At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At1At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At1At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At1At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At1At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At2 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At2 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At2),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At2At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At2At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At2At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At3 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At3 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At3),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At3At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At3At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At3At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At3At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At3At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At3At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At4 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At4 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At4),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At4At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At4At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At4At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At5 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At5 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At5),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At5At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At5At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At5At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At5At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At5At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At5At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At6 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At6 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At6),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At6At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At6At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At6At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At6At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At6At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At6At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At7 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At7 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At7),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At7At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At7At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At7At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At7At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At7At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At7At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At8 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At8 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At8),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At8At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At8At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At8At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At8At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At8At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At8At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At9 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At9 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At9),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At9At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At9At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At9At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At9At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At9At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At9At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At10 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At10 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At10),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At10At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At10At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At10At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At10At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At10At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At10At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At11 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At11 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At11),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At11At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At11At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At11At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At11At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At11At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At11At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At12 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At12 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At12),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At12At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At12At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At12At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At12At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At12At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At12At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At13 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At13 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At13),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At13At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At13At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At13At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At13At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At13At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At13At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At14 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At14 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At14),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At14At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At14At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At14At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At14At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At14At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At14At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At15 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At15 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At15),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At15At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At15At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At15At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At15At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At15At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At15At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At16 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At16 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At16),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At16At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At16At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At16At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At16At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At16At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At16At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At17 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At17 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At17),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At17At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At17At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At17At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At17At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At17At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At17At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At18 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At18 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At18),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At18At0 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At18At0 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At18At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt16At18At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt16At18At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt16At18At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt17 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt17 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt17),
                 captures: &[],
                 nested: &[(
@@ -9775,7 +9771,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt17At1 => PatternDefinition {
+            Self::EmbeddedCodeEnvAt17At1 => PatternDefinition {
                 act: Act::Begin(Rule::EmbeddedCodeEnvAt17At1),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -9784,7 +9780,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VerbatimEnvAt0 => PatternDefinition {
+            Self::VerbatimEnvAt0 => PatternDefinition {
                 act: Act::Begin(Rule::VerbatimEnvAt0),
                 captures: &[],
                 nested: &[(
@@ -9795,7 +9791,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::VerbatimEnvAt1 => PatternDefinition {
+            Self::VerbatimEnvAt1 => PatternDefinition {
                 act: Act::Begin(Rule::VerbatimEnvAt1),
                 captures: &[],
                 nested: &[(
@@ -9806,7 +9802,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::VerbatimEnvAt2 => PatternDefinition {
+            Self::VerbatimEnvAt2 => PatternDefinition {
                 act: Act::Begin(Rule::VerbatimEnvAt2),
                 captures: &[],
                 nested: &[(
@@ -9817,12 +9813,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::VerbatimEnvAt2At0 => PatternDefinition {
+            Self::VerbatimEnvAt2At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppFunctionGeneral)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionFunction)])],
                 nested: &[],
             },
-            Pattern::VerbatimEnvAt3 => PatternDefinition {
+            Self::VerbatimEnvAt3 => PatternDefinition {
                 act: Act::Begin(Rule::VerbatimEnvAt3),
                 captures: &[],
                 nested: &[(
@@ -9833,7 +9829,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::DocumentEnvAt0 => PatternDefinition {
+            Self::DocumentEnvAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionBeginDocument)]),
                 captures: &[],
                 nested: &[(
@@ -9844,7 +9840,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::DocumentEnvAt1 => PatternDefinition {
+            Self::DocumentEnvAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionEndDocument)]),
                 captures: &[],
                 nested: &[(
@@ -9855,7 +9851,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt0 => PatternDefinition {
+            Self::AllBalancedEnvAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -9866,7 +9862,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt0End => PatternDefinition {
+            Self::AllBalancedEnvAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -9877,17 +9873,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt0At0 | Pattern::AllBalancedEnvAt1At0 => PatternDefinition {
+            Self::AllBalancedEnvAt0At0 | Self::AllBalancedEnvAt1At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlEquationAlign)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt0At1 | Pattern::AllBalancedEnvAt1At1 => PatternDefinition {
+            Self::AllBalancedEnvAt0At1 | Self::AllBalancedEnvAt1At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlEquationNewline)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LabelMacro => PatternDefinition {
+            Self::LabelMacro => PatternDefinition {
                 act: Act::Begin(Rule::LabelMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlLabel)]),
@@ -9902,25 +9898,24 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::LabelMacroEnd | Pattern::DocumentclassUsepackageMacroEnd
-            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd | Pattern::CitationMacroEnd | Pattern::ReferencesMacroAt0End
-            | Pattern::ReferencesMacroAt2End | Pattern::NewcommandMacroEnd
-            | Pattern::InlineCodeMacroAt5End | Pattern::InlineCodeMacroAt7At1End
-            | Pattern::InlineCodeMacroAt9At1End | Pattern::InlineCodeMacroAt11At1End
-            | Pattern::InlineCodeMacroAt12At1End | Pattern::InlineCodeMacroAt13At1End
-            | Pattern::InlineCodeMacroAt14At1End | Pattern::InlineCodeMacroAt15At1End
-            | Pattern::InlineCodeMacroAt16At1End | Pattern::InlineCodeMacroAt17At1End
-            | Pattern::InlineCodeMacroAt18At1End | Pattern::InlineCodeMacroAt19At1End
-            | Pattern::InlineCodeMacroAt20At1End | Pattern::InlineCodeMacroAt21At1End
-            | Pattern::InlineCodeMacroAt22At1End | Pattern::InlineCodeMacroAt23At1End
-            | Pattern::InlineCodeMacroAt24At1End | Pattern::InlineCodeMacroAt25End
-            | Pattern::MultilineArgNoHighlightEnd => PatternDefinition {
+            Self::LabelMacroEnd | Self::DocumentclassUsepackageMacroEnd
+            | Self::DocumentclassUsepackageMacroAt1End | Self::InputMacroEnd
+            | Self::SectionsMacroEnd | Self::CitationMacroEnd | Self::ReferencesMacroAt0End
+            | Self::ReferencesMacroAt2End | Self::NewcommandMacroEnd | Self::InlineCodeMacroAt5End
+            | Self::InlineCodeMacroAt7At1End | Self::InlineCodeMacroAt9At1End
+            | Self::InlineCodeMacroAt11At1End | Self::InlineCodeMacroAt12At1End
+            | Self::InlineCodeMacroAt13At1End | Self::InlineCodeMacroAt14At1End
+            | Self::InlineCodeMacroAt15At1End | Self::InlineCodeMacroAt16At1End
+            | Self::InlineCodeMacroAt17At1End | Self::InlineCodeMacroAt18At1End
+            | Self::InlineCodeMacroAt19At1End | Self::InlineCodeMacroAt20At1End
+            | Self::InlineCodeMacroAt21At1End | Self::InlineCodeMacroAt22At1End
+            | Self::InlineCodeMacroAt23At1End | Self::InlineCodeMacroAt24At1End
+            | Self::InlineCodeMacroAt25End | Self::MultilineArgNoHighlightEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsEnd)])],
                 nested: &[],
             },
-            Pattern::OptionalArgBracketAt0 => PatternDefinition {
+            Self::OptionalArgBracketAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaParameterOptional)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsOptionalBegin)]),
@@ -9929,12 +9924,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LabelMacroAt0 => PatternDefinition {
+            Self::LabelMacroAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarParameterDefinitionLabel)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt0 => PatternDefinition {
+            Self::TexMathContentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TexMathContentAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::ConstOtherMathTex)]),
@@ -9946,14 +9941,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexMathContentAt0End => PatternDefinition {
+            Self::TexMathContentAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionArgumentsEndTex), Sc::S(S::MetaTextNormalTex)]),
                 ],
                 nested: &[],
             },
-            Pattern::TexIffalseBlock => PatternDefinition {
+            Self::TexIffalseBlock => PatternDefinition {
                 act: Act::Begin(Rule::TexIffalseBlock),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlTex)]),
@@ -9961,7 +9956,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexIffalseBlockEnd => PatternDefinition {
+            Self::TexIffalseBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlTex)]),
@@ -9969,32 +9964,32 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexComment => PatternDefinition {
+            Self::TexComment => PatternDefinition {
                 act: Act::Begin(Rule::TexComment),
                 captures: &[(1, scopes![Sc::S(S::PWhitespaceCommentLeadingTex)])],
                 nested: &[],
             },
-            Pattern::TexCommentAt0 => PatternDefinition {
+            Self::TexCommentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TexCommentAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionCommentTex)])],
                 nested: &[],
             },
-            Pattern::TexCommentAt1 => PatternDefinition {
+            Self::TexCommentAt1 => PatternDefinition {
                 act: Act::Begin(Rule::TexCommentAt1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionCommentTex)])],
                 nested: &[],
             },
-            Pattern::TexConditionals => PatternDefinition {
+            Self::TexConditionals => PatternDefinition {
                 act: Act::Begin(Rule::TexConditionals),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMacroControl => PatternDefinition {
+            Self::TexMacroControl => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeywordTex)])],
                 nested: &[],
             },
-            Pattern::TexCatcode => PatternDefinition {
+            Self::TexCatcode => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaCatcodeTex)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlCatcodeTex)]),
@@ -10004,72 +9999,72 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexRootAt4 => PatternDefinition {
+            Self::TexRootAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PDefinitionBracketsTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexDollarMath => PatternDefinition {
+            Self::TexDollarMath => PatternDefinition {
                 act: Act::Begin(Rule::TexDollarMath),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStringBeginTex)])],
                 nested: &[],
             },
-            Pattern::TexDollarMathEnd => PatternDefinition {
+            Self::TexDollarMathEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStringEndTex)])],
                 nested: &[],
             },
-            Pattern::TexDollarMathAt0 => PatternDefinition {
+            Self::TexDollarMathAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexRootAt6 => PatternDefinition {
+            Self::TexRootAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlNewlineTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexIfnextchar => PatternDefinition {
+            Self::TexIfnextchar => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlIfnextcharTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMacroGeneralAt0 | Pattern::TexMacroGeneralAt1 => PatternDefinition {
+            Self::TexMacroGeneralAt0 | Self::TexMacroGeneralAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassGeneralLatex3Tex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionFunctionTex)])],
                 nested: &[],
             },
-            Pattern::TexMacroGeneralAt2 => PatternDefinition {
+            Self::TexMacroGeneralAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppFunctionGeneralTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionFunctionTex)])],
                 nested: &[],
             },
-            Pattern::TexMacroGeneralAt3 => PatternDefinition {
+            Self::TexMacroGeneralAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeywordTex)])],
                 nested: &[],
             },
-            Pattern::TexMathContentAt1 => PatternDefinition {
+            Self::TexMathContentAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBracketPairTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt2 => PatternDefinition {
+            Self::TexMathContentAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBracketPairBigTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt3 | Pattern::TexMathContentAt4 => PatternDefinition {
+            Self::TexMathContentAt3 | Self::TexMathContentAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterMathTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMathTex)])],
                 nested: &[],
             },
-            Pattern::TexMathContentAt5 => PatternDefinition {
+            Self::TexMathContentAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherMathTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMathTex)])],
                 nested: &[],
             },
-            Pattern::TexMathContentAt6 => PatternDefinition {
+            Self::TexMathContentAt6 => PatternDefinition {
                 act: Act::Begin(Rule::TexMathContentAt6),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionSexprMathTex)]),
@@ -10078,7 +10073,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexMathContentAt6End => PatternDefinition {
+            Self::TexMathContentAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionSexprMathTex)]),
@@ -10087,47 +10082,47 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TexMathContentAt6At0 => PatternDefinition {
+            Self::TexMathContentAt6At0 => PatternDefinition {
                 act: Act::Begin(Rule::TexMathContentAt6At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt7 => PatternDefinition {
+            Self::TexMathContentAt7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherGeneralMathTex)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMathTex)])],
                 nested: &[],
             },
-            Pattern::TexMathContentAt8 => PatternDefinition {
+            Self::TexMathContentAt8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBeginBracketCurlyTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt9 => PatternDefinition {
+            Self::TexMathContentAt9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathEndBracketCurlyTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt10 => PatternDefinition {
+            Self::TexMathContentAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBeginBracketRoundTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt11 => PatternDefinition {
+            Self::TexMathContentAt11 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathEndBracketRoundTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt12 => PatternDefinition {
+            Self::TexMathContentAt12 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstNumericMathTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TexMathContentAt13 => PatternDefinition {
+            Self::TexMathContentAt13 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathOperatorTex)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt1 => PatternDefinition {
+            Self::AllBalancedEnvAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt1),
                 captures: &[],
                 nested: &[(
@@ -10138,7 +10133,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt2 => PatternDefinition {
+            Self::AllBalancedEnvAt2 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt2),
                 captures: &[],
                 nested: &[(
@@ -10149,17 +10144,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt2At0 => PatternDefinition {
+            Self::AllBalancedEnvAt2At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlTableCell)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt2At1 => PatternDefinition {
+            Self::AllBalancedEnvAt2At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlTableNewline)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AllBalancedEnvAt3 => PatternDefinition {
+            Self::AllBalancedEnvAt3 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt3),
                 captures: &[],
                 nested: &[(
@@ -10170,7 +10165,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt4 => PatternDefinition {
+            Self::AllBalancedEnvAt4 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt4),
                 captures: &[],
                 nested: &[(
@@ -10181,7 +10176,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt5 => PatternDefinition {
+            Self::AllBalancedEnvAt5 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt5),
                 captures: &[],
                 nested: &[(
@@ -10192,7 +10187,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt6 => PatternDefinition {
+            Self::AllBalancedEnvAt6 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt6),
                 captures: &[],
                 nested: &[(
@@ -10203,7 +10198,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllBalancedEnvAt8 => PatternDefinition {
+            Self::AllBalancedEnvAt8 => PatternDefinition {
                 act: Act::Begin(Rule::AllBalancedEnvAt8),
                 captures: &[],
                 nested: &[(
@@ -10214,7 +10209,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::DocumentclassUsepackageMacro => PatternDefinition {
+            Self::DocumentclassUsepackageMacro => PatternDefinition {
                 act: Act::Begin(Rule::DocumentclassUsepackageMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlPreamble)]),
@@ -10222,17 +10217,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MultilineOptionalArg => PatternDefinition {
+            Self::MultilineOptionalArg => PatternDefinition {
                 act: Act::Begin(Rule::MultilineOptionalArg),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsOptionalBegin)])],
                 nested: &[],
             },
-            Pattern::DocumentclassUsepackageMacroAt1 => PatternDefinition {
+            Self::DocumentclassUsepackageMacroAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DocumentclassUsepackageMacroAt1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InputMacro => PatternDefinition {
+            Self::InputMacro => PatternDefinition {
                 act: Act::Begin(Rule::InputMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlInclude)]),
@@ -10241,7 +10236,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SectionsMacro => PatternDefinition {
+            Self::SectionsMacro => PatternDefinition {
                 act: Act::Begin(Rule::SectionsMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionSection)]),
@@ -10256,17 +10251,17 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::Braces => PatternDefinition {
+            Self::Braces => PatternDefinition {
                 act: Act::Begin(Rule::Braces),
                 captures: &[(0, scopes![Sc::S(S::PGroupBegin)])],
                 nested: &[],
             },
-            Pattern::BracesEnd => PatternDefinition {
+            Self::BracesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PGroupEnd)])],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt0 => PatternDefinition {
+            Self::TextFontMacroAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TextFontMacroAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionEmph)]),
@@ -10275,12 +10270,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt0End => PatternDefinition {
+            Self::TextFontMacroAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionEmphEnd)])],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt1 => PatternDefinition {
+            Self::TextFontMacroAt1 => PatternDefinition {
                 act: Act::Begin(Rule::TextFontMacroAt1),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionTextit)]),
@@ -10289,12 +10284,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt1End => PatternDefinition {
+            Self::TextFontMacroAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionTextitEnd)])],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt2 => PatternDefinition {
+            Self::TextFontMacroAt2 => PatternDefinition {
                 act: Act::Begin(Rule::TextFontMacroAt2),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionTextbf)]),
@@ -10303,12 +10298,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt2End => PatternDefinition {
+            Self::TextFontMacroAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionTextbfEnd)])],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt3 => PatternDefinition {
+            Self::TextFontMacroAt3 => PatternDefinition {
                 act: Act::Begin(Rule::TextFontMacroAt3),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionTexttt)]),
@@ -10317,12 +10312,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TextFontMacroAt3End => PatternDefinition {
+            Self::TextFontMacroAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionTextttEnd)])],
                 nested: &[],
             },
-            Pattern::CitationMacro => PatternDefinition {
+            Self::CitationMacro => PatternDefinition {
                 act: Act::Begin(Rule::CitationMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlCite)]),
@@ -10353,7 +10348,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::AutocitesArgAt0 => PatternDefinition {
+            Self::AutocitesArgAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (3, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -10384,9 +10379,8 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::OptionalArgParenthesisNoHighlightAt0
-            | Pattern::OptionalArgBracketNoHighlightAt0
-            | Pattern::OptionalArgAngleNoHighlightAt0 => PatternDefinition {
+            Self::OptionalArgParenthesisNoHighlightAt0 | Self::OptionalArgBracketNoHighlightAt0
+            | Self::OptionalArgAngleNoHighlightAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaParameterOptional)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsOptionalBegin)]),
@@ -10394,7 +10388,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CitationMacroAt0 => PatternDefinition {
+            Self::CitationMacroAt0 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::CmtLinePercentageTex)]),
@@ -10402,12 +10396,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CitationMacroAt1 | Pattern::ReferencesMacroAt2At0 => PatternDefinition {
+            Self::CitationMacroAt1 | Self::ReferencesMacroAt2At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherReferenceCitation)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ReferencesMacroAt0 => PatternDefinition {
+            Self::ReferencesMacroAt0 => PatternDefinition {
                 act: Act::Begin(Rule::ReferencesMacroAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlRef)]),
@@ -10416,12 +10410,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ReferencesMacroAt0At0 => PatternDefinition {
+            Self::ReferencesMacroAt0At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherReferenceLabel)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ReferencesMacroAt1 => PatternDefinition {
+            Self::ReferencesMacroAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlRef)]),
@@ -10435,7 +10429,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ReferencesMacroAt2 => PatternDefinition {
+            Self::ReferencesMacroAt2 => PatternDefinition {
                 act: Act::Begin(Rule::ReferencesMacroAt2),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlCite)]),
@@ -10444,12 +10438,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt0 => PatternDefinition {
+            Self::AllOtherMacroAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlLayout)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt1 => PatternDefinition {
+            Self::AllOtherMacroAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AllOtherMacroAt1),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionMarginpar)]),
@@ -10464,12 +10458,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllOtherMacroAt1End => PatternDefinition {
+            Self::AllOtherMacroAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionMarginparEnd)])],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt2 => PatternDefinition {
+            Self::AllOtherMacroAt2 => PatternDefinition {
                 act: Act::Begin(Rule::AllOtherMacroAt2),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionFootnote)]),
@@ -10484,12 +10478,12 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::AllOtherMacroAt2End => PatternDefinition {
+            Self::AllOtherMacroAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionFootnoteEnd)])],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt3 => PatternDefinition {
+            Self::AllOtherMacroAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaScopeItem)]),
                 captures: &[
                     (0, scopes![Sc::S(S::KwOtherItem)]),
@@ -10497,22 +10491,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt4 => PatternDefinition {
+            Self::AllOtherMacroAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacter)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstant)])],
                 nested: &[],
             },
-            Pattern::AllOtherMacroAt5 => PatternDefinition {
+            Self::AllOtherMacroAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherLatex3)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionVariable)])],
                 nested: &[],
             },
-            Pattern::HyperrefMacroAt0 => PatternDefinition {
+            Self::HyperrefMacroAt0 => PatternDefinition {
                 act: Act::Begin(Rule::HyperrefMacroAt0),
                 captures: &[(1, scopes![Sc::S(S::SuppFunctionUrl)])],
                 nested: &[],
             },
-            Pattern::HyperrefMacroAt0At1 => PatternDefinition {
+            Self::HyperrefMacroAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::HyperrefMacroAt0At1),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -10522,7 +10516,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::HyperrefMacroAt0At2 => PatternDefinition {
+            Self::HyperrefMacroAt0At2 => PatternDefinition {
                 act: Act::Begin(Rule::HyperrefMacroAt0At2),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionArgumentsBegin)]),
@@ -10531,7 +10525,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::HyperrefMacroAt1 => PatternDefinition {
+            Self::HyperrefMacroAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionLinkUrl)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionUrl)]),
@@ -10542,7 +10536,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NewcommandMacro => PatternDefinition {
+            Self::NewcommandMacro => PatternDefinition {
                 act: Act::Begin(Rule::NewcommandMacro),
                 captures: &[
                     (1, scopes![Sc::S(S::StorTypeFunction)]),
@@ -10557,7 +10551,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::UnbalancedEnvAt0 => PatternDefinition {
+            Self::UnbalancedEnvAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionEnvironmentGeneral)]),
                 captures: &[],
                 nested: &[(
@@ -10568,7 +10562,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::VerbMacroAt0 => PatternDefinition {
+            Self::VerbMacroAt0 => PatternDefinition {
                 act: Act::Begin(Rule::VerbMacroAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10579,12 +10573,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VerbMacroAt0End => PatternDefinition {
+            Self::VerbMacroAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PDefinitionEnd)])],
                 nested: &[],
             },
-            Pattern::VerbMacroAt1 => PatternDefinition {
+            Self::VerbMacroAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionVerb)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10595,7 +10589,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt0 => PatternDefinition {
+            Self::InlineCodeMacroAt0 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -10620,7 +10614,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::InlineCodeMacroAt0End => PatternDefinition {
+            Self::InlineCodeMacroAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -10645,12 +10639,12 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::InlineCodeMacroAt0At0 => PatternDefinition {
+            Self::InlineCodeMacroAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt0At0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt1 => PatternDefinition {
+            Self::InlineCodeMacroAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionVerb)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10672,7 +10666,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::InlineCodeMacroAt2 => PatternDefinition {
+            Self::InlineCodeMacroAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionVerb)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10692,7 +10686,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::InlineCodeMacroAt3 => PatternDefinition {
+            Self::InlineCodeMacroAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionVerb)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10726,7 +10720,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::InlineCodeMacroAt4 => PatternDefinition {
+            Self::InlineCodeMacroAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaFunctionVerb)]),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10760,7 +10754,7 @@ impl Pattern {
                     ),
                 ],
             },
-            Pattern::InlineCodeMacroAt5 => PatternDefinition {
+            Self::InlineCodeMacroAt5 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt5),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10769,7 +10763,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt6 => PatternDefinition {
+            Self::InlineCodeMacroAt6 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt6),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10777,7 +10771,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt7 => PatternDefinition {
+            Self::InlineCodeMacroAt7 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt7),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10785,12 +10779,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt7At1 => PatternDefinition {
+            Self::InlineCodeMacroAt7At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt7At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt8 => PatternDefinition {
+            Self::InlineCodeMacroAt8 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt8),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10798,7 +10792,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt9 => PatternDefinition {
+            Self::InlineCodeMacroAt9 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt9),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10806,12 +10800,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt9At1 => PatternDefinition {
+            Self::InlineCodeMacroAt9At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt9At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt10 => PatternDefinition {
+            Self::InlineCodeMacroAt10 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt10),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10819,7 +10813,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt11 => PatternDefinition {
+            Self::InlineCodeMacroAt11 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt11),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10827,12 +10821,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt11At1 => PatternDefinition {
+            Self::InlineCodeMacroAt11At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt11At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt12 => PatternDefinition {
+            Self::InlineCodeMacroAt12 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt12),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10840,12 +10834,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt12At1 => PatternDefinition {
+            Self::InlineCodeMacroAt12At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt12At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt13 => PatternDefinition {
+            Self::InlineCodeMacroAt13 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt13),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10853,12 +10847,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt13At1 => PatternDefinition {
+            Self::InlineCodeMacroAt13At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt13At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt14 => PatternDefinition {
+            Self::InlineCodeMacroAt14 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt14),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10866,12 +10860,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt14At1 => PatternDefinition {
+            Self::InlineCodeMacroAt14At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt14At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt15 => PatternDefinition {
+            Self::InlineCodeMacroAt15 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt15),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10879,12 +10873,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt15At1 => PatternDefinition {
+            Self::InlineCodeMacroAt15At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt15At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt16 => PatternDefinition {
+            Self::InlineCodeMacroAt16 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt16),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10892,12 +10886,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt16At1 => PatternDefinition {
+            Self::InlineCodeMacroAt16At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt16At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt17 => PatternDefinition {
+            Self::InlineCodeMacroAt17 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt17),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10905,12 +10899,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt17At1 => PatternDefinition {
+            Self::InlineCodeMacroAt17At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt17At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt18 => PatternDefinition {
+            Self::InlineCodeMacroAt18 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt18),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10918,12 +10912,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt18At1 => PatternDefinition {
+            Self::InlineCodeMacroAt18At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt18At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt19 => PatternDefinition {
+            Self::InlineCodeMacroAt19 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt19),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10931,12 +10925,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt19At1 => PatternDefinition {
+            Self::InlineCodeMacroAt19At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt19At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt20 => PatternDefinition {
+            Self::InlineCodeMacroAt20 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt20),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10944,12 +10938,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt20At1 => PatternDefinition {
+            Self::InlineCodeMacroAt20At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt20At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt21 => PatternDefinition {
+            Self::InlineCodeMacroAt21 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt21),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10957,12 +10951,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt21At1 => PatternDefinition {
+            Self::InlineCodeMacroAt21At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt21At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt22 => PatternDefinition {
+            Self::InlineCodeMacroAt22 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt22),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10970,12 +10964,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt22At1 => PatternDefinition {
+            Self::InlineCodeMacroAt22At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt22At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt23 => PatternDefinition {
+            Self::InlineCodeMacroAt23 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt23),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10983,12 +10977,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt23At1 => PatternDefinition {
+            Self::InlineCodeMacroAt23At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt23At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt24 => PatternDefinition {
+            Self::InlineCodeMacroAt24 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt24),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -10996,12 +10990,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt24At1 => PatternDefinition {
+            Self::InlineCodeMacroAt24At1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt24At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::InlineCodeMacroAt25 => PatternDefinition {
+            Self::InlineCodeMacroAt25 => PatternDefinition {
                 act: Act::Begin(Rule::InlineCodeMacroAt25),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionVerb)]),
@@ -11010,43 +11004,43 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DisplayMathAt0 => PatternDefinition {
+            Self::DisplayMathAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DisplayMathAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::DisplayMathAt0End | Pattern::DisplayMathAt1End
-            | Pattern::InlineMathAt0End => PatternDefinition {
+            Self::DisplayMathAt0End | Self::DisplayMathAt1End
+            | Self::InlineMathAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEnd)])],
                 nested: &[],
             },
-            Pattern::DisplayMathAt1 => PatternDefinition {
+            Self::DisplayMathAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DisplayMathAt1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt1At0 => PatternDefinition {
+            Self::DisplayMathAt1At0 | Self::InlineMathAt1At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::InlineMathAt0 => PatternDefinition {
+            Self::InlineMathAt0 => PatternDefinition {
                 act: Act::Begin(Rule::InlineMathAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::InlineMathAt1 => PatternDefinition {
+            Self::InlineMathAt1 => PatternDefinition {
                 act: Act::Begin(Rule::InlineMathAt1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBeginTex)])],
                 nested: &[],
             },
-            Pattern::InlineMathAt1End => PatternDefinition {
+            Self::InlineMathAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEndTex)])],
                 nested: &[],
             },
-            Pattern::ColumnSpecials => PatternDefinition {
+            Self::ColumnSpecials => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaColumnSpecials)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionColumnSpecialsBegin)]),
@@ -11054,12 +11048,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SongsChordsAt0 => PatternDefinition {
+            Self::SongsChordsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SongsChordsAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SongsChordsAt1 => PatternDefinition {
+            Self::SongsChordsAt1 => PatternDefinition {
                 act: Act::Match(scopes![
                     Sc::S(S::MetaChordBlock),
                     Sc::S(S::SuppClassChordBlockEnvironment),
@@ -11067,7 +11061,7 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SongsEnvAt1 => PatternDefinition {
+            Self::SongsEnvAt1 => PatternDefinition {
                 act: Act::Begin(Rule::SongsEnvAt1),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -11077,7 +11071,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SongsEnvAt1End => PatternDefinition {
+            Self::SongsEnvAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionBe)]),
@@ -11087,12 +11081,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MultilineArgNoHighlight => PatternDefinition {
+            Self::MultilineArgNoHighlight => PatternDefinition {
                 act: Act::Begin(Rule::MultilineArgNoHighlight),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::SongsEnvAt1At2 => PatternDefinition {
+            Self::SongsEnvAt1At2 => PatternDefinition {
                 act: Act::Begin(Rule::SongsEnvAt1At2),
                 captures: &[],
                 nested: &[],
@@ -11514,209 +11508,209 @@ pub(crate) enum Rx {
 impl Rx {
     /// Every expression, in code order.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Rx; 202] = [
-        Rx::RootAt0,
-        Rx::SongsEnvAt0,
-        Rx::SongsEnvAt0End,
-        Rx::MacroWithArgsTokenizer,
-        Rx::EmbeddedCodeEnvAt0,
-        Rx::EmbeddedCodeEnvAt0End,
-        Rx::MultilineOptionalArgNoHighlight,
-        Rx::MultilineOptionalArgNoHighlightEnd,
-        Rx::EmbeddedCodeEnvAt0At2,
-        Rx::EmbeddedCodeEnvAt0At2End,
-        Rx::EmbeddedCodeEnvAt0At4,
-        Rx::EmbeddedCodeEnvAt0At6,
-        Rx::EmbeddedCodeEnvAt0At7,
-        Rx::EmbeddedCodeEnvAt0At8,
-        Rx::EmbeddedCodeEnvAt0At9,
-        Rx::EmbeddedCodeEnvAt0At10,
-        Rx::EmbeddedCodeEnvAt0At11,
-        Rx::EmbeddedCodeEnvAt0At12,
-        Rx::EmbeddedCodeEnvAt0At13,
-        Rx::EmbeddedCodeEnvAt0At14,
-        Rx::EmbeddedCodeEnvAt0At15,
-        Rx::EmbeddedCodeEnvAt0At16,
-        Rx::EmbeddedCodeEnvAt0At17,
-        Rx::EmbeddedCodeEnvAt0At18,
-        Rx::EmbeddedCodeEnvAt0At18End,
-        Rx::EmbeddedCodeEnvAt1,
-        Rx::EmbeddedCodeEnvAt1End,
-        Rx::EmbeddedCodeEnvAt1At1,
-        Rx::EmbeddedCodeEnvAt1At1End,
-        Rx::EmbeddedCodeEnvAt2,
-        Rx::EmbeddedCodeEnvAt2End,
-        Rx::EmbeddedCodeEnvAt3,
-        Rx::EmbeddedCodeEnvAt3End,
-        Rx::EmbeddedCodeEnvAt4,
-        Rx::EmbeddedCodeEnvAt4End,
-        Rx::EmbeddedCodeEnvAt5,
-        Rx::EmbeddedCodeEnvAt5End,
-        Rx::EmbeddedCodeEnvAt5At2,
-        Rx::EmbeddedCodeEnvAt5At2End,
-        Rx::EmbeddedCodeEnvAt6,
-        Rx::EmbeddedCodeEnvAt6End,
-        Rx::EmbeddedCodeEnvAt6At2End,
-        Rx::EmbeddedCodeEnvAt7,
-        Rx::EmbeddedCodeEnvAt7End,
-        Rx::EmbeddedCodeEnvAt7At2End,
-        Rx::EmbeddedCodeEnvAt8,
-        Rx::EmbeddedCodeEnvAt8End,
-        Rx::EmbeddedCodeEnvAt8At2End,
-        Rx::EmbeddedCodeEnvAt9,
-        Rx::EmbeddedCodeEnvAt9End,
-        Rx::EmbeddedCodeEnvAt9At2End,
-        Rx::EmbeddedCodeEnvAt10,
-        Rx::EmbeddedCodeEnvAt10End,
-        Rx::EmbeddedCodeEnvAt10At2End,
-        Rx::EmbeddedCodeEnvAt11,
-        Rx::EmbeddedCodeEnvAt11End,
-        Rx::EmbeddedCodeEnvAt11At2End,
-        Rx::EmbeddedCodeEnvAt12,
-        Rx::EmbeddedCodeEnvAt12End,
-        Rx::EmbeddedCodeEnvAt12At2End,
-        Rx::EmbeddedCodeEnvAt13,
-        Rx::EmbeddedCodeEnvAt13End,
-        Rx::EmbeddedCodeEnvAt13At2End,
-        Rx::EmbeddedCodeEnvAt14,
-        Rx::EmbeddedCodeEnvAt14End,
-        Rx::EmbeddedCodeEnvAt14At2End,
-        Rx::EmbeddedCodeEnvAt15,
-        Rx::EmbeddedCodeEnvAt15End,
-        Rx::EmbeddedCodeEnvAt16,
-        Rx::EmbeddedCodeEnvAt16End,
-        Rx::EmbeddedCodeEnvAt16At0,
-        Rx::EmbeddedCodeEnvAt16At0End,
-        Rx::EmbeddedCodeEnvAt16At0At0,
-        Rx::EmbeddedCodeEnvAt16At0At0End,
-        Rx::EmbeddedCodeEnvAt16At1,
-        Rx::EmbeddedCodeEnvAt16At1At1,
-        Rx::EmbeddedCodeEnvAt16At1At1End,
-        Rx::EmbeddedCodeEnvAt16At2,
-        Rx::EmbeddedCodeEnvAt16At3,
-        Rx::EmbeddedCodeEnvAt16At4,
-        Rx::EmbeddedCodeEnvAt16At5,
-        Rx::EmbeddedCodeEnvAt16At6,
-        Rx::EmbeddedCodeEnvAt16At7,
-        Rx::EmbeddedCodeEnvAt16At8,
-        Rx::EmbeddedCodeEnvAt16At9,
-        Rx::EmbeddedCodeEnvAt16At10,
-        Rx::EmbeddedCodeEnvAt16At11,
-        Rx::EmbeddedCodeEnvAt16At12,
-        Rx::EmbeddedCodeEnvAt16At13,
-        Rx::EmbeddedCodeEnvAt16At14,
-        Rx::EmbeddedCodeEnvAt16At15,
-        Rx::EmbeddedCodeEnvAt16At16,
-        Rx::EmbeddedCodeEnvAt16At17,
-        Rx::EmbeddedCodeEnvAt16At18,
-        Rx::EmbeddedCodeEnvAt17,
-        Rx::EmbeddedCodeEnvAt17At1,
-        Rx::EmbeddedCodeEnvAt17At1End,
-        Rx::VerbatimEnvAt0,
-        Rx::VerbatimEnvAt1,
-        Rx::VerbatimEnvAt1End,
-        Rx::VerbatimEnvAt2,
-        Rx::VerbatimEnvAt2End,
-        Rx::VerbatimEnvAt2At0,
-        Rx::VerbatimEnvAt3,
-        Rx::DocumentEnvAt0,
-        Rx::DocumentEnvAt1,
-        Rx::AllBalancedEnvAt0,
-        Rx::AllBalancedEnvAt0End,
-        Rx::AllBalancedEnvAt0At0,
-        Rx::LabelMacro,
-        Rx::OptionalArgBracketAt0,
-        Rx::LabelMacroAt0,
-        Rx::AllBalancedEnvAt1,
-        Rx::AllBalancedEnvAt1End,
-        Rx::AllBalancedEnvAt2,
-        Rx::AllBalancedEnvAt2End,
-        Rx::AllBalancedEnvAt3,
-        Rx::AllBalancedEnvAt3End,
-        Rx::AllBalancedEnvAt4,
-        Rx::AllBalancedEnvAt4End,
-        Rx::AllBalancedEnvAt5,
-        Rx::AllBalancedEnvAt5End,
-        Rx::AllBalancedEnvAt6,
-        Rx::AllBalancedEnvAt8,
-        Rx::DocumentclassUsepackageMacro,
-        Rx::DocumentclassUsepackageMacroEnd,
-        Rx::MultilineOptionalArg,
-        Rx::DocumentclassUsepackageMacroAt1,
-        Rx::InputMacro,
-        Rx::SectionsMacro,
-        Rx::TextFontMacroAt0,
-        Rx::TextFontMacroAt1,
-        Rx::TextFontMacroAt2,
-        Rx::TextFontMacroAt3,
-        Rx::CitationMacro,
-        Rx::AutocitesArgAt0,
-        Rx::OptionalArgParenthesisNoHighlightAt0,
-        Rx::OptionalArgBracketNoHighlightAt0,
-        Rx::OptionalArgAngleNoHighlightAt0,
-        Rx::CitationMacroAt0,
-        Rx::CitationMacroAt1,
-        Rx::ReferencesMacroAt0,
-        Rx::ReferencesMacroAt1,
-        Rx::ReferencesMacroAt2,
-        Rx::ReferencesMacroAt2At0,
-        Rx::AllOtherMacroAt0,
-        Rx::AllOtherMacroAt1,
-        Rx::AllOtherMacroAt2,
-        Rx::AllOtherMacroAt3,
-        Rx::AllOtherMacroAt4,
-        Rx::AllOtherMacroAt5,
-        Rx::HyperrefMacroAt0,
-        Rx::HyperrefMacroAt0At1,
-        Rx::HyperrefMacroAt0At2,
-        Rx::HyperrefMacroAt1,
-        Rx::NewcommandMacro,
-        Rx::UnbalancedEnvAt0,
-        Rx::VerbMacroAt0,
-        Rx::VerbMacroAt1,
-        Rx::InlineCodeMacroAt0,
-        Rx::InlineCodeMacroAt0End,
-        Rx::InlineCodeMacroAt0At0,
-        Rx::InlineCodeMacroAt1,
-        Rx::InlineCodeMacroAt2,
-        Rx::InlineCodeMacroAt3,
-        Rx::InlineCodeMacroAt4,
-        Rx::InlineCodeMacroAt5,
-        Rx::InlineCodeMacroAt6,
-        Rx::InlineCodeMacroAt7,
-        Rx::InlineCodeMacroAt7At1,
-        Rx::InlineCodeMacroAt8,
-        Rx::InlineCodeMacroAt9,
-        Rx::InlineCodeMacroAt10,
-        Rx::InlineCodeMacroAt11,
-        Rx::InlineCodeMacroAt12,
-        Rx::InlineCodeMacroAt13,
-        Rx::InlineCodeMacroAt14,
-        Rx::InlineCodeMacroAt15,
-        Rx::InlineCodeMacroAt16,
-        Rx::InlineCodeMacroAt17,
-        Rx::InlineCodeMacroAt18,
-        Rx::InlineCodeMacroAt19,
-        Rx::InlineCodeMacroAt20,
-        Rx::InlineCodeMacroAt21,
-        Rx::InlineCodeMacroAt22,
-        Rx::InlineCodeMacroAt23,
-        Rx::InlineCodeMacroAt24,
-        Rx::InlineCodeMacroAt25,
-        Rx::DisplayMathAt0,
-        Rx::DisplayMathAt0End,
-        Rx::DisplayMathAt1,
-        Rx::InlineMathAt0,
-        Rx::InlineMathAt0End,
-        Rx::InlineMathAt1,
-        Rx::InlineMathAt1End,
-        Rx::ColumnSpecials,
-        Rx::SongsChordsAt1,
-        Rx::SongsEnvAt1,
-        Rx::SongsEnvAt1End,
-        Rx::MultilineArgNoHighlight,
-        Rx::SongsEnvAt1At2,
-        Rx::SongsEnvAt1At2End,
+    pub(crate) const ALL: [Self; 202] = [
+        Self::RootAt0,
+        Self::SongsEnvAt0,
+        Self::SongsEnvAt0End,
+        Self::MacroWithArgsTokenizer,
+        Self::EmbeddedCodeEnvAt0,
+        Self::EmbeddedCodeEnvAt0End,
+        Self::MultilineOptionalArgNoHighlight,
+        Self::MultilineOptionalArgNoHighlightEnd,
+        Self::EmbeddedCodeEnvAt0At2,
+        Self::EmbeddedCodeEnvAt0At2End,
+        Self::EmbeddedCodeEnvAt0At4,
+        Self::EmbeddedCodeEnvAt0At6,
+        Self::EmbeddedCodeEnvAt0At7,
+        Self::EmbeddedCodeEnvAt0At8,
+        Self::EmbeddedCodeEnvAt0At9,
+        Self::EmbeddedCodeEnvAt0At10,
+        Self::EmbeddedCodeEnvAt0At11,
+        Self::EmbeddedCodeEnvAt0At12,
+        Self::EmbeddedCodeEnvAt0At13,
+        Self::EmbeddedCodeEnvAt0At14,
+        Self::EmbeddedCodeEnvAt0At15,
+        Self::EmbeddedCodeEnvAt0At16,
+        Self::EmbeddedCodeEnvAt0At17,
+        Self::EmbeddedCodeEnvAt0At18,
+        Self::EmbeddedCodeEnvAt0At18End,
+        Self::EmbeddedCodeEnvAt1,
+        Self::EmbeddedCodeEnvAt1End,
+        Self::EmbeddedCodeEnvAt1At1,
+        Self::EmbeddedCodeEnvAt1At1End,
+        Self::EmbeddedCodeEnvAt2,
+        Self::EmbeddedCodeEnvAt2End,
+        Self::EmbeddedCodeEnvAt3,
+        Self::EmbeddedCodeEnvAt3End,
+        Self::EmbeddedCodeEnvAt4,
+        Self::EmbeddedCodeEnvAt4End,
+        Self::EmbeddedCodeEnvAt5,
+        Self::EmbeddedCodeEnvAt5End,
+        Self::EmbeddedCodeEnvAt5At2,
+        Self::EmbeddedCodeEnvAt5At2End,
+        Self::EmbeddedCodeEnvAt6,
+        Self::EmbeddedCodeEnvAt6End,
+        Self::EmbeddedCodeEnvAt6At2End,
+        Self::EmbeddedCodeEnvAt7,
+        Self::EmbeddedCodeEnvAt7End,
+        Self::EmbeddedCodeEnvAt7At2End,
+        Self::EmbeddedCodeEnvAt8,
+        Self::EmbeddedCodeEnvAt8End,
+        Self::EmbeddedCodeEnvAt8At2End,
+        Self::EmbeddedCodeEnvAt9,
+        Self::EmbeddedCodeEnvAt9End,
+        Self::EmbeddedCodeEnvAt9At2End,
+        Self::EmbeddedCodeEnvAt10,
+        Self::EmbeddedCodeEnvAt10End,
+        Self::EmbeddedCodeEnvAt10At2End,
+        Self::EmbeddedCodeEnvAt11,
+        Self::EmbeddedCodeEnvAt11End,
+        Self::EmbeddedCodeEnvAt11At2End,
+        Self::EmbeddedCodeEnvAt12,
+        Self::EmbeddedCodeEnvAt12End,
+        Self::EmbeddedCodeEnvAt12At2End,
+        Self::EmbeddedCodeEnvAt13,
+        Self::EmbeddedCodeEnvAt13End,
+        Self::EmbeddedCodeEnvAt13At2End,
+        Self::EmbeddedCodeEnvAt14,
+        Self::EmbeddedCodeEnvAt14End,
+        Self::EmbeddedCodeEnvAt14At2End,
+        Self::EmbeddedCodeEnvAt15,
+        Self::EmbeddedCodeEnvAt15End,
+        Self::EmbeddedCodeEnvAt16,
+        Self::EmbeddedCodeEnvAt16End,
+        Self::EmbeddedCodeEnvAt16At0,
+        Self::EmbeddedCodeEnvAt16At0End,
+        Self::EmbeddedCodeEnvAt16At0At0,
+        Self::EmbeddedCodeEnvAt16At0At0End,
+        Self::EmbeddedCodeEnvAt16At1,
+        Self::EmbeddedCodeEnvAt16At1At1,
+        Self::EmbeddedCodeEnvAt16At1At1End,
+        Self::EmbeddedCodeEnvAt16At2,
+        Self::EmbeddedCodeEnvAt16At3,
+        Self::EmbeddedCodeEnvAt16At4,
+        Self::EmbeddedCodeEnvAt16At5,
+        Self::EmbeddedCodeEnvAt16At6,
+        Self::EmbeddedCodeEnvAt16At7,
+        Self::EmbeddedCodeEnvAt16At8,
+        Self::EmbeddedCodeEnvAt16At9,
+        Self::EmbeddedCodeEnvAt16At10,
+        Self::EmbeddedCodeEnvAt16At11,
+        Self::EmbeddedCodeEnvAt16At12,
+        Self::EmbeddedCodeEnvAt16At13,
+        Self::EmbeddedCodeEnvAt16At14,
+        Self::EmbeddedCodeEnvAt16At15,
+        Self::EmbeddedCodeEnvAt16At16,
+        Self::EmbeddedCodeEnvAt16At17,
+        Self::EmbeddedCodeEnvAt16At18,
+        Self::EmbeddedCodeEnvAt17,
+        Self::EmbeddedCodeEnvAt17At1,
+        Self::EmbeddedCodeEnvAt17At1End,
+        Self::VerbatimEnvAt0,
+        Self::VerbatimEnvAt1,
+        Self::VerbatimEnvAt1End,
+        Self::VerbatimEnvAt2,
+        Self::VerbatimEnvAt2End,
+        Self::VerbatimEnvAt2At0,
+        Self::VerbatimEnvAt3,
+        Self::DocumentEnvAt0,
+        Self::DocumentEnvAt1,
+        Self::AllBalancedEnvAt0,
+        Self::AllBalancedEnvAt0End,
+        Self::AllBalancedEnvAt0At0,
+        Self::LabelMacro,
+        Self::OptionalArgBracketAt0,
+        Self::LabelMacroAt0,
+        Self::AllBalancedEnvAt1,
+        Self::AllBalancedEnvAt1End,
+        Self::AllBalancedEnvAt2,
+        Self::AllBalancedEnvAt2End,
+        Self::AllBalancedEnvAt3,
+        Self::AllBalancedEnvAt3End,
+        Self::AllBalancedEnvAt4,
+        Self::AllBalancedEnvAt4End,
+        Self::AllBalancedEnvAt5,
+        Self::AllBalancedEnvAt5End,
+        Self::AllBalancedEnvAt6,
+        Self::AllBalancedEnvAt8,
+        Self::DocumentclassUsepackageMacro,
+        Self::DocumentclassUsepackageMacroEnd,
+        Self::MultilineOptionalArg,
+        Self::DocumentclassUsepackageMacroAt1,
+        Self::InputMacro,
+        Self::SectionsMacro,
+        Self::TextFontMacroAt0,
+        Self::TextFontMacroAt1,
+        Self::TextFontMacroAt2,
+        Self::TextFontMacroAt3,
+        Self::CitationMacro,
+        Self::AutocitesArgAt0,
+        Self::OptionalArgParenthesisNoHighlightAt0,
+        Self::OptionalArgBracketNoHighlightAt0,
+        Self::OptionalArgAngleNoHighlightAt0,
+        Self::CitationMacroAt0,
+        Self::CitationMacroAt1,
+        Self::ReferencesMacroAt0,
+        Self::ReferencesMacroAt1,
+        Self::ReferencesMacroAt2,
+        Self::ReferencesMacroAt2At0,
+        Self::AllOtherMacroAt0,
+        Self::AllOtherMacroAt1,
+        Self::AllOtherMacroAt2,
+        Self::AllOtherMacroAt3,
+        Self::AllOtherMacroAt4,
+        Self::AllOtherMacroAt5,
+        Self::HyperrefMacroAt0,
+        Self::HyperrefMacroAt0At1,
+        Self::HyperrefMacroAt0At2,
+        Self::HyperrefMacroAt1,
+        Self::NewcommandMacro,
+        Self::UnbalancedEnvAt0,
+        Self::VerbMacroAt0,
+        Self::VerbMacroAt1,
+        Self::InlineCodeMacroAt0,
+        Self::InlineCodeMacroAt0End,
+        Self::InlineCodeMacroAt0At0,
+        Self::InlineCodeMacroAt1,
+        Self::InlineCodeMacroAt2,
+        Self::InlineCodeMacroAt3,
+        Self::InlineCodeMacroAt4,
+        Self::InlineCodeMacroAt5,
+        Self::InlineCodeMacroAt6,
+        Self::InlineCodeMacroAt7,
+        Self::InlineCodeMacroAt7At1,
+        Self::InlineCodeMacroAt8,
+        Self::InlineCodeMacroAt9,
+        Self::InlineCodeMacroAt10,
+        Self::InlineCodeMacroAt11,
+        Self::InlineCodeMacroAt12,
+        Self::InlineCodeMacroAt13,
+        Self::InlineCodeMacroAt14,
+        Self::InlineCodeMacroAt15,
+        Self::InlineCodeMacroAt16,
+        Self::InlineCodeMacroAt17,
+        Self::InlineCodeMacroAt18,
+        Self::InlineCodeMacroAt19,
+        Self::InlineCodeMacroAt20,
+        Self::InlineCodeMacroAt21,
+        Self::InlineCodeMacroAt22,
+        Self::InlineCodeMacroAt23,
+        Self::InlineCodeMacroAt24,
+        Self::InlineCodeMacroAt25,
+        Self::DisplayMathAt0,
+        Self::DisplayMathAt0End,
+        Self::DisplayMathAt1,
+        Self::InlineMathAt0,
+        Self::InlineMathAt0End,
+        Self::InlineMathAt1,
+        Self::InlineMathAt1End,
+        Self::ColumnSpecials,
+        Self::SongsChordsAt1,
+        Self::SongsEnvAt1,
+        Self::SongsEnvAt1End,
+        Self::MultilineArgNoHighlight,
+        Self::SongsEnvAt1At2,
+        Self::SongsEnvAt1At2End,
     ];
 }
 
@@ -11733,367 +11727,359 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn expr(self) -> Expr {
         match self {
-            Pattern::RootAt0 => Expr::Own(Rx::RootAt0),
-            Pattern::SongsEnvAt0 => Expr::Own(Rx::SongsEnvAt0),
-            Pattern::SongsEnvAt0End => Expr::Own(Rx::SongsEnvAt0End),
-            Pattern::MacroWithArgsTokenizer => Expr::Own(Rx::MacroWithArgsTokenizer),
-            Pattern::EmbeddedCodeEnvAt0 => Expr::Own(Rx::EmbeddedCodeEnvAt0),
-            Pattern::EmbeddedCodeEnvAt0End | Pattern::EmbeddedCodeEnvAt17End =>
+            Self::RootAt0 => Expr::Own(Rx::RootAt0),
+            Self::SongsEnvAt0 => Expr::Own(Rx::SongsEnvAt0),
+            Self::SongsEnvAt0End => Expr::Own(Rx::SongsEnvAt0End),
+            Self::MacroWithArgsTokenizer => Expr::Own(Rx::MacroWithArgsTokenizer),
+            Self::EmbeddedCodeEnvAt0 => Expr::Own(Rx::EmbeddedCodeEnvAt0),
+            Self::EmbeddedCodeEnvAt0End | Self::EmbeddedCodeEnvAt17End =>
                 Expr::Own(Rx::EmbeddedCodeEnvAt0End),
-            Pattern::MultilineOptionalArgNoHighlight =>
-                Expr::Own(Rx::MultilineOptionalArgNoHighlight),
-            Pattern::MultilineOptionalArgNoHighlightEnd | Pattern::MultilineOptionalArgEnd
-            | Pattern::SongsChordsAt0End => Expr::Own(Rx::MultilineOptionalArgNoHighlightEnd),
-            Pattern::EmbeddedCodeEnvAt0At2 => Expr::Own(Rx::EmbeddedCodeEnvAt0At2),
-            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End =>
+            Self::MultilineOptionalArgNoHighlight => Expr::Own(Rx::MultilineOptionalArgNoHighlight),
+            Self::MultilineOptionalArgNoHighlightEnd | Self::MultilineOptionalArgEnd
+            | Self::SongsChordsAt0End => Expr::Own(Rx::MultilineOptionalArgNoHighlightEnd),
+            Self::EmbeddedCodeEnvAt0At2 => Expr::Own(Rx::EmbeddedCodeEnvAt0At2),
+            Self::EmbeddedCodeEnvAt0At2End | Self::EmbeddedCodeEnvAt0At4End
+            | Self::EmbeddedCodeEnvAt0At6End | Self::EmbeddedCodeEnvAt0At7End
+            | Self::EmbeddedCodeEnvAt0At8End | Self::EmbeddedCodeEnvAt0At9End
+            | Self::EmbeddedCodeEnvAt0At10End | Self::EmbeddedCodeEnvAt0At11End
+            | Self::EmbeddedCodeEnvAt0At12End | Self::EmbeddedCodeEnvAt0At13End
+            | Self::EmbeddedCodeEnvAt0At14End | Self::EmbeddedCodeEnvAt0At15End
+            | Self::EmbeddedCodeEnvAt0At16End | Self::EmbeddedCodeEnvAt0At17End =>
                 Expr::Own(Rx::EmbeddedCodeEnvAt0At2End),
-            Pattern::EmbeddedCodeEnvAt0At4 => Expr::Own(Rx::EmbeddedCodeEnvAt0At4),
-            Pattern::EmbeddedCodeEnvAt0At6 => Expr::Own(Rx::EmbeddedCodeEnvAt0At6),
-            Pattern::EmbeddedCodeEnvAt0At7 => Expr::Own(Rx::EmbeddedCodeEnvAt0At7),
-            Pattern::EmbeddedCodeEnvAt0At8 => Expr::Own(Rx::EmbeddedCodeEnvAt0At8),
-            Pattern::EmbeddedCodeEnvAt0At9 => Expr::Own(Rx::EmbeddedCodeEnvAt0At9),
-            Pattern::EmbeddedCodeEnvAt0At10 => Expr::Own(Rx::EmbeddedCodeEnvAt0At10),
-            Pattern::EmbeddedCodeEnvAt0At11 => Expr::Own(Rx::EmbeddedCodeEnvAt0At11),
-            Pattern::EmbeddedCodeEnvAt0At12 => Expr::Own(Rx::EmbeddedCodeEnvAt0At12),
-            Pattern::EmbeddedCodeEnvAt0At13 => Expr::Own(Rx::EmbeddedCodeEnvAt0At13),
-            Pattern::EmbeddedCodeEnvAt0At14 => Expr::Own(Rx::EmbeddedCodeEnvAt0At14),
-            Pattern::EmbeddedCodeEnvAt0At15 => Expr::Own(Rx::EmbeddedCodeEnvAt0At15),
-            Pattern::EmbeddedCodeEnvAt0At16 => Expr::Own(Rx::EmbeddedCodeEnvAt0At16),
-            Pattern::EmbeddedCodeEnvAt0At17 => Expr::Own(Rx::EmbeddedCodeEnvAt0At17),
-            Pattern::EmbeddedCodeEnvAt0At18 => Expr::Own(Rx::EmbeddedCodeEnvAt0At18),
-            Pattern::EmbeddedCodeEnvAt0At18End => Expr::Own(Rx::EmbeddedCodeEnvAt0At18End),
-            Pattern::EmbeddedCodeEnvAt1 => Expr::Own(Rx::EmbeddedCodeEnvAt1),
-            Pattern::EmbeddedCodeEnvAt1End => Expr::Own(Rx::EmbeddedCodeEnvAt1End),
-            Pattern::EmbeddedCodeEnvAt1At1 | Pattern::EmbeddedCodeEnvAt2At1
-            | Pattern::EmbeddedCodeEnvAt3At1 | Pattern::EmbeddedCodeEnvAt4At1
-            | Pattern::EmbeddedCodeEnvAt5At1 | Pattern::EmbeddedCodeEnvAt6At1
-            | Pattern::EmbeddedCodeEnvAt7At1 | Pattern::EmbeddedCodeEnvAt8At1
-            | Pattern::EmbeddedCodeEnvAt9At1 | Pattern::EmbeddedCodeEnvAt10At1
-            | Pattern::EmbeddedCodeEnvAt11At1 | Pattern::EmbeddedCodeEnvAt12At1
-            | Pattern::EmbeddedCodeEnvAt13At1 | Pattern::EmbeddedCodeEnvAt14At1 =>
-                Expr::Own(Rx::EmbeddedCodeEnvAt1At1),
-            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::HyperrefMacroAt0End
-            | Pattern::VerbMacroAt0End => Expr::Own(Rx::EmbeddedCodeEnvAt1At1End),
-            Pattern::EmbeddedCodeEnvAt2 => Expr::Own(Rx::EmbeddedCodeEnvAt2),
-            Pattern::EmbeddedCodeEnvAt2End => Expr::Own(Rx::EmbeddedCodeEnvAt2End),
-            Pattern::EmbeddedCodeEnvAt3 => Expr::Own(Rx::EmbeddedCodeEnvAt3),
-            Pattern::EmbeddedCodeEnvAt3End => Expr::Own(Rx::EmbeddedCodeEnvAt3End),
-            Pattern::EmbeddedCodeEnvAt4 => Expr::Own(Rx::EmbeddedCodeEnvAt4),
-            Pattern::EmbeddedCodeEnvAt4End => Expr::Own(Rx::EmbeddedCodeEnvAt4End),
-            Pattern::EmbeddedCodeEnvAt5 => Expr::Own(Rx::EmbeddedCodeEnvAt5),
-            Pattern::EmbeddedCodeEnvAt5End => Expr::Own(Rx::EmbeddedCodeEnvAt5End),
-            Pattern::EmbeddedCodeEnvAt5At2 | Pattern::EmbeddedCodeEnvAt6At2
-            | Pattern::EmbeddedCodeEnvAt7At2 | Pattern::EmbeddedCodeEnvAt8At2
-            | Pattern::EmbeddedCodeEnvAt9At2 | Pattern::EmbeddedCodeEnvAt10At2
-            | Pattern::EmbeddedCodeEnvAt11At2 | Pattern::EmbeddedCodeEnvAt12At2
-            | Pattern::EmbeddedCodeEnvAt13At2 | Pattern::EmbeddedCodeEnvAt14At2 =>
-                Expr::Own(Rx::EmbeddedCodeEnvAt5At2),
-            Pattern::EmbeddedCodeEnvAt5At2End => Expr::Own(Rx::EmbeddedCodeEnvAt5At2End),
-            Pattern::EmbeddedCodeEnvAt6 => Expr::Own(Rx::EmbeddedCodeEnvAt6),
-            Pattern::EmbeddedCodeEnvAt6End => Expr::Own(Rx::EmbeddedCodeEnvAt6End),
-            Pattern::EmbeddedCodeEnvAt6At2End => Expr::Own(Rx::EmbeddedCodeEnvAt6At2End),
-            Pattern::EmbeddedCodeEnvAt7 => Expr::Own(Rx::EmbeddedCodeEnvAt7),
-            Pattern::EmbeddedCodeEnvAt7End => Expr::Own(Rx::EmbeddedCodeEnvAt7End),
-            Pattern::EmbeddedCodeEnvAt7At2End => Expr::Own(Rx::EmbeddedCodeEnvAt7At2End),
-            Pattern::EmbeddedCodeEnvAt8 => Expr::Own(Rx::EmbeddedCodeEnvAt8),
-            Pattern::EmbeddedCodeEnvAt8End => Expr::Own(Rx::EmbeddedCodeEnvAt8End),
-            Pattern::EmbeddedCodeEnvAt8At2End => Expr::Own(Rx::EmbeddedCodeEnvAt8At2End),
-            Pattern::EmbeddedCodeEnvAt9 => Expr::Own(Rx::EmbeddedCodeEnvAt9),
-            Pattern::EmbeddedCodeEnvAt9End => Expr::Own(Rx::EmbeddedCodeEnvAt9End),
-            Pattern::EmbeddedCodeEnvAt9At2End => Expr::Own(Rx::EmbeddedCodeEnvAt9At2End),
-            Pattern::EmbeddedCodeEnvAt10 => Expr::Own(Rx::EmbeddedCodeEnvAt10),
-            Pattern::EmbeddedCodeEnvAt10End => Expr::Own(Rx::EmbeddedCodeEnvAt10End),
-            Pattern::EmbeddedCodeEnvAt10At2End => Expr::Own(Rx::EmbeddedCodeEnvAt10At2End),
-            Pattern::EmbeddedCodeEnvAt11 => Expr::Own(Rx::EmbeddedCodeEnvAt11),
-            Pattern::EmbeddedCodeEnvAt11End => Expr::Own(Rx::EmbeddedCodeEnvAt11End),
-            Pattern::EmbeddedCodeEnvAt11At2End => Expr::Own(Rx::EmbeddedCodeEnvAt11At2End),
-            Pattern::EmbeddedCodeEnvAt12 => Expr::Own(Rx::EmbeddedCodeEnvAt12),
-            Pattern::EmbeddedCodeEnvAt12End => Expr::Own(Rx::EmbeddedCodeEnvAt12End),
-            Pattern::EmbeddedCodeEnvAt12At2End => Expr::Own(Rx::EmbeddedCodeEnvAt12At2End),
-            Pattern::EmbeddedCodeEnvAt13 => Expr::Own(Rx::EmbeddedCodeEnvAt13),
-            Pattern::EmbeddedCodeEnvAt13End => Expr::Own(Rx::EmbeddedCodeEnvAt13End),
-            Pattern::EmbeddedCodeEnvAt13At2End => Expr::Own(Rx::EmbeddedCodeEnvAt13At2End),
-            Pattern::EmbeddedCodeEnvAt14 => Expr::Own(Rx::EmbeddedCodeEnvAt14),
-            Pattern::EmbeddedCodeEnvAt14End => Expr::Own(Rx::EmbeddedCodeEnvAt14End),
-            Pattern::EmbeddedCodeEnvAt14At2End => Expr::Own(Rx::EmbeddedCodeEnvAt14At2End),
-            Pattern::EmbeddedCodeEnvAt15 => Expr::Own(Rx::EmbeddedCodeEnvAt15),
-            Pattern::EmbeddedCodeEnvAt15End => Expr::Own(Rx::EmbeddedCodeEnvAt15End),
-            Pattern::EmbeddedCodeEnvAt16 => Expr::Own(Rx::EmbeddedCodeEnvAt16),
-            Pattern::EmbeddedCodeEnvAt16End | Pattern::VerbatimEnvAt0End
-            | Pattern::VerbatimEnvAt3End => Expr::Own(Rx::EmbeddedCodeEnvAt16End),
-            Pattern::EmbeddedCodeEnvAt16At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0),
-            Pattern::EmbeddedCodeEnvAt16At0End | Pattern::EmbeddedCodeEnvAt16At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At4End | Pattern::EmbeddedCodeEnvAt16At5End
-            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At7End
-            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At9End
-            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At11End
-            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At13End
-            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At15End
-            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At17End
-            | Pattern::EmbeddedCodeEnvAt16At18End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0End),
-            Pattern::EmbeddedCodeEnvAt16At0At0 | Pattern::EmbeddedCodeEnvAt16At1At0
-            | Pattern::EmbeddedCodeEnvAt16At2At0 | Pattern::EmbeddedCodeEnvAt16At3At0
-            | Pattern::EmbeddedCodeEnvAt16At4At0 | Pattern::EmbeddedCodeEnvAt16At5At0
-            | Pattern::EmbeddedCodeEnvAt16At6At0 | Pattern::EmbeddedCodeEnvAt16At7At0
-            | Pattern::EmbeddedCodeEnvAt16At8At0 | Pattern::EmbeddedCodeEnvAt16At9At0
-            | Pattern::EmbeddedCodeEnvAt16At10At0 | Pattern::EmbeddedCodeEnvAt16At11At0
-            | Pattern::EmbeddedCodeEnvAt16At12At0 | Pattern::EmbeddedCodeEnvAt16At13At0
-            | Pattern::EmbeddedCodeEnvAt16At14At0 | Pattern::EmbeddedCodeEnvAt16At15At0
-            | Pattern::EmbeddedCodeEnvAt16At16At0 | Pattern::EmbeddedCodeEnvAt16At17At0
-            | Pattern::EmbeddedCodeEnvAt16At18At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0),
-            Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::EmbeddedCodeEnvAt16At1At0End
-            | Pattern::EmbeddedCodeEnvAt16At2At0End | Pattern::EmbeddedCodeEnvAt16At3At0End
-            | Pattern::EmbeddedCodeEnvAt16At4At0End | Pattern::EmbeddedCodeEnvAt16At5At0End
-            | Pattern::EmbeddedCodeEnvAt16At6At0End | Pattern::EmbeddedCodeEnvAt16At7At0End
-            | Pattern::EmbeddedCodeEnvAt16At8At0End | Pattern::EmbeddedCodeEnvAt16At9At0End
-            | Pattern::EmbeddedCodeEnvAt16At10At0End | Pattern::EmbeddedCodeEnvAt16At11At0End
-            | Pattern::EmbeddedCodeEnvAt16At12At0End | Pattern::EmbeddedCodeEnvAt16At13At0End
-            | Pattern::EmbeddedCodeEnvAt16At14At0End | Pattern::EmbeddedCodeEnvAt16At15At0End
-            | Pattern::EmbeddedCodeEnvAt16At16At0End | Pattern::EmbeddedCodeEnvAt16At17At0End
-            | Pattern::EmbeddedCodeEnvAt16At18At0End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0End),
-            Pattern::TexBraces | Pattern::TexMathContentAt8 | Pattern::Braces =>
+            Self::EmbeddedCodeEnvAt0At4 => Expr::Own(Rx::EmbeddedCodeEnvAt0At4),
+            Self::EmbeddedCodeEnvAt0At6 => Expr::Own(Rx::EmbeddedCodeEnvAt0At6),
+            Self::EmbeddedCodeEnvAt0At7 => Expr::Own(Rx::EmbeddedCodeEnvAt0At7),
+            Self::EmbeddedCodeEnvAt0At8 => Expr::Own(Rx::EmbeddedCodeEnvAt0At8),
+            Self::EmbeddedCodeEnvAt0At9 => Expr::Own(Rx::EmbeddedCodeEnvAt0At9),
+            Self::EmbeddedCodeEnvAt0At10 => Expr::Own(Rx::EmbeddedCodeEnvAt0At10),
+            Self::EmbeddedCodeEnvAt0At11 => Expr::Own(Rx::EmbeddedCodeEnvAt0At11),
+            Self::EmbeddedCodeEnvAt0At12 => Expr::Own(Rx::EmbeddedCodeEnvAt0At12),
+            Self::EmbeddedCodeEnvAt0At13 => Expr::Own(Rx::EmbeddedCodeEnvAt0At13),
+            Self::EmbeddedCodeEnvAt0At14 => Expr::Own(Rx::EmbeddedCodeEnvAt0At14),
+            Self::EmbeddedCodeEnvAt0At15 => Expr::Own(Rx::EmbeddedCodeEnvAt0At15),
+            Self::EmbeddedCodeEnvAt0At16 => Expr::Own(Rx::EmbeddedCodeEnvAt0At16),
+            Self::EmbeddedCodeEnvAt0At17 => Expr::Own(Rx::EmbeddedCodeEnvAt0At17),
+            Self::EmbeddedCodeEnvAt0At18 => Expr::Own(Rx::EmbeddedCodeEnvAt0At18),
+            Self::EmbeddedCodeEnvAt0At18End => Expr::Own(Rx::EmbeddedCodeEnvAt0At18End),
+            Self::EmbeddedCodeEnvAt1 => Expr::Own(Rx::EmbeddedCodeEnvAt1),
+            Self::EmbeddedCodeEnvAt1End => Expr::Own(Rx::EmbeddedCodeEnvAt1End),
+            Self::EmbeddedCodeEnvAt1At1 | Self::EmbeddedCodeEnvAt2At1 | Self::EmbeddedCodeEnvAt3At1
+            | Self::EmbeddedCodeEnvAt4At1 | Self::EmbeddedCodeEnvAt5At1
+            | Self::EmbeddedCodeEnvAt6At1 | Self::EmbeddedCodeEnvAt7At1
+            | Self::EmbeddedCodeEnvAt8At1 | Self::EmbeddedCodeEnvAt9At1
+            | Self::EmbeddedCodeEnvAt10At1 | Self::EmbeddedCodeEnvAt11At1
+            | Self::EmbeddedCodeEnvAt12At1 | Self::EmbeddedCodeEnvAt13At1
+            | Self::EmbeddedCodeEnvAt14At1 => Expr::Own(Rx::EmbeddedCodeEnvAt1At1),
+            Self::EmbeddedCodeEnvAt1At1End | Self::EmbeddedCodeEnvAt2At1End
+            | Self::EmbeddedCodeEnvAt3At1End | Self::EmbeddedCodeEnvAt4At1End
+            | Self::EmbeddedCodeEnvAt5At1End | Self::EmbeddedCodeEnvAt6At1End
+            | Self::EmbeddedCodeEnvAt7At1End | Self::EmbeddedCodeEnvAt8At1End
+            | Self::EmbeddedCodeEnvAt9At1End | Self::EmbeddedCodeEnvAt10At1End
+            | Self::EmbeddedCodeEnvAt11At1End | Self::EmbeddedCodeEnvAt12At1End
+            | Self::EmbeddedCodeEnvAt13At1End | Self::EmbeddedCodeEnvAt14At1End
+            | Self::DocumentclassUsepackageMacroAt1End | Self::HyperrefMacroAt0End
+            | Self::VerbMacroAt0End => Expr::Own(Rx::EmbeddedCodeEnvAt1At1End),
+            Self::EmbeddedCodeEnvAt2 => Expr::Own(Rx::EmbeddedCodeEnvAt2),
+            Self::EmbeddedCodeEnvAt2End => Expr::Own(Rx::EmbeddedCodeEnvAt2End),
+            Self::EmbeddedCodeEnvAt3 => Expr::Own(Rx::EmbeddedCodeEnvAt3),
+            Self::EmbeddedCodeEnvAt3End => Expr::Own(Rx::EmbeddedCodeEnvAt3End),
+            Self::EmbeddedCodeEnvAt4 => Expr::Own(Rx::EmbeddedCodeEnvAt4),
+            Self::EmbeddedCodeEnvAt4End => Expr::Own(Rx::EmbeddedCodeEnvAt4End),
+            Self::EmbeddedCodeEnvAt5 => Expr::Own(Rx::EmbeddedCodeEnvAt5),
+            Self::EmbeddedCodeEnvAt5End => Expr::Own(Rx::EmbeddedCodeEnvAt5End),
+            Self::EmbeddedCodeEnvAt5At2 | Self::EmbeddedCodeEnvAt6At2 | Self::EmbeddedCodeEnvAt7At2
+            | Self::EmbeddedCodeEnvAt8At2 | Self::EmbeddedCodeEnvAt9At2
+            | Self::EmbeddedCodeEnvAt10At2 | Self::EmbeddedCodeEnvAt11At2
+            | Self::EmbeddedCodeEnvAt12At2 | Self::EmbeddedCodeEnvAt13At2
+            | Self::EmbeddedCodeEnvAt14At2 => Expr::Own(Rx::EmbeddedCodeEnvAt5At2),
+            Self::EmbeddedCodeEnvAt5At2End => Expr::Own(Rx::EmbeddedCodeEnvAt5At2End),
+            Self::EmbeddedCodeEnvAt6 => Expr::Own(Rx::EmbeddedCodeEnvAt6),
+            Self::EmbeddedCodeEnvAt6End => Expr::Own(Rx::EmbeddedCodeEnvAt6End),
+            Self::EmbeddedCodeEnvAt6At2End => Expr::Own(Rx::EmbeddedCodeEnvAt6At2End),
+            Self::EmbeddedCodeEnvAt7 => Expr::Own(Rx::EmbeddedCodeEnvAt7),
+            Self::EmbeddedCodeEnvAt7End => Expr::Own(Rx::EmbeddedCodeEnvAt7End),
+            Self::EmbeddedCodeEnvAt7At2End => Expr::Own(Rx::EmbeddedCodeEnvAt7At2End),
+            Self::EmbeddedCodeEnvAt8 => Expr::Own(Rx::EmbeddedCodeEnvAt8),
+            Self::EmbeddedCodeEnvAt8End => Expr::Own(Rx::EmbeddedCodeEnvAt8End),
+            Self::EmbeddedCodeEnvAt8At2End => Expr::Own(Rx::EmbeddedCodeEnvAt8At2End),
+            Self::EmbeddedCodeEnvAt9 => Expr::Own(Rx::EmbeddedCodeEnvAt9),
+            Self::EmbeddedCodeEnvAt9End => Expr::Own(Rx::EmbeddedCodeEnvAt9End),
+            Self::EmbeddedCodeEnvAt9At2End => Expr::Own(Rx::EmbeddedCodeEnvAt9At2End),
+            Self::EmbeddedCodeEnvAt10 => Expr::Own(Rx::EmbeddedCodeEnvAt10),
+            Self::EmbeddedCodeEnvAt10End => Expr::Own(Rx::EmbeddedCodeEnvAt10End),
+            Self::EmbeddedCodeEnvAt10At2End => Expr::Own(Rx::EmbeddedCodeEnvAt10At2End),
+            Self::EmbeddedCodeEnvAt11 => Expr::Own(Rx::EmbeddedCodeEnvAt11),
+            Self::EmbeddedCodeEnvAt11End => Expr::Own(Rx::EmbeddedCodeEnvAt11End),
+            Self::EmbeddedCodeEnvAt11At2End => Expr::Own(Rx::EmbeddedCodeEnvAt11At2End),
+            Self::EmbeddedCodeEnvAt12 => Expr::Own(Rx::EmbeddedCodeEnvAt12),
+            Self::EmbeddedCodeEnvAt12End => Expr::Own(Rx::EmbeddedCodeEnvAt12End),
+            Self::EmbeddedCodeEnvAt12At2End => Expr::Own(Rx::EmbeddedCodeEnvAt12At2End),
+            Self::EmbeddedCodeEnvAt13 => Expr::Own(Rx::EmbeddedCodeEnvAt13),
+            Self::EmbeddedCodeEnvAt13End => Expr::Own(Rx::EmbeddedCodeEnvAt13End),
+            Self::EmbeddedCodeEnvAt13At2End => Expr::Own(Rx::EmbeddedCodeEnvAt13At2End),
+            Self::EmbeddedCodeEnvAt14 => Expr::Own(Rx::EmbeddedCodeEnvAt14),
+            Self::EmbeddedCodeEnvAt14End => Expr::Own(Rx::EmbeddedCodeEnvAt14End),
+            Self::EmbeddedCodeEnvAt14At2End => Expr::Own(Rx::EmbeddedCodeEnvAt14At2End),
+            Self::EmbeddedCodeEnvAt15 => Expr::Own(Rx::EmbeddedCodeEnvAt15),
+            Self::EmbeddedCodeEnvAt15End => Expr::Own(Rx::EmbeddedCodeEnvAt15End),
+            Self::EmbeddedCodeEnvAt16 => Expr::Own(Rx::EmbeddedCodeEnvAt16),
+            Self::EmbeddedCodeEnvAt16End | Self::VerbatimEnvAt0End | Self::VerbatimEnvAt3End =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt16End),
+            Self::EmbeddedCodeEnvAt16At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0),
+            Self::EmbeddedCodeEnvAt16At0End | Self::EmbeddedCodeEnvAt16At1End
+            | Self::EmbeddedCodeEnvAt16At2End | Self::EmbeddedCodeEnvAt16At3End
+            | Self::EmbeddedCodeEnvAt16At4End | Self::EmbeddedCodeEnvAt16At5End
+            | Self::EmbeddedCodeEnvAt16At6End | Self::EmbeddedCodeEnvAt16At7End
+            | Self::EmbeddedCodeEnvAt16At8End | Self::EmbeddedCodeEnvAt16At9End
+            | Self::EmbeddedCodeEnvAt16At10End | Self::EmbeddedCodeEnvAt16At11End
+            | Self::EmbeddedCodeEnvAt16At12End | Self::EmbeddedCodeEnvAt16At13End
+            | Self::EmbeddedCodeEnvAt16At14End | Self::EmbeddedCodeEnvAt16At15End
+            | Self::EmbeddedCodeEnvAt16At16End | Self::EmbeddedCodeEnvAt16At17End
+            | Self::EmbeddedCodeEnvAt16At18End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0End),
+            Self::EmbeddedCodeEnvAt16At0At0 | Self::EmbeddedCodeEnvAt16At1At0
+            | Self::EmbeddedCodeEnvAt16At2At0 | Self::EmbeddedCodeEnvAt16At3At0
+            | Self::EmbeddedCodeEnvAt16At4At0 | Self::EmbeddedCodeEnvAt16At5At0
+            | Self::EmbeddedCodeEnvAt16At6At0 | Self::EmbeddedCodeEnvAt16At7At0
+            | Self::EmbeddedCodeEnvAt16At8At0 | Self::EmbeddedCodeEnvAt16At9At0
+            | Self::EmbeddedCodeEnvAt16At10At0 | Self::EmbeddedCodeEnvAt16At11At0
+            | Self::EmbeddedCodeEnvAt16At12At0 | Self::EmbeddedCodeEnvAt16At13At0
+            | Self::EmbeddedCodeEnvAt16At14At0 | Self::EmbeddedCodeEnvAt16At15At0
+            | Self::EmbeddedCodeEnvAt16At16At0 | Self::EmbeddedCodeEnvAt16At17At0
+            | Self::EmbeddedCodeEnvAt16At18At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0),
+            Self::EmbeddedCodeEnvAt16At0At0End | Self::EmbeddedCodeEnvAt16At1At0End
+            | Self::EmbeddedCodeEnvAt16At2At0End | Self::EmbeddedCodeEnvAt16At3At0End
+            | Self::EmbeddedCodeEnvAt16At4At0End | Self::EmbeddedCodeEnvAt16At5At0End
+            | Self::EmbeddedCodeEnvAt16At6At0End | Self::EmbeddedCodeEnvAt16At7At0End
+            | Self::EmbeddedCodeEnvAt16At8At0End | Self::EmbeddedCodeEnvAt16At9At0End
+            | Self::EmbeddedCodeEnvAt16At10At0End | Self::EmbeddedCodeEnvAt16At11At0End
+            | Self::EmbeddedCodeEnvAt16At12At0End | Self::EmbeddedCodeEnvAt16At13At0End
+            | Self::EmbeddedCodeEnvAt16At14At0End | Self::EmbeddedCodeEnvAt16At15At0End
+            | Self::EmbeddedCodeEnvAt16At16At0End | Self::EmbeddedCodeEnvAt16At17At0End
+            | Self::EmbeddedCodeEnvAt16At18At0End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0End),
+            Self::TexBraces | Self::TexMathContentAt8 | Self::Braces =>
                 Expr::Shared(SharedRx::Braces),
-            Pattern::TexBracesEnd | Pattern::TexMathContentAt9 | Pattern::BracesEnd =>
+            Self::TexBracesEnd | Self::TexMathContentAt9 | Self::BracesEnd =>
                 Expr::Shared(SharedRx::BracesEnd),
-            Pattern::EmbeddedCodeEnvAt16At1 => Expr::Own(Rx::EmbeddedCodeEnvAt16At1),
-            Pattern::EmbeddedCodeEnvAt16At1At1 | Pattern::EmbeddedCodeEnvAt16At3At1
-            | Pattern::EmbeddedCodeEnvAt16At5At1 | Pattern::EmbeddedCodeEnvAt16At6At1
-            | Pattern::EmbeddedCodeEnvAt16At7At1 | Pattern::EmbeddedCodeEnvAt16At8At1
-            | Pattern::EmbeddedCodeEnvAt16At9At1 | Pattern::EmbeddedCodeEnvAt16At10At1
-            | Pattern::EmbeddedCodeEnvAt16At11At1 | Pattern::EmbeddedCodeEnvAt16At12At1
-            | Pattern::EmbeddedCodeEnvAt16At13At1 | Pattern::EmbeddedCodeEnvAt16At14At1
-            | Pattern::EmbeddedCodeEnvAt16At15At1 | Pattern::EmbeddedCodeEnvAt16At16At1
-            | Pattern::EmbeddedCodeEnvAt16At17At1 | Pattern::EmbeddedCodeEnvAt16At18At1 =>
+            Self::EmbeddedCodeEnvAt16At1 => Expr::Own(Rx::EmbeddedCodeEnvAt16At1),
+            Self::EmbeddedCodeEnvAt16At1At1 | Self::EmbeddedCodeEnvAt16At3At1
+            | Self::EmbeddedCodeEnvAt16At5At1 | Self::EmbeddedCodeEnvAt16At6At1
+            | Self::EmbeddedCodeEnvAt16At7At1 | Self::EmbeddedCodeEnvAt16At8At1
+            | Self::EmbeddedCodeEnvAt16At9At1 | Self::EmbeddedCodeEnvAt16At10At1
+            | Self::EmbeddedCodeEnvAt16At11At1 | Self::EmbeddedCodeEnvAt16At12At1
+            | Self::EmbeddedCodeEnvAt16At13At1 | Self::EmbeddedCodeEnvAt16At14At1
+            | Self::EmbeddedCodeEnvAt16At15At1 | Self::EmbeddedCodeEnvAt16At16At1
+            | Self::EmbeddedCodeEnvAt16At17At1 | Self::EmbeddedCodeEnvAt16At18At1 =>
                 Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1),
-            Pattern::EmbeddedCodeEnvAt16At1At1End | Pattern::EmbeddedCodeEnvAt16At3At1End
-            | Pattern::EmbeddedCodeEnvAt16At5At1End | Pattern::EmbeddedCodeEnvAt16At6At1End
-            | Pattern::EmbeddedCodeEnvAt16At7At1End | Pattern::EmbeddedCodeEnvAt16At8At1End
-            | Pattern::EmbeddedCodeEnvAt16At9At1End | Pattern::EmbeddedCodeEnvAt16At10At1End
-            | Pattern::EmbeddedCodeEnvAt16At11At1End | Pattern::EmbeddedCodeEnvAt16At12At1End
-            | Pattern::EmbeddedCodeEnvAt16At13At1End | Pattern::EmbeddedCodeEnvAt16At14At1End
-            | Pattern::EmbeddedCodeEnvAt16At15At1End | Pattern::EmbeddedCodeEnvAt16At16At1End
-            | Pattern::EmbeddedCodeEnvAt16At17At1End | Pattern::EmbeddedCodeEnvAt16At18At1End =>
+            Self::EmbeddedCodeEnvAt16At1At1End | Self::EmbeddedCodeEnvAt16At3At1End
+            | Self::EmbeddedCodeEnvAt16At5At1End | Self::EmbeddedCodeEnvAt16At6At1End
+            | Self::EmbeddedCodeEnvAt16At7At1End | Self::EmbeddedCodeEnvAt16At8At1End
+            | Self::EmbeddedCodeEnvAt16At9At1End | Self::EmbeddedCodeEnvAt16At10At1End
+            | Self::EmbeddedCodeEnvAt16At11At1End | Self::EmbeddedCodeEnvAt16At12At1End
+            | Self::EmbeddedCodeEnvAt16At13At1End | Self::EmbeddedCodeEnvAt16At14At1End
+            | Self::EmbeddedCodeEnvAt16At15At1End | Self::EmbeddedCodeEnvAt16At16At1End
+            | Self::EmbeddedCodeEnvAt16At17At1End | Self::EmbeddedCodeEnvAt16At18At1End =>
                 Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1End),
-            Pattern::EmbeddedCodeEnvAt16At2 => Expr::Own(Rx::EmbeddedCodeEnvAt16At2),
-            Pattern::EmbeddedCodeEnvAt16At3 => Expr::Own(Rx::EmbeddedCodeEnvAt16At3),
-            Pattern::EmbeddedCodeEnvAt16At4 => Expr::Own(Rx::EmbeddedCodeEnvAt16At4),
-            Pattern::EmbeddedCodeEnvAt16At5 => Expr::Own(Rx::EmbeddedCodeEnvAt16At5),
-            Pattern::EmbeddedCodeEnvAt16At6 => Expr::Own(Rx::EmbeddedCodeEnvAt16At6),
-            Pattern::EmbeddedCodeEnvAt16At7 => Expr::Own(Rx::EmbeddedCodeEnvAt16At7),
-            Pattern::EmbeddedCodeEnvAt16At8 => Expr::Own(Rx::EmbeddedCodeEnvAt16At8),
-            Pattern::EmbeddedCodeEnvAt16At9 => Expr::Own(Rx::EmbeddedCodeEnvAt16At9),
-            Pattern::EmbeddedCodeEnvAt16At10 => Expr::Own(Rx::EmbeddedCodeEnvAt16At10),
-            Pattern::EmbeddedCodeEnvAt16At11 => Expr::Own(Rx::EmbeddedCodeEnvAt16At11),
-            Pattern::EmbeddedCodeEnvAt16At12 => Expr::Own(Rx::EmbeddedCodeEnvAt16At12),
-            Pattern::EmbeddedCodeEnvAt16At13 => Expr::Own(Rx::EmbeddedCodeEnvAt16At13),
-            Pattern::EmbeddedCodeEnvAt16At14 => Expr::Own(Rx::EmbeddedCodeEnvAt16At14),
-            Pattern::EmbeddedCodeEnvAt16At15 => Expr::Own(Rx::EmbeddedCodeEnvAt16At15),
-            Pattern::EmbeddedCodeEnvAt16At16 => Expr::Own(Rx::EmbeddedCodeEnvAt16At16),
-            Pattern::EmbeddedCodeEnvAt16At17 => Expr::Own(Rx::EmbeddedCodeEnvAt16At17),
-            Pattern::EmbeddedCodeEnvAt16At18 => Expr::Own(Rx::EmbeddedCodeEnvAt16At18),
-            Pattern::EmbeddedCodeEnvAt17 => Expr::Own(Rx::EmbeddedCodeEnvAt17),
-            Pattern::EmbeddedCodeEnvAt17At1 => Expr::Own(Rx::EmbeddedCodeEnvAt17At1),
-            Pattern::EmbeddedCodeEnvAt17At1End => Expr::Own(Rx::EmbeddedCodeEnvAt17At1End),
-            Pattern::VerbatimEnvAt0 => Expr::Own(Rx::VerbatimEnvAt0),
-            Pattern::VerbatimEnvAt1 => Expr::Own(Rx::VerbatimEnvAt1),
-            Pattern::VerbatimEnvAt1End => Expr::Own(Rx::VerbatimEnvAt1End),
-            Pattern::VerbatimEnvAt2 => Expr::Own(Rx::VerbatimEnvAt2),
-            Pattern::VerbatimEnvAt2End => Expr::Own(Rx::VerbatimEnvAt2End),
-            Pattern::VerbatimEnvAt2At0 => Expr::Own(Rx::VerbatimEnvAt2At0),
-            Pattern::VerbatimEnvAt3 => Expr::Own(Rx::VerbatimEnvAt3),
-            Pattern::DocumentEnvAt0 => Expr::Own(Rx::DocumentEnvAt0),
-            Pattern::DocumentEnvAt1 => Expr::Own(Rx::DocumentEnvAt1),
-            Pattern::AllBalancedEnvAt0 => Expr::Own(Rx::AllBalancedEnvAt0),
-            Pattern::AllBalancedEnvAt0End => Expr::Own(Rx::AllBalancedEnvAt0End),
-            Pattern::AllBalancedEnvAt0At0 | Pattern::AllBalancedEnvAt1At0
-            | Pattern::AllBalancedEnvAt2At0 => Expr::Own(Rx::AllBalancedEnvAt0At0),
-            Pattern::AllBalancedEnvAt0At1 | Pattern::TexRootAt6 | Pattern::AllBalancedEnvAt1At1
-            | Pattern::AllBalancedEnvAt2At1 => Expr::Shared(SharedRx::RootAt6),
-            Pattern::LabelMacro => Expr::Own(Rx::LabelMacro),
-            Pattern::LabelMacroEnd | Pattern::TexMathContentAt0End | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd | Pattern::TextFontMacroAt0End
-            | Pattern::TextFontMacroAt1End | Pattern::TextFontMacroAt2End
-            | Pattern::TextFontMacroAt3End | Pattern::CitationMacroEnd
-            | Pattern::ReferencesMacroAt0End | Pattern::ReferencesMacroAt2End
-            | Pattern::AllOtherMacroAt1End | Pattern::AllOtherMacroAt2End
-            | Pattern::NewcommandMacroEnd | Pattern::InlineCodeMacroAt5End
-            | Pattern::InlineCodeMacroAt7At1End | Pattern::InlineCodeMacroAt9At1End
-            | Pattern::InlineCodeMacroAt11At1End | Pattern::InlineCodeMacroAt12At1End
-            | Pattern::InlineCodeMacroAt13At1End | Pattern::InlineCodeMacroAt14At1End
-            | Pattern::InlineCodeMacroAt15At1End | Pattern::InlineCodeMacroAt16At1End
-            | Pattern::InlineCodeMacroAt17At1End | Pattern::InlineCodeMacroAt18At1End
-            | Pattern::InlineCodeMacroAt19At1End | Pattern::InlineCodeMacroAt20At1End
-            | Pattern::InlineCodeMacroAt21At1End | Pattern::InlineCodeMacroAt22At1End
-            | Pattern::InlineCodeMacroAt23At1End | Pattern::InlineCodeMacroAt24At1End
-            | Pattern::InlineCodeMacroAt25End | Pattern::MultilineArgNoHighlightEnd =>
+            Self::EmbeddedCodeEnvAt16At2 => Expr::Own(Rx::EmbeddedCodeEnvAt16At2),
+            Self::EmbeddedCodeEnvAt16At3 => Expr::Own(Rx::EmbeddedCodeEnvAt16At3),
+            Self::EmbeddedCodeEnvAt16At4 => Expr::Own(Rx::EmbeddedCodeEnvAt16At4),
+            Self::EmbeddedCodeEnvAt16At5 => Expr::Own(Rx::EmbeddedCodeEnvAt16At5),
+            Self::EmbeddedCodeEnvAt16At6 => Expr::Own(Rx::EmbeddedCodeEnvAt16At6),
+            Self::EmbeddedCodeEnvAt16At7 => Expr::Own(Rx::EmbeddedCodeEnvAt16At7),
+            Self::EmbeddedCodeEnvAt16At8 => Expr::Own(Rx::EmbeddedCodeEnvAt16At8),
+            Self::EmbeddedCodeEnvAt16At9 => Expr::Own(Rx::EmbeddedCodeEnvAt16At9),
+            Self::EmbeddedCodeEnvAt16At10 => Expr::Own(Rx::EmbeddedCodeEnvAt16At10),
+            Self::EmbeddedCodeEnvAt16At11 => Expr::Own(Rx::EmbeddedCodeEnvAt16At11),
+            Self::EmbeddedCodeEnvAt16At12 => Expr::Own(Rx::EmbeddedCodeEnvAt16At12),
+            Self::EmbeddedCodeEnvAt16At13 => Expr::Own(Rx::EmbeddedCodeEnvAt16At13),
+            Self::EmbeddedCodeEnvAt16At14 => Expr::Own(Rx::EmbeddedCodeEnvAt16At14),
+            Self::EmbeddedCodeEnvAt16At15 => Expr::Own(Rx::EmbeddedCodeEnvAt16At15),
+            Self::EmbeddedCodeEnvAt16At16 => Expr::Own(Rx::EmbeddedCodeEnvAt16At16),
+            Self::EmbeddedCodeEnvAt16At17 => Expr::Own(Rx::EmbeddedCodeEnvAt16At17),
+            Self::EmbeddedCodeEnvAt16At18 => Expr::Own(Rx::EmbeddedCodeEnvAt16At18),
+            Self::EmbeddedCodeEnvAt17 => Expr::Own(Rx::EmbeddedCodeEnvAt17),
+            Self::EmbeddedCodeEnvAt17At1 => Expr::Own(Rx::EmbeddedCodeEnvAt17At1),
+            Self::EmbeddedCodeEnvAt17At1End => Expr::Own(Rx::EmbeddedCodeEnvAt17At1End),
+            Self::VerbatimEnvAt0 => Expr::Own(Rx::VerbatimEnvAt0),
+            Self::VerbatimEnvAt1 => Expr::Own(Rx::VerbatimEnvAt1),
+            Self::VerbatimEnvAt1End => Expr::Own(Rx::VerbatimEnvAt1End),
+            Self::VerbatimEnvAt2 => Expr::Own(Rx::VerbatimEnvAt2),
+            Self::VerbatimEnvAt2End => Expr::Own(Rx::VerbatimEnvAt2End),
+            Self::VerbatimEnvAt2At0 => Expr::Own(Rx::VerbatimEnvAt2At0),
+            Self::VerbatimEnvAt3 => Expr::Own(Rx::VerbatimEnvAt3),
+            Self::DocumentEnvAt0 => Expr::Own(Rx::DocumentEnvAt0),
+            Self::DocumentEnvAt1 => Expr::Own(Rx::DocumentEnvAt1),
+            Self::AllBalancedEnvAt0 => Expr::Own(Rx::AllBalancedEnvAt0),
+            Self::AllBalancedEnvAt0End => Expr::Own(Rx::AllBalancedEnvAt0End),
+            Self::AllBalancedEnvAt0At0 | Self::AllBalancedEnvAt1At0 | Self::AllBalancedEnvAt2At0 =>
+                Expr::Own(Rx::AllBalancedEnvAt0At0),
+            Self::AllBalancedEnvAt0At1 | Self::TexRootAt6 | Self::AllBalancedEnvAt1At1
+            | Self::AllBalancedEnvAt2At1 => Expr::Shared(SharedRx::RootAt6),
+            Self::LabelMacro => Expr::Own(Rx::LabelMacro),
+            Self::LabelMacroEnd | Self::TexMathContentAt0End | Self::InputMacroEnd
+            | Self::SectionsMacroEnd | Self::TextFontMacroAt0End | Self::TextFontMacroAt1End
+            | Self::TextFontMacroAt2End | Self::TextFontMacroAt3End | Self::CitationMacroEnd
+            | Self::ReferencesMacroAt0End | Self::ReferencesMacroAt2End | Self::AllOtherMacroAt1End
+            | Self::AllOtherMacroAt2End | Self::NewcommandMacroEnd | Self::InlineCodeMacroAt5End
+            | Self::InlineCodeMacroAt7At1End | Self::InlineCodeMacroAt9At1End
+            | Self::InlineCodeMacroAt11At1End | Self::InlineCodeMacroAt12At1End
+            | Self::InlineCodeMacroAt13At1End | Self::InlineCodeMacroAt14At1End
+            | Self::InlineCodeMacroAt15At1End | Self::InlineCodeMacroAt16At1End
+            | Self::InlineCodeMacroAt17At1End | Self::InlineCodeMacroAt18At1End
+            | Self::InlineCodeMacroAt19At1End | Self::InlineCodeMacroAt20At1End
+            | Self::InlineCodeMacroAt21At1End | Self::InlineCodeMacroAt22At1End
+            | Self::InlineCodeMacroAt23At1End | Self::InlineCodeMacroAt24At1End
+            | Self::InlineCodeMacroAt25End | Self::MultilineArgNoHighlightEnd =>
                 Expr::Shared(SharedRx::MathContentAt0End),
-            Pattern::OptionalArgBracketAt0 => Expr::Own(Rx::OptionalArgBracketAt0),
-            Pattern::LabelMacroAt0 | Pattern::ReferencesMacroAt0At0 => Expr::Own(Rx::LabelMacroAt0),
-            Pattern::TexMathContentAt0 => Expr::Shared(SharedRx::MathContentAt0),
-            Pattern::TexIffalseBlock => Expr::Shared(SharedRx::IffalseBlock),
-            Pattern::TexIffalseBlockEnd => Expr::Shared(SharedRx::IffalseBlockEnd),
-            Pattern::TexComment => Expr::Shared(SharedRx::Comment),
-            Pattern::TexCommentEnd => Expr::Shared(SharedRx::CommentEnd),
-            Pattern::TexCommentAt0 => Expr::Shared(SharedRx::CommentAt0),
-            Pattern::TexCommentAt0End | Pattern::TexCommentAt1End
-            | Pattern::InlineCodeMacroAt0At0End => Expr::Shared(SharedRx::CommentAt0End),
-            Pattern::TexCommentAt1 => Expr::Shared(SharedRx::CommentAt1),
-            Pattern::TexConditionals => Expr::Shared(SharedRx::Conditionals),
-            Pattern::TexConditionalsEnd => Expr::Shared(SharedRx::ConditionalsEnd),
-            Pattern::TexMacroControl => Expr::Shared(SharedRx::MacroControl),
-            Pattern::TexCatcode => Expr::Shared(SharedRx::Catcode),
-            Pattern::TexRootAt4 => Expr::Shared(SharedRx::RootAt4),
-            Pattern::TexDollarMath => Expr::Shared(SharedRx::DollarMath),
-            Pattern::TexDollarMathEnd => Expr::Shared(SharedRx::DollarMathEnd),
-            Pattern::TexDollarMathAt0 | Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt1At0 =>
+            Self::OptionalArgBracketAt0 => Expr::Own(Rx::OptionalArgBracketAt0),
+            Self::LabelMacroAt0 | Self::ReferencesMacroAt0At0 => Expr::Own(Rx::LabelMacroAt0),
+            Self::TexMathContentAt0 => Expr::Shared(SharedRx::MathContentAt0),
+            Self::TexIffalseBlock => Expr::Shared(SharedRx::IffalseBlock),
+            Self::TexIffalseBlockEnd => Expr::Shared(SharedRx::IffalseBlockEnd),
+            Self::TexComment => Expr::Shared(SharedRx::Comment),
+            Self::TexCommentEnd => Expr::Shared(SharedRx::CommentEnd),
+            Self::TexCommentAt0 => Expr::Shared(SharedRx::CommentAt0),
+            Self::TexCommentAt0End | Self::TexCommentAt1End | Self::InlineCodeMacroAt0At0End =>
+                Expr::Shared(SharedRx::CommentAt0End),
+            Self::TexCommentAt1 => Expr::Shared(SharedRx::CommentAt1),
+            Self::TexConditionals => Expr::Shared(SharedRx::Conditionals),
+            Self::TexConditionalsEnd => Expr::Shared(SharedRx::ConditionalsEnd),
+            Self::TexMacroControl => Expr::Shared(SharedRx::MacroControl),
+            Self::TexCatcode => Expr::Shared(SharedRx::Catcode),
+            Self::TexRootAt4 => Expr::Shared(SharedRx::RootAt4),
+            Self::TexDollarMath => Expr::Shared(SharedRx::DollarMath),
+            Self::TexDollarMathEnd => Expr::Shared(SharedRx::DollarMathEnd),
+            Self::TexDollarMathAt0 | Self::DisplayMathAt1At0 | Self::InlineMathAt1At0 =>
                 Expr::Shared(SharedRx::DollarMathAt0),
-            Pattern::TexIfnextchar => Expr::Shared(SharedRx::Ifnextchar),
-            Pattern::TexMacroGeneralAt0 => Expr::Shared(SharedRx::MacroGeneralAt0),
-            Pattern::TexMacroGeneralAt1 => Expr::Shared(SharedRx::MacroGeneralAt1),
-            Pattern::TexMacroGeneralAt2 => Expr::Shared(SharedRx::MacroGeneralAt2),
-            Pattern::TexMacroGeneralAt3 => Expr::Shared(SharedRx::MacroGeneralAt3),
-            Pattern::TexMathContentAt1 => Expr::Shared(SharedRx::MathContentAt1),
-            Pattern::TexMathContentAt2 => Expr::Shared(SharedRx::MathContentAt2),
-            Pattern::TexMathContentAt3 => Expr::Shared(SharedRx::MathContentAt3),
-            Pattern::TexMathContentAt4 => Expr::Shared(SharedRx::MathContentAt4),
-            Pattern::TexMathContentAt5 => Expr::Shared(SharedRx::MathContentAt5),
-            Pattern::TexMathContentAt6 => Expr::Shared(SharedRx::MathContentAt6),
-            Pattern::TexMathContentAt6End => Expr::Shared(SharedRx::MathContentAt6End),
-            Pattern::TexMathContentAt6At0 => Expr::Shared(SharedRx::MathContentAt6At0),
-            Pattern::TexMathContentAt6At0End | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End => Expr::Shared(SharedRx::MathContentAt6At0End),
-            Pattern::TexMathContentAt7 => Expr::Shared(SharedRx::MathContentAt7),
-            Pattern::TexMathContentAt10 => Expr::Shared(SharedRx::MathContentAt10),
-            Pattern::TexMathContentAt11 => Expr::Shared(SharedRx::MathContentAt11),
-            Pattern::TexMathContentAt12 => Expr::Shared(SharedRx::MathContentAt12),
-            Pattern::TexMathContentAt13 => Expr::Shared(SharedRx::MathContentAt13),
-            Pattern::AllBalancedEnvAt1 => Expr::Own(Rx::AllBalancedEnvAt1),
-            Pattern::AllBalancedEnvAt1End => Expr::Own(Rx::AllBalancedEnvAt1End),
-            Pattern::AllBalancedEnvAt2 => Expr::Own(Rx::AllBalancedEnvAt2),
-            Pattern::AllBalancedEnvAt2End => Expr::Own(Rx::AllBalancedEnvAt2End),
-            Pattern::AllBalancedEnvAt3 => Expr::Own(Rx::AllBalancedEnvAt3),
-            Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt6End
-            | Pattern::AllBalancedEnvAt8End => Expr::Own(Rx::AllBalancedEnvAt3End),
-            Pattern::AllBalancedEnvAt4 => Expr::Own(Rx::AllBalancedEnvAt4),
-            Pattern::AllBalancedEnvAt4End => Expr::Own(Rx::AllBalancedEnvAt4End),
-            Pattern::AllBalancedEnvAt5 => Expr::Own(Rx::AllBalancedEnvAt5),
-            Pattern::AllBalancedEnvAt5End => Expr::Own(Rx::AllBalancedEnvAt5End),
-            Pattern::AllBalancedEnvAt6 => Expr::Own(Rx::AllBalancedEnvAt6),
-            Pattern::AllBalancedEnvAt8 => Expr::Own(Rx::AllBalancedEnvAt8),
-            Pattern::DocumentclassUsepackageMacro => Expr::Own(Rx::DocumentclassUsepackageMacro),
-            Pattern::DocumentclassUsepackageMacroEnd | Pattern::InlineCodeMacroAt6End
-            | Pattern::InlineCodeMacroAt7End | Pattern::InlineCodeMacroAt8End
-            | Pattern::InlineCodeMacroAt9End | Pattern::InlineCodeMacroAt10End
-            | Pattern::InlineCodeMacroAt11End | Pattern::InlineCodeMacroAt12End
-            | Pattern::InlineCodeMacroAt13End | Pattern::InlineCodeMacroAt14End
-            | Pattern::InlineCodeMacroAt15End | Pattern::InlineCodeMacroAt16End
-            | Pattern::InlineCodeMacroAt17End | Pattern::InlineCodeMacroAt18End
-            | Pattern::InlineCodeMacroAt19End | Pattern::InlineCodeMacroAt20End
-            | Pattern::InlineCodeMacroAt21End | Pattern::InlineCodeMacroAt22End
-            | Pattern::InlineCodeMacroAt23End | Pattern::InlineCodeMacroAt24End =>
+            Self::TexIfnextchar => Expr::Shared(SharedRx::Ifnextchar),
+            Self::TexMacroGeneralAt0 => Expr::Shared(SharedRx::MacroGeneralAt0),
+            Self::TexMacroGeneralAt1 => Expr::Shared(SharedRx::MacroGeneralAt1),
+            Self::TexMacroGeneralAt2 => Expr::Shared(SharedRx::MacroGeneralAt2),
+            Self::TexMacroGeneralAt3 => Expr::Shared(SharedRx::MacroGeneralAt3),
+            Self::TexMathContentAt1 => Expr::Shared(SharedRx::MathContentAt1),
+            Self::TexMathContentAt2 => Expr::Shared(SharedRx::MathContentAt2),
+            Self::TexMathContentAt3 => Expr::Shared(SharedRx::MathContentAt3),
+            Self::TexMathContentAt4 => Expr::Shared(SharedRx::MathContentAt4),
+            Self::TexMathContentAt5 => Expr::Shared(SharedRx::MathContentAt5),
+            Self::TexMathContentAt6 => Expr::Shared(SharedRx::MathContentAt6),
+            Self::TexMathContentAt6End => Expr::Shared(SharedRx::MathContentAt6End),
+            Self::TexMathContentAt6At0 => Expr::Shared(SharedRx::MathContentAt6At0),
+            Self::TexMathContentAt6At0End | Self::HyperrefMacroAt0At1End
+            | Self::HyperrefMacroAt0At2End => Expr::Shared(SharedRx::MathContentAt6At0End),
+            Self::TexMathContentAt7 => Expr::Shared(SharedRx::MathContentAt7),
+            Self::TexMathContentAt10 => Expr::Shared(SharedRx::MathContentAt10),
+            Self::TexMathContentAt11 => Expr::Shared(SharedRx::MathContentAt11),
+            Self::TexMathContentAt12 => Expr::Shared(SharedRx::MathContentAt12),
+            Self::TexMathContentAt13 => Expr::Shared(SharedRx::MathContentAt13),
+            Self::AllBalancedEnvAt1 => Expr::Own(Rx::AllBalancedEnvAt1),
+            Self::AllBalancedEnvAt1End => Expr::Own(Rx::AllBalancedEnvAt1End),
+            Self::AllBalancedEnvAt2 => Expr::Own(Rx::AllBalancedEnvAt2),
+            Self::AllBalancedEnvAt2End => Expr::Own(Rx::AllBalancedEnvAt2End),
+            Self::AllBalancedEnvAt3 => Expr::Own(Rx::AllBalancedEnvAt3),
+            Self::AllBalancedEnvAt3End | Self::AllBalancedEnvAt6End | Self::AllBalancedEnvAt8End =>
+                Expr::Own(Rx::AllBalancedEnvAt3End),
+            Self::AllBalancedEnvAt4 => Expr::Own(Rx::AllBalancedEnvAt4),
+            Self::AllBalancedEnvAt4End => Expr::Own(Rx::AllBalancedEnvAt4End),
+            Self::AllBalancedEnvAt5 => Expr::Own(Rx::AllBalancedEnvAt5),
+            Self::AllBalancedEnvAt5End => Expr::Own(Rx::AllBalancedEnvAt5End),
+            Self::AllBalancedEnvAt6 => Expr::Own(Rx::AllBalancedEnvAt6),
+            Self::AllBalancedEnvAt8 => Expr::Own(Rx::AllBalancedEnvAt8),
+            Self::DocumentclassUsepackageMacro => Expr::Own(Rx::DocumentclassUsepackageMacro),
+            Self::DocumentclassUsepackageMacroEnd | Self::InlineCodeMacroAt6End
+            | Self::InlineCodeMacroAt7End | Self::InlineCodeMacroAt8End
+            | Self::InlineCodeMacroAt9End | Self::InlineCodeMacroAt10End
+            | Self::InlineCodeMacroAt11End | Self::InlineCodeMacroAt12End
+            | Self::InlineCodeMacroAt13End | Self::InlineCodeMacroAt14End
+            | Self::InlineCodeMacroAt15End | Self::InlineCodeMacroAt16End
+            | Self::InlineCodeMacroAt17End | Self::InlineCodeMacroAt18End
+            | Self::InlineCodeMacroAt19End | Self::InlineCodeMacroAt20End
+            | Self::InlineCodeMacroAt21End | Self::InlineCodeMacroAt22End
+            | Self::InlineCodeMacroAt23End | Self::InlineCodeMacroAt24End =>
                 Expr::Own(Rx::DocumentclassUsepackageMacroEnd),
-            Pattern::MultilineOptionalArg => Expr::Own(Rx::MultilineOptionalArg),
-            Pattern::DocumentclassUsepackageMacroAt1 =>
-                Expr::Own(Rx::DocumentclassUsepackageMacroAt1),
-            Pattern::InputMacro => Expr::Own(Rx::InputMacro),
-            Pattern::SectionsMacro => Expr::Own(Rx::SectionsMacro),
-            Pattern::TextFontMacroAt0 => Expr::Own(Rx::TextFontMacroAt0),
-            Pattern::TextFontMacroAt1 => Expr::Own(Rx::TextFontMacroAt1),
-            Pattern::TextFontMacroAt2 => Expr::Own(Rx::TextFontMacroAt2),
-            Pattern::TextFontMacroAt3 => Expr::Own(Rx::TextFontMacroAt3),
-            Pattern::CitationMacro => Expr::Own(Rx::CitationMacro),
-            Pattern::AutocitesArgAt0 => Expr::Own(Rx::AutocitesArgAt0),
-            Pattern::OptionalArgParenthesisNoHighlightAt0 =>
+            Self::MultilineOptionalArg => Expr::Own(Rx::MultilineOptionalArg),
+            Self::DocumentclassUsepackageMacroAt1 => Expr::Own(Rx::DocumentclassUsepackageMacroAt1),
+            Self::InputMacro => Expr::Own(Rx::InputMacro),
+            Self::SectionsMacro => Expr::Own(Rx::SectionsMacro),
+            Self::TextFontMacroAt0 => Expr::Own(Rx::TextFontMacroAt0),
+            Self::TextFontMacroAt1 => Expr::Own(Rx::TextFontMacroAt1),
+            Self::TextFontMacroAt2 => Expr::Own(Rx::TextFontMacroAt2),
+            Self::TextFontMacroAt3 => Expr::Own(Rx::TextFontMacroAt3),
+            Self::CitationMacro => Expr::Own(Rx::CitationMacro),
+            Self::AutocitesArgAt0 => Expr::Own(Rx::AutocitesArgAt0),
+            Self::OptionalArgParenthesisNoHighlightAt0 =>
                 Expr::Own(Rx::OptionalArgParenthesisNoHighlightAt0),
-            Pattern::OptionalArgBracketNoHighlightAt0 =>
+            Self::OptionalArgBracketNoHighlightAt0 =>
                 Expr::Own(Rx::OptionalArgBracketNoHighlightAt0),
-            Pattern::OptionalArgAngleNoHighlightAt0 =>
-                Expr::Own(Rx::OptionalArgAngleNoHighlightAt0),
-            Pattern::CitationMacroAt0 => Expr::Own(Rx::CitationMacroAt0),
-            Pattern::CitationMacroAt1 => Expr::Own(Rx::CitationMacroAt1),
-            Pattern::ReferencesMacroAt0 => Expr::Own(Rx::ReferencesMacroAt0),
-            Pattern::ReferencesMacroAt1 => Expr::Own(Rx::ReferencesMacroAt1),
-            Pattern::ReferencesMacroAt2 => Expr::Own(Rx::ReferencesMacroAt2),
-            Pattern::ReferencesMacroAt2At0 => Expr::Own(Rx::ReferencesMacroAt2At0),
-            Pattern::AllOtherMacroAt0 => Expr::Own(Rx::AllOtherMacroAt0),
-            Pattern::AllOtherMacroAt1 => Expr::Own(Rx::AllOtherMacroAt1),
-            Pattern::AllOtherMacroAt2 => Expr::Own(Rx::AllOtherMacroAt2),
-            Pattern::AllOtherMacroAt3 => Expr::Own(Rx::AllOtherMacroAt3),
-            Pattern::AllOtherMacroAt4 => Expr::Own(Rx::AllOtherMacroAt4),
-            Pattern::AllOtherMacroAt5 => Expr::Own(Rx::AllOtherMacroAt5),
-            Pattern::HyperrefMacroAt0 => Expr::Own(Rx::HyperrefMacroAt0),
-            Pattern::HyperrefMacroAt0At1 => Expr::Own(Rx::HyperrefMacroAt0At1),
-            Pattern::HyperrefMacroAt0At2 => Expr::Own(Rx::HyperrefMacroAt0At2),
-            Pattern::HyperrefMacroAt1 => Expr::Own(Rx::HyperrefMacroAt1),
-            Pattern::NewcommandMacro => Expr::Own(Rx::NewcommandMacro),
-            Pattern::UnbalancedEnvAt0 => Expr::Own(Rx::UnbalancedEnvAt0),
-            Pattern::VerbMacroAt0 => Expr::Own(Rx::VerbMacroAt0),
-            Pattern::VerbMacroAt1 => Expr::Own(Rx::VerbMacroAt1),
-            Pattern::InlineCodeMacroAt0 => Expr::Own(Rx::InlineCodeMacroAt0),
-            Pattern::InlineCodeMacroAt0End => Expr::Own(Rx::InlineCodeMacroAt0End),
-            Pattern::InlineCodeMacroAt0At0 => Expr::Own(Rx::InlineCodeMacroAt0At0),
-            Pattern::InlineCodeMacroAt1 => Expr::Own(Rx::InlineCodeMacroAt1),
-            Pattern::InlineCodeMacroAt2 => Expr::Own(Rx::InlineCodeMacroAt2),
-            Pattern::InlineCodeMacroAt3 => Expr::Own(Rx::InlineCodeMacroAt3),
-            Pattern::InlineCodeMacroAt4 => Expr::Own(Rx::InlineCodeMacroAt4),
-            Pattern::InlineCodeMacroAt5 => Expr::Own(Rx::InlineCodeMacroAt5),
-            Pattern::InlineCodeMacroAt6 => Expr::Own(Rx::InlineCodeMacroAt6),
-            Pattern::InlineCodeMacroAt7 => Expr::Own(Rx::InlineCodeMacroAt7),
-            Pattern::InlineCodeMacroAt7At1 | Pattern::InlineCodeMacroAt9At1
-            | Pattern::InlineCodeMacroAt11At1 | Pattern::InlineCodeMacroAt12At1
-            | Pattern::InlineCodeMacroAt13At1 | Pattern::InlineCodeMacroAt14At1
-            | Pattern::InlineCodeMacroAt15At1 | Pattern::InlineCodeMacroAt16At1
-            | Pattern::InlineCodeMacroAt17At1 | Pattern::InlineCodeMacroAt18At1
-            | Pattern::InlineCodeMacroAt19At1 | Pattern::InlineCodeMacroAt20At1
-            | Pattern::InlineCodeMacroAt21At1 | Pattern::InlineCodeMacroAt22At1
-            | Pattern::InlineCodeMacroAt23At1 | Pattern::InlineCodeMacroAt24At1 =>
-                Expr::Own(Rx::InlineCodeMacroAt7At1),
-            Pattern::InlineCodeMacroAt8 => Expr::Own(Rx::InlineCodeMacroAt8),
-            Pattern::InlineCodeMacroAt9 => Expr::Own(Rx::InlineCodeMacroAt9),
-            Pattern::InlineCodeMacroAt10 => Expr::Own(Rx::InlineCodeMacroAt10),
-            Pattern::InlineCodeMacroAt11 => Expr::Own(Rx::InlineCodeMacroAt11),
-            Pattern::InlineCodeMacroAt12 => Expr::Own(Rx::InlineCodeMacroAt12),
-            Pattern::InlineCodeMacroAt13 => Expr::Own(Rx::InlineCodeMacroAt13),
-            Pattern::InlineCodeMacroAt14 => Expr::Own(Rx::InlineCodeMacroAt14),
-            Pattern::InlineCodeMacroAt15 => Expr::Own(Rx::InlineCodeMacroAt15),
-            Pattern::InlineCodeMacroAt16 => Expr::Own(Rx::InlineCodeMacroAt16),
-            Pattern::InlineCodeMacroAt17 => Expr::Own(Rx::InlineCodeMacroAt17),
-            Pattern::InlineCodeMacroAt18 => Expr::Own(Rx::InlineCodeMacroAt18),
-            Pattern::InlineCodeMacroAt19 => Expr::Own(Rx::InlineCodeMacroAt19),
-            Pattern::InlineCodeMacroAt20 => Expr::Own(Rx::InlineCodeMacroAt20),
-            Pattern::InlineCodeMacroAt21 => Expr::Own(Rx::InlineCodeMacroAt21),
-            Pattern::InlineCodeMacroAt22 => Expr::Own(Rx::InlineCodeMacroAt22),
-            Pattern::InlineCodeMacroAt23 => Expr::Own(Rx::InlineCodeMacroAt23),
-            Pattern::InlineCodeMacroAt24 => Expr::Own(Rx::InlineCodeMacroAt24),
-            Pattern::InlineCodeMacroAt25 => Expr::Own(Rx::InlineCodeMacroAt25),
-            Pattern::DisplayMathAt0 | Pattern::SongsChordsAt0 => Expr::Own(Rx::DisplayMathAt0),
-            Pattern::DisplayMathAt0End => Expr::Own(Rx::DisplayMathAt0End),
-            Pattern::DisplayMathAt1 | Pattern::DisplayMathAt1End => Expr::Own(Rx::DisplayMathAt1),
-            Pattern::InlineMathAt0 => Expr::Own(Rx::InlineMathAt0),
-            Pattern::InlineMathAt0End => Expr::Own(Rx::InlineMathAt0End),
-            Pattern::InlineMathAt1 => Expr::Own(Rx::InlineMathAt1),
-            Pattern::InlineMathAt1End => Expr::Own(Rx::InlineMathAt1End),
-            Pattern::ColumnSpecials => Expr::Own(Rx::ColumnSpecials),
-            Pattern::SongsChordsAt1 => Expr::Own(Rx::SongsChordsAt1),
-            Pattern::SongsEnvAt1 => Expr::Own(Rx::SongsEnvAt1),
-            Pattern::SongsEnvAt1End => Expr::Own(Rx::SongsEnvAt1End),
-            Pattern::MultilineArgNoHighlight => Expr::Own(Rx::MultilineArgNoHighlight),
-            Pattern::SongsEnvAt1At2 => Expr::Own(Rx::SongsEnvAt1At2),
-            Pattern::SongsEnvAt1At2End => Expr::Own(Rx::SongsEnvAt1At2End),
+            Self::OptionalArgAngleNoHighlightAt0 => Expr::Own(Rx::OptionalArgAngleNoHighlightAt0),
+            Self::CitationMacroAt0 => Expr::Own(Rx::CitationMacroAt0),
+            Self::CitationMacroAt1 => Expr::Own(Rx::CitationMacroAt1),
+            Self::ReferencesMacroAt0 => Expr::Own(Rx::ReferencesMacroAt0),
+            Self::ReferencesMacroAt1 => Expr::Own(Rx::ReferencesMacroAt1),
+            Self::ReferencesMacroAt2 => Expr::Own(Rx::ReferencesMacroAt2),
+            Self::ReferencesMacroAt2At0 => Expr::Own(Rx::ReferencesMacroAt2At0),
+            Self::AllOtherMacroAt0 => Expr::Own(Rx::AllOtherMacroAt0),
+            Self::AllOtherMacroAt1 => Expr::Own(Rx::AllOtherMacroAt1),
+            Self::AllOtherMacroAt2 => Expr::Own(Rx::AllOtherMacroAt2),
+            Self::AllOtherMacroAt3 => Expr::Own(Rx::AllOtherMacroAt3),
+            Self::AllOtherMacroAt4 => Expr::Own(Rx::AllOtherMacroAt4),
+            Self::AllOtherMacroAt5 => Expr::Own(Rx::AllOtherMacroAt5),
+            Self::HyperrefMacroAt0 => Expr::Own(Rx::HyperrefMacroAt0),
+            Self::HyperrefMacroAt0At1 => Expr::Own(Rx::HyperrefMacroAt0At1),
+            Self::HyperrefMacroAt0At2 => Expr::Own(Rx::HyperrefMacroAt0At2),
+            Self::HyperrefMacroAt1 => Expr::Own(Rx::HyperrefMacroAt1),
+            Self::NewcommandMacro => Expr::Own(Rx::NewcommandMacro),
+            Self::UnbalancedEnvAt0 => Expr::Own(Rx::UnbalancedEnvAt0),
+            Self::VerbMacroAt0 => Expr::Own(Rx::VerbMacroAt0),
+            Self::VerbMacroAt1 => Expr::Own(Rx::VerbMacroAt1),
+            Self::InlineCodeMacroAt0 => Expr::Own(Rx::InlineCodeMacroAt0),
+            Self::InlineCodeMacroAt0End => Expr::Own(Rx::InlineCodeMacroAt0End),
+            Self::InlineCodeMacroAt0At0 => Expr::Own(Rx::InlineCodeMacroAt0At0),
+            Self::InlineCodeMacroAt1 => Expr::Own(Rx::InlineCodeMacroAt1),
+            Self::InlineCodeMacroAt2 => Expr::Own(Rx::InlineCodeMacroAt2),
+            Self::InlineCodeMacroAt3 => Expr::Own(Rx::InlineCodeMacroAt3),
+            Self::InlineCodeMacroAt4 => Expr::Own(Rx::InlineCodeMacroAt4),
+            Self::InlineCodeMacroAt5 => Expr::Own(Rx::InlineCodeMacroAt5),
+            Self::InlineCodeMacroAt6 => Expr::Own(Rx::InlineCodeMacroAt6),
+            Self::InlineCodeMacroAt7 => Expr::Own(Rx::InlineCodeMacroAt7),
+            Self::InlineCodeMacroAt7At1 | Self::InlineCodeMacroAt9At1 | Self::InlineCodeMacroAt11At1
+            | Self::InlineCodeMacroAt12At1 | Self::InlineCodeMacroAt13At1
+            | Self::InlineCodeMacroAt14At1 | Self::InlineCodeMacroAt15At1
+            | Self::InlineCodeMacroAt16At1 | Self::InlineCodeMacroAt17At1
+            | Self::InlineCodeMacroAt18At1 | Self::InlineCodeMacroAt19At1
+            | Self::InlineCodeMacroAt20At1 | Self::InlineCodeMacroAt21At1
+            | Self::InlineCodeMacroAt22At1 | Self::InlineCodeMacroAt23At1
+            | Self::InlineCodeMacroAt24At1 => Expr::Own(Rx::InlineCodeMacroAt7At1),
+            Self::InlineCodeMacroAt8 => Expr::Own(Rx::InlineCodeMacroAt8),
+            Self::InlineCodeMacroAt9 => Expr::Own(Rx::InlineCodeMacroAt9),
+            Self::InlineCodeMacroAt10 => Expr::Own(Rx::InlineCodeMacroAt10),
+            Self::InlineCodeMacroAt11 => Expr::Own(Rx::InlineCodeMacroAt11),
+            Self::InlineCodeMacroAt12 => Expr::Own(Rx::InlineCodeMacroAt12),
+            Self::InlineCodeMacroAt13 => Expr::Own(Rx::InlineCodeMacroAt13),
+            Self::InlineCodeMacroAt14 => Expr::Own(Rx::InlineCodeMacroAt14),
+            Self::InlineCodeMacroAt15 => Expr::Own(Rx::InlineCodeMacroAt15),
+            Self::InlineCodeMacroAt16 => Expr::Own(Rx::InlineCodeMacroAt16),
+            Self::InlineCodeMacroAt17 => Expr::Own(Rx::InlineCodeMacroAt17),
+            Self::InlineCodeMacroAt18 => Expr::Own(Rx::InlineCodeMacroAt18),
+            Self::InlineCodeMacroAt19 => Expr::Own(Rx::InlineCodeMacroAt19),
+            Self::InlineCodeMacroAt20 => Expr::Own(Rx::InlineCodeMacroAt20),
+            Self::InlineCodeMacroAt21 => Expr::Own(Rx::InlineCodeMacroAt21),
+            Self::InlineCodeMacroAt22 => Expr::Own(Rx::InlineCodeMacroAt22),
+            Self::InlineCodeMacroAt23 => Expr::Own(Rx::InlineCodeMacroAt23),
+            Self::InlineCodeMacroAt24 => Expr::Own(Rx::InlineCodeMacroAt24),
+            Self::InlineCodeMacroAt25 => Expr::Own(Rx::InlineCodeMacroAt25),
+            Self::DisplayMathAt0 | Self::SongsChordsAt0 => Expr::Own(Rx::DisplayMathAt0),
+            Self::DisplayMathAt0End => Expr::Own(Rx::DisplayMathAt0End),
+            Self::DisplayMathAt1 | Self::DisplayMathAt1End => Expr::Own(Rx::DisplayMathAt1),
+            Self::InlineMathAt0 => Expr::Own(Rx::InlineMathAt0),
+            Self::InlineMathAt0End => Expr::Own(Rx::InlineMathAt0End),
+            Self::InlineMathAt1 => Expr::Own(Rx::InlineMathAt1),
+            Self::InlineMathAt1End => Expr::Own(Rx::InlineMathAt1End),
+            Self::ColumnSpecials => Expr::Own(Rx::ColumnSpecials),
+            Self::SongsChordsAt1 => Expr::Own(Rx::SongsChordsAt1),
+            Self::SongsEnvAt1 => Expr::Own(Rx::SongsEnvAt1),
+            Self::SongsEnvAt1End => Expr::Own(Rx::SongsEnvAt1End),
+            Self::MultilineArgNoHighlight => Expr::Own(Rx::MultilineArgNoHighlight),
+            Self::SongsEnvAt1At2 => Expr::Own(Rx::SongsEnvAt1At2),
+            Self::SongsEnvAt1At2End => Expr::Own(Rx::SongsEnvAt1At2End),
         }
     }
 }
@@ -12103,340 +12089,324 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::RootAt0 => Start {
+            Self::RootAt0 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::SongsEnvAt0 | Pattern::MacroWithArgsTokenizer | Pattern::EmbeddedCodeEnvAt0
-            | Pattern::EmbeddedCodeEnvAt1 | Pattern::EmbeddedCodeEnvAt1End
-            | Pattern::EmbeddedCodeEnvAt2 | Pattern::EmbeddedCodeEnvAt2End
-            | Pattern::EmbeddedCodeEnvAt3 | Pattern::EmbeddedCodeEnvAt3End
-            | Pattern::EmbeddedCodeEnvAt4 | Pattern::EmbeddedCodeEnvAt4End
-            | Pattern::EmbeddedCodeEnvAt5 | Pattern::EmbeddedCodeEnvAt5End
-            | Pattern::EmbeddedCodeEnvAt6 | Pattern::EmbeddedCodeEnvAt6End
-            | Pattern::EmbeddedCodeEnvAt7 | Pattern::EmbeddedCodeEnvAt7End
-            | Pattern::EmbeddedCodeEnvAt8 | Pattern::EmbeddedCodeEnvAt8End
-            | Pattern::EmbeddedCodeEnvAt9 | Pattern::EmbeddedCodeEnvAt9End
-            | Pattern::EmbeddedCodeEnvAt10 | Pattern::EmbeddedCodeEnvAt10End
-            | Pattern::EmbeddedCodeEnvAt11 | Pattern::EmbeddedCodeEnvAt11End
-            | Pattern::EmbeddedCodeEnvAt12 | Pattern::EmbeddedCodeEnvAt12End
-            | Pattern::EmbeddedCodeEnvAt13 | Pattern::EmbeddedCodeEnvAt13End
-            | Pattern::EmbeddedCodeEnvAt14 | Pattern::EmbeddedCodeEnvAt14End
-            | Pattern::EmbeddedCodeEnvAt15 | Pattern::EmbeddedCodeEnvAt16
-            | Pattern::EmbeddedCodeEnvAt17 | Pattern::VerbatimEnvAt0 | Pattern::VerbatimEnvAt1
-            | Pattern::VerbatimEnvAt2 | Pattern::VerbatimEnvAt3 | Pattern::DocumentEnvAt0
-            | Pattern::DocumentEnvAt1 | Pattern::AllBalancedEnvAt0 | Pattern::AllBalancedEnvAt0End
-            | Pattern::AllBalancedEnvAt1 | Pattern::AllBalancedEnvAt1End
-            | Pattern::AllBalancedEnvAt2 | Pattern::AllBalancedEnvAt2End
-            | Pattern::AllBalancedEnvAt3 | Pattern::AllBalancedEnvAt4 | Pattern::AllBalancedEnvAt5
-            | Pattern::AllBalancedEnvAt6 | Pattern::AllBalancedEnvAt8 | Pattern::HyperrefMacroAt0
-            | Pattern::HyperrefMacroAt1 | Pattern::UnbalancedEnvAt0 | Pattern::SongsEnvAt1
-            | Pattern::SongsEnvAt1At2End => Start {
+            Self::SongsEnvAt0 | Self::MacroWithArgsTokenizer | Self::EmbeddedCodeEnvAt0
+            | Self::EmbeddedCodeEnvAt1 | Self::EmbeddedCodeEnvAt1End | Self::EmbeddedCodeEnvAt2
+            | Self::EmbeddedCodeEnvAt2End | Self::EmbeddedCodeEnvAt3 | Self::EmbeddedCodeEnvAt3End
+            | Self::EmbeddedCodeEnvAt4 | Self::EmbeddedCodeEnvAt4End | Self::EmbeddedCodeEnvAt5
+            | Self::EmbeddedCodeEnvAt5End | Self::EmbeddedCodeEnvAt6 | Self::EmbeddedCodeEnvAt6End
+            | Self::EmbeddedCodeEnvAt7 | Self::EmbeddedCodeEnvAt7End | Self::EmbeddedCodeEnvAt8
+            | Self::EmbeddedCodeEnvAt8End | Self::EmbeddedCodeEnvAt9 | Self::EmbeddedCodeEnvAt9End
+            | Self::EmbeddedCodeEnvAt10 | Self::EmbeddedCodeEnvAt10End | Self::EmbeddedCodeEnvAt11
+            | Self::EmbeddedCodeEnvAt11End | Self::EmbeddedCodeEnvAt12
+            | Self::EmbeddedCodeEnvAt12End | Self::EmbeddedCodeEnvAt13
+            | Self::EmbeddedCodeEnvAt13End | Self::EmbeddedCodeEnvAt14
+            | Self::EmbeddedCodeEnvAt14End | Self::EmbeddedCodeEnvAt15 | Self::EmbeddedCodeEnvAt16
+            | Self::EmbeddedCodeEnvAt17 | Self::VerbatimEnvAt0 | Self::VerbatimEnvAt1
+            | Self::VerbatimEnvAt2 | Self::VerbatimEnvAt3 | Self::DocumentEnvAt0
+            | Self::DocumentEnvAt1 | Self::AllBalancedEnvAt0 | Self::AllBalancedEnvAt0End
+            | Self::AllBalancedEnvAt1 | Self::AllBalancedEnvAt1End | Self::AllBalancedEnvAt2
+            | Self::AllBalancedEnvAt2End | Self::AllBalancedEnvAt3 | Self::AllBalancedEnvAt4
+            | Self::AllBalancedEnvAt5 | Self::AllBalancedEnvAt6 | Self::AllBalancedEnvAt8
+            | Self::HyperrefMacroAt0 | Self::HyperrefMacroAt1 | Self::UnbalancedEnvAt0
+            | Self::SongsEnvAt1 | Self::SongsEnvAt1At2End => Start {
                 bytes: [0x1_0000_3e00, 0x1000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SongsEnvAt0End | Pattern::EmbeddedCodeEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt15End | Pattern::EmbeddedCodeEnvAt16End
-            | Pattern::EmbeddedCodeEnvAt16At0End | Pattern::EmbeddedCodeEnvAt16At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At4End | Pattern::EmbeddedCodeEnvAt16At5End
-            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At7End
-            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At9End
-            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At11End
-            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At13End
-            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At15End
-            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At17End
-            | Pattern::EmbeddedCodeEnvAt16At18End | Pattern::EmbeddedCodeEnvAt17End
-            | Pattern::VerbatimEnvAt0End | Pattern::VerbatimEnvAt1End | Pattern::VerbatimEnvAt2End
-            | Pattern::VerbatimEnvAt2At0 | Pattern::VerbatimEnvAt3End
-            | Pattern::AllBalancedEnvAt0At1 | Pattern::LabelMacro | Pattern::TexMathContentAt0
-            | Pattern::TexIffalseBlock | Pattern::TexIffalseBlockEnd | Pattern::TexConditionals
-            | Pattern::TexConditionalsEnd | Pattern::TexMacroControl | Pattern::TexCatcode
-            | Pattern::TexDollarMathAt0 | Pattern::TexRootAt6 | Pattern::TexIfnextchar
-            | Pattern::TexMacroGeneralAt0 | Pattern::TexMacroGeneralAt2
-            | Pattern::TexMacroGeneralAt3 | Pattern::TexMathContentAt1 | Pattern::TexMathContentAt2
-            | Pattern::TexMathContentAt3 | Pattern::TexMathContentAt4 | Pattern::TexMathContentAt5
-            | Pattern::TexMathContentAt6 | Pattern::TexMathContentAt7
-            | Pattern::AllBalancedEnvAt1At1 | Pattern::AllBalancedEnvAt2At1
-            | Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt4End
-            | Pattern::AllBalancedEnvAt5End | Pattern::AllBalancedEnvAt6End
-            | Pattern::AllBalancedEnvAt8End | Pattern::DocumentclassUsepackageMacro
-            | Pattern::InputMacro | Pattern::SectionsMacro | Pattern::TextFontMacroAt0
-            | Pattern::TextFontMacroAt1 | Pattern::TextFontMacroAt2 | Pattern::TextFontMacroAt3
-            | Pattern::CitationMacro | Pattern::ReferencesMacroAt0 | Pattern::ReferencesMacroAt1
-            | Pattern::ReferencesMacroAt2 | Pattern::AllOtherMacroAt0 | Pattern::AllOtherMacroAt1
-            | Pattern::AllOtherMacroAt2 | Pattern::AllOtherMacroAt3 | Pattern::AllOtherMacroAt4
-            | Pattern::AllOtherMacroAt5 | Pattern::NewcommandMacro | Pattern::VerbMacroAt0
-            | Pattern::VerbMacroAt1 | Pattern::InlineCodeMacroAt0 | Pattern::InlineCodeMacroAt1
-            | Pattern::InlineCodeMacroAt2 | Pattern::InlineCodeMacroAt3
-            | Pattern::InlineCodeMacroAt4 | Pattern::InlineCodeMacroAt5
-            | Pattern::InlineCodeMacroAt6 | Pattern::InlineCodeMacroAt7
-            | Pattern::InlineCodeMacroAt8 | Pattern::InlineCodeMacroAt9
-            | Pattern::InlineCodeMacroAt10 | Pattern::InlineCodeMacroAt11
-            | Pattern::InlineCodeMacroAt12 | Pattern::InlineCodeMacroAt13
-            | Pattern::InlineCodeMacroAt14 | Pattern::InlineCodeMacroAt15
-            | Pattern::InlineCodeMacroAt16 | Pattern::InlineCodeMacroAt17
-            | Pattern::InlineCodeMacroAt18 | Pattern::InlineCodeMacroAt19
-            | Pattern::InlineCodeMacroAt20 | Pattern::InlineCodeMacroAt21
-            | Pattern::InlineCodeMacroAt22 | Pattern::InlineCodeMacroAt23
-            | Pattern::InlineCodeMacroAt24 | Pattern::InlineCodeMacroAt25 | Pattern::DisplayMathAt0
-            | Pattern::DisplayMathAt0End | Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt0
-            | Pattern::InlineMathAt0End | Pattern::InlineMathAt1At0 | Pattern::SongsChordsAt0
-            | Pattern::SongsEnvAt1End => Start {
+            Self::SongsEnvAt0End | Self::EmbeddedCodeEnvAt0End | Self::EmbeddedCodeEnvAt15End
+            | Self::EmbeddedCodeEnvAt16End | Self::EmbeddedCodeEnvAt16At0End
+            | Self::EmbeddedCodeEnvAt16At1End | Self::EmbeddedCodeEnvAt16At2End
+            | Self::EmbeddedCodeEnvAt16At3End | Self::EmbeddedCodeEnvAt16At4End
+            | Self::EmbeddedCodeEnvAt16At5End | Self::EmbeddedCodeEnvAt16At6End
+            | Self::EmbeddedCodeEnvAt16At7End | Self::EmbeddedCodeEnvAt16At8End
+            | Self::EmbeddedCodeEnvAt16At9End | Self::EmbeddedCodeEnvAt16At10End
+            | Self::EmbeddedCodeEnvAt16At11End | Self::EmbeddedCodeEnvAt16At12End
+            | Self::EmbeddedCodeEnvAt16At13End | Self::EmbeddedCodeEnvAt16At14End
+            | Self::EmbeddedCodeEnvAt16At15End | Self::EmbeddedCodeEnvAt16At16End
+            | Self::EmbeddedCodeEnvAt16At17End | Self::EmbeddedCodeEnvAt16At18End
+            | Self::EmbeddedCodeEnvAt17End | Self::VerbatimEnvAt0End | Self::VerbatimEnvAt1End
+            | Self::VerbatimEnvAt2End | Self::VerbatimEnvAt2At0 | Self::VerbatimEnvAt3End
+            | Self::AllBalancedEnvAt0At1 | Self::LabelMacro | Self::TexMathContentAt0
+            | Self::TexIffalseBlock | Self::TexIffalseBlockEnd | Self::TexConditionals
+            | Self::TexConditionalsEnd | Self::TexMacroControl | Self::TexCatcode
+            | Self::TexDollarMathAt0 | Self::TexRootAt6 | Self::TexIfnextchar
+            | Self::TexMacroGeneralAt0 | Self::TexMacroGeneralAt2 | Self::TexMacroGeneralAt3
+            | Self::TexMathContentAt1 | Self::TexMathContentAt2 | Self::TexMathContentAt3
+            | Self::TexMathContentAt4 | Self::TexMathContentAt5 | Self::TexMathContentAt6
+            | Self::TexMathContentAt7 | Self::AllBalancedEnvAt1At1 | Self::AllBalancedEnvAt2At1
+            | Self::AllBalancedEnvAt3End | Self::AllBalancedEnvAt4End | Self::AllBalancedEnvAt5End
+            | Self::AllBalancedEnvAt6End | Self::AllBalancedEnvAt8End
+            | Self::DocumentclassUsepackageMacro | Self::InputMacro | Self::SectionsMacro
+            | Self::TextFontMacroAt0 | Self::TextFontMacroAt1 | Self::TextFontMacroAt2
+            | Self::TextFontMacroAt3 | Self::CitationMacro | Self::ReferencesMacroAt0
+            | Self::ReferencesMacroAt1 | Self::ReferencesMacroAt2 | Self::AllOtherMacroAt0
+            | Self::AllOtherMacroAt1 | Self::AllOtherMacroAt2 | Self::AllOtherMacroAt3
+            | Self::AllOtherMacroAt4 | Self::AllOtherMacroAt5 | Self::NewcommandMacro
+            | Self::VerbMacroAt0 | Self::VerbMacroAt1 | Self::InlineCodeMacroAt0
+            | Self::InlineCodeMacroAt1 | Self::InlineCodeMacroAt2 | Self::InlineCodeMacroAt3
+            | Self::InlineCodeMacroAt4 | Self::InlineCodeMacroAt5 | Self::InlineCodeMacroAt6
+            | Self::InlineCodeMacroAt7 | Self::InlineCodeMacroAt8 | Self::InlineCodeMacroAt9
+            | Self::InlineCodeMacroAt10 | Self::InlineCodeMacroAt11 | Self::InlineCodeMacroAt12
+            | Self::InlineCodeMacroAt13 | Self::InlineCodeMacroAt14 | Self::InlineCodeMacroAt15
+            | Self::InlineCodeMacroAt16 | Self::InlineCodeMacroAt17 | Self::InlineCodeMacroAt18
+            | Self::InlineCodeMacroAt19 | Self::InlineCodeMacroAt20 | Self::InlineCodeMacroAt21
+            | Self::InlineCodeMacroAt22 | Self::InlineCodeMacroAt23 | Self::InlineCodeMacroAt24
+            | Self::InlineCodeMacroAt25 | Self::DisplayMathAt0 | Self::DisplayMathAt0End
+            | Self::DisplayMathAt1At0 | Self::InlineMathAt0 | Self::InlineMathAt0End
+            | Self::InlineMathAt1At0 | Self::SongsChordsAt0 | Self::SongsEnvAt1End => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MultilineOptionalArgNoHighlight | Pattern::EmbeddedCodeEnvAt0At2
-            | Pattern::EmbeddedCodeEnvAt0At4 | Pattern::EmbeddedCodeEnvAt0At6
-            | Pattern::EmbeddedCodeEnvAt0At7 | Pattern::EmbeddedCodeEnvAt0At8
-            | Pattern::EmbeddedCodeEnvAt0At9 | Pattern::EmbeddedCodeEnvAt0At10
-            | Pattern::EmbeddedCodeEnvAt0At11 | Pattern::EmbeddedCodeEnvAt0At12
-            | Pattern::EmbeddedCodeEnvAt0At13 | Pattern::EmbeddedCodeEnvAt0At14
-            | Pattern::EmbeddedCodeEnvAt0At15 | Pattern::EmbeddedCodeEnvAt0At16
-            | Pattern::EmbeddedCodeEnvAt0At17 | Pattern::EmbeddedCodeEnvAt0At18
-            | Pattern::EmbeddedCodeEnvAt1At1 | Pattern::EmbeddedCodeEnvAt2At1
-            | Pattern::EmbeddedCodeEnvAt3At1 | Pattern::EmbeddedCodeEnvAt4At1
-            | Pattern::EmbeddedCodeEnvAt5At1 | Pattern::EmbeddedCodeEnvAt6At1
-            | Pattern::EmbeddedCodeEnvAt7At1 | Pattern::EmbeddedCodeEnvAt8At1
-            | Pattern::EmbeddedCodeEnvAt9At1 | Pattern::EmbeddedCodeEnvAt10At1
-            | Pattern::EmbeddedCodeEnvAt11At1 | Pattern::EmbeddedCodeEnvAt12At1
-            | Pattern::EmbeddedCodeEnvAt13At1 | Pattern::EmbeddedCodeEnvAt14At1
-            | Pattern::EmbeddedCodeEnvAt16At0 | Pattern::EmbeddedCodeEnvAt16At0At0
-            | Pattern::EmbeddedCodeEnvAt16At1 | Pattern::EmbeddedCodeEnvAt16At1At0
-            | Pattern::EmbeddedCodeEnvAt16At2 | Pattern::EmbeddedCodeEnvAt16At2At0
-            | Pattern::EmbeddedCodeEnvAt16At3 | Pattern::EmbeddedCodeEnvAt16At3At0
-            | Pattern::EmbeddedCodeEnvAt16At4 | Pattern::EmbeddedCodeEnvAt16At4At0
-            | Pattern::EmbeddedCodeEnvAt16At5 | Pattern::EmbeddedCodeEnvAt16At5At0
-            | Pattern::EmbeddedCodeEnvAt16At6 | Pattern::EmbeddedCodeEnvAt16At6At0
-            | Pattern::EmbeddedCodeEnvAt16At7 | Pattern::EmbeddedCodeEnvAt16At7At0
-            | Pattern::EmbeddedCodeEnvAt16At8 | Pattern::EmbeddedCodeEnvAt16At8At0
-            | Pattern::EmbeddedCodeEnvAt16At9 | Pattern::EmbeddedCodeEnvAt16At9At0
-            | Pattern::EmbeddedCodeEnvAt16At10 | Pattern::EmbeddedCodeEnvAt16At10At0
-            | Pattern::EmbeddedCodeEnvAt16At11 | Pattern::EmbeddedCodeEnvAt16At11At0
-            | Pattern::EmbeddedCodeEnvAt16At12 | Pattern::EmbeddedCodeEnvAt16At12At0
-            | Pattern::EmbeddedCodeEnvAt16At13 | Pattern::EmbeddedCodeEnvAt16At13At0
-            | Pattern::EmbeddedCodeEnvAt16At14 | Pattern::EmbeddedCodeEnvAt16At14At0
-            | Pattern::EmbeddedCodeEnvAt16At15 | Pattern::EmbeddedCodeEnvAt16At15At0
-            | Pattern::EmbeddedCodeEnvAt16At16 | Pattern::EmbeddedCodeEnvAt16At16At0
-            | Pattern::EmbeddedCodeEnvAt16At17 | Pattern::EmbeddedCodeEnvAt16At17At0
-            | Pattern::EmbeddedCodeEnvAt16At18 | Pattern::EmbeddedCodeEnvAt16At18At0
-            | Pattern::EmbeddedCodeEnvAt17At1 | Pattern::TexCommentEnd | Pattern::TexCommentAt0End
-            | Pattern::TexCommentAt1End | Pattern::TexDollarMathEnd | Pattern::TexMathContentAt6At0
-            | Pattern::MultilineOptionalArg | Pattern::DocumentclassUsepackageMacroAt1
-            | Pattern::HyperrefMacroAt0At1 | Pattern::HyperrefMacroAt0At2
-            | Pattern::InlineCodeMacroAt0At0End | Pattern::MultilineArgNoHighlight
-            | Pattern::SongsEnvAt1At2 => Start {
+            Self::MultilineOptionalArgNoHighlight | Self::EmbeddedCodeEnvAt0At2
+            | Self::EmbeddedCodeEnvAt0At4 | Self::EmbeddedCodeEnvAt0At6
+            | Self::EmbeddedCodeEnvAt0At7 | Self::EmbeddedCodeEnvAt0At8
+            | Self::EmbeddedCodeEnvAt0At9 | Self::EmbeddedCodeEnvAt0At10
+            | Self::EmbeddedCodeEnvAt0At11 | Self::EmbeddedCodeEnvAt0At12
+            | Self::EmbeddedCodeEnvAt0At13 | Self::EmbeddedCodeEnvAt0At14
+            | Self::EmbeddedCodeEnvAt0At15 | Self::EmbeddedCodeEnvAt0At16
+            | Self::EmbeddedCodeEnvAt0At17 | Self::EmbeddedCodeEnvAt0At18
+            | Self::EmbeddedCodeEnvAt1At1 | Self::EmbeddedCodeEnvAt2At1
+            | Self::EmbeddedCodeEnvAt3At1 | Self::EmbeddedCodeEnvAt4At1
+            | Self::EmbeddedCodeEnvAt5At1 | Self::EmbeddedCodeEnvAt6At1
+            | Self::EmbeddedCodeEnvAt7At1 | Self::EmbeddedCodeEnvAt8At1
+            | Self::EmbeddedCodeEnvAt9At1 | Self::EmbeddedCodeEnvAt10At1
+            | Self::EmbeddedCodeEnvAt11At1 | Self::EmbeddedCodeEnvAt12At1
+            | Self::EmbeddedCodeEnvAt13At1 | Self::EmbeddedCodeEnvAt14At1
+            | Self::EmbeddedCodeEnvAt16At0 | Self::EmbeddedCodeEnvAt16At0At0
+            | Self::EmbeddedCodeEnvAt16At1 | Self::EmbeddedCodeEnvAt16At1At0
+            | Self::EmbeddedCodeEnvAt16At2 | Self::EmbeddedCodeEnvAt16At2At0
+            | Self::EmbeddedCodeEnvAt16At3 | Self::EmbeddedCodeEnvAt16At3At0
+            | Self::EmbeddedCodeEnvAt16At4 | Self::EmbeddedCodeEnvAt16At4At0
+            | Self::EmbeddedCodeEnvAt16At5 | Self::EmbeddedCodeEnvAt16At5At0
+            | Self::EmbeddedCodeEnvAt16At6 | Self::EmbeddedCodeEnvAt16At6At0
+            | Self::EmbeddedCodeEnvAt16At7 | Self::EmbeddedCodeEnvAt16At7At0
+            | Self::EmbeddedCodeEnvAt16At8 | Self::EmbeddedCodeEnvAt16At8At0
+            | Self::EmbeddedCodeEnvAt16At9 | Self::EmbeddedCodeEnvAt16At9At0
+            | Self::EmbeddedCodeEnvAt16At10 | Self::EmbeddedCodeEnvAt16At10At0
+            | Self::EmbeddedCodeEnvAt16At11 | Self::EmbeddedCodeEnvAt16At11At0
+            | Self::EmbeddedCodeEnvAt16At12 | Self::EmbeddedCodeEnvAt16At12At0
+            | Self::EmbeddedCodeEnvAt16At13 | Self::EmbeddedCodeEnvAt16At13At0
+            | Self::EmbeddedCodeEnvAt16At14 | Self::EmbeddedCodeEnvAt16At14At0
+            | Self::EmbeddedCodeEnvAt16At15 | Self::EmbeddedCodeEnvAt16At15At0
+            | Self::EmbeddedCodeEnvAt16At16 | Self::EmbeddedCodeEnvAt16At16At0
+            | Self::EmbeddedCodeEnvAt16At17 | Self::EmbeddedCodeEnvAt16At17At0
+            | Self::EmbeddedCodeEnvAt16At18 | Self::EmbeddedCodeEnvAt16At18At0
+            | Self::EmbeddedCodeEnvAt17At1 | Self::TexCommentEnd | Self::TexCommentAt0End
+            | Self::TexCommentAt1End | Self::TexDollarMathEnd | Self::TexMathContentAt6At0
+            | Self::MultilineOptionalArg | Self::DocumentclassUsepackageMacroAt1
+            | Self::HyperrefMacroAt0At1 | Self::HyperrefMacroAt0At2 | Self::InlineCodeMacroAt0At0End
+            | Self::MultilineArgNoHighlight | Self::SongsEnvAt1At2 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::MultilineOptionalArgNoHighlightEnd | Pattern::MultilineOptionalArgEnd
-            | Pattern::SongsChordsAt0End => Start {
+            Self::MultilineOptionalArgNoHighlightEnd | Self::MultilineOptionalArgEnd
+            | Self::SongsChordsAt0End => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End
-            | Pattern::EmbeddedCodeEnvAt0At18End | Pattern::EmbeddedCodeEnvAt5At2End
-            | Pattern::EmbeddedCodeEnvAt6At2End | Pattern::EmbeddedCodeEnvAt7At2End
-            | Pattern::EmbeddedCodeEnvAt8At2End | Pattern::EmbeddedCodeEnvAt9At2End
-            | Pattern::EmbeddedCodeEnvAt10At2End | Pattern::EmbeddedCodeEnvAt11At2End
-            | Pattern::EmbeddedCodeEnvAt12At2End | Pattern::EmbeddedCodeEnvAt13At2End
-            | Pattern::EmbeddedCodeEnvAt14At2End | Pattern::EmbeddedCodeEnvAt16At1At1End
-            | Pattern::EmbeddedCodeEnvAt16At3At1End | Pattern::EmbeddedCodeEnvAt16At5At1End
-            | Pattern::EmbeddedCodeEnvAt16At6At1End | Pattern::EmbeddedCodeEnvAt16At7At1End
-            | Pattern::EmbeddedCodeEnvAt16At8At1End | Pattern::EmbeddedCodeEnvAt16At9At1End
-            | Pattern::EmbeddedCodeEnvAt16At10At1End | Pattern::EmbeddedCodeEnvAt16At11At1End
-            | Pattern::EmbeddedCodeEnvAt16At12At1End | Pattern::EmbeddedCodeEnvAt16At13At1End
-            | Pattern::EmbeddedCodeEnvAt16At14At1End | Pattern::EmbeddedCodeEnvAt16At15At1End
-            | Pattern::EmbeddedCodeEnvAt16At16At1End | Pattern::EmbeddedCodeEnvAt16At17At1End
-            | Pattern::EmbeddedCodeEnvAt16At18At1End | Pattern::EmbeddedCodeEnvAt17At1End => Start {
+            Self::EmbeddedCodeEnvAt0At2End | Self::EmbeddedCodeEnvAt0At4End
+            | Self::EmbeddedCodeEnvAt0At6End | Self::EmbeddedCodeEnvAt0At7End
+            | Self::EmbeddedCodeEnvAt0At8End | Self::EmbeddedCodeEnvAt0At9End
+            | Self::EmbeddedCodeEnvAt0At10End | Self::EmbeddedCodeEnvAt0At11End
+            | Self::EmbeddedCodeEnvAt0At12End | Self::EmbeddedCodeEnvAt0At13End
+            | Self::EmbeddedCodeEnvAt0At14End | Self::EmbeddedCodeEnvAt0At15End
+            | Self::EmbeddedCodeEnvAt0At16End | Self::EmbeddedCodeEnvAt0At17End
+            | Self::EmbeddedCodeEnvAt0At18End | Self::EmbeddedCodeEnvAt5At2End
+            | Self::EmbeddedCodeEnvAt6At2End | Self::EmbeddedCodeEnvAt7At2End
+            | Self::EmbeddedCodeEnvAt8At2End | Self::EmbeddedCodeEnvAt9At2End
+            | Self::EmbeddedCodeEnvAt10At2End | Self::EmbeddedCodeEnvAt11At2End
+            | Self::EmbeddedCodeEnvAt12At2End | Self::EmbeddedCodeEnvAt13At2End
+            | Self::EmbeddedCodeEnvAt14At2End | Self::EmbeddedCodeEnvAt16At1At1End
+            | Self::EmbeddedCodeEnvAt16At3At1End | Self::EmbeddedCodeEnvAt16At5At1End
+            | Self::EmbeddedCodeEnvAt16At6At1End | Self::EmbeddedCodeEnvAt16At7At1End
+            | Self::EmbeddedCodeEnvAt16At8At1End | Self::EmbeddedCodeEnvAt16At9At1End
+            | Self::EmbeddedCodeEnvAt16At10At1End | Self::EmbeddedCodeEnvAt16At11At1End
+            | Self::EmbeddedCodeEnvAt16At12At1End | Self::EmbeddedCodeEnvAt16At13At1End
+            | Self::EmbeddedCodeEnvAt16At14At1End | Self::EmbeddedCodeEnvAt16At15At1End
+            | Self::EmbeddedCodeEnvAt16At16At1End | Self::EmbeddedCodeEnvAt16At17At1End
+            | Self::EmbeddedCodeEnvAt16At18At1End | Self::EmbeddedCodeEnvAt17At1End => Start {
                 bytes: [0x1_0000_3e00, 0x1000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::TexBracesEnd
-            | Pattern::EmbeddedCodeEnvAt16At1At0End | Pattern::EmbeddedCodeEnvAt16At2At0End
-            | Pattern::EmbeddedCodeEnvAt16At3At0End | Pattern::EmbeddedCodeEnvAt16At4At0End
-            | Pattern::EmbeddedCodeEnvAt16At5At0End | Pattern::EmbeddedCodeEnvAt16At6At0End
-            | Pattern::EmbeddedCodeEnvAt16At7At0End | Pattern::EmbeddedCodeEnvAt16At8At0End
-            | Pattern::EmbeddedCodeEnvAt16At9At0End | Pattern::EmbeddedCodeEnvAt16At10At0End
-            | Pattern::EmbeddedCodeEnvAt16At11At0End | Pattern::EmbeddedCodeEnvAt16At12At0End
-            | Pattern::EmbeddedCodeEnvAt16At13At0End | Pattern::EmbeddedCodeEnvAt16At14At0End
-            | Pattern::EmbeddedCodeEnvAt16At15At0End | Pattern::EmbeddedCodeEnvAt16At16At0End
-            | Pattern::EmbeddedCodeEnvAt16At17At0End | Pattern::EmbeddedCodeEnvAt16At18At0End
-            | Pattern::LabelMacroEnd | Pattern::TexMathContentAt0End | Pattern::TexMathContentAt6End
-            | Pattern::TexMathContentAt6At0End | Pattern::TexMathContentAt9
-            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd | Pattern::BracesEnd | Pattern::TextFontMacroAt0End
-            | Pattern::TextFontMacroAt1End | Pattern::TextFontMacroAt2End
-            | Pattern::TextFontMacroAt3End | Pattern::CitationMacroEnd
-            | Pattern::ReferencesMacroAt0End | Pattern::ReferencesMacroAt2End
-            | Pattern::AllOtherMacroAt1End | Pattern::AllOtherMacroAt2End
-            | Pattern::HyperrefMacroAt0End | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End | Pattern::NewcommandMacroEnd
-            | Pattern::VerbMacroAt0End | Pattern::InlineCodeMacroAt5End
-            | Pattern::InlineCodeMacroAt7At1End | Pattern::InlineCodeMacroAt9At1End
-            | Pattern::InlineCodeMacroAt11At1End | Pattern::InlineCodeMacroAt12At1End
-            | Pattern::InlineCodeMacroAt13At1End | Pattern::InlineCodeMacroAt14At1End
-            | Pattern::InlineCodeMacroAt15At1End | Pattern::InlineCodeMacroAt16At1End
-            | Pattern::InlineCodeMacroAt17At1End | Pattern::InlineCodeMacroAt18At1End
-            | Pattern::InlineCodeMacroAt19At1End | Pattern::InlineCodeMacroAt20At1End
-            | Pattern::InlineCodeMacroAt21At1End | Pattern::InlineCodeMacroAt22At1End
-            | Pattern::InlineCodeMacroAt23At1End | Pattern::InlineCodeMacroAt24At1End
-            | Pattern::InlineCodeMacroAt25End | Pattern::MultilineArgNoHighlightEnd => Start {
+            Self::EmbeddedCodeEnvAt1At1End | Self::EmbeddedCodeEnvAt2At1End
+            | Self::EmbeddedCodeEnvAt3At1End | Self::EmbeddedCodeEnvAt4At1End
+            | Self::EmbeddedCodeEnvAt5At1End | Self::EmbeddedCodeEnvAt6At1End
+            | Self::EmbeddedCodeEnvAt7At1End | Self::EmbeddedCodeEnvAt8At1End
+            | Self::EmbeddedCodeEnvAt9At1End | Self::EmbeddedCodeEnvAt10At1End
+            | Self::EmbeddedCodeEnvAt11At1End | Self::EmbeddedCodeEnvAt12At1End
+            | Self::EmbeddedCodeEnvAt13At1End | Self::EmbeddedCodeEnvAt14At1End
+            | Self::EmbeddedCodeEnvAt16At0At0End | Self::TexBracesEnd
+            | Self::EmbeddedCodeEnvAt16At1At0End | Self::EmbeddedCodeEnvAt16At2At0End
+            | Self::EmbeddedCodeEnvAt16At3At0End | Self::EmbeddedCodeEnvAt16At4At0End
+            | Self::EmbeddedCodeEnvAt16At5At0End | Self::EmbeddedCodeEnvAt16At6At0End
+            | Self::EmbeddedCodeEnvAt16At7At0End | Self::EmbeddedCodeEnvAt16At8At0End
+            | Self::EmbeddedCodeEnvAt16At9At0End | Self::EmbeddedCodeEnvAt16At10At0End
+            | Self::EmbeddedCodeEnvAt16At11At0End | Self::EmbeddedCodeEnvAt16At12At0End
+            | Self::EmbeddedCodeEnvAt16At13At0End | Self::EmbeddedCodeEnvAt16At14At0End
+            | Self::EmbeddedCodeEnvAt16At15At0End | Self::EmbeddedCodeEnvAt16At16At0End
+            | Self::EmbeddedCodeEnvAt16At17At0End | Self::EmbeddedCodeEnvAt16At18At0End
+            | Self::LabelMacroEnd | Self::TexMathContentAt0End | Self::TexMathContentAt6End
+            | Self::TexMathContentAt6At0End | Self::TexMathContentAt9
+            | Self::DocumentclassUsepackageMacroAt1End | Self::InputMacroEnd
+            | Self::SectionsMacroEnd | Self::BracesEnd | Self::TextFontMacroAt0End
+            | Self::TextFontMacroAt1End | Self::TextFontMacroAt2End | Self::TextFontMacroAt3End
+            | Self::CitationMacroEnd | Self::ReferencesMacroAt0End | Self::ReferencesMacroAt2End
+            | Self::AllOtherMacroAt1End | Self::AllOtherMacroAt2End | Self::HyperrefMacroAt0End
+            | Self::HyperrefMacroAt0At1End | Self::HyperrefMacroAt0At2End | Self::NewcommandMacroEnd
+            | Self::VerbMacroAt0End | Self::InlineCodeMacroAt5End | Self::InlineCodeMacroAt7At1End
+            | Self::InlineCodeMacroAt9At1End | Self::InlineCodeMacroAt11At1End
+            | Self::InlineCodeMacroAt12At1End | Self::InlineCodeMacroAt13At1End
+            | Self::InlineCodeMacroAt14At1End | Self::InlineCodeMacroAt15At1End
+            | Self::InlineCodeMacroAt16At1End | Self::InlineCodeMacroAt17At1End
+            | Self::InlineCodeMacroAt18At1End | Self::InlineCodeMacroAt19At1End
+            | Self::InlineCodeMacroAt20At1End | Self::InlineCodeMacroAt21At1End
+            | Self::InlineCodeMacroAt22At1End | Self::InlineCodeMacroAt23At1End
+            | Self::InlineCodeMacroAt24At1End | Self::InlineCodeMacroAt25End
+            | Self::MultilineArgNoHighlightEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EmbeddedCodeEnvAt5At2 | Pattern::EmbeddedCodeEnvAt6At2
-            | Pattern::EmbeddedCodeEnvAt7At2 | Pattern::EmbeddedCodeEnvAt8At2
-            | Pattern::EmbeddedCodeEnvAt9At2 | Pattern::EmbeddedCodeEnvAt10At2
-            | Pattern::EmbeddedCodeEnvAt11At2 | Pattern::EmbeddedCodeEnvAt12At2
-            | Pattern::EmbeddedCodeEnvAt13At2 | Pattern::EmbeddedCodeEnvAt14At2
-            | Pattern::EmbeddedCodeEnvAt16At1At1 | Pattern::EmbeddedCodeEnvAt16At3At1
-            | Pattern::EmbeddedCodeEnvAt16At5At1 | Pattern::EmbeddedCodeEnvAt16At6At1
-            | Pattern::EmbeddedCodeEnvAt16At7At1 | Pattern::EmbeddedCodeEnvAt16At8At1
-            | Pattern::EmbeddedCodeEnvAt16At9At1 | Pattern::EmbeddedCodeEnvAt16At10At1
-            | Pattern::EmbeddedCodeEnvAt16At11At1 | Pattern::EmbeddedCodeEnvAt16At12At1
-            | Pattern::EmbeddedCodeEnvAt16At13At1 | Pattern::EmbeddedCodeEnvAt16At14At1
-            | Pattern::EmbeddedCodeEnvAt16At15At1 | Pattern::EmbeddedCodeEnvAt16At16At1
-            | Pattern::EmbeddedCodeEnvAt16At17At1 | Pattern::EmbeddedCodeEnvAt16At18At1 => Start {
+            Self::EmbeddedCodeEnvAt5At2 | Self::EmbeddedCodeEnvAt6At2 | Self::EmbeddedCodeEnvAt7At2
+            | Self::EmbeddedCodeEnvAt8At2 | Self::EmbeddedCodeEnvAt9At2
+            | Self::EmbeddedCodeEnvAt10At2 | Self::EmbeddedCodeEnvAt11At2
+            | Self::EmbeddedCodeEnvAt12At2 | Self::EmbeddedCodeEnvAt13At2
+            | Self::EmbeddedCodeEnvAt14At2 | Self::EmbeddedCodeEnvAt16At1At1
+            | Self::EmbeddedCodeEnvAt16At3At1 | Self::EmbeddedCodeEnvAt16At5At1
+            | Self::EmbeddedCodeEnvAt16At6At1 | Self::EmbeddedCodeEnvAt16At7At1
+            | Self::EmbeddedCodeEnvAt16At8At1 | Self::EmbeddedCodeEnvAt16At9At1
+            | Self::EmbeddedCodeEnvAt16At10At1 | Self::EmbeddedCodeEnvAt16At11At1
+            | Self::EmbeddedCodeEnvAt16At12At1 | Self::EmbeddedCodeEnvAt16At13At1
+            | Self::EmbeddedCodeEnvAt16At14At1 | Self::EmbeddedCodeEnvAt16At15At1
+            | Self::EmbeddedCodeEnvAt16At16At1 | Self::EmbeddedCodeEnvAt16At17At1
+            | Self::EmbeddedCodeEnvAt16At18At1 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::TexBraces | Pattern::TexMathContentAt8 | Pattern::Braces => Start {
+            Self::TexBraces | Self::TexMathContentAt8 | Self::Braces => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AllBalancedEnvAt0At0 | Pattern::AllBalancedEnvAt1At0
-            | Pattern::AllBalancedEnvAt2At0 => Start {
+            Self::AllBalancedEnvAt0At0 | Self::AllBalancedEnvAt1At0
+            | Self::AllBalancedEnvAt2At0 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OptionalArgBracketAt0 | Pattern::OptionalArgBracketNoHighlightAt0 => Start {
+            Self::OptionalArgBracketAt0 | Self::OptionalArgBracketNoHighlightAt0 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LabelMacroAt0 | Pattern::ReferencesMacroAt0At0 => Start {
+            Self::LabelMacroAt0 | Self::ReferencesMacroAt0At0 => Start {
                 bytes: [
                     0x7ff_f402_0000_0000, 0x7ff_fffe_c7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexComment => Start {
+            Self::TexComment => Start {
                 bytes: [0x21_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexCommentAt0 | Pattern::CitationMacroAt0
-            | Pattern::InlineCodeMacroAt0At0 => Start {
+            Self::TexCommentAt0 | Self::CitationMacroAt0 | Self::InlineCodeMacroAt0At0 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexCommentAt1 => Start {
+            Self::TexCommentAt1 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::TexRootAt4 => Start {
+            Self::TexRootAt4 => Start {
                 bytes: [0, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexDollarMath | Pattern::DisplayMathAt1 | Pattern::DisplayMathAt1End
-            | Pattern::InlineMathAt1 | Pattern::InlineMathAt1End => Start {
+            Self::TexDollarMath | Self::DisplayMathAt1 | Self::DisplayMathAt1End
+            | Self::InlineMathAt1 | Self::InlineMathAt1End => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexMacroGeneralAt1 => Start {
+            Self::TexMacroGeneralAt1 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexMathContentAt10 | Pattern::OptionalArgParenthesisNoHighlightAt0 => Start {
+            Self::TexMathContentAt10 | Self::OptionalArgParenthesisNoHighlightAt0 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexMathContentAt11 => Start {
+            Self::TexMathContentAt11 => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexMathContentAt12 => Start {
+            Self::TexMathContentAt12 => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TexMathContentAt13 => Start {
+            Self::TexMathContentAt13 => Start {
                 bytes: [0xac00_0000_0000, 0xc000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DocumentclassUsepackageMacroEnd | Pattern::InlineCodeMacroAt6End
-            | Pattern::InlineCodeMacroAt7End | Pattern::InlineCodeMacroAt8End
-            | Pattern::InlineCodeMacroAt9End | Pattern::InlineCodeMacroAt10End
-            | Pattern::InlineCodeMacroAt11End | Pattern::InlineCodeMacroAt12End
-            | Pattern::InlineCodeMacroAt13End | Pattern::InlineCodeMacroAt14End
-            | Pattern::InlineCodeMacroAt15End | Pattern::InlineCodeMacroAt16End
-            | Pattern::InlineCodeMacroAt17End | Pattern::InlineCodeMacroAt18End
-            | Pattern::InlineCodeMacroAt19End | Pattern::InlineCodeMacroAt20End
-            | Pattern::InlineCodeMacroAt21End | Pattern::InlineCodeMacroAt22End
-            | Pattern::InlineCodeMacroAt23End | Pattern::InlineCodeMacroAt24End => Start {
+            Self::DocumentclassUsepackageMacroEnd | Self::InlineCodeMacroAt6End
+            | Self::InlineCodeMacroAt7End | Self::InlineCodeMacroAt8End
+            | Self::InlineCodeMacroAt9End | Self::InlineCodeMacroAt10End
+            | Self::InlineCodeMacroAt11End | Self::InlineCodeMacroAt12End
+            | Self::InlineCodeMacroAt13End | Self::InlineCodeMacroAt14End
+            | Self::InlineCodeMacroAt15End | Self::InlineCodeMacroAt16End
+            | Self::InlineCodeMacroAt17End | Self::InlineCodeMacroAt18End
+            | Self::InlineCodeMacroAt19End | Self::InlineCodeMacroAt20End
+            | Self::InlineCodeMacroAt21End | Self::InlineCodeMacroAt22End
+            | Self::InlineCodeMacroAt23End | Self::InlineCodeMacroAt24End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::AutocitesArgAt0 => Start {
+            Self::AutocitesArgAt0 => Start {
                 bytes: [0x100_0000_0000, 0x800_0000_0800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OptionalArgAngleNoHighlightAt0 => Start {
+            Self::OptionalArgAngleNoHighlightAt0 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CitationMacroAt1 => Start {
+            Self::CitationMacroAt1 => Start {
                 bytes: [
                     0x7ff_6000_0000_0000, 0x7ff_fffe_07ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ReferencesMacroAt2At0 => Start {
+            Self::ReferencesMacroAt2At0 => Start {
                 bytes: [
                     0x7ff_4000_0000_0000, 0x7ff_fffe_07ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InlineCodeMacroAt0End => Start {
+            Self::InlineCodeMacroAt0End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InlineCodeMacroAt7At1 | Pattern::InlineCodeMacroAt9At1
-            | Pattern::InlineCodeMacroAt11At1 | Pattern::InlineCodeMacroAt12At1
-            | Pattern::InlineCodeMacroAt13At1 | Pattern::InlineCodeMacroAt14At1
-            | Pattern::InlineCodeMacroAt15At1 | Pattern::InlineCodeMacroAt16At1
-            | Pattern::InlineCodeMacroAt17At1 | Pattern::InlineCodeMacroAt18At1
-            | Pattern::InlineCodeMacroAt19At1 | Pattern::InlineCodeMacroAt20At1
-            | Pattern::InlineCodeMacroAt21At1 | Pattern::InlineCodeMacroAt22At1
-            | Pattern::InlineCodeMacroAt23At1 | Pattern::InlineCodeMacroAt24At1 => Start {
+            Self::InlineCodeMacroAt7At1 | Self::InlineCodeMacroAt9At1 | Self::InlineCodeMacroAt11At1
+            | Self::InlineCodeMacroAt12At1 | Self::InlineCodeMacroAt13At1
+            | Self::InlineCodeMacroAt14At1 | Self::InlineCodeMacroAt15At1
+            | Self::InlineCodeMacroAt16At1 | Self::InlineCodeMacroAt17At1
+            | Self::InlineCodeMacroAt18At1 | Self::InlineCodeMacroAt19At1
+            | Self::InlineCodeMacroAt20At1 | Self::InlineCodeMacroAt21At1
+            | Self::InlineCodeMacroAt22At1 | Self::InlineCodeMacroAt23At1
+            | Self::InlineCodeMacroAt24At1 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::ColumnSpecials => Start {
+            Self::ColumnSpecials => Start {
                 bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SongsChordsAt1 => Start {
+            Self::SongsChordsAt1 => Start {
                 bytes: [0, 0x4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -12463,16 +12433,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::LATEX {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

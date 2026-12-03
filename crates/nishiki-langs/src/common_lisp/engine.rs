@@ -98,7 +98,7 @@ impl Default for Extra {
             fail: 0,
             text: 0,
         };
-        Extra {
+        Self {
             run: Cell::new(Run {
                 start: usize::MAX,
                 end: 0,

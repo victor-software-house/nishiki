@@ -28,8 +28,8 @@ pub(super) struct Reader {
 
 impl Reader {
     /// The first reading of the pattern `regex`, whose tree is `root`.
-    pub(super) fn new(root: &Node, regex: &str, backref: BackrefStart) -> Reader {
-        Reader {
+    pub(super) fn new(root: &Node, regex: &str, backref: BackrefStart) -> Self {
+        Self {
             backref,
             reading: Reading::First,
             refs: repeats_or_calls(root),

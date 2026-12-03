@@ -78,11 +78,10 @@ impl Lexer<'_> {
         };
         let fraction = (self.at(whole) == b'.' && digit(self.at(whole + 1)))
             .then(|| self.skip(whole + 2, run));
-        let ends = if let Some(end) = fraction {
-            [exponent_end(end), Some(end), Some(whole)]
-        } else {
-            [exponent_end(whole), Some(whole), None]
-        };
+        let ends = fraction.map_or_else(
+            || [exponent_end(whole), Some(whole), None],
+            |end| [exponent_end(end), Some(end), Some(whole)],
+        );
         ends.into_iter().flatten().find(|&end| self.boundary(end))
     }
 

@@ -50,7 +50,7 @@ impl FromStr for Language {
     type Err = ParseLanguageError;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        Language::from_name(name).ok_or_else(|| ParseLanguageError {
+        Self::from_name(name).ok_or_else(|| ParseLanguageError {
             name: name.to_owned(),
         })
     }
@@ -71,13 +71,12 @@ impl<'de> Deserialize<'de> for Language {
         impl de::Visitor<'_> for Visitor {
             type Value = Language;
 
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("a Shiki language id or alias")
+            fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+                formatter.write_str("a Shiki language id or alias")
             }
 
-            fn visit_str<E: de::Error>(self, value: &str) -> Result<Language, E> {
-                Language::from_name(value)
-                    .ok_or_else(|| E::custom(format!("unknown language {value:?}")))
+            fn visit_str<E: de::Error>(self, v: &str) -> Result<Language, E> {
+                Language::from_name(v).ok_or_else(|| E::custom(format!("unknown language {v:?}")))
             }
         }
 
@@ -88,20 +87,20 @@ impl<'de> Deserialize<'de> for Language {
 impl Syntax for Language {}
 
 impl SealedSyntax for Language {
-    type Lexer = Language;
+    type Lexer = Self;
     type Scratch = Scratch;
 
     #[inline]
-    fn scope_tables(_: Language) -> &'static [&'static [&'static str]] {
+    fn scope_tables(_: Self) -> &'static [&'static [&'static str]] {
         &TABLES
     }
 
-    fn start(lexer: Language, arena: &mut Arena, base: u32) -> u32 {
+    fn start(lexer: Self, arena: &mut Arena, base: u32) -> u32 {
         lexer.start(arena, base)
     }
 
     fn line(
-        highlighter: &mut Highlighter<Language>,
+        highlighter: &mut Highlighter<Self>,
         line: &str,
         state: &mut State,
         out: &mut Vec<Token>,
@@ -114,12 +113,12 @@ impl SealedSyntax for Language {
 
 impl DirectSyntax for Language {
     #[inline]
-    fn into_lexer(self) -> Language {
+    fn into_lexer(self) -> Self {
         self
     }
 
     #[inline]
-    fn from_lexer(lexer: Language) -> Language {
+    fn from_lexer(lexer: Self) -> Self {
         lexer
     }
 }
@@ -129,6 +128,6 @@ impl LanguageSyntax for Language {}
 #[cfg(feature = "_textmate")]
 impl HandOff for Language {
     fn hand_off_target(self) -> HandOffTarget {
-        Language::hand_off_target(self)
+        Self::hand_off_target(self)
     }
 }

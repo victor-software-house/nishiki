@@ -288,10 +288,10 @@ impl Lexer<'_> {
             return None;
         }
         let start = self.space_end(end);
-        match self.last_bracketed(start, b'[', b']') {
-            Some(close) => Some(self.record_bracketed(7, start, close)),
-            None => Some(end),
-        }
+        self.last_bracketed(start, b'[', b']')
+            .map_or(Some(end), |close| {
+                Some(self.record_bracketed(7, start, close))
+            })
     }
 
     /// `(\s+((\[).+(])))?(?=\s)` after a directive's name at `p`: the types
@@ -323,13 +323,12 @@ impl Lexer<'_> {
         let end = self.yard_name(name, YARD_MACRO_DIRECTIVES)?;
         let end = self.directive_types(end)?;
         let start = self.space_end(end);
-        match self.yard_param_end(start).filter(|_| start > end) {
-            Some(param) => {
+        self.yard_param_end(start)
+            .filter(|_| start > end)
+            .map_or(Some(end), |param| {
                 self.capture(11, start, param);
                 Some(param)
-            }
-            None => Some(end),
-        }
+            })
     }
 
     /// `^(\s*)(#)(\s*)(@)(see)(?=\s)(\s+(.+?))?(?=\s|$)`

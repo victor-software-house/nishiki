@@ -160,13 +160,13 @@ impl Rule {
     /// The rule a frame's code names.
     /// It is [`Rule::Top`] for a code that is not C's, such as the empty
     /// state's.
-    pub(super) fn from_code(code: u16) -> Rule {
+    pub(super) fn from_code(code: u16) -> Self {
         if code & 0xfe00 != TAG {
-            return Rule::Top;
+            return Self::Top;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Top)
+            .unwrap_or(Self::Top)
     }
 }

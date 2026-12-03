@@ -37,9 +37,13 @@ pub(super) fn write_rx_section(
     out.push_str("impl Rx {\n");
     out.push_str("    /// Every expression, in code order.\n");
     out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rx; {}] = [", rx_list.len());
+    let _ = writeln!(
+        out,
+        "    pub(crate) const ALL: [Self; {}] = [",
+        rx_list.len()
+    );
     for &(_, id) in rx_list {
-        let _ = writeln!(out, "        Rx::{id},");
+        let _ = writeln!(out, "        Self::{id},");
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -58,12 +62,12 @@ pub(super) fn write_rx_section(
         macro_entries.push((id, target));
     }
     let macro_arms = build_arms(
-        "Rx",
+        "Self",
         &macro_entries,
         |&(id, _)| id,
         |_| None,
         |_, &(_, target), buf| {
-            let _ = write!(buf, "Some(Rx::{target})");
+            let _ = write!(buf, "Some(Self::{target})");
         },
     );
     out.push_str(indoc!(
@@ -75,7 +79,7 @@ pub(super) fn write_rx_section(
                 clippy::wildcard_enum_match_arm,
                 reason = "the 37 macro end patterns are the exception"
             )]
-            pub(crate) fn macro_base(self) -> Option<Rx> {
+            pub(crate) fn macro_base(self) -> Option<Self> {
                 match self {
         "#
     ));
@@ -88,7 +92,7 @@ pub(super) fn write_rx_section(
 
     out.push_str("impl Pattern {\n");
     let rx_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,

@@ -221,13 +221,13 @@ fn emit_grammar_file(
                 )]
                 pub(crate) const fn code(self) -> u16 {
                     match self {
-                        Sc::S(scope) => scope as u16,
-                        Sc::Group(..) => u16::MAX,
+                        Self::S(scope) => scope as u16,
+                        Self::Group(..) => u16::MAX,
                     }
                 }
 
                 /// The empty scope list.
-                pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+                pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
             }
 
         "#
@@ -274,9 +274,9 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
     out.push('\n');
     out.push_str("impl Rule {\n");
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {}] = [", order.len());
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
+        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -331,7 +331,7 @@ fn write_patterns_and_rx(
     out.push('\n');
     out.push_str("impl Pattern {\n");
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,

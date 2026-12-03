@@ -149,8 +149,8 @@ impl Document {
     /// HTML's attribute list for invalid tags.
     pub(super) fn derivative_first(self) -> Self {
         match self {
-            Document::Html | Document::DerivativeFirst => Document::DerivativeFirst,
-            Document::Derivative | Document::Erb | Document::Blade | Document::Vue => self,
+            Self::Html | Self::DerivativeFirst => Self::DerivativeFirst,
+            Self::Derivative | Self::Erb | Self::Blade | Self::Vue => self,
         }
     }
 }
@@ -169,8 +169,8 @@ pub(in crate::html) struct Hit {
 }
 
 impl Hit {
-    pub(in crate::html) fn new(pattern: Pattern, start: usize, end: usize) -> Hit {
-        Hit {
+    pub(in crate::html) fn new(pattern: Pattern, start: usize, end: usize) -> Self {
+        Self {
             start,
             end,
             pattern,
@@ -179,7 +179,7 @@ impl Hit {
         }
     }
 
-    pub(in crate::html) fn with(mut self, at: [usize; 5], bits: u32) -> Hit {
+    pub(in crate::html) fn with(mut self, at: [usize; 5], bits: u32) -> Self {
         self.at = at;
         self.bits = bits;
         self

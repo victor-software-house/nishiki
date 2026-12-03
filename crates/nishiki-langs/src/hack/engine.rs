@@ -123,18 +123,18 @@ impl Halt for End {
 
     fn holds(&self, s: &[u8], p: usize) -> bool {
         match *self {
-            End::DoubleSql => {
+            Self::DoubleSql => {
                 matches!(s.get(p), Some(b'"' | b'(' | b'#' | b'\'' | b'`'))
                     || sql_common(s, p)
                     || interpolation(s, p)
             }
-            End::SingleSql => match s.get(p) {
+            Self::SingleSql => match s.get(p) {
                 Some(b'\'' | b'(' | b'#') => true,
                 Some(b'`') => quoted_to(s, p + 1, b'`', b'\''),
                 Some(b'"') => quoted_to(s, p + 1, b'"', b'\''),
                 _ => sql_common(s, p),
             },
-            End::Never => false,
+            Self::Never => false,
         }
     }
 }

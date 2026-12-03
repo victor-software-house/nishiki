@@ -84,12 +84,12 @@ fn is_int(s: &[u8]) -> bool {
     if !(b'1'..=b'9').contains(&first) {
         return false;
     }
-    match r.iter().position(|&b| b == b':') {
-        None => r.iter().all(|&b| is_digit_or_underscore(b)),
-        Some(colon) => {
+    r.iter().position(|&b| b == b':').map_or_else(
+        || r.iter().all(|&b| is_digit_or_underscore(b)),
+        |colon| {
             r[..colon].iter().all(|&b| is_digit_or_underscore(b)) && sexagesimal_tail(&r[colon..])
-        }
-    }
+        },
+    )
 }
 
 /// Whether `s` is a float.

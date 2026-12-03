@@ -20,9 +20,9 @@ enum Deprecation {
 impl Deprecation {
     const fn bits(self) -> u32 {
         match self {
-            Deprecation::No => 0,
-            Deprecation::Deprecated => 1,
-            Deprecation::Unsupported => 2,
+            Self::No => 0,
+            Self::Deprecated => 1,
+            Self::Unsupported => 2,
         }
     }
 }
@@ -49,8 +49,8 @@ pub(super) enum Side {
 
 impl Side {
     /// The side of the tag whose `<` is at `p`, and where its name starts.
-    fn of(lexer: &Lexer<'_>, p: usize) -> (Side, usize) {
-        if lexer.at(p + 1) == b'/' { (Side::Close, p + 2) } else { (Side::Open, p + 1) }
+    fn of(lexer: &Lexer<'_>, p: usize) -> (Self, usize) {
+        if lexer.at(p + 1) == b'/' { (Self::Close, p + 2) } else { (Self::Open, p + 1) }
     }
 }
 

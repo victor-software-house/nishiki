@@ -40,18 +40,18 @@ impl Hasher for IdHasher {
     }
 
     #[inline]
-    fn write_u64(&mut self, word: u64) {
-        self.0 = (self.0.rotate_left(5) ^ word).wrapping_mul(SEED);
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(SEED);
     }
 
     #[inline]
-    fn write_u16(&mut self, word: u16) {
-        self.write_u64(u64::from(word));
+    fn write_u16(&mut self, i: u16) {
+        self.write_u64(u64::from(i));
     }
 
     #[inline]
-    fn write_u32(&mut self, word: u32) {
-        self.write_u64(u64::from(word));
+    fn write_u32(&mut self, i: u32) {
+        self.write_u64(u64::from(i));
     }
 }
 
@@ -130,7 +130,7 @@ impl Arena {
             stack: ROOT,
             depth: 0,
         };
-        Arena {
+        Self {
             scopes: vec![ScopeNode {
                 parent: ROOT,
                 scope: Scope::NONE,
@@ -280,10 +280,10 @@ impl Arena {
     #[inline]
     #[must_use]
     pub fn scope_name(&self, scope: Scope) -> &str {
-        match scope.dynamic_index() {
-            Some(index) => self.strings.get(index).map_or("", |text| text),
-            None => scope.name_in(self.scope_tables),
-        }
+        scope.dynamic_index().map_or_else(
+            || scope.name_in(self.scope_tables),
+            |index| self.strings.get(index).map_or("", |text| text),
+        )
     }
 
     /// How many stacks this arena made, the empty one included.
@@ -320,10 +320,10 @@ impl Arena {
             let current = node;
             let entry = self.scopes[usize::try_from(current).ok()?];
             node = entry.parent;
-            let name = match entry.scope.dynamic_index() {
-                Some(index) => self.strings.get(index).map_or("", |text| text),
-                None => entry.scope.name_in(self.scope_tables),
-            };
+            let name = entry.scope.dynamic_index().map_or_else(
+                || entry.scope.name_in(self.scope_tables),
+                |index| self.strings.get(index).map_or("", |text| text),
+            );
             Some((current, name))
         })
     }

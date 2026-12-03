@@ -121,16 +121,16 @@ impl Dialect {
         clippy::panic,
         reason = "compile-time const guard for an enabled dialect"
     )]
-    pub(crate) const fn of(index: u8) -> Dialect {
+    pub(crate) const fn of(index: u8) -> Self {
         match index & !(Self::BARE | Self::SVELTE) {
             #[cfg(feature = "lang-typescript")]
-            Self::TYPESCRIPT => Dialect::TypeScript,
+            Self::TYPESCRIPT => Self::TypeScript,
             #[cfg(feature = "lang-javascript")]
-            Self::JAVASCRIPT => Dialect::JavaScript,
+            Self::JAVASCRIPT => Self::JavaScript,
             #[cfg(feature = "lang-jsx")]
-            Self::JSX => Dialect::Jsx,
+            Self::JSX => Self::Jsx,
             #[cfg(feature = "lang-tsx")]
-            Self::TSX => Dialect::Tsx,
+            Self::TSX => Self::Tsx,
             _ => panic!("the dialect's feature is off"),
         }
     }
@@ -139,13 +139,13 @@ impl Dialect {
     pub(crate) const fn index(self) -> u16 {
         match self {
             #[cfg(feature = "lang-typescript")]
-            Dialect::TypeScript => 0,
+            Self::TypeScript => 0,
             #[cfg(feature = "lang-javascript")]
-            Dialect::JavaScript => 1,
+            Self::JavaScript => 1,
             #[cfg(feature = "lang-jsx")]
-            Dialect::Jsx => 2,
+            Self::Jsx => 2,
             #[cfg(feature = "lang-tsx")]
-            Dialect::Tsx => 3,
+            Self::Tsx => 3,
         }
     }
 

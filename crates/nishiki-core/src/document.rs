@@ -152,7 +152,10 @@ pub(crate) struct Entry {
 }
 
 #[cfg(target_pointer_width = "64")]
-const _: () = assert!(size_of::<Entry>() == 32);
+const _: () = assert!(
+    size_of::<Entry>() == 32,
+    "Entry must stay 32 bytes on 64-bit targets"
+);
 
 impl Entry {
     #[inline]
@@ -325,13 +328,13 @@ impl DocumentBody {
 
     fn mark(&mut self, first: usize, end: usize) {
         let keep = self.line_count().saturating_sub(end);
-        self.dirty = Some(match self.dirty {
-            Some(dirty) => Dirty {
-                start: dirty.start.min(first),
-                keep: dirty.keep.min(keep),
-            },
-            None => Dirty { start: first, keep },
-        });
+        self.dirty = Some(
+            self.dirty
+                .map_or(Dirty { start: first, keep }, |dirty| Dirty {
+                    start: dirty.start.min(first),
+                    keep: dirty.keep.min(keep),
+                }),
+        );
     }
 
     fn shrink_to_fit(&mut self) {
@@ -389,7 +392,7 @@ impl<S: Syntax> Document<S> {
     /// An empty document backed by an existing [`Highlighter`] and `theme`.
     #[must_use]
     pub fn for_syntax(highlighter: Highlighter<S>, theme: Theme) -> Self {
-        Document {
+        Self {
             highlighter,
             theme,
             body: DocumentBody::new(),

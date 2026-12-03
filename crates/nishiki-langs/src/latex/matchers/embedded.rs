@@ -220,8 +220,9 @@ impl Lexer<'_> {
     /// `(?=[\[{])` without a language.
     pub(super) fn cache_me_code(&mut self, p: usize, langs: Option<&[&[u8]]>) -> Option<usize> {
         let end = self.lit(p, b"\\cacheMeCode")?;
-        let ahead = match langs {
-            Some(langs) => {
+        let ahead = langs.map_or_else(
+            || self.opens_arg(end),
+            |langs| {
                 let text = self.text(0, self.lim());
                 let named = self.lit(end, b"[").is_some_and(|i| {
                     langs.iter().any(|lang| {
@@ -229,9 +230,8 @@ impl Lexer<'_> {
                     })
                 });
                 named || (self.at(end) == b'{' && end < self.lim())
-            }
-            None => self.opens_arg(end),
-        };
+            },
+        );
         ahead.then(|| {
             self.capture(1, p, end);
             self.capture(2, p, p + 1);

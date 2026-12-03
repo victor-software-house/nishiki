@@ -34,13 +34,13 @@ impl Sc {
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
-            Sc::S(scope) => scope as u16,
-            Sc::Group(..) => u16::MAX,
+            Self::S(scope) => scope as u16,
+            Self::Group(..) => u16::MAX,
         }
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// The start function of a TypeScript/TSX entry, when built.
@@ -108,129 +108,129 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 46] = [
-        Rule::BodyJavaScript,
-        Rule::BodyJson,
-        Rule::BodyTypeScript,
-        Rule::BodyCss,
-        Rule::BodyLess,
-        Rule::BodyPostCss,
-        Rule::BodySass,
-        Rule::BodyScss,
-        Rule::Comments,
-        Rule::NestedTagsStartNode,
-        Rule::NestedTagsName,
-        Rule::NestedTagsEndNode,
-        Rule::TagsRaw,
-        Rule::TagsLangStartAttributes,
-        Rule::NestedAttributeName,
-        Rule::AttributesEvents,
-        Rule::EventEquals,
-        Rule::InterpolationAt0,
-        Rule::InterpolationAt0At0,
-        Rule::AttributeLiteral,
-        Rule::EventScript,
-        Rule::NestedJavaScript,
-        Rule::EventScriptDouble,
-        Rule::EventScriptDoubleLineComment,
-        Rule::EventScriptDoubleBlockComment,
-        Rule::EventScriptSingle,
-        Rule::EventScriptSingleLineComment,
-        Rule::EventScriptSingleBlockComment,
-        Rule::AttributesKeyvalue,
-        Rule::KeyvalueEquals,
-        Rule::ValueQuoted,
-        Rule::AttributesInterpolated,
-        Rule::NestedScriptStart,
-        Rule::TagsLangScript,
-        Rule::LangJson,
-        Rule::LangModule,
-        Rule::LangNamed,
-        Rule::NestedStyleStart,
-        Rule::TagsLangStyle,
-        Rule::TagsVoid,
-        Rule::TagsGeneralEnd,
-        Rule::TagsGeneralStart,
-        Rule::TagsStartAttributes,
-        Rule::Frontmatter,
-        Rule::Text,
-        Rule::Root,
+    pub(crate) const ALL: [Self; 46] = [
+        Self::BodyJavaScript,
+        Self::BodyJson,
+        Self::BodyTypeScript,
+        Self::BodyCss,
+        Self::BodyLess,
+        Self::BodyPostCss,
+        Self::BodySass,
+        Self::BodyScss,
+        Self::Comments,
+        Self::NestedTagsStartNode,
+        Self::NestedTagsName,
+        Self::NestedTagsEndNode,
+        Self::TagsRaw,
+        Self::TagsLangStartAttributes,
+        Self::NestedAttributeName,
+        Self::AttributesEvents,
+        Self::EventEquals,
+        Self::InterpolationAt0,
+        Self::InterpolationAt0At0,
+        Self::AttributeLiteral,
+        Self::EventScript,
+        Self::NestedJavaScript,
+        Self::EventScriptDouble,
+        Self::EventScriptDoubleLineComment,
+        Self::EventScriptDoubleBlockComment,
+        Self::EventScriptSingle,
+        Self::EventScriptSingleLineComment,
+        Self::EventScriptSingleBlockComment,
+        Self::AttributesKeyvalue,
+        Self::KeyvalueEquals,
+        Self::ValueQuoted,
+        Self::AttributesInterpolated,
+        Self::NestedScriptStart,
+        Self::TagsLangScript,
+        Self::LangJson,
+        Self::LangModule,
+        Self::LangNamed,
+        Self::NestedStyleStart,
+        Self::TagsLangStyle,
+        Self::TagsVoid,
+        Self::TagsGeneralEnd,
+        Self::TagsGeneralStart,
+        Self::TagsStartAttributes,
+        Self::Frontmatter,
+        Self::Text,
+        Self::Root,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::BodyJavaScript => RuleDefinition {
+            Self::BodyJavaScript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceJs)],
                 end: Some(Pattern::BodyJavaScriptEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyJson => RuleDefinition {
+            Self::BodyJson => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceJson)],
                 end: Some(Pattern::BodyJsonEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyTypeScript => RuleDefinition {
+            Self::BodyTypeScript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceTs)],
                 end: Some(Pattern::BodyTypeScriptEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyCss => RuleDefinition {
+            Self::BodyCss => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceCss)],
                 end: Some(Pattern::BodyCssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyLess => RuleDefinition {
+            Self::BodyLess => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceCssLess)],
                 end: Some(Pattern::BodyLessEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyPostCss => RuleDefinition {
+            Self::BodyPostCss => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceCssPostcss)],
                 end: Some(Pattern::BodyPostCssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodySass => RuleDefinition {
+            Self::BodySass => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceSass)],
                 end: Some(Pattern::BodySassEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyScss => RuleDefinition {
+            Self::BodyScss => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBlock)],
                 content: scopes![Sc::S(S::SourceCssScss)],
                 end: Some(Pattern::BodyScssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::Comments => RuleDefinition {
+            Self::Comments => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentsEnd),
                 backref: None,
                 patterns: &[Pattern::CommentsInvalid],
             },
-            Rule::NestedTagsStartNode => RuleDefinition {
+            Self::NestedTagsStartNode => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TagsStartNode],
             },
-            Rule::NestedTagsName => RuleDefinition {
+            Self::NestedTagsName => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -239,21 +239,21 @@ impl Rule {
                     Pattern::TagNameComponent, Pattern::TagNameCustom, Pattern::TagNamePlain,
                 ],
             },
-            Rule::NestedTagsEndNode => RuleDefinition {
+            Self::NestedTagsEndNode => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::TagsEndNode],
             },
-            Rule::TagsRaw => RuleDefinition {
+            Self::TagsRaw => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceUnknown)],
                 end: Some(Pattern::TagsRawEnd),
                 backref: Some(1),
                 patterns: &[Pattern::TagsLangStartAttributes],
             },
-            Rule::TagsLangStartAttributes => RuleDefinition {
+            Self::TagsLangStartAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTagStart)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsLangStartAttributesEnd),
@@ -265,14 +265,14 @@ impl Rule {
                     Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::NestedAttributeName => RuleDefinition {
+            Self::NestedAttributeName => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::NestedAttributeNameAt0],
             },
-            Rule::AttributesEvents => RuleDefinition {
+            Self::AttributesEvents => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AttributesEventsEnd),
@@ -283,7 +283,7 @@ impl Rule {
                     Pattern::BodyScss, Pattern::EventEquals,
                 ],
             },
-            Rule::EventEquals => RuleDefinition {
+            Self::EventEquals => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventEqualsEnd),
@@ -295,21 +295,21 @@ impl Rule {
                     Pattern::EventScript,
                 ],
             },
-            Rule::InterpolationAt0 => RuleDefinition {
+            Self::InterpolationAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaEmbeddedExpression), Sc::S(S::SourceTsx)],
                 end: Some(Pattern::InterpolationAt0End),
                 backref: None,
                 patterns: &[Pattern::InterpolationAt0At0],
             },
-            Rule::InterpolationAt0At0 => RuleDefinition {
+            Self::InterpolationAt0At0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::InterpolationAt0At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::AttributeLiteral => RuleDefinition {
+            Self::AttributeLiteral => RuleDefinition {
                 name: scopes![Sc::S(S::StrTemplate)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AttributeLiteralEnd),
@@ -320,7 +320,7 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::EventScript => RuleDefinition {
+            Self::EventScript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedLineJs)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptEnd),
@@ -332,14 +332,14 @@ impl Rule {
                     Pattern::EventScriptSingle,
                 ],
             },
-            Rule::NestedJavaScript => RuleDefinition {
+            Self::NestedJavaScript => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[],
             },
-            Rule::EventScriptDouble => RuleDefinition {
+            Self::EventScriptDouble => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuoted)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptDoubleEnd),
@@ -351,7 +351,7 @@ impl Rule {
                     Pattern::EventScriptDoubleLineComment, Pattern::EventScriptDoubleBlockComment,
                 ],
             },
-            Rule::EventScriptDoubleLineComment => RuleDefinition {
+            Self::EventScriptDoubleLineComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashJs)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptDoubleLineCommentEnd),
@@ -362,7 +362,7 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::EventScriptDoubleBlockComment => RuleDefinition {
+            Self::EventScriptDoubleBlockComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockJs)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptDoubleBlockCommentEnd),
@@ -373,7 +373,7 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::EventScriptSingle => RuleDefinition {
+            Self::EventScriptSingle => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuoted)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptSingleEnd),
@@ -385,7 +385,7 @@ impl Rule {
                     Pattern::EventScriptSingleLineComment, Pattern::EventScriptSingleBlockComment,
                 ],
             },
-            Rule::EventScriptSingleLineComment => RuleDefinition {
+            Self::EventScriptSingleLineComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLineDoubleSlashJs)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptSingleLineCommentEnd),
@@ -396,7 +396,7 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::EventScriptSingleBlockComment => RuleDefinition {
+            Self::EventScriptSingleBlockComment => RuleDefinition {
                 name: scopes![Sc::S(S::CmtBlockJs)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::EventScriptSingleBlockCommentEnd),
@@ -407,7 +407,7 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::AttributesKeyvalue => RuleDefinition {
+            Self::AttributesKeyvalue => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::AttributesKeyvalueEnd),
@@ -418,7 +418,7 @@ impl Rule {
                     Pattern::BodyScss, Pattern::KeyvalueEquals,
                 ],
             },
-            Rule::KeyvalueEquals => RuleDefinition {
+            Self::KeyvalueEquals => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::KeyvalueEqualsEnd),
@@ -430,7 +430,7 @@ impl Rule {
                     Pattern::ValueQuoted, Pattern::AttributeLiteral,
                 ],
             },
-            Rule::ValueQuoted => RuleDefinition {
+            Self::ValueQuoted => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuoted)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ValueQuotedEnd),
@@ -441,21 +441,21 @@ impl Rule {
                     Pattern::BodyScss,
                 ],
             },
-            Rule::AttributesInterpolated => RuleDefinition {
+            Self::AttributesInterpolated => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaEmbeddedExpression), Sc::S(S::SourceTsx)],
                 end: Some(Pattern::AttributesInterpolatedEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::NestedScriptStart => RuleDefinition {
+            Self::NestedScriptStart => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::ScriptStartInBody, Pattern::TagsStartNode],
             },
-            Rule::TagsLangScript => RuleDefinition {
+            Self::TagsLangScript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaScopeTagScript), Sc::S(S::MetaScript)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsLangScriptEnd),
@@ -467,7 +467,7 @@ impl Rule {
                     Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::LangJson => RuleDefinition {
+            Self::LangJson => RuleDefinition {
                 name: scopes![Sc::S(S::MetaLangJson)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LangJsonEnd),
@@ -478,7 +478,7 @@ impl Rule {
                     Pattern::BodyScss, Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::LangModule => RuleDefinition {
+            Self::LangModule => RuleDefinition {
                 name: scopes![Sc::S(S::MetaLangJavascript)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LangModuleEnd),
@@ -489,7 +489,7 @@ impl Rule {
                     Pattern::BodyScss, Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::LangNamed => RuleDefinition {
+            Self::LangNamed => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::LangNamedEnd),
@@ -500,14 +500,14 @@ impl Rule {
                     Pattern::BodyScss, Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::NestedStyleStart => RuleDefinition {
+            Self::NestedStyleStart => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::StyleStartInBody, Pattern::TagsStartNode],
             },
-            Rule::TagsLangStyle => RuleDefinition {
+            Self::TagsLangStyle => RuleDefinition {
                 name: scopes![Sc::S(S::MetaScopeTagStyle), Sc::S(S::MetaStyle)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsLangStyleEnd),
@@ -519,7 +519,7 @@ impl Rule {
                     Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::TagsVoid => RuleDefinition {
+            Self::TagsVoid => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTagVoid)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsVoidEnd),
@@ -529,21 +529,21 @@ impl Rule {
                     Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::TagsGeneralEnd => RuleDefinition {
+            Self::TagsGeneralEnd => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsGeneralEndEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::TagsGeneralStart => RuleDefinition {
+            Self::TagsGeneralStart => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsGeneralStartEnd),
                 backref: None,
                 patterns: &[Pattern::TagsStartAttributes],
             },
-            Rule::TagsStartAttributes => RuleDefinition {
+            Self::TagsStartAttributes => RuleDefinition {
                 name: scopes![Sc::S(S::MetaTagStart)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TagsStartAttributesEnd),
@@ -553,14 +553,14 @@ impl Rule {
                     Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::Frontmatter => RuleDefinition {
+            Self::Frontmatter => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::SourceTs)],
                 end: Some(Pattern::FrontmatterEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::Text => RuleDefinition {
+            Self::Text => RuleDefinition {
                 name: scopes![Sc::S(S::Text)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::TextEnd),
@@ -570,7 +570,7 @@ impl Rule {
                     Pattern::EntityAmbiguous,
                 ],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -590,147 +590,147 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::BodyJavaScript => embedded!(JavaScript, "lang-javascript")
+            Self::BodyJavaScript => embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyJson => embedded!(Json, "lang-json")
+            Self::BodyJson => embedded!(Json, "lang-json")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyTypeScript | Rule::Frontmatter => embedded!(TypeScript, "lang-typescript")
+            Self::BodyTypeScript | Self::Frontmatter => embedded!(TypeScript, "lang-typescript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyCss => embedded!(Css, "lang-css")
+            Self::BodyCss => embedded!(Css, "lang-css")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyLess => embedded!(Less, "lang-less")
+            Self::BodyLess => embedded!(Less, "lang-less")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyPostCss => embedded!(PostCss, "lang-postcss")
+            Self::BodyPostCss => embedded!(PostCss, "lang-postcss")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodySass => embedded!(Sass, "lang-sass")
+            Self::BodySass => embedded!(Sass, "lang-sass")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyScss => embedded!(Scss, "lang-scss")
+            Self::BodyScss => embedded!(Scss, "lang-scss")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::Comments | Rule::NestedTagsStartNode | Rule::NestedTagsName
-            | Rule::NestedTagsEndNode | Rule::TagsLangStartAttributes | Rule::NestedAttributeName
-            | Rule::EventEquals | Rule::EventScript | Rule::NestedJavaScript
-            | Rule::EventScriptDoubleLineComment | Rule::EventScriptDoubleBlockComment
-            | Rule::EventScriptSingleLineComment | Rule::EventScriptSingleBlockComment
-            | Rule::KeyvalueEquals | Rule::NestedScriptStart | Rule::TagsLangScript | Rule::LangJson
-            | Rule::LangModule | Rule::NestedStyleStart | Rule::TagsLangStyle | Rule::TagsVoid
-            | Rule::TagsStartAttributes | Rule::Text | Rule::Root => rules::CarriedState::None,
-            Rule::TagsRaw | Rule::AttributesEvents | Rule::EventScriptDouble
-            | Rule::EventScriptSingle | Rule::AttributesKeyvalue | Rule::ValueQuoted =>
+            Self::Comments | Self::NestedTagsStartNode | Self::NestedTagsName
+            | Self::NestedTagsEndNode | Self::TagsLangStartAttributes | Self::NestedAttributeName
+            | Self::EventEquals | Self::EventScript | Self::NestedJavaScript
+            | Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingleLineComment | Self::EventScriptSingleBlockComment
+            | Self::KeyvalueEquals | Self::NestedScriptStart | Self::TagsLangScript | Self::LangJson
+            | Self::LangModule | Self::NestedStyleStart | Self::TagsLangStyle | Self::TagsVoid
+            | Self::TagsStartAttributes | Self::Text | Self::Root => rules::CarriedState::None,
+            Self::TagsRaw | Self::AttributesEvents | Self::EventScriptDouble
+            | Self::EventScriptSingle | Self::AttributesKeyvalue | Self::ValueQuoted =>
                 rules::CarriedState::Backref(1),
-            Rule::InterpolationAt0 | Rule::InterpolationAt0At0 | Rule::AttributeLiteral
-            | Rule::AttributesInterpolated => embedded!(Tsx, "lang-tsx")
+            Self::InterpolationAt0 | Self::InterpolationAt0At0 | Self::AttributeLiteral
+            | Self::AttributesInterpolated => embedded!(Tsx, "lang-tsx")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::LangNamed => rules::CarriedState::Backref(3),
-            Rule::TagsGeneralEnd | Rule::TagsGeneralStart => rules::CarriedState::Backref(2),
+            Self::LangNamed => rules::CarriedState::Backref(3),
+            Self::TagsGeneralEnd | Self::TagsGeneralStart => rules::CarriedState::Backref(2),
         }
     }
 
     /// The TypeScript/TSX entry an embedding rule starts at; none for root.
     pub(crate) fn embed_start(self) -> Option<fn(&mut Arena, u32) -> u32> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyJson | Rule::BodyTypeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss | Rule::Comments
-            | Rule::NestedTagsStartNode | Rule::NestedTagsName | Rule::NestedTagsEndNode
-            | Rule::TagsRaw | Rule::TagsLangStartAttributes | Rule::NestedAttributeName
-            | Rule::AttributesEvents | Rule::EventEquals | Rule::InterpolationAt0
-            | Rule::EventScript | Rule::NestedJavaScript | Rule::EventScriptDouble
-            | Rule::EventScriptDoubleLineComment | Rule::EventScriptDoubleBlockComment
-            | Rule::EventScriptSingle | Rule::EventScriptSingleLineComment
-            | Rule::EventScriptSingleBlockComment | Rule::AttributesKeyvalue | Rule::KeyvalueEquals
-            | Rule::ValueQuoted | Rule::AttributesInterpolated | Rule::NestedScriptStart
-            | Rule::TagsLangScript | Rule::LangJson | Rule::LangModule | Rule::LangNamed
-            | Rule::NestedStyleStart | Rule::TagsLangStyle | Rule::TagsVoid | Rule::TagsGeneralEnd
-            | Rule::TagsGeneralStart | Rule::TagsStartAttributes | Rule::Frontmatter | Rule::Text
-            | Rule::Root => None,
-            Rule::InterpolationAt0At0 => entry!(start_object_literal),
-            Rule::AttributeLiteral => entry!(start_template),
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss | Self::Comments
+            | Self::NestedTagsStartNode | Self::NestedTagsName | Self::NestedTagsEndNode
+            | Self::TagsRaw | Self::TagsLangStartAttributes | Self::NestedAttributeName
+            | Self::AttributesEvents | Self::EventEquals | Self::InterpolationAt0
+            | Self::EventScript | Self::NestedJavaScript | Self::EventScriptDouble
+            | Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingle | Self::EventScriptSingleLineComment
+            | Self::EventScriptSingleBlockComment | Self::AttributesKeyvalue | Self::KeyvalueEquals
+            | Self::ValueQuoted | Self::AttributesInterpolated | Self::NestedScriptStart
+            | Self::TagsLangScript | Self::LangJson | Self::LangModule | Self::LangNamed
+            | Self::NestedStyleStart | Self::TagsLangStyle | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart | Self::TagsStartAttributes | Self::Frontmatter | Self::Text
+            | Self::Root => None,
+            Self::InterpolationAt0At0 => entry!(start_object_literal),
+            Self::AttributeLiteral => entry!(start_template),
         }
     }
 
     /// The prefix of the name scope that repeats the rule's begin text.
     pub(crate) fn name_delimiter(self) -> Option<&'static str> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyJson | Rule::BodyTypeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss | Rule::Comments
-            | Rule::NestedTagsStartNode | Rule::NestedTagsName | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::NestedAttributeName | Rule::EventEquals
-            | Rule::InterpolationAt0 | Rule::InterpolationAt0At0 | Rule::AttributeLiteral
-            | Rule::EventScript | Rule::NestedJavaScript | Rule::EventScriptDouble
-            | Rule::EventScriptDoubleLineComment | Rule::EventScriptDoubleBlockComment
-            | Rule::EventScriptSingle | Rule::EventScriptSingleLineComment
-            | Rule::EventScriptSingleBlockComment | Rule::KeyvalueEquals | Rule::ValueQuoted
-            | Rule::AttributesInterpolated | Rule::NestedScriptStart | Rule::TagsLangScript
-            | Rule::LangJson | Rule::LangModule | Rule::NestedStyleStart | Rule::TagsLangStyle
-            | Rule::TagsVoid | Rule::TagsStartAttributes | Rule::Frontmatter | Rule::Text
-            | Rule::Root => None,
-            Rule::TagsRaw | Rule::TagsGeneralEnd | Rule::TagsGeneralStart =>
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss | Self::Comments
+            | Self::NestedTagsStartNode | Self::NestedTagsName | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::NestedAttributeName | Self::EventEquals
+            | Self::InterpolationAt0 | Self::InterpolationAt0At0 | Self::AttributeLiteral
+            | Self::EventScript | Self::NestedJavaScript | Self::EventScriptDouble
+            | Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingle | Self::EventScriptSingleLineComment
+            | Self::EventScriptSingleBlockComment | Self::KeyvalueEquals | Self::ValueQuoted
+            | Self::AttributesInterpolated | Self::NestedScriptStart | Self::TagsLangScript
+            | Self::LangJson | Self::LangModule | Self::NestedStyleStart | Self::TagsLangStyle
+            | Self::TagsVoid | Self::TagsStartAttributes | Self::Frontmatter | Self::Text
+            | Self::Root => None,
+            Self::TagsRaw | Self::TagsGeneralEnd | Self::TagsGeneralStart =>
                 Some("meta.scope.tag."),
-            Rule::AttributesEvents | Rule::AttributesKeyvalue => Some("meta.attribute."),
-            Rule::LangNamed => Some("meta.lang."),
+            Self::AttributesEvents | Self::AttributesKeyvalue => Some("meta.attribute."),
+            Self::LangNamed => Some("meta.lang."),
         }
     }
 
     /// The text after the begin text in that name scope.
     pub(crate) fn name_suffix(self) -> &'static str {
         match self {
-            Rule::BodyJavaScript | Rule::BodyJson | Rule::BodyTypeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss | Rule::Comments
-            | Rule::NestedTagsStartNode | Rule::NestedTagsName | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::NestedAttributeName | Rule::EventEquals
-            | Rule::InterpolationAt0 | Rule::InterpolationAt0At0 | Rule::AttributeLiteral
-            | Rule::EventScript | Rule::NestedJavaScript | Rule::EventScriptDouble
-            | Rule::EventScriptDoubleLineComment | Rule::EventScriptDoubleBlockComment
-            | Rule::EventScriptSingle | Rule::EventScriptSingleLineComment
-            | Rule::EventScriptSingleBlockComment | Rule::KeyvalueEquals | Rule::ValueQuoted
-            | Rule::AttributesInterpolated | Rule::NestedScriptStart | Rule::TagsLangScript
-            | Rule::LangJson | Rule::LangModule | Rule::NestedStyleStart | Rule::TagsLangStyle
-            | Rule::TagsVoid | Rule::TagsStartAttributes | Rule::Frontmatter | Rule::Text
-            | Rule::Root => "",
-            Rule::TagsRaw | Rule::AttributesEvents | Rule::AttributesKeyvalue | Rule::LangNamed
-            | Rule::TagsGeneralEnd | Rule::TagsGeneralStart => ".astro",
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss | Self::Comments
+            | Self::NestedTagsStartNode | Self::NestedTagsName | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::NestedAttributeName | Self::EventEquals
+            | Self::InterpolationAt0 | Self::InterpolationAt0At0 | Self::AttributeLiteral
+            | Self::EventScript | Self::NestedJavaScript | Self::EventScriptDouble
+            | Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingle | Self::EventScriptSingleLineComment
+            | Self::EventScriptSingleBlockComment | Self::KeyvalueEquals | Self::ValueQuoted
+            | Self::AttributesInterpolated | Self::NestedScriptStart | Self::TagsLangScript
+            | Self::LangJson | Self::LangModule | Self::NestedStyleStart | Self::TagsLangStyle
+            | Self::TagsVoid | Self::TagsStartAttributes | Self::Frontmatter | Self::Text
+            | Self::Root => "",
+            Self::TagsRaw | Self::AttributesEvents | Self::AttributesKeyvalue | Self::LangNamed
+            | Self::TagsGeneralEnd | Self::TagsGeneralStart => ".astro",
         }
     }
 
     /// The static name scopes after that name scope.
     pub(crate) fn name_after(self) -> Scopes<Sc> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyJson | Rule::BodyTypeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss | Rule::Comments
-            | Rule::NestedTagsStartNode | Rule::NestedTagsName | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::NestedAttributeName | Rule::AttributesEvents
-            | Rule::EventEquals | Rule::InterpolationAt0 | Rule::InterpolationAt0At0
-            | Rule::AttributeLiteral | Rule::EventScript | Rule::NestedJavaScript
-            | Rule::EventScriptDouble | Rule::EventScriptDoubleLineComment
-            | Rule::EventScriptDoubleBlockComment | Rule::EventScriptSingle
-            | Rule::EventScriptSingleLineComment | Rule::EventScriptSingleBlockComment
-            | Rule::AttributesKeyvalue | Rule::KeyvalueEquals | Rule::ValueQuoted
-            | Rule::AttributesInterpolated | Rule::NestedScriptStart | Rule::TagsLangScript
-            | Rule::LangJson | Rule::LangModule | Rule::LangNamed | Rule::NestedStyleStart
-            | Rule::TagsLangStyle | Rule::TagsVoid | Rule::TagsGeneralEnd | Rule::TagsGeneralStart
-            | Rule::TagsStartAttributes | Rule::Frontmatter | Rule::Text | Rule::Root =>
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss | Self::Comments
+            | Self::NestedTagsStartNode | Self::NestedTagsName | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::NestedAttributeName | Self::AttributesEvents
+            | Self::EventEquals | Self::InterpolationAt0 | Self::InterpolationAt0At0
+            | Self::AttributeLiteral | Self::EventScript | Self::NestedJavaScript
+            | Self::EventScriptDouble | Self::EventScriptDoubleLineComment
+            | Self::EventScriptDoubleBlockComment | Self::EventScriptSingle
+            | Self::EventScriptSingleLineComment | Self::EventScriptSingleBlockComment
+            | Self::AttributesKeyvalue | Self::KeyvalueEquals | Self::ValueQuoted
+            | Self::AttributesInterpolated | Self::NestedScriptStart | Self::TagsLangScript
+            | Self::LangJson | Self::LangModule | Self::LangNamed | Self::NestedStyleStart
+            | Self::TagsLangStyle | Self::TagsVoid | Self::TagsGeneralEnd | Self::TagsGeneralStart
+            | Self::TagsStartAttributes | Self::Frontmatter | Self::Text | Self::Root =>
                 Sc::NO_SCOPES,
-            Rule::TagsRaw => scopes![Sc::S(S::MetaRaw)],
+            Self::TagsRaw => scopes![Sc::S(S::MetaRaw)],
         }
     }
 
     /// Whether a rule's own `source` scope hides the bodies' injections.
     pub(crate) fn hides_bodies(self) -> bool {
         match self {
-            Rule::BodyJavaScript | Rule::BodyJson | Rule::BodyTypeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss | Rule::TagsRaw
-            | Rule::InterpolationAt0 | Rule::AttributesInterpolated | Rule::Frontmatter => true,
-            Rule::Comments | Rule::NestedTagsStartNode | Rule::NestedTagsName
-            | Rule::NestedTagsEndNode | Rule::TagsLangStartAttributes | Rule::NestedAttributeName
-            | Rule::AttributesEvents | Rule::EventEquals | Rule::InterpolationAt0At0
-            | Rule::AttributeLiteral | Rule::EventScript | Rule::NestedJavaScript
-            | Rule::EventScriptDouble | Rule::EventScriptDoubleLineComment
-            | Rule::EventScriptDoubleBlockComment | Rule::EventScriptSingle
-            | Rule::EventScriptSingleLineComment | Rule::EventScriptSingleBlockComment
-            | Rule::AttributesKeyvalue | Rule::KeyvalueEquals | Rule::ValueQuoted
-            | Rule::NestedScriptStart | Rule::TagsLangScript | Rule::LangJson | Rule::LangModule
-            | Rule::LangNamed | Rule::NestedStyleStart | Rule::TagsLangStyle | Rule::TagsVoid
-            | Rule::TagsGeneralEnd | Rule::TagsGeneralStart | Rule::TagsStartAttributes | Rule::Text
-            | Rule::Root => false,
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss | Self::TagsRaw
+            | Self::InterpolationAt0 | Self::AttributesInterpolated | Self::Frontmatter => true,
+            Self::Comments | Self::NestedTagsStartNode | Self::NestedTagsName
+            | Self::NestedTagsEndNode | Self::TagsLangStartAttributes | Self::NestedAttributeName
+            | Self::AttributesEvents | Self::EventEquals | Self::InterpolationAt0At0
+            | Self::AttributeLiteral | Self::EventScript | Self::NestedJavaScript
+            | Self::EventScriptDouble | Self::EventScriptDoubleLineComment
+            | Self::EventScriptDoubleBlockComment | Self::EventScriptSingle
+            | Self::EventScriptSingleLineComment | Self::EventScriptSingleBlockComment
+            | Self::AttributesKeyvalue | Self::KeyvalueEquals | Self::ValueQuoted
+            | Self::NestedScriptStart | Self::TagsLangScript | Self::LangJson | Self::LangModule
+            | Self::LangNamed | Self::NestedStyleStart | Self::TagsLangStyle | Self::TagsVoid
+            | Self::TagsGeneralEnd | Self::TagsGeneralStart | Self::TagsStartAttributes | Self::Text
+            | Self::Root => false,
         }
     }
 }
@@ -930,194 +930,193 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 93] = [
-        Pattern::BodyJavaScript,
-        Pattern::BodyJavaScriptEnd,
-        Pattern::BodyJson,
-        Pattern::BodyJsonEnd,
-        Pattern::BodyTypeScript,
-        Pattern::BodyTypeScriptEnd,
-        Pattern::BodyCss,
-        Pattern::BodyCssEnd,
-        Pattern::BodyLess,
-        Pattern::BodyLessEnd,
-        Pattern::BodyPostCss,
-        Pattern::BodyPostCssEnd,
-        Pattern::BodySass,
-        Pattern::BodySassEnd,
-        Pattern::BodyScss,
-        Pattern::BodyScssEnd,
-        Pattern::Comments,
-        Pattern::CommentsEnd,
-        Pattern::CommentsInvalid,
-        Pattern::TagNameComponent,
-        Pattern::TagNameCustom,
-        Pattern::TagNamePlain,
-        Pattern::TagsStartNode,
-        Pattern::TagsRaw,
-        Pattern::TagsEndNode,
-        Pattern::TagsRawEnd,
-        Pattern::TagsLangStartAttributes,
-        Pattern::TagsLangStartAttributesEnd,
-        Pattern::NestedAttributeNameAt0,
-        Pattern::AttributesEvents,
-        Pattern::AttributesEventsEnd,
-        Pattern::EventEquals,
-        Pattern::EventEqualsEnd,
-        Pattern::InterpolationAt0,
-        Pattern::InterpolationAt0End,
-        Pattern::InterpolationAt0At0,
-        Pattern::InterpolationAt0At0End,
-        Pattern::AttributeLiteral,
-        Pattern::AttributeLiteralEnd,
-        Pattern::EventScript,
-        Pattern::EventScriptEnd,
-        Pattern::EventScriptBare,
-        Pattern::EventScriptDouble,
-        Pattern::EventScriptDoubleEnd,
-        Pattern::EventScriptDoubleRun,
-        Pattern::EventScriptDoubleLineComment,
-        Pattern::EventScriptDoubleLineCommentEnd,
-        Pattern::EventScriptDoubleBlockComment,
-        Pattern::EventScriptDoubleBlockCommentEnd,
-        Pattern::EventScriptSingle,
-        Pattern::EventScriptSingleEnd,
-        Pattern::EventScriptSingleRun,
-        Pattern::EventScriptSingleLineComment,
-        Pattern::EventScriptSingleLineCommentEnd,
-        Pattern::EventScriptSingleBlockComment,
-        Pattern::EventScriptSingleBlockCommentEnd,
-        Pattern::AttributesKeyvalue,
-        Pattern::AttributesKeyvalueEnd,
-        Pattern::KeyvalueEquals,
-        Pattern::KeyvalueEqualsEnd,
-        Pattern::ValueUnquoted,
-        Pattern::ValueQuoted,
-        Pattern::ValueQuotedEnd,
-        Pattern::AttributesInterpolated,
-        Pattern::AttributesInterpolatedEnd,
-        Pattern::ScriptStartInBody,
-        Pattern::TagsLangScript,
-        Pattern::TagsLangScriptEnd,
-        Pattern::LangJson,
-        Pattern::LangJsonEnd,
-        Pattern::LangModule,
-        Pattern::LangModuleEnd,
-        Pattern::LangNamed,
-        Pattern::LangNamedEnd,
-        Pattern::StyleStartInBody,
-        Pattern::TagsLangStyle,
-        Pattern::TagsLangStyleEnd,
-        Pattern::TagsVoid,
-        Pattern::TagsVoidEnd,
-        Pattern::TagsGeneralEnd,
-        Pattern::TagsGeneralEndEnd,
-        Pattern::TagsGeneralStart,
-        Pattern::TagsGeneralStartEnd,
-        Pattern::TagsStartAttributes,
-        Pattern::TagsStartAttributesEnd,
-        Pattern::EntityNamed,
-        Pattern::EntityDecimal,
-        Pattern::EntityHexadecimal,
-        Pattern::EntityAmbiguous,
-        Pattern::Frontmatter,
-        Pattern::FrontmatterEnd,
-        Pattern::Text,
-        Pattern::TextEnd,
+    pub(crate) const ALL: [Self; 93] = [
+        Self::BodyJavaScript,
+        Self::BodyJavaScriptEnd,
+        Self::BodyJson,
+        Self::BodyJsonEnd,
+        Self::BodyTypeScript,
+        Self::BodyTypeScriptEnd,
+        Self::BodyCss,
+        Self::BodyCssEnd,
+        Self::BodyLess,
+        Self::BodyLessEnd,
+        Self::BodyPostCss,
+        Self::BodyPostCssEnd,
+        Self::BodySass,
+        Self::BodySassEnd,
+        Self::BodyScss,
+        Self::BodyScssEnd,
+        Self::Comments,
+        Self::CommentsEnd,
+        Self::CommentsInvalid,
+        Self::TagNameComponent,
+        Self::TagNameCustom,
+        Self::TagNamePlain,
+        Self::TagsStartNode,
+        Self::TagsRaw,
+        Self::TagsEndNode,
+        Self::TagsRawEnd,
+        Self::TagsLangStartAttributes,
+        Self::TagsLangStartAttributesEnd,
+        Self::NestedAttributeNameAt0,
+        Self::AttributesEvents,
+        Self::AttributesEventsEnd,
+        Self::EventEquals,
+        Self::EventEqualsEnd,
+        Self::InterpolationAt0,
+        Self::InterpolationAt0End,
+        Self::InterpolationAt0At0,
+        Self::InterpolationAt0At0End,
+        Self::AttributeLiteral,
+        Self::AttributeLiteralEnd,
+        Self::EventScript,
+        Self::EventScriptEnd,
+        Self::EventScriptBare,
+        Self::EventScriptDouble,
+        Self::EventScriptDoubleEnd,
+        Self::EventScriptDoubleRun,
+        Self::EventScriptDoubleLineComment,
+        Self::EventScriptDoubleLineCommentEnd,
+        Self::EventScriptDoubleBlockComment,
+        Self::EventScriptDoubleBlockCommentEnd,
+        Self::EventScriptSingle,
+        Self::EventScriptSingleEnd,
+        Self::EventScriptSingleRun,
+        Self::EventScriptSingleLineComment,
+        Self::EventScriptSingleLineCommentEnd,
+        Self::EventScriptSingleBlockComment,
+        Self::EventScriptSingleBlockCommentEnd,
+        Self::AttributesKeyvalue,
+        Self::AttributesKeyvalueEnd,
+        Self::KeyvalueEquals,
+        Self::KeyvalueEqualsEnd,
+        Self::ValueUnquoted,
+        Self::ValueQuoted,
+        Self::ValueQuotedEnd,
+        Self::AttributesInterpolated,
+        Self::AttributesInterpolatedEnd,
+        Self::ScriptStartInBody,
+        Self::TagsLangScript,
+        Self::TagsLangScriptEnd,
+        Self::LangJson,
+        Self::LangJsonEnd,
+        Self::LangModule,
+        Self::LangModuleEnd,
+        Self::LangNamed,
+        Self::LangNamedEnd,
+        Self::StyleStartInBody,
+        Self::TagsLangStyle,
+        Self::TagsLangStyleEnd,
+        Self::TagsVoid,
+        Self::TagsVoidEnd,
+        Self::TagsGeneralEnd,
+        Self::TagsGeneralEndEnd,
+        Self::TagsGeneralStart,
+        Self::TagsGeneralStartEnd,
+        Self::TagsStartAttributes,
+        Self::TagsStartAttributesEnd,
+        Self::EntityNamed,
+        Self::EntityDecimal,
+        Self::EntityHexadecimal,
+        Self::EntityAmbiguous,
+        Self::Frontmatter,
+        Self::FrontmatterEnd,
+        Self::Text,
+        Self::TextEnd,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::BodyJavaScript => PatternDefinition {
+            Self::BodyJavaScript => PatternDefinition {
                 act: Act::Begin(Rule::BodyJavaScript),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyJavaScriptEnd | Pattern::BodyJsonEnd | Pattern::BodyTypeScriptEnd
-            | Pattern::BodyCssEnd | Pattern::BodyLessEnd | Pattern::BodyPostCssEnd
-            | Pattern::BodySassEnd | Pattern::BodyScssEnd | Pattern::AttributesEventsEnd
-            | Pattern::EventEqualsEnd | Pattern::InterpolationAt0At0End
-            | Pattern::AttributeLiteralEnd | Pattern::EventScriptEnd
-            | Pattern::EventScriptDoubleLineCommentEnd | Pattern::EventScriptSingleLineCommentEnd
-            | Pattern::AttributesKeyvalueEnd | Pattern::KeyvalueEqualsEnd
-            | Pattern::AttributesInterpolatedEnd | Pattern::LangJsonEnd | Pattern::LangModuleEnd
-            | Pattern::LangNamedEnd | Pattern::TagsStartAttributesEnd
-            | Pattern::TextEnd => PatternDefinition {
+            Self::BodyJavaScriptEnd | Self::BodyJsonEnd | Self::BodyTypeScriptEnd | Self::BodyCssEnd
+            | Self::BodyLessEnd | Self::BodyPostCssEnd | Self::BodySassEnd | Self::BodyScssEnd
+            | Self::AttributesEventsEnd | Self::EventEqualsEnd | Self::InterpolationAt0At0End
+            | Self::AttributeLiteralEnd | Self::EventScriptEnd
+            | Self::EventScriptDoubleLineCommentEnd | Self::EventScriptSingleLineCommentEnd
+            | Self::AttributesKeyvalueEnd | Self::KeyvalueEqualsEnd
+            | Self::AttributesInterpolatedEnd | Self::LangJsonEnd | Self::LangModuleEnd
+            | Self::LangNamedEnd | Self::TagsStartAttributesEnd
+            | Self::TextEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyJson => PatternDefinition {
+            Self::BodyJson => PatternDefinition {
                 act: Act::Begin(Rule::BodyJson),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyTypeScript => PatternDefinition {
+            Self::BodyTypeScript => PatternDefinition {
                 act: Act::Begin(Rule::BodyTypeScript),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyCss => PatternDefinition {
+            Self::BodyCss => PatternDefinition {
                 act: Act::Begin(Rule::BodyCss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyLess => PatternDefinition {
+            Self::BodyLess => PatternDefinition {
                 act: Act::Begin(Rule::BodyLess),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyPostCss => PatternDefinition {
+            Self::BodyPostCss => PatternDefinition {
                 act: Act::Begin(Rule::BodyPostCss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodySass => PatternDefinition {
+            Self::BodySass => PatternDefinition {
                 act: Act::Begin(Rule::BodySass),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyScss => PatternDefinition {
+            Self::BodyScss => PatternDefinition {
                 act: Act::Begin(Rule::BodyScss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Comments => PatternDefinition {
+            Self::Comments => PatternDefinition {
                 act: Act::Begin(Rule::Comments),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionComment)]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsEnd => PatternDefinition {
+            Self::CommentsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionComment)]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsInvalid => PatternDefinition {
+            Self::CommentsInvalid => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalCharactersNotAllowedHere)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagNameComponent => PatternDefinition {
+            Self::TagNameComponent => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassComponent)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagNameCustom => PatternDefinition {
+            Self::TagNameCustom => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaTagCustom), Sc::S(S::EntNameTag)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagNamePlain => PatternDefinition {
+            Self::TagNamePlain => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntNameTag)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsStartNode => PatternDefinition {
+            Self::TagsStartNode => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaTagStart)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionTagBegin)]),
@@ -1126,14 +1125,14 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsRaw => PatternDefinition {
+            Self::TagsRaw => PatternDefinition {
                 act: Act::Begin(Rule::TagsRaw),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsStartNode),
                 ],
             },
-            Pattern::TagsEndNode => PatternDefinition {
+            Self::TagsEndNode => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTagEnd), Sc::S(S::PDefinitionTagBegin)]),
@@ -1145,75 +1144,75 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsRawEnd | Pattern::TagsLangScriptEnd
-            | Pattern::TagsLangStyleEnd => PatternDefinition {
+            Self::TagsRawEnd | Self::TagsLangScriptEnd
+            | Self::TagsLangStyleEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsEndNode),
                 ],
             },
-            Pattern::TagsLangStartAttributes => PatternDefinition {
+            Self::TagsLangStartAttributes => PatternDefinition {
                 act: Act::Begin(Rule::TagsLangStartAttributes),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsLangStartAttributesEnd => PatternDefinition {
+            Self::TagsLangStartAttributesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionTagEnd)]),
                 ],
                 nested: &[],
             },
-            Pattern::NestedAttributeNameAt0 => PatternDefinition {
+            Self::NestedAttributeNameAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::EntOtherAttributeName)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesEvents => PatternDefinition {
+            Self::AttributesEvents => PatternDefinition {
                 act: Act::Begin(Rule::AttributesEvents),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedAttributeName),
                 ],
             },
-            Pattern::EventEquals => PatternDefinition {
+            Self::EventEquals => PatternDefinition {
                 act: Act::Begin(Rule::EventEquals),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorKeyValue)]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0 => PatternDefinition {
+            Self::InterpolationAt0 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolationAt0),
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionEmbeddedBegin)]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0End => PatternDefinition {
+            Self::InterpolationAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PSectionEmbeddedEnd)]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0At0 => PatternDefinition {
+            Self::InterpolationAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolationAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributeLiteral => PatternDefinition {
+            Self::AttributeLiteral => PatternDefinition {
                 act: Act::Begin(Rule::AttributeLiteral),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EventScript => PatternDefinition {
+            Self::EventScript => PatternDefinition {
                 act: Act::Begin(Rule::EventScript),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EventScriptBare => PatternDefinition {
+            Self::EventScriptBare => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StrUnquoted)]),
                 captures: &[
                     (0, scopes![Sc::S(S::SourceJs)]),
@@ -1222,103 +1221,103 @@ impl Pattern {
                     (1, Rule::NestedJavaScript),
                 ],
             },
-            Pattern::EventScriptDouble => PatternDefinition {
+            Self::EventScriptDouble => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptDouble),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBegin)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptDoubleEnd | Pattern::EventScriptSingleEnd
-            | Pattern::ValueQuotedEnd => PatternDefinition {
+            Self::EventScriptDoubleEnd | Self::EventScriptSingleEnd
+            | Self::ValueQuotedEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringEnd)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptDoubleRun | Pattern::EventScriptSingleRun => PatternDefinition {
+            Self::EventScriptDoubleRun | Self::EventScriptSingleRun => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedJavaScript),
                 ],
             },
-            Pattern::EventScriptDoubleLineComment => PatternDefinition {
+            Self::EventScriptDoubleLineComment => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptDoubleLineComment),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentJs)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptDoubleBlockComment => PatternDefinition {
+            Self::EventScriptDoubleBlockComment => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptDoubleBlockComment),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentBeginJs)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptDoubleBlockCommentEnd
-            | Pattern::EventScriptSingleBlockCommentEnd => PatternDefinition {
+            Self::EventScriptDoubleBlockCommentEnd
+            | Self::EventScriptSingleBlockCommentEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentEndJs)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptSingle => PatternDefinition {
+            Self::EventScriptSingle => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptSingle),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBegin)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptSingleLineComment => PatternDefinition {
+            Self::EventScriptSingleLineComment => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptSingleLineComment),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentJs)]),
                 ],
                 nested: &[],
             },
-            Pattern::EventScriptSingleBlockComment => PatternDefinition {
+            Self::EventScriptSingleBlockComment => PatternDefinition {
                 act: Act::Begin(Rule::EventScriptSingleBlockComment),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionCommentBeginJs)]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesKeyvalue => PatternDefinition {
+            Self::AttributesKeyvalue => PatternDefinition {
                 act: Act::Begin(Rule::AttributesKeyvalue),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedAttributeName),
                 ],
             },
-            Pattern::KeyvalueEquals => PatternDefinition {
+            Self::KeyvalueEquals => PatternDefinition {
                 act: Act::Begin(Rule::KeyvalueEquals),
                 captures: &[
                     (0, scopes![Sc::S(S::PSeparatorKeyValue)]),
                 ],
                 nested: &[],
             },
-            Pattern::ValueUnquoted => PatternDefinition {
+            Self::ValueUnquoted => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StrUnquoted)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ValueQuoted => PatternDefinition {
+            Self::ValueQuoted => PatternDefinition {
                 act: Act::Begin(Rule::ValueQuoted),
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionStringBegin)]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesInterpolated => PatternDefinition {
+            Self::AttributesInterpolated => PatternDefinition {
                 act: Act::Begin(Rule::AttributesInterpolated),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ScriptStartInBody => PatternDefinition {
+            Self::ScriptStartInBody => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
                     (1, scopes![
@@ -1334,41 +1333,41 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TagsLangScript => PatternDefinition {
+            Self::TagsLangScript => PatternDefinition {
                 act: Act::Begin(Rule::TagsLangScript),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedScriptStart),
                 ],
             },
-            Pattern::LangJson => PatternDefinition {
+            Self::LangJson => PatternDefinition {
                 act: Act::Begin(Rule::LangJson),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LangModule => PatternDefinition {
+            Self::LangModule => PatternDefinition {
                 act: Act::Begin(Rule::LangModule),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::LangNamed => PatternDefinition {
+            Self::LangNamed => PatternDefinition {
                 act: Act::Begin(Rule::LangNamed),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::StyleStartInBody => PatternDefinition {
+            Self::StyleStartInBody => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaEmbeddedBlock), Sc::S(S::SourceCss)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsLangStyle => PatternDefinition {
+            Self::TagsLangStyle => PatternDefinition {
                 act: Act::Begin(Rule::TagsLangStyle),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedStyleStart),
                 ],
             },
-            Pattern::TagsVoid => PatternDefinition {
+            Self::TagsVoid => PatternDefinition {
                 act: Act::Begin(Rule::TagsVoid),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionTagBegin)]),
@@ -1376,14 +1375,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TagsVoidEnd => PatternDefinition {
+            Self::TagsVoidEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionTagBegin)]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsGeneralEnd => PatternDefinition {
+            Self::TagsGeneralEnd => PatternDefinition {
                 act: Act::Begin(Rule::TagsGeneralEnd),
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTagEnd), Sc::S(S::PDefinitionTagBegin)]),
@@ -1393,33 +1392,33 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsGeneralEndEnd => PatternDefinition {
+            Self::TagsGeneralEndEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTagEnd), Sc::S(S::PDefinitionTagEnd)]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsGeneralStart => PatternDefinition {
+            Self::TagsGeneralStart => PatternDefinition {
                 act: Act::Begin(Rule::TagsGeneralStart),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsStartNode),
                 ],
             },
-            Pattern::TagsGeneralStartEnd => PatternDefinition {
+            Self::TagsGeneralStartEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::MetaTagStart), Sc::S(S::PDefinitionTagEnd)]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsStartAttributes => PatternDefinition {
+            Self::TagsStartAttributes => PatternDefinition {
                 act: Act::Begin(Rule::TagsStartAttributes),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::EntityNamed => PatternDefinition {
+            Self::EntityNamed => PatternDefinition {
                 act: Act::Match(scopes![
                         Sc::Group("constant.character.entity.named.", 2, ".astro"),
                     ]),
@@ -1429,7 +1428,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EntityDecimal => PatternDefinition {
+            Self::EntityDecimal => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEntityNumericDecimal)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionEntity)]),
@@ -1437,7 +1436,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EntityHexadecimal => PatternDefinition {
+            Self::EntityHexadecimal => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEntityNumericHexadecimal)]),
                 captures: &[
                     (1, scopes![Sc::S(S::PDefinitionEntity)]),
@@ -1445,26 +1444,26 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EntityAmbiguous => PatternDefinition {
+            Self::EntityAmbiguous => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::InvIllegalAmbiguousAmpersand)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Frontmatter => PatternDefinition {
+            Self::Frontmatter => PatternDefinition {
                 act: Act::Begin(Rule::Frontmatter),
                 captures: &[
                     (1, scopes![Sc::S(S::Cmt)]),
                 ],
                 nested: &[],
             },
-            Pattern::FrontmatterEnd => PatternDefinition {
+            Self::FrontmatterEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (2, scopes![Sc::S(S::Cmt)]),
                 ],
                 nested: &[],
             },
-            Pattern::Text => PatternDefinition {
+            Self::Text => PatternDefinition {
                 act: Act::Begin(Rule::Text),
                 captures: &[],
                 nested: &[],
@@ -1476,41 +1475,37 @@ impl Pattern {
     /// that gives way to a body opening at the same place.
     pub(crate) fn yields_to_bodies(self) -> bool {
         match self {
-            Pattern::BodyJavaScript | Pattern::BodyJavaScriptEnd | Pattern::BodyJson
-            | Pattern::BodyJsonEnd | Pattern::BodyTypeScript | Pattern::BodyTypeScriptEnd
-            | Pattern::BodyCss | Pattern::BodyCssEnd | Pattern::BodyLess | Pattern::BodyLessEnd
-            | Pattern::BodyPostCss | Pattern::BodyPostCssEnd | Pattern::BodySass
-            | Pattern::BodySassEnd | Pattern::BodyScss | Pattern::BodyScssEnd | Pattern::Comments
-            | Pattern::CommentsEnd | Pattern::CommentsInvalid | Pattern::TagNameComponent
-            | Pattern::TagNameCustom | Pattern::TagNamePlain | Pattern::TagsStartNode
-            | Pattern::TagsRaw | Pattern::TagsEndNode | Pattern::TagsRawEnd
-            | Pattern::TagsLangStartAttributes | Pattern::NestedAttributeNameAt0
-            | Pattern::AttributesEvents | Pattern::EventEquals | Pattern::InterpolationAt0
-            | Pattern::InterpolationAt0End | Pattern::InterpolationAt0At0
-            | Pattern::InterpolationAt0At0End | Pattern::AttributeLiteral | Pattern::EventScript
-            | Pattern::EventScriptBare | Pattern::EventScriptDouble | Pattern::EventScriptDoubleRun
-            | Pattern::EventScriptDoubleLineComment | Pattern::EventScriptDoubleBlockComment
-            | Pattern::EventScriptSingle | Pattern::EventScriptSingleRun
-            | Pattern::EventScriptSingleLineComment | Pattern::EventScriptSingleBlockComment
-            | Pattern::AttributesKeyvalue | Pattern::KeyvalueEquals | Pattern::ValueUnquoted
-            | Pattern::ValueQuoted | Pattern::AttributesInterpolated
-            | Pattern::AttributesInterpolatedEnd | Pattern::ScriptStartInBody
-            | Pattern::TagsLangScript | Pattern::LangJson | Pattern::LangModule | Pattern::LangNamed
-            | Pattern::StyleStartInBody | Pattern::TagsLangStyle | Pattern::TagsVoid
-            | Pattern::TagsVoidEnd | Pattern::TagsGeneralEnd | Pattern::TagsGeneralEndEnd
-            | Pattern::TagsGeneralStart | Pattern::TagsGeneralStartEnd
-            | Pattern::TagsStartAttributes | Pattern::TagsStartAttributesEnd | Pattern::EntityNamed
-            | Pattern::EntityDecimal | Pattern::EntityHexadecimal | Pattern::EntityAmbiguous
-            | Pattern::Frontmatter | Pattern::FrontmatterEnd | Pattern::Text | Pattern::TextEnd =>
-                false,
-            Pattern::TagsLangStartAttributesEnd | Pattern::AttributesEventsEnd
-            | Pattern::EventEqualsEnd | Pattern::AttributeLiteralEnd | Pattern::EventScriptEnd
-            | Pattern::EventScriptDoubleEnd | Pattern::EventScriptDoubleLineCommentEnd
-            | Pattern::EventScriptDoubleBlockCommentEnd | Pattern::EventScriptSingleEnd
-            | Pattern::EventScriptSingleLineCommentEnd | Pattern::EventScriptSingleBlockCommentEnd
-            | Pattern::AttributesKeyvalueEnd | Pattern::KeyvalueEqualsEnd | Pattern::ValueQuotedEnd
-            | Pattern::TagsLangScriptEnd | Pattern::LangJsonEnd | Pattern::LangModuleEnd
-            | Pattern::LangNamedEnd | Pattern::TagsLangStyleEnd => true,
+            Self::BodyJavaScript | Self::BodyJavaScriptEnd | Self::BodyJson | Self::BodyJsonEnd
+            | Self::BodyTypeScript | Self::BodyTypeScriptEnd | Self::BodyCss | Self::BodyCssEnd
+            | Self::BodyLess | Self::BodyLessEnd | Self::BodyPostCss | Self::BodyPostCssEnd
+            | Self::BodySass | Self::BodySassEnd | Self::BodyScss | Self::BodyScssEnd
+            | Self::Comments | Self::CommentsEnd | Self::CommentsInvalid | Self::TagNameComponent
+            | Self::TagNameCustom | Self::TagNamePlain | Self::TagsStartNode | Self::TagsRaw
+            | Self::TagsEndNode | Self::TagsRawEnd | Self::TagsLangStartAttributes
+            | Self::NestedAttributeNameAt0 | Self::AttributesEvents | Self::EventEquals
+            | Self::InterpolationAt0 | Self::InterpolationAt0End | Self::InterpolationAt0At0
+            | Self::InterpolationAt0At0End | Self::AttributeLiteral | Self::EventScript
+            | Self::EventScriptBare | Self::EventScriptDouble | Self::EventScriptDoubleRun
+            | Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingle | Self::EventScriptSingleRun
+            | Self::EventScriptSingleLineComment | Self::EventScriptSingleBlockComment
+            | Self::AttributesKeyvalue | Self::KeyvalueEquals | Self::ValueUnquoted
+            | Self::ValueQuoted | Self::AttributesInterpolated | Self::AttributesInterpolatedEnd
+            | Self::ScriptStartInBody | Self::TagsLangScript | Self::LangJson | Self::LangModule
+            | Self::LangNamed | Self::StyleStartInBody | Self::TagsLangStyle | Self::TagsVoid
+            | Self::TagsVoidEnd | Self::TagsGeneralEnd | Self::TagsGeneralEndEnd
+            | Self::TagsGeneralStart | Self::TagsGeneralStartEnd | Self::TagsStartAttributes
+            | Self::TagsStartAttributesEnd | Self::EntityNamed | Self::EntityDecimal
+            | Self::EntityHexadecimal | Self::EntityAmbiguous | Self::Frontmatter
+            | Self::FrontmatterEnd | Self::Text | Self::TextEnd => false,
+            Self::TagsLangStartAttributesEnd | Self::AttributesEventsEnd | Self::EventEqualsEnd
+            | Self::AttributeLiteralEnd | Self::EventScriptEnd | Self::EventScriptDoubleEnd
+            | Self::EventScriptDoubleLineCommentEnd | Self::EventScriptDoubleBlockCommentEnd
+            | Self::EventScriptSingleEnd | Self::EventScriptSingleLineCommentEnd
+            | Self::EventScriptSingleBlockCommentEnd | Self::AttributesKeyvalueEnd
+            | Self::KeyvalueEqualsEnd | Self::ValueQuotedEnd | Self::TagsLangScriptEnd
+            | Self::LangJsonEnd | Self::LangModuleEnd | Self::LangNamedEnd
+            | Self::TagsLangStyleEnd => true,
         }
     }
 }
@@ -1520,175 +1515,171 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::BodyJavaScript | Pattern::BodyJson | Pattern::BodyTypeScript | Pattern::BodyCss
-            | Pattern::BodyLess | Pattern::BodyPostCss | Pattern::BodySass | Pattern::BodyScss
-            | Pattern::InterpolationAt0At0End => Start {
+            Self::BodyJavaScript | Self::BodyJson | Self::BodyTypeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss
+            | Self::InterpolationAt0At0End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::BodyJavaScriptEnd | Pattern::BodyJsonEnd | Pattern::BodyTypeScriptEnd
-            | Pattern::BodyCssEnd | Pattern::BodyLessEnd | Pattern::BodyPostCssEnd
-            | Pattern::BodySassEnd | Pattern::BodyScssEnd | Pattern::Comments
-            | Pattern::TagsStartNode | Pattern::TagsRaw | Pattern::TagsLangScript
-            | Pattern::TagsLangStyle | Pattern::TagsVoid | Pattern::TagsGeneralEnd
-            | Pattern::TagsGeneralStart => Start {
+            Self::BodyJavaScriptEnd | Self::BodyJsonEnd | Self::BodyTypeScriptEnd | Self::BodyCssEnd
+            | Self::BodyLessEnd | Self::BodyPostCssEnd | Self::BodySassEnd | Self::BodyScssEnd
+            | Self::Comments | Self::TagsStartNode | Self::TagsRaw | Self::TagsLangScript
+            | Self::TagsLangStyle | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsEnd | Pattern::Frontmatter => Start {
+            Self::CommentsEnd | Self::Frontmatter => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsInvalid | Pattern::TagsLangStartAttributes
-            | Pattern::NestedAttributeNameAt0 | Pattern::EventEqualsEnd
-            | Pattern::InterpolationAt0At0 | Pattern::EventScriptEnd | Pattern::KeyvalueEqualsEnd
-            | Pattern::LangJson | Pattern::LangModule | Pattern::LangNamed
-            | Pattern::TagsStartAttributes | Pattern::FrontmatterEnd | Pattern::Text
-            | Pattern::TextEnd => Start {
+            Self::CommentsInvalid | Self::TagsLangStartAttributes | Self::NestedAttributeNameAt0
+            | Self::EventEqualsEnd | Self::InterpolationAt0At0 | Self::EventScriptEnd
+            | Self::KeyvalueEqualsEnd | Self::LangJson | Self::LangModule | Self::LangNamed
+            | Self::TagsStartAttributes | Self::FrontmatterEnd | Self::Text
+            | Self::TextEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::TagNameComponent => Start {
+            Self::TagNameComponent => Start {
                 bytes: [0, 0x7ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagNameCustom | Pattern::TagNamePlain => Start {
+            Self::TagNameCustom | Self::TagNamePlain => Start {
                 bytes: [0, 0x7ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagsEndNode | Pattern::TagsRawEnd | Pattern::TagsLangScriptEnd
-            | Pattern::LangJsonEnd | Pattern::LangModuleEnd | Pattern::LangNamedEnd
-            | Pattern::TagsLangStyleEnd => Start {
+            Self::TagsEndNode | Self::TagsRawEnd | Self::TagsLangScriptEnd | Self::LangJsonEnd
+            | Self::LangModuleEnd | Self::LangNamedEnd | Self::TagsLangStyleEnd => Start {
                 bytes: [0x1000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagsLangStartAttributesEnd | Pattern::TagsVoidEnd
-            | Pattern::TagsGeneralStartEnd | Pattern::TagsStartAttributesEnd => Start {
+            Self::TagsLangStartAttributesEnd | Self::TagsVoidEnd | Self::TagsGeneralStartEnd
+            | Self::TagsStartAttributesEnd => Start {
                 bytes: [0x4000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesEvents => Start {
+            Self::AttributesEvents => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesEventsEnd | Pattern::AttributesKeyvalueEnd => Start {
+            Self::AttributesEventsEnd | Self::AttributesKeyvalueEnd => Start {
                 bytes: [
                     0xdfff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventEquals | Pattern::KeyvalueEquals => Start {
+            Self::EventEquals | Self::KeyvalueEquals => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolationAt0 => Start {
+            Self::InterpolationAt0 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolationAt0End | Pattern::AttributesInterpolatedEnd => Start {
+            Self::InterpolationAt0End | Self::AttributesInterpolatedEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributeLiteral | Pattern::AttributeLiteralEnd => Start {
+            Self::AttributeLiteral | Self::AttributeLiteralEnd => Start {
                 bytes: [0, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScript => Start {
+            Self::EventScript => Start {
                 bytes: [
                     0x8fff_fffe_ffff_c1ff, 0xffff_fffe_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptBare | Pattern::ValueUnquoted => Start {
+            Self::EventScriptBare | Self::ValueUnquoted => Start {
                 bytes: [
                     0x8fff_ff7a_ffff_c1ff, 0xffff_fffe_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptDouble => Start {
+            Self::EventScriptDouble => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptDoubleEnd | Pattern::EventScriptSingleEnd
-            | Pattern::ValueQuotedEnd => Start {
+            Self::EventScriptDoubleEnd | Self::EventScriptSingleEnd
+            | Self::ValueQuotedEnd => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::EventScriptDoubleRun => Start {
+            Self::EventScriptDoubleRun => Start {
                 bytes: [
                     0xffff_fffb_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptDoubleLineComment | Pattern::EventScriptDoubleBlockComment
-            | Pattern::EventScriptSingleLineComment
-            | Pattern::EventScriptSingleBlockComment => Start {
+            Self::EventScriptDoubleLineComment | Self::EventScriptDoubleBlockComment
+            | Self::EventScriptSingleLineComment | Self::EventScriptSingleBlockComment => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptDoubleLineCommentEnd => Start {
+            Self::EventScriptDoubleLineCommentEnd => Start {
                 bytes: [0x4_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptDoubleBlockCommentEnd => Start {
+            Self::EventScriptDoubleBlockCommentEnd => Start {
                 bytes: [0x404_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptSingle => Start {
+            Self::EventScriptSingle => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptSingleRun => Start {
+            Self::EventScriptSingleRun => Start {
                 bytes: [
                     0xffff_ff7f_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptSingleLineCommentEnd => Start {
+            Self::EventScriptSingleLineCommentEnd => Start {
                 bytes: [0x80_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EventScriptSingleBlockCommentEnd => Start {
+            Self::EventScriptSingleBlockCommentEnd => Start {
                 bytes: [0x480_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesKeyvalue => Start {
+            Self::AttributesKeyvalue => Start {
                 bytes: [
                     0x10_0000_0000, 0x7ff_fffe_87ff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ValueQuoted => Start {
+            Self::ValueQuoted => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesInterpolated => Start {
+            Self::AttributesInterpolated => Start {
                 bytes: [
                     0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ScriptStartInBody | Pattern::StyleStartInBody => Start {
+            Self::ScriptStartInBody | Self::StyleStartInBody => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::TagsGeneralEndEnd => Start {
+            Self::TagsGeneralEndEnd => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EntityNamed | Pattern::EntityDecimal | Pattern::EntityHexadecimal
-            | Pattern::EntityAmbiguous => Start {
+            Self::EntityNamed | Self::EntityDecimal | Self::EntityHexadecimal
+            | Self::EntityAmbiguous => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -1720,16 +1711,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::ASTRO {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

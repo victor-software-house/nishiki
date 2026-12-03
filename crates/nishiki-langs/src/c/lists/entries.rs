@@ -8,7 +8,7 @@ use super::Pattern;
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Entry {
     Pattern(Pattern),
-    Group(&'static [Entry]),
+    Group(&'static [Self]),
 }
 
 const COMMENTS: &[Entry] = &[
@@ -228,69 +228,69 @@ impl Rule {
     )]
     pub(super) fn entries(self) -> &'static [&'static [Entry]] {
         match self {
-            Rule::Top | Rule::Parens | Rule::LiveElse | Rule::EnabledBody | Rule::SwitchTail => {
+            Self::Top | Self::Parens | Self::LiveElse | Self::EnabledBody | Self::SwitchTail => {
                 &[SELF]
             }
-            Rule::Block | Rule::BlockInner | Rule::LiveElseBlock | Rule::EnabledBodyBlock => {
+            Self::Block | Self::BlockInner | Self::LiveElseBlock | Self::EnabledBodyBlock => {
                 &[BLOCK_INNARDS]
             }
-            Rule::ParensBlock => &[BLOCK_INNARDS, &[Entry::Pattern(Pattern::RangeColon)]],
-            Rule::FunctionDefinition | Rule::FunctionParens => &[FUNCTION_INNARDS],
-            Rule::FunctionParameters => &[&[Entry::Pattern(Pattern::Probably)], FUNCTION_INNARDS],
-            Rule::FunctionCall
-            | Rule::CallArguments
-            | Rule::CallParens
-            | Rule::Method
-            | Rule::Initialization
-            | Rule::Bracket => &[CALL_INNARDS],
-            Rule::Ternary | Rule::AsmInner => &[CALL_INNARDS, SELF],
-            Rule::DocLine => &[&[Entry::Pattern(Pattern::LineContinuation)], DOXYGEN],
-            Rule::DocBlock | Rule::Doxygen => &[DOXYGEN],
-            Rule::BlockComment | Rule::IncludeDoubleQuote | Rule::IncludeAngle => &[],
-            Rule::LineLeading => &[&[Entry::Pattern(Pattern::LineSlash)]],
-            Rule::LineSlash
-            | Rule::LineComment
-            | Rule::DiagnosticDoubleQuote
-            | Rule::DiagnosticSingleQuote => &[&[Entry::Pattern(Pattern::LineContinuation)]],
-            Rule::DoubleQuote | Rule::DefineDoubleQuote => &[&[
+            Self::ParensBlock => &[BLOCK_INNARDS, &[Entry::Pattern(Pattern::RangeColon)]],
+            Self::FunctionDefinition | Self::FunctionParens => &[FUNCTION_INNARDS],
+            Self::FunctionParameters => &[&[Entry::Pattern(Pattern::Probably)], FUNCTION_INNARDS],
+            Self::FunctionCall
+            | Self::CallArguments
+            | Self::CallParens
+            | Self::Method
+            | Self::Initialization
+            | Self::Bracket => &[CALL_INNARDS],
+            Self::Ternary | Self::AsmInner => &[CALL_INNARDS, SELF],
+            Self::DocLine => &[&[Entry::Pattern(Pattern::LineContinuation)], DOXYGEN],
+            Self::DocBlock | Self::Doxygen => &[DOXYGEN],
+            Self::BlockComment | Self::IncludeDoubleQuote | Self::IncludeAngle => &[],
+            Self::LineLeading => &[&[Entry::Pattern(Pattern::LineSlash)]],
+            Self::LineSlash
+            | Self::LineComment
+            | Self::DiagnosticDoubleQuote
+            | Self::DiagnosticSingleQuote => &[&[Entry::Pattern(Pattern::LineContinuation)]],
+            Self::DoubleQuote | Self::DefineDoubleQuote => &[&[
                 Entry::Pattern(Pattern::EscChar),
                 Entry::Pattern(Pattern::EscInvalid),
                 Entry::Pattern(Pattern::Placeholder),
                 Entry::Pattern(Pattern::PlaceholderBad),
                 Entry::Pattern(Pattern::LineContinuation),
             ]],
-            Rule::SingleQuote | Rule::DefineSingleQuote => &[&[
+            Self::SingleQuote | Self::DefineSingleQuote => &[&[
                 Entry::Pattern(Pattern::EscChar),
                 Entry::Pattern(Pattern::EscInvalid),
                 Entry::Pattern(Pattern::LineContinuation),
             ]],
-            Rule::Define => &[DEFINE_CONTENTS],
-            Rule::DefineBlock => &[DEFINE_BLOCKS],
-            Rule::DefineBlockInner => &[DEFINE_BLOCKS, DEFINE_CONTENTS],
-            Rule::DefineFunction | Rule::DefineCall | Rule::DefineParens => &[DEFINE_FUNCTIONS],
-            Rule::Diagnostic => &[&[
+            Self::Define => &[DEFINE_CONTENTS],
+            Self::DefineBlock => &[DEFINE_BLOCKS],
+            Self::DefineBlockInner => &[DEFINE_BLOCKS, DEFINE_CONTENTS],
+            Self::DefineFunction | Self::DefineCall | Self::DefineParens => &[DEFINE_FUNCTIONS],
+            Self::Diagnostic => &[&[
                 Entry::Pattern(Pattern::DiagnosticDoubleQuoteBegin),
                 Entry::Pattern(Pattern::DiagnosticSingleQuoteBegin),
                 Entry::Pattern(Pattern::DiagnosticTextBegin),
             ]],
-            Rule::DiagnosticText => &[&[Entry::Pattern(Pattern::LineContinuation)], COMMENTS],
-            Rule::Include => &[&[
+            Self::DiagnosticText => &[&[Entry::Pattern(Pattern::LineContinuation)], COMMENTS],
+            Self::Include => &[&[
                 Entry::Pattern(Pattern::LineContinuation),
                 Entry::Pattern(Pattern::IncludeDoubleQuoteBegin),
                 Entry::Pattern(Pattern::IncludeAngleBegin),
             ]],
-            Rule::LineDirective => &[
+            Self::LineDirective => &[
                 STRINGS,
                 &[
                     Entry::Pattern(Pattern::Number),
                     Entry::Pattern(Pattern::LineContinuation),
                 ],
             ],
-            Rule::Undef => &[&[
+            Self::Undef => &[&[
                 Entry::Pattern(Pattern::UndefName),
                 Entry::Pattern(Pattern::LineContinuation),
             ]],
-            Rule::PragmaDirective => &[
+            Self::PragmaDirective => &[
                 STRINGS,
                 &[
                     Entry::Pattern(Pattern::PragmaName),
@@ -298,7 +298,7 @@ impl Rule {
                     Entry::Pattern(Pattern::LineContinuation),
                 ],
             ],
-            Rule::ConditionalIf => &[
+            Self::ConditionalIf => &[
                 &[
                     Entry::Pattern(Pattern::HeadContinuationBegin),
                     Entry::Pattern(Pattern::LiveElifBegin),
@@ -308,7 +308,7 @@ impl Rule {
                 ],
                 SELF,
             ],
-            Rule::ConditionalIfBlock => &[
+            Self::ConditionalIfBlock => &[
                 &[
                     Entry::Pattern(Pattern::HeadContinuationBegin),
                     Entry::Pattern(Pattern::LiveElifBlockBegin),
@@ -318,7 +318,7 @@ impl Rule {
                 ],
                 BLOCK_INNARDS,
             ],
-            Rule::EnabledIf => &[
+            Self::EnabledIf => &[
                 &[Entry::Pattern(Pattern::HeadPlainBegin)],
                 COMMENTS,
                 &[
@@ -327,7 +327,7 @@ impl Rule {
                     Entry::Pattern(Pattern::EnabledBodyBegin),
                 ],
             ],
-            Rule::EnabledIfBlock => &[
+            Self::EnabledIfBlock => &[
                 &[Entry::Pattern(Pattern::HeadPlainBegin)],
                 COMMENTS,
                 &[
@@ -336,7 +336,7 @@ impl Rule {
                     Entry::Pattern(Pattern::EnabledBodyBlockBegin),
                 ],
             ],
-            Rule::DisabledIf => &[
+            Self::DisabledIf => &[
                 &[Entry::Pattern(Pattern::HeadPlainBegin)],
                 COMMENTS,
                 &[
@@ -347,7 +347,7 @@ impl Rule {
                     Entry::Pattern(Pattern::DisabledBodyBegin),
                 ],
             ],
-            Rule::DisabledIfBlock => &[
+            Self::DisabledIfBlock => &[
                 &[Entry::Pattern(Pattern::HeadPlainBegin)],
                 COMMENTS,
                 &[
@@ -358,63 +358,63 @@ impl Rule {
                     Entry::Pattern(Pattern::DisabledBodyBlockBegin),
                 ],
             ],
-            Rule::HeadContinuation
-            | Rule::HeadPlain
-            | Rule::ConditionalElif
-            | Rule::ConditionalTernary
-            | Rule::ConditionalParens => &[CONDITIONAL_LINE],
-            Rule::LiveElif => &[
+            Self::HeadContinuation
+            | Self::HeadPlain
+            | Self::ConditionalElif
+            | Self::ConditionalTernary
+            | Self::ConditionalParens => &[CONDITIONAL_LINE],
+            Self::LiveElif => &[
                 &[Entry::Pattern(Pattern::HeadContinuationBegin)],
                 COMMENTS,
                 &[Entry::Pattern(Pattern::ElifTailBegin)],
             ],
-            Rule::LiveElifBlock => &[
+            Self::LiveElifBlock => &[
                 &[Entry::Pattern(Pattern::HeadContinuationBegin)],
                 COMMENTS,
                 &[Entry::Pattern(Pattern::ElifTailBlockBegin)],
             ],
-            Rule::ElifTail => &[
+            Self::ElifTail => &[
                 &[
                     Entry::Pattern(Pattern::ElifElseBegin),
                     Entry::Pattern(Pattern::ElifElifBegin),
                 ],
                 SELF,
             ],
-            Rule::ElifTailBlock => &[
+            Self::ElifTailBlock => &[
                 &[
                     Entry::Pattern(Pattern::ElifElseBlockBegin),
                     Entry::Pattern(Pattern::ElifElifBegin),
                 ],
                 BLOCK_INNARDS,
             ],
-            Rule::ElifElse
-            | Rule::ElifElseBlock
-            | Rule::ElifElif
-            | Rule::DisabledElifBody
-            | Rule::DisabledBody
-            | Rule::DisabledBodyBlock
-            | Rule::ElseBranch
-            | Rule::ElseBranchBlock
-            | Rule::ElifBranch
-            | Rule::ElifBranchBlock
-            | Rule::Nest => &[DISABLED_ENTRIES],
-            Rule::DisabledElif => &[
+            Self::ElifElse
+            | Self::ElifElseBlock
+            | Self::ElifElif
+            | Self::DisabledElifBody
+            | Self::DisabledBody
+            | Self::DisabledBodyBlock
+            | Self::ElseBranch
+            | Self::ElseBranchBlock
+            | Self::ElifBranch
+            | Self::ElifBranchBlock
+            | Self::Nest => &[DISABLED_ENTRIES],
+            Self::DisabledElif => &[
                 &[Entry::Pattern(Pattern::HeadContinuationBegin)],
                 COMMENTS,
                 &[Entry::Pattern(Pattern::DisabledElifBodyBegin)],
             ],
-            Rule::DisabledElifOther => &[&[Entry::Pattern(Pattern::HeadContinuationBegin)], SELF],
-            Rule::DisabledElifOtherBlock => &[
+            Self::DisabledElifOther => &[&[Entry::Pattern(Pattern::HeadContinuationBegin)], SELF],
+            Self::DisabledElifOtherBlock => &[
                 &[Entry::Pattern(Pattern::HeadContinuationBegin)],
                 BLOCK_INNARDS,
             ],
-            Rule::Switch => &[&[
+            Self::Switch => &[&[
                 Entry::Pattern(Pattern::SwitchHeadBegin),
                 Entry::Pattern(Pattern::SwitchBodyBegin),
                 Entry::Pattern(Pattern::SwitchTailBegin),
             ]],
-            Rule::SwitchHead => &[&[Entry::Pattern(Pattern::SwitchParensBegin)], SELF],
-            Rule::SwitchBody => &[
+            Self::SwitchHead => &[&[Entry::Pattern(Pattern::SwitchParensBegin)], SELF],
+            Self::SwitchBody => &[
                 &[
                     Entry::Pattern(Pattern::DefaultBegin),
                     Entry::Pattern(Pattern::CaseBegin),
@@ -422,15 +422,15 @@ impl Rule {
                 SELF,
                 BLOCK_INNARDS,
             ],
-            Rule::SwitchParens | Rule::Case | Rule::Default => {
+            Self::SwitchParens | Self::Case | Self::Default => {
                 &[CALL_INNARDS, SELF, SELF, BLOCK_INNARDS]
             }
-            Rule::Asm => &[
+            Self::Asm => &[
                 &[Entry::Pattern(Pattern::AsmLineEnd)],
                 COMMENTS,
                 &[Entry::Pattern(Pattern::AsmParensBegin)],
             ],
-            Rule::AsmParens => &[
+            Self::AsmParens => &[
                 &[
                     Entry::Pattern(Pattern::AsmStringBegin),
                     Entry::Pattern(Pattern::AsmInnerBegin),
@@ -439,18 +439,18 @@ impl Rule {
                 ],
                 COMMENTS,
             ],
-            Rule::AsmString => &[&[
+            Self::AsmString => &[&[
                 Entry::Pattern(Pattern::EscBackslash),
                 Entry::Pattern(Pattern::EscChar),
                 Entry::Pattern(Pattern::EscInvalid),
             ]],
-            Rule::Inline => &[INLINE],
-            Rule::InlineClose => &[INLINE_CLOSE],
-            Rule::Access => &[ACCESS],
-            Rule::DefineParameters => &[DEFINE_PARAMETERS],
-            Rule::ParameterDirections => &[PARAMETER_DIRECTIONS],
-            Rule::NumberSeparator => &[NUMBER_SEPARATOR],
-            Rule::Number => &[NUMBER],
+            Self::Inline => &[INLINE],
+            Self::InlineClose => &[INLINE_CLOSE],
+            Self::Access => &[ACCESS],
+            Self::DefineParameters => &[DEFINE_PARAMETERS],
+            Self::ParameterDirections => &[PARAMETER_DIRECTIONS],
+            Self::NumberSeparator => &[NUMBER_SEPARATOR],
+            Self::Number => &[NUMBER],
         }
     }
 }

@@ -35,13 +35,10 @@ impl Lexer<'_> {
         let quotes = self.lit(p, TRIPLE)?;
         self.capture(1, p, quotes);
         let arrow = quotes + usize::from(self.at(quotes) == b' ');
-        match self.lit(arrow, b"->") {
-            Some(end) => {
-                self.capture(2, arrow, end);
-                Some(end)
-            }
-            None => Some(arrow),
-        }
+        self.lit(arrow, b"->").map_or(Some(arrow), |end| {
+            self.capture(2, arrow, end);
+            Some(end)
+        })
     }
 
     /// `^\s?(doc)?(""")\s?$`: a line that only opens a docstring.
@@ -222,13 +219,10 @@ impl Lexer<'_> {
     pub(super) fn macro_end(&mut self, p: usize, quotes: &[u8]) -> Option<usize> {
         let suffix = self.lit(p, quotes)?;
         self.capture(1, p, suffix);
-        match self.ident(suffix) {
-            Some(end) => {
-                self.capture(2, suffix, end);
-                Some(end)
-            }
-            None => Some(suffix),
-        }
+        self.ident(suffix).map_or(Some(suffix), |end| {
+            self.capture(2, suffix, end);
+            Some(end)
+        })
     }
 
     /// `(?<![^\\]\\)(X)(IDENT)?`: [`Lexer::macro_end`] for one quote that a

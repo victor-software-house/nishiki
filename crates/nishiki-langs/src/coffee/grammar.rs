@@ -60,15 +60,15 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 33] = [
-        Rule::JsxTag, Rule::DoubleString, Rule::Interpolation, Rule::JsxEndTag, Rule::SingleHeredoc,
-        Rule::DoubleHeredoc, Rule::Javascript, Rule::BlockComment, Rule::LineComment, Rule::Heregex,
-        Rule::Assertion, Rule::Group, Rule::CharacterSet, Rule::FunctionAssignment, Rule::Params,
-        Rule::QuotedFunctionAssignment, Rule::InlineFunction, Rule::DestructuredObject,
-        Rule::DestructuredArray, Rule::MethodNames, Rule::MethodCall, Rule::ParenArguments,
-        Rule::BareMethodCall, Rule::BareArguments, Rule::FunctionNames, Rule::FunctionCall,
-        Rule::BareFunctionCall, Rule::Brace, Rule::Bracket, Rule::Paren, Rule::SingleString,
-        Rule::JsxExpression, Rule::Root,
+    pub(crate) const ALL: [Self; 33] = [
+        Self::JsxTag, Self::DoubleString, Self::Interpolation, Self::JsxEndTag, Self::SingleHeredoc,
+        Self::DoubleHeredoc, Self::Javascript, Self::BlockComment, Self::LineComment, Self::Heregex,
+        Self::Assertion, Self::Group, Self::CharacterSet, Self::FunctionAssignment, Self::Params,
+        Self::QuotedFunctionAssignment, Self::InlineFunction, Self::DestructuredObject,
+        Self::DestructuredArray, Self::MethodNames, Self::MethodCall, Self::ParenArguments,
+        Self::BareMethodCall, Self::BareArguments, Self::FunctionNames, Self::FunctionCall,
+        Self::BareFunctionCall, Self::Brace, Self::Bracket, Self::Paren, Self::SingleString,
+        Self::JsxExpression, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -104,7 +104,7 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::JsxTag => RuleDefinition {
+            Self::JsxTag => RuleDefinition {
                 name: scopes![S::MetaTag], content: S::NO_SCOPES,
                 end: Some(Pattern::JsxTagEnd), backref: None,
                 patterns: &[
@@ -112,51 +112,51 @@ impl Rule {
                     Pattern::JsxExpression,
                 ],
             },
-            Rule::DoubleString => RuleDefinition {
+            Self::DoubleString => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::DoubleStringEnd), backref: None,
                 patterns: &[Pattern::DoubleEscape, Pattern::Interpolation] },
-            Rule::Interpolation => RuleDefinition {
+            Self::Interpolation => RuleDefinition {
                 name: scopes![S::SourceCoffeeEmbeddedSource], content: S::NO_SCOPES,
                 end: Some(Pattern::InterpolationEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::JsxEndTag => RuleDefinition {
+            Self::JsxEndTag => RuleDefinition {
                 name: scopes![S::MetaTag], content: S::NO_SCOPES,
                 end: Some(Pattern::JsxEndTagEnd), backref: None,
                 patterns: &[] },
-            Rule::SingleHeredoc => RuleDefinition {
+            Self::SingleHeredoc => RuleDefinition {
                 name: scopes![S::StrQuotedSingleHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::SingleHeredocEnd), backref: None,
                 patterns: &[Pattern::SingleHeredocEscape] },
-            Rule::DoubleHeredoc => RuleDefinition {
+            Self::DoubleHeredoc => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::DoubleHeredocEnd), backref: None,
                 patterns: &[Pattern::DoubleHeredocEscape, Pattern::Interpolation] },
-            Rule::Javascript => RuleDefinition {
+            Self::Javascript => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[] },
-            Rule::BlockComment => RuleDefinition {
+            Self::BlockComment => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::BlockCommentEnd), backref: None,
                 patterns: &[Pattern::Annotation] },
-            Rule::LineComment => RuleDefinition {
+            Self::LineComment => RuleDefinition {
                 name: scopes![S::CmtLineNumberSign], content: S::NO_SCOPES,
                 end: Some(Pattern::LineCommentEnd), backref: None,
                 patterns: &[] },
-            Rule::Heregex => RuleDefinition {
+            Self::Heregex => RuleDefinition {
                 name: scopes![S::StrRegexpMultiline], content: S::NO_SCOPES,
                 end: Some(Pattern::HeregexEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::Assertion => RuleDefinition {
+            Self::Assertion => RuleDefinition {
                 name: scopes![S::MetaGroupAssertionRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::AssertionEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::Group => RuleDefinition {
+            Self::Group => RuleDefinition {
                 name: scopes![S::MetaGroupRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::GroupEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::CharacterSet => RuleDefinition {
+            Self::CharacterSet => RuleDefinition {
                 name: scopes![S::ConstOtherCharacterClassSetRegexp], content: S::NO_SCOPES,
                 end: Some(Pattern::CharacterSetEnd), backref: None,
                 patterns: &[
@@ -164,11 +164,11 @@ impl Rule {
                     Pattern::ControlEscape, Pattern::BackslashEscape,
                 ],
             },
-            Rule::FunctionAssignment => RuleDefinition {
+            Self::FunctionAssignment => RuleDefinition {
                 name: scopes![S::MetaFunction], content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionAssignmentEnd), backref: None,
                 patterns: &[Pattern::Params] },
-            Rule::Params => RuleDefinition {
+            Self::Params => RuleDefinition {
                 name: scopes![S::MetaParameters], content: S::NO_SCOPES,
                 end: Some(Pattern::ParamsEnd), backref: None,
                 patterns: &[
@@ -199,15 +199,15 @@ impl Rule {
                     Pattern::SingleString, Pattern::DoubleString,
                 ],
             },
-            Rule::QuotedFunctionAssignment => RuleDefinition {
+            Self::QuotedFunctionAssignment => RuleDefinition {
                 name: scopes![S::MetaFunction], content: S::NO_SCOPES,
                 end: Some(Pattern::QuotedFunctionAssignmentEnd), backref: None,
                 patterns: &[Pattern::Params] },
-            Rule::InlineFunction => RuleDefinition {
+            Self::InlineFunction => RuleDefinition {
                 name: scopes![S::MetaFunctionInline], content: S::NO_SCOPES,
                 end: Some(Pattern::InlineFunctionEnd), backref: None,
                 patterns: &[Pattern::Params] },
-            Rule::DestructuredObject => RuleDefinition {
+            Self::DestructuredObject => RuleDefinition {
                 name: scopes![S::MetaVariableAssignmentDestructuredObject], content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuredObjectEnd), backref: None,
                 patterns: &[
@@ -238,7 +238,7 @@ impl Rule {
                     Pattern::SingleString, Pattern::DoubleString, Pattern::DestructuredObjectName,
                 ],
             },
-            Rule::DestructuredArray => RuleDefinition {
+            Self::DestructuredArray => RuleDefinition {
                 name: scopes![S::MetaVariableAssignmentDestructuredArray], content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuredArrayEnd), backref: None,
                 patterns: &[
@@ -269,7 +269,7 @@ impl Rule {
                     Pattern::SingleString, Pattern::DoubleString, Pattern::DestructuredArrayName,
                 ],
             },
-            Rule::MethodNames => RuleDefinition {
+            Self::MethodNames => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -277,42 +277,42 @@ impl Rule {
                     Pattern::MethodName, Pattern::InvalidMethodName,
                 ],
             },
-            Rule::MethodCall => RuleDefinition {
+            Self::MethodCall => RuleDefinition {
                 name: scopes![S::MetaMethodCall], content: S::NO_SCOPES,
                 end: Some(Pattern::MethodCallEnd), backref: None,
                 patterns: &[Pattern::ParenArguments, Pattern::BareArguments] },
-            Rule::ParenArguments => RuleDefinition {
+            Self::ParenArguments => RuleDefinition {
                 name: scopes![S::MetaArguments], content: S::NO_SCOPES,
                 end: Some(Pattern::ParenArgumentsEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::BareMethodCall => RuleDefinition {
+            Self::BareMethodCall => RuleDefinition {
                 name: scopes![S::MetaMethodCall], content: S::NO_SCOPES,
                 end: Some(Pattern::BareMethodCallEnd), backref: None,
                 patterns: &[Pattern::ParenArguments, Pattern::BareArguments] },
-            Rule::BareArguments => RuleDefinition {
+            Self::BareArguments => RuleDefinition {
                 name: scopes![S::MetaArguments], content: S::NO_SCOPES,
                 end: Some(Pattern::BareArgumentsEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::FunctionNames => RuleDefinition {
+            Self::FunctionNames => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
                     Pattern::SupportFunction, Pattern::FunctionName, Pattern::InvalidFunctionName,
                 ],
             },
-            Rule::FunctionCall => RuleDefinition {
+            Self::FunctionCall => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionCallEnd), backref: None,
                 patterns: &[Pattern::ParenArguments, Pattern::BareArguments] },
-            Rule::BareFunctionCall => RuleDefinition {
+            Self::BareFunctionCall => RuleDefinition {
                 name: scopes![S::MetaFunctionCall], content: S::NO_SCOPES,
                 end: Some(Pattern::BareFunctionCallEnd), backref: None,
                 patterns: &[Pattern::ParenArguments, Pattern::BareArguments] },
-            Rule::Brace => RuleDefinition {
+            Self::Brace => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::BraceEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::Bracket => RuleDefinition {
+            Self::Bracket => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::BracketEnd), backref: None,
                 patterns: &[
@@ -344,15 +344,15 @@ impl Rule {
                     Pattern::SingleString, Pattern::DoubleString,
                 ],
             },
-            Rule::Paren => RuleDefinition {
+            Self::Paren => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ParenEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::SingleString => RuleDefinition {
+            Self::SingleString => RuleDefinition {
                 name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
                 end: Some(Pattern::SingleStringEnd), backref: None,
                 patterns: &[Pattern::SingleEscape] },
-            Rule::JsxExpression => RuleDefinition {
+            Self::JsxExpression => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::JsxExpressionEnd), backref: None,
                 patterns: &[
@@ -383,7 +383,7 @@ impl Rule {
                     Pattern::SingleString, Pattern::DoubleString,
                 ],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P0 },
@@ -698,7 +698,7 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Svelte's `$` prefixes injected into embedded CoffeeScript.
     #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-    pub(crate) const SVELTE: [Pattern; 2] = [Pattern::SvelteVariable, Pattern::SvelteProps];
+    pub(crate) const SVELTE: [Self; 2] = [Self::SvelteVariable, Self::SvelteProps];
 
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(
@@ -706,49 +706,43 @@ impl Pattern {
         feature = "json",
         any(feature = "lang-svelte", feature = "_textmate")
     ))]
-    pub(crate) const ALL: [Pattern; 148] = [
-        Pattern::JsxTag, Pattern::JsxTagEnd, Pattern::JsxAttribute, Pattern::DoubleString,
-        Pattern::DoubleStringEnd, Pattern::DoubleEscape, Pattern::Interpolation,
-        Pattern::InterpolationEnd, Pattern::JsxEndTag, Pattern::JsxEndTagEnd, Pattern::NewInstance,
-        Pattern::SingleHeredoc, Pattern::SingleHeredocEnd, Pattern::SingleHeredocEscape,
-        Pattern::DoubleHeredoc, Pattern::DoubleHeredocEnd, Pattern::DoubleHeredocEscape,
-        Pattern::Script, Pattern::BlockComment, Pattern::BlockCommentEnd, Pattern::Annotation,
-        Pattern::LineComment, Pattern::LineCommentEnd, Pattern::Heregex, Pattern::HeregexEnd,
-        Pattern::Anchor, Pattern::BackReference, Pattern::Quantifier, Pattern::Or,
-        Pattern::Assertion, Pattern::AssertionEnd, Pattern::Group, Pattern::GroupEnd,
-        Pattern::CharacterSet, Pattern::CharacterSetEnd, Pattern::CharacterRange,
-        Pattern::CharacterClass, Pattern::NumericEscape, Pattern::ControlEscape,
-        Pattern::BackslashEscape, Pattern::EmbeddedComment, Pattern::KeywordControl,
-        Pattern::Delete, Pattern::Instanceof, Pattern::New, Pattern::Typeof, Pattern::Reserved,
-        Pattern::FunctionAssignment, Pattern::FunctionAssignmentEnd, Pattern::Params,
-        Pattern::ParamsEnd, Pattern::Param, Pattern::InstanceParam,
-        Pattern::QuotedFunctionAssignment, Pattern::QuotedFunctionAssignmentEnd,
-        Pattern::InlineFunction, Pattern::InlineFunctionEnd, Pattern::DestructuredObject,
-        Pattern::DestructuredObjectEnd, Pattern::DestructuredArray, Pattern::DestructuredArrayEnd,
-        Pattern::True, Pattern::False, Pattern::Null, Pattern::Extends, Pattern::Super,
-        Pattern::This, Pattern::Arguments, Pattern::ClassExtends, Pattern::Class, Pattern::Debugger,
-        Pattern::SupportClass, Pattern::Console, Pattern::ConsoleMethod, Pattern::ArrayMethod,
-        Pattern::ArrayStatic, Pattern::ObjectStatic, Pattern::MathStatic, Pattern::NumberStatic,
-        Pattern::SupportVariable, Pattern::LanguageConstant, Pattern::WordAssignment,
-        Pattern::CompoundAssignment, Pattern::BitwiseAssignment, Pattern::Shift,
-        Pattern::Comparison, Pattern::Logical, Pattern::Bitwise, Pattern::Assignment,
-        Pattern::Decrement, Pattern::Increment, Pattern::Splat, Pattern::Existential,
-        Pattern::Arithmetic, Pattern::WordOperator, Pattern::EventHandler, Pattern::SupportMethod,
-        Pattern::DomMethod, Pattern::MethodName, Pattern::InvalidMethodName, Pattern::MethodCall,
-        Pattern::MethodCallEnd, Pattern::ParenArguments, Pattern::ParenArgumentsEnd,
-        Pattern::BareMethodCall, Pattern::BareMethodCallEnd, Pattern::BareArguments,
-        Pattern::BareArgumentsEnd, Pattern::SupportFunction, Pattern::FunctionName,
-        Pattern::InvalidFunctionName, Pattern::FunctionCall, Pattern::FunctionCallEnd,
-        Pattern::BareFunctionCall, Pattern::BareFunctionCallEnd, Pattern::Hex, Pattern::Binary,
-        Pattern::Octal, Pattern::Decimal, Pattern::ConstantObject, Pattern::VariableObject,
-        Pattern::ConstantObjectProperty, Pattern::VariableObjectProperty, Pattern::ConstantProperty,
-        Pattern::VariableProperty, Pattern::InvalidProperty, Pattern::Prototype,
-        Pattern::InvalidIdentifier, Pattern::Terminator, Pattern::Delimiter, Pattern::Brace,
-        Pattern::BraceEnd, Pattern::Bracket, Pattern::BracketEnd, Pattern::SliceExclusive,
-        Pattern::SliceInclusive, Pattern::Paren, Pattern::ParenEnd, Pattern::InstanceVariable,
-        Pattern::SingleString, Pattern::SingleStringEnd, Pattern::SingleEscape,
-        Pattern::DestructuredArrayName, Pattern::DestructuredObjectName, Pattern::JsxExpression,
-        Pattern::JsxExpressionEnd, Pattern::SvelteVariable, Pattern::SvelteProps,
+    pub(crate) const ALL: [Self; 148] = [
+        Self::JsxTag, Self::JsxTagEnd, Self::JsxAttribute, Self::DoubleString,
+        Self::DoubleStringEnd, Self::DoubleEscape, Self::Interpolation, Self::InterpolationEnd,
+        Self::JsxEndTag, Self::JsxEndTagEnd, Self::NewInstance, Self::SingleHeredoc,
+        Self::SingleHeredocEnd, Self::SingleHeredocEscape, Self::DoubleHeredoc,
+        Self::DoubleHeredocEnd, Self::DoubleHeredocEscape, Self::Script, Self::BlockComment,
+        Self::BlockCommentEnd, Self::Annotation, Self::LineComment, Self::LineCommentEnd,
+        Self::Heregex, Self::HeregexEnd, Self::Anchor, Self::BackReference, Self::Quantifier,
+        Self::Or, Self::Assertion, Self::AssertionEnd, Self::Group, Self::GroupEnd,
+        Self::CharacterSet, Self::CharacterSetEnd, Self::CharacterRange, Self::CharacterClass,
+        Self::NumericEscape, Self::ControlEscape, Self::BackslashEscape, Self::EmbeddedComment,
+        Self::KeywordControl, Self::Delete, Self::Instanceof, Self::New, Self::Typeof,
+        Self::Reserved, Self::FunctionAssignment, Self::FunctionAssignmentEnd, Self::Params,
+        Self::ParamsEnd, Self::Param, Self::InstanceParam, Self::QuotedFunctionAssignment,
+        Self::QuotedFunctionAssignmentEnd, Self::InlineFunction, Self::InlineFunctionEnd,
+        Self::DestructuredObject, Self::DestructuredObjectEnd, Self::DestructuredArray,
+        Self::DestructuredArrayEnd, Self::True, Self::False, Self::Null, Self::Extends, Self::Super,
+        Self::This, Self::Arguments, Self::ClassExtends, Self::Class, Self::Debugger,
+        Self::SupportClass, Self::Console, Self::ConsoleMethod, Self::ArrayMethod,
+        Self::ArrayStatic, Self::ObjectStatic, Self::MathStatic, Self::NumberStatic,
+        Self::SupportVariable, Self::LanguageConstant, Self::WordAssignment,
+        Self::CompoundAssignment, Self::BitwiseAssignment, Self::Shift, Self::Comparison,
+        Self::Logical, Self::Bitwise, Self::Assignment, Self::Decrement, Self::Increment,
+        Self::Splat, Self::Existential, Self::Arithmetic, Self::WordOperator, Self::EventHandler,
+        Self::SupportMethod, Self::DomMethod, Self::MethodName, Self::InvalidMethodName,
+        Self::MethodCall, Self::MethodCallEnd, Self::ParenArguments, Self::ParenArgumentsEnd,
+        Self::BareMethodCall, Self::BareMethodCallEnd, Self::BareArguments, Self::BareArgumentsEnd,
+        Self::SupportFunction, Self::FunctionName, Self::InvalidFunctionName, Self::FunctionCall,
+        Self::FunctionCallEnd, Self::BareFunctionCall, Self::BareFunctionCallEnd, Self::Hex,
+        Self::Binary, Self::Octal, Self::Decimal, Self::ConstantObject, Self::VariableObject,
+        Self::ConstantObjectProperty, Self::VariableObjectProperty, Self::ConstantProperty,
+        Self::VariableProperty, Self::InvalidProperty, Self::Prototype, Self::InvalidIdentifier,
+        Self::Terminator, Self::Delimiter, Self::Brace, Self::BraceEnd, Self::Bracket,
+        Self::BracketEnd, Self::SliceExclusive, Self::SliceInclusive, Self::Paren, Self::ParenEnd,
+        Self::InstanceVariable, Self::SingleString, Self::SingleStringEnd, Self::SingleEscape,
+        Self::DestructuredArrayName, Self::DestructuredObjectName, Self::JsxExpression,
+        Self::JsxExpressionEnd, Self::SvelteVariable, Self::SvelteProps,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -762,15 +756,15 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::JsxTag => PatternDefinition {
+            Self::JsxTag => PatternDefinition {
                 act: Act::Begin(Rule::JsxTag),
                 captures: &[(1, scopes![S::PDefinitionTag]), (2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::JsxTagEnd | Pattern::JsxEndTagEnd | Pattern::LineCommentEnd
-            | Pattern::MethodCallEnd | Pattern::BareMethodCallEnd | Pattern::BareArgumentsEnd
-            | Pattern::FunctionCallEnd | Pattern::BareFunctionCallEnd => Self::plain(Act::End),
-            Pattern::JsxAttribute => PatternDefinition {
+            Self::JsxTagEnd | Self::JsxEndTagEnd | Self::LineCommentEnd | Self::MethodCallEnd
+            | Self::BareMethodCallEnd | Self::BareArgumentsEnd | Self::FunctionCallEnd
+            | Self::BareFunctionCallEnd => Self::plain(Act::End),
+            Self::JsxAttribute => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
@@ -778,39 +772,39 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::DoubleString => PatternDefinition {
+            Self::DoubleString => PatternDefinition {
                 act: Act::Begin(Rule::DoubleString),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::DoubleStringEnd | Pattern::SingleHeredocEnd | Pattern::DoubleHeredocEnd
-            | Pattern::SingleStringEnd => PatternDefinition {
+            Self::DoubleStringEnd | Self::SingleHeredocEnd | Self::DoubleHeredocEnd
+            | Self::SingleStringEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringEnd])],
                 nested: &[],
             },
-            Pattern::DoubleEscape | Pattern::SingleHeredocEscape | Pattern::DoubleHeredocEscape
-            | Pattern::SingleEscape => PatternDefinition {
+            Self::DoubleEscape | Self::SingleHeredocEscape | Self::DoubleHeredocEscape
+            | Self::SingleEscape => PatternDefinition {
                 act: Act::Match(scopes![S::ConstCharacterEscapeBackslash]),
                 captures: &[(1, scopes![S::PDefinitionEscapeBackslash])],
                 nested: &[],
             },
-            Pattern::Interpolation => PatternDefinition {
+            Self::Interpolation => PatternDefinition {
                 act: Act::Begin(Rule::Interpolation),
                 captures: &[(0, scopes![S::PSectionEmbedded])],
                 nested: &[],
             },
-            Pattern::InterpolationEnd => PatternDefinition {
+            Self::InterpolationEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbedded])],
                 nested: &[],
             },
-            Pattern::JsxEndTag => PatternDefinition {
+            Self::JsxEndTag => PatternDefinition {
                 act: Act::Begin(Rule::JsxEndTag),
                 captures: &[(1, scopes![S::PDefinitionTag]), (2, scopes![S::EntNameTag])],
                 nested: &[],
             },
-            Pattern::NewInstance => PatternDefinition {
+            Self::NewInstance => PatternDefinition {
                 act: Act::Match(scopes![S::MetaClassInstanceConstructor]),
                 captures: &[
                     (1, scopes![S::KwOperatorNew]),
@@ -820,17 +814,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SingleHeredoc => PatternDefinition {
+            Self::SingleHeredoc => PatternDefinition {
                 act: Act::Begin(Rule::SingleHeredoc),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::DoubleHeredoc => PatternDefinition {
+            Self::DoubleHeredoc => PatternDefinition {
                 act: Act::Begin(Rule::DoubleHeredoc),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::Script => PatternDefinition {
+            Self::Script => PatternDefinition {
                 act: Act::Match(scopes![S::StrQuotedScript]),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBegin]),
@@ -839,38 +833,37 @@ impl Pattern {
                 ],
                 nested: &[(2, Rule::Javascript)],
             },
-            Pattern::BlockComment => PatternDefinition {
+            Self::BlockComment => PatternDefinition {
                 act: Act::Begin(Rule::BlockComment),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::BlockCommentEnd => PatternDefinition {
+            Self::BlockCommentEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::Annotation => Self::plain(Act::Match(scopes![S::StorTypeAnnotation])),
-            Pattern::LineComment => PatternDefinition {
+            Self::Annotation => Self::plain(Act::Match(scopes![S::StorTypeAnnotation])),
+            Self::LineComment => PatternDefinition {
                 act: Act::Begin(Rule::LineComment),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::Heregex => PatternDefinition {
+            Self::Heregex => PatternDefinition {
                 act: Act::Begin(Rule::Heregex),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::HeregexEnd => PatternDefinition {
+            Self::HeregexEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionStringEnd])],
                 nested: &[],
             },
-            Pattern::Anchor => Self::plain(Act::Match(scopes![S::KwControlAnchorRegexp])),
-            Pattern::BackReference =>
-                Self::plain(Act::Match(scopes![S::KwOtherBackReferenceRegexp])),
-            Pattern::Quantifier => Self::plain(Act::Match(scopes![S::KwOperatorQuantifierRegexp])),
-            Pattern::Or => Self::plain(Act::Match(scopes![S::KwOperatorOrRegexp])),
-            Pattern::Assertion => PatternDefinition {
+            Self::Anchor => Self::plain(Act::Match(scopes![S::KwControlAnchorRegexp])),
+            Self::BackReference => Self::plain(Act::Match(scopes![S::KwOtherBackReferenceRegexp])),
+            Self::Quantifier => Self::plain(Act::Match(scopes![S::KwOperatorQuantifierRegexp])),
+            Self::Or => Self::plain(Act::Match(scopes![S::KwOperatorOrRegexp])),
+            Self::Assertion => PatternDefinition {
                 act: Act::Begin(Rule::Assertion),
                 captures: &[
                     (1, scopes![S::PDefinitionGroupRegexp]),
@@ -879,22 +872,22 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AssertionEnd => PatternDefinition {
+            Self::AssertionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionGroupRegexp])],
                 nested: &[],
             },
-            Pattern::Group => PatternDefinition {
+            Self::Group => PatternDefinition {
                 act: Act::Begin(Rule::Group),
                 captures: &[(0, scopes![S::PDefinitionGroupRegexp])],
                 nested: &[],
             },
-            Pattern::GroupEnd => PatternDefinition {
+            Self::GroupEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionGroupRegexp])],
                 nested: &[],
             },
-            Pattern::CharacterSet => PatternDefinition {
+            Self::CharacterSet => PatternDefinition {
                 act: Act::Begin(Rule::CharacterSet),
                 captures: &[
                     (1, scopes![S::PDefinitionCharacterClassRegexp]),
@@ -902,12 +895,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CharacterSetEnd => PatternDefinition {
+            Self::CharacterSetEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PDefinitionCharacterClassRegexp])],
                 nested: &[],
             },
-            Pattern::CharacterRange => PatternDefinition {
+            Self::CharacterRange => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherCharacterClassRangeRegexp]),
                 captures: &[
                     (1, scopes![S::ConstCharacterNumericRegexp]),
@@ -919,26 +912,24 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CharacterClass =>
+            Self::CharacterClass =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterCharacterClassRegexp])),
-            Pattern::NumericEscape =>
-                Self::plain(Act::Match(scopes![S::ConstCharacterNumericRegexp])),
-            Pattern::ControlEscape =>
-                Self::plain(Act::Match(scopes![S::ConstCharacterControlRegexp])),
-            Pattern::BackslashEscape =>
+            Self::NumericEscape => Self::plain(Act::Match(scopes![S::ConstCharacterNumericRegexp])),
+            Self::ControlEscape => Self::plain(Act::Match(scopes![S::ConstCharacterControlRegexp])),
+            Self::BackslashEscape =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeBackslashRegexp])),
-            Pattern::EmbeddedComment => PatternDefinition {
+            Self::EmbeddedComment => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineNumberSign]),
                 captures: &[(1, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::KeywordControl => Self::plain(Act::Match(scopes![S::KwControl])),
-            Pattern::Delete => Self::plain(Act::Match(scopes![S::KwOperatorDelete])),
-            Pattern::Instanceof => Self::plain(Act::Match(scopes![S::KwOperatorInstanceof])),
-            Pattern::New => Self::plain(Act::Match(scopes![S::KwOperatorNew])),
-            Pattern::Typeof => Self::plain(Act::Match(scopes![S::KwOperatorTypeof])),
-            Pattern::Reserved => Self::plain(Act::Match(scopes![S::KwReserved])),
-            Pattern::FunctionAssignment => PatternDefinition {
+            Self::KeywordControl => Self::plain(Act::Match(scopes![S::KwControl])),
+            Self::Delete => Self::plain(Act::Match(scopes![S::KwOperatorDelete])),
+            Self::Instanceof => Self::plain(Act::Match(scopes![S::KwOperatorInstanceof])),
+            Self::New => Self::plain(Act::Match(scopes![S::KwOperatorNew])),
+            Self::Typeof => Self::plain(Act::Match(scopes![S::KwOperatorTypeof])),
+            Self::Reserved => Self::plain(Act::Match(scopes![S::KwReserved])),
+            Self::FunctionAssignment => PatternDefinition {
                 act: Act::Begin(Rule::FunctionAssignment),
                 captures: &[
                     (1, scopes![S::EntNameFunction]),
@@ -947,23 +938,23 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionAssignmentEnd | Pattern::QuotedFunctionAssignmentEnd
-            | Pattern::InlineFunctionEnd => PatternDefinition {
+            Self::FunctionAssignmentEnd | Self::QuotedFunctionAssignmentEnd
+            | Self::InlineFunctionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::StorTypeFunction])],
                 nested: &[],
             },
-            Pattern::Params => PatternDefinition {
+            Self::Params => PatternDefinition {
                 act: Act::Begin(Rule::Params),
                 captures: &[(0, scopes![S::PDefinitionParametersBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::ParamsEnd => PatternDefinition {
+            Self::ParamsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionParametersEndBracketRound])],
                 nested: &[],
             },
-            Pattern::Param => PatternDefinition {
+            Self::Param => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarParameterFunction]),
@@ -971,7 +962,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InstanceParam => PatternDefinition {
+            Self::InstanceParam => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarParameterFunctionReadwriteInstance]),
@@ -979,7 +970,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::QuotedFunctionAssignment => PatternDefinition {
+            Self::QuotedFunctionAssignment => PatternDefinition {
                 act: Act::Begin(Rule::QuotedFunctionAssignment),
                 captures: &[
                     (1, scopes![S::StrQuotedSingle]),
@@ -994,35 +985,35 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InlineFunction => Self::plain(Act::Begin(Rule::InlineFunction)),
-            Pattern::DestructuredObject => PatternDefinition {
+            Self::InlineFunction => Self::plain(Act::Begin(Rule::InlineFunction)),
+            Self::DestructuredObject => PatternDefinition {
                 act: Act::Begin(Rule::DestructuredObject),
                 captures: &[(1, scopes![S::PDefinitionDestructuringBeginBracketCurly])],
                 nested: &[],
             },
-            Pattern::DestructuredObjectEnd => PatternDefinition {
+            Self::DestructuredObjectEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionDestructuringEndBracketCurly])],
                 nested: &[],
             },
-            Pattern::DestructuredArray => PatternDefinition {
+            Self::DestructuredArray => PatternDefinition {
                 act: Act::Begin(Rule::DestructuredArray),
                 captures: &[(1, scopes![S::PDefinitionDestructuringBeginBracketSquare])],
                 nested: &[],
             },
-            Pattern::DestructuredArrayEnd => PatternDefinition {
+            Self::DestructuredArrayEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionDestructuringEndBracketSquare])],
                 nested: &[],
             },
-            Pattern::True => Self::plain(Act::Match(scopes![S::ConstLanguageBooleanTrue])),
-            Pattern::False => Self::plain(Act::Match(scopes![S::ConstLanguageBooleanFalse])),
-            Pattern::Null => Self::plain(Act::Match(scopes![S::ConstLanguageNull])),
-            Pattern::Extends => Self::plain(Act::Match(scopes![S::VarLanguage])),
-            Pattern::Super => Self::plain(Act::Match(scopes![S::VarLanguageSuper])),
-            Pattern::This => Self::plain(Act::Match(scopes![S::VarLanguageThis])),
-            Pattern::Arguments => Self::plain(Act::Match(scopes![S::VarLanguageArguments])),
-            Pattern::ClassExtends => PatternDefinition {
+            Self::True => Self::plain(Act::Match(scopes![S::ConstLanguageBooleanTrue])),
+            Self::False => Self::plain(Act::Match(scopes![S::ConstLanguageBooleanFalse])),
+            Self::Null => Self::plain(Act::Match(scopes![S::ConstLanguageNull])),
+            Self::Extends => Self::plain(Act::Match(scopes![S::VarLanguage])),
+            Self::Super => Self::plain(Act::Match(scopes![S::VarLanguageSuper])),
+            Self::This => Self::plain(Act::Match(scopes![S::VarLanguageThis])),
+            Self::Arguments => Self::plain(Act::Match(scopes![S::VarLanguageArguments])),
+            Self::ClassExtends => PatternDefinition {
                 act: Act::Match(scopes![S::MetaClass]),
                 captures: &[
                     (1, scopes![S::StorTypeClass]),
@@ -1031,7 +1022,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Class => PatternDefinition {
+            Self::Class => PatternDefinition {
                 act: Act::Match(scopes![S::MetaClass]),
                 captures: &[
                     (1, scopes![S::StorTypeClass]),
@@ -1041,18 +1032,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Debugger => Self::plain(Act::Match(scopes![S::KwOther])),
-            Pattern::SupportClass => Self::plain(Act::Match(scopes![S::SuppClass])),
-            Pattern::Console => Self::plain(Act::Match(scopes![S::EntNameTypeObject])),
-            Pattern::ConsoleMethod => Self::plain(Act::Match(scopes![S::SuppFunctionConsole])),
-            Pattern::ArrayMethod => Self::plain(Act::Match(scopes![S::SuppFunctionMethodArray])),
-            Pattern::ArrayStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticArray])),
-            Pattern::ObjectStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticObject])),
-            Pattern::MathStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticMath])),
-            Pattern::NumberStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticNumber])),
-            Pattern::SupportVariable => Self::plain(Act::Match(scopes![S::SuppVariable])),
-            Pattern::LanguageConstant => Self::plain(Act::Match(scopes![S::ConstLanguage])),
-            Pattern::WordAssignment | Pattern::CompoundAssignment => PatternDefinition {
+            Self::Debugger => Self::plain(Act::Match(scopes![S::KwOther])),
+            Self::SupportClass => Self::plain(Act::Match(scopes![S::SuppClass])),
+            Self::Console => Self::plain(Act::Match(scopes![S::EntNameTypeObject])),
+            Self::ConsoleMethod => Self::plain(Act::Match(scopes![S::SuppFunctionConsole])),
+            Self::ArrayMethod => Self::plain(Act::Match(scopes![S::SuppFunctionMethodArray])),
+            Self::ArrayStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticArray])),
+            Self::ObjectStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticObject])),
+            Self::MathStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticMath])),
+            Self::NumberStatic => Self::plain(Act::Match(scopes![S::SuppFunctionStaticNumber])),
+            Self::SupportVariable => Self::plain(Act::Match(scopes![S::SuppVariable])),
+            Self::LanguageConstant => Self::plain(Act::Match(scopes![S::ConstLanguage])),
+            Self::WordAssignment | Self::CompoundAssignment => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarAssignment]),
@@ -1060,7 +1051,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::BitwiseAssignment => PatternDefinition {
+            Self::BitwiseAssignment => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarAssignment]),
@@ -1068,11 +1059,11 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Shift => Self::plain(Act::Match(scopes![S::KwOperatorBitwiseShift])),
-            Pattern::Comparison => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::Logical => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
-            Pattern::Bitwise => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
-            Pattern::Assignment => PatternDefinition {
+            Self::Shift => Self::plain(Act::Match(scopes![S::KwOperatorBitwiseShift])),
+            Self::Comparison => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Self::Logical => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Self::Bitwise => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
+            Self::Assignment => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::VarAssignment]),
@@ -1080,12 +1071,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Decrement => Self::plain(Act::Match(scopes![S::KwOperatorDecrement])),
-            Pattern::Increment => Self::plain(Act::Match(scopes![S::KwOperatorIncrement])),
-            Pattern::Splat => Self::plain(Act::Match(scopes![S::KwOperatorSplat])),
-            Pattern::Existential => Self::plain(Act::Match(scopes![S::KwOperatorExistential])),
-            Pattern::Arithmetic => Self::plain(Act::Match(scopes![S::KwOperator])),
-            Pattern::WordOperator => PatternDefinition {
+            Self::Decrement => Self::plain(Act::Match(scopes![S::KwOperatorDecrement])),
+            Self::Increment => Self::plain(Act::Match(scopes![S::KwOperatorIncrement])),
+            Self::Splat => Self::plain(Act::Match(scopes![S::KwOperatorSplat])),
+            Self::Existential => Self::plain(Act::Match(scopes![S::KwOperatorExistential])),
+            Self::Arithmetic => Self::plain(Act::Match(scopes![S::KwOperator])),
+            Self::WordOperator => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOperatorLogical]),
@@ -1093,16 +1084,15 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EventHandler => Self::plain(Act::Match(scopes![S::SuppFunctionEventHandler])),
-            Pattern::SupportMethod | Pattern::SupportFunction =>
+            Self::EventHandler => Self::plain(Act::Match(scopes![S::SuppFunctionEventHandler])),
+            Self::SupportMethod | Self::SupportFunction =>
                 Self::plain(Act::Match(scopes![S::SuppFunction])),
-            Pattern::DomMethod => Self::plain(Act::Match(scopes![S::SuppFunctionDom])),
-            Pattern::MethodName | Pattern::FunctionName =>
+            Self::DomMethod => Self::plain(Act::Match(scopes![S::SuppFunctionDom])),
+            Self::MethodName | Self::FunctionName =>
                 Self::plain(Act::Match(scopes![S::EntNameFunction])),
-            Pattern::InvalidMethodName | Pattern::InvalidFunctionName
-            | Pattern::InvalidIdentifier =>
+            Self::InvalidMethodName | Self::InvalidFunctionName | Self::InvalidIdentifier =>
                 Self::plain(Act::Match(scopes![S::InvIllegalIdentifier])),
-            Pattern::MethodCall => PatternDefinition {
+            Self::MethodCall => PatternDefinition {
                 act: Act::Begin(Rule::MethodCall),
                 captures: &[
                     (1, scopes![S::PSeparatorMethodPeriod]),
@@ -1110,17 +1100,17 @@ impl Pattern {
                 ],
                 nested: &[(3, Rule::MethodNames)],
             },
-            Pattern::ParenArguments => PatternDefinition {
+            Self::ParenArguments => PatternDefinition {
                 act: Act::Begin(Rule::ParenArguments),
                 captures: &[(0, scopes![S::PDefinitionArgumentsBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::ParenArgumentsEnd => PatternDefinition {
+            Self::ParenArgumentsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionArgumentsEndBracketRound])],
                 nested: &[],
             },
-            Pattern::BareMethodCall => PatternDefinition {
+            Self::BareMethodCall => PatternDefinition {
                 act: Act::Begin(Rule::BareMethodCall),
                 captures: &[
                     (1, scopes![S::PSeparatorMethodPeriod]),
@@ -1128,21 +1118,21 @@ impl Pattern {
                 ],
                 nested: &[(3, Rule::MethodNames)],
             },
-            Pattern::BareArguments => Self::plain(Act::Begin(Rule::BareArguments)),
-            Pattern::FunctionCall => PatternDefinition {
+            Self::BareArguments => Self::plain(Act::Begin(Rule::BareArguments)),
+            Self::FunctionCall => PatternDefinition {
                 act: Act::Begin(Rule::FunctionCall),
                 captures: &[(1, scopes![S::VarOtherReadwriteInstance])],
                 nested: &[(2, Rule::FunctionNames)],
             },
-            Pattern::BareFunctionCall => PatternDefinition {
+            Self::BareFunctionCall => PatternDefinition {
                 act: Act::Begin(Rule::BareFunctionCall),
                 captures: &[(1, scopes![S::VarOtherReadwriteInstance])],
                 nested: &[(2, Rule::FunctionNames)],
             },
-            Pattern::Hex => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
-            Pattern::Binary => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
-            Pattern::Octal => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
-            Pattern::Decimal => PatternDefinition {
+            Self::Hex => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
+            Self::Binary => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
+            Self::Octal => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
+            Self::Decimal => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::ConstNumericDecimal]),
@@ -1155,9 +1145,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstantObject => Self::plain(Act::Match(scopes![S::ConstOtherObject])),
-            Pattern::VariableObject => Self::plain(Act::Match(scopes![S::VarOtherObject])),
-            Pattern::ConstantObjectProperty => PatternDefinition {
+            Self::ConstantObject => Self::plain(Act::Match(scopes![S::ConstOtherObject])),
+            Self::VariableObject => Self::plain(Act::Match(scopes![S::VarOtherObject])),
+            Self::ConstantObjectProperty => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorPropertyPeriod]),
@@ -1166,7 +1156,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VariableObjectProperty => PatternDefinition {
+            Self::VariableObjectProperty => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorPropertyPeriod]),
@@ -1175,7 +1165,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstantProperty => PatternDefinition {
+            Self::ConstantProperty => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorPropertyPeriod]),
@@ -1184,7 +1174,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::VariableProperty => PatternDefinition {
+            Self::VariableProperty => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorPropertyPeriod]),
@@ -1193,7 +1183,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::InvalidProperty => PatternDefinition {
+            Self::InvalidProperty => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PSeparatorPropertyPeriod]),
@@ -1202,59 +1192,57 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Prototype => Self::plain(Act::Match(scopes![S::KwOperatorPrototype])),
-            Pattern::Terminator => Self::plain(Act::Match(scopes![S::PTerminatorStatement])),
-            Pattern::Delimiter => Self::plain(Act::Match(scopes![S::PSeparatorDelimiter])),
-            Pattern::Brace => PatternDefinition {
+            Self::Prototype => Self::plain(Act::Match(scopes![S::KwOperatorPrototype])),
+            Self::Terminator => Self::plain(Act::Match(scopes![S::PTerminatorStatement])),
+            Self::Delimiter => Self::plain(Act::Match(scopes![S::PSeparatorDelimiter])),
+            Self::Brace => PatternDefinition {
                 act: Act::Begin(Rule::Brace),
                 captures: &[(0, scopes![S::MetaBraceCurly])],
                 nested: &[],
             },
-            Pattern::BraceEnd | Pattern::JsxExpressionEnd => PatternDefinition {
+            Self::BraceEnd | Self::JsxExpressionEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::MetaBraceCurly])],
                 nested: &[],
             },
-            Pattern::Bracket => PatternDefinition {
+            Self::Bracket => PatternDefinition {
                 act: Act::Begin(Rule::Bracket),
                 captures: &[(0, scopes![S::PDefinitionArrayBeginBracketSquare])],
                 nested: &[],
             },
-            Pattern::BracketEnd => PatternDefinition {
+            Self::BracketEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionArrayEndBracketSquare])],
                 nested: &[],
             },
-            Pattern::SliceExclusive =>
-                Self::plain(Act::Match(scopes![S::KwOperatorSliceExclusive])),
-            Pattern::SliceInclusive =>
-                Self::plain(Act::Match(scopes![S::KwOperatorSliceInclusive])),
-            Pattern::Paren => PatternDefinition {
+            Self::SliceExclusive => Self::plain(Act::Match(scopes![S::KwOperatorSliceExclusive])),
+            Self::SliceInclusive => Self::plain(Act::Match(scopes![S::KwOperatorSliceInclusive])),
+            Self::Paren => PatternDefinition {
                 act: Act::Begin(Rule::Paren),
                 captures: &[(0, scopes![S::MetaBraceRound])],
                 nested: &[],
             },
-            Pattern::ParenEnd => PatternDefinition {
+            Self::ParenEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::MetaBraceRound])],
                 nested: &[],
             },
-            Pattern::InstanceVariable =>
+            Self::InstanceVariable =>
                 Self::plain(Act::Match(scopes![S::VarOtherReadwriteInstance])),
-            Pattern::SingleString => PatternDefinition {
+            Self::SingleString => PatternDefinition {
                 act: Act::Begin(Rule::SingleString),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::DestructuredArrayName | Pattern::DestructuredObjectName =>
+            Self::DestructuredArrayName | Self::DestructuredObjectName =>
                 Self::plain(Act::Match(scopes![S::VarAssignment])),
-            Pattern::JsxExpression => PatternDefinition {
+            Self::JsxExpression => PatternDefinition {
                 act: Act::Begin(Rule::JsxExpression),
                 captures: &[(0, scopes![S::MetaBraceCurly])],
                 nested: &[],
             },
             #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-            Pattern::SvelteVariable | Pattern::SvelteProps =>
+            Self::SvelteVariable | Self::SvelteProps =>
                 Self::plain(Act::Match(scopes![S::PDefinitionVariableSvelte])),
         }
     }
@@ -1265,349 +1253,348 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::JsxTag | Pattern::JsxEndTag => Start {
+            Self::JsxTag | Self::JsxEndTag => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::JsxTagEnd | Pattern::JsxEndTagEnd => Start {
+            Self::JsxTagEnd | Self::JsxEndTagEnd => Start {
                 bytes: [0x4000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::JsxAttribute => Start {
+            Self::JsxAttribute => Start {
                 bytes: [
                     0x3ff_6001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DoubleString | Pattern::DoubleStringEnd | Pattern::DoubleHeredoc
-            | Pattern::DoubleHeredocEnd => Start {
+            Self::DoubleString | Self::DoubleStringEnd | Self::DoubleHeredoc
+            | Self::DoubleHeredocEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DoubleEscape | Pattern::SingleHeredocEscape | Pattern::DoubleHeredocEscape
-            | Pattern::BackReference | Pattern::NumericEscape | Pattern::ControlEscape
-            | Pattern::BackslashEscape | Pattern::SingleEscape => Start {
+            Self::DoubleEscape | Self::SingleHeredocEscape | Self::DoubleHeredocEscape
+            | Self::BackReference | Self::NumericEscape | Self::ControlEscape
+            | Self::BackslashEscape | Self::SingleEscape => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Interpolation | Pattern::BlockComment | Pattern::BlockCommentEnd
-            | Pattern::LineComment | Pattern::EmbeddedComment => Start {
+            Self::Interpolation | Self::BlockComment | Self::BlockCommentEnd | Self::LineComment
+            | Self::EmbeddedComment => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolationEnd | Pattern::DestructuredObjectEnd | Pattern::BraceEnd
-            | Pattern::JsxExpressionEnd => Start {
+            Self::InterpolationEnd | Self::DestructuredObjectEnd | Self::BraceEnd
+            | Self::JsxExpressionEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NewInstance => Start {
+            Self::NewInstance => Start {
                 bytes: [0, 0x4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SingleHeredoc | Pattern::SingleHeredocEnd | Pattern::SingleString
-            | Pattern::SingleStringEnd => Start {
+            Self::SingleHeredoc | Self::SingleHeredocEnd | Self::SingleString
+            | Self::SingleStringEnd => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Script => Start {
+            Self::Script => Start {
                 bytes: [0, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Annotation | Pattern::InstanceParam | Pattern::InstanceVariable => Start {
+            Self::Annotation | Self::InstanceParam | Self::InstanceVariable => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LineCommentEnd | Pattern::BareMethodCallEnd | Pattern::BareArgumentsEnd
-            | Pattern::BareFunctionCallEnd => Start {
+            Self::LineCommentEnd | Self::BareMethodCallEnd | Self::BareArgumentsEnd
+            | Self::BareFunctionCallEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::Heregex | Pattern::HeregexEnd => Start {
+            Self::Heregex | Self::HeregexEnd => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Anchor => Start {
+            Self::Anchor => Start {
                 bytes: [0x10_0000_0000, 0x5000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Quantifier => Start {
+            Self::Quantifier => Start {
                 bytes: [0x8000_0c00_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Or => Start {
+            Self::Or => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Assertion | Pattern::Group | Pattern::Params | Pattern::ParenArguments
-            | Pattern::Paren => Start {
+            Self::Assertion | Self::Group | Self::Params | Self::ParenArguments
+            | Self::Paren => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AssertionEnd | Pattern::GroupEnd | Pattern::ParamsEnd
-            | Pattern::ParenArgumentsEnd | Pattern::ParenEnd => Start {
+            Self::AssertionEnd | Self::GroupEnd | Self::ParamsEnd | Self::ParenArgumentsEnd
+            | Self::ParenEnd => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CharacterSet | Pattern::DestructuredArray | Pattern::Bracket => Start {
+            Self::CharacterSet | Self::DestructuredArray | Self::Bracket => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CharacterSetEnd | Pattern::DestructuredArrayEnd
-            | Pattern::BracketEnd => Start {
+            Self::CharacterSetEnd | Self::DestructuredArrayEnd | Self::BracketEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CharacterRange => Start {
+            Self::CharacterRange => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CharacterClass => Start {
+            Self::CharacterClass => Start {
                 bytes: [0x4000_0000_0000, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KeywordControl => Start {
+            Self::KeywordControl => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2bc_927e_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Delete => Start {
+            Self::Delete => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Instanceof => Start {
+            Self::Instanceof => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::New | Pattern::Null => Start {
+            Self::New | Self::Null => Start {
                 bytes: [0, 0x4000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Typeof | Pattern::This => Start {
+            Self::Typeof | Self::This => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Reserved => Start {
+            Self::Reserved => Start {
                 bytes: [0, 0xc9_5268_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FunctionAssignment => Start {
+            Self::FunctionAssignment => Start {
                 bytes: [0x10_0000_0000, 0x7ff_fffe_87ff_ffff, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionAssignmentEnd | Pattern::QuotedFunctionAssignmentEnd
-            | Pattern::InlineFunctionEnd => Start {
+            Self::FunctionAssignmentEnd | Self::QuotedFunctionAssignmentEnd
+            | Self::InlineFunctionEnd => Start {
                 bytes: [0x2000_2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Param | Pattern::MethodName | Pattern::FunctionName | Pattern::VariableObject
-            | Pattern::DestructuredArrayName | Pattern::DestructuredObjectName => Start {
+            Self::Param | Self::MethodName | Self::FunctionName | Self::VariableObject
+            | Self::DestructuredArrayName | Self::DestructuredObjectName => Start {
                 bytes: [0x10_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::QuotedFunctionAssignment => Start {
+            Self::QuotedFunctionAssignment => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InlineFunction => Start {
+            Self::InlineFunction => Start {
                 bytes: [0x2000_2100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DestructuredObject | Pattern::Brace | Pattern::JsxExpression => Start {
+            Self::DestructuredObject | Self::Brace | Self::JsxExpression => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::True => Start {
+            Self::True => Start {
                 bytes: [0, 0x210_8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::False => Start {
+            Self::False => Start {
                 bytes: [0, 0xc040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Extends => Start {
+            Self::Extends => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Super => Start {
+            Self::Super => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Arguments => Start {
+            Self::Arguments => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ClassExtends | Pattern::Class => Start {
+            Self::ClassExtends | Self::Class => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Debugger => Start {
+            Self::Debugger => Start {
                 bytes: [0, 0x10_1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SupportClass => Start {
+            Self::SupportClass => Start {
                 bytes: [0, 0x80_0010_01ad_e256, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Console => Start {
+            Self::Console => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConsoleMethod => Start {
+            Self::ConsoleMethod => Start {
                 bytes: [0, 0x90_1232_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::ArrayMethod => Start {
+            Self::ArrayMethod => Start {
                 bytes: [0, 0x7d_b76a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::ArrayStatic => Start {
+            Self::ArrayStatic => Start {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::ObjectStatic => Start {
+            Self::ObjectStatic => Start {
                 bytes: [0, 0x9_0ad8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::MathStatic => Start {
+            Self::MathStatic => Start {
                 bytes: [0, 0x1d_316a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::NumberStatic => Start {
+            Self::NumberStatic => Start {
                 bytes: [0, 0x10_0200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::SupportVariable => Start {
+            Self::SupportVariable => Start {
                 bytes: [0, 0x1_20a0_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::LanguageConstant => Start {
+            Self::LanguageConstant => Start {
                 bytes: [0, 0x20_0000_0000_4200, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::WordAssignment => Start {
+            Self::WordAssignment => Start {
                 bytes: [
                     0x11_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CompoundAssignment => Start {
+            Self::CompoundAssignment => Start {
                 bytes: [
                     0x8000_ac71_0000_3e00, 0x17ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BitwiseAssignment => Start {
+            Self::BitwiseAssignment => Start {
                 bytes: [
                     0x5000_0051_0000_3e00, 0x17ff_fffe_c7ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Shift => Start {
+            Self::Shift => Start {
                 bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Comparison => Start {
+            Self::Comparison => Start {
                 bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Logical => Start {
+            Self::Logical => Start {
                 bytes: [0x42_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Bitwise => Start {
+            Self::Bitwise => Start {
                 bytes: [0x40_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Assignment => Start {
+            Self::Assignment => Start {
                 bytes: [
                     0x2400_0011_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Decrement => Start {
+            Self::Decrement => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Increment => Start {
+            Self::Increment => Start {
                 bytes: [0x800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Splat | Pattern::SliceExclusive | Pattern::SliceInclusive => Start {
+            Self::Splat | Self::SliceExclusive | Self::SliceInclusive => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Existential => Start {
+            Self::Existential => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Arithmetic => Start {
+            Self::Arithmetic => Start {
                 bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::WordOperator => Start {
+            Self::WordOperator => Start {
                 bytes: [0, 0xc202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::EventHandler => Start {
+            Self::EventHandler => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SupportMethod => Start {
+            Self::SupportMethod => Start {
                 bytes: [0, 0xfd_77fe_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DomMethod => Start {
+            Self::DomMethod => Start {
                 bytes: [0, 0xdf_fbfe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::InvalidMethodName | Pattern::InvalidFunctionName => Start {
+            Self::InvalidMethodName | Self::InvalidFunctionName => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MethodCall | Pattern::BareMethodCall | Pattern::ConstantObjectProperty
-            | Pattern::VariableObjectProperty | Pattern::ConstantProperty
-            | Pattern::VariableProperty | Pattern::InvalidProperty => Start {
+            Self::MethodCall | Self::BareMethodCall | Self::ConstantObjectProperty
+            | Self::VariableObjectProperty | Self::ConstantProperty | Self::VariableProperty
+            | Self::InvalidProperty => Start {
                 bytes: [0x400_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MethodCallEnd | Pattern::FunctionCallEnd => Start {
+            Self::MethodCallEnd | Self::FunctionCallEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::BareArguments => Start {
+            Self::BareArguments => Start {
                 bytes: [
                     0x23ff_2094_0000_0000, 0xfff_fffe_8fff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SupportFunction => Start {
+            Self::SupportFunction => Start {
                 bytes: [0, 0x2d_0238_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FunctionCall | Pattern::BareFunctionCall => Start {
+            Self::FunctionCall | Self::BareFunctionCall => Start {
                 bytes: [
                     0x3ff_0010_0000_0000, 0x7ff_fffe_87ff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Hex | Pattern::Binary | Pattern::Octal => Start {
+            Self::Hex | Self::Binary | Self::Octal => Start {
                 bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Decimal => Start {
+            Self::Decimal => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstantObject => Start {
+            Self::ConstantObject => Start {
                 bytes: [0, 0x7ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Prototype => Start {
+            Self::Prototype => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InvalidIdentifier => Start {
+            Self::InvalidIdentifier => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Terminator => Start {
+            Self::Terminator => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Delimiter => Start {
+            Self::Delimiter => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             #[cfg(any(feature = "lang-svelte", feature = "_textmate"))]
-            Pattern::SvelteVariable | Pattern::SvelteProps => Start {
+            Self::SvelteVariable | Self::SvelteProps => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -1625,7 +1612,7 @@ impl Pattern {
     /// Such a pattern can match at the last blank of a run and nowhere before
     /// it.
     pub(crate) const fn takes_one_blank(self) -> bool {
-        matches!(self, Pattern::CharacterRange)
+        matches!(self, Self::CharacterRange)
     }
 }
 
@@ -1649,16 +1636,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::COFFEE {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

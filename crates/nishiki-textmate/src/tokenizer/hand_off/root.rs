@@ -163,10 +163,7 @@ impl RootQuery<'_> {
         if cacheable
             && !self.stopped
             && let Some(entry) = self.s.current.found.get_mut(index)
-            && let Some(stored) = match start {
-                None => Some(NO_MATCH),
-                Some(at) => u32::try_from(at).ok(),
-            }
+            && let Some(stored) = start.map_or(Some(NO_MATCH), |at| u32::try_from(at).ok())
         {
             *entry = (self.s.current.epoch, stored);
         }

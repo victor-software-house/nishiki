@@ -105,146 +105,146 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 70] = [
-        Rule::BodyJavaScript,
-        Rule::BodyTypeScriptLine,
-        Rule::BodyTypeScriptBlock,
-        Rule::BodyCoffeeScript,
-        Rule::BodyCss,
-        Rule::BodyLess,
-        Rule::BodyPostCss,
-        Rule::BodySass,
-        Rule::BodyScss,
-        Rule::BodyTemplate,
-        Rule::Comments,
-        Rule::CommentsAt0,
-        Rule::NestedMarkdown,
-        Rule::NestedSpecialTagsKeywords,
-        Rule::NestedSpecialTagsKeywordsGroup2,
-        Rule::SpecialTagsVoid,
-        Rule::SpecialTagsModesAt0,
-        Rule::SpecialTagsModesAt1,
-        Rule::SpecialTagsModesAt1At1,
-        Rule::SpecialTagsModesAt1At2,
-        Rule::SpecialTagsModesAt1At3,
-        Rule::SpecialTagsModesAt2,
-        Rule::DestructuringConstAt0,
-        Rule::DestructuringConstAt1,
-        Rule::SpecialTagsModesAt2At1,
-        Rule::SpecialTagsModesAt2At2,
-        Rule::SpecialTagsModesAt2At3,
-        Rule::SpecialTagsModesAt3,
-        Rule::SpecialTagsModesAt3At0,
-        Rule::SpecialTagsModesAt3At1,
-        Rule::DestructuringAt0,
-        Rule::DestructuringAt1,
-        Rule::SpecialTagsModesAt3At1At1,
-        Rule::NestedTypeScript,
-        Rule::SpecialTagsModesAt4,
-        Rule::SpecialTagsModesAt4At0,
-        Rule::SpecialTagsModesAt4At1,
-        Rule::SpecialTagsModesAt5,
-        Rule::SpecialTagsBlockBegin,
-        Rule::SpecialTagsBlockEnd,
-        Rule::NestedTagsStartNode,
-        Rule::NestedTagsName,
-        Rule::NestedTagsNameAt2Group1,
-        Rule::NestedTagsEndNode,
-        Rule::TagsLang,
-        Rule::TagsLangAt0,
-        Rule::TagsLangStartAttributes,
-        Rule::GenericsDoubleQuoted,
-        Rule::GenericsSingleQuoted,
-        Rule::AttributesCommentsAt1,
-        Rule::NestedAttributesDirectivesKeywords,
-        Rule::NestedAttributesDirectivesTypesAssigned,
-        Rule::NestedAttributesDirectivesTypes,
-        Rule::NestedAttributesDirectivesGroup5,
-        Rule::AttributesDirectives,
-        Rule::AttributesDirectivesAt0,
-        Rule::InterpolationAt0,
-        Rule::InterpolationAt0At0,
-        Rule::AttributesValueAt3,
-        Rule::NestedAttributesKeyvalueGroup0,
-        Rule::AttributesKeyvalue,
-        Rule::AttributesKeyvalueAt0,
-        Rule::AttributesAttach,
-        Rule::AttributesInterpolated,
-        Rule::TagsVoid,
-        Rule::TagsGeneralEnd,
-        Rule::TagsGeneralStart,
-        Rule::TagsStartAttributes,
-        Rule::ScopeAt4,
-        Rule::Root,
+    pub(crate) const ALL: [Self; 70] = [
+        Self::BodyJavaScript,
+        Self::BodyTypeScriptLine,
+        Self::BodyTypeScriptBlock,
+        Self::BodyCoffeeScript,
+        Self::BodyCss,
+        Self::BodyLess,
+        Self::BodyPostCss,
+        Self::BodySass,
+        Self::BodyScss,
+        Self::BodyTemplate,
+        Self::Comments,
+        Self::CommentsAt0,
+        Self::NestedMarkdown,
+        Self::NestedSpecialTagsKeywords,
+        Self::NestedSpecialTagsKeywordsGroup2,
+        Self::SpecialTagsVoid,
+        Self::SpecialTagsModesAt0,
+        Self::SpecialTagsModesAt1,
+        Self::SpecialTagsModesAt1At1,
+        Self::SpecialTagsModesAt1At2,
+        Self::SpecialTagsModesAt1At3,
+        Self::SpecialTagsModesAt2,
+        Self::DestructuringConstAt0,
+        Self::DestructuringConstAt1,
+        Self::SpecialTagsModesAt2At1,
+        Self::SpecialTagsModesAt2At2,
+        Self::SpecialTagsModesAt2At3,
+        Self::SpecialTagsModesAt3,
+        Self::SpecialTagsModesAt3At0,
+        Self::SpecialTagsModesAt3At1,
+        Self::DestructuringAt0,
+        Self::DestructuringAt1,
+        Self::SpecialTagsModesAt3At1At1,
+        Self::NestedTypeScript,
+        Self::SpecialTagsModesAt4,
+        Self::SpecialTagsModesAt4At0,
+        Self::SpecialTagsModesAt4At1,
+        Self::SpecialTagsModesAt5,
+        Self::SpecialTagsBlockBegin,
+        Self::SpecialTagsBlockEnd,
+        Self::NestedTagsStartNode,
+        Self::NestedTagsName,
+        Self::NestedTagsNameAt2Group1,
+        Self::NestedTagsEndNode,
+        Self::TagsLang,
+        Self::TagsLangAt0,
+        Self::TagsLangStartAttributes,
+        Self::GenericsDoubleQuoted,
+        Self::GenericsSingleQuoted,
+        Self::AttributesCommentsAt1,
+        Self::NestedAttributesDirectivesKeywords,
+        Self::NestedAttributesDirectivesTypesAssigned,
+        Self::NestedAttributesDirectivesTypes,
+        Self::NestedAttributesDirectivesGroup5,
+        Self::AttributesDirectives,
+        Self::AttributesDirectivesAt0,
+        Self::InterpolationAt0,
+        Self::InterpolationAt0At0,
+        Self::AttributesValueAt3,
+        Self::NestedAttributesKeyvalueGroup0,
+        Self::AttributesKeyvalue,
+        Self::AttributesKeyvalueAt0,
+        Self::AttributesAttach,
+        Self::AttributesInterpolated,
+        Self::TagsVoid,
+        Self::TagsGeneralEnd,
+        Self::TagsGeneralStart,
+        Self::TagsStartAttributes,
+        Self::ScopeAt4,
+        Self::Root,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::BodyJavaScript => RuleDefinition {
+            Self::BodyJavaScript => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceJs],
                 end: Some(Pattern::BodyJavaScriptEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyTypeScriptLine => RuleDefinition {
+            Self::BodyTypeScriptLine => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceTs],
                 end: Some(Pattern::BodyTypeScriptLineEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyTypeScriptBlock => RuleDefinition {
+            Self::BodyTypeScriptBlock => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceTs],
                 end: None,
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyCoffeeScript => RuleDefinition {
+            Self::BodyCoffeeScript => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceCoffee],
                 end: Some(Pattern::BodyCoffeeScriptEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyCss => RuleDefinition {
+            Self::BodyCss => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceCss],
                 end: Some(Pattern::BodyCssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyLess => RuleDefinition {
+            Self::BodyLess => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceCssLess],
                 end: Some(Pattern::BodyLessEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyPostCss => RuleDefinition {
+            Self::BodyPostCss => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceCssPostcss],
                 end: Some(Pattern::BodyPostCssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodySass => RuleDefinition {
+            Self::BodySass => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceSass],
                 end: Some(Pattern::BodySassEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyScss => RuleDefinition {
+            Self::BodyScss => RuleDefinition {
                 name: scopes![S::MetaEmbeddedBlock],
                 content: scopes![S::SourceCssScss],
                 end: Some(Pattern::BodyScssEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::BodyTemplate => RuleDefinition {
+            Self::BodyTemplate => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -257,7 +257,7 @@ impl Rule {
                     Pattern::ScopeAt4,
                 ],
             },
-            Rule::Comments => RuleDefinition {
+            Self::Comments => RuleDefinition {
                 name: scopes![S::CmtBlock],
                 content: S::NO_SCOPES,
                 end: None,
@@ -267,28 +267,28 @@ impl Rule {
                     Pattern::CommentsAt1,
                 ],
             },
-            Rule::CommentsAt0 => RuleDefinition {
+            Self::CommentsAt0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::CmtBlockDocumentation],
                 end: Some(Pattern::CommentsAt0End),
                 backref: None,
                 patterns: &[Pattern::CommentsAt0At0],
             },
-            Rule::NestedMarkdown | Rule::NestedTypeScript => RuleDefinition {
+            Self::NestedMarkdown | Self::NestedTypeScript => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[],
             },
-            Rule::NestedSpecialTagsKeywords => RuleDefinition {
+            Self::NestedSpecialTagsKeywords => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::SpecialTagsKeywords],
             },
-            Rule::NestedSpecialTagsKeywordsGroup2 => RuleDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -304,7 +304,7 @@ impl Rule {
                     Pattern::NestedSpecialTagsKeywordsGroup2At7,
                 ],
             },
-            Rule::SpecialTagsVoid => RuleDefinition {
+            Self::SpecialTagsVoid => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -316,14 +316,14 @@ impl Rule {
                     Pattern::SpecialTagsModesAt4, Pattern::SpecialTagsModesAt5,
                 ],
             },
-            Rule::SpecialTagsModesAt0 => RuleDefinition {
+            Self::SpecialTagsModesAt0 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt1 => RuleDefinition {
+            Self::SpecialTagsModesAt1 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt1End),
@@ -333,28 +333,28 @@ impl Rule {
                     Pattern::SpecialTagsModesAt1At2, Pattern::SpecialTagsModesAt1At3,
                 ],
             },
-            Rule::SpecialTagsModesAt1At1 => RuleDefinition {
+            Self::SpecialTagsModesAt1At1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaTypeParametersTs],
                 end: Some(Pattern::SpecialTagsModesAt1At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt1At2 => RuleDefinition {
+            Self::SpecialTagsModesAt1At2 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt1At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt1At3 => RuleDefinition {
+            Self::SpecialTagsModesAt1At3 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt1At3End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt2 => RuleDefinition {
+            Self::SpecialTagsModesAt2 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -366,42 +366,42 @@ impl Rule {
                     Pattern::SpecialTagsModesAt2At3,
                 ],
             },
-            Rule::DestructuringConstAt0 => RuleDefinition {
+            Self::DestructuringConstAt0 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuringConstAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::DestructuringConstAt1 => RuleDefinition {
+            Self::DestructuringConstAt1 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuringConstAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt2At1 => RuleDefinition {
+            Self::SpecialTagsModesAt2At1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::SpecialTagsModesAt2At1End],
             },
-            Rule::SpecialTagsModesAt2At2 => RuleDefinition {
+            Self::SpecialTagsModesAt2At2 => RuleDefinition {
                 name: scopes![S::MetaTypeAnnotation],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt2At2End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt2At3 => RuleDefinition {
+            Self::SpecialTagsModesAt2At3 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::SpecialTagsModesAt2At3End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt3 => RuleDefinition {
+            Self::SpecialTagsModesAt3 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -411,14 +411,14 @@ impl Rule {
                     Pattern::SpecialTagsModesAt3At0, Pattern::SpecialTagsModesAt3At1,
                 ],
             },
-            Rule::SpecialTagsModesAt3At0 => RuleDefinition {
+            Self::SpecialTagsModesAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::SpecialTagsModesAt3At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt3At1 => RuleDefinition {
+            Self::SpecialTagsModesAt3At1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -430,28 +430,28 @@ impl Rule {
                     Pattern::SpecialTagsModesAt3At1At3,
                 ],
             },
-            Rule::DestructuringAt0 => RuleDefinition {
+            Self::DestructuringAt0 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuringAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::DestructuringAt1 => RuleDefinition {
+            Self::DestructuringAt1 => RuleDefinition {
                 name: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::DestructuringAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt3At1At1 => RuleDefinition {
+            Self::SpecialTagsModesAt3At1At1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::SpecialTagsModesAt3At1At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt4 => RuleDefinition {
+            Self::SpecialTagsModesAt4 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -461,21 +461,21 @@ impl Rule {
                     Pattern::SpecialTagsModesAt4At0, Pattern::SpecialTagsModesAt4At1,
                 ],
             },
-            Rule::SpecialTagsModesAt4At0 => RuleDefinition {
+            Self::SpecialTagsModesAt4At0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::SpecialTagsModesAt4At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt4At1 => RuleDefinition {
+            Self::SpecialTagsModesAt4At1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::SpecialTagsModesAt4At1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::SpecialTagsModesAt5 => RuleDefinition {
+            Self::SpecialTagsModesAt5 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -485,7 +485,7 @@ impl Rule {
                     Pattern::SpecialTagsModesAt5At0, Pattern::SpecialTagsModesAt5At1,
                 ],
             },
-            Rule::SpecialTagsBlockBegin => RuleDefinition {
+            Self::SpecialTagsBlockBegin => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -497,21 +497,21 @@ impl Rule {
                     Pattern::SpecialTagsModesAt4, Pattern::SpecialTagsModesAt5,
                 ],
             },
-            Rule::SpecialTagsBlockEnd => RuleDefinition {
+            Self::SpecialTagsBlockEnd => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::SpecialTagsBlockEndEnd],
             },
-            Rule::NestedTagsStartNode => RuleDefinition {
+            Self::NestedTagsStartNode => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::TagsStartNode],
             },
-            Rule::NestedTagsName => RuleDefinition {
+            Self::NestedTagsName => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -521,7 +521,7 @@ impl Rule {
                     Pattern::TagsNameAt2, Pattern::TagsNameAt3, Pattern::TagsNameAt4,
                 ],
             },
-            Rule::NestedTagsNameAt2Group1 => RuleDefinition {
+            Self::NestedTagsNameAt2Group1 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -531,14 +531,14 @@ impl Rule {
                     Pattern::NestedTagsNameAt2Group1At1,
                 ],
             },
-            Rule::NestedTagsEndNode => RuleDefinition {
+            Self::NestedTagsEndNode => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::TagsEndNode],
             },
-            Rule::TagsLang => RuleDefinition {
+            Self::TagsLang => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -548,7 +548,7 @@ impl Rule {
                     Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::TagsLangAt0 => RuleDefinition {
+            Self::TagsLangAt0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -557,7 +557,7 @@ impl Rule {
                     Pattern::Body, Pattern::TagsLangAt0End, Pattern::TagsLangStartAttributes,
                 ],
             },
-            Rule::TagsLangStartAttributes => RuleDefinition {
+            Self::TagsLangStartAttributes => RuleDefinition {
                 name: scopes![S::MetaTagStart],
                 content: S::NO_SCOPES,
                 end: None,
@@ -570,28 +570,28 @@ impl Rule {
                     Pattern::AttributesAttach, Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::GenericsDoubleQuoted => RuleDefinition {
+            Self::GenericsDoubleQuoted => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::GenericsDoubleQuotedEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::GenericsSingleQuoted => RuleDefinition {
+            Self::GenericsSingleQuoted => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::GenericsSingleQuotedEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::AttributesCommentsAt1 => RuleDefinition {
+            Self::AttributesCommentsAt1 => RuleDefinition {
                 name: scopes![S::CmtBlock],
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::Body, Pattern::AttributesCommentsAt1End],
             },
-            Rule::NestedAttributesDirectivesKeywords => RuleDefinition {
+            Self::NestedAttributesDirectivesKeywords => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -603,7 +603,7 @@ impl Rule {
                     Pattern::AttributesDirectivesKeywordsAt3,
                 ],
             },
-            Rule::NestedAttributesDirectivesTypesAssigned => RuleDefinition {
+            Self::NestedAttributesDirectivesTypesAssigned => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -617,7 +617,7 @@ impl Rule {
                     Pattern::AttributesDirectivesTypesAt2, Pattern::AttributesDirectivesTypesAt3,
                 ],
             },
-            Rule::NestedAttributesDirectivesTypes => RuleDefinition {
+            Self::NestedAttributesDirectivesTypes => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -628,7 +628,7 @@ impl Rule {
                     Pattern::AttributesDirectivesTypesAt3,
                 ],
             },
-            Rule::NestedAttributesDirectivesGroup5 => RuleDefinition {
+            Self::NestedAttributesDirectivesGroup5 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -638,7 +638,7 @@ impl Rule {
                     Pattern::NestedAttributesDirectivesGroup5At1,
                 ],
             },
-            Rule::AttributesDirectives => RuleDefinition {
+            Self::AttributesDirectives => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -648,7 +648,7 @@ impl Rule {
                     Pattern::AttributesDirectivesAt0,
                 ],
             },
-            Rule::AttributesDirectivesAt0 => RuleDefinition {
+            Self::AttributesDirectivesAt0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -659,21 +659,21 @@ impl Rule {
                     Pattern::AttributesValueAt3,
                 ],
             },
-            Rule::InterpolationAt0 => RuleDefinition {
+            Self::InterpolationAt0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::InterpolationAt0End),
                 backref: None,
                 patterns: &[Pattern::InterpolationAt0At0],
             },
-            Rule::InterpolationAt0At0 => RuleDefinition {
+            Self::InterpolationAt0At0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: Some(Pattern::InterpolationAt0At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::AttributesValueAt3 => RuleDefinition {
+            Self::AttributesValueAt3 => RuleDefinition {
                 name: scopes![S::StrQuoted],
                 content: S::NO_SCOPES,
                 end: None,
@@ -682,7 +682,7 @@ impl Rule {
                     Pattern::Body, Pattern::AttributesValueAt3End, Pattern::InterpolationAt0,
                 ],
             },
-            Rule::NestedAttributesKeyvalueGroup0 => RuleDefinition {
+            Self::NestedAttributesKeyvalueGroup0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -692,7 +692,7 @@ impl Rule {
                     Pattern::NestedAttributesKeyvalueGroup0At1,
                 ],
             },
-            Rule::AttributesKeyvalue => RuleDefinition {
+            Self::AttributesKeyvalue => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -701,7 +701,7 @@ impl Rule {
                     Pattern::Body, Pattern::AttributesKeyvalueEnd, Pattern::AttributesKeyvalueAt0,
                 ],
             },
-            Rule::AttributesKeyvalueAt0 => RuleDefinition {
+            Self::AttributesKeyvalueAt0 => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -712,21 +712,21 @@ impl Rule {
                     Pattern::AttributesValueAt3,
                 ],
             },
-            Rule::AttributesAttach => RuleDefinition {
+            Self::AttributesAttach => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::AttributesAttachEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::AttributesInterpolated => RuleDefinition {
+            Self::AttributesInterpolated => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: scopes![S::MetaEmbeddedExpression, S::SourceTs],
                 end: Some(Pattern::AttributesInterpolatedEnd),
                 backref: None,
                 patterns: &[],
             },
-            Rule::TagsVoid => RuleDefinition {
+            Self::TagsVoid => RuleDefinition {
                 name: scopes![S::MetaTagVoid],
                 content: S::NO_SCOPES,
                 end: None,
@@ -738,14 +738,14 @@ impl Rule {
                     Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::TagsGeneralEnd => RuleDefinition {
+            Self::TagsGeneralEnd => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::TagsGeneralEndEnd],
             },
-            Rule::TagsGeneralStart => RuleDefinition {
+            Self::TagsGeneralStart => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -755,7 +755,7 @@ impl Rule {
                     Pattern::TagsStartAttributes,
                 ],
             },
-            Rule::TagsStartAttributes => RuleDefinition {
+            Self::TagsStartAttributes => RuleDefinition {
                 name: scopes![S::MetaTagStart],
                 content: S::NO_SCOPES,
                 end: None,
@@ -767,14 +767,14 @@ impl Rule {
                     Pattern::AttributesAttach, Pattern::AttributesInterpolated,
                 ],
             },
-            Rule::ScopeAt4 => RuleDefinition {
+            Self::ScopeAt4 => RuleDefinition {
                 name: scopes![S::Text],
                 content: S::NO_SCOPES,
                 end: None,
                 backref: None,
                 patterns: &[Pattern::BodyTemplate, Pattern::ScopeAt4End],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES,
                 content: S::NO_SCOPES,
                 end: None,
@@ -792,34 +792,34 @@ impl Rule {
     /// The `while` pattern of a rule that has one.
     pub(crate) fn while_pattern(self) -> Option<Pattern> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyCoffeeScript | Rule::BodyCss
-            | Rule::BodyLess | Rule::BodyPostCss | Rule::BodySass | Rule::BodyScss
-            | Rule::BodyTemplate | Rule::Comments | Rule::CommentsAt0 | Rule::NestedMarkdown
-            | Rule::NestedSpecialTagsKeywords | Rule::NestedSpecialTagsKeywordsGroup2
-            | Rule::SpecialTagsVoid | Rule::SpecialTagsModesAt0 | Rule::SpecialTagsModesAt1
-            | Rule::SpecialTagsModesAt1At1 | Rule::SpecialTagsModesAt1At2
-            | Rule::SpecialTagsModesAt1At3 | Rule::SpecialTagsModesAt2 | Rule::DestructuringConstAt0
-            | Rule::DestructuringConstAt1 | Rule::SpecialTagsModesAt2At1
-            | Rule::SpecialTagsModesAt2At2 | Rule::SpecialTagsModesAt2At3
-            | Rule::SpecialTagsModesAt3 | Rule::SpecialTagsModesAt3At0
-            | Rule::SpecialTagsModesAt3At1 | Rule::DestructuringAt0 | Rule::DestructuringAt1
-            | Rule::SpecialTagsModesAt3At1At1 | Rule::NestedTypeScript | Rule::SpecialTagsModesAt4
-            | Rule::SpecialTagsModesAt4At0 | Rule::SpecialTagsModesAt4At1
-            | Rule::SpecialTagsModesAt5 | Rule::SpecialTagsBlockBegin | Rule::SpecialTagsBlockEnd
-            | Rule::NestedTagsStartNode | Rule::NestedTagsName | Rule::NestedTagsNameAt2Group1
-            | Rule::NestedTagsEndNode | Rule::TagsLang | Rule::TagsLangAt0
-            | Rule::TagsLangStartAttributes | Rule::GenericsDoubleQuoted
-            | Rule::GenericsSingleQuoted | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectives
-            | Rule::AttributesDirectivesAt0 | Rule::InterpolationAt0 | Rule::InterpolationAt0At0
-            | Rule::AttributesValueAt3 | Rule::NestedAttributesKeyvalueGroup0
-            | Rule::AttributesKeyvalue | Rule::AttributesKeyvalueAt0 | Rule::AttributesAttach
-            | Rule::AttributesInterpolated | Rule::TagsVoid | Rule::TagsGeneralEnd
-            | Rule::TagsGeneralStart | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root =>
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyCoffeeScript | Self::BodyCss
+            | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss
+            | Self::BodyTemplate | Self::Comments | Self::CommentsAt0 | Self::NestedMarkdown
+            | Self::NestedSpecialTagsKeywords | Self::NestedSpecialTagsKeywordsGroup2
+            | Self::SpecialTagsVoid | Self::SpecialTagsModesAt0 | Self::SpecialTagsModesAt1
+            | Self::SpecialTagsModesAt1At1 | Self::SpecialTagsModesAt1At2
+            | Self::SpecialTagsModesAt1At3 | Self::SpecialTagsModesAt2 | Self::DestructuringConstAt0
+            | Self::DestructuringConstAt1 | Self::SpecialTagsModesAt2At1
+            | Self::SpecialTagsModesAt2At2 | Self::SpecialTagsModesAt2At3
+            | Self::SpecialTagsModesAt3 | Self::SpecialTagsModesAt3At0
+            | Self::SpecialTagsModesAt3At1 | Self::DestructuringAt0 | Self::DestructuringAt1
+            | Self::SpecialTagsModesAt3At1At1 | Self::NestedTypeScript | Self::SpecialTagsModesAt4
+            | Self::SpecialTagsModesAt4At0 | Self::SpecialTagsModesAt4At1
+            | Self::SpecialTagsModesAt5 | Self::SpecialTagsBlockBegin | Self::SpecialTagsBlockEnd
+            | Self::NestedTagsStartNode | Self::NestedTagsName | Self::NestedTagsNameAt2Group1
+            | Self::NestedTagsEndNode | Self::TagsLang | Self::TagsLangAt0
+            | Self::TagsLangStartAttributes | Self::GenericsDoubleQuoted
+            | Self::GenericsSingleQuoted | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectives
+            | Self::AttributesDirectivesAt0 | Self::InterpolationAt0 | Self::InterpolationAt0At0
+            | Self::AttributesValueAt3 | Self::NestedAttributesKeyvalueGroup0
+            | Self::AttributesKeyvalue | Self::AttributesKeyvalueAt0 | Self::AttributesAttach
+            | Self::AttributesInterpolated | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root =>
                 None,
-            Rule::BodyTypeScriptBlock => Some(Pattern::BodyTypeScriptBlockWhile),
+            Self::BodyTypeScriptBlock => Some(Pattern::BodyTypeScriptBlockWhile),
         }
     }
 
@@ -827,224 +827,224 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::BodyJavaScript => embedded!(JavaScript, "lang-javascript")
+            Self::BodyJavaScript => embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock | Rule::SpecialTagsModesAt0
-            | Rule::SpecialTagsModesAt1At1 | Rule::SpecialTagsModesAt1At2
-            | Rule::SpecialTagsModesAt1At3 | Rule::DestructuringConstAt0
-            | Rule::DestructuringConstAt1 | Rule::SpecialTagsModesAt2At2
-            | Rule::SpecialTagsModesAt2At3 | Rule::SpecialTagsModesAt3At0 | Rule::DestructuringAt0
-            | Rule::DestructuringAt1 | Rule::SpecialTagsModesAt3At1At1
-            | Rule::SpecialTagsModesAt4At0 | Rule::SpecialTagsModesAt4At1
-            | Rule::GenericsDoubleQuoted | Rule::GenericsSingleQuoted | Rule::InterpolationAt0
-            | Rule::InterpolationAt0At0 | Rule::AttributesAttach
-            | Rule::AttributesInterpolated => embedded!(TypeScript, "lang-typescript")
+            Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock | Self::SpecialTagsModesAt0
+            | Self::SpecialTagsModesAt1At1 | Self::SpecialTagsModesAt1At2
+            | Self::SpecialTagsModesAt1At3 | Self::DestructuringConstAt0
+            | Self::DestructuringConstAt1 | Self::SpecialTagsModesAt2At2
+            | Self::SpecialTagsModesAt2At3 | Self::SpecialTagsModesAt3At0 | Self::DestructuringAt0
+            | Self::DestructuringAt1 | Self::SpecialTagsModesAt3At1At1
+            | Self::SpecialTagsModesAt4At0 | Self::SpecialTagsModesAt4At1
+            | Self::GenericsDoubleQuoted | Self::GenericsSingleQuoted | Self::InterpolationAt0
+            | Self::InterpolationAt0At0 | Self::AttributesAttach
+            | Self::AttributesInterpolated => embedded!(TypeScript, "lang-typescript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyCoffeeScript => embedded!(CoffeeScript, "lang-coffee")
+            Self::BodyCoffeeScript => embedded!(CoffeeScript, "lang-coffee")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyCss => embedded!(Css, "lang-css")
+            Self::BodyCss => embedded!(Css, "lang-css")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyLess => embedded!(Less, "lang-less")
+            Self::BodyLess => embedded!(Less, "lang-less")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyPostCss => embedded!(PostCss, "lang-postcss")
+            Self::BodyPostCss => embedded!(PostCss, "lang-postcss")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodySass => embedded!(Sass, "lang-sass")
+            Self::BodySass => embedded!(Sass, "lang-sass")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyScss => embedded!(Scss, "lang-scss")
+            Self::BodyScss => embedded!(Scss, "lang-scss")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::BodyTemplate | Rule::Comments | Rule::NestedMarkdown
-            | Rule::NestedSpecialTagsKeywords | Rule::NestedSpecialTagsKeywordsGroup2
-            | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt2 | Rule::SpecialTagsModesAt2At1
-            | Rule::SpecialTagsModesAt3 | Rule::SpecialTagsModesAt3At1 | Rule::NestedTypeScript
-            | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt5 | Rule::NestedTagsStartNode
-            | Rule::NestedTagsName | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectivesAt0
-            | Rule::NestedAttributesKeyvalueGroup0 | Rule::AttributesKeyvalueAt0 | Rule::TagsVoid
-            | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root => rules::CarriedState::None,
-            Rule::CommentsAt0 => embedded!(Markdown, "lang-markdown")
+            Self::BodyTemplate | Self::Comments | Self::NestedMarkdown
+            | Self::NestedSpecialTagsKeywords | Self::NestedSpecialTagsKeywordsGroup2
+            | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt2 | Self::SpecialTagsModesAt2At1
+            | Self::SpecialTagsModesAt3 | Self::SpecialTagsModesAt3At1 | Self::NestedTypeScript
+            | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt5 | Self::NestedTagsStartNode
+            | Self::NestedTagsName | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectivesAt0
+            | Self::NestedAttributesKeyvalueGroup0 | Self::AttributesKeyvalueAt0 | Self::TagsVoid
+            | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root => rules::CarriedState::None,
+            Self::CommentsAt0 => embedded!(Markdown, "lang-markdown")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::SpecialTagsVoid | Rule::SpecialTagsBlockBegin | Rule::SpecialTagsBlockEnd
-            | Rule::TagsLangAt0 => rules::CarriedState::Backref(3),
-            Rule::TagsLang | Rule::AttributesDirectives | Rule::AttributesValueAt3
-            | Rule::AttributesKeyvalue => rules::CarriedState::Backref(1),
-            Rule::TagsGeneralEnd | Rule::TagsGeneralStart => rules::CarriedState::Backref(2),
+            Self::SpecialTagsVoid | Self::SpecialTagsBlockBegin | Self::SpecialTagsBlockEnd
+            | Self::TagsLangAt0 => rules::CarriedState::Backref(3),
+            Self::TagsLang | Self::AttributesDirectives | Self::AttributesValueAt3
+            | Self::AttributesKeyvalue => rules::CarriedState::Backref(1),
+            Self::TagsGeneralEnd | Self::TagsGeneralStart => rules::CarriedState::Backref(2),
         }
     }
 
     /// The TypeScript/TSX entry an embedding rule starts at; none for root.
     pub(crate) fn embed_start(self) -> Option<fn(&mut Arena, u32) -> u32> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock
-            | Rule::BodyCoffeeScript | Rule::BodyCss | Rule::BodyLess | Rule::BodyPostCss
-            | Rule::BodySass | Rule::BodyScss | Rule::BodyTemplate | Rule::Comments
-            | Rule::CommentsAt0 | Rule::NestedMarkdown | Rule::NestedSpecialTagsKeywords
-            | Rule::NestedSpecialTagsKeywordsGroup2 | Rule::SpecialTagsVoid
-            | Rule::SpecialTagsModesAt0 | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt1At1
-            | Rule::SpecialTagsModesAt1At2 | Rule::SpecialTagsModesAt1At3
-            | Rule::SpecialTagsModesAt2 | Rule::SpecialTagsModesAt2At1
-            | Rule::SpecialTagsModesAt2At2 | Rule::SpecialTagsModesAt2At3
-            | Rule::SpecialTagsModesAt3 | Rule::SpecialTagsModesAt3At0
-            | Rule::SpecialTagsModesAt3At1 | Rule::SpecialTagsModesAt3At1At1
-            | Rule::NestedTypeScript | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt4At0
-            | Rule::SpecialTagsModesAt4At1 | Rule::SpecialTagsModesAt5 | Rule::SpecialTagsBlockBegin
-            | Rule::SpecialTagsBlockEnd | Rule::NestedTagsStartNode | Rule::NestedTagsName
-            | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode | Rule::TagsLang
-            | Rule::TagsLangAt0 | Rule::TagsLangStartAttributes | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectives
-            | Rule::AttributesDirectivesAt0 | Rule::InterpolationAt0 | Rule::AttributesValueAt3
-            | Rule::NestedAttributesKeyvalueGroup0 | Rule::AttributesKeyvalue
-            | Rule::AttributesKeyvalueAt0 | Rule::AttributesAttach | Rule::AttributesInterpolated
-            | Rule::TagsVoid | Rule::TagsGeneralEnd | Rule::TagsGeneralStart
-            | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root => None,
-            Rule::DestructuringConstAt0 => entry!(start_object_binding_const),
-            Rule::DestructuringConstAt1 => entry!(start_array_binding_const),
-            Rule::DestructuringAt0 => entry!(start_object_binding),
-            Rule::DestructuringAt1 => entry!(start_array_binding),
-            Rule::GenericsDoubleQuoted | Rule::GenericsSingleQuoted =>
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock
+            | Self::BodyCoffeeScript | Self::BodyCss | Self::BodyLess | Self::BodyPostCss
+            | Self::BodySass | Self::BodyScss | Self::BodyTemplate | Self::Comments
+            | Self::CommentsAt0 | Self::NestedMarkdown | Self::NestedSpecialTagsKeywords
+            | Self::NestedSpecialTagsKeywordsGroup2 | Self::SpecialTagsVoid
+            | Self::SpecialTagsModesAt0 | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At1
+            | Self::SpecialTagsModesAt1At2 | Self::SpecialTagsModesAt1At3
+            | Self::SpecialTagsModesAt2 | Self::SpecialTagsModesAt2At1
+            | Self::SpecialTagsModesAt2At2 | Self::SpecialTagsModesAt2At3
+            | Self::SpecialTagsModesAt3 | Self::SpecialTagsModesAt3At0
+            | Self::SpecialTagsModesAt3At1 | Self::SpecialTagsModesAt3At1At1
+            | Self::NestedTypeScript | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt4At0
+            | Self::SpecialTagsModesAt4At1 | Self::SpecialTagsModesAt5 | Self::SpecialTagsBlockBegin
+            | Self::SpecialTagsBlockEnd | Self::NestedTagsStartNode | Self::NestedTagsName
+            | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode | Self::TagsLang
+            | Self::TagsLangAt0 | Self::TagsLangStartAttributes | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectives
+            | Self::AttributesDirectivesAt0 | Self::InterpolationAt0 | Self::AttributesValueAt3
+            | Self::NestedAttributesKeyvalueGroup0 | Self::AttributesKeyvalue
+            | Self::AttributesKeyvalueAt0 | Self::AttributesAttach | Self::AttributesInterpolated
+            | Self::TagsVoid | Self::TagsGeneralEnd | Self::TagsGeneralStart
+            | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root => None,
+            Self::DestructuringConstAt0 => entry!(start_object_binding_const),
+            Self::DestructuringConstAt1 => entry!(start_array_binding_const),
+            Self::DestructuringAt0 => entry!(start_object_binding),
+            Self::DestructuringAt1 => entry!(start_array_binding),
+            Self::GenericsDoubleQuoted | Self::GenericsSingleQuoted =>
                 entry!(start_type_parameters),
-            Rule::InterpolationAt0At0 => entry!(start_object_literal),
+            Self::InterpolationAt0At0 => entry!(start_object_literal),
         }
     }
 
     /// The prefix of the name scope that repeats the rule's begin text.
     pub(crate) fn name_delimiter(self) -> Option<&'static str> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock
-            | Rule::BodyCoffeeScript | Rule::BodyCss | Rule::BodyLess | Rule::BodyPostCss
-            | Rule::BodySass | Rule::BodyScss | Rule::BodyTemplate | Rule::Comments
-            | Rule::CommentsAt0 | Rule::NestedMarkdown | Rule::NestedSpecialTagsKeywords
-            | Rule::NestedSpecialTagsKeywordsGroup2 | Rule::SpecialTagsModesAt0
-            | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt1At1
-            | Rule::SpecialTagsModesAt1At2 | Rule::SpecialTagsModesAt1At3
-            | Rule::SpecialTagsModesAt2 | Rule::DestructuringConstAt0 | Rule::DestructuringConstAt1
-            | Rule::SpecialTagsModesAt2At1 | Rule::SpecialTagsModesAt2At2
-            | Rule::SpecialTagsModesAt2At3 | Rule::SpecialTagsModesAt3
-            | Rule::SpecialTagsModesAt3At0 | Rule::SpecialTagsModesAt3At1 | Rule::DestructuringAt0
-            | Rule::DestructuringAt1 | Rule::SpecialTagsModesAt3At1At1 | Rule::NestedTypeScript
-            | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt4At0
-            | Rule::SpecialTagsModesAt4At1 | Rule::SpecialTagsModesAt5 | Rule::NestedTagsStartNode
-            | Rule::NestedTagsName | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::GenericsDoubleQuoted
-            | Rule::GenericsSingleQuoted | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectivesAt0
-            | Rule::InterpolationAt0 | Rule::InterpolationAt0At0 | Rule::AttributesValueAt3
-            | Rule::NestedAttributesKeyvalueGroup0 | Rule::AttributesKeyvalueAt0
-            | Rule::AttributesAttach | Rule::AttributesInterpolated | Rule::TagsVoid
-            | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root => None,
-            Rule::SpecialTagsVoid | Rule::SpecialTagsBlockBegin | Rule::SpecialTagsBlockEnd =>
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock
+            | Self::BodyCoffeeScript | Self::BodyCss | Self::BodyLess | Self::BodyPostCss
+            | Self::BodySass | Self::BodyScss | Self::BodyTemplate | Self::Comments
+            | Self::CommentsAt0 | Self::NestedMarkdown | Self::NestedSpecialTagsKeywords
+            | Self::NestedSpecialTagsKeywordsGroup2 | Self::SpecialTagsModesAt0
+            | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At1
+            | Self::SpecialTagsModesAt1At2 | Self::SpecialTagsModesAt1At3
+            | Self::SpecialTagsModesAt2 | Self::DestructuringConstAt0 | Self::DestructuringConstAt1
+            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt2At2
+            | Self::SpecialTagsModesAt2At3 | Self::SpecialTagsModesAt3
+            | Self::SpecialTagsModesAt3At0 | Self::SpecialTagsModesAt3At1 | Self::DestructuringAt0
+            | Self::DestructuringAt1 | Self::SpecialTagsModesAt3At1At1 | Self::NestedTypeScript
+            | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt4At0
+            | Self::SpecialTagsModesAt4At1 | Self::SpecialTagsModesAt5 | Self::NestedTagsStartNode
+            | Self::NestedTagsName | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::GenericsDoubleQuoted
+            | Self::GenericsSingleQuoted | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectivesAt0
+            | Self::InterpolationAt0 | Self::InterpolationAt0At0 | Self::AttributesValueAt3
+            | Self::NestedAttributesKeyvalueGroup0 | Self::AttributesKeyvalueAt0
+            | Self::AttributesAttach | Self::AttributesInterpolated | Self::TagsVoid
+            | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root => None,
+            Self::SpecialTagsVoid | Self::SpecialTagsBlockBegin | Self::SpecialTagsBlockEnd =>
                 Some("meta.special."),
-            Rule::TagsLang => Some("meta."),
-            Rule::TagsLangAt0 => Some("meta.lang."),
-            Rule::AttributesDirectives => Some("meta.directive."),
-            Rule::AttributesKeyvalue => Some("meta.attribute."),
-            Rule::TagsGeneralEnd | Rule::TagsGeneralStart => Some("meta.scope.tag."),
+            Self::TagsLang => Some("meta."),
+            Self::TagsLangAt0 => Some("meta.lang."),
+            Self::AttributesDirectives => Some("meta.directive."),
+            Self::AttributesKeyvalue => Some("meta.attribute."),
+            Self::TagsGeneralEnd | Self::TagsGeneralStart => Some("meta.scope.tag."),
         }
     }
 
     /// The text after the begin text in that name scope.
     pub(crate) fn name_suffix(self) -> &'static str {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock
-            | Rule::BodyCoffeeScript | Rule::BodyCss | Rule::BodyLess | Rule::BodyPostCss
-            | Rule::BodySass | Rule::BodyScss | Rule::BodyTemplate | Rule::Comments
-            | Rule::CommentsAt0 | Rule::NestedMarkdown | Rule::NestedSpecialTagsKeywords
-            | Rule::NestedSpecialTagsKeywordsGroup2 | Rule::SpecialTagsModesAt0
-            | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt1At1
-            | Rule::SpecialTagsModesAt1At2 | Rule::SpecialTagsModesAt1At3
-            | Rule::SpecialTagsModesAt2 | Rule::DestructuringConstAt0 | Rule::DestructuringConstAt1
-            | Rule::SpecialTagsModesAt2At1 | Rule::SpecialTagsModesAt2At2
-            | Rule::SpecialTagsModesAt2At3 | Rule::SpecialTagsModesAt3
-            | Rule::SpecialTagsModesAt3At0 | Rule::SpecialTagsModesAt3At1 | Rule::DestructuringAt0
-            | Rule::DestructuringAt1 | Rule::SpecialTagsModesAt3At1At1 | Rule::NestedTypeScript
-            | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt4At0
-            | Rule::SpecialTagsModesAt4At1 | Rule::SpecialTagsModesAt5 | Rule::NestedTagsStartNode
-            | Rule::NestedTagsName | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode
-            | Rule::TagsLangStartAttributes | Rule::GenericsDoubleQuoted
-            | Rule::GenericsSingleQuoted | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectivesAt0
-            | Rule::InterpolationAt0 | Rule::InterpolationAt0At0 | Rule::AttributesValueAt3
-            | Rule::NestedAttributesKeyvalueGroup0 | Rule::AttributesKeyvalueAt0
-            | Rule::AttributesAttach | Rule::AttributesInterpolated | Rule::TagsVoid
-            | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root => "",
-            Rule::SpecialTagsVoid | Rule::SpecialTagsBlockBegin | Rule::SpecialTagsBlockEnd
-            | Rule::TagsLang | Rule::TagsLangAt0 | Rule::AttributesDirectives
-            | Rule::AttributesKeyvalue | Rule::TagsGeneralEnd | Rule::TagsGeneralStart => ".svelte",
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock
+            | Self::BodyCoffeeScript | Self::BodyCss | Self::BodyLess | Self::BodyPostCss
+            | Self::BodySass | Self::BodyScss | Self::BodyTemplate | Self::Comments
+            | Self::CommentsAt0 | Self::NestedMarkdown | Self::NestedSpecialTagsKeywords
+            | Self::NestedSpecialTagsKeywordsGroup2 | Self::SpecialTagsModesAt0
+            | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At1
+            | Self::SpecialTagsModesAt1At2 | Self::SpecialTagsModesAt1At3
+            | Self::SpecialTagsModesAt2 | Self::DestructuringConstAt0 | Self::DestructuringConstAt1
+            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt2At2
+            | Self::SpecialTagsModesAt2At3 | Self::SpecialTagsModesAt3
+            | Self::SpecialTagsModesAt3At0 | Self::SpecialTagsModesAt3At1 | Self::DestructuringAt0
+            | Self::DestructuringAt1 | Self::SpecialTagsModesAt3At1At1 | Self::NestedTypeScript
+            | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt4At0
+            | Self::SpecialTagsModesAt4At1 | Self::SpecialTagsModesAt5 | Self::NestedTagsStartNode
+            | Self::NestedTagsName | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode
+            | Self::TagsLangStartAttributes | Self::GenericsDoubleQuoted
+            | Self::GenericsSingleQuoted | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectivesAt0
+            | Self::InterpolationAt0 | Self::InterpolationAt0At0 | Self::AttributesValueAt3
+            | Self::NestedAttributesKeyvalueGroup0 | Self::AttributesKeyvalueAt0
+            | Self::AttributesAttach | Self::AttributesInterpolated | Self::TagsVoid
+            | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root => "",
+            Self::SpecialTagsVoid | Self::SpecialTagsBlockBegin | Self::SpecialTagsBlockEnd
+            | Self::TagsLang | Self::TagsLangAt0 | Self::AttributesDirectives
+            | Self::AttributesKeyvalue | Self::TagsGeneralEnd | Self::TagsGeneralStart => ".svelte",
         }
     }
 
     /// The static name scopes after that name scope.
     pub(crate) fn name_after(self) -> Scopes<S> {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock
-            | Rule::BodyCoffeeScript | Rule::BodyCss | Rule::BodyLess | Rule::BodyPostCss
-            | Rule::BodySass | Rule::BodyScss | Rule::BodyTemplate | Rule::Comments
-            | Rule::CommentsAt0 | Rule::NestedMarkdown | Rule::NestedSpecialTagsKeywords
-            | Rule::NestedSpecialTagsKeywordsGroup2 | Rule::SpecialTagsVoid
-            | Rule::SpecialTagsModesAt0 | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt1At1
-            | Rule::SpecialTagsModesAt1At2 | Rule::SpecialTagsModesAt1At3
-            | Rule::SpecialTagsModesAt2 | Rule::DestructuringConstAt0 | Rule::DestructuringConstAt1
-            | Rule::SpecialTagsModesAt2At1 | Rule::SpecialTagsModesAt2At2
-            | Rule::SpecialTagsModesAt2At3 | Rule::SpecialTagsModesAt3
-            | Rule::SpecialTagsModesAt3At0 | Rule::SpecialTagsModesAt3At1 | Rule::DestructuringAt0
-            | Rule::DestructuringAt1 | Rule::SpecialTagsModesAt3At1At1 | Rule::NestedTypeScript
-            | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt4At0
-            | Rule::SpecialTagsModesAt4At1 | Rule::SpecialTagsModesAt5 | Rule::NestedTagsStartNode
-            | Rule::NestedTagsName | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode
-            | Rule::TagsLang | Rule::TagsLangAt0 | Rule::TagsLangStartAttributes
-            | Rule::GenericsDoubleQuoted | Rule::GenericsSingleQuoted | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectives
-            | Rule::AttributesDirectivesAt0 | Rule::InterpolationAt0 | Rule::InterpolationAt0At0
-            | Rule::AttributesValueAt3 | Rule::NestedAttributesKeyvalueGroup0
-            | Rule::AttributesKeyvalue | Rule::AttributesKeyvalueAt0 | Rule::AttributesAttach
-            | Rule::AttributesInterpolated | Rule::TagsVoid | Rule::TagsGeneralEnd
-            | Rule::TagsGeneralStart | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root =>
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock
+            | Self::BodyCoffeeScript | Self::BodyCss | Self::BodyLess | Self::BodyPostCss
+            | Self::BodySass | Self::BodyScss | Self::BodyTemplate | Self::Comments
+            | Self::CommentsAt0 | Self::NestedMarkdown | Self::NestedSpecialTagsKeywords
+            | Self::NestedSpecialTagsKeywordsGroup2 | Self::SpecialTagsVoid
+            | Self::SpecialTagsModesAt0 | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At1
+            | Self::SpecialTagsModesAt1At2 | Self::SpecialTagsModesAt1At3
+            | Self::SpecialTagsModesAt2 | Self::DestructuringConstAt0 | Self::DestructuringConstAt1
+            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt2At2
+            | Self::SpecialTagsModesAt2At3 | Self::SpecialTagsModesAt3
+            | Self::SpecialTagsModesAt3At0 | Self::SpecialTagsModesAt3At1 | Self::DestructuringAt0
+            | Self::DestructuringAt1 | Self::SpecialTagsModesAt3At1At1 | Self::NestedTypeScript
+            | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt4At0
+            | Self::SpecialTagsModesAt4At1 | Self::SpecialTagsModesAt5 | Self::NestedTagsStartNode
+            | Self::NestedTagsName | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode
+            | Self::TagsLang | Self::TagsLangAt0 | Self::TagsLangStartAttributes
+            | Self::GenericsDoubleQuoted | Self::GenericsSingleQuoted | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectives
+            | Self::AttributesDirectivesAt0 | Self::InterpolationAt0 | Self::InterpolationAt0At0
+            | Self::AttributesValueAt3 | Self::NestedAttributesKeyvalueGroup0
+            | Self::AttributesKeyvalue | Self::AttributesKeyvalueAt0 | Self::AttributesAttach
+            | Self::AttributesInterpolated | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root =>
                 S::NO_SCOPES,
-            Rule::SpecialTagsBlockBegin => scopes![S::MetaSpecialStart],
-            Rule::SpecialTagsBlockEnd => scopes![S::MetaSpecialEnd],
+            Self::SpecialTagsBlockBegin => scopes![S::MetaSpecialStart],
+            Self::SpecialTagsBlockEnd => scopes![S::MetaSpecialEnd],
         }
     }
 
     /// Whether the rule's own scopes keep the template body injection out.
     pub(crate) fn hides_template(self) -> bool {
         match self {
-            Rule::BodyJavaScript | Rule::BodyTypeScriptLine | Rule::BodyTypeScriptBlock
-            | Rule::BodyCoffeeScript | Rule::BodyCss | Rule::BodyLess | Rule::BodyPostCss
-            | Rule::BodySass | Rule::BodyScss | Rule::SpecialTagsModesAt0
-            | Rule::SpecialTagsModesAt1 | Rule::SpecialTagsModesAt1At2
-            | Rule::SpecialTagsModesAt1At3 | Rule::DestructuringConstAt0
-            | Rule::DestructuringConstAt1 | Rule::SpecialTagsModesAt2At3
-            | Rule::SpecialTagsModesAt3At0 | Rule::DestructuringAt0 | Rule::DestructuringAt1
-            | Rule::SpecialTagsModesAt3At1At1 | Rule::SpecialTagsModesAt4At0
-            | Rule::SpecialTagsModesAt4At1 | Rule::TagsLangAt0 | Rule::GenericsDoubleQuoted
-            | Rule::GenericsSingleQuoted | Rule::InterpolationAt0 | Rule::AttributesAttach
-            | Rule::AttributesInterpolated => true,
-            Rule::BodyTemplate | Rule::Comments | Rule::CommentsAt0 | Rule::NestedMarkdown
-            | Rule::NestedSpecialTagsKeywords | Rule::NestedSpecialTagsKeywordsGroup2
-            | Rule::SpecialTagsVoid | Rule::SpecialTagsModesAt1At1 | Rule::SpecialTagsModesAt2
-            | Rule::SpecialTagsModesAt2At1 | Rule::SpecialTagsModesAt2At2
-            | Rule::SpecialTagsModesAt3 | Rule::SpecialTagsModesAt3At1 | Rule::NestedTypeScript
-            | Rule::SpecialTagsModesAt4 | Rule::SpecialTagsModesAt5 | Rule::SpecialTagsBlockBegin
-            | Rule::SpecialTagsBlockEnd | Rule::NestedTagsStartNode | Rule::NestedTagsName
-            | Rule::NestedTagsNameAt2Group1 | Rule::NestedTagsEndNode | Rule::TagsLang
-            | Rule::TagsLangStartAttributes | Rule::AttributesCommentsAt1
-            | Rule::NestedAttributesDirectivesKeywords
-            | Rule::NestedAttributesDirectivesTypesAssigned | Rule::NestedAttributesDirectivesTypes
-            | Rule::NestedAttributesDirectivesGroup5 | Rule::AttributesDirectives
-            | Rule::AttributesDirectivesAt0 | Rule::InterpolationAt0At0 | Rule::AttributesValueAt3
-            | Rule::NestedAttributesKeyvalueGroup0 | Rule::AttributesKeyvalue
-            | Rule::AttributesKeyvalueAt0 | Rule::TagsVoid | Rule::TagsGeneralEnd
-            | Rule::TagsGeneralStart | Rule::TagsStartAttributes | Rule::ScopeAt4 | Rule::Root =>
+            Self::BodyJavaScript | Self::BodyTypeScriptLine | Self::BodyTypeScriptBlock
+            | Self::BodyCoffeeScript | Self::BodyCss | Self::BodyLess | Self::BodyPostCss
+            | Self::BodySass | Self::BodyScss | Self::SpecialTagsModesAt0
+            | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At2
+            | Self::SpecialTagsModesAt1At3 | Self::DestructuringConstAt0
+            | Self::DestructuringConstAt1 | Self::SpecialTagsModesAt2At3
+            | Self::SpecialTagsModesAt3At0 | Self::DestructuringAt0 | Self::DestructuringAt1
+            | Self::SpecialTagsModesAt3At1At1 | Self::SpecialTagsModesAt4At0
+            | Self::SpecialTagsModesAt4At1 | Self::TagsLangAt0 | Self::GenericsDoubleQuoted
+            | Self::GenericsSingleQuoted | Self::InterpolationAt0 | Self::AttributesAttach
+            | Self::AttributesInterpolated => true,
+            Self::BodyTemplate | Self::Comments | Self::CommentsAt0 | Self::NestedMarkdown
+            | Self::NestedSpecialTagsKeywords | Self::NestedSpecialTagsKeywordsGroup2
+            | Self::SpecialTagsVoid | Self::SpecialTagsModesAt1At1 | Self::SpecialTagsModesAt2
+            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt2At2
+            | Self::SpecialTagsModesAt3 | Self::SpecialTagsModesAt3At1 | Self::NestedTypeScript
+            | Self::SpecialTagsModesAt4 | Self::SpecialTagsModesAt5 | Self::SpecialTagsBlockBegin
+            | Self::SpecialTagsBlockEnd | Self::NestedTagsStartNode | Self::NestedTagsName
+            | Self::NestedTagsNameAt2Group1 | Self::NestedTagsEndNode | Self::TagsLang
+            | Self::TagsLangStartAttributes | Self::AttributesCommentsAt1
+            | Self::NestedAttributesDirectivesKeywords
+            | Self::NestedAttributesDirectivesTypesAssigned | Self::NestedAttributesDirectivesTypes
+            | Self::NestedAttributesDirectivesGroup5 | Self::AttributesDirectives
+            | Self::AttributesDirectivesAt0 | Self::InterpolationAt0At0 | Self::AttributesValueAt3
+            | Self::NestedAttributesKeyvalueGroup0 | Self::AttributesKeyvalue
+            | Self::AttributesKeyvalueAt0 | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart | Self::TagsStartAttributes | Self::ScopeAt4 | Self::Root =>
                 false,
         }
     }
@@ -1373,261 +1373,259 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 157] = [
-        Pattern::BodyJavaScript,
-        Pattern::BodyJavaScriptEnd,
-        Pattern::BodyTypeScriptLine,
-        Pattern::BodyTypeScriptLineEnd,
-        Pattern::BodyTypeScriptBlock,
-        Pattern::BodyTypeScriptBlockWhile,
-        Pattern::BodyCoffeeScript,
-        Pattern::BodyCoffeeScriptEnd,
-        Pattern::BodyCss,
-        Pattern::BodyCssEnd,
-        Pattern::BodyLess,
-        Pattern::BodyLessEnd,
-        Pattern::BodyPostCss,
-        Pattern::BodyPostCssEnd,
-        Pattern::BodySass,
-        Pattern::BodySassEnd,
-        Pattern::BodyScss,
-        Pattern::BodyScssEnd,
-        Pattern::BodyTemplate,
-        Pattern::BodyTemplateEnd,
-        Pattern::Comments,
-        Pattern::CommentsEnd,
-        Pattern::CommentsAt0,
-        Pattern::CommentsAt0End,
-        Pattern::CommentsAt0At0,
-        Pattern::CommentsAt1,
-        Pattern::NestedSpecialTagsKeywordsGroup2At0,
-        Pattern::NestedSpecialTagsKeywordsGroup2At1,
-        Pattern::NestedSpecialTagsKeywordsGroup2At2,
-        Pattern::NestedSpecialTagsKeywordsGroup2At3,
-        Pattern::NestedSpecialTagsKeywordsGroup2At4,
-        Pattern::NestedSpecialTagsKeywordsGroup2At5,
-        Pattern::NestedSpecialTagsKeywordsGroup2At6,
-        Pattern::NestedSpecialTagsKeywordsGroup2At7,
-        Pattern::SpecialTagsKeywords,
-        Pattern::SpecialTagsVoid,
-        Pattern::SpecialTagsVoidEnd,
-        Pattern::SpecialTagsModesAt0,
-        Pattern::SpecialTagsModesAt0End,
-        Pattern::SpecialTagsModesAt1,
-        Pattern::SpecialTagsModesAt1End,
-        Pattern::SpecialTagsModesAt1At0,
-        Pattern::SpecialTagsModesAt1At1,
-        Pattern::SpecialTagsModesAt1At1End,
-        Pattern::SpecialTagsModesAt1At2,
-        Pattern::SpecialTagsModesAt1At2End,
-        Pattern::SpecialTagsModesAt1At3,
-        Pattern::SpecialTagsModesAt1At3End,
-        Pattern::SpecialTagsModesAt2,
-        Pattern::SpecialTagsModesAt2End,
-        Pattern::DestructuringConstAt0,
-        Pattern::DestructuringConstAt0End,
-        Pattern::DestructuringConstAt1,
-        Pattern::DestructuringConstAt1End,
-        Pattern::SpecialTagsModesAt2At1,
-        Pattern::SpecialTagsModesAt2At1End,
-        Pattern::SpecialTagsModesAt2At2,
-        Pattern::SpecialTagsModesAt2At2End,
-        Pattern::SpecialTagsModesAt2At3,
-        Pattern::SpecialTagsModesAt2At3End,
-        Pattern::SpecialTagsModesAt3,
-        Pattern::SpecialTagsModesAt3End,
-        Pattern::SpecialTagsModesAt3At0,
-        Pattern::SpecialTagsModesAt3At0End,
-        Pattern::SpecialTagsModesAt3At1,
-        Pattern::SpecialTagsModesAt3At1End,
-        Pattern::DestructuringAt0,
-        Pattern::DestructuringAt0End,
-        Pattern::DestructuringAt1,
-        Pattern::DestructuringAt1End,
-        Pattern::SpecialTagsModesAt3At1At1,
-        Pattern::SpecialTagsModesAt3At1At1End,
-        Pattern::SpecialTagsModesAt3At1At2,
-        Pattern::SpecialTagsModesAt3At1At3,
-        Pattern::SpecialTagsModesAt4,
-        Pattern::SpecialTagsModesAt4End,
-        Pattern::SpecialTagsModesAt4At0,
-        Pattern::SpecialTagsModesAt4At0End,
-        Pattern::SpecialTagsModesAt4At1,
-        Pattern::SpecialTagsModesAt4At1End,
-        Pattern::SpecialTagsModesAt5,
-        Pattern::SpecialTagsModesAt5End,
-        Pattern::SpecialTagsModesAt5At0,
-        Pattern::SpecialTagsModesAt5At1,
-        Pattern::SpecialTagsBlockBegin,
-        Pattern::SpecialTagsBlockBeginEnd,
-        Pattern::SpecialTagsBlockEnd,
-        Pattern::SpecialTagsBlockEndEnd,
-        Pattern::TagsNameAt0,
-        Pattern::TagsNameAt1,
-        Pattern::NestedTagsNameAt2Group1At0,
-        Pattern::NestedTagsNameAt2Group1At1,
-        Pattern::TagsNameAt2,
-        Pattern::TagsNameAt3,
-        Pattern::TagsNameAt4,
-        Pattern::TagsStartNode,
-        Pattern::TagsLang,
-        Pattern::TagsEndNode,
-        Pattern::TagsLangEnd,
-        Pattern::TagsLangAt0,
-        Pattern::TagsLangAt0End,
-        Pattern::TagsLangStartAttributes,
-        Pattern::TagsLangStartAttributesEnd,
-        Pattern::GenericsDoubleQuoted,
-        Pattern::GenericsDoubleQuotedEnd,
-        Pattern::GenericsSingleQuoted,
-        Pattern::GenericsSingleQuotedEnd,
-        Pattern::AttributesCommentsAt0,
-        Pattern::AttributesCommentsAt1,
-        Pattern::AttributesCommentsAt1End,
-        Pattern::AttributesDirectivesKeywordsAt0,
-        Pattern::AttributesDirectivesKeywordsAt1,
-        Pattern::AttributesDirectivesKeywordsAt2,
-        Pattern::AttributesDirectivesKeywordsAt3,
-        Pattern::AttributesDirectivesTypesAssignedAt0,
-        Pattern::AttributesDirectivesTypesAssignedAt1,
-        Pattern::AttributesDirectivesTypesAssignedAt2,
-        Pattern::AttributesDirectivesTypesAssignedAt3,
-        Pattern::AttributesDirectivesTypesAt0,
-        Pattern::AttributesDirectivesTypesAt1,
-        Pattern::AttributesDirectivesTypesAt2,
-        Pattern::AttributesDirectivesTypesAt3,
-        Pattern::NestedAttributesDirectivesGroup5At0,
-        Pattern::NestedAttributesDirectivesGroup5At1,
-        Pattern::AttributesDirectives,
-        Pattern::AttributesDirectivesEnd,
-        Pattern::AttributesDirectivesAt0,
-        Pattern::AttributesDirectivesAt0End,
-        Pattern::InterpolationAt0,
-        Pattern::InterpolationAt0End,
-        Pattern::InterpolationAt0At0,
-        Pattern::InterpolationAt0At0End,
-        Pattern::AttributesValueAt1,
-        Pattern::AttributesValueAt2,
-        Pattern::AttributesValueAt3,
-        Pattern::AttributesValueAt3End,
-        Pattern::NestedAttributesKeyvalueGroup0At0,
-        Pattern::NestedAttributesKeyvalueGroup0At1,
-        Pattern::AttributesKeyvalue,
-        Pattern::AttributesKeyvalueEnd,
-        Pattern::AttributesKeyvalueAt0,
-        Pattern::AttributesKeyvalueAt0End,
-        Pattern::AttributesAttach,
-        Pattern::AttributesAttachEnd,
-        Pattern::AttributesInterpolated,
-        Pattern::AttributesInterpolatedEnd,
-        Pattern::TagsVoid,
-        Pattern::TagsVoidEnd,
-        Pattern::TagsGeneralEnd,
-        Pattern::TagsGeneralEndEnd,
-        Pattern::TagsGeneralStart,
-        Pattern::TagsGeneralStartEnd,
-        Pattern::TagsStartAttributes,
-        Pattern::TagsStartAttributesEnd,
-        Pattern::ScopeAt4,
-        Pattern::ScopeAt4End,
-        Pattern::Body,
+    pub(crate) const ALL: [Self; 157] = [
+        Self::BodyJavaScript,
+        Self::BodyJavaScriptEnd,
+        Self::BodyTypeScriptLine,
+        Self::BodyTypeScriptLineEnd,
+        Self::BodyTypeScriptBlock,
+        Self::BodyTypeScriptBlockWhile,
+        Self::BodyCoffeeScript,
+        Self::BodyCoffeeScriptEnd,
+        Self::BodyCss,
+        Self::BodyCssEnd,
+        Self::BodyLess,
+        Self::BodyLessEnd,
+        Self::BodyPostCss,
+        Self::BodyPostCssEnd,
+        Self::BodySass,
+        Self::BodySassEnd,
+        Self::BodyScss,
+        Self::BodyScssEnd,
+        Self::BodyTemplate,
+        Self::BodyTemplateEnd,
+        Self::Comments,
+        Self::CommentsEnd,
+        Self::CommentsAt0,
+        Self::CommentsAt0End,
+        Self::CommentsAt0At0,
+        Self::CommentsAt1,
+        Self::NestedSpecialTagsKeywordsGroup2At0,
+        Self::NestedSpecialTagsKeywordsGroup2At1,
+        Self::NestedSpecialTagsKeywordsGroup2At2,
+        Self::NestedSpecialTagsKeywordsGroup2At3,
+        Self::NestedSpecialTagsKeywordsGroup2At4,
+        Self::NestedSpecialTagsKeywordsGroup2At5,
+        Self::NestedSpecialTagsKeywordsGroup2At6,
+        Self::NestedSpecialTagsKeywordsGroup2At7,
+        Self::SpecialTagsKeywords,
+        Self::SpecialTagsVoid,
+        Self::SpecialTagsVoidEnd,
+        Self::SpecialTagsModesAt0,
+        Self::SpecialTagsModesAt0End,
+        Self::SpecialTagsModesAt1,
+        Self::SpecialTagsModesAt1End,
+        Self::SpecialTagsModesAt1At0,
+        Self::SpecialTagsModesAt1At1,
+        Self::SpecialTagsModesAt1At1End,
+        Self::SpecialTagsModesAt1At2,
+        Self::SpecialTagsModesAt1At2End,
+        Self::SpecialTagsModesAt1At3,
+        Self::SpecialTagsModesAt1At3End,
+        Self::SpecialTagsModesAt2,
+        Self::SpecialTagsModesAt2End,
+        Self::DestructuringConstAt0,
+        Self::DestructuringConstAt0End,
+        Self::DestructuringConstAt1,
+        Self::DestructuringConstAt1End,
+        Self::SpecialTagsModesAt2At1,
+        Self::SpecialTagsModesAt2At1End,
+        Self::SpecialTagsModesAt2At2,
+        Self::SpecialTagsModesAt2At2End,
+        Self::SpecialTagsModesAt2At3,
+        Self::SpecialTagsModesAt2At3End,
+        Self::SpecialTagsModesAt3,
+        Self::SpecialTagsModesAt3End,
+        Self::SpecialTagsModesAt3At0,
+        Self::SpecialTagsModesAt3At0End,
+        Self::SpecialTagsModesAt3At1,
+        Self::SpecialTagsModesAt3At1End,
+        Self::DestructuringAt0,
+        Self::DestructuringAt0End,
+        Self::DestructuringAt1,
+        Self::DestructuringAt1End,
+        Self::SpecialTagsModesAt3At1At1,
+        Self::SpecialTagsModesAt3At1At1End,
+        Self::SpecialTagsModesAt3At1At2,
+        Self::SpecialTagsModesAt3At1At3,
+        Self::SpecialTagsModesAt4,
+        Self::SpecialTagsModesAt4End,
+        Self::SpecialTagsModesAt4At0,
+        Self::SpecialTagsModesAt4At0End,
+        Self::SpecialTagsModesAt4At1,
+        Self::SpecialTagsModesAt4At1End,
+        Self::SpecialTagsModesAt5,
+        Self::SpecialTagsModesAt5End,
+        Self::SpecialTagsModesAt5At0,
+        Self::SpecialTagsModesAt5At1,
+        Self::SpecialTagsBlockBegin,
+        Self::SpecialTagsBlockBeginEnd,
+        Self::SpecialTagsBlockEnd,
+        Self::SpecialTagsBlockEndEnd,
+        Self::TagsNameAt0,
+        Self::TagsNameAt1,
+        Self::NestedTagsNameAt2Group1At0,
+        Self::NestedTagsNameAt2Group1At1,
+        Self::TagsNameAt2,
+        Self::TagsNameAt3,
+        Self::TagsNameAt4,
+        Self::TagsStartNode,
+        Self::TagsLang,
+        Self::TagsEndNode,
+        Self::TagsLangEnd,
+        Self::TagsLangAt0,
+        Self::TagsLangAt0End,
+        Self::TagsLangStartAttributes,
+        Self::TagsLangStartAttributesEnd,
+        Self::GenericsDoubleQuoted,
+        Self::GenericsDoubleQuotedEnd,
+        Self::GenericsSingleQuoted,
+        Self::GenericsSingleQuotedEnd,
+        Self::AttributesCommentsAt0,
+        Self::AttributesCommentsAt1,
+        Self::AttributesCommentsAt1End,
+        Self::AttributesDirectivesKeywordsAt0,
+        Self::AttributesDirectivesKeywordsAt1,
+        Self::AttributesDirectivesKeywordsAt2,
+        Self::AttributesDirectivesKeywordsAt3,
+        Self::AttributesDirectivesTypesAssignedAt0,
+        Self::AttributesDirectivesTypesAssignedAt1,
+        Self::AttributesDirectivesTypesAssignedAt2,
+        Self::AttributesDirectivesTypesAssignedAt3,
+        Self::AttributesDirectivesTypesAt0,
+        Self::AttributesDirectivesTypesAt1,
+        Self::AttributesDirectivesTypesAt2,
+        Self::AttributesDirectivesTypesAt3,
+        Self::NestedAttributesDirectivesGroup5At0,
+        Self::NestedAttributesDirectivesGroup5At1,
+        Self::AttributesDirectives,
+        Self::AttributesDirectivesEnd,
+        Self::AttributesDirectivesAt0,
+        Self::AttributesDirectivesAt0End,
+        Self::InterpolationAt0,
+        Self::InterpolationAt0End,
+        Self::InterpolationAt0At0,
+        Self::InterpolationAt0At0End,
+        Self::AttributesValueAt1,
+        Self::AttributesValueAt2,
+        Self::AttributesValueAt3,
+        Self::AttributesValueAt3End,
+        Self::NestedAttributesKeyvalueGroup0At0,
+        Self::NestedAttributesKeyvalueGroup0At1,
+        Self::AttributesKeyvalue,
+        Self::AttributesKeyvalueEnd,
+        Self::AttributesKeyvalueAt0,
+        Self::AttributesKeyvalueAt0End,
+        Self::AttributesAttach,
+        Self::AttributesAttachEnd,
+        Self::AttributesInterpolated,
+        Self::AttributesInterpolatedEnd,
+        Self::TagsVoid,
+        Self::TagsVoidEnd,
+        Self::TagsGeneralEnd,
+        Self::TagsGeneralEndEnd,
+        Self::TagsGeneralStart,
+        Self::TagsGeneralStartEnd,
+        Self::TagsStartAttributes,
+        Self::TagsStartAttributesEnd,
+        Self::ScopeAt4,
+        Self::ScopeAt4End,
+        Self::Body,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::BodyJavaScript | Pattern::Body => PatternDefinition {
+            Self::BodyJavaScript | Self::Body => PatternDefinition {
                 act: Act::Begin(Rule::BodyJavaScript),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyJavaScriptEnd | Pattern::BodyTypeScriptLineEnd
-            | Pattern::BodyCoffeeScriptEnd | Pattern::BodyCssEnd | Pattern::BodyLessEnd
-            | Pattern::BodyPostCssEnd | Pattern::BodySassEnd | Pattern::BodyScssEnd
-            | Pattern::BodyTemplateEnd | Pattern::CommentsAt0End | Pattern::SpecialTagsModesAt0End
-            | Pattern::SpecialTagsModesAt1End | Pattern::SpecialTagsModesAt1At1End
-            | Pattern::SpecialTagsModesAt1At2End | Pattern::SpecialTagsModesAt1At3End
-            | Pattern::SpecialTagsModesAt2End | Pattern::DestructuringConstAt0End
-            | Pattern::DestructuringConstAt1End | Pattern::SpecialTagsModesAt2At1End
-            | Pattern::SpecialTagsModesAt2At2End | Pattern::SpecialTagsModesAt2At3End
-            | Pattern::SpecialTagsModesAt3End | Pattern::SpecialTagsModesAt3At0End
-            | Pattern::SpecialTagsModesAt3At1End | Pattern::DestructuringAt0End
-            | Pattern::DestructuringAt1End | Pattern::SpecialTagsModesAt4End
-            | Pattern::SpecialTagsModesAt4At1End | Pattern::SpecialTagsModesAt5End
-            | Pattern::TagsLangAt0End | Pattern::AttributesCommentsAt1End
-            | Pattern::AttributesDirectivesEnd | Pattern::AttributesDirectivesAt0End
-            | Pattern::InterpolationAt0At0End | Pattern::AttributesKeyvalueEnd
-            | Pattern::AttributesKeyvalueAt0End | Pattern::TagsStartAttributesEnd
-            | Pattern::ScopeAt4End => PatternDefinition {
+            Self::BodyJavaScriptEnd | Self::BodyTypeScriptLineEnd | Self::BodyCoffeeScriptEnd
+            | Self::BodyCssEnd | Self::BodyLessEnd | Self::BodyPostCssEnd | Self::BodySassEnd
+            | Self::BodyScssEnd | Self::BodyTemplateEnd | Self::CommentsAt0End
+            | Self::SpecialTagsModesAt0End | Self::SpecialTagsModesAt1End
+            | Self::SpecialTagsModesAt1At1End | Self::SpecialTagsModesAt1At2End
+            | Self::SpecialTagsModesAt1At3End | Self::SpecialTagsModesAt2End
+            | Self::DestructuringConstAt0End | Self::DestructuringConstAt1End
+            | Self::SpecialTagsModesAt2At1End | Self::SpecialTagsModesAt2At2End
+            | Self::SpecialTagsModesAt2At3End | Self::SpecialTagsModesAt3End
+            | Self::SpecialTagsModesAt3At0End | Self::SpecialTagsModesAt3At1End
+            | Self::DestructuringAt0End | Self::DestructuringAt1End | Self::SpecialTagsModesAt4End
+            | Self::SpecialTagsModesAt4At1End | Self::SpecialTagsModesAt5End | Self::TagsLangAt0End
+            | Self::AttributesCommentsAt1End | Self::AttributesDirectivesEnd
+            | Self::AttributesDirectivesAt0End | Self::InterpolationAt0At0End
+            | Self::AttributesKeyvalueEnd | Self::AttributesKeyvalueAt0End
+            | Self::TagsStartAttributesEnd | Self::ScopeAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyTypeScriptLine => PatternDefinition {
+            Self::BodyTypeScriptLine => PatternDefinition {
                 act: Act::Begin(Rule::BodyTypeScriptLine),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyTypeScriptBlock => PatternDefinition {
+            Self::BodyTypeScriptBlock => PatternDefinition {
                 act: Act::Begin(Rule::BodyTypeScriptBlock),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyTypeScriptBlockWhile => PatternDefinition {
+            Self::BodyTypeScriptBlockWhile => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyCoffeeScript => PatternDefinition {
+            Self::BodyCoffeeScript => PatternDefinition {
                 act: Act::Begin(Rule::BodyCoffeeScript),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyCss => PatternDefinition {
+            Self::BodyCss => PatternDefinition {
                 act: Act::Begin(Rule::BodyCss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyLess => PatternDefinition {
+            Self::BodyLess => PatternDefinition {
                 act: Act::Begin(Rule::BodyLess),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyPostCss => PatternDefinition {
+            Self::BodyPostCss => PatternDefinition {
                 act: Act::Begin(Rule::BodyPostCss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodySass => PatternDefinition {
+            Self::BodySass => PatternDefinition {
                 act: Act::Begin(Rule::BodySass),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyScss => PatternDefinition {
+            Self::BodyScss => PatternDefinition {
                 act: Act::Begin(Rule::BodyScss),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::BodyTemplate => PatternDefinition {
+            Self::BodyTemplate => PatternDefinition {
                 act: Act::Begin(Rule::BodyTemplate),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Comments => PatternDefinition {
+            Self::Comments => PatternDefinition {
                 act: Act::Begin(Rule::Comments),
                 captures: &[
                     (0, scopes![S::PDefinitionComment]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsEnd => PatternDefinition {
+            Self::CommentsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionComment]),
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0 => PatternDefinition {
+            Self::CommentsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt0),
                 captures: &[
                     (1, scopes![S::PDefinitionKeyword]),
@@ -1635,53 +1633,52 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommentsAt0At0 => PatternDefinition {
+            Self::CommentsAt0At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedMarkdown),
                 ],
             },
-            Pattern::CommentsAt1 => PatternDefinition {
+            Self::CommentsAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::InvIllegalCharactersNotAllowedHere]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At0 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At0 => PatternDefinition {
                 act: Act::Match(scopes![S::KwControlConditional]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At1
-            | Pattern::NestedSpecialTagsKeywordsGroup2At3 | Pattern::TagsNameAt1
-            | Pattern::AttributesDirectivesKeywordsAt0 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At1 | Self::NestedSpecialTagsKeywordsGroup2At3
+            | Self::TagsNameAt1 | Self::AttributesDirectivesKeywordsAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::KwControl]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At2 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At2 => PatternDefinition {
                 act: Act::Match(scopes![S::KwControlFlow]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At4
-            | Pattern::NestedSpecialTagsKeywordsGroup2At5 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At4
+            | Self::NestedSpecialTagsKeywordsGroup2At5 => PatternDefinition {
                 act: Act::Match(scopes![S::KwOther]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At6 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At6 => PatternDefinition {
                 act: Act::Match(scopes![S::KwOtherDebugger]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedSpecialTagsKeywordsGroup2At7
-            | Pattern::AttributesDirectivesKeywordsAt2 => PatternDefinition {
+            Self::NestedSpecialTagsKeywordsGroup2At7
+            | Self::AttributesDirectivesKeywordsAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::StorType]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsKeywords => PatternDefinition {
+            Self::SpecialTagsKeywords => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionKeyword]),
@@ -1690,7 +1687,7 @@ impl Pattern {
                     (2, Rule::NestedSpecialTagsKeywordsGroup2),
                 ],
             },
-            Pattern::SpecialTagsVoid => PatternDefinition {
+            Self::SpecialTagsVoid => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsVoid),
                 captures: &[
                     (1, scopes![S::PDefinitionBlockBegin]),
@@ -1699,119 +1696,119 @@ impl Pattern {
                     (2, Rule::NestedSpecialTagsKeywords),
                 ],
             },
-            Pattern::SpecialTagsVoidEnd | Pattern::SpecialTagsBlockBeginEnd => PatternDefinition {
+            Self::SpecialTagsVoidEnd | Self::SpecialTagsBlockBeginEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionBlockEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt0 => PatternDefinition {
+            Self::SpecialTagsModesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt1 => PatternDefinition {
+            Self::SpecialTagsModesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt1At0 => PatternDefinition {
+            Self::SpecialTagsModesAt1At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameFunctionTs]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt1At1 => PatternDefinition {
+            Self::SpecialTagsModesAt1At1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt1At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt1At2 => PatternDefinition {
+            Self::SpecialTagsModesAt1At2 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt1At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt1At3 => PatternDefinition {
+            Self::SpecialTagsModesAt1At3 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt1At3),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt2 => PatternDefinition {
+            Self::SpecialTagsModesAt2 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructuringConstAt0 => PatternDefinition {
+            Self::DestructuringConstAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DestructuringConstAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructuringConstAt1 => PatternDefinition {
+            Self::DestructuringConstAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DestructuringConstAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt2At1 => PatternDefinition {
+            Self::SpecialTagsModesAt2At1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt2At1),
                 captures: &[
                     (1, scopes![S::VarOtherConstant]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt2At2 => PatternDefinition {
+            Self::SpecialTagsModesAt2At2 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt2At2),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt2At3 => PatternDefinition {
+            Self::SpecialTagsModesAt2At3 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt2At3),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3 => PatternDefinition {
+            Self::SpecialTagsModesAt3 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt3),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3At0 => PatternDefinition {
+            Self::SpecialTagsModesAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt3At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3At1 => PatternDefinition {
+            Self::SpecialTagsModesAt3At1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt3At1),
                 captures: &[
                     (1, scopes![S::KwControlAs]),
                 ],
                 nested: &[],
             },
-            Pattern::DestructuringAt0 => PatternDefinition {
+            Self::DestructuringAt0 => PatternDefinition {
                 act: Act::Begin(Rule::DestructuringAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DestructuringAt1 => PatternDefinition {
+            Self::DestructuringAt1 => PatternDefinition {
                 act: Act::Begin(Rule::DestructuringAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3At1At1 => PatternDefinition {
+            Self::SpecialTagsModesAt3At1At1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt3At1At1),
                 captures: &[
                     (0, scopes![S::MetaBraceRound]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3At1At1End => PatternDefinition {
+            Self::SpecialTagsModesAt3At1At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::MetaBraceRound]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt3At1At2 => PatternDefinition {
+            Self::SpecialTagsModesAt3At1At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::MetaEmbeddedExpression, S::SourceTs]),
@@ -1820,40 +1817,40 @@ impl Pattern {
                     (1, Rule::NestedTypeScript),
                 ],
             },
-            Pattern::SpecialTagsModesAt3At1At3 | Pattern::SpecialTagsModesAt5At1
-            | Pattern::NestedAttributesDirectivesGroup5At1 => PatternDefinition {
+            Self::SpecialTagsModesAt3At1At3 | Self::SpecialTagsModesAt5At1
+            | Self::NestedAttributesDirectivesGroup5At1 => PatternDefinition {
                 act: Act::Match(scopes![S::PSeparator]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt4 => PatternDefinition {
+            Self::SpecialTagsModesAt4 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt4),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt4At0 => PatternDefinition {
+            Self::SpecialTagsModesAt4At0 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt4At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt4At0End => PatternDefinition {
+            Self::SpecialTagsModesAt4At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlFlow]),
                 ],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt4At1 => PatternDefinition {
+            Self::SpecialTagsModesAt4At1 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt4At1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt5 => PatternDefinition {
+            Self::SpecialTagsModesAt5 => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsModesAt5),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::SpecialTagsModesAt5At0 => PatternDefinition {
+            Self::SpecialTagsModesAt5At0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::MetaEmbeddedExpression, S::SourceTs]),
@@ -1862,7 +1859,7 @@ impl Pattern {
                     (0, Rule::NestedTypeScript),
                 ],
             },
-            Pattern::SpecialTagsBlockBegin => PatternDefinition {
+            Self::SpecialTagsBlockBegin => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsBlockBegin),
                 captures: &[
                     (1, scopes![S::PDefinitionBlockBegin]),
@@ -1871,7 +1868,7 @@ impl Pattern {
                     (2, Rule::NestedSpecialTagsKeywords),
                 ],
             },
-            Pattern::SpecialTagsBlockEnd => PatternDefinition {
+            Self::SpecialTagsBlockEnd => PatternDefinition {
                 act: Act::Begin(Rule::SpecialTagsBlockEnd),
                 captures: &[
                     (1, scopes![S::PDefinitionBlockBegin]),
@@ -1880,14 +1877,14 @@ impl Pattern {
                     (2, Rule::NestedSpecialTagsKeywords),
                 ],
             },
-            Pattern::SpecialTagsBlockEndEnd => PatternDefinition {
+            Self::SpecialTagsBlockEndEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionBlockEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsNameAt0 => PatternDefinition {
+            Self::TagsNameAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwControl]),
@@ -1896,17 +1893,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NestedTagsNameAt2Group1At0 => PatternDefinition {
+            Self::NestedTagsNameAt2Group1At0 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppClassComponent]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedTagsNameAt2Group1At1 => PatternDefinition {
+            Self::NestedTagsNameAt2Group1At1 => PatternDefinition {
                 act: Act::Match(scopes![S::PDefinitionKeyword]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsNameAt2 => PatternDefinition {
+            Self::TagsNameAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (2, scopes![S::SuppClassComponent]),
@@ -1915,17 +1912,17 @@ impl Pattern {
                     (1, Rule::NestedTagsNameAt2Group1),
                 ],
             },
-            Pattern::TagsNameAt3 => PatternDefinition {
+            Self::TagsNameAt3 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaTagCustom, S::EntNameTag]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsNameAt4 => PatternDefinition {
+            Self::TagsNameAt4 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameTag]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsStartNode => PatternDefinition {
+            Self::TagsStartNode => PatternDefinition {
                 act: Act::Match(scopes![S::MetaTagStart]),
                 captures: &[
                     (1, scopes![S::PDefinitionTagBegin]),
@@ -1934,14 +1931,14 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsLang => PatternDefinition {
+            Self::TagsLang => PatternDefinition {
                 act: Act::Begin(Rule::TagsLang),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsStartNode),
                 ],
             },
-            Pattern::TagsEndNode => PatternDefinition {
+            Self::TagsEndNode => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::MetaTagEnd, S::PDefinitionTagBegin]),
@@ -1953,31 +1950,31 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsLangEnd => PatternDefinition {
+            Self::TagsLangEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsEndNode),
                 ],
             },
-            Pattern::TagsLangAt0 => PatternDefinition {
+            Self::TagsLangAt0 => PatternDefinition {
                 act: Act::Begin(Rule::TagsLangAt0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsLangStartAttributes => PatternDefinition {
+            Self::TagsLangStartAttributes => PatternDefinition {
                 act: Act::Begin(Rule::TagsLangStartAttributes),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::TagsLangStartAttributesEnd => PatternDefinition {
+            Self::TagsLangStartAttributesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionTagEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::GenericsDoubleQuoted => PatternDefinition {
+            Self::GenericsDoubleQuoted => PatternDefinition {
                 act: Act::Begin(Rule::GenericsDoubleQuoted),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
@@ -1986,15 +1983,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::GenericsDoubleQuotedEnd
-            | Pattern::GenericsSingleQuotedEnd => PatternDefinition {
+            Self::GenericsDoubleQuotedEnd | Self::GenericsSingleQuotedEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::PDefinitionStringEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::GenericsSingleQuoted => PatternDefinition {
+            Self::GenericsSingleQuoted => PatternDefinition {
                 act: Act::Begin(Rule::GenericsSingleQuoted),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
@@ -2003,66 +1999,66 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesCommentsAt0 => PatternDefinition {
+            Self::AttributesCommentsAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::CmtLineDoubleSlash]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesCommentsAt1 => PatternDefinition {
+            Self::AttributesCommentsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesCommentsAt1),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesKeywordsAt1 => PatternDefinition {
+            Self::AttributesDirectivesKeywordsAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::KwOtherAnimation]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesKeywordsAt3
-            | Pattern::NestedAttributesKeyvalueGroup0At1 => PatternDefinition {
+            Self::AttributesDirectivesKeywordsAt3
+            | Self::NestedAttributesKeyvalueGroup0At1 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeName]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAssignedAt0 => PatternDefinition {
+            Self::AttributesDirectivesTypesAssignedAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::VarLanguage]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAssignedAt1
-            | Pattern::AttributesDirectivesTypesAt0 => PatternDefinition {
+            Self::AttributesDirectivesTypesAssignedAt1
+            | Self::AttributesDirectivesTypesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::EntNameType]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAssignedAt2 => PatternDefinition {
+            Self::AttributesDirectivesTypesAssignedAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameClass]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAssignedAt3
-            | Pattern::NestedAttributesKeyvalueGroup0At0 => PatternDefinition {
+            Self::AttributesDirectivesTypesAssignedAt3
+            | Self::NestedAttributesKeyvalueGroup0At0 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppTypePropertyName]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAt1
-            | Pattern::AttributesDirectivesTypesAt3 => PatternDefinition {
+            Self::AttributesDirectivesTypesAt1
+            | Self::AttributesDirectivesTypesAt3 => PatternDefinition {
                 act: Act::Match(scopes![S::VarParameter]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectivesTypesAt2 => PatternDefinition {
+            Self::AttributesDirectivesTypesAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::VarFunction]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::NestedAttributesDirectivesGroup5At0 => PatternDefinition {
+            Self::NestedAttributesDirectivesGroup5At0 => PatternDefinition {
                 act: Act::Match(scopes![S::SuppFunction]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesDirectives => PatternDefinition {
+            Self::AttributesDirectives => PatternDefinition {
                 act: Act::Begin(Rule::AttributesDirectives),
                 captures: &[
                     (2, scopes![S::PDefinitionKeyword]),
@@ -2074,33 +2070,33 @@ impl Pattern {
                     (5, Rule::NestedAttributesDirectivesGroup5),
                 ],
             },
-            Pattern::AttributesDirectivesAt0 => PatternDefinition {
+            Self::AttributesDirectivesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesDirectivesAt0),
                 captures: &[
                     (0, scopes![S::PSeparatorKeyValue]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0 => PatternDefinition {
+            Self::InterpolationAt0 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolationAt0),
                 captures: &[
                     (0, scopes![S::PSectionEmbeddedBegin]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0End => PatternDefinition {
+            Self::InterpolationAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PSectionEmbeddedEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::InterpolationAt0At0 => PatternDefinition {
+            Self::InterpolationAt0At0 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolationAt0At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesValueAt1 => PatternDefinition {
+            Self::AttributesValueAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::PDefinitionStringBegin]),
@@ -2110,61 +2106,61 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AttributesValueAt2 => PatternDefinition {
+            Self::AttributesValueAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::StrUnquoted]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::AttributesValueAt3 => PatternDefinition {
+            Self::AttributesValueAt3 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesValueAt3),
                 captures: &[
                     (0, scopes![S::PDefinitionStringBegin]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesValueAt3End => PatternDefinition {
+            Self::AttributesValueAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionStringEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesKeyvalue => PatternDefinition {
+            Self::AttributesKeyvalue => PatternDefinition {
                 act: Act::Begin(Rule::AttributesKeyvalue),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedAttributesKeyvalueGroup0),
                 ],
             },
-            Pattern::AttributesKeyvalueAt0 => PatternDefinition {
+            Self::AttributesKeyvalueAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AttributesKeyvalueAt0),
                 captures: &[
                     (0, scopes![S::PSeparatorKeyValue]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAttach => PatternDefinition {
+            Self::AttributesAttach => PatternDefinition {
                 act: Act::Begin(Rule::AttributesAttach),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesAttachEnd | Pattern::AttributesInterpolatedEnd => PatternDefinition {
+            Self::AttributesAttachEnd | Self::AttributesInterpolatedEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
                 ],
                 nested: &[],
             },
-            Pattern::AttributesInterpolated => PatternDefinition {
+            Self::AttributesInterpolated => PatternDefinition {
                 act: Act::Begin(Rule::AttributesInterpolated),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeName]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsVoid => PatternDefinition {
+            Self::TagsVoid => PatternDefinition {
                 act: Act::Begin(Rule::TagsVoid),
                 captures: &[
                     (1, scopes![S::PDefinitionTagBegin]),
@@ -2172,14 +2168,14 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::TagsVoidEnd => PatternDefinition {
+            Self::TagsVoidEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::PDefinitionTagBegin]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsGeneralEnd => PatternDefinition {
+            Self::TagsGeneralEnd => PatternDefinition {
                 act: Act::Begin(Rule::TagsGeneralEnd),
                 captures: &[
                     (1, scopes![S::MetaTagEnd, S::PDefinitionTagBegin]),
@@ -2189,33 +2185,33 @@ impl Pattern {
                     (2, Rule::NestedTagsName),
                 ],
             },
-            Pattern::TagsGeneralEndEnd => PatternDefinition {
+            Self::TagsGeneralEndEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::MetaTagEnd, S::PDefinitionTagEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsGeneralStart => PatternDefinition {
+            Self::TagsGeneralStart => PatternDefinition {
                 act: Act::Begin(Rule::TagsGeneralStart),
                 captures: &[],
                 nested: &[
                     (0, Rule::NestedTagsStartNode),
                 ],
             },
-            Pattern::TagsGeneralStartEnd => PatternDefinition {
+            Self::TagsGeneralStartEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::MetaTagStart, S::PDefinitionTagEnd]),
                 ],
                 nested: &[],
             },
-            Pattern::TagsStartAttributes => PatternDefinition {
+            Self::TagsStartAttributes => PatternDefinition {
                 act: Act::Begin(Rule::TagsStartAttributes),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ScopeAt4 => PatternDefinition {
+            Self::ScopeAt4 => PatternDefinition {
                 act: Act::Begin(Rule::ScopeAt4),
                 captures: &[],
                 nested: &[],
@@ -2229,316 +2225,312 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::BodyJavaScript | Pattern::BodyTypeScriptBlock | Pattern::BodyCoffeeScript
-            | Pattern::BodyCss | Pattern::BodyLess | Pattern::BodyPostCss | Pattern::BodySass
-            | Pattern::BodyScss | Pattern::SpecialTagsModesAt1At1
-            | Pattern::DestructuringConstAt0End | Pattern::DestructuringConstAt1End
-            | Pattern::DestructuringAt0End | Pattern::DestructuringAt1End
-            | Pattern::InterpolationAt0At0End | Pattern::ScopeAt4 | Pattern::Body => Start {
+            Self::BodyJavaScript | Self::BodyTypeScriptBlock | Self::BodyCoffeeScript
+            | Self::BodyCss | Self::BodyLess | Self::BodyPostCss | Self::BodySass | Self::BodyScss
+            | Self::SpecialTagsModesAt1At1 | Self::DestructuringConstAt0End
+            | Self::DestructuringConstAt1End | Self::DestructuringAt0End | Self::DestructuringAt1End
+            | Self::InterpolationAt0At0End | Self::ScopeAt4 | Self::Body => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::BodyJavaScriptEnd | Pattern::BodyTypeScriptLineEnd
-            | Pattern::BodyCoffeeScriptEnd | Pattern::BodyCssEnd | Pattern::BodyLessEnd
-            | Pattern::BodyPostCssEnd | Pattern::BodySassEnd | Pattern::BodyScssEnd
-            | Pattern::BodyTemplateEnd | Pattern::Comments | Pattern::TagsStartNode
-            | Pattern::TagsLang | Pattern::TagsVoid | Pattern::TagsGeneralEnd
-            | Pattern::TagsGeneralStart => Start {
+            Self::BodyJavaScriptEnd | Self::BodyTypeScriptLineEnd | Self::BodyCoffeeScriptEnd
+            | Self::BodyCssEnd | Self::BodyLessEnd | Self::BodyPostCssEnd | Self::BodySassEnd
+            | Self::BodyScssEnd | Self::BodyTemplateEnd | Self::Comments | Self::TagsStartNode
+            | Self::TagsLang | Self::TagsVoid | Self::TagsGeneralEnd
+            | Self::TagsGeneralStart => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BodyTypeScriptLine => Start {
+            Self::BodyTypeScriptLine => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::BodyTypeScriptBlockWhile => Start {
+            Self::BodyTypeScriptBlockWhile => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::BodyTemplate => Start {
+            Self::BodyTemplate => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::CommentsEnd | Pattern::CommentsAt0End
-            | Pattern::NestedAttributesKeyvalueGroup0At0 => Start {
+            Self::CommentsEnd | Self::CommentsAt0End
+            | Self::NestedAttributesKeyvalueGroup0At0 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0 => Start {
+            Self::CommentsAt0 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0At0 => Start {
+            Self::CommentsAt0At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt1 | Pattern::SpecialTagsModesAt1At0 | Pattern::SpecialTagsModesAt1At3
-            | Pattern::SpecialTagsModesAt2At1 | Pattern::SpecialTagsModesAt3At0
-            | Pattern::SpecialTagsModesAt4At0 | Pattern::TagsLangAt0
-            | Pattern::TagsLangStartAttributes | Pattern::AttributesDirectivesAt0End
-            | Pattern::InterpolationAt0At0 | Pattern::NestedAttributesKeyvalueGroup0At1
-            | Pattern::AttributesKeyvalueAt0End | Pattern::TagsStartAttributes => Start {
+            Self::CommentsAt1 | Self::SpecialTagsModesAt1At0 | Self::SpecialTagsModesAt1At3
+            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt3At0
+            | Self::SpecialTagsModesAt4At0 | Self::TagsLangAt0 | Self::TagsLangStartAttributes
+            | Self::AttributesDirectivesAt0End | Self::InterpolationAt0At0
+            | Self::NestedAttributesKeyvalueGroup0At1 | Self::AttributesKeyvalueAt0End
+            | Self::TagsStartAttributes => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::NestedSpecialTagsKeywordsGroup2At0 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At0 => Start {
                 bytes: [0, 0x220_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At1 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At1 => Start {
                 bytes: [0, 0x820_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At2 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At2 => Start {
                 bytes: [0, 0x10_000a_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At3 | Pattern::TagsNameAt0
-            | Pattern::TagsNameAt1 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At3 | Self::TagsNameAt0
+            | Self::TagsNameAt1 => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At4 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At4 => Start {
                 bytes: [0, 0x100_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At5 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At5 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At6 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At6 => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedSpecialTagsKeywordsGroup2At7 => Start {
+            Self::NestedSpecialTagsKeywordsGroup2At7 => Start {
                 bytes: [0, 0x8_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsKeywords => Start {
+            Self::SpecialTagsKeywords => Start {
                 bytes: [0x400_8008_0000_0000, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsVoid | Pattern::DestructuringConstAt0 | Pattern::DestructuringAt0
-            | Pattern::SpecialTagsBlockBegin | Pattern::SpecialTagsBlockEnd
-            | Pattern::InterpolationAt0 => Start {
+            Self::SpecialTagsVoid | Self::DestructuringConstAt0 | Self::DestructuringAt0
+            | Self::SpecialTagsBlockBegin | Self::SpecialTagsBlockEnd
+            | Self::InterpolationAt0 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsVoidEnd | Pattern::SpecialTagsModesAt0End
-            | Pattern::SpecialTagsModesAt1End | Pattern::SpecialTagsModesAt1At2End
-            | Pattern::SpecialTagsModesAt1At3End | Pattern::SpecialTagsModesAt2End
-            | Pattern::SpecialTagsModesAt2At3End | Pattern::SpecialTagsModesAt3End
-            | Pattern::SpecialTagsModesAt3At1End | Pattern::SpecialTagsModesAt4End
-            | Pattern::SpecialTagsModesAt4At1End | Pattern::SpecialTagsModesAt5End
-            | Pattern::SpecialTagsBlockBeginEnd | Pattern::SpecialTagsBlockEndEnd
-            | Pattern::InterpolationAt0End | Pattern::AttributesAttachEnd
-            | Pattern::AttributesInterpolatedEnd => Start {
+            Self::SpecialTagsVoidEnd | Self::SpecialTagsModesAt0End | Self::SpecialTagsModesAt1End
+            | Self::SpecialTagsModesAt1At2End | Self::SpecialTagsModesAt1At3End
+            | Self::SpecialTagsModesAt2End | Self::SpecialTagsModesAt2At3End
+            | Self::SpecialTagsModesAt3End | Self::SpecialTagsModesAt3At1End
+            | Self::SpecialTagsModesAt4End | Self::SpecialTagsModesAt4At1End
+            | Self::SpecialTagsModesAt5End | Self::SpecialTagsBlockBeginEnd
+            | Self::SpecialTagsBlockEndEnd | Self::InterpolationAt0End | Self::AttributesAttachEnd
+            | Self::AttributesInterpolatedEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt0 | Pattern::SpecialTagsModesAt1
-            | Pattern::SpecialTagsModesAt1At2 | Pattern::SpecialTagsModesAt2
-            | Pattern::SpecialTagsModesAt3 | Pattern::SpecialTagsModesAt4
-            | Pattern::SpecialTagsModesAt4At1 | Pattern::SpecialTagsModesAt5
-            | Pattern::AttributesDirectivesTypesAssignedAt1
-            | Pattern::AttributesDirectivesTypesAssignedAt2
-            | Pattern::AttributesDirectivesTypesAssignedAt3 | Pattern::AttributesDirectivesTypesAt0
-            | Pattern::AttributesDirectivesTypesAt1 | Pattern::AttributesDirectivesTypesAt2
-            | Pattern::AttributesDirectivesTypesAt3 => Start {
+            Self::SpecialTagsModesAt0 | Self::SpecialTagsModesAt1 | Self::SpecialTagsModesAt1At2
+            | Self::SpecialTagsModesAt2 | Self::SpecialTagsModesAt3 | Self::SpecialTagsModesAt4
+            | Self::SpecialTagsModesAt4At1 | Self::SpecialTagsModesAt5
+            | Self::AttributesDirectivesTypesAssignedAt1
+            | Self::AttributesDirectivesTypesAssignedAt2
+            | Self::AttributesDirectivesTypesAssignedAt3 | Self::AttributesDirectivesTypesAt0
+            | Self::AttributesDirectivesTypesAt1 | Self::AttributesDirectivesTypesAt2
+            | Self::AttributesDirectivesTypesAt3 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: true },
-            Pattern::SpecialTagsModesAt1At1End | Pattern::TagsGeneralEndEnd => Start {
+            Self::SpecialTagsModesAt1At1End | Self::TagsGeneralEndEnd => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DestructuringConstAt1 | Pattern::DestructuringAt1 => Start {
+            Self::DestructuringConstAt1 | Self::DestructuringAt1 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt2At1End => Start {
+            Self::SpecialTagsModesAt2At1End => Start {
                 bytes: [0x2400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt2At2 => Start {
+            Self::SpecialTagsModesAt2At2 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt2At2End | Pattern::SpecialTagsModesAt2At3
-            | Pattern::AttributesDirectivesAt0 | Pattern::AttributesKeyvalueAt0 => Start {
+            Self::SpecialTagsModesAt2At2End | Self::SpecialTagsModesAt2At3
+            | Self::AttributesDirectivesAt0 | Self::AttributesKeyvalueAt0 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At0End => Start {
+            Self::SpecialTagsModesAt3At0End => Start {
                 bytes: [
                     0x1001_0000_3e00, 0x2000_0002_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At1 => Start {
+            Self::SpecialTagsModesAt3At1 => Start {
                 bytes: [0x1000_0000_0000, 0x2000_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At1At1 => Start {
+            Self::SpecialTagsModesAt3At1At1 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At1At1End => Start {
+            Self::SpecialTagsModesAt3At1At1End => Start {
                 bytes: [0x200_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At1At2 => Start {
+            Self::SpecialTagsModesAt3At1At2 => Start {
                 bytes: [
                     0x11_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt3At1At3 | Pattern::SpecialTagsModesAt5At1 => Start {
+            Self::SpecialTagsModesAt3At1At3 | Self::SpecialTagsModesAt5At1 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt4At0End => Start {
+            Self::SpecialTagsModesAt4At0End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SpecialTagsModesAt5At0 => Start {
+            Self::SpecialTagsModesAt5At0 => Start {
                 bytes: [
                     0x10_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedTagsNameAt2Group1At0 | Pattern::TagsNameAt2
-            | Pattern::NestedAttributesDirectivesGroup5At0 => Start {
+            Self::NestedTagsNameAt2Group1At0 | Self::TagsNameAt2
+            | Self::NestedAttributesDirectivesGroup5At0 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestedTagsNameAt2Group1At1 => Start {
+            Self::NestedTagsNameAt2Group1At1 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagsNameAt3 | Pattern::TagsNameAt4 => Start {
+            Self::TagsNameAt3 | Self::TagsNameAt4 => Start {
                 bytes: [0, 0x7ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagsEndNode | Pattern::TagsLangEnd | Pattern::TagsLangAt0End => Start {
+            Self::TagsEndNode | Self::TagsLangEnd | Self::TagsLangAt0End => Start {
                 bytes: [0x1000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TagsLangStartAttributesEnd | Pattern::TagsVoidEnd
-            | Pattern::TagsGeneralStartEnd | Pattern::TagsStartAttributesEnd => Start {
+            Self::TagsLangStartAttributesEnd | Self::TagsVoidEnd | Self::TagsGeneralStartEnd
+            | Self::TagsStartAttributesEnd => Start {
                 bytes: [0x4000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GenericsDoubleQuoted | Pattern::GenericsSingleQuoted => Start {
+            Self::GenericsDoubleQuoted | Self::GenericsSingleQuoted => Start {
                 bytes: [0, 0x80_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GenericsDoubleQuotedEnd => Start {
+            Self::GenericsDoubleQuotedEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::GenericsSingleQuotedEnd => Start {
+            Self::GenericsSingleQuotedEnd => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesCommentsAt0 | Pattern::AttributesCommentsAt1 => Start {
+            Self::AttributesCommentsAt0 | Self::AttributesCommentsAt1 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesCommentsAt1End => Start {
+            Self::AttributesCommentsAt1End => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesKeywordsAt0 => Start {
+            Self::AttributesDirectivesKeywordsAt0 => Start {
                 bytes: [0, 0x20_8004_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesKeywordsAt1 => Start {
+            Self::AttributesDirectivesKeywordsAt1 => Start {
                 bytes: [0, 0x10_8202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesKeywordsAt2 => Start {
+            Self::AttributesDirectivesKeywordsAt2 => Start {
                 bytes: [0, 0x1000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesKeywordsAt3 => Start {
+            Self::AttributesDirectivesKeywordsAt3 => Start {
                 bytes: [0, 0x8_0008_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesTypesAssignedAt0 => Start {
+            Self::AttributesDirectivesTypesAssignedAt0 => Start {
                 bytes: [0, 0x10_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::NestedAttributesDirectivesGroup5At1 => Start {
+            Self::NestedAttributesDirectivesGroup5At1 => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectives => Start {
+            Self::AttributesDirectives => Start {
                 bytes: [0, 0x38_920e_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesDirectivesEnd | Pattern::AttributesKeyvalueEnd => Start {
+            Self::AttributesDirectivesEnd | Self::AttributesKeyvalueEnd => Start {
                 bytes: [
                     0xdfff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesValueAt1 => Start {
+            Self::AttributesValueAt1 => Start {
                 bytes: [0x3ff_4084_0000_0000, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesValueAt2 => Start {
+            Self::AttributesValueAt2 => Start {
                 bytes: [
                     0x8fff_ff7a_ffff_c1ff, 0xffff_fffe_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesValueAt3 => Start {
+            Self::AttributesValueAt3 => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesValueAt3End => Start {
+            Self::AttributesValueAt3End => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::AttributesKeyvalue => Start {
+            Self::AttributesKeyvalue => Start {
                 bytes: [
                     0x2010_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributesAttach | Pattern::AttributesInterpolated => Start {
+            Self::AttributesAttach | Self::AttributesInterpolated => Start {
                 bytes: [
                     0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ScopeAt4End => Start {
+            Self::ScopeAt4End => Start {
                 bytes: [0x1000_0000_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -2570,16 +2562,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::SVELTE {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

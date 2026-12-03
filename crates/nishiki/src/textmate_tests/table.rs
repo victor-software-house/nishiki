@@ -15,19 +15,19 @@ pub(super) struct Table(pub(super) &'static Grammar);
 impl Syntax for Table {}
 
 impl SealedSyntax for Table {
-    type Lexer = Table;
+    type Lexer = Self;
     type Scratch = TextMateScratch;
 
-    fn scope_tables(_: Table) -> &'static [&'static [&'static str]] {
+    fn scope_tables(_: Self) -> &'static [&'static [&'static str]] {
         &TABLES
     }
 
-    fn start(lexer: Table, arena: &mut Arena, base: u32) -> u32 {
+    fn start(lexer: Self, arena: &mut Arena, base: u32) -> u32 {
         tokenizer::start(arena, lexer.0, base)
     }
 
     fn line(
-        highlighter: &mut Highlighter<Table>,
+        highlighter: &mut Highlighter<Self>,
         line: &str,
         state: &mut State,
         out: &mut Vec<Token>,

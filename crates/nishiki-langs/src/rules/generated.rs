@@ -163,7 +163,7 @@ impl Skip {
         reach: usize,
         bound: usize,
         mut matches: impl FnMut(char) -> bool,
-    ) -> Option<Skip> {
+    ) -> Option<Self> {
         let limit = p + reach + 1;
         if bound <= limit {
             return None;
@@ -186,7 +186,7 @@ impl Skip {
         mut end: usize,
         reach: usize,
         mut matches: impl FnMut(char) -> bool,
-    ) -> Skip {
+    ) -> Self {
         loop {
             match char_at(lexer, end) {
                 Some((character, width)) if matches(character) => end += width,
@@ -209,12 +209,12 @@ impl Skip {
         p: usize,
         run_end: usize,
         reach: usize,
-    ) -> Skip {
+    ) -> Self {
         let to = run_end.saturating_sub(reach).max(p + 1);
         let text = skip_text(lexer);
         match (u32::try_from(p), u32::try_from(to)) {
-            (Ok(from), Ok(to)) if text != u32::MAX => Skip { from, to, text },
-            _ => Skip::default(),
+            (Ok(from), Ok(to)) if text != u32::MAX => Self { from, to, text },
+            _ => Self::default(),
         }
     }
 

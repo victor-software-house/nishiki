@@ -39,8 +39,8 @@ impl Grammars {
     /// An empty set whose unresolved whole-grammar includes fall back to
     /// compiled [`Language`] lexers until [`Grammars::hand_off`] is called.
     #[must_use]
-    pub fn new() -> Grammars {
-        Grammars(nishiki_textmate::Grammars::with_default_hand_offs(
+    pub fn new() -> Self {
+        Self(nishiki_textmate::Grammars::with_default_hand_offs(
             HAND_OFF_TARGETS,
         ))
     }
@@ -74,16 +74,16 @@ impl Borrow<nishiki_textmate::Grammars> for Grammars {
 }
 
 impl FromIterator<Grammar> for Grammars {
-    fn from_iter<I: IntoIterator<Item = Grammar>>(grammars: I) -> Grammars {
-        let mut set = Grammars::new();
-        set.extend(grammars);
+    fn from_iter<I: IntoIterator<Item = Grammar>>(iter: I) -> Self {
+        let mut set = Self::new();
+        set.extend(iter);
         set
     }
 }
 
 impl Extend<Grammar> for Grammars {
-    fn extend<I: IntoIterator<Item = Grammar>>(&mut self, grammars: I) {
-        self.0.extend(grammars);
+    fn extend<I: IntoIterator<Item = Grammar>>(&mut self, iter: I) {
+        self.0.extend(iter);
     }
 }
 

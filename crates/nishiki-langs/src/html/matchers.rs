@@ -254,7 +254,6 @@ impl Lexer<'_> {
             Rule::JsBlockComment => find(memchr2(quote, b'*', rest)),
             Rule::ErbCommentWrap | Rule::ErbTagWrap => (p <= self.end_pos()).then_some(p),
             Rule::ErbComment => find(memchr(b'%', rest)),
-            Rule::ErbBlock | Rule::ErbLine | Rule::VueBodyWhile | Rule::VueExpression => None,
             Rule::BladeComment
             | Rule::BladeCommentPhpWrap
             | Rule::BladeCommentPhpBlock
@@ -274,9 +273,13 @@ impl Lexer<'_> {
             | Rule::BladePhpSection
             | Rule::BladeAttribute => self.blade_candidate(rule, p, cut),
             Rule::VueComponent if cfg!(feature = "lang-vue") => find(memchr(b'<', rest)),
-            Rule::VueComponent => None,
             Rule::VueComment if cfg!(feature = "lang-vue") => find(memchr(b'-', rest)),
-            Rule::VueComment => None,
+            Rule::ErbBlock
+            | Rule::ErbLine
+            | Rule::VueBodyWhile
+            | Rule::VueExpression
+            | Rule::VueComponent
+            | Rule::VueComment => None,
             Rule::VueTemplateTag | Rule::VueCapitalized => {
                 if cfg!(feature = "lang-vue") {
                     earliest(find(memchr2(b'/', b'>', rest)))

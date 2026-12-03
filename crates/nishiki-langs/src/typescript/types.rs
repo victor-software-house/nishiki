@@ -432,13 +432,11 @@ impl<const D: u8> Lexer<'_, D> {
             && self.keyword_before(p)
         {
             let mut j = self.ws(e);
-            let opt = if self.byte(j) == b'?' {
+            let opt = (self.byte(j) == b'?').then(|| {
                 let at = j;
                 j = self.ws(j + 1);
-                Some(at)
-            } else {
-                None
-            };
+                at
+            });
             if self.byte(j) == b':' {
                 self.token(p, e, &[S::EntityNameLabel]);
                 if let Some(at) = opt {
@@ -500,13 +498,11 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let mut k = self.ws(name_end);
-        let opt = if self.byte(k) == b'?' {
+        let opt = (self.byte(k) == b'?').then(|| {
             let at = k;
             k += 1;
-            Some(at)
-        } else {
-            None
-        };
+            at
+        });
         let is_fn = self.colon_function_ahead(k, Annotation::FunctionType);
         let is_param = self.byte(k) == b':';
         if !is_fn && !is_param {

@@ -132,8 +132,9 @@ pub(in super::super) fn insensitive_run(run: &[char], lookbehind: bool) -> Vec<N
             at += slice.len();
             continue;
         }
-        out.push(match multi_fold(c) {
-            Some(fold) => {
+        out.push(multi_fold(c).map_or_else(
+            || insensitive_char(c),
+            |fold| {
                 let mut members: Vec<char> = orbit(c).members().to_vec();
                 members.extend(
                     unfold(fold)
@@ -144,9 +145,8 @@ pub(in super::super) fn insensitive_run(run: &[char], lookbehind: bool) -> Vec<N
                 members.sort_unstable();
                 members.dedup();
                 Node::Folds(vec![members_class(members.into_iter()), fold_string(fold)])
-            }
-            None => insensitive_char(c),
-        });
+            },
+        ));
         at += 1;
     }
     out

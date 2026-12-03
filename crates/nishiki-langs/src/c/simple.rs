@@ -32,10 +32,7 @@ impl Lexer<'_> {
 
     /// A word of the lists `bits` with `scope` on it.
     pub(super) fn word_rule(&mut self, p: usize, bits: u32) -> bool {
-        match self.word_in(p, bits) {
-            Some(end) => self.plain(p, end),
-            None => false,
-        }
+        self.word_in(p, bits).is_some_and(|end| self.plain(p, end))
     }
 
     /// `\bk[A-Z]\w*\b` and its siblings: a word of lead letter `lead` and

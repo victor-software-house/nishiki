@@ -81,40 +81,40 @@ impl Rule {
     /// The scopes the rule adds to its begin, its content and its end.
     pub(crate) fn name(self) -> Scopes<S> {
         match self {
-            Rule::CommentTriple | Rule::CommentSingle => scopes![S::CommentLine],
-            Rule::Fragment => scopes![S::MetaFragment],
-            Rule::TypeInterface => scopes![S::MetaTypeInterface],
-            Rule::Enum => scopes![S::MetaEnum],
-            Rule::EnumBody | Rule::TypeObject => scopes![S::MetaTypeObject],
-            Rule::Arguments => scopes![S::MetaArguments],
-            Rule::List => scopes![S::MetaList],
-            Rule::Object => scopes![S::MetaObject],
-            Rule::Variable => scopes![S::MetaVariables],
-            Rule::TypeList => scopes![S::MetaTypeList],
-            Rule::Selection => scopes![S::MetaSelection],
-            Rule::Interpolation => scopes![S::Interpolation],
-            Rule::Root
-            | Rule::DirectiveDefinition
-            | Rule::DirectiveLocations
-            | Rule::Implements
-            | Rule::Schema
-            | Rule::SchemaBody
-            | Rule::SchemaField
-            | Rule::Union
-            | Rule::UnionMembers
-            | Rule::Directive
-            | Rule::Argument
-            | Rule::String
-            | Rule::Variables
-            | Rule::Default
-            | Rule::Spread
-            | Rule::InlineFragment
-            | Rule::TypeField => S::NO_SCOPES,
+            Self::CommentTriple | Self::CommentSingle => scopes![S::CommentLine],
+            Self::Fragment => scopes![S::MetaFragment],
+            Self::TypeInterface => scopes![S::MetaTypeInterface],
+            Self::Enum => scopes![S::MetaEnum],
+            Self::EnumBody | Self::TypeObject => scopes![S::MetaTypeObject],
+            Self::Arguments => scopes![S::MetaArguments],
+            Self::List => scopes![S::MetaList],
+            Self::Object => scopes![S::MetaObject],
+            Self::Variable => scopes![S::MetaVariables],
+            Self::TypeList => scopes![S::MetaTypeList],
+            Self::Selection => scopes![S::MetaSelection],
+            Self::Interpolation => scopes![S::Interpolation],
+            Self::Root
+            | Self::DirectiveDefinition
+            | Self::DirectiveLocations
+            | Self::Implements
+            | Self::Schema
+            | Self::SchemaBody
+            | Self::SchemaField
+            | Self::Union
+            | Self::UnionMembers
+            | Self::Directive
+            | Self::Argument
+            | Self::String
+            | Self::Variables
+            | Self::Default
+            | Self::Spread
+            | Self::InlineFragment
+            | Self::TypeField => S::NO_SCOPES,
         }
     }
 
     /// The scopes the rule adds to its content only, after its begin.
     pub(crate) fn content(self) -> Scopes<S> {
-        if self == Rule::String { scopes![S::StringDouble] } else { S::NO_SCOPES }
+        if self == Self::String { scopes![S::StringDouble] } else { S::NO_SCOPES }
     }
 }

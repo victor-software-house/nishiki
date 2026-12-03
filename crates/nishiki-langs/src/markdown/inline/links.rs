@@ -11,7 +11,6 @@ use super::super::titles::Shut;
 fn label_end(cx: &Cx<'_>, mut i: usize, depth: usize) -> usize {
     while let Some(b) = cx.get(i) {
         match b {
-            b']' => break,
             b'[' => {
                 if cx.facts.type_depth_reached(depth) {
                     break;
@@ -24,7 +23,7 @@ fn label_end(cx: &Cx<'_>, mut i: usize, depth: usize) -> usize {
                 }
             }
             b'\\' if cx.get(i + 1).is_some_and(|n| n != b'\n') => i += 2,
-            b'\\' => break,
+            b']' | b'\\' => break,
             _ => i += 1,
         }
     }
@@ -232,12 +231,10 @@ fn destination_tail(
             return None;
         }
     }
-    if cx.get(close) == Some(b')') {
+    (cx.get(close) == Some(b')')).then(|| {
         captures.set(21, close, close + 1);
-        Some(close + 1)
-    } else {
-        None
-    }
+        close + 1
+    })
 }
 
 /// Where the scan of the image title that opens at `at` stops.

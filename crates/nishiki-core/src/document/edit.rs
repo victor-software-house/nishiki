@@ -23,8 +23,8 @@ pub enum EditError {
 impl fmt::Display for EditError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            EditError::OutOfBounds => f.write_str("the range is outside the text"),
-            EditError::NotCharBoundary => f.write_str("the range cuts a character"),
+            Self::OutOfBounds => f.write_str("the range is outside the text"),
+            Self::NotCharBoundary => f.write_str("the range cuts a character"),
         }
     }
 }

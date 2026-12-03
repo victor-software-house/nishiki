@@ -159,7 +159,7 @@ pub(crate) fn write_rule_definition_method(
     mut write_def: impl FnMut(&mut String, &Rule),
 ) {
     let def_arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -367,7 +367,7 @@ pub(crate) fn write_simple_starts(
 ) {
     let mut words_at_start = false;
     let start_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,

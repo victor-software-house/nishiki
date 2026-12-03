@@ -25,7 +25,7 @@ fn shrink_to_fit_releases_scratch_and_subsequent_edits_stay_exact() {
 
     // Editing after shrink_to_fit lazily re-warms scratch and matches fresh
     // lexing.
-    assert!(doc.replace(4..9, "hello").is_ok());
+    doc.replace(4..9, "hello").unwrap();
     doc.lex(Until::End);
 
     let mut fresh = Document::new(Language::Python, themes::GITHUB_DARK.clone());

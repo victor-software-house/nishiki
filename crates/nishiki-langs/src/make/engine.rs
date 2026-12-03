@@ -61,8 +61,8 @@ pub(super) struct Hit {
 }
 
 impl Hit {
-    pub(super) fn new(start: usize, end: usize) -> Hit {
-        Hit {
+    pub(super) fn new(start: usize, end: usize) -> Self {
+        Self {
             start,
             end,
             captures: [None; 4],
@@ -70,7 +70,7 @@ impl Hit {
     }
 
     /// The match with a group `from..to` that adds `scope`, in slot `slot`.
-    pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Hit {
+    pub(super) fn capture(mut self, slot: usize, from: usize, to: usize, scope: S) -> Self {
         self.captures[slot] = Some(Capture {
             from,
             to,
@@ -89,7 +89,7 @@ impl Hit {
         to: usize,
         name: CaptureName,
         again: Option<Rule>,
-    ) -> Hit {
+    ) -> Self {
         self.captures[slot] = Some(Capture {
             from,
             to,

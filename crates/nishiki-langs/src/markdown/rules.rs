@@ -106,55 +106,55 @@ impl Pattern {
     /// failed.
     pub(crate) fn opens_block(self, anchored: bool, at: u8, first: u8) -> bool {
         if !anchored {
-            return self == Pattern::LinkDefinition;
+            return self == Self::LinkDefinition;
         }
         match self {
-            Pattern::FrontMatter => at == b'-',
-            Pattern::Separator => matches!(first, b'-' | b'*' | b'_'),
-            Pattern::Heading => first == b'#',
-            Pattern::Quote => first == b'>',
-            Pattern::Bullet => matches!(first, b'-' | b'*' | b'+'),
-            Pattern::Ordered => first.is_ascii_digit(),
-            Pattern::Fence | Pattern::VueFence => matches!(first, b'`' | b'~'),
-            Pattern::RawBlock => matches!(at, b' ' | b'\t'),
-            Pattern::LinkDefinition => first == b'[',
-            Pattern::Comment => first == b'<',
+            Self::FrontMatter => at == b'-',
+            Self::Separator => matches!(first, b'-' | b'*' | b'_'),
+            Self::Heading => first == b'#',
+            Self::Quote => first == b'>',
+            Self::Bullet => matches!(first, b'-' | b'*' | b'+'),
+            Self::Ordered => first.is_ascii_digit(),
+            Self::Fence | Self::VueFence => matches!(first, b'`' | b'~'),
+            Self::RawBlock => matches!(at, b' ' | b'\t'),
+            Self::LinkDefinition => first == b'[',
+            Self::Comment => first == b'<',
             #[cfg(feature = "lang-html-derivative")]
-            Pattern::HtmlRaw | Pattern::HtmlBlock => first == b'<',
+            Self::HtmlRaw | Self::HtmlBlock => first == b'<',
             #[cfg(feature = "lang-html-derivative")]
-            Pattern::HtmlRawBody | Pattern::Html | Pattern::HtmlWrap => true,
-            Pattern::Table => at == b'|',
-            Pattern::Paragraph
-            | Pattern::FenceLanguage
-            | Pattern::FencePlain
-            | Pattern::EmbedBegin
-            | Pattern::FrontMatterBegin
-            | Pattern::TablePipe
-            | Pattern::TableSeparator
-            | Pattern::TableCell
-            | Pattern::Setext1
-            | Pattern::Setext2
-            | Pattern::Level1
-            | Pattern::Level2
-            | Pattern::Level3
-            | Pattern::Level4
-            | Pattern::Level5
-            | Pattern::Level6
-            | Pattern::Ampersand
-            | Pattern::Bracket
-            | Pattern::Bold
-            | Pattern::Italic
-            | Pattern::Raw
-            | Pattern::Strike
-            | Pattern::Escape
-            | Pattern::ImageInline
-            | Pattern::ImageReference
-            | Pattern::LinkEmail
-            | Pattern::LinkInternet
-            | Pattern::LinkInline
-            | Pattern::LinkReference
-            | Pattern::LinkReferenceLiteral
-            | Pattern::LinkReferenceShortcut => true,
+            Self::HtmlRawBody | Self::Html | Self::HtmlWrap => true,
+            Self::Table => at == b'|',
+            Self::Paragraph
+            | Self::FenceLanguage
+            | Self::FencePlain
+            | Self::EmbedBegin
+            | Self::FrontMatterBegin
+            | Self::TablePipe
+            | Self::TableSeparator
+            | Self::TableCell
+            | Self::Setext1
+            | Self::Setext2
+            | Self::Level1
+            | Self::Level2
+            | Self::Level3
+            | Self::Level4
+            | Self::Level5
+            | Self::Level6
+            | Self::Ampersand
+            | Self::Bracket
+            | Self::Bold
+            | Self::Italic
+            | Self::Raw
+            | Self::Strike
+            | Self::Escape
+            | Self::ImageInline
+            | Self::ImageReference
+            | Self::LinkEmail
+            | Self::LinkInternet
+            | Self::LinkInline
+            | Self::LinkReference
+            | Self::LinkReferenceLiteral
+            | Self::LinkReferenceShortcut => true,
         }
     }
 
@@ -164,51 +164,51 @@ impl Pattern {
     /// byte.
     pub(crate) fn opens_with(self, byte: u8) -> bool {
         match self {
-            Pattern::Ampersand => byte == b'&',
-            Pattern::Bracket | Pattern::LinkEmail | Pattern::LinkInternet => byte == b'<',
-            Pattern::Bold | Pattern::Italic => matches!(byte, b'*' | b'_'),
-            Pattern::Raw => byte == b'`',
-            Pattern::Strike => byte == b'~',
-            Pattern::Escape => byte == b'\\',
-            Pattern::ImageInline | Pattern::ImageReference => byte == b'!',
-            Pattern::LinkInline
-            | Pattern::LinkReference
-            | Pattern::LinkReferenceLiteral
-            | Pattern::LinkReferenceShortcut => byte == b'[',
-            Pattern::Setext1 => byte == b'=',
-            Pattern::Setext2 => byte == b'-',
+            Self::Ampersand => byte == b'&',
+            Self::Bracket | Self::LinkEmail | Self::LinkInternet => byte == b'<',
+            Self::Bold | Self::Italic => matches!(byte, b'*' | b'_'),
+            Self::Raw => byte == b'`',
+            Self::Strike => byte == b'~',
+            Self::Escape => byte == b'\\',
+            Self::ImageInline | Self::ImageReference => byte == b'!',
+            Self::LinkInline
+            | Self::LinkReference
+            | Self::LinkReferenceLiteral
+            | Self::LinkReferenceShortcut => byte == b'[',
+            Self::Setext1 => byte == b'=',
+            Self::Setext2 => byte == b'-',
             #[cfg(feature = "lang-html-derivative")]
-            Pattern::Html => matches!(byte, b'<' | b'&'),
+            Self::Html => matches!(byte, b'<' | b'&'),
             #[cfg(feature = "lang-html-derivative")]
-            Pattern::HtmlWrap => byte == b'<',
+            Self::HtmlWrap => byte == b'<',
             #[cfg(feature = "lang-html-derivative")]
-            Pattern::HtmlRaw | Pattern::HtmlRawBody | Pattern::HtmlBlock => true,
-            Pattern::FrontMatter
-            | Pattern::FrontMatterBegin
-            | Pattern::Separator
-            | Pattern::Heading
-            | Pattern::Quote
-            | Pattern::Bullet
-            | Pattern::Ordered
-            | Pattern::Fence
-            | Pattern::VueFence
-            | Pattern::FenceLanguage
-            | Pattern::FencePlain
-            | Pattern::RawBlock
-            | Pattern::LinkDefinition
-            | Pattern::Comment
-            | Pattern::Table
-            | Pattern::Paragraph
-            | Pattern::EmbedBegin
-            | Pattern::TablePipe
-            | Pattern::TableSeparator
-            | Pattern::TableCell
-            | Pattern::Level1
-            | Pattern::Level2
-            | Pattern::Level3
-            | Pattern::Level4
-            | Pattern::Level5
-            | Pattern::Level6 => true,
+            Self::HtmlRaw | Self::HtmlRawBody | Self::HtmlBlock => true,
+            Self::FrontMatter
+            | Self::FrontMatterBegin
+            | Self::Separator
+            | Self::Heading
+            | Self::Quote
+            | Self::Bullet
+            | Self::Ordered
+            | Self::Fence
+            | Self::VueFence
+            | Self::FenceLanguage
+            | Self::FencePlain
+            | Self::RawBlock
+            | Self::LinkDefinition
+            | Self::Comment
+            | Self::Table
+            | Self::Paragraph
+            | Self::EmbedBegin
+            | Self::TablePipe
+            | Self::TableSeparator
+            | Self::TableCell
+            | Self::Level1
+            | Self::Level2
+            | Self::Level3
+            | Self::Level4
+            | Self::Level5
+            | Self::Level6 => true,
         }
     }
 }

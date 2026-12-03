@@ -36,8 +36,8 @@ pub(super) struct Hit {
 }
 
 impl Hit {
-    fn whole(end: usize, scope: S) -> Hit {
-        Hit {
+    fn whole(end: usize, scope: S) -> Self {
+        Self {
             start: 0,
             end,
             scope,
@@ -45,7 +45,7 @@ impl Hit {
         }
     }
 
-    fn with(mut self, index: usize, from: usize, to: usize, scope: S) -> Hit {
+    fn with(mut self, index: usize, from: usize, to: usize, scope: S) -> Self {
         self.captures[index] = Some(Capture { from, to, scope });
         self
     }

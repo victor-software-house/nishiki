@@ -203,7 +203,6 @@ impl Machine<'_> {
         let step = |width: usize| Flow::Go(pc + 1, pos + width);
         match inst {
             Instruction::Lit(bytes) if lit_at(self.text, pos, bytes) => step(bytes.len()),
-            Instruction::Lit(_) => Flow::Fail,
             Instruction::Any(dotall) => match decode(self.text, pos) {
                 Some((code, width)) if *dotall || code != u32::from(b'\n') => step(width),
                 _ => Flow::Fail,
@@ -215,13 +214,11 @@ impl Machine<'_> {
                     _ => Flow::Fail,
                 }
             }
-            Instruction::Backref { group, case } => {
-                match self.backref(as_usize(*group), *case, pos) {
-                    Some(after) => Flow::Go(pc + 1, after),
-                    None => Flow::Fail,
-                }
-            }
-            Instruction::Split { .. }
+            Instruction::Backref { group, case } => self
+                .backref(as_usize(*group), *case, pos)
+                .map_or(Flow::Fail, |after| Flow::Go(pc + 1, after)),
+            Instruction::Lit(_)
+            | Instruction::Split { .. }
             | Instruction::Jump(_)
             | Instruction::Save(_)
             | Instruction::Assert(_)
@@ -288,7 +285,6 @@ impl Machine<'_> {
                 Flow::Go(pc + 1, pos)
             }
             Instruction::Assert(anchor) if self.assert_at(*anchor, pos) => Flow::Go(pc + 1, pos),
-            Instruction::Assert(_) => Flow::Fail,
             Instruction::Mark(reg) => {
                 let index = as_usize(*reg);
                 if let Some(old) = self.scratch.regs.get(index).copied() {
@@ -326,7 +322,8 @@ impl Machine<'_> {
                 }
                 _ => Flow::Go(pc + 1, pos),
             },
-            Instruction::Lit(_)
+            Instruction::Assert(_)
+            | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
             | Instruction::Look { .. }
@@ -383,9 +380,9 @@ impl Machine<'_> {
                 }
             }
             Instruction::BodyEnd if target.is_none_or(|t| t == pos) => Flow::Done(pos),
-            Instruction::BodyEnd => Flow::Fail,
             Instruction::Match => Flow::Done(pos),
-            Instruction::Lit(_)
+            Instruction::BodyEnd
+            | Instruction::Lit(_)
             | Instruction::Any(_)
             | Instruction::Class(_)
             | Instruction::Split { .. }

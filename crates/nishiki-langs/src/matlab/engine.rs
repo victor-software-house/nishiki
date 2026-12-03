@@ -32,7 +32,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             nested: 0,
             run: Cell::new((usize::MAX, 0, 0, 0)),
         }

@@ -34,9 +34,9 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 6] = [
-        Rule::Root, Rule::LineComment, Rule::Attribute, Rule::CgBlock, Rule::HlslBlock,
-        Rule::String,
+    pub(crate) const ALL: [Self; 6] = [
+        Self::Root, Self::LineComment, Self::Attribute, Self::CgBlock, Self::HlslBlock,
+        Self::String,
     ];
 
     const P0: &[Pattern] = &[
@@ -48,7 +48,7 @@ impl Rule {
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -60,23 +60,23 @@ impl Rule {
                     Pattern::HlslBlock, Pattern::String,
                 ],
             },
-            Rule::LineComment => RuleDefinition {
+            Self::LineComment => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
                 end: Some(Pattern::LineCommentEnd), backref: None,
                 patterns: &[] },
-            Rule::Attribute => RuleDefinition {
+            Self::Attribute => RuleDefinition {
                 name: scopes![S::MetaAttribute], content: S::NO_SCOPES,
                 end: Some(Pattern::AttributeEnd), backref: None,
                 patterns: &[Pattern::AttributeAt0, Pattern::Number] },
-            Rule::CgBlock => RuleDefinition {
+            Self::CgBlock => RuleDefinition {
                 name: scopes![S::MetaCgblockBare], content: S::NO_SCOPES,
                 end: Some(Pattern::CgBlockEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::HlslBlock => RuleDefinition {
+            Self::HlslBlock => RuleDefinition {
                 name: scopes![S::MetaHlslblockBare], content: S::NO_SCOPES,
                 end: Some(Pattern::HlslBlockEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::String => RuleDefinition {
+            Self::String => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::StringEnd), backref: None,
                 patterns: &[] },
@@ -88,16 +88,16 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root | Rule::LineComment | Rule::Attribute | Rule::String =>
+            Self::Root | Self::LineComment | Self::Attribute | Self::String =>
                 rules::CarriedState::None,
-            Rule::CgBlock | Rule::HlslBlock => embedded!(Hlsl, "lang-hlsl")
+            Self::CgBlock | Self::HlslBlock => embedded!(Hlsl, "lang-hlsl")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
         }
     }
 
     /// Whether the rule lists its own patterns after the grammar it embeds.
     pub(crate) fn embeds_after_own(self) -> bool {
-        matches!(self, Rule::CgBlock | Rule::HlslBlock)
+        matches!(self, Self::CgBlock | Self::HlslBlock)
     }
 }
 
@@ -188,18 +188,16 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Pattern; 39] = [
-        Pattern::LineComment, Pattern::LineCommentEnd, Pattern::BasicType, Pattern::Number,
-        Pattern::Structure, Pattern::PropertyName, Pattern::PropertyValue,
-        Pattern::ComparisonFunction, Pattern::StencilOperation, Pattern::TextureCombiners,
-        Pattern::Fog, Pattern::BindChannels, Pattern::BlendOperations, Pattern::BlendFactors,
-        Pattern::Reference, Pattern::Attribute, Pattern::AttributeEnd, Pattern::AttributeAt0,
-        Pattern::Declaration, Pattern::CgBlock, Pattern::CgBlockEnd, Pattern::Fixed,
-        Pattern::Transformations, Pattern::Camera, Pattern::Time, Pattern::Lighting,
-        Pattern::FogVariable, Pattern::Various, Pattern::TargetPlatform, Pattern::TargetModel,
-        Pattern::UnityVersion, Pattern::PlatformDifference, Pattern::Texture2D, Pattern::Structures,
-        Pattern::Surface, Pattern::HlslBlock, Pattern::HlslBlockEnd, Pattern::String,
-        Pattern::StringEnd,
+    pub(crate) const ALL: [Self; 39] = [
+        Self::LineComment, Self::LineCommentEnd, Self::BasicType, Self::Number, Self::Structure,
+        Self::PropertyName, Self::PropertyValue, Self::ComparisonFunction, Self::StencilOperation,
+        Self::TextureCombiners, Self::Fog, Self::BindChannels, Self::BlendOperations,
+        Self::BlendFactors, Self::Reference, Self::Attribute, Self::AttributeEnd,
+        Self::AttributeAt0, Self::Declaration, Self::CgBlock, Self::CgBlockEnd, Self::Fixed,
+        Self::Transformations, Self::Camera, Self::Time, Self::Lighting, Self::FogVariable,
+        Self::Various, Self::TargetPlatform, Self::TargetModel, Self::UnityVersion,
+        Self::PlatformDifference, Self::Texture2D, Self::Structures, Self::Surface, Self::HlslBlock,
+        Self::HlslBlockEnd, Self::String, Self::StringEnd,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -212,68 +210,66 @@ impl Pattern {
 
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::LineComment => Self::plain(Act::Begin(Rule::LineComment)),
-            Pattern::LineCommentEnd | Pattern::AttributeEnd | Pattern::StringEnd =>
-                Self::plain(Act::End),
-            Pattern::BasicType => Self::plain(Act::Match(scopes![S::SuppTypeBasic])),
-            Pattern::Number => Self::plain(Act::Match(scopes![S::ConstNumeric])),
-            Pattern::Structure => Self::plain(Act::Match(scopes![S::StorTypeStructure])),
-            Pattern::PropertyName => Self::plain(Act::Match(scopes![S::SuppTypePropertyname])),
-            Pattern::PropertyValue =>
-                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValue])),
-            Pattern::ComparisonFunction =>
+            Self::LineComment => Self::plain(Act::Begin(Rule::LineComment)),
+            Self::LineCommentEnd | Self::AttributeEnd | Self::StringEnd => Self::plain(Act::End),
+            Self::BasicType => Self::plain(Act::Match(scopes![S::SuppTypeBasic])),
+            Self::Number => Self::plain(Act::Match(scopes![S::ConstNumeric])),
+            Self::Structure => Self::plain(Act::Match(scopes![S::StorTypeStructure])),
+            Self::PropertyName => Self::plain(Act::Match(scopes![S::SuppTypePropertyname])),
+            Self::PropertyValue => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValue])),
+            Self::ComparisonFunction =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueComparisonfunction])),
-            Pattern::StencilOperation =>
+            Self::StencilOperation =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueStenciloperation])),
-            Pattern::TextureCombiners =>
+            Self::TextureCombiners =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueTexturecombiners])),
-            Pattern::Fog => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFog])),
-            Pattern::BindChannels =>
+            Self::Fog => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFog])),
+            Self::BindChannels =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBindchannels])),
-            Pattern::BlendOperations =>
+            Self::BlendOperations =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBlendoperations])),
-            Pattern::BlendFactors =>
+            Self::BlendFactors =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBlendfactors])),
-            Pattern::Reference => Self::plain(Act::Match(scopes![S::SuppVariableReference])),
-            Pattern::Attribute => Self::plain(Act::Begin(Rule::Attribute)),
-            Pattern::AttributeAt0 => Self::plain(Act::Match(scopes![S::SuppTypeAttributename])),
-            Pattern::Declaration => Self::plain(Act::Match(scopes![S::SuppVariableDeclaration])),
-            Pattern::CgBlock => PatternDefinition {
+            Self::Reference => Self::plain(Act::Match(scopes![S::SuppVariableReference])),
+            Self::Attribute => Self::plain(Act::Begin(Rule::Attribute)),
+            Self::AttributeAt0 => Self::plain(Act::Match(scopes![S::SuppTypeAttributename])),
+            Self::Declaration => Self::plain(Act::Match(scopes![S::SuppVariableDeclaration])),
+            Self::CgBlock => PatternDefinition {
                 act: Act::Begin(Rule::CgBlock),
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::CgBlockEnd | Pattern::HlslBlockEnd => PatternDefinition {
+            Self::CgBlockEnd | Self::HlslBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::Fixed => Self::plain(Act::Match(scopes![S::StorTypeBasic])),
-            Pattern::Transformations =>
+            Self::Fixed => Self::plain(Act::Match(scopes![S::StorTypeBasic])),
+            Self::Transformations =>
                 Self::plain(Act::Match(scopes![S::SuppVariableTransformations])),
-            Pattern::Camera => Self::plain(Act::Match(scopes![S::SuppVariableCamera])),
-            Pattern::Time => Self::plain(Act::Match(scopes![S::SuppVariableTime])),
-            Pattern::Lighting => Self::plain(Act::Match(scopes![S::SuppVariableLighting])),
-            Pattern::FogVariable => Self::plain(Act::Match(scopes![S::SuppVariableFog])),
-            Pattern::Various => Self::plain(Act::Match(scopes![S::SuppVariableVarious])),
-            Pattern::TargetPlatform =>
+            Self::Camera => Self::plain(Act::Match(scopes![S::SuppVariableCamera])),
+            Self::Time => Self::plain(Act::Match(scopes![S::SuppVariableTime])),
+            Self::Lighting => Self::plain(Act::Match(scopes![S::SuppVariableLighting])),
+            Self::FogVariable => Self::plain(Act::Match(scopes![S::SuppVariableFog])),
+            Self::Various => Self::plain(Act::Match(scopes![S::SuppVariableVarious])),
+            Self::TargetPlatform =>
                 Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTargetplatform])),
-            Pattern::TargetModel =>
+            Self::TargetModel =>
                 Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTargetmodel])),
-            Pattern::UnityVersion =>
+            Self::UnityVersion =>
                 Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorUnityversion])),
-            Pattern::PlatformDifference =>
+            Self::PlatformDifference =>
                 Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorPlatformdifference])),
-            Pattern::Texture2D =>
+            Self::Texture2D =>
                 Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTexture2D])),
-            Pattern::Structures => Self::plain(Act::Match(scopes![S::SuppClassStructures])),
-            Pattern::Surface => Self::plain(Act::Match(scopes![S::SuppClassSurface])),
-            Pattern::HlslBlock => PatternDefinition {
+            Self::Structures => Self::plain(Act::Match(scopes![S::SuppClassStructures])),
+            Self::Surface => Self::plain(Act::Match(scopes![S::SuppClassSurface])),
+            Self::HlslBlock => PatternDefinition {
                 act: Act::Begin(Rule::HlslBlock),
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::String => Self::plain(Act::Begin(Rule::String)),
+            Self::String => Self::plain(Act::Begin(Rule::String)),
         }
     }
 }
@@ -283,101 +279,101 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::LineComment => Start {
+            Self::LineComment => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LineCommentEnd | Pattern::AttributeAt0 => Start {
+            Self::LineCommentEnd | Self::AttributeAt0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::BasicType => Start {
+            Self::BasicType => Start {
                 bytes: [0xc_0000_0000_0000, 0x44_024a_0044_024a, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Number => Start {
+            Self::Number => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Structure => Start {
+            Self::Structure => Start {
                 bytes: [0, 0x9_0008_0009_0008, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyName => Start {
+            Self::PropertyName => Start {
                 bytes: [0, 0x4bc_f0fe_04bc_f0fe, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::PropertyValue => Start {
+            Self::PropertyValue => Start {
                 bytes: [0, 0x4_80e6_0004_80e6, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ComparisonFunction => Start {
+            Self::ComparisonFunction => Start {
                 bytes: [0, 0x50a2_0000_50a2, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::StencilOperation => Start {
+            Self::StencilOperation => Start {
                 bytes: [0, 0x404_0a10_0404_0a10, 0, 0x4_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TextureCombiners => Start {
+            Self::TextureCombiners => Start {
                 bytes: [0, 0x13_101a_0013_101a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Fog => Start {
+            Self::Fog => Start {
                 bytes: [0, 0x10a0_0000_10a0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BindChannels => Start {
+            Self::BindChannels => Start {
                 bytes: [0, 0x50_4000_0050_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BlendOperations => Start {
+            Self::BlendOperations => Start {
                 bytes: [0, 0xc_3002_000c_3002, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BlendFactors => Start {
+            Self::BlendFactors => Start {
                 bytes: [0, 0x408_8010_0408_8010, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Reference | Pattern::Attribute => Start {
+            Self::Reference | Self::Attribute => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AttributeEnd => Start {
+            Self::AttributeEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Declaration => Start {
+            Self::Declaration => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CgBlock => Start {
+            Self::CgBlock => Start {
                 bytes: [0, 0x8, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CgBlockEnd | Pattern::HlslBlockEnd => Start {
+            Self::CgBlockEnd | Self::HlslBlockEnd => Start {
                 bytes: [0, 0x20, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Fixed => Start {
+            Self::Fixed => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Transformations => Start {
+            Self::Transformations => Start {
                 bytes: [0, 0x20_0000_8020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Camera | Pattern::Time | Pattern::Lighting => Start {
+            Self::Camera | Self::Time | Self::Lighting => Start {
                 bytes: [0, 0x20_0000_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::FogVariable => Start {
+            Self::FogVariable => Start {
                 bytes: [0, 0x20_0000_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Various => Start {
+            Self::Various => Start {
                 bytes: [0, 0x20_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TargetPlatform | Pattern::TargetModel => Start {
+            Self::TargetPlatform | Self::TargetModel => Start {
                 bytes: [0, 0x8_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::UnityVersion | Pattern::PlatformDifference | Pattern::Texture2D => Start {
+            Self::UnityVersion | Self::PlatformDifference | Self::Texture2D => Start {
                 bytes: [0, 0x20_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Structures => Start {
+            Self::Structures => Start {
                 bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Surface => Start {
+            Self::Surface => Start {
                 bytes: [0, 0x8_0200, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::HlslBlock => Start {
+            Self::HlslBlock => Start {
                 bytes: [0, 0x100, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::String | Pattern::StringEnd => Start {
+            Self::String | Self::StringEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -409,16 +405,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::SHADERLAB {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

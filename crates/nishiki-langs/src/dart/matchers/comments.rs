@@ -48,10 +48,8 @@ impl Lexer<'_> {
         if p != 0 {
             return None;
         }
-        match self.doc_slashes(p) {
-            Some(slashes) => self.lit(self.space_end(slashes), b"```"),
-            None => Some(p),
-        }
+        self.doc_slashes(p)
+            .map_or(Some(p), |slashes| self.lit(self.space_end(slashes), b"```"))
     }
 
     /// `^(?:\s*\*\s*(```)|(?=\s*\*/))`: the line that closes a fenced code
@@ -146,10 +144,9 @@ impl Lexer<'_> {
         if blanks < 4 {
             return None;
         }
-        let end = match self.s.get(code..) {
-            Some(rest) => memmem::find(rest, b"*/").map_or(self.lim(), |at| code + at),
-            None => code,
-        };
+        let end = self.s.get(code..).map_or(code, |rest| {
+            memmem::find(rest, b"*/").map_or(self.lim(), |at| code + at)
+        });
         self.spend(end.saturating_sub(code));
         self.capture(1, code, end);
         Some(end)

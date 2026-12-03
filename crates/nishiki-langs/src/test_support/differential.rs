@@ -238,13 +238,13 @@ struct Engine {
 #[cfg(feature = "_textmate")]
 impl Engine {
     /// `regex` of the pattern `pattern`, compiled for both kinds of line.
-    fn new(pattern: &dyn fmt::Debug, regex: &str) -> Engine {
+    fn new(pattern: &dyn fmt::Debug, regex: &str) -> Self {
         let compile = |programs| {
             Regex::for_grammar(regex, programs).unwrap_or_else(|error| {
                 panic!("the regex engine refuses {pattern:?}, {regex:?}: {error:?}")
             })
         };
-        Engine {
+        Self {
             lean: compile(Programs::Lean),
             full: compile(Programs::Full),
         }

@@ -389,10 +389,9 @@ pub(crate) fn detect(path: &str) -> Option<Detection> {
 /// Extracts the final path component across both `/` and `\` separators.
 fn basename(path: &str) -> &str {
     let trimmed = path.trim().trim_end_matches(['/', '\\']);
-    match trimmed.rfind(['/', '\\']) {
-        Some(idx) => trimmed.get(idx + 1..).unwrap_or(""),
-        None => trimmed,
-    }
+    trimmed
+        .rfind(['/', '\\'])
+        .map_or(trimmed, |idx| trimmed.get(idx + 1..).unwrap_or(""))
 }
 
 /// Matches the trailing `<parent>/<file>` pair against [`PATH_SUFFIXES`]

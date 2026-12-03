@@ -127,10 +127,9 @@ where
         }
         let first = self.lit(p, b"{")?;
         let comma = self.digit_end(first);
-        let (second, has_comma) = match self.lit(comma, b",") {
-            Some(after) => (after, true),
-            None => (comma, false),
-        };
+        let (second, has_comma) = self
+            .lit(comma, b",")
+            .map_or((comma, false), |after| (after, true));
         let close = self.digit_end(second);
         let numbered = comma > first || (has_comma && close > second);
         let end = self.lit(close, b"}").filter(|_| numbered)?;

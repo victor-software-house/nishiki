@@ -170,13 +170,10 @@ impl Lexer<'_> {
             self.capture(2, dot, dot + 1);
         }
         self.capture(3, name, name_end);
-        Some(match paren {
-            Some(paren) => {
-                self.capture(4, paren, paren + 1);
-                paren + 1
-            }
-            None => name_end,
-        })
+        Some(paren.map_or(name_end, |paren| {
+            self.capture(4, paren, paren + 1);
+            paren + 1
+        }))
     }
 
     /// `(?<=@include)\s+(?:([-\w]+)\s*(\.))?([-\w]+)\s*(\()`.

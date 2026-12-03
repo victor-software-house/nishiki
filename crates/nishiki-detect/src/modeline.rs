@@ -71,11 +71,9 @@ fn parse_emacs(line: &str) -> Option<&'static str> {
 fn parse_vim(line: &str) -> Option<&'static str> {
     let body = find_vim_body(line)?;
     let trimmed = body.trim();
-    let opts = if let Some(after_set) = strip_vim_set(trimmed) {
+    let opts = strip_vim_set(trimmed).map_or(trimmed, |after_set| {
         after_set.split(':').next().unwrap_or(after_set)
-    } else {
-        trimmed
-    };
+    });
 
     for token in opts.split(|c: char| c.is_ascii_whitespace() || c == ':') {
         if let Some((key, val)) = token.split_once('=')

@@ -31,12 +31,12 @@ impl Sc {
     )]
     pub(crate) const fn code(self) -> u16 {
         match self {
-            Sc::S(scope) => scope as u16,
+            Self::S(scope) => scope as u16,
         }
     }
 
     /// The empty scope list.
-    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// A capture group whose text a rule tokenizes again under the group's scopes.
@@ -67,66 +67,66 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 11] = [
-        Rule::IffalseBlock,
-        Rule::Comment,
-        Rule::CommentAt0,
-        Rule::CommentAt1,
-        Rule::Braces,
-        Rule::Conditionals,
-        Rule::DollarMath,
-        Rule::MathContentAt0,
-        Rule::MathContentAt6,
-        Rule::MathContentAt6At0,
-        Rule::Root,
+    pub(crate) const ALL: [Self; 11] = [
+        Self::IffalseBlock,
+        Self::Comment,
+        Self::CommentAt0,
+        Self::CommentAt1,
+        Self::Braces,
+        Self::Conditionals,
+        Self::DollarMath,
+        Self::MathContentAt0,
+        Self::MathContentAt6,
+        Self::MathContentAt6At0,
+        Self::Root,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::IffalseBlock => RuleDefinition {
+            Self::IffalseBlock => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::CmtLinePercentage)],
                 end: Some(Pattern::IffalseBlockEnd),
                 backref: None,
                 patterns: &[Pattern::Comment, Pattern::Braces, Pattern::Conditionals],
             },
-            Rule::Comment => RuleDefinition {
+            Self::Comment => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentEnd),
                 backref: None,
                 patterns: &[Pattern::CommentAt0, Pattern::CommentAt1],
             },
-            Rule::CommentAt0 => RuleDefinition {
+            Self::CommentAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLinePercentage)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentAt0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::CommentAt1 => RuleDefinition {
+            Self::CommentAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::CmtLinePercentageDirective)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::CommentAt1End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::Braces => RuleDefinition {
+            Self::Braces => RuleDefinition {
                 name: scopes![Sc::S(S::MetaGroupBraces)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::BracesEnd),
                 backref: None,
                 patterns: &[Pattern::Braces],
             },
-            Rule::Conditionals => RuleDefinition {
+            Self::Conditionals => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::ConditionalsEnd),
                 backref: None,
                 patterns: &[Pattern::Comment, Pattern::Conditionals],
             },
-            Rule::DollarMath => RuleDefinition {
+            Self::DollarMath => RuleDefinition {
                 name: scopes![Sc::S(S::MetaMathBlock), Sc::S(S::SuppClassMathBlock)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::DollarMathEnd),
@@ -161,7 +161,7 @@ impl Rule {
                     Pattern::MacroGeneralAt3,
                 ],
             },
-            Rule::MathContentAt0 => RuleDefinition {
+            Self::MathContentAt0 => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: scopes![Sc::S(S::MetaTextNormal)],
                 end: Some(Pattern::MathContentAt0End),
@@ -195,21 +195,21 @@ impl Rule {
                     Pattern::MacroGeneralAt3,
                 ],
             },
-            Rule::MathContentAt6 => RuleDefinition {
+            Self::MathContentAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedLineR)],
                 content: scopes![Sc::S(S::SuppFunctionSexprMath)],
                 end: Some(Pattern::MathContentAt6End),
                 backref: None,
                 patterns: &[Pattern::MathContentAt6At0],
             },
-            Rule::MathContentAt6At0 => RuleDefinition {
+            Self::MathContentAt6At0 => RuleDefinition {
                 name: scopes![Sc::S(S::SourceR)],
                 content: Sc::NO_SCOPES,
                 end: Some(Pattern::MathContentAt6At0End),
                 backref: None,
                 patterns: &[],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: Sc::NO_SCOPES,
                 content: Sc::NO_SCOPES,
                 end: None,
@@ -238,11 +238,11 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::IffalseBlock | Rule::Comment | Rule::CommentAt0 | Rule::CommentAt1 | Rule::Braces
-            | Rule::Conditionals | Rule::MathContentAt0 | Rule::MathContentAt6 | Rule::Root =>
+            Self::IffalseBlock | Self::Comment | Self::CommentAt0 | Self::CommentAt1 | Self::Braces
+            | Self::Conditionals | Self::MathContentAt0 | Self::MathContentAt6 | Self::Root =>
                 rules::CarriedState::None,
-            Rule::DollarMath => rules::CarriedState::Backref(1),
-            Rule::MathContentAt6At0 => rules::embedded!(R, "lang-r")
+            Self::DollarMath => rules::CarriedState::Backref(1),
+            Self::MathContentAt6At0 => rules::embedded!(R, "lang-r")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
         }
     }
@@ -254,10 +254,10 @@ impl Rule {
     /// A rule that embeds nothing gets one the engine never asks for.
     pub(crate) fn end_halt(self) -> rules::FnHalt {
         match self {
-            Rule::IffalseBlock | Rule::Comment | Rule::CommentAt0 | Rule::CommentAt1 | Rule::Braces
-            | Rule::Conditionals | Rule::DollarMath | Rule::MathContentAt0 | Rule::MathContentAt6
-            | Rule::Root => super::engine::never,
-            Rule::MathContentAt6At0 => super::engine::closes_brace,
+            Self::IffalseBlock | Self::Comment | Self::CommentAt0 | Self::CommentAt1 | Self::Braces
+            | Self::Conditionals | Self::DollarMath | Self::MathContentAt0 | Self::MathContentAt6
+            | Self::Root => super::engine::never,
+            Self::MathContentAt6At0 => super::engine::closes_brace,
         }
     }
 }
@@ -356,7 +356,7 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::IffalseBlock => PatternDefinition {
+            Self::IffalseBlock => PatternDefinition {
                 act: Act::Begin(Rule::IffalseBlock),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControl)]),
@@ -364,7 +364,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::IffalseBlockEnd => PatternDefinition {
+            Self::IffalseBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::KwControl)]),
@@ -372,48 +372,48 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Comment => PatternDefinition {
+            Self::Comment => PatternDefinition {
                 act: Act::Begin(Rule::Comment),
                 captures: &[(1, scopes![Sc::S(S::PWhitespaceCommentLeading)])],
                 nested: &[],
             },
-            Pattern::CommentEnd | Pattern::CommentAt0End | Pattern::CommentAt1End
-            | Pattern::ConditionalsEnd | Pattern::MathContentAt6At0End => PatternDefinition {
+            Self::CommentEnd | Self::CommentAt0End | Self::CommentAt1End | Self::ConditionalsEnd
+            | Self::MathContentAt6At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CommentAt0 => PatternDefinition {
+            Self::CommentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt0),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentAt1 => PatternDefinition {
+            Self::CommentAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt1),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::Braces => PatternDefinition {
+            Self::Braces => PatternDefinition {
                 act: Act::Begin(Rule::Braces),
                 captures: &[(0, scopes![Sc::S(S::PGroupBegin)])],
                 nested: &[],
             },
-            Pattern::BracesEnd => PatternDefinition {
+            Self::BracesEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PGroupEnd)])],
                 nested: &[],
             },
-            Pattern::Conditionals => PatternDefinition {
+            Self::Conditionals => PatternDefinition {
                 act: Act::Begin(Rule::Conditionals),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroControl => PatternDefinition {
+            Self::MacroControl => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControl)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::Catcode => PatternDefinition {
+            Self::Catcode => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaCatcode)]),
                 captures: &[
                     (1, scopes![Sc::S(S::KwControlCatcode)]),
@@ -423,27 +423,27 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt4 => PatternDefinition {
+            Self::RootAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PDefinitionBrackets)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::DollarMath => PatternDefinition {
+            Self::DollarMath => PatternDefinition {
                 act: Act::Begin(Rule::DollarMath),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::DollarMathEnd => PatternDefinition {
+            Self::DollarMathEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::PDefinitionStringEnd)])],
                 nested: &[],
             },
-            Pattern::DollarMathAt0 => PatternDefinition {
+            Self::DollarMathAt0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt0 => PatternDefinition {
+            Self::MathContentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::MathContentAt0),
                 captures: &[
                     (1, scopes![Sc::S(S::ConstOtherMath)]),
@@ -452,59 +452,59 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MathContentAt0End => PatternDefinition {
+            Self::MathContentAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![Sc::S(S::PDefinitionArgumentsEnd), Sc::S(S::MetaTextNormal)]),
                 ],
                 nested: &[],
             },
-            Pattern::RootAt6 => PatternDefinition {
+            Self::RootAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlNewline)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::Ifnextchar => PatternDefinition {
+            Self::Ifnextchar => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::KwControlIfnextchar)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MacroGeneralAt0 | Pattern::MacroGeneralAt1 => PatternDefinition {
+            Self::MacroGeneralAt0 | Self::MacroGeneralAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassGeneralLatex3)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionFunction)])],
                 nested: &[],
             },
-            Pattern::MacroGeneralAt2 => PatternDefinition {
+            Self::MacroGeneralAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppFunctionGeneral)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionFunction)])],
                 nested: &[],
             },
-            Pattern::MacroGeneralAt3 => PatternDefinition {
+            Self::MacroGeneralAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionKeyword)])],
                 nested: &[],
             },
-            Pattern::MathContentAt1 => PatternDefinition {
+            Self::MathContentAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBracketPair)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt2 => PatternDefinition {
+            Self::MathContentAt2 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBracketPairBig)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt3 | Pattern::MathContentAt4 => PatternDefinition {
+            Self::MathContentAt3 | Self::MathContentAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterMath)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMath)])],
                 nested: &[],
             },
-            Pattern::MathContentAt5 => PatternDefinition {
+            Self::MathContentAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherMath)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMath)])],
                 nested: &[],
             },
-            Pattern::MathContentAt6 => PatternDefinition {
+            Self::MathContentAt6 => PatternDefinition {
                 act: Act::Begin(Rule::MathContentAt6),
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionSexprMath)]),
@@ -513,7 +513,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MathContentAt6End => PatternDefinition {
+            Self::MathContentAt6End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![Sc::S(S::SuppFunctionSexprMath)]),
@@ -522,42 +522,42 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MathContentAt6At0 => PatternDefinition {
+            Self::MathContentAt6At0 => PatternDefinition {
                 act: Act::Begin(Rule::MathContentAt6At0),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt7 => PatternDefinition {
+            Self::MathContentAt7 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstOtherGeneralMath)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionConstantMath)])],
                 nested: &[],
             },
-            Pattern::MathContentAt8 => PatternDefinition {
+            Self::MathContentAt8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBeginBracketCurly)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt9 => PatternDefinition {
+            Self::MathContentAt9 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathEndBracketCurly)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt10 => PatternDefinition {
+            Self::MathContentAt10 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathBeginBracketRound)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt11 => PatternDefinition {
+            Self::MathContentAt11 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathEndBracketRound)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt12 => PatternDefinition {
+            Self::MathContentAt12 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstNumericMath)]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::MathContentAt13 => PatternDefinition {
+            Self::MathContentAt13 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::PMathOperator)]),
                 captures: &[],
                 nested: &[],
@@ -653,91 +653,91 @@ pub(crate) enum Rx {
 impl Rx {
     /// Every expression, in code order.
     #[cfg(all(test, feature = "json"))]
-    pub(crate) const ALL: [Rx; 39] = [
-        Rx::IffalseBlock,
-        Rx::IffalseBlockEnd,
-        Rx::Comment,
-        Rx::CommentEnd,
-        Rx::CommentAt0,
-        Rx::CommentAt0End,
-        Rx::CommentAt1,
-        Rx::Braces,
-        Rx::BracesEnd,
-        Rx::Conditionals,
-        Rx::ConditionalsEnd,
-        Rx::MacroControl,
-        Rx::Catcode,
-        Rx::RootAt4,
-        Rx::DollarMath,
-        Rx::DollarMathEnd,
-        Rx::DollarMathAt0,
-        Rx::MathContentAt0,
-        Rx::MathContentAt0End,
-        Rx::RootAt6,
-        Rx::Ifnextchar,
-        Rx::MacroGeneralAt0,
-        Rx::MacroGeneralAt1,
-        Rx::MacroGeneralAt2,
-        Rx::MacroGeneralAt3,
-        Rx::MathContentAt1,
-        Rx::MathContentAt2,
-        Rx::MathContentAt3,
-        Rx::MathContentAt4,
-        Rx::MathContentAt5,
-        Rx::MathContentAt6,
-        Rx::MathContentAt6End,
-        Rx::MathContentAt6At0,
-        Rx::MathContentAt6At0End,
-        Rx::MathContentAt7,
-        Rx::MathContentAt10,
-        Rx::MathContentAt11,
-        Rx::MathContentAt12,
-        Rx::MathContentAt13,
+    pub(crate) const ALL: [Self; 39] = [
+        Self::IffalseBlock,
+        Self::IffalseBlockEnd,
+        Self::Comment,
+        Self::CommentEnd,
+        Self::CommentAt0,
+        Self::CommentAt0End,
+        Self::CommentAt1,
+        Self::Braces,
+        Self::BracesEnd,
+        Self::Conditionals,
+        Self::ConditionalsEnd,
+        Self::MacroControl,
+        Self::Catcode,
+        Self::RootAt4,
+        Self::DollarMath,
+        Self::DollarMathEnd,
+        Self::DollarMathAt0,
+        Self::MathContentAt0,
+        Self::MathContentAt0End,
+        Self::RootAt6,
+        Self::Ifnextchar,
+        Self::MacroGeneralAt0,
+        Self::MacroGeneralAt1,
+        Self::MacroGeneralAt2,
+        Self::MacroGeneralAt3,
+        Self::MathContentAt1,
+        Self::MathContentAt2,
+        Self::MathContentAt3,
+        Self::MathContentAt4,
+        Self::MathContentAt5,
+        Self::MathContentAt6,
+        Self::MathContentAt6End,
+        Self::MathContentAt6At0,
+        Self::MathContentAt6At0End,
+        Self::MathContentAt7,
+        Self::MathContentAt10,
+        Self::MathContentAt11,
+        Self::MathContentAt12,
+        Self::MathContentAt13,
     ];
 }
 
 impl Pattern {
     pub(crate) fn rx(self) -> Rx {
         match self {
-            Pattern::IffalseBlock => Rx::IffalseBlock,
-            Pattern::IffalseBlockEnd => Rx::IffalseBlockEnd,
-            Pattern::Comment => Rx::Comment,
-            Pattern::CommentEnd => Rx::CommentEnd,
-            Pattern::CommentAt0 => Rx::CommentAt0,
-            Pattern::CommentAt0End | Pattern::CommentAt1End => Rx::CommentAt0End,
-            Pattern::CommentAt1 => Rx::CommentAt1,
-            Pattern::Braces | Pattern::MathContentAt8 => Rx::Braces,
-            Pattern::BracesEnd | Pattern::MathContentAt9 => Rx::BracesEnd,
-            Pattern::Conditionals => Rx::Conditionals,
-            Pattern::ConditionalsEnd => Rx::ConditionalsEnd,
-            Pattern::MacroControl => Rx::MacroControl,
-            Pattern::Catcode => Rx::Catcode,
-            Pattern::RootAt4 => Rx::RootAt4,
-            Pattern::DollarMath => Rx::DollarMath,
-            Pattern::DollarMathEnd => Rx::DollarMathEnd,
-            Pattern::DollarMathAt0 => Rx::DollarMathAt0,
-            Pattern::MathContentAt0 => Rx::MathContentAt0,
-            Pattern::MathContentAt0End => Rx::MathContentAt0End,
-            Pattern::RootAt6 => Rx::RootAt6,
-            Pattern::Ifnextchar => Rx::Ifnextchar,
-            Pattern::MacroGeneralAt0 => Rx::MacroGeneralAt0,
-            Pattern::MacroGeneralAt1 => Rx::MacroGeneralAt1,
-            Pattern::MacroGeneralAt2 => Rx::MacroGeneralAt2,
-            Pattern::MacroGeneralAt3 => Rx::MacroGeneralAt3,
-            Pattern::MathContentAt1 => Rx::MathContentAt1,
-            Pattern::MathContentAt2 => Rx::MathContentAt2,
-            Pattern::MathContentAt3 => Rx::MathContentAt3,
-            Pattern::MathContentAt4 => Rx::MathContentAt4,
-            Pattern::MathContentAt5 => Rx::MathContentAt5,
-            Pattern::MathContentAt6 => Rx::MathContentAt6,
-            Pattern::MathContentAt6End => Rx::MathContentAt6End,
-            Pattern::MathContentAt6At0 => Rx::MathContentAt6At0,
-            Pattern::MathContentAt6At0End => Rx::MathContentAt6At0End,
-            Pattern::MathContentAt7 => Rx::MathContentAt7,
-            Pattern::MathContentAt10 => Rx::MathContentAt10,
-            Pattern::MathContentAt11 => Rx::MathContentAt11,
-            Pattern::MathContentAt12 => Rx::MathContentAt12,
-            Pattern::MathContentAt13 => Rx::MathContentAt13,
+            Self::IffalseBlock => Rx::IffalseBlock,
+            Self::IffalseBlockEnd => Rx::IffalseBlockEnd,
+            Self::Comment => Rx::Comment,
+            Self::CommentEnd => Rx::CommentEnd,
+            Self::CommentAt0 => Rx::CommentAt0,
+            Self::CommentAt0End | Self::CommentAt1End => Rx::CommentAt0End,
+            Self::CommentAt1 => Rx::CommentAt1,
+            Self::Braces | Self::MathContentAt8 => Rx::Braces,
+            Self::BracesEnd | Self::MathContentAt9 => Rx::BracesEnd,
+            Self::Conditionals => Rx::Conditionals,
+            Self::ConditionalsEnd => Rx::ConditionalsEnd,
+            Self::MacroControl => Rx::MacroControl,
+            Self::Catcode => Rx::Catcode,
+            Self::RootAt4 => Rx::RootAt4,
+            Self::DollarMath => Rx::DollarMath,
+            Self::DollarMathEnd => Rx::DollarMathEnd,
+            Self::DollarMathAt0 => Rx::DollarMathAt0,
+            Self::MathContentAt0 => Rx::MathContentAt0,
+            Self::MathContentAt0End => Rx::MathContentAt0End,
+            Self::RootAt6 => Rx::RootAt6,
+            Self::Ifnextchar => Rx::Ifnextchar,
+            Self::MacroGeneralAt0 => Rx::MacroGeneralAt0,
+            Self::MacroGeneralAt1 => Rx::MacroGeneralAt1,
+            Self::MacroGeneralAt2 => Rx::MacroGeneralAt2,
+            Self::MacroGeneralAt3 => Rx::MacroGeneralAt3,
+            Self::MathContentAt1 => Rx::MathContentAt1,
+            Self::MathContentAt2 => Rx::MathContentAt2,
+            Self::MathContentAt3 => Rx::MathContentAt3,
+            Self::MathContentAt4 => Rx::MathContentAt4,
+            Self::MathContentAt5 => Rx::MathContentAt5,
+            Self::MathContentAt6 => Rx::MathContentAt6,
+            Self::MathContentAt6End => Rx::MathContentAt6End,
+            Self::MathContentAt6At0 => Rx::MathContentAt6At0,
+            Self::MathContentAt6At0End => Rx::MathContentAt6At0End,
+            Self::MathContentAt7 => Rx::MathContentAt7,
+            Self::MathContentAt10 => Rx::MathContentAt10,
+            Self::MathContentAt11 => Rx::MathContentAt11,
+            Self::MathContentAt12 => Rx::MathContentAt12,
+            Self::MathContentAt13 => Rx::MathContentAt13,
         }
     }
 }
@@ -746,69 +746,68 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::IffalseBlock | Pattern::IffalseBlockEnd | Pattern::Conditionals
-            | Pattern::ConditionalsEnd | Pattern::MacroControl | Pattern::Catcode
-            | Pattern::DollarMathAt0 | Pattern::MathContentAt0 | Pattern::RootAt6
-            | Pattern::Ifnextchar | Pattern::MacroGeneralAt0 | Pattern::MacroGeneralAt2
-            | Pattern::MacroGeneralAt3 | Pattern::MathContentAt1 | Pattern::MathContentAt2
-            | Pattern::MathContentAt3 | Pattern::MathContentAt4 | Pattern::MathContentAt5
-            | Pattern::MathContentAt6 | Pattern::MathContentAt7 => Start {
+            Self::IffalseBlock | Self::IffalseBlockEnd | Self::Conditionals | Self::ConditionalsEnd
+            | Self::MacroControl | Self::Catcode | Self::DollarMathAt0 | Self::MathContentAt0
+            | Self::RootAt6 | Self::Ifnextchar | Self::MacroGeneralAt0 | Self::MacroGeneralAt2
+            | Self::MacroGeneralAt3 | Self::MathContentAt1 | Self::MathContentAt2
+            | Self::MathContentAt3 | Self::MathContentAt4 | Self::MathContentAt5
+            | Self::MathContentAt6 | Self::MathContentAt7 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Comment => Start {
+            Self::Comment => Start {
                 bytes: [0x21_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentEnd | Pattern::CommentAt0End | Pattern::CommentAt1End
-            | Pattern::DollarMathEnd | Pattern::MathContentAt6At0 => Start {
+            Self::CommentEnd | Self::CommentAt0End | Self::CommentAt1End | Self::DollarMathEnd
+            | Self::MathContentAt6At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CommentAt0 => Start {
+            Self::CommentAt0 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentAt1 => Start {
+            Self::CommentAt1 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Braces | Pattern::MathContentAt8 => Start {
+            Self::Braces | Self::MathContentAt8 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracesEnd | Pattern::MathContentAt0End | Pattern::MathContentAt6End
-            | Pattern::MathContentAt6At0End | Pattern::MathContentAt9 => Start {
+            Self::BracesEnd | Self::MathContentAt0End | Self::MathContentAt6End
+            | Self::MathContentAt6At0End | Self::MathContentAt9 => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt4 => Start {
+            Self::RootAt4 => Start {
                 bytes: [0, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::DollarMath => Start {
+            Self::DollarMath => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MacroGeneralAt1 => Start {
+            Self::MacroGeneralAt1 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MathContentAt10 => Start {
+            Self::MathContentAt10 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MathContentAt11 => Start {
+            Self::MathContentAt11 => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MathContentAt12 => Start {
+            Self::MathContentAt12 => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MathContentAt13 => Start {
+            Self::MathContentAt13 => Start {
                 bytes: [0xac00_0000_0000, 0xc000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -835,16 +834,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::TEX {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

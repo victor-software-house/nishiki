@@ -8,29 +8,29 @@ pub(super) struct Bytes(pub(super) [u64; 4]);
 
 impl Bytes {
     /// No byte.
-    pub(super) const NONE: Bytes = Bytes([0; 4]);
+    pub(super) const NONE: Self = Self([0; 4]);
     /// Every byte.
-    pub(super) const ALL: Bytes = Bytes([u64::MAX; 4]);
+    pub(super) const ALL: Self = Self([u64::MAX; 4]);
     /// Every byte above ASCII.
-    pub(super) const WIDE: Bytes = Bytes([0, 0, u64::MAX, u64::MAX]);
+    pub(super) const WIDE: Self = Self([0, 0, u64::MAX, u64::MAX]);
 
     /// The set containing `b` alone.
-    pub(super) fn of(b: u8) -> Bytes {
-        let mut bytes = Bytes::NONE;
+    pub(super) fn of(b: u8) -> Self {
+        let mut bytes = Self::NONE;
         bytes.add(b);
         bytes
     }
 
     /// The ASCII bytes of `bits`, one bit per code point below 128.
-    pub(super) fn ascii(bits: u128) -> Bytes {
+    pub(super) fn ascii(bits: u128) -> Self {
         let [low, high] =
             [bits, bits >> 64].map(|word| u64::try_from(word & u128::from(u64::MAX)).unwrap_or(0));
-        Bytes([low, high, 0, 0])
+        Self([low, high, 0, 0])
     }
 
     /// The ASCII word characters: letters, digits and `_`.
-    pub(super) fn ascii_word() -> Bytes {
-        let mut bytes = Bytes::NONE;
+    pub(super) fn ascii_word() -> Self {
+        let mut bytes = Self::NONE;
         for b in (b'0'..=b'9').chain(b'A'..=b'Z').chain(b'a'..=b'z') {
             bytes.add(b);
         }
@@ -53,28 +53,28 @@ impl Bytes {
     }
 
     /// The bytes in either set.
-    pub(super) fn union(self, other: Bytes) -> Bytes {
-        Bytes(array::from_fn(|i| self.0[i] | other.0[i]))
+    pub(super) fn union(self, other: Self) -> Self {
+        Self(array::from_fn(|i| self.0[i] | other.0[i]))
     }
 
     /// The bytes in both sets.
-    pub(super) fn intersect(self, other: Bytes) -> Bytes {
-        Bytes(array::from_fn(|i| self.0[i] & other.0[i]))
+    pub(super) fn intersect(self, other: Self) -> Self {
+        Self(array::from_fn(|i| self.0[i] & other.0[i]))
     }
 
     /// The bytes outside the set.
-    pub(super) fn complement(self) -> Bytes {
-        Bytes(self.0.map(|word| !word))
+    pub(super) fn complement(self) -> Self {
+        Self(self.0.map(|word| !word))
     }
 
     /// Whether the set is empty.
     pub(super) fn is_none(self) -> bool {
-        self == Bytes::NONE
+        self == Self::NONE
     }
 
     /// Whether the set contains every byte.
     pub(super) fn is_all(self) -> bool {
-        self == Bytes::ALL
+        self == Self::ALL
     }
 }
 
@@ -100,8 +100,8 @@ pub(super) struct Analysis {
 
 impl Analysis {
     /// A piece that takes one character from `set`.
-    pub(super) fn taking(set: Bytes) -> Analysis {
-        Analysis {
+    pub(super) fn taking(set: Bytes) -> Self {
+        Self {
             set,
             empty: None,
             anywhere: false,
@@ -113,8 +113,8 @@ impl Analysis {
 
     /// A piece that takes no character, keeps matches from `kept`, and
     /// lets one start at any byte when `anywhere` holds.
-    pub(super) fn zero_width(kept: Kept, anywhere: bool) -> Analysis {
-        Analysis {
+    pub(super) fn zero_width(kept: Kept, anywhere: bool) -> Self {
+        Self {
             set: Bytes::NONE,
             empty: Some(Bytes::ALL),
             anywhere,
@@ -156,7 +156,7 @@ pub(super) struct Kept {
 
 impl Kept {
     /// No place.
-    pub(super) const NONE: Kept = Kept {
+    pub(super) const NONE: Self = Self {
         line_start_only: false,
         out_of_words: false,
         off_line_start: false,

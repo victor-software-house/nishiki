@@ -437,12 +437,10 @@ pub(crate) fn comment_open(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Op
 
 /// `-->`, which closes a comment.
 pub(crate) fn comment_close(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<usize> {
-    if cx.starts(p, b"-->") {
+    cx.starts(p, b"-->").then(|| {
         captures.set(1, p, p + 3);
-        Some(p + 3)
-    } else {
-        None
-    }
+        p + 3
+    })
 }
 
 /// `(^|\G) {0,3}(?=[^\t\n ])`, which opens a paragraph.

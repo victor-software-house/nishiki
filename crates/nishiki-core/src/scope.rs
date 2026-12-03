@@ -45,7 +45,7 @@ pub const fn base(tag: u16) -> u32 {
 
 impl Scope {
     /// The placeholder scope of the empty stack.
-    pub const NONE: Scope = Scope(0);
+    pub const NONE: Self = Self(0);
 
     /// The scope at `index` in the table numbered from `base`.
     #[expect(
@@ -54,8 +54,8 @@ impl Scope {
     )]
     #[inline]
     #[must_use]
-    pub const fn new(base: u32, index: u16) -> Scope {
-        Scope(base + index as u32)
+    pub const fn new(base: u32, index: u16) -> Self {
+        Self(base + index as u32)
     }
 
     /// The scope made at run time from the arena's string number `index`.
@@ -65,8 +65,8 @@ impl Scope {
     )]
     #[inline]
     #[must_use]
-    pub const fn dynamic(index: u16) -> Scope {
-        Scope(DYNAMIC + index as u32)
+    pub const fn dynamic(index: u16) -> Self {
+        Self(DYNAMIC + index as u32)
     }
 
     /// The raw packed identifier of this scope.
@@ -113,7 +113,7 @@ impl Scope {
     }
 
     /// The empty scope list for dynamic `Scope` grammars.
-    pub const NO_SCOPES: Scopes<Scope> = &Keyed::new([], []);
+    pub const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
 }
 
 /// A scope list of a grammar's tables, with a key computed from its scopes
@@ -145,7 +145,7 @@ impl<S, const N: usize> Keyed<[S; N]> {
                 .wrapping_add(codes[i].wrapping_add(1));
             i += 1;
         }
-        Keyed { key, list }
+        Self { key, list }
     }
 }
 
@@ -155,7 +155,10 @@ pub const PATH_SLOTS: usize = 1024;
 const PATH_SHIFT: u32 = 22;
 /// The multiplier of the slot hash, the 32-bit golden ratio.
 const PATH_HASH: u32 = 0x9e37_79b9;
-const _: () = assert!(PATH_SLOTS == 1 << (u32::BITS - PATH_SHIFT));
+const _: () = assert!(
+    PATH_SLOTS == 1 << (u32::BITS - PATH_SHIFT),
+    "PATH_SLOTS must match the top bits kept by PATH_SHIFT"
+);
 
 /// The slot of the list keyed `key` on the stack `base` in a path cache.
 #[inline]

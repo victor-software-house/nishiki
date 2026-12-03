@@ -5,7 +5,7 @@ use super::Property;
 
 impl Property {
     /// Every character.
-    pub(in super::super) const ANY: Property = Property(&[(0, 0x10_ffff)]);
+    pub(in super::super) const ANY: Self = Self(&[(0, 0x10_ffff)]);
 
     /// Whether `c` is in the set.
     pub(in super::super) fn matches(self, c: char) -> bool {

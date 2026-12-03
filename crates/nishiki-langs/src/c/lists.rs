@@ -213,12 +213,12 @@ impl Table {
     /// `tables_fit_their_indices` checks both, so the fallbacks never apply.
     /// It is `None` only for an `r` outside [`Rule::ALL`], and no such `r`
     /// exists.
-    pub(super) fn of(r: Rule) -> Option<&'static Table> {
+    pub(super) fn of(r: Rule) -> Option<&'static Self> {
         static TABLES: [OnceLock<Table>; Rule::ALL.len()] =
             [const { OnceLock::new() }; Rule::ALL.len()];
         TABLES
             .get(r.index())
-            .map(|table| table.get_or_init(move || Table::build(r)))
+            .map(|table| table.get_or_init(move || Self::build(r)))
     }
 
     /// Builds the table over sets of the context's patterns.
@@ -226,7 +226,7 @@ impl Table {
     /// A class is the set of patterns a byte can start, and a `place` is the
     /// set of patterns it allows.
     /// Only a set not seen before gets a list.
-    fn build(r: Rule) -> Table {
+    fn build(r: Rule) -> Self {
         let mut flat = Vec::new();
         for list in r.entries() {
             flatten(list, &mut flat);
@@ -281,7 +281,7 @@ impl Table {
                 ids.push(id);
             }
         }
-        Table {
+        Self {
             class_of,
             classes: signatures.len(),
             ids,

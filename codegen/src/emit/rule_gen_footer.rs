@@ -34,7 +34,7 @@ const RX_ALL_HEADER: &str = indoc!(
         impl Rx {
             /// Every expression, in code order.
             #[cfg(all(test, feature = "json"))]
-            pub(crate) const ALL: [Rx; {{count}}] = [
+            pub(crate) const ALL: [Self; {{count}}] = [
     "#
 );
 
@@ -91,7 +91,7 @@ pub(super) fn write_rx_section(
     let count = rx_list.len().to_string();
     write_template(out, RX_ALL_HEADER, &[("count", count.as_str())]);
     for &(_, id) in &rx_list {
-        let _ = writeln!(out, "        Rx::{id},");
+        let _ = writeln!(out, "        Self::{id},");
     }
     out.push_str("    ];\n");
     close_block(out);
@@ -109,7 +109,7 @@ fn write_rx_dispatch(
 ) {
     if let Some(shared_spec) = spec.shared_rx {
         let arms = build_arms(
-            "Pattern",
+            "Self",
             &tables.patterns,
             |pattern| &pattern.id,
             |_| None,
@@ -126,7 +126,7 @@ fn write_rx_dispatch(
         close_block(out);
     } else {
         let arms = build_arms(
-            "Pattern",
+            "Self",
             &tables.patterns,
             |pattern| &pattern.id,
             |_| None,
@@ -145,7 +145,7 @@ fn write_rx_dispatch(
 pub(super) fn write_rg_starts(out: &mut String, tables: &Tables, spec: &RuleGenSpec) {
     let mut words_at_start = false;
     let start_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |pattern| &pattern.id,
         |_| None,
@@ -191,7 +191,7 @@ pub(super) fn write_end_halt(
     };
     let mut missing: Option<String> = None;
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,

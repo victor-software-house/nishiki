@@ -312,10 +312,8 @@ impl Lexer<'_> {
 
     /// A macro name, with `scope`.
     pub(super) fn macro_name(&mut self, p: usize, extra: u8) -> bool {
-        match self.name_end(p, extra) {
-            Some(end) => self.plain(p, end),
-            None => false,
-        }
+        self.name_end(p, extra)
+            .is_some_and(|end| self.plain(p, end))
     }
 
     /// A one-word directive with `scope` on its word:

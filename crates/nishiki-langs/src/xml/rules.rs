@@ -56,52 +56,52 @@ impl Pattern {
     /// It is `None` for a match.
     pub(super) fn opens(self) -> Option<Rule> {
         match self {
-            Pattern::Instruction => Some(Rule::Instruction),
-            Pattern::Doctype => Some(Rule::Doctype),
-            Pattern::CommentJsp => Some(Rule::CommentJsp),
-            Pattern::Comment => Some(Rule::Comment),
-            Pattern::NoContent => Some(Rule::NoContent),
-            Pattern::Tag => Some(Rule::Tag),
-            Pattern::JspDirective => Some(Rule::JspDirective),
-            Pattern::Jsp => Some(Rule::Jsp),
-            Pattern::Cdata => Some(Rule::Cdata),
-            Pattern::Double => Some(Rule::Double),
-            Pattern::Single => Some(Rule::Single),
-            Pattern::Subset => Some(Rule::Subset),
-            Pattern::EntityDeclaration => Some(Rule::EntityDeclaration),
-            Pattern::CommentBad => Some(Rule::CommentBad),
-            Pattern::Entity
-            | Pattern::Ampersand
-            | Pattern::InstructionAttribute
-            | Pattern::ParameterEntity
-            | Pattern::Attribute
-            | Pattern::PageDirective => None,
+            Self::Instruction => Some(Rule::Instruction),
+            Self::Doctype => Some(Rule::Doctype),
+            Self::CommentJsp => Some(Rule::CommentJsp),
+            Self::Comment => Some(Rule::Comment),
+            Self::NoContent => Some(Rule::NoContent),
+            Self::Tag => Some(Rule::Tag),
+            Self::JspDirective => Some(Rule::JspDirective),
+            Self::Jsp => Some(Rule::Jsp),
+            Self::Cdata => Some(Rule::Cdata),
+            Self::Double => Some(Rule::Double),
+            Self::Single => Some(Rule::Single),
+            Self::Subset => Some(Rule::Subset),
+            Self::EntityDeclaration => Some(Rule::EntityDeclaration),
+            Self::CommentBad => Some(Rule::CommentBad),
+            Self::Entity
+            | Self::Ampersand
+            | Self::InstructionAttribute
+            | Self::ParameterEntity
+            | Self::Attribute
+            | Self::PageDirective => None,
         }
     }
 
     /// The scope a match adds to the whole of its text.
     pub(super) fn name(self) -> Option<S> {
         match self {
-            Pattern::Entity => Some(S::ConstantEntity),
-            Pattern::Ampersand => Some(S::InvalidAmpersand),
-            Pattern::InstructionAttribute => Some(S::AttrName),
-            Pattern::ParameterEntity => Some(S::ConstantParameterEntity),
-            Pattern::PageDirective => Some(S::PageProps),
-            Pattern::Attribute
-            | Pattern::Instruction
-            | Pattern::Doctype
-            | Pattern::CommentJsp
-            | Pattern::Comment
-            | Pattern::NoContent
-            | Pattern::Tag
-            | Pattern::JspDirective
-            | Pattern::Jsp
-            | Pattern::Cdata
-            | Pattern::Double
-            | Pattern::Single
-            | Pattern::Subset
-            | Pattern::EntityDeclaration
-            | Pattern::CommentBad => None,
+            Self::Entity => Some(S::ConstantEntity),
+            Self::Ampersand => Some(S::InvalidAmpersand),
+            Self::InstructionAttribute => Some(S::AttrName),
+            Self::ParameterEntity => Some(S::ConstantParameterEntity),
+            Self::PageDirective => Some(S::PageProps),
+            Self::Attribute
+            | Self::Instruction
+            | Self::Doctype
+            | Self::CommentJsp
+            | Self::Comment
+            | Self::NoContent
+            | Self::Tag
+            | Self::JspDirective
+            | Self::Jsp
+            | Self::Cdata
+            | Self::Double
+            | Self::Single
+            | Self::Subset
+            | Self::EntityDeclaration
+            | Self::CommentBad => None,
         }
     }
 }

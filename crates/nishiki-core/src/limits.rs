@@ -127,7 +127,7 @@ impl Steps {
     /// Nothing spent yet on a text of `len` bytes under `limits`.
     #[inline]
     pub fn new(limits: &Limits, len: usize) -> Self {
-        Steps {
+        Self {
             spent: Cell::new(0),
             limit: limits.work.map_or(u64::MAX, |work| work.steps(len)),
         }
@@ -174,7 +174,7 @@ impl Steps {
     /// `limits`, without copying [`Limits`].
     #[inline]
     pub fn fork(&self, limits: &Limits) -> Self {
-        Steps {
+        Self {
             spent: Cell::new(0),
             limit: if limits.work.is_some() {
                 self.limit.saturating_sub(self.spent.get())
@@ -247,7 +247,7 @@ impl Finished {
     /// A line on which the lexer spent nothing.
     #[inline]
     pub const fn unspent(state: u32) -> Self {
-        Finished { state, spent: 0 }
+        Self { state, spent: 0 }
     }
 
     /// The state after the line.
@@ -283,7 +283,7 @@ impl Budget {
     /// [`Budget::REFERENCE_STEPS_PER_SECOND`].
     #[must_use]
     pub const fn new() -> Self {
-        Budget {
+        Self {
             memory: None,
             line_time: None,
             steps_per_second: Self::REFERENCE_STEPS_PER_SECOND,
@@ -329,7 +329,7 @@ impl Limits {
     /// contexts and a million nodes.
     #[must_use]
     pub const fn new() -> Self {
-        Limits {
+        Self {
             line_bytes: Some(1 << 20),
             work: Some(Work {
                 per_byte: 64,
@@ -372,7 +372,7 @@ impl Limits {
     /// No limit at all.
     #[must_use]
     pub const fn unlimited() -> Self {
-        Limits {
+        Self {
             line_bytes: None,
             work: None,
             depth: None,
@@ -402,7 +402,7 @@ impl Limits {
     /// ```
     #[must_use]
     pub fn for_budget(budget: Budget) -> Self {
-        let mut limits = Limits::default();
+        let mut limits = Self::default();
         if let Some(memory) = budget.memory {
             limits.nodes = Some(memory / NODE_BYTES);
         }
@@ -453,32 +453,32 @@ pub enum Limit {
 }
 
 impl Limit {
-    const ALL: [Limit; 10] = [
-        Limit::LineBytes,
-        Limit::Work,
-        Limit::Depth,
-        Limit::Nodes,
-        Limit::EndPatterns,
-        Limit::RegexInstructions,
-        Limit::RegexCalls,
-        Limit::TypeDepth,
-        Limit::QualifiedSegments,
-        Limit::LoopIterations,
+    const ALL: [Self; 10] = [
+        Self::LineBytes,
+        Self::Work,
+        Self::Depth,
+        Self::Nodes,
+        Self::EndPatterns,
+        Self::RegexInstructions,
+        Self::RegexCalls,
+        Self::TypeDepth,
+        Self::QualifiedSegments,
+        Self::LoopIterations,
     ];
 
     #[inline]
     const fn bit(self) -> u16 {
         match self {
-            Limit::LineBytes => 1 << 0,
-            Limit::Work => 1 << 1,
-            Limit::Depth => 1 << 2,
-            Limit::Nodes => 1 << 3,
-            Limit::EndPatterns => 1 << 4,
-            Limit::RegexInstructions => 1 << 5,
-            Limit::RegexCalls => 1 << 6,
-            Limit::TypeDepth => 1 << 7,
-            Limit::QualifiedSegments => 1 << 8,
-            Limit::LoopIterations => 1 << 9,
+            Self::LineBytes => 1 << 0,
+            Self::Work => 1 << 1,
+            Self::Depth => 1 << 2,
+            Self::Nodes => 1 << 3,
+            Self::EndPatterns => 1 << 4,
+            Self::RegexInstructions => 1 << 5,
+            Self::RegexCalls => 1 << 6,
+            Self::TypeDepth => 1 << 7,
+            Self::QualifiedSegments => 1 << 8,
+            Self::LoopIterations => 1 << 9,
         }
     }
 }

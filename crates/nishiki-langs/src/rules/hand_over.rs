@@ -257,10 +257,8 @@ pub(super) fn hand_over<G: Embeds>(
                 }
             }
         };
-        let (inner, stop) = match halted {
-            Some(halted) => halted,
-            None => (language.lex_embedded(&mut part_cx, part, inner), None),
-        };
+        let (inner, stop) =
+            halted.unwrap_or_else(|| (language.lex_embedded(&mut part_cx, part, inner), None));
         let inner = steps.take_back(inner);
         let (at, state) = match resume_at(cx, line, scratch, (next, inner), stop) {
             ControlFlow::Continue(resumed) => resumed,

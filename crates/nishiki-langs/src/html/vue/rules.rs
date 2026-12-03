@@ -43,88 +43,88 @@ impl Rule {
     /// Each entry to Vue's code tests it, or the feature, first.
     pub(in crate::html) const fn vue(self) -> Option<VueRule> {
         Some(match self {
-            Rule::VueComment => VueRule::Comment,
-            Rule::VueCommentKeyValue => VueRule::CommentKv,
-            Rule::VueSelfClosing => VueRule::SelfClosing,
-            Rule::VueBlock => VueRule::Block,
-            Rule::VueElement => VueRule::Element,
-            Rule::VueTagStuff => VueRule::TagStuff,
-            Rule::VueScriptTagStuff => VueRule::ScriptTagStuff,
-            Rule::VueStyleTagStuff => VueRule::StyleTagStuff,
-            Rule::VueScriptStuff => VueRule::ScriptStuff,
-            Rule::VueStyleStuff => VueRule::StyleStuff,
-            Rule::VueLangGroup => VueRule::LangGroup,
-            Rule::VueBody => VueRule::Body,
-            Rule::VueBodyWhile => VueRule::BodyWhile,
-            Rule::VueTemplateBody => VueRule::TemplateBody,
-            Rule::VueTemplateTag => VueRule::TemplateTag,
-            Rule::VueTemplateTagEnd => VueRule::TemplateTagEnd,
-            Rule::VueCapitalized => VueRule::Capitalized,
-            Rule::VueCapitalizedAttributes => VueRule::CapitalizedAttrs,
-            Rule::VueDirective => VueRule::Directive,
-            Rule::VueExpressionString => VueRule::ExprString,
-            Rule::VueExpressionBare => VueRule::ExprBare,
-            Rule::VueExpression => VueRule::Expr,
-            Rule::VueComponent => VueRule::Component,
-            Rule::Root
-            | Rule::Comment
-            | Rule::Cdata
-            | Rule::Doctype
-            | Rule::DoctypeString
-            | Rule::Processing
-            | Rule::Tag
-            | Rule::Element
-            | Rule::ElementStart
-            | Rule::StyleWrap
-            | Rule::StyleTag
-            | Rule::OpenStyle
-            | Rule::BodyCss
-            | Rule::ScriptWrap
-            | Rule::ScriptTag
-            | Rule::ScriptHead
-            | Rule::ScriptAttributes
-            | Rule::ScriptJsOuter
-            | Rule::BodyJs
-            | Rule::ScriptTemplateOuter
-            | Rule::OpenScript
-            | Rule::BodyTemplate
-            | Rule::ScriptOtherOuter
-            | Rule::BodyOther
-            | Rule::Attribute
-            | Rule::AttributeValue
-            | Rule::AttributeValueCss
-            | Rule::AttributeValueJs
-            | Rule::WrapCss
-            | Rule::WrapJs
-            | Rule::StringPlain
-            | Rule::StringCss
-            | Rule::StringJs
-            | Rule::JsLineComment
-            | Rule::JsBlockComment
-            | Rule::Region
-            | Rule::ErbCommentWrap
-            | Rule::ErbTagWrap
-            | Rule::ErbComment
-            | Rule::ErbBlock
-            | Rule::ErbLine
-            | Rule::BladeComment
-            | Rule::BladeCommentPhpWrap
-            | Rule::BladeCommentPhpBlock
-            | Rule::BladeCommentPhpLine
-            | Rule::BladePhpWrap
-            | Rule::BladePhpBlock
-            | Rule::BladePhpLine
-            | Rule::BladePhpLineCode
-            | Rule::BladeEchoTriple
-            | Rule::BladeEcho
-            | Rule::BladeEchoRaw
-            | Rule::BladeEchoEscaped
-            | Rule::BladeDirective
-            | Rule::BladeDirectiveCustom
-            | Rule::BladeArgumentsComment
-            | Rule::BladeBalance
-            | Rule::BladePhpSection
-            | Rule::BladeAttribute => return None,
+            Self::VueComment => VueRule::Comment,
+            Self::VueCommentKeyValue => VueRule::CommentKv,
+            Self::VueSelfClosing => VueRule::SelfClosing,
+            Self::VueBlock => VueRule::Block,
+            Self::VueElement => VueRule::Element,
+            Self::VueTagStuff => VueRule::TagStuff,
+            Self::VueScriptTagStuff => VueRule::ScriptTagStuff,
+            Self::VueStyleTagStuff => VueRule::StyleTagStuff,
+            Self::VueScriptStuff => VueRule::ScriptStuff,
+            Self::VueStyleStuff => VueRule::StyleStuff,
+            Self::VueLangGroup => VueRule::LangGroup,
+            Self::VueBody => VueRule::Body,
+            Self::VueBodyWhile => VueRule::BodyWhile,
+            Self::VueTemplateBody => VueRule::TemplateBody,
+            Self::VueTemplateTag => VueRule::TemplateTag,
+            Self::VueTemplateTagEnd => VueRule::TemplateTagEnd,
+            Self::VueCapitalized => VueRule::Capitalized,
+            Self::VueCapitalizedAttributes => VueRule::CapitalizedAttrs,
+            Self::VueDirective => VueRule::Directive,
+            Self::VueExpressionString => VueRule::ExprString,
+            Self::VueExpressionBare => VueRule::ExprBare,
+            Self::VueExpression => VueRule::Expr,
+            Self::VueComponent => VueRule::Component,
+            Self::Root
+            | Self::Comment
+            | Self::Cdata
+            | Self::Doctype
+            | Self::DoctypeString
+            | Self::Processing
+            | Self::Tag
+            | Self::Element
+            | Self::ElementStart
+            | Self::StyleWrap
+            | Self::StyleTag
+            | Self::OpenStyle
+            | Self::BodyCss
+            | Self::ScriptWrap
+            | Self::ScriptTag
+            | Self::ScriptHead
+            | Self::ScriptAttributes
+            | Self::ScriptJsOuter
+            | Self::BodyJs
+            | Self::ScriptTemplateOuter
+            | Self::OpenScript
+            | Self::BodyTemplate
+            | Self::ScriptOtherOuter
+            | Self::BodyOther
+            | Self::Attribute
+            | Self::AttributeValue
+            | Self::AttributeValueCss
+            | Self::AttributeValueJs
+            | Self::WrapCss
+            | Self::WrapJs
+            | Self::StringPlain
+            | Self::StringCss
+            | Self::StringJs
+            | Self::JsLineComment
+            | Self::JsBlockComment
+            | Self::Region
+            | Self::ErbCommentWrap
+            | Self::ErbTagWrap
+            | Self::ErbComment
+            | Self::ErbBlock
+            | Self::ErbLine
+            | Self::BladeComment
+            | Self::BladeCommentPhpWrap
+            | Self::BladeCommentPhpBlock
+            | Self::BladeCommentPhpLine
+            | Self::BladePhpWrap
+            | Self::BladePhpBlock
+            | Self::BladePhpLine
+            | Self::BladePhpLineCode
+            | Self::BladeEchoTriple
+            | Self::BladeEcho
+            | Self::BladeEchoRaw
+            | Self::BladeEchoEscaped
+            | Self::BladeDirective
+            | Self::BladeDirectiveCustom
+            | Self::BladeArgumentsComment
+            | Self::BladeBalance
+            | Self::BladePhpSection
+            | Self::BladeAttribute => return None,
         })
     }
 }

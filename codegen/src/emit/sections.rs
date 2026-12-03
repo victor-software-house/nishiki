@@ -76,11 +76,11 @@ pub(super) fn write_rules(
     }
     let len = order.len();
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {len}] = [");
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {len}] = [");
     pack_variants(
         out,
         "        ",
-        "Rule",
+        "Self",
         order.iter().map(|&idx| tables.rules[idx].id.as_str()),
     );
     out.push_str("    ];\n");
@@ -100,7 +100,7 @@ pub(super) fn write_rules(
         out.push('\n');
     }
     let def_arms = build_arms(
-        "Rule",
+        "Self",
         &order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -145,7 +145,7 @@ pub(super) fn write_rules(
 /// Writes `Rule::while_pattern`.
 pub(crate) fn write_while_pattern(out: &mut String, tables: &Tables, order: &[usize]) {
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -175,7 +175,7 @@ fn write_carried_state(
     spec: &EmitSpec,
 ) {
     let arms = build_arms(
-        "Rule",
+        "Self",
         order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
@@ -360,7 +360,7 @@ pub(super) fn write_patterns(
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let mut has_plain = false;
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |pattern| &pattern.id,
         |pattern| {
@@ -416,12 +416,12 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
         );
         let _ = writeln!(out, "    /// {doc_line}");
         let _ = writeln!(out, "    {cfg_attr}");
-        let _ = write!(out, "    pub(crate) const {name}: [Pattern; {count}] = [");
+        let _ = write!(out, "    pub(crate) const {name}: [Self; {count}] = [");
         for (i, id) in gated.ids.iter().enumerate() {
             if i > 0 {
                 out.push_str(", ");
             }
-            let _ = write!(out, "Pattern::{id}");
+            let _ = write!(out, "Self::{id}");
         }
         out.push_str("];\n");
         out.push('\n');
@@ -434,11 +434,11 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
         for line in cfg_attr.lines() {
             let _ = writeln!(out, "    {line}");
         }
-        let _ = writeln!(out, "    pub(crate) const ALL: [Pattern; {len}] = [");
+        let _ = writeln!(out, "    pub(crate) const ALL: [Self; {len}] = [");
         pack_variants(
             out,
             "        ",
-            "Pattern",
+            "Self",
             tables.patterns.iter().map(|p| p.id.as_str()),
         );
         out.push_str("    ];\n");

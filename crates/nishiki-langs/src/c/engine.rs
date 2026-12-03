@@ -58,7 +58,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             start: 0,
             end: 0,
             text_end: Cell::new(usize::MAX),
@@ -79,7 +79,7 @@ pub(super) struct Run {
 
 impl Run {
     /// No run: it contains no position.
-    pub(super) const NONE: Run = Run {
+    pub(super) const NONE: Self = Self {
         start: usize::MAX,
         end: 0,
     };
@@ -104,7 +104,7 @@ pub(super) struct Runs {
 
 impl Default for Runs {
     fn default() -> Self {
-        Runs {
+        Self {
             space: Cell::new(Run::NONE),
             word: Cell::new(Run::NONE),
             ascii_name: Cell::new(Run::NONE),
@@ -132,7 +132,7 @@ pub(super) struct WordLists {
 }
 
 impl WordLists {
-    const NONE: WordLists = WordLists {
+    const NONE: Self = Self {
         start: usize::MAX,
         end: 0,
         lists: 0,

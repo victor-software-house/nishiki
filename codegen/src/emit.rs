@@ -117,12 +117,12 @@ const DYNAMIC_SC_IMPL_FIXED_ONLY: &str = indoc!(
             )]
             pub(crate) const fn code(self) -> u16 {
                 match self {
-                    Sc::S(scope) => scope as u16,
+                    Self::S(scope) => scope as u16,
                 }
             }
 
             /// The empty scope list.
-            pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+            pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
         }
 
     "#
@@ -138,13 +138,13 @@ const DYNAMIC_SC_IMPL: &str = indoc!(
             )]
             pub(crate) const fn code(self) -> u16 {
                 match self {
-                    Sc::S(scope) => scope as u16,
-                    Sc::Group(..) => u16::MAX,
+                    Self::S(scope) => scope as u16,
+                    Self::Group(..) => u16::MAX,
                 }
             }
 
             /// The empty scope list.
-            pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+            pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
         }
 
     "#

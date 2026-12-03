@@ -319,12 +319,10 @@ fn prune(
     for (index, mut pattern) in tables.patterns.drain(..).enumerate() {
         if used.contains(&index) {
             pattern.nested.retain_mut(|&mut (_, ref mut rule_idx)| {
-                if let Some(new_idx) = rule_remap[*rule_idx] {
+                rule_remap[*rule_idx].is_some_and(|new_idx| {
                     *rule_idx = new_idx;
                     true
-                } else {
-                    false
-                }
+                })
             });
             remap[index] = Some(kept_patterns.len());
             kept_patterns.push(pattern);
@@ -333,12 +331,11 @@ fn prune(
     tables.patterns = kept_patterns;
     for rule in &mut tables.rules {
         rule.end = rule.end.and_then(|end| remap[end]);
-        rule.patterns.retain_mut(|pat_idx| match remap[*pat_idx] {
-            Some(new_idx) => {
+        rule.patterns.retain_mut(|pat_idx| {
+            remap[*pat_idx].is_some_and(|new_idx| {
                 *pat_idx = new_idx;
                 true
-            }
-            None => false,
+            })
         });
     }
 }

@@ -292,8 +292,9 @@ fn listed(block: &syn::Block) -> BTreeSet<String> {
     } else {
         String::new()
     };
-    text.split("Pattern ::")
+    text.split("Self ::")
         .skip(1)
+        .chain(text.split("Pattern ::").skip(1))
         .filter_map(|rest| rest.split_whitespace().next())
         .map(str::to_owned)
         .collect()

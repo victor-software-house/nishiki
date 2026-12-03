@@ -30,8 +30,8 @@ pub(crate) enum Delim {
 impl Delim {
     const fn byte(self) -> u8 {
         match self {
-            Delim::Backtick => b'`',
-            Delim::Tilde => b'~',
+            Self::Backtick => b'`',
+            Self::Tilde => b'~',
         }
     }
 }
@@ -181,7 +181,7 @@ impl Runs {
         text: (usize, usize, usize),
         opener: Opener,
         start: usize,
-        mut step: impl FnMut(&mut Runs, usize) -> Step,
+        mut step: impl FnMut(&mut Self, usize) -> Step,
     ) -> Option<usize> {
         let mut stops = mem::take(&mut self.held.get_or_insert_with(Box::default).stops);
         let found = stops.walk(text, opener, start, |q| step(self, q));

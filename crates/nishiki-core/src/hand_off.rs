@@ -41,14 +41,10 @@ impl HandOffScratch {
             clippy::unreachable,
             reason = "`init_cold` directly above guarantees `self.inner` holds `T`"
         )]
-        match self
-            .inner
+        self.inner
             .as_mut()
             .and_then(|boxed| boxed.downcast_mut::<T>())
-        {
-            Some(typed) => typed,
-            None => unreachable!(),
-        }
+            .unwrap_or_else(|| unreachable!())
     }
 
     /// Cold initialization path kept out of line from the steady-state hit.

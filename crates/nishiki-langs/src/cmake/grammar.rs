@@ -33,13 +33,13 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 5] = [
-        Rule::Root, Rule::BracketComment, Rule::BracketArgument, Rule::EscapedString, Rule::String,
+    pub(crate) const ALL: [Self; 5] = [
+        Self::Root, Self::BracketComment, Self::BracketArgument, Self::EscapedString, Self::String,
     ];
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -52,19 +52,19 @@ impl Rule {
                     Pattern::String, Pattern::BuildName, Pattern::CxxFlags,
                 ],
             },
-            Rule::BracketComment => RuleDefinition {
+            Self::BracketComment => RuleDefinition {
                 name: scopes![S::CmtSource], content: S::NO_SCOPES,
                 end: Some(Pattern::BracketCommentEnd), backref: Some(1),
                 patterns: &[Pattern::BracketCommentAt0] },
-            Rule::BracketArgument => RuleDefinition {
+            Self::BracketArgument => RuleDefinition {
                 name: scopes![S::ArgumentSource], content: S::NO_SCOPES,
                 end: Some(Pattern::BracketArgumentEnd), backref: Some(1),
                 patterns: &[Pattern::BracketArgumentAt0] },
-            Rule::EscapedString => RuleDefinition {
+            Self::EscapedString => RuleDefinition {
                 name: scopes![S::StrSource], content: S::NO_SCOPES,
                 end: Some(Pattern::EscapedStringEnd), backref: None,
                 patterns: &[Pattern::EscapedStringAt0] },
-            Rule::String => RuleDefinition {
+            Self::String => RuleDefinition {
                 name: scopes![S::StrSource], content: S::NO_SCOPES,
                 end: Some(Pattern::StringEnd), backref: None,
                 patterns: &[Pattern::StringAt0] },
@@ -147,25 +147,24 @@ impl Pattern {
 
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::Constants => Self::plain(Act::Match(scopes![S::ConstSource])),
-            Pattern::Keywords | Pattern::Commands => Self::plain(Act::Match(scopes![S::Kw])),
-            Pattern::Variables | Pattern::TargetVariables | Pattern::CmakeVariables
-            | Pattern::CxxFlags => Self::plain(Act::Match(scopes![S::VarSource])),
-            Pattern::Expansion | Pattern::EnvExpansion =>
-                Self::plain(Act::Match(scopes![S::StorSource])),
-            Pattern::BracketComment => Self::plain(Act::Begin(Rule::BracketComment)),
-            Pattern::BracketCommentEnd | Pattern::BracketArgumentEnd | Pattern::EscapedStringEnd
-            | Pattern::StringEnd => Self::plain(Act::End),
-            Pattern::BracketCommentAt0 | Pattern::BracketArgumentAt0 | Pattern::EscapedStringAt0
-            | Pattern::StringAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscapeBare])),
-            Pattern::BracketArgument => Self::plain(Act::Begin(Rule::BracketArgument)),
-            Pattern::LineComment => Self::plain(Act::Match(scopes![S::CmtSource])),
-            Pattern::CacheProperties | Pattern::SourceProperties | Pattern::TestProperties
-            | Pattern::DirectoryProperties | Pattern::GlobalProperties
-            | Pattern::TargetProperties => Self::plain(Act::Match(scopes![S::EntSource])),
-            Pattern::EscapedString => Self::plain(Act::Begin(Rule::EscapedString)),
-            Pattern::String => Self::plain(Act::Begin(Rule::String)),
-            Pattern::BuildName => Self::plain(Act::Match(scopes![S::InvDeprecatedSource])),
+            Self::Constants => Self::plain(Act::Match(scopes![S::ConstSource])),
+            Self::Keywords | Self::Commands => Self::plain(Act::Match(scopes![S::Kw])),
+            Self::Variables | Self::TargetVariables | Self::CmakeVariables | Self::CxxFlags =>
+                Self::plain(Act::Match(scopes![S::VarSource])),
+            Self::Expansion | Self::EnvExpansion => Self::plain(Act::Match(scopes![S::StorSource])),
+            Self::BracketComment => Self::plain(Act::Begin(Rule::BracketComment)),
+            Self::BracketCommentEnd | Self::BracketArgumentEnd | Self::EscapedStringEnd
+            | Self::StringEnd => Self::plain(Act::End),
+            Self::BracketCommentAt0 | Self::BracketArgumentAt0 | Self::EscapedStringAt0
+            | Self::StringAt0 => Self::plain(Act::Match(scopes![S::ConstCharacterEscapeBare])),
+            Self::BracketArgument => Self::plain(Act::Begin(Rule::BracketArgument)),
+            Self::LineComment => Self::plain(Act::Match(scopes![S::CmtSource])),
+            Self::CacheProperties | Self::SourceProperties | Self::TestProperties
+            | Self::DirectoryProperties | Self::GlobalProperties | Self::TargetProperties =>
+                Self::plain(Act::Match(scopes![S::EntSource])),
+            Self::EscapedString => Self::plain(Act::Begin(Rule::EscapedString)),
+            Self::String => Self::plain(Act::Begin(Rule::String)),
+            Self::BuildName => Self::plain(Act::Match(scopes![S::InvDeprecatedSource])),
         }
     }
 }
@@ -174,72 +173,71 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::Constants => Start {
+            Self::Constants => Start {
                 bytes: [0, 0x1a8_b10e_01a8_b10e, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Keywords => Start {
+            Self::Keywords => Start {
                 bytes: [0, 0x59_f2fe_0059_f2fe, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Commands => Start {
+            Self::Commands => Start {
                 bytes: [
                     0x1_0000_3e00, 0xff_b2fe_00ff_b2fe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::Variables => Start {
+            Self::Variables => Start {
                 bytes: [0, 0xa9_725e_00a9_725e, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Expansion | Pattern::EnvExpansion => Start {
+            Self::Expansion | Self::EnvExpansion => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::TargetVariables | Pattern::CmakeVariables
-            | Pattern::TargetProperties => Start {
+            Self::TargetVariables | Self::CmakeVariables | Self::TargetProperties => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::BracketComment | Pattern::LineComment => Start {
+            Self::BracketComment | Self::LineComment => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketCommentEnd | Pattern::BracketArgumentEnd => Start {
+            Self::BracketCommentEnd | Self::BracketArgumentEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketCommentAt0 | Pattern::BracketArgumentAt0 | Pattern::EscapedString
-            | Pattern::EscapedStringEnd | Pattern::EscapedStringAt0 | Pattern::StringAt0 => Start {
+            Self::BracketCommentAt0 | Self::BracketArgumentAt0 | Self::EscapedString
+            | Self::EscapedStringEnd | Self::EscapedStringAt0 | Self::StringAt0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BracketArgument => Start {
+            Self::BracketArgument => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CacheProperties => Start {
+            Self::CacheProperties => Start {
                 bytes: [0, 0x58_2102_0058_2102, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SourceProperties => Start {
+            Self::SourceProperties => Start {
                 bytes: [0, 0x88_b9ea_0088_b9ea, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::TestProperties => Start {
+            Self::TestProperties => Start {
                 bytes: [0, 0x95_307a_0095_307a, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::DirectoryProperties => Start {
+            Self::DirectoryProperties => Start {
                 bytes: [0, 0x55_323a_0055_323a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::GlobalProperties => Start {
+            Self::GlobalProperties => Start {
                 bytes: [0, 0x35_02f2_8035_02f2, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::String | Pattern::StringEnd => Start {
+            Self::String | Self::StringEnd => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::BuildName => Start {
+            Self::BuildName => Start {
                 bytes: [0, 0x4, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CxxFlags => Start {
+            Self::CxxFlags => Start {
                 bytes: [0, 0x8_0000_0008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
         }
@@ -270,16 +268,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::CMAKE {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

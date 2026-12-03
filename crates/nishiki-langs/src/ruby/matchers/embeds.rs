@@ -64,10 +64,9 @@ impl Lexer<'_> {
             .then(|| self.at(quote_at));
         let name = quote_at + usize::from(quote.is_some());
         let end = self.embedded_name_end(name, names)?;
-        match quote {
-            Some(q) => self.byte_in(end, |b| b == q).then_some(end + 1),
-            None => Some(end),
-        }
+        quote.map_or(Some(end), |q| {
+            self.byte_in(end, |b| b == q).then_some(end + 1)
+        })
     }
 
     /// ``(?=(?><<[-~]?(["'`]?)((?:[_\w]+_|)NAME)\b\1))``: where the here

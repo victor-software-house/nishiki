@@ -151,15 +151,13 @@ impl Lexer<'_> {
         if self.at(p) != b'#' || p >= self.lim() {
             return None;
         }
-        let at = if self.at(p + 1) == b'#' && p + 1 < self.lim() {
-            if let Some(end) = self.ident_bounded(p + 2) {
-                return Some(end);
-            }
-            p + 1
-        } else {
-            p + 1
-        };
-        self.ident_bounded(at)
+        if self.at(p + 1) == b'#'
+            && p + 1 < self.lim()
+            && let Some(end) = self.ident_bounded(p + 2)
+        {
+            return Some(end);
+        }
+        self.ident_bounded(p + 1)
     }
 
     /// `(?<!\w)ID(?!\w)(?=::)`.

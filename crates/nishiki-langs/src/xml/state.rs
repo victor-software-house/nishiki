@@ -49,22 +49,22 @@ pub(crate) enum Rule {
 impl Rule {
     /// The rules in code order.
     /// [`Rule::code`] numbers them.
-    const ALL: [Rule; 15] = [
-        Rule::Root,
-        Rule::Instruction,
-        Rule::Doctype,
-        Rule::Subset,
-        Rule::EntityDeclaration,
-        Rule::Comment,
-        Rule::CommentBad,
-        Rule::CommentJsp,
-        Rule::NoContent,
-        Rule::Tag,
-        Rule::JspDirective,
-        Rule::Jsp,
-        Rule::Cdata,
-        Rule::Double,
-        Rule::Single,
+    const ALL: [Self; 15] = [
+        Self::Root,
+        Self::Instruction,
+        Self::Doctype,
+        Self::Subset,
+        Self::EntityDeclaration,
+        Self::Comment,
+        Self::CommentBad,
+        Self::CommentJsp,
+        Self::NoContent,
+        Self::Tag,
+        Self::JspDirective,
+        Self::Jsp,
+        Self::Cdata,
+        Self::Double,
+        Self::Single,
     ];
 
     /// The rule as a frame stores it: the XML tag in the high byte, the
@@ -79,31 +79,31 @@ impl Rule {
 
     /// The rule a frame's code names.
     /// It is [`Rule::Root`] for a code that is not the XML lexer's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         if code & 0xff00 != TAG {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 
     /// The scope the rule adds to its begin, its content and its end.
     pub(crate) fn name(self) -> Option<S> {
         match self {
-            Rule::Instruction => Some(S::MetaPreprocessor),
-            Rule::Doctype => Some(S::MetaDoctype),
-            Rule::Subset => Some(S::MetaSubset),
-            Rule::Comment => Some(S::CommentBlock),
-            Rule::NoContent => Some(S::MetaNoContent),
-            Rule::Tag => Some(S::MetaTag),
-            Rule::JspDirective => Some(S::JavaProps),
-            Rule::Jsp => Some(S::JavaEmbedded),
-            Rule::Cdata => Some(S::Cdata),
-            Rule::Double => Some(S::StringDouble),
-            Rule::Single => Some(S::StringSingle),
-            Rule::Root | Rule::EntityDeclaration | Rule::CommentBad | Rule::CommentJsp => None,
+            Self::Instruction => Some(S::MetaPreprocessor),
+            Self::Doctype => Some(S::MetaDoctype),
+            Self::Subset => Some(S::MetaSubset),
+            Self::Comment => Some(S::CommentBlock),
+            Self::NoContent => Some(S::MetaNoContent),
+            Self::Tag => Some(S::MetaTag),
+            Self::JspDirective => Some(S::JavaProps),
+            Self::Jsp => Some(S::JavaEmbedded),
+            Self::Cdata => Some(S::Cdata),
+            Self::Double => Some(S::StringDouble),
+            Self::Single => Some(S::StringSingle),
+            Self::Root | Self::EntityDeclaration | Self::CommentBad | Self::CommentJsp => None,
         }
     }
 }

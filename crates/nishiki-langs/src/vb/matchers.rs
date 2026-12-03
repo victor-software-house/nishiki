@@ -78,13 +78,10 @@ impl Lexer<'_> {
     fn pair(&mut self, p: usize, unit: &[u8]) -> Option<usize> {
         let odd = self.lit(p, unit)?;
         self.capture(1, p, odd);
-        match self.lit(odd, unit) {
-            Some(even) => {
-                self.capture(2, odd, even);
-                Some(even)
-            }
-            None => Some(odd),
-        }
+        self.lit(odd, unit).map_or(Some(odd), |even| {
+            self.capture(2, odd, even);
+            Some(even)
+        })
     }
 
     /// `(^[\t ]+)?(?=')`: the start of a comment, with the blanks that open

@@ -86,10 +86,7 @@ impl Tokenizer<'_> {
             && !self.stopped
             && let Some(entry) = self.s.current.found.get_mut(index)
         {
-            let stored = match start {
-                None => Some(NO_MATCH),
-                Some(at) => u32::try_from(at).ok(),
-            };
+            let stored = start.map_or(Some(NO_MATCH), |at| u32::try_from(at).ok());
             if let Some(stored) = stored {
                 *entry = (self.s.current.epoch, stored);
             }

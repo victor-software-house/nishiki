@@ -35,17 +35,17 @@ impl Delim {
     fn admits(self, b: u8) -> bool {
         let word = b.is_ascii_alphanumeric() || b == b'_';
         match self {
-            Delim::Qr => !matches!(b, b'\'' | b'(' | b'<' | b'[' | b'{') && !word,
-            Delim::QrParen => !matches!(b, b'\'' | b'(' | b'<' | b'[' | b'\\' | b'{') && !word,
-            Delim::Word => !matches!(b, b'(' | b'<' | b'[' | b'{') && !word,
-            Delim::Subst => !matches!(b, b'(' | b';' | b'<' | b'[' | b'{') && !word,
-            Delim::MatchQuote => {
+            Self::Qr => !matches!(b, b'\'' | b'(' | b'<' | b'[' | b'{') && !word,
+            Self::QrParen => !matches!(b, b'\'' | b'(' | b'<' | b'[' | b'\\' | b'{') && !word,
+            Self::Word => !matches!(b, b'(' | b'<' | b'[' | b'{') && !word,
+            Self::Subst => !matches!(b, b'(' | b';' | b'<' | b'[' | b'{') && !word,
+            Self::MatchQuote => {
                 !matches!(b, b'\'' | b'(' | b'0'..=b'9' | b'<' | b'A'..=b'[' | b'a'..=b'{')
             }
-            Delim::SubstLine => !matches!(b, b'(' | b'0'..=b'9' | b'<' | b'A'..=b'[' | b'a'..=b'{'),
-            Delim::SubstX => !matches!(b, b'(' | b'<' | b'>' | b'[' | b'{') && !word,
-            Delim::NotAlnum => !b.is_ascii_alphanumeric(),
-            Delim::NotWord => !word,
+            Self::SubstLine => !matches!(b, b'(' | b'0'..=b'9' | b'<' | b'A'..=b'[' | b'a'..=b'{'),
+            Self::SubstX => !matches!(b, b'(' | b'<' | b'>' | b'[' | b'{') && !word,
+            Self::NotAlnum => !b.is_ascii_alphanumeric(),
+            Self::NotWord => !word,
         }
     }
 
@@ -53,13 +53,10 @@ impl Delim {
     /// no delimiter.
     fn excludes_words(self) -> bool {
         match self {
-            Delim::Qr
-            | Delim::QrParen
-            | Delim::Word
-            | Delim::Subst
-            | Delim::SubstX
-            | Delim::NotWord => true,
-            Delim::MatchQuote | Delim::SubstLine | Delim::NotAlnum => false,
+            Self::Qr | Self::QrParen | Self::Word | Self::Subst | Self::SubstX | Self::NotWord => {
+                true
+            }
+            Self::MatchQuote | Self::SubstLine | Self::NotAlnum => false,
         }
     }
 }
@@ -68,8 +65,8 @@ impl Lead {
     /// Whether the operator's name can start at `p`.
     fn holds(self, lexer: &Lexer<'_>, p: usize) -> bool {
         match self {
-            Lead::Boundary => lexer.boundary(p),
-            Lead::NoArrow => lexer.boundary(p) && !(p >= 2 && lexer.starts(p - 2, b"->")),
+            Self::Boundary => lexer.boundary(p),
+            Self::NoArrow => lexer.boundary(p) && !(p >= 2 && lexer.starts(p - 2, b"->")),
         }
     }
 }

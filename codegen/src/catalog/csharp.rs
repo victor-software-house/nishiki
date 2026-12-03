@@ -159,12 +159,12 @@ fn write_nested_enum(out: &mut String, nested: &[(&str, &str)]) {
     out.push_str("    pub(crate) const fn rule(self) -> Rule {\n");
     out.push_str("        match self {\n");
     for &(variant, rule_id) in nested {
-        let line = format!("            Nested::{variant} => Rule::{rule_id},");
+        let line = format!("            Self::{variant} => Rule::{rule_id},");
         if line.len() <= 100 {
             out.push_str(&line);
             out.push('\n');
         } else {
-            let _ = writeln!(out, "            Nested::{variant} => {{");
+            let _ = writeln!(out, "            Self::{variant} => {{");
             let _ = writeln!(out, "                Rule::{rule_id}");
             out.push_str("            }\n");
         }
@@ -199,9 +199,9 @@ fn write_rules_section(out: &mut String, tables: &Tables, scopes: &HashMap<&str,
     let _ = writeln!(out, "    pub(crate) const HAS_WHILE: bool = {has_while};");
     out.push('\n');
     out.push_str("    /// Every rule, in code order.\n");
-    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {}] = [", order.len());
+    let _ = writeln!(out, "    pub(crate) const ALL: [Self; {}] = [", order.len());
     for &idx in &order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
+        let _ = writeln!(out, "        Self::{},", tables.rules[idx].id);
     }
     out.push_str("    ];\n");
     out.push('\n');
@@ -258,16 +258,16 @@ fn write_patterns_section(
     out.push_str("    #[cfg(all(test, feature = \"json\"))]\n");
     let _ = writeln!(
         out,
-        "    pub(crate) const ALL: [Pattern; {}] = [",
+        "    pub(crate) const ALL: [Self; {}] = [",
         tables.patterns.len()
     );
     for pattern in &tables.patterns {
-        let _ = writeln!(out, "        Pattern::{},", pattern.id);
+        let _ = writeln!(out, "        Self::{},", pattern.id);
     }
     out.push_str("    ];\n");
     out.push('\n');
     let def_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -282,7 +282,7 @@ fn write_patterns_section(
         &def_arms,
     );
     let word_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -305,7 +305,7 @@ fn write_patterns_section(
         &word_arms,
     );
     let how_arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,

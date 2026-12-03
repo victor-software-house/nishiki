@@ -74,7 +74,7 @@ const RG_SC_CODE_HEAD: &str = indoc!(
             )]
             pub(crate) const fn code(self) -> u16 {
                 match self {
-                    Sc::S(scope) => scope as u16,
+                    Self::S(scope) => scope as u16,
     "#
 );
 
@@ -84,7 +84,7 @@ const RG_SC_TAIL_AND_NESTED: &str = indoc!(
             }
 
             /// The empty scope list.
-            pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+            pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
         }
 
         /// A capture group whose text a rule tokenizes again under the group's scopes.
@@ -339,7 +339,7 @@ fn write_rg_header(out: &mut String, spec: &RuleGenSpec, has_group: bool) {
     }
     out.push_str(RG_SC_CODE_HEAD);
     if has_group {
-        out.push_str("            Sc::Group(..) => u16::MAX,\n");
+        out.push_str("            Self::Group(..) => u16::MAX,\n");
     }
     out.push_str(RG_SC_TAIL_AND_NESTED);
 }

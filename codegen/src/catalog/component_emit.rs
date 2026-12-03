@@ -140,13 +140,13 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) {
                     )]
                     pub(crate) const fn code(self) -> u16 {
                         match self {
-                            Sc::S(scope) => scope as u16,
-                            Sc::Group(..) => u16::MAX,
+                            Self::S(scope) => scope as u16,
+                            Self::Group(..) => u16::MAX,
                         }
                     }
 
                     /// The empty scope list.
-                    pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+                    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
                 }
 
             "#
@@ -189,16 +189,16 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
     out.push_str("    /// Every rule, in code order.\n");
     let _ = writeln!(
         out,
-        "    pub(crate) const ALL: [Rule; {}] = [",
+        "    pub(crate) const ALL: [Self; {}] = [",
         walker.rules.len()
     );
     for r in &walker.rules {
-        let _ = writeln!(out, "        Rule::{},", r.id);
+        let _ = writeln!(out, "        Self::{},", r.id);
     }
     out.push_str("    ];\n");
     out.push('\n');
     let def_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -214,7 +214,7 @@ fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmi
     );
     if opts.has_while {
         let while_arms = build_arms(
-            "Rule",
+            "Self",
             &walker.rules,
             |r| r.id.as_str(),
             |_| None,
@@ -246,7 +246,7 @@ fn write_rule_extra_methods(out: &mut String, walker: &CompWalker<'_>, opts: &Co
 
 fn write_rule_embed_methods(out: &mut String, walker: &CompWalker<'_>) {
     let carried_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -271,7 +271,7 @@ fn write_rule_embed_methods(out: &mut String, walker: &CompWalker<'_>) {
         &carried_arms,
     );
     let embed_start_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -301,7 +301,7 @@ fn write_rule_name_and_hide_methods(
     opts: &CompEmitOpts<'_>,
 ) {
     let delim_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -324,7 +324,7 @@ fn write_rule_name_and_hide_methods(
         &delim_arms,
     );
     let suffix_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -346,7 +346,7 @@ fn write_rule_name_and_hide_methods(
     );
     let scope_ty = if opts.dynamic_sc { "Sc" } else { "S" };
     let after_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,
@@ -368,7 +368,7 @@ fn write_rule_name_and_hide_methods(
         &after_arms,
     );
     let hides_arms = build_arms(
-        "Rule",
+        "Self",
         &walker.rules,
         |r| r.id.as_str(),
         |_| None,

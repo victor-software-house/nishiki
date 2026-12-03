@@ -66,18 +66,18 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 42] = [
-        Rule::Root, Rule::RootAt0, Rule::CoreSyntaxAt0, Rule::CoreSyntaxAt1, Rule::CoreSyntaxAt2,
-        Rule::CoreSyntaxAt3, Rule::RootAt5, Rule::RootAt7, Rule::CoreSyntaxAt3At1,
-        Rule::CoreSyntaxAt4, Rule::CoreSyntaxAt4At1, Rule::CoreSyntaxAt5, Rule::CoreSyntaxAt6,
-        Rule::CoreSyntaxAt7, Rule::InterpolatedElixir, Rule::NestCurlyAndSelfAt0,
-        Rule::CoreSyntaxAt8, Rule::CoreSyntaxAt9, Rule::CoreSyntaxAt10, Rule::CoreSyntaxAt12,
-        Rule::CoreSyntaxAt27, Rule::CoreSyntaxAt28, Rule::CoreSyntaxAt29, Rule::CoreSyntaxAt30,
-        Rule::CoreSyntaxAt31, Rule::CoreSyntaxAt32, Rule::CoreSyntaxAt33, Rule::CoreSyntaxAt34,
-        Rule::CoreSyntaxAt35, Rule::CoreSyntaxAt36, Rule::CoreSyntaxAt37, Rule::CoreSyntaxAt38,
-        Rule::CoreSyntaxAt39, Rule::CoreSyntaxAt40, Rule::CoreSyntaxAt41, Rule::CoreSyntaxAt42,
-        Rule::CoreSyntaxAt43, Rule::CoreSyntaxAt44, Rule::CoreSyntaxAt47, Rule::CoreSyntaxAt47At0,
-        Rule::CoreSyntaxAt48, Rule::CoreSyntaxAt48At0,
+    pub(crate) const ALL: [Self; 42] = [
+        Self::Root, Self::RootAt0, Self::CoreSyntaxAt0, Self::CoreSyntaxAt1, Self::CoreSyntaxAt2,
+        Self::CoreSyntaxAt3, Self::RootAt5, Self::RootAt7, Self::CoreSyntaxAt3At1,
+        Self::CoreSyntaxAt4, Self::CoreSyntaxAt4At1, Self::CoreSyntaxAt5, Self::CoreSyntaxAt6,
+        Self::CoreSyntaxAt7, Self::InterpolatedElixir, Self::NestCurlyAndSelfAt0,
+        Self::CoreSyntaxAt8, Self::CoreSyntaxAt9, Self::CoreSyntaxAt10, Self::CoreSyntaxAt12,
+        Self::CoreSyntaxAt27, Self::CoreSyntaxAt28, Self::CoreSyntaxAt29, Self::CoreSyntaxAt30,
+        Self::CoreSyntaxAt31, Self::CoreSyntaxAt32, Self::CoreSyntaxAt33, Self::CoreSyntaxAt34,
+        Self::CoreSyntaxAt35, Self::CoreSyntaxAt36, Self::CoreSyntaxAt37, Self::CoreSyntaxAt38,
+        Self::CoreSyntaxAt39, Self::CoreSyntaxAt40, Self::CoreSyntaxAt41, Self::CoreSyntaxAt42,
+        Self::CoreSyntaxAt43, Self::CoreSyntaxAt44, Self::CoreSyntaxAt47, Self::CoreSyntaxAt47At0,
+        Self::CoreSyntaxAt48, Self::CoreSyntaxAt48At0,
     ];
 
     const P0: &[Pattern] = &[
@@ -135,27 +135,27 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: Self::P0 },
-            Rule::RootAt0 => RuleDefinition {
+            Self::RootAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RootAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::CoreSyntaxAt0 => RuleDefinition {
+            Self::CoreSyntaxAt0 => RuleDefinition {
                 name: scopes![S::MetaModule], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt0End), backref: None,
                 patterns: &[Pattern::CoreSyntaxAt0At0, Pattern::CoreSyntaxAt0At1] },
-            Rule::CoreSyntaxAt1 => RuleDefinition {
+            Self::CoreSyntaxAt1 => RuleDefinition {
                 name: scopes![S::MetaProtocolDeclaration], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt1End), backref: None,
                 patterns: &[Pattern::CoreSyntaxAt1At0] },
-            Rule::CoreSyntaxAt2 => RuleDefinition {
+            Self::CoreSyntaxAt2 => RuleDefinition {
                 name: scopes![S::MetaProtocolImplementation], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt2End), backref: None,
                 patterns: &[Pattern::CoreSyntaxAt2At0] },
-            Rule::CoreSyntaxAt3 => RuleDefinition {
+            Self::CoreSyntaxAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionPublic], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt3End), backref: None,
                 patterns: &[
@@ -187,19 +187,19 @@ impl Rule {
                     Pattern::CoreSyntaxAt3At1, Pattern::CoreSyntaxAt3At2,
                 ],
             },
-            Rule::RootAt5 => RuleDefinition {
+            Self::RootAt5 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RootAt5End), backref: None,
                 patterns: Self::P1 },
-            Rule::RootAt7 => RuleDefinition {
+            Self::RootAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::RootAt7End), backref: None,
                 patterns: Self::P1 },
-            Rule::CoreSyntaxAt3At1 => RuleDefinition {
+            Self::CoreSyntaxAt3At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt3At1End), backref: None,
                 patterns: Self::P0 },
-            Rule::CoreSyntaxAt4 => RuleDefinition {
+            Self::CoreSyntaxAt4 => RuleDefinition {
                 name: scopes![S::MetaFunctionPrivate], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt4End), backref: None,
                 patterns: &[
@@ -231,23 +231,23 @@ impl Rule {
                     Pattern::CoreSyntaxAt4At1, Pattern::CoreSyntaxAt4At2,
                 ],
             },
-            Rule::CoreSyntaxAt4At1 => RuleDefinition {
+            Self::CoreSyntaxAt4At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt4At1End), backref: None,
                 patterns: Self::P0 },
-            Rule::CoreSyntaxAt5 => RuleDefinition {
+            Self::CoreSyntaxAt5 => RuleDefinition {
                 name: scopes![S::SigilLeex], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt5End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt6 => RuleDefinition {
+            Self::CoreSyntaxAt6 => RuleDefinition {
                 name: scopes![S::SigilHeex], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt6End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt7 => RuleDefinition {
+            Self::CoreSyntaxAt7 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt7End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::InterpolatedElixir => RuleDefinition {
+            Self::InterpolatedElixir => RuleDefinition {
                 name: scopes![S::MetaEmbeddedLine], content: scopes![S::Source],
                 end: Some(Pattern::InterpolatedElixirEnd), backref: None,
                 patterns: &[
@@ -303,7 +303,7 @@ impl Rule {
                     Pattern::CoreSyntaxAt67, Pattern::CoreSyntaxAt68, Pattern::RootAt7,
                 ],
             },
-            Rule::NestCurlyAndSelfAt0 => RuleDefinition {
+            Self::NestCurlyAndSelfAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::NestCurlyAndSelfAt0End), backref: None,
                 patterns: &[
@@ -335,107 +335,107 @@ impl Rule {
                     Pattern::RootAt7,
                 ],
             },
-            Rule::CoreSyntaxAt8 => RuleDefinition {
+            Self::CoreSyntaxAt8 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt8End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt9 => RuleDefinition {
+            Self::CoreSyntaxAt9 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt9End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt10 => RuleDefinition {
+            Self::CoreSyntaxAt10 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt10End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt12 => RuleDefinition {
+            Self::CoreSyntaxAt12 => RuleDefinition {
                 name: scopes![S::CmtBlockDocumentationString], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt12End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt27 => RuleDefinition {
+            Self::CoreSyntaxAt27 => RuleDefinition {
                 name: scopes![S::ConstOtherSymbolSingleQuoted], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt27End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt28 => RuleDefinition {
+            Self::CoreSyntaxAt28 => RuleDefinition {
                 name: scopes![S::ConstOtherSymbolDoubleQuoted], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt28End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt29 => RuleDefinition {
+            Self::CoreSyntaxAt29 => RuleDefinition {
                 name: scopes![S::StrQuotedSingleHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt29End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt30 => RuleDefinition {
+            Self::CoreSyntaxAt30 => RuleDefinition {
                 name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt30End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt31 => RuleDefinition {
+            Self::CoreSyntaxAt31 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt31End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt32 => RuleDefinition {
+            Self::CoreSyntaxAt32 => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt32End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt33 => RuleDefinition {
+            Self::CoreSyntaxAt33 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilHeredoc], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt33End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt34 => RuleDefinition {
+            Self::CoreSyntaxAt34 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigil], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt34End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt35 => RuleDefinition {
+            Self::CoreSyntaxAt35 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigil], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt35End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt36 => RuleDefinition {
+            Self::CoreSyntaxAt36 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigil], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt36End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt37 => RuleDefinition {
+            Self::CoreSyntaxAt37 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigil], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt37End), backref: None,
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt38 => RuleDefinition {
+            Self::CoreSyntaxAt38 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigil], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt38End), backref: Some(1),
                 patterns: &[Pattern::InterpolatedElixir, Pattern::EscapedChar] },
-            Rule::CoreSyntaxAt39 => RuleDefinition {
+            Self::CoreSyntaxAt39 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilHeredocLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt39End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt40 => RuleDefinition {
+            Self::CoreSyntaxAt40 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt40End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt41 => RuleDefinition {
+            Self::CoreSyntaxAt41 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt41End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt42 => RuleDefinition {
+            Self::CoreSyntaxAt42 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt42End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt43 => RuleDefinition {
+            Self::CoreSyntaxAt43 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt43End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt44 => RuleDefinition {
+            Self::CoreSyntaxAt44 => RuleDefinition {
                 name: scopes![S::StrQuotedOtherSigilLiteral], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt44End), backref: Some(1),
                 patterns: &[] },
-            Rule::CoreSyntaxAt47 => RuleDefinition {
+            Self::CoreSyntaxAt47 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt47End), backref: None,
                 patterns: &[Pattern::CoreSyntaxAt47At0] },
-            Rule::CoreSyntaxAt47At0 => RuleDefinition {
+            Self::CoreSyntaxAt47At0 => RuleDefinition {
                 name: scopes![S::CmtLineSection], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt47At0End), backref: None,
                 patterns: &[] },
-            Rule::CoreSyntaxAt48 => RuleDefinition {
+            Self::CoreSyntaxAt48 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt48End), backref: None,
                 patterns: &[Pattern::CoreSyntaxAt48At0] },
-            Rule::CoreSyntaxAt48At0 => RuleDefinition {
+            Self::CoreSyntaxAt48At0 => RuleDefinition {
                 name: scopes![S::CmtLineNumberSign], content: S::NO_SCOPES,
                 end: Some(Pattern::CoreSyntaxAt48At0End), backref: None,
                 patterns: &[] },
@@ -447,22 +447,22 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root | Rule::RootAt0 | Rule::CoreSyntaxAt0 | Rule::CoreSyntaxAt1
-            | Rule::CoreSyntaxAt2 | Rule::CoreSyntaxAt3 | Rule::RootAt5 | Rule::RootAt7
-            | Rule::CoreSyntaxAt3At1 | Rule::CoreSyntaxAt4 | Rule::CoreSyntaxAt4At1
-            | Rule::CoreSyntaxAt7 | Rule::InterpolatedElixir | Rule::NestCurlyAndSelfAt0
-            | Rule::CoreSyntaxAt8 | Rule::CoreSyntaxAt9 | Rule::CoreSyntaxAt10
-            | Rule::CoreSyntaxAt12 | Rule::CoreSyntaxAt27 | Rule::CoreSyntaxAt28
-            | Rule::CoreSyntaxAt29 | Rule::CoreSyntaxAt30 | Rule::CoreSyntaxAt31
-            | Rule::CoreSyntaxAt32 | Rule::CoreSyntaxAt33 | Rule::CoreSyntaxAt34
-            | Rule::CoreSyntaxAt35 | Rule::CoreSyntaxAt36 | Rule::CoreSyntaxAt37
-            | Rule::CoreSyntaxAt39 | Rule::CoreSyntaxAt40 | Rule::CoreSyntaxAt41
-            | Rule::CoreSyntaxAt42 | Rule::CoreSyntaxAt43 | Rule::CoreSyntaxAt47
-            | Rule::CoreSyntaxAt47At0 | Rule::CoreSyntaxAt48 | Rule::CoreSyntaxAt48At0 =>
+            Self::Root | Self::RootAt0 | Self::CoreSyntaxAt0 | Self::CoreSyntaxAt1
+            | Self::CoreSyntaxAt2 | Self::CoreSyntaxAt3 | Self::RootAt5 | Self::RootAt7
+            | Self::CoreSyntaxAt3At1 | Self::CoreSyntaxAt4 | Self::CoreSyntaxAt4At1
+            | Self::CoreSyntaxAt7 | Self::InterpolatedElixir | Self::NestCurlyAndSelfAt0
+            | Self::CoreSyntaxAt8 | Self::CoreSyntaxAt9 | Self::CoreSyntaxAt10
+            | Self::CoreSyntaxAt12 | Self::CoreSyntaxAt27 | Self::CoreSyntaxAt28
+            | Self::CoreSyntaxAt29 | Self::CoreSyntaxAt30 | Self::CoreSyntaxAt31
+            | Self::CoreSyntaxAt32 | Self::CoreSyntaxAt33 | Self::CoreSyntaxAt34
+            | Self::CoreSyntaxAt35 | Self::CoreSyntaxAt36 | Self::CoreSyntaxAt37
+            | Self::CoreSyntaxAt39 | Self::CoreSyntaxAt40 | Self::CoreSyntaxAt41
+            | Self::CoreSyntaxAt42 | Self::CoreSyntaxAt43 | Self::CoreSyntaxAt47
+            | Self::CoreSyntaxAt47At0 | Self::CoreSyntaxAt48 | Self::CoreSyntaxAt48At0 =>
                 rules::CarriedState::None,
-            Rule::CoreSyntaxAt5 | Rule::CoreSyntaxAt6 => embedded!(Html, "lang-html")
+            Self::CoreSyntaxAt5 | Self::CoreSyntaxAt6 => embedded!(Html, "lang-html")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::CoreSyntaxAt38 | Rule::CoreSyntaxAt44 => rules::CarriedState::Backref(1),
+            Self::CoreSyntaxAt38 | Self::CoreSyntaxAt44 => rules::CarriedState::Backref(1),
         }
     }
 }
@@ -745,49 +745,47 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::RootAt0 => PatternDefinition {
+            Self::RootAt0 => PatternDefinition {
                 act: Act::Begin(Rule::RootAt0),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::RootAt0End | Pattern::CoreSyntaxAt3At1End | Pattern::CoreSyntaxAt4At1End
-            | Pattern::CoreSyntaxAt5End | Pattern::CoreSyntaxAt6End | Pattern::CoreSyntaxAt7End
-            | Pattern::CoreSyntaxAt8End | Pattern::CoreSyntaxAt9End | Pattern::CoreSyntaxAt10End
-            | Pattern::CoreSyntaxAt12End | Pattern::CoreSyntaxAt47End
-            | Pattern::CoreSyntaxAt47At0End | Pattern::CoreSyntaxAt48End
-            | Pattern::CoreSyntaxAt48At0End => Self::plain(Act::End),
-            Pattern::CoreSyntaxAt0 => PatternDefinition {
+            Self::RootAt0End | Self::CoreSyntaxAt3At1End | Self::CoreSyntaxAt4At1End
+            | Self::CoreSyntaxAt5End | Self::CoreSyntaxAt6End | Self::CoreSyntaxAt7End
+            | Self::CoreSyntaxAt8End | Self::CoreSyntaxAt9End | Self::CoreSyntaxAt10End
+            | Self::CoreSyntaxAt12End | Self::CoreSyntaxAt47End | Self::CoreSyntaxAt47At0End
+            | Self::CoreSyntaxAt48End | Self::CoreSyntaxAt48At0End => Self::plain(Act::End),
+            Self::CoreSyntaxAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt0),
                 captures: &[(1, scopes![S::KwControlModule])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt0End => PatternDefinition {
+            Self::CoreSyntaxAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::KwControlModule])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt0At0 =>
-                Self::plain(Act::Match(scopes![S::EntOtherInheritedClass])),
-            Pattern::CoreSyntaxAt0At1 | Pattern::CoreSyntaxAt15 =>
+            Self::CoreSyntaxAt0At0 => Self::plain(Act::Match(scopes![S::EntOtherInheritedClass])),
+            Self::CoreSyntaxAt0At1 | Self::CoreSyntaxAt15 =>
                 Self::plain(Act::Match(scopes![S::EntNameTypeClass])),
-            Pattern::CoreSyntaxAt1 => PatternDefinition {
+            Self::CoreSyntaxAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt1),
                 captures: &[(1, scopes![S::KwControlProtocol])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt1End | Pattern::CoreSyntaxAt2End => PatternDefinition {
+            Self::CoreSyntaxAt1End | Self::CoreSyntaxAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::KwControlProtocol])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt1At0 | Pattern::CoreSyntaxAt2At0 =>
+            Self::CoreSyntaxAt1At0 | Self::CoreSyntaxAt2At0 =>
                 Self::plain(Act::Match(scopes![S::EntNameTypeProtocol])),
-            Pattern::CoreSyntaxAt2 => PatternDefinition {
+            Self::CoreSyntaxAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt2),
                 captures: &[(1, scopes![S::KwControlProtocol])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt3 => PatternDefinition {
+            Self::CoreSyntaxAt3 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt3),
                 captures: &[
                     (1, scopes![S::KwControlModule]),
@@ -796,7 +794,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt3End | Pattern::CoreSyntaxAt4End => PatternDefinition {
+            Self::CoreSyntaxAt3End | Self::CoreSyntaxAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::ConstOtherKeywords]),
@@ -804,7 +802,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt1 => PatternDefinition {
+            Self::RootAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntNameTypeClass]),
@@ -813,7 +811,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt2 => PatternDefinition {
+            Self::RootAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstOtherSymbol]),
@@ -822,7 +820,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt3 => PatternDefinition {
+            Self::RootAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOperatorOther]),
@@ -830,13 +828,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt4 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
-            Pattern::RootAt5 => PatternDefinition {
+            Self::RootAt4 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
+            Self::RootAt5 => PatternDefinition {
                 act: Act::Begin(Rule::RootAt5),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::RootAt5End | Pattern::RootAt7End => PatternDefinition {
+            Self::RootAt5End | Self::RootAt7End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwOperatorOther]),
@@ -845,19 +843,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt7 => PatternDefinition {
+            Self::RootAt7 => PatternDefinition {
                 act: Act::Begin(Rule::RootAt7),
                 captures: &[(1, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt3At1 => PatternDefinition {
+            Self::CoreSyntaxAt3At1 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt3At1),
                 captures: &[(1, scopes![S::KwOperatorOther])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt3At2 | Pattern::CoreSyntaxAt4At2 | Pattern::CoreSyntaxAt13 =>
+            Self::CoreSyntaxAt3At2 | Self::CoreSyntaxAt4At2 | Self::CoreSyntaxAt13 =>
                 Self::plain(Act::Match(scopes![S::KwControl])),
-            Pattern::CoreSyntaxAt4 => PatternDefinition {
+            Self::CoreSyntaxAt4 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt4),
                 captures: &[
                     (1, scopes![S::KwControlModule]),
@@ -866,220 +864,219 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt4At1 => PatternDefinition {
+            Self::CoreSyntaxAt4At1 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt4At1),
                 captures: &[(1, scopes![S::KwOperatorOther])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt5 => Self::plain(Act::Begin(Rule::CoreSyntaxAt5)),
-            Pattern::CoreSyntaxAt6 => Self::plain(Act::Begin(Rule::CoreSyntaxAt6)),
-            Pattern::CoreSyntaxAt7 => Self::plain(Act::Begin(Rule::CoreSyntaxAt7)),
-            Pattern::InterpolatedElixir => PatternDefinition {
+            Self::CoreSyntaxAt5 => Self::plain(Act::Begin(Rule::CoreSyntaxAt5)),
+            Self::CoreSyntaxAt6 => Self::plain(Act::Begin(Rule::CoreSyntaxAt6)),
+            Self::CoreSyntaxAt7 => Self::plain(Act::Begin(Rule::CoreSyntaxAt7)),
+            Self::InterpolatedElixir => PatternDefinition {
                 act: Act::Begin(Rule::InterpolatedElixir),
                 captures: &[(0, scopes![S::PSectionEmbeddedBegin])],
                 nested: &[],
             },
-            Pattern::InterpolatedElixirEnd => PatternDefinition {
+            Self::InterpolatedElixirEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionEmbeddedEnd])],
                 nested: &[],
             },
-            Pattern::NestCurlyAndSelfAt0 => PatternDefinition {
+            Self::NestCurlyAndSelfAt0 => PatternDefinition {
                 act: Act::Begin(Rule::NestCurlyAndSelfAt0),
                 captures: &[(0, scopes![S::PSectionScope])],
                 nested: &[],
             },
-            Pattern::NestCurlyAndSelfAt0End => PatternDefinition {
+            Self::NestCurlyAndSelfAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionScope])],
                 nested: &[],
             },
-            Pattern::EscapedChar => Self::plain(Act::Match(scopes![S::ConstCharacterEscaped])),
-            Pattern::CoreSyntaxAt8 => Self::plain(Act::Begin(Rule::CoreSyntaxAt8)),
-            Pattern::CoreSyntaxAt9 => Self::plain(Act::Begin(Rule::CoreSyntaxAt9)),
-            Pattern::CoreSyntaxAt10 => Self::plain(Act::Begin(Rule::CoreSyntaxAt10)),
-            Pattern::CoreSyntaxAt11 =>
-                Self::plain(Act::Match(scopes![S::CmtBlockDocumentationFalse])),
-            Pattern::CoreSyntaxAt12 => Self::plain(Act::Begin(Rule::CoreSyntaxAt12)),
-            Pattern::CoreSyntaxAt14 => Self::plain(Act::Match(scopes![S::KwOperator])),
-            Pattern::CoreSyntaxAt16 => Self::plain(Act::Match(scopes![S::ConstLanguage])),
-            Pattern::CoreSyntaxAt17 => Self::plain(Act::Match(scopes![S::VarLanguage])),
-            Pattern::CoreSyntaxAt18 => PatternDefinition {
+            Self::EscapedChar => Self::plain(Act::Match(scopes![S::ConstCharacterEscaped])),
+            Self::CoreSyntaxAt8 => Self::plain(Act::Begin(Rule::CoreSyntaxAt8)),
+            Self::CoreSyntaxAt9 => Self::plain(Act::Begin(Rule::CoreSyntaxAt9)),
+            Self::CoreSyntaxAt10 => Self::plain(Act::Begin(Rule::CoreSyntaxAt10)),
+            Self::CoreSyntaxAt11 => Self::plain(Act::Match(scopes![S::CmtBlockDocumentationFalse])),
+            Self::CoreSyntaxAt12 => Self::plain(Act::Begin(Rule::CoreSyntaxAt12)),
+            Self::CoreSyntaxAt14 => Self::plain(Act::Match(scopes![S::KwOperator])),
+            Self::CoreSyntaxAt16 => Self::plain(Act::Match(scopes![S::ConstLanguage])),
+            Self::CoreSyntaxAt17 => Self::plain(Act::Match(scopes![S::VarLanguage])),
+            Self::CoreSyntaxAt18 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherReadwriteModule]),
                 captures: &[(1, scopes![S::PDefinitionVariable])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt19 => PatternDefinition {
+            Self::CoreSyntaxAt19 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherAnonymous]),
                 captures: &[(1, scopes![S::PDefinitionVariable])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt20 => Self::plain(Act::Match(scopes![S::VarOtherAnonymous])),
-            Pattern::CoreSyntaxAt21 => PatternDefinition {
+            Self::CoreSyntaxAt20 => Self::plain(Act::Match(scopes![S::VarOtherAnonymous])),
+            Self::CoreSyntaxAt21 => PatternDefinition {
                 act: Act::Match(scopes![S::VarOtherCapture]),
                 captures: &[(1, scopes![S::PDefinitionVariable])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt22 => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
-            Pattern::CoreSyntaxAt23 => Self::plain(Act::Match(scopes![S::ConstNumericFloat])),
-            Pattern::CoreSyntaxAt24 => Self::plain(Act::Match(scopes![S::ConstNumericInteger])),
-            Pattern::CoreSyntaxAt25 => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
-            Pattern::CoreSyntaxAt26 => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
-            Pattern::CoreSyntaxAt27 => PatternDefinition {
+            Self::CoreSyntaxAt22 => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
+            Self::CoreSyntaxAt23 => Self::plain(Act::Match(scopes![S::ConstNumericFloat])),
+            Self::CoreSyntaxAt24 => Self::plain(Act::Match(scopes![S::ConstNumericInteger])),
+            Self::CoreSyntaxAt25 => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
+            Self::CoreSyntaxAt26 => Self::plain(Act::Match(scopes![S::ConstNumericOctal])),
+            Self::CoreSyntaxAt27 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt27),
                 captures: &[(0, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt27End | Pattern::CoreSyntaxAt28End => PatternDefinition {
+            Self::CoreSyntaxAt27End | Self::CoreSyntaxAt28End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt28 => PatternDefinition {
+            Self::CoreSyntaxAt28 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt28),
                 captures: &[(0, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt29 => PatternDefinition {
+            Self::CoreSyntaxAt29 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt29),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt29End | Pattern::CoreSyntaxAt30End | Pattern::CoreSyntaxAt31End
-            | Pattern::CoreSyntaxAt32End | Pattern::CoreSyntaxAt33End | Pattern::CoreSyntaxAt34End
-            | Pattern::CoreSyntaxAt35End | Pattern::CoreSyntaxAt36End | Pattern::CoreSyntaxAt37End
-            | Pattern::CoreSyntaxAt38End | Pattern::CoreSyntaxAt39End | Pattern::CoreSyntaxAt40End
-            | Pattern::CoreSyntaxAt41End | Pattern::CoreSyntaxAt42End | Pattern::CoreSyntaxAt43End
-            | Pattern::CoreSyntaxAt44End => PatternDefinition {
+            Self::CoreSyntaxAt29End | Self::CoreSyntaxAt30End | Self::CoreSyntaxAt31End
+            | Self::CoreSyntaxAt32End | Self::CoreSyntaxAt33End | Self::CoreSyntaxAt34End
+            | Self::CoreSyntaxAt35End | Self::CoreSyntaxAt36End | Self::CoreSyntaxAt37End
+            | Self::CoreSyntaxAt38End | Self::CoreSyntaxAt39End | Self::CoreSyntaxAt40End
+            | Self::CoreSyntaxAt41End | Self::CoreSyntaxAt42End | Self::CoreSyntaxAt43End
+            | Self::CoreSyntaxAt44End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringEnd])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt30 => PatternDefinition {
+            Self::CoreSyntaxAt30 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt30),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt31 => PatternDefinition {
+            Self::CoreSyntaxAt31 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt31),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt32 => PatternDefinition {
+            Self::CoreSyntaxAt32 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt32),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt33 => PatternDefinition {
+            Self::CoreSyntaxAt33 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt33),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt34 => PatternDefinition {
+            Self::CoreSyntaxAt34 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt34),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt35 => PatternDefinition {
+            Self::CoreSyntaxAt35 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt35),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt36 => PatternDefinition {
+            Self::CoreSyntaxAt36 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt36),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt37 => PatternDefinition {
+            Self::CoreSyntaxAt37 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt37),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt38 => PatternDefinition {
+            Self::CoreSyntaxAt38 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt38),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt39 => PatternDefinition {
+            Self::CoreSyntaxAt39 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt39),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt40 => PatternDefinition {
+            Self::CoreSyntaxAt40 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt40),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt41 => PatternDefinition {
+            Self::CoreSyntaxAt41 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt41),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt42 => PatternDefinition {
+            Self::CoreSyntaxAt42 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt42),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt43 => PatternDefinition {
+            Self::CoreSyntaxAt43 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt43),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt44 => PatternDefinition {
+            Self::CoreSyntaxAt44 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt44),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt45 => PatternDefinition {
+            Self::CoreSyntaxAt45 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherSymbol]),
                 captures: &[(1, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt46 => PatternDefinition {
+            Self::CoreSyntaxAt46 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherKeywords]),
                 captures: &[(1, scopes![S::PDefinitionConstant])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt47 => PatternDefinition {
+            Self::CoreSyntaxAt47 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt47),
                 captures: &[(1, scopes![S::PWhitespaceCommentLeading])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt47At0 => PatternDefinition {
+            Self::CoreSyntaxAt47At0 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt47At0),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt48 => PatternDefinition {
+            Self::CoreSyntaxAt48 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt48),
                 captures: &[(1, scopes![S::PWhitespaceCommentLeading])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt48At0 => PatternDefinition {
+            Self::CoreSyntaxAt48At0 => PatternDefinition {
                 act: Act::Begin(Rule::CoreSyntaxAt48At0),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CoreSyntaxAt49 => Self::plain(Act::Match(scopes![S::CmtUnused])),
-            Pattern::CoreSyntaxAt50 => Self::plain(Act::Match(scopes![S::CmtWildcard])),
-            Pattern::CoreSyntaxAt51 => Self::plain(Act::Match(scopes![S::ConstNumeric])),
-            Pattern::CoreSyntaxAt52 => Self::plain(Act::Match(scopes![S::KwOperatorConcatenation])),
-            Pattern::CoreSyntaxAt53 => Self::plain(Act::Match(scopes![S::KwOperatorSigils1])),
-            Pattern::CoreSyntaxAt54 => Self::plain(Act::Match(scopes![S::KwOperatorSigils2])),
-            Pattern::CoreSyntaxAt55 => Self::plain(Act::Match(scopes![S::KwOperatorSigils3])),
-            Pattern::CoreSyntaxAt56 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::CoreSyntaxAt57 => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
-            Pattern::CoreSyntaxAt58 => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
-            Pattern::CoreSyntaxAt59 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
-            Pattern::CoreSyntaxAt60 => Self::plain(Act::Match(scopes![S::KwOperatorOther])),
-            Pattern::CoreSyntaxAt61 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
-            Pattern::CoreSyntaxAt62 => Self::plain(Act::Match(scopes![S::PSeparatorOther])),
-            Pattern::CoreSyntaxAt63 => Self::plain(Act::Match(scopes![S::PSeparatorStatement])),
-            Pattern::CoreSyntaxAt64 => Self::plain(Act::Match(scopes![S::PSeparatorObject])),
-            Pattern::CoreSyntaxAt65 => Self::plain(Act::Match(scopes![S::PSeparatorMethod])),
-            Pattern::CoreSyntaxAt66 => Self::plain(Act::Match(scopes![S::PSectionScope])),
-            Pattern::CoreSyntaxAt67 => Self::plain(Act::Match(scopes![S::PSectionArray])),
-            Pattern::CoreSyntaxAt68 => Self::plain(Act::Match(scopes![S::PSectionFunction])),
+            Self::CoreSyntaxAt49 => Self::plain(Act::Match(scopes![S::CmtUnused])),
+            Self::CoreSyntaxAt50 => Self::plain(Act::Match(scopes![S::CmtWildcard])),
+            Self::CoreSyntaxAt51 => Self::plain(Act::Match(scopes![S::ConstNumeric])),
+            Self::CoreSyntaxAt52 => Self::plain(Act::Match(scopes![S::KwOperatorConcatenation])),
+            Self::CoreSyntaxAt53 => Self::plain(Act::Match(scopes![S::KwOperatorSigils1])),
+            Self::CoreSyntaxAt54 => Self::plain(Act::Match(scopes![S::KwOperatorSigils2])),
+            Self::CoreSyntaxAt55 => Self::plain(Act::Match(scopes![S::KwOperatorSigils3])),
+            Self::CoreSyntaxAt56 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Self::CoreSyntaxAt57 => Self::plain(Act::Match(scopes![S::KwOperatorBitwise])),
+            Self::CoreSyntaxAt58 => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Self::CoreSyntaxAt59 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
+            Self::CoreSyntaxAt60 => Self::plain(Act::Match(scopes![S::KwOperatorOther])),
+            Self::CoreSyntaxAt61 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
+            Self::CoreSyntaxAt62 => Self::plain(Act::Match(scopes![S::PSeparatorOther])),
+            Self::CoreSyntaxAt63 => Self::plain(Act::Match(scopes![S::PSeparatorStatement])),
+            Self::CoreSyntaxAt64 => Self::plain(Act::Match(scopes![S::PSeparatorObject])),
+            Self::CoreSyntaxAt65 => Self::plain(Act::Match(scopes![S::PSeparatorMethod])),
+            Self::CoreSyntaxAt66 => Self::plain(Act::Match(scopes![S::PSectionScope])),
+            Self::CoreSyntaxAt67 => Self::plain(Act::Match(scopes![S::PSectionArray])),
+            Self::CoreSyntaxAt68 => Self::plain(Act::Match(scopes![S::PSectionFunction])),
         }
     }
 }
@@ -1111,247 +1108,243 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::RootAt0 | Pattern::RootAt5 => Start {
+            Self::RootAt0 | Self::RootAt5 => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RootAt0End | Pattern::CoreSyntaxAt3At1End | Pattern::CoreSyntaxAt4At1End
-            | Pattern::CoreSyntaxAt38End | Pattern::CoreSyntaxAt44End | Pattern::CoreSyntaxAt47End
-            | Pattern::CoreSyntaxAt48End => Start {
+            Self::RootAt0End | Self::CoreSyntaxAt3At1End | Self::CoreSyntaxAt4At1End
+            | Self::CoreSyntaxAt38End | Self::CoreSyntaxAt44End | Self::CoreSyntaxAt47End
+            | Self::CoreSyntaxAt48End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CoreSyntaxAt0 | Pattern::CoreSyntaxAt1 | Pattern::CoreSyntaxAt2
-            | Pattern::CoreSyntaxAt3 | Pattern::CoreSyntaxAt4 => Start {
+            Self::CoreSyntaxAt0 | Self::CoreSyntaxAt1 | Self::CoreSyntaxAt2 | Self::CoreSyntaxAt3
+            | Self::CoreSyntaxAt4 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt0End | Pattern::CoreSyntaxAt1End
-            | Pattern::CoreSyntaxAt2End => Start {
+            Self::CoreSyntaxAt0End | Self::CoreSyntaxAt1End | Self::CoreSyntaxAt2End => Start {
                 bytes: [0, 0x10_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt0At0 | Pattern::CoreSyntaxAt0At1 | Pattern::CoreSyntaxAt1At0
-            | Pattern::CoreSyntaxAt2At0 | Pattern::CoreSyntaxAt15 => Start {
+            Self::CoreSyntaxAt0At0 | Self::CoreSyntaxAt0At1 | Self::CoreSyntaxAt1At0
+            | Self::CoreSyntaxAt2At0 | Self::CoreSyntaxAt15 => Start {
                 bytes: [0, 0x7ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt3End | Pattern::CoreSyntaxAt4End => Start {
+            Self::CoreSyntaxAt3End | Self::CoreSyntaxAt4End => Start {
                 bytes: [
                     0x1_0000_3e00, 0x10_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt1 => Start {
+            Self::RootAt1 => Start {
                 bytes: [0, 0x7ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt2 | Pattern::CoreSyntaxAt27 | Pattern::CoreSyntaxAt28
-            | Pattern::CoreSyntaxAt45 | Pattern::CoreSyntaxAt62 => Start {
+            Self::RootAt2 | Self::CoreSyntaxAt27 | Self::CoreSyntaxAt28 | Self::CoreSyntaxAt45
+            | Self::CoreSyntaxAt62 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt3 => Start {
+            Self::RootAt3 => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt4 => Start {
+            Self::RootAt4 => Start {
                 bytes: [0, 0x7ff_fffe_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::RootAt5End | Pattern::RootAt7End => Start {
+            Self::RootAt5End | Self::RootAt7End => Start {
                 bytes: [0x2200_0000_0000, 0x80_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RootAt7 => Start {
+            Self::RootAt7 => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt3At1 | Pattern::CoreSyntaxAt4At1 => Start {
+            Self::CoreSyntaxAt3At1 | Self::CoreSyntaxAt4At1 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt3At2 | Pattern::CoreSyntaxAt4At2 => Start {
+            Self::CoreSyntaxAt3At2 | Self::CoreSyntaxAt4At2 => Start {
                 bytes: [0, 0x14_7336_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt5 | Pattern::CoreSyntaxAt6 => Start {
+            Self::CoreSyntaxAt5 | Self::CoreSyntaxAt6 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x4000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt5End | Pattern::CoreSyntaxAt6End | Pattern::CoreSyntaxAt7End
-            | Pattern::CoreSyntaxAt8End => Start {
+            Self::CoreSyntaxAt5End | Self::CoreSyntaxAt6End | Self::CoreSyntaxAt7End
+            | Self::CoreSyntaxAt8End => Start {
                 bytes: [0x5_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt7 | Pattern::CoreSyntaxAt8 | Pattern::CoreSyntaxAt9
-            | Pattern::CoreSyntaxAt10 | Pattern::CoreSyntaxAt11 | Pattern::CoreSyntaxAt12
-            | Pattern::CoreSyntaxAt18 => Start {
+            Self::CoreSyntaxAt7 | Self::CoreSyntaxAt8 | Self::CoreSyntaxAt9 | Self::CoreSyntaxAt10
+            | Self::CoreSyntaxAt11 | Self::CoreSyntaxAt12 | Self::CoreSyntaxAt18 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolatedElixir | Pattern::CoreSyntaxAt47At0
-            | Pattern::CoreSyntaxAt48At0 => Start {
+            Self::InterpolatedElixir | Self::CoreSyntaxAt47At0 | Self::CoreSyntaxAt48At0 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolatedElixirEnd | Pattern::NestCurlyAndSelfAt0End
-            | Pattern::CoreSyntaxAt34End | Pattern::CoreSyntaxAt40End => Start {
+            Self::InterpolatedElixirEnd | Self::NestCurlyAndSelfAt0End | Self::CoreSyntaxAt34End
+            | Self::CoreSyntaxAt40End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::NestCurlyAndSelfAt0 => Start {
+            Self::NestCurlyAndSelfAt0 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EscapedChar => Start {
+            Self::EscapedChar => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt9End | Pattern::CoreSyntaxAt10End => Start {
+            Self::CoreSyntaxAt9End | Self::CoreSyntaxAt10End => Start {
                 bytes: [0x81_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt12End | Pattern::CoreSyntaxAt28End | Pattern::CoreSyntaxAt31
-            | Pattern::CoreSyntaxAt32 | Pattern::CoreSyntaxAt32End => Start {
+            Self::CoreSyntaxAt12End | Self::CoreSyntaxAt28End | Self::CoreSyntaxAt31
+            | Self::CoreSyntaxAt32 | Self::CoreSyntaxAt32End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt13 => Start {
+            Self::CoreSyntaxAt13 => Start {
                 bytes: [0, 0xbe_127e_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt14 => Start {
+            Self::CoreSyntaxAt14 => Start {
                 bytes: [0, 0x180_c202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt16 => Start {
+            Self::CoreSyntaxAt16 => Start {
                 bytes: [0, 0x10_4040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt17 | Pattern::CoreSyntaxAt49 | Pattern::CoreSyntaxAt50 => Start {
+            Self::CoreSyntaxAt17 | Self::CoreSyntaxAt49 | Self::CoreSyntaxAt50 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt19 | Pattern::CoreSyntaxAt20 | Pattern::CoreSyntaxAt54 => Start {
+            Self::CoreSyntaxAt19 | Self::CoreSyntaxAt20 | Self::CoreSyntaxAt54 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt21 => Start {
+            Self::CoreSyntaxAt21 => Start {
                 bytes: [0, 0x4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt22 | Pattern::CoreSyntaxAt25 | Pattern::CoreSyntaxAt26 => Start {
+            Self::CoreSyntaxAt22 | Self::CoreSyntaxAt25 | Self::CoreSyntaxAt26 => Start {
                 bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt23 | Pattern::CoreSyntaxAt24 => Start {
+            Self::CoreSyntaxAt23 | Self::CoreSyntaxAt24 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt27End | Pattern::CoreSyntaxAt29 | Pattern::CoreSyntaxAt30
-            | Pattern::CoreSyntaxAt30End => Start {
+            Self::CoreSyntaxAt27End | Self::CoreSyntaxAt29 | Self::CoreSyntaxAt30
+            | Self::CoreSyntaxAt30End => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt29End => Start {
+            Self::CoreSyntaxAt29End => Start {
                 bytes: [0x81_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt31End | Pattern::CoreSyntaxAt33End
-            | Pattern::CoreSyntaxAt39End => Start {
+            Self::CoreSyntaxAt31End | Self::CoreSyntaxAt33End | Self::CoreSyntaxAt39End => Start {
                 bytes: [0x5_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt33 | Pattern::CoreSyntaxAt34 | Pattern::CoreSyntaxAt35
-            | Pattern::CoreSyntaxAt36 | Pattern::CoreSyntaxAt37 | Pattern::CoreSyntaxAt38
-            | Pattern::CoreSyntaxAt39 | Pattern::CoreSyntaxAt40 | Pattern::CoreSyntaxAt41
-            | Pattern::CoreSyntaxAt42 | Pattern::CoreSyntaxAt43 | Pattern::CoreSyntaxAt44 => Start {
+            Self::CoreSyntaxAt33 | Self::CoreSyntaxAt34 | Self::CoreSyntaxAt35
+            | Self::CoreSyntaxAt36 | Self::CoreSyntaxAt37 | Self::CoreSyntaxAt38
+            | Self::CoreSyntaxAt39 | Self::CoreSyntaxAt40 | Self::CoreSyntaxAt41
+            | Self::CoreSyntaxAt42 | Self::CoreSyntaxAt43 | Self::CoreSyntaxAt44 => Start {
                 bytes: [0, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt35End | Pattern::CoreSyntaxAt41End => Start {
+            Self::CoreSyntaxAt35End | Self::CoreSyntaxAt41End => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt36End | Pattern::CoreSyntaxAt42End => Start {
+            Self::CoreSyntaxAt36End | Self::CoreSyntaxAt42End => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt37End | Pattern::CoreSyntaxAt43End => Start {
+            Self::CoreSyntaxAt37End | Self::CoreSyntaxAt43End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt46 => Start {
+            Self::CoreSyntaxAt46 => Start {
                 bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt47 | Pattern::CoreSyntaxAt48 => Start {
+            Self::CoreSyntaxAt47 | Self::CoreSyntaxAt48 => Start {
                 bytes: [0x9_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt47At0End | Pattern::CoreSyntaxAt48At0End => Start {
+            Self::CoreSyntaxAt47At0End | Self::CoreSyntaxAt48At0End => Start {
                 bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt51 => Start {
+            Self::CoreSyntaxAt51 => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CoreSyntaxAt52 => Start {
+            Self::CoreSyntaxAt52 => Start {
                 bytes: [0x1000_2800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt53 => Start {
+            Self::CoreSyntaxAt53 => Start {
                 bytes: [0x5000_0000_0000_0000, 0x5000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt55 => Start {
+            Self::CoreSyntaxAt55 => Start {
                 bytes: [0x1000_0000_0000_0000, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt56 => Start {
+            Self::CoreSyntaxAt56 => Start {
                 bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt57 => Start {
+            Self::CoreSyntaxAt57 => Start {
                 bytes: [0x5000_0040_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt58 => Start {
+            Self::CoreSyntaxAt58 => Start {
                 bytes: [0x42_0000_0000, 0x1100_c002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt59 => Start {
+            Self::CoreSyntaxAt59 => Start {
                 bytes: [0xac00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt60 => Start {
+            Self::CoreSyntaxAt60 => Start {
                 bytes: [0x7400_ec40_0000_0000, 0x5000_0000_1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt61 => Start {
+            Self::CoreSyntaxAt61 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt63 => Start {
+            Self::CoreSyntaxAt63 => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt64 => Start {
+            Self::CoreSyntaxAt64 => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt65 => Start {
+            Self::CoreSyntaxAt65 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt66 => Start {
+            Self::CoreSyntaxAt66 => Start {
                 bytes: [0, 0x2800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt67 => Start {
+            Self::CoreSyntaxAt67 => Start {
                 bytes: [0, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CoreSyntaxAt68 => Start {
+            Self::CoreSyntaxAt68 => Start {
                 bytes: [0x300_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -1369,7 +1362,7 @@ impl Pattern {
     /// Such a pattern can match at the last blank of a run and nowhere before
     /// it.
     pub(crate) const fn takes_one_blank(self) -> bool {
-        matches!(self, Pattern::CoreSyntaxAt3At1 | Pattern::CoreSyntaxAt4At1)
+        matches!(self, Self::CoreSyntaxAt3At1 | Self::CoreSyntaxAt4At1)
     }
 }
 
@@ -1393,16 +1386,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::ELIXIR {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

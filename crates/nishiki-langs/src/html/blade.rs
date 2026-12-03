@@ -141,24 +141,24 @@ impl BladeRule {
     /// Whether the rule's text is PHP, which Blade's PHP lexer takes.
     pub(super) fn holds_php(self) -> bool {
         match self {
-            BladeRule::CommentPhpBlock
-            | BladeRule::PhpBlock
-            | BladeRule::PhpLineCode
-            | BladeRule::EchoTriple
-            | BladeRule::Echo
-            | BladeRule::EchoRaw
-            | BladeRule::EchoEscaped
-            | BladeRule::Directive
-            | BladeRule::DirectiveCustom
-            | BladeRule::PhpSection
-            | BladeRule::Attribute => true,
-            BladeRule::Comment
-            | BladeRule::CommentPhpWrap
-            | BladeRule::CommentPhpLine
-            | BladeRule::PhpWrap
-            | BladeRule::PhpLine
-            | BladeRule::ArgumentsComment
-            | BladeRule::Balance => false,
+            Self::CommentPhpBlock
+            | Self::PhpBlock
+            | Self::PhpLineCode
+            | Self::EchoTriple
+            | Self::Echo
+            | Self::EchoRaw
+            | Self::EchoEscaped
+            | Self::Directive
+            | Self::DirectiveCustom
+            | Self::PhpSection
+            | Self::Attribute => true,
+            Self::Comment
+            | Self::CommentPhpWrap
+            | Self::CommentPhpLine
+            | Self::PhpWrap
+            | Self::PhpLine
+            | Self::ArgumentsComment
+            | Self::Balance => false,
         }
     }
 
@@ -168,21 +168,21 @@ impl BladeRule {
         let rest = s.get(p..).unwrap_or_default();
         let lit = |end: &[u8]| rest.starts_with(end).then_some(p + end.len());
         match self {
-            BladeRule::CommentPhpBlock | BladeRule::PhpBlock => lit(b"?>"),
-            BladeRule::PhpLineCode => (rest.starts_with(b"?>")).then_some(p + 1),
-            BladeRule::EchoTriple => lit(b"}}}"),
-            BladeRule::Echo | BladeRule::EchoEscaped => lit(b"}}"),
-            BladeRule::EchoRaw => lit(b"!!}"),
-            BladeRule::Directive | BladeRule::DirectiveCustom => lit(b")"),
-            BladeRule::Attribute => lit(br#"""#),
-            BladeRule::PhpSection => directives::ends_section(s, p).then_some(p),
-            BladeRule::Comment
-            | BladeRule::CommentPhpWrap
-            | BladeRule::CommentPhpLine
-            | BladeRule::PhpWrap
-            | BladeRule::PhpLine
-            | BladeRule::ArgumentsComment
-            | BladeRule::Balance => None,
+            Self::CommentPhpBlock | Self::PhpBlock => lit(b"?>"),
+            Self::PhpLineCode => (rest.starts_with(b"?>")).then_some(p + 1),
+            Self::EchoTriple => lit(b"}}}"),
+            Self::Echo | Self::EchoEscaped => lit(b"}}"),
+            Self::EchoRaw => lit(b"!!}"),
+            Self::Directive | Self::DirectiveCustom => lit(b")"),
+            Self::Attribute => lit(br#"""#),
+            Self::PhpSection => directives::ends_section(s, p).then_some(p),
+            Self::Comment
+            | Self::CommentPhpWrap
+            | Self::CommentPhpLine
+            | Self::PhpWrap
+            | Self::PhpLine
+            | Self::ArgumentsComment
+            | Self::Balance => None,
         }
     }
 }
@@ -191,88 +191,88 @@ impl Rule {
     /// The rule as one of Blade's, or `None` for a rule of another grammar.
     pub(super) const fn blade(self) -> Option<BladeRule> {
         Some(match self {
-            Rule::BladeComment => BladeRule::Comment,
-            Rule::BladeCommentPhpWrap => BladeRule::CommentPhpWrap,
-            Rule::BladeCommentPhpBlock => BladeRule::CommentPhpBlock,
-            Rule::BladeCommentPhpLine => BladeRule::CommentPhpLine,
-            Rule::BladePhpWrap => BladeRule::PhpWrap,
-            Rule::BladePhpBlock => BladeRule::PhpBlock,
-            Rule::BladePhpLine => BladeRule::PhpLine,
-            Rule::BladePhpLineCode => BladeRule::PhpLineCode,
-            Rule::BladeEchoTriple => BladeRule::EchoTriple,
-            Rule::BladeEcho => BladeRule::Echo,
-            Rule::BladeEchoRaw => BladeRule::EchoRaw,
-            Rule::BladeEchoEscaped => BladeRule::EchoEscaped,
-            Rule::BladeDirective => BladeRule::Directive,
-            Rule::BladeDirectiveCustom => BladeRule::DirectiveCustom,
-            Rule::BladeArgumentsComment => BladeRule::ArgumentsComment,
-            Rule::BladeBalance => BladeRule::Balance,
-            Rule::BladePhpSection => BladeRule::PhpSection,
-            Rule::BladeAttribute => BladeRule::Attribute,
-            Rule::Root
-            | Rule::Comment
-            | Rule::Cdata
-            | Rule::Doctype
-            | Rule::DoctypeString
-            | Rule::Processing
-            | Rule::Tag
-            | Rule::Element
-            | Rule::ElementStart
-            | Rule::StyleWrap
-            | Rule::StyleTag
-            | Rule::OpenStyle
-            | Rule::BodyCss
-            | Rule::ScriptWrap
-            | Rule::ScriptTag
-            | Rule::ScriptHead
-            | Rule::ScriptAttributes
-            | Rule::ScriptJsOuter
-            | Rule::BodyJs
-            | Rule::ScriptTemplateOuter
-            | Rule::OpenScript
-            | Rule::BodyTemplate
-            | Rule::ScriptOtherOuter
-            | Rule::BodyOther
-            | Rule::Attribute
-            | Rule::AttributeValue
-            | Rule::AttributeValueCss
-            | Rule::AttributeValueJs
-            | Rule::WrapCss
-            | Rule::WrapJs
-            | Rule::StringPlain
-            | Rule::StringCss
-            | Rule::StringJs
-            | Rule::JsLineComment
-            | Rule::JsBlockComment
-            | Rule::Region
-            | Rule::ErbCommentWrap
-            | Rule::ErbTagWrap
-            | Rule::ErbComment
-            | Rule::ErbBlock
-            | Rule::ErbLine
-            | Rule::VueComment
-            | Rule::VueCommentKeyValue
-            | Rule::VueSelfClosing
-            | Rule::VueBlock
-            | Rule::VueElement
-            | Rule::VueTagStuff
-            | Rule::VueScriptTagStuff
-            | Rule::VueStyleTagStuff
-            | Rule::VueScriptStuff
-            | Rule::VueStyleStuff
-            | Rule::VueLangGroup
-            | Rule::VueBody
-            | Rule::VueBodyWhile
-            | Rule::VueTemplateBody
-            | Rule::VueTemplateTag
-            | Rule::VueTemplateTagEnd
-            | Rule::VueCapitalized
-            | Rule::VueCapitalizedAttributes
-            | Rule::VueDirective
-            | Rule::VueExpressionString
-            | Rule::VueExpressionBare
-            | Rule::VueExpression
-            | Rule::VueComponent => return None,
+            Self::BladeComment => BladeRule::Comment,
+            Self::BladeCommentPhpWrap => BladeRule::CommentPhpWrap,
+            Self::BladeCommentPhpBlock => BladeRule::CommentPhpBlock,
+            Self::BladeCommentPhpLine => BladeRule::CommentPhpLine,
+            Self::BladePhpWrap => BladeRule::PhpWrap,
+            Self::BladePhpBlock => BladeRule::PhpBlock,
+            Self::BladePhpLine => BladeRule::PhpLine,
+            Self::BladePhpLineCode => BladeRule::PhpLineCode,
+            Self::BladeEchoTriple => BladeRule::EchoTriple,
+            Self::BladeEcho => BladeRule::Echo,
+            Self::BladeEchoRaw => BladeRule::EchoRaw,
+            Self::BladeEchoEscaped => BladeRule::EchoEscaped,
+            Self::BladeDirective => BladeRule::Directive,
+            Self::BladeDirectiveCustom => BladeRule::DirectiveCustom,
+            Self::BladeArgumentsComment => BladeRule::ArgumentsComment,
+            Self::BladeBalance => BladeRule::Balance,
+            Self::BladePhpSection => BladeRule::PhpSection,
+            Self::BladeAttribute => BladeRule::Attribute,
+            Self::Root
+            | Self::Comment
+            | Self::Cdata
+            | Self::Doctype
+            | Self::DoctypeString
+            | Self::Processing
+            | Self::Tag
+            | Self::Element
+            | Self::ElementStart
+            | Self::StyleWrap
+            | Self::StyleTag
+            | Self::OpenStyle
+            | Self::BodyCss
+            | Self::ScriptWrap
+            | Self::ScriptTag
+            | Self::ScriptHead
+            | Self::ScriptAttributes
+            | Self::ScriptJsOuter
+            | Self::BodyJs
+            | Self::ScriptTemplateOuter
+            | Self::OpenScript
+            | Self::BodyTemplate
+            | Self::ScriptOtherOuter
+            | Self::BodyOther
+            | Self::Attribute
+            | Self::AttributeValue
+            | Self::AttributeValueCss
+            | Self::AttributeValueJs
+            | Self::WrapCss
+            | Self::WrapJs
+            | Self::StringPlain
+            | Self::StringCss
+            | Self::StringJs
+            | Self::JsLineComment
+            | Self::JsBlockComment
+            | Self::Region
+            | Self::ErbCommentWrap
+            | Self::ErbTagWrap
+            | Self::ErbComment
+            | Self::ErbBlock
+            | Self::ErbLine
+            | Self::VueComment
+            | Self::VueCommentKeyValue
+            | Self::VueSelfClosing
+            | Self::VueBlock
+            | Self::VueElement
+            | Self::VueTagStuff
+            | Self::VueScriptTagStuff
+            | Self::VueStyleTagStuff
+            | Self::VueScriptStuff
+            | Self::VueStyleStuff
+            | Self::VueLangGroup
+            | Self::VueBody
+            | Self::VueBodyWhile
+            | Self::VueTemplateBody
+            | Self::VueTemplateTag
+            | Self::VueTemplateTagEnd
+            | Self::VueCapitalized
+            | Self::VueCapitalizedAttributes
+            | Self::VueDirective
+            | Self::VueExpressionString
+            | Self::VueExpressionBare
+            | Self::VueExpression
+            | Self::VueComponent => return None,
         })
     }
 }

@@ -39,8 +39,8 @@ impl Pattern {
     /// The bracket that opens the pattern.
     pub(crate) fn open(self) -> u8 {
         match self {
-            Pattern::Object => b'{',
-            Pattern::Array => b'[',
+            Self::Object => b'{',
+            Self::Array => b'[',
         }
     }
 }

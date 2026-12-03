@@ -34,13 +34,13 @@ impl Rule {
     /// included.
     pub(crate) fn scope(self) -> Option<S> {
         match self {
-            Rule::Top => None,
-            Rule::Array => Some(S::MetaArray),
-            Rule::InlineTable => Some(S::MetaInline),
-            Rule::Basic => Some(S::StrDouble),
-            Rule::Literal => Some(S::StrSingle),
-            Rule::MultilineBasic => Some(S::StrTripleDouble),
-            Rule::MultilineLiteral => Some(S::StrTripleSingle),
+            Self::Top => None,
+            Self::Array => Some(S::MetaArray),
+            Self::InlineTable => Some(S::MetaInline),
+            Self::Basic => Some(S::StrDouble),
+            Self::Literal => Some(S::StrSingle),
+            Self::MultilineBasic => Some(S::StrTripleDouble),
+            Self::MultilineLiteral => Some(S::StrTripleSingle),
         }
     }
 }
@@ -57,13 +57,13 @@ pub(crate) enum ArrayNext {
 impl ArrayNext {
     pub(crate) fn carried(self) -> u32 {
         match self {
-            ArrayNext::Value => 0,
-            ArrayNext::Comma => 1,
+            Self::Value => 0,
+            Self::Comma => 1,
         }
     }
 
-    pub(crate) fn from_carried(carried: u32) -> ArrayNext {
-        if carried == 0 { ArrayNext::Value } else { ArrayNext::Comma }
+    pub(crate) fn from_carried(carried: u32) -> Self {
+        if carried == 0 { Self::Value } else { Self::Comma }
     }
 }
 
@@ -79,12 +79,12 @@ pub(crate) enum InlineComments {
 impl InlineComments {
     pub(crate) fn carried(self) -> u32 {
         match self {
-            InlineComments::Barred => 0,
-            InlineComments::Allowed => 1,
+            Self::Barred => 0,
+            Self::Allowed => 1,
         }
     }
 
-    pub(crate) fn from_carried(carried: u32) -> InlineComments {
-        if carried == 0 { InlineComments::Barred } else { InlineComments::Allowed }
+    pub(crate) fn from_carried(carried: u32) -> Self {
+        if carried == 0 { Self::Barred } else { Self::Allowed }
     }
 }

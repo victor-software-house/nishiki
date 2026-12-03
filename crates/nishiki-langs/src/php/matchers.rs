@@ -651,10 +651,9 @@ impl Lexer<'_> {
     /// The ends of `Q|\(\s*Q(?:\s*&\s*Q)+\s*\)` at `p`.
     fn type_atom(&self, p: usize) -> [Option<usize>; 2] {
         if self.at(p) != b'(' {
-            return match self.qualified(p) {
-                Some(end) => self.q_ends(p, end),
-                None => [None, None],
-            };
+            return self
+                .qualified(p)
+                .map_or([None, None], |end| self.q_ends(p, end));
         }
         let Some((_, mut at)) = self.after_spaces(p + 1, false, Self::qualified) else {
             return [None, None];

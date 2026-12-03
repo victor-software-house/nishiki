@@ -45,7 +45,7 @@ pub(crate) struct Extra {
 
 impl Default for Extra {
     fn default() -> Self {
-        Extra {
+        Self {
             units: Cell::new((Class::DashWord, Escape::Hex, usize::MAX, 0)),
             spaces: Cell::new((usize::MAX, 0)),
             digits: Cell::new((usize::MAX, 0)),
@@ -126,8 +126,8 @@ impl Grammar for Less {
         lexer.less_matcher(pattern, p)
     }
 
-    fn tokenize_nested(lexer: &mut Lexer<'_>, rule: Rule, from: usize, to: usize, base: u32) {
-        lexer.retokenise(rule, from, to, base);
+    fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Rule, from: usize, to: usize, base: u32) {
+        lexer.retokenise(nested, from, to, base);
         lexer.emit(to, base);
     }
 }

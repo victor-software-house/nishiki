@@ -182,135 +182,135 @@ impl Pattern {
     pub(crate) fn act(self) -> Act {
         use Act::{Begin, BeginChosen, End, Match};
         match self {
-            Pattern::HerestringWord => Match(scopes![S::MetaHerestring]),
-            Pattern::RedirectOperator => Match(scopes![S::KeywordOperatorRedirect]),
-            Pattern::AliasBegin => Begin(Rule::Alias),
-            Pattern::ArgumentBegin => Begin(Rule::Argument),
-            Pattern::ArithmeticDoubleBegin => Begin(Rule::ArithmeticDouble),
-            Pattern::ArithmeticSingleBegin => Begin(Rule::ArithmeticSingle),
-            Pattern::ArrayValueBegin => Begin(Rule::ArrayValue),
-            Pattern::CaseBegin => Begin(Rule::Case),
-            Pattern::CasePatternBegin => Begin(Rule::CasePattern),
-            Pattern::CaseBodyBegin => Begin(Rule::CaseBody),
-            Pattern::CaseGroupBegin => Begin(Rule::CaseGroup),
-            Pattern::CaseClassBegin => Begin(Rule::CaseClass),
-            Pattern::CommandStatementBegin => Begin(Rule::CommandStatement),
-            Pattern::CommandNameBegin => Begin(Rule::CommandName),
-            Pattern::CommandQuotedBegin => BeginChosen,
-            Pattern::ContinuationDoubleBegin => Begin(Rule::ContinuationDouble),
-            Pattern::ContinuationSingleBegin => Begin(Rule::ContinuationSingle),
-            Pattern::ForInBegin => Begin(Rule::ForIn),
-            Pattern::ForBegin => Begin(Rule::For),
-            Pattern::FunctionBegin => Begin(Rule::Function),
-            Pattern::FunctionBraceBegin => Begin(Rule::FunctionBrace),
-            Pattern::FunctionParenBegin => Begin(Rule::FunctionParen),
-            Pattern::HeredocQuotedIndentBegin => Begin(Rule::HeredocQuotedIndent),
-            Pattern::HeredocQuotedBegin => Begin(Rule::HeredocQuoted),
-            Pattern::HeredocIndentBegin => Begin(Rule::HeredocIndent),
-            Pattern::HeredocBegin => Begin(Rule::Heredoc),
-            Pattern::HerestringSingleBegin => Begin(Rule::HerestringSingle),
-            Pattern::HerestringDoubleBegin => Begin(Rule::HerestringDouble),
-            Pattern::BacktickBegin => Begin(Rule::Backtick),
-            Pattern::BacktickCommentBegin => Begin(Rule::BacktickComment),
-            Pattern::BacktickCommentLineBegin => Begin(Rule::BacktickCommentLine),
-            Pattern::LogicalDoubleBegin => Begin(Rule::LogicalDouble),
-            Pattern::LogicalSingleBegin => Begin(Rule::LogicalSingle),
-            Pattern::LoopForBegin => Begin(Rule::LoopFor),
-            Pattern::LoopWhileBegin => Begin(Rule::LoopWhile),
-            Pattern::LoopSelectBegin => Begin(Rule::LoopSelect),
-            Pattern::LoopIfBegin => Begin(Rule::LoopIf),
-            Pattern::GroupBegin => Begin(Rule::Group),
-            Pattern::ModifiedBegin => Begin(Rule::Modified),
-            Pattern::NormalAssignBegin => Begin(Rule::NormalAssign),
-            Pattern::EnvCommandBegin => Begin(Rule::EnvCommand),
-            Pattern::NormalStatementBegin => Begin(Rule::NormalStatement),
-            Pattern::OptionBegin => Begin(Rule::Option),
-            Pattern::ParenBegin => Begin(Rule::Paren),
-            Pattern::ExtglobBegin => Begin(Rule::Extglob),
-            Pattern::ProcessSubstitutionBegin => Begin(Rule::ProcessSubstitution),
-            Pattern::StringSingleBegin => Begin(Rule::StringSingle),
-            Pattern::StringDoubleBegin => Begin(Rule::StringDouble),
-            Pattern::StringAnsiBegin => Begin(Rule::StringAnsi),
-            Pattern::SubshellBegin => Begin(Rule::Subshell),
-            Pattern::VariablePositionalBegin => Begin(Rule::VariablePositional),
-            Pattern::VariableBraceBegin => Begin(Rule::VariableBrace),
-            Pattern::WhileBegin => Begin(Rule::While),
-            Pattern::EndStatement
-            | Pattern::EndOption
-            | Pattern::EndArgument
-            | Pattern::EndAlias
-            | Pattern::EndArithmeticDouble
-            | Pattern::EndCase
-            | Pattern::EndCasePattern
-            | Pattern::EndCaseBody
-            | Pattern::EndCommandName
-            | Pattern::EndCommandQuotedDouble
-            | Pattern::EndCommandQuotedSingle
-            | Pattern::EndFunction
-            | Pattern::EndHeredoc
-            | Pattern::EndDone
-            | Pattern::EndFi
-            | Pattern::EndBacktickComment
-            | Pattern::EndBacktickCommentLine
-            | Pattern::EndLiteral => End,
-            Pattern::Comment
-            | Pattern::PipeTime
-            | Pattern::PipeOperator
-            | Pattern::Separator
-            | Pattern::LineContinuation
-            | Pattern::VariableAt
-            | Pattern::VariableDigit
-            | Pattern::VariableSpecial
-            | Pattern::VariableName
-            | Pattern::RedirectNumber
-            | Pattern::Tilde
-            | Pattern::Glob
-            | Pattern::FloatingKeyword
-            | Pattern::Support
-            | Pattern::Escape
-            | Pattern::Boolean
-            | Pattern::Numeric
-            | Pattern::Unquoted
-            | Pattern::DoubleQuoteEscape
-            | Pattern::BacktickEscape
-            | Pattern::CaseDefault
-            | Pattern::CaseStar
-            | Pattern::CasePlus
-            | Pattern::CaseQuestion
-            | Pattern::CaseAt
-            | Pattern::CasePipe
-            | Pattern::CaseParenOpen
-            | Pattern::CaseChar
-            | Pattern::AnsiEscape
-            | Pattern::AnsiOctal
-            | Pattern::AnsiHex
-            | Pattern::AnsiControl
-            | Pattern::MathOperator
-            | Pattern::MathHex
-            | Pattern::MathSemicolon
-            | Pattern::MathOctal
-            | Pattern::MathOther
-            | Pattern::MathInteger
-            | Pattern::MathName
-            | Pattern::SpecialExpansion
-            | Pattern::ArrayAccess
-            | Pattern::ParameterDigits
-            | Pattern::ParameterName
-            | Pattern::ArgumentMatch
-            | Pattern::WildcardStar
-            | Pattern::BooleanArgument
-            | Pattern::CommandKeyword
-            | Pattern::CommandBuiltin
-            | Pattern::CommandName
-            | Pattern::ArrayNameEquals
-            | Pattern::ArrayBracketEquals
-            | Pattern::ModifiedOption
-            | Pattern::ModifiedMatch
-            | Pattern::LogicalOperator
-            | Pattern::LogicalTest
-            | Pattern::RegexCompare
-            | Pattern::FunctionBlank
-            | Pattern::RedirectFix => Match(S::NO_SCOPES),
+            Self::HerestringWord => Match(scopes![S::MetaHerestring]),
+            Self::RedirectOperator => Match(scopes![S::KeywordOperatorRedirect]),
+            Self::AliasBegin => Begin(Rule::Alias),
+            Self::ArgumentBegin => Begin(Rule::Argument),
+            Self::ArithmeticDoubleBegin => Begin(Rule::ArithmeticDouble),
+            Self::ArithmeticSingleBegin => Begin(Rule::ArithmeticSingle),
+            Self::ArrayValueBegin => Begin(Rule::ArrayValue),
+            Self::CaseBegin => Begin(Rule::Case),
+            Self::CasePatternBegin => Begin(Rule::CasePattern),
+            Self::CaseBodyBegin => Begin(Rule::CaseBody),
+            Self::CaseGroupBegin => Begin(Rule::CaseGroup),
+            Self::CaseClassBegin => Begin(Rule::CaseClass),
+            Self::CommandStatementBegin => Begin(Rule::CommandStatement),
+            Self::CommandNameBegin => Begin(Rule::CommandName),
+            Self::CommandQuotedBegin => BeginChosen,
+            Self::ContinuationDoubleBegin => Begin(Rule::ContinuationDouble),
+            Self::ContinuationSingleBegin => Begin(Rule::ContinuationSingle),
+            Self::ForInBegin => Begin(Rule::ForIn),
+            Self::ForBegin => Begin(Rule::For),
+            Self::FunctionBegin => Begin(Rule::Function),
+            Self::FunctionBraceBegin => Begin(Rule::FunctionBrace),
+            Self::FunctionParenBegin => Begin(Rule::FunctionParen),
+            Self::HeredocQuotedIndentBegin => Begin(Rule::HeredocQuotedIndent),
+            Self::HeredocQuotedBegin => Begin(Rule::HeredocQuoted),
+            Self::HeredocIndentBegin => Begin(Rule::HeredocIndent),
+            Self::HeredocBegin => Begin(Rule::Heredoc),
+            Self::HerestringSingleBegin => Begin(Rule::HerestringSingle),
+            Self::HerestringDoubleBegin => Begin(Rule::HerestringDouble),
+            Self::BacktickBegin => Begin(Rule::Backtick),
+            Self::BacktickCommentBegin => Begin(Rule::BacktickComment),
+            Self::BacktickCommentLineBegin => Begin(Rule::BacktickCommentLine),
+            Self::LogicalDoubleBegin => Begin(Rule::LogicalDouble),
+            Self::LogicalSingleBegin => Begin(Rule::LogicalSingle),
+            Self::LoopForBegin => Begin(Rule::LoopFor),
+            Self::LoopWhileBegin => Begin(Rule::LoopWhile),
+            Self::LoopSelectBegin => Begin(Rule::LoopSelect),
+            Self::LoopIfBegin => Begin(Rule::LoopIf),
+            Self::GroupBegin => Begin(Rule::Group),
+            Self::ModifiedBegin => Begin(Rule::Modified),
+            Self::NormalAssignBegin => Begin(Rule::NormalAssign),
+            Self::EnvCommandBegin => Begin(Rule::EnvCommand),
+            Self::NormalStatementBegin => Begin(Rule::NormalStatement),
+            Self::OptionBegin => Begin(Rule::Option),
+            Self::ParenBegin => Begin(Rule::Paren),
+            Self::ExtglobBegin => Begin(Rule::Extglob),
+            Self::ProcessSubstitutionBegin => Begin(Rule::ProcessSubstitution),
+            Self::StringSingleBegin => Begin(Rule::StringSingle),
+            Self::StringDoubleBegin => Begin(Rule::StringDouble),
+            Self::StringAnsiBegin => Begin(Rule::StringAnsi),
+            Self::SubshellBegin => Begin(Rule::Subshell),
+            Self::VariablePositionalBegin => Begin(Rule::VariablePositional),
+            Self::VariableBraceBegin => Begin(Rule::VariableBrace),
+            Self::WhileBegin => Begin(Rule::While),
+            Self::EndStatement
+            | Self::EndOption
+            | Self::EndArgument
+            | Self::EndAlias
+            | Self::EndArithmeticDouble
+            | Self::EndCase
+            | Self::EndCasePattern
+            | Self::EndCaseBody
+            | Self::EndCommandName
+            | Self::EndCommandQuotedDouble
+            | Self::EndCommandQuotedSingle
+            | Self::EndFunction
+            | Self::EndHeredoc
+            | Self::EndDone
+            | Self::EndFi
+            | Self::EndBacktickComment
+            | Self::EndBacktickCommentLine
+            | Self::EndLiteral => End,
+            Self::Comment
+            | Self::PipeTime
+            | Self::PipeOperator
+            | Self::Separator
+            | Self::LineContinuation
+            | Self::VariableAt
+            | Self::VariableDigit
+            | Self::VariableSpecial
+            | Self::VariableName
+            | Self::RedirectNumber
+            | Self::Tilde
+            | Self::Glob
+            | Self::FloatingKeyword
+            | Self::Support
+            | Self::Escape
+            | Self::Boolean
+            | Self::Numeric
+            | Self::Unquoted
+            | Self::DoubleQuoteEscape
+            | Self::BacktickEscape
+            | Self::CaseDefault
+            | Self::CaseStar
+            | Self::CasePlus
+            | Self::CaseQuestion
+            | Self::CaseAt
+            | Self::CasePipe
+            | Self::CaseParenOpen
+            | Self::CaseChar
+            | Self::AnsiEscape
+            | Self::AnsiOctal
+            | Self::AnsiHex
+            | Self::AnsiControl
+            | Self::MathOperator
+            | Self::MathHex
+            | Self::MathSemicolon
+            | Self::MathOctal
+            | Self::MathOther
+            | Self::MathInteger
+            | Self::MathName
+            | Self::SpecialExpansion
+            | Self::ArrayAccess
+            | Self::ParameterDigits
+            | Self::ParameterName
+            | Self::ArgumentMatch
+            | Self::WildcardStar
+            | Self::BooleanArgument
+            | Self::CommandKeyword
+            | Self::CommandBuiltin
+            | Self::CommandName
+            | Self::ArrayNameEquals
+            | Self::ArrayBracketEquals
+            | Self::ModifiedOption
+            | Self::ModifiedMatch
+            | Self::LogicalOperator
+            | Self::LogicalTest
+            | Self::RegexCompare
+            | Self::FunctionBlank
+            | Self::RedirectFix => Match(S::NO_SCOPES),
         }
     }
 }

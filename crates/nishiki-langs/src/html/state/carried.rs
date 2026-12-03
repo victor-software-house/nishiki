@@ -15,21 +15,21 @@ pub(crate) enum Category {
 impl Category {
     pub(crate) const fn word(self) -> &'static str {
         match self {
-            Category::Metadata => "metadata",
-            Category::Structure => "structure",
-            Category::Inline => "inline",
-            Category::Object => "object",
-            Category::Other => "other",
+            Self::Metadata => "metadata",
+            Self::Structure => "structure",
+            Self::Inline => "inline",
+            Self::Object => "object",
+            Self::Other => "other",
         }
     }
 
-    const fn from_bits(bits: u32) -> Category {
+    const fn from_bits(bits: u32) -> Self {
         match bits {
-            0 => Category::Metadata,
-            1 => Category::Structure,
-            2 => Category::Inline,
-            3 => Category::Object,
-            _ => Category::Other,
+            0 => Self::Metadata,
+            1 => Self::Structure,
+            2 => Self::Inline,
+            3 => Self::Object,
+            _ => Self::Other,
         }
     }
 
@@ -72,15 +72,15 @@ impl TagRule {
         self as u32
     }
 
-    const fn from_bits(bits: u32) -> TagRule {
+    const fn from_bits(bits: u32) -> Self {
         match bits {
-            0 => TagRule::Start,
-            1 => TagRule::End,
-            2 => TagRule::Void,
-            3 => TagRule::CustomStart,
-            4 => TagRule::CustomEnd,
-            5 => TagRule::Unrecognized,
-            _ => TagRule::Derivative,
+            0 => Self::Start,
+            1 => Self::End,
+            2 => Self::Void,
+            3 => Self::CustomStart,
+            4 => Self::CustomEnd,
+            5 => Self::Unrecognized,
+            _ => Self::Derivative,
         }
     }
 }
@@ -98,8 +98,8 @@ impl TagClass {
         self.category.bits() | self.rule.bits() << 3
     }
 
-    pub(crate) const fn from_bits(bits: u32) -> TagClass {
-        TagClass {
+    pub(crate) const fn from_bits(bits: u32) -> Self {
+        Self {
             category: Category::from_bits(bits & 7),
             rule: TagRule::from_bits(bits >> 3 & 7),
         }
@@ -116,8 +116,8 @@ pub(crate) enum Namespace {
 impl Namespace {
     pub(crate) const fn word(self) -> &'static str {
         match self {
-            Namespace::Svg => "svg",
-            Namespace::Math => "math",
+            Self::Svg => "svg",
+            Self::Math => "math",
         }
     }
 }
@@ -165,8 +165,8 @@ impl ElementClass {
         namespace | self.category.bits() << 1 | flavor << 4 | (self.root as u32) << 6
     }
 
-    pub(crate) const fn from_bits(bits: u32) -> ElementClass {
-        ElementClass {
+    pub(crate) const fn from_bits(bits: u32) -> Self {
+        Self {
             namespace: if bits & 1 == 0 { Namespace::Svg } else { Namespace::Math },
             category: Category::from_bits(bits >> 1 & 7),
             flavor: match bits >> 4 & 3 {
@@ -206,14 +206,14 @@ impl AttributeRule {
         self as u32
     }
 
-    pub(crate) const fn from_bits(bits: u32) -> AttributeRule {
+    pub(crate) const fn from_bits(bits: u32) -> Self {
         match bits {
-            0 => AttributeRule::Known,
-            1 => AttributeRule::Style,
-            2 => AttributeRule::Event,
-            3 => AttributeRule::Data,
-            4 => AttributeRule::Deprecated,
-            _ => AttributeRule::Unrecognized,
+            0 => Self::Known,
+            1 => Self::Style,
+            2 => Self::Event,
+            3 => Self::Data,
+            4 => Self::Deprecated,
+            _ => Self::Unrecognized,
         }
     }
 }

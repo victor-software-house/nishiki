@@ -58,46 +58,46 @@ impl Rule {
     /// The `Rule` a frame's code names.
     /// It is [`Rule::Top`] for a code that is not Rust's, such as the empty
     /// state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         if code & 0xff00 != TAG {
-            return Rule::Top;
+            return Self::Top;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Top)
+            .unwrap_or(Self::Top)
     }
 
-    const ALL: [Rule; 13] = [
-        Rule::Top,
-        Rule::FunctionDefinition,
-        Rule::Call,
-        Rule::Generic,
-        Rule::AngleSquare,
-        Rule::Attribute,
-        Rule::Use,
-        Rule::Import,
-        Rule::String,
-        Rule::Raw,
-        Rule::Char,
-        Rule::Block,
-        Rule::Doc,
+    const ALL: [Self; 13] = [
+        Self::Top,
+        Self::FunctionDefinition,
+        Self::Call,
+        Self::Generic,
+        Self::AngleSquare,
+        Self::Attribute,
+        Self::Use,
+        Self::Import,
+        Self::String,
+        Self::Raw,
+        Self::Char,
+        Self::Block,
+        Self::Doc,
     ];
 
     /// The scope the context adds to every token inside it, begin and end
     /// included.
     pub(crate) fn scope(self) -> Option<S> {
         match self {
-            Rule::Top | Rule::Generic | Rule::AngleSquare => None,
-            Rule::FunctionDefinition => Some(S::MetaFnDef),
-            Rule::Call => Some(S::MetaFnCall),
-            Rule::Attribute => Some(S::MetaAttr),
-            Rule::Use => Some(S::MetaUse),
-            Rule::Import => Some(S::MetaImport),
-            Rule::String | Rule::Raw => Some(S::StrDouble),
-            Rule::Char => Some(S::StrChar),
-            Rule::Block => Some(S::CommentBlock),
-            Rule::Doc => Some(S::CommentBlockDoc),
+            Self::Top | Self::Generic | Self::AngleSquare => None,
+            Self::FunctionDefinition => Some(S::MetaFnDef),
+            Self::Call => Some(S::MetaFnCall),
+            Self::Attribute => Some(S::MetaAttr),
+            Self::Use => Some(S::MetaUse),
+            Self::Import => Some(S::MetaImport),
+            Self::String | Self::Raw => Some(S::StrDouble),
+            Self::Char => Some(S::StrChar),
+            Self::Block => Some(S::CommentBlock),
+            Self::Doc => Some(S::CommentBlockDoc),
         }
     }
 }

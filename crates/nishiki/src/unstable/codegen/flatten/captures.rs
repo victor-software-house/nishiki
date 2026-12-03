@@ -259,16 +259,21 @@ impl<'a> Walk<'a> {
             .iter()
             .map(|&rule| {
                 let obj = &self.grammar.rules[rule];
-                if let Some(inc) = obj.include.as_deref() {
-                    pascal(
-                        inc.strip_prefix('#').unwrap_or(inc),
-                        self.language.key_spellings,
-                    )
-                } else if obj.matched.is_some() {
-                    "Pattern".to_owned()
-                } else {
-                    "Begin".to_owned()
-                }
+                obj.include.as_deref().map_or_else(
+                    || {
+                        if obj.matched.is_some() {
+                            "Pattern".to_owned()
+                        } else {
+                            "Begin".to_owned()
+                        }
+                    },
+                    |inc| {
+                        pascal(
+                            inc.strip_prefix('#').unwrap_or(inc),
+                            self.language.key_spellings,
+                        )
+                    },
+                )
             })
             .collect();
         let base = parts.join("And");

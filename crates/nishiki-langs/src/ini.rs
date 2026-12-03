@@ -105,7 +105,7 @@ struct Slots {
 }
 
 impl Slots {
-    const UNKNOWN: Slots = Slots {
+    const UNKNOWN: Self = Self {
         hash: Slot::Unknown,
         semicolon: Slot::Unknown,
         key: Slot::Unknown,
@@ -128,11 +128,11 @@ impl Slot {
     /// the last one has been passed.
     fn at(&mut self, pos: usize, search: impl FnOnce() -> Option<Hit>) -> Option<Hit> {
         match *self {
-            Slot::Found(hit) if hit.start() >= pos => Some(hit),
-            Slot::Missing => None,
-            Slot::Unknown | Slot::Found(_) => {
+            Self::Found(hit) if hit.start() >= pos => Some(hit),
+            Self::Missing => None,
+            Self::Unknown | Self::Found(_) => {
                 let found = search();
-                *self = found.map_or(Slot::Missing, Slot::Found);
+                *self = found.map_or(Self::Missing, Slot::Found);
                 found
             }
         }

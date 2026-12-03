@@ -8,13 +8,13 @@ impl Rule {
     pub(crate) fn shuts_out_injection(self) -> bool {
         matches!(
             self,
-            Rule::Comment
-                | Rule::StyleTag
-                | Rule::ScriptTag
-                | Rule::WrapCss
-                | Rule::WrapJs
-                | Rule::VueComment
-                | Rule::VueCommentKeyValue
+            Self::Comment
+                | Self::StyleTag
+                | Self::ScriptTag
+                | Self::WrapCss
+                | Self::WrapJs
+                | Self::VueComment
+                | Self::VueCommentKeyValue
         )
     }
 
@@ -33,88 +33,88 @@ impl Rule {
     /// [`ERB_SHUT_OUT`].
     const fn erb_shuts_out(self) -> bool {
         match self {
-            Rule::Comment
-            | Rule::ErbComment
-            | Rule::JsLineComment
-            | Rule::JsBlockComment
-            | Rule::VueComment
-            | Rule::VueCommentKeyValue => true,
-            Rule::Root
-            | Rule::Cdata
-            | Rule::Doctype
-            | Rule::DoctypeString
-            | Rule::Processing
-            | Rule::Tag
-            | Rule::Element
-            | Rule::ElementStart
-            | Rule::StyleWrap
-            | Rule::StyleTag
-            | Rule::OpenStyle
-            | Rule::BodyCss
-            | Rule::ScriptWrap
-            | Rule::ScriptTag
-            | Rule::ScriptHead
-            | Rule::ScriptAttributes
-            | Rule::ScriptJsOuter
-            | Rule::BodyJs
-            | Rule::ScriptTemplateOuter
-            | Rule::OpenScript
-            | Rule::BodyTemplate
-            | Rule::ScriptOtherOuter
-            | Rule::BodyOther
-            | Rule::Attribute
-            | Rule::AttributeValue
-            | Rule::AttributeValueCss
-            | Rule::AttributeValueJs
-            | Rule::WrapCss
-            | Rule::WrapJs
-            | Rule::StringPlain
-            | Rule::StringCss
-            | Rule::StringJs
-            | Rule::Region
-            | Rule::ErbCommentWrap
-            | Rule::ErbTagWrap
-            | Rule::ErbBlock
-            | Rule::ErbLine
-            | Rule::BladeComment
-            | Rule::BladeCommentPhpWrap
-            | Rule::BladeCommentPhpBlock
-            | Rule::BladeCommentPhpLine
-            | Rule::BladePhpWrap
-            | Rule::BladePhpBlock
-            | Rule::BladePhpLine
-            | Rule::BladePhpLineCode
-            | Rule::BladeEchoTriple
-            | Rule::BladeEcho
-            | Rule::BladeEchoRaw
-            | Rule::BladeEchoEscaped
-            | Rule::BladeDirective
-            | Rule::BladeDirectiveCustom
-            | Rule::BladeArgumentsComment
-            | Rule::BladeBalance
-            | Rule::BladePhpSection
-            | Rule::BladeAttribute
-            | Rule::VueSelfClosing
-            | Rule::VueBlock
-            | Rule::VueElement
-            | Rule::VueTagStuff
-            | Rule::VueScriptTagStuff
-            | Rule::VueStyleTagStuff
-            | Rule::VueScriptStuff
-            | Rule::VueStyleStuff
-            | Rule::VueLangGroup
-            | Rule::VueBody
-            | Rule::VueBodyWhile
-            | Rule::VueTemplateBody
-            | Rule::VueTemplateTag
-            | Rule::VueTemplateTagEnd
-            | Rule::VueCapitalized
-            | Rule::VueCapitalizedAttributes
-            | Rule::VueDirective
-            | Rule::VueExpressionString
-            | Rule::VueExpressionBare
-            | Rule::VueExpression
-            | Rule::VueComponent => false,
+            Self::Comment
+            | Self::ErbComment
+            | Self::JsLineComment
+            | Self::JsBlockComment
+            | Self::VueComment
+            | Self::VueCommentKeyValue => true,
+            Self::Root
+            | Self::Cdata
+            | Self::Doctype
+            | Self::DoctypeString
+            | Self::Processing
+            | Self::Tag
+            | Self::Element
+            | Self::ElementStart
+            | Self::StyleWrap
+            | Self::StyleTag
+            | Self::OpenStyle
+            | Self::BodyCss
+            | Self::ScriptWrap
+            | Self::ScriptTag
+            | Self::ScriptHead
+            | Self::ScriptAttributes
+            | Self::ScriptJsOuter
+            | Self::BodyJs
+            | Self::ScriptTemplateOuter
+            | Self::OpenScript
+            | Self::BodyTemplate
+            | Self::ScriptOtherOuter
+            | Self::BodyOther
+            | Self::Attribute
+            | Self::AttributeValue
+            | Self::AttributeValueCss
+            | Self::AttributeValueJs
+            | Self::WrapCss
+            | Self::WrapJs
+            | Self::StringPlain
+            | Self::StringCss
+            | Self::StringJs
+            | Self::Region
+            | Self::ErbCommentWrap
+            | Self::ErbTagWrap
+            | Self::ErbBlock
+            | Self::ErbLine
+            | Self::BladeComment
+            | Self::BladeCommentPhpWrap
+            | Self::BladeCommentPhpBlock
+            | Self::BladeCommentPhpLine
+            | Self::BladePhpWrap
+            | Self::BladePhpBlock
+            | Self::BladePhpLine
+            | Self::BladePhpLineCode
+            | Self::BladeEchoTriple
+            | Self::BladeEcho
+            | Self::BladeEchoRaw
+            | Self::BladeEchoEscaped
+            | Self::BladeDirective
+            | Self::BladeDirectiveCustom
+            | Self::BladeArgumentsComment
+            | Self::BladeBalance
+            | Self::BladePhpSection
+            | Self::BladeAttribute
+            | Self::VueSelfClosing
+            | Self::VueBlock
+            | Self::VueElement
+            | Self::VueTagStuff
+            | Self::VueScriptTagStuff
+            | Self::VueStyleTagStuff
+            | Self::VueScriptStuff
+            | Self::VueStyleStuff
+            | Self::VueLangGroup
+            | Self::VueBody
+            | Self::VueBodyWhile
+            | Self::VueTemplateBody
+            | Self::VueTemplateTag
+            | Self::VueTemplateTagEnd
+            | Self::VueCapitalized
+            | Self::VueCapitalizedAttributes
+            | Self::VueDirective
+            | Self::VueExpressionString
+            | Self::VueExpressionBare
+            | Self::VueExpression
+            | Self::VueComponent => false,
         }
     }
 
@@ -131,93 +131,93 @@ impl Rule {
     /// JavaScript, until a Blade comment or an `@php` section shuts it out.
     pub(crate) fn blade_injection(self, parent: Injection) -> Injection {
         match self {
-            Rule::BladeComment | Rule::BladePhpSection => Injection::ShutOut,
-            Rule::Cdata
-            | Rule::Doctype
-            | Rule::Processing
-            | Rule::Tag
-            | Rule::ElementStart
-            | Rule::OpenStyle
-            | Rule::OpenScript
-            | Rule::ScriptAttributes => Injection::Leads,
-            Rule::StyleTag
-            | Rule::ScriptTag
-            | Rule::WrapCss
-            | Rule::WrapJs
-            | Rule::BladePhpBlock
-            | Rule::BladePhpLine
-            | Rule::BladeCommentPhpWrap
-            | Rule::BladeCommentPhpBlock
-            | Rule::BladeCommentPhpLine => {
+            Self::BladeComment | Self::BladePhpSection => Injection::ShutOut,
+            Self::Cdata
+            | Self::Doctype
+            | Self::Processing
+            | Self::Tag
+            | Self::ElementStart
+            | Self::OpenStyle
+            | Self::OpenScript
+            | Self::ScriptAttributes => Injection::Leads,
+            Self::StyleTag
+            | Self::ScriptTag
+            | Self::WrapCss
+            | Self::WrapJs
+            | Self::BladePhpBlock
+            | Self::BladePhpLine
+            | Self::BladeCommentPhpWrap
+            | Self::BladeCommentPhpBlock
+            | Self::BladeCommentPhpLine => {
                 if parent == Injection::Leads {
                     Injection::Leads
                 } else {
                     Injection::ShutOut
                 }
             }
-            Rule::Root
-            | Rule::Comment
-            | Rule::DoctypeString
-            | Rule::Element
-            | Rule::StyleWrap
-            | Rule::BodyCss
-            | Rule::ScriptWrap
-            | Rule::ScriptHead
-            | Rule::ScriptJsOuter
-            | Rule::BodyJs
-            | Rule::ScriptTemplateOuter
-            | Rule::BodyTemplate
-            | Rule::ScriptOtherOuter
-            | Rule::BodyOther
-            | Rule::Attribute
-            | Rule::AttributeValue
-            | Rule::AttributeValueCss
-            | Rule::AttributeValueJs
-            | Rule::StringPlain
-            | Rule::StringCss
-            | Rule::StringJs
-            | Rule::JsLineComment
-            | Rule::JsBlockComment
-            | Rule::Region
-            | Rule::ErbCommentWrap
-            | Rule::ErbTagWrap
-            | Rule::ErbComment
-            | Rule::ErbBlock
-            | Rule::ErbLine
-            | Rule::BladePhpWrap
-            | Rule::BladePhpLineCode
-            | Rule::BladeEchoTriple
-            | Rule::BladeEcho
-            | Rule::BladeEchoRaw
-            | Rule::BladeEchoEscaped
-            | Rule::BladeDirective
-            | Rule::BladeDirectiveCustom
-            | Rule::BladeArgumentsComment
-            | Rule::BladeBalance
-            | Rule::BladeAttribute
-            | Rule::VueComment
-            | Rule::VueCommentKeyValue
-            | Rule::VueSelfClosing
-            | Rule::VueBlock
-            | Rule::VueElement
-            | Rule::VueTagStuff
-            | Rule::VueScriptTagStuff
-            | Rule::VueStyleTagStuff
-            | Rule::VueScriptStuff
-            | Rule::VueStyleStuff
-            | Rule::VueLangGroup
-            | Rule::VueBody
-            | Rule::VueBodyWhile
-            | Rule::VueTemplateBody
-            | Rule::VueTemplateTag
-            | Rule::VueTemplateTagEnd
-            | Rule::VueCapitalized
-            | Rule::VueCapitalizedAttributes
-            | Rule::VueDirective
-            | Rule::VueExpressionString
-            | Rule::VueExpressionBare
-            | Rule::VueExpression
-            | Rule::VueComponent => parent,
+            Self::Root
+            | Self::Comment
+            | Self::DoctypeString
+            | Self::Element
+            | Self::StyleWrap
+            | Self::BodyCss
+            | Self::ScriptWrap
+            | Self::ScriptHead
+            | Self::ScriptJsOuter
+            | Self::BodyJs
+            | Self::ScriptTemplateOuter
+            | Self::BodyTemplate
+            | Self::ScriptOtherOuter
+            | Self::BodyOther
+            | Self::Attribute
+            | Self::AttributeValue
+            | Self::AttributeValueCss
+            | Self::AttributeValueJs
+            | Self::StringPlain
+            | Self::StringCss
+            | Self::StringJs
+            | Self::JsLineComment
+            | Self::JsBlockComment
+            | Self::Region
+            | Self::ErbCommentWrap
+            | Self::ErbTagWrap
+            | Self::ErbComment
+            | Self::ErbBlock
+            | Self::ErbLine
+            | Self::BladePhpWrap
+            | Self::BladePhpLineCode
+            | Self::BladeEchoTriple
+            | Self::BladeEcho
+            | Self::BladeEchoRaw
+            | Self::BladeEchoEscaped
+            | Self::BladeDirective
+            | Self::BladeDirectiveCustom
+            | Self::BladeArgumentsComment
+            | Self::BladeBalance
+            | Self::BladeAttribute
+            | Self::VueComment
+            | Self::VueCommentKeyValue
+            | Self::VueSelfClosing
+            | Self::VueBlock
+            | Self::VueElement
+            | Self::VueTagStuff
+            | Self::VueScriptTagStuff
+            | Self::VueStyleTagStuff
+            | Self::VueScriptStuff
+            | Self::VueStyleStuff
+            | Self::VueLangGroup
+            | Self::VueBody
+            | Self::VueBodyWhile
+            | Self::VueTemplateBody
+            | Self::VueTemplateTag
+            | Self::VueTemplateTagEnd
+            | Self::VueCapitalized
+            | Self::VueCapitalizedAttributes
+            | Self::VueDirective
+            | Self::VueExpressionString
+            | Self::VueExpressionBare
+            | Self::VueExpression
+            | Self::VueComponent => parent,
         }
     }
 }
@@ -259,8 +259,8 @@ impl Injection {
     /// at `candidate`.
     pub(crate) fn precedes(self, at: usize, candidate: usize) -> bool {
         match self {
-            Injection::Applies | Injection::ShutOut => at < candidate,
-            Injection::Leads => at <= candidate,
+            Self::Applies | Self::ShutOut => at < candidate,
+            Self::Leads => at <= candidate,
         }
     }
 }

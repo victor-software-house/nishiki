@@ -50,9 +50,9 @@ impl Grammar {
     /// # Errors
     ///
     /// When `json` is not JSON, or has no string `scopeName`.
-    pub fn from_json(json: &str) -> Result<Grammar, GrammarError> {
+    pub fn from_json(json: &str) -> Result<Self, GrammarError> {
         if let Some(&compiled) = loaded_grammars().json.get(json) {
-            return Ok(Grammar(compiled));
+            return Ok(Self(compiled));
         }
         let compiled = compile(json).map_err(|error| GrammarError(Reason::Compile(error)))?;
         let mut grammars = loaded_grammars();
@@ -60,7 +60,7 @@ impl Grammar {
             .json
             .entry(json.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
-        Ok(Grammar(interned))
+        Ok(Self(interned))
     }
 
     /// Loads a grammar from the bytes [`Grammar::to_bytes`] wrote.
@@ -72,9 +72,9 @@ impl Grammar {
     ///
     /// When the bytes come from another format version, are cut short, or
     /// hold a length or index out of range.
-    pub fn from_bytes(bytes: &[u8]) -> Result<Grammar, GrammarError> {
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, GrammarError> {
         if let Some(&compiled) = loaded_grammars().bytes.get(bytes) {
-            return Ok(Grammar(compiled));
+            return Ok(Self(compiled));
         }
         let compiled = bytes::read(bytes).map_err(GrammarError)?;
         let mut grammars = loaded_grammars();
@@ -82,7 +82,7 @@ impl Grammar {
             .bytes
             .entry(bytes.into())
             .or_insert_with(|| Box::leak(Box::new(compiled)));
-        Ok(Grammar(interned))
+        Ok(Self(interned))
     }
 
     /// The grammar's compiled form as bytes, for a build script to write and
@@ -129,7 +129,7 @@ pub const fn static_grammar(unlinked: &'static UnlinkedGrammar) -> Grammar {
 }
 
 impl PartialEq for Grammar {
-    fn eq(&self, other: &Grammar) -> bool {
+    fn eq(&self, other: &Self) -> bool {
         ptr::eq(self.0, other.0)
     }
 }
@@ -188,15 +188,15 @@ pub struct Grammars {
 impl Grammars {
     /// An empty set with no default hand-off targets.
     #[must_use]
-    pub fn new() -> Grammars {
-        Grammars::default()
+    pub fn new() -> Self {
+        Self::default()
     }
 
     /// An empty set whose unresolved whole-grammar includes fall back to
     /// `targets` until [`Grammars::hand_off`] is called.
     #[must_use]
-    pub const fn with_default_hand_offs(targets: &'static [HandOffTarget]) -> Grammars {
-        Grammars {
+    pub const fn with_default_hand_offs(targets: &'static [HandOffTarget]) -> Self {
+        Self {
             entries: Vec::new(),
             handed: None,
             default_handed: targets,
@@ -241,16 +241,16 @@ impl Grammars {
 }
 
 impl FromIterator<Grammar> for Grammars {
-    fn from_iter<I: IntoIterator<Item = Grammar>>(grammars: I) -> Grammars {
-        let mut set = Grammars::new();
-        set.extend(grammars);
+    fn from_iter<I: IntoIterator<Item = Grammar>>(iter: I) -> Self {
+        let mut set = Self::new();
+        set.extend(iter);
         set
     }
 }
 
 impl Extend<Grammar> for Grammars {
-    fn extend<I: IntoIterator<Item = Grammar>>(&mut self, grammars: I) {
-        for grammar in grammars {
+    fn extend<I: IntoIterator<Item = Grammar>>(&mut self, iter: I) {
+        for grammar in iter {
             let _ = self.insert(grammar);
         }
     }
@@ -417,8 +417,8 @@ struct LinkKey {
 
 impl LinkKey {
     /// The key of linking `root` with `grammars`.
-    fn new(root: Grammar, grammars: &Grammars) -> LinkKey {
-        LinkKey {
+    fn new(root: Grammar, grammars: &Grammars) -> Self {
+        Self {
             root,
             set: grammars.entries.clone(),
             handed: grammars
@@ -533,7 +533,7 @@ impl SealedSyntax for Grammar {
     }
 
     fn line(
-        highlighter: &mut Highlighter<Grammar>,
+        highlighter: &mut Highlighter<Self>,
         line: &str,
         state: &mut State,
         out: &mut Vec<Token>,

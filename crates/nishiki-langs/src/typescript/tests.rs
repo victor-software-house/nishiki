@@ -779,7 +779,8 @@ fn script_scopes<'a>(row: &'a Row, token: &str) -> &'a [String] {
         .unwrap_or_else(|| panic!("no token {token:?} in {row:?}"));
     assert_eq!(
         scopes[..3],
-        ["text.html.basic", "meta.embedded.block.html", "source.js"]
+        ["text.html.basic", "meta.embedded.block.html", "source.js"],
+        "script tokens must carry the HTML and embedded source.js prefix"
     );
     &scopes[3..]
 }

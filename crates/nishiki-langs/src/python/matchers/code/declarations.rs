@@ -300,10 +300,8 @@ impl Lexer<'_> {
             };
             self.spend(self.lim() - from.min(self.lim()));
             let trailing = back(self, self.lim());
-            let k = match memchr::memchr(b'#', self.text(from, self.lim())) {
-                Some(hash) => back(self, from + hash).min(trailing),
-                None => trailing,
-            };
+            let k = memchr::memchr(b'#', self.text(from, self.lim()))
+                .map_or(trailing, |hash| back(self, from + hash).min(trailing));
             self.capture(1, p, p + 1);
             self.capture(2, p + 1, k);
             return Some(k);

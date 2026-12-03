@@ -88,31 +88,31 @@ impl Container {
     /// The `Container` values whose code is their own and no language's, in
     /// code order.
     /// A test checks that [`Container::code`] matches it.
-    pub(super) const FIXED: &[Container] = &[
-        Container::Base,
-        Container::Quote,
-        Container::ListBullet,
-        Container::ListOrdered,
-        Container::FencePlain,
-        Container::RawBlock,
-        Container::Table,
-        Container::Paragraph,
-        Container::Comment,
-        Container::BoldStar,
-        Container::BoldUnder,
-        Container::ItalicStar,
-        Container::ItalicUnder,
-        Container::FrontMatter,
-        Container::FrontMatterBody,
-        Container::HtmlRaw,
-        Container::HtmlRawBody,
-        Container::HtmlBlock,
-        Container::HtmlInline,
-        Container::HtmlWrap,
+    pub(super) const FIXED: &[Self] = &[
+        Self::Base,
+        Self::Quote,
+        Self::ListBullet,
+        Self::ListOrdered,
+        Self::FencePlain,
+        Self::RawBlock,
+        Self::Table,
+        Self::Paragraph,
+        Self::Comment,
+        Self::BoldStar,
+        Self::BoldUnder,
+        Self::ItalicStar,
+        Self::ItalicUnder,
+        Self::FrontMatter,
+        Self::FrontMatterBody,
+        Self::HtmlRaw,
+        Self::HtmlRawBody,
+        Self::HtmlBlock,
+        Self::HtmlInline,
+        Self::HtmlWrap,
         #[cfg(feature = "lang-html")]
-        Container::FencePhp,
+        Self::FencePhp,
         #[cfg(feature = "lang-html")]
-        Container::BodyPhp,
+        Self::BodyPhp,
     ];
 
     /// The `Container` as a frame stores it: the Markdown tag in the high byte
@@ -123,51 +123,51 @@ impl Container {
     /// A new language therefore needs no code of its own.
     pub(crate) fn code(self) -> u16 {
         let low = match self {
-            Container::Base => 0,
-            Container::Quote => 1,
-            Container::ListBullet => 2,
-            Container::ListOrdered => 3,
-            Container::FencePlain => 4,
-            Container::RawBlock => 5,
-            Container::Table => 6,
-            Container::Paragraph => 7,
-            Container::Comment => 8,
-            Container::BoldStar => 9,
-            Container::BoldUnder => 10,
-            Container::ItalicStar => 11,
-            Container::ItalicUnder => 12,
-            Container::FrontMatter => 13,
-            Container::FrontMatterBody => 14,
-            Container::HtmlRaw => 15,
-            Container::HtmlRawBody => 16,
-            Container::HtmlBlock => 17,
-            Container::HtmlInline => 18,
-            Container::HtmlWrap => 19,
+            Self::Base => 0,
+            Self::Quote => 1,
+            Self::ListBullet => 2,
+            Self::ListOrdered => 3,
+            Self::FencePlain => 4,
+            Self::RawBlock => 5,
+            Self::Table => 6,
+            Self::Paragraph => 7,
+            Self::Comment => 8,
+            Self::BoldStar => 9,
+            Self::BoldUnder => 10,
+            Self::ItalicStar => 11,
+            Self::ItalicUnder => 12,
+            Self::FrontMatter => 13,
+            Self::FrontMatterBody => 14,
+            Self::HtmlRaw => 15,
+            Self::HtmlRawBody => 16,
+            Self::HtmlBlock => 17,
+            Self::HtmlInline => 18,
+            Self::HtmlWrap => 19,
             #[cfg(feature = "lang-html")]
-            Container::FencePhp => 20,
+            Self::FencePhp => 20,
             #[cfg(feature = "lang-html")]
-            Container::BodyPhp => 21,
-            Container::Fence(lang) => Container::FIXED.len() + 2 * lang.index(),
-            Container::Body(lang) => Container::FIXED.len() + 2 * lang.index() + 1,
+            Self::BodyPhp => 21,
+            Self::Fence(lang) => Self::FIXED.len() + 2 * lang.index(),
+            Self::Body(lang) => Self::FIXED.len() + 2 * lang.index() + 1,
         };
         TAG | low_byte(low)
     }
 
     /// The `Container` a frame's code stands for.
     /// It is [`Container::Base`] for a code that is not Markdown's.
-    pub(crate) fn from_code(code: u16) -> Container {
+    pub(crate) fn from_code(code: u16) -> Self {
         if code & 0xff00 != TAG {
-            return Container::Base;
+            return Self::Base;
         }
         let low = usize::from(code & 0xff);
-        if let Some(&container) = Container::FIXED.get(low) {
+        if let Some(&container) = Self::FIXED.get(low) {
             return container;
         }
-        let pair = low - Container::FIXED.len();
+        let pair = low - Self::FIXED.len();
         match Language::ALL.get(pair / 2) {
-            Some(&lang) if pair.is_multiple_of(2) => Container::Fence(lang),
-            Some(&lang) => Container::Body(lang),
-            None => Container::Base,
+            Some(&lang) if pair.is_multiple_of(2) => Self::Fence(lang),
+            Some(&lang) => Self::Body(lang),
+            None => Self::Base,
         }
     }
 }
@@ -215,9 +215,9 @@ impl Fence {
     }
 
     /// The fence a frame's carried value holds.
-    pub(crate) fn from_carried(carried: u32) -> Fence {
+    pub(crate) fn from_carried(carried: u32) -> Self {
         let byte = |shift: u32| u8::try_from(carried >> shift & 0xff).unwrap_or(0);
-        Fence {
+        Self {
             delim: byte(16),
             len: byte(8),
             indent: byte(0),

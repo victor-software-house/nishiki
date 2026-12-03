@@ -20,7 +20,7 @@ pub(crate) struct Runs {
 
 impl Default for Runs {
     fn default() -> Self {
-        Runs {
+        Self {
             end: Cell::new(usize::MAX),
             word: Cell::new((usize::MAX, 0)),
         }

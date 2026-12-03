@@ -45,9 +45,9 @@ impl Dialect {
     /// It numbers the dialect's table.
     pub(crate) const fn index(self) -> u16 {
         match self {
-            Dialect::Json => 0,
-            Dialect::Jsonc => 1,
-            Dialect::Jsonl => 2,
+            Self::Json => 0,
+            Self::Jsonc => 1,
+            Self::Jsonl => 2,
         }
     }
 }

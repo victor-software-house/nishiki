@@ -36,10 +36,10 @@ pub(crate) enum Opener {
 impl Opener {
     const fn index(self) -> usize {
         match self {
-            Opener::BoldStar => 0,
-            Opener::BoldUnderscore => 1,
-            Opener::ItalicStar => 2,
-            Opener::ItalicUnderscore => 3,
+            Self::BoldStar => 0,
+            Self::BoldUnderscore => 1,
+            Self::ItalicStar => 2,
+            Self::ItalicUnderscore => 3,
         }
     }
 }
@@ -102,7 +102,7 @@ impl Stops {
             }
         }
         let generation = self.generation;
-        let Stops { memo, path, .. } = self;
+        let Self { memo, path, .. } = self;
         let memo = &mut memo[opener.index()];
         path.clear();
         let mut q = start;

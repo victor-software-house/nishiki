@@ -189,10 +189,6 @@ impl Embeds for Svelte {
         if rule == Rule::SpecialTagsModesAt2At2 {
             return None;
         }
-        #[expect(
-            clippy::wildcard_enum_match_arm,
-            reason = "only TypeScript, JavaScript, and CoffeeScript take Svelte $ injections"
-        )]
         let dialect = match language {
             Language::TypeScript => Dialect::TypeScript,
             Language::JavaScript => Dialect::JavaScript,

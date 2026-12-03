@@ -111,30 +111,30 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 78] = [
-        Rule::VariableSetting, Rule::VariableSettingAt1, Rule::CommentBlock, Rule::CommentLine,
-        Rule::Map, Rule::Interpolation, Rule::StringSingle, Rule::StringDouble,
-        Rule::ConstantFunctions, Rule::ParametersAt1, Rule::ConstantSassFunctions,
-        Rule::PropertyValuesAt13, Rule::AtRuleForward, Rule::AtRuleUse, Rule::AtRuleUseAt7,
-        Rule::AtRuleIncludeAt0, Rule::AtRuleImport, Rule::FunctionsAt0, Rule::AtRuleIf,
-        Rule::AtRuleElse, Rule::AtRuleWarn, Rule::AtRuleFor, Rule::AtRuleWhile, Rule::AtRuleEach,
-        Rule::AtRuleReturn, Rule::AtRuleExtend, Rule::Nested0, Rule::Nested1,
-        Rule::SelectorPseudoClassAt0, Rule::CssFunctionalPseudoClassesAt0, Rule::CssCommentBlock,
-        Rule::CssEscapesAt1, Rule::CssPropertyValuesAt0, Rule::CssFunctionsAt0,
-        Rule::CssFunctionsAt1, Rule::CssFunctionsAt2, Rule::CssFunctionsAt3,
-        Rule::CssFunctionsAt3At0, Rule::CssFunctionsAt4, Rule::CssFunctionsAt5,
-        Rule::CssFunctionsAt6, Rule::CssFunctionsAt7, Rule::CssUrl, Rule::CssStringAt0,
-        Rule::CssStringAt0At0, Rule::CssStringAt1, Rule::CssStringAt1At0, Rule::CssFunctionsAt9,
-        Rule::CssFunctionsAt10, Rule::CssFunctionNesting, Rule::CssFunctionalPseudoClassesAt1,
-        Rule::CssFunctionalPseudoClassesAt1At1, Rule::CssFunctionalPseudoClassesAt1At2,
-        Rule::CssFunctionalPseudoClassesAt2, Rule::CssSelectorInnardsAt11,
-        Rule::CssFunctionalPseudoClassesAt3, Rule::AtRuleContent, Rule::AtRuleMediaAt0,
-        Rule::AtRuleMediaAt0At4, Rule::AtRuleMediaAt0At4At0, Rule::AtRuleMediaAt0At4At1,
-        Rule::PropertyList, Rule::PropertiesAt0, Rule::PropertiesAt1, Rule::AtRuleMixinAt0,
-        Rule::AtRuleFunctionAt0, Rule::AtRuleCharset, Rule::AtRuleNamespaceAt0,
-        Rule::AtRuleNamespaceAt1, Rule::AtRuleFontfaceAt0, Rule::AtRulePageAt0,
-        Rule::AtRuleKeyframes, Rule::AtRuleKeyframesAt1, Rule::AtRuleKeyframesAt2,
-        Rule::AtRuleKeyframesAt3, Rule::AtRuleAtRoot, Rule::AtRuleSupports, Rule::Root,
+    pub(crate) const ALL: [Self; 78] = [
+        Self::VariableSetting, Self::VariableSettingAt1, Self::CommentBlock, Self::CommentLine,
+        Self::Map, Self::Interpolation, Self::StringSingle, Self::StringDouble,
+        Self::ConstantFunctions, Self::ParametersAt1, Self::ConstantSassFunctions,
+        Self::PropertyValuesAt13, Self::AtRuleForward, Self::AtRuleUse, Self::AtRuleUseAt7,
+        Self::AtRuleIncludeAt0, Self::AtRuleImport, Self::FunctionsAt0, Self::AtRuleIf,
+        Self::AtRuleElse, Self::AtRuleWarn, Self::AtRuleFor, Self::AtRuleWhile, Self::AtRuleEach,
+        Self::AtRuleReturn, Self::AtRuleExtend, Self::Nested0, Self::Nested1,
+        Self::SelectorPseudoClassAt0, Self::CssFunctionalPseudoClassesAt0, Self::CssCommentBlock,
+        Self::CssEscapesAt1, Self::CssPropertyValuesAt0, Self::CssFunctionsAt0,
+        Self::CssFunctionsAt1, Self::CssFunctionsAt2, Self::CssFunctionsAt3,
+        Self::CssFunctionsAt3At0, Self::CssFunctionsAt4, Self::CssFunctionsAt5,
+        Self::CssFunctionsAt6, Self::CssFunctionsAt7, Self::CssUrl, Self::CssStringAt0,
+        Self::CssStringAt0At0, Self::CssStringAt1, Self::CssStringAt1At0, Self::CssFunctionsAt9,
+        Self::CssFunctionsAt10, Self::CssFunctionNesting, Self::CssFunctionalPseudoClassesAt1,
+        Self::CssFunctionalPseudoClassesAt1At1, Self::CssFunctionalPseudoClassesAt1At2,
+        Self::CssFunctionalPseudoClassesAt2, Self::CssSelectorInnardsAt11,
+        Self::CssFunctionalPseudoClassesAt3, Self::AtRuleContent, Self::AtRuleMediaAt0,
+        Self::AtRuleMediaAt0At4, Self::AtRuleMediaAt0At4At0, Self::AtRuleMediaAt0At4At1,
+        Self::PropertyList, Self::PropertiesAt0, Self::PropertiesAt1, Self::AtRuleMixinAt0,
+        Self::AtRuleFunctionAt0, Self::AtRuleCharset, Self::AtRuleNamespaceAt0,
+        Self::AtRuleNamespaceAt1, Self::AtRuleFontfaceAt0, Self::AtRulePageAt0,
+        Self::AtRuleKeyframes, Self::AtRuleKeyframesAt1, Self::AtRuleKeyframesAt2,
+        Self::AtRuleKeyframesAt3, Self::AtRuleAtRoot, Self::AtRuleSupports, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -252,11 +252,11 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::VariableSetting => RuleDefinition {
+            Self::VariableSetting => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaDefinitionVariable],
                 end: Some(Pattern::VariableSettingEnd), backref: None,
                 patterns: &[Pattern::VariableSettingAt0, Pattern::VariableSettingAt1] },
-            Rule::VariableSettingAt1 => RuleDefinition {
+            Self::VariableSettingAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::VariableSettingAt1End), backref: None,
                 patterns: &[
@@ -276,15 +276,15 @@ impl Rule {
                     Pattern::Interpolation, Pattern::VariableSettingAt1At6,
                 ],
             },
-            Rule::CommentBlock => RuleDefinition {
+            Self::CommentBlock => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentBlockEnd), backref: None,
                 patterns: &[] },
-            Rule::CommentLine => RuleDefinition {
+            Self::CommentLine => RuleDefinition {
                 name: scopes![S::CmtLine], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentLineEnd), backref: None,
                 patterns: &[] },
-            Rule::Map => RuleDefinition {
+            Self::Map => RuleDefinition {
                 name: scopes![S::MetaDefinitionVariableMap], content: S::NO_SCOPES,
                 end: Some(Pattern::MapEnd), backref: None,
                 patterns: &[
@@ -304,35 +304,35 @@ impl Rule {
                     Pattern::PropertyValuesAt13,
                 ],
             },
-            Rule::Interpolation => RuleDefinition {
+            Self::Interpolation => RuleDefinition {
                 name: scopes![S::VarInterpolation], content: S::NO_SCOPES,
                 end: Some(Pattern::InterpolationEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::StringSingle => RuleDefinition {
+            Self::StringSingle => RuleDefinition {
                 name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
                 end: Some(Pattern::StringSingleEnd), backref: None,
                 patterns: &[Pattern::StringSingleAt0, Pattern::Interpolation] },
-            Rule::StringDouble => RuleDefinition {
+            Self::StringDouble => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
                 end: Some(Pattern::StringDoubleEnd), backref: None,
                 patterns: &[Pattern::StringDoubleAt0, Pattern::Interpolation] },
-            Rule::ConstantFunctions => RuleDefinition {
+            Self::ConstantFunctions => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConstantFunctionsEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::ParametersAt1 => RuleDefinition {
+            Self::ParametersAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ParametersAt1End), backref: None,
                 patterns: Self::P2 },
-            Rule::ConstantSassFunctions => RuleDefinition {
+            Self::ConstantSassFunctions => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ConstantSassFunctionsEnd), backref: None,
                 patterns: Self::P1 },
-            Rule::PropertyValuesAt13 => RuleDefinition {
+            Self::PropertyValuesAt13 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::PropertyValuesAt13End), backref: None,
                 patterns: Self::P3 },
-            Rule::AtRuleForward => RuleDefinition {
+            Self::AtRuleForward => RuleDefinition {
                 name: scopes![S::MetaAtRuleForward], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleForwardEnd), backref: None,
                 patterns: &[
@@ -342,7 +342,7 @@ impl Rule {
                     Pattern::CommentBlock,
                 ],
             },
-            Rule::AtRuleUse => RuleDefinition {
+            Self::AtRuleUse => RuleDefinition {
                 name: scopes![S::MetaAtRuleUse], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleUseEnd), backref: None,
                 patterns: &[
@@ -351,15 +351,15 @@ impl Rule {
                     Pattern::CommentBlock, Pattern::AtRuleUseAt7,
                 ],
             },
-            Rule::AtRuleUseAt7 => RuleDefinition {
+            Self::AtRuleUseAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleUseAt7End), backref: None,
                 patterns: Self::P2 },
-            Rule::AtRuleIncludeAt0 => RuleDefinition {
+            Self::AtRuleIncludeAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleInclude], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleIncludeAt0End), backref: None,
                 patterns: Self::P2 },
-            Rule::AtRuleImport => RuleDefinition {
+            Self::AtRuleImport => RuleDefinition {
                 name: scopes![S::MetaAtRuleImport], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleImportEnd), backref: None,
                 patterns: &[
@@ -368,19 +368,19 @@ impl Rule {
                     Pattern::FunctionsAt1, Pattern::CommentLine,
                 ],
             },
-            Rule::FunctionsAt0 => RuleDefinition {
+            Self::FunctionsAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FunctionsAt0End), backref: None,
                 patterns: Self::P1 },
-            Rule::AtRuleIf => RuleDefinition {
+            Self::AtRuleIf => RuleDefinition {
                 name: scopes![S::MetaAtRuleIf], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleIfEnd), backref: None,
                 patterns: Self::P4 },
-            Rule::AtRuleElse => RuleDefinition {
+            Self::AtRuleElse => RuleDefinition {
                 name: scopes![S::MetaAtRuleElse], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleElseEnd), backref: None,
                 patterns: Self::P4 },
-            Rule::AtRuleWarn => RuleDefinition {
+            Self::AtRuleWarn => RuleDefinition {
                 name: scopes![S::MetaAtRuleWarn], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleWarnEnd), backref: None,
                 patterns: &[
@@ -388,7 +388,7 @@ impl Rule {
                     Pattern::StringDouble, Pattern::StringSingle,
                 ],
             },
-            Rule::AtRuleFor => RuleDefinition {
+            Self::AtRuleFor => RuleDefinition {
                 name: scopes![S::MetaAtRuleFor], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleForEnd), backref: None,
                 patterns: &[
@@ -430,7 +430,7 @@ impl Rule {
                     Pattern::RootAt20,
                 ],
             },
-            Rule::AtRuleWhile => RuleDefinition {
+            Self::AtRuleWhile => RuleDefinition {
                 name: scopes![S::MetaAtRuleWhile], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleWhileEnd), backref: None,
                 patterns: &[
@@ -473,7 +473,7 @@ impl Rule {
                     Pattern::RootAt20,
                 ],
             },
-            Rule::AtRuleEach => RuleDefinition {
+            Self::AtRuleEach => RuleDefinition {
                 name: scopes![S::MetaAtRuleEach], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleEachEnd), backref: None,
                 patterns: &[
@@ -515,23 +515,23 @@ impl Rule {
                     Pattern::RootAt20,
                 ],
             },
-            Rule::AtRuleReturn => RuleDefinition {
+            Self::AtRuleReturn => RuleDefinition {
                 name: scopes![S::MetaAtRuleReturn], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleReturnEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::AtRuleExtend => RuleDefinition {
+            Self::AtRuleExtend => RuleDefinition {
                 name: scopes![S::MetaAtRuleExtend], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleExtendEnd), backref: None,
                 patterns: Self::P5 },
-            Rule::Nested0 => RuleDefinition {
+            Self::Nested0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Interpolation, Pattern::Nested0At1, Pattern::Nested0At2] },
-            Rule::Nested1 => RuleDefinition {
+            Self::Nested1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[Pattern::Interpolation, Pattern::Nested1At1, Pattern::Nested1At2] },
-            Rule::SelectorPseudoClassAt0 => RuleDefinition {
+            Self::SelectorPseudoClassAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SelectorPseudoClassAt0End), backref: None,
                 patterns: &[
@@ -539,7 +539,7 @@ impl Rule {
                     Pattern::SelectorPseudoClassAt0At2, Pattern::SelectorPseudoClassAt0At3,
                 ],
             },
-            Rule::CssFunctionalPseudoClassesAt0 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt0End), backref: None,
                 patterns: &[
@@ -561,27 +561,27 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssCommentBlock => RuleDefinition {
+            Self::CssCommentBlock => RuleDefinition {
                 name: scopes![S::CmtBlockCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssCommentBlockEnd), backref: None,
                 patterns: &[] },
-            Rule::CssEscapesAt1 => RuleDefinition {
+            Self::CssEscapesAt1 => RuleDefinition {
                 name: scopes![S::ConstCharacterEscapeNewlineCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssEscapesAt1End), backref: None,
                 patterns: &[] },
-            Rule::CssPropertyValuesAt0 => RuleDefinition {
+            Self::CssPropertyValuesAt0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssPropertyValuesAt0End), backref: None,
                 patterns: Self::P6 },
-            Rule::CssFunctionsAt0 => RuleDefinition {
+            Self::CssFunctionsAt0 => RuleDefinition {
                 name: scopes![S::MetaFunctionCalcCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt0End), backref: None,
                 patterns: Self::P7 },
-            Rule::CssFunctionsAt1 => RuleDefinition {
+            Self::CssFunctionsAt1 => RuleDefinition {
                 name: scopes![S::MetaFunctionColorCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt1End), backref: None,
                 patterns: Self::P6 },
-            Rule::CssFunctionsAt2 => RuleDefinition {
+            Self::CssFunctionsAt2 => RuleDefinition {
                 name: scopes![S::MetaFunctionGradientCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt2End), backref: None,
                 patterns: &[
@@ -601,7 +601,7 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssFunctionsAt3 => RuleDefinition {
+            Self::CssFunctionsAt3 => RuleDefinition {
                 name: scopes![S::MetaFunctionGradientInvalidDeprecatedGradientCss],
                 content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt3End), backref: None,
@@ -622,11 +622,11 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssFunctionsAt3At0 => RuleDefinition {
+            Self::CssFunctionsAt3At0 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt3At0End), backref: None,
                 patterns: Self::P6 },
-            Rule::CssFunctionsAt4 => RuleDefinition {
+            Self::CssFunctionsAt4 => RuleDefinition {
                 name: scopes![S::MetaFunctionMiscCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt4End), backref: None,
                 patterns: &[
@@ -647,7 +647,7 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10, Pattern::CssFunctionsAt4At3,
                 ],
             },
-            Rule::CssFunctionsAt5 => RuleDefinition {
+            Self::CssFunctionsAt5 => RuleDefinition {
                 name: scopes![S::MetaFunctionShapeCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt5End), backref: None,
                 patterns: &[
@@ -667,7 +667,7 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssFunctionsAt6 => RuleDefinition {
+            Self::CssFunctionsAt6 => RuleDefinition {
                 name: scopes![S::MetaFunctionTimingFunctionCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt6End), backref: None,
                 patterns: &[
@@ -687,11 +687,11 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssFunctionsAt7 => RuleDefinition {
+            Self::CssFunctionsAt7 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt7End), backref: None,
                 patterns: Self::P6 },
-            Rule::CssUrl => RuleDefinition {
+            Self::CssUrl => RuleDefinition {
                 name: scopes![S::MetaFunctionUrlCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssUrlEnd), backref: None,
                 patterns: &[
@@ -700,7 +700,7 @@ impl Rule {
                     Pattern::CssEscapesAt2,
                 ],
             },
-            Rule::CssStringAt0 => RuleDefinition {
+            Self::CssStringAt0 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssStringAt0End), backref: None,
                 patterns: &[
@@ -708,11 +708,11 @@ impl Rule {
                     Pattern::CssEscapesAt2,
                 ],
             },
-            Rule::CssStringAt0At0 => RuleDefinition {
+            Self::CssStringAt0At0 => RuleDefinition {
                 name: scopes![S::InvIllegalUnclosedStringCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssStringAt0At0End), backref: None,
                 patterns: Self::P8 },
-            Rule::CssStringAt1 => RuleDefinition {
+            Self::CssStringAt1 => RuleDefinition {
                 name: scopes![S::StrQuotedSingleCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssStringAt1End), backref: None,
                 patterns: &[
@@ -720,15 +720,15 @@ impl Rule {
                     Pattern::CssEscapesAt2,
                 ],
             },
-            Rule::CssStringAt1At0 => RuleDefinition {
+            Self::CssStringAt1At0 => RuleDefinition {
                 name: scopes![S::InvIllegalUnclosedStringCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssStringAt1At0End), backref: None,
                 patterns: Self::P8 },
-            Rule::CssFunctionsAt9 => RuleDefinition {
+            Self::CssFunctionsAt9 => RuleDefinition {
                 name: scopes![S::MetaFunctionCustomCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt9End), backref: None,
                 patterns: Self::P6 },
-            Rule::CssFunctionsAt10 => RuleDefinition {
+            Self::CssFunctionsAt10 => RuleDefinition {
                 name: scopes![S::MetaFunctionVariableCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionsAt10End), backref: None,
                 patterns: &[
@@ -748,11 +748,11 @@ impl Rule {
                     Pattern::CssPropertyValuesAt10,
                 ],
             },
-            Rule::CssFunctionNesting => RuleDefinition {
+            Self::CssFunctionNesting => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionNestingEnd), backref: None,
                 patterns: Self::P7 },
-            Rule::CssFunctionalPseudoClassesAt1 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt1End), backref: None,
                 patterns: &[
@@ -761,7 +761,7 @@ impl Rule {
                     Pattern::CssFunctionalPseudoClassesAt1At2, Pattern::CssCommas,
                 ],
             },
-            Rule::CssFunctionalPseudoClassesAt1At1 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt1At1 => RuleDefinition {
                 name: scopes![S::StrQuotedDoubleCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt1At1End), backref: None,
                 patterns: &[
@@ -769,7 +769,7 @@ impl Rule {
                     Pattern::CssFunctionalPseudoClassesAt1At1At1,
                 ],
             },
-            Rule::CssFunctionalPseudoClassesAt1At2 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt1At2 => RuleDefinition {
                 name: scopes![S::StrQuotedSingleCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt1At2End), backref: None,
                 patterns: &[
@@ -777,7 +777,7 @@ impl Rule {
                     Pattern::CssFunctionalPseudoClassesAt1At2At1,
                 ],
             },
-            Rule::CssFunctionalPseudoClassesAt2 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt2 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt2End), backref: None,
                 patterns: &[
@@ -793,7 +793,7 @@ impl Rule {
                     Pattern::CssFunctionalPseudoClassesAt3, Pattern::CssSelectorInnardsAt15,
                 ],
             },
-            Rule::CssSelectorInnardsAt11 => RuleDefinition {
+            Self::CssSelectorInnardsAt11 => RuleDefinition {
                 name: scopes![S::MetaAttributeSelectorCss], content: S::NO_SCOPES,
                 end: Some(Pattern::CssSelectorInnardsAt11End), backref: None,
                 patterns: &[
@@ -804,7 +804,7 @@ impl Rule {
                     Pattern::CssSelectorInnardsAt11At7, Pattern::CssSelectorInnardsAt11At8,
                 ],
             },
-            Rule::CssFunctionalPseudoClassesAt3 => RuleDefinition {
+            Self::CssFunctionalPseudoClassesAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::CssFunctionalPseudoClassesAt3End), backref: None,
                 patterns: &[
@@ -812,11 +812,11 @@ impl Rule {
                     Pattern::CssFunctionalPseudoClassesAt3At1,
                 ],
             },
-            Rule::AtRuleContent => RuleDefinition {
+            Self::AtRuleContent => RuleDefinition {
                 name: scopes![S::MetaContent], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleContentEnd), backref: None,
                 patterns: Self::P5 },
-            Rule::AtRuleMediaAt0 => RuleDefinition {
+            Self::AtRuleMediaAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleMedia], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleMediaAt0End), backref: None,
                 patterns: &[
@@ -826,11 +826,11 @@ impl Rule {
                     Pattern::CssMediaTypes,
                 ],
             },
-            Rule::AtRuleMediaAt0At4 => RuleDefinition {
+            Self::AtRuleMediaAt0At4 => RuleDefinition {
                 name: scopes![S::MetaPropertyListMediaQuery], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleMediaAt0At4End), backref: None,
                 patterns: &[Pattern::AtRuleMediaAt0At4At0, Pattern::AtRuleMediaAt0At4At1] },
-            Rule::AtRuleMediaAt0At4At0 => RuleDefinition {
+            Self::AtRuleMediaAt0At4At0 => RuleDefinition {
                 name: scopes![S::MetaPropertyNameMediaQuery], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleMediaAt0At4At0End), backref: None,
                 patterns: &[
@@ -838,11 +838,11 @@ impl Rule {
                     Pattern::CssPropertyNamesAt1,
                 ],
             },
-            Rule::AtRuleMediaAt0At4At1 => RuleDefinition {
+            Self::AtRuleMediaAt0At4At1 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValueMediaQuery],
                 end: Some(Pattern::AtRuleMediaAt0At4At1End), backref: None,
                 patterns: Self::P3 },
-            Rule::PropertyList => RuleDefinition {
+            Self::PropertyList => RuleDefinition {
                 name: scopes![S::MetaPropertyList], content: S::NO_SCOPES,
                 end: Some(Pattern::PropertyListEnd), backref: None,
                 patterns: &[
@@ -886,7 +886,7 @@ impl Rule {
                     Pattern::RootAt20,
                 ],
             },
-            Rule::PropertiesAt0 => RuleDefinition {
+            Self::PropertiesAt0 => RuleDefinition {
                 name: scopes![S::MetaPropertyName], content: S::NO_SCOPES,
                 end: Some(Pattern::PropertiesAt0End), backref: None,
                 patterns: &[
@@ -894,19 +894,19 @@ impl Rule {
                     Pattern::AtRuleIncludeAt0, Pattern::AtRuleIncludeAt1, Pattern::AtRuleIncludeAt2,
                 ],
             },
-            Rule::PropertiesAt1 => RuleDefinition {
+            Self::PropertiesAt1 => RuleDefinition {
                 name: S::NO_SCOPES, content: scopes![S::MetaPropertyValue],
                 end: Some(Pattern::PropertiesAt1End), backref: None,
                 patterns: Self::P3 },
-            Rule::AtRuleMixinAt0 => RuleDefinition {
+            Self::AtRuleMixinAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleMixin], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleMixinAt0End), backref: None,
                 patterns: Self::P2 },
-            Rule::AtRuleFunctionAt0 => RuleDefinition {
+            Self::AtRuleFunctionAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleFunction], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleFunctionAt0End), backref: None,
                 patterns: Self::P2 },
-            Rule::AtRuleCharset => RuleDefinition {
+            Self::AtRuleCharset => RuleDefinition {
                 name: scopes![S::MetaAtRuleCharset], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleCharsetEnd), backref: None,
                 patterns: &[
@@ -914,7 +914,7 @@ impl Rule {
                     Pattern::StringSingle, Pattern::StringDouble,
                 ],
             },
-            Rule::AtRuleNamespaceAt0 => RuleDefinition {
+            Self::AtRuleNamespaceAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleNamespace], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleNamespaceAt0End), backref: None,
                 patterns: &[
@@ -932,7 +932,7 @@ impl Rule {
                     Pattern::PropertyValuesAt13, Pattern::StringSingle, Pattern::StringDouble,
                 ],
             },
-            Rule::AtRuleNamespaceAt1 => RuleDefinition {
+            Self::AtRuleNamespaceAt1 => RuleDefinition {
                 name: scopes![S::MetaAtRuleNamespace], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleNamespaceAt1End), backref: None,
                 patterns: &[
@@ -951,15 +951,15 @@ impl Rule {
                     Pattern::PropertyValuesAt13, Pattern::StringSingle, Pattern::StringDouble,
                 ],
             },
-            Rule::AtRuleFontfaceAt0 => RuleDefinition {
+            Self::AtRuleFontfaceAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRuleFontface], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleFontfaceAt0End), backref: None,
                 patterns: Self::P2 },
-            Rule::AtRulePageAt0 => RuleDefinition {
+            Self::AtRulePageAt0 => RuleDefinition {
                 name: scopes![S::MetaAtRulePage], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRulePageAt0End), backref: None,
                 patterns: &[] },
-            Rule::AtRuleKeyframes => RuleDefinition {
+            Self::AtRuleKeyframes => RuleDefinition {
                 name: scopes![S::MetaAtRuleKeyframes], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleKeyframesEnd), backref: None,
                 patterns: &[
@@ -967,15 +967,15 @@ impl Rule {
                     Pattern::AtRuleKeyframesAt2, Pattern::AtRuleKeyframesAt3,
                 ],
             },
-            Rule::AtRuleKeyframesAt1 => RuleDefinition {
+            Self::AtRuleKeyframesAt1 => RuleDefinition {
                 name: scopes![S::StrQuotedDouble], content: scopes![S::EntNameFunction],
                 end: Some(Pattern::AtRuleKeyframesAt1End), backref: None,
                 patterns: &[Pattern::AtRuleKeyframesAt1At0, Pattern::Interpolation] },
-            Rule::AtRuleKeyframesAt2 => RuleDefinition {
+            Self::AtRuleKeyframesAt2 => RuleDefinition {
                 name: scopes![S::StrQuotedSingle], content: scopes![S::EntNameFunction],
                 end: Some(Pattern::AtRuleKeyframesAt2End), backref: None,
                 patterns: &[Pattern::AtRuleKeyframesAt2At0, Pattern::Interpolation] },
-            Rule::AtRuleKeyframesAt3 => RuleDefinition {
+            Self::AtRuleKeyframesAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleKeyframesAt3End), backref: None,
                 patterns: &[
@@ -996,7 +996,7 @@ impl Rule {
                     Pattern::ParentSelectorSuffix,
                 ],
             },
-            Rule::AtRuleAtRoot => RuleDefinition {
+            Self::AtRuleAtRoot => RuleDefinition {
                 name: scopes![S::MetaAtRuleAtRoot], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleAtRootEnd), backref: None,
                 patterns: &[
@@ -1025,7 +1025,7 @@ impl Rule {
                     Pattern::ParentSelectorSuffix,
                 ],
             },
-            Rule::AtRuleSupports => RuleDefinition {
+            Self::AtRuleSupports => RuleDefinition {
                 name: scopes![S::MetaAtRuleSupports], content: S::NO_SCOPES,
                 end: Some(Pattern::AtRuleSupportsEnd), backref: None,
                 patterns: &[
@@ -1033,7 +1033,7 @@ impl Rule {
                     Pattern::AtRuleSupportsAt2, Pattern::AtRuleSupportsAt3,
                 ],
             },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -1607,50 +1607,50 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::VariableSetting => Self::plain(Act::Begin(Rule::VariableSetting)),
-            Pattern::VariableSettingEnd => PatternDefinition {
+            Self::VariableSetting => Self::plain(Act::Begin(Rule::VariableSetting)),
+            Self::VariableSettingEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PTerminatorRule])],
                 nested: &[],
             },
-            Pattern::VariableSettingAt0 | Pattern::VariablesAt1 | Pattern::AtRuleUseAt1 =>
+            Self::VariableSettingAt0 | Self::VariablesAt1 | Self::AtRuleUseAt1 =>
                 Self::plain(Act::Match(scopes![S::Var])),
-            Pattern::VariableSettingAt1 => PatternDefinition {
+            Self::VariableSettingAt1 => PatternDefinition {
                 act: Act::Begin(Rule::VariableSettingAt1),
                 captures: &[(0, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::VariableSettingAt1End | Pattern::CommentLineEnd | Pattern::CssEscapesAt1End
-            | Pattern::CssStringAt0At0End | Pattern::CssStringAt1At0End | Pattern::AtRuleMediaAt0End
-            | Pattern::AtRuleMediaAt0At4At0End | Pattern::PropertiesAt0End
-            | Pattern::AtRuleNamespaceAt0End | Pattern::AtRuleFontfaceAt0End
-            | Pattern::AtRuleKeyframesEnd | Pattern::AtRuleAtRootEnd => Self::plain(Act::End),
-            Pattern::CommentBlock => PatternDefinition {
+            Self::VariableSettingAt1End | Self::CommentLineEnd | Self::CssEscapesAt1End
+            | Self::CssStringAt0At0End | Self::CssStringAt1At0End | Self::AtRuleMediaAt0End
+            | Self::AtRuleMediaAt0At4At0End | Self::PropertiesAt0End | Self::AtRuleNamespaceAt0End
+            | Self::AtRuleFontfaceAt0End | Self::AtRuleKeyframesEnd | Self::AtRuleAtRootEnd =>
+                Self::plain(Act::End),
+            Self::CommentBlock => PatternDefinition {
                 act: Act::Begin(Rule::CommentBlock),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentBlockEnd => PatternDefinition {
+            Self::CommentBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::CommentLine => PatternDefinition {
+            Self::CommentLine => PatternDefinition {
                 act: Act::Begin(Rule::CommentLine),
                 captures: &[(0, scopes![S::PDefinitionComment])],
                 nested: &[],
             },
-            Pattern::Map => PatternDefinition {
+            Self::Map => PatternDefinition {
                 act: Act::Begin(Rule::Map),
                 captures: &[(0, scopes![S::PDefinitionMapBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::MapEnd => PatternDefinition {
+            Self::MapEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionMapEndBracketRound])],
                 nested: &[],
             },
-            Pattern::MapAt3 => PatternDefinition {
+            Self::MapAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppTypeMapKey]),
@@ -1658,9 +1658,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::MapAt4 | Pattern::ParametersAt5 | Pattern::VariableSettingAt1At6 =>
+            Self::MapAt4 | Self::ParametersAt5 | Self::VariableSettingAt1At6 =>
                 Self::plain(Act::Match(scopes![S::PSeparatorDelimiter])),
-            Pattern::VariablesAt0 => PatternDefinition {
+            Self::VariablesAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::Var]),
@@ -1669,37 +1669,36 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Interpolation => PatternDefinition {
+            Self::Interpolation => PatternDefinition {
                 act: Act::Begin(Rule::Interpolation),
                 captures: &[(0, scopes![S::PDefinitionInterpolationBeginBracketCurly])],
                 nested: &[],
             },
-            Pattern::InterpolationEnd => PatternDefinition {
+            Self::InterpolationEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionInterpolationEndBracketCurly])],
                 nested: &[],
             },
-            Pattern::StringSingle => PatternDefinition {
+            Self::StringSingle => PatternDefinition {
                 act: Act::Begin(Rule::StringSingle),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::StringSingleEnd | Pattern::StringDoubleEnd | Pattern::AtRuleKeyframesAt1End
-            | Pattern::AtRuleKeyframesAt2End => PatternDefinition {
+            Self::StringSingleEnd | Self::StringDoubleEnd | Self::AtRuleKeyframesAt1End
+            | Self::AtRuleKeyframesAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringEnd])],
                 nested: &[],
             },
-            Pattern::StringSingleAt0 | Pattern::StringDoubleAt0 | Pattern::Nested0At1
-            | Pattern::Nested1At1 | Pattern::AtRuleKeyframesAt1At0
-            | Pattern::AtRuleKeyframesAt2At0 =>
+            Self::StringSingleAt0 | Self::StringDoubleAt0 | Self::Nested0At1 | Self::Nested1At1
+            | Self::AtRuleKeyframesAt1At0 | Self::AtRuleKeyframesAt2At0 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
-            Pattern::StringDouble => PatternDefinition {
+            Self::StringDouble => PatternDefinition {
                 act: Act::Begin(Rule::StringDouble),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::ConstantFunctions => PatternDefinition {
+            Self::ConstantFunctions => PatternDefinition {
                 act: Act::Begin(Rule::ConstantFunctions),
                 captures: &[
                     (1, scopes![S::Var]),
@@ -1709,25 +1708,24 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstantFunctionsEnd | Pattern::ConstantSassFunctionsEnd
-            | Pattern::FunctionsAt0End => PatternDefinition {
+            Self::ConstantFunctionsEnd | Self::ConstantSassFunctionsEnd
+            | Self::FunctionsAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PSectionFunction])],
                 nested: &[],
             },
-            Pattern::ParametersAt1 => PatternDefinition {
+            Self::ParametersAt1 => PatternDefinition {
                 act: Act::Begin(Rule::ParametersAt1),
                 captures: &[(0, scopes![S::PDefinitionBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::ParametersAt1End | Pattern::PropertyValuesAt13End => PatternDefinition {
+            Self::ParametersAt1End | Self::PropertyValuesAt13End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionEndBracketRound])],
                 nested: &[],
             },
-            Pattern::FunctionAttributesAt0 =>
-                Self::plain(Act::Match(scopes![S::PSeparatorKeyValue])),
-            Pattern::ConstantSassFunctions => PatternDefinition {
+            Self::FunctionAttributesAt0 => Self::plain(Act::Match(scopes![S::PSeparatorKeyValue])),
+            Self::ConstantSassFunctions => PatternDefinition {
                 act: Act::Begin(Rule::ConstantSassFunctions),
                 captures: &[
                     (1, scopes![S::SuppFunctionMisc]),
@@ -1735,44 +1733,44 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ConstantImportant => Self::plain(Act::Match(scopes![S::KwOtherImportant])),
-            Pattern::ConstantDefault => Self::plain(Act::Match(scopes![S::KwOtherDefault])),
-            Pattern::ConstantOptional => Self::plain(Act::Match(scopes![S::KwOtherOptional])),
-            Pattern::CssNumericValuesAt0 => PatternDefinition {
+            Self::ConstantImportant => Self::plain(Act::Match(scopes![S::KwOtherImportant])),
+            Self::ConstantDefault => Self::plain(Act::Match(scopes![S::KwOtherDefault])),
+            Self::ConstantOptional => Self::plain(Act::Match(scopes![S::KwOtherOptional])),
+            Self::CssNumericValuesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstOtherColorRgbValueHexCss]),
                 captures: &[(1, scopes![S::PDefinitionConstantCss])],
                 nested: &[],
             },
-            Pattern::CssNumericValuesAt1 => PatternDefinition {
+            Self::CssNumericValuesAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::ConstNumericCss]),
                 captures: &[(1, scopes![S::KwOtherUnitPercentageCss])],
                 nested: &[],
             },
-            Pattern::CssNumericValuesAt2 | Pattern::CssNumericValuesAt3
-            | Pattern::SelectorPseudoClassAt0At1 | Pattern::CssFunctionalPseudoClassesAt3At0 =>
+            Self::CssNumericValuesAt2 | Self::CssNumericValuesAt3 | Self::SelectorPseudoClassAt0At1
+            | Self::CssFunctionalPseudoClassesAt3At0 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericCss])),
-            Pattern::CssPropertyKeywordsAt0 =>
+            Self::CssPropertyKeywordsAt0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueCss])),
-            Pattern::CssPropertyKeywordsAt1 =>
+            Self::CssPropertyKeywordsAt1 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueListStyleTypeCss])),
-            Pattern::CssPropertyKeywordsAt2 =>
+            Self::CssPropertyKeywordsAt2 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantVendoredPropertyValueCss])),
-            Pattern::CssPropertyKeywordsAt3 =>
+            Self::CssPropertyKeywordsAt3 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantFontNameCss])),
-            Pattern::CssColorKeywordsAt0 =>
+            Self::CssColorKeywordsAt0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorW3cStandardColorNameCss])),
-            Pattern::CssColorKeywordsAt1 =>
+            Self::CssColorKeywordsAt1 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorW3cExtendedColorNameCss])),
-            Pattern::CssColorKeywordsAt2 =>
+            Self::CssColorKeywordsAt2 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantColorCurrentCss])),
-            Pattern::CssColorKeywordsAt3 =>
+            Self::CssColorKeywordsAt3 =>
                 Self::plain(Act::Match(scopes![S::InvDeprecatedColorSystemCss])),
-            Pattern::CssPropertyNamesAt0 => PatternDefinition {
+            Self::CssPropertyNamesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaPropertyNameCss, S::SuppTypePropertyNameCss]),
                 captures: &[],
                 nested: &[],
             },
-            Pattern::CssPropertyNamesAt1 => PatternDefinition {
+            Self::CssPropertyNamesAt1 => PatternDefinition {
                 act: Act::Match(scopes![
                     S::MetaPropertyNameCss,
                     S::SuppTypeVendoredPropertyNameCss,
@@ -1780,18 +1778,18 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ConstantMathematicalSymbols =>
+            Self::ConstantMathematicalSymbols =>
                 Self::plain(Act::Match(scopes![S::SuppConstantMathematicalSymbols])),
-            Pattern::Operators => Self::plain(Act::Match(scopes![S::KwOperatorCss])),
-            Pattern::PropertyValuesAt13 => PatternDefinition {
+            Self::Operators => Self::plain(Act::Match(scopes![S::KwOperatorCss])),
+            Self::PropertyValuesAt13 => PatternDefinition {
                 act: Act::Begin(Rule::PropertyValuesAt13),
                 captures: &[(0, scopes![S::PDefinitionBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::ParametersAt4 => Self::plain(Act::Match(scopes![S::VarParameterUrl])),
-            Pattern::FunctionAttributesAt3 | Pattern::Nested0At2
-            | Pattern::SelectorPseudoClassAt0At3 => Self::plain(Act::Match(scopes![S::InvIllegal])),
-            Pattern::AtRuleForward => PatternDefinition {
+            Self::ParametersAt4 => Self::plain(Act::Match(scopes![S::VarParameterUrl])),
+            Self::FunctionAttributesAt3 | Self::Nested0At2 | Self::SelectorPseudoClassAt0At3 =>
+                Self::plain(Act::Match(scopes![S::InvIllegal])),
+            Self::AtRuleForward => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleForward),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleForward]),
@@ -1799,7 +1797,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleForwardEnd => PatternDefinition {
+            Self::AtRuleForwardEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleForward]),
@@ -1807,9 +1805,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleForwardAt0 | Pattern::AtRuleUseAt0 | Pattern::AtRuleForAt0
-            | Pattern::AtRuleEachAt0 => Self::plain(Act::Match(scopes![S::KwControlOperator])),
-            Pattern::AtRuleForwardAt1 => PatternDefinition {
+            Self::AtRuleForwardAt0 | Self::AtRuleUseAt0 | Self::AtRuleForAt0
+            | Self::AtRuleEachAt0 => Self::plain(Act::Match(scopes![S::KwControlOperator])),
+            Self::AtRuleForwardAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNameModule]),
@@ -1817,8 +1815,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleForwardAt2 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
-            Pattern::AtRuleUse => PatternDefinition {
+            Self::AtRuleForwardAt2 => Self::plain(Act::Match(scopes![S::EntNameFunction])),
+            Self::AtRuleUse => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleUse),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleUse]),
@@ -1826,7 +1824,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleUseEnd => PatternDefinition {
+            Self::AtRuleUseEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleUse]),
@@ -1834,20 +1832,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleUseAt2 =>
-                Self::plain(Act::Match(scopes![S::VarLanguageExpandedNamespace])),
-            Pattern::AtRuleUseAt7 => PatternDefinition {
+            Self::AtRuleUseAt2 => Self::plain(Act::Match(scopes![S::VarLanguageExpandedNamespace])),
+            Self::AtRuleUseAt7 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleUseAt7),
                 captures: &[(0, scopes![S::PDefinitionParametersBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::AtRuleUseAt7End | Pattern::AtRuleIncludeAt0End
-            | Pattern::AtRuleMixinAt0End => PatternDefinition {
+            Self::AtRuleUseAt7End | Self::AtRuleIncludeAt0End
+            | Self::AtRuleMixinAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionParametersEndBracketRound])],
                 nested: &[],
             },
-            Pattern::AtRuleIncludeAt0 => PatternDefinition {
+            Self::AtRuleIncludeAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleIncludeAt0),
                 captures: &[
                     (1, scopes![S::Var]),
@@ -1857,7 +1854,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleIncludeAt1 => PatternDefinition {
+            Self::AtRuleIncludeAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::MetaAtRuleInclude]),
@@ -1867,7 +1864,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleIncludeAt2 => PatternDefinition {
+            Self::AtRuleIncludeAt2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::MetaAtRuleInclude]),
@@ -1876,7 +1873,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleImport => PatternDefinition {
+            Self::AtRuleImport => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleImport),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleImport]),
@@ -1884,7 +1881,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleImportEnd => PatternDefinition {
+            Self::AtRuleImportEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleImport]),
@@ -1892,7 +1889,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionsAt0 => PatternDefinition {
+            Self::FunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionsAt0),
                 captures: &[
                     (1, scopes![S::SuppFunctionMisc]),
@@ -1900,8 +1897,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionsAt1 => Self::plain(Act::Match(scopes![S::SuppFunctionMisc])),
-            Pattern::AtRuleIf => PatternDefinition {
+            Self::FunctionsAt1 => Self::plain(Act::Match(scopes![S::SuppFunctionMisc])),
+            Self::AtRuleIf => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleIf),
                 captures: &[
                     (1, scopes![S::KwControlIf]),
@@ -1909,7 +1906,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleIfEnd => PatternDefinition {
+            Self::AtRuleIfEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlIf]),
@@ -1917,10 +1914,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ComparisonOperators =>
-                Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
-            Pattern::LogicalOperators => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
-            Pattern::AtRuleElse => PatternDefinition {
+            Self::ComparisonOperators => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Self::LogicalOperators => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Self::AtRuleElse => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleElse),
                 captures: &[
                     (1, scopes![S::KwControlElse]),
@@ -1928,7 +1924,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleElseEnd => PatternDefinition {
+            Self::AtRuleElseEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlElse]),
@@ -1936,7 +1932,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleWarn => PatternDefinition {
+            Self::AtRuleWarn => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleWarn),
                 captures: &[
                     (1, scopes![S::KwControlWarn]),
@@ -1944,7 +1940,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleWarnEnd => PatternDefinition {
+            Self::AtRuleWarnEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlWarn]),
@@ -1952,7 +1948,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleFor => PatternDefinition {
+            Self::AtRuleFor => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleFor),
                 captures: &[
                     (1, scopes![S::KwControlFor]),
@@ -1960,7 +1956,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleForEnd => PatternDefinition {
+            Self::AtRuleForEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlFor]),
@@ -1968,7 +1964,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleWhile => PatternDefinition {
+            Self::AtRuleWhile => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleWhile),
                 captures: &[
                     (1, scopes![S::KwControlWhile]),
@@ -1976,7 +1972,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleWhileEnd => PatternDefinition {
+            Self::AtRuleWhileEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlWhile]),
@@ -1984,7 +1980,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleEach => PatternDefinition {
+            Self::AtRuleEach => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleEach),
                 captures: &[
                     (1, scopes![S::KwControlEach]),
@@ -1992,7 +1988,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleEachEnd => PatternDefinition {
+            Self::AtRuleEachEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlEach]),
@@ -2000,7 +1996,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleReturn => PatternDefinition {
+            Self::AtRuleReturn => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleReturn),
                 captures: &[
                     (1, scopes![S::KwControlReturn]),
@@ -2008,7 +2004,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleReturnEnd => PatternDefinition {
+            Self::AtRuleReturnEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlReturn]),
@@ -2016,7 +2012,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleExtend => PatternDefinition {
+            Self::AtRuleExtend => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleExtend),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleExtend]),
@@ -2024,7 +2020,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleExtendEnd => PatternDefinition {
+            Self::AtRuleExtendEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleExtend]),
@@ -2032,20 +2028,20 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssTagNames => Self::plain(Act::Match(scopes![S::EntNameTagCss])),
-            Pattern::SelectorCustom => Self::plain(Act::Match(scopes![S::EntNameTagCustom])),
-            Pattern::SelectorClass => PatternDefinition {
+            Self::CssTagNames => Self::plain(Act::Match(scopes![S::EntNameTagCss])),
+            Self::SelectorCustom => Self::plain(Act::Match(scopes![S::EntNameTagCustom])),
+            Self::SelectorClass => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameClassCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Rule(Rule::Nested0))],
             },
-            Pattern::Nested1At2 => Self::plain(Act::Match(scopes![S::InvIllegalIdentifier])),
-            Pattern::SelectorId => PatternDefinition {
+            Self::Nested1At2 => Self::plain(Act::Match(scopes![S::InvIllegalIdentifier])),
+            Self::SelectorId => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameIdCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Rule(Rule::Nested1))],
             },
-            Pattern::SelectorPseudoClassAt0 => PatternDefinition {
+            Self::SelectorPseudoClassAt0 => PatternDefinition {
                 act: Act::Begin(Rule::SelectorPseudoClassAt0),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNamePseudoClassCss]),
@@ -2054,13 +2050,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::SelectorPseudoClassAt0End => PatternDefinition {
+            Self::SelectorPseudoClassAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionPseudoClassEndBracketRoundCss])],
                 nested: &[],
             },
-            Pattern::SelectorPseudoClassAt0At2 => Self::plain(Act::Match(scopes![S::ConstOther])),
-            Pattern::CssPseudoClasses => PatternDefinition {
+            Self::SelectorPseudoClassAt0At2 => Self::plain(Act::Match(scopes![S::ConstOther])),
+            Self::CssPseudoClasses => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNamePseudoClassCss]),
                 captures: &[
                     (1, scopes![S::PDefinitionEntityCss]),
@@ -2068,7 +2064,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssPseudoElements => PatternDefinition {
+            Self::CssPseudoElements => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNamePseudoElementCss]),
                 captures: &[
                     (1, scopes![S::PDefinitionEntityCss]),
@@ -2076,7 +2072,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt0 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt0),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNamePseudoClassCss]),
@@ -2085,46 +2081,45 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt0End | Pattern::CssFunctionsAt0End
-            | Pattern::CssFunctionsAt1End | Pattern::CssFunctionsAt2End
-            | Pattern::CssFunctionsAt3End | Pattern::CssFunctionsAt3At0End
-            | Pattern::CssFunctionsAt4End | Pattern::CssFunctionsAt5End
-            | Pattern::CssFunctionsAt6End | Pattern::CssFunctionsAt7End | Pattern::CssUrlEnd
-            | Pattern::CssFunctionsAt9End | Pattern::CssFunctionsAt10End
-            | Pattern::CssFunctionalPseudoClassesAt1End | Pattern::CssFunctionalPseudoClassesAt2End
-            | Pattern::CssFunctionalPseudoClassesAt3End => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt0End | Self::CssFunctionsAt0End
+            | Self::CssFunctionsAt1End | Self::CssFunctionsAt2End | Self::CssFunctionsAt3End
+            | Self::CssFunctionsAt3At0End | Self::CssFunctionsAt4End | Self::CssFunctionsAt5End
+            | Self::CssFunctionsAt6End | Self::CssFunctionsAt7End | Self::CssUrlEnd
+            | Self::CssFunctionsAt9End | Self::CssFunctionsAt10End
+            | Self::CssFunctionalPseudoClassesAt1End | Self::CssFunctionalPseudoClassesAt2End
+            | Self::CssFunctionalPseudoClassesAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionFunctionEndBracketRoundCss])],
                 nested: &[],
             },
-            Pattern::CssCommentBlock => PatternDefinition {
+            Self::CssCommentBlock => PatternDefinition {
                 act: Act::Begin(Rule::CssCommentBlock),
                 captures: &[(0, scopes![S::PDefinitionCommentBeginCss])],
                 nested: &[],
             },
-            Pattern::CssCommentBlockEnd => PatternDefinition {
+            Self::CssCommentBlockEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionCommentEndCss])],
                 nested: &[],
             },
-            Pattern::CssEscapesAt0 =>
+            Self::CssEscapesAt0 =>
                 Self::plain(Act::Match(scopes![S::ConstCharacterEscapeCodepointCss])),
-            Pattern::CssEscapesAt1 => Self::plain(Act::Begin(Rule::CssEscapesAt1)),
-            Pattern::CssEscapesAt2 => Self::plain(Act::Match(scopes![S::ConstCharacterEscapeCss])),
-            Pattern::CssFunctionalPseudoClassesAt0At2 =>
+            Self::CssEscapesAt1 => Self::plain(Act::Begin(Rule::CssEscapesAt1)),
+            Self::CssEscapesAt2 => Self::plain(Act::Match(scopes![S::ConstCharacterEscapeCss])),
+            Self::CssFunctionalPseudoClassesAt0At2 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantTextDirectionCss])),
-            Pattern::CssPropertyValuesAt0 => PatternDefinition {
+            Self::CssPropertyValuesAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CssPropertyValuesAt0),
                 captures: &[(0, scopes![S::PSectionGroupBeginBracketCurlyCss])],
                 nested: &[],
             },
-            Pattern::CssPropertyValuesAt0End => PatternDefinition {
+            Self::CssPropertyValuesAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionGroupEndBracketCurlyCss])],
                 nested: &[],
             },
-            Pattern::CssCommas => Self::plain(Act::Match(scopes![S::PSeparatorListCommaCss])),
-            Pattern::CssFunctionsAt0 => PatternDefinition {
+            Self::CssCommas => Self::plain(Act::Match(scopes![S::PSeparatorListCommaCss])),
+            Self::CssFunctionsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt0),
                 captures: &[
                     (1, scopes![S::SuppFunctionCalcCss]),
@@ -2132,9 +2127,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssArithmeticOperators =>
+            Self::CssArithmeticOperators =>
                 Self::plain(Act::Match(scopes![S::KwOperatorArithmeticCss])),
-            Pattern::CssFunctionsAt1 => PatternDefinition {
+            Self::CssFunctionsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt1),
                 captures: &[
                     (1, scopes![S::SuppFunctionMiscCss]),
@@ -2142,7 +2137,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt2 => PatternDefinition {
+            Self::CssFunctionsAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt2),
                 captures: &[
                     (1, scopes![S::SuppFunctionGradientCss]),
@@ -2150,9 +2145,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt2At0 =>
-                Self::plain(Act::Match(scopes![S::KwOperatorGradientCss])),
-            Pattern::CssFunctionsAt3 => PatternDefinition {
+            Self::CssFunctionsAt2At0 => Self::plain(Act::Match(scopes![S::KwOperatorGradientCss])),
+            Self::CssFunctionsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt3),
                 captures: &[
                     (1, scopes![S::InvDeprecatedGradientFunctionCss]),
@@ -2160,7 +2154,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt3At0 => PatternDefinition {
+            Self::CssFunctionsAt3At0 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt3At0),
                 captures: &[
                     (1, scopes![S::InvDeprecatedFunctionCss]),
@@ -2168,7 +2162,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt4 => PatternDefinition {
+            Self::CssFunctionsAt4 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt4),
                 captures: &[
                     (1, scopes![S::SuppFunctionMiscCss]),
@@ -2176,9 +2170,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt4At0 =>
+            Self::CssFunctionsAt4At0 =>
                 Self::plain(Act::Match(scopes![S::ConstNumericOtherDensityCss])),
-            Pattern::CssFunctionsAt5 => PatternDefinition {
+            Self::CssFunctionsAt5 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt5),
                 captures: &[
                     (1, scopes![S::SuppFunctionShapeCss]),
@@ -2186,8 +2180,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt5At0 => Self::plain(Act::Match(scopes![S::KwOperatorShapeCss])),
-            Pattern::CssFunctionsAt6 => PatternDefinition {
+            Self::CssFunctionsAt5At0 => Self::plain(Act::Match(scopes![S::KwOperatorShapeCss])),
+            Self::CssFunctionsAt6 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt6),
                 captures: &[
                     (1, scopes![S::SuppFunctionTimingFunctionCss]),
@@ -2195,9 +2189,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt6At0 =>
+            Self::CssFunctionsAt6At0 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantStepDirectionCss])),
-            Pattern::CssFunctionsAt7 => PatternDefinition {
+            Self::CssFunctionsAt7 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt7),
                 captures: &[
                     (1, scopes![S::SuppFunctionTransformCss]),
@@ -2205,7 +2199,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssUrl => PatternDefinition {
+            Self::CssUrl => PatternDefinition {
                 act: Act::Begin(Rule::CssUrl),
                 captures: &[
                     (1, scopes![S::SuppFunctionUrlCss]),
@@ -2213,27 +2207,27 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssUrlAt0 => Self::plain(Act::Match(scopes![S::VarParameterUrlCss])),
-            Pattern::CssStringAt0 => PatternDefinition {
+            Self::CssUrlAt0 => Self::plain(Act::Match(scopes![S::VarParameterUrlCss])),
+            Self::CssStringAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CssStringAt0),
                 captures: &[(0, scopes![S::PDefinitionStringBeginCss])],
                 nested: &[],
             },
-            Pattern::CssStringAt0End | Pattern::CssStringAt1End
-            | Pattern::CssFunctionalPseudoClassesAt1At1End
-            | Pattern::CssFunctionalPseudoClassesAt1At2End => PatternDefinition {
+            Self::CssStringAt0End | Self::CssStringAt1End
+            | Self::CssFunctionalPseudoClassesAt1At1End
+            | Self::CssFunctionalPseudoClassesAt1At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringEndCss])],
                 nested: &[],
             },
-            Pattern::CssStringAt0At0 => Self::plain(Act::Begin(Rule::CssStringAt0At0)),
-            Pattern::CssStringAt1 => PatternDefinition {
+            Self::CssStringAt0At0 => Self::plain(Act::Begin(Rule::CssStringAt0At0)),
+            Self::CssStringAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CssStringAt1),
                 captures: &[(0, scopes![S::PDefinitionStringBeginCss])],
                 nested: &[],
             },
-            Pattern::CssStringAt1At0 => Self::plain(Act::Begin(Rule::CssStringAt1At0)),
-            Pattern::CssFunctionsAt9 => PatternDefinition {
+            Self::CssStringAt1At0 => Self::plain(Act::Begin(Rule::CssStringAt1At0)),
+            Self::CssFunctionsAt9 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt9),
                 captures: &[
                     (1, scopes![S::SuppFunctionCustomCss]),
@@ -2241,7 +2235,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt10 => PatternDefinition {
+            Self::CssFunctionsAt10 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionsAt10),
                 captures: &[
                     (1, scopes![S::SuppFunctionMiscCss]),
@@ -2249,8 +2243,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionsAt10At0 => Self::plain(Act::Match(scopes![S::VarArgumentCss])),
-            Pattern::CssUnicodeRange => PatternDefinition {
+            Self::CssFunctionsAt10At0 => Self::plain(Act::Match(scopes![S::VarArgumentCss])),
+            Self::CssUnicodeRange => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (0, scopes![S::ConstOtherUnicodeRangeCss]),
@@ -2258,20 +2252,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssPropertyValuesAt10 =>
-                Self::plain(Act::Match(scopes![S::KwOtherImportantCss])),
-            Pattern::CssFunctionsAt4At3 => Self::plain(Act::Match(scopes![S::VarParameterMiscCss])),
-            Pattern::CssFunctionNesting => PatternDefinition {
+            Self::CssPropertyValuesAt10 => Self::plain(Act::Match(scopes![S::KwOtherImportantCss])),
+            Self::CssFunctionsAt4At3 => Self::plain(Act::Match(scopes![S::VarParameterMiscCss])),
+            Self::CssFunctionNesting => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionNesting),
                 captures: &[(0, scopes![S::PDefinitionFunctionBeginBracketRoundCss])],
                 nested: &[],
             },
-            Pattern::CssFunctionNestingEnd => PatternDefinition {
+            Self::CssFunctionNestingEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionFunctionEndBracketRoundCss])],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt1 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt1),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNamePseudoClassCss]),
@@ -2280,20 +2273,20 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt1At0 | Pattern::CssFunctionalPseudoClassesAt1At1At1
-            | Pattern::CssFunctionalPseudoClassesAt1At2At1 =>
+            Self::CssFunctionalPseudoClassesAt1At0 | Self::CssFunctionalPseudoClassesAt1At1At1
+            | Self::CssFunctionalPseudoClassesAt1At2At1 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantLanguageRangeCss])),
-            Pattern::CssFunctionalPseudoClassesAt1At1 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt1At1 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt1At1),
                 captures: &[(0, scopes![S::PDefinitionStringBeginCss])],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt1At2 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt1At2 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt1At2),
                 captures: &[(0, scopes![S::PDefinitionStringBeginCss])],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt2 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt2 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt2),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNamePseudoClassCss]),
@@ -2302,11 +2295,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssCombinatorInvalid =>
+            Self::CssCombinatorInvalid =>
                 Self::plain(Act::Match(scopes![S::InvDeprecatedCombinatorCss])),
-            Pattern::CssCombinatorsAt1 =>
-                Self::plain(Act::Match(scopes![S::KwOperatorCombinatorCss])),
-            Pattern::CssSelectorInnardsAt4 => PatternDefinition {
+            Self::CssCombinatorsAt1 => Self::plain(Act::Match(scopes![S::KwOperatorCombinatorCss])),
+            Self::CssSelectorInnardsAt4 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::EntOtherNamespacePrefixCss]),
@@ -2314,60 +2306,59 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssSelectorInnardsAt6 =>
+            Self::CssSelectorInnardsAt6 =>
                 Self::plain(Act::Match(scopes![S::EntNameTagNestingCss])),
-            Pattern::CssSelectorInnardsAt7 =>
+            Self::CssSelectorInnardsAt7 =>
                 Self::plain(Act::Match(scopes![S::EntNameTagWildcardCss])),
-            Pattern::CssSelectorInnardsAt8 => PatternDefinition {
+            Self::CssSelectorInnardsAt8 => PatternDefinition {
                 act: Act::Match(scopes![S::InvIllegalBadIdentifierCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssSelectorInnardsAt9 => PatternDefinition {
+            Self::CssSelectorInnardsAt9 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameClassCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssSelectorInnardsAt10 => PatternDefinition {
+            Self::CssSelectorInnardsAt10 => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameIdCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssSelectorInnardsAt11 => PatternDefinition {
+            Self::CssSelectorInnardsAt11 => PatternDefinition {
                 act: Act::Begin(Rule::CssSelectorInnardsAt11),
                 captures: &[(0, scopes![S::PDefinitionEntityBeginBracketSquareCss])],
                 nested: &[],
             },
-            Pattern::CssSelectorInnardsAt11End => PatternDefinition {
+            Self::CssSelectorInnardsAt11End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionEntityEndBracketSquareCss])],
                 nested: &[],
             },
-            Pattern::CssSelectorInnardsAt11At2 => PatternDefinition {
+            Self::CssSelectorInnardsAt11At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::StorModifierIgnoreCaseCss])],
                 nested: &[],
             },
-            Pattern::CssSelectorInnardsAt11At3 => PatternDefinition {
+            Self::CssSelectorInnardsAt11At3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::StrUnquotedAttributeValueCss])],
                 nested: &[(1, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssSelectorInnardsAt11At5 =>
+            Self::CssSelectorInnardsAt11At5 =>
                 Self::plain(Act::Match(scopes![S::KwOperatorPatternCss])),
-            Pattern::CssSelectorInnardsAt11At6 =>
-                Self::plain(Act::Match(scopes![S::PSeparatorCss])),
-            Pattern::CssSelectorInnardsAt11At7 => PatternDefinition {
+            Self::CssSelectorInnardsAt11At6 => Self::plain(Act::Match(scopes![S::PSeparatorCss])),
+            Self::CssSelectorInnardsAt11At7 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::EntOtherNamespacePrefixCss])],
                 nested: &[(1, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssSelectorInnardsAt11At8 => PatternDefinition {
+            Self::CssSelectorInnardsAt11At8 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::EntOtherAttributeNameCss])],
                 nested: &[(1, Nested::Css(CssNested::Escapes))],
             },
-            Pattern::CssFunctionalPseudoClassesAt3 => PatternDefinition {
+            Self::CssFunctionalPseudoClassesAt3 => PatternDefinition {
                 act: Act::Begin(Rule::CssFunctionalPseudoClassesAt3),
                 captures: &[
                     (1, scopes![S::EntOtherAttributeNamePseudoClassCss]),
@@ -2376,13 +2367,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CssFunctionalPseudoClassesAt3At1 =>
+            Self::CssFunctionalPseudoClassesAt3At1 =>
                 Self::plain(Act::Match(scopes![S::SuppConstantParityCss])),
-            Pattern::CssSelectorInnardsAt15 =>
+            Self::CssSelectorInnardsAt15 =>
                 Self::plain(Act::Match(scopes![S::EntNameTagCustomCss])),
-            Pattern::TagWildcard => Self::plain(Act::Match(scopes![S::EntNameTagWildcard])),
-            Pattern::TagParentReference => Self::plain(Act::Match(scopes![S::EntNameTagReference])),
-            Pattern::SelectorAttribute => PatternDefinition {
+            Self::TagWildcard => Self::plain(Act::Match(scopes![S::EntNameTagWildcard])),
+            Self::TagParentReference => Self::plain(Act::Match(scopes![S::EntNameTagReference])),
+            Self::SelectorAttribute => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAttributeSelector]),
                 captures: &[
                     (1, scopes![S::PDefinitionAttributeSelectorBeginBracketSquare]),
@@ -2404,27 +2395,27 @@ impl Pattern {
                     (11, Nested::Rule(Rule::Nested0)),
                 ],
             },
-            Pattern::SelectorPlaceholder => PatternDefinition {
+            Self::SelectorPlaceholder => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNamePlaceholderCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Rule(Rule::Nested1))],
             },
-            Pattern::ParentSelectorSuffix => PatternDefinition {
+            Self::ParentSelectorSuffix => PatternDefinition {
                 act: Act::Match(scopes![S::EntOtherAttributeNameParentSelectorSuffixCss]),
                 captures: &[(1, scopes![S::PDefinitionEntityCss])],
                 nested: &[(2, Nested::Rule(Rule::Nested1))],
             },
-            Pattern::AtRuleContent => PatternDefinition {
+            Self::AtRuleContent => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleContent),
                 captures: &[(1, scopes![S::KwControlContent])],
                 nested: &[],
             },
-            Pattern::AtRuleContentEnd => PatternDefinition {
+            Self::AtRuleContentEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::KwControlContent])],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0 => PatternDefinition {
+            Self::AtRuleMediaAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleMediaAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleMedia]),
@@ -2432,19 +2423,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0At3 => Self::plain(Act::Match(scopes![S::KwControlOperatorCss])),
-            Pattern::AtRuleMediaAt0At4 => PatternDefinition {
+            Self::AtRuleMediaAt0At3 => Self::plain(Act::Match(scopes![S::KwControlOperatorCss])),
+            Self::AtRuleMediaAt0At4 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleMediaAt0At4),
                 captures: &[(0, scopes![S::PDefinitionMediaQueryBeginBracketRound])],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0At4End => PatternDefinition {
+            Self::AtRuleMediaAt0At4End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionMediaQueryEndBracketRound])],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0At4At0 => Self::plain(Act::Begin(Rule::AtRuleMediaAt0At4At0)),
-            Pattern::CssMediaFeatures => PatternDefinition {
+            Self::AtRuleMediaAt0At4At0 => Self::plain(Act::Begin(Rule::AtRuleMediaAt0At4At0)),
+            Self::CssMediaFeatures => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppTypePropertyNameMediaCss]),
@@ -2453,17 +2444,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0At4At1 => PatternDefinition {
+            Self::AtRuleMediaAt0At4At1 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleMediaAt0At4At1),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::AtRuleMediaAt0At4At1End | Pattern::PropertiesAt1End => PatternDefinition {
+            Self::AtRuleMediaAt0At4At1End | Self::PropertiesAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PTerminatorRule])],
                 nested: &[],
             },
-            Pattern::CssMediaTypes => PatternDefinition {
+            Self::CssMediaTypes => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppConstantMediaCss]),
@@ -2471,23 +2462,23 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::PropertyList => PatternDefinition {
+            Self::PropertyList => PatternDefinition {
                 act: Act::Begin(Rule::PropertyList),
                 captures: &[(0, scopes![S::PSectionPropertyListBeginBracketCurly])],
                 nested: &[],
             },
-            Pattern::PropertyListEnd => PatternDefinition {
+            Self::PropertyListEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionPropertyListEndBracketCurly])],
                 nested: &[],
             },
-            Pattern::PropertiesAt0 => Self::plain(Act::Begin(Rule::PropertiesAt0)),
-            Pattern::PropertiesAt1 => PatternDefinition {
+            Self::PropertiesAt0 => Self::plain(Act::Begin(Rule::PropertiesAt0)),
+            Self::PropertiesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::PropertiesAt1),
                 captures: &[(1, scopes![S::PSeparatorKeyValue])],
                 nested: &[],
             },
-            Pattern::AtRuleMixinAt0 => PatternDefinition {
+            Self::AtRuleMixinAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleMixinAt0),
                 captures: &[
                     (1, scopes![S::EntNameFunction]),
@@ -2495,12 +2486,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleMixinAt1 => PatternDefinition {
+            Self::AtRuleMixinAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRuleMixin]),
                 captures: &[(1, scopes![S::EntNameFunction])],
                 nested: &[],
             },
-            Pattern::AtRuleMixinAt2 => PatternDefinition {
+            Self::AtRuleMixinAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRuleMixin]),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleMixin]),
@@ -2508,7 +2499,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleFunctionAt0 => PatternDefinition {
+            Self::AtRuleFunctionAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleFunctionAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleFunction]),
@@ -2517,7 +2508,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleFunctionAt0End => PatternDefinition {
+            Self::AtRuleFunctionAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleFunction]),
@@ -2526,7 +2517,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleFunctionAt1 => PatternDefinition {
+            Self::AtRuleFunctionAt1 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRuleFunction]),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleFunction]),
@@ -2535,7 +2526,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleCharset => PatternDefinition {
+            Self::AtRuleCharset => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleCharset),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCharset]),
@@ -2543,7 +2534,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleCharsetEnd => PatternDefinition {
+            Self::AtRuleCharsetEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCharset]),
@@ -2551,7 +2542,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleOption => PatternDefinition {
+            Self::AtRuleOption => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRuleOption]),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleCharset]),
@@ -2559,18 +2550,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleNamespaceAt0 => Self::plain(Act::Begin(Rule::AtRuleNamespaceAt0)),
-            Pattern::AtRuleNamespaceAt1 => PatternDefinition {
+            Self::AtRuleNamespaceAt0 => Self::plain(Act::Begin(Rule::AtRuleNamespaceAt0)),
+            Self::AtRuleNamespaceAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleNamespaceAt1),
                 captures: &[(1, scopes![S::EntNameNamespacePrefix])],
                 nested: &[],
             },
-            Pattern::AtRuleNamespaceAt1End => PatternDefinition {
+            Self::AtRuleNamespaceAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::EntNameNamespacePrefix])],
                 nested: &[],
             },
-            Pattern::AtRuleNamespaceAt2 => PatternDefinition {
+            Self::AtRuleNamespaceAt2 => PatternDefinition {
                 act: Act::Match(scopes![S::MetaAtRuleNamespace]),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleNamespace]),
@@ -2578,7 +2569,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleFontfaceAt0 => PatternDefinition {
+            Self::AtRuleFontfaceAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleFontfaceAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleFontface]),
@@ -2586,7 +2577,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRulePageAt0 => PatternDefinition {
+            Self::AtRulePageAt0 => PatternDefinition {
                 act: Act::Begin(Rule::AtRulePageAt0),
                 captures: &[
                     (1, scopes![S::KwControlAtRulePage]),
@@ -2595,7 +2586,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRulePageAt0End => PatternDefinition {
+            Self::AtRulePageAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (1, scopes![S::KwControlAtRulePage]),
@@ -2604,7 +2595,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframes => PatternDefinition {
+            Self::AtRuleKeyframes => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleKeyframes),
                 captures: &[
                     (0, scopes![S::KwControlAtRuleKeyframes]),
@@ -2612,34 +2603,34 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt0 => PatternDefinition {
+            Self::AtRuleKeyframesAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::EntNameFunction])],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt1 => PatternDefinition {
+            Self::AtRuleKeyframesAt1 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleKeyframesAt1),
                 captures: &[(1, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt2 => PatternDefinition {
+            Self::AtRuleKeyframesAt2 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleKeyframesAt2),
                 captures: &[(1, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt3 => PatternDefinition {
+            Self::AtRuleKeyframesAt3 => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleKeyframesAt3),
                 captures: &[(0, scopes![S::PSectionKeyframesBegin])],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt3End => PatternDefinition {
+            Self::AtRuleKeyframesAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionKeyframesEnd])],
                 nested: &[],
             },
-            Pattern::AtRuleKeyframesAt3At0 =>
+            Self::AtRuleKeyframesAt3At0 =>
                 Self::plain(Act::Match(scopes![S::EntOtherAttributeName])),
-            Pattern::AtRuleAtRoot => PatternDefinition {
+            Self::AtRuleAtRoot => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleAtRoot),
                 captures: &[
                     (1, scopes![S::KwControlAtRuleAtRoot]),
@@ -2647,7 +2638,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleSupports => PatternDefinition {
+            Self::AtRuleSupports => PatternDefinition {
                 act: Act::Begin(Rule::AtRuleSupports),
                 captures: &[
                     (0, scopes![S::KwControlAtRuleSupports]),
@@ -2655,7 +2646,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleSupportsEnd => PatternDefinition {
+            Self::AtRuleSupportsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[
                     (0, scopes![S::KwControlAtRuleSupports]),
@@ -2663,11 +2654,11 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::AtRuleSupportsAt2 =>
+            Self::AtRuleSupportsAt2 =>
                 Self::plain(Act::Match(scopes![S::PDefinitionConditionBeginBracketRound])),
-            Pattern::AtRuleSupportsAt3 =>
+            Self::AtRuleSupportsAt3 =>
                 Self::plain(Act::Match(scopes![S::PDefinitionConditionEndBracketRound])),
-            Pattern::RootAt20 => Self::plain(Act::Match(scopes![S::PTerminatorRuleCss])),
+            Self::RootAt20 => Self::plain(Act::Match(scopes![S::PTerminatorRuleCss])),
         }
     }
 
@@ -2676,184 +2667,176 @@ impl Pattern {
     #[inline]
     pub(crate) fn css(self) -> Option<CssPattern> {
         match self {
-            Pattern::VariableSetting | Pattern::VariableSettingEnd | Pattern::VariableSettingAt0
-            | Pattern::VariableSettingAt1 | Pattern::VariableSettingAt1End | Pattern::CommentBlock
-            | Pattern::CommentBlockEnd | Pattern::CommentLine | Pattern::CommentLineEnd
-            | Pattern::Map | Pattern::MapEnd | Pattern::MapAt3 | Pattern::MapAt4
-            | Pattern::VariablesAt0 | Pattern::VariablesAt1 | Pattern::Interpolation
-            | Pattern::InterpolationEnd | Pattern::StringSingle | Pattern::StringSingleEnd
-            | Pattern::StringSingleAt0 | Pattern::StringDouble | Pattern::StringDoubleEnd
-            | Pattern::StringDoubleAt0 | Pattern::ConstantFunctions | Pattern::ConstantFunctionsEnd
-            | Pattern::ParametersAt1 | Pattern::ParametersAt1End | Pattern::FunctionAttributesAt0
-            | Pattern::ConstantSassFunctions | Pattern::ConstantSassFunctionsEnd
-            | Pattern::ConstantImportant | Pattern::ConstantDefault | Pattern::ConstantOptional
-            | Pattern::ConstantMathematicalSymbols | Pattern::Operators
-            | Pattern::PropertyValuesAt13 | Pattern::PropertyValuesAt13End | Pattern::ParametersAt4
-            | Pattern::ParametersAt5 | Pattern::FunctionAttributesAt3
-            | Pattern::VariableSettingAt1At6 | Pattern::AtRuleForward | Pattern::AtRuleForwardEnd
-            | Pattern::AtRuleForwardAt0 | Pattern::AtRuleForwardAt1 | Pattern::AtRuleForwardAt2
-            | Pattern::AtRuleUse | Pattern::AtRuleUseEnd | Pattern::AtRuleUseAt0
-            | Pattern::AtRuleUseAt1 | Pattern::AtRuleUseAt2 | Pattern::AtRuleUseAt7
-            | Pattern::AtRuleUseAt7End | Pattern::AtRuleIncludeAt0 | Pattern::AtRuleIncludeAt0End
-            | Pattern::AtRuleIncludeAt1 | Pattern::AtRuleIncludeAt2 | Pattern::AtRuleImport
-            | Pattern::AtRuleImportEnd | Pattern::FunctionsAt0 | Pattern::FunctionsAt0End
-            | Pattern::FunctionsAt1 | Pattern::AtRuleIf | Pattern::AtRuleIfEnd
-            | Pattern::ComparisonOperators | Pattern::LogicalOperators | Pattern::AtRuleElse
-            | Pattern::AtRuleElseEnd | Pattern::AtRuleWarn | Pattern::AtRuleWarnEnd
-            | Pattern::AtRuleFor | Pattern::AtRuleForEnd | Pattern::AtRuleForAt0
-            | Pattern::AtRuleWhile | Pattern::AtRuleWhileEnd | Pattern::AtRuleEach
-            | Pattern::AtRuleEachEnd | Pattern::AtRuleEachAt0 | Pattern::AtRuleReturn
-            | Pattern::AtRuleReturnEnd | Pattern::AtRuleExtend | Pattern::AtRuleExtendEnd
-            | Pattern::SelectorCustom | Pattern::Nested0At1 | Pattern::Nested0At2
-            | Pattern::SelectorClass | Pattern::Nested1At1 | Pattern::Nested1At2
-            | Pattern::SelectorId | Pattern::SelectorPseudoClassAt0
-            | Pattern::SelectorPseudoClassAt0End | Pattern::SelectorPseudoClassAt0At1
-            | Pattern::SelectorPseudoClassAt0At2 | Pattern::SelectorPseudoClassAt0At3
-            | Pattern::TagWildcard | Pattern::TagParentReference | Pattern::SelectorAttribute
-            | Pattern::SelectorPlaceholder | Pattern::ParentSelectorSuffix | Pattern::AtRuleContent
-            | Pattern::AtRuleContentEnd | Pattern::AtRuleMediaAt0 | Pattern::AtRuleMediaAt0End
-            | Pattern::AtRuleMediaAt0At3 | Pattern::AtRuleMediaAt0At4
-            | Pattern::AtRuleMediaAt0At4End | Pattern::AtRuleMediaAt0At4At0
-            | Pattern::AtRuleMediaAt0At4At0End | Pattern::AtRuleMediaAt0At4At1
-            | Pattern::AtRuleMediaAt0At4At1End | Pattern::PropertyList | Pattern::PropertyListEnd
-            | Pattern::PropertiesAt0 | Pattern::PropertiesAt0End | Pattern::PropertiesAt1
-            | Pattern::PropertiesAt1End | Pattern::AtRuleMixinAt0 | Pattern::AtRuleMixinAt0End
-            | Pattern::AtRuleMixinAt1 | Pattern::AtRuleMixinAt2 | Pattern::AtRuleFunctionAt0
-            | Pattern::AtRuleFunctionAt0End | Pattern::AtRuleFunctionAt1 | Pattern::AtRuleCharset
-            | Pattern::AtRuleCharsetEnd | Pattern::AtRuleOption | Pattern::AtRuleNamespaceAt0
-            | Pattern::AtRuleNamespaceAt0End | Pattern::AtRuleNamespaceAt1
-            | Pattern::AtRuleNamespaceAt1End | Pattern::AtRuleNamespaceAt2
-            | Pattern::AtRuleFontfaceAt0 | Pattern::AtRuleFontfaceAt0End | Pattern::AtRulePageAt0
-            | Pattern::AtRulePageAt0End | Pattern::AtRuleKeyframes | Pattern::AtRuleKeyframesEnd
-            | Pattern::AtRuleKeyframesAt0 | Pattern::AtRuleKeyframesAt1
-            | Pattern::AtRuleKeyframesAt1End | Pattern::AtRuleKeyframesAt1At0
-            | Pattern::AtRuleKeyframesAt2 | Pattern::AtRuleKeyframesAt2End
-            | Pattern::AtRuleKeyframesAt2At0 | Pattern::AtRuleKeyframesAt3
-            | Pattern::AtRuleKeyframesAt3End | Pattern::AtRuleKeyframesAt3At0
-            | Pattern::AtRuleAtRoot | Pattern::AtRuleAtRootEnd | Pattern::AtRuleSupports
-            | Pattern::AtRuleSupportsEnd | Pattern::AtRuleSupportsAt2 | Pattern::AtRuleSupportsAt3
-            | Pattern::RootAt20 => None,
-            Pattern::CssNumericValuesAt0 => Some(CssPattern::NumericValuesAt0),
-            Pattern::CssNumericValuesAt1 => Some(CssPattern::NumericValuesAt1),
-            Pattern::CssNumericValuesAt2 => Some(CssPattern::NumericValuesAt2),
-            Pattern::CssNumericValuesAt3 => Some(CssPattern::NumericValuesAt3),
-            Pattern::CssPropertyKeywordsAt0 => Some(CssPattern::PropertyKeywordsAt0),
-            Pattern::CssPropertyKeywordsAt1 => Some(CssPattern::PropertyKeywordsAt1),
-            Pattern::CssPropertyKeywordsAt2 => Some(CssPattern::PropertyKeywordsAt2),
-            Pattern::CssPropertyKeywordsAt3 => Some(CssPattern::PropertyKeywordsAt3),
-            Pattern::CssColorKeywordsAt0 => Some(CssPattern::ColorKeywordsAt0),
-            Pattern::CssColorKeywordsAt1 => Some(CssPattern::ColorKeywordsAt1),
-            Pattern::CssColorKeywordsAt2 => Some(CssPattern::ColorKeywordsAt2),
-            Pattern::CssColorKeywordsAt3 => Some(CssPattern::ColorKeywordsAt3),
-            Pattern::CssPropertyNamesAt0 => Some(CssPattern::PropertyNamesAt0),
-            Pattern::CssPropertyNamesAt1 => Some(CssPattern::PropertyNamesAt1),
-            Pattern::CssTagNames => Some(CssPattern::TagNames),
-            Pattern::CssPseudoClasses => Some(CssPattern::PseudoClasses),
-            Pattern::CssPseudoElements => Some(CssPattern::PseudoElements),
-            Pattern::CssFunctionalPseudoClassesAt0 => Some(CssPattern::FunctionalPseudoClassesAt0),
-            Pattern::CssFunctionalPseudoClassesAt0End =>
+            Self::VariableSetting | Self::VariableSettingEnd | Self::VariableSettingAt0
+            | Self::VariableSettingAt1 | Self::VariableSettingAt1End | Self::CommentBlock
+            | Self::CommentBlockEnd | Self::CommentLine | Self::CommentLineEnd | Self::Map
+            | Self::MapEnd | Self::MapAt3 | Self::MapAt4 | Self::VariablesAt0 | Self::VariablesAt1
+            | Self::Interpolation | Self::InterpolationEnd | Self::StringSingle
+            | Self::StringSingleEnd | Self::StringSingleAt0 | Self::StringDouble
+            | Self::StringDoubleEnd | Self::StringDoubleAt0 | Self::ConstantFunctions
+            | Self::ConstantFunctionsEnd | Self::ParametersAt1 | Self::ParametersAt1End
+            | Self::FunctionAttributesAt0 | Self::ConstantSassFunctions
+            | Self::ConstantSassFunctionsEnd | Self::ConstantImportant | Self::ConstantDefault
+            | Self::ConstantOptional | Self::ConstantMathematicalSymbols | Self::Operators
+            | Self::PropertyValuesAt13 | Self::PropertyValuesAt13End | Self::ParametersAt4
+            | Self::ParametersAt5 | Self::FunctionAttributesAt3 | Self::VariableSettingAt1At6
+            | Self::AtRuleForward | Self::AtRuleForwardEnd | Self::AtRuleForwardAt0
+            | Self::AtRuleForwardAt1 | Self::AtRuleForwardAt2 | Self::AtRuleUse | Self::AtRuleUseEnd
+            | Self::AtRuleUseAt0 | Self::AtRuleUseAt1 | Self::AtRuleUseAt2 | Self::AtRuleUseAt7
+            | Self::AtRuleUseAt7End | Self::AtRuleIncludeAt0 | Self::AtRuleIncludeAt0End
+            | Self::AtRuleIncludeAt1 | Self::AtRuleIncludeAt2 | Self::AtRuleImport
+            | Self::AtRuleImportEnd | Self::FunctionsAt0 | Self::FunctionsAt0End
+            | Self::FunctionsAt1 | Self::AtRuleIf | Self::AtRuleIfEnd | Self::ComparisonOperators
+            | Self::LogicalOperators | Self::AtRuleElse | Self::AtRuleElseEnd | Self::AtRuleWarn
+            | Self::AtRuleWarnEnd | Self::AtRuleFor | Self::AtRuleForEnd | Self::AtRuleForAt0
+            | Self::AtRuleWhile | Self::AtRuleWhileEnd | Self::AtRuleEach | Self::AtRuleEachEnd
+            | Self::AtRuleEachAt0 | Self::AtRuleReturn | Self::AtRuleReturnEnd | Self::AtRuleExtend
+            | Self::AtRuleExtendEnd | Self::SelectorCustom | Self::Nested0At1 | Self::Nested0At2
+            | Self::SelectorClass | Self::Nested1At1 | Self::Nested1At2 | Self::SelectorId
+            | Self::SelectorPseudoClassAt0 | Self::SelectorPseudoClassAt0End
+            | Self::SelectorPseudoClassAt0At1 | Self::SelectorPseudoClassAt0At2
+            | Self::SelectorPseudoClassAt0At3 | Self::TagWildcard | Self::TagParentReference
+            | Self::SelectorAttribute | Self::SelectorPlaceholder | Self::ParentSelectorSuffix
+            | Self::AtRuleContent | Self::AtRuleContentEnd | Self::AtRuleMediaAt0
+            | Self::AtRuleMediaAt0End | Self::AtRuleMediaAt0At3 | Self::AtRuleMediaAt0At4
+            | Self::AtRuleMediaAt0At4End | Self::AtRuleMediaAt0At4At0
+            | Self::AtRuleMediaAt0At4At0End | Self::AtRuleMediaAt0At4At1
+            | Self::AtRuleMediaAt0At4At1End | Self::PropertyList | Self::PropertyListEnd
+            | Self::PropertiesAt0 | Self::PropertiesAt0End | Self::PropertiesAt1
+            | Self::PropertiesAt1End | Self::AtRuleMixinAt0 | Self::AtRuleMixinAt0End
+            | Self::AtRuleMixinAt1 | Self::AtRuleMixinAt2 | Self::AtRuleFunctionAt0
+            | Self::AtRuleFunctionAt0End | Self::AtRuleFunctionAt1 | Self::AtRuleCharset
+            | Self::AtRuleCharsetEnd | Self::AtRuleOption | Self::AtRuleNamespaceAt0
+            | Self::AtRuleNamespaceAt0End | Self::AtRuleNamespaceAt1 | Self::AtRuleNamespaceAt1End
+            | Self::AtRuleNamespaceAt2 | Self::AtRuleFontfaceAt0 | Self::AtRuleFontfaceAt0End
+            | Self::AtRulePageAt0 | Self::AtRulePageAt0End | Self::AtRuleKeyframes
+            | Self::AtRuleKeyframesEnd | Self::AtRuleKeyframesAt0 | Self::AtRuleKeyframesAt1
+            | Self::AtRuleKeyframesAt1End | Self::AtRuleKeyframesAt1At0 | Self::AtRuleKeyframesAt2
+            | Self::AtRuleKeyframesAt2End | Self::AtRuleKeyframesAt2At0 | Self::AtRuleKeyframesAt3
+            | Self::AtRuleKeyframesAt3End | Self::AtRuleKeyframesAt3At0 | Self::AtRuleAtRoot
+            | Self::AtRuleAtRootEnd | Self::AtRuleSupports | Self::AtRuleSupportsEnd
+            | Self::AtRuleSupportsAt2 | Self::AtRuleSupportsAt3 | Self::RootAt20 => None,
+            Self::CssNumericValuesAt0 => Some(CssPattern::NumericValuesAt0),
+            Self::CssNumericValuesAt1 => Some(CssPattern::NumericValuesAt1),
+            Self::CssNumericValuesAt2 => Some(CssPattern::NumericValuesAt2),
+            Self::CssNumericValuesAt3 => Some(CssPattern::NumericValuesAt3),
+            Self::CssPropertyKeywordsAt0 => Some(CssPattern::PropertyKeywordsAt0),
+            Self::CssPropertyKeywordsAt1 => Some(CssPattern::PropertyKeywordsAt1),
+            Self::CssPropertyKeywordsAt2 => Some(CssPattern::PropertyKeywordsAt2),
+            Self::CssPropertyKeywordsAt3 => Some(CssPattern::PropertyKeywordsAt3),
+            Self::CssColorKeywordsAt0 => Some(CssPattern::ColorKeywordsAt0),
+            Self::CssColorKeywordsAt1 => Some(CssPattern::ColorKeywordsAt1),
+            Self::CssColorKeywordsAt2 => Some(CssPattern::ColorKeywordsAt2),
+            Self::CssColorKeywordsAt3 => Some(CssPattern::ColorKeywordsAt3),
+            Self::CssPropertyNamesAt0 => Some(CssPattern::PropertyNamesAt0),
+            Self::CssPropertyNamesAt1 => Some(CssPattern::PropertyNamesAt1),
+            Self::CssTagNames => Some(CssPattern::TagNames),
+            Self::CssPseudoClasses => Some(CssPattern::PseudoClasses),
+            Self::CssPseudoElements => Some(CssPattern::PseudoElements),
+            Self::CssFunctionalPseudoClassesAt0 => Some(CssPattern::FunctionalPseudoClassesAt0),
+            Self::CssFunctionalPseudoClassesAt0End =>
                 Some(CssPattern::FunctionalPseudoClassesAt0End),
-            Pattern::CssCommentBlock => Some(CssPattern::CommentBlock),
-            Pattern::CssCommentBlockEnd => Some(CssPattern::CommentBlockEnd),
-            Pattern::CssEscapesAt0 => Some(CssPattern::EscapesAt0),
-            Pattern::CssEscapesAt1 => Some(CssPattern::EscapesAt1),
-            Pattern::CssEscapesAt1End => Some(CssPattern::EscapesAt1End),
-            Pattern::CssEscapesAt2 => Some(CssPattern::EscapesAt2),
-            Pattern::CssFunctionalPseudoClassesAt0At2 =>
+            Self::CssCommentBlock => Some(CssPattern::CommentBlock),
+            Self::CssCommentBlockEnd => Some(CssPattern::CommentBlockEnd),
+            Self::CssEscapesAt0 => Some(CssPattern::EscapesAt0),
+            Self::CssEscapesAt1 => Some(CssPattern::EscapesAt1),
+            Self::CssEscapesAt1End => Some(CssPattern::EscapesAt1End),
+            Self::CssEscapesAt2 => Some(CssPattern::EscapesAt2),
+            Self::CssFunctionalPseudoClassesAt0At2 =>
                 Some(CssPattern::FunctionalPseudoClassesAt0At2),
-            Pattern::CssPropertyValuesAt0 => Some(CssPattern::PropertyValuesAt0),
-            Pattern::CssPropertyValuesAt0End => Some(CssPattern::PropertyValuesAt0End),
-            Pattern::CssCommas => Some(CssPattern::Commas),
-            Pattern::CssFunctionsAt0 => Some(CssPattern::FunctionsAt0),
-            Pattern::CssFunctionsAt0End => Some(CssPattern::FunctionsAt0End),
-            Pattern::CssArithmeticOperators => Some(CssPattern::ArithmeticOperators),
-            Pattern::CssFunctionsAt1 => Some(CssPattern::FunctionsAt1),
-            Pattern::CssFunctionsAt1End => Some(CssPattern::FunctionsAt1End),
-            Pattern::CssFunctionsAt2 => Some(CssPattern::FunctionsAt2),
-            Pattern::CssFunctionsAt2End => Some(CssPattern::FunctionsAt2End),
-            Pattern::CssFunctionsAt2At0 => Some(CssPattern::FunctionsAt2At0),
-            Pattern::CssFunctionsAt3 => Some(CssPattern::FunctionsAt3),
-            Pattern::CssFunctionsAt3End => Some(CssPattern::FunctionsAt3End),
-            Pattern::CssFunctionsAt3At0 => Some(CssPattern::FunctionsAt3At0),
-            Pattern::CssFunctionsAt3At0End => Some(CssPattern::FunctionsAt3At0End),
-            Pattern::CssFunctionsAt4 => Some(CssPattern::FunctionsAt4),
-            Pattern::CssFunctionsAt4End => Some(CssPattern::FunctionsAt4End),
-            Pattern::CssFunctionsAt4At0 => Some(CssPattern::FunctionsAt4At0),
-            Pattern::CssFunctionsAt5 => Some(CssPattern::FunctionsAt5),
-            Pattern::CssFunctionsAt5End => Some(CssPattern::FunctionsAt5End),
-            Pattern::CssFunctionsAt5At0 => Some(CssPattern::FunctionsAt5At0),
-            Pattern::CssFunctionsAt6 => Some(CssPattern::FunctionsAt6),
-            Pattern::CssFunctionsAt6End => Some(CssPattern::FunctionsAt6End),
-            Pattern::CssFunctionsAt6At0 => Some(CssPattern::FunctionsAt6At0),
-            Pattern::CssFunctionsAt7 => Some(CssPattern::FunctionsAt7),
-            Pattern::CssFunctionsAt7End => Some(CssPattern::FunctionsAt7End),
-            Pattern::CssUrl => Some(CssPattern::Url),
-            Pattern::CssUrlEnd => Some(CssPattern::UrlEnd),
-            Pattern::CssUrlAt0 => Some(CssPattern::UrlAt0),
-            Pattern::CssStringAt0 => Some(CssPattern::StringAt0),
-            Pattern::CssStringAt0End => Some(CssPattern::StringAt0End),
-            Pattern::CssStringAt0At0 => Some(CssPattern::StringAt0At0),
-            Pattern::CssStringAt0At0End => Some(CssPattern::StringAt0At0End),
-            Pattern::CssStringAt1 => Some(CssPattern::StringAt1),
-            Pattern::CssStringAt1End => Some(CssPattern::StringAt1End),
-            Pattern::CssStringAt1At0 => Some(CssPattern::StringAt1At0),
-            Pattern::CssStringAt1At0End => Some(CssPattern::StringAt1At0End),
-            Pattern::CssFunctionsAt9 => Some(CssPattern::FunctionsAt9),
-            Pattern::CssFunctionsAt9End => Some(CssPattern::FunctionsAt9End),
-            Pattern::CssFunctionsAt10 => Some(CssPattern::FunctionsAt10),
-            Pattern::CssFunctionsAt10End => Some(CssPattern::FunctionsAt10End),
-            Pattern::CssFunctionsAt10At0 => Some(CssPattern::FunctionsAt10At0),
-            Pattern::CssUnicodeRange => Some(CssPattern::UnicodeRange),
-            Pattern::CssPropertyValuesAt10 => Some(CssPattern::PropertyValuesAt10),
-            Pattern::CssFunctionsAt4At3 => Some(CssPattern::FunctionsAt4At3),
-            Pattern::CssFunctionNesting => Some(CssPattern::FunctionNesting),
-            Pattern::CssFunctionNestingEnd => Some(CssPattern::FunctionNestingEnd),
-            Pattern::CssFunctionalPseudoClassesAt1 => Some(CssPattern::FunctionalPseudoClassesAt1),
-            Pattern::CssFunctionalPseudoClassesAt1End =>
+            Self::CssPropertyValuesAt0 => Some(CssPattern::PropertyValuesAt0),
+            Self::CssPropertyValuesAt0End => Some(CssPattern::PropertyValuesAt0End),
+            Self::CssCommas => Some(CssPattern::Commas),
+            Self::CssFunctionsAt0 => Some(CssPattern::FunctionsAt0),
+            Self::CssFunctionsAt0End => Some(CssPattern::FunctionsAt0End),
+            Self::CssArithmeticOperators => Some(CssPattern::ArithmeticOperators),
+            Self::CssFunctionsAt1 => Some(CssPattern::FunctionsAt1),
+            Self::CssFunctionsAt1End => Some(CssPattern::FunctionsAt1End),
+            Self::CssFunctionsAt2 => Some(CssPattern::FunctionsAt2),
+            Self::CssFunctionsAt2End => Some(CssPattern::FunctionsAt2End),
+            Self::CssFunctionsAt2At0 => Some(CssPattern::FunctionsAt2At0),
+            Self::CssFunctionsAt3 => Some(CssPattern::FunctionsAt3),
+            Self::CssFunctionsAt3End => Some(CssPattern::FunctionsAt3End),
+            Self::CssFunctionsAt3At0 => Some(CssPattern::FunctionsAt3At0),
+            Self::CssFunctionsAt3At0End => Some(CssPattern::FunctionsAt3At0End),
+            Self::CssFunctionsAt4 => Some(CssPattern::FunctionsAt4),
+            Self::CssFunctionsAt4End => Some(CssPattern::FunctionsAt4End),
+            Self::CssFunctionsAt4At0 => Some(CssPattern::FunctionsAt4At0),
+            Self::CssFunctionsAt5 => Some(CssPattern::FunctionsAt5),
+            Self::CssFunctionsAt5End => Some(CssPattern::FunctionsAt5End),
+            Self::CssFunctionsAt5At0 => Some(CssPattern::FunctionsAt5At0),
+            Self::CssFunctionsAt6 => Some(CssPattern::FunctionsAt6),
+            Self::CssFunctionsAt6End => Some(CssPattern::FunctionsAt6End),
+            Self::CssFunctionsAt6At0 => Some(CssPattern::FunctionsAt6At0),
+            Self::CssFunctionsAt7 => Some(CssPattern::FunctionsAt7),
+            Self::CssFunctionsAt7End => Some(CssPattern::FunctionsAt7End),
+            Self::CssUrl => Some(CssPattern::Url),
+            Self::CssUrlEnd => Some(CssPattern::UrlEnd),
+            Self::CssUrlAt0 => Some(CssPattern::UrlAt0),
+            Self::CssStringAt0 => Some(CssPattern::StringAt0),
+            Self::CssStringAt0End => Some(CssPattern::StringAt0End),
+            Self::CssStringAt0At0 => Some(CssPattern::StringAt0At0),
+            Self::CssStringAt0At0End => Some(CssPattern::StringAt0At0End),
+            Self::CssStringAt1 => Some(CssPattern::StringAt1),
+            Self::CssStringAt1End => Some(CssPattern::StringAt1End),
+            Self::CssStringAt1At0 => Some(CssPattern::StringAt1At0),
+            Self::CssStringAt1At0End => Some(CssPattern::StringAt1At0End),
+            Self::CssFunctionsAt9 => Some(CssPattern::FunctionsAt9),
+            Self::CssFunctionsAt9End => Some(CssPattern::FunctionsAt9End),
+            Self::CssFunctionsAt10 => Some(CssPattern::FunctionsAt10),
+            Self::CssFunctionsAt10End => Some(CssPattern::FunctionsAt10End),
+            Self::CssFunctionsAt10At0 => Some(CssPattern::FunctionsAt10At0),
+            Self::CssUnicodeRange => Some(CssPattern::UnicodeRange),
+            Self::CssPropertyValuesAt10 => Some(CssPattern::PropertyValuesAt10),
+            Self::CssFunctionsAt4At3 => Some(CssPattern::FunctionsAt4At3),
+            Self::CssFunctionNesting => Some(CssPattern::FunctionNesting),
+            Self::CssFunctionNestingEnd => Some(CssPattern::FunctionNestingEnd),
+            Self::CssFunctionalPseudoClassesAt1 => Some(CssPattern::FunctionalPseudoClassesAt1),
+            Self::CssFunctionalPseudoClassesAt1End =>
                 Some(CssPattern::FunctionalPseudoClassesAt1End),
-            Pattern::CssFunctionalPseudoClassesAt1At0 =>
+            Self::CssFunctionalPseudoClassesAt1At0 =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At0),
-            Pattern::CssFunctionalPseudoClassesAt1At1 =>
+            Self::CssFunctionalPseudoClassesAt1At1 =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At1),
-            Pattern::CssFunctionalPseudoClassesAt1At1End =>
+            Self::CssFunctionalPseudoClassesAt1At1End =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At1End),
-            Pattern::CssFunctionalPseudoClassesAt1At1At1 =>
+            Self::CssFunctionalPseudoClassesAt1At1At1 =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At1At1),
-            Pattern::CssFunctionalPseudoClassesAt1At2 =>
+            Self::CssFunctionalPseudoClassesAt1At2 =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At2),
-            Pattern::CssFunctionalPseudoClassesAt1At2End =>
+            Self::CssFunctionalPseudoClassesAt1At2End =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At2End),
-            Pattern::CssFunctionalPseudoClassesAt1At2At1 =>
+            Self::CssFunctionalPseudoClassesAt1At2At1 =>
                 Some(CssPattern::FunctionalPseudoClassesAt1At2At1),
-            Pattern::CssFunctionalPseudoClassesAt2 => Some(CssPattern::FunctionalPseudoClassesAt2),
-            Pattern::CssFunctionalPseudoClassesAt2End =>
+            Self::CssFunctionalPseudoClassesAt2 => Some(CssPattern::FunctionalPseudoClassesAt2),
+            Self::CssFunctionalPseudoClassesAt2End =>
                 Some(CssPattern::FunctionalPseudoClassesAt2End),
-            Pattern::CssCombinatorInvalid => Some(CssPattern::CombinatorInvalid),
-            Pattern::CssCombinatorsAt1 => Some(CssPattern::CombinatorsAt1),
-            Pattern::CssSelectorInnardsAt4 => Some(CssPattern::SelectorInnardsAt4),
-            Pattern::CssSelectorInnardsAt6 => Some(CssPattern::SelectorInnardsAt6),
-            Pattern::CssSelectorInnardsAt7 => Some(CssPattern::SelectorInnardsAt7),
-            Pattern::CssSelectorInnardsAt8 => Some(CssPattern::SelectorInnardsAt8),
-            Pattern::CssSelectorInnardsAt9 => Some(CssPattern::SelectorInnardsAt9),
-            Pattern::CssSelectorInnardsAt10 => Some(CssPattern::SelectorInnardsAt10),
-            Pattern::CssSelectorInnardsAt11 => Some(CssPattern::SelectorInnardsAt11),
-            Pattern::CssSelectorInnardsAt11End => Some(CssPattern::SelectorInnardsAt11End),
-            Pattern::CssSelectorInnardsAt11At2 => Some(CssPattern::SelectorInnardsAt11At2),
-            Pattern::CssSelectorInnardsAt11At3 => Some(CssPattern::SelectorInnardsAt11At3),
-            Pattern::CssSelectorInnardsAt11At5 => Some(CssPattern::SelectorInnardsAt11At5),
-            Pattern::CssSelectorInnardsAt11At6 => Some(CssPattern::SelectorInnardsAt11At6),
-            Pattern::CssSelectorInnardsAt11At7 => Some(CssPattern::SelectorInnardsAt11At7),
-            Pattern::CssSelectorInnardsAt11At8 => Some(CssPattern::SelectorInnardsAt11At8),
-            Pattern::CssFunctionalPseudoClassesAt3 => Some(CssPattern::FunctionalPseudoClassesAt3),
-            Pattern::CssFunctionalPseudoClassesAt3End =>
+            Self::CssCombinatorInvalid => Some(CssPattern::CombinatorInvalid),
+            Self::CssCombinatorsAt1 => Some(CssPattern::CombinatorsAt1),
+            Self::CssSelectorInnardsAt4 => Some(CssPattern::SelectorInnardsAt4),
+            Self::CssSelectorInnardsAt6 => Some(CssPattern::SelectorInnardsAt6),
+            Self::CssSelectorInnardsAt7 => Some(CssPattern::SelectorInnardsAt7),
+            Self::CssSelectorInnardsAt8 => Some(CssPattern::SelectorInnardsAt8),
+            Self::CssSelectorInnardsAt9 => Some(CssPattern::SelectorInnardsAt9),
+            Self::CssSelectorInnardsAt10 => Some(CssPattern::SelectorInnardsAt10),
+            Self::CssSelectorInnardsAt11 => Some(CssPattern::SelectorInnardsAt11),
+            Self::CssSelectorInnardsAt11End => Some(CssPattern::SelectorInnardsAt11End),
+            Self::CssSelectorInnardsAt11At2 => Some(CssPattern::SelectorInnardsAt11At2),
+            Self::CssSelectorInnardsAt11At3 => Some(CssPattern::SelectorInnardsAt11At3),
+            Self::CssSelectorInnardsAt11At5 => Some(CssPattern::SelectorInnardsAt11At5),
+            Self::CssSelectorInnardsAt11At6 => Some(CssPattern::SelectorInnardsAt11At6),
+            Self::CssSelectorInnardsAt11At7 => Some(CssPattern::SelectorInnardsAt11At7),
+            Self::CssSelectorInnardsAt11At8 => Some(CssPattern::SelectorInnardsAt11At8),
+            Self::CssFunctionalPseudoClassesAt3 => Some(CssPattern::FunctionalPseudoClassesAt3),
+            Self::CssFunctionalPseudoClassesAt3End =>
                 Some(CssPattern::FunctionalPseudoClassesAt3End),
-            Pattern::CssFunctionalPseudoClassesAt3At0 =>
+            Self::CssFunctionalPseudoClassesAt3At0 =>
                 Some(CssPattern::FunctionalPseudoClassesAt3At0),
-            Pattern::CssFunctionalPseudoClassesAt3At1 =>
+            Self::CssFunctionalPseudoClassesAt3At1 =>
                 Some(CssPattern::FunctionalPseudoClassesAt3At1),
-            Pattern::CssSelectorInnardsAt15 => Some(CssPattern::SelectorInnardsAt15),
-            Pattern::CssMediaFeatures => Some(CssPattern::MediaFeatures),
-            Pattern::CssMediaTypes => Some(CssPattern::MediaTypes),
+            Self::CssSelectorInnardsAt15 => Some(CssPattern::SelectorInnardsAt15),
+            Self::CssMediaFeatures => Some(CssPattern::MediaFeatures),
+            Self::CssMediaTypes => Some(CssPattern::MediaTypes),
         }
     }
 }
@@ -2881,479 +2864,468 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::VariableSetting | Pattern::VariableSettingAt0 => Start {
+            Self::VariableSetting | Self::VariableSettingAt0 => Start {
                 bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariableSettingEnd | Pattern::VariableSettingAt1End
-            | Pattern::RootAt20 => Start {
+            Self::VariableSettingEnd | Self::VariableSettingAt1End | Self::RootAt20 => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariableSettingAt1 | Pattern::FunctionAttributesAt0
-            | Pattern::SelectorPseudoClassAt0 | Pattern::CssPseudoClasses
-            | Pattern::CssPseudoElements | Pattern::CssFunctionalPseudoClassesAt0
-            | Pattern::CssFunctionalPseudoClassesAt1 | Pattern::CssFunctionalPseudoClassesAt2
-            | Pattern::CssFunctionalPseudoClassesAt3 | Pattern::AtRuleMediaAt0At4At1
-            | Pattern::PropertiesAt1 => Start {
+            Self::VariableSettingAt1 | Self::FunctionAttributesAt0 | Self::SelectorPseudoClassAt0
+            | Self::CssPseudoClasses | Self::CssPseudoElements | Self::CssFunctionalPseudoClassesAt0
+            | Self::CssFunctionalPseudoClassesAt1 | Self::CssFunctionalPseudoClassesAt2
+            | Self::CssFunctionalPseudoClassesAt3 | Self::AtRuleMediaAt0At4At1
+            | Self::PropertiesAt1 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentBlock | Pattern::CommentLine | Pattern::CssCommentBlock => Start {
+            Self::CommentBlock | Self::CommentLine | Self::CssCommentBlock => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentBlockEnd | Pattern::AtRuleUseAt2 | Pattern::CssCommentBlockEnd
-            | Pattern::CssSelectorInnardsAt7 | Pattern::TagWildcard => Start {
+            Self::CommentBlockEnd | Self::AtRuleUseAt2 | Self::CssCommentBlockEnd
+            | Self::CssSelectorInnardsAt7 | Self::TagWildcard => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentLineEnd => Start {
+            Self::CommentLineEnd => Start {
                 bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Map | Pattern::ParametersAt1 | Pattern::PropertyValuesAt13
-            | Pattern::AtRuleUseAt7 | Pattern::CssFunctionNesting | Pattern::AtRuleMediaAt0At4
-            | Pattern::AtRuleSupportsAt2 => Start {
+            Self::Map | Self::ParametersAt1 | Self::PropertyValuesAt13 | Self::AtRuleUseAt7
+            | Self::CssFunctionNesting | Self::AtRuleMediaAt0At4
+            | Self::AtRuleSupportsAt2 => Start {
                 bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MapEnd | Pattern::ConstantFunctionsEnd | Pattern::ParametersAt1End
-            | Pattern::ConstantSassFunctionsEnd | Pattern::PropertyValuesAt13End
-            | Pattern::AtRuleUseAt7End | Pattern::AtRuleIncludeAt0End | Pattern::FunctionsAt0End
-            | Pattern::SelectorPseudoClassAt0End | Pattern::CssFunctionalPseudoClassesAt0End
-            | Pattern::CssFunctionsAt0End | Pattern::CssFunctionsAt1End
-            | Pattern::CssFunctionsAt2End | Pattern::CssFunctionsAt3End
-            | Pattern::CssFunctionsAt3At0End | Pattern::CssFunctionsAt4End
-            | Pattern::CssFunctionsAt5End | Pattern::CssFunctionsAt6End
-            | Pattern::CssFunctionsAt7End | Pattern::CssUrlEnd | Pattern::CssFunctionsAt9End
-            | Pattern::CssFunctionsAt10End | Pattern::CssFunctionNestingEnd
-            | Pattern::CssFunctionalPseudoClassesAt1End | Pattern::CssFunctionalPseudoClassesAt2End
-            | Pattern::CssFunctionalPseudoClassesAt3End | Pattern::AtRuleMediaAt0At4End
-            | Pattern::AtRuleMixinAt0End | Pattern::AtRuleSupportsAt3 => Start {
+            Self::MapEnd | Self::ConstantFunctionsEnd | Self::ParametersAt1End
+            | Self::ConstantSassFunctionsEnd | Self::PropertyValuesAt13End | Self::AtRuleUseAt7End
+            | Self::AtRuleIncludeAt0End | Self::FunctionsAt0End | Self::SelectorPseudoClassAt0End
+            | Self::CssFunctionalPseudoClassesAt0End | Self::CssFunctionsAt0End
+            | Self::CssFunctionsAt1End | Self::CssFunctionsAt2End | Self::CssFunctionsAt3End
+            | Self::CssFunctionsAt3At0End | Self::CssFunctionsAt4End | Self::CssFunctionsAt5End
+            | Self::CssFunctionsAt6End | Self::CssFunctionsAt7End | Self::CssUrlEnd
+            | Self::CssFunctionsAt9End | Self::CssFunctionsAt10End | Self::CssFunctionNestingEnd
+            | Self::CssFunctionalPseudoClassesAt1End | Self::CssFunctionalPseudoClassesAt2End
+            | Self::CssFunctionalPseudoClassesAt3End | Self::AtRuleMediaAt0At4End
+            | Self::AtRuleMixinAt0End | Self::AtRuleSupportsAt3 => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MapAt3 | Pattern::VariablesAt0 | Pattern::AtRuleForwardAt1
-            | Pattern::AtRuleForwardAt2 | Pattern::AtRuleUseAt1
-            | Pattern::CssSelectorInnardsAt15 => Start {
+            Self::MapAt3 | Self::VariablesAt0 | Self::AtRuleForwardAt1 | Self::AtRuleForwardAt2
+            | Self::AtRuleUseAt1 | Self::CssSelectorInnardsAt15 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::MapAt4 | Pattern::ParametersAt5 | Pattern::VariableSettingAt1At6
-            | Pattern::CssCommas => Start {
+            Self::MapAt4 | Self::ParametersAt5 | Self::VariableSettingAt1At6
+            | Self::CssCommas => Start {
                 bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::VariablesAt1 => Start {
+            Self::VariablesAt1 => Start {
                 bytes: [0x2010_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Interpolation | Pattern::CssNumericValuesAt0 | Pattern::SelectorId
-            | Pattern::CssSelectorInnardsAt10 => Start {
+            Self::Interpolation | Self::CssNumericValuesAt0 | Self::SelectorId
+            | Self::CssSelectorInnardsAt10 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::InterpolationEnd | Pattern::CssPropertyValuesAt0End | Pattern::PropertyListEnd
-            | Pattern::AtRuleKeyframesAt3End => Start {
+            Self::InterpolationEnd | Self::CssPropertyValuesAt0End | Self::PropertyListEnd
+            | Self::AtRuleKeyframesAt3End => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringSingle | Pattern::StringSingleEnd | Pattern::CssStringAt1
-            | Pattern::CssFunctionalPseudoClassesAt1At2
-            | Pattern::CssFunctionalPseudoClassesAt1At2End
-            | Pattern::AtRuleKeyframesAt2End => Start {
+            Self::StringSingle | Self::StringSingleEnd | Self::CssStringAt1
+            | Self::CssFunctionalPseudoClassesAt1At2 | Self::CssFunctionalPseudoClassesAt1At2End
+            | Self::AtRuleKeyframesAt2End => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringSingleAt0 | Pattern::StringDoubleAt0 | Pattern::Nested0At1
-            | Pattern::Nested1At1 | Pattern::CssEscapesAt0 | Pattern::CssEscapesAt1
-            | Pattern::CssEscapesAt2 | Pattern::AtRuleKeyframesAt1At0
-            | Pattern::AtRuleKeyframesAt2At0 => Start {
+            Self::StringSingleAt0 | Self::StringDoubleAt0 | Self::Nested0At1 | Self::Nested1At1
+            | Self::CssEscapesAt0 | Self::CssEscapesAt1 | Self::CssEscapesAt2
+            | Self::AtRuleKeyframesAt1At0 | Self::AtRuleKeyframesAt2At0 => Start {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::StringDouble | Pattern::StringDoubleEnd | Pattern::CssStringAt0
-            | Pattern::CssFunctionalPseudoClassesAt1At1
-            | Pattern::CssFunctionalPseudoClassesAt1At1End
-            | Pattern::AtRuleKeyframesAt1End => Start {
+            Self::StringDouble | Self::StringDoubleEnd | Self::CssStringAt0
+            | Self::CssFunctionalPseudoClassesAt1At1 | Self::CssFunctionalPseudoClassesAt1At1End
+            | Self::AtRuleKeyframesAt1End => Start {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstantFunctions | Pattern::FunctionsAt0 | Pattern::FunctionsAt1 => Start {
+            Self::ConstantFunctions | Self::FunctionsAt0 | Self::FunctionsAt1 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstantSassFunctions => Start {
+            Self::ConstantSassFunctions => Start {
                 bytes: [0x2000_0000_0000, 0x3f_f7fe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ConstantImportant | Pattern::ConstantDefault | Pattern::ConstantOptional
-            | Pattern::CssPropertyValuesAt10 => Start {
+            Self::ConstantImportant | Self::ConstantDefault | Self::ConstantOptional
+            | Self::CssPropertyValuesAt10 => Start {
                 bytes: [0x2_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssNumericValuesAt1 | Pattern::CssNumericValuesAt2
-            | Pattern::CssNumericValuesAt3 => Start {
+            Self::CssNumericValuesAt1 | Self::CssNumericValuesAt2
+            | Self::CssNumericValuesAt3 => Start {
                 bytes: [0x3ff_6800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyKeywordsAt0 => Start {
+            Self::CssPropertyKeywordsAt0 => Start {
                 bytes: [0, 0x7fd_fffe_07fd_fffe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyKeywordsAt1 => Start {
+            Self::CssPropertyKeywordsAt1 => Start {
                 bytes: [0, 0x39_bdbe_0039_bdbe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyKeywordsAt2 | Pattern::CssPropertyNamesAt1 => Start {
+            Self::CssPropertyKeywordsAt2 | Self::CssPropertyNamesAt1 => Start {
                 bytes: [0x2000_0000_0000, 0x1_2000_0001_2000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyKeywordsAt3 => Start {
+            Self::CssPropertyKeywordsAt3 => Start {
                 bytes: [0, 0xf8_338a_00f8_338a, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssColorKeywordsAt0 => Start {
+            Self::CssColorKeywordsAt0 => Start {
                 bytes: [0, 0x29d_f0c6_029d_f0c6, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssColorKeywordsAt1 => Start {
+            Self::CssColorKeywordsAt1 => Start {
                 bytes: [0, 0x2dd_fbde_02dd_fbde, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssColorKeywordsAt2 | Pattern::CssFunctionsAt0 => Start {
+            Self::CssColorKeywordsAt2 | Self::CssFunctionsAt0 => Start {
                 bytes: [0, 0x8_0000_0008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssColorKeywordsAt3 => Start {
+            Self::CssColorKeywordsAt3 => Start {
                 bytes: [0, 0x98_238e_0098_238e, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyNamesAt0 => Start {
+            Self::CssPropertyNamesAt0 => Start {
                 bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::ConstantMathematicalSymbols => Start {
+            Self::ConstantMathematicalSymbols => Start {
                 bytes: [0xac00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Operators | Pattern::CssArithmeticOperators => Start {
+            Self::Operators | Self::CssArithmeticOperators => Start {
                 bytes: [0xac00_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParametersAt4 => Start {
+            Self::ParametersAt4 => Start {
                 bytes: [
                     0xffff_ed7a_ffff_fdff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FunctionAttributesAt3 => Start {
+            Self::FunctionAttributesAt3 => Start {
                 bytes: [0xa800_0000_0000_0000, 0x2800_0000_0000_0001, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleForward | Pattern::AtRuleUse | Pattern::AtRuleImport | Pattern::AtRuleIf
-            | Pattern::AtRuleElse | Pattern::AtRuleWarn | Pattern::AtRuleFor | Pattern::AtRuleWhile
-            | Pattern::AtRuleEach | Pattern::AtRuleReturn | Pattern::AtRuleExtend
-            | Pattern::AtRuleContent | Pattern::AtRuleFunctionAt0 | Pattern::AtRuleFunctionAt1
-            | Pattern::AtRuleCharset | Pattern::AtRuleAtRoot => Start {
+            Self::AtRuleForward | Self::AtRuleUse | Self::AtRuleImport | Self::AtRuleIf
+            | Self::AtRuleElse | Self::AtRuleWarn | Self::AtRuleFor | Self::AtRuleWhile
+            | Self::AtRuleEach | Self::AtRuleReturn | Self::AtRuleExtend | Self::AtRuleContent
+            | Self::AtRuleFunctionAt0 | Self::AtRuleFunctionAt1 | Self::AtRuleCharset
+            | Self::AtRuleAtRoot => Start {
                 bytes: [0x1_0000_3e00, 0x1, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleForwardEnd | Pattern::AtRuleUseEnd | Pattern::AtRuleWarnEnd
-            | Pattern::AtRuleReturnEnd | Pattern::AtRuleExtendEnd
-            | Pattern::AtRuleContentEnd => Start {
+            Self::AtRuleForwardEnd | Self::AtRuleUseEnd | Self::AtRuleWarnEnd
+            | Self::AtRuleReturnEnd | Self::AtRuleExtendEnd | Self::AtRuleContentEnd => Start {
                 bytes: [0x800_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleForwardAt0 => Start {
+            Self::AtRuleForwardAt0 => Start {
                 bytes: [0, 0x8_0102_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtRuleUseAt0 => Start {
+            Self::AtRuleUseAt0 => Start {
                 bytes: [0, 0x80_0002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtRuleIncludeAt0 | Pattern::AtRuleIncludeAt1 | Pattern::AtRuleMixinAt0
-            | Pattern::AtRuleMixinAt1 | Pattern::AtRuleNamespaceAt0 | Pattern::AtRuleNamespaceAt1
-            | Pattern::AtRuleKeyframesAt0 | Pattern::AtRuleKeyframesAt1
-            | Pattern::AtRuleKeyframesAt2 => Start {
+            Self::AtRuleIncludeAt0 | Self::AtRuleIncludeAt1 | Self::AtRuleMixinAt0
+            | Self::AtRuleMixinAt1 | Self::AtRuleNamespaceAt0 | Self::AtRuleNamespaceAt1
+            | Self::AtRuleKeyframesAt0 | Self::AtRuleKeyframesAt1
+            | Self::AtRuleKeyframesAt2 => Start {
                 bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
-            Pattern::AtRuleIncludeAt2 | Pattern::AtRuleMixinAt2 | Pattern::AtRuleNamespaceAt2
-            | Pattern::AtRuleKeyframes | Pattern::AtRuleSupports => Start {
+            Self::AtRuleIncludeAt2 | Self::AtRuleMixinAt2 | Self::AtRuleNamespaceAt2
+            | Self::AtRuleKeyframes | Self::AtRuleSupports => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleImportEnd => Start {
+            Self::AtRuleImportEnd => Start {
                 bytes: [
                     0x800_0001_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleIfEnd | Pattern::AtRuleElseEnd | Pattern::AtRuleForEnd
-            | Pattern::AtRuleMediaAt0End | Pattern::AtRuleFunctionAt0End
-            | Pattern::AtRuleFontfaceAt0End | Pattern::AtRulePageAt0End
-            | Pattern::AtRuleAtRootEnd => Start {
+            Self::AtRuleIfEnd | Self::AtRuleElseEnd | Self::AtRuleForEnd | Self::AtRuleMediaAt0End
+            | Self::AtRuleFunctionAt0End | Self::AtRuleFontfaceAt0End | Self::AtRulePageAt0End
+            | Self::AtRuleAtRootEnd => Start {
                 bytes: [
                     0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ComparisonOperators => Start {
+            Self::ComparisonOperators => Start {
                 bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::LogicalOperators => Start {
+            Self::LogicalOperators => Start {
                 bytes: [0, 0xc002_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtRuleForAt0 => Start {
+            Self::AtRuleForAt0 => Start {
                 bytes: [0x7000_0002_0000_0000, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleWhileEnd | Pattern::AtRuleEachEnd => Start {
+            Self::AtRuleWhileEnd | Self::AtRuleEachEnd => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleEachAt0 => Start {
+            Self::AtRuleEachAt0 => Start {
                 bytes: [0x1000_0000_0000, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssTagNames => Start {
+            Self::CssTagNames => Start {
                 bytes: [0, 0x1ff_fbfe_01ff_fbfe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::SelectorCustom => Start {
+            Self::SelectorCustom => Start {
                 bytes: [0x3ff_0000_0000_0000, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Nested0At2 | Pattern::Nested1At2 => Start {
+            Self::Nested0At2 | Self::Nested1At2 => Start {
                 bytes: [0x10_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorClass | Pattern::CssSelectorInnardsAt9 => Start {
+            Self::SelectorClass | Self::CssSelectorInnardsAt9 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorPseudoClassAt0At1 | Pattern::CssFunctionsAt4At0 => Start {
+            Self::SelectorPseudoClassAt0At1 | Self::CssFunctionsAt4At0 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorPseudoClassAt0At2 => Start {
+            Self::SelectorPseudoClassAt0At2 => Start {
                 bytes: [0, 0xc020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorPseudoClassAt0At3 => Start {
+            Self::SelectorPseudoClassAt0At3 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssEscapesAt1End => Start {
+            Self::CssEscapesAt1End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Pattern::CssFunctionalPseudoClassesAt0At2 => Start {
+            Self::CssFunctionalPseudoClassesAt0At2 => Start {
                 bytes: [0, 0x4_1000_0004_1000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssPropertyValuesAt0 | Pattern::PropertyList
-            | Pattern::AtRuleKeyframesAt3 => Start {
+            Self::CssPropertyValuesAt0 | Self::PropertyList | Self::AtRuleKeyframesAt3 => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionsAt1 => Start {
+            Self::CssFunctionsAt1 => Start {
                 bytes: [0, 0x4_9108_0004_9108, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt2 => Start {
+            Self::CssFunctionsAt2 => Start {
                 bytes: [0x2000_0000_0000, 0x4_1008_0004_1008, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt2At0 => Start {
+            Self::CssFunctionsAt2At0 => Start {
                 bytes: [0, 0x10_0342_0010_0342, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt3 | Pattern::CssFunctionsAt9 => Start {
+            Self::CssFunctionsAt3 | Self::CssFunctionsAt9 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt3At0 => Start {
+            Self::CssFunctionsAt3At0 => Start {
                 bytes: [0, 0x10_0048_0010_0048, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt4 => Start {
+            Self::CssFunctionsAt4 => Start {
                 bytes: [0, 0x1d_b3fe_001d_b3fe, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt5 => Start {
+            Self::CssFunctionsAt5 => Start {
                 bytes: [0, 0x5_0228_0005_0228, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt5At0 => Start {
+            Self::CssFunctionsAt5At0 => Start {
                 bytes: [0, 0x4_0002_0004_0002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionsAt6 => Start {
+            Self::CssFunctionsAt6 => Start {
                 bytes: [0, 0x8_0008_0008_0008, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt6At0 => Start {
+            Self::CssFunctionsAt6At0 => Start {
                 bytes: [0, 0x8_0020_0008_0020, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt7 => Start {
+            Self::CssFunctionsAt7 => Start {
                 bytes: [0, 0x1d_2000_001d_2000, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssUrl | Pattern::CssUnicodeRange => Start {
+            Self::CssUrl | Self::CssUnicodeRange => Start {
                 bytes: [0, 0x20_0000_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssUrlAt0 => Start {
+            Self::CssUrlAt0 => Start {
                 bytes: [
                     0xffff_fd7a_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssStringAt0End | Pattern::CssStringAt0At0 | Pattern::CssStringAt0At0End
-            | Pattern::CssStringAt1End | Pattern::CssStringAt1At0 | Pattern::CssStringAt1At0End
-            | Pattern::AtRuleMediaAt0At4At0End | Pattern::PropertiesAt0End
-            | Pattern::AtRuleCharsetEnd | Pattern::AtRuleNamespaceAt0End
-            | Pattern::AtRuleNamespaceAt1End | Pattern::AtRuleSupportsEnd => Start {
+            Self::CssStringAt0End | Self::CssStringAt0At0 | Self::CssStringAt0At0End
+            | Self::CssStringAt1End | Self::CssStringAt1At0 | Self::CssStringAt1At0End
+            | Self::AtRuleMediaAt0At4At0End | Self::PropertiesAt0End | Self::AtRuleCharsetEnd
+            | Self::AtRuleNamespaceAt0End | Self::AtRuleNamespaceAt1End
+            | Self::AtRuleSupportsEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::CssFunctionsAt10 => Start {
+            Self::CssFunctionsAt10 => Start {
                 bytes: [0, 0x40_0000_0040_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssFunctionsAt10At0 => Start {
+            Self::CssFunctionsAt10At0 => Start {
                 bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionsAt4At3 => Start {
+            Self::CssFunctionsAt4At3 => Start {
                 bytes: [
                     0xffff_ed7a_ffff_c1ff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionalPseudoClassesAt1At0 => Start {
+            Self::CssFunctionalPseudoClassesAt1At0 => Start {
                 bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::CssFunctionalPseudoClassesAt1At1At1
-            | Pattern::CssFunctionalPseudoClassesAt1At2At1 => Start {
+            Self::CssFunctionalPseudoClassesAt1At1At1
+            | Self::CssFunctionalPseudoClassesAt1At2At1 => Start {
                 bytes: [0x400_0000_0000, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::CssCombinatorInvalid => Start {
+            Self::CssCombinatorInvalid => Start {
                 bytes: [0x4000_8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssCombinatorsAt1 => Start {
+            Self::CssCombinatorsAt1 => Start {
                 bytes: [0x4000_0800_0000_0000, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt4 => Start {
+            Self::CssSelectorInnardsAt4 => Start {
                 bytes: [
                     0x2400_0000_0000, 0x17ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt6 | Pattern::TagParentReference => Start {
+            Self::CssSelectorInnardsAt6 | Self::TagParentReference => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt8 => Start {
+            Self::CssSelectorInnardsAt8 => Start {
                 bytes: [0x4008_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11 | Pattern::SelectorAttribute => Start {
+            Self::CssSelectorInnardsAt11 | Self::SelectorAttribute => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11End => Start {
+            Self::CssSelectorInnardsAt11End => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At2 => Start {
+            Self::CssSelectorInnardsAt11At2 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x200_0000_0200,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At3 => Start {
+            Self::CssSelectorInnardsAt11At3 => Start {
                 bytes: [
                     0xffff_ff7b_ffff_ffff, 0xffff_ffff_dfff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At5 => Start {
+            Self::CssSelectorInnardsAt11At5 => Start {
                 bytes: [0x2000_0410_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At6 => Start {
+            Self::CssSelectorInnardsAt11At6 => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At7 => Start {
+            Self::CssSelectorInnardsAt11At7 => Start {
                 bytes: [
                     0x3ff_2400_0000_0000, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssSelectorInnardsAt11At8 => Start {
+            Self::CssSelectorInnardsAt11At8 => Start {
                 bytes: [
                     0x3ff_2000_0000_0000, 0x7ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionalPseudoClassesAt3At0 => Start {
+            Self::CssFunctionalPseudoClassesAt3At0 => Start {
                 bytes: [
                     0x3ff_2800_0000_0000, 0x4000_0000_4000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssFunctionalPseudoClassesAt3At1 => Start {
+            Self::CssFunctionalPseudoClassesAt3At1 => Start {
                 bytes: [0, 0x8020_0000_8020, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SelectorPlaceholder => Start {
+            Self::SelectorPlaceholder => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ParentSelectorSuffix => Start {
+            Self::ParentSelectorSuffix => Start {
                 bytes: [
                     0x3ff_2018_0000_0000, 0x27ff_fffe_97ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Pattern::AtRuleMediaAt0 | Pattern::AtRuleOption | Pattern::AtRuleFontfaceAt0
-            | Pattern::AtRulePageAt0 => Start {
+            Self::AtRuleMediaAt0 | Self::AtRuleOption | Self::AtRuleFontfaceAt0
+            | Self::AtRulePageAt0 => Start {
                 bytes: [0x1_0000_3e00, 0x1, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Pattern::AtRuleMediaAt0At3 => Start {
+            Self::AtRuleMediaAt0At3 => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::AtRuleMediaAt0At4At0 | Pattern::PropertiesAt0 => Start {
+            Self::AtRuleMediaAt0At4At0 | Self::PropertiesAt0 => Start {
                 bytes: [0x2000_0000_0000, 0x7ff_fffe_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssMediaFeatures => Start {
+            Self::CssMediaFeatures => Start {
                 bytes: [0x2000_0000_0000, 0x8d_a19a_808d_a19a, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleMediaAt0At4At1End | Pattern::PropertiesAt1End => Start {
+            Self::AtRuleMediaAt0At4At1End | Self::PropertiesAt1End => Start {
                 bytes: [
                     0x800_0201_0000_3e00, 0x2000_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CssMediaTypes => Start {
+            Self::CssMediaTypes => Start {
                 bytes: [0, 0x19_0126_0019_0126, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::AtRuleKeyframesEnd => Start {
+            Self::AtRuleKeyframesEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
-            Pattern::AtRuleKeyframesAt3At0 => Start {
+            Self::AtRuleKeyframesAt3At0 => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x10_0040_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -3387,16 +3359,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::SCSS {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

@@ -40,7 +40,7 @@ pub(crate) struct Memory {
 
 impl Default for Memory {
     fn default() -> Self {
-        Memory {
+        Self {
             scoped: Cell::new((usize::MAX, 0, 0)),
             word_run: Cell::new((usize::MAX, 0, 0)),
             ascii_run: Cell::new((usize::MAX, 0, 0)),

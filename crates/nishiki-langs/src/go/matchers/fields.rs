@@ -181,12 +181,10 @@ impl Lexer<'_> {
             .iter()
             .rposition(|&b| b == b'}')
             .map(|at| p + at);
-        let needs_retry_check = match close {
-            Some(close) => self.spaces(close + 1).min(stop) < stop,
-            None => {
-                stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some()
-            }
-        };
+        let needs_retry_check = close.map_or_else(
+            || stop < self.lim() && memchr::memchr(b'}', self.text(stop, self.lim())).is_some(),
+            |close| self.spaces(close + 1).min(stop) < stop,
+        );
         if needs_retry_check && self.exceeds_retry_limit(p, stop, close) {
             return Some(p);
         }

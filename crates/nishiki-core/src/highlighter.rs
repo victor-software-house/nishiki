@@ -235,7 +235,7 @@ impl<S: Syntax> Highlighter<S> {
     pub fn with_lexer(lexer: S::Lexer, limits: Limits) -> Self {
         let mut arena = Arena::new(limits.nodes, S::scope_tables(lexer));
         let start = S::start(lexer, &mut arena, ROOT);
-        Highlighter {
+        Self {
             lexer,
             scratch: S::Scratch::default(),
             store: Store {
@@ -436,7 +436,7 @@ impl Store {
     /// Each intermediate ancestor is cached along the way.
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
-        let Store { arena, styles, .. } = self;
+        let Self { arena, styles, .. } = self;
         let count = arena.stack_count();
         let Some(target) = usize::try_from(stack).ok().filter(|&index| index < count) else {
             return theme.defaults();

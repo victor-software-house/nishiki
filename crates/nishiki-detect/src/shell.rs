@@ -222,10 +222,8 @@ fn unquote(token: &str) -> &str {
 }
 
 fn basename(cmd: &str) -> &str {
-    match cmd.rfind('/') {
-        Some(idx) => cmd.get(idx + 1..).unwrap_or(""),
-        None => cmd,
-    }
+    cmd.rfind('/')
+        .map_or(cmd, |idx| cmd.get(idx + 1..).unwrap_or(""))
 }
 
 /// Zero-allocation whitespace + shell-quote tokenizer for a single command

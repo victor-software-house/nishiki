@@ -240,18 +240,21 @@ impl Lexer<'_> {
             let visibility = [b"public".as_slice(), b"private", b"protected"]
                 .iter()
                 .find_map(|word| self.ilit(at, word));
-            let next = if let Some(end) = visibility {
-                self.ilit(end, b"(set)")
-                    .and_then(|set| separated(self, set))
-                    .or_else(|| separated(self, end))
-            } else {
-                let others: &[&[u8]] =
-                    if statics { &[b"static", b"readonly"] } else { &[b"readonly"] };
-                others
-                    .iter()
-                    .find_map(|word| self.ilit(at, word))
-                    .and_then(|end| separated(self, end))
-            };
+            let next = visibility.map_or_else(
+                || {
+                    let others: &[&[u8]] =
+                        if statics { &[b"static", b"readonly"] } else { &[b"readonly"] };
+                    others
+                        .iter()
+                        .find_map(|word| self.ilit(at, word))
+                        .and_then(|end| separated(self, end))
+                },
+                |end| {
+                    self.ilit(end, b"(set)")
+                        .and_then(|set| separated(self, set))
+                        .or_else(|| separated(self, end))
+                },
+            );
             match next {
                 Some(next) if next > at => at = next,
                 Some(_) | None => break,
@@ -295,13 +298,10 @@ impl Lexer<'_> {
         let colons = self.lit(p, b"::")?;
         let at = self.space_end(colons);
         self.capture(1, p, colons);
-        match self.name(at) {
-            Some(end) => {
-                self.capture(2, at, end);
-                Some(end)
-            }
-            None => Some(at),
-        }
+        self.name(at).map_or(Some(at), |end| {
+            self.capture(2, at, end);
+            Some(end)
+        })
     }
 }
 

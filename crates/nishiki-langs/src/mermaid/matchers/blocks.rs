@@ -120,12 +120,10 @@ impl Lexer<'_> {
             .or_else(|| self.lit(start, b"flowchart"))?;
         let space = self.ws1(word)?;
         self.capture(1, start, word);
-        match self.class_run1(space, |c| c == ' ' || c.is_ascii_digit() || is_letter(c)) {
-            Some(end) => {
+        self.class_run1(space, |c| c == ' ' || c.is_ascii_digit() || is_letter(c))
+            .map_or(Some(space), |end| {
                 self.capture(2, space, end);
                 Some(end)
-            }
-            None => Some(space),
-        }
+            })
     }
 }

@@ -78,8 +78,8 @@ pub(super) struct ClassTable {
 }
 
 impl ClassTable {
-    fn new(class: Class) -> ClassTable {
-        ClassTable {
+    fn new(class: Class) -> Self {
+        Self {
             ascii: class.ascii(),
             class,
         }
@@ -99,12 +99,12 @@ pub(super) struct Lead {
 impl Lead {
     /// The bytes `node` can start with, and the lead bytes of its second
     /// character when [`second_bytes`] finds them.
-    fn of(node: &Node) -> Lead {
+    fn of(node: &Node) -> Self {
         let mut first = [false; 256];
         let empty = first_bytes(node, &mut first);
         let mut second = [false; 256];
         let known = second_bytes(node, &mut second);
-        Lead {
+        Self {
             first: bits(&first),
             empty,
             second: known.then(|| bits(&second)),
@@ -112,9 +112,9 @@ impl Lead {
     }
 
     /// The bytes either branch can start with.
-    fn union(&self, other: &Lead) -> Lead {
+    fn union(&self, other: &Self) -> Self {
         let or = |a: &[u64; 4], b: &[u64; 4]| array::from_fn(|i| a[i] | b[i]);
-        Lead {
+        Self {
             first: or(&self.first, &other.first),
             empty: self.empty || other.empty,
             second: self.second.zip(other.second).map(|(a, b)| or(&a, &b)),

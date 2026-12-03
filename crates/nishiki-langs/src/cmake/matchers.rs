@@ -60,19 +60,24 @@ impl Lexer<'_> {
         }
         let word = self.lowered(p);
         if word.end > p {
-            let found = match word.len.and_then(|len| word.letters.get(..len)) {
-                Some(letters) => {
-                    words
-                        .exact
-                        .binary_search_by(|word| bytes::order(word, letters))
-                        .is_ok()
-                        || words.globs.iter().any(|parts| fits(letters, parts))
-                }
-                None => words
-                    .globs
-                    .iter()
-                    .any(|parts| self.glob(p, word.end, parts)),
-            };
+            let found = word
+                .len
+                .and_then(|len| word.letters.get(..len))
+                .map_or_else(
+                    || {
+                        words
+                            .globs
+                            .iter()
+                            .any(|parts| self.glob(p, word.end, parts))
+                    },
+                    |letters| {
+                        words
+                            .exact
+                            .binary_search_by(|word| bytes::order(word, letters))
+                            .is_ok()
+                            || words.globs.iter().any(|parts| fits(letters, parts))
+                    },
+                );
             if found {
                 return Some(word.end);
             }

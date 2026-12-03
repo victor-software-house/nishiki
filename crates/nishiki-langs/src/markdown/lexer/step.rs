@@ -152,10 +152,7 @@ impl Lexer<'_> {
     fn scope_match(&mut self, rule: Pattern, hit: &Hit, captures: &Captures) {
         let parent = self.content();
         self.emit(hit.start, parent);
-        let node = match rules::match_name(rule) {
-            Some(scope) => self.child(parent, scope),
-            None => parent,
-        };
+        let node = rules::match_name(rule).map_or(parent, |scope| self.child(parent, scope));
         self.captures(node, hit.end, captures, |group| rules::capture(rule, group));
         self.emit(hit.end, node);
         self.pos = self.pos.max(hit.end);
@@ -188,10 +185,7 @@ impl Lexer<'_> {
             let outer = if depth > 0 { open[depth - 1].0 } else { base };
             self.emit(start, outer);
             if let Some(list) = capture.list {
-                let node = match capture.scope {
-                    Some(scope) => self.child(base, scope),
-                    None => base,
-                };
+                let node = capture.scope.map_or(base, |scope| self.child(base, scope));
                 self.subrun(list, start, end, node);
             } else if let Some(scope) = capture.scope {
                 debug_assert!(depth < NESTING, "group {group} nests past {NESTING}");

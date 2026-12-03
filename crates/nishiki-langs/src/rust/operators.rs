@@ -152,14 +152,11 @@ impl Lexer<'_> {
         }
         self.tok(op, &[]);
         self.tok(op + 1, &[S::OpCompare]);
-        let end = match right {
-            Some(scope) => {
-                self.tok(right_start, &[]);
-                self.tok(right_start + 1, &[scope]);
-                right_start + 1
-            }
-            None => right_start,
-        };
+        let end = right.map_or(right_start, |scope| {
+            self.tok(right_start, &[]);
+            self.tok(right_start + 1, &[scope]);
+            right_start + 1
+        });
         Some(end)
     }
 }

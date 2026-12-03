@@ -54,63 +54,63 @@ pub(crate) enum Lang {
 
 impl Lang {
     /// Every language, in the grammar's order.
-    const ALL: [Lang; 21] = [
-        Lang::Md,
-        Lang::Html,
-        Lang::Pug,
-        Lang::Stylus,
-        Lang::Postcss,
-        Lang::Sass,
-        Lang::Css,
-        Lang::Scss,
-        Lang::Less,
-        Lang::Js,
-        Lang::Ts,
-        Lang::Jsx,
-        Lang::Tsx,
-        Lang::Coffee,
-        Lang::Json,
-        Lang::Jsonc,
-        Lang::Json5,
-        Lang::Yaml,
-        Lang::Toml,
-        Lang::Graphql,
-        Lang::Vue,
+    const ALL: [Self; 21] = [
+        Self::Md,
+        Self::Html,
+        Self::Pug,
+        Self::Stylus,
+        Self::Postcss,
+        Self::Sass,
+        Self::Css,
+        Self::Scss,
+        Self::Less,
+        Self::Js,
+        Self::Ts,
+        Self::Jsx,
+        Self::Tsx,
+        Self::Coffee,
+        Self::Json,
+        Self::Jsonc,
+        Self::Json5,
+        Self::Yaml,
+        Self::Toml,
+        Self::Graphql,
+        Self::Vue,
     ];
 
     /// The values of `lang` that name the language.
     fn words(self) -> &'static [&'static [u8]] {
         match self {
-            Lang::Md => &[b"md"],
-            Lang::Html => &[b"html"],
-            Lang::Pug => &[b"pug"],
-            Lang::Stylus => &[b"stylus"],
-            Lang::Postcss => &[b"postcss"],
-            Lang::Sass => &[b"sass"],
-            Lang::Css => &[b"css"],
-            Lang::Scss => &[b"scss"],
-            Lang::Less => &[b"less"],
-            Lang::Js => &[b"js"],
-            Lang::Ts => &[b"ts"],
-            Lang::Jsx => &[b"jsx"],
-            Lang::Tsx => &[b"tsx"],
-            Lang::Coffee => &[b"coffee"],
-            Lang::Json => &[b"json"],
-            Lang::Jsonc => &[b"jsonc"],
-            Lang::Json5 => &[b"json5"],
-            Lang::Yaml => &[b"yaml"],
-            Lang::Toml => &[b"toml"],
-            Lang::Graphql => &[b"gql", b"graphql"],
-            Lang::Vue => &[b"vue"],
+            Self::Md => &[b"md"],
+            Self::Html => &[b"html"],
+            Self::Pug => &[b"pug"],
+            Self::Stylus => &[b"stylus"],
+            Self::Postcss => &[b"postcss"],
+            Self::Sass => &[b"sass"],
+            Self::Css => &[b"css"],
+            Self::Scss => &[b"scss"],
+            Self::Less => &[b"less"],
+            Self::Js => &[b"js"],
+            Self::Ts => &[b"ts"],
+            Self::Jsx => &[b"jsx"],
+            Self::Tsx => &[b"tsx"],
+            Self::Coffee => &[b"coffee"],
+            Self::Json => &[b"json"],
+            Self::Jsonc => &[b"jsonc"],
+            Self::Json5 => &[b"json5"],
+            Self::Yaml => &[b"yaml"],
+            Self::Toml => &[b"toml"],
+            Self::Graphql => &[b"gql", b"graphql"],
+            Self::Vue => &[b"vue"],
         }
     }
 
     /// The language a carried value's bits name.
-    pub(crate) fn from_bits(bits: u32) -> Lang {
+    pub(crate) fn from_bits(bits: u32) -> Self {
         usize::try_from(bits)
             .ok()
-            .and_then(|index| Lang::ALL.get(index).copied())
-            .unwrap_or(Lang::Js)
+            .and_then(|index| Self::ALL.get(index).copied())
+            .unwrap_or(Self::Js)
     }
 
     /// The language's bits in a carried value.
@@ -131,30 +131,30 @@ impl Lang {
     /// Its text stays the block's.
     pub(crate) const fn has_grammar(self) -> bool {
         match self {
-            Lang::Pug | Lang::Stylus | Lang::Postcss | Lang::Json5 => false,
-            Lang::Sass => cfg!(feature = "lang-sass"),
-            Lang::Coffee => cfg!(feature = "lang-coffee"),
-            Lang::Md => cfg!(feature = "lang-markdown"),
-            Lang::Json | Lang::Jsonc => cfg!(feature = "lang-json"),
-            Lang::Toml => cfg!(feature = "lang-toml"),
-            Lang::Html
-            | Lang::Css
-            | Lang::Scss
-            | Lang::Less
-            | Lang::Js
-            | Lang::Ts
-            | Lang::Jsx
-            | Lang::Tsx
-            | Lang::Yaml
-            | Lang::Graphql
-            | Lang::Vue => true,
+            Self::Pug | Self::Stylus | Self::Postcss | Self::Json5 => false,
+            Self::Sass => cfg!(feature = "lang-sass"),
+            Self::Coffee => cfg!(feature = "lang-coffee"),
+            Self::Md => cfg!(feature = "lang-markdown"),
+            Self::Json | Self::Jsonc => cfg!(feature = "lang-json"),
+            Self::Toml => cfg!(feature = "lang-toml"),
+            Self::Html
+            | Self::Css
+            | Self::Scss
+            | Self::Less
+            | Self::Js
+            | Self::Ts
+            | Self::Jsx
+            | Self::Tsx
+            | Self::Yaml
+            | Self::Graphql
+            | Self::Vue => true,
         }
     }
 
     /// Whether its body in a block ends at `</script`, as TypeScript's and
     /// TSX's do, not at any `</`.
     pub(crate) const fn ends_at_script(self) -> bool {
-        matches!(self, Lang::Ts | Lang::Tsx)
+        matches!(self, Self::Ts | Self::Tsx)
     }
 }
 
@@ -178,22 +178,22 @@ impl Block {
     /// The block's bits in a carried value.
     pub(crate) fn bits(self) -> u32 {
         match self {
-            Block::Lang(lang) => lang.bits(),
-            Block::Template => 32,
-            Block::Script => 33,
-            Block::Style => 34,
-            Block::Other => 35,
+            Self::Lang(lang) => lang.bits(),
+            Self::Template => 32,
+            Self::Script => 33,
+            Self::Style => 34,
+            Self::Other => 35,
         }
     }
 
     /// The block a carried value's bits name.
-    pub(crate) fn from_bits(bits: u32) -> Block {
+    pub(crate) fn from_bits(bits: u32) -> Self {
         match bits {
-            32 => Block::Template,
-            33 => Block::Script,
-            34 => Block::Style,
-            35 => Block::Other,
-            lang => Block::Lang(Lang::from_bits(lang)),
+            32 => Self::Template,
+            33 => Self::Script,
+            34 => Self::Style,
+            35 => Self::Other,
+            lang => Self::Lang(Lang::from_bits(lang)),
         }
     }
 }
@@ -221,22 +221,22 @@ pub(crate) enum Directive {
 
 impl Directive {
     /// The directive a directive rule's carried value names.
-    pub(crate) fn from_carried(carried: u32) -> Directive {
+    pub(crate) fn from_carried(carried: u32) -> Self {
         match carried {
-            1 => Directive::Control,
-            2 => Directive::Generic,
-            3 => Directive::Style,
-            _ => Directive::Original,
+            1 => Self::Control,
+            2 => Self::Generic,
+            3 => Self::Style,
+            _ => Self::Original,
         }
     }
 
     /// The directive's carried value in its rule.
     pub(crate) const fn carried(self) -> u32 {
         match self {
-            Directive::Original => 0,
-            Directive::Control => 1,
-            Directive::Generic => 2,
-            Directive::Style => 3,
+            Self::Original => 0,
+            Self::Control => 1,
+            Self::Generic => 2,
+            Self::Style => 3,
         }
     }
 }
@@ -256,20 +256,20 @@ pub(crate) enum StringOf {
 
 impl StringOf {
     /// Whose value the string with `carried` holds.
-    pub(crate) fn from_carried(carried: u32) -> StringOf {
+    pub(crate) fn from_carried(carried: u32) -> Self {
         match carried >> 8 {
-            1 => StringOf::Generic,
-            2 => StringOf::Style,
-            _ => StringOf::Directive,
+            1 => Self::Generic,
+            2 => Self::Style,
+            _ => Self::Directive,
         }
     }
 
     /// The carried value of a string that `quote` opens, containing this value.
     pub(crate) fn carried(self, quote: u8) -> u32 {
         let owner = match self {
-            StringOf::Directive => 0,
-            StringOf::Generic => 1,
-            StringOf::Style => 2,
+            Self::Directive => 0,
+            Self::Generic => 1,
+            Self::Style => 2,
         };
         u32::from(quote) | owner << 8
     }
@@ -345,18 +345,18 @@ impl Argument {
     /// The argument as a [`Hit`] slot contains it.
     pub(super) const fn code(self) -> usize {
         match self {
-            Argument::Absent => 0,
-            Argument::Bracketed => 1,
-            Argument::Plain => 2,
+            Self::Absent => 0,
+            Self::Bracketed => 1,
+            Self::Plain => 2,
         }
     }
 
     /// The argument that [`Argument::code`] gave `code`.
-    pub(super) const fn from_code(code: usize) -> Argument {
+    pub(super) const fn from_code(code: usize) -> Self {
         match code {
-            1 => Argument::Bracketed,
-            2 => Argument::Plain,
-            _ => Argument::Absent,
+            1 => Self::Bracketed,
+            2 => Self::Plain,
+            _ => Self::Absent,
         }
     }
 }
@@ -373,13 +373,13 @@ pub(crate) enum TemplateTag {
 impl TemplateTag {
     pub(crate) const fn bits(self) -> u32 {
         match self {
-            TemplateTag::Bare => 1,
-            TemplateTag::Attributes => 2,
+            Self::Bare => 1,
+            Self::Attributes => 2,
         }
     }
 
-    pub(crate) const fn from_bits(bits: u32) -> TemplateTag {
-        if bits == 1 { TemplateTag::Bare } else { TemplateTag::Attributes }
+    pub(crate) const fn from_bits(bits: u32) -> Self {
+        if bits == 1 { Self::Bare } else { Self::Attributes }
     }
 }
 

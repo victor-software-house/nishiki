@@ -550,10 +550,9 @@ impl Lexer<'_> {
                 return None;
             }
             let j = self.ws(keyword_end);
-            Some(match self.name_end(j) {
-                Some(n) => Hit { end: n, ..hit }.capture(4, j, n, S::SupportType),
-                None => Hit { end: j, ..hit },
-            })
+            Some(self.name_end(j).map_or(Hit { end: j, ..hit }, |n| {
+                Hit { end: n, ..hit }.capture(4, j, n, S::SupportType)
+            }))
         };
         if self.boundary(i) {
             let extend = if self.lit(i, b"extends") {

@@ -18,7 +18,7 @@ struct CaptureList {
 
 impl Default for CaptureList {
     fn default() -> Self {
-        CaptureList {
+        Self {
             len: 0,
             entries: [(0, 0, S::Source); Self::MAX],
         }

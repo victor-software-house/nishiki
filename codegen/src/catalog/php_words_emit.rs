@@ -22,7 +22,7 @@ pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Strin
 /// Appends `impl Pattern { pub(crate) fn words(self) -> Option<...> }`.
 fn write_pattern_words_fn(out: &mut String, tables: &Tables, plan: &PhpWordPlan) {
     let arms = build_arms(
-        "Pattern",
+        "Self",
         &tables.patterns,
         |p| p.id.as_str(),
         |_| None,
@@ -84,8 +84,8 @@ fn write_of_list_and_statics(out: &mut String, tables: &Tables, plan: &PhpWordPl
         r"
             impl Pattern {
                 /// The pattern of a table's list, by its place in the table.
-                pub(crate) fn of_list(table: super::words::Table, list: u8) -> Pattern {
-                    let lists: &[Pattern] = match table {
+                pub(crate) fn of_list(table: super::words::Table, list: u8) -> Self {
+                    let lists: &[Self] = match table {
         "
     ));
     for table in &plan.tables {
@@ -181,7 +181,7 @@ pub(super) fn words_file(language: &str, plan: &PhpWordPlan) -> Result<String, E
     for table in &plan.tables {
         let name = table.spec.name;
         let upper = name.to_ascii_uppercase();
-        let _ = writeln!(out, "            Table::{name} => &{upper},");
+        let _ = writeln!(out, "            Self::{name} => &{upper},");
     }
     out.push_str(indoc!(
         r"

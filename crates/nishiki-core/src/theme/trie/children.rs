@@ -51,16 +51,16 @@ impl Keys {
 
     /// The keys every table starts with: hexadecimal digits of pi, the
     /// multipliers made odd.
-    const FIXED: Keys = Keys {
+    const FIXED: Self = Self {
         start: 0x243f_6a88_85a3_08d3,
         word: 0x1319_8a2e_0370_7345 | 1,
         end: 0xa409_3822_299f_31d1 | 1,
     };
 
     /// Keys from std's random hasher state; the multipliers are odd.
-    fn random() -> Keys {
+    fn random() -> Self {
         let state = RandomState::new();
-        Keys {
+        Self {
             start: state.hash_one(0_u8),
             word: state.hash_one(1_u8) | 1,
             end: state.hash_one(2_u8) | 1,
@@ -114,7 +114,7 @@ pub(in crate::theme) struct Slot {
 }
 
 impl Slot {
-    const EMPTY: Slot = Slot {
+    const EMPTY: Self = Self {
         hash: 0,
         parent: 0,
         child: EMPTY,
@@ -137,13 +137,13 @@ impl Children {
     ///
     /// The entries come in the order of their children, so the same theme
     /// lays out the same table in every process.
-    pub(super) fn build(entries: &[(usize, &str, usize)]) -> Children {
+    pub(super) fn build(entries: &[(usize, &str, usize)]) -> Self {
         let mut size = entries.len().saturating_mul(2).next_power_of_two().max(8);
-        if let Some(table) = Children::fill(entries, Keys::FIXED, size) {
+        if let Some(table) = Self::fill(entries, Keys::FIXED, size) {
             return table;
         }
         loop {
-            if let Some(table) = Children::fill(entries, Keys::random(), size) {
+            if let Some(table) = Self::fill(entries, Keys::random(), size) {
                 return table;
             }
             size = size.saturating_mul(2);
@@ -152,7 +152,7 @@ impl Children {
 
     /// The table of `entries` under `keys` with `size` slots, if every entry
     /// sits within [`MAX_PROBE`] slots of its home.
-    fn fill(entries: &[(usize, &str, usize)], keys: Keys, size: usize) -> Option<Children> {
+    fn fill(entries: &[(usize, &str, usize)], keys: Keys, size: usize) -> Option<Self> {
         let mut slots = vec![Slot::EMPTY; size].into_boxed_slice();
         let mask = size - 1;
         for &(parent, part, child) in entries {
@@ -167,7 +167,7 @@ impl Children {
                 child,
             };
         }
-        Some(Children { slots, keys })
+        Some(Self { slots, keys })
     }
 
     /// The child of `parent` for `part`, if the trie has one.

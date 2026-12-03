@@ -280,7 +280,7 @@ fn render_to_writer_matches_render_document_into() {
     let mut direct = String::new();
     renderer.render_document_into(&doc, &mut direct);
     let mut written = String::new();
-    assert!(renderer.render_to_writer(&doc, &mut written).is_ok());
+    renderer.render_to_writer(&doc, &mut written).unwrap();
     assert_eq!(direct, written);
 }
 

@@ -66,7 +66,10 @@ pub(super) struct PushEntry {
     pub(super) state: u32,
 }
 
-const _: () = assert!(size_of::<Option<PathEntry>>() == 16);
+const _: () = assert!(
+    size_of::<Option<PathEntry>>() == 16,
+    "Option<PathEntry> must stay 16 bytes via niche optimization"
+);
 pub(super) const PUSH_ENTRIES: usize = 256;
 
 /// Two things that happen while a line is lexed.
@@ -255,7 +258,7 @@ impl<G: Grammar> Scratch<G> {
 
 impl<G: Grammar> Default for Scratch<G> {
     fn default() -> Self {
-        Scratch {
+        Self {
             frames: Vec::new(),
             spans: Vec::new(),
             open_spans: Vec::new(),

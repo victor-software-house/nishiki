@@ -49,8 +49,8 @@ struct Ends {
 }
 
 impl Ends {
-    fn new() -> Ends {
-        Ends {
+    fn new() -> Self {
+        Self {
             ends: [0; 5],
             len: 0,
         }

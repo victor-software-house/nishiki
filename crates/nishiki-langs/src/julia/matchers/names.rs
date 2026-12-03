@@ -304,13 +304,10 @@ impl Lexer<'_> {
     /// `\)(('|(\.'))*\.?')?`: the end of a call, whose transposes are group 1.
     pub(super) fn function_call_end(&mut self, p: usize) -> Option<usize> {
         let end = self.lit(p, b")")?;
-        match self.primes(end) {
-            Some(primes) => {
-                self.capture(1, end, primes);
-                Some(primes)
-            }
-            None => Some(end),
-        }
+        self.primes(end).map_or(Some(end), |primes| {
+            self.capture(1, end, primes);
+            Some(primes)
+        })
     }
 
     /// A type declaration:
@@ -355,13 +352,10 @@ impl Lexer<'_> {
     fn first_word_unbounded(&self, p: usize, words: &[(&[u8], Option<&[u8]>)]) -> Option<usize> {
         words.iter().find_map(|&(first, second)| {
             let end = self.lit(p, first)?;
-            match second {
-                Some(second) => {
-                    let space = self.space_end(end);
-                    self.lit(space, second).filter(|_| space > end)
-                }
-                None => Some(end),
-            }
+            second.map_or(Some(end), |second| {
+                let space = self.space_end(end);
+                self.lit(space, second).filter(|_| space > end)
+            })
         })
     }
 

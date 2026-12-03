@@ -16,7 +16,7 @@ pub(crate) struct Few<T: Copy, const N: usize> {
 impl<T: Copy + Default, const N: usize> Few<T, N> {
     /// No items.
     pub(crate) fn new() -> Self {
-        Few {
+        Self {
             slots: [T::default(); N],
             len: 0,
         }
@@ -39,7 +39,7 @@ impl<T: Copy, const N: usize> Few<T, N> {
 impl<T: Copy + Default, const N: usize> FromIterator<T> for Few<T, N> {
     /// The first `N` items of `iter`.
     fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
-        let mut few = Few::new();
+        let mut few = Self::new();
         for item in iter.into_iter().take(N) {
             few.push(item);
         }

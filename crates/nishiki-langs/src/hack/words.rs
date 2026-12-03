@@ -21,9 +21,9 @@ impl Table {
     /// The table's words.
     pub(crate) fn words(self) -> &'static Words {
         match self {
-            Table::Support => &SUPPORT,
-            Table::Constants => &CONSTANTS,
-            Table::Classes => &CLASSES,
+            Self::Support => &SUPPORT,
+            Self::Constants => &CONSTANTS,
+            Self::Classes => &CLASSES,
         }
     }
 }

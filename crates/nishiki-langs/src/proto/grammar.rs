@@ -40,10 +40,10 @@ pub(crate) enum Rule {
 
 impl Rule {
     /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; 16] = [
-        Rule::CommentsAt0, Rule::CommentsAt1, Rule::OptionStmt, Rule::SubMsgOption, Rule::Kv,
-        Rule::Message, Rule::Reserved, Rule::Enum, Rule::EnumAt3, Rule::FieldOptions, Rule::Service,
-        Rule::Method, Rule::Oneof, Rule::Field, Rule::Mapfield, Rule::Root,
+    pub(crate) const ALL: [Self; 16] = [
+        Self::CommentsAt0, Self::CommentsAt1, Self::OptionStmt, Self::SubMsgOption, Self::Kv,
+        Self::Message, Self::Reserved, Self::Enum, Self::EnumAt3, Self::FieldOptions, Self::Service,
+        Self::Method, Self::Oneof, Self::Field, Self::Mapfield, Self::Root,
     ];
 
     const P0: &[Pattern] = &[
@@ -52,27 +52,27 @@ impl Rule {
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
-            Rule::CommentsAt0 => RuleDefinition {
+            Self::CommentsAt0 => RuleDefinition {
                 name: scopes![S::CmtBlock], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt0End), backref: None,
                 patterns: &[] },
-            Rule::CommentsAt1 => RuleDefinition {
+            Self::CommentsAt1 => RuleDefinition {
                 name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
                 end: Some(Pattern::CommentsAt1End), backref: None,
                 patterns: &[] },
-            Rule::OptionStmt => RuleDefinition {
+            Self::OptionStmt => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::OptionStmtEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::SubMsgOption => RuleDefinition {
+            Self::SubMsgOption => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::SubMsgOptionEnd), backref: None,
                 patterns: &[Pattern::Kv, Pattern::CommentsAt0, Pattern::CommentsAt1] },
-            Rule::Kv => RuleDefinition {
+            Self::Kv => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::KvEnd), backref: None,
                 patterns: Self::P0 },
-            Rule::Message => RuleDefinition {
+            Self::Message => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MessageEnd), backref: None,
                 patterns: &[
@@ -83,11 +83,11 @@ impl Rule {
                     Pattern::Mapfield,
                 ],
             },
-            Rule::Reserved => RuleDefinition {
+            Self::Reserved => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ReservedEnd), backref: None,
                 patterns: &[Pattern::ReservedAt0, Pattern::String] },
-            Rule::Enum => RuleDefinition {
+            Self::Enum => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::EnumEnd), backref: None,
                 patterns: &[
@@ -95,11 +95,11 @@ impl Rule {
                     Pattern::CommentsAt1, Pattern::EnumAt3,
                 ],
             },
-            Rule::EnumAt3 => RuleDefinition {
+            Self::EnumAt3 => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::EnumAt3End), backref: None,
                 patterns: &[Pattern::FieldOptions] },
-            Rule::FieldOptions => RuleDefinition {
+            Self::FieldOptions => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FieldOptionsEnd), backref: None,
                 patterns: &[
@@ -107,7 +107,7 @@ impl Rule {
                     Pattern::OptionName,
                 ],
             },
-            Rule::Service => RuleDefinition {
+            Self::Service => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::ServiceEnd), backref: None,
                 patterns: &[
@@ -115,7 +115,7 @@ impl Rule {
                     Pattern::Method,
                 ],
             },
-            Rule::Method => RuleDefinition {
+            Self::Method => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MethodEnd), backref: None,
                 patterns: &[
@@ -123,22 +123,22 @@ impl Rule {
                     Pattern::RpcKeywords, Pattern::Ident,
                 ],
             },
-            Rule::Oneof => RuleDefinition {
+            Self::Oneof => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::OneofEnd), backref: None,
                 patterns: &[
                     Pattern::OptionStmt, Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::Field,
                 ],
             },
-            Rule::Field => RuleDefinition {
+            Self::Field => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::FieldEnd), backref: None,
                 patterns: &[Pattern::FieldOptions] },
-            Rule::Mapfield => RuleDefinition {
+            Self::Mapfield => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: Some(Pattern::MapfieldEnd), backref: None,
                 patterns: &[Pattern::FieldOptions] },
-            Rule::Root => RuleDefinition {
+            Self::Root => RuleDefinition {
                 name: S::NO_SCOPES, content: S::NO_SCOPES,
                 end: None, backref: None,
                 patterns: &[
@@ -155,10 +155,10 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::CommentsAt0 | Rule::CommentsAt1 | Rule::OptionStmt | Rule::SubMsgOption | Rule::Kv
-            | Rule::Message | Rule::Reserved | Rule::Enum | Rule::EnumAt3 | Rule::FieldOptions
-            | Rule::Service | Rule::Method | Rule::Oneof | Rule::Field | Rule::Mapfield
-            | Rule::Root => rules::CarriedState::None,
+            Self::CommentsAt0 | Self::CommentsAt1 | Self::OptionStmt | Self::SubMsgOption | Self::Kv
+            | Self::Message | Self::Reserved | Self::Enum | Self::EnumAt3 | Self::FieldOptions
+            | Self::Service | Self::Method | Self::Oneof | Self::Field | Self::Mapfield
+            | Self::Root => rules::CarriedState::None,
         }
     }
 }
@@ -252,17 +252,15 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(test)]
-    pub(crate) const ALL: [Pattern; 40] = [
-        Pattern::CommentsAt0, Pattern::CommentsAt0End, Pattern::CommentsAt1,
-        Pattern::CommentsAt1End, Pattern::Syntax, Pattern::Package, Pattern::Import,
-        Pattern::OptionStmt, Pattern::OptionStmtEnd, Pattern::Constants, Pattern::Number,
-        Pattern::String, Pattern::SubMsgOption, Pattern::SubMsgOptionEnd, Pattern::Kv,
-        Pattern::KvEnd, Pattern::Message, Pattern::MessageEnd, Pattern::Reserved,
-        Pattern::ReservedEnd, Pattern::ReservedAt0, Pattern::Enum, Pattern::EnumEnd,
-        Pattern::EnumAt3, Pattern::EnumAt3End, Pattern::FieldOptions, Pattern::FieldOptionsEnd,
-        Pattern::OptionName, Pattern::Service, Pattern::ServiceEnd, Pattern::Method,
-        Pattern::MethodEnd, Pattern::RpcKeywords, Pattern::Ident, Pattern::Oneof, Pattern::OneofEnd,
-        Pattern::Field, Pattern::FieldEnd, Pattern::Mapfield, Pattern::MapfieldEnd,
+    pub(crate) const ALL: [Self; 40] = [
+        Self::CommentsAt0, Self::CommentsAt0End, Self::CommentsAt1, Self::CommentsAt1End,
+        Self::Syntax, Self::Package, Self::Import, Self::OptionStmt, Self::OptionStmtEnd,
+        Self::Constants, Self::Number, Self::String, Self::SubMsgOption, Self::SubMsgOptionEnd,
+        Self::Kv, Self::KvEnd, Self::Message, Self::MessageEnd, Self::Reserved, Self::ReservedEnd,
+        Self::ReservedAt0, Self::Enum, Self::EnumEnd, Self::EnumAt3, Self::EnumAt3End,
+        Self::FieldOptions, Self::FieldOptionsEnd, Self::OptionName, Self::Service,
+        Self::ServiceEnd, Self::Method, Self::MethodEnd, Self::RpcKeywords, Self::Ident,
+        Self::Oneof, Self::OneofEnd, Self::Field, Self::FieldEnd, Self::Mapfield, Self::MapfieldEnd,
     ];
 
     const fn plain(act: Act) -> PatternDefinition {
@@ -276,12 +274,12 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::CommentsAt0 => Self::plain(Act::Begin(Rule::CommentsAt0)),
-            Pattern::CommentsAt0End | Pattern::CommentsAt1End | Pattern::SubMsgOptionEnd
-            | Pattern::MessageEnd | Pattern::EnumEnd | Pattern::FieldOptionsEnd
-            | Pattern::ServiceEnd | Pattern::OneofEnd => Self::plain(Act::End),
-            Pattern::CommentsAt1 => Self::plain(Act::Begin(Rule::CommentsAt1)),
-            Pattern::Syntax => PatternDefinition {
+            Self::CommentsAt0 => Self::plain(Act::Begin(Rule::CommentsAt0)),
+            Self::CommentsAt0End | Self::CommentsAt1End | Self::SubMsgOptionEnd | Self::MessageEnd
+            | Self::EnumEnd | Self::FieldOptionsEnd | Self::ServiceEnd | Self::OneofEnd =>
+                Self::plain(Act::End),
+            Self::CommentsAt1 => Self::plain(Act::Begin(Rule::CommentsAt1)),
+            Self::Syntax => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -291,7 +289,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Package => PatternDefinition {
+            Self::Package => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -300,7 +298,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Import => PatternDefinition {
+            Self::Import => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -310,7 +308,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OptionStmt => PatternDefinition {
+            Self::OptionStmt => PatternDefinition {
                 act: Act::Begin(Rule::OptionStmt),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -321,17 +319,17 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OptionStmtEnd | Pattern::KvEnd | Pattern::ReservedEnd | Pattern::EnumAt3End
-            | Pattern::MethodEnd | Pattern::FieldEnd | Pattern::MapfieldEnd => PatternDefinition {
+            Self::OptionStmtEnd | Self::KvEnd | Self::ReservedEnd | Self::EnumAt3End
+            | Self::MethodEnd | Self::FieldEnd | Self::MapfieldEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![S::PTerminator])],
                 nested: &[],
             },
-            Pattern::Constants => Self::plain(Act::Match(scopes![S::ConstLanguage])),
-            Pattern::Number => Self::plain(Act::Match(scopes![S::ConstNumeric])),
-            Pattern::String => Self::plain(Act::Match(scopes![S::StrQuotedDouble])),
-            Pattern::SubMsgOption => Self::plain(Act::Begin(Rule::SubMsgOption)),
-            Pattern::Kv => PatternDefinition {
+            Self::Constants => Self::plain(Act::Match(scopes![S::ConstLanguage])),
+            Self::Number => Self::plain(Act::Match(scopes![S::ConstNumeric])),
+            Self::String => Self::plain(Act::Match(scopes![S::StrQuotedDouble])),
+            Self::SubMsgOption => Self::plain(Act::Begin(Rule::SubMsgOption)),
+            Self::Kv => PatternDefinition {
                 act: Act::Begin(Rule::Kv),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -339,7 +337,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Message => PatternDefinition {
+            Self::Message => PatternDefinition {
                 act: Act::Begin(Rule::Message),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -347,12 +345,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Reserved => PatternDefinition {
+            Self::Reserved => PatternDefinition {
                 act: Act::Begin(Rule::Reserved),
                 captures: &[(1, scopes![S::KwOther])],
                 nested: &[],
             },
-            Pattern::ReservedAt0 => PatternDefinition {
+            Self::ReservedAt0 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::ConstNumeric]),
@@ -361,12 +359,12 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Enum => PatternDefinition {
+            Self::Enum => PatternDefinition {
                 act: Act::Begin(Rule::Enum),
                 captures: &[(1, scopes![S::KwOther]), (3, scopes![S::EntNameClass])],
                 nested: &[],
             },
-            Pattern::EnumAt3 => PatternDefinition {
+            Self::EnumAt3 => PatternDefinition {
                 act: Act::Begin(Rule::EnumAt3),
                 captures: &[
                     (1, scopes![S::VarOther]),
@@ -375,8 +373,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FieldOptions => Self::plain(Act::Begin(Rule::FieldOptions)),
-            Pattern::OptionName => PatternDefinition {
+            Self::FieldOptions => Self::plain(Act::Begin(Rule::FieldOptions)),
+            Self::OptionName => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
                     (1, scopes![S::SuppOther]),
@@ -385,7 +383,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Service => PatternDefinition {
+            Self::Service => PatternDefinition {
                 act: Act::Begin(Rule::Service),
                 captures: &[
                     (1, scopes![S::KwOther]),
@@ -393,19 +391,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Method => PatternDefinition {
+            Self::Method => PatternDefinition {
                 act: Act::Begin(Rule::Method),
                 captures: &[(1, scopes![S::KwOther]), (2, scopes![S::EntNameFunction])],
                 nested: &[],
             },
-            Pattern::RpcKeywords => Self::plain(Act::Match(scopes![S::KwOther])),
-            Pattern::Ident => Self::plain(Act::Match(scopes![S::EntNameClass])),
-            Pattern::Oneof => PatternDefinition {
+            Self::RpcKeywords => Self::plain(Act::Match(scopes![S::KwOther])),
+            Self::Ident => Self::plain(Act::Match(scopes![S::EntNameClass])),
+            Self::Oneof => PatternDefinition {
                 act: Act::Begin(Rule::Oneof),
                 captures: &[(1, scopes![S::KwOther]), (2, scopes![S::VarOther])],
                 nested: &[],
             },
-            Pattern::Field => PatternDefinition {
+            Self::Field => PatternDefinition {
                 act: Act::Begin(Rule::Field),
                 captures: &[
                     (1, scopes![S::StorModifier]),
@@ -416,7 +414,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Mapfield => PatternDefinition {
+            Self::Mapfield => PatternDefinition {
                 act: Act::Begin(Rule::Mapfield),
                 captures: &[
                     (1, scopes![S::StorType]),
@@ -439,139 +437,139 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::CommentsAt0 | Pattern::CommentsAt1 => Start {
+            Self::CommentsAt0 | Self::CommentsAt1 => Start {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt0End => Start {
+            Self::CommentsAt0End => Start {
                 bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::CommentsAt1End => Start {
+            Self::CommentsAt1End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Pattern::Syntax => Start {
+            Self::Syntax => Start {
                 bytes: [
                     0x1_0000_3e00, 0x8_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Package => Start {
+            Self::Package => Start {
                 bytes: [
                     0x1_0000_3e00, 0x1_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Import => Start {
+            Self::Import => Start {
                 bytes: [
                     0x1_0000_3e00, 0x200_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OptionStmt | Pattern::Oneof => Start {
+            Self::OptionStmt | Self::Oneof => Start {
                 bytes: [0, 0x8000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OptionStmtEnd | Pattern::ReservedEnd | Pattern::EnumAt3End | Pattern::FieldEnd
-            | Pattern::MapfieldEnd => Start {
+            Self::OptionStmtEnd | Self::ReservedEnd | Self::EnumAt3End | Self::FieldEnd
+            | Self::MapfieldEnd => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Constants => Start {
+            Self::Constants => Start {
                 bytes: [0, 0x10_2040_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Number => Start {
+            Self::Number => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::String => Start {
+            Self::String => Start {
                 bytes: [0x84_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SubMsgOption => Start {
+            Self::SubMsgOption => Start {
                 bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::SubMsgOptionEnd | Pattern::MessageEnd | Pattern::EnumEnd | Pattern::ServiceEnd
-            | Pattern::OneofEnd => Start {
+            Self::SubMsgOptionEnd | Self::MessageEnd | Self::EnumEnd | Self::ServiceEnd
+            | Self::OneofEnd => Start {
                 bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Kv => Start {
+            Self::Kv => Start {
                 bytes: [
                     0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::KvEnd => Start {
+            Self::KvEnd => Start {
                 bytes: [0x800_9000_0000_0000, 0x27ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Message => Start {
+            Self::Message => Start {
                 bytes: [0, 0x2020_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Reserved | Pattern::Method => Start {
+            Self::Reserved | Self::Method => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::ReservedAt0 => Start {
+            Self::ReservedAt0 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Enum => Start {
+            Self::Enum => Start {
                 bytes: [0, 0x20_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::EnumAt3 => Start {
+            Self::EnumAt3 => Start {
                 bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FieldOptions => Start {
+            Self::FieldOptions => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::FieldOptionsEnd => Start {
+            Self::FieldOptionsEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::OptionName => Start {
+            Self::OptionName => Start {
                 bytes: [
                     0x3ff_0100_0000_0000, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Service => Start {
+            Self::Service => Start {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::MethodEnd => Start {
+            Self::MethodEnd => Start {
                 bytes: [0x800_0000_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::RpcKeywords => Start {
+            Self::RpcKeywords => Start {
                 bytes: [0, 0xc_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Pattern::Ident => Start {
+            Self::Ident => Start {
                 bytes: [0x4000_0000_0000, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Field => Start {
+            Self::Field => Start {
                 bytes: [
                     0x3ff_4001_0000_3e00, 0x7ff_fffe_87ff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Pattern::Mapfield => Start {
+            Self::Mapfield => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -606,16 +604,16 @@ impl Rule {
 
     /// The rule a frame's code names; [`Rule::Root`] for a code that is
     /// not the language's, such as the empty state's.
-    pub(crate) fn from_code(code: u16) -> Rule {
+    pub(crate) fn from_code(code: u16) -> Self {
         use crate::tag;
 
         if code & 0xff00 != tag::PROTO {
-            return Rule::Root;
+            return Self::Root;
         }
-        Rule::ALL
+        Self::ALL
             .get(usize::from(code & 0xff))
             .copied()
-            .unwrap_or(Rule::Root)
+            .unwrap_or(Self::Root)
     }
 }
 

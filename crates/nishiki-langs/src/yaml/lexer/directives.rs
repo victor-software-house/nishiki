@@ -41,17 +41,17 @@ fn tag_valid(tag: &[u8]) -> bool {
     match tag {
         b"!" => true,
         [b'!', b'<', inner @ .., b'>'] => !inner.is_empty() && uri_text(inner, b",!"),
-        [b'!', rest @ ..] => match rest.iter().position(|&b| b == b'!') {
-            None => uri_text(rest, b""),
-            Some(bang) => {
+        [b'!', rest @ ..] => rest.iter().position(|&b| b == b'!').map_or_else(
+            || uri_text(rest, b""),
+            |bang| {
                 let (handle, suffix) = (&rest[..bang], &rest[bang + 1..]);
                 handle
                     .iter()
                     .all(|&b| b.is_ascii_alphanumeric() || b == b'-')
                     && !suffix.is_empty()
                     && uri_text(suffix, b"")
-            }
-        },
+            },
+        ),
         _ => false,
     }
 }

@@ -28,22 +28,22 @@ impl List {
     /// The bit of the list in [`WORDS`].
     pub(in crate::css) const fn bit(self) -> u32 {
         match self {
-            List::PropertyNames => 1 << 0,
-            List::PropertyKeywords => 1 << 1,
-            List::CounterStyles => 1 << 2,
-            List::FontFamilies => 1 << 3,
-            List::ColorsStandard => 1 << 4,
-            List::ColorsExtended => 1 << 5,
-            List::ColorsSystem => 1 << 6,
-            List::TagNames => 1 << 7,
-            List::Functions => 1 << 8,
-            List::FunctionColors => 1 << 9,
-            List::FunctionGradients => 1 << 10,
-            List::FunctionTransforms => 1 << 11,
-            List::PseudoClasses => 1 << 12,
-            List::PseudoElements => 1 << 13,
-            List::PseudoElementsDouble => 1 << 14,
-            List::Vendors => 1 << 15,
+            Self::PropertyNames => 1 << 0,
+            Self::PropertyKeywords => 1 << 1,
+            Self::CounterStyles => 1 << 2,
+            Self::FontFamilies => 1 << 3,
+            Self::ColorsStandard => 1 << 4,
+            Self::ColorsExtended => 1 << 5,
+            Self::ColorsSystem => 1 << 6,
+            Self::TagNames => 1 << 7,
+            Self::Functions => 1 << 8,
+            Self::FunctionColors => 1 << 9,
+            Self::FunctionGradients => 1 << 10,
+            Self::FunctionTransforms => 1 << 11,
+            Self::PseudoClasses => 1 << 12,
+            Self::PseudoElements => 1 << 13,
+            Self::PseudoElementsDouble => 1 << 14,
+            Self::Vendors => 1 << 15,
         }
     }
 }

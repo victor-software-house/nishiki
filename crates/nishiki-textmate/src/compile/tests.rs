@@ -36,8 +36,8 @@ fn a_repeated_key_keeps_its_first_place_and_its_last_value() {
 
 #[test]
 fn a_grammar_without_a_scope_does_not_compile() {
-    assert!(compile(r#"{"patterns": []}"#).is_err());
-    assert!(compile("[").is_err());
+    compile(r#"{"patterns": []}"#).unwrap_err();
+    compile("[").unwrap_err();
 }
 
 #[test]

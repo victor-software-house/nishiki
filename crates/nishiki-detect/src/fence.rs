@@ -176,10 +176,10 @@ impl UntaggedFenceTracker {
             return FenceDecision::Pending;
         }
 
-        let candidate = match allowed {
-            Some(list) => detector.detect_content_in(fence_body, list),
-            None => detector.detect_content(fence_body),
-        };
+        let candidate = allowed.map_or_else(
+            || detector.detect_content(fence_body),
+            |list| detector.detect_content_in(fence_body, list),
+        );
         if let Some(hit) = candidate
             && hit.margin >= self.config.margin
             && hit.confidence >= self.config.confidence

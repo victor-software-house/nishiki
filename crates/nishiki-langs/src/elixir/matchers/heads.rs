@@ -380,7 +380,7 @@ struct Arrows {
 impl Arrows {
     /// The `->` of the text `s`, or `None` when it has none.
     /// A `->` contains no parenthesis, so one pass over the bytes answers all.
-    fn of(s: &[u8]) -> Option<Arrows> {
+    fn of(s: &[u8]) -> Option<Self> {
         let mut first = None;
         let mut last = 0;
         let mut first_paren = s.len();
@@ -400,7 +400,7 @@ impl Arrows {
                 _ => {}
             }
         }
-        Some(Arrows {
+        Some(Self {
             first: first?,
             last,
             first_paren,

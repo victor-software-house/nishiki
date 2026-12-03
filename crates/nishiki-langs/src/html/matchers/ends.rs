@@ -122,9 +122,10 @@ impl Lexer<'_> {
             Rule::StringPlain | Rule::StringCss | Rule::StringJs => {
                 (u32::from(b) == self.top().carried).then(|| one(1))
             }
-            Rule::JsLineComment if u32::from(b) == self.top().carried => Some(Self::zero(p)),
+            Rule::JsLineComment | Rule::JsBlockComment if u32::from(b) == self.top().carried => {
+                Some(Self::zero(p))
+            }
             Rule::JsLineComment => (p == self.lim && self.lf).then(|| one(1)),
-            Rule::JsBlockComment if u32::from(b) == self.top().carried => Some(Self::zero(p)),
             Rule::JsBlockComment => self.starts(p, b"*/").then(|| one(2)),
             Rule::ErbCommentWrap | Rule::ErbTagWrap => self.erb_wrap_end(p),
             Rule::ErbComment => self.starts(p, b"%>").then(|| one(2)),

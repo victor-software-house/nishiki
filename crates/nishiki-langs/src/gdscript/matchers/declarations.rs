@@ -71,13 +71,10 @@ impl Lexer<'_> {
         let type_start = self.space_end(after);
         self.capture(1, name, name_end);
         self.capture(2, colon, after);
-        match self.name(type_start) {
-            Some(end) => {
-                self.capture(3, type_start, end);
-                Some(end)
-            }
-            None => Some(type_start),
-        }
+        self.name(type_start).map_or(Some(type_start), |end| {
+            self.capture(3, type_start, end);
+            Some(end)
+        })
     }
 
     /// `([A-Z_a-z]\w*)\s*(?:(,)|(?=[\n#)=]))`: a parameter without a type.
@@ -145,13 +142,10 @@ impl Lexer<'_> {
         let after = self.lit(p, b":")?;
         let type_start = self.space_end(after);
         self.capture(1, p, after);
-        match self.name(type_start) {
-            Some(end) => {
-                self.capture(2, type_start, end);
-                Some(end)
-            }
-            None => Some(type_start),
-        }
+        self.name(type_start).map_or(Some(type_start), |end| {
+            self.capture(2, type_start, end);
+            Some(end)
+        })
     }
 
     /// `(setget)\s+([A-Z_a-z]\w*)(?:,\s*([A-Z_a-z]\w*))?`.
@@ -519,13 +513,10 @@ impl Lexer<'_> {
 
     /// `([Ee][-+]?[0-9_]+)?` at `p`, as group 1 or 2 of the number.
     fn optional_exponent(&mut self, p: usize) -> usize {
-        match self.exponent(p) {
-            Some(end) => {
-                self.capture(1, p, end);
-                end
-            }
-            None => p,
-        }
+        self.exponent(p).map_or(p, |end| {
+            self.capture(1, p, end);
+            end
+        })
     }
 
     /// `([0-9][0-9_]*)\.[0-9_]*([Ee][-+]?[0-9_]+)?` or, when `exponent`,
@@ -540,13 +531,13 @@ impl Lexer<'_> {
         if let Some(int) = int {
             self.capture(1, p, int);
         }
-        match self.exponent(fraction) {
-            Some(end) => {
+        self.exponent(fraction).map_or_else(
+            || (!exponent).then_some(fraction),
+            |end| {
                 self.capture(2, fraction, end);
                 Some(end)
-            }
-            None => (!exponent).then_some(fraction),
-        }
+            },
+        )
     }
 
     /// `[0-9][0-9_]*[Ee][-+]?[0-9_]+`.
