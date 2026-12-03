@@ -421,6 +421,14 @@ pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: 
     let bits_str = bits.to_string();
     let low_hex = format!("0x{low_mask:x}");
     let high_hex = format!("0x{high_mask:x}");
+    let vars = [
+        ("bits", bits_str.as_str()),
+        ("repr", repr),
+        ("table", table),
+        ("high_hex", high_hex.as_str()),
+        ("low_hex", low_hex.as_str()),
+        ("engine", engine),
+    ];
     write_template(
         out,
         dedent!(
@@ -438,6 +446,14 @@ pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: 
                         tag::{{table}} | self as u16
                     }
 
+            "#
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r"
                     /// The rule a frame's code names; [`Rule::Root`] for a code that is
                     /// not the language's, such as the empty state's.
                     pub(crate) fn from_code(code: u16) -> Rule {
@@ -453,6 +469,14 @@ pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: 
                     }
                 }
 
+            "
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r"
                 impl rules::Tabled for {{engine}} {
                     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
                     const MIXED_BLANK_RUNS: bool = rules::blank_runs::{{table}};
@@ -461,6 +485,14 @@ pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: 
                         pattern.start()
                     }
 
+            "
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r#"
                     fn tables(rule: Rule) -> &'static rules::Tables<Self> {
                         use std::sync::OnceLock;
 
@@ -476,14 +508,7 @@ pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: 
                 }
             "#
         ),
-        &[
-            ("bits", bits_str.as_str()),
-            ("repr", repr),
-            ("table", table),
-            ("high_hex", high_hex.as_str()),
-            ("low_hex", low_hex.as_str()),
-            ("engine", engine),
-        ],
+        &vars,
     );
 }
 

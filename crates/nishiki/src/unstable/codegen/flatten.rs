@@ -142,6 +142,7 @@ pub fn flatten(
         expanding_top_level: HashSet::new(),
         opened: Vec::new(),
         owner_captures: Vec::new(),
+        owner_capture_seen: HashSet::new(),
         named_captures: HashSet::new(),
         nested_ids: HashMap::new(),
         repositories: Vec::new(),
@@ -251,6 +252,9 @@ struct Walk<'a> {
     /// Each [`CaptureLists::OwnerNamed`] capture list seen in pass 1, re-run
     /// and re-deduplicated in pass 2 of [`Reentry::WithinWalk`].
     owner_captures: Vec<captures::OwnerCapture<'a>>,
+    /// `(pattern, group)` pairs already recorded in [`Self::owner_captures`],
+    /// preventing duplicate entries when pass 2 revisits known begin patterns.
+    owner_capture_seen: HashSet<(usize, u8)>,
     /// The index of each match with a capture that names a scope or lists
     /// patterns, which [`RuleTables::merged_words`] cannot merge.
     named_captures: HashSet<usize>,

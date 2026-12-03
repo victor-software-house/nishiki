@@ -141,6 +141,7 @@ impl<'a> Walk<'a> {
         };
         if let Some(&pattern) = self.patterns.get(owner)
             && let Ok(group_u8) = u8::try_from(group)
+            && self.owner_capture_seen.insert((pattern, group_u8))
         {
             self.owner_captures.push(OwnerCapture {
                 pattern,

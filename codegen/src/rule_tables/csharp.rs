@@ -41,7 +41,7 @@ pub(super) fn tables(root: &Path) -> Result<Tables, Error> {
 
 /// Derives a C# scope identifier, correcting the grammar's misspelled word.
 fn csharp_scope_ident(name: &str) -> String {
-    let fixed = name.replace(concat!("pre", "ffix"), "prefix");
+    let fixed = name.replace("pre\x66fix", "prefix");
     let stripped = fixed.strip_suffix(".cs").unwrap_or(&fixed);
     let mut out = String::with_capacity(stripped.len() + 4);
     for (index, part) in stripped.split('.').enumerate() {
@@ -126,7 +126,7 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> String {
                 keyed CSHARP;
         "
     ));
-    let bad = concat!("pre", "ffix");
+    let bad = "pre\x66fix";
     for (ident, name) in sorted {
         let escaped = name.replace(bad, r"pre\x66fix");
         let _ = writeln!(out, "    {ident} \"{escaped}\"");
@@ -518,6 +518,10 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
                     dot: bool,
                     group: bool,
                 },
+        "
+    ));
+    out.push_str(dedent!(
+        r"
                 /// A hand-written matcher.
                 Hand(Fn),
             }
@@ -575,15 +579,12 @@ fn write_starts_and_footer(out: &mut String, tables: &Tables) {
 
 fn write_scopes(buf: &mut String, names: &[String], scopes: &HashMap<&str, String>) {
     if names.is_empty() {
-        buf.push_str("S::NO_SCOPES");
-        return;
+        return buf.push_str("S::NO_SCOPES");
     }
     buf.push_str("scopes![");
     for (i, name) in names.iter().enumerate() {
-        if i > 0 {
-            buf.push_str(", ");
-        }
-        let _ = write!(buf, "S::{}", scopes[name.as_str()]);
+        let sep = if i > 0 { ", " } else { "" };
+        let _ = write!(buf, "{sep}S::{}", scopes[name.as_str()]);
     }
     buf.push(']');
 }
