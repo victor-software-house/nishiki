@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 
 use super::super::error::GenerateError;
 use super::super::tables::Tables;
-use super::{EmitSpec, NestedKind, ScopeNaming, is_gated_pattern};
+use super::{EmitSpec, NestedCaptures, ScopeNaming, is_gated_pattern};
 
 /// Leading abbreviations applied to the first segment of a scope identifier.
 pub(super) fn abbreviate(piece: &str) -> Option<&'static str> {
@@ -154,7 +154,7 @@ pub(super) fn collect_scopes<'a>(
     }
     let collect_children = matches!(
         spec.nested,
-        NestedKind::HandEnum {
+        NestedCaptures::Hand {
             collect_child_scopes: true,
             ..
         }

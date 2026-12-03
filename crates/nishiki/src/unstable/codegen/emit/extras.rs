@@ -5,7 +5,10 @@ use std::fmt::Write as _;
 
 use super::super::error::GenerateError;
 use super::super::tables::{Pattern, Tables};
-use super::{EmitEndHalt, EmitSpec, NestedKind, build_arms, resolve_embed, resolve_hand_nested};
+use super::template::write_match_method;
+use super::{
+    EmitEndHalt, EmitSpec, NestedCaptures, build_arms, resolve_embed, resolve_hand_nested,
+};
 
 /// Returns whether `text` equals the exact concatenation of `parts`.
 pub(super) fn matches_parts(mut text: &str, parts: &[&str]) -> bool {
@@ -71,26 +74,17 @@ pub(super) fn write_end_halt(
     if let Some(id) = missing {
         return Err(GenerateError::NoAct { id });
     }
-    let ret = halts.ret_type;
-    out.push_str(
-        r"
-    /// Where the rule takes the line back from the language it embeds.
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    let _ = write!(
+    let signature = format!("end_halt(self) -> {}", halts.returns);
+    write_match_method(
         out,
-        r"    pub(crate) fn end_halt(self) -> {ret} {{
-        match self {{
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+        &[
+            "",
+            "    /// Where the rule takes the line back from the language it embeds.",
+        ],
+        &[],
+        &signature,
+        None,
+        &arms,
     );
     Ok(())
 }
@@ -110,19 +104,13 @@ pub(super) fn write_embeds_after_own(
                 .then_some(rule.id.as_str())
         })
         .collect();
-    out.push_str(
-        r"
-    /// Whether the rule lists its own patterns after the grammar it embeds.
-    pub(crate) fn embeds_after_own(self) -> bool {
-",
-    );
+    out.push('\n');
+    out.push_str("    /// Whether the rule lists its own patterns after the grammar it embeds.\n");
+    out.push_str("    pub(crate) fn embeds_after_own(self) -> bool {\n");
     if after.is_empty() {
-        out.push_str(
-            r"        let _ = self;
-        false
-    }
-",
-        );
+        out.push_str("        let _ = self;\n");
+        out.push_str("        false\n");
+        out.push_str("    }\n");
         return;
     }
     out.push_str("        matches!(self, ");
@@ -132,19 +120,17 @@ pub(super) fn write_embeds_after_own(
         }
         let _ = write!(out, "Rule::{id}");
     }
-    out.push_str(
-        r")
-    }
-",
-    );
+    out.push_str(")\n");
+    out.push_str("    }\n");
 }
 
-/// Writes `Pattern::<fn_name>(self) -> Option<<ty>>` inside `impl Pattern`.
+/// Writes `Pattern::<fn_name>(self) -> Option<<return_enum>>` inside
+/// `impl Pattern`.
 pub(super) fn write_included_pattern_fn(
     out: &mut String,
     tables: &Tables,
     fn_name: &str,
-    ty: &str,
+    return_enum: &str,
 ) {
     let arms = build_arms(
         "Pattern",
@@ -153,31 +139,22 @@ pub(super) fn write_included_pattern_fn(
         |_| None,
         |_, pattern, buf| match pattern.from_included.as_deref() {
             Some(orig) => {
-                let _ = write!(buf, "Some({ty}::{orig})");
+                let _ = write!(buf, "Some({return_enum}::{orig})");
             }
             None => buf.push_str("None"),
         },
     );
-    out.push_str(
-        r"
-    /// The included grammar's pattern this one came from, if any.
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    let _ = write!(
+    let signature = format!("{fn_name}(self) -> Option<{return_enum}>");
+    write_match_method(
         out,
-        r"    #[inline]
-    pub(crate) fn {fn_name}(self) -> Option<{ty}> {{
-        match self {{
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+        &[
+            "",
+            "    /// The included grammar's pattern this one came from, if any.",
+        ],
+        &["    #[inline]"],
+        &signature,
+        None,
+        &arms,
     );
 }
 
@@ -186,16 +163,16 @@ pub(super) fn write_pattern_nested(
     buf: &mut String,
     pattern: &Pattern,
     tables: &Tables,
-    nested: NestedKind,
+    nested: NestedCaptures,
 ) {
     let entries: Vec<(u8, String)> = match nested {
-        NestedKind::None | NestedKind::EmptyEnum => Vec::new(),
-        NestedKind::Rule | NestedKind::RuleAlias => pattern
+        NestedCaptures::Omitted | NestedCaptures::Empty => Vec::new(),
+        NestedCaptures::Rule | NestedCaptures::RuleAlias => pattern
             .nested
             .iter()
             .map(|&(group, rule_idx)| (group, format!("Rule::{}", tables.rules[rule_idx].id)))
             .collect(),
-        NestedKind::HandEnum { variants, .. } => pattern
+        NestedCaptures::Hand { variants, .. } => pattern
             .hand_nested
             .iter()
             .filter_map(|hand| {
@@ -205,10 +182,10 @@ pub(super) fn write_pattern_nested(
                 ))
             })
             .collect(),
-        NestedKind::RuleOrIncluded {
+        NestedCaptures::RuleOrIncluded {
             rule_variant,
             included_variant,
-            included_type,
+            included_enum,
             included_variants,
             ..
         } => {
@@ -229,7 +206,7 @@ pub(super) fn write_pattern_nested(
                 if let Some(variant) = resolve_hand_nested(hand, included_variants) {
                     combined.push((
                         hand.group,
-                        format!("Nested::{included_variant}({included_type}::{variant})"),
+                        format!("Nested::{included_variant}({included_enum}::{variant})"),
                     ));
                 }
             }

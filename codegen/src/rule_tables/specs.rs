@@ -2,8 +2,8 @@
 //! `grammar.rs` files.
 
 use nishiki::unstable::codegen::emit::{
-    EmbedSpec, EmitSpec, GatedPatterns, HandMatch, HandNestedVariant, NestedKind, RuleLint,
-    RuleOrder, ScopeNaming,
+    EmbedSpec, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures, RuleOrder,
+    ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::RuleTables;
@@ -27,40 +27,40 @@ const COFFEE_ALL_CFG: &str = r#"#[cfg(all(
     ))]"#;
 
 /// Hand-written nested capture kinds for Java.
-const JAVA_NESTED: &[HandNestedVariant] = &[
-    HandNestedVariant {
+const JAVA_NESTED: &[HandNested] = &[
+    HandNested {
         variant: "TypeChain",
         doc: "A name, dots and the names after them: types and their packages.",
-        match_kind: HandMatch::MatchExact("[A-Z_a-z]\\w*"),
+        matches: HandMatch::MatchExact("[A-Z_a-z]\\w*"),
     },
-    HandNestedVariant {
+    HandNested {
         variant: "Modifiers",
         doc: "The storage modifiers.",
-        match_kind: HandMatch::Include("#storage-modifiers"),
+        matches: HandMatch::Include("#storage-modifiers"),
     },
-    HandNestedVariant {
+    HandNested {
         variant: "Generics",
         doc: "A generic's angle brackets and the names between them.",
-        match_kind: HandMatch::Include("#generics"),
+        matches: HandMatch::Include("#generics"),
     },
 ];
 
 /// Hand-written nested capture kinds for Scala.
-const SCALA_NESTED: &[HandNestedVariant] = &[
-    HandNestedVariant {
+const SCALA_NESTED: &[HandNested] = &[
+    HandNested {
         variant: "Operators",
         doc: "A run of two or more operator characters.",
-        match_kind: HandMatch::MatchExact("(\\|\\||&&)"),
+        matches: HandMatch::MatchExact("(\\|\\||&&)"),
     },
-    HandNestedVariant {
+    HandNested {
         variant: "Operator",
         doc: "One operator character: logical, arithmetic, comparison or other.",
-        match_kind: HandMatch::MatchExact("(!)"),
+        matches: HandMatch::MatchExact("(!)"),
     },
-    HandNestedVariant {
+    HandNested {
         variant: "UsingName",
         doc: "The name after a `//> using` directive: names and dots.",
-        match_kind: HandMatch::MatchPrefix("[A-Z\\p{Lt}\\p{Lu}]"),
+        matches: HandMatch::MatchPrefix("[A-Z\\p{Lt}\\p{Lu}]"),
     },
 ];
 
@@ -166,14 +166,14 @@ pub(super) const BASE_EMIT: EmitSpec = EmitSpec {
     root_scope: "Source",
     scope_naming: ScopeNaming::Plain,
     rule_order: RuleOrder::RootLast,
-    rule_lint: RuleLint::None,
-    scope_lint: RuleLint::None,
+    rule_lint: EnumLint::None,
+    scope_lint: EnumLint::None,
     carried_state: false,
     end_halt: None,
     while_rules: false,
     pattern_all: None,
     one_blank: false,
-    nested: NestedKind::None,
+    nested: NestedCaptures::Omitted,
     embeds: &[],
     gated_patterns: None,
     included_pattern_fn: None,
@@ -213,7 +213,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             suffix: "coffee",
             pattern_all: Some(COFFEE_ALL_CFG),
             one_blank: true,
-            nested: NestedKind::RuleAlias,
+            nested: NestedCaptures::RuleAlias,
             gated_patterns: Some(GatedPatterns {
                 cfg_attr: COFFEE_SVELTE_CFG,
                 const_name: "SVELTE",
@@ -234,7 +234,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             scope_naming: ScopeNaming::BareSuffix,
             rule_order: RuleOrder::RootFirst,
             pattern_all: Some(JSON_PROBE_CFG),
-            nested: NestedKind::RuleAlias,
+            nested: NestedCaptures::RuleAlias,
             ..BASE_EMIT
         },
     },
@@ -247,7 +247,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             table: "DART",
             suffix: "dart",
             rule_order: RuleOrder::RootFirst,
-            nested: NestedKind::RuleAlias,
+            nested: NestedCaptures::RuleAlias,
             ..BASE_EMIT
         },
     },
@@ -290,7 +290,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             engine: "Go",
             table: "GO",
             suffix: "go",
-            nested: NestedKind::RuleAlias,
+            nested: NestedCaptures::RuleAlias,
             ..BASE_EMIT
         },
     },
@@ -302,7 +302,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             engine: "Java",
             table: "JAVA",
             suffix: "java",
-            nested: NestedKind::HandEnum {
+            nested: NestedCaptures::Hand {
                 variants: JAVA_NESTED,
                 collect_child_scopes: false,
             },
@@ -333,8 +333,8 @@ pub(super) const SHIPPED: &[Shipped] = &[
             table: "LESS",
             suffix: "less",
             root_scope: "SourceCss",
-            rule_lint: RuleLint::ExpectEnumVariantNames,
-            nested: NestedKind::Rule,
+            rule_lint: EnumLint::ExpectEnumVariantNames,
+            nested: NestedCaptures::Rule,
             ..BASE_EMIT
         },
     },
@@ -363,7 +363,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             suffix: "powershell",
             scope_naming: ScopeNaming::BareSuffix,
             rule_order: RuleOrder::RootFirst,
-            nested: NestedKind::EmptyEnum,
+            nested: NestedCaptures::Empty,
             ..BASE_EMIT
         },
     },
@@ -405,7 +405,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             rule_order: RuleOrder::RootFirst,
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
-            nested: NestedKind::Rule,
+            nested: NestedCaptures::Rule,
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
@@ -420,7 +420,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             suffix: "ruby",
             carried_state: true,
             while_rules: true,
-            nested: NestedKind::RuleAlias,
+            nested: NestedCaptures::RuleAlias,
             embeds: RUBY_EMBEDS,
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
@@ -450,7 +450,7 @@ pub(super) const SHIPPED: &[Shipped] = &[
             table: "SCALA",
             suffix: "scala",
             one_blank: true,
-            nested: NestedKind::HandEnum {
+            nested: NestedCaptures::Hand {
                 variants: SCALA_NESTED,
                 collect_child_scopes: true,
             },

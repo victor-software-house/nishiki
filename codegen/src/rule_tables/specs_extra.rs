@@ -2,8 +2,8 @@
 //! spec table under the file-size ceiling.
 
 use nishiki::unstable::codegen::emit::{
-    EmbedSpec, EmitEndHalt, EmitSpec, HandMatch, HandNestedVariant, NestedKind, RuleLint,
-    RuleOrder, ScopeNaming,
+    EmbedSpec, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures, RuleOrder,
+    ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 
@@ -12,16 +12,16 @@ use crate::languages;
 
 /// Hand-written nested capture kinds shared by CSS and CSS-included SCSS
 /// patterns.
-const CSS_NESTED: &[HandNestedVariant] = &[
-    HandNestedVariant {
+const CSS_NESTED: &[HandNested] = &[
+    HandNested {
         variant: "Escapes",
         doc: "The escapes of a name.",
-        match_kind: HandMatch::Include("#escapes"),
+        matches: HandMatch::Include("#escapes"),
     },
-    HandNestedVariant {
+    HandNested {
         variant: "CommentBlock",
         doc: "A block comment.",
-        match_kind: HandMatch::Include("#comment-block"),
+        matches: HandMatch::Include("#comment-block"),
     },
 ];
 
@@ -67,7 +67,7 @@ const HAML_EMBEDS: &[EmbedSpec] = &[
 
 /// `Rule::end_halt` mapping for HAML.
 const HAML_END_HALTS: EmitEndHalt = EmitEndHalt {
-    ret_type: "End",
+    returns: "End",
     otherwise: "End::Never",
     by_rule: &[
         ("Rubyline", "End::RubyLine"),
@@ -124,7 +124,7 @@ const PERL_EMBEDS: &[EmbedSpec] = &[
 
 /// `Rule::end_halt` mapping for Perl.
 const PERL_END_HALTS: EmitEndHalt = EmitEndHalt {
-    ret_type: "End",
+    returns: "End",
     otherwise: "End::Never",
     by_rule: &[],
     by_end_regex_nonempty: &[(&[r"\n"], "End::Interpolated")],
@@ -146,9 +146,9 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             engine: "Css",
             table: "CSS",
             suffix: "css",
-            rule_lint: RuleLint::ExpectEnumVariantNames,
-            scope_lint: RuleLint::ExpectEnumVariantNames,
-            nested: NestedKind::HandEnum {
+            rule_lint: EnumLint::ExpectEnumVariantNames,
+            scope_lint: EnumLint::ExpectEnumVariantNames,
+            nested: NestedCaptures::Hand {
                 variants: CSS_NESTED,
                 collect_child_scopes: false,
             },
@@ -168,7 +168,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             carried_state: true,
             end_halt: Some(HAML_END_HALTS),
             pattern_all: Some(JSON_PROBE_CFG),
-            nested: NestedKind::EmptyEnum,
+            nested: NestedCaptures::Empty,
             embeds: HAML_EMBEDS,
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
@@ -187,7 +187,7 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             carried_state: true,
             end_halt: Some(PERL_END_HALTS),
             pattern_all: Some(JSON_PROBE_CFG),
-            nested: NestedKind::Rule,
+            nested: NestedCaptures::Rule,
             embeds: PERL_EMBEDS,
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
@@ -218,11 +218,11 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             table: "SCSS",
             suffix: "scss",
             scope_naming: ScopeNaming::ReplaceSuffix("css", "Css"),
-            nested: NestedKind::RuleOrIncluded {
+            nested: NestedCaptures::RuleOrIncluded {
                 doc: "What tokenizes a capture group: a local rule or a CSS nested pattern.",
                 rule_variant: "Rule",
                 included_variant: "Css",
-                included_type: "CssNested",
+                included_enum: "CssNested",
                 included_variants: CSS_NESTED,
             },
             included_pattern_fn: Some(("css", "CssPattern")),

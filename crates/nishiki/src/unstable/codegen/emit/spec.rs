@@ -45,24 +45,24 @@ pub enum HandMatch {
 /// One variant of a hand-written `Nested` enum emitted for
 /// [`super::super::tables::CaptureLists::ByHand`] grammars.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct HandNestedVariant {
+pub struct HandNested {
     /// Variant identifier, such as `"Operators"`.
     pub variant: &'static str,
     /// Single-line doc comment text placed above the variant.
     pub doc: &'static str,
     /// Predicate mapping a [`super::super::tables::HandCapture`] to this
     /// variant.
-    pub match_kind: HandMatch,
+    pub matches: HandMatch,
 }
 
 /// How `grammar.rs` represents nested capture rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NestedKind {
-    /// No `Nested` type is emitted and `nested` slices stay empty.
-    None,
+pub enum NestedCaptures {
+    /// Emit no `Nested` declaration and keep every `nested` slice empty.
+    Omitted,
     /// Emit an uninhabited `pub(crate) enum Nested {}` with empty `nested`
     /// slices.
-    EmptyEnum,
+    Empty,
     /// Emit `nested: &[(group, Rule::...)]` without a `Nested` type alias.
     Rule,
     /// Emit `pub(crate) type Nested = Rule;` and `nested: &[(group,
@@ -70,9 +70,9 @@ pub enum NestedKind {
     RuleAlias,
     /// Emit a named `pub(crate) enum Nested` whose variants map from
     /// [`super::super::tables::HandCapture`] entries.
-    HandEnum {
+    Hand {
         /// Variants of `enum Nested`, in declaration order.
-        variants: &'static [HandNestedVariant],
+        variants: &'static [HandNested],
         /// Whether to include direct child pattern scopes of matched captures
         /// in `scope.rs`.
         collect_child_scopes: bool,
@@ -87,21 +87,20 @@ pub enum NestedKind {
         rule_variant: &'static str,
         /// Variant wrapping an included grammar's `Nested`, such as `"Css"`.
         included_variant: &'static str,
-        /// Included `Nested` type name imported in the header, such as
+        /// Included `Nested` enum name imported in the header, such as
         /// `"CssNested"`.
-        included_type: &'static str,
+        included_enum: &'static str,
         /// Predicates mapping included [`super::super::tables::HandCapture`]
-        /// entries to variants of `included_type`.
-        included_variants: &'static [HandNestedVariant],
+        /// entries to variants of `included_enum`.
+        included_variants: &'static [HandNested],
     },
 }
 
-/// Maps embedding rules to a language-specific `Rule::end_halt` enum or
-/// function return value.
+/// Maps embedding rules to a language-specific `Rule::end_halt` return value.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EmitEndHalt {
-    /// Return type name of `Rule::end_halt`, such as `"End"`.
-    pub ret_type: &'static str,
+    /// Return enum or path of `Rule::end_halt`, such as `"End"`.
+    pub returns: &'static str,
     /// Fallback expression for rules that embed nothing, such as
     /// `"End::Never"`.
     pub otherwise: &'static str,
@@ -116,12 +115,12 @@ pub struct EmitEndHalt {
     pub embeds_after_own: bool,
 }
 
-/// Lint attribute placed on `enum Rule`.
+/// Lint attribute placed on a generated enum (`Rule` or `S`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RuleLint {
-    /// No extra lint attribute on `enum Rule`.
+pub enum EnumLint {
+    /// Emit no extra lint attribute.
     None,
-    /// Expect `clippy::enum_variant_names` on `enum Rule`.
+    /// Expect `clippy::enum_variant_names` on the generated enum.
     ExpectEnumVariantNames,
 }
 
@@ -176,9 +175,9 @@ pub struct EmitSpec {
     /// Position of `Rule::Root` in `enum Rule` and `Rule::ALL`.
     pub rule_order: RuleOrder,
     /// Extra lint attribute placed on `enum Rule`.
-    pub rule_lint: RuleLint,
+    pub rule_lint: EnumLint,
     /// Extra lint attribute placed inside `scope_table!`.
-    pub scope_lint: RuleLint,
+    pub scope_lint: EnumLint,
     /// Emit `Rule::carried_state`.
     pub carried_state: bool,
     /// Emit `Rule::end_halt` (and optional `Rule::embeds_after_own`) when
@@ -192,13 +191,13 @@ pub struct EmitSpec {
     /// Emit `Pattern::takes_one_blank`.
     pub one_blank: bool,
     /// Nested capture representation emitted in `grammar.rs`.
-    pub nested: NestedKind,
+    pub nested: NestedCaptures,
     /// External grammar scopes mapped to `embedded!(...)` in `carried_state`.
     pub embeds: &'static [EmbedSpec],
     /// Feature-gated injected patterns, when present.
     pub gated_patterns: Option<GatedPatterns>,
-    /// Emit `Pattern::<fn_name>(self) -> Option<<ty>>` mapping included
-    /// patterns, such as `("css", "CssPattern")` for SCSS.
+    /// Emit `Pattern::<fn_name>(self) -> Option<<return_enum>>` mapping
+    /// included patterns, such as `("css", "CssPattern")` for SCSS.
     pub included_pattern_fn: Option<(&'static str, &'static str)>,
     /// How backreferences start for [`super::super::starts::start`].
     pub backref_start: BackrefStart,
