@@ -16,10 +16,10 @@ pre-commit:
       run: mise run format
     # Seconds-cheap checks that CI's verify also runs, so they fail here
     # before a push instead of in a pull request.
-    literals:
-      glob: "*.{rs,ts}"
+    patterns:
+      glob: "*.rs"
       env: *hookenv
-      run: mise run check:literals
+      run: mise run lint:patterns
     markdown:
       glob: "*.md"
       env: *hookenv

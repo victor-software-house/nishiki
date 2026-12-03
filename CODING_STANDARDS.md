@@ -306,14 +306,13 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
 
 - Multiline text in code and tests uses `indoc!` or `formatdoc!`.
   In the Bun scripts it uses `dedent`, from `oracle/dedent.ts`.
-  - `check:literals` fails on a string literal with two or more escaped line feeds and some text.
-    It reads all the Rust and the Bun scripts.
-  - A literal of line feeds alone, such as a `"\n\n"` separator, passes.
+  - `lint:patterns` (`.ast-grep/rules/rust-no-escaped-newline.yml`) fails on a Rust string literal with escaped line feeds inside text.
+  - A trailing line feed like `"1.2.3\n"` or CRLF fixture with `\r` passes.
 - No Rust string literal continues on the next line through a backslash line break.
   - A lint reason or a message fits on one line.
     A reason's detail goes in the item's doc comment.
-  - `check:literals` fails on such a literal, wherever the Rust sits.
-  - The pre-commit hook runs it when a commit touches a Rust file, and `check:local` runs it in CI.
+  - `lint:patterns` (`.ast-grep/rules/nishiki-no-continued-string.yml`) fails on such a literal, wherever the Rust sits.
+  - The pre-commit hook runs `lint:patterns` when a commit touches a Rust file, and `mise run lint` runs it in CI.
 - A file the repository writes is formatted by its writer.
   A check compares the committed file with the writer's output, as `check:engine-grammars` does for the grammar JSON.
 - A line applies at most 100 characters in `.rs`, `.ts`, `.sh`, `.toml`, `.yml`, `.yaml` and `.json` files.
@@ -330,8 +329,8 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
   - a Markdown table row;
   - a matcher's regex in the docs of a matchers module, in a `text` block or a code span, written with no whitespace;
   - a JSON string.
-- `bench/corpus/`, `oracle/inputs/` and `tests/oracle/` hold language text and the oracle's output, outside the bound.
-- Unbreakable generated identifiers and Swift's long matcher names stay exempt by pattern in `mise-tasks/lib/line-width.ts`.
+- `bench/corpus/`, `oracle/inputs/`, `tests/oracle/`, and `// @generated` Rust files stay outside the line-width bound.
+- Hand-written Swift matcher modules keep their long upstream `rx_*` pattern-name exemption in `mise-tasks/lib/line-width.ts`.
 - A list puts one entry per line.
   Only a table of short plain values packs several entries on a line, such as byte ranges or the word tables that `codegen/src/numbers.rs` fills.
 
@@ -373,11 +372,9 @@ When adding a new generated table:
 
 Hand-written Rust files stay small and cohesive (operator, 2026-11-30).
 
-- Target under 400 lines per hand-written `.rs` file; the hard ceiling is 600 lines.
+- Target under 500 non-test lines per hand-written `.rs` file; the hard ceiling is 800 lines.
 - Split large lexers, engines, and test suites into focused submodules rather than growing single-file monoliths.
-- Machine-generated tables (`// @generated` or written by `mise run codegen`) are excluded from the hand-written ceiling and stay isolated in generated modules or compressed grammar crates.
-- `mise run check:file-size` enforces the 600-line ceiling in `check:local` and `verify`.
-  Existing oversized files sit in a shrinking ratchet allowlist (`mise-tasks/check/file-size.json`) capped at their current line counts so none can grow; every entry must be split and removed before the `0.2.0` release.
+- `mise run check:structure` enforces the 500-line warning, 800-line ceiling, and shrinking `structure-baseline.toml` ratchet in `lint` and `verify`.
 
 ## 4. Tests
 

@@ -1,0 +1,33 @@
+id: no-continued-string
+valid:
+  - |
+    let text = "#define X \\
+        1";
+  - |
+    let text = r#"a "quoted" \
+    b"#;
+  - |
+    // a line that ends in \
+    /* and \
+    "not a string */
+    fn f() {}
+  - |
+    let quote = '"';
+    let lifetime: &'static str = "one line";
+    // \
+invalid:
+  - |
+    #[expect(
+        dead_code,
+        reason = "only the tests use it, \
+                  with the engine on"
+    )]
+    fn f() {}
+  - |
+    static WORDS: &[u8] = b"\
+    ab\
+    cd";
+  - |
+    let quote = '\'';
+    let reason = "a \
+    b";
