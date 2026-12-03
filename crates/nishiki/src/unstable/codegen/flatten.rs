@@ -69,6 +69,7 @@ mod local_injection;
 mod merge_words;
 mod modes;
 mod text;
+mod trace;
 
 use std::collections::{HashMap, HashSet};
 use std::{mem, ptr};
@@ -133,18 +134,19 @@ pub fn flatten(
         used_sentinels: HashSet::new(),
         dropped_missing: false,
         saw_base: false,
+        trace: None,
         lost_cache: HashMap::new(),
     };
     if language.reentry == Reentry::WithinRule {
         walk.expanding_top_level
             .insert(ptr::from_ref(grammar).addr());
     }
-    let first = walk.list(&grammar.patterns, "Root")?;
+    let (first, first_trace) = walk.with_trace(|w| w.list(&grammar.patterns, "Root"))?;
     for &added in language.added_rules {
         walk.add_rule(added)?;
     }
-    let root = match language.reentry {
-        Reentry::WithinRule => first,
+    let (root, root_trace) = match language.reentry {
+        Reentry::WithinRule => (first, first_trace),
         Reentry::WithinWalk => {
             for opened in mem::take(&mut walk.opened) {
                 walk.expanding.clear();
@@ -154,19 +156,21 @@ pub fn flatten(
                 walk.capture_lists_mode = opened.capture_lists_mode;
                 walk.capture_names_mode = opened.capture_names_mode;
                 walk.repositories = opened.repositories;
-                let patterns = walk.list(opened.list, &opened.id);
+                let res = walk.with_trace(|w| w.list(opened.list, &opened.id));
                 walk.grammar = grammar;
                 walk.prefix = "";
                 walk.capture_lists_mode = language.capture_lists;
                 walk.capture_names_mode = language.capture_names;
                 walk.repositories.clear();
-                walk.tables.rules[opened.rule].patterns = patterns?;
+                let (patterns, trace) = res?;
+                walk.tables.rules[opened.rule].patterns = patterns;
+                walk.apply_trace(opened.rule, trace);
             }
             walk.expanding.clear();
             walk.expanding_top_level.clear();
             walk.expanding_top_level
                 .insert(ptr::from_ref(grammar).addr());
-            walk.list(&grammar.patterns, "Root")?
+            walk.with_trace(|w| w.list(&grammar.patterns, "Root"))?
         }
     };
     if let Some(injection) = language.injected {
@@ -178,8 +182,10 @@ pub fn flatten(
     };
     let index = walk.put_rule("Root", None, None, None)?;
     walk.tables.rules[index].patterns = root;
+    walk.apply_trace(index, root_trace);
     if language.base_slots && walk.saw_base {
-        walk.put("Base".to_owned(), String::new(), Act::Match)?;
+        let base_idx = walk.put("Base".to_owned(), String::new(), Act::Match)?;
+        walk.patch_base_slots(base_idx);
     }
     if let Some(local) = language.local_injection {
         let &(_, inj_rule) = grammar
@@ -228,9 +234,9 @@ struct Walk<'a> {
     /// Each capture list's rule index, by active repositories and the list's
     /// text.
     capture_lists: HashMap<(Vec<usize>, String), usize>,
-    /// Deduplicated rule indices by flattened pattern list under
-    /// [`CaptureLists::OwnerNamed`].
-    owner_contexts: HashMap<Vec<usize>, usize>,
+    /// Deduplicated rule indices by flattened pattern list and optional
+    /// embedded scope under [`CaptureLists::OwnerNamed`].
+    owner_contexts: HashMap<(Vec<usize>, Option<String>), usize>,
     /// Each pattern's index in the tables by active repositories and its rule
     /// object's text, under [`Identity::Content`].
     contents: HashMap<(Vec<usize>, String), ContentSlot>,
@@ -270,6 +276,8 @@ struct Walk<'a> {
     dropped_missing: bool,
     /// Whether any walked rule included `$base`.
     saw_base: bool,
+    /// Active per-rule trace for transitive embeds and `$base` slots.
+    trace: Option<trace::RuleTrace>,
     /// Memoized pre-walk drop outcomes for [`EmptyRules::DropsLost`], keyed by
     /// grammar address, rule id, and active repository addresses.
     lost_cache: HashMap<(usize, RuleId, Vec<usize>), bool>,
@@ -321,44 +329,17 @@ impl<'a> Walk<'a> {
                     continue;
                 }
                 if let Some(added) = self.list_heredoc(rule, context, index)? {
+                    for &pat in &added {
+                        self.trace_pattern(pat);
+                    }
                     out.extend(added);
                     index += 1;
                     continue;
                 }
                 if let Some(variants) = self.variants(rule, &self.inline_id(context, index))? {
-                    match self.language.split_ids {
-                        SplitIds::Positions => {
-                            for variant in variants {
-                                let id = self.inline_id(context, index);
-                                let sub = variant
-                                    .scope_sub
-                                    .as_ref()
-                                    .map(|(group, text)| (*group, text.as_str()));
-                                out.extend(self.within(rule, &id, |walk| {
-                                    walk.register_with(rule, &id, Some(variant.regex), None, sub)
-                                })?);
-                                index += 1;
-                            }
-                        }
-                        SplitIds::Words => {
-                            let id = self.inline_id(context, index);
-                            let mut seen = HashSet::new();
-                            for variant in variants {
-                                let named = worded(&id, &variant)?;
-                                if !seen.insert(named.clone()) {
-                                    return Err(GenerateError::IdTaken { id: named });
-                                }
-                                let sub = variant
-                                    .scope_sub
-                                    .as_ref()
-                                    .map(|(group, text)| (*group, text.as_str()));
-                                out.extend(self.within(rule, &named, |walk| {
-                                    walk.register_with(rule, &named, Some(variant.regex), None, sub)
-                                })?);
-                            }
-                            index += 1;
-                        }
-                    }
+                    let (added, next_index) = self.list_variants(rule, context, index, variants)?;
+                    out.extend(added);
+                    index = next_index;
                 } else {
                     let id = self.inline_id(context, index);
                     let added = self.expand(rule, &id)?;
@@ -382,17 +363,21 @@ impl<'a> Walk<'a> {
             }
             if let Some(external) = self.external(include) {
                 match external {
+                    External::Embeds => self.trace_embed(include),
                     External::AddsNothing
-                    | External::Embeds
                     | External::Missing
                     | External::DropsItsEntry
                     | External::CaptureRule { .. } => {}
                     External::Begin { begin, end } => {
                         let id = self.inline_id(context, at);
-                        out.push(self.made_begin(&id, begin, end, Some(include))?);
+                        let pat = self.made_begin(&id, begin, end, Some(include))?;
+                        self.trace_pattern(pat);
+                        out.push(pat);
                     }
                     External::Pattern { grammar: name, key } => {
-                        out.push(self.other_match(include, name, key)?);
+                        let pat = self.other_match(include, name, key)?;
+                        self.trace_pattern(pat);
+                        out.push(pat);
                     }
                 }
                 continue;
@@ -775,30 +760,34 @@ impl<'a> Walk<'a> {
     /// as a list of them would.
     /// They take the ids [`RuleTables::split_ids`] shows.
     fn acting(&mut self, rule: RuleId, id: &str) -> Result<Vec<usize>, GenerateError> {
-        if self.capture_names_mode == CaptureNames::SplitsExpandedWords {
-            return self.register_expanded_words(rule, id);
-        }
-        let Some(variants) = self.variants(rule, id)? else {
-            return Ok(self.register(rule, id, None)?.into_iter().collect());
-        };
-        let mut out = Vec::new();
-        let mut seen = HashSet::new();
-        for (index, variant) in variants.into_iter().enumerate() {
-            let named = match self.language.split_ids {
-                SplitIds::Positions => self.inline_id(id, index),
-                SplitIds::Words => {
-                    let named = worded(id, &variant)?;
-                    if !seen.insert(named.clone()) {
-                        return Err(GenerateError::IdTaken { id: named });
+        let out = if self.capture_names_mode == CaptureNames::SplitsExpandedWords {
+            self.register_expanded_words(rule, id)?
+        } else if let Some(variants) = self.variants(rule, id)? {
+            let mut out = Vec::new();
+            let mut seen = HashSet::new();
+            for (index, variant) in variants.into_iter().enumerate() {
+                let named = match self.language.split_ids {
+                    SplitIds::Positions => self.inline_id(id, index),
+                    SplitIds::Words => {
+                        let named = worded(id, &variant)?;
+                        if !seen.insert(named.clone()) {
+                            return Err(GenerateError::IdTaken { id: named });
+                        }
+                        named
                     }
-                    named
-                }
-            };
-            let sub = variant
-                .scope_sub
-                .as_ref()
-                .map(|(group, text)| (*group, text.as_str()));
-            out.extend(self.register_with(rule, &named, Some(variant.regex), None, sub)?);
+                };
+                let sub = variant
+                    .scope_sub
+                    .as_ref()
+                    .map(|(group, text)| (*group, text.as_str()));
+                out.extend(self.register_with(rule, &named, Some(variant.regex), None, sub)?);
+            }
+            out
+        } else {
+            self.register(rule, id, None)?.into_iter().collect()
+        };
+        for &pat in &out {
+            self.trace_pattern(pat);
         }
         Ok(out)
     }
@@ -1022,7 +1011,7 @@ impl<'a> Walk<'a> {
             repositories: self.repositories.clone(),
         });
         let saved_dropped = mem::replace(&mut self.dropped_missing, false);
-        let patterns = self.rule_list(&object.patterns, id)?;
+        let (patterns, trace) = self.with_trace(|walk| walk.rule_list(&object.patterns, id))?;
         let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
         let own_includes: Vec<(&str, External)> = object
             .patterns
@@ -1055,48 +1044,8 @@ impl<'a> Walk<'a> {
             });
         let end_backref = (embeds && close.act == Act::End && one_backref(&close.regex))
             .then_some(close.regex.as_str());
-        self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns)?;
+        self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns, trace)?;
         Ok(Some(opened))
-    }
-
-    /// Assigns `patterns` to rule `index`, or replaces them with an embedded
-    /// body rule when an [`External::Embeds`] rule repeats a begin capture.
-    fn finish_begin_patterns(
-        &mut self,
-        index: usize,
-        id: &str,
-        object: &UnlinkedRule,
-        embed_scope: Option<&str>,
-        end_backref: Option<&str>,
-        patterns: Vec<usize>,
-    ) -> Result<(), GenerateError> {
-        if let Some(end_regex) = end_backref {
-            if !patterns.is_empty() {
-                return Err(GenerateError::EmbedsBesidePatterns { id: id.to_owned() });
-            }
-            let body = self.made_begin(
-                &format!("{id}Body"),
-                "\\G",
-                &format!("(?={end_regex})"),
-                embed_scope,
-            )?;
-            self.tables.rules[index].patterns = vec![body];
-            self.opened.retain(|opened| opened.rule != index);
-            return Ok(());
-        }
-        if let Some(scope) = embed_scope {
-            let siblings: Vec<String> = object
-                .patterns
-                .iter()
-                .filter_map(|&pattern| self.grammar.rules[pattern].include.as_deref())
-                .filter(|&inc| inc != scope)
-                .map(str::to_owned)
-                .collect();
-            self.tables.rules[index].embed = Some(scope.to_owned());
-            self.tables.rules[index].sibling_includes = siblings;
-        }
-        self.tables.rules[index].patterns = patterns;
-        Ok(())
     }
 
     /// Structural cache key for `rule` under [`Identity::Content`], including
@@ -1192,7 +1141,7 @@ impl<'a> Walk<'a> {
 
     /// The index of a begin that the language makes up, named `id`, which it
     /// adds the first time with its end and a rule with no patterns.
-    fn made_begin(
+    pub(super) fn made_begin(
         &mut self,
         id: &str,
         begin: &str,
@@ -1287,8 +1236,10 @@ impl<'a> Walk<'a> {
             end,
             apply_end_last,
             embed: None,
+            embeds_after_own: false,
             sibling_includes: Vec::new(),
             patterns: Vec::new(),
+            base_patterns: None,
         });
         self.rule_origins.push(origin);
         Ok(self.tables.rules.len() - 1)

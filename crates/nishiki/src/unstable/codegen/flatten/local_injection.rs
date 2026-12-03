@@ -234,8 +234,10 @@ fn copy_rules(
                 end: Some(end_copy_idx),
                 apply_end_last: tables.rules[rule_idx].apply_end_last,
                 embed: tables.rules[rule_idx].embed.clone(),
+                embeds_after_own: tables.rules[rule_idx].embeds_after_own,
                 sibling_includes: tables.rules[rule_idx].sibling_includes.clone(),
                 patterns,
+                base_patterns: tables.rules[rule_idx].base_patterns.clone(),
             });
         }
     }

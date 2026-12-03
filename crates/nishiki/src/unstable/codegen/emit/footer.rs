@@ -56,7 +56,7 @@ pub(super) fn write_starts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
 }
 
 /// Writes `Pattern::takes_one_blank` for `BlankRuns::ToLast` grammars.
-fn write_one_blank(out: &mut String, tables: &Tables, backref: BackrefStart) {
+pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: BackrefStart) {
     let ids: Vec<&str> = tables
         .patterns
         .iter()
@@ -125,7 +125,7 @@ fn write_one_blank(out: &mut String, tables: &Tables, backref: BackrefStart) {
 }
 
 /// Appends one `Start { bytes, places, matches_at_end }` arm body into `buf`.
-fn write_start(buf: &mut String, computed: Start) {
+pub(super) fn write_start(buf: &mut String, computed: Start) {
     buf.push_str("Start {\n");
     buf.push_str("                bytes: [\n");
     for word in computed.bytes {

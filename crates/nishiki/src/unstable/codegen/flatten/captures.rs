@@ -109,12 +109,16 @@ impl<'a> Walk<'a> {
     ) -> Result<usize, GenerateError> {
         let list: &'a [RuleId] = &self.grammar.rules[capture].patterns;
         let ctx = format!("{owner}Capture{group}");
-        let patterns = self.rule_list(list, &ctx)?;
-        if let Some(&index) = self.owner_contexts.get(&patterns) {
+        let (patterns, trace) = self.with_trace(|walk| walk.rule_list(list, &ctx))?;
+        let key = (
+            patterns.clone(),
+            trace.embed.as_ref().map(|(scope, _)| scope.clone()),
+        );
+        if let Some(&index) = self.owner_contexts.get(&key) {
             return Ok(index);
         }
         let index = self.put_rule(&ctx, None, None, None)?;
-        self.owner_contexts.insert(patterns.clone(), index);
+        self.owner_contexts.insert(key, index);
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
@@ -126,6 +130,7 @@ impl<'a> Walk<'a> {
             repositories: self.repositories.clone(),
         });
         self.tables.rules[index].patterns = patterns;
+        self.apply_trace(index, trace);
         Ok(index)
     }
 
@@ -209,7 +214,9 @@ impl<'a> Walk<'a> {
             id: id.clone(),
             repositories: self.repositories.clone(),
         });
-        self.tables.rules[index].patterns = self.rule_list(list, &id)?;
+        let (patterns, trace) = self.with_trace(|walk| walk.rule_list(list, &id))?;
+        self.tables.rules[index].patterns = patterns;
+        self.apply_trace(index, trace);
         Ok(index)
     }
 

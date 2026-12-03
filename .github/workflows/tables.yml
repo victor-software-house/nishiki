@@ -40,7 +40,6 @@ on:
       - .github/workflows/tables.yml
       - oracle/alternation.ts
       - oracle/*-grammar.ts
-      - oracle/rule-generator.ts
       - oracle/rule-grammar.test.ts
       - crates/nishiki-langs/src/*/grammar.rs
       - crates/nishiki-langs/src/*/scope.rs
@@ -127,7 +126,6 @@ jobs:
             rule-grammars:
               - oracle/alternation.ts
               - oracle/*-grammar.ts
-              - oracle/rule-generator.ts
               - oracle/rule-grammar.test.ts
               - oracle/dedent.ts
               - crates/nishiki-langs/src/*/grammar.rs

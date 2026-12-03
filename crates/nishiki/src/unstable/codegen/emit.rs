@@ -2,12 +2,18 @@
 //! flattened [`Tables`].
 
 mod footer;
+mod rule_gen;
+mod rule_gen_footer;
+mod rule_gen_sections;
+mod rule_gen_spec;
 mod sections;
 mod spec;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
+pub use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
+pub use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
 pub use spec::{
     EmbedSpec, EmitSpec, GatedPatterns, HandMatch, HandNestedVariant, NestedKind, RuleLint,
     RuleOrder, ScopeNaming,
@@ -174,7 +180,7 @@ pub(super) fn is_gated_pattern(id: &str, spec: &EmitSpec) -> bool {
 }
 
 /// Leading abbreviations applied to the first segment of a scope identifier.
-fn abbreviate(piece: &str) -> Option<&'static str> {
+pub(super) fn abbreviate(piece: &str) -> Option<&'static str> {
     match piece {
         "punctuation" => Some("P"),
         "keyword" => Some("Kw"),
@@ -359,7 +365,7 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
 
 /// Returns the single `\1`..`\9` backreference in `regex`, or fails when more
 /// than one distinct group is referenced.
-fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateError> {
+pub(super) fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateError> {
     let bytes = regex.as_bytes();
     let mut found: Option<u8> = None;
     let mut i = 0;
@@ -542,7 +548,9 @@ pub(super) fn build_arms<'a, T>(
             .sum::<usize>()
             + ids.len().saturating_sub(1) * 3;
         let first_line_len = body.find('\n').unwrap_or(body.len());
-        if ids.len() == 1 || 12 + joined_len + 4 + first_line_len <= 100 {
+        let is_single_line = !body.contains('\n');
+        let comma_len = usize::from(is_single_line);
+        if ids.len() == 1 || 12 + joined_len + 4 + first_line_len + comma_len <= 100 {
             out.push_str("            ");
             for (i, id) in ids.iter().enumerate() {
                 if i > 0 {
@@ -550,13 +558,24 @@ pub(super) fn build_arms<'a, T>(
                 }
                 let _ = write!(out, "{kind}::{id}");
             }
-            let _ = writeln!(out, " => {body},");
+            if is_single_line && 12 + joined_len + 4 + body.len() + 1 > 100 {
+                out.push_str(" =>\n");
+                let _ = writeln!(out, "                {body},");
+            } else {
+                let _ = writeln!(out, " => {body},");
+            }
         } else {
             for (i, id) in ids.iter().enumerate() {
                 if i == 0 {
                     let _ = writeln!(out, "            {kind}::{id}");
                 } else if i + 1 == ids.len() {
-                    let _ = writeln!(out, "            | {kind}::{id} => {body},");
+                    let pat_len = 14 + kind.len() + 2 + id.len();
+                    if is_single_line && pat_len + 4 + body.len() + 1 > 100 {
+                        let _ = writeln!(out, "            | {kind}::{id} =>");
+                        let _ = writeln!(out, "                {body},");
+                    } else {
+                        let _ = writeln!(out, "            | {kind}::{id} => {body},");
+                    }
                 } else {
                     let _ = writeln!(out, "            | {kind}::{id}");
                 }
