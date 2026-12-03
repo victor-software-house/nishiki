@@ -6,7 +6,9 @@ use std::fmt::Write as _;
 use super::super::starts::{BackrefStart, Start, start, takes_one_blank};
 use super::super::tables::Tables;
 use super::template::{close_block, dedent, write_match_method, write_template};
-use super::{EmitSpec, NestedCaptures, build_arms, is_gated_pattern};
+use super::{
+    EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
+};
 
 const WORDS_AT_START_DOC: &str = dedent!(
     4,
@@ -330,7 +332,47 @@ pub(super) fn write_groups_assert(
         .map(|&group| usize::from(group))
         .max()
         .unwrap_or(0);
-    write_groups_assert_const(out, pattern_max.max(backref_max) + 1, spec.engine, true);
+    let dynamic_max = if spec.scope_format == ScopeFormat::Dynamic {
+        let max_in = |names: &[String]| {
+            names
+                .iter()
+                .filter_map(|name| match parse_scope_ref(name, &[]) {
+                    ScopeRef::Group(_, group, _) => Some(usize::from(group)),
+                    ScopeRef::Fixed(_) => None,
+                })
+                .max()
+                .unwrap_or(0)
+        };
+        let rule_max = tables
+            .rules
+            .iter()
+            .map(|r| max_in(&r.name).max(max_in(&r.content)))
+            .max()
+            .unwrap_or(0);
+        let pat_max = tables
+            .patterns
+            .iter()
+            .map(|p| {
+                max_in(&p.name).max(
+                    p.captures
+                        .iter()
+                        .map(|(_, names)| max_in(names))
+                        .max()
+                        .unwrap_or(0),
+                )
+            })
+            .max()
+            .unwrap_or(0);
+        rule_max.max(pat_max)
+    } else {
+        0
+    };
+    write_groups_assert_const(
+        out,
+        pattern_max.max(backref_max).max(dynamic_max) + 1,
+        spec.engine,
+        true,
+    );
 }
 
 /// Writes `const _: () = assert!(<needed> <= <<engine> as Grammar>::GROUPS)`.

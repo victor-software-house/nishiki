@@ -14,7 +14,7 @@ use super::rule_gen_sections::{
 };
 use super::rule_gen_spec::RuleGenSpec;
 use super::template::{dedent, write_template};
-use super::{EmbedSpec, abbreviate, end_backref, resolve_embed};
+use super::{EmbedSpec, ScopeRef, abbreviate, end_backref, parse_scope_ref, resolve_embed};
 
 const RG_SCOPE_HEADER: &str = dedent!(
     r"
@@ -104,33 +104,6 @@ const RG_SC_TAIL_AND_NESTED: &str = dedent!(
 
     "
 );
-
-/// A scope reference in a `rule_gen` table: fixed `S` variant or dynamic
-/// `Sc::Group`.
-enum ScopeRef<'a> {
-    /// Fixed scope name (mapped through `S`).
-    Fixed(&'a str),
-    /// Dynamic scope built from a capture group's text.
-    Group(&'a str, u8, &'a str),
-}
-
-/// Parses `part` as `ScopeRef::Group` if it contains `$N` and is not listed in
-/// `literal_scopes`.
-fn parse_scope_ref<'a>(part: &'a str, literal_scopes: &[&str]) -> ScopeRef<'a> {
-    if literal_scopes.contains(&part) {
-        return ScopeRef::Fixed(part);
-    }
-    if let Some(pos) = part.find('$') {
-        let rest = &part[pos + 1..];
-        let digits_len = rest.bytes().take_while(u8::is_ascii_digit).count();
-        if digits_len > 0
-            && let Ok(group) = rest[..digits_len].parse::<u8>()
-        {
-            return ScopeRef::Group(&part[..pos], group, &rest[digits_len..]);
-        }
-    }
-    ScopeRef::Fixed(part)
-}
 
 /// Derives a Pascal-case scope identifier using `rule-generator.ts`'s naming:
 /// drop trailing `.{suffix}` when `parts > 1` and split on `-_()$`.

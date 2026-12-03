@@ -195,6 +195,10 @@ pub enum Identity {
     /// whatever id the new place would give it.
     /// A rule the walk dropped stays dropped.
     Content,
+    /// Same as [`Identity::Content`], plus deduplicating closing `end`
+    /// patterns that share the same expression and captures (as in Mermaid and
+    /// PHP/Blade/Hack).
+    ContentWithEnds,
 }
 
 /// What an include of another grammar adds to its list.
@@ -274,6 +278,10 @@ pub enum Split {
     /// The alternative takes the group's place: `\b(extends|super)\b` gives
     /// `\bextends\b`.
     DropsGroup,
+    /// Expand words in a begin rule's `$n` name into one copy per word,
+    /// keeping the original `begin` expression intact and sharing one `<id>End`
+    /// pattern across all copies (as in Haskell).
+    SharedEnd,
 }
 
 /// The id each pattern of a split takes.

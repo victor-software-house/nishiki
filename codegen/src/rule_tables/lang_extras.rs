@@ -95,6 +95,7 @@ pub(super) fn extra_after_patterns(
         "python" => Ok(python_split::section(tables)),
         "css" => css_units_section(tables, spec, true),
         "scss" => css_units_section(tables, spec, false),
+        "haskell" => haskell_words_section(tables),
         _ => word_extras::extra_after_patterns(language, tables),
     }
 }
@@ -193,6 +194,59 @@ fn css_units_section(
     write_packed(&mut out, &scope_entries);
     out.push_str("];\n");
     out.push('\n');
+    Ok(out)
+}
+
+/// Emits Haskell's four ordered word lists (`DEPRECATED_EXTENSIONS`,
+/// `EXTENSIONS`, `PRAGMAS`, and `ESCAPES`) inside `haskell/grammar.rs`.
+fn haskell_words_section(tables: &Tables) -> Result<String, Error> {
+    const LISTS: &[(&str, &str, &str, &str, &str)] = &[
+        (
+            "DEPRECATED_EXTENSIONS",
+            "PragmaAt0At0",
+            "(?:No)?(?:",
+            ")",
+            "The language extensions of `PragmaAt0At0`, after an optional `No`.",
+        ),
+        (
+            "EXTENSIONS",
+            "PragmaAt0At1",
+            "((?:No)?(?:",
+            "))",
+            "The language extensions of `PragmaAt0At1`, after an optional `No`.",
+        ),
+        (
+            "PRAGMAS",
+            "PragmaAt3",
+            r"(?i)\b(?<!')(",
+            r")\b(?!')",
+            "The pragma names of `PragmaAt3`, uppercase, in the grammar's order.",
+        ),
+        (
+            "ESCAPES",
+            "StringLiteralAt0",
+            r"\\(",
+            r#"|["\&'\\abfnrtv])"#,
+            "The escape names after a backslash in `StringLiteralAt0`, in the grammar's order.",
+        ),
+    ];
+    let mut out = String::with_capacity(4096);
+    for &(const_name, pat_id, prefix, suffix, doc) in LISTS {
+        let regex = tables
+            .patterns
+            .iter()
+            .find(|p| p.id == pat_id)
+            .map(|p| p.regex.as_str())
+            .ok_or_else(|| Error::Shape(format!("haskell: missing {pat_id} pattern")))?;
+        let body = regex
+            .strip_prefix(prefix)
+            .and_then(|rest| rest.strip_suffix(suffix))
+            .ok_or_else(|| Error::Shape(format!("haskell {pat_id}: regex changed shape")))?;
+        let list: Vec<String> = words::expand(body)?.into_iter().map(|w| w.text).collect();
+        let _ = writeln!(out, "/// {doc}");
+        word_files::write_const_bytes_vis(&mut out, "pub(crate)", const_name, &list);
+        out.push('\n');
+    }
     Ok(out)
 }
 

@@ -81,6 +81,7 @@ extend-exclude = [
   "crates/nishiki-langs/src/html/words.rs",
   "crates/nishiki-langs/src/html_words.rs",
   "crates/nishiki-langs/src/julia/grammar.rs",
+  "crates/nishiki-langs/src/kotlin/grammar.rs",
   "crates/nishiki-langs/src/latex/grammar.rs",
   "crates/nishiki-langs/src/less/words.rs",
   "crates/nishiki-langs/src/lua/matchers.rs",

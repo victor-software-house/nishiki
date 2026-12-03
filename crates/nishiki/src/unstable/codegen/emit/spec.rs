@@ -116,6 +116,16 @@ pub struct EmitEndHalt {
     pub by_end_regex: &'static [(&'static [&'static str], &'static str)],
 }
 
+/// Scope representation emitted in `scope.rs` and `grammar.rs`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScopeFormat {
+    /// Keyed `S` scope table; every scope name is fixed.
+    Fixed,
+    /// Unkeyed `S` scope table plus `enum Sc { S(S), Group(...) }` for `$n`
+    /// dynamic capture scopes.
+    Dynamic,
+}
+
 /// Lint attribute placed on a generated enum (`Rule` or `S`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EnumLint {
@@ -218,6 +228,8 @@ pub struct EmitSpec {
     pub root_scope: &'static str,
     /// Naming convention for scopes lacking the `.{suffix}` segment.
     pub scope_naming: ScopeNaming,
+    /// Fixed `S` vs dynamic `Sc` scope representation.
+    pub scope_format: ScopeFormat,
     /// Position of `Rule::Root` in `enum Rule` and `Rule::ALL`.
     pub rule_order: RuleOrder,
     /// Extra lint attribute placed on `enum Rule`.

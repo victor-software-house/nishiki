@@ -63,7 +63,7 @@
 //! [`RuleTables`] contains what each copy does differently.
 
 mod captures;
-mod csharp_split;
+pub(super) mod csharp_split;
 mod heredoc;
 mod local_injection;
 mod merge_words;
@@ -85,6 +85,22 @@ use super::tables::{
     Act, AddedRule, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, Identity,
     Injection, LonePattern, Pattern, Reentry, Rule, RuleTables, Split, SplitIds, Tables,
 };
+
+/// Optional overrides passed to [`Walk::register_with`].
+#[derive(Default)]
+pub(super) struct RegisterOpts<'b> {
+    /// Replacement match or begin expression for a split/heredoc variant.
+    pub(super) variant: Option<String>,
+    /// Replacement end expression (used for split heredocs).
+    pub(super) end_override: Option<String>,
+    /// Shared end pattern id reused across variants under [`Split::SharedEnd`].
+    pub(super) shared_end_id: Option<&'b str>,
+    /// Context name used when flattening a split rule's own `patterns` list
+    /// (such as `"Ffi"` shared by `FfiImport` and `FfiExport`).
+    pub(super) inner_context: Option<&'b str>,
+    /// Split scope substitution `(group, alternative)`.
+    pub(super) scope_sub: Option<(usize, &'b str)>,
+}
 
 /// What [`Walk::contents`] stores for a rule shape under [`Identity::Content`].
 #[derive(Clone, Copy, Debug)]
@@ -430,7 +446,15 @@ impl<'a> Walk<'a> {
         for form in forms {
             let id = format!("{base}{}", form.suffix);
             let added = self.within(rule, &id, |walk| {
-                walk.register_with(rule, &id, Some(form.begin), Some(form.end), None)
+                walk.register_with(
+                    rule,
+                    &id,
+                    RegisterOpts {
+                        variant: Some(form.begin),
+                        end_override: Some(form.end),
+                        ..RegisterOpts::default()
+                    },
+                )
             })?;
             if added.is_none() {
                 self.dropped_missing = true;
@@ -784,9 +808,19 @@ impl<'a> Walk<'a> {
                     .scope_sub
                     .as_ref()
                     .map(|(group, text)| (*group, text.as_str()));
-                if let Some(pat) =
-                    self.register_with(rule, &named, Some(variant.regex), None, sub)?
-                {
+                let shared_end = variant.shared_end_id.as_deref();
+                let inner_ctx = shared_end.map(|_| id);
+                if let Some(pat) = self.register_with(
+                    rule,
+                    &named,
+                    RegisterOpts {
+                        variant: Some(variant.regex),
+                        shared_end_id: shared_end,
+                        inner_context: inner_ctx,
+                        scope_sub: sub,
+                        ..RegisterOpts::default()
+                    },
+                )? {
                     self.remap_variant_captures(pat, variant.capture_remap.as_deref());
                     out.push(pat);
                 }
@@ -952,20 +986,30 @@ impl<'a> Walk<'a> {
         id: &str,
         variant: Option<String>,
     ) -> Result<Option<usize>, GenerateError> {
-        self.register_with(rule, id, variant, None, None)
+        self.register_with(
+            rule,
+            id,
+            RegisterOpts {
+                variant,
+                ..RegisterOpts::default()
+            },
+        )
     }
 
-    /// Registers `rule` under `id`, optionally overriding its match/begin
-    /// expression (`variant`), its end expression (`end_override`, used for
-    /// split heredocs), and a split scope substitution (`scope_sub`).
+    /// Registers `rule` under `id`, applying any overrides in `opts`.
     fn register_with(
         &mut self,
         rule: RuleId,
         id: &str,
-        variant: Option<String>,
-        end_override: Option<String>,
-        scope_sub: Option<(usize, &str)>,
+        opts: RegisterOpts<'_>,
     ) -> Result<Option<usize>, GenerateError> {
+        let RegisterOpts {
+            variant,
+            end_override,
+            shared_end_id,
+            inner_context,
+            scope_sub,
+        } = opts;
         let content = self.content_key(rule, variant.as_deref(), end_override.as_deref());
         if let Some(key) = &content
             && let Some(&slot) = self.contents.get(key)
@@ -998,6 +1042,7 @@ impl<'a> Walk<'a> {
             id,
             begin,
             close: &close,
+            shared_end_id,
             scope_sub,
             content,
             sentinel,
@@ -1009,6 +1054,7 @@ impl<'a> Walk<'a> {
                 index,
             } => (rules_before, opened, index),
         };
+        let list_context = inner_context.unwrap_or(id);
         self.opened.push(Opened {
             rule: index,
             grammar: self.grammar,
@@ -1016,11 +1062,12 @@ impl<'a> Walk<'a> {
             capture_lists_mode: self.capture_lists_mode,
             capture_names_mode: self.capture_names_mode,
             list: &object.patterns,
-            id: id.to_owned(),
+            id: list_context.to_owned(),
             repositories: self.repositories.clone(),
         });
         let saved_dropped = mem::replace(&mut self.dropped_missing, false);
-        let (patterns, trace) = self.with_trace(|walk| walk.rule_list(&object.patterns, id))?;
+        let (patterns, trace) =
+            self.with_trace(|walk| walk.rule_list(&object.patterns, list_context))?;
         let child_dropped = mem::replace(&mut self.dropped_missing, saved_dropped);
         let own_includes: Vec<(&str, External)> = object
             .patterns
@@ -1066,8 +1113,9 @@ impl<'a> Walk<'a> {
         end_override: Option<&str>,
     ) -> Option<(Vec<usize>, String)> {
         match (self.language.identity, begin_override, end_override) {
-            (Identity::Id, _, _) | (Identity::Content, Some(_), None) => None,
-            (Identity::Content, begin_ov, end_ov) => {
+            (Identity::Id, _, _)
+            | (Identity::Content | Identity::ContentWithEnds, Some(_), None) => None,
+            (Identity::Content | Identity::ContentWithEnds, begin_ov, end_ov) => {
                 let mut text = String::new();
                 shape(self.grammar, rule, &mut text);
                 if let (Some(b), Some(e)) = (begin_ov, end_ov) {

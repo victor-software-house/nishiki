@@ -18,10 +18,13 @@ use std::fmt::Write as _;
 pub use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
 pub use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
 pub use scopes::scope_ident_for;
-use scopes::{abbreviate, collect_scopes, write_scope_list, write_scope_list_at};
+use scopes::{
+    ScopeRef, abbreviate, collect_scopes, parse_scope_ref, scope_list_len, write_scope_list,
+    write_scope_list_at,
+};
 pub use spec::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested,
-    NestedCaptures, RuleOrder, ScopeNaming,
+    NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
 };
 use template::{close_block, dedent, write_template};
 
@@ -75,6 +78,56 @@ const GRAMMAR_IMPORTS: &str = dedent!(
     "
 );
 
+const GRAMMAR_IMPORTS_DYNAMIC: &str = dedent!(
+    r"
+        use super::scope::S;
+        use crate::rules;
+        use crate::scope::{Keyed, Scopes, scopes};
+
+        pub(crate) type Act = rules::Act<{{engine}}>;
+        pub(crate) type PatternDefinition = rules::PatternDefinition<{{engine}}>;
+        pub(crate) type RuleDefinition = rules::RuleDefinition<{{engine}}>;
+        pub(crate) use crate::rules::Start;
+
+    "
+);
+
+const DYNAMIC_SC_ENUM: &str = dedent!(
+    r"
+        /// A scope of a rule or a capture group.
+        #[derive(Clone, Copy, Debug)]
+        pub(crate) enum Sc {
+            /// A fixed scope.
+            S(S),
+            /// A scope built from a prefix, capture group text, and suffix.
+            Group(&'static str, u8, &'static str),
+        }
+
+    "
+);
+
+const DYNAMIC_SC_IMPL: &str = dedent!(
+    r#"
+        impl Sc {
+            /// The code that keys a list of scopes made with `scopes!`.
+            #[expect(
+                clippy::as_conversions,
+                reason = "a fieldless `repr(u16)` enum has no `From` impl for its discriminant"
+            )]
+            pub(crate) const fn code(self) -> u16 {
+                match self {
+                    Sc::S(scope) => scope as u16,
+                    Sc::Group(..) => u16::MAX,
+                }
+            }
+
+            /// The empty scope list.
+            pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+        }
+
+    "#
+);
+
 /// Generates `scope.rs` for `tables` and `grammar_scope` under `spec`.
 ///
 /// # Errors
@@ -117,7 +170,14 @@ pub fn scope_file_with_extra(
     if spec.scope_lint == EnumLint::ExpectEnumVariantNames {
         out.push_str(SCOPE_ENUM_LINT);
     }
-    let _ = writeln!(out, "    keyed {};", spec.table);
+    match spec.scope_format {
+        ScopeFormat::Fixed => {
+            let _ = writeln!(out, "    keyed {};", spec.table);
+        }
+        ScopeFormat::Dynamic => {
+            let _ = writeln!(out, "    {};", spec.table);
+        }
+    }
     let gate = spec.gated_patterns.map(|g| g.cfg_attr);
     for (ident, name) in entries {
         if let Some(cfg_attr) = gate
@@ -360,7 +420,11 @@ fn write_grammar_header(out: &mut String, spec: &EmitSpec, extra_header: &str) {
     } else {
         let _ = writeln!(out, "use super::engine::{{{engine}, embedded}};");
     }
-    write_template(out, GRAMMAR_IMPORTS, &[("engine", engine)]);
+    let imports = match spec.scope_format {
+        ScopeFormat::Fixed => GRAMMAR_IMPORTS,
+        ScopeFormat::Dynamic => GRAMMAR_IMPORTS_DYNAMIC,
+    };
+    write_template(out, imports, &[("engine", engine)]);
     out.push_str(extra_header);
     match spec.nested {
         NestedCaptures::Omitted | NestedCaptures::Rule => {}
@@ -425,6 +489,10 @@ fn write_grammar_header(out: &mut String, spec: &EmitSpec, extra_header: &str) {
                 ],
             );
         }
+    }
+    if spec.scope_format == ScopeFormat::Dynamic {
+        out.push_str(DYNAMIC_SC_ENUM);
+        out.push_str(DYNAMIC_SC_IMPL);
     }
 }
 
