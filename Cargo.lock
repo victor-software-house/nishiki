@@ -34,7 +34,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "nishiki"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "nishiki-alloc-count",
@@ -63,7 +63,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-core"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "memchr",
@@ -74,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-detect"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "nishiki-alloc-count",
@@ -91,7 +91,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-grammars"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "nishiki-core",
  "nishiki-textmate",
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-langs"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "memchr",
@@ -112,7 +112,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-render"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "memchr",
@@ -132,7 +132,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-textmate"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "indoc",
  "memchr",
@@ -149,7 +149,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-themes"
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 dependencies = [
  "nishiki-alloc-count",
  "nishiki-core",

@@ -19,7 +19,7 @@ exclude = ["bench", "codegen"]
 resolver = "3"
 
 [workspace.package]
-version = "0.2.0-rc.2"
+version = "0.2.0-rc.3"
 edition = "2024"
 rust-version = "1.100.0"
 license = "MIT OR Apache-2.0"
@@ -53,43 +53,43 @@ nishiki-alloc-count = { path = "crates/nishiki-alloc-count" }
 
 [workspace.dependencies.nishiki-core]
 path = "crates/nishiki-core"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.dependencies.nishiki-detect]
 path = "crates/nishiki-detect"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.dependencies.nishiki-grammars]
 path = "crates/nishiki-grammars"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.dependencies.nishiki-langs]
 path = "crates/nishiki-langs"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.dependencies.nishiki-render]
 path = "crates/nishiki-render"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.dependencies.nishiki-textmate]
 path = "crates/nishiki-textmate"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 
 [workspace.dependencies.nishiki-themes]
 path = "crates/nishiki-themes"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 # nishiki itself, for the test and example members, declared once.
 # Both entries are paths only, so cargo drops them from published manifests.
 [workspace.dependencies.nishiki]
 path = "crates/nishiki"
-version = "=0.2.0-rc.2"
+version = "=0.2.0-rc.3"
 default-features = false
 
 [workspace.lints.rust]
