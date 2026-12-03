@@ -142,7 +142,7 @@ fn write_rule_def(
         }
         None => buf.push_str("                end: None,\n"),
     }
-    match backref.filter(|_| !rule.apply_end_last) {
+    match backref {
         Some(group) => {
             let _ = writeln!(buf, "                backref: Some({group}),");
         }
