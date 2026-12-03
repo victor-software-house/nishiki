@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use std::str;
 
 use super::super::starts::{BackrefStart, Start, start, takes_one_blank};
 use super::super::tables::Tables;
@@ -279,7 +280,7 @@ fn fmt_hex_word(word: u64) -> String {
         if head > 0 || i > 0 {
             out.push('_');
         }
-        if let Ok(s) = std::str::from_utf8(chunk) {
+        if let Ok(s) = str::from_utf8(chunk) {
             out.push_str(s);
         }
     }
@@ -320,7 +321,7 @@ pub fn write_start(buf: &mut String, computed: Start) {
         "                places: {places}, matches_at_end: {} }}",
         computed.matches_at_end
     );
-    if tail.len() + 1 <= 100 {
+    if tail.len() < 100 {
         buf.push_str(&tail);
     } else {
         let _ = writeln!(buf, "                places: {places},");
