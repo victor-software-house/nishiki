@@ -417,6 +417,8 @@ pub struct Rule {
     /// rule that a begin opens.
     /// That pattern's act is [`Act::End`] or [`Act::While`].
     pub end: Option<usize>,
+    /// Whether the grammar sets `applyEndPatternLast` on this rule.
+    pub apply_end_last: bool,
     /// The indices of the patterns it tries, in [`Tables::patterns`], in the
     /// grammar's order with its includes flattened.
     pub patterns: Vec<usize>,

@@ -22,9 +22,8 @@ pub(crate) fn test_data_grammars(root: &Path) -> Result<BTreeSet<String>, Error>
     parse_test_data(&text)
 }
 
-/// Refuses to write a shipped table from a grammar listed in `testData`.
-pub(crate) fn ensure_shippable(root: &Path, grammar: &str) -> Result<(), Error> {
-    let test_only = test_data_grammars(root)?;
+/// Refuses `grammar` when it appears in the parsed `testData` set.
+pub(crate) fn ensure_shippable(test_only: &BTreeSet<String>, grammar: &str) -> Result<(), Error> {
     if test_only.contains(grammar) {
         return Err(Error::Check(format!(
             "grammar `{grammar}` is in `testData` ({LICENCES}); cannot generate shipped table"
@@ -81,7 +80,7 @@ mod tests {
         let test_only = test_data_grammars(&root).expect("parse licences.ts");
         assert!(test_only.contains("abap"));
         assert!(!test_only.contains("proto"));
-        assert!(ensure_shippable(&root, "proto").is_ok());
-        assert!(ensure_shippable(&root, "abap").is_err());
+        assert!(ensure_shippable(&test_only, "proto").is_ok());
+        assert!(ensure_shippable(&test_only, "abap").is_err());
     }
 }
