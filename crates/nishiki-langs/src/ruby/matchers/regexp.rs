@@ -130,11 +130,7 @@ impl Lexer<'_> {
     pub(in crate::ruby) fn regexp_class_start(&mut self, p: usize) -> Option<usize> {
         let open = self.lit(p, b"[")?;
         let caret = open + usize::from(self.byte_in(open, |b| b == b'^'));
-        if self.byte_in(caret, |b| b == b']') {
-            Some(caret + 1)
-        } else {
-            Some(open)
-        }
+        if self.byte_in(caret, |b| b == b']') { Some(caret + 1) } else { Some(open) }
     }
 
     /// `(?<=^|\s)(#)\s(?=[-\t !,.0-9?A-Za-z[^\x00-\x7F]]*$)`: a comment in an

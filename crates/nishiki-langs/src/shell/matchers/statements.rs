@@ -445,11 +445,7 @@ impl Lexer<'_> {
                 let j = self.blanks(p);
                 self.avail(j) && self.at(j) == b'#'
             };
-        if ahead && self.prev(p) != Some(b'\\') {
-            Some(p)
-        } else {
-            None
-        }
+        if ahead && self.prev(p) != Some(b'\\') { Some(p) } else { None }
     }
 
     /// `(?=[\t ])|` the statement end.

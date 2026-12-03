@@ -23,13 +23,8 @@ fn label_end(cx: &Cx<'_>, mut i: usize, depth: usize) -> usize {
                     break;
                 }
             }
-            b'\\' => {
-                if cx.get(i + 1).is_some_and(|n| n != b'\n') {
-                    i += 2;
-                } else {
-                    break;
-                }
-            }
+            b'\\' if cx.get(i + 1).is_some_and(|n| n != b'\n') => i += 2,
+            b'\\' => break,
             _ => i += 1,
         }
     }
@@ -76,11 +71,7 @@ pub(super) fn label(cx: &Cx<'_>, p: usize) -> Option<usize> {
 pub(super) fn bracketed_link(cx: &Cx<'_>, p: usize) -> Option<usize> {
     let close = label(cx, p)?;
     let after = close + 1;
-    let bracket = if cx.get(after) == Some(b' ') {
-        after + 1
-    } else {
-        after
-    };
+    let bracket = if cx.get(after) == Some(b' ') { after + 1 } else { after };
     if cx.get(bracket) == Some(b'[') {
         let rest = cx.line.get(bracket + 1..cx.end.min(cx.line.len()))?;
         if let Some(i) = memchr::memchr(b']', rest) {

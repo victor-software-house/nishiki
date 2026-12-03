@@ -202,22 +202,14 @@ impl Lexer<'_> {
                 self.placeholder_precision(end)
             }
         };
-        let signed = if self.b(i) == b'-' && i < self.len_all() {
-            i + 1
-        } else {
-            i
-        };
+        let signed = if self.b(i) == b'-' && i < self.len_all() { i + 1 } else { i };
         if let Some(end) = self.placeholder_digit_ends(signed, &rest) {
             return Some(end);
         }
         if self.b(i) == b'*' && i < self.len_all() {
             let star = i + 1;
             let dollar = self.placeholder_digit_ends(
-                if self.b(star) == b'-' && star < self.len_all() {
-                    star + 1
-                } else {
-                    star
-                },
+                if self.b(star) == b'-' && star < self.len_all() { star + 1 } else { star },
                 |end| (self.b(end) == b'$' && end < self.len_all()).then(|| rest(end + 1))?,
             );
             if dollar.is_some() {

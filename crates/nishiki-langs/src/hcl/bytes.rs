@@ -68,11 +68,7 @@ impl<'a> Lexer<'a> {
     /// A line contains no `\n`.
     pub(super) fn skip_blanks(&self, i: usize) -> usize {
         self.run_of(i, |lexer, at| {
-            if lexer.at(at) == b'\r' {
-                0
-            } else {
-                space_width(lexer.s, at)
-            }
+            if lexer.at(at) == b'\r' { 0 } else { space_width(lexer.s, at) }
         })
     }
 
@@ -84,11 +80,7 @@ impl<'a> Lexer<'a> {
     /// The end of the `[-\w]*` run at `i`, which is `[-_\w]*` too.
     pub(super) fn dash_word_end(&self, i: usize) -> usize {
         self.run_of(i, |lexer, at| {
-            if lexer.at(at) == b'-' {
-                1
-            } else {
-                word_width(lexer.s, at)
-            }
+            if lexer.at(at) == b'-' { 1 } else { word_width(lexer.s, at) }
         })
     }
 

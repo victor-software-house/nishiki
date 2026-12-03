@@ -291,17 +291,10 @@ impl Lexer<'_> {
             if close == Some(pos[i]) {
                 close_idx = Some(i);
             }
-            atom_end[i] = if i + 1 < count && lead_spaces[i + 1] == 0 {
-                atom_end[i + 1]
-            } else {
-                i + 1
-            };
+            atom_end[i] =
+                if i + 1 < count && lead_spaces[i + 1] == 0 { atom_end[i + 1] } else { i + 1 };
             word_end[i] = if self.word_at(pos[i]).is_some() {
-                if i + 1 < count && lead_spaces[i + 1] == 0 {
-                    word_end[i + 1]
-                } else {
-                    i + 1
-                }
+                if i + 1 < count && lead_spaces[i + 1] == 0 { word_end[i + 1] } else { i + 1 }
             } else {
                 i
             };

@@ -213,20 +213,12 @@ impl Lexer<'_> {
         if !self.boundary(p) {
             return None;
         }
-        let key_at = if matches!(self.at(p), b'"' | b'\'') {
-            p + 1
-        } else {
-            p
-        };
+        let key_at = if matches!(self.at(p), b'"' | b'\'') { p + 1 } else { p };
         let key = self.word_end(key_at);
         if key == key_at {
             return None;
         }
-        let quoted = if matches!(self.at(key), b'"' | b'\'') {
-            key + 1
-        } else {
-            key
-        };
+        let quoted = if matches!(self.at(key), b'"' | b'\'') { key + 1 } else { key };
         let equals = self.space_end(quoted);
         if self.at(equals) != b'=' {
             return None;

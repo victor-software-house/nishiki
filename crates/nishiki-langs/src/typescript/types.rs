@@ -160,11 +160,8 @@ impl<const D: u8> Lexer<'_, D> {
         let b = self.byte(p);
         if b == b'&' || b == b'|' {
             let j = self.ws(p + 1);
-            let rule = if self.byte(j) == b'{' {
-                Rule::TypeOperatorObject
-            } else {
-                Rule::TypeOperator
-            };
+            let rule =
+                if self.byte(j) == b'{' { Rule::TypeOperatorObject } else { Rule::TypeOperator };
             return self.open_token(rule, p, p + 1, &[S::KeywordOperatorType]);
         }
         if let Some(e) = self.keyword(p, "keyof") {
@@ -298,11 +295,7 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let j = self.ws(p + 2);
-        let rule = if self.eol(j) {
-            Rule::TypeFunctionReturn2
-        } else {
-            Rule::TypeFunctionReturn1
-        };
+        let rule = if self.eol(j) { Rule::TypeFunctionReturn2 } else { Rule::TypeFunctionReturn1 };
         self.open_token(rule, p, p + 2, &[S::StorageTypeFunctionArrow])
     }
 
@@ -365,11 +358,7 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let j = self.ws(p + 1);
-        let rule = if self.eol(j) {
-            Rule::TypeAnnotation2
-        } else {
-            Rule::TypeAnnotation1
-        };
+        let rule = if self.eol(j) { Rule::TypeAnnotation2 } else { Rule::TypeAnnotation1 };
         self.open_token(rule, p, p + 1, &[S::KeywordOperatorTypeAnnotation])
     }
 

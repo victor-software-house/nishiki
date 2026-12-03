@@ -29,11 +29,7 @@ pub(crate) const UNIT_PREFIX: &str = "keyword.other.unit.";
 /// Any other text is kept as written.
 /// This is CSS's and SCSS's [`Grammar::dyn_name_case`].
 pub(crate) fn unit_name_case(prefix: &'static str) -> NameCase {
-    if prefix == UNIT_PREFIX {
-        NameCase::Lowered
-    } else {
-        NameCase::AsWritten
-    }
+    if prefix == UNIT_PREFIX { NameCase::Lowered } else { NameCase::AsWritten }
 }
 
 /// A grammar that runs CSS's matchers on its lines: CSS, and SCSS.

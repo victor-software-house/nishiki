@@ -245,13 +245,8 @@ impl Lexer<'_> {
             VueRule::SelfClosing => self.starts(p, b"/>").then(|| one(2)),
             VueRule::Block => (b == b'>').then(|| one(1)),
             VueRule::Element => self.vue_element_end(p, state::name(self.top().carried)),
-            VueRule::TagStuff => {
-                if self.starts(p, b"/>") {
-                    Some(zero())
-                } else {
-                    (b == b'>').then(|| one(1))
-                }
-            }
+            VueRule::TagStuff if self.starts(p, b"/>") => Some(zero()),
+            VueRule::TagStuff => (b == b'>').then(|| one(1)),
             VueRule::CapitalizedAttrs => (b == b'>' || self.starts(p, b"/>")).then(zero),
             VueRule::ScriptTagStuff => self.vue_stuff_tag_end(p, Element::Script),
             VueRule::StyleTagStuff => self.vue_stuff_tag_end(p, Element::Style),

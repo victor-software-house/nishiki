@@ -189,11 +189,7 @@ impl Lexer<'_> {
         if name == p + 3 {
             return None;
         }
-        let start = if self.raw_prefix(name) {
-            name + 2
-        } else {
-            name
-        };
+        let start = if self.raw_prefix(name) { name + 2 } else { name };
         if !self.at(start).is_ascii_lowercase() {
             return None;
         }
@@ -348,11 +344,7 @@ impl Lexer<'_> {
         if !(b.is_ascii_alphabetic() || b == b'_') || self.at(self.ident_end) != b'!' {
             return None;
         }
-        let scope = if b.is_ascii_uppercase() {
-            S::EntMacroType
-        } else {
-            S::EntMacroFn
-        };
+        let scope = if b.is_ascii_uppercase() { S::EntMacroType } else { S::EntMacroFn };
         self.gap(p);
         self.tok(self.ident_end + 1, &[S::MetaMacro, scope]);
         Some(self.ident_end + 1)
@@ -467,11 +459,7 @@ impl Lexer<'_> {
             {
                 self.gap(p);
                 if self.push(Rule::FunctionDefinition) {
-                    let open = if self.at(end) == b'(' {
-                        S::Round
-                    } else {
-                        S::Angle
-                    };
+                    let open = if self.at(end) == b'(' { S::Round } else { S::Angle };
                     self.tok(p + 2, &[S::KwFn]);
                     self.tok(name, &[]);
                     self.tok(end, &[S::EntFunction]);

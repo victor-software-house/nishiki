@@ -50,31 +50,19 @@ pub fn is_word(c: char) -> bool {
 /// The regex `[[:alpha:]]` for a character, from the same measured table.
 #[must_use]
 pub fn is_alpha(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_alphabetic()
-    } else {
-        table::is_alpha(c)
-    }
+    if c.is_ascii() { c.is_ascii_alphabetic() } else { table::is_alpha(c) }
 }
 
 /// The regex `\d` for a character, from the same measured table.
 #[must_use]
 pub fn is_digit(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_digit()
-    } else {
-        table::is_digit(c)
-    }
+    if c.is_ascii() { c.is_ascii_digit() } else { table::is_digit(c) }
 }
 
 /// The regex `\p{upper}` for a character, from the same measured tables.
 #[must_use]
 pub fn is_upper(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_uppercase()
-    } else {
-        table::is_upper(c)
-    }
+    if c.is_ascii() { c.is_ascii_uppercase() } else { table::is_upper(c) }
 }
 
 /// The regex `\p{alnum}` for a character: `[[:alpha:]]` or `\d`.
@@ -104,21 +92,13 @@ const WORD_BYTES: [bool; 256] = {
 /// The regex `\p{L}` for a character: a letter.
 #[must_use]
 pub fn is_letter(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_alphabetic()
-    } else {
-        table::is_letter(c)
-    }
+    if c.is_ascii() { c.is_ascii_alphabetic() } else { table::is_letter(c) }
 }
 
 /// The regex `\p{N}` for a character: a number.
 #[must_use]
 pub fn is_number(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_digit()
-    } else {
-        table::is_number(c)
-    }
+    if c.is_ascii() { c.is_ascii_digit() } else { table::is_number(c) }
 }
 
 /// The regex `\p{M}` for a character: a combining mark.
@@ -131,11 +111,7 @@ pub fn is_mark(c: char) -> bool {
 /// letter.
 #[must_use]
 pub fn is_title_or_upper(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_uppercase()
-    } else {
-        table::is_title_or_upper(c)
-    }
+    if c.is_ascii() { c.is_ascii_uppercase() } else { table::is_title_or_upper(c) }
 }
 
 /// The regex `[\p{Lo}\p{Nl}\p{Ll}]` for a character.
@@ -161,11 +137,7 @@ pub fn is_symbol(c: char) -> bool {
 /// The regex `\p{Ll}` for a character: a lower-case letter.
 #[must_use]
 pub fn is_lower(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_lowercase()
-    } else {
-        table::is_lower(c)
-    }
+    if c.is_ascii() { c.is_ascii_lowercase() } else { table::is_lower(c) }
 }
 
 /// The regex `\p{Lt}` for a character: a title-case letter.
@@ -199,11 +171,7 @@ pub fn is_nonenclosing_mark(c: char) -> bool {
 /// The regex `\p{Pc}` for a character: a connector punctuation mark.
 #[must_use]
 pub fn is_connector(c: char) -> bool {
-    if c.is_ascii() {
-        c == '_'
-    } else {
-        table::is_connector(c)
-    }
+    if c.is_ascii() { c == '_' } else { table::is_connector(c) }
 }
 
 /// The regex `\s` for an ASCII byte.

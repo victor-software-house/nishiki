@@ -54,11 +54,7 @@ impl Lexer<'_> {
         if !self.at_eol(p) {
             return None;
         }
-        Some(if p == self.lim() && self.avail(p) {
-            p + 1
-        } else {
-            p
-        })
+        Some(if p == self.lim() && self.avail(p) { p + 1 } else { p })
     }
 
     /// Where a help keyword's dot stands, when `p` starts a line or is `\G`

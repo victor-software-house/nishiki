@@ -66,11 +66,7 @@ impl Lexer<'_> {
         if width == 0 {
             return None;
         }
-        Some(if plus {
-            self.space_end(word)
-        } else {
-            word + width
-        })
+        Some(if plus { self.space_end(word) } else { word + width })
     }
 
     /// `(given\s)?\s*(?:(upper)|(quoted|plain|[op]+))\s*(=>)\s*(?:

@@ -344,10 +344,6 @@ impl Lexer<'_> {
                 }
             }
         }
-        Some(if i < self.lim() && self.at(i) == b']' {
-            i + 1
-        } else {
-            name
-        })
+        Some(if i < self.lim() && self.at(i) == b']' { i + 1 } else { name })
     }
 }

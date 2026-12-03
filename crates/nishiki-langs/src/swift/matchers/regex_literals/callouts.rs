@@ -217,11 +217,7 @@ impl Lexer<'_> {
         if let Some((start, stop)) = tag {
             spans.push(16, start, stop);
         }
-        let end = if self.at(end) == b'{' {
-            self.arguments_end(end)?
-        } else {
-            end
-        };
+        let end = if self.at(end) == b'{' { self.arguments_end(end)? } else { end };
         if self.at(end) != b')' {
             return None;
         }

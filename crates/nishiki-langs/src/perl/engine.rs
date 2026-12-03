@@ -183,11 +183,7 @@ pub(super) fn is_special(b: u8) -> bool {
 
 /// Where a name starts after the sigil at `p`, past its `#` if it has one.
 fn name_start(s: &[u8], p: usize) -> usize {
-    if s.get(p + 1) == Some(&b'#') {
-        p + 2
-    } else {
-        p + 1
-    }
+    if s.get(p + 1) == Some(&b'#') { p + 2 } else { p + 1 }
 }
 
 /// One unit of `([$0-9A-Z_a-z]|::)` at `i`, or of `([$7A-Za-z]|::)` when

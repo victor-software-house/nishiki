@@ -125,11 +125,7 @@ impl Lexer<'_> {
                 (end, dot)
             }
         };
-        if self.word_at(full).is_none() {
-            Some(full)
-        } else {
-            last_dot
-        }
+        if self.word_at(full).is_none() { Some(full) } else { last_dot }
     }
 
     /// Records the groups of an identifier's opening and closing backtick.

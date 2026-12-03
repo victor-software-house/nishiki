@@ -254,13 +254,8 @@ impl Lexer<'_> {
             Rx::VarargEllipses => self.ellipsis(p),
             Rx::InheritanceContextAt3 => self.word_lit(p, b"virtual"),
             Rx::RangeForInner => self.after_for_paren(p).then_some(p),
-            Rx::StringContextAt1 => {
-                if self.prev(p).is_some_and(|b| b.is_ascii_hexdigit()) {
-                    None
-                } else {
-                    self.string_prefix_quote(p, b'\'')
-                }
-            }
+            Rx::StringContextAt1 if self.prev(p).is_some_and(|b| b.is_ascii_hexdigit()) => None,
+            Rx::StringContextAt1 => self.string_prefix_quote(p, b'\''),
             Rx::NamespaceBlock => self.word_group(p, b"namespace"),
             Rx::UsingName => self.using_name(p),
             Rx::MacroAt0 => self.macro_parameters(p),

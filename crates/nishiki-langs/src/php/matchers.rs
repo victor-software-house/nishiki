@@ -713,11 +713,8 @@ impl Lexer<'_> {
     /// `(?:(&)\s*)?(\$)NAME` at `p`: a parameter's reference mark, dollar and
     /// name, recorded as `amp`, `dollar` and `whole`, or `None`.
     fn parameter_variable(&self, p: usize) -> Option<ParameterVariable> {
-        let (amp, at) = if self.at(p) == b'&' {
-            (Some(p), self.space_end(p + 1))
-        } else {
-            (None, p)
-        };
+        let (amp, at) =
+            if self.at(p) == b'&' { (Some(p), self.space_end(p + 1)) } else { (None, p) };
         if self.at(at) != b'$' {
             return None;
         }

@@ -436,11 +436,7 @@ impl Lexer<'_> {
 
     /// The end of a `*` at `i`, or `i`.
     fn star_end(&self, i: usize) -> usize {
-        if self.at(i) == b'*' && i < self.lim() {
-            i + 1
-        } else {
-            i
-        }
+        if self.at(i) == b'*' && i < self.lim() { i + 1 } else { i }
     }
 
     /// The end of the run from `i` of characters that are alphabetic,

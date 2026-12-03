@@ -157,11 +157,7 @@ impl Table {
             one_blank: None,
         };
         let items = file.items.iter().filter_map(|item| {
-            if let Item::Impl(block) = item {
-                Some(block.items.iter())
-            } else {
-                None
-            }
+            if let Item::Impl(block) = item { Some(block.items.iter()) } else { None }
         });
         for item in items.flatten() {
             if let ImplItem::Fn(function) = item

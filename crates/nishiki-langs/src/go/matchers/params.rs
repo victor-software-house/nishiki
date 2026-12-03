@@ -57,11 +57,7 @@ impl Lexer<'_> {
 
     /// The end of the `\w` run at `p`, as a `name` for [`Lexer::names`].
     pub(in crate::go) fn word_name(&self, p: usize) -> usize {
-        if p < self.lim() && self.word_at(p).is_some() {
-            self.word_run(p)
-        } else {
-            p
-        }
+        if p < self.lim() && self.word_at(p).is_some() { self.word_run(p) } else { p }
     }
 
     /// `(?:\b\w+,\s*)+{0,1}\b\w+` at `p`: the names before a parameter's
@@ -177,11 +173,7 @@ impl Lexer<'_> {
             Params::Generic => self.star_dot_words(i),
             Params::Function => self.type_run(i),
         };
-        Some(if result > i {
-            result
-        } else {
-            self.parens(i).unwrap_or(i)
-        })
+        Some(if result > i { result } else { self.parens(i).unwrap_or(i) })
     }
 
     /// The end of `\bfunc\b\([^)]+{0,1}\)(?:\s*CH)+{0,1}\s*` at `p`.

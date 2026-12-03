@@ -351,11 +351,7 @@ impl Lexer<'_> {
         if self.at(p) != b'\\' || p >= self.lim() {
             return None;
         }
-        Some(if p + 1 < self.lim() {
-            self.char_end(p + 1)
-        } else {
-            p + 2
-        })
+        Some(if p + 1 < self.lim() { self.char_end(p + 1) } else { p + 2 })
     }
 
     /// The match `\(\?[Laimsux]+\)`.

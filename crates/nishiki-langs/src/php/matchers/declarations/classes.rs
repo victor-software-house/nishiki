@@ -124,11 +124,7 @@ impl Lexer<'_> {
                 return Some(end);
             }
         }
-        let others: &[&[u8]] = if statics {
-            &[b"readonly", b"static"]
-        } else {
-            &[b"readonly"]
-        };
+        let others: &[&[u8]] = if statics { &[b"readonly", b"static"] } else { &[b"readonly"] };
         let end = self.iword_in(p, others)?;
         self.capture(4, p, end);
         Some(end)
@@ -237,11 +233,7 @@ impl Lexer<'_> {
     pub(super) fn property_modifiers(&self, p: usize, statics: bool) -> Option<usize> {
         let separated = |lexer: &Self, at: usize| {
             let next = lexer.space_end(at);
-            if next > at {
-                Some(next)
-            } else {
-                (lexer.at(at) == b'?').then_some(at)
-            }
+            if next > at { Some(next) } else { (lexer.at(at) == b'?').then_some(at) }
         };
         let mut at = p;
         loop {
@@ -253,11 +245,8 @@ impl Lexer<'_> {
                     .and_then(|set| separated(self, set))
                     .or_else(|| separated(self, end))
             } else {
-                let others: &[&[u8]] = if statics {
-                    &[b"static", b"readonly"]
-                } else {
-                    &[b"readonly"]
-                };
+                let others: &[&[u8]] =
+                    if statics { &[b"static", b"readonly"] } else { &[b"readonly"] };
                 others
                     .iter()
                     .find_map(|word| self.ilit(at, word))

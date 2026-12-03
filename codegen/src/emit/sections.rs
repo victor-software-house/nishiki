@@ -473,16 +473,11 @@ fn write_pattern_def(
             let _ = write!(act, "Act::Begin(Rule::{})", pattern.id);
         }
         Act::End => act.push_str("Act::End"),
-        Act::While => {
-            if spec.while_rules {
-                act.push_str(match spec.scope_format {
-                    ScopeFormat::Fixed => "Act::Match(S::NO_SCOPES)",
-                    ScopeFormat::Dynamic => "Act::Match(Sc::NO_SCOPES)",
-                });
-            } else {
-                act.push_str("Act::While");
-            }
-        }
+        Act::While if spec.while_rules => act.push_str(match spec.scope_format {
+            ScopeFormat::Fixed => "Act::Match(S::NO_SCOPES)",
+            ScopeFormat::Dynamic => "Act::Match(Sc::NO_SCOPES)",
+        }),
+        Act::While => act.push_str("Act::While"),
     }
     if pattern.captures.is_empty()
         && pattern.nested.is_empty()

@@ -161,11 +161,7 @@ pub fn link(
     let mut fragments: Vec<(&str, Source)> = Vec::new();
     for (index, grammar) in set.iter().enumerate() {
         let scope = &*grammar.scope;
-        let into = if handed.iter().any(|&(s, _)| s == scope) {
-            &mut fragments
-        } else {
-            &mut docs
-        };
+        let into = if handed.iter().any(|&(s, _)| s == scope) { &mut fragments } else { &mut docs };
         upsert(into, scope, Source::Set(index));
     }
     upsert(&mut docs, &root.scope, Source::Root);

@@ -70,11 +70,7 @@ impl Lexer<'_> {
         } else {
             b == b'$' || is_ascii_word(b)
         };
-        if one {
-            Some(p + 1)
-        } else {
-            self.starts(p, b"::").then_some(p + 2)
-        }
+        if one { Some(p + 1) } else { self.starts(p, b"::").then_some(p + 2) }
     }
 
     /// `([$7A-Za-z]|::)([$0-9A-Z_a-z]|::)*\b` from `p`: the end of the

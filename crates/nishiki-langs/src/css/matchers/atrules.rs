@@ -77,11 +77,7 @@ impl<G: CssLike> Lexer<'_, G> {
         if p != 0 || !self.first_line {
             return None;
         }
-        let start = if self.starts(0, "\u{feff}".as_bytes()) {
-            3
-        } else {
-            0
-        };
+        let start = if self.starts(0, "\u{feff}".as_bytes()) { 3 } else { 0 };
         let word = self.spaces(start);
         let end = self.lit_ci(word, "@charset")?;
         self.boundary(end).then_some(start)

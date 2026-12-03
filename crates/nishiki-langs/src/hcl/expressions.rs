@@ -182,11 +182,7 @@ impl Lexer<'_> {
         }
         if self.alpha_width(name) > 0 {
             let end = self.dash_word_end(name);
-            let from = if self.keyword_prefix(name) {
-                name + 1
-            } else {
-                name
-            };
+            let from = if self.keyword_prefix(name) { name + 1 } else { name };
             self.tok_at(from, end, &[S::Member]);
             return end;
         }

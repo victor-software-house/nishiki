@@ -420,11 +420,7 @@ impl Lexer<'_> {
         if !self.avail(p) || !class(self.at(p)) {
             return None;
         }
-        Some(if p < self.lim() {
-            self.char_end(p)
-        } else {
-            p + 1
-        })
+        Some(if p < self.lim() { self.char_end(p) } else { p + 1 })
     }
 
     /// Whether the character at `p` is `\s`.

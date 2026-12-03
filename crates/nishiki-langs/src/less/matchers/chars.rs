@@ -110,22 +110,15 @@ impl Lexer<'_> {
                 (!matches!(self.at(i + 1), b'\n' | b'\x0c') && i + 1 < self.lim())
                     .then(|| self.char_end(i + 1))
             }
-            Escape::Any => (self.at(i) == b'\\'
-                && i < self.lim()
-                && (i + 1 < self.lim() || self.nl))
-                .then(|| {
-                    if i + 1 < self.lim() {
-                        self.char_end(i + 1)
-                    } else {
-                        i + 2
-                    }
-                }),
+            Escape::Any => {
+                (self.at(i) == b'\\' && i < self.lim() && (i + 1 < self.lim() || self.nl)).then(
+                    || {
+                        if i + 1 < self.lim() { self.char_end(i + 1) } else { i + 2 }
+                    },
+                )
+            }
             Escape::KeyframeStart | Escape::KeyframeRest => {
-                let slash = if self.at(i) == b':' && self.at(i + 1) == b'\\' {
-                    i + 1
-                } else {
-                    i
-                };
+                let slash = if self.at(i) == b':' && self.at(i + 1) == b'\\' { i + 1 } else { i };
                 if self.at(slash) != b'\\' || slash >= self.lim() {
                     return None;
                 }

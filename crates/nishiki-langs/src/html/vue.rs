@@ -379,11 +379,7 @@ impl TemplateTag {
     }
 
     pub(crate) const fn from_bits(bits: u32) -> TemplateTag {
-        if bits == 1 {
-            TemplateTag::Bare
-        } else {
-            TemplateTag::Attributes
-        }
+        if bits == 1 { TemplateTag::Bare } else { TemplateTag::Attributes }
     }
 }
 

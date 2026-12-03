@@ -572,11 +572,7 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.skip(p, |b| b != b'\'');
-        let end = if end >= self.lim() {
-            self.lim() + 1
-        } else {
-            end
-        };
+        let end = if end >= self.lim() { self.lim() + 1 } else { end };
         (end > p).then_some(end)
     }
 
@@ -609,11 +605,7 @@ impl Lexer<'_> {
         if listed {
             return None;
         }
-        Some(if p + 1 >= self.lim() {
-            p + 2
-        } else {
-            self.char_end(p + 1)
-        })
+        Some(if p + 1 >= self.lim() { p + 2 } else { self.char_end(p + 1) })
     }
 
     /// `(?=.)`

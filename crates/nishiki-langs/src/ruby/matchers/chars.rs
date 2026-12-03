@@ -34,11 +34,7 @@ impl Lexer<'_> {
 
     /// The end of the character at `p`, the line feed included.
     pub(in crate::ruby) fn char_end_nl(&self, p: usize) -> usize {
-        if p < self.lim() {
-            self.char_end(p)
-        } else {
-            p + 1
-        }
+        if p < self.lim() { self.char_end(p) } else { p + 1 }
     }
 
     /// `(?<=^|\s)` at `p`.

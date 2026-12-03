@@ -350,11 +350,8 @@ fn compare_line<G: Grammar>(
                     if let Some((begin_text, parent)) = entry.begin_text {
                         lexer.probe_begin_text(begin_text, parent);
                     }
-                    let text_starts: &[bool] = if entry.holds_a {
-                        &[false, true]
-                    } else {
-                        &[false]
-                    };
+                    let text_starts: &[bool] =
+                        if entry.holds_a { &[false, true] } else { &[false] };
                     for &text_start in text_starts {
                         lexer.first_line = text_start;
                         let keep = |found: Answer| -> Answer {

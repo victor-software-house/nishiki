@@ -74,11 +74,7 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.skip(digits + 1, |b| b.is_ascii_hexdigit() || b == b'_');
-        Some(if matches!(self.at(end), b'U' | b'u') {
-            end + 1
-        } else {
-            end
-        })
+        Some(if matches!(self.at(end), b'U' | b'u') { end + 1 } else { end })
     }
 
     /// `0([Bb])[01][01_]*`.

@@ -115,10 +115,6 @@ impl Rule {
 
     /// The scopes the rule adds to its content only, after its begin.
     pub(crate) fn content(self) -> Scopes<S> {
-        if self == Rule::String {
-            scopes![S::StringDouble]
-        } else {
-            S::NO_SCOPES
-        }
+        if self == Rule::String { scopes![S::StringDouble] } else { S::NO_SCOPES }
     }
 }

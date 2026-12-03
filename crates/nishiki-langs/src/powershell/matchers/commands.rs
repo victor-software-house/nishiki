@@ -313,11 +313,7 @@ impl Lexer<'_> {
             if word == name {
                 break;
             }
-            name = if self.at(word) == b'.' {
-                word + 1
-            } else {
-                word
-            };
+            name = if self.at(word) == b'.' { word + 1 } else { word };
         }
         if name == name_at {
             return None;

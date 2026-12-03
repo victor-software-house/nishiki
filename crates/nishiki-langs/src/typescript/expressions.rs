@@ -221,11 +221,7 @@ impl<const D: u8> Lexer<'_, D> {
         let b = self.byte(p);
         let b1 = self.byte(p + 1);
         let b2 = self.byte(p + 2);
-        let prev = if p > 0 {
-            self.bytes.get(p - 1).copied()
-        } else {
-            None
-        };
+        let prev = if p > 0 { self.bytes.get(p - 1).copied() } else { None };
         if self.starts(p, "...") {
             return self.token_rule(p, p + 3, S::KeywordOperatorSpread);
         }

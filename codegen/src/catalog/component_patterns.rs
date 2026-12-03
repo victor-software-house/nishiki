@@ -87,11 +87,7 @@ pub(super) fn write_patterns_section(
             |p| p.id.as_str(),
             |_| None,
             |_, pattern, buf| {
-                buf.push_str(if yields.contains(&pattern.id) {
-                    "true"
-                } else {
-                    "false"
-                });
+                buf.push_str(if yields.contains(&pattern.id) { "true" } else { "false" });
             },
         );
         write_match_method(
@@ -219,11 +215,7 @@ pub(super) fn write_starts_and_footer(
 
 pub(super) fn write_comp_scopes(buf: &mut String, names: &[CompScope], dynamic_sc: bool) {
     if names.is_empty() {
-        buf.push_str(if dynamic_sc {
-            "Sc::NO_SCOPES"
-        } else {
-            "S::NO_SCOPES"
-        });
+        buf.push_str(if dynamic_sc { "Sc::NO_SCOPES" } else { "S::NO_SCOPES" });
         return;
     }
     let formatted: Vec<String> = names

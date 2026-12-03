@@ -173,11 +173,7 @@ impl DocumentBody {
         } else {
             match self.tail.lexed {
                 Some(lexed) if lexed.start >= range.end => {
-                    let start = if grew {
-                        lexed.start + by
-                    } else {
-                        lexed.start - by
-                    };
+                    let start = if grew { lexed.start + by } else { lexed.start - by };
                     self.tail.lexed = Some(Lexed { start, ..lexed });
                 }
                 Some(lexed) if lexed.start >= region_start => {

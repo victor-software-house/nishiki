@@ -309,11 +309,7 @@ impl Lexer<'_> {
                 return Step::Atom(stop);
             }
         }
-        if i + 1 < self.lim() {
-            Step::Atom(self.char_end(i + 1))
-        } else {
-            Step::Stop
-        }
+        if i + 1 < self.lim() { Step::Atom(self.char_end(i + 1)) } else { Step::Stop }
     }
 
     /// The end of the code block `(?{…}[tag]X)` at `i` in a literal.

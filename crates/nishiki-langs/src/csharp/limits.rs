@@ -42,10 +42,6 @@ impl CallEnds {
     }
 
     pub(super) fn as_slice(&self) -> &[usize] {
-        if self.spilled.is_empty() {
-            &self.stack[..=self.count]
-        } else {
-            &self.spilled
-        }
+        if self.spilled.is_empty() { &self.stack[..=self.count] } else { &self.spilled }
     }
 }

@@ -169,11 +169,7 @@ impl Lexer<'_> {
     /// `\s*\.?\s*\(` at `from`.
     fn arguments_ahead(&self, from: usize) -> bool {
         let at = self.space_end(from);
-        let at = if at < self.lim() && self.at(at) == b'.' {
-            self.space_end(at + 1)
-        } else {
-            at
-        };
+        let at = if at < self.lim() && self.at(at) == b'.' { self.space_end(at + 1) } else { at };
         at < self.lim() && self.at(at) == b'('
     }
 

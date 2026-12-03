@@ -117,11 +117,7 @@ pub(super) fn extra_files(language: &str, tables: &Tables) -> Result<Vec<File>, 
 /// Extracts CSS numeric units from `NumericValuesAt2` (or `CssNumericValuesAt2`
 /// in SCSS), lowercased and sorted.
 fn css_units(language: &str, tables: &Tables) -> Result<Vec<String>, Error> {
-    let target = if language == "scss" {
-        "CssNumericValuesAt2"
-    } else {
-        "NumericValuesAt2"
-    };
+    let target = if language == "scss" { "CssNumericValuesAt2" } else { "NumericValuesAt2" };
     let regex = tables
         .patterns
         .iter()

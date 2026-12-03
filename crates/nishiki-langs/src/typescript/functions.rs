@@ -143,11 +143,7 @@ impl<const D: u8> Lexer<'_, D> {
             return None;
         }
         let k = self.ws(j + 1);
-        let rule = if self.eol(k) {
-            Rule::ReturnType2
-        } else {
-            Rule::ReturnType1
-        };
+        let rule = if self.eol(k) { Rule::ReturnType2 } else { Rule::ReturnType1 };
         self.flush(p);
         self.capture(rule, j, j + 1, &[S::KeywordOperatorTypeAnnotation]);
         self.push(rule);

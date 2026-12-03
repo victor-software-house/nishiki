@@ -60,11 +60,8 @@ impl Parser {
             'Z' => Node::Anchor(Anchor::TextEndOrFinalNewline),
             'G' => Node::Anchor(Anchor::LastMatchEnd),
             'p' | 'P' => {
-                let (prop, polarity) = self.property(if c == 'P' {
-                    Polarity::Negated
-                } else {
-                    Polarity::Positive
-                })?;
+                let (prop, polarity) =
+                    self.property(if c == 'P' { Polarity::Negated } else { Polarity::Positive })?;
                 prop_class(prop, polarity)
             }
             'k' => {
@@ -169,11 +166,7 @@ impl Parser {
         if !self.eat('{') {
             return err("bad \\p");
         }
-        let polarity = if self.eat('^') {
-            polarity.inverse()
-        } else {
-            polarity
-        };
+        let polarity = if self.eat('^') { polarity.inverse() } else { polarity };
         let name = self.name_until('}')?;
         match property_named(&name) {
             Some(prop) => Ok((prop, polarity)),

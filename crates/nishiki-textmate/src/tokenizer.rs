@@ -281,11 +281,7 @@ pub fn line_until<H: Halting>(
     };
     let halted = match tokenizer.tokenize_string(
         line.len() + 1,
-        if first {
-            DocStart::Open
-        } else {
-            DocStart::Passed
-        },
+        if first { DocStart::Open } else { DocStart::Passed },
         start,
         &mut frames,
         Entry::Line {
@@ -373,11 +369,7 @@ pub fn line_handing(
     };
     let halted = match tokenizer.tokenize_string(
         len + 1,
-        if first {
-            DocStart::Open
-        } else {
-            DocStart::Passed
-        },
+        if first { DocStart::Open } else { DocStart::Passed },
         line.start,
         &mut frames,
         Entry::Line {

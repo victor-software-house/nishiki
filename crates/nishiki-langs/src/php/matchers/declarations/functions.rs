@@ -170,11 +170,7 @@ impl Lexer<'_> {
                 };
                 let mut end = from;
                 while self.avail(end) && in_class(self, end) {
-                    end = if end == self.lim() {
-                        end + 1
-                    } else {
-                        self.char_end(end)
-                    };
+                    end = if end == self.lim() { end + 1 } else { self.char_end(end) };
                 }
                 self.spend(end - from);
                 while end > from {
@@ -256,11 +252,7 @@ impl Lexer<'_> {
             }
         }
         let amp = self.at(name_at) == b'&';
-        let spaces = if amp {
-            (name_at + 1, false)
-        } else {
-            (function_end, true)
-        };
+        let spaces = if amp { (name_at + 1, false) } else { (function_end, true) };
         let (name_from, name) = self.after_spaces(spaces.0, spaces.1, Self::name)?;
         let open = opens(self, name)?;
         self.capture(1, p, at);

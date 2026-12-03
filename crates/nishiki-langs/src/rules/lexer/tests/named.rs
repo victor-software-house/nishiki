@@ -158,11 +158,7 @@ impl Grammar for Named {
 
     /// A word's name lowers its text, as `${0:/downcase}` would.
     fn dyn_name_case(prefix: &'static str) -> NameCase {
-        if prefix == "word." {
-            NameCase::Lowered
-        } else {
-            NameCase::AsWritten
-        }
+        if prefix == "word." { NameCase::Lowered } else { NameCase::AsWritten }
     }
 
     fn rule_code(rule: Rule) -> u16 {

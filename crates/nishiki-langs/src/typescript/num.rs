@@ -49,11 +49,7 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// `(n)?`: the end of an optional bigint suffix, and where the `n` is.
     fn bigint(&self, i: usize) -> (usize, Option<usize>) {
-        if self.byte(i) == b'n' {
-            (i + 1, Some(i))
-        } else {
-            (i, None)
-        }
+        if self.byte(i) == b'n' { (i + 1, Some(i)) } else { (i, None) }
     }
 
     /// `[Ee][-+]?[0-9][0-9_]*`: its end.
@@ -61,11 +57,7 @@ impl<const D: u8> Lexer<'_, D> {
         if !matches!(self.byte(i), b'e' | b'E') {
             return None;
         }
-        let j = if matches!(self.byte(i + 1), b'-' | b'+') {
-            i + 2
-        } else {
-            i + 1
-        };
+        let j = if matches!(self.byte(i + 1), b'-' | b'+') { i + 2 } else { i + 1 };
         self.dec_digits(j)
     }
 
@@ -106,11 +98,7 @@ impl<const D: u8> Lexer<'_, D> {
                 }
             }
         }
-        let start = if matches!(self.byte(p + 1), b'o' | b'O') {
-            p + 2
-        } else {
-            p + 1
-        };
+        let start = if matches!(self.byte(p + 1), b'o' | b'O') { p + 2 } else { p + 1 };
         if is_octal(self.byte(start)) {
             let e = self.digits(start + 1, |c| is_octal(c) || c == b'_');
             let (end, big) = self.bigint(e);

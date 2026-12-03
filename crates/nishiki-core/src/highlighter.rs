@@ -332,11 +332,9 @@ impl<S: Syntax> Highlighter<S> {
     #[doc(hidden)]
     #[must_use]
     pub fn frame(&self, state: State) -> Frame {
-        self.store.arena.frame(if state.0 == ROOT {
-            self.store.start
-        } else {
-            state.0
-        })
+        self.store
+            .arena
+            .frame(if state.0 == ROOT { self.store.start } else { state.0 })
     }
 
     /// Mutable access to this syntax's scratch buffers, for engine tests.
@@ -365,11 +363,7 @@ pub fn lex_line<S: Syntax>(
         store,
     } = highlighter;
     let mut report = LineReport::default();
-    let from = if state.0 == ROOT {
-        store.start
-    } else {
-        state.0
-    };
+    let from = if state.0 == ROOT { store.start } else { state.0 };
     if store.limits.line_bytes.is_some_and(|max| line.len() > max) {
         report.record(Limit::LineBytes);
         let stack = Stack(store.arena.frame(from).stack);

@@ -280,11 +280,7 @@ impl Lexer<'_> {
                 self.halt_here(p);
                 return None;
             }
-            let index = if p >= top {
-                EOT
-            } else {
-                usize::from(self.b(p))
-            };
+            let index = if p >= top { EOT } else { usize::from(self.b(p)) };
             self.clear_spans();
             if self.try_end(rule, p) {
                 return Some((self.x.start, Pattern::End, self.x.end));

@@ -15,11 +15,7 @@ impl Lexer<'_> {
     ) -> Option<usize> {
         let mut end = digit(self, p)?;
         loop {
-            let after = if self.byte_in(end, |b| b == b'_') {
-                end + 1
-            } else {
-                end
-            };
+            let after = if self.byte_in(end, |b| b == b'_') { end + 1 } else { end };
             match digit(self, after) {
                 Some(next) => end = next,
                 None => return Some(end),

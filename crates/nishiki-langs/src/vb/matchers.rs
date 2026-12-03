@@ -92,11 +92,7 @@ impl Lexer<'_> {
     /// Without a `'` after the blanks, the group gives way, and the lookahead
     /// then fails at the first blank.
     fn comment(&mut self, p: usize) -> Option<usize> {
-        let blanks = if p == 0 {
-            self.skip(p, |b| matches!(b, b'\t' | b' '))
-        } else {
-            p
-        };
+        let blanks = if p == 0 { self.skip(p, |b| matches!(b, b'\t' | b' ')) } else { p };
         if !self.starts(blanks, b"'") {
             return None;
         }

@@ -190,11 +190,7 @@ impl<G: Tabled> Tables<G> {
                 .copied()
                 .filter(|&pattern| G::takes_one_blank(pattern))
                 .collect();
-            if one_blank.is_empty() {
-                &[]
-            } else {
-                Box::leak(one_blank.into_boxed_slice())
-            }
+            if one_blank.is_empty() { &[] } else { Box::leak(one_blank.into_boxed_slice()) }
         } else {
             &[]
         };

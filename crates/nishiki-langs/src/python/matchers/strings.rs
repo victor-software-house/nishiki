@@ -253,11 +253,7 @@ impl Lexer<'_> {
     ///
     /// `[Rr]?` is optional, so the quote may start at `q` itself.
     fn string_start(&self, q: usize) -> Option<(usize, usize)> {
-        let start = if matches!(self.at(q), b'R' | b'r') && q < self.lim() {
-            q + 1
-        } else {
-            q
-        };
+        let start = if matches!(self.at(q), b'R' | b'r') && q < self.lim() { q + 1 } else { q };
         if let Some(width) = self
             .quote_width(start, Quotes::Three)
             .or_else(|| self.quote_width(start, Quotes::One))
@@ -629,11 +625,7 @@ impl Lexer<'_> {
         if t < self.lim() && matches!(c, b'!' | b'.' | b':' | b'[' | b'}') {
             return None;
         }
-        let after = if t < self.lim() {
-            self.char_end(t)
-        } else {
-            t + 1
-        };
+        let after = if t < self.lim() { self.char_end(t) } else { t + 1 };
         (self.last(Ahead::CloseBrace)? >= after).then_some(p)
     }
 }

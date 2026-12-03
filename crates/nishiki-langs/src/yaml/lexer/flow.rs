@@ -8,19 +8,11 @@ impl Lexer<'_> {
     pub(super) fn open_flow(&mut self, p: usize) -> usize {
         let seq = self.s[p] == b'[';
         self.gap(p);
-        let rule = if seq {
-            Rule::FlowSequence
-        } else {
-            Rule::FlowMapping
-        };
+        let rule = if seq { Rule::FlowSequence } else { Rule::FlowMapping };
         if !self.push(rule, 0) {
             return self.token(p, p + 1, &[]);
         }
-        let leaf = if seq {
-            S::PunctSeqBegin
-        } else {
-            S::PunctMapBegin
-        };
+        let leaf = if seq { S::PunctSeqBegin } else { S::PunctMapBegin };
         self.tok(p + 1, &[leaf]);
         p + 1
     }
@@ -37,11 +29,7 @@ impl Lexer<'_> {
             b'?' => {
                 if self.top() == Rule::Pair {
                     let bare = self.blank_or_end(p + 1) || is_flow_indicator(self.at(p + 1));
-                    return if bare {
-                        self.token(p, p + 1, &[])
-                    } else {
-                        self.plain(p)
-                    };
+                    return if bare { self.token(p, p + 1, &[]) } else { self.plain(p) };
                 }
                 self.gap(p);
                 if self.push(Rule::Explicit, 0) {
@@ -58,11 +46,8 @@ impl Lexer<'_> {
             b',' => {
                 self.gap(p);
                 self.pop_pair_and_explicit();
-                let leaf = if self.top() == Rule::FlowMapping {
-                    S::PunctMapSep
-                } else {
-                    S::PunctSeqSep
-                };
+                let leaf =
+                    if self.top() == Rule::FlowMapping { S::PunctMapSep } else { S::PunctSeqSep };
                 self.token(p, p + 1, &[leaf])
             }
             b':' if self.at(p + 1) == 0
@@ -100,21 +85,13 @@ impl Lexer<'_> {
 
     /// `]` or `}`: the end of the flow collection it matches.
     fn close_flow(&mut self, p: usize) -> usize {
-        let want = if self.s[p] == b']' {
-            Rule::FlowSequence
-        } else {
-            Rule::FlowMapping
-        };
+        let want = if self.s[p] == b']' { Rule::FlowSequence } else { Rule::FlowMapping };
         self.gap(p);
         self.pop_pair_and_explicit();
         if self.top() != want {
             return self.token(p, p + 1, &[]);
         }
-        let leaf = if want == Rule::FlowSequence {
-            S::PunctSeqEnd
-        } else {
-            S::PunctMapEnd
-        };
+        let leaf = if want == Rule::FlowSequence { S::PunctSeqEnd } else { S::PunctMapEnd };
         self.tok(p + 1, &[leaf]);
         self.em.pop();
         p + 1

@@ -362,11 +362,7 @@ impl Lexer<'_> {
     /// line feed.
     fn not_run(&self, i: usize, stop: &[u8]) -> usize {
         let end = self.skip(i, |b| !stop.contains(&b));
-        if self.line_feed_at(end) && !stop.contains(&b'\n') {
-            end + 1
-        } else {
-            end
-        }
+        if self.line_feed_at(end) && !stop.contains(&b'\n') { end + 1 } else { end }
     }
 
     /// `[A-Za-z][0-9A-Z_a-z]*` at `i`: where it ends.

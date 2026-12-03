@@ -16,11 +16,7 @@ impl Lexer<'_> {
     /// A sign or dot with no digit after it gives itself back, and then no
     /// digit stands at `p`.
     pub(super) fn numeric(&self, p: usize) -> Option<usize> {
-        let digits = if matches!(self.at(p), b'-' | b'.') {
-            p + 1
-        } else {
-            p
-        };
+        let digits = if matches!(self.at(p), b'-' | b'.') { p + 1 } else { p };
         if !self.at(digits).is_ascii_digit() {
             return None;
         }

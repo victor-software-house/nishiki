@@ -183,11 +183,7 @@ impl Lexer<'_> {
             return None;
         }
         let open = self.space_end(eq + 1);
-        let quotes: &[usize] = if matches!(self.at(open), b'"' | b'\'') {
-            &[1, 0]
-        } else {
-            &[0]
-        };
+        let quotes: &[usize] = if matches!(self.at(open), b'"' | b'\'') { &[1, 0] } else { &[0] };
         for &width in quotes {
             let start = open + width;
             for skip in [5, 0] {
@@ -241,11 +237,7 @@ impl Lexer<'_> {
 
     /// `(>)`, or `(/?\>)` when `self_closing` is true, recording group 1.
     pub(super) fn tag_general_end(&mut self, p: usize, self_closing: bool) -> Option<usize> {
-        let start = if self_closing && self.at(p) == b'/' {
-            p + 1
-        } else {
-            p
-        };
+        let start = if self_closing && self.at(p) == b'/' { p + 1 } else { p };
         let end = self.lit(start, b">")?;
         self.capture(1, p, end);
         Some(end)

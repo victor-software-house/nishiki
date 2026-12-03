@@ -71,11 +71,7 @@ pub(crate) enum Pattern {
 impl Pattern {
     /// The rule the pattern opens, when it is a begin.
     pub(super) fn opens(self) -> Option<Rule> {
-        if let Pattern::Open(rule) = self {
-            Some(rule)
-        } else {
-            None
-        }
+        if let Pattern::Open(rule) = self { Some(rule) } else { None }
     }
 
     /// The scopes a match rule adds to its whole match.

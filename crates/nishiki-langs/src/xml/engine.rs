@@ -314,11 +314,7 @@ impl<'a> Lexer<'a> {
                 return;
             }
             let before = self.pos;
-            let found = if self.top().rule == Rule::Jsp {
-                self.jsp()
-            } else {
-                self.search()
-            };
+            let found = if self.top().rule == Rule::Jsp { self.jsp() } else { self.search() };
             if self.halts.is_some()
                 && let Some(at) = self.halt_before(found.as_ref())
             {

@@ -41,13 +41,8 @@ impl Starts {
             Container::Base | Container::Quote | Container::ListBullet | Container::ListOrdered => {
                 Starts::Block
             }
-            Container::Body(language) => {
-                if language == Language::Markdown {
-                    Starts::Block
-                } else {
-                    Starts::Nowhere
-                }
-            }
+            Container::Body(Language::Markdown) => Self::Block,
+            Container::Body(_) => Self::Nowhere,
             Container::Fence(_) | Container::FencePlain | Container::FrontMatter => {
                 Starts::Anchored
             }
@@ -140,30 +135,37 @@ impl Lexer<'_> {
             return None;
         }
         while start <= self.limit {
-            if starts == Starts::Inline {
-                let stop = self.limit.min(line.len());
-                if start >= stop {
-                    return None;
+            match starts {
+                Starts::Nowhere => return None,
+                Starts::Inline => {
+                    let stop = self.limit.min(line.len());
+                    if start >= stop {
+                        return None;
+                    }
+                    let first = start == 0 && matches!(line[0], b'-' | b'=');
+                    if !first {
+                        start += line[start..stop]
+                            .iter()
+                            .position(|&b| INLINE_START[usize::from(b)])?;
+                    }
                 }
-                let first = start == 0 && matches!(line[0], b'-' | b'=');
-                if !first {
-                    start += line[start..stop]
-                        .iter()
-                        .position(|&b| INLINE_START[usize::from(b)])?;
+                Starts::Anchored => {
+                    if !starts.may_start(&cx!(self), start) {
+                        if let Some(anchor) = self.anchor
+                            && anchor > start
+                        {
+                            start = anchor;
+                            continue;
+                        }
+                        return None;
+                    }
                 }
-            } else if starts == Starts::Anchored {
-                if !starts.may_start(&cx!(self), start) {
-                    if let Some(anchor) = self.anchor
-                        && anchor > start
-                    {
-                        start = anchor;
+                Starts::Block | Starts::Dash | Starts::Anywhere => {
+                    if !starts.may_start(&cx!(self), start) {
+                        start += 1;
                         continue;
                     }
-                    return None;
                 }
-            } else if !starts.may_start(&cx!(self), start) {
-                start += 1;
-                continue;
             }
             if let Some((end, container)) = end
                 && let Some(hit) = self.try_end(end, container, start, captures)
@@ -229,19 +231,11 @@ impl Lexer<'_> {
             #[cfg(feature = "lang-html-derivative")]
             End::HtmlRaw => html::raw_close(&cx, start, captures),
             End::Bold => {
-                let mark = if container == Container::BoldStar {
-                    b'*'
-                } else {
-                    b'_'
-                };
+                let mark = if container == Container::BoldStar { b'*' } else { b'_' };
                 inline::bold_close(&cx, start, mark, captures)
             }
             End::Italic => {
-                let mark = if container == Container::ItalicStar {
-                    b'*'
-                } else {
-                    b'_'
-                };
+                let mark = if container == Container::ItalicStar { b'*' } else { b'_' };
                 inline::italic_close(&cx, start, mark, captures)
             }
         }?;
@@ -297,11 +291,8 @@ impl Lexer<'_> {
                     block::fence_open(&cx, start, captures)
                 }?;
                 let end = open.end;
-                rule = if open.embed.is_none() {
-                    Pattern::FencePlain
-                } else {
-                    Pattern::FenceLanguage
-                };
+                rule =
+                    if open.embed.is_none() { Pattern::FencePlain } else { Pattern::FenceLanguage };
                 self.opened = Some(open);
                 Some(end)
             }

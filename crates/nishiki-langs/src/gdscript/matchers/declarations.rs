@@ -124,11 +124,7 @@ impl Lexer<'_> {
     /// Without the rest, the optional `:` gives way, and `[gs]et` then fails
     /// at the `:`.
     pub(super) fn legacy_accessor(&mut self, p: usize) -> Option<usize> {
-        let (colon, start) = if self.starts(p, b":") {
-            (Some(p), p + 1)
-        } else {
-            (None, p)
-        };
+        let (colon, start) = if self.starts(p, b":") { (Some(p), p + 1) } else { (None, p) };
         let keyword = self.space_end(start);
         if !(self.starts(keyword, b"get") || self.starts(keyword, b"set")) {
             return None;

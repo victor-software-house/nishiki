@@ -79,11 +79,7 @@ fn replace_branch(body: &str, branch: &str, with: &str) -> Result<String, Error>
     if !body.contains(&found) {
         return Err(Error::Shape(format!("no branch {branch}")));
     }
-    let replacement = if with.is_empty() {
-        String::new()
-    } else {
-        format!("|{with}")
-    };
+    let replacement = if with.is_empty() { String::new() } else { format!("|{with}") };
     Ok(body.replacen(&found, &replacement, 1))
 }
 

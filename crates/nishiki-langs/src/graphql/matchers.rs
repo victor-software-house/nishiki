@@ -396,11 +396,8 @@ impl Lexer<'_> {
             Rule::SchemaField | Rule::TypeField => {
                 let i = self.ws(p);
                 let e = self.name_end(i)?;
-                let scope = if rule == Rule::SchemaField {
-                    S::ArgumentsVariable
-                } else {
-                    S::Variable
-                };
+                let scope =
+                    if rule == Rule::SchemaField { S::ArgumentsVariable } else { S::Variable };
                 self.field_ahead(e)
                     .then(|| Hit::new(p, e).capture(0, i, e, scope))
             }

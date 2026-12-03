@@ -273,11 +273,7 @@ impl Lexer<'_> {
         if self.word_before(p) {
             return None;
         }
-        let digit = if self.at(p) == b'.' && p < self.lim() {
-            p + 1
-        } else {
-            p
-        };
+        let digit = if self.at(p) == b'.' && p < self.lim() { p + 1 } else { p };
         let (c, after) = self.cp(digit)?;
         if !is_digit(c) {
             return None;

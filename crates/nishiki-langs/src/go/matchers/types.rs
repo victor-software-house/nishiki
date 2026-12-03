@@ -66,11 +66,7 @@ impl Lexer<'_> {
             }
         }
         for n in (0..stretches).rev() {
-            let len = if n + 1 == stretches {
-                count - n * stride
-            } else {
-                stride
-            };
+            let len = if n + 1 == stretches { count - n * stride } else { stride };
             let at = index + n * stride;
             let found = if stride == 1 {
                 visit(self, at, marks[n])
@@ -146,11 +142,7 @@ impl Lexer<'_> {
             q = end;
         }
         let units = |count: usize| {
-            if count > 0 {
-                Prefix::Taken
-            } else {
-                Prefix::Empty
-            }
+            if count > 0 { Prefix::Taken } else { Prefix::Empty }
         };
         if let Some(found) = rest(self, q, units(count)) {
             return Some(found);
@@ -383,11 +375,7 @@ impl Lexer<'_> {
             return None;
         }
         let declares = |lx: &Self, at: usize| {
-            let after = if at < lx.lim() && lx.at(at) == b'=' {
-                lx.spaces(at + 1)
-            } else {
-                at
-            };
+            let after = if at < lx.lim() && lx.at(at) == b'=' { lx.spaces(at + 1) } else { at };
             !lx.not_marked_word(after, &[b"interface", b"struct"])
         };
         let mut start = blank;

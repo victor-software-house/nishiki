@@ -218,13 +218,8 @@ pub(crate) fn patterns(container: Container) -> &'static [Pattern] {
         Container::Base | Container::Quote | Container::ListBullet | Container::ListOrdered => {
             BLOCK
         }
-        Container::Body(language) => {
-            if language == Language::Markdown {
-                BLOCK
-            } else {
-                &[]
-            }
-        }
+        Container::Body(Language::Markdown) => BLOCK,
+        Container::Body(_) => &[],
         Container::FencePlain
         | Container::FrontMatterBody
         | Container::RawBlock

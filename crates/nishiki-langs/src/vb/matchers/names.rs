@@ -112,11 +112,7 @@ impl Lexer<'_> {
         }
         let name_end = self.lazy_name(name, Class::Folded)?;
         let comma = self.space_end(name_end);
-        let end = if self.starts(comma, b",") {
-            comma + 1
-        } else {
-            comma
-        };
+        let end = if self.starts(comma, b",") { comma + 1 } else { comma };
         self.capture(1, p, keyword);
         self.capture(2, name, name_end);
         self.capture(3, comma, end);

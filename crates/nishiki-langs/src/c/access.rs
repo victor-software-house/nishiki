@@ -122,11 +122,7 @@ impl Lexer<'_> {
     fn push_chain(&mut self, p: usize, chain: &Chain) {
         let (op_start, op_end, arrow) = chain.op;
         self.span(p, chain.object_end, scopes![S::VariableObjectAccess]);
-        let scope = if arrow {
-            scopes![S::PunctPointerAccess]
-        } else {
-            scopes![S::PunctDotAccess]
-        };
+        let scope = if arrow { scopes![S::PunctPointerAccess] } else { scopes![S::PunctDotAccess] };
         self.span(op_start, op_end, scope);
         self.span_retok(chain.middle.0, chain.middle.1, S::NO_SCOPES, Rule::Access);
     }
@@ -163,11 +159,7 @@ impl Lexer<'_> {
             return false;
         };
         self.span(p, object_end, scopes![S::VariableObjectAccess]);
-        let scope = if arrow {
-            scopes![S::PunctPointerAccess]
-        } else {
-            scopes![S::PunctDotAccess]
-        };
+        let scope = if arrow { scopes![S::PunctPointerAccess] } else { scopes![S::PunctDotAccess] };
         self.span(object_end, op_end, scope);
         self.plain(p, op_end)
     }

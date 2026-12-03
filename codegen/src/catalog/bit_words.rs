@@ -268,11 +268,7 @@ fn collect_bit_words<'a>(
         patterns.push(pattern.id.as_str());
         let target = if is_folded { &mut folded } else { &mut exact };
         for word in expand(body)? {
-            let text = if is_folded {
-                word.text.to_ascii_lowercase()
-            } else {
-                word.text
-            };
+            let text = if is_folded { word.text.to_ascii_lowercase() } else { word.text };
             if !is_ascii_word(&text) {
                 return Err(Error::Shape(format!(
                     "{language} {}: `{text}` is not ASCII word characters only",

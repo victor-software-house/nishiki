@@ -1850,11 +1850,7 @@ fn a_cpp_fence_keeps_its_scopes_from_kept_and_rebuilt_frames() {
     };
     let want = |index: usize| -> Vec<(String, String)> {
         let (line, tokens) = CPP_FENCE[index];
-        let below: &[&str] = if line.starts_with("```") {
-            &[FENCE]
-        } else {
-            &[FENCE, CPP]
-        };
+        let below: &[&str] = if line.starts_with("```") { &[FENCE] } else { &[FENCE, CPP] };
         tokens
             .iter()
             .map(|&(text, rest)| {

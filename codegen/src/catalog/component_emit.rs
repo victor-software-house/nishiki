@@ -373,11 +373,7 @@ fn write_rule_name_and_hide_methods(
         |r| r.id.as_str(),
         |_| None,
         |_, rule, buf| {
-            buf.push_str(if opts.hides_rules.contains(&rule.id) {
-                "true"
-            } else {
-                "false"
-            });
+            buf.push_str(if opts.hides_rules.contains(&rule.id) { "true" } else { "false" });
         },
     );
     let hides_sig = format!("{}(self) -> bool", opts.hides_fn_name);

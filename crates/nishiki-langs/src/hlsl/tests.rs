@@ -53,11 +53,7 @@ fn scope_of(text: &str, needle: &str) -> String {
         let end = start + token.len();
         if (start..end).contains(&at) {
             return scopes.pop().map_or_else(String::new, |leaf| {
-                if leaf == "source.hlsl" {
-                    String::new()
-                } else {
-                    leaf
-                }
+                if leaf == "source.hlsl" { String::new() } else { leaf }
             });
         }
         start = end;

@@ -264,11 +264,7 @@ impl<'a> Iterator for ShellTokens<'a> {
             } else if b.is_ascii_whitespace() || (i > 0 && (b == b'|' || b == b';')) {
                 break;
             } else if i == 0 && (b == b'|' || b == b';') {
-                i = if bytes.get(1) == Some(&b) && b == b'|' {
-                    2
-                } else {
-                    1
-                };
+                i = if bytes.get(1) == Some(&b) && b == b'|' { 2 } else { 1 };
                 break;
             }
             i += 1;

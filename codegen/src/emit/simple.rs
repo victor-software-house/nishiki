@@ -388,11 +388,7 @@ pub(crate) fn max_capture_group(tables: &Tables, include_nested: bool) -> usize 
         .iter()
         .flat_map(|p| {
             let caps = p.captures.iter().map(|&(g, _)| usize::from(g));
-            let nested = if include_nested {
-                p.nested.as_slice()
-            } else {
-                &[]
-            };
+            let nested = if include_nested { p.nested.as_slice() } else { &[] };
             caps.chain(nested.iter().map(|&(g, _)| usize::from(g)))
         })
         .max()

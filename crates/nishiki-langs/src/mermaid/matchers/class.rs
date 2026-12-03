@@ -343,11 +343,7 @@ impl Lexer<'_> {
             let Some(base) = self.class_run1(prefix, is_dotted) else {
                 continue;
             };
-            let ty = if self.starts(base, b"[]") {
-                base + 2
-            } else {
-                base
-            };
+            let ty = if self.starts(base, b"[]") { base + 2 } else { base };
             let Some(name) = self.ws1(ty) else {
                 continue;
             };

@@ -249,11 +249,7 @@ impl<'a> Builder<'a> {
         } else if raw.matched.is_some() {
             Matching::Match
         } else if raw.begin.is_some() {
-            if raw.until.is_some() {
-                Matching::BeginWhile
-            } else {
-                Matching::BeginEnd
-            }
+            if raw.until.is_some() { Matching::BeginWhile } else { Matching::BeginEnd }
         } else {
             Matching::Container
         };

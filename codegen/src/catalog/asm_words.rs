@@ -362,11 +362,7 @@ fn support_list(regex: &str) -> Result<Option<(&'static str, Vec<String>)>, Erro
     };
     let mut set = BTreeSet::new();
     for w in expand(body)? {
-        set.insert(if fold {
-            w.text.to_ascii_lowercase()
-        } else {
-            w.text
-        });
+        set.insert(if fold { w.text.to_ascii_lowercase() } else { w.text });
     }
     let words: Vec<String> = set.into_iter().collect();
     if form == "word" {

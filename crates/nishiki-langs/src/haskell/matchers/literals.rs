@@ -77,11 +77,7 @@ impl Lexer<'_> {
         if !(i < self.lim() && letters.contains(&self.at(i))) {
             return None;
         }
-        let sign = if matches!(self.at(i + 1), b'-' | b'+') {
-            i + 2
-        } else {
-            i + 1
-        };
+        let sign = if matches!(self.at(i + 1), b'-' | b'+') { i + 2 } else { i + 1 };
         self.digits(sign, |b| b.is_ascii_digit())
     }
 

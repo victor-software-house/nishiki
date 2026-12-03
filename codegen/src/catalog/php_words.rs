@@ -229,11 +229,7 @@ fn parse_word_list(regex: &str) -> Option<ParsedWordList> {
     let mut seen = BTreeSet::new();
     let mut words = Vec::new();
     for word in expanded {
-        let normalized = if fold {
-            word.to_ascii_lowercase()
-        } else {
-            word
-        };
+        let normalized = if fold { word.to_ascii_lowercase() } else { word };
         if seen.insert(normalized.clone()) {
             words.push(normalized);
         }

@@ -221,11 +221,7 @@ impl Lexer<'_> {
         let end = self.ascii_blanks_start(at, start);
         self.token(at, end, &[S::MetaDirective]);
         if start < len {
-            return if self.comment_at(start) {
-                self.comment(start)
-            } else {
-                start
-            };
+            return if self.comment_at(start) { self.comment(start) } else { start };
         }
         len
     }
@@ -289,10 +285,6 @@ impl Lexer<'_> {
             return 0;
         }
         let name = self.run_end(from + 1, |b| b.is_ascii_alphanumeric() || b == b'-');
-        if self.at(name) == b'!' {
-            name + 1 - from
-        } else {
-            1
-        }
+        if self.at(name) == b'!' { name + 1 - from } else { 1 }
     }
 }

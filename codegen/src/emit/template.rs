@@ -153,11 +153,7 @@ pub(crate) fn build_arms<'a, T>(
                     format!("| {enum_name}::{id}")
                 };
                 let tail = if i + 1 == ids.len() {
-                    if is_single_line {
-                        3
-                    } else {
-                        4 + first_line_len
-                    }
+                    if is_single_line { 3 } else { 4 + first_line_len }
                 } else {
                     0
                 };

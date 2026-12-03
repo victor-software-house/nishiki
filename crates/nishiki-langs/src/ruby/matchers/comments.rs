@@ -255,11 +255,7 @@ impl Lexer<'_> {
         }
         let start = self.space_end(end);
         if start > end {
-            let key = if start < self.lim() {
-                self.skip_non_space(start)
-            } else {
-                start
-            };
+            let key = if start < self.lim() { self.skip_non_space(start) } else { start };
             if key > start {
                 self.capture(10, start, key);
                 self.capture(11, start, key);

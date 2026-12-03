@@ -140,11 +140,7 @@ impl Lexer<'_> {
             return None;
         }
         let arg = self.lit(open, b"{")?;
-        let letters = if self.at(arg) == b'\\' && arg < self.lim() {
-            arg + 1
-        } else {
-            arg
-        };
+        let letters = if self.at(arg) == b'\\' && arg < self.lim() { arg + 1 } else { arg };
         let letters_end = self.alpha_run(letters);
         if letters_end == letters {
             return None;

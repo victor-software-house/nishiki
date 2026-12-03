@@ -91,11 +91,7 @@ pub fn start(regex: &str, backref: BackrefStart) -> Start {
     .alternation(&parsed.root);
     let kept = found.kept;
     Start {
-        bytes: if found.anywhere {
-            Bytes::ALL.0
-        } else {
-            bytes.0
-        },
+        bytes: if found.anywhere { Bytes::ALL.0 } else { bytes.0 },
         places: Places {
             away: !kept.line_start_only,
             line_start: !kept.off_line_start,

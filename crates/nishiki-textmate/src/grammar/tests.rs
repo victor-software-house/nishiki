@@ -441,11 +441,7 @@ fn rules_nested_past_the_depth_limit_fail() {
         grammar_of(
             (0..levels)
                 .map(|id| UnlinkedRule {
-                    patterns: if id + 1 < levels {
-                        vec![id + 1].into()
-                    } else {
-                        Vec::new().into()
-                    },
+                    patterns: if id + 1 < levels { vec![id + 1].into() } else { Vec::new().into() },
                     ..UnlinkedRule::default()
                 })
                 .collect(),

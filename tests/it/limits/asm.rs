@@ -95,11 +95,7 @@ const NEAR_END_SHORTFALL: u32 = MARKED_LISTS * LONGEST_MARKED_WORD * LONGEST_MAR
 #[test]
 fn hostile_asm_lines_spend_work_linear_in_their_length() {
     for &(head, unit, tail) in LINEAR {
-        let slack = if unit == "__?" {
-            NEAR_END_SHORTFALL
-        } else {
-            LINE_END_SLACK
-        };
+        let slack = if unit == "__?" { NEAR_END_SHORTFALL } else { LINE_END_SLACK };
         let short = steps_spent(Language::Asm, &hostile(head, unit, tail, 1_000));
         let long = steps_spent(Language::Asm, &hostile(head, unit, tail, 2_000));
         assert!(

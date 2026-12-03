@@ -244,16 +244,8 @@ pub(super) fn write_groups_assert(
                 .captures
                 .iter()
                 .map(|&(group, _)| usize::from(group));
-            let nested = if include_nested {
-                pattern.nested.as_slice()
-            } else {
-                &[]
-            };
-            let hand = if include_hand {
-                pattern.hand_nested.as_slice()
-            } else {
-                &[]
-            };
+            let nested = if include_nested { pattern.nested.as_slice() } else { &[] };
+            let hand = if include_hand { pattern.hand_nested.as_slice() } else { &[] };
             let dyn_groups: Vec<usize> = if spec.scope_format == ScopeFormat::Dynamic {
                 pattern
                     .name

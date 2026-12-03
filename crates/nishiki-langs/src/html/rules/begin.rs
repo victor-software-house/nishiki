@@ -80,11 +80,7 @@ impl Lexer<'_> {
     /// leading dots.
     fn attribute_opens(&mut self, hit: &Hit, from: usize, to: usize) -> (Rule, u32) {
         let from = from + self.s[from..to].iter().take_while(|&&b| b == b'.').count();
-        let word = if hit.bits == AttributeRule::Style.bits() {
-            0
-        } else {
-            self.intern(from, to)
-        };
+        let word = if hit.bits == AttributeRule::Style.bits() { 0 } else { self.intern(from, to) };
         (Rule::Attribute, packed(hit.bits, word))
     }
 

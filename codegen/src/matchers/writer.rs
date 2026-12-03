@@ -401,11 +401,7 @@ pub(super) fn matcher(
         }
     } else {
         let small = writer.path == Path::Exact && !writer.lookbehind && tokens(&body) <= SMALL_BODY;
-        let inline = if small {
-            quote!(#[inline])
-        } else {
-            quote!(#[inline(never)])
-        };
+        let inline = if small { quote!(#[inline]) } else { quote!(#[inline(never)]) };
         quote! {
             #inline
             fn #function(lx: &mut Lexer<'_>, p: usize) -> Option<usize> {

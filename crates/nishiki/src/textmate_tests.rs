@@ -710,11 +710,8 @@ fn scoped_tokens(
     lines: &[Line],
     frames: Frames,
 ) -> Vec<Vec<(usize, String)>> {
-    let other: &'static Grammar = if grammar.scope == table("toml").scope {
-        table("yaml")
-    } else {
-        table("toml")
-    };
+    let other: &'static Grammar =
+        if grammar.scope == table("toml").scope { table("yaml") } else { table("toml") };
     let mut arena = Arena::new(None, &TABLES);
     let limits = Limits::unlimited();
     let mut scratch = Scratch::default();
@@ -1268,11 +1265,7 @@ fn engine_speed() {
     for scanners in [Scanners::Off, Scanners::On] {
         eprintln!(
             "scanners {}",
-            if scanners == Scanners::Off {
-                "off"
-            } else {
-                "on"
-            }
+            if scanners == Scanners::Off { "off" } else { "on" }
         );
         speed(table("rust"), "rust", &limits, scanners);
         speed(table("shellscript"), "shellscript", &limits, scanners);
@@ -2248,11 +2241,7 @@ mod hand_offs {
         let mut out = Vec::new();
         let mut result = (0, false, false);
         for (index, &line) in lines.iter().enumerate() {
-            let host = if index + 1 == lines.len() {
-                *last
-            } else {
-                Limits::default()
-            };
+            let host = if index + 1 == lines.len() { *last } else { Limits::default() };
             let steps = Steps::new(&host, line.len());
             let lent = steps.lend(&host);
             out.clear();

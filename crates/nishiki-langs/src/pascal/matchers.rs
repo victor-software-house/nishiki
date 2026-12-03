@@ -264,10 +264,6 @@ impl Lexer<'_> {
         while digits > p && self.at(digits - 1).is_ascii_digit() {
             digits -= 1;
         }
-        if p < digits && digits < end {
-            digits
-        } else {
-            end
-        }
+        if p < digits && digits < end { digits } else { end }
     }
 }

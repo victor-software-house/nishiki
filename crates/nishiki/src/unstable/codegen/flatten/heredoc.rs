@@ -73,11 +73,7 @@ pub(super) fn labelled_embed(
     let out = labels
         .into_iter()
         .map(|label| {
-            let suffix = if many {
-                title_case(&label)
-            } else {
-                String::new()
-            };
+            let suffix = if many { title_case(&label) } else { String::new() };
             HeredocVariant {
                 suffix,
                 begin: format!("{}{label}{}", &begin[..body_start], &begin[close..]),

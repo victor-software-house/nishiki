@@ -470,9 +470,5 @@ pub(super) fn cpp_doc(regex: &str) -> String {
     let one = regex
         .replace('\n', "\\n")
         .replace(factored, "(?:protected|private|public)");
-    if one.len() > 56 {
-        "…".to_owned()
-    } else {
-        one.replace('`', "'")
-    }
+    if one.len() > 56 { "…".to_owned() } else { one.replace('`', "'") }
 }

@@ -176,11 +176,7 @@ impl Tokenizer<'_> {
         let Some(&top) = frames.last() else {
             return Flow::Done;
         };
-        let handing = if H::HANDS_OFF {
-            self.region(*pos, frames)
-        } else {
-            None
-        };
+        let handing = if H::HANDS_OFF { self.region(*pos, frames) } else { None };
         let rule: &'static Rule = &self.grammar.rules[handing.map_or(top.rule, |part| part.rule)];
         let mut best: Option<Best> = None;
         let end_pat = (rule.matching == Matching::BeginEnd
@@ -356,16 +352,8 @@ impl Tokenizer<'_> {
             return false;
         }
         let before = frames.len();
-        let pattern = if child.matching == Matching::BeginEnd {
-            child.end
-        } else {
-            child.until
-        };
-        let built = if opens {
-            self.built_end(pattern, caps)
-        } else {
-            0
-        };
+        let pattern = if child.matching == Matching::BeginEnd { child.end } else { child.until };
+        let built = if opens { self.built_end(pattern, caps) } else { 0 };
         frames.push(Frame {
             rule: id,
             state: NEW,

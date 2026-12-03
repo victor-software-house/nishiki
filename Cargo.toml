@@ -150,6 +150,25 @@ allow_attributes = "deny"
 allow_attributes_without_reason = "deny"
 # A function that returns Result reports failure through it instead of a panic.
 panic_in_result_fn = "deny"
+# Every assertion outside tests states why the invariant holds.
+missing_assert_message = "deny"
+assertions_on_result_states = "deny"
+unused_result_ok = "deny"
+empty_drop = "deny"
+renamed_function_params = "deny"
+# Use bool::then or bool::then_some instead of `if cond { Some(x) } else { None }`.
+if_then_some_else_none = "deny"
+# Use Option::map_or or map_or_else instead of if let / else.
+option_if_let_else = "deny"
+# Pull shared statements out of if/else and match arms.
+branches_sharing_code = "deny"
+# Use Self inside impl blocks instead of repeating the concrete type name.
+use_self = "deny"
+# Fallible conversions belong in TryFrom, never panicking From impls.
+fallible_impl_from = "deny"
+# Catch clones whose source is unused and collections built only to iterate or count.
+redundant_clone = "deny"
+needless_collect = "deny"
 # map_err(|_| ...) drops the cause; wrap it as a source instead. A site whose
 # error has no cause to keep adds #[expect(clippy::map_err_ignore, reason = "...")].
 map_err_ignore = "deny"

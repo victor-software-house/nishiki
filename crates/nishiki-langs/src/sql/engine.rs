@@ -254,11 +254,7 @@ impl Lexer<'_> {
             if self.over_budget() {
                 return None;
             }
-            p = if HALTING {
-                self.root_skip::<true>(p, halts)
-            } else {
-                self.skip_to(rule, p)
-            };
+            p = if HALTING { self.root_skip::<true>(p, halts) } else { self.skip_to(rule, p) };
             if p > end {
                 break;
             }

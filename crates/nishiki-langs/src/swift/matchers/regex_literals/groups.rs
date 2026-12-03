@@ -173,11 +173,7 @@ impl Lexer<'_> {
             self.named_ref(r + 2, &mut found)
                 .and_then(|end| close(end, found))
         } else if matches!(self.at(r), b'<' | b'\'') {
-            let (open, shut) = if self.at(r) == b'<' {
-                (13, 14)
-            } else {
-                (15, 16)
-            };
+            let (open, shut) = if self.at(r) == b'<' { (13, 14) } else { (15, 16) };
             let delimiter = if self.at(r) == b'<' { b'>' } else { b'\'' };
             found.push(open, r, r + 1);
             let end = self

@@ -190,11 +190,7 @@ impl Lexer<'_> {
         if !self.avail(p) || self.at(p) == b'{' || self.word_at(p).is_some() {
             return None;
         }
-        Some(if p < self.lim() {
-            self.char_end(p)
-        } else {
-            p + 1
-        })
+        Some(if p < self.lim() { self.char_end(p) } else { p + 1 })
     }
 
     /// `^(?=(\t| {4}))`: a line indented by a tab or four spaces.
@@ -253,11 +249,7 @@ impl Lexer<'_> {
             .lit(p, b"__DATA__")
             .or_else(|| self.lit(p, b"__END__"))?;
         self.capture(1, p, end);
-        Some(if end == self.lim() && self.avail(end) {
-            end + 1
-        } else {
-            end
-        })
+        Some(if end == self.lim() && self.avail(end) { end + 1 } else { end })
     }
 
     /// `(?<!\w)-[ABCMORSTWXb-gklopr-uwxz]\b`: a file test, such as `-e`.

@@ -237,17 +237,9 @@ fn write_words_static(
         lists.push(*slot);
     }
     let upper = table.spec.name.to_ascii_uppercase();
-    let noun = if table.pattern_indices.len() == 1 {
-        "list"
-    } else {
-        "lists"
-    };
+    let noun = if table.pattern_indices.len() == 1 { "list" } else { "lists" };
     let case = if table.spec.fold { "Folded" } else { "Exact" };
-    let backslash = if table.spec.slash {
-        "Optional"
-    } else {
-        "Never"
-    };
+    let backslash = if table.spec.slash { "Optional" } else { "Never" };
     out.push('\n');
     let _ = writeln!(
         out,

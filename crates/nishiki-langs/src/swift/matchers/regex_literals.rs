@@ -194,11 +194,7 @@ impl Lexer<'_> {
 
     /// The end of `[-+]?\d+` at `i`.
     fn number_end(&self, i: usize) -> Option<usize> {
-        let digits = if matches!(self.at(i), b'+' | b'-') {
-            i + 1
-        } else {
-            i
-        };
+        let digits = if matches!(self.at(i), b'+' | b'-') { i + 1 } else { i };
         let end = self.digit_end(digits);
         (end > digits).then_some(end)
     }

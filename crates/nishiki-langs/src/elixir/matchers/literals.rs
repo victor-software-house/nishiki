@@ -44,11 +44,7 @@ impl Lexer<'_> {
         let letter = self.at(at + 1);
         let sigil = self.starts(at, b"~")
             && at + 1 < self.lim()
-            && if upper {
-                letter.is_ascii_uppercase()
-            } else {
-                letter.is_ascii_lowercase()
-            };
+            && if upper { letter.is_ascii_uppercase() } else { letter.is_ascii_lowercase() };
         match (sigil, upper) {
             (true, _) => self
                 .lit(at + 2, quotes)
@@ -93,12 +89,7 @@ impl Lexer<'_> {
     /// `[a-z]` at `p`, or `[A-Z]` when `upper`.
     fn sigil_letter(&self, p: usize, upper: bool) -> bool {
         let b = self.at(p);
-        p < self.lim()
-            && if upper {
-                b.is_ascii_uppercase()
-            } else {
-                b.is_ascii_lowercase()
-            }
+        p < self.lim() && if upper { b.is_ascii_uppercase() } else { b.is_ascii_lowercase() }
     }
 
     /// `~[a-z](\W)` or, when `upper`, `~[A-Z](\W)`: a sigil whose delimiter

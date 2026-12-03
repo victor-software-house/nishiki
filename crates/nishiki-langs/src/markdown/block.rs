@@ -120,11 +120,7 @@ pub(crate) fn quote(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Option<us
         return None;
     }
     captures.set(2, i, i + 1);
-    Some(if cx.get(i + 1) == Some(b' ') {
-        i + 2
-    } else {
-        i + 1
-    })
+    Some(if cx.get(i + 1) == Some(b' ') { i + 2 } else { i + 1 })
 }
 
 /// `(^|\G)\s*(>) ?`, which keeps a quote open.
@@ -137,11 +133,7 @@ pub(crate) fn quote_while(cx: &Cx<'_>, p: usize, captures: &mut Captures) -> Opt
         return None;
     }
     captures.set(2, i, i + 1);
-    Some(if cx.get(i + 1) == Some(b' ') {
-        i + 2
-    } else {
-        i + 1
-    })
+    Some(if cx.get(i + 1) == Some(b' ') { i + 2 } else { i + 1 })
 }
 
 /// `(^|\G)( {0,3})([-*+])([\t ])`, a bullet list item.

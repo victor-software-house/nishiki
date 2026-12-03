@@ -262,11 +262,7 @@ impl Lexer<'_> {
 
     /// The character at `i`, before the line feed, and its end.
     fn char_here(&self, i: usize) -> Option<(char, usize)> {
-        if i < self.lim() {
-            self.char_at(i)
-        } else {
-            None
-        }
+        if i < self.lim() { self.char_at(i) } else { None }
     }
 
     /// The end of the run from `i` whose characters `class` accepts.

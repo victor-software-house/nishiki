@@ -213,11 +213,8 @@ impl Lexer<'_> {
             Rule::Attribute => (self.skip_ws(p) < self.lim).then_some(p),
             Rule::AttributeValue | Rule::AttributeValueCss | Rule::AttributeValueJs => {
                 let blank_before = self.char_before(p).is_some_and(is_space);
-                let q = if p > 0 && blank_before && self.ws_len(p) > 0 {
-                    self.skip_ws(p)
-                } else {
-                    p
-                };
+                let q =
+                    if p > 0 && blank_before && self.ws_len(p) > 0 { self.skip_ws(p) } else { p };
                 (q <= self.end_pos()).then_some(q)
             }
             Rule::StyleWrap
@@ -276,20 +273,10 @@ impl Lexer<'_> {
             | Rule::BladeBalance
             | Rule::BladePhpSection
             | Rule::BladeAttribute => self.blade_candidate(rule, p, cut),
-            Rule::VueComponent => {
-                if cfg!(feature = "lang-vue") {
-                    find(memchr(b'<', rest))
-                } else {
-                    None
-                }
-            }
-            Rule::VueComment => {
-                if cfg!(feature = "lang-vue") {
-                    find(memchr(b'-', rest))
-                } else {
-                    None
-                }
-            }
+            Rule::VueComponent if cfg!(feature = "lang-vue") => find(memchr(b'<', rest)),
+            Rule::VueComponent => None,
+            Rule::VueComment if cfg!(feature = "lang-vue") => find(memchr(b'-', rest)),
+            Rule::VueComment => None,
             Rule::VueTemplateTag | Rule::VueCapitalized => {
                 if cfg!(feature = "lang-vue") {
                     earliest(find(memchr2(b'/', b'>', rest)))

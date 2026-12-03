@@ -163,11 +163,7 @@ impl Lexer<'_> {
     /// included.
     pub(super) fn not_quotes(&self, p: usize) -> Option<usize> {
         let end = self.not_quote_end(p);
-        let second = if p < self.lim() {
-            self.char_end(p)
-        } else {
-            p + 1
-        };
+        let second = if p < self.lim() { self.char_end(p) } else { p + 1 };
         (end > second).then_some(end)
     }
 

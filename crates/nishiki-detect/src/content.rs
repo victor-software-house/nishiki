@@ -96,11 +96,7 @@ fn score_and_pick(text: &str, allowed_mask: Option<[u64; 2]>) -> Option<Detectio
         return None;
     }
 
-    let diff = if top2 == i32::MIN {
-        top1.max(0)
-    } else {
-        top1.saturating_sub(top2).max(0)
-    };
+    let diff = if top2 == i32::MIN { top1.max(0) } else { top1.saturating_sub(top2).max(0) };
     let diff_f = diff_to_f32(diff);
     let margin = (diff_f / 800.0).clamp(0.0, 1.0);
     let confidence = (1.0 / (1.0 + (-diff_f / 220.0).exp())).clamp(0.0, 1.0);

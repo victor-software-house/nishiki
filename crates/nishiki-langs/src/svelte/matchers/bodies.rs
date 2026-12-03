@@ -31,13 +31,17 @@ impl Lexer<'_> {
     fn body(&self) -> Body {
         let mut lang = None;
         let tag = self.open_rules().find_map(|(index, rule)| {
-            if rule == Rule::TagsLang {
-                Some(Some(self.begin_text_of(index)))
-            } else if rule == Rule::TagsLangAt0 {
-                lang = Some(self.begin_text_of(index));
-                None
-            } else {
-                rule.hides_template().then_some(None)
+            #[expect(
+                clippy::wildcard_enum_match_arm,
+                reason = "only TagsLang and TagsLangAt0 supply the enclosing tag and lang"
+            )]
+            match rule {
+                Rule::TagsLang => Some(Some(self.begin_text_of(index))),
+                Rule::TagsLangAt0 => {
+                    lang = Some(self.begin_text_of(index));
+                    None
+                }
+                _ => rule.hides_template().then_some(None),
             }
         });
         let Some(tag) = tag.flatten() else {

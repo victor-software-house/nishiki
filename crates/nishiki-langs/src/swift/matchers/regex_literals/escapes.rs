@@ -139,11 +139,7 @@ impl Lexer<'_> {
         if self.at(p) != b'\\' || p + 1 > self.lim() || self.at(p + 1) == b'c' {
             return None;
         }
-        Some(if p + 1 == self.lim() {
-            p + 2
-        } else {
-            self.char_end(p + 1)
-        })
+        Some(if p + 1 == self.lim() { p + 2 } else { self.char_end(p + 1) })
     }
 
     /// `\|`, for `LiteralsRegularExpressionLiteralRegexGutsAt12`.
@@ -279,11 +275,7 @@ impl Lexer<'_> {
             return None;
         }
         loop {
-            let width = if self.at(j).is_ascii_hexdigit() {
-                1
-            } else {
-                self.space_at(j)
-            };
+            let width = if self.at(j).is_ascii_hexdigit() { 1 } else { self.space_at(j) };
             if width == 0 {
                 break;
             }

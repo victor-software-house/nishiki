@@ -94,11 +94,7 @@ impl Lexer<'_> {
             if qualifies {
                 last = Some(j);
             }
-            j = if j < self.lim() {
-                self.char_end(j)
-            } else {
-                j + 1
-            };
+            j = if j < self.lim() { self.char_end(j) } else { j + 1 };
         }
         memo.set((p, run_end, last));
         last.is_some_and(|j| j >= p)

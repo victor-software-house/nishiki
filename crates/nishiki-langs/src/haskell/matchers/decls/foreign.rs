@@ -89,13 +89,12 @@ impl Lexer<'_> {
         if let Some(end) = self.variable_word(i, b"''") {
             return Some(ForeignName::Name(end));
         }
-        let found = self.paren_op(i, |l, at| {
-            if l.dashes_close(at) {
-                None
-            } else {
-                l.ops(at, false)
-            }
-        })?;
+        let found = self.paren_op(
+            i,
+            |l, at| {
+                if l.dashes_close(at) { None } else { l.ops(at, false) }
+            },
+        )?;
         Some(ForeignName::Operator(found))
     }
 

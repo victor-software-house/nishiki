@@ -130,11 +130,7 @@ impl<'a> Line<'a> {
     /// The width of the white space character at `i`, 0 when there is none.
     /// The line feed after the line counts.
     fn space_at(&self, i: usize) -> usize {
-        if i == self.s.len() {
-            1
-        } else {
-            space_width(self.s, i)
-        }
+        if i == self.s.len() { 1 } else { space_width(self.s, i) }
     }
 
     /// The end of the white space run from `i`.

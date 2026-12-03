@@ -318,11 +318,7 @@ impl Reader<'_> {
         &mut self,
         read: impl FnOnce(&mut Self) -> Result<T, Reason>,
     ) -> Result<Option<T>, Reason> {
-        if self.flag()? {
-            read(self).map(Some)
-        } else {
-            Ok(None)
-        }
+        if self.flag()? { read(self).map(Some) } else { Ok(None) }
     }
 
     fn flag(&mut self) -> Result<bool, Reason> {

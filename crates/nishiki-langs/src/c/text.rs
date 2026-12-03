@@ -30,11 +30,7 @@ impl Lexer<'_> {
     /// The character that ends at `i`, counting the line feed after the
     /// text as one.
     pub(super) fn char_ending(&self, i: usize) -> Option<char> {
-        if i > self.lim() {
-            Some('\n')
-        } else {
-            self.char_before(i)
-        }
+        if i > self.lim() { Some('\n') } else { self.char_before(i) }
     }
 
     /// The character at `i` and its width, for a byte that is not ASCII.

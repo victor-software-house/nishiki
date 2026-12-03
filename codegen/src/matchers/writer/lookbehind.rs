@@ -31,11 +31,7 @@ impl Writer {
                 .enumerate()
                 .map(|(index, predicate)| {
                     let arm = predicate.arm(&quote!(_));
-                    let advance = if index == last {
-                        quote!({})
-                    } else {
-                        quote!(back = before)
-                    };
+                    let advance = if index == last { quote!({}) } else { quote!(back = before) };
                     quote! {
                         if back == 0 {
                             break #label false;
@@ -47,19 +43,12 @@ impl Writer {
                         }
                     }
                 });
-            let init = if last == 0 {
-                quote!(let back = pos;)
-            } else {
-                quote!(let mut back = pos;)
-            };
+            let init =
+                if last == 0 { quote!(let back = pos;) } else { quote!(let mut back = pos;) };
             tests.push(quote!(#label: { #init #(#steps)* true }));
         }
         let (code, fail) = (next.code(), fail());
-        let fails = if negative {
-            quote!(behind)
-        } else {
-            quote!(!behind)
-        };
+        let fails = if negative { quote!(behind) } else { quote!(!behind) };
         Ok(quote! {
             let behind = #(#tests)||*;
             if #fails {

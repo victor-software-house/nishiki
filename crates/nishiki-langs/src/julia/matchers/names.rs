@@ -238,11 +238,7 @@ impl Lexer<'_> {
         }
         let keyword = self.lit(p, b"function").or_else(|| self.lit(p, b"macro"))?;
         let space = self.space_end(keyword);
-        let named = if space > keyword {
-            self.function_name(space)
-        } else {
-            None
-        };
+        let named = if space > keyword { self.function_name(space) } else { None };
         self.capture(1, p, keyword);
         if let Some(Name {
             module_dot,

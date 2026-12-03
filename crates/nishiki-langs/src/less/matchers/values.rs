@@ -258,11 +258,7 @@ impl Lexer<'_> {
                 }
                 end
             });
-        let second = if start > p && sign(self.at(start)) {
-            start + 1
-        } else {
-            start
-        };
+        let second = if start > p && sign(self.at(start)) { start + 1 } else { start };
         let integer = Some(self.digits(second)).filter(|&end| end > second);
         let (from, to) = decimal
             .and_then(|end| self.unit_after(end, units))
@@ -490,11 +486,7 @@ impl Lexer<'_> {
         if self.at(at) != b'@' {
             return None;
         }
-        let sigil = if self.at(at + 1) == b'@' {
-            at + 2
-        } else {
-            at + 1
-        };
+        let sigil = if self.at(at + 1) == b'@' { at + 2 } else { at + 1 };
         let end = self.dash_word_run(sigil)?;
         self.capture(1, at, sigil);
         self.capture(2, sigil, end);

@@ -109,11 +109,9 @@ pub(super) fn word_test(boundary: bool, before: &[Node], after: &Follow) -> Opti
         (None, None)
     };
     match (at_word, before_word) {
-        (Some(word_wanted), _) => Some(if word_wanted == boundary {
-            WordTest::WordAt
-        } else {
-            WordTest::NoWordAt
-        }),
+        (Some(word_wanted), _) => {
+            Some(if word_wanted == boundary { WordTest::WordAt } else { WordTest::NoWordAt })
+        }
         (None, Some(word_wanted)) => Some(if word_wanted == boundary {
             WordTest::WordBefore
         } else {

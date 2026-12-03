@@ -96,11 +96,7 @@ impl Lexer<'_> {
 
     /// `((,|\.\.\.)?\s*\))`.
     pub(super) fn shape_close(&mut self, p: usize) -> Option<usize> {
-        let mark = if self.at(p) == b',' {
-            p + 1
-        } else {
-            self.lit(p, b"...").unwrap_or(p)
-        };
+        let mark = if self.at(p) == b',' { p + 1 } else { self.lit(p, b"...").unwrap_or(p) };
         let close = self.space_end(mark);
         if self.at(close) != b')' || close >= self.lim() {
             return None;

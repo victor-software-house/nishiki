@@ -178,11 +178,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
             return None;
         }
         let b = self.s[p];
-        let blank = if b < 0x80 {
-            usize::from(is_ascii_space(b))
-        } else {
-            space_width(self.s, p)
-        };
+        let blank = if b < 0x80 { usize::from(is_ascii_space(b)) } else { space_width(self.s, p) };
         if blank > 0 {
             let next = self.skip_space(p);
             let last = halts.start + next - 1;
@@ -495,11 +491,7 @@ impl<'a, H: Mode<'a>> Lexer<'a, H> {
         let q = p + offset;
         self.steps.spend(offset);
         if self.s[q] == b'"' {
-            let leaf = if self.top() == Rule::Key {
-                S::PunctKeyEnd
-            } else {
-                S::PunctStrEnd
-            };
+            let leaf = if self.top() == Rule::Key { S::PunctKeyEnd } else { S::PunctStrEnd };
             return self.finish(q, q + 1, leaf);
         }
         let escape = match self.at(q + 1) {

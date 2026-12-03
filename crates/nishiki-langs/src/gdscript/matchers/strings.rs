@@ -80,11 +80,7 @@ impl Lexer<'_> {
 
     /// The end of `(\d+|\*)?` from `p`.
     fn width(&self, p: usize) -> usize {
-        if self.starts(p, b"*") {
-            p + 1
-        } else {
-            self.digit_end(p)
-        }
+        if self.starts(p, b"*") { p + 1 } else { self.digit_end(p) }
     }
 
     /// The end of `\{\w*(\.[_[:alpha:]]\w*|\[[^]"']+])*(![ars])?` from the

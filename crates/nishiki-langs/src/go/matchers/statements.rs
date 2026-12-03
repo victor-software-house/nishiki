@@ -414,11 +414,7 @@ impl Lexer<'_> {
                 return None;
             }
             let second = first + 1;
-            if named(self, second) {
-                index(self, second)
-            } else {
-                second
-            }
+            if named(self, second) { index(self, second) } else { second }
         } else if colon(self, p) && named(self, p + 1) {
             index(self, p + 1)
         } else {

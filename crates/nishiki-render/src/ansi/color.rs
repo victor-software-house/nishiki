@@ -95,11 +95,7 @@ pub(super) fn to_ansi256(color: Color) -> u8 {
     let grey_val = 8 + grey_step * 10;
     let grey_dist = dist_sq(rgb, (grey_val, grey_val, grey_val));
 
-    if grey_dist < cube_dist {
-        232 + grey_step
-    } else {
-        cube_idx
-    }
+    if grey_dist < cube_dist { 232 + grey_step } else { cube_idx }
 }
 
 /// Blends `fg` 50% toward `bg` for provisional streaming tails in truecolor.

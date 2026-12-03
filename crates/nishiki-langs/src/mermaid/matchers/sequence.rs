@@ -287,11 +287,7 @@ impl Lexer<'_> {
     /// one.
     /// Giving back `[-+]?` leaves a character no actor holds.
     fn arrow<T>(&self, p: usize, then: impl Fn(usize) -> Option<T>) -> Option<(usize, T)> {
-        let line = if self.starts(p, b"--") {
-            p + 2
-        } else {
-            self.lit(p, b"-")?
-        };
+        let line = if self.starts(p, b"--") { p + 2 } else { self.lit(p, b"-")? };
         if !matches!(self.at(line), b')' | b'>' | b'x' | b'X') {
             return None;
         }

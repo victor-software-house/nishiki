@@ -63,11 +63,7 @@ impl ArrayNext {
     }
 
     pub(crate) fn from_carried(carried: u32) -> ArrayNext {
-        if carried == 0 {
-            ArrayNext::Value
-        } else {
-            ArrayNext::Comma
-        }
+        if carried == 0 { ArrayNext::Value } else { ArrayNext::Comma }
     }
 }
 
@@ -89,10 +85,6 @@ impl InlineComments {
     }
 
     pub(crate) fn from_carried(carried: u32) -> InlineComments {
-        if carried == 0 {
-            InlineComments::Barred
-        } else {
-            InlineComments::Allowed
-        }
+        if carried == 0 { InlineComments::Barred } else { InlineComments::Allowed }
     }
 }

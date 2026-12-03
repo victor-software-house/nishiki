@@ -270,11 +270,7 @@ impl Lexer<'_> {
 
     /// The match `(=?![ars])(?=})`.
     fn terminator_conversion(&self, p: usize) -> Option<usize> {
-        let start = if self.at(p) == b'=' && p < self.lim() {
-            p + 1
-        } else {
-            p
-        };
+        let start = if self.at(p) == b'=' && p < self.lim() { p + 1 } else { p };
         let e = self.conversion_end(start)?;
         (self.at(e) == b'}' && e < self.lim()).then_some(e)
     }

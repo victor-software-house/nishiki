@@ -89,11 +89,7 @@ impl Lexer<'_> {
 
     /// `[-+]?[0-9][0-9_]*` at `k`: the end of an exponent's digits.
     fn decimal_exponent_digits(&self, k: usize) -> Option<usize> {
-        let first = if matches!(self.at(k), b'-' | b'+') {
-            k + 1
-        } else {
-            k
-        };
+        let first = if matches!(self.at(k), b'-' | b'+') { k + 1 } else { k };
         self.at(first)
             .is_ascii_digit()
             .then(|| self.skip(first + 1, is_digit_or_underscore))

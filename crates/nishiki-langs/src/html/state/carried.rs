@@ -167,11 +167,7 @@ impl ElementClass {
 
     pub(crate) const fn from_bits(bits: u32) -> ElementClass {
         ElementClass {
-            namespace: if bits & 1 == 0 {
-                Namespace::Svg
-            } else {
-                Namespace::Math
-            },
+            namespace: if bits & 1 == 0 { Namespace::Svg } else { Namespace::Math },
             category: Category::from_bits(bits >> 1 & 7),
             flavor: match bits >> 4 & 3 {
                 0 => Flavor::Known,
