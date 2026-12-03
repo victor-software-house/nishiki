@@ -2,6 +2,7 @@
 //! [`Language`](crate::Language) lexers.
 
 #[cfg(any(
+    feature = "lang-diff",
     feature = "lang-css",
     feature = "lang-javascript",
     feature = "lang-coffee",
