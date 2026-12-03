@@ -15,6 +15,7 @@ use super::footer::{
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
 use super::template::{close_block, dedent, write_match_method, write_template};
+use crate::error::Error;
 
 const RX_ENUM_HEADER: &str = dedent!(
     r"
@@ -170,10 +171,10 @@ pub(super) fn write_rg_codes_and_groups(
     spec: &RuleGenSpec,
     has_base_slots: bool,
     max_group: usize,
-) {
-    write_rule_codes_impl(out, spec.engine, spec.table, has_base_slots);
+) -> Result<(), Error> {
+    write_rule_codes_impl(out, spec.engine, spec.table, has_base_slots)?;
     out.push('\n');
-    write_groups_assert_const(out, max_group + 1, spec.engine, false);
+    write_groups_assert_const(out, max_group + 1, spec.engine, false)
 }
 
 /// Writes `Rule::end_halt` for grammars with [`RuleGenSpec::end_halts`].

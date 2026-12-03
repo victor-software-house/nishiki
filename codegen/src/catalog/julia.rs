@@ -48,7 +48,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         "JULIA",
         true,
         &scopes,
-    );
+    )?;
     let grammar_text = emit_grammar_file(&tables, &scopes)?;
     let classes_text = emit_classes_file(root)?;
     Ok(vec![
@@ -117,8 +117,8 @@ fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<
     write_patterns_section(&mut out, tables, scopes);
     write_simple_starts(&mut out, tables, BackrefStart::Quote, false);
     let max_group = max_capture_group(tables, false);
-    write_groups_assert_const(&mut out, max_group + 1, "Julia", true);
-    write_rule_codes(&mut out, "Julia", "JULIA");
+    write_groups_assert_const(&mut out, max_group + 1, "Julia", true)?;
+    write_rule_codes(&mut out, "Julia", "JULIA")?;
     Ok(out)
 }
 
@@ -292,7 +292,9 @@ fn emit_classes_file(root: &Path) -> Result<String, Error> {
             packed_ranges,
         });
     }
-    let mut rendered = ClassesTemplate { classes }.render().unwrap_or_default();
+    let mut rendered = ClassesTemplate { classes }
+        .render()
+        .map_err(|err| Error::Shape(format!("julia/classes.rs: {err}")))?;
     rendered.push('\n');
     Ok(rendered)
 }

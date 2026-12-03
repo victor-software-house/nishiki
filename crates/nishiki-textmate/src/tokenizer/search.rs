@@ -2,7 +2,7 @@
 
 use std::mem;
 
-use nishiki_core::Limit;
+use nishiki_core::{Limit, LineReport};
 
 use super::super::regex::{self, Context, PATTERN_TOO_LARGE, Programs, Regex};
 use super::super::scanner::Scanner;
@@ -196,19 +196,39 @@ impl Tokenizer<'_> {
         key
     }
 
-    /// The search of `pat` from `from` in the text up to `end`.
-    pub(super) fn search(
+    /// Dispatches a compiled dynamic/over-limit pattern slot, returning `None`
+    /// when no regex ran (recording [`Limit::RegexInstructions`] when rejected
+    /// for size).
+    #[inline]
+    fn run_compiled_slot(
+        slot: Option<&CompiledSlot>,
+        cur: &mut regex::Scratch,
+        text: &[u8],
+        context: Context,
+        steps: &mut u64,
+        report: &mut LineReport,
+        run: impl FnOnce(&Regex, &mut regex::Scratch, &[u8], Context, &mut u64) -> bool,
+    ) -> Option<bool> {
+        match slot {
+            Some(CompiledSlot::Compiled(regex)) => Some(run(regex, cur, text, context, steps)),
+            Some(CompiledSlot::TooLarge) => {
+                report.record(Limit::RegexInstructions);
+                None
+            }
+            Some(CompiledSlot::Other) | None => None,
+        }
+    }
+
+    /// Executes `run` against the resolved compiled [`Regex`] for `pat`,
+    /// enforcing instruction, call, and work limits.
+    #[inline]
+    fn run_pattern(
         &mut self,
         pat: SearchPattern,
-        from: usize,
         end: usize,
-        anchor: usize,
-        allow_a: DocStart,
+        context: Context,
+        run: impl FnOnce(&Regex, &mut regex::Scratch, &[u8], Context, &mut u64) -> bool,
     ) -> bool {
-        let context = Context {
-            search: (anchor != usize::MAX).then_some(anchor),
-            text_start: allow_a == DocStart::Open,
-        };
         let found = match pat {
             SearchPattern::Table(index) => {
                 if let Some(regex) = self.cells.regex(index) {
@@ -223,38 +243,42 @@ impl Tokenizer<'_> {
                     let Some(text) = self.s.text.get(..end) else {
                         return false;
                     };
-                    regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
+                    run(regex, &mut self.s.cur, text, context, &mut self.steps)
                 } else {
                     let key = self.ensure_over_limit(index);
                     let Some(text) = self.s.text.get(..end) else {
                         return false;
                     };
-                    match self.s.current.over_limit.get(&key) {
-                        Some(CompiledSlot::Compiled(regex)) => {
-                            regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
-                        }
-                        Some(CompiledSlot::TooLarge) => {
-                            self.report.record(Limit::RegexInstructions);
-                            return false;
-                        }
-                        Some(CompiledSlot::Other) | None => return false,
-                    }
+                    let Some(matched) = Self::run_compiled_slot(
+                        self.s.current.over_limit.get(&key),
+                        &mut self.s.cur,
+                        text,
+                        context,
+                        &mut self.steps,
+                        self.report,
+                        run,
+                    ) else {
+                        return false;
+                    };
+                    matched
                 }
             }
             SearchPattern::Built(index) => {
                 let Some(text) = self.s.text.get(..end) else {
                     return false;
                 };
-                match self.s.dynamic.get(index) {
-                    Some(CompiledSlot::Compiled(regex)) => {
-                        regex.find(&mut self.s.cur, text, from, context, &mut self.steps)
-                    }
-                    Some(CompiledSlot::TooLarge) => {
-                        self.report.record(Limit::RegexInstructions);
-                        return false;
-                    }
-                    Some(CompiledSlot::Other) | None => return false,
-                }
+                let Some(matched) = Self::run_compiled_slot(
+                    self.s.dynamic.get(index),
+                    &mut self.s.cur,
+                    text,
+                    context,
+                    &mut self.steps,
+                    self.report,
+                    run,
+                ) else {
+                    return false;
+                };
+                matched
             }
         };
         if self.s.cur.call_limit_hit() {
@@ -265,6 +289,24 @@ impl Tokenizer<'_> {
             self.report.record(Limit::Work);
         }
         found
+    }
+
+    /// The search of `pat` from `from` in the text up to `end`.
+    pub(super) fn search(
+        &mut self,
+        pat: SearchPattern,
+        from: usize,
+        end: usize,
+        anchor: usize,
+        allow_a: DocStart,
+    ) -> bool {
+        let context = Context {
+            search: (anchor != usize::MAX).then_some(anchor),
+            text_start: allow_a == DocStart::Open,
+        };
+        self.run_pattern(pat, end, context, |regex, cur, text, ctx, steps| {
+            regex.find(cur, text, from, ctx, steps)
+        })
     }
 
     /// The pattern of an `end` or `while`: the table's, or the built one.
@@ -528,61 +570,8 @@ impl Tokenizer<'_> {
             search: None,
             text_start: false,
         };
-        let found = match pat {
-            SearchPattern::Table(index) => {
-                if let Some(regex) = self.cells.regex(index) {
-                    if self
-                        .limits
-                        .max_regex_instructions
-                        .is_some_and(|max| regex.instruction_count() > max)
-                    {
-                        self.report.record(Limit::RegexInstructions);
-                        return false;
-                    }
-                    let Some(text) = self.s.text.get(..end) else {
-                        return false;
-                    };
-                    regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
-                } else {
-                    let key = self.ensure_over_limit(index);
-                    let Some(text) = self.s.text.get(..end) else {
-                        return false;
-                    };
-                    match self.s.current.over_limit.get(&key) {
-                        Some(CompiledSlot::Compiled(regex)) => {
-                            regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
-                        }
-                        Some(CompiledSlot::TooLarge) => {
-                            self.report.record(Limit::RegexInstructions);
-                            return false;
-                        }
-                        Some(CompiledSlot::Other) | None => return false,
-                    }
-                }
-            }
-            SearchPattern::Built(index) => {
-                let Some(text) = self.s.text.get(..end) else {
-                    return false;
-                };
-                match self.s.dynamic.get(index) {
-                    Some(CompiledSlot::Compiled(regex)) => {
-                        regex.match_at(&mut self.s.cur, text, at, context, &mut self.steps)
-                    }
-                    Some(CompiledSlot::TooLarge) => {
-                        self.report.record(Limit::RegexInstructions);
-                        return false;
-                    }
-                    Some(CompiledSlot::Other) | None => return false,
-                }
-            }
-        };
-        if self.s.cur.call_limit_hit() {
-            self.report.record(Limit::RegexCalls);
-        }
-        if self.steps == 0 && !found {
-            self.stopped = true;
-            self.report.record(Limit::Work);
-        }
-        found
+        self.run_pattern(pat, end, context, |regex, cur, text, ctx, steps| {
+            regex.match_at(cur, text, at, ctx, steps)
+        })
     }
 }

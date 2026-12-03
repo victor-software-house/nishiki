@@ -336,17 +336,7 @@ impl DocumentBody {
 
     fn shrink_to_fit(&mut self) {
         if self.garbage > 0 {
-            let mut packed = Vec::with_capacity(self.tokens.len().saturating_sub(self.garbage));
-            for line in &mut self.lines {
-                let run = self
-                    .tokens
-                    .get(line.first_token..line.first_token + line.token_count())
-                    .unwrap_or_default();
-                line.first_token = packed.len();
-                packed.extend_from_slice(run);
-            }
-            self.tokens = packed;
-            self.garbage = 0;
+            self.repack_tokens();
         }
         self.text.shrink_to_fit();
         self.lines.shrink_to_fit();

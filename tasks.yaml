@@ -161,19 +161,20 @@ queue:
       - >-
         Pre-existing >40-line inline mod tests move to sibling tests.rs files
         and stale structure-baseline.toml entries are removed.
-
+archive:
   - id: NSK-035
     title: Resolve non-codegen workspace IntelliJ inspection findings
     scope: hygiene
     outcome: >-
       Core and auxiliary crates are clean of duplicated code and style inspection
       warnings.
-    blocked_by: []
-    acceptance:
-      - Deduplicate hotspots in nishiki-render, nishiki-grammars, and nishiki-detect.
-      - Fix nishiki-alloc-count, resume_check.rs thread_local, and trait member order.
-      - mise run verify and Identity pass with zero output change.
-archive:
+    completed: 2026-12-03T07:47:54
+    evidence:
+      - Deduplicated nishiki-render, codegen/nishiki-grammars lz, nishiki-detect, nishiki-core,
+        and nishiki-textmate search helpers.
+      - Fixed GlobalAlloc trait member order and thread_local Cell::get/set in resume_check.rs.
+    disposition: completed
+
   - id: NSK-033
     title: Refactor codegen emitters with declarative templates and deduplication
     scope: codegen

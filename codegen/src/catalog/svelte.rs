@@ -170,7 +170,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         hides_rules: &hides,
         yields_to_bodies: None,
     };
-    let scope_text = emit_scope_file(&walker, &opts);
+    let scope_text = emit_scope_file(&walker, &opts)?;
     let grammar_text = emit_grammar_file(&walker, &opts)?;
     Ok(vec![
         File {

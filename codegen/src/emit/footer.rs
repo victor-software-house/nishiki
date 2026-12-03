@@ -12,6 +12,7 @@ use super::template::{close_block, dedent, write_match_method, write_template};
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
 };
+use crate::error::Error;
 use crate::format::fmt_hex_word;
 
 const WORDS_AT_START_DOC: &str = dedent!(
@@ -224,7 +225,7 @@ pub(super) fn write_groups_assert(
     tables: &Tables,
     backrefs: &[Option<u8>],
     spec: &EmitSpec,
-) {
+) -> Result<(), Error> {
     let include_nested = matches!(
         spec.nested,
         NestedCaptures::Rule | NestedCaptures::RuleAlias | NestedCaptures::RuleOrIncluded { .. }
@@ -290,7 +291,7 @@ pub(super) fn write_groups_assert(
         .max()
         .unwrap_or(0);
     let needed = pattern_max.max(backref_max).max(rule_dyn_max) + 1;
-    write_groups_assert_const(out, needed, spec.engine, true);
+    write_groups_assert_const(out, needed, spec.engine, true)
 }
 
 /// Writes `const _: () = assert!(needed <= <Engine as rules::Grammar>::GROUPS,
@@ -300,21 +301,22 @@ pub(crate) fn write_groups_assert_const(
     needed: usize,
     engine: &str,
     trailing_blank: bool,
-) {
+) -> Result<(), Error> {
     let rendered = GroupsAssertTemplate { needed, engine }
         .render()
-        .unwrap_or_default();
+        .map_err(|err| Error::Shape(format!("groups_assert ({engine}): {err}")))?;
     out.push_str(&rendered);
     out.push('\n');
     if trailing_blank {
         out.push('\n');
     }
+    Ok(())
 }
 
 /// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for
 /// <Engine>`.
-pub(crate) fn write_rule_codes(out: &mut String, engine: &str, table: &str) {
-    write_rule_codes_impl(out, engine, table, false);
+pub(crate) fn write_rule_codes(out: &mut String, engine: &str, table: &str) -> Result<(), Error> {
+    write_rule_codes_impl(out, engine, table, false)
 }
 
 /// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for <Engine>`
@@ -324,7 +326,7 @@ pub(super) fn write_rule_codes_impl(
     engine: &str,
     table: &str,
     has_base_slots: bool,
-) {
+) -> Result<(), Error> {
     let rendered = RuleCodesTemplate {
         high_desc: "byte",
         low_desc: "one".to_owned(),
@@ -337,14 +339,20 @@ pub(super) fn write_rule_codes_impl(
         has_base_slots,
     }
     .render()
-    .unwrap_or_default();
+    .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;
     out.push_str(&rendered);
     out.push('\n');
+    Ok(())
 }
 
 /// Writes `impl Rule { code; from_code }` and `impl rules::Tabled for <Engine>`
 /// for a rule enum wider than 8 bits (for example C++'s 9-bit `repr(u16)`).
-pub(crate) fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: u32) {
+pub(crate) fn write_rule_codes_bits(
+    out: &mut String,
+    engine: &str,
+    table: &str,
+    bits: u32,
+) -> Result<(), Error> {
     let low_mask = (1_u16 << bits) - 1;
     let high_mask = !low_mask;
     let repr = if bits > 8 { "u16" } else { "u8" };
@@ -360,7 +368,8 @@ pub(crate) fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str,
         has_base_slots: false,
     }
     .render()
-    .unwrap_or_default();
+    .map_err(|err| Error::Shape(format!("rule_codes ({engine}): {err}")))?;
     out.push_str(&rendered);
     out.push('\n');
+    Ok(())
 }

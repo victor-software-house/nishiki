@@ -132,14 +132,8 @@ fn generate_rule_gen(
     emit: &RuleGenSpec,
     shared_tables: Option<&Tables>,
 ) -> Result<Vec<File>, Error> {
-    let scope_text = rule_gen_scope_file(tables, grammar_scope, emit);
-    let grammar_text =
-        rule_gen_grammar_file(tables, grammar_scope, emit, shared_tables).map_err(|source| {
-            Error::Generate {
-                language: emit.language,
-                source,
-            }
-        })?;
+    let scope_text = rule_gen_scope_file(tables, grammar_scope, emit)?;
+    let grammar_text = rule_gen_grammar_file(tables, grammar_scope, emit, shared_tables)?;
     let mut out = vec![
         File {
             path: format!("crates/nishiki-langs/src/{}/scope.rs", emit.language),
@@ -161,13 +155,7 @@ fn generate_rule_gen(
 fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<Vec<File>, Error> {
     let (grammar_scope, tables) = flatten_shipped(root, language)?;
     let extra_scopes = lang_extras::extra_scopes(emit.language, &tables)?;
-    let scope_text =
-        scope_file_with_extra(&tables, &grammar_scope, emit, &extra_scopes).map_err(|source| {
-            Error::Generate {
-                language: language.language,
-                source,
-            }
-        })?;
+    let scope_text = scope_file_with_extra(&tables, &grammar_scope, emit, &extra_scopes)?;
     let extra_header = lang_extras::extra_header(emit.language);
     let extra_after_patterns = lang_extras::extra_after_patterns(emit.language, &tables, emit)?;
     let grammar_text = grammar_file_with_extras(
@@ -177,11 +165,7 @@ fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<V
         &extra_scopes,
         extra_header,
         &extra_after_patterns,
-    )
-    .map_err(|source| Error::Generate {
-        language: language.language,
-        source,
-    })?;
+    )?;
     let mut out = vec![
         File {
             path: format!("crates/nishiki-langs/src/{}/scope.rs", emit.language),

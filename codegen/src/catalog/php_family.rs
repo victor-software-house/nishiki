@@ -264,11 +264,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
     let mut out = Vec::with_capacity(SPECS.len() * 3);
     for spec in SPECS {
         let (grammar_scope, tables, plan) = prepare(root, spec)?;
-        let scope_text =
-            scope_file(&tables, &grammar_scope, &spec.emit).map_err(|source| Error::Generate {
-                language: spec.tables.language,
-                source,
-            })?;
+        let scope_text = scope_file(&tables, &grammar_scope, &spec.emit)?;
         let end_halts = build_end_halts(&tables, spec)?;
         let after_patterns = extra_after_patterns(&tables, &plan);
         let extras = GrammarExtras {
@@ -278,11 +274,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
             start_regex_overrides: Some(&plan.start_regex_overrides),
             end_halt_overrides: Some(("End", &end_halts)),
         };
-        let grammar_text = grammar_file_with(&tables, &grammar_scope, &spec.emit, &extras)
-            .map_err(|source| Error::Generate {
-                language: spec.tables.language,
-                source,
-            })?;
+        let grammar_text = grammar_file_with(&tables, &grammar_scope, &spec.emit, &extras)?;
         let words_text = words_file(spec.tables.language, &plan)?;
         out.push(File {
             path: format!("crates/nishiki-langs/src/{}/scope.rs", spec.emit.language),

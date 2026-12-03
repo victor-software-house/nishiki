@@ -7,17 +7,19 @@ mod options;
 #[cfg(test)]
 mod tests;
 
-use std::{fmt, mem};
+use std::fmt;
 
 use color::{ActiveSgr, TermColor, blend_toward_bg, push_sgr_transition};
 use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{
-    Color, Document, FontStyle, Freshness, Highlighter, Stack, State, Style, Syntax, Theme, Token,
+    Color, Document, FontStyle, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token,
 };
 pub use options::{AnsiBackground, AnsiOptions, AnsiOptionsBuilder, ColorDepth};
 
-use crate::{StyleKey, for_each_run, split_next_line};
+use crate::{
+    StyleKey, for_each_document_line, for_each_run, for_each_text_line, render_via_scratch,
+};
 
 /// `DEC 2026` synchronized output start sequence (`CSI ? 2026 h`).
 pub const SYNC_START: &str = "\x1b[?2026h";
@@ -205,28 +207,17 @@ impl AnsiRenderer {
         if self.options.sync_frame {
             out.push_str(SYNC_START);
         }
-        let mut state = State::default();
-        let mut rest = text;
-        while !rest.is_empty() {
-            let (line, next) = split_next_line(rest);
-            self.tokens_scratch.clear();
-            let _ = highlighter.line(line, &mut state, &mut self.tokens_scratch);
-            let mut tokens = Vec::new();
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            self.write_line(line, &tokens, Freshness::Exact, highlighter, theme, out);
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            if !next.is_empty() || text.ends_with('\n') {
-                out.push('\n');
-            }
-            rest = next;
-        }
-        if !self.options.reset_at_eol && self.active_sgr.is_active() {
-            out.push_str("\x1b[0m");
-            self.active_sgr = ActiveSgr::default();
-        }
-        if self.options.sync_frame {
-            out.push_str(SYNC_END);
-        }
+        for_each_text_line(
+            self,
+            text,
+            highlighter,
+            out,
+            |r| &mut r.tokens_scratch,
+            |r, _, line, tokens, hl, buf| {
+                r.write_line(line, tokens, Freshness::Exact, hl, theme, buf);
+            },
+        );
+        self.finish_stream(out);
     }
 
     /// Renders one lexed line into `out`.
@@ -272,28 +263,23 @@ impl AnsiRenderer {
     /// [`Freshness`] and [`AnsiOptions::sync_frame`].
     pub fn render_document_into<S: Syntax>(&mut self, document: &Document<S>, out: &mut String) {
         let theme = document.theme();
-        let highlighter = document.highlighter();
-        self.prepare(highlighter_id(highlighter), theme);
+        self.prepare(highlighter_id(document.highlighter()), theme);
         self.active_sgr = ActiveSgr::default();
         if self.options.sync_frame {
             out.push_str(SYNC_START);
         }
-        let count = document.line_count();
-        for index in 0..count {
-            if let Some(line) = document.line(index) {
-                self.write_line(
-                    line.text(),
-                    line.tokens(),
-                    line.freshness(),
-                    highlighter,
-                    theme,
-                    out,
-                );
-                if index + 1 < count {
-                    out.push('\n');
-                }
-            }
-        }
+        for_each_document_line(
+            self,
+            document,
+            out,
+            |r, _, line, tokens, freshness, hl, buf| {
+                r.write_line(line, tokens, freshness, hl, theme, buf);
+            },
+        );
+        self.finish_stream(out);
+    }
+
+    fn finish_stream(&mut self, out: &mut String) {
         if !self.options.reset_at_eol && self.active_sgr.is_active() {
             out.push_str("\x1b[0m");
             self.active_sgr = ActiveSgr::default();
@@ -313,13 +299,12 @@ impl AnsiRenderer {
         document: &Document<S>,
         writer: &mut W,
     ) -> fmt::Result {
-        self.writer_scratch.clear();
-        let mut scratch = String::new();
-        mem::swap(&mut scratch, &mut self.writer_scratch);
-        self.render_document_into(document, &mut scratch);
-        let result = writer.write_str(&scratch);
-        mem::swap(&mut scratch, &mut self.writer_scratch);
-        result
+        render_via_scratch(
+            self,
+            writer,
+            |r| &mut r.writer_scratch,
+            |r, buf| r.render_document_into(document, buf),
+        )
     }
 
     fn prepare(&mut self, hl_id: u64, theme: &Theme) {
@@ -441,16 +426,17 @@ impl AnsiRenderer {
             |renderer, stack| renderer.resolve_cached(stack, highlighter, theme),
             |renderer, run| {
                 let style = renderer.cached_style(run.first_stack, theme);
-                let Some(stable) = stable_limit else {
-                    let target = renderer.target_sgr(style, theme, false);
+                let mut emit = |text: &str, provisional: bool| {
+                    let target = renderer.target_sgr(style, theme, provisional);
                     push_sgr_transition(&mut active, target, out);
-                    push_terminal_safe(run.text, out);
+                    push_terminal_safe(text, out);
+                };
+                let Some(stable) = stable_limit else {
+                    emit(run.text, false);
                     return;
                 };
                 if run.end <= stable {
-                    let target = renderer.target_sgr(style, theme, false);
-                    push_sgr_transition(&mut active, target, out);
-                    push_terminal_safe(run.text, out);
+                    emit(run.text, false);
                     return;
                 }
                 if run.start < stable
@@ -459,20 +445,14 @@ impl AnsiRenderer {
                         (run.text.get(..split_at), run.text.get(split_at..))
                 {
                     if !stable_part.is_empty() {
-                        let target = renderer.target_sgr(style, theme, false);
-                        push_sgr_transition(&mut active, target, out);
-                        push_terminal_safe(stable_part, out);
+                        emit(stable_part, false);
                     }
                     if !tail_part.is_empty() {
-                        let target = renderer.target_sgr(style, theme, true);
-                        push_sgr_transition(&mut active, target, out);
-                        push_terminal_safe(tail_part, out);
+                        emit(tail_part, true);
                     }
                     return;
                 }
-                let target = renderer.target_sgr(style, theme, true);
-                push_sgr_transition(&mut active, target, out);
-                push_terminal_safe(run.text, out);
+                emit(run.text, true);
             },
         );
 

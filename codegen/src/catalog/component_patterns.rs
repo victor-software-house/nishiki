@@ -160,7 +160,7 @@ pub(super) fn write_starts_and_footer(
     out: &mut String,
     walker: &CompWalker<'_>,
     opts: &CompEmitOpts<'_>,
-) {
+) -> Result<(), Error> {
     let tables = walker.to_pattern_tables();
     let mut words_at_start = false;
     let start_arms = build_arms(
@@ -213,8 +213,8 @@ pub(super) fn write_starts_and_footer(
         })
         .max()
         .unwrap_or(0);
-    write_groups_assert_const(out, max_group + 1, opts.engine, true);
-    write_rule_codes(out, opts.engine, opts.table);
+    write_groups_assert_const(out, max_group + 1, opts.engine, true)?;
+    write_rule_codes(out, opts.engine, opts.table)
 }
 
 pub(super) fn write_comp_scopes(buf: &mut String, names: &[CompScope], dynamic_sc: bool) {

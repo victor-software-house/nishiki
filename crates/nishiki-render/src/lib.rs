@@ -26,6 +26,9 @@ mod html;
 #[cfg(all(test, any(feature = "html", feature = "ansi")))]
 mod test_syntax;
 
+#[cfg(any(feature = "html", feature = "ansi"))]
+use std::{fmt, mem};
+
 #[cfg(feature = "ansi")]
 #[cfg_attr(docsrs, doc(cfg(feature = "ansi")))]
 pub use ansi::{
@@ -42,6 +45,8 @@ pub use html::{
 };
 #[cfg(any(feature = "html", feature = "ansi"))]
 use memchr::memchr;
+#[cfg(any(feature = "html", feature = "ansi"))]
+use nishiki_core::{Document, Freshness, Highlighter, State, Syntax, Token};
 
 /// Splits `text` into `(first_line_without_eol, remainder)` without allocating.
 #[cfg(any(feature = "html", feature = "ansi"))]
@@ -53,6 +58,89 @@ pub(crate) fn split_next_line(text: &str) -> (&str, &str) {
     let line = line.strip_suffix('\r').unwrap_or(line);
     let rest = text.get(nl + 1..).unwrap_or("");
     (line, rest)
+}
+
+/// Lexes `text` line by line into `renderer`'s token scratch buffer without
+/// allocating on warm passes, invoking `write_line` for each line and emitting
+/// separating newlines.
+#[cfg(any(feature = "html", feature = "ansi"))]
+#[inline]
+pub(crate) fn for_each_text_line<R, S: Syntax>(
+    renderer: &mut R,
+    text: &str,
+    highlighter: &mut Highlighter<S>,
+    out: &mut String,
+    tokens_of: impl Fn(&mut R) -> &mut Vec<Token>,
+    mut write_line: impl FnMut(&mut R, usize, &str, &[Token], &Highlighter<S>, &mut String),
+) {
+    let mut state = State::default();
+    let mut line_index = 0_usize;
+    let mut rest = text;
+    let mut tokens = Vec::new();
+    while !rest.is_empty() {
+        let (line, next) = split_next_line(rest);
+        mem::swap(&mut tokens, tokens_of(renderer));
+        tokens.clear();
+        let _ = highlighter.line(line, &mut state, &mut tokens);
+        write_line(renderer, line_index, line, &tokens, highlighter, out);
+        mem::swap(&mut tokens, tokens_of(renderer));
+        if !next.is_empty() || text.ends_with('\n') {
+            out.push('\n');
+        }
+        line_index += 1;
+        rest = next;
+    }
+}
+
+/// Walks every line of `document`, invoking `write_line` and inserting `\n`
+/// between lines.
+#[cfg(any(feature = "html", feature = "ansi"))]
+#[inline]
+pub(crate) fn for_each_document_line<R, S: Syntax, F>(
+    renderer: &mut R,
+    document: &Document<S>,
+    out: &mut String,
+    mut write_line: F,
+) where
+    F: FnMut(&mut R, usize, &str, &[Token], Freshness, &Highlighter<S>, &mut String),
+{
+    let highlighter = document.highlighter();
+    let count = document.line_count();
+    for index in 0..count {
+        if let Some(line) = document.line(index) {
+            write_line(
+                renderer,
+                index,
+                line.text(),
+                line.tokens(),
+                line.freshness(),
+                highlighter,
+                out,
+            );
+            if index + 1 < count {
+                out.push('\n');
+            }
+        }
+    }
+}
+
+/// Renders into `renderer`'s reusable scratch `String`, then flushes to
+/// `writer` with zero allocations on warm calls.
+#[cfg(any(feature = "html", feature = "ansi"))]
+#[inline]
+pub(crate) fn render_via_scratch<R, W: fmt::Write>(
+    renderer: &mut R,
+    writer: &mut W,
+    scratch_of: impl Fn(&mut R) -> &mut String,
+    render: impl FnOnce(&mut R, &mut String),
+) -> fmt::Result {
+    let mut scratch = String::new();
+    mem::swap(&mut scratch, scratch_of(renderer));
+    scratch.clear();
+    render(renderer, &mut scratch);
+    let result = writer.write_str(&scratch);
+    mem::swap(&mut scratch, scratch_of(renderer));
+    result
 }
 
 /// The README's example, compiled and run as a doctest.

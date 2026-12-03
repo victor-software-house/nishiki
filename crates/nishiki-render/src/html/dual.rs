@@ -1,13 +1,11 @@
 //! Dual light/dark HTML rendering methods on [`HtmlRenderer`].
 
-use std::mem;
-
 use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
-use nishiki_core::{Document, Freshness, Highlighter, State, Syntax, Theme, Token};
+use nishiki_core::{Document, Freshness, Highlighter, Syntax, Theme, Token};
 
 use super::{HtmlHooks, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks, css, format};
-use crate::{DualStyleKey, for_each_run, split_next_line};
+use crate::{DualStyleKey, for_each_document_line, for_each_run, for_each_text_line};
 
 impl HtmlRenderer {
     /// Generates the CSS stylesheet (including `@media (prefers-color-scheme:
@@ -63,33 +61,26 @@ impl HtmlRenderer {
     ) {
         self.prepare_dual(highlighter_id(highlighter), light, dark);
         format::open_wrapper_dual(&self.options, light, dark, &mut NoHooks, out);
-        let mut state = State::default();
-        let mut line_index = 0_usize;
-        let mut rest = text;
-        while !rest.is_empty() {
-            let (line, next) = split_next_line(rest);
-            self.tokens_scratch.clear();
-            let _ = highlighter.line(line, &mut state, &mut self.tokens_scratch);
-            let mut tokens = Vec::new();
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            self.write_line_dual(
-                line,
-                &tokens,
-                Freshness::Exact,
-                line_index,
-                highlighter,
-                light,
-                dark,
-                &mut NoHooks,
-                out,
-            );
-            mem::swap(&mut tokens, &mut self.tokens_scratch);
-            if !next.is_empty() || text.ends_with('\n') {
-                out.push('\n');
-            }
-            line_index += 1;
-            rest = next;
-        }
+        for_each_text_line(
+            self,
+            text,
+            highlighter,
+            out,
+            |r| &mut r.tokens_scratch,
+            |r, line_index, line, tokens, hl, buf| {
+                r.write_line_dual(
+                    line,
+                    tokens,
+                    Freshness::Exact,
+                    line_index,
+                    hl,
+                    light,
+                    dark,
+                    &mut NoHooks,
+                    buf,
+                );
+            },
+        );
         format::close_wrapper(self.options.wrapper, out);
     }
 
@@ -126,28 +117,26 @@ impl HtmlRenderer {
         dark: &Theme,
         out: &mut String,
     ) {
-        let highlighter = document.highlighter();
-        self.prepare_dual(highlighter_id(highlighter), light, dark);
+        self.prepare_dual(highlighter_id(document.highlighter()), light, dark);
         format::open_wrapper_dual(&self.options, light, dark, &mut NoHooks, out);
-        let count = document.line_count();
-        for index in 0..count {
-            if let Some(line) = document.line(index) {
-                self.write_line_dual(
-                    line.text(),
-                    line.tokens(),
-                    line.freshness(),
+        for_each_document_line(
+            self,
+            document,
+            out,
+            |r, index, line, tokens, freshness, hl, buf| {
+                r.write_line_dual(
+                    line,
+                    tokens,
+                    freshness,
                     index,
-                    highlighter,
+                    hl,
                     light,
                     dark,
                     &mut NoHooks,
-                    out,
+                    buf,
                 );
-                if index + 1 < count {
-                    out.push('\n');
-                }
-            }
-        }
+            },
+        );
         format::close_wrapper(self.options.wrapper, out);
     }
 

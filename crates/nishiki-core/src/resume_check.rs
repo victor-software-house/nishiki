@@ -18,7 +18,7 @@ thread_local! {
 pub fn rebuilds() -> bool {
     #[cfg(feature = "_resume-check")]
     {
-        REBUILDS.with(Cell::get)
+        REBUILDS.get()
     }
     #[cfg(not(feature = "_resume-check"))]
     {
@@ -29,5 +29,5 @@ pub fn rebuilds() -> bool {
 /// Sets whether lexers rebuild frames from the arena on this thread.
 #[cfg(feature = "_resume-check")]
 pub fn set_rebuilds(value: bool) {
-    REBUILDS.with(|cell| cell.set(value));
+    REBUILDS.set(value);
 }
