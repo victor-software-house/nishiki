@@ -23,6 +23,9 @@ pub(super) struct Variant {
     /// `class` for `class(?!\s+func)`.
     /// It is empty when the alternative starts with no letter.
     pub(super) word: String,
+    /// Group number and alternative text to substitute into `$n` /
+    /// `${n:/downcase}` scope names, when splitting an alternation.
+    pub(super) scope_sub: Option<(usize, String)>,
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
@@ -95,6 +98,7 @@ pub(super) fn alternatives<'n>(
                     Split::DropsGroup => format!("{before}{alternative}{after}"),
                 },
                 word: word(alternative),
+                scope_sub: Some((number, alternative.to_owned())),
             })
             .collect(),
     ))
@@ -175,13 +179,50 @@ pub(super) fn optional_alternatives<'n>(
         .map(|alternative| Variant {
             regex: format!("{before}(?:{alternative}){after}"),
             word: word(alternative),
+            scope_sub: None,
         })
         .collect::<Vec<_>>();
     out.push(Variant {
         regex: format!("{before}{after}"),
         word: "none".to_owned(),
+        scope_sub: None,
     });
     Ok(Some(out))
+}
+
+/// Replaces `$group` and `${group:/downcase}` placeholders in `scope` with
+/// `text`.
+pub(super) fn substitute_scope(scope: &str, group: usize, text: &str) -> String {
+    if !scope.contains('$') {
+        return scope.to_owned();
+    }
+    let braced = format!("${{{group}:/downcase}}");
+    let after_braced = if scope.contains(&braced) {
+        scope.replace(&braced, &text.to_ascii_lowercase())
+    } else {
+        scope.to_owned()
+    };
+    let token = format!("${group}");
+    if !after_braced.contains(&token) {
+        return after_braced;
+    }
+    let bytes = after_braced.as_bytes();
+    let tbytes = token.as_bytes();
+    let mut out = String::with_capacity(after_braced.len() + text.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i..].starts_with(tbytes)
+            && !bytes.get(i + tbytes.len()).is_some_and(u8::is_ascii_digit)
+        {
+            out.push_str(text);
+            i += tbytes.len();
+        } else {
+            let ch = after_braced[i..].chars().next().unwrap_or('\0');
+            out.push(ch);
+            i += ch.len_utf8();
+        }
+    }
+    out
 }
 
 /// The byte offsets of each group's `(` and its matching `)`, in the order

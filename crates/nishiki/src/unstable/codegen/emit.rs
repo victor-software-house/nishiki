@@ -1,6 +1,7 @@
 //! Writes `scope.rs` and `grammar.rs` for a rule-engine language from its
 //! flattened [`Tables`].
 
+mod footer;
 mod sections;
 
 use std::collections::HashMap;
@@ -8,7 +9,7 @@ use std::fmt::Write as _;
 
 use super::error::GenerateError;
 use super::starts::BackrefStart;
-use super::tables::Tables;
+use super::tables::{Act, Rule, Tables};
 
 /// How scope names without the language's trailing `.{suffix}` are named.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,13 +29,43 @@ pub enum RuleOrder {
     RootFirst,
 }
 
-/// Whether `grammar.rs` defines a `Nested` enum for nested capture rules.
+/// How `grammar.rs` represents nested capture rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NestedKind {
-    /// No `Nested` enum is emitted.
+    /// No `Nested` type is emitted and `nested` slices stay empty.
     None,
-    /// Emit an uninhabited `pub(crate) enum Nested {}`.
+    /// Emit an uninhabited `pub(crate) enum Nested {}` with empty `nested`
+    /// slices.
     EmptyEnum,
+    /// Emit `nested: &[(group, Rule::...)]` without a `Nested` type alias.
+    Rule,
+    /// Emit `pub(crate) type Nested = Rule;` and `nested: &[(group,
+    /// Rule::...)]`.
+    RuleAlias,
+}
+
+/// Lint attribute placed on `enum Rule`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RuleLint {
+    /// No extra lint attribute on `enum Rule`.
+    None,
+    /// Expect `clippy::enum_variant_names` on `enum Rule`.
+    ExpectEnumVariantNames,
+}
+
+/// Maps an included external grammar scope to an `embedded!(Engine, feature)`
+/// carried state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EmbedSpec {
+    /// External grammar scope name, such as `"source.c"`.
+    pub scope: &'static str,
+    /// Target `Language` variant name passed to `embedded!`, such as `"C"`.
+    pub engine: &'static str,
+    /// Cargo feature string passed to `embedded!`, such as `"lang-c"`.
+    pub feature: &'static str,
+    /// Optional sibling include required in the same rule's `patterns` list
+    /// (such as `"#interpolated_ruby"` for Ruby heredocs).
+    pub require_sibling: Option<&'static str>,
 }
 
 /// Language-specific settings for emitting `scope.rs` and `grammar.rs`.
@@ -51,18 +82,27 @@ pub struct EmitSpec {
     pub table: &'static str,
     /// Trailing scope segment dropped from identifiers, such as `"proto"`.
     pub suffix: &'static str,
+    /// Identifier assigned to the grammar's root scope, typically `"Source"`.
+    pub root_scope: &'static str,
     /// Naming convention for scopes lacking the `.{suffix}` segment.
     pub scope_naming: ScopeNaming,
     /// Position of `Rule::Root` in `enum Rule` and `Rule::ALL`.
     pub rule_order: RuleOrder,
+    /// Extra lint attribute placed on `enum Rule`.
+    pub rule_lint: RuleLint,
     /// Emit `Rule::carried_state`.
     pub carried_state: bool,
+    /// Emit `Rule::HAS_WHILE` and `Rule::while_pattern`, treating `Act::While`
+    /// rules as `end: None` in `RuleDefinition`.
+    pub while_rules: bool,
     /// Attribute placed on `Pattern::ALL`, or `None` to omit `Pattern::ALL`.
     pub pattern_all: Option<&'static str>,
     /// Emit `Pattern::takes_one_blank`.
     pub one_blank: bool,
-    /// Nested capture enum emitted in `grammar.rs`.
+    /// Nested capture representation emitted in `grammar.rs`.
     pub nested: NestedKind,
+    /// External grammar scopes mapped to `embedded!(...)` in `carried_state`.
+    pub embeds: &'static [EmbedSpec],
     /// How backreferences start for [`super::starts::start`].
     pub backref_start: BackrefStart,
     /// Writer path recorded in the `@generated` header.
@@ -80,7 +120,13 @@ pub fn scope_file(
     grammar_scope: &str,
     spec: &EmitSpec,
 ) -> Result<String, GenerateError> {
-    let scopes = collect_scopes(tables, grammar_scope, spec.suffix, spec.scope_naming)?;
+    let scopes = collect_scopes(
+        tables,
+        grammar_scope,
+        spec.root_scope,
+        spec.suffix,
+        spec.scope_naming,
+    )?;
     let mut entries: Vec<(&str, &str)> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -135,17 +181,34 @@ pub fn grammar_file(
             count: tables.patterns.len(),
         });
     }
-    let scopes = collect_scopes(tables, grammar_scope, spec.suffix, spec.scope_naming)?;
-    let backrefs = collect_backrefs(tables)?;
+    let scopes = collect_scopes(
+        tables,
+        grammar_scope,
+        spec.root_scope,
+        spec.suffix,
+        spec.scope_naming,
+    )?;
+    let backrefs = collect_backrefs(tables, spec)?;
     let mut out =
         String::with_capacity(tables.patterns.len() * 320 + tables.rules.len() * 128 + 2048);
     write_grammar_header(&mut out, spec);
     sections::write_rules(&mut out, tables, &scopes, &backrefs, spec);
     sections::write_patterns(&mut out, tables, &scopes, spec);
-    sections::write_starts(&mut out, tables, spec);
-    sections::write_groups_assert(&mut out, tables, spec.engine);
-    sections::write_rule_codes(&mut out, spec.engine, spec.table);
+    footer::write_starts(&mut out, tables, spec);
+    footer::write_groups_assert(&mut out, tables, spec);
+    footer::write_rule_codes(&mut out, spec.engine, spec.table);
     Ok(out)
+}
+
+/// Resolves the matching [`EmbedSpec`] for `rule`, if any.
+pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<&'a EmbedSpec> {
+    let scope = rule.embed.as_deref()?;
+    embeds.iter().find(|entry| {
+        entry.scope == scope
+            && entry
+                .require_sibling
+                .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
+    })
 }
 
 /// Leading abbreviations applied to the first segment of a scope identifier.
@@ -206,13 +269,14 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
 fn collect_scopes<'a>(
     tables: &'a Tables,
     grammar_scope: &'a str,
+    root_scope: &str,
     suffix: &str,
     naming: ScopeNaming,
 ) -> Result<HashMap<&'a str, String>, GenerateError> {
     let mut by_name: HashMap<&'a str, String> = HashMap::new();
     let mut by_ident: HashMap<String, &'a str> = HashMap::new();
-    by_name.insert(grammar_scope, "Source".to_owned());
-    by_ident.insert("Source".to_owned(), grammar_scope);
+    by_name.insert(grammar_scope, root_scope.to_owned());
+    by_ident.insert(root_scope.to_owned(), grammar_scope);
     let mut insert = |name: &'a str| -> Result<(), GenerateError> {
         if by_name.contains_key(name) {
             return Ok(());
@@ -253,13 +317,20 @@ fn collect_scopes<'a>(
 }
 
 /// Extracts the single `\1`..`\9` backreference of each rule's end pattern.
-fn collect_backrefs(tables: &Tables) -> Result<Vec<Option<u8>>, GenerateError> {
+fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>, GenerateError> {
     tables
         .rules
         .iter()
-        .map(|rule| match rule.end {
-            None => Ok(None),
-            Some(end_idx) => end_backref(&tables.patterns[end_idx].regex, &rule.id),
+        .map(|rule| {
+            if resolve_embed(rule, spec.embeds).is_some() {
+                return Ok(None);
+            }
+            match rule.end {
+                Some(end_idx) if tables.patterns[end_idx].act == Act::End => {
+                    end_backref(&tables.patterns[end_idx].regex, &rule.id)
+                }
+                _ => Ok(None),
+            }
         })
         .collect()
 }
@@ -305,10 +376,14 @@ fn write_grammar_header(out: &mut String, spec: &EmitSpec) {
 
 ",
     );
+    if spec.embeds.is_empty() {
+        let _ = writeln!(out, "use super::engine::{engine};");
+    } else {
+        let _ = writeln!(out, "use super::engine::{{{engine}, embedded}};");
+    }
     let _ = write!(
         out,
-        r"use super::engine::{engine};
-use super::scope::S;
+        r"use super::scope::S;
 use crate::rules;
 use crate::scope::scopes;
 
@@ -319,14 +394,25 @@ pub(crate) use crate::rules::Start;
 
 ",
     );
-    if spec.nested == NestedKind::EmptyEnum {
-        out.push_str(
-            r"/// The patterns a capture group is tokenized with: none in this grammar.
+    match spec.nested {
+        NestedKind::None | NestedKind::Rule => {}
+        NestedKind::EmptyEnum => {
+            out.push_str(
+                r"/// The patterns a capture group is tokenized with: none in this grammar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Nested {}
 
 ",
-        );
+            );
+        }
+        NestedKind::RuleAlias => {
+            out.push_str(
+                r"/// The rule that tokenizes a capture group.
+pub(crate) type Nested = Rule;
+
+",
+            );
+        }
     }
 }
 

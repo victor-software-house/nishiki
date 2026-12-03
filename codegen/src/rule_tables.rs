@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use nishiki::unstable::codegen::emit::{
-    EmitSpec, NestedKind, RuleOrder, ScopeNaming, grammar_file, scope_file,
+    EmbedSpec, EmitSpec, NestedKind, RuleLint, RuleOrder, ScopeNaming, grammar_file, scope_file,
 };
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::starts::BackrefStart;
@@ -21,6 +21,90 @@ const GENERATOR: &str = "codegen/src/rule_tables.rs";
 /// Attribute guarding `Pattern::ALL` when the matcher probe uses JSON.
 const JSON_PROBE_CFG: &str = "#[cfg(all(test, feature = \"json\"))]";
 
+/// Embedded languages handled by Lua (`ffi.cdef`).
+const LUA_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
+    scope: "source.c",
+    engine: "C",
+    feature: "lang-c",
+    require_sibling: None,
+}];
+
+/// Embedded languages handled by Ruby heredocs.
+const RUBY_EMBEDS: &[EmbedSpec] = &[
+    EmbedSpec {
+        scope: "source.sql",
+        engine: "Sql",
+        feature: "lang-sql",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.graphql",
+        engine: "GraphQl",
+        feature: "lang-graphql",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.css",
+        engine: "Css",
+        feature: "lang-css",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.shell",
+        engine: "Shell",
+        feature: "lang-shell",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.c",
+        engine: "C",
+        feature: "lang-c",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.js",
+        engine: "JavaScript",
+        feature: "lang-javascript",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.cpp",
+        engine: "Cpp",
+        feature: "lang-cpp",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.lua",
+        engine: "Lua",
+        feature: "lang-lua",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "text.html.basic",
+        engine: "Html",
+        feature: "lang-html",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "text.xml",
+        engine: "Xml",
+        feature: "lang-xml",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "text.haml",
+        engine: "Haml",
+        feature: "lang-haml",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+    EmbedSpec {
+        scope: "source.yaml",
+        engine: "Yaml",
+        feature: "lang-yaml",
+        require_sibling: Some("#interpolated_ruby"),
+    },
+];
+
 /// One migrated language whose `scope.rs` and `grammar.rs` codegen writes.
 #[derive(Clone, Copy)]
 struct Shipped {
@@ -33,6 +117,28 @@ struct Shipped {
 /// Languages whose `scope.rs` and `grammar.rs` codegen writes directly.
 const SHIPPED: &[Shipped] = &[
     Shipped {
+        tables: languages::go::GO,
+        emit: EmitSpec {
+            language: "go",
+            grammar: "go",
+            engine: "Go",
+            table: "GO",
+            suffix: "go",
+            root_scope: "Source",
+            scope_naming: ScopeNaming::Plain,
+            rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
+            carried_state: false,
+            while_rules: false,
+            pattern_all: None,
+            one_blank: false,
+            nested: NestedKind::RuleAlias,
+            embeds: &[],
+            backref_start: BackrefStart::Quote,
+            generator: GENERATOR,
+        },
+    },
+    Shipped {
         tables: languages::jinja::JINJA,
         emit: EmitSpec {
             language: "jinja",
@@ -40,12 +146,60 @@ const SHIPPED: &[Shipped] = &[
             engine: "Jinja",
             table: "JINJA",
             suffix: "jinja",
+            root_scope: "Source",
             scope_naming: ScopeNaming::Plain,
             rule_order: RuleOrder::RootFirst,
+            rule_lint: RuleLint::None,
             carried_state: true,
+            while_rules: false,
             pattern_all: Some(JSON_PROBE_CFG),
             one_blank: false,
             nested: NestedKind::None,
+            embeds: &[],
+            backref_start: BackrefStart::Any,
+            generator: GENERATOR,
+        },
+    },
+    Shipped {
+        tables: languages::less::LESS,
+        emit: EmitSpec {
+            language: "less",
+            grammar: "less",
+            engine: "Less",
+            table: "LESS",
+            suffix: "less",
+            root_scope: "SourceCss",
+            scope_naming: ScopeNaming::Plain,
+            rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::ExpectEnumVariantNames,
+            carried_state: false,
+            while_rules: false,
+            pattern_all: None,
+            one_blank: false,
+            nested: NestedKind::Rule,
+            embeds: &[],
+            backref_start: BackrefStart::Quote,
+            generator: GENERATOR,
+        },
+    },
+    Shipped {
+        tables: languages::lua::LUA,
+        emit: EmitSpec {
+            language: "lua",
+            grammar: "lua",
+            engine: "Lua",
+            table: "LUA",
+            suffix: "lua",
+            root_scope: "Source",
+            scope_naming: ScopeNaming::Plain,
+            rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
+            carried_state: true,
+            while_rules: false,
+            pattern_all: Some("#[cfg(test)]"),
+            one_blank: false,
+            nested: NestedKind::None,
+            embeds: LUA_EMBEDS,
             backref_start: BackrefStart::Any,
             generator: GENERATOR,
         },
@@ -58,12 +212,16 @@ const SHIPPED: &[Shipped] = &[
             engine: "PowerShell",
             table: "POWERSHELL",
             suffix: "powershell",
+            root_scope: "Source",
             scope_naming: ScopeNaming::BareSuffix,
             rule_order: RuleOrder::RootFirst,
+            rule_lint: RuleLint::None,
             carried_state: false,
+            while_rules: false,
             pattern_all: None,
             one_blank: false,
             nested: NestedKind::EmptyEnum,
+            embeds: &[],
             backref_start: BackrefStart::Quote,
             generator: GENERATOR,
         },
@@ -76,12 +234,60 @@ const SHIPPED: &[Shipped] = &[
             engine: "Proto",
             table: "PROTO",
             suffix: "proto",
+            root_scope: "Source",
             scope_naming: ScopeNaming::Plain,
             rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
             carried_state: true,
+            while_rules: false,
             pattern_all: Some("#[cfg(test)]"),
             one_blank: false,
             nested: NestedKind::None,
+            embeds: &[],
+            backref_start: BackrefStart::Any,
+            generator: GENERATOR,
+        },
+    },
+    Shipped {
+        tables: languages::r::R,
+        emit: EmitSpec {
+            language: "r",
+            grammar: "r",
+            engine: "R",
+            table: "R",
+            suffix: "r",
+            root_scope: "Source",
+            scope_naming: ScopeNaming::BareSuffix,
+            rule_order: RuleOrder::RootFirst,
+            rule_lint: RuleLint::None,
+            carried_state: true,
+            while_rules: false,
+            pattern_all: Some(JSON_PROBE_CFG),
+            one_blank: false,
+            nested: NestedKind::Rule,
+            embeds: &[],
+            backref_start: BackrefStart::Any,
+            generator: GENERATOR,
+        },
+    },
+    Shipped {
+        tables: languages::ruby::RUBY,
+        emit: EmitSpec {
+            language: "ruby",
+            grammar: "ruby",
+            engine: "Ruby",
+            table: "RUBY",
+            suffix: "ruby",
+            root_scope: "Source",
+            scope_naming: ScopeNaming::Plain,
+            rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
+            carried_state: true,
+            while_rules: true,
+            pattern_all: None,
+            one_blank: false,
+            nested: NestedKind::RuleAlias,
+            embeds: RUBY_EMBEDS,
             backref_start: BackrefStart::Any,
             generator: GENERATOR,
         },
@@ -94,12 +300,16 @@ const SHIPPED: &[Shipped] = &[
             engine: "Sass",
             table: "SASS",
             suffix: "sass",
+            root_scope: "Source",
             scope_naming: ScopeNaming::Plain,
             rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
             carried_state: true,
+            while_rules: false,
             pattern_all: Some(JSON_PROBE_CFG),
             one_blank: true,
             nested: NestedKind::None,
+            embeds: &[],
             backref_start: BackrefStart::Any,
             generator: GENERATOR,
         },
@@ -196,7 +406,9 @@ fn flatten_shipped(root: &Path, language: &RuleTables) -> Result<(String, Tables
 
 #[cfg(test)]
 mod tests {
-    use nishiki::unstable::codegen::emit::{EmitSpec, NestedKind, RuleOrder, ScopeNaming};
+    use nishiki::unstable::codegen::emit::{
+        EmitSpec, NestedKind, RuleLint, RuleOrder, ScopeNaming,
+    };
     use nishiki::unstable::codegen::starts::BackrefStart;
     use nishiki::unstable::codegen::tables::RuleTables;
 
@@ -217,12 +429,16 @@ mod tests {
             engine: "Abap",
             table: "ABAP",
             suffix: "abap",
+            root_scope: "Source",
             scope_naming: ScopeNaming::Plain,
             rule_order: RuleOrder::RootLast,
+            rule_lint: RuleLint::None,
             carried_state: true,
+            while_rules: false,
             pattern_all: Some("#[cfg(test)]"),
             one_blank: false,
             nested: NestedKind::None,
+            embeds: &[],
             backref_start: BackrefStart::Quote,
             generator: GENERATOR,
         };

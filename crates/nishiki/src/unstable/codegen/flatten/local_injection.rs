@@ -173,6 +173,7 @@ fn copy_begins(
                 act: Act::Begin,
                 name: tables.patterns[pat_idx].name.clone(),
                 captures: tables.patterns[pat_idx].captures.clone(),
+                nested: tables.patterns[pat_idx].nested.clone(),
             });
             if let Some(caps) = pattern_captures.get(&pat_idx).cloned() {
                 pattern_captures.insert(new_idx, caps);
@@ -208,6 +209,7 @@ fn copy_rules(
             act: tables.patterns[end_idx].act,
             name: tables.patterns[end_idx].name.clone(),
             captures: tables.patterns[end_idx].captures.clone(),
+            nested: tables.patterns[end_idx].nested.clone(),
         });
         if let Some(caps) = pattern_captures.get(&end_idx).cloned() {
             pattern_captures.insert(end_copy_idx, caps);
@@ -229,6 +231,8 @@ fn copy_rules(
                 content: tables.rules[rule_idx].content.clone(),
                 end: Some(end_copy_idx),
                 apply_end_last: tables.rules[rule_idx].apply_end_last,
+                embed: tables.rules[rule_idx].embed.clone(),
+                sibling_includes: tables.rules[rule_idx].sibling_includes.clone(),
                 patterns,
             });
         }
@@ -255,9 +259,11 @@ fn prune(
         }
     }
     let live = live_rules(tables, &seeds, deleted, pattern_captures);
+    let mut rule_remap = vec![None; tables.rules.len()];
     let mut kept_rules = Vec::with_capacity(live.len());
     for (index, rule) in tables.rules.drain(..).enumerate() {
         if live.contains(&index) {
+            rule_remap[index] = Some(kept_rules.len());
             kept_rules.push(rule);
         }
     }
@@ -277,8 +283,16 @@ fn prune(
     }
     let mut remap = vec![None; tables.patterns.len()];
     let mut kept_patterns = Vec::with_capacity(used.len());
-    for (index, pattern) in tables.patterns.drain(..).enumerate() {
+    for (index, mut pattern) in tables.patterns.drain(..).enumerate() {
         if used.contains(&index) {
+            pattern.nested.retain_mut(|&mut (_, ref mut rule_idx)| {
+                if let Some(new_idx) = rule_remap[*rule_idx] {
+                    *rule_idx = new_idx;
+                    true
+                } else {
+                    false
+                }
+            });
             remap[index] = Some(kept_patterns.len());
             kept_patterns.push(pattern);
         }

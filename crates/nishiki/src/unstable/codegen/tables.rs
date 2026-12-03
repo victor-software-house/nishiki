@@ -373,6 +373,9 @@ pub struct Pattern {
     pub name: Vec<String>,
     /// Capture group scopes, sorted ascending by group index.
     pub captures: Vec<(u8, Vec<String>)>,
+    /// Capture groups tokenized by nested rules, as `(group, rule_index)`
+    /// sorted ascending by group index.
+    pub nested: Vec<(u8, usize)>,
 }
 
 /// What a match of a pattern does.
@@ -419,6 +422,11 @@ pub struct Rule {
     pub end: Option<usize>,
     /// Whether the grammar sets `applyEndPatternLast` on this rule.
     pub apply_end_last: bool,
+    /// External grammar scope included by this rule, when present.
+    pub embed: Option<String>,
+    /// Other `include` targets appearing alongside [`Rule::embed`] in the
+    /// rule's own `patterns` list.
+    pub sibling_includes: Vec<String>,
     /// The indices of the patterns it tries, in [`Tables::patterns`], in the
     /// grammar's order with its includes flattened.
     pub patterns: Vec<usize>,
