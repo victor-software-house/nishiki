@@ -6,8 +6,8 @@ use std::ptr;
 use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture};
 
 use super::super::error::GenerateError;
-use super::super::tables::{CaptureLists, External};
-use super::text::{entry, pascal, shape};
+use super::super::tables::{CaptureLists, External, HandCapture};
+use super::text::{entry, pascal, scope_parts, shape};
 use super::{Opened, Walk};
 
 /// Deduplication key and optional explicit rule id for a capture list.
@@ -50,11 +50,12 @@ impl<'a> Walk<'a> {
                 groups.sort_by_key(|&(group, _)| group);
                 let mut out = Vec::with_capacity(groups.len());
                 for (group, rule) in groups {
-                    let group_u8 =
-                        u8::try_from(group).map_err(|_| GenerateError::CaptureGroupOutOfRange {
+                    let Ok(group_u8) = u8::try_from(group) else {
+                        return Err(GenerateError::CaptureGroupOutOfRange {
                             id: owner.to_owned(),
                             group,
-                        })?;
+                        });
+                    };
                     let index = if self.capture_lists_mode == CaptureLists::OwnerNamed {
                         self.owner_capture_list(rule, owner, group)?
                     } else {
@@ -65,6 +66,36 @@ impl<'a> Walk<'a> {
                 Ok(out)
             }
         }
+    }
+
+    /// Collects capture groups with nested patterns under
+    /// [`CaptureLists::ByHand`], sorted ascending by group index.
+    pub(super) fn hand_captures(&self, captures: Option<&[UnlinkedCapture]>) -> Vec<HandCapture> {
+        if self.capture_lists_mode != CaptureLists::ByHand {
+            return Vec::new();
+        }
+        let mut out: Vec<HandCapture> = captures
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|capture| {
+                let group = u8::try_from(capture.index?).ok()?;
+                let list = &self.grammar.rules[capture.rule].patterns;
+                let &first_id = list.first()?;
+                let first = &self.grammar.rules[first_id];
+                let child_scopes = list
+                    .iter()
+                    .flat_map(|&child| scope_parts(&self.grammar.rules[child].name, None))
+                    .collect();
+                Some(HandCapture {
+                    group,
+                    first_include: first.include.as_deref().map(str::to_owned),
+                    first_match: first.matched.as_deref().map(str::to_owned),
+                    child_scopes,
+                })
+            })
+            .collect();
+        out.sort_by_key(|entry| entry.group);
+        out
     }
 
     /// Expands `capture` under [`CaptureLists::OwnerNamed`], naming its inline

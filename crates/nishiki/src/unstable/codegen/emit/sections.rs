@@ -5,7 +5,8 @@ use std::fmt::Write as _;
 
 use super::super::tables::{Act, Pattern, Rule, Tables};
 use super::{
-    EmitSpec, NestedKind, RuleLint, RuleOrder, build_arms, resolve_embed, write_scope_list,
+    EmitSpec, NestedKind, RuleLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed,
+    resolve_hand_nested, write_scope_list, write_scope_list_at,
 };
 
 /// Writes `enum Rule`, `Rule::ALL`, `Rule::definition`, and optional
@@ -75,6 +76,7 @@ impl Rule {
         "Rule",
         &order,
         |&idx| tables.rules[idx].id.as_str(),
+        |_| None,
         |_, &idx, buf| write_rule_def(buf, &tables.rules[idx], tables, scopes, backrefs[idx], spec),
     );
     if def_arms.lines().count() > 95 {
@@ -110,6 +112,7 @@ fn write_while_pattern(out: &mut String, tables: &Tables, order: &[usize]) {
         "Rule",
         order,
         |&idx| tables.rules[idx].id.as_str(),
+        |_| None,
         |_, &idx, buf| match tables.rules[idx].end {
             Some(end_idx) if tables.patterns[end_idx].act == Act::While => {
                 let _ = write!(buf, "Some(Pattern::{})", tables.patterns[end_idx].id);
@@ -150,6 +153,7 @@ fn write_carried_state(
         "Rule",
         order,
         |&idx| tables.rules[idx].id.as_str(),
+        |_| None,
         |_, &idx, buf| {
             if let Some(embed) = resolve_embed(&tables.rules[idx], spec.embeds) {
                 let (engine, feature) = (embed.engine, embed.feature);
@@ -278,7 +282,8 @@ fn write_rule_def(
     buf.push_str("            }");
 }
 
-/// Writes `enum Pattern`, optional `Pattern::ALL`, and `Pattern::definition`.
+/// Writes `enum Pattern`, optional gated/ALL constants, and
+/// `Pattern::definition`.
 pub(super) fn write_patterns(
     out: &mut String,
     tables: &Tables,
@@ -308,6 +313,11 @@ pub(crate) enum Pattern {
             doc.as_str()
         };
         let _ = writeln!(out, "    /// The {} `{summary}`.", pattern.act.role());
+        if let Some(gated) = spec.gated_patterns
+            && gated.ids.contains(&pattern.id.as_str())
+        {
+            let _ = writeln!(out, "    {}", gated.cfg_attr);
+        }
         let _ = writeln!(out, "    {},", pattern.id);
     }
     out.push_str(
@@ -316,6 +326,28 @@ pub(crate) enum Pattern {
 impl Pattern {
 ",
     );
+    if let Some(gated) = spec.gated_patterns {
+        let (doc_line, cfg_attr, name, count) = (
+            gated.const_doc,
+            gated.cfg_attr,
+            gated.const_name,
+            gated.ids.len(),
+        );
+        let _ = writeln!(out, "    /// {doc_line}");
+        let _ = writeln!(out, "    {cfg_attr}");
+        let _ = write!(out, "    pub(crate) const {name}: [Pattern; {count}] = [");
+        for (i, id) in gated.ids.iter().enumerate() {
+            if i > 0 {
+                out.push_str(", ");
+            }
+            let _ = write!(out, "Pattern::{id}");
+        }
+        out.push_str(
+            r"];
+
+",
+        );
+    }
     if let Some(cfg_attr) = spec.pattern_all {
         let len = tables.patterns.len();
         let _ = write!(
@@ -334,10 +366,16 @@ impl Pattern {
 ",
         );
     }
+    let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let def_arms = build_arms(
         "Pattern",
         &tables.patterns,
         |pattern| &pattern.id,
+        |pattern| {
+            is_gated_pattern(&pattern.id, spec)
+                .then_some(gate_attr)
+                .flatten()
+        },
         |_, pattern, buf| write_pattern_def(buf, pattern, tables, scopes, spec),
     );
     if def_arms.lines().count() > 95 {
@@ -433,8 +471,21 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
     } else {
         buf.push('\n');
         for (group, names) in &pattern.captures {
+            let digits = if *group >= 100 {
+                3
+            } else if *group >= 10 {
+                2
+            } else {
+                1
+            };
             let _ = write!(buf, "                    ({group}, ");
-            write_scope_list(buf, names, scopes);
+            write_scope_list_at(
+                buf,
+                names,
+                scopes,
+                20 + 1 + digits + 2 + 2,
+                "                    ",
+            );
             buf.push_str("),\n");
         }
         buf.push_str("                ],\n");
@@ -443,15 +494,27 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
 
 /// Appends `nested: &[...],\n` into `buf`.
 fn write_pattern_nested(buf: &mut String, pattern: &Pattern, tables: &Tables, nested: NestedKind) {
-    if matches!(nested, NestedKind::None | NestedKind::EmptyEnum) || pattern.nested.is_empty() {
+    let entries: Vec<(u8, &str, &str)> = match nested {
+        NestedKind::None | NestedKind::EmptyEnum => Vec::new(),
+        NestedKind::Rule | NestedKind::RuleAlias => pattern
+            .nested
+            .iter()
+            .map(|&(group, rule_idx)| (group, "Rule", tables.rules[rule_idx].id.as_str()))
+            .collect(),
+        NestedKind::HandEnum { variants, .. } => pattern
+            .hand_nested
+            .iter()
+            .filter_map(|hand| Some((hand.group, "Nested", resolve_hand_nested(hand, variants)?)))
+            .collect(),
+    };
+    if entries.is_empty() {
         buf.push_str("                nested: &[],\n");
         return;
     }
     buf.push_str("                nested: &[");
-    let single_len: usize = pattern
-        .nested
+    let single_len: usize = entries
         .iter()
-        .map(|&(group, rule_idx)| {
+        .map(|&(group, prefix, name)| {
             let digits = if group >= 100 {
                 3
             } else if group >= 10 {
@@ -459,26 +522,22 @@ fn write_pattern_nested(buf: &mut String, pattern: &Pattern, tables: &Tables, ne
             } else {
                 1
             };
-            digits + 4 + 6 + tables.rules[rule_idx].id.len()
+            digits + 4 + prefix.len() + 2 + name.len()
         })
         .sum::<usize>()
-        + pattern.nested.len().saturating_sub(1) * 2;
+        + entries.len().saturating_sub(1) * 2;
     if 16 + 10 + single_len + 2 <= 100 {
-        for (i, &(group, rule_idx)) in pattern.nested.iter().enumerate() {
+        for (i, &(group, prefix, name)) in entries.iter().enumerate() {
             if i > 0 {
                 buf.push_str(", ");
             }
-            let _ = write!(buf, "({group}, Rule::{})", tables.rules[rule_idx].id);
+            let _ = write!(buf, "({group}, {prefix}::{name})");
         }
         buf.push_str("],\n");
     } else {
         buf.push('\n');
-        for &(group, rule_idx) in &pattern.nested {
-            let _ = writeln!(
-                buf,
-                "                    ({group}, Rule::{}),",
-                tables.rules[rule_idx].id
-            );
+        for &(group, prefix, name) in &entries {
+            let _ = writeln!(buf, "                    ({group}, {prefix}::{name}),");
         }
         buf.push_str("                ],\n");
     }

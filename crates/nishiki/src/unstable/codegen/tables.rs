@@ -360,6 +360,20 @@ pub struct Tables {
     pub rules: Vec<Rule>,
 }
 
+/// A capture group whose nested patterns are lexed by hand under
+/// [`CaptureLists::ByHand`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct HandCapture {
+    /// Capture group index (`0..=255`).
+    pub group: u8,
+    /// `include` string of the capture's first nested pattern, if any.
+    pub first_include: Option<String>,
+    /// `match` regex of the capture's first nested pattern, if any.
+    pub first_match: Option<String>,
+    /// Scope names declared directly on the capture's nested child patterns.
+    pub child_scopes: Vec<String>,
+}
+
 /// One regular expression of the grammar, and what a match of it does.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Pattern {
@@ -376,6 +390,9 @@ pub struct Pattern {
     /// Capture groups tokenized by nested rules, as `(group, rule_index)`
     /// sorted ascending by group index.
     pub nested: Vec<(u8, usize)>,
+    /// Capture groups tokenized by hand under [`CaptureLists::ByHand`], sorted
+    /// ascending by group index.
+    pub hand_nested: Vec<HandCapture>,
 }
 
 /// What a match of a pattern does.

@@ -3,111 +3,18 @@
 
 mod footer;
 mod sections;
+mod spec;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
+pub use spec::{
+    EmbedSpec, EmitSpec, GatedPatterns, HandMatch, HandNestedVariant, NestedKind, RuleLint,
+    RuleOrder, ScopeNaming,
+};
+
 use super::error::GenerateError;
-use super::starts::BackrefStart;
-use super::tables::{Act, Rule, Tables};
-
-/// How scope names without the language's trailing `.{suffix}` are named.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ScopeNaming {
-    /// Drop `.{suffix}` when present; leave other names unchanged.
-    Plain,
-    /// Drop `.{suffix}` when present; append `"Bare"` to names without it.
-    BareSuffix,
-}
-
-/// Position of `Rule::Root` inside `enum Rule` and `Rule::ALL`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RuleOrder {
-    /// Emit `Rule::Root` last, matching [`Tables::rules`].
-    RootLast,
-    /// Emit `Rule::Root` first.
-    RootFirst,
-}
-
-/// How `grammar.rs` represents nested capture rules.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum NestedKind {
-    /// No `Nested` type is emitted and `nested` slices stay empty.
-    None,
-    /// Emit an uninhabited `pub(crate) enum Nested {}` with empty `nested`
-    /// slices.
-    EmptyEnum,
-    /// Emit `nested: &[(group, Rule::...)]` without a `Nested` type alias.
-    Rule,
-    /// Emit `pub(crate) type Nested = Rule;` and `nested: &[(group,
-    /// Rule::...)]`.
-    RuleAlias,
-}
-
-/// Lint attribute placed on `enum Rule`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum RuleLint {
-    /// No extra lint attribute on `enum Rule`.
-    None,
-    /// Expect `clippy::enum_variant_names` on `enum Rule`.
-    ExpectEnumVariantNames,
-}
-
-/// Maps an included external grammar scope to an `embedded!(Engine, feature)`
-/// carried state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct EmbedSpec {
-    /// External grammar scope name, such as `"source.c"`.
-    pub scope: &'static str,
-    /// Target `Language` variant name passed to `embedded!`, such as `"C"`.
-    pub engine: &'static str,
-    /// Cargo feature string passed to `embedded!`, such as `"lang-c"`.
-    pub feature: &'static str,
-    /// Optional sibling include required in the same rule's `patterns` list
-    /// (such as `"#interpolated_ruby"` for Ruby heredocs).
-    pub require_sibling: Option<&'static str>,
-}
-
-/// Language-specific settings for emitting `scope.rs` and `grammar.rs`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct EmitSpec {
-    /// Language module name, such as `"proto"`.
-    pub language: &'static str,
-    /// Grammar file name without `.json`, such as `"proto"`.
-    pub grammar: &'static str,
-    /// Engine type name in `super::engine`, such as `"Proto"`.
-    pub engine: &'static str,
-    /// Constant prefix in `scope_table!`, `tag::`, and `blank_runs::`, such as
-    /// `"PROTO"`.
-    pub table: &'static str,
-    /// Trailing scope segment dropped from identifiers, such as `"proto"`.
-    pub suffix: &'static str,
-    /// Identifier assigned to the grammar's root scope, typically `"Source"`.
-    pub root_scope: &'static str,
-    /// Naming convention for scopes lacking the `.{suffix}` segment.
-    pub scope_naming: ScopeNaming,
-    /// Position of `Rule::Root` in `enum Rule` and `Rule::ALL`.
-    pub rule_order: RuleOrder,
-    /// Extra lint attribute placed on `enum Rule`.
-    pub rule_lint: RuleLint,
-    /// Emit `Rule::carried_state`.
-    pub carried_state: bool,
-    /// Emit `Rule::HAS_WHILE` and `Rule::while_pattern`, treating `Act::While`
-    /// rules as `end: None` in `RuleDefinition`.
-    pub while_rules: bool,
-    /// Attribute placed on `Pattern::ALL`, or `None` to omit `Pattern::ALL`.
-    pub pattern_all: Option<&'static str>,
-    /// Emit `Pattern::takes_one_blank`.
-    pub one_blank: bool,
-    /// Nested capture representation emitted in `grammar.rs`.
-    pub nested: NestedKind,
-    /// External grammar scopes mapped to `embedded!(...)` in `carried_state`.
-    pub embeds: &'static [EmbedSpec],
-    /// How backreferences start for [`super::starts::start`].
-    pub backref_start: BackrefStart,
-    /// Writer path recorded in the `@generated` header.
-    pub generator: &'static str,
-}
+use super::tables::{Act, HandCapture, Rule, Tables};
 
 /// Generates `scope.rs` for `tables` and `grammar_scope` under `spec`.
 ///
@@ -120,13 +27,7 @@ pub fn scope_file(
     grammar_scope: &str,
     spec: &EmitSpec,
 ) -> Result<String, GenerateError> {
-    let scopes = collect_scopes(
-        tables,
-        grammar_scope,
-        spec.root_scope,
-        spec.suffix,
-        spec.scope_naming,
-    )?;
+    let (scopes, gated_only) = collect_scopes(tables, grammar_scope, spec)?;
     let mut entries: Vec<(&str, &str)> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -144,7 +45,13 @@ crate::scope::scope_table! {{
     keyed {table};
 ",
     );
+    let gate = spec.gated_patterns.map(|g| g.cfg_attr);
     for (ident, name) in entries {
+        if let Some(cfg_attr) = gate
+            && gated_only.contains(name)
+        {
+            let _ = writeln!(out, "    {cfg_attr}");
+        }
         if 4 + ident.len() + 3 + name.len() > 100 {
             let _ = writeln!(out, "    {ident}");
             let _ = writeln!(out, "        \"{name}\"");
@@ -171,6 +78,22 @@ pub fn grammar_file(
     grammar_scope: &str,
     spec: &EmitSpec,
 ) -> Result<String, GenerateError> {
+    grammar_file_with_extra(tables, grammar_scope, spec, "", "")
+}
+
+/// Generates `grammar.rs` with optional language-specific header and
+/// post-pattern sections.
+///
+/// # Errors
+///
+/// Same errors as [`grammar_file`].
+pub fn grammar_file_with_extra(
+    tables: &Tables,
+    grammar_scope: &str,
+    spec: &EmitSpec,
+    extra_header: &str,
+    extra_after_patterns: &str,
+) -> Result<String, GenerateError> {
     if tables.rules.len() > 256 {
         return Err(GenerateError::TooManyRules {
             count: tables.rules.len(),
@@ -181,21 +104,16 @@ pub fn grammar_file(
             count: tables.patterns.len(),
         });
     }
-    let scopes = collect_scopes(
-        tables,
-        grammar_scope,
-        spec.root_scope,
-        spec.suffix,
-        spec.scope_naming,
-    )?;
+    let (scopes, _) = collect_scopes(tables, grammar_scope, spec)?;
     let backrefs = collect_backrefs(tables, spec)?;
     let mut out =
         String::with_capacity(tables.patterns.len() * 320 + tables.rules.len() * 128 + 2048);
-    write_grammar_header(&mut out, spec);
+    write_grammar_header(&mut out, spec, extra_header);
     sections::write_rules(&mut out, tables, &scopes, &backrefs, spec);
     sections::write_patterns(&mut out, tables, &scopes, spec);
+    out.push_str(extra_after_patterns);
     footer::write_starts(&mut out, tables, spec);
-    footer::write_groups_assert(&mut out, tables, spec);
+    footer::write_groups_assert(&mut out, tables, &backrefs, spec);
     footer::write_rule_codes(&mut out, spec.engine, spec.table);
     Ok(out)
 }
@@ -209,6 +127,30 @@ pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<
                 .require_sibling
                 .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
     })
+}
+
+/// Resolves the matching [`HandNestedVariant`] for `capture`, if any.
+pub(super) fn resolve_hand_nested<'a>(
+    capture: &HandCapture,
+    variants: &'a [HandNestedVariant],
+) -> Option<&'a str> {
+    variants.iter().find_map(|spec| {
+        let matched = match spec.match_kind {
+            HandMatch::Include(target) => capture.first_include.as_deref() == Some(target),
+            HandMatch::MatchExact(target) => capture.first_match.as_deref() == Some(target),
+            HandMatch::MatchPrefix(prefix) => capture
+                .first_match
+                .as_deref()
+                .is_some_and(|m| m.starts_with(prefix)),
+        };
+        matched.then_some(spec.variant)
+    })
+}
+
+/// Whether `id` is listed in `spec.gated_patterns`.
+pub(super) fn is_gated_pattern(id: &str, spec: &EmitSpec) -> bool {
+    spec.gated_patterns
+        .is_some_and(|gated| gated.ids.contains(&id))
 }
 
 /// Leading abbreviations applied to the first segment of a scope identifier.
@@ -232,14 +174,24 @@ fn abbreviate(piece: &str) -> Option<&'static str> {
 /// Derives a Pascal-case scope identifier from `name`, stripping trailing
 /// `.{suffix}` and abbreviating the leading segment.
 fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
-    let (stripped, had_suffix) = match name
+    let (stripped, appended) = match name
         .strip_suffix(suffix)
         .and_then(|head| head.strip_suffix('.'))
     {
-        Some(head) => (head, true),
-        None => (name, false),
+        Some(head) => (head, ""),
+        None => match naming {
+            ScopeNaming::Plain => (name, ""),
+            ScopeNaming::BareSuffix => (name, "Bare"),
+            ScopeNaming::ReplaceSuffix(alt, repl) => match name
+                .strip_suffix(alt)
+                .and_then(|head| head.strip_suffix('.'))
+            {
+                Some(head) => (head, repl),
+                None => (name, ""),
+            },
+        },
     };
-    let mut out = String::with_capacity(stripped.len() + 4);
+    let mut out = String::with_capacity(stripped.len() + appended.len() + 4);
     for (index, part) in stripped.split('.').enumerate() {
         for piece in part.split(['-', '_']) {
             if index == 0
@@ -255,33 +207,35 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
             }
         }
     }
-    if naming == ScopeNaming::BareSuffix && !had_suffix {
-        out.push_str("Bare");
-    }
+    out.push_str(appended);
     if out.is_empty() {
         out.push_str("Plain");
     }
     out
 }
 
-/// Collects every scope name referenced by `tables` and maps each to its unique
-/// Rust identifier.
+/// Collects every scope name referenced by `tables`, returning `(by_name,
+/// gated_only)` where `gated_only` contains scopes referenced solely by gated
+/// patterns.
 fn collect_scopes<'a>(
     tables: &'a Tables,
     grammar_scope: &'a str,
-    root_scope: &str,
-    suffix: &str,
-    naming: ScopeNaming,
-) -> Result<HashMap<&'a str, String>, GenerateError> {
+    spec: &EmitSpec,
+) -> Result<(HashMap<&'a str, String>, HashSet<&'a str>), GenerateError> {
     let mut by_name: HashMap<&'a str, String> = HashMap::new();
     let mut by_ident: HashMap<String, &'a str> = HashMap::new();
-    by_name.insert(grammar_scope, root_scope.to_owned());
-    by_ident.insert(root_scope.to_owned(), grammar_scope);
-    let mut insert = |name: &'a str| -> Result<(), GenerateError> {
+    let mut ungated: HashSet<&'a str> = HashSet::new();
+    by_name.insert(grammar_scope, spec.root_scope.to_owned());
+    by_ident.insert(spec.root_scope.to_owned(), grammar_scope);
+    ungated.insert(grammar_scope);
+    let mut insert = |name: &'a str, gated: bool| -> Result<(), GenerateError> {
+        if !gated {
+            ungated.insert(name);
+        }
         if by_name.contains_key(name) {
             return Ok(());
         }
-        let ident = scope_ident(name, suffix, naming);
+        let ident = scope_ident(name, spec.suffix, spec.scope_naming);
         if let Some(&first) = by_ident.get(&ident)
             && first != name
         {
@@ -297,23 +251,43 @@ fn collect_scopes<'a>(
     };
     for rule in &tables.rules {
         for name in &rule.name {
-            insert(name)?;
+            insert(name, false)?;
         }
         for name in &rule.content {
-            insert(name)?;
+            insert(name, false)?;
         }
     }
+    let collect_children = matches!(
+        spec.nested,
+        NestedKind::HandEnum {
+            collect_child_scopes: true,
+            ..
+        }
+    );
     for pattern in &tables.patterns {
+        let gated = is_gated_pattern(&pattern.id, spec);
         for name in &pattern.name {
-            insert(name)?;
+            insert(name, gated)?;
         }
         for (_, names) in &pattern.captures {
             for name in names {
-                insert(name)?;
+                insert(name, gated)?;
+            }
+        }
+        if collect_children {
+            for hand in &pattern.hand_nested {
+                for name in &hand.child_scopes {
+                    insert(name, gated)?;
+                }
             }
         }
     }
-    Ok(by_name)
+    let gated_only = by_name
+        .keys()
+        .copied()
+        .filter(|name| !ungated.contains(name))
+        .collect();
+    Ok((by_name, gated_only))
 }
 
 /// Extracts the single `\1`..`\9` backreference of each rule's end pattern.
@@ -361,8 +335,9 @@ fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateError> {
     Ok(found)
 }
 
-/// Writes the file header, imports, and type aliases of `grammar.rs`.
-fn write_grammar_header(out: &mut String, spec: &EmitSpec) {
+/// Writes the file header, imports, type aliases, and `Nested` declaration of
+/// `grammar.rs`.
+fn write_grammar_header(out: &mut String, spec: &EmitSpec, extra_header: &str) {
     let (generator, grammar, engine) = (spec.generator, spec.grammar, spec.engine);
     let _ = write!(
         out,
@@ -394,6 +369,7 @@ pub(crate) use crate::rules::Start;
 
 ",
     );
+    out.push_str(extra_header);
     match spec.nested {
         NestedKind::None | NestedKind::Rule => {}
         NestedKind::EmptyEnum => {
@@ -413,52 +389,105 @@ pub(crate) type Nested = Rule;
 ",
             );
         }
+        NestedKind::HandEnum { variants, .. } => {
+            out.push_str(
+                r"/// The patterns a capture group is tokenized with.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Nested {
+",
+            );
+            for item in variants {
+                let _ = writeln!(out, "    /// {}", item.doc);
+                let _ = writeln!(out, "    {},", item.variant);
+            }
+            out.push_str(
+                r"}
+
+",
+            );
+        }
     }
 }
 
-/// Writes `scopes![S::A, S::B]` or `S::NO_SCOPES` directly into `buf`.
-pub(super) fn write_scope_list(buf: &mut String, names: &[String], scopes: &HashMap<&str, String>) {
+/// Writes `scopes![S::A, S::B]` or `S::NO_SCOPES` directly into `buf`,
+/// wrapping across lines when `col + inline_len > 100`.
+pub(super) fn write_scope_list_at(
+    buf: &mut String,
+    names: &[String],
+    scopes: &HashMap<&str, String>,
+    col: usize,
+    indent: &str,
+) {
     if names.is_empty() {
         buf.push_str("S::NO_SCOPES");
         return;
     }
-    buf.push_str("scopes![");
-    for (i, name) in names.iter().enumerate() {
-        if i > 0 {
-            buf.push_str(", ");
+    let inline_len = "scopes![]".len()
+        + names
+            .iter()
+            .map(|n| 3 + scopes[n.as_str()].len())
+            .sum::<usize>()
+        + names.len().saturating_sub(1) * 2;
+    if names.len() == 1 || col + inline_len <= 100 {
+        buf.push_str("scopes![");
+        for (i, name) in names.iter().enumerate() {
+            if i > 0 {
+                buf.push_str(", ");
+            }
+            buf.push_str("S::");
+            buf.push_str(&scopes[name.as_str()]);
         }
-        buf.push_str("S::");
-        buf.push_str(&scopes[name.as_str()]);
+        buf.push(']');
+        return;
     }
+    buf.push_str("scopes![\n");
+    for name in names {
+        let _ = writeln!(buf, "{indent}    S::{},", scopes[name.as_str()]);
+    }
+    buf.push_str(indent);
     buf.push(']');
+}
+
+/// Writes `scopes![S::A, S::B]` or `S::NO_SCOPES` directly into `buf`.
+pub(super) fn write_scope_list(buf: &mut String, names: &[String], scopes: &HashMap<&str, String>) {
+    write_scope_list_at(buf, names, scopes, 0, "                ");
 }
 
 /// Renders `items` via `render` into a shared scratch buffer, groups identical
 /// arm bodies in encounter order, and returns the formatted match-arm block.
+/// Items returning `Some(cfg_attr)` from `cfg_of` stay in separate arms guarded
+/// by `cfg_attr`.
 pub(super) fn build_arms<'a, T>(
     kind: &str,
     items: &'a [T],
     id_of: impl Fn(&'a T) -> &'a str,
+    cfg_of: impl Fn(&'a T) -> Option<&'static str>,
     mut render: impl FnMut(usize, &'a T, &mut String),
 ) -> String {
     let mut scratch = String::with_capacity(256);
-    let mut groups: Vec<(String, Vec<&'a str>)> = Vec::with_capacity(items.len());
-    let mut by_body: HashMap<String, usize> = HashMap::with_capacity(items.len());
+    let mut groups: Vec<(Option<&'static str>, String, Vec<&'a str>)> =
+        Vec::with_capacity(items.len());
+    let mut by_key: HashMap<(Option<&'static str>, String), usize> =
+        HashMap::with_capacity(items.len());
     for (index, item) in items.iter().enumerate() {
         scratch.clear();
         render(index, item, &mut scratch);
         let id = id_of(item);
-        if let Some(&slot) = by_body.get(scratch.as_str()) {
-            groups[slot].1.push(id);
+        let cfg = cfg_of(item);
+        if let Some(&slot) = by_key.get(&(cfg, scratch.clone())) {
+            groups[slot].2.push(id);
         } else {
             let slot = groups.len();
             let owned = scratch.clone();
-            by_body.insert(owned.clone(), slot);
-            groups.push((owned, vec![id]));
+            by_key.insert((cfg, owned.clone()), slot);
+            groups.push((cfg, owned, vec![id]));
         }
     }
     let mut out = String::with_capacity(groups.len() * 192);
-    for (body, ids) in &groups {
+    for (cfg, body, ids) in &groups {
+        if let Some(attr) = cfg {
+            let _ = writeln!(out, "            {attr}");
+        }
         let joined_len: usize = ids
             .iter()
             .map(|id| kind.len() + 2 + id.len())
