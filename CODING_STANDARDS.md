@@ -316,8 +316,8 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
   - The pre-commit hook runs `lint:patterns` when a commit touches a Rust file, and `mise run lint` runs it in CI.
 - A file the repository writes is formatted by its writer.
   A check compares the committed file with the writer's output, as `check:engine-grammars` does for the grammar JSON.
-- A line applies at most 100 characters in `.rs`, `.ts`, `.sh`, `.toml`, `.yml`, `.yaml` and `.json` files.
-  `check:line-width` counts characters, and `verify` runs it.
+- `check:line-width` warns on lines past 100 characters and fails past 140 characters in `.rs`, `.ts`, `.sh`, `.toml`, `.yml`, `.yaml` and `.json` files (operator, 2026-12-03).
+  `verify` runs it.
   - rustfmt formats the Rust, and oxfmt the TypeScript, both at 100 columns.
     `mise run format:ts` checks the TypeScript, with the settings in `.oxfmtrc.json`.
   - oxfmt is the formatter the house Copier template uses, so nishiki stays in step with the template.
