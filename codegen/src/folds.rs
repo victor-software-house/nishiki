@@ -349,15 +349,7 @@ fn slice_literal<T: Into<u32> + Copy>(values: &[T]) -> String {
 /// `mask` in hex, as `0x8000_0000`.
 /// Underscores split its digits into fours, counted from the right.
 fn hex_grouped(mask: u64) -> String {
-    let digits = format!("{mask:x}");
-    let mut out = String::new();
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 4 == 0 {
-            out.push('_');
-        }
-        out.push(digit);
-    }
-    format!("0x{out}")
+    crate::format::fmt_hex_grouped(u128::from(mask), 1)
 }
 
 #[cfg(test)]

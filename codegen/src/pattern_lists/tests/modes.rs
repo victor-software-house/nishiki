@@ -6,11 +6,19 @@ use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{
     Act, CaptureLists, CaptureNames, EmptyRules, External, HeredocForms, IncludedGrammar,
-    RuleTables, Split,
+    RuleTables, Split, Tables,
 };
 use nishiki::unstable::grammar::unlinked;
 
 use super::{Failure, PLAIN, expected, ids, rule_ids, tables, tried};
+
+fn pat_triples(tables: &Tables) -> Vec<(&str, Act, &str)> {
+    tables
+        .patterns
+        .iter()
+        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
+        .collect()
+}
 
 /// Walking an included grammar prefixes its ids, applies its mode overrides,
 /// and switches back to the root grammar on `source.demo#key` callbacks.
@@ -163,13 +171,8 @@ fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
         ..PLAIN
     };
     let got = tables(json, &csharp_like).expect("expanded words split cleanly");
-    let got_pats: Vec<(&str, Act, &str)> = got
-        .patterns
-        .iter()
-        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
-        .collect();
     assert_eq!(
-        got_pats,
+        pat_triples(&got),
         vec![
             ("RootAt0Async", Act::Match, "async"),
             ("RootAt0Static", Act::Match, "static"),
@@ -276,13 +279,8 @@ fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
         ..PLAIN
     };
     let got = tables(json, &php_like).expect("labelled embed expands");
-    let got_pats: Vec<(&str, Act, &str)> = got
-        .patterns
-        .iter()
-        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
-        .collect();
     assert_eq!(
-        got_pats,
+        pat_triples(&got),
         vec![
             ("RootAt0Dql", Act::Begin, "<<<(DQL)"),
             ("RootAt0DqlEnd", Act::End, "^(DQL)$"),
@@ -379,13 +377,8 @@ fn labelled_embed_handles_class_parens_named_groups_and_utf8_escapes() {
         ..PLAIN
     };
     let got = tables(json, &php_like).expect("labelled embed expands safely");
-    let got_pats: Vec<(&str, Act, &str)> = got
-        .patterns
-        .iter()
-        .map(|p| (p.id.as_str(), p.act, p.regex.as_str()))
-        .collect();
     assert_eq!(
-        got_pats,
+        pat_triples(&got),
         vec![
             ("RootAt0Dql", Act::Begin, "[(](?<tag>DQL)"),
             ("RootAt0DqlEnd", Act::End, "^(DQL)$"),

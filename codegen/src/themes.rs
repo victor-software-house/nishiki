@@ -9,6 +9,7 @@ use nishiki_core::__internal::theme::{StringPool, bake};
 use nishiki_core::{ColorScheme, Theme};
 
 use crate::error::Error;
+use crate::format::fmt_usize_sep;
 use crate::header::header;
 use crate::{BinaryFile, File, facts};
 
@@ -314,19 +315,4 @@ fn fmt_u64_hex(value: u64) -> String {
         &raw[8..12],
         &raw[12..16]
     )
-}
-
-fn fmt_usize_sep(value: usize) -> String {
-    let digits = value.to_string();
-    if digits.len() <= 5 {
-        return digits;
-    }
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (idx, ch) in digits.chars().enumerate() {
-        if idx > 0 && (digits.len() - idx).is_multiple_of(3) {
-            out.push('_');
-        }
-        out.push(ch);
-    }
-    out
 }

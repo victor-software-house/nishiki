@@ -1,0 +1,28 @@
+{%- for line in header_lines -%}
+{{ line }}
+{% endfor -%}
+//! The scope names the lexer emits, in Shiki's naming.
+{%- if let Some(extra) = extra_doc %}
+//! {{ extra }}
+{%- endif %}
+
+crate::scope::scope_table! {
+{%- if let Some(reason) = enum_lint_reason %}
+    #[expect(
+        clippy::enum_variant_names,
+        reason = "{{ reason }}"
+    )]
+{%- endif %}
+    {% if keyed %}keyed {% endif %}{{ table }};
+{%- for entry in entries %}
+{%- if let Some(cfg_attr) = entry.cfg_attr %}
+    {{ cfg_attr }}
+{%- endif %}
+{%- if entry.wrapped %}
+    {{ entry.ident }}
+        {{ entry.literal }}
+{%- else %}
+    {{ entry.ident }} {{ entry.literal }}
+{%- endif %}
+{%- endfor %}
+}

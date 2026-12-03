@@ -14,8 +14,8 @@ use std::path::Path;
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
 use syn::{Expr, ImplItem, Item, Lit};
 
+use crate::catalog;
 use crate::error::Error;
-use crate::rule_tables;
 
 /// The grammars whose back references start at any byte.
 /// The others start at a quote.
@@ -79,7 +79,7 @@ impl Computed {
             words_at_start: false,
             one_blank: BTreeSet::new(),
         };
-        let tables = rule_tables::tables_of(root, language)?;
+        let tables = catalog::tables_of(root, language)?;
         for pattern in tables.patterns {
             let computed_start = start(&pattern.regex, backref);
             computed.words_at_start |= computed_start.in_word_first;

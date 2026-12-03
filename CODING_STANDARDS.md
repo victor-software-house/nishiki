@@ -346,8 +346,9 @@ Every generated Rust file is written by `codegen/`, a crate in a workspace of it
 - `mise run codegen` writes each file whose bytes change.
   `mise run codegen -- --check` in `verify` fails when one would change, and names the command.
 - A writer lays out its own output and never calls the system rustfmt, so a run writes the same bytes on every machine.
-  - Structured code is built with `quote` and laid out by `prettyplease`.
-  - A numeric or word table is filled to 100 columns by `codegen/src/numbers.rs`.
+  - Compile-time Askama templates under `codegen/templates/*.rs.j2` (with `escape = "none"`) render repeated Rust module scaffolding such as `scope.rs`, `blank_runs.rs`, `classes.rs`, and rule-code impl blocks (operator, 2026-12-03).
+  - Structured expression trees are built with `quote` and laid out by `prettyplease`.
+  - Shared emitters live under `codegen/src/emit/`, per-language specs live under `codegen/src/catalog/`, and shared 100-column packing lives in `codegen/src/format.rs` and `codegen/src/numbers.rs`.
   - Every map a writer walks is a `BTreeMap`, or is sorted first.
 - A generated file opens with the header of `codegen/src/header.rs`: the writer, the input and `mise run codegen`.
   Its `//!` docs follow.

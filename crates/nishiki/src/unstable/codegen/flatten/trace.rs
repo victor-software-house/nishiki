@@ -191,29 +191,7 @@ impl Walk<'_> {
             SplitIds::Positions => {
                 for variant in variants {
                     let id = self.inline_id(context, index);
-                    let sub = variant
-                        .scope_sub
-                        .as_ref()
-                        .map(|(group, text)| (*group, text.as_str()));
-                    let shared_end = variant.shared_end_id.as_deref();
-                    let inner_ctx = shared_end.map(|_| id.as_str());
-                    if let Some(pat) = self.within(rule, &id, |walk| {
-                        walk.register_with(
-                            rule,
-                            &id,
-                            RegisterOpts {
-                                variant: Some(variant.regex),
-                                shared_end_id: shared_end,
-                                inner_context: inner_ctx,
-                                scope_sub: sub,
-                                ..RegisterOpts::default()
-                            },
-                        )
-                    })? {
-                        self.remap_variant_captures(pat, variant.capture_remap.as_deref());
-                        self.trace_pattern(pat);
-                        out.push(pat);
-                    }
+                    self.register_split_variant(rule, &id, &id, variant, &mut out)?;
                     index += 1;
                 }
             }
@@ -225,33 +203,45 @@ impl Walk<'_> {
                     if !seen.insert(named.clone()) {
                         return Err(GenerateError::IdTaken { id: named });
                     }
-                    let sub = variant
-                        .scope_sub
-                        .as_ref()
-                        .map(|(group, text)| (*group, text.as_str()));
-                    let shared_end = variant.shared_end_id.as_deref();
-                    let inner_ctx = shared_end.map(|_| id.as_str());
-                    if let Some(pat) = self.within(rule, &named, |walk| {
-                        walk.register_with(
-                            rule,
-                            &named,
-                            RegisterOpts {
-                                variant: Some(variant.regex),
-                                shared_end_id: shared_end,
-                                inner_context: inner_ctx,
-                                scope_sub: sub,
-                                ..RegisterOpts::default()
-                            },
-                        )
-                    })? {
-                        self.remap_variant_captures(pat, variant.capture_remap.as_deref());
-                        self.trace_pattern(pat);
-                        out.push(pat);
-                    }
+                    self.register_split_variant(rule, &named, &id, variant, &mut out)?;
                 }
                 index += 1;
             }
         }
         Ok((out, index))
+    }
+
+    fn register_split_variant(
+        &mut self,
+        rule: RuleId,
+        pat_id: &str,
+        inner_base: &str,
+        variant: super::super::split::Variant,
+        out: &mut Vec<usize>,
+    ) -> Result<(), GenerateError> {
+        let sub = variant
+            .scope_sub
+            .as_ref()
+            .map(|(group, text)| (*group, text.as_str()));
+        let shared_end = variant.shared_end_id.as_deref();
+        let inner_ctx = shared_end.map(|_| inner_base);
+        if let Some(pat) = self.within(rule, pat_id, |walk| {
+            walk.register_with(
+                rule,
+                pat_id,
+                RegisterOpts {
+                    variant: Some(variant.regex),
+                    shared_end_id: shared_end,
+                    inner_context: inner_ctx,
+                    scope_sub: sub,
+                    ..RegisterOpts::default()
+                },
+            )
+        })? {
+            self.remap_variant_captures(pat, variant.capture_remap.as_deref());
+            self.trace_pattern(pat);
+            out.push(pat);
+        }
+        Ok(())
     }
 }

@@ -18,36 +18,42 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
+use askama::Template;
 use nishiki::unstable::codegen::blank_runs::{
     looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
 };
 use nishiki::unstable::codegen::tables::Act;
 
 use crate::error::Error;
-use crate::header::header;
-use crate::{File, rule_tables};
+use crate::{File, catalog};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-langs/src/rules/blank_runs.rs";
+
+#[derive(Debug)]
+struct BlankRunEntry {
+    feature: String,
+    name: String,
+    mixed: bool,
+    import_line: String,
+    generics: String,
+    impl_ty: String,
+    looks_behind: bool,
+}
+
+#[derive(Debug, Template)]
+#[template(path = "blank_runs.rs.j2", escape = "none")]
+struct BlankRunsTemplate {
+    entries: Vec<BlankRunEntry>,
+}
 
 /// The blank-run file, generated from the flattened rule-engine tables under
 /// `root`.
 pub(crate) fn file(root: &Path) -> Result<File, Error> {
     let grammars = grammars(root)?;
-    let mut text = header("codegen/src/blank_runs.rs", "tests/engine/grammars/");
-    for line in [
-        "//! Whether each grammar's scan passes a run of spaces, tabs and wide",
-        "//! spaces in one step ([`super::Tabled::MIXED_BLANK_RUNS`]).",
-        "//! It holds where every pattern treats a wide space as a space.",
-        "//!",
-        "//! Each grammar's impl of [`super::WideSpaceLookbehind`] says whether its",
-        "//! scan tries each wide space of a run.",
-    ] {
-        text.push_str(line);
-        text.push('\n');
-    }
+    let mut entries = Vec::with_capacity(grammars.len());
     for language in &grammars {
-        let tables = rule_tables::tables_of(root, language)?;
+        let tables = catalog::tables_of(root, language)?;
         let mut mixed = true;
         let mut looks_behind = false;
         for pattern in &tables.patterns {
@@ -65,22 +71,19 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             ),
             _ => (format!("use {import_path};"), ty),
         };
-        for line in [
-            String::new(),
-            format!("#[cfg(feature = \"lang-{feature}\")]"),
-            format!("pub(crate) const {name}: bool = {mixed};"),
-            String::new(),
-            format!("#[cfg(feature = \"lang-{feature}\")]"),
+        entries.push(BlankRunEntry {
+            feature,
+            name,
+            mixed,
             import_line,
-            format!("#[cfg(feature = \"lang-{feature}\")]"),
-            format!("impl{generics} super::WideSpaceLookbehind for {impl_ty} {{"),
-            format!("    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = {looks_behind};"),
-            "}".to_owned(),
-        ] {
-            text.push_str(&line);
-            text.push('\n');
-        }
+            generics,
+            impl_ty,
+            looks_behind,
+        });
     }
+    let text = BlankRunsTemplate { entries }
+        .render()
+        .map_err(|err| Error::Shape(format!("{PATH}: {err}")))?;
     Ok(File {
         path: PATH.to_owned(),
         text,

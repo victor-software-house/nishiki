@@ -7,19 +7,18 @@ use nishiki::unstable::regex::{Anchor, Greediness, Node};
 
 use super::chars::Chars;
 
-/// Adds the characters a match of `node` can start with to `set`.
-/// Returns true when the node can match without reading.
-/// It works on characters, not lead bytes: `\w` and `\s` share every
-/// non-ASCII lead byte, but no character.
-pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
+/// Adds the boundary characters a match of `node` starts with (`forward =
+/// true`) or ends with (`forward = false`) to `set`, returning true when the
+/// node can match without reading.
+fn edge_chars(node: &Node, set: &mut Chars, forward: bool) -> bool {
     match node {
         Node::Lookaround {
             ahead: true,
             negative: false,
             node,
-        } => {
+        } if forward => {
             let mut inner = Chars::default();
-            if first_chars(node, &mut inner) {
+            if edge_chars(node, &mut inner, true) {
                 return true;
             }
             set.add(&inner);
@@ -45,13 +44,22 @@ pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
             set.add(&Chars::all());
             true
         }
-        Node::Sequence(items) => items.iter().all(|item| first_chars(item, set)),
+        Node::Sequence(items) if forward => items.iter().all(|item| edge_chars(item, set, true)),
+        Node::Sequence(items) => items.iter().rev().all(|item| edge_chars(item, set, false)),
         Node::Alternation(alts) | Node::Folds(alts) => alts
             .iter()
-            .fold(false, |empty, alt| first_chars(alt, set) | empty),
-        Node::Repeat { node, min, .. } => first_chars(node, set) || *min == 0,
-        Node::Group { node, .. } | Node::Atomic(node) => first_chars(node, set),
+            .fold(false, |empty, alt| edge_chars(alt, set, forward) | empty),
+        Node::Repeat { node, min, .. } => edge_chars(node, set, forward) || *min == 0,
+        Node::Group { node, .. } | Node::Atomic(node) => edge_chars(node, set, forward),
     }
+}
+
+/// Adds the characters a match of `node` can start with to `set`.
+/// Returns true when the node can match without reading.
+/// It works on characters, not lead bytes: `\w` and `\s` share every
+/// non-ASCII lead byte, but no character.
+pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
+    edge_chars(node, set, true)
 }
 
 /// Adds the characters a match of `node` can end with to `set`.
@@ -59,34 +67,7 @@ pub(super) fn first_chars(node: &Node, set: &mut Chars) -> bool {
 /// A lookaround and an anchor read nothing, so the character before them is
 /// the one before the node.
 fn last_chars(node: &Node, set: &mut Chars) -> bool {
-    match node {
-        Node::Empty | Node::Anchor(_) | Node::Lookaround { .. } => true,
-        Node::Char(c) => {
-            set.add(&Chars::one(*c));
-            false
-        }
-        Node::Class(class) => {
-            set.add(&Chars::of_class(class));
-            false
-        }
-        Node::Any { .. } => {
-            set.add(&Chars::all());
-            false
-        }
-        Node::BackReference(..)
-        | Node::NamedBackReference(..)
-        | Node::Subroutine(_)
-        | Node::NamedSubroutine(_) => {
-            set.add(&Chars::all());
-            true
-        }
-        Node::Sequence(items) => items.iter().rev().all(|item| last_chars(item, set)),
-        Node::Alternation(alts) | Node::Folds(alts) => alts
-            .iter()
-            .fold(false, |empty, alt| last_chars(alt, set) | empty),
-        Node::Repeat { node, min, .. } => last_chars(node, set) || *min == 0,
-        Node::Group { node, .. } | Node::Atomic(node) => last_chars(node, set),
-    }
+    edge_chars(node, set, false)
 }
 
 /// The one-sided test that replaces a `\b` or `\B` when one side is settled.
@@ -335,44 +316,19 @@ pub(super) fn keep_read_groups(node: &mut Node, reads: &[usize]) {
     }
 }
 
-/// Adds the group of each back-reference in `node` to `groups`.
-pub(super) fn back_reference_groups(node: &Node, groups: &mut Vec<usize>) {
+/// Visits every direct child expression of `node` without repeating leaf
+/// matches across recursive walkers.
+fn visit_children<'a>(node: &'a Node, f: &mut impl FnMut(&'a Node)) {
     match node {
-        Node::BackReference(group, _) => groups.push(*group),
         Node::Sequence(nodes) | Node::Alternation(nodes) | Node::Folds(nodes) => {
-            for node in nodes {
-                back_reference_groups(node, groups);
+            for child in nodes {
+                f(child);
             }
         }
         Node::Group { node, .. }
         | Node::Repeat { node, .. }
         | Node::Lookaround { node, .. }
-        | Node::Atomic(node) => back_reference_groups(node, groups),
-        Node::Empty
-        | Node::Char(_)
-        | Node::Any { .. }
-        | Node::Class(_)
-        | Node::NamedBackReference(..)
-        | Node::Subroutine(_)
-        | Node::NamedSubroutine(_)
-        | Node::Anchor(_) => {}
-    }
-}
-
-/// The body of capturing group `index` in `node`.
-pub(super) fn group_body(node: &Node, index: usize) -> Option<&Node> {
-    match node {
-        Node::Group {
-            index: Some(group),
-            node,
-        } if *group == index => Some(node),
-        Node::Sequence(nodes) | Node::Alternation(nodes) | Node::Folds(nodes) => {
-            nodes.iter().find_map(|node| group_body(node, index))
-        }
-        Node::Group { node, .. }
-        | Node::Repeat { node, .. }
-        | Node::Lookaround { node, .. }
-        | Node::Atomic(node) => group_body(node, index),
+        | Node::Atomic(node) => f(node),
         Node::Empty
         | Node::Char(_)
         | Node::Any { .. }
@@ -381,8 +337,35 @@ pub(super) fn group_body(node: &Node, index: usize) -> Option<&Node> {
         | Node::NamedBackReference(..)
         | Node::Subroutine(_)
         | Node::NamedSubroutine(_)
-        | Node::Anchor(_) => None,
+        | Node::Anchor(_) => {}
     }
+}
+
+/// Adds the group of each back-reference in `node` to `groups`.
+pub(super) fn back_reference_groups(node: &Node, groups: &mut Vec<usize>) {
+    if let Node::BackReference(group, _) = node {
+        groups.push(*group);
+    }
+    visit_children(node, &mut |child| back_reference_groups(child, groups));
+}
+
+/// The body of capturing group `index` in `node`.
+pub(super) fn group_body(node: &Node, index: usize) -> Option<&Node> {
+    if let Node::Group {
+        index: Some(group),
+        node: body,
+    } = node
+        && *group == index
+    {
+        return Some(body);
+    }
+    let mut found = None;
+    visit_children(node, &mut |child| {
+        if found.is_none() {
+            found = group_body(child, index);
+        }
+    });
+    found
 }
 
 /// The first byte every match of `node` reads, when `node` starts with a
@@ -733,21 +716,23 @@ fn leading_run(node: &Node) -> Option<&Node> {
 /// `\G` reads where the search began.
 /// A back-reference reads a group, and a call can run one.
 fn reads_only_the_text(node: &Node) -> bool {
-    match node {
+    if matches!(
+        node,
         Node::Anchor(Anchor::LastMatchEnd | Anchor::TextStart | Anchor::TextEnd)
-        | Node::BackReference(..)
-        | Node::NamedBackReference(..)
-        | Node::Subroutine(_)
-        | Node::NamedSubroutine(_) => false,
-        Node::Sequence(nodes) | Node::Alternation(nodes) | Node::Folds(nodes) => {
-            nodes.iter().all(reads_only_the_text)
-        }
-        Node::Group { node, .. }
-        | Node::Repeat { node, .. }
-        | Node::Lookaround { node, .. }
-        | Node::Atomic(node) => reads_only_the_text(node),
-        Node::Empty | Node::Char(_) | Node::Any { .. } | Node::Class(_) | Node::Anchor(_) => true,
+            | Node::BackReference(..)
+            | Node::NamedBackReference(..)
+            | Node::Subroutine(_)
+            | Node::NamedSubroutine(_)
+    ) {
+        return false;
     }
+    let mut ok = true;
+    visit_children(node, &mut |child| {
+        if ok && !reads_only_the_text(child) {
+            ok = false;
+        }
+    });
+    ok
 }
 
 /// The scan skip `root` earns, under the conditions of the

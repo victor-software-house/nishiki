@@ -1046,16 +1046,7 @@ impl<'a> Walk<'a> {
             } => (rules_before, opened, index),
         };
         let list_context = inner_context.unwrap_or(id);
-        self.opened.push(Opened {
-            rule: index,
-            grammar: self.grammar,
-            prefix: self.prefix,
-            capture_lists_mode: self.capture_lists_mode,
-            capture_names_mode: self.capture_names_mode,
-            list: &object.patterns,
-            id: list_context.to_owned(),
-            repositories: self.repositories.clone(),
-        });
+        self.push_opened(index, &object.patterns, list_context);
         let saved_dropped = mem::replace(&mut self.dropped_missing, false);
         let (patterns, trace) =
             self.with_trace(|walk| walk.rule_list(&object.patterns, list_context))?;
@@ -1093,6 +1084,20 @@ impl<'a> Walk<'a> {
             .then_some(close.regex.as_str());
         self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns, trace)?;
         Ok(Some(opened))
+    }
+
+    /// Records an opened begin/end rule for pass 2 of [`Reentry::WithinWalk`].
+    fn push_opened(&mut self, rule: usize, list: &'a [RuleId], id: &str) {
+        self.opened.push(Opened {
+            rule,
+            grammar: self.grammar,
+            prefix: self.prefix,
+            capture_lists_mode: self.capture_lists_mode,
+            capture_names_mode: self.capture_names_mode,
+            list,
+            id: id.to_owned(),
+            repositories: self.repositories.clone(),
+        });
     }
 
     /// Structural cache key for `rule` under [`Identity::Content`], including

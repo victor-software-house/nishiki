@@ -19,13 +19,16 @@
 //! `prettyplease`.
 
 mod blank_runs;
+mod catalog;
 mod classes;
 mod detect;
 mod detect_model;
+mod emit;
 mod error;
 mod facts;
 mod fence_stops;
 mod folds;
+mod format;
 mod grammars;
 mod header;
 mod languages;
@@ -34,7 +37,6 @@ mod matchers;
 mod numbers;
 #[cfg(test)]
 mod pattern_lists;
-mod rule_tables;
 mod source;
 mod starts;
 mod test_gates;
@@ -115,7 +117,7 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     }
     let mut stale = Vec::new();
     let mut files = words::files(&root)?;
-    files.extend(rule_tables::files(&root)?);
+    files.extend(catalog::files(&root)?);
     files.extend(matchers::files(&root)?);
     files.push(blank_runs::file(&root)?);
     let grammars = blank_runs::grammars(&root)?;
@@ -139,27 +141,38 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     files.push(unicode::file(&root)?);
     files.push(test_gates::file(&root)?);
     for file in files {
-        let path = root.join(&file.path);
-        let current = fs::read(&path).ok();
-        if current.as_deref() == Some(file.text.as_bytes()) {
-            continue;
-        }
-        match mode {
-            Mode::Check => stale.push(file.path),
-            Mode::Write => {
-                if let Some(parent) = path.parent() {
-                    fs::create_dir_all(parent).map_err(|source| Error::Io {
-                        path: parent.to_path_buf(),
-                        source,
-                    })?;
-                }
-                fs::write(&path, &file.text).map_err(|source| Error::Io { path, source })?;
-                println!("wrote {}", file.path);
-            }
-        }
+        sync_one_file(&root, mode, &file.path, file.text.as_bytes(), &mut stale)?;
     }
     sync_binary_files(&root, mode, &binary_files, &mut stale)?;
     Ok(stale)
+}
+
+/// Checks or writes one generated file, creating parent directories on write.
+fn sync_one_file(
+    root: &Path,
+    mode: Mode,
+    rel_path: &str,
+    bytes: &[u8],
+    stale: &mut Vec<String>,
+) -> Result<(), Error> {
+    let path = root.join(rel_path);
+    if fs::read(&path).ok().as_deref() == Some(bytes) {
+        return Ok(());
+    }
+    match mode {
+        Mode::Check => stale.push(rel_path.to_owned()),
+        Mode::Write => {
+            if let Some(parent) = path.parent() {
+                fs::create_dir_all(parent).map_err(|source| Error::Io {
+                    path: parent.to_path_buf(),
+                    source,
+                })?;
+            }
+            fs::write(&path, bytes).map_err(|source| Error::Io { path, source })?;
+            println!("wrote {rel_path}");
+        }
+    }
+    Ok(())
 }
 
 /// Writes or verifies generated binary files and flags or removes stale `.bin`
@@ -210,24 +223,7 @@ fn sync_binary_files(
         }
     }
     for file in binary_files {
-        let path = root.join(&file.path);
-        let current = fs::read(&path).ok();
-        if current.as_deref() == Some(file.bytes.as_slice()) {
-            continue;
-        }
-        match mode {
-            Mode::Check => stale.push(file.path.clone()),
-            Mode::Write => {
-                if let Some(parent) = path.parent() {
-                    fs::create_dir_all(parent).map_err(|source| Error::Io {
-                        path: parent.to_path_buf(),
-                        source,
-                    })?;
-                }
-                fs::write(&path, &file.bytes).map_err(|source| Error::Io { path, source })?;
-                println!("wrote {}", file.path);
-            }
-        }
+        sync_one_file(root, mode, &file.path, &file.bytes, stale)?;
     }
     Ok(())
 }

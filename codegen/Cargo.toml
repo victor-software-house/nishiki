@@ -39,6 +39,12 @@ syn = { version = "3.0.10", default-features = false, features = [
 # (operator, 2026-11-11). nishiki's `textmate` already builds serde_json, so
 # the lock gains no crate.
 serde_json = "1.0.154"
+# Declarative compile-time Rust code templates under `codegen/templates/*.rs.j2`.
+askama = { version = "0.16.1", default-features = false, features = [
+  "alloc",
+  "config",
+  "derive",
+] }
 
 [lints.rust]
 unsafe_code = "deny"
