@@ -787,11 +787,7 @@ impl<'a> Walk<'a> {
                 if let Some(pat) =
                     self.register_with(rule, &named, Some(variant.regex), None, sub)?
                 {
-                    if let Some(kept) = &variant.kept_captures {
-                        self.tables.patterns[pat]
-                            .captures
-                            .retain(|&(group, _)| kept.contains(&group));
-                    }
+                    self.remap_variant_captures(pat, variant.capture_remap.as_deref());
                     out.push(pat);
                 }
             }

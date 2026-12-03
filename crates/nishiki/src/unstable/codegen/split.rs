@@ -12,6 +12,8 @@
 //! The split ports `expandBackrefs`, `expandDynamic` and the hand-written
 //! splits of the `oracle/<language>-grammar.ts` scripts.
 
+use std::iter;
+
 use super::error::GenerateError;
 use super::tables::Split;
 
@@ -26,9 +28,10 @@ pub(super) struct Variant {
     /// Group number and alternative text to substitute into `$n` /
     /// `${n:/downcase}` scope names, when splitting an alternation.
     pub(super) scope_sub: Option<(usize, String)>,
-    /// When `Some`, the original capture group indices retained by an
-    /// optional-group split variant.
-    pub(super) kept_captures: Option<Vec<u8>>,
+    /// When `Some`, `(old_group, new_group)` pairs mapping original capture
+    /// group indices onto the rewritten regex of an optional-group split
+    /// variant (omitting dropped alternatives and the dynamic `$n` group).
+    pub(super) capture_remap: Option<Vec<(u8, u8)>>,
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
@@ -110,7 +113,7 @@ pub(super) fn alternatives<'n>(
                     },
                     word: w,
                     scope_sub: Some((number, sub_text)),
-                    kept_captures: None,
+                    capture_remap: None,
                 }
             })
             .collect(),
@@ -195,30 +198,32 @@ pub(super) fn optional_alternatives<'n>(
     let mut out = Vec::new();
     for alternative in top_level(&regex[open + 3..close]) {
         let alt_count = count_captures(alternative);
-        let kept: Vec<u8> = (1..=before_groups)
-            .chain(next_group..next_group + alt_count)
-            .chain(after_start..after_start + after_groups)
-            .filter(|&g| g != number)
-            .filter_map(|g| u8::try_from(g).ok())
+        let remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
+            .chain((1..=before_groups).map(|g| (g, g)))
+            .chain((0..alt_count).map(|i| (next_group + i, before_groups + 1 + i)))
+            .chain((0..after_groups).map(|i| (after_start + i, before_groups + alt_count + 1 + i)))
+            .filter(|&(old, _)| old != number)
+            .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
             .collect();
         next_group += alt_count;
         out.push(Variant {
             regex: format!("{before}(?:{alternative}){after}"),
             word: word(alternative),
             scope_sub: None,
-            kept_captures: Some(kept),
+            capture_remap: Some(remap),
         });
     }
-    let omitted_kept: Vec<u8> = (1..=before_groups)
-        .chain(after_start..after_start + after_groups)
-        .filter(|&g| g != number)
-        .filter_map(|g| u8::try_from(g).ok())
+    let omitted_remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
+        .chain((1..=before_groups).map(|g| (g, g)))
+        .chain((0..after_groups).map(|i| (after_start + i, before_groups + 1 + i)))
+        .filter(|&(old, _)| old != number)
+        .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
         .collect();
     out.push(Variant {
         regex: format!("{before}{after}"),
         word: "none".to_owned(),
         scope_sub: None,
-        kept_captures: Some(omitted_kept),
+        capture_remap: Some(omitted_remap),
     });
     Ok(Some(out))
 }

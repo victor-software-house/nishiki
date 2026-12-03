@@ -142,6 +142,41 @@ impl Walk<'_> {
         }
     }
 
+    /// Rewrites capture group indices on `pat` using `remap` (`(old, new)`
+    /// pairs), dropping entries for groups absent from a split variant.
+    pub(super) fn remap_variant_captures(&mut self, pat: usize, remap: Option<&[(u8, u8)]>) {
+        let Some(remap) = remap else {
+            return;
+        };
+        let lookup = |old: u8| {
+            remap
+                .iter()
+                .find_map(|&(from, to)| (from == old).then_some(to))
+        };
+        let pattern = &mut self.tables.patterns[pat];
+        pattern.captures.retain_mut(|(group, _)| {
+            let Some(new_group) = lookup(*group) else {
+                return false;
+            };
+            *group = new_group;
+            true
+        });
+        pattern.nested.retain_mut(|(group, _)| {
+            let Some(new_group) = lookup(*group) else {
+                return false;
+            };
+            *group = new_group;
+            true
+        });
+        pattern.hand_nested.retain_mut(|entry| {
+            let Some(new_group) = lookup(entry.group) else {
+                return false;
+            };
+            entry.group = new_group;
+            true
+        });
+    }
+
     /// Registers split `variants` of an inline list entry, returning the added
     /// pattern indices and the next list index.
     pub(super) fn list_variants(
@@ -163,11 +198,7 @@ impl Walk<'_> {
                     if let Some(pat) = self.within(rule, &id, |walk| {
                         walk.register_with(rule, &id, Some(variant.regex), None, sub)
                     })? {
-                        if let Some(kept) = &variant.kept_captures {
-                            self.tables.patterns[pat]
-                                .captures
-                                .retain(|&(group, _)| kept.contains(&group));
-                        }
+                        self.remap_variant_captures(pat, variant.capture_remap.as_deref());
                         self.trace_pattern(pat);
                         out.push(pat);
                     }
@@ -189,11 +220,7 @@ impl Walk<'_> {
                     if let Some(pat) = self.within(rule, &named, |walk| {
                         walk.register_with(rule, &named, Some(variant.regex), None, sub)
                     })? {
-                        if let Some(kept) = &variant.kept_captures {
-                            self.tables.patterns[pat]
-                                .captures
-                                .retain(|&(group, _)| kept.contains(&group));
-                        }
+                        self.remap_variant_captures(pat, variant.capture_remap.as_deref());
                         self.trace_pattern(pat);
                         out.push(pat);
                     }
