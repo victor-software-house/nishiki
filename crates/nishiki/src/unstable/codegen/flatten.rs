@@ -1033,9 +1033,14 @@ impl<'a> Walk<'a> {
             return Ok(None);
         }
         self.resolve_sentinel(sentinel, Some(opened));
-        let embed_scope = own_includes.iter().find_map(|&(inc, ext)| {
-            matches!(ext, External::Embeds | External::AddsNothing).then_some(inc)
-        });
+        let embed_scope = own_includes
+            .iter()
+            .find_map(|&(inc, ext)| (ext == External::Embeds).then_some(inc))
+            .or_else(|| {
+                own_includes
+                    .iter()
+                    .find_map(|&(inc, ext)| (ext == External::AddsNothing).then_some(inc))
+            });
         let end_backref = (embeds && close.act == Act::End && one_backref(&close.regex))
             .then_some(close.regex.as_str());
         self.finish_begin_patterns(index, id, object, embed_scope, end_backref, patterns)?;
