@@ -90,6 +90,27 @@ export interface ShikiThemesFacts extends Provenance {
   themes: ShikiThemeFact[];
 }
 
+/** asm-spellings.json: `ß` and ligature spellings Oniguruma accepts for ASM. */
+export interface AsmSpellingsFacts extends Provenance {
+  /** Merged word-pattern spellings: `[spelling, owner_indices]` sorted by UTF-8 bytes. */
+  merged: { spelling: string; owners: number[] }[];
+  /** Case-insensitive `SupportAt*` spellings, by pattern id. */
+  support: Record<string, string[]>;
+}
+
+/** One Julia character class measured on Oniguruma. */
+export interface JuliaClassFact {
+  name: string;
+  doc: string;
+  ascii: string | null;
+  ranges: [number, number][];
+}
+
+/** julia-classes.json: Julia identifier and operator classes measured on Oniguruma. */
+export interface JuliaClassesFacts extends Provenance {
+  classes: JuliaClassFact[];
+}
+
 /** Each fact file by its name. */
 interface FactFiles {
   "unicode-sets": UnicodeSetsFacts;
@@ -97,6 +118,8 @@ interface FactFiles {
   classes: ClassesFacts;
   "shiki-languages": ShikiLanguagesFacts;
   "shiki-themes": ShikiThemesFacts;
+  "asm-spellings": AsmSpellingsFacts;
+  "julia-classes": JuliaClassesFacts;
 }
 
 /** Writes `facts` to `oracle/facts/<name>.json`, indented two spaces. */

@@ -147,7 +147,11 @@ pub(crate) fn files(root: &Path, languages: &BTreeSet<String>) -> Result<Vec<Fil
             !REWRITTEN.contains(&language.as_str()) && !rule_tables::is_shipped(language)
         })
         .collect::<BTreeSet<_>>();
-    let present = names(&root.join(STARTS), ".json")?;
+    let starts_dir = root.join(STARTS);
+    if written.is_empty() && !starts_dir.exists() {
+        return Ok(Vec::new());
+    }
+    let present = names(&starts_dir, ".json")?;
     let extra = present
         .iter()
         .filter(|name| !written.contains(name))

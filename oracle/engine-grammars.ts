@@ -132,6 +132,7 @@ for (const spec of tables) {
  * Svelte's injections into CoffeeScript.
  */
 const codegenGrammars = [
+  "astro",
   "blade",
   "c",
   "cmake",

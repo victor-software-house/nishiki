@@ -3,7 +3,7 @@
 //!
 //! [`ALL`] lists the languages whose tables codegen builds so far.
 
-mod asm;
+pub(crate) mod asm;
 pub(crate) mod bat;
 pub(crate) mod blade;
 pub(crate) mod cmake;
@@ -22,7 +22,7 @@ pub(crate) mod haskell;
 pub(crate) mod hlsl;
 pub(crate) mod java;
 pub(crate) mod jinja;
-mod julia;
+pub(crate) mod julia;
 pub(crate) mod kotlin;
 pub(crate) mod latex;
 pub(crate) mod less;
