@@ -166,7 +166,7 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
       A fresh box has neither when it sets `MISE_TASK_RUN_AUTO_INSTALL=false` or runs `bash mise-tasks/callgrind.sh`.
     - `callgrind.sh` stops when another valgrind is on `PATH`.
     - It builds the head with `--features textmate`, and the base too when the base has that feature.
-    - `lib/commit-target.sh` sets `MBX_DISABLE=1`, so mbx cannot change a build's inlining.
+    - `callgrind.sh` sets `MBX_DISABLE=1`, so mbx cannot change a build's inlining.
     - Before trusting the rows, build each side three times and compare the sha256 of the binaries.
       A mismatch means the build is not repeatable, and the rows do not count.
     - Rows from any other setup do not count.

@@ -47,7 +47,7 @@ jobs:
           fetch-depth: 0
       - name: Classify changed scope
         id: scope
-        uses: victor-software-house/actions/build-scope@9db48db2d5c03716ec99a01af245911df6c78dfb # main, 2026-12-01
+        uses: victor-software-house/actions/build-scope@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
         with:
           rust: true
           published: true
@@ -59,19 +59,35 @@ jobs:
         run: >-
           echo "Skipped Identity for scope=$SCOPE (no code or fixtures changed)."
           >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the toolchains in the mise cache
+        if: steps.scope.outputs.build != 'false'
+        timeout-minutes: 1
+        shell: bash
+        run: |
+          data_dir=${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}
+          {
+            echo "MISE_RUSTUP_HOME=$data_dir/rustup"
+            echo "MISE_CARGO_HOME=$data_dir/cargo"
+          } >> "$GITHUB_ENV"
       - name: Install locked toolchain
         if: steps.scope.outputs.build != 'false'
         timeout-minutes: 5
-        uses: victor-software-house/actions/mise@b5a0d5335a4a2e52701b70a23ed460f4333d37dc # main, 2026-11-30
+        uses: victor-software-house/actions/mise@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
+        env:
+          RUSTUP_DOWNLOAD_TIMEOUT: "30"
         with:
           mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           version: 2026.11.16
+          cache_save_post: "false"
+          cache_key: >-
+            {{cache_key_prefix}}-{{platform}}-{{version}}-{{mise_env}}-lock-${{
+            hashFiles('./mise*.lock') }}-rustup
       - name: Cache builds with mbx
         if: steps.scope.outputs.build != 'false'
         continue-on-error: true
         timeout-minutes: 3
-        uses: victor-software-house/actions/mbx-cache@d8af44646aff824db77d455f4fc05e0d6d6c6b97 # main, 2026-11-30
+        uses: victor-software-house/actions/mbx-cache@25b3b3835d5dd29be9c32049ffac77fc6b9d4949 # main, 2026-12-03
         with:
           endpoint: ${{ secrets.RELEASE_MIRROR_URL }}
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
