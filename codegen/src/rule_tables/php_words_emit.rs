@@ -109,9 +109,10 @@ fn write_of_list_and_statics(out: &mut String, tables: &Tables, plan: &PhpWordPl
         let upper = table.spec.name.to_ascii_uppercase();
         let key = table.spec.key;
         let count = table.pattern_indices.len();
+        out.push('\n');
         let _ = writeln!(
             out,
-            "\n/// The patterns of the `{key}` lists, in table order."
+            "/// The patterns of the `{key}` lists, in table order."
         );
         let inline_len: usize = table
             .pattern_indices
@@ -253,9 +254,10 @@ fn write_words_static(
     } else {
         "Never"
     };
+    out.push('\n');
     let _ = writeln!(
         out,
-        "\n/// The `{}` lists: {} words in {} {noun}.",
+        "/// The `{}` lists: {} words in {} {noun}.",
         table.spec.key,
         first.len(),
         table.pattern_indices.len()
