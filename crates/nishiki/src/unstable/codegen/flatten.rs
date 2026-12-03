@@ -1236,6 +1236,7 @@ impl<'a> Walk<'a> {
             end,
             apply_end_last,
             embed: None,
+            transitive_embed: None,
             embeds_after_own: false,
             sibling_includes: Vec::new(),
             patterns: Vec::new(),

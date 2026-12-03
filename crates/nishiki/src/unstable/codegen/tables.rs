@@ -439,8 +439,12 @@ pub struct Rule {
     pub end: Option<usize>,
     /// Whether the grammar sets `applyEndPatternLast` on this rule.
     pub apply_end_last: bool,
-    /// External grammar scope included by this rule, when present.
+    /// Direct external grammar scope included by this rule, when present.
     pub embed: Option<String>,
+    /// Transitive external grammar scope reached while walking this rule's
+    /// includes (used by `rule_gen` grammars for nested embeds and deferred
+    /// capture-list embeds without altering direct-embed rules).
+    pub transitive_embed: Option<String>,
     /// Whether this rule lists patterns of its own after its first embedded
     /// external grammar include.
     pub embeds_after_own: bool,

@@ -125,9 +125,24 @@ pub fn grammar_file_with_extra(
     Ok(out)
 }
 
-/// Resolves the matching [`EmbedSpec`] for `rule`, if any.
+/// Resolves the matching direct [`EmbedSpec`] for `rule`, if any.
 pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<&'a EmbedSpec> {
     let scope = rule.embed.as_deref()?;
+    embeds.iter().find(|entry| {
+        entry.scope == scope
+            && entry
+                .require_sibling
+                .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
+    })
+}
+
+/// Resolves the matching [`EmbedSpec`] for a `rule_gen` rule, checking direct
+/// embeds first and falling back to transitive includes.
+pub(super) fn resolve_rule_gen_embed<'a>(
+    rule: &Rule,
+    embeds: &'a [EmbedSpec],
+) -> Option<&'a EmbedSpec> {
+    let scope = rule.embed.as_deref().or(rule.transitive_embed.as_deref())?;
     embeds.iter().find(|entry| {
         entry.scope == scope
             && entry

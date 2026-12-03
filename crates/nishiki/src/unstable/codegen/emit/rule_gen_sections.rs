@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use super::super::tables::{Act, Pattern, Rule, Tables};
 use super::rule_gen::{format_doc_shown, write_sc_list};
 use super::rule_gen_spec::RuleGenSpec;
-use super::{build_arms, resolve_embed};
+use super::{build_arms, resolve_rule_gen_embed};
 
 /// Writes `enum Rule`, `Rule::ALL`, and `Rule::definition`.
 pub(super) fn write_rg_rules(
@@ -205,10 +205,12 @@ pub(super) fn write_rg_embed_tables(
     spec: &RuleGenSpec,
 ) {
     let has_embed = order.iter().any(|&idx| {
-        tables.rules[idx].end.is_some() && resolve_embed(&tables.rules[idx], spec.embeds).is_some()
+        tables.rules[idx].end.is_some()
+            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds).is_some()
     });
     let has_deferred = order.iter().any(|&idx| {
-        tables.rules[idx].end.is_none() && resolve_embed(&tables.rules[idx], spec.embeds).is_some()
+        tables.rules[idx].end.is_none()
+            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds).is_some()
     });
     if !has_embed && !has_deferred {
         return;
@@ -244,7 +246,7 @@ fn write_rg_carried(
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_some()
-                && let Some(embed) = resolve_embed(rule, spec.embeds)
+                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(
@@ -293,7 +295,7 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_none()
-                && let Some(embed) = resolve_embed(rule, spec.embeds)
+                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
@@ -329,7 +331,9 @@ fn write_rg_after_own(out: &mut String, tables: &Tables, order: &[usize], spec: 
         .iter()
         .filter(|&&idx| {
             let r = &tables.rules[idx];
-            r.end.is_some() && r.embeds_after_own && resolve_embed(r, spec.embeds).is_some()
+            r.end.is_some()
+                && r.embeds_after_own
+                && resolve_rule_gen_embed(r, spec.embeds).is_some()
         })
         .map(|&idx| tables.rules[idx].id.as_str())
         .collect();

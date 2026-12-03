@@ -8,7 +8,7 @@ use super::super::tables::Tables;
 use super::footer::{write_one_blank, write_start};
 use super::rule_gen::format_doc_shown;
 use super::rule_gen_spec::RuleGenSpec;
-use super::{build_arms, resolve_embed};
+use super::{build_arms, resolve_rule_gen_embed};
 
 /// Builds `regex -> first pattern id` for a grammar's patterns.
 pub(super) fn rx_map(tables: &Tables) -> HashMap<&str, &str> {
@@ -332,7 +332,7 @@ pub(super) fn write_end_halt(
         |_| None,
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
-            if rule.end.is_none() || resolve_embed(rule, spec.embeds).is_none() {
+            if rule.end.is_none() || resolve_rule_gen_embed(rule, spec.embeds).is_none() {
                 buf.push_str(halts.otherwise);
                 return;
             }

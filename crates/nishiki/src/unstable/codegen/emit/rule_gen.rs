@@ -13,7 +13,7 @@ use super::rule_gen_sections::{
     write_base_definitions, write_rg_embed_tables, write_rg_patterns, write_rg_rules,
 };
 use super::rule_gen_spec::RuleGenSpec;
-use super::{abbreviate, end_backref, resolve_embed};
+use super::{abbreviate, end_backref, resolve_rule_gen_embed};
 
 /// A scope reference in a `rule_gen` table: fixed `S` variant or dynamic
 /// `Sc::Group`.
@@ -242,7 +242,7 @@ fn collect_rg_backrefs(
             {
                 return Ok(Some(group));
             }
-            if resolve_embed(rule, spec.embeds).is_some() {
+            if resolve_rule_gen_embed(rule, spec.embeds).is_some() {
                 return Ok(None);
             }
             end_backref(regex, &rule.id)
