@@ -41,14 +41,14 @@ impl Starts {
             Container::Base | Container::Quote | Container::ListBullet | Container::ListOrdered => {
                 Self::Block
             }
-            Container::Body(Language::Markdown) => Self::Block,
-            Container::Body(_) => Self::Nowhere,
+            Container::Body(lang) if lang == Language::Markdown => Self::Block,
             Container::Fence(_) | Container::FencePlain | Container::FrontMatter => Self::Anchored,
             #[cfg(feature = "lang-html")]
             Container::FencePhp => Self::Anchored,
             #[cfg(feature = "lang-html")]
             Container::BodyPhp => Self::Nowhere,
-            Container::FrontMatterBody
+            Container::Body(_)
+            | Container::FrontMatterBody
             | Container::RawBlock
             | Container::HtmlRawBody
             | Container::HtmlBlock
