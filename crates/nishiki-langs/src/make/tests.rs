@@ -259,7 +259,9 @@ fn a_comment_may_continue_over_lines_and_an_escaped_hash_starts_none() {
 
 #[test]
 fn an_unclosed_reference_takes_the_line_feed_and_leaves_the_assignment_open() {
-    let rows = lex(&["x = $(", "z = 1"].join("\n"));
+    let rows = lex(indoc::indoc! {"
+        x = $(
+        z = 1"});
     assert_eq!(
         rows[1],
         vec![("z = 1".to_owned(), Vec::<String>::new())],
@@ -299,7 +301,11 @@ fn a_fence_by_any_of_the_grammars_names_embeds_a_makefile() {
         let mut highlighter = Highlighter::new(Language::Markdown);
         let rows = lex_with(
             &mut highlighter,
-            &[format!("```{info}"), "A = b".to_owned()].join("\n"),
+            &indoc::formatdoc!(
+                "
+                ```{info}
+                A = b"
+            ),
         );
         assert!(
             rows[1]

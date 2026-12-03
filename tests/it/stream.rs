@@ -211,7 +211,9 @@ fn bytes_that_are_not_utf8_become_replacement_characters() {
 #[test]
 fn changes_hold_every_line_a_delta_touched() {
     let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-    document.push_str(&["let a = 1;", "let b"].join("\n"));
+    document.push_str(indoc::indoc! {"
+        let a = 1;
+        let b"});
     document.lex(Until::End);
     let first = document.take_changes();
     assert_eq!(
@@ -475,13 +477,31 @@ fn a_push_after_finish_opens_the_document_again() {
 #[test]
 fn an_edit_to_a_line_just_completed_lexes_it_again() {
     let cases = [
-        (["x", "abcdefghij"].join("\n"), 3..10, ""),
-        (["x", "ab"].join("\n"), 2..4, r#""""#),
-        (["x", "ab"].join("\n"), 3..3, "cd"),
+        (
+            indoc::indoc! {"
+                x
+                abcdefghij"},
+            3..10,
+            "",
+        ),
+        (
+            indoc::indoc! {"
+                x
+                ab"},
+            2..4,
+            r#""""#,
+        ),
+        (
+            indoc::indoc! {"
+                x
+                ab"},
+            3..3,
+            "cd",
+        ),
     ];
     for (text, range, replacement) in cases {
         let mut document = Document::new(Language::Rust, Theme::new(ThemeSource::default()));
-        document.push_str(&text);
+        document.push_str(text);
         document.lex(Until::End);
         document.push_str("\n");
         assert_eq!(document.replace(range.clone(), replacement), Ok(()));

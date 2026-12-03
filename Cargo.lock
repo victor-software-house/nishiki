@@ -65,6 +65,7 @@ dependencies = [
 name = "nishiki-core"
 version = "0.2.0-rc.2"
 dependencies = [
+ "indoc",
  "memchr",
  "nishiki-alloc-count",
  "serde",
@@ -75,6 +76,7 @@ dependencies = [
 name = "nishiki-detect"
 version = "0.2.0-rc.2"
 dependencies = [
+ "indoc",
  "nishiki-alloc-count",
  "nishiki-core",
 ]
@@ -112,6 +114,7 @@ dependencies = [
 name = "nishiki-render"
 version = "0.2.0-rc.2"
 dependencies = [
+ "indoc",
  "memchr",
  "nishiki-alloc-count",
  "nishiki-core",

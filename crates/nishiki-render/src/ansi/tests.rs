@@ -54,12 +54,18 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
 fn reset_at_eol_false_tracks_sgr_state_across_lines() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
-    let source = [r#""hi""#, "", "plain"].join("\n");
-    let out = renderer.highlight(&source, MiniSyntax, &theme);
+    let source = indoc::indoc! {r#"
+        "hi"
+
+        plain"#};
+    let out = renderer.highlight(source, MiniSyntax, &theme);
     // Line 1 ends in italic green. The empty line emits nothing. Line 3 turns
     // italic off via SGR 23 instead of leaking it.
-    let expected = [r#""hi""#, "", "\x1b[23;38;2;204;204;204mplain\x1b[0m"].join("\n");
-    assert!(out.contains(&expected));
+    let expected = indoc::indoc! {"
+        \"hi\"
+
+        \x1b[23;38;2;204;204;204mplain\x1b[0m"};
+    assert!(out.contains(expected));
 
     // Standalone render_line_into starts from clean SGR state every call.
     let mut hl = Highlighter::new(MiniSyntax);
@@ -178,15 +184,18 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = [r#"let a "hello""#, r#"let b "world""#, ""].join("\n");
+    let source = indoc::indoc! {r#"
+        let a "hello"
+        let b "world"
+    "#};
     let mut out = String::with_capacity(512);
 
-    renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
+    renderer.highlight_with_highlighter_into(source, &mut hl, &theme, &mut out);
     assert_ne!(out, "");
 
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
-        renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
+        renderer.highlight_with_highlighter_into(source, &mut hl, &theme, &mut out);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);

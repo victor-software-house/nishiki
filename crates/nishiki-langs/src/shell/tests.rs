@@ -124,7 +124,9 @@ fn leading_dots_of_a_captured_name_are_dropped() {
 
 #[test]
 fn an_unterminated_string_keeps_later_lines() {
-    let (rows, states) = lex_with_states(&[r#"echo "open"#, "still if then fi"].join("\n"));
+    let (rows, states) = lex_with_states(indoc! {r#"
+        echo "open
+        still if then fi"#});
     assert_ne!(states[0], State::default());
     assert_eq!(rows[1].len(), 1, "one token inside the string");
     assert_eq!(
@@ -170,11 +172,18 @@ fn a_symbol_is_not_a_word_character() {
 #[test]
 fn a_long_delimiter_is_a_here_document() {
     let delimiter = "x".repeat(200);
-    let (_, states) =
-        lex_with_states(&[format!("cat <<'{delimiter}'"), "body".to_owned()].join("\n"));
+    let (_, states) = lex_with_states(&indoc::formatdoc!(
+        "
+            cat <<'{delimiter}'
+            body"
+    ));
     assert_ne!(states[0], State::default());
     assert_ne!(states[1], State::default());
-    let (_, states) = lex_with_states(&[format!("cat <<'{delimiter}'"), delimiter].join("\n"));
+    let (_, states) = lex_with_states(&indoc::formatdoc!(
+        "
+        cat <<'{delimiter}'
+        {delimiter}"
+    ));
     assert_eq!(states[1], State::default());
 }
 
@@ -230,7 +239,9 @@ fn lazy_expressions_are_found_once() {
 /// That word has the same state but another scope stack.
 #[test]
 fn a_rule_opened_in_a_captured_word_keeps_the_words_scopes() {
-    let rows = lex(&[r#"echo "a""#, r#"echo <<<x"b"#].join("\n"));
+    let rows = lex(indoc! {r#"
+        echo "a"
+        echo <<<x"b"#});
     let quote = &rows[1][rows[1].len() - 2];
     assert_eq!(quote.0, r#"""#);
     assert!(

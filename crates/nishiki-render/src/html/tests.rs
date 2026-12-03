@@ -211,7 +211,9 @@ fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
 
     let theme = dark_theme();
     let mut doc = Document::new(MiniSyntax, theme.clone());
-    doc.push_str(&["let a", "fn tail"].join("\n"));
+    doc.push_str(indoc::indoc! {"
+        let a
+        fn tail"});
     doc.lex(Until::End);
 
     let mut renderer = HtmlRenderer::new(
@@ -250,15 +252,18 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = dark_theme();
     let mut renderer = HtmlRenderer::new(HtmlOptions::shiki().build());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = [r#"let a = "hello <world>";;"#, r#"fn b = "again";"#, ""].join("\n");
+    let source = indoc::indoc! {r#"
+        let a = "hello <world>";;
+        fn b = "again";
+    "#};
     let mut out = String::with_capacity(1024);
 
-    renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
+    renderer.highlight_with_highlighter_into(source, &mut hl, &theme, &mut out);
     assert_ne!(out, "");
 
     let allocs = nishiki_alloc_count::measure(|| {
         out.clear();
-        renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
+        renderer.highlight_with_highlighter_into(source, &mut hl, &theme, &mut out);
     });
     assert_eq!(allocs.allocations, 0);
     assert_eq!(allocs.bytes, 0);

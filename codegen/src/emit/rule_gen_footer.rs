@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::starts::start;
 use nishiki::unstable::codegen::tables::Tables;
@@ -14,10 +15,10 @@ use super::footer::{
 };
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
-use super::template::{close_block, dedent, write_match_method, write_template};
+use super::template::{close_block, write_match_method, write_template};
 use crate::error::Error;
 
-const RX_ENUM_HEADER: &str = dedent!(
+const RX_ENUM_HEADER: &str = indoc!(
     r"
         /// A regular expression of the grammar, which several patterns can share.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -26,7 +27,7 @@ const RX_ENUM_HEADER: &str = dedent!(
     "
 );
 
-const RX_ALL_HEADER: &str = dedent!(
+const RX_ALL_HEADER: &str = indoc!(
     r#"
         }
 
@@ -37,7 +38,7 @@ const RX_ALL_HEADER: &str = dedent!(
     "#
 );
 
-const EXPR_ENUM_HEADER: &str = dedent!(
+const EXPR_ENUM_HEADER: &str = indoc!(
     r"
         /// The matchers that answer an expression.
         #[derive(Clone, Copy, Debug)]

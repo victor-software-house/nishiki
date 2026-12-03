@@ -1514,7 +1514,9 @@ fn front_matter_opens_on_the_first_line_only() {
         lines[1][0].1.last().map(String::as_str),
         Some("meta.separator.markdown")
     );
-    let lines = lex(&[" ---", "text"].join("\n"));
+    let lines = lex(indoc! {"
+         ---
+        text"});
     assert!(
         lines[0]
             .iter()

@@ -159,7 +159,9 @@ fn a_triple_quoted_string_continues_across_lines() {
 
 #[test]
 fn brackets_continue_across_lines() {
-    let rows = lex(&["f(1,", "  2)"].join("\n"));
+    let rows = lex(indoc! {"
+        f(1,
+          2)"});
     assert!(
         rows[1]
             .iter()

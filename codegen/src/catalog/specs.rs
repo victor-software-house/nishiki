@@ -20,7 +20,7 @@ pub(super) const JSON_PROBE_CFG: &str = r#"#[cfg(all(test, feature = "json"))]"#
 const COFFEE_SVELTE_CFG: &str = r#"#[cfg(any(feature = "lang-svelte", feature = "_textmate"))]"#;
 
 /// Attribute guarding CoffeeScript's `Pattern::ALL` probe array.
-const COFFEE_ALL_CFG: &str = crate::emit::template::dedent!(
+const COFFEE_ALL_CFG: &str = indoc::indoc!(
     r#"
         #[cfg(all(
             test,

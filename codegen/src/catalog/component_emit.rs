@@ -3,11 +3,12 @@
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
 
+use indoc::indoc;
+
 use super::component_ir::{CompRule, CompWalker};
 use super::component_patterns::{
     write_comp_scopes, write_patterns_section, write_starts_and_footer,
 };
-use super::dedent;
 use crate::emit::simple::{ScopeRow, ScopeTemplate, render_scope_file};
 use crate::emit::{build_arms, write_match_method};
 use crate::error::Error;
@@ -115,7 +116,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) {
     out.push_str("pub(crate) use crate::rules::Start;\n");
     out.push('\n');
     if opts.dynamic_sc {
-        out.push_str(dedent!(
+        out.push_str(indoc!(
             r"
                 /// A scope of a rule or a capture group.
                 #[derive(Clone, Copy, Debug)]
@@ -129,7 +130,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) {
 
             "
         ));
-        out.push_str(dedent!(
+        out.push_str(indoc!(
             r#"
                 impl Sc {
                     /// The code that keys a list of scopes made with `scopes!`.
@@ -171,7 +172,7 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) {
 }
 
 fn write_rules_section(out: &mut String, walker: &CompWalker<'_>, opts: &CompEmitOpts<'_>) {
-    out.push_str(dedent!(
+    out.push_str(indoc!(
         r"
             /// A rule of the grammar that can be open at the end of a line.
             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

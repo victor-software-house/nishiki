@@ -35,7 +35,6 @@ use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{External, RuleTables, Tables};
 
 use crate::File;
-use crate::emit::template::dedent;
 use crate::emit::{
     EmitSpec, RuleGenSpec, grammar_file_with_extras, rule_gen_grammar_file, rule_gen_scope_file,
     scope_file_with_extra,

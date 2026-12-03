@@ -40,7 +40,9 @@ fn a_property_and_its_value() {
 
 #[test]
 fn a_string_continues_across_lines() {
-    let rows = lex(&[r#"["a"#, r#"b"]"#].join("\n"));
+    let rows = lex(indoc! {r#"
+        ["a
+        b"]"#});
     assert_eq!(
         rows[1][0].1.last().map(String::as_str),
         Some("string.quoted.double.json")

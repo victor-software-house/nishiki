@@ -54,7 +54,9 @@ fn a_line_feed_alone_lexes_no_completed_line() {
 #[test]
 fn a_completed_line_is_lexed_once() {
     let mut document = Document::new(Language::Rust, theme());
-    document.push_str(&["let x = 1;", "let y"].join("\n"));
+    document.push_str(indoc::indoc! {"
+        let x = 1;
+        let y"});
     document.lex(Until::End);
     document.push_str(" = 2;\n");
     document.lex(Until::End);

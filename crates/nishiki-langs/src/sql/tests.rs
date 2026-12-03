@@ -242,7 +242,9 @@ fn a_function_name_needs_its_parenthesis() {
 
 #[test]
 fn a_hash_is_no_comment_and_a_double_dash_is() {
-    let rows = lex(&["# a", "-- b"].join("\n"));
+    let rows = lex(indoc::indoc! {"
+        # a
+        -- b"});
     assert_eq!(rows[0][0].1, Vec::<String>::new());
     assert_eq!(
         rows[1][0],
@@ -259,7 +261,9 @@ fn a_hash_is_no_comment_and_a_double_dash_is() {
 
 #[test]
 fn a_block_comment_nests_and_goes_on_across_lines() {
-    let rows = lex(&["/* a /* b */", "still */ x"].join("\n"));
+    let rows = lex(indoc::indoc! {"
+        /* a /* b */
+        still */ x"});
     assert_eq!(rows[1][0].1, names(&["comment.block"]));
     assert_eq!(rows[1].last().map(|(_, s)| s.clone()), Some(Vec::new()));
     assert_eq!(rows[0][1].1, names(&["comment.block"]));
@@ -284,7 +288,9 @@ fn a_string_closed_on_its_line_ignores_a_backslash_before_its_quote() {
 
 #[test]
 fn a_string_that_goes_on_ends_on_a_later_line() {
-    let rows = lex(&["select 'ab", "cd' x"].join("\n"));
+    let rows = lex(indoc::indoc! {"
+        select 'ab
+        cd' x"});
     assert_eq!(rows[1][0].1, names(&["string.quoted.single.sql"]));
     assert_eq!(
         rows[1][1].1,
@@ -363,7 +369,11 @@ fn a_fence_embeds_sql_without_its_source_scope() {
         let mut highlighter = Highlighter::new(Language::Markdown);
         let rows = lex_with(
             &mut highlighter,
-            &[format!("```{info}"), "select 1".to_owned()].join("\n"),
+            &indoc::formatdoc!(
+                "
+                ```{info}
+                select 1"
+            ),
         );
         assert_eq!(
             rows[1][0],

@@ -5,12 +5,12 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, start};
 use serde_json::Value;
 
 use super::component_emit::CompEmitOpts;
 use super::component_ir::{CompAct, CompPattern, CompScope, CompWalker};
-use super::dedent;
 use crate::emit::{
     build_arms, end_backref, write_groups_assert_const, write_match_method, write_rule_codes,
     write_start, write_start_impl,
@@ -23,7 +23,7 @@ pub(super) fn write_patterns_section(
     walker: &CompWalker<'_>,
     opts: &CompEmitOpts<'_>,
 ) {
-    out.push_str(dedent!(
+    out.push_str(indoc!(
         r"
             /// A pattern of the grammar.
             #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

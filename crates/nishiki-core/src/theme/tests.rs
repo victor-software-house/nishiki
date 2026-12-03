@@ -219,7 +219,9 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
         "var(--a/*x*/)",
         r#"var(--a"onload=1)"#,
     ];
-    let with_newline = ["var(--a", ")"].join("\n");
+    let with_newline = indoc::indoc! {"
+        var(--a
+        )"};
     let oversized = format!("var(--{})", "a".repeat(260));
     let mut rules: Vec<ThemeRule> = rejected
         .iter()

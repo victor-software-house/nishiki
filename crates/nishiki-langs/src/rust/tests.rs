@@ -265,8 +265,11 @@ fn definitions_calls_and_generics() {
             "entity.name.function.rust"
         ]
     );
+    let after_fn = indoc! {"
+        fn main() {}
+        let x = 1;"};
     assert_eq!(
-        stack_of(&["fn main() {}", "let x = 1;"].join("\n"), "1"),
+        stack_of(after_fn, "1"),
         ["source.rust", "constant.numeric.decimal.rust"],
         "the body brace closes the definition"
     );
