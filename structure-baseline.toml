@@ -26,12 +26,6 @@
 "crates/nishiki-langs/src/shell/rules.rs" = 1480
 "crates/nishiki-langs/src/sql/matchers.rs" = 903
 "crates/nishiki-langs/src/svelte/matchers.rs" = 917
-"crates/nishiki-langs/src/swift/matchers/declarations.rs" = 1251
-"crates/nishiki-langs/src/swift/matchers/expressions.rs" = 1108
-"crates/nishiki-langs/src/swift/matchers/literals.rs" = 887
-"crates/nishiki-langs/src/swift/matchers/regex_literals.rs" = 1649
-"crates/nishiki-langs/src/swift/matchers/types.rs" = 819
-"crates/nishiki-langs/src/swift/matchers/words.rs" = 1800
 "crates/nishiki-langs/src/typescript/ends.rs" = 859
 "crates/nishiki-langs/src/typescript/jsdoc.rs" = 879
 "crates/nishiki-langs/src/typescript/members.rs" = 1023
