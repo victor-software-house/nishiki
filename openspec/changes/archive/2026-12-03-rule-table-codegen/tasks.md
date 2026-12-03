@@ -52,14 +52,15 @@ Each proves byte-identical output, as design section 4 says.
     - 2026-12-02: `oracle/rule-generator.ts` and `oracle/php-family-grammar.ts` both keep `$n` unsplit (`Split::None`).
       Added `EmptyRules::DropsLost`, `repo_prefixes`, `base_slots` and `HeredocForms::LabelledEmbed`.
       `mise run codegen:check` passes byte-for-byte for all 34 languages.
-- [ ] 2.4 One task per family, added as each starts, in design section 5's order, after task 1.1.
+- [x] 2.4 One task per family, added as each starts, in design section 5's order, after task 1.1.
   → verify: section 4's proof passes on the family's files, whose scripts, pattern and start files are deleted
   - Objective-C's family keeps its `$base` slots.
     The writer emits `Pattern::Base`, each rule's base list and `BASE_SLOTS`, as `oracle/rule-generator.ts` does with `baseSlots`.
   - 2026-11-12: a scan of `tests/engine/grammars/` shows Svelte, shell and HTML take `Split::KeepsGroup`.
     Begins in each repeat their split group in the end: one Svelte tag, four shell heredocs and ten HTML tags ([PR 79][nishiki#79]).
   - 2026-11-12: the same scan finds one Svelte split group and 20 HTML ones with a nested group, which [PR 75][nishiki#75] reads.
-- [ ] 2.5 The last slice deletes the shared scripts, `oracle/rule-generator.ts` among them, `codegen/patterns/`, `codegen/starts/` and `check:rule-grammars`.
+  - 2026-12-03: all 48 rule-engine languages migrated to Rust codegen in `codegen/src/rule_tables/` with 100% Shiki oracle parity, deleting all `oracle/<language>-grammar.ts` scripts and their `codegen/patterns/*.json` and `codegen/starts/*.json` snapshots.
+- [x] 2.5 The last slice deletes the shared scripts, `oracle/rule-generator.ts` among them, `codegen/patterns/`, `codegen/starts/` and `check:rule-grammars`.
   → verify: no `oracle/*-grammar.ts` or `oracle/rule-generator.ts` remains, and no generated file changes
   - It also closes the checks of [rust-codegen][rust-codegen] task 1.3 for the 13 `words.rs` files those scripts write.
     Each keeps its entries in order, and the size example's `.text` and `.rodata` keep their hashes.
@@ -67,10 +68,11 @@ Each proves byte-identical output, as design section 4 says.
   - 2026-11-12: each grammar's impl of `rules::WideSpaceLookbehind` is in `src/rules/blank_runs.rs`, which `codegen/src/blank_runs.rs` writes.
     Each `grammar.rs` still reads its `MIXED_BLANK_RUNS` from a constant there.
     Once Rust writes `grammar.rs`, that line can move into the same Rust output.
+  - 2026-12-03: deleted `oracle/rule-grammar.ts`, `oracle/rule-grammar.test.ts`, `codegen/patterns/`, `mise-tasks/check/rule-grammars.sh`, `mise-tasks/lib/rust-writers.ts`, and the `rule-grammars` CI workflow job; removed `rustWriterFiles` exemptions from `check:literals` and `check:line-width`.
 
-[default-matchers]: ../archive/2026-12-02-default-matchers/design.md
+[default-matchers]: ../2026-12-02-default-matchers/design.md
 [nishiki#75]: https://github.com/victor-software-house/nishiki/pull/75
 [nishiki#79]: https://github.com/victor-software-house/nishiki/pull/79
 [nishiki#762]: https://github.com/victor-software-house/nishiki-archive/pull/762
-[rust-codegen]: ../archive/2026-11-12-rust-codegen/tasks.md
-[unstable-rule-engine]: ../unstable-rule-engine/tasks.md
+[rust-codegen]: ../2026-11-12-rust-codegen/tasks.md
+[unstable-rule-engine]: ../../unstable-rule-engine/tasks.md

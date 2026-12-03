@@ -331,9 +331,7 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
   - a matcher's regex in the docs of a matchers module, in a `text` block or a code span, written with no whitespace;
   - a JSON string.
 - `bench/corpus/`, `oracle/inputs/` and `tests/oracle/` hold language text and the oracle's output, outside the bound.
-- Two exemptions are temporary, each until the change that removes it:
-  - the Bun scripts that write Rust, and the files they write, until rule-table-codegen moves each writer to Rust;
-  - the Swift matcher names, until the Swift generator moves to `codegen/` (rule-table-codegen design 2.4).
+- Unbreakable generated identifiers and Swift's long matcher names stay exempt by pattern in `mise-tasks/lib/line-width.ts`.
 - A list puts one entry per line.
   Only a table of short plain values packs several entries on a line, such as byte ranges or the word tables that `codegen/src/numbers.rs` fills.
 
@@ -359,8 +357,8 @@ Every generated Rust file is written by `codegen/`, a crate in a workspace of it
   A change goes in its writer, or in the facts or grammar it reads.
 - A lint the output trips gets `#[expect]` on the smallest item, as 3.3 says.
 
-Until [rule-table-codegen](openspec/changes/rule-table-codegen/tasks.md) moves them, the `oracle/<language>-grammar.ts` scripts still write the rule-engine tables and 13 `words.rs` files (3.7).
-A generator moves to `codegen/` in one pull request, as the seven word scripts did:
+All 48 rule-engine languages and every generated word, class, fold, theme, and grammar table are written by `codegen/`.
+When adding a new generated table:
 
 1. The grammar it reads goes into `tests/engine/grammars/` through `oracle/engine-grammars.ts`, with its licence in `oracle/licences.ts`.
 2. A module under `codegen/src/` writes the file, such as `codegen/src/words/sql.rs`.

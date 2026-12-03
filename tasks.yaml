@@ -55,21 +55,11 @@ queue:
     notes:
       - 2026-12-01, non-breaking 0.2.x fidelity patch.
 
-  - id: NSK-016
-    title: Finish rule-table-codegen and delete TS grammar scripts
-    scope: codegen
-    outcome: All 50 oracle grammar TS scripts are deleted and Rust writes every table.
-    blocked_by: []
-    acceptance:
-      - No oracle/*-grammar.ts remains, Identity passes, and line-width exemptions drop.
-    plan: openspec/changes/rule-table-codegen/proposal.md
-
   - id: NSK-017
     title: Land unified halt-contract and ERB any-depth injection
     scope: halts
     outcome: All lexers share one Halts and Entry contract with ERB any-depth support.
-    blocked_by:
-      - NSK-016
+    blocked_by: []
     acceptance:
       - Identity and Callgrind pass and ERB inside JS strings halts cleanly.
     plan: openspec/changes/halt-contract/proposal.md
@@ -171,7 +161,56 @@ queue:
       - >-
         Pre-existing >40-line inline mod tests move to sibling tests.rs files
         and stale structure-baseline.toml entries are removed.
+
+  - id: NSK-033
+    title: Refactor codegen emitters with declarative templates and deduplication
+    scope: codegen
+    outcome: >-
+      Codegen owns its emitters under cohesive format, emit, and catalog modules with
+      declarative templates and zero duplicated code hotspots.
+    blocked_by: []
+    acceptance:
+      - Move emit/ into codegen/ with declarative templates under codegen/templates/.
+      - Group codegen/src/rule_tables/ into format, emit, and catalog modules.
+      - Resolve all 32 IntelliJ DuplicatedCode hotspots in unstable/codegen and codegen/.
+      - mise run verify and codegen:check pass with zero token diff.
+
+  - id: NSK-034
+    title: >-
+      Migrate custom lint scripts to ast-grep rules and skip generated files in
+      line-width
+    scope: tooling
+    outcome: >-
+      Literal and file-size checks run via ast-grep rules and check:structure, and
+      line-width skips @generated files.
+    blocked_by: []
+    acceptance:
+      - Move literals.ts and file-size.ts onto .ast-grep/rules/ and check:structure.
+      - Skip // @generated files in line-width.ts and drop per-language exemptions.
+      - mise run verify passes with the retired scripts deleted.
+
+  - id: NSK-035
+    title: Resolve non-codegen workspace IntelliJ inspection findings
+    scope: hygiene
+    outcome: >-
+      Core and auxiliary crates are clean of duplicated code and style inspection
+      warnings.
+    blocked_by: []
+    acceptance:
+      - Deduplicate hotspots in nishiki-render, nishiki-grammars, and nishiki-detect.
+      - Fix nishiki-alloc-count, resume_check.rs thread_local, and trait member order.
+      - mise run verify and Identity pass with zero output change.
 archive:
+  - id: NSK-016
+    title: Finish rule-table-codegen and delete TS grammar scripts
+    scope: codegen
+    outcome: All 50 oracle grammar TS scripts are deleted and Rust writes every table.
+    plan: openspec/changes/archive/2026-12-03-rule-table-codegen/proposal.md
+    completed: 2026-12-03T06:14:51
+    evidence:
+      - openspec/changes/archive/2026-12-03-rule-table-codegen/
+    disposition: completed
+
   - id: NSK-015
     title: Finish default-matchers backref fallback and retry cap
     scope: codegen

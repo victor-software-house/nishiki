@@ -1,45 +1,21 @@
 //! The start tables of the rule-engine grammars, from
 //! `nishiki::unstable::codegen::starts`.
 //!
-//! Each `src/<language>/grammar.rs` contains `Pattern::start`, which its
-//! `oracle/<language>-grammar.ts` writes.
-//! This module computes each pattern's start from `codegen/patterns/`.
-//!
-//! - It writes the starts to `codegen/starts/<language>.json`, which the script
-//!   reads.
-//! - It lists each start that differs from the table.
-//!
-//! The grammars of [`REWRITTEN`] get no start file.
+//! Compares each `src/<language>/grammar.rs`'s `Pattern::start` table against
+//! what `nishiki::unstable::codegen::starts` computes from the flattened rules.
 
 #[cfg(test)]
 mod tests;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
-use serde_json::{Map, Value};
 use syn::{Expr, ImplItem, Item, Lit};
 
-use crate::blank_runs::{PATTERNS, names};
 use crate::error::Error;
-use crate::facts::read;
-use crate::{File, rule_tables};
-
-/// The directory of the start files, from the repository root.
-const STARTS: &str = "codegen/starts";
-
-/// The grammars whose scripts rewrite each expression before they read its
-/// start.
-///
-/// - PHP's, Blade's and Hack's read a word table's first list as the whole
-///   table.
-/// - Julia's reads each identifier class as one the TypeScript reader takes.
-///
-/// Their scripts keep the TypeScript reader until their family slices port the
-/// rewrites.
-const REWRITTEN: [&str; 4] = ["blade", "hack", "julia", "php"];
+use crate::rule_tables;
 
 /// The grammars whose back references start at any byte.
 /// The others start at a quote.
@@ -91,7 +67,7 @@ struct Computed {
 }
 
 impl Computed {
-    /// The starts of the patterns in `codegen/patterns/<language>.json`.
+    /// The starts of the patterns flattened for `language`.
     fn read(root: &Path, language: &str) -> Result<Computed, Error> {
         let backref = if ANY_BACKREF.contains(&language) {
             BackrefStart::Any
@@ -103,132 +79,18 @@ impl Computed {
             words_at_start: false,
             one_blank: BTreeSet::new(),
         };
-        if rule_tables::is_shipped(language) {
-            let tables = rule_tables::tables_of(root, language)?;
-            for pattern in tables.patterns {
-                let computed_start = start(&pattern.regex, backref);
-                computed.words_at_start |= computed_start.in_word_first;
-                if takes_one_blank(&pattern.regex, backref) {
-                    computed.one_blank.insert(pattern.id.clone());
-                }
-                computed.starts.insert(pattern.id, computed_start);
+        let tables = rule_tables::tables_of(root, language)?;
+        for pattern in tables.patterns {
+            let computed_start = start(&pattern.regex, backref);
+            computed.words_at_start |= computed_start.in_word_first;
+            if takes_one_blank(&pattern.regex, backref) {
+                computed.one_blank.insert(pattern.id.clone());
             }
-            return Ok(computed);
-        }
-        let path = format!("{PATTERNS}/{language}.json");
-        let patterns = read(root, &path)?;
-        let patterns = patterns
-            .as_object()
-            .ok_or_else(|| Error::Shape(format!("{path}: no object")))?;
-        for (id, pattern) in patterns {
-            let regex = pattern
-                .get("regex")
-                .and_then(Value::as_str)
-                .ok_or_else(|| Error::Shape(format!("{path}: {id} has no regex")))?;
-            let start = start(regex, backref);
-            computed.words_at_start |= start.in_word_first;
-            if takes_one_blank(regex, backref) {
-                computed.one_blank.insert(id.clone());
-            }
-            computed.starts.insert(id.clone(), start);
+            computed.starts.insert(pattern.id, computed_start);
         }
         Ok(computed)
     }
 }
-
-/// The start file of each grammar outside [`REWRITTEN`] and Rust-generated
-/// [`rule_tables`].
-///
-/// It fails when `codegen/starts/` contains a file for another grammar.
-pub(crate) fn files(root: &Path, languages: &BTreeSet<String>) -> Result<Vec<File>, Error> {
-    let written = languages
-        .iter()
-        .filter(|language| {
-            !REWRITTEN.contains(&language.as_str()) && !rule_tables::is_shipped(language)
-        })
-        .collect::<BTreeSet<_>>();
-    let starts_dir = root.join(STARTS);
-    if written.is_empty() && !starts_dir.exists() {
-        return Ok(Vec::new());
-    }
-    let present = names(&starts_dir, ".json")?;
-    let extra = present
-        .iter()
-        .filter(|name| !written.contains(name))
-        .collect::<Vec<_>>();
-    if !extra.is_empty() {
-        return Err(Error::Check(format!(
-            "{STARTS}/ holds a file for {extra:?}, which gets none"
-        )));
-    }
-    written
-        .into_iter()
-        .map(|language| {
-            let path = format!("{STARTS}/{language}.json");
-            let text = json(&path, &Computed::read(root, language)?)?;
-            Ok(File { path, text })
-        })
-        .collect()
-}
-
-/// A start file's text: each pattern's start by id, then
-/// `Pattern::WORDS_AT_START`.
-///
-/// A start's bytes and places are each one string, as a table lists them, so
-/// that a start takes five lines.
-/// It is indented by two spaces, as `JSON.stringify` writes the pattern files.
-fn json(path: &str, computed: &Computed) -> Result<String, Error> {
-    let mut starts = Map::new();
-    for (id, start) in &computed.starts {
-        let bytes = start.bytes.map(hex).join(", ");
-        let places = Row::from(*start).places;
-        let mut fields = Map::new();
-        fields.insert("bytes".to_owned(), Value::from(bytes));
-        fields.insert(
-            "matches_at_end".to_owned(),
-            Value::from(start.matches_at_end),
-        );
-        fields.insert(
-            "places".to_owned(),
-            Value::from(
-                PLACE_NAMES
-                    .into_iter()
-                    .filter(|name| places.contains(*name))
-                    .collect::<Vec<_>>()
-                    .join(", "),
-            ),
-        );
-        starts.insert(id.clone(), Value::Object(fields));
-    }
-    let mut file = Map::new();
-    file.insert("starts".to_owned(), Value::Object(starts));
-    file.insert(
-        "words_at_start".to_owned(),
-        Value::from(computed.words_at_start),
-    );
-    let mut text =
-        serde_json::to_string_pretty(&Value::Object(file)).map_err(|source| Error::Json {
-            path: PathBuf::from(path),
-            source,
-        })?;
-    text.push('\n');
-    Ok(text)
-}
-
-/// A word of a start's bytes as the tables write it, such as
-/// `0x0000_0000_ffff_0000`.
-fn hex(word: u64) -> String {
-    let digits = format!("{word:016x}");
-    let groups = digits
-        .as_bytes()
-        .chunks(4)
-        .filter_map(|group| std::str::from_utf8(group).ok())
-        .collect::<Vec<_>>();
-    format!("0x{}", groups.join("_"))
-}
-
-/// The places, in the order a table lists them.
-const PLACE_NAMES: [&str; 3] = ["Away", "LineStart", "InWord"];
 
 /// Each start that differs from its grammar's table, one line each.
 pub(crate) fn differences(root: &Path, languages: &BTreeSet<String>) -> Result<Vec<String>, Error> {

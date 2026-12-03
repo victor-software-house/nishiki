@@ -14,13 +14,8 @@
 // `bench/corpus`, `oracle/inputs`, and `oracle/fuzz` contain language text,
 // and `tests/oracle` contains oracle output.
 // `dedent`'s own tests include escaped line feeds on purpose to test parsing.
-//
-// The Bun scripts that generate Rust still use templates with escaped line feeds,
-// so they stay exempt until `rule-table-codegen` moves them to `codegen/`.
-// The Rust files they generate are still checked like any other.
 import { $ } from "bun";
 import { continuedLiterals } from "../lib/rust-literals.ts";
-import { rustWriterFiles } from "../lib/rust-writers.ts";
 
 /** A string literal opened by each quote, its escapes and interpolations kept as written. */
 const literals: Record<string, RegExp> = {
@@ -55,11 +50,9 @@ const files = (await $`git ls-files -- '*.rs' '*.ts' ${corpora} ${escapesOnPurpo
 const texts = new Map<string, string>();
 for (const file of files) texts.set(file, await Bun.file(file).text());
 
-const writers = new Set([...rustWriterFiles(texts)].filter((file) => file.endsWith(".ts")));
-const problems = [...texts].flatMap(([file, text]) => {
-  if (writers.has(file)) return [];
-  return multilineLiterals(file, text, file.endsWith(".rs") ? ['"'] : ['"', "'", "`"]);
-});
+const problems = [...texts].flatMap(([file, text]) =>
+  multilineLiterals(file, text, file.endsWith(".rs") ? ['"'] : ['"', "'", "`"]),
+);
 const continued = [...texts].flatMap(([file, text]) =>
   file.endsWith(".rs") ? continuedLiterals(file, text) : [],
 );

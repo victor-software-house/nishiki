@@ -79,4 +79,4 @@ Task 1.3's word tables create `codegen/`, ahead of [rule-table-codegen][rule-tab
 [pr-35]: https://github.com/victor-software-house/nishiki/pull/35
 [pr-7]: https://github.com/victor-software-house/nishiki/pull/7
 [pr-8]: https://github.com/victor-software-house/nishiki/pull/8
-[rule-table-codegen]: ../../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/tasks.md

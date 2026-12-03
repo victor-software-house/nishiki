@@ -154,4 +154,4 @@ Protocol Buffers moves to generated matchers only after them.
 [field-pattern-fixes]: ../2026-12-02-field-pattern-fixes/design.md
 [proposal]: proposal.md
 [research]: research.md
-[rule-table-codegen]: ../../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/tasks.md

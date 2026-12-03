@@ -4,14 +4,8 @@
 //! `mise run codegen -- --check` writes nothing, and fails when a file would
 //! change.
 //! Both also check `Language::pops_host` against the grammars, in
-//! [`fence_stops`].
-//!
-//! [`starts`] writes the start sets each `oracle/<language>-grammar.ts`
-//! reads, to `codegen/starts/`.
-//! Both list each start set in a `grammar.rs` that differs from the one
-//! [`starts`] computes.
-//! Each run fails when [`pattern_lists`] builds another pattern list than a
-//! script wrote to `codegen/patterns/`.
+//! [`fence_stops`], and list each start set in a `grammar.rs` that differs from
+//! what [`starts`] computes.
 //!
 //! The writers read the grammars in `tests/engine/grammars/`, which
 //! `oracle/engine-grammars.ts` writes, and the facts in `oracle/facts/`.
@@ -38,6 +32,7 @@ mod languages;
 mod licences;
 mod matchers;
 mod numbers;
+#[cfg(test)]
 mod pattern_lists;
 mod rule_tables;
 mod source;
@@ -124,7 +119,6 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     files.extend(matchers::files(&root)?);
     files.push(blank_runs::file(&root)?);
     let grammars = blank_runs::grammars(&root)?;
-    files.extend(starts::files(&root, &grammars)?);
     let differing = starts::differences(&root, &grammars)?;
     println!(
         "start sets that differ from the tables: {}",
@@ -133,11 +127,6 @@ fn run(mode: Mode) -> Result<Vec<String>, Error> {
     for line in &differing {
         println!("  {line}");
     }
-    println!(
-        "✔ pattern lists that match {}/: {}",
-        blank_runs::PATTERNS,
-        pattern_lists::check(&root)?.join(", ")
-    );
     files.push(classes::file(&root)?);
     files.push(detect::file(&root)?);
     files.push(detect_model::file(&root)?);

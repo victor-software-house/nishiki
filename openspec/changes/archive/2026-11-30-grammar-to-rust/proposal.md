@@ -41,6 +41,6 @@ For TypeScript's grammar, reading the bytes took 312 µs on a box.
 
 [default-matchers]: ../2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: proposal.md
-[rule-table-codegen]: ../../rule-table-codegen/proposal.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/proposal.md
 [rust-codegen]: ../2026-11-12-rust-codegen/proposal.md
 [unstable-rule-engine]: ../../unstable-rule-engine/proposal.md

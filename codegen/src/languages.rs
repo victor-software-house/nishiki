@@ -1,7 +1,5 @@
-//! Each rule-engine language's [`RuleTables`] value: what it needs beyond its
+//! Each rule-engine language's `RuleTables` value: what it needs beyond its
 //! grammar.
-//!
-//! [`ALL`] lists the languages whose tables codegen builds so far.
 
 pub(crate) mod asm;
 pub(crate) mod bat;
@@ -49,55 +47,3 @@ pub(crate) mod swift;
 pub(crate) mod tex;
 pub(crate) mod vb;
 pub(crate) mod zig;
-
-use nishiki::unstable::codegen::tables::RuleTables;
-
-/// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 46] = [
-    asm::ASM,
-    bat::BAT,
-    blade::BLADE,
-    cmake::CMAKE,
-    coffee::COFFEE,
-    common_lisp::COMMON_LISP,
-    cpp::CPP,
-    csharp::CSHARP,
-    css::CSS,
-    dart::DART,
-    elixir::ELIXIR,
-    gdscript::GDSCRIPT,
-    go::GO,
-    hack::HACK,
-    haml::HAML,
-    haskell::HASKELL,
-    hlsl::HLSL,
-    java::JAVA,
-    jinja::JINJA,
-    julia::JULIA,
-    kotlin::KOTLIN,
-    latex::LATEX,
-    less::LESS,
-    lua::LUA,
-    matlab::MATLAB,
-    mermaid::MERMAID,
-    nix::NIX,
-    objective_c::OBJECTIVE_C,
-    objective_cpp::OBJECTIVE_CPP,
-    pascal::PASCAL,
-    perl::PERL,
-    php::PHP,
-    postcss::POSTCSS,
-    powershell::POWERSHELL,
-    proto::PROTO,
-    python::PYTHON,
-    r::R,
-    ruby::RUBY,
-    sass::SASS,
-    scala::SCALA,
-    scss::SCSS,
-    shaderlab::SHADERLAB,
-    swift::SWIFT,
-    tex::TEX,
-    vb::VB,
-    zig::ZIG,
-];

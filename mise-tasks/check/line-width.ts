@@ -5,7 +5,6 @@
 // bench/corpus, oracle/inputs, and tests/oracle contain third-party text and oracle output.
 import { $ } from "bun";
 import { longLines, WIDTH } from "../lib/line-width.ts";
-import { rustWriterFiles } from "../lib/rust-writers.ts";
 
 const covered = ["*.rs", "*.ts", "*.sh", "*.toml", "*.yml", "*.yaml", "*.json"];
 const corpora = [":!bench/corpus/", ":!oracle/inputs/", ":!tests/oracle/"];
@@ -13,10 +12,9 @@ const files = (await $`git ls-files -- ${covered} ${corpora}`.text()).split("\n"
 const texts = new Map<string, string>();
 for (const file of files) texts.set(file, await Bun.file(file).text());
 
-const leftAlone = rustWriterFiles(texts);
 const problems: string[] = [];
 for (const [file, text] of texts) {
-  if (!leftAlone.has(file)) problems.push(...longLines(file, text));
+  problems.push(...longLines(file, text));
 }
 if (problems.length > 0) {
   console.error(problems.join("\n"));
