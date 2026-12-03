@@ -47,20 +47,20 @@ jobs:
       semver: true
       timeout-minutes: 30
       verify-tasks: >-
-        [{"name": "Lint", "task": "verify:lint"}, {"name": "Unit tests 1/2", "shard": "1/2", "task":
-        "verify:test:unit"}, {"name": "Unit tests 2/2", "shard": "2/2", "task": "verify:test:unit"},
+        [{"name": "Lint", "task": "verify:lint"}, {"name": "Unit tests 1/2", "task":
+        "verify:test:unit:corpus"}, {"name": "Unit tests 2/2", "task": "verify:test:unit:rest"},
         {"name": "Limit tests 1/2", "shard": "1/2", "task": "verify:test:limits"}, {"name": "Limit
         tests 2/2", "shard": "2/2", "task": "verify:test:limits"}, {"name": "Oracle tests", "task":
-        "verify:test:oracle"}, {"name": "Stream tests 1/2", "shard": "1/2", "task":
-        "verify:test:stream-only"}, {"name": "Stream tests 2/2", "shard": "2/2", "task":
-        "verify:test:stream-only"}, {"name": "Docs", "task": "verify:docs:rustdoc"}, {"name":
-        "Unstable", "task": "verify:unstable"}, {"name": "Codegen", "task": "verify:codegen"},
-        {"name": "Size 1/2", "shard": "1/2", "task": "check:size"}, {"name": "Size 2/2", "shard":
-        "2/2", "task": "check:size"}, {"name": "Features 1/3", "shard": "1/3", "task":
-        "check:features"}, {"name": "Features 2/3", "shard": "2/3", "task": "check:features"},
-        {"name": "Features 3/3", "shard": "3/3", "task": "check:features"}, {"name": "Gates 1/3",
-        "shard": "1/3", "task": "check:test-gates"}, {"name": "Gates 2/3", "shard": "2/3", "task":
-        "check:test-gates"}, {"name": "Gates 3/3", "shard": "3/3", "task": "check:test-gates"}]
+        "verify:test:oracle"}, {"name": "Stream tests 1/2", "task": "verify:test:stream:lex"},
+        {"name": "Stream tests 2/2", "task": "verify:test:stream:rest"}, {"name": "Docs", "task":
+        "verify:docs:rustdoc"}, {"name": "Unstable", "task": "verify:unstable"}, {"name": "Codegen",
+        "task": "verify:codegen"}, {"name": "Size 1/2", "shard": "1/2", "task": "check:size"},
+        {"name": "Size 2/2", "shard": "2/2", "task": "check:size"}, {"name": "Features 1/3",
+        "shard": "1/3", "task": "check:features"}, {"name": "Features 2/3", "shard": "2/3", "task":
+        "check:features"}, {"name": "Features 3/3", "shard": "3/3", "task": "check:features"},
+        {"name": "Gates 1/3", "shard": "1/3", "task": "check:test-gates"}, {"name": "Gates 2/3",
+        "shard": "2/3", "task": "check:test-gates"}, {"name": "Gates 3/3", "shard": "3/3", "task":
+        "check:test-gates"}]
       build-runner: '["ubuntu-26.04"]'
       read-only-runner: '["ubuntu-26.04"]'
       light-runner: ubuntu-26.04

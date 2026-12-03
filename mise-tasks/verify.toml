@@ -1,0 +1,58 @@
+# Declarative nextest CI test shards extending the template `rust:nextest` task
+# template. Suite filtersets live in `.config/nextest.toml` profiles.
+
+["verify:test:unit"]
+extends = "rust:nextest"
+description = "All workspace unit and crate tests outside nishiki-tests"
+
+["verify:test:unit".env]
+NEXTEST_PROFILE = "ci-unit"
+NEXTEST_CARGO_ARGS = "--workspace --all-features --exclude nishiki-tests"
+
+["verify:test:unit:corpus"]
+extends = "rust:nextest"
+description = "Workspace unit corpus sweeps (streaming alloc and Lua differential)"
+
+["verify:test:unit:corpus".env]
+NEXTEST_PROFILE = "ci-unit-corpus"
+NEXTEST_CARGO_ARGS = "--workspace --all-features --exclude nishiki-tests"
+
+["verify:test:unit:rest"]
+extends = "rust:nextest"
+description = "Workspace unit and crate tests outside corpus sweeps"
+
+["verify:test:unit:rest".env]
+NEXTEST_PROFILE = "ci-unit-rest"
+NEXTEST_CARGO_ARGS = "--workspace --all-features --exclude nishiki-tests"
+
+["verify:test:limits"]
+extends = "rust:nextest"
+description = "Integration tests excluding oracle and stream suites"
+
+["verify:test:limits".env]
+NEXTEST_PROFILE = "ci-limits"
+NEXTEST_CARGO_ARGS = "--all-features -p nishiki-tests --test it"
+
+["verify:test:oracle"]
+extends = "rust:nextest"
+description = "Integration oracle scope and colour tests"
+
+["verify:test:oracle".env]
+NEXTEST_PROFILE = "ci-oracle"
+NEXTEST_CARGO_ARGS = "--all-features -p nishiki-tests --test it"
+
+["verify:test:stream:lex"]
+extends = "rust:nextest"
+description = "Integration full-corpus streaming lex test"
+
+["verify:test:stream:lex".env]
+NEXTEST_PROFILE = "ci-stream-lex"
+NEXTEST_CARGO_ARGS = "--all-features -p nishiki-tests --test it"
+
+["verify:test:stream:rest"]
+extends = "rust:nextest"
+description = "Integration streaming theme, edit, and unit tests"
+
+["verify:test:stream:rest".env]
+NEXTEST_PROFILE = "ci-stream-rest"
+NEXTEST_CARGO_ARGS = "--all-features -p nishiki-tests --test it"

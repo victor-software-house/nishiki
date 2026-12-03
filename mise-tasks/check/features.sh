@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
+#MISE extends="ci:sharded"
 #MISE description="Each advertised feature set compiles alone"
 #MISE env={CARGO_TARGET_DIR = "target/features", RUSTFLAGS = "-D warnings -A dead_code"}
-#USAGE include file="../lib/shard.usage.kdl"
-#USAGE use "shard"
 # verify depends on check:features, and CI shards it with --shard / SHARD.
 # Clippy runs on empty sets, tiers, json, textmate, codegen, and format.
 #
