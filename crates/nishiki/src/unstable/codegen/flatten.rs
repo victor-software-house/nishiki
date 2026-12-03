@@ -1297,18 +1297,20 @@ impl<'a> Walk<'a> {
         if self.tables.rules.iter().any(|known| known.id == id) {
             return Err(GenerateError::IdTaken { id: id.to_owned() });
         }
-        let (name, content) = match origin {
+        let (name, content, apply_end_last) = match origin {
             Some((grammar, rule)) => (
                 scope_parts(&grammar.rules[rule].name),
                 scope_parts(&grammar.rules[rule].content_name),
+                grammar.rules[rule].apply_end_last,
             ),
-            None => (Vec::new(), Vec::new()),
+            None => (Vec::new(), Vec::new(), false),
         };
         self.tables.rules.push(Rule {
             id: id.to_owned(),
             name,
             content,
             end,
+            apply_end_last,
             patterns: Vec::new(),
         });
         self.rule_origins.push(origin);

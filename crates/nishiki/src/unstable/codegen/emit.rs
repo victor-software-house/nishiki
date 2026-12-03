@@ -10,6 +10,33 @@ use super::error::GenerateError;
 use super::starts::BackrefStart;
 use super::tables::Tables;
 
+/// How scope names without the language's trailing `.{suffix}` are named.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScopeNaming {
+    /// Drop `.{suffix}` when present; leave other names unchanged.
+    Plain,
+    /// Drop `.{suffix}` when present; append `"Bare"` to names without it.
+    BareSuffix,
+}
+
+/// Position of `Rule::Root` inside `enum Rule` and `Rule::ALL`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RuleOrder {
+    /// Emit `Rule::Root` last, matching [`Tables::rules`].
+    RootLast,
+    /// Emit `Rule::Root` first.
+    RootFirst,
+}
+
+/// Whether `grammar.rs` defines a `Nested` enum for nested capture rules.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NestedKind {
+    /// No `Nested` enum is emitted.
+    None,
+    /// Emit an uninhabited `pub(crate) enum Nested {}`.
+    EmptyEnum,
+}
+
 /// Language-specific settings for emitting `scope.rs` and `grammar.rs`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EmitSpec {
@@ -24,6 +51,18 @@ pub struct EmitSpec {
     pub table: &'static str,
     /// Trailing scope segment dropped from identifiers, such as `"proto"`.
     pub suffix: &'static str,
+    /// Naming convention for scopes lacking the `.{suffix}` segment.
+    pub scope_naming: ScopeNaming,
+    /// Position of `Rule::Root` in `enum Rule` and `Rule::ALL`.
+    pub rule_order: RuleOrder,
+    /// Emit `Rule::carried_state`.
+    pub carried_state: bool,
+    /// Attribute placed on `Pattern::ALL`, or `None` to omit `Pattern::ALL`.
+    pub pattern_all: Option<&'static str>,
+    /// Emit `Pattern::takes_one_blank`.
+    pub one_blank: bool,
+    /// Nested capture enum emitted in `grammar.rs`.
+    pub nested: NestedKind,
     /// How backreferences start for [`super::starts::start`].
     pub backref_start: BackrefStart,
     /// Writer path recorded in the `@generated` header.
@@ -41,7 +80,7 @@ pub fn scope_file(
     grammar_scope: &str,
     spec: &EmitSpec,
 ) -> Result<String, GenerateError> {
-    let scopes = collect_scopes(tables, grammar_scope, spec.suffix)?;
+    let scopes = collect_scopes(tables, grammar_scope, spec.suffix, spec.scope_naming)?;
     let mut entries: Vec<(&str, &str)> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -60,7 +99,12 @@ crate::scope::scope_table! {{
 ",
     );
     for (ident, name) in entries {
-        let _ = writeln!(out, "    {ident} \"{name}\"");
+        if 4 + ident.len() + 3 + name.len() > 100 {
+            let _ = writeln!(out, "    {ident}");
+            let _ = writeln!(out, "        \"{name}\"");
+        } else {
+            let _ = writeln!(out, "    {ident} \"{name}\"");
+        }
     }
     out.push_str("}\n");
     Ok(out)
@@ -91,14 +135,14 @@ pub fn grammar_file(
             count: tables.patterns.len(),
         });
     }
-    let scopes = collect_scopes(tables, grammar_scope, spec.suffix)?;
+    let scopes = collect_scopes(tables, grammar_scope, spec.suffix, spec.scope_naming)?;
     let backrefs = collect_backrefs(tables)?;
     let mut out =
         String::with_capacity(tables.patterns.len() * 320 + tables.rules.len() * 128 + 2048);
     write_grammar_header(&mut out, spec);
-    sections::write_rules(&mut out, tables, &scopes, &backrefs);
-    sections::write_patterns(&mut out, tables, &scopes);
-    sections::write_starts(&mut out, tables, spec.backref_start);
+    sections::write_rules(&mut out, tables, &scopes, &backrefs, spec);
+    sections::write_patterns(&mut out, tables, &scopes, spec);
+    sections::write_starts(&mut out, tables, spec);
     sections::write_groups_assert(&mut out, tables, spec.engine);
     sections::write_rule_codes(&mut out, spec.engine, spec.table);
     Ok(out)
@@ -124,12 +168,15 @@ fn abbreviate(piece: &str) -> Option<&'static str> {
 
 /// Derives a Pascal-case scope identifier from `name`, stripping trailing
 /// `.{suffix}` and abbreviating the leading segment.
-fn scope_ident(name: &str, suffix: &str) -> String {
-    let stripped = name
+fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
+    let (stripped, had_suffix) = match name
         .strip_suffix(suffix)
         .and_then(|head| head.strip_suffix('.'))
-        .unwrap_or(name);
-    let mut out = String::with_capacity(stripped.len());
+    {
+        Some(head) => (head, true),
+        None => (name, false),
+    };
+    let mut out = String::with_capacity(stripped.len() + 4);
     for (index, part) in stripped.split('.').enumerate() {
         for piece in part.split(['-', '_']) {
             if index == 0
@@ -145,6 +192,12 @@ fn scope_ident(name: &str, suffix: &str) -> String {
             }
         }
     }
+    if naming == ScopeNaming::BareSuffix && !had_suffix {
+        out.push_str("Bare");
+    }
+    if out.is_empty() {
+        out.push_str("Plain");
+    }
     out
 }
 
@@ -154,6 +207,7 @@ fn collect_scopes<'a>(
     tables: &'a Tables,
     grammar_scope: &'a str,
     suffix: &str,
+    naming: ScopeNaming,
 ) -> Result<HashMap<&'a str, String>, GenerateError> {
     let mut by_name: HashMap<&'a str, String> = HashMap::new();
     let mut by_ident: HashMap<String, &'a str> = HashMap::new();
@@ -163,7 +217,7 @@ fn collect_scopes<'a>(
         if by_name.contains_key(name) {
             return Ok(());
         }
-        let ident = scope_ident(name, suffix);
+        let ident = scope_ident(name, suffix, naming);
         if let Some(&first) = by_ident.get(&ident)
             && first != name
         {
@@ -265,6 +319,15 @@ pub(crate) use crate::rules::Start;
 
 ",
     );
+    if spec.nested == NestedKind::EmptyEnum {
+        out.push_str(
+            r"/// The patterns a capture group is tokenized with: none in this grammar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Nested {}
+
+",
+        );
+    }
 }
 
 /// Writes `scopes![S::A, S::B]` or `S::NO_SCOPES` directly into `buf`.

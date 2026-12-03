@@ -228,6 +228,7 @@ fn copy_rules(
                 name: tables.rules[rule_idx].name.clone(),
                 content: tables.rules[rule_idx].content.clone(),
                 end: Some(end_copy_idx),
+                apply_end_last: tables.rules[rule_idx].apply_end_last,
                 patterns,
             });
         }
