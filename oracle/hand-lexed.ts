@@ -25,14 +25,18 @@ type HandLexed = {
   halts: boolean;
 };
 
-const rows = readFileSync(
-  fileURLToPath(new URL("../crates/nishiki-langs/src/language.rs", import.meta.url)),
-  "utf8",
-);
-const table = rows.slice(rows.search(/^languages! \{/m));
+const rowFiles = ["rows_a_g.rs", "rows_g_l.rs", "rows_l_r.rs", "rows_s_z.rs"];
+const table = rowFiles
+  .map((file) =>
+    readFileSync(
+      fileURLToPath(new URL(`../crates/nishiki-langs/src/language/${file}`, import.meta.url)),
+      "utf8",
+    ),
+  )
+  .join("\n");
 const row = new RegExp(
   [
-    String.raw`\n {4}([A-Z][A-Za-z0-9]*) \{`,
+    String.raw`\n +([A-Z][A-Za-z0-9]*) \{`,
     String.raw`\s*feature: "[^"]+",`,
     String.raw`\s*names: \["([^"]+)"[^\]]*\],`,
     String.raw`\s*scope: "([^"]+)",`,

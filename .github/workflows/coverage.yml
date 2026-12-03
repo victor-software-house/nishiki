@@ -18,6 +18,7 @@ on:
       - oracle/**
       - tests/oracle/**
       - crates/nishiki-langs/src/language.rs
+      - crates/nishiki-langs/src/language/**
       - mise-tasks/oracle/coverage.sh
       - mise-tasks/check/oracle-coverage.sh
       - .github/workflows/coverage.yml
