@@ -5,7 +5,7 @@ use crate::test_support::scopes::leaf;
 
 #[test]
 fn a_script_body_follows_its_lang() {
-    let ts = "<script lang=\"ts\">let x: number</script>";
+    let ts = r#"<script lang="ts">let x: number</script>"#;
     assert_eq!(
         leaf(Language::Astro, ts, "number"),
         "support.type.primitive.ts"
@@ -27,7 +27,7 @@ fn a_stylus_body_is_plain() {
 
 #[test]
 fn a_body_opens_after_a_bracket_in_a_quoted_value() {
-    let text = "<script lang=\"ts\" x=\"a>b\">";
+    let text = r#"<script lang="ts" x="a>b">"#;
     assert_eq!(
         leaf(Language::Astro, text, "b"),
         "variable.other.readwrite.ts"
@@ -36,7 +36,7 @@ fn a_body_opens_after_a_bracket_in_a_quoted_value() {
 
 #[test]
 fn a_body_opens_after_a_bracket_in_a_backtick_value() {
-    let text = "<script lang=\"ts\" x=`a>b ${c}`>";
+    let text = r#"<script lang="ts" x=`a>b ${c}`>"#;
     assert_eq!(
         leaf(Language::Astro, text, "b"),
         "variable.other.readwrite.ts"
@@ -54,7 +54,7 @@ fn a_script_tag_after_a_bracket_opens_its_body() {
 
 #[test]
 fn an_event_name_takes_a_following_x() {
-    let text = "<a onclickx=\"go()\">";
+    let text = r#"<a onclickx="go()">"#;
     assert_eq!(
         leaf(Language::Astro, text, "onclick"),
         "entity.other.attribute-name.astro"

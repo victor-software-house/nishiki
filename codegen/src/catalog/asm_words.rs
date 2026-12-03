@@ -113,7 +113,7 @@ pub(super) fn emit_words_file(
     out.push_str("/// each ends.\n");
     let _ = writeln!(
         out,
-        "pub(super) const WORDS: &[u8; {}] = b\"{blob}\";",
+        r#"pub(super) const WORDS: &[u8; {}] = b"{blob}";"#,
         blob.len()
     );
     out.push('\n');
@@ -165,7 +165,7 @@ fn write_also_in(out: &mut String, also_in: &[(String, usize)]) {
     out.push_str("#[cfg(all(test, feature = \"json\"))]\n");
     out.push_str("pub(super) const ALSO_IN: &[(&[u8], u8)] = &[\n");
     for (word, idx) in also_in {
-        let _ = writeln!(out, "    (b\"{word}\", {idx}),");
+        let _ = writeln!(out, r#"    (b"{word}", {idx}),"#);
     }
     out.push_str("];\n");
     out.push('\n');
@@ -470,7 +470,7 @@ fn parse_support_spellings(facts: &Value) -> Result<HashMap<String, Vec<String>>
 }
 
 fn utf8_byte_lit(text: &str) -> String {
-    let mut out = String::from("b\"");
+    let mut out = String::from(r#"b""#);
     for &b in text.as_bytes() {
         if b < 0x80 {
             out.push(char::from(b));

@@ -49,9 +49,9 @@ fn scopes_of(text: &str, token: &str) -> Vec<String> {
 
 #[test]
 fn a_command_name_and_an_argument() {
-    let rows = lex("echo \"$HOME\"");
+    let rows = lex(r#"echo "$HOME""#);
     let texts: Vec<&str> = rows[0].iter().map(|(t, _)| t.as_str()).collect();
-    assert_eq!(texts, ["echo", " ", "\"", "$", "HOME", "\""]);
+    assert_eq!(texts, ["echo", " ", r#"""#, "$", "HOME", r#"""#]);
     assert_eq!(
         scopes_of("echo hi", "echo"),
         [
@@ -124,7 +124,7 @@ fn leading_dots_of_a_captured_name_are_dropped() {
 
 #[test]
 fn an_unterminated_string_keeps_later_lines() {
-    let (rows, states) = lex_with_states(&["echo \"open", "still if then fi"].join("\n"));
+    let (rows, states) = lex_with_states(&[r#"echo "open"#, "still if then fi"].join("\n"));
     assert_ne!(states[0], State::default());
     assert_eq!(rows[1].len(), 1, "one token inside the string");
     assert_eq!(
@@ -160,7 +160,7 @@ fn an_argument_gives_back_a_character_before_a_redirection() {
 /// The `\w` of the grammar's regular expressions does not match it.
 #[test]
 fn a_symbol_is_not_a_word_character() {
-    let scopes = scopes_of("echo \"${GRE✓ x}\"", "GRE");
+    let scopes = scopes_of(r#"echo "${GRE✓ x}""#, "GRE");
     assert_eq!(
         scopes.last().map(String::as_str),
         Some("variable.other.normal.shell")
@@ -186,13 +186,13 @@ fn a_long_delimiter_is_a_here_document() {
 /// before left.
 #[test]
 fn a_state_resumes_the_line_after_it() {
-    let text = indoc! {"
-        if [ -n \"$a\" ]; then
+    let text = indoc! {r#"
+        if [ -n "$a" ]; then
           cat <<EOF
           $b
         EOF
         fi
-    "};
+    "#};
     let mut highlighter = Highlighter::new(Language::Shell);
     let mut state = State::default();
     let mut lines = Vec::new();
@@ -230,9 +230,9 @@ fn lazy_expressions_are_found_once() {
 /// That word has the same state but another scope stack.
 #[test]
 fn a_rule_opened_in_a_captured_word_keeps_the_words_scopes() {
-    let rows = lex(&["echo \"a\"", "echo <<<x\"b"].join("\n"));
+    let rows = lex(&[r#"echo "a""#, r#"echo <<<x"b"#].join("\n"));
     let quote = &rows[1][rows[1].len() - 2];
-    assert_eq!(quote.0, "\"");
+    assert_eq!(quote.0, r#"""#);
     assert!(
         quote
             .1

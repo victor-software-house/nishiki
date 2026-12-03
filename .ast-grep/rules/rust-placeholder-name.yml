@@ -1,0 +1,200 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rust_rule.json
+id: placeholder-name
+language: rust
+severity: error
+message: Declared Rust name uses a placeholder word
+note: >-
+  Name the type, field, variant, function, or module after what the value is
+  instead of ending in Kind, Type, Info, Data, Item, Value, Thing, Helper,
+  Util, Manager, or Misc.
+ignores:
+  - "tests/engine/*.rs"
+  - "bench/corpus/**"
+rule:
+  all:
+    - any:
+        - all:
+            - kind: type_identifier
+            - any:
+                - inside:
+                    kind: struct_item
+                    field: name
+                - inside:
+                    kind: enum_item
+                    field: name
+                - inside:
+                    kind: trait_item
+                    field: name
+                - inside:
+                    kind: type_item
+                    field: name
+        - all:
+            - kind: field_identifier
+            - inside:
+                kind: field_declaration
+                field: name
+        - all:
+            - kind: identifier
+            - any:
+                - inside:
+                    kind: enum_variant
+                    field: name
+                - inside:
+                    kind: function_item
+                    field: name
+                - inside:
+                    kind: mod_item
+                    field: name
+    - any:
+        - regex: |
+            (?x)(?:^|[a-z0-9])
+            (?:Kind|Type|Info|Data|Item|Value|Thing|Helper|Util|Manager|Misc)s?$
+        - regex: |
+            (?x)(?:^|_)
+            (?:kind|type|info|data|item|value|thing|helper|util|manager|misc)s?$
+    - not:
+        regex: '^(?:Metadata|DataSource)$'
+    - not:
+        inside:
+          kind: function_item
+          field: name
+          follows:
+            kind: attribute_item
+            regex: '^#\[(?:(?:core|std)::prelude::v1::)?test\]$'
+            stopBy:
+              not:
+                any:
+                  - kind: attribute_item
+                  - kind: line_comment
+                  - kind: block_comment
+    - not:
+        inside:
+          kind: impl_item
+          has:
+            field: trait
+            regex: '.+'
+          stopBy: end
+    - not:
+        all:
+          - regex: '^(?:AttributeValue|DefaultValue|GitValue|LangValue)$'
+          - inside:
+              kind: enum_item
+              field: name
+    - not:
+        all:
+          - regex: '^(?:ts_types|types|value)$'
+          - inside:
+              kind: field_declaration
+              field: name
+    - not:
+        all:
+          - regex: |
+              (?x)^(?:
+                AttributeValue|
+                BuiltinType|
+                Data|
+                EnumValue|
+                FunctionType|
+                MacType|
+                OrValue|
+                SchemaType|
+                SysTypes|
+                Type|
+                Types|
+                Value|
+                Values|
+                VueCommentKeyValue
+              )$
+          - inside:
+              kind: enum_variant
+              field: name
+    - not:
+        all:
+          - regex: |
+              (?x)^(?:
+                after_type|
+                arrow_return_type|
+                as_type|
+                assigned_type|
+                attribute_value|
+                begin_type|
+                block_type|
+                builtin_types|
+                catch_type|
+                directive_types|
+                directive_value|
+                doc_type|
+                doc_types|
+                dotted_type|
+                double_parentheses_types|
+                each_type|
+                end_of_type|
+                find_type|
+                first_type|
+                function_param_type|
+                function_type|
+                function_types|
+                generic_param_type|
+                generic_type|
+                generic_types|
+                git_value|
+                inline_builtin_type|
+                interface_variables_types|
+                invalid_type|
+                javascript_type|
+                key_value|
+                lang_value|
+                map_types|
+                match_array_value|
+                media_types|
+                multi_types|
+                named_type|
+                number_type|
+                number_value|
+                object_type|
+                object_types|
+                object_value|
+                parameter_type|
+                possibly_arrow_return_type|
+                put_type|
+                qualified_type|
+                quoted_type|
+                requires_value|
+                result_type|
+                return_type|
+                rgb_value|
+                rx_builtin_types_builtin_class_type|
+                rx_declarations_available_types_collection_type|
+                rx_declarations_inheritance_clause_inherited_type|
+                rx_declarations_inheritance_clause_more_types|
+                rx_declarations_protocol_associated_type|
+                rx_declarations_type_enum_associated_values|
+                singleton_type|
+                sized_type|
+                struct_variables_types|
+                switch_types|
+                template_type|
+                throws_type|
+                time_type|
+                type_function_return_type|
+                type_switch_value|
+                type_then_function_value|
+                typename_type|
+                types|
+                union_type|
+                value|
+                word_value|
+                word_with_value|
+                yard_name_or_types|
+                yard_param_types|
+                yard_types
+              )$
+          - inside:
+              kind: function_item
+              field: name
+    - not:
+        all:
+          - regex: '^(?:cpp_types|types|value|values)$'
+          - inside:
+              kind: mod_item
+              field: name

@@ -11,7 +11,7 @@ use super::lex;
 fn hostile_powershell_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::PowerShell);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "`".repeat(12_000),
         "$(".repeat(6_000),
@@ -19,12 +19,12 @@ fn hostile_powershell_lines_finish_within_the_default_limits() {
         "{".repeat(12_000),
         "[".repeat(12_000),
         "<#".repeat(6_000),
-        "\"$(".repeat(4_000),
+        r#""$("#.repeat(4_000),
         "-a ".repeat(4_000),
         "$a.".repeat(4_000),
         "[a]::".repeat(2_400),
         format!("function {}", "a-".repeat(6_000)),
-        format!("@\"{}", "a".repeat(12_000)),
+        format!(r#"@"{}"#, "a".repeat(12_000)),
         format!("{}#", " ".repeat(12_000)),
         format!("{}x", "\u{a0}".repeat(4_000)),
         "x".repeat(12_000),

@@ -109,7 +109,7 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
             backref: pattern.backref,
         };
         let Matcher {
-            items: code,
+            tokens: code,
             classes,
             skips: skipping,
             leading,
@@ -501,10 +501,10 @@ fn pieces(regex: &str) -> Result<Vec<Literal>, Error> {
 /// `text` as a raw string literal, with as many `#` as its quotes need.
 fn raw(text: &str) -> Result<Literal, Error> {
     let mut hashes = String::new();
-    while text.contains(&format!("\"{hashes}")) {
+    while text.contains(&format!(r#""{hashes}"#)) {
         hashes.push('#');
     }
-    format!("r{hashes}\"{text}\"{hashes}")
+    format!(r#"r{hashes}"{text}"{hashes}"#)
         .parse()
         .map_err(|error| Error::Shape(format!("{text:?} as a raw string: {error}")))
 }

@@ -63,7 +63,7 @@ fn a_block_comment_and_a_text_block_continue_across_lines() {
 
 #[test]
 fn a_string_without_its_closing_quote_keeps_the_next_line() {
-    let rows = lex(&["String s = \"a", "b\";"].join("\n"));
+    let rows = lex(&[r#"String s = "a"#, r#"b";"#].join("\n"));
     assert_eq!(
         rows[1][0].1.last().map(String::as_str),
         Some("string.quoted.double.java")
@@ -231,7 +231,7 @@ fn embedded_java_halts_at_its_end_only_where_no_rule_is_open() {
         ("int a = 1; %> b", Some(11)),
         ("%>", Some(0)),
         ("a %= 2 %> b", Some(7)),
-        ("String s = \"%>\"; %> b", Some(17)),
+        (r#"String s = "%>"; %> b"#, Some(17)),
         ("/* %> */ %> b", Some(9)),
         ("// %> b %>", None),
         ("int a = 1;", None),

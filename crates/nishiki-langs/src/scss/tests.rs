@@ -62,7 +62,7 @@ fn an_interpolation_in_a_class_name_is_lexed_again() {
 
 #[test]
 fn an_attribute_selector_takes_its_operator_and_quoted_value() {
-    let row = lex("[data-x$=\"y\"] { }");
+    let row = lex(r#"[data-x$="y"] { }"#);
     assert_eq!(
         leaf_in(&row, "data-x"),
         "entity.other.attribute-name.attribute.scss"

@@ -218,7 +218,7 @@ fn write_rg_carried(
                     resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some())
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = writeln!(buf, "rules::embedded!({engine}, \"{feature}\")");
+                let _ = writeln!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
                 push_embed_map_or(buf);
                 return;
             }
@@ -256,7 +256,7 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
                 && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, false)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = write!(buf, "rules::embedded!({engine}, \"{feature}\")");
+                let _ = write!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
             } else {
                 buf.push_str("None");
             }

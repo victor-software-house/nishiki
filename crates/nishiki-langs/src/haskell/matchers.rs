@@ -94,7 +94,7 @@ impl Lexer<'_> {
             Pattern::IntegerLiterals => self.integer(p),
             Pattern::FloatLiterals => self.float(p),
             Pattern::CharLiteral => self.char_literal(p),
-            Pattern::StringLiteral | Pattern::StringLiteralEnd => self.lit(p, b"\""),
+            Pattern::StringLiteral | Pattern::StringLiteralEnd => self.lit(p, br#"""#),
             Pattern::StringLiteralAt0 => self.named_escape(p),
             Pattern::StringLiteralAt1 => self.numeric_escape(p),
             Pattern::StringLiteralAt2 => self.control_escape(p),

@@ -40,7 +40,7 @@ fn a_property_and_its_value() {
 
 #[test]
 fn a_string_continues_across_lines() {
-    let rows = lex(&["[\"a", "b\"]"].join("\n"));
+    let rows = lex(&[r#"["a"#, r#"b"]"#].join("\n"));
     assert_eq!(
         rows[1][0].1.last().map(String::as_str),
         Some("string.quoted.double.json")
@@ -201,7 +201,7 @@ fn embedded_json_halts_only_where_no_array_or_object_is_open() {
 
 #[test]
 fn embedded_json_without_halts_lexes_as_a_document_does() {
-    let lines = ["{\"a\": [1, true]}", "  // c"];
+    let lines = [r#"{"a": [1, true]}"#, "  // c"];
     let plain = test_support::embedded::lex_embedded(EMBEDDED, &[], &lines, None);
     let halting = test_support::embedded::lex_embedded(
         EMBEDDED,

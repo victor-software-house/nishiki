@@ -47,7 +47,7 @@ const FLAG_FONT: u8 = 0x04;
 
 /// Pre-baked static representation of a hex-only [`Theme`](super::Theme).
 ///
-/// The single byte slice `data` packs four contiguous sections in order:
+/// The single byte slice `bytes` packs four contiguous sections in order:
 ///
 /// - `0..nodes_end`: trie nodes (8 bytes each);
 /// - `nodes_end..rules_end`: specificity-ordered rules (12 bytes each);
@@ -68,7 +68,7 @@ pub struct StaticTheme {
     /// Shared UTF-8 string pool that stores scope parts and parent selectors.
     pub strings: &'static str,
     /// Packed binary sections (`nodes | rules | parents | slots`).
-    pub data: &'static [u8],
+    pub bytes: &'static [u8],
     /// Byte offset where the nodes section ends and rules begin.
     pub nodes_end: usize,
     /// Byte offset where the rules section ends and parents begin.
@@ -132,7 +132,7 @@ impl StaticTheme {
     }
 
     fn find(&self, parent: usize, part: &str) -> Option<usize> {
-        let slots = self.data.get(self.parents_end..)?;
+        let slots = self.bytes.get(self.parents_end..)?;
         let count = slots.len() / SLOT_BYTES;
         if count == 0 || !count.is_power_of_two() {
             return None;
@@ -167,7 +167,7 @@ impl StaticTheme {
     }
 
     fn node_slice(&self, index: usize) -> Option<&'static [u8]> {
-        let nodes = self.data.get(..self.nodes_end)?;
+        let nodes = self.bytes.get(..self.nodes_end)?;
         let start = index.checked_mul(NODE_BYTES)?;
         nodes.get(start..start + NODE_BYTES)
     }
@@ -185,7 +185,7 @@ impl StaticTheme {
     }
 
     fn rule(&self, index: usize) -> Option<PackedRule> {
-        let rules = self.data.get(self.nodes_end..self.rules_end)?;
+        let rules = self.bytes.get(self.nodes_end..self.rules_end)?;
         let start = index.checked_mul(RULE_BYTES)?;
         let rec = rules.get(start..start + RULE_BYTES)?;
         Some(PackedRule {
@@ -208,7 +208,7 @@ impl StaticTheme {
     }
 
     fn parent_str(&self, index: usize) -> Option<&'static str> {
-        let parents = self.data.get(self.rules_end..self.parents_end)?;
+        let parents = self.bytes.get(self.rules_end..self.parents_end)?;
         let start = index.checked_mul(PARENT_BYTES)?;
         let rec = parents.get(start..start + PARENT_BYTES)?;
         self.string_ref(rec[0], rec[1], rec[2], rec[3])
@@ -344,11 +344,11 @@ impl StringPool {
 
 /// Serialized sections produced by theme baking for code generation.
 #[derive(Clone, Debug)]
-pub struct BakedThemeData {
+pub struct BakedTheme {
     /// Three hash keys for the open-addressed child table.
     pub keys: [u64; 3],
     /// Packed binary sections (`nodes | rules | parents | slots`).
-    pub data: Vec<u8>,
+    pub bytes: Vec<u8>,
     /// Byte offset where the nodes section ends and rules begin.
     pub nodes_end: usize,
     /// Byte offset where the rules section ends and parents begin.
@@ -357,14 +357,14 @@ pub struct BakedThemeData {
     pub parents_end: usize,
 }
 
-/// Serializes `trie` into packed [`BakedThemeData`], interning every scope
+/// Serializes `trie` into packed [`BakedTheme`], interning every scope
 /// part and parent selector into `pool`.
 ///
 /// # Errors
 ///
 /// Returns [`BakeError`] when the trie uses non-hex CSS colours or exceeds
 /// packed index bounds.
-pub(super) fn bake_trie(trie: &Trie, pool: &mut StringPool) -> Result<BakedThemeData, BakeError> {
+pub(super) fn bake_trie(trie: &Trie, pool: &mut StringPool) -> Result<BakedTheme, BakeError> {
     let (nodes, keys, slots, has_css) = trie.raw_parts();
     if has_css {
         return Err(BakeError::HasCssColors);
@@ -450,9 +450,9 @@ pub(super) fn bake_trie(trie: &Trie, pool: &mut StringPool) -> Result<BakedTheme
     data.extend_from_slice(&rule_bytes);
     data.extend_from_slice(&parent_bytes);
     data.extend_from_slice(&slot_bytes);
-    Ok(BakedThemeData {
+    Ok(BakedTheme {
         keys: keys.to_raw(),
-        data,
+        bytes: data,
         nodes_end,
         rules_end,
         parents_end,

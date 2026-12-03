@@ -54,17 +54,17 @@ fn light_theme() -> Theme {
 fn inline_html_escapes_entities_and_coalesces_adjacent_punctuation() {
     let theme = dark_theme();
     let mut renderer = HtmlRenderer::new(HtmlOptions::new());
-    let html = renderer.highlight("let a = \"<x&y>\";;", MiniSyntax, &theme);
-    assert!(html.starts_with("<pre style=\"background-color:#1E1E1E;color:#D4D4D4\"><code>"));
+    let html = renderer.highlight(r#"let a = "<x&y>";;"#, MiniSyntax, &theme);
+    assert!(html.starts_with(r#"<pre style="background-color:#1E1E1E;color:#D4D4D4"><code>"#));
     assert!(html.ends_with("</code></pre>"));
-    assert!(html.contains("<span style=\"color:#FF00AA;font-weight:bold\">let</span>"));
+    assert!(html.contains(r#"<span style="color:#FF00AA;font-weight:bold">let</span>"#));
     let expected_str = [
-        "<span style=\"color:#00CC88;background-color:#223322;",
-        "font-style:italic\">\"&lt;x&amp;y&gt;\"</span>",
+        r#"<span style="color:#00CC88;background-color:#223322;"#,
+        r#"font-style:italic">"&lt;x&amp;y&gt;"</span>"#,
     ]
     .concat();
     assert!(html.contains(&expected_str));
-    assert!(html.contains("<span style=\"color:#888888\">;;</span>"));
+    assert!(html.contains(r#"<span style="color:#888888">;;</span>"#));
 }
 
 #[test]
@@ -107,9 +107,9 @@ fn classes_and_css_variables_modes_generate_matching_css() {
             .class_prefix("tok-")
             .build(),
     );
-    let html = class_renderer.highlight("let x = \"hi\"", MiniSyntax, &theme);
-    assert!(html.contains("<pre class=\"shiki tok-pre\"><code>"));
-    assert!(html.contains("class=\"tok-0\""));
+    let html = class_renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
+    assert!(html.contains(r#"<pre class="shiki tok-pre"><code>"#));
+    assert!(html.contains(r#"class="tok-0""#));
     let css = class_renderer.render_css(&theme);
     assert!(css.contains(".tok-pre{background-color:#1E1E1E;color:#D4D4D4}"));
     assert!(css.contains(".tok-0{color:#FF00AA;font-weight:bold}"));
@@ -118,11 +118,11 @@ fn classes_and_css_variables_modes_generate_matching_css() {
         HtmlOptions::builder()
             .style_mode(HtmlStyleMode::Classes)
             .class_prefix("tok-")
-            .pre_class("my-\"code\"")
+            .pre_class(r#"my-"code""#)
             .build(),
     );
     let custom_html = custom_pre.highlight("let", MiniSyntax, &theme);
-    assert!(custom_html.contains("<pre class=\"my-&quot;code&quot; tok-pre\"><code>"));
+    assert!(custom_html.contains(r#"<pre class="my-&quot;code&quot; tok-pre"><code>"#));
 
     let mut var_renderer = HtmlRenderer::new(
         HtmlOptions::builder()
@@ -130,7 +130,7 @@ fn classes_and_css_variables_modes_generate_matching_css() {
             .class_prefix("nk-")
             .build(),
     );
-    let var_html = var_renderer.highlight("let x = \"hi\"", MiniSyntax, &theme);
+    let var_html = var_renderer.highlight(r#"let x = "hi""#, MiniSyntax, &theme);
     assert!(var_html.contains("var(--nk-bg)"));
     assert!(var_html.contains("var(--nk-c0)"));
     let vars = var_renderer.render_css_vars(&theme);
@@ -147,12 +147,10 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
     // Inline mode: shared bold stays, dark-only italic on string does not
     // bleed.
     let mut inline = HtmlRenderer::new(HtmlOptions::shiki().build());
-    let html = inline.highlight_dual("let x = \"ok\"", MiniSyntax, &light, &dark);
-    assert!(
-        html.contains(
-            "style=\"color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"
-        )
-    );
+    let html = inline.highlight_dual(r#"let x = "ok""#, MiniSyntax, &light, &dark);
+    assert!(html.contains(
+        r#"style="color-scheme:light dark;background-color:light-dark(#FFFFFF,#1E1E1E)"#
+    ));
     assert!(html.contains("color:light-dark(#222222,#D4D4D4)"));
     assert!(html.contains("color:light-dark(#AA0066,#FF00AA);font-weight:bold"));
     assert!(!html.contains("font-style:italic"));
@@ -164,9 +162,9 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
             .style_mode(HtmlStyleMode::Classes)
             .build(),
     );
-    let classed_html = classed.highlight_dual("let \"ok\"", MiniSyntax, &light, &dark);
-    assert!(classed_html.contains("<pre class=\"shiki nk-pre\"><code>"));
-    assert!(classed_html.contains("class=\"nk-d0\""));
+    let classed_html = classed.highlight_dual(r#"let "ok""#, MiniSyntax, &light, &dark);
+    assert!(classed_html.contains(r#"<pre class="shiki nk-pre"><code>"#));
+    assert!(classed_html.contains(r#"class="nk-d0""#));
     let dual_css = classed.render_dual_css(&light, &dark);
     assert!(
         dual_css.contains(
@@ -184,7 +182,7 @@ fn dual_themes_support_inline_classes_and_css_vars_without_font_bleed() {
             .build(),
     );
     let vars_html = vars.highlight_dual("let", MiniSyntax, &light, &dark);
-    assert!(vars_html.contains("style=\"color-scheme:light dark;background-color:light-dark("));
+    assert!(vars_html.contains(r#"style="color-scheme:light dark;background-color:light-dark("#));
     assert!(vars_html.contains("light-dark(var(--nk-lc0),var(--nk-dc0))"));
     let dual_vars = vars.render_dual_css_vars(&light, &dark);
     assert!(dual_vars.contains("--nk-lc0:#AA0066;"));
@@ -196,17 +194,17 @@ fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
     struct TestHooks;
     impl HtmlHooks for TestHooks {
         fn pre_attrs(&mut self, out: &mut String) {
-            out.push_str(" data-lang=\"mini\"");
+            out.push_str(r#" data-lang="mini""#);
         }
         fn code_attrs(&mut self, out: &mut String) {
-            out.push_str(" data-code=\"1\"");
+            out.push_str(r#" data-code="1""#);
         }
         fn line_attrs(&mut self, line_index: usize, out: &mut String) {
-            let _ = write!(out, " data-idx=\"{line_index}\"");
+            let _ = write!(out, r#" data-idx="{line_index}""#);
         }
         fn token_attrs(&mut self, _line_index: usize, run_start: usize, out: &mut String) {
             if run_start == 0 {
-                out.push_str(" data-first=\"true\"");
+                out.push_str(r#" data-first="true""#);
             }
         }
     }
@@ -224,11 +222,11 @@ fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
     );
     let mut out = String::new();
     renderer.render_document_with_hooks_into(&doc, &mut TestHooks, &mut out);
-    assert!(out.contains("data-lang=\"mini\""));
-    assert!(out.contains("data-code=\"1\""));
-    assert!(out.contains("data-line=\"1\" data-idx=\"0\""));
-    assert!(out.contains("<span class=\"nk-line-number\">1</span>"));
-    assert!(out.contains("data-first=\"true\""));
+    assert!(out.contains(r#"data-lang="mini""#));
+    assert!(out.contains(r#"data-code="1""#));
+    assert!(out.contains(r#"data-line="1" data-idx="0""#));
+    assert!(out.contains(r#"<span class="nk-line-number">1</span>"#));
+    assert!(out.contains(r#"data-first="true""#));
 
     let mut prov = String::new();
     let mut hl = Highlighter::new(MiniSyntax);
@@ -243,7 +241,7 @@ fn hooks_line_numbers_and_provisional_tail_apply_cleanly() {
         &theme,
         &mut prov,
     );
-    assert!(prov.contains("<span class=\"streaming-tail\">"));
+    assert!(prov.contains(r#"<span class="streaming-tail">"#));
     assert!(prov.contains("tail</span>"));
 }
 
@@ -252,7 +250,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = dark_theme();
     let mut renderer = HtmlRenderer::new(HtmlOptions::shiki().build());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = ["let a = \"hello <world>\";;", "fn b = \"again\";", ""].join("\n");
+    let source = [r#"let a = "hello <world>";;"#, r#"fn b = "again";"#, ""].join("\n");
     let mut out = String::with_capacity(1024);
 
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
@@ -270,7 +268,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
 fn render_to_writer_matches_render_document_into() {
     let theme = dark_theme();
     let mut doc = Document::new(MiniSyntax, theme);
-    doc.push_str("let x = \"ok\"");
+    doc.push_str(r#"let x = "ok""#);
     doc.lex(Until::End);
 
     let mut renderer = HtmlRenderer::new(HtmlOptions::new());
@@ -304,7 +302,7 @@ fn css_variable_theme_values_are_emitted_and_escaped() {
 fn document_finish_promotes_provisional_tail_to_exact() {
     let theme = dark_theme();
     let mut doc = Document::new(MiniSyntax, theme);
-    doc.push_str("\"ok\" tail");
+    doc.push_str(r#""ok" tail"#);
     doc.lex(Until::End);
 
     let mut renderer = HtmlRenderer::new(
@@ -314,7 +312,7 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     );
     let mut provisional = String::new();
     renderer.render_document_into(&doc, &mut provisional);
-    assert!(provisional.contains("<span class=\"streaming-tail\">"));
+    assert!(provisional.contains(r#"<span class="streaming-tail">"#));
     assert!(provisional.contains("tail</span>"));
 
     doc.finish();

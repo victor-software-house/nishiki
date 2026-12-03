@@ -56,7 +56,7 @@ fn an_empty_line_has_no_tokens() {
 #[test]
 fn a_string_after_white_space_is_a_string_and_otherwise_a_comment() {
     assert_eq!(
-        lex("query { a(b: \"x\", c:\"y\") }"),
+        lex(r#"query { a(b: "x", c:"y") }"#),
         row(&[
             ("query", "keyword.operation.graphql"),
             (" ", SELECTION),
@@ -67,15 +67,15 @@ fn a_string_after_white_space_is_a_string_and_otherwise_a_comment() {
             ("b", "variable.parameter.graphql"),
             (":", "punctuation.colon.graphql"),
             (" ", ARGUMENTS),
-            ("\"", "punctuation.definition.string.begin.graphql"),
+            (r#"""#, "punctuation.definition.string.begin.graphql"),
             ("x", "string.quoted.double.graphql"),
-            ("\"", "punctuation.definition.string.end.graphql"),
+            (r#"""#, "punctuation.definition.string.end.graphql"),
             (",", "punctuation.comma.graphql"),
             (" ", ARGUMENTS),
             ("c", "variable.parameter.graphql"),
             (":", "punctuation.colon.graphql"),
-            ("\"", "punctuation.whitespace.comment.leading.graphql"),
-            ("y\"", "comment.line.graphql.js"),
+            (r#"""#, "punctuation.whitespace.comment.leading.graphql"),
+            (r#"y""#, "comment.line.graphql.js"),
             (")", "meta.brace.round.directive.graphql"),
             (" ", SELECTION),
             ("}", "punctuation.operation.graphql"),
@@ -127,7 +127,7 @@ fn a_match_that_does_not_advance_closes_the_rule_it_sits_in() {
 fn a_string_with_no_closing_quote_runs_on_to_the_next_line() {
     let mut highlighter = Highlighter::new(Language::GraphQl);
     let mut state = State::default();
-    lex_in(&mut highlighter, &mut state, "{ a(b: \"x");
+    lex_in(&mut highlighter, &mut state, r#"{ a(b: "x"#);
     assert_eq!(
         lex_in(&mut highlighter, &mut state, "y # z"),
         row(&[("y # z", "string.quoted.double.graphql")])

@@ -43,11 +43,11 @@ impl Lexer<'_> {
         if self.at(p) != b'{' {
             return None;
         }
-        let close = self.run_until(p + 1, b"\"'}");
+        let close = self.run_until(p + 1, br#""'}"#);
         if self.at(close) == b'}' && self.at(self.space_end(close + 1)) == b':' {
             return Some(p);
         }
-        self.run_holds(p + 1, b"\"#'/=}", b",?").then_some(p)
+        self.run_holds(p + 1, br##""#'/=}"##, b",?").then_some(p)
     }
 
     /// `(?=\{\s*(}|[^,?]*([;=])))`.

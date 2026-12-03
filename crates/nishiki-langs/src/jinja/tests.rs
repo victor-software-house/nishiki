@@ -78,7 +78,7 @@ fn a_comma_keeps_a_name_plain() {
 /// The escape `\` before the line feed takes it, and the string goes on.
 #[test]
 fn an_escaped_line_feed_continues_the_string() {
-    let rows = lex(&["{{ \"a\\", "b\" }}"].join("\n"));
+    let rows = lex(&["{{ \"a\\", r#"b" }}"#].join("\n"));
     assert_eq!(
         rows[0]
             .last()
@@ -95,7 +95,7 @@ fn an_escaped_line_feed_continues_the_string() {
 /// An inner dict's `}` closes before the output's `}}`.
 #[test]
 fn nested_dicts_close_before_the_output() {
-    let rows = lex("{{ {\"k\": {\"j\": 1}} }}");
+    let rows = lex(r#"{{ {"k": {"j": 1}} }}"#);
     let closers = rows[0]
         .iter()
         .filter(|(text, scopes)| {

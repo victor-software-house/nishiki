@@ -3,7 +3,7 @@
 
 use std::any::TypeId;
 
-fn same_type<A: 'static, B: 'static>() {
+fn assert_identical<A: 'static, B: 'static>() {
     assert_eq!(TypeId::of::<A>(), TypeId::of::<B>());
 }
 
@@ -11,77 +11,77 @@ fn assert_syntax<T: crate::Syntax>() {}
 
 #[test]
 fn facade_reexports_match_underlying_crates() {
-    same_type::<crate::Budget, nishiki_core::Budget>();
-    same_type::<crate::Changes, nishiki_core::Changes>();
-    same_type::<crate::Color, nishiki_core::Color>();
-    same_type::<crate::ColorScheme, nishiki_core::ColorScheme>();
-    same_type::<crate::DocumentLine<'static>, nishiki_core::DocumentLine<'static>>();
-    same_type::<crate::EditError, nishiki_core::EditError>();
-    same_type::<crate::FontStyle, nishiki_core::FontStyle>();
-    same_type::<crate::Freshness, nishiki_core::Freshness>();
-    same_type::<crate::HandOffTarget, nishiki_core::HandOffTarget>();
-    same_type::<crate::Limit, nishiki_core::Limit>();
-    same_type::<crate::Limits, nishiki_core::Limits>();
-    same_type::<crate::LimitsBuilder, nishiki_core::LimitsBuilder>();
-    same_type::<crate::LineReport, nishiki_core::LineReport>();
-    same_type::<crate::ParseColorError, nishiki_core::ParseColorError>();
-    same_type::<crate::ParseLanguageError, nishiki_langs::ParseLanguageError>();
-    same_type::<crate::ReachedLimits, nishiki_core::ReachedLimits>();
-    same_type::<crate::RuleScope, nishiki_core::RuleScope>();
-    same_type::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
-    same_type::<crate::Stability, nishiki_core::Stability>();
-    same_type::<crate::Stack, nishiki_core::Stack>();
-    same_type::<crate::State, nishiki_core::State>();
-    same_type::<crate::Style, nishiki_core::Style>();
-    same_type::<crate::StyleDeltas<'static>, nishiki_core::StyleDeltas<'static>>();
-    same_type::<crate::StyledTokens<'static>, nishiki_core::StyledTokens<'static>>();
-    same_type::<crate::SyntaxIdentity, nishiki_core::SyntaxIdentity>();
-    same_type::<crate::Tail, nishiki_core::Tail>();
-    same_type::<crate::Theme, nishiki_core::Theme>();
-    same_type::<crate::ThemeRule, nishiki_core::ThemeRule>();
-    same_type::<crate::ThemeSource, nishiki_core::ThemeSource>();
-    same_type::<crate::Token, nishiki_core::Token>();
-    same_type::<crate::Until, nishiki_core::Until>();
-    same_type::<crate::Work, nishiki_core::Work>();
-    same_type::<crate::Language, nishiki_langs::Language>();
-    same_type::<crate::Document, nishiki_core::Document<nishiki_langs::Language>>();
-    same_type::<crate::Highlighter, nishiki_core::Highlighter<nishiki_langs::Language>>();
+    assert_identical::<crate::Budget, nishiki_core::Budget>();
+    assert_identical::<crate::Changes, nishiki_core::Changes>();
+    assert_identical::<crate::Color, nishiki_core::Color>();
+    assert_identical::<crate::ColorScheme, nishiki_core::ColorScheme>();
+    assert_identical::<crate::DocumentLine<'static>, nishiki_core::DocumentLine<'static>>();
+    assert_identical::<crate::EditError, nishiki_core::EditError>();
+    assert_identical::<crate::FontStyle, nishiki_core::FontStyle>();
+    assert_identical::<crate::Freshness, nishiki_core::Freshness>();
+    assert_identical::<crate::HandOffTarget, nishiki_core::HandOffTarget>();
+    assert_identical::<crate::Limit, nishiki_core::Limit>();
+    assert_identical::<crate::Limits, nishiki_core::Limits>();
+    assert_identical::<crate::LimitsBuilder, nishiki_core::LimitsBuilder>();
+    assert_identical::<crate::LineReport, nishiki_core::LineReport>();
+    assert_identical::<crate::ParseColorError, nishiki_core::ParseColorError>();
+    assert_identical::<crate::ParseLanguageError, nishiki_langs::ParseLanguageError>();
+    assert_identical::<crate::ReachedLimits, nishiki_core::ReachedLimits>();
+    assert_identical::<crate::RuleScope, nishiki_core::RuleScope>();
+    assert_identical::<crate::Scopes<'static>, nishiki_core::Scopes<'static>>();
+    assert_identical::<crate::Stability, nishiki_core::Stability>();
+    assert_identical::<crate::Stack, nishiki_core::Stack>();
+    assert_identical::<crate::State, nishiki_core::State>();
+    assert_identical::<crate::Style, nishiki_core::Style>();
+    assert_identical::<crate::StyleDeltas<'static>, nishiki_core::StyleDeltas<'static>>();
+    assert_identical::<crate::StyledTokens<'static>, nishiki_core::StyledTokens<'static>>();
+    assert_identical::<crate::SyntaxIdentity, nishiki_core::SyntaxIdentity>();
+    assert_identical::<crate::Tail, nishiki_core::Tail>();
+    assert_identical::<crate::Theme, nishiki_core::Theme>();
+    assert_identical::<crate::ThemeRule, nishiki_core::ThemeRule>();
+    assert_identical::<crate::ThemeSource, nishiki_core::ThemeSource>();
+    assert_identical::<crate::Token, nishiki_core::Token>();
+    assert_identical::<crate::Until, nishiki_core::Until>();
+    assert_identical::<crate::Work, nishiki_core::Work>();
+    assert_identical::<crate::Language, nishiki_langs::Language>();
+    assert_identical::<crate::Document, nishiki_core::Document<nishiki_langs::Language>>();
+    assert_identical::<crate::Highlighter, nishiki_core::Highlighter<nishiki_langs::Language>>();
     assert_syntax::<crate::Language>();
     #[cfg(feature = "json")]
     {
-        same_type::<crate::ThemeError, nishiki_core::ThemeError>();
-        same_type::<crate::ThemeErrorKind, nishiki_core::ThemeErrorKind>();
+        assert_identical::<crate::ThemeError, nishiki_core::ThemeError>();
+        assert_identical::<crate::ThemeErrorReason, nishiki_core::ThemeErrorReason>();
     }
     #[cfg(feature = "textmate")]
     {
-        same_type::<crate::Grammar, nishiki_textmate::Grammar>();
-        same_type::<crate::GrammarError, nishiki_textmate::GrammarError>();
-        same_type::<crate::GrammarErrorKind, nishiki_textmate::GrammarErrorKind>();
+        assert_identical::<crate::Grammar, nishiki_textmate::Grammar>();
+        assert_identical::<crate::GrammarError, nishiki_textmate::GrammarError>();
+        assert_identical::<crate::GrammarErrorReason, nishiki_textmate::GrammarErrorReason>();
         assert_syntax::<crate::Grammar>();
     }
     #[cfg(feature = "html")]
     {
-        same_type::<crate::HtmlRenderer, nishiki_render::HtmlRenderer>();
-        same_type::<crate::HtmlOptions, nishiki_render::HtmlOptions>();
-        same_type::<crate::HtmlWrapper, nishiki_render::HtmlWrapper>();
-        same_type::<crate::HtmlStyleMode, nishiki_render::HtmlStyleMode>();
+        assert_identical::<crate::HtmlRenderer, nishiki_render::HtmlRenderer>();
+        assert_identical::<crate::HtmlOptions, nishiki_render::HtmlOptions>();
+        assert_identical::<crate::HtmlWrapper, nishiki_render::HtmlWrapper>();
+        assert_identical::<crate::HtmlStyleMode, nishiki_render::HtmlStyleMode>();
     }
     #[cfg(feature = "ansi")]
     {
-        same_type::<crate::AnsiBackground, nishiki_render::AnsiBackground>();
-        same_type::<crate::AnsiRenderer, nishiki_render::AnsiRenderer>();
-        same_type::<crate::AnsiOptions, nishiki_render::AnsiOptions>();
-        same_type::<crate::ColorDepth, nishiki_render::ColorDepth>();
+        assert_identical::<crate::AnsiBackground, nishiki_render::AnsiBackground>();
+        assert_identical::<crate::AnsiRenderer, nishiki_render::AnsiRenderer>();
+        assert_identical::<crate::AnsiOptions, nishiki_render::AnsiOptions>();
+        assert_identical::<crate::ColorDepth, nishiki_render::ColorDepth>();
     }
     #[cfg(feature = "detect")]
     {
-        same_type::<crate::Detection, nishiki_detect::Detection>();
-        same_type::<crate::DetectionSource, nishiki_detect::DetectionSource>();
-        same_type::<crate::Detector, nishiki_detect::Detector>();
-        same_type::<crate::FenceDecision, nishiki_detect::FenceDecision>();
-        same_type::<crate::FenceLockConfig, nishiki_detect::FenceLockConfig>();
-        same_type::<crate::FenceLockConfigBuilder, nishiki_detect::FenceLockConfigBuilder>();
-        same_type::<crate::UntaggedFenceTracker, nishiki_detect::UntaggedFenceTracker>();
+        assert_identical::<crate::Detection, nishiki_detect::Detection>();
+        assert_identical::<crate::DetectionSource, nishiki_detect::DetectionSource>();
+        assert_identical::<crate::Detector, nishiki_detect::Detector>();
+        assert_identical::<crate::FenceDecision, nishiki_detect::FenceDecision>();
+        assert_identical::<crate::FenceLockConfig, nishiki_detect::FenceLockConfig>();
+        assert_identical::<crate::FenceLockConfigBuilder, nishiki_detect::FenceLockConfigBuilder>();
+        assert_identical::<crate::UntaggedFenceTracker, nishiki_detect::UntaggedFenceTracker>();
     }
     #[cfg(feature = "themes")]
     {

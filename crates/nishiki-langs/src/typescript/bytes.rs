@@ -93,7 +93,7 @@ pub(crate) const LETTER: Bytes = LOWER.or(UPPER);
 /// Where a string or a template literal can start.
 /// That is a quote, a tag's name or member chain, or the blanks and `<` of a
 /// tag that has type arguments.
-pub(crate) const STRING_START: Bytes = NAME_START.or(BLANK).or(Bytes::of(b"'\"`.?<"));
+pub(crate) const STRING_START: Bytes = NAME_START.or(BLANK).or(Bytes::of(br#"'"`.?<"#));
 
 /// Where a comment can start: `/`, or the blanks before a `//` at the line's
 /// start.
@@ -122,4 +122,4 @@ pub(crate) const OPERATOR_START: Bytes = Bytes::of(b"aydionstv")
 pub(crate) const MEMBER_START: Bytes = NAME_START
     .or(BLANK)
     .or(DIGIT)
-    .or(Bytes::of(b"*[#\"'`(<.-+"));
+    .or(Bytes::of(br#"*[#"'`(<.-+"#));

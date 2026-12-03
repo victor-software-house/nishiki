@@ -633,7 +633,7 @@ impl Lexer<'_> {
             start
         };
         let opens = self.starts(quote, b"'''")
-            || self.starts(quote, b"\"\"\"")
+            || self.starts(quote, br#"""""#)
             || matches!(self.at(quote), b'"' | b'\'') && quote < self.lim();
         let empty = self.at_g(p) && self.at_eol(p);
         (!opens && !empty).then_some(p)

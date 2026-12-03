@@ -510,7 +510,7 @@ impl Pattern {
             | Pattern::FunctionBlank
             | Pattern::EndHeredoc
             | Pattern::EndLiteral => Never,
-            Pattern::CommandQuotedBegin => Bytes(b"$\"'"),
+            Pattern::CommandQuotedBegin => Bytes(br#"$"'"#),
             Pattern::ForInBegin | Pattern::ForBegin | Pattern::LoopForBegin | Pattern::EndFi => {
                 Bytes(b"f")
             }
@@ -526,7 +526,7 @@ impl Pattern {
             Pattern::ExtglobBegin => Bytes(b"!*+?@"),
             Pattern::ProcessSubstitutionBegin => Bytes(b"<>"),
             Pattern::StringSingleBegin => Bytes(b"'"),
-            Pattern::StringDoubleBegin => Bytes(b"$\""),
+            Pattern::StringDoubleBegin => Bytes(br#"$""#),
             Pattern::EndStatement | Pattern::EndOption => Bytes(b"&);`{|}] \t#\n"),
             Pattern::EndArgument => Bytes(b" \t&;|)`\n"),
             Pattern::EndAlias => Bytes(b" \t;&|\n"),
@@ -535,7 +535,7 @@ impl Pattern {
             Pattern::EndCasePattern => Bytes(b"e)"),
             Pattern::EndCaseBody => Bytes(b";e"),
             Pattern::EndCommandName => Bytes(b" \t&;|)`<\n"),
-            Pattern::EndCommandQuotedDouble => After(b"\""),
+            Pattern::EndCommandQuotedDouble => After(br#"""#),
             Pattern::EndCommandQuotedSingle => After(b"'"),
             Pattern::EndFunction => After(b")}"),
             Pattern::EndDone => Bytes(b"d"),
@@ -1005,7 +1005,7 @@ fn build(rule: Rule) -> RuleDefinition {
                 S::EntityNameFunctionCallBare,
                 S::EntityNameCommandBare,
             ],
-            b"\"",
+            br#"""#,
             scopes![
                 S::StringQuotedDouble,
                 S::PunctuationDefinitionStringEnd,
@@ -1099,7 +1099,7 @@ fn build(rule: Rule) -> RuleDefinition {
         Rule::HerestringDouble => lit(
             scopes![S::MetaHerestring],
             scopes![S::StringQuotedDouble],
-            b"\"",
+            br#"""#,
             scopes![S::StringQuotedDouble, S::PunctuationDefinitionStringEnd],
             &[&[DQ_ESCAPE, VARIABLE, INTERPOLATION]],
         ),
@@ -1252,7 +1252,7 @@ fn build(rule: Rule) -> RuleDefinition {
         Rule::StringDouble => lit(
             scopes![S::StringQuotedDouble],
             S::NO_SCOPES,
-            b"\"",
+            br#"""#,
             scopes![S::PunctuationDefinitionStringEnd],
             &[&[DQ_ESCAPE, VARIABLE, INTERPOLATION]],
         ),

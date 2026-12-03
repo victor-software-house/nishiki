@@ -183,7 +183,7 @@ fn create_names_what_it_makes_and_gives_back_a_type_when_no_name_follows() {
         "`operator class` has no name after it, so `operator` takes `class` as one"
     );
     assert_eq!(
-        scopes_of("create table \"foo", "table"),
+        scopes_of(r#"create table "foo"#, "table"),
         names(&["keyword.other.sql"]),
         "an unclosed quote is no name"
     );
@@ -293,7 +293,7 @@ fn a_string_that_goes_on_ends_on_a_later_line() {
             "punctuation.definition.string.end.sql"
         ])
     );
-    let rows = lex("\"a#{b}c\"");
+    let rows = lex(r#""a#{b}c""#);
     assert_eq!(
         rows[0][3].1,
         names(&["string.quoted.double.sql", "string.interpolated.sql"]),

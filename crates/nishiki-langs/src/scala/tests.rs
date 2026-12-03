@@ -172,7 +172,7 @@ fn an_import_renames_after_a_run_of_blanks() {
 #[test]
 fn an_xml_attribute_follows_a_run_of_blanks() {
     assert_eq!(
-        leaf("val x = <a  href=\"u\">t</a>", "href"),
+        leaf(r#"val x = <a  href="u">t</a>"#, "href"),
         "entity.other.attribute-name.localname.xml"
     );
 }

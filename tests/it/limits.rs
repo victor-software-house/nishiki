@@ -121,7 +121,7 @@ fn innermost(highlighter: &Highlighter<Language>, token: Token) -> &str {
 fn a_long_line_is_one_token_and_keeps_the_state() {
     let limits = Limits::builder().line_bytes(Some(8)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
-    let (rows, state) = lex(&mut highlighter, &["let s = \"open", "short"]);
+    let (rows, state) = lex(&mut highlighter, &[r#"let s = "open"#, "short"]);
     let (tokens, report) = &rows[0];
     assert!(report.reached(Limit::LineBytes));
     assert_eq!(tokens.len(), 1);
@@ -137,7 +137,7 @@ fn a_long_line_is_one_token_and_keeps_the_state() {
 fn running_out_of_work_ends_the_line_and_keeps_its_state() {
     let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
-    let line = format!("let s = \"{}\"; let t = 1;", r"\n".repeat(200));
+    let line = format!(r#"let s = "{}"; let t = 1;"#, r"\n".repeat(200));
     let (rows, _) = lex(&mut highlighter, &[&line, "x"]);
     let (tokens, report) = &rows[0];
     assert!(report.reached(Limit::Work));
@@ -178,7 +178,7 @@ fn depth_can_be_raised_without_bound() {
 fn the_node_limit_falls_back_to_the_context_stack() {
     let limits = Limits::builder().nodes(Some(4)).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Rust, limits);
-    let (rows, _) = lex(&mut highlighter, &["fn main() { let x = \"s\"; }"]);
+    let (rows, _) = lex(&mut highlighter, &[r#"fn main() { let x = "s"; }"#]);
     assert!(rows[0].1.reached(Limit::Nodes));
 }
 

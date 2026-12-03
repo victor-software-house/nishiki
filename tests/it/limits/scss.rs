@@ -12,7 +12,7 @@ fn hostile_scss_lines_finish_within_the_default_limits() {
         format!("{prefix}{}{suffix}", unit.repeat(count))
     };
     let lines = [
-        line("", "\"", 300_000, ""),
+        line("", r#"""#, 300_000, ""),
         line("", "'", 300_000, ""),
         line("", "\\", 300_000, ""),
         line("", "/*", 150_000, ""),
@@ -31,7 +31,7 @@ fn hostile_scss_lines_finish_within_the_default_limits() {
         line("", "#a", 150_000, "^"),
         line("", "%a", 150_000, "^"),
         line("", "&a", 150_000, ""),
-        line("", "[a=\"", 75_000, ""),
+        line("", r#"[a=""#, 75_000, ""),
         line("", "[a='", 75_000, ""),
         line("", "[a$=", 75_000, ""),
         line("", "@include ", 30_000, ""),

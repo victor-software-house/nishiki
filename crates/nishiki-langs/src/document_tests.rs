@@ -411,12 +411,12 @@ fn stability_modes_control_provisional_deferral() {
     );
 
     let mut json = Document::new(Language::Json, theme());
-    json.push_str("{\"a\":\"<div\",\"b\":\"ok");
+    json.push_str(r#"{"a":"<div","b":"ok"#);
     json.lex(Until::End);
     let json_stable =
         provisional_stable(json.line(0).expect("line 0").freshness()).expect("provisional");
     assert!(
-        json_stable > "{\"a\":\"<div".len(),
+        json_stable > r#"{"a":"<div"#.len(),
         "JSON strings containing `<div` must not clamp stability as HTML, got {json_stable}"
     );
 
@@ -446,7 +446,7 @@ fn long_json_line_checkpoints_stay_linear_and_match_one_shot() {
         if index > 0 {
             line.push(',');
         }
-        let _ = write!(line, "\"k{index}\":\"a,b,{index}\"");
+        let _ = write!(line, r#""k{index}":"a,b,{index}""#);
         index += 1;
     }
     line.push('}');
@@ -500,10 +500,10 @@ fn take_style_deltas_emits_each_stack_once_and_resets_on_theme_change() {
     assert_eq!(first_stacks.len(), first.len());
     assert!(document.take_style_deltas().next().is_none());
 
-    document.push_str(indoc::indoc! {"
+    document.push_str(indoc::indoc! {r#"
         // comment
-        \"string\"
-    "});
+        "string"
+    "#});
     document.lex(Until::End);
     let second: Vec<_> = document.take_style_deltas().collect();
     assert_ne!(second.len(), 0);

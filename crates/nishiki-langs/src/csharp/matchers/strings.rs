@@ -106,13 +106,13 @@ impl Lexer<'_> {
     /// `(?:\$@|@\$)"`
     pub(in crate::csharp) fn verbatim_interpolated_start(&self, p: usize) -> Option<usize> {
         let after = self.lit(p, b"$@").or_else(|| self.lit(p, b"@$"))?;
-        self.lit(after, b"\"")
+        self.lit(after, br#"""#)
     }
 
     /// `"(?=[^"])`: a quote that no quote follows. The line feed after the
     /// line is a character that is not a quote.
     pub(in crate::csharp) fn verbatim_end(&self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"\"")?;
+        let end = self.lit(p, br#"""#)?;
         (self.avail(end) && self.at(end) != b'"').then_some(end)
     }
 
@@ -172,7 +172,7 @@ impl Lexer<'_> {
 
     /// `(?<!@)"`
     pub(in crate::csharp) fn string_start(&self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"\"")?;
+        let end = self.lit(p, br#"""#)?;
         (self.prev(p) != Some(b'@')).then_some(end)
     }
 }

@@ -6,20 +6,25 @@ use nishiki::unstable::codegen::tables::{
 };
 
 use super::{PLAIN, expected, ids, rule_ids, tables, tried};
+use crate::emit::template::dedent;
 
 /// Under `CaptureLists::NamedRules`, reusing a top-level `#shared` capture
 /// include both inside and outside an unrelated entry repository hits the
 /// cache.
 #[test]
 fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#scoped"}, {"match": "out",
-            "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
+        "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
         "repository": {
-            "scoped": {"patterns": [{"match": "in",
-                "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
-                "repository": {"other": {"match": "x"}}},
-            "shared": {"match": "s"}}}"##;
+        "scoped": {"patterns": [{"match": "in",
+        "captures": {"0": {"patterns": [{"include": "#shared"}]}}}],
+        "repository": {"other": {"match": "x"}}},
+        "shared": {"match": "s"}}}
+        "##
+    );
     let named = RuleTables {
         capture_lists: CaptureLists::NamedRules,
         ..PLAIN
@@ -39,15 +44,19 @@ fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
 /// the uncopied target rule.
 #[test]
 fn local_injection_copies_reachable_rules_and_prunes_dead_originals() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}, {"include": "#shared"}],
         "injections": {"L:meta.repeat.demo": {"patterns": [{"include": "#param"}]}},
         "repository": {
-            "param": {"match": "%%[a-z]"},
-            "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
-                "patterns": [{"include": "#only_in_for"}, {"include": "#shared"}]},
-            "only_in_for": {"begin": "in", "end": "do", "patterns": []},
-            "shared": {"begin": "\"", "end": "\"", "patterns": []}}}"##;
+        "param": {"match": "%%[a-z]"},
+        "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
+        "patterns": [{"include": "#only_in_for"}, {"include": "#shared"}]},
+        "only_in_for": {"begin": "in", "end": "do", "patterns": []},
+        "shared": {"begin": "\"", "end": "\"", "patterns": []}}}
+        "##
+    );
     let injected = RuleTables {
         local_injection: Some(LocalInjection {
             selector: "L:meta.repeat.demo",
@@ -91,15 +100,19 @@ fn local_injection_copies_reachable_rules_and_prunes_dead_originals() {
 /// the patterns they reference.
 #[test]
 fn local_injection_keeps_capture_list_rules() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}],
         "injections": {"L:meta.repeat.demo": {"patterns": [{"include": "#param"}]}},
         "repository": {
-            "param": {"match": "%%[a-z]"},
-            "inner": {"match": "x"},
-            "for": {"name": "meta.repeat.demo", "begin": "(for)", "end": "\\n",
-                "beginCaptures": {"1": {"patterns": [{"include": "#inner"}]}},
-                "patterns": []}}}"##;
+        "param": {"match": "%%[a-z]"},
+        "inner": {"match": "x"},
+        "for": {"name": "meta.repeat.demo", "begin": "(for)", "end": "\\n",
+        "beginCaptures": {"1": {"patterns": [{"include": "#inner"}]}},
+        "patterns": []}}}
+        "##
+    );
     let injected = RuleTables {
         local_injection: Some(LocalInjection {
             selector: "L:meta.repeat.demo",
@@ -126,17 +139,21 @@ fn local_injection_keeps_capture_list_rules() {
 /// patterns inside pruned original begin rules.
 #[test]
 fn local_injection_prunes_capture_rules_of_dead_originals() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}],
         "injections": {"L:meta.repeat.demo": {"patterns": [{"include": "#param"}]}},
         "repository": {
-            "param": {"match": "%%[a-z]"},
-            "inner": {"match": "x"},
-            "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
-                "patterns": [{"include": "#only_in_for"}]},
-            "only_in_for": {"begin": "(in)", "end": "do",
-                "beginCaptures": {"1": {"patterns": [{"include": "#inner"}]}},
-                "patterns": []}}}"##;
+        "param": {"match": "%%[a-z]"},
+        "inner": {"match": "x"},
+        "for": {"name": "meta.repeat.demo", "begin": "for", "end": "\\n",
+        "patterns": [{"include": "#only_in_for"}]},
+        "only_in_for": {"begin": "(in)", "end": "do",
+        "beginCaptures": {"1": {"patterns": [{"include": "#inner"}]}},
+        "patterns": []}}}
+        "##
+    );
     let injected = RuleTables {
         local_injection: Some(LocalInjection {
             selector: "L:meta.repeat.demo",
@@ -164,14 +181,18 @@ fn local_injection_prunes_capture_rules_of_dead_originals() {
 /// and handles self-referential `beginCaptures` without looping.
 #[test]
 fn indented_tilde_heredoc_splits_and_handles_self_referential_begin_captures() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [{
-            "begin": "((((<<(~)?) *')(HTML)(')))(.*)\\n?",
-            "end": "^((?!\\5)\\s+)?((\\6))$",
-            "beginCaptures": {"8": {"patterns": [{"include": "$self"}]}},
-            "patterns": [{"begin": "^", "end": "\\n",
-                "patterns": [{"include": "text.html.basic"}]}]
-        }]}"#;
+        "begin": "((((<<(~)?) *')(HTML)(')))(.*)\\n?",
+        "end": "^((?!\\5)\\s+)?((\\6))$",
+        "beginCaptures": {"8": {"patterns": [{"include": "$self"}]}},
+        "patterns": [{"begin": "^", "end": "\\n",
+        "patterns": [{"include": "text.html.basic"}]}]
+        }]}
+        "#
+    );
     let perl_like = RuleTables {
         identity: Identity::Content,
         externals: &[("text.html.basic", External::Embeds)],
@@ -201,12 +222,16 @@ fn indented_tilde_heredoc_splits_and_handles_self_referential_begin_captures() {
 /// dropped as well.
 #[test]
 fn nested_missing_begin_drops_enclosing_begin() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "outer", "end": "end", "patterns": [
-                {"begin": "^", "end": "\\n",
-                    "patterns": [{"include": "source.postscript"}]}]},
-            {"match": "ok"}]}"#;
+        {"begin": "outer", "end": "end", "patterns": [
+        {"begin": "^", "end": "\\n",
+        "patterns": [{"include": "source.postscript"}]}]},
+        {"match": "ok"}]}
+        "#
+    );
     let missing = RuleTables {
         identity: Identity::Content,
         externals: &[("source.postscript", External::Missing)],
@@ -223,13 +248,17 @@ fn nested_missing_begin_drops_enclosing_begin() {
 /// pattern index to the dropped begin.
 #[test]
 fn dropped_self_referential_begin_leaves_no_dangling_index() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "(outer)", "end": "end",
-                "beginCaptures": {"1": {"patterns": [{"include": "$self"}]}},
-                "patterns": [{"begin": "^", "end": "\\n",
-                    "patterns": [{"include": "source.postscript"}]}]},
-            {"match": "ok"}]}"#;
+        {"begin": "(outer)", "end": "end",
+        "beginCaptures": {"1": {"patterns": [{"include": "$self"}]}},
+        "patterns": [{"begin": "^", "end": "\\n",
+        "patterns": [{"include": "source.postscript"}]}]},
+        {"match": "ok"}]}
+        "#
+    );
     let missing = RuleTables {
         identity: Identity::Content,
         externals: &[("source.postscript", External::Missing)],

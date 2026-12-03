@@ -102,7 +102,7 @@ fn a_block_string_continues_across_lines_with_interpolations() {
 fn a_raw_string_keeps_its_backslashes() {
     let text = r##"let s = #"\(x)\."#"##;
     assert_eq!(
-        leaf(text, "#\""),
+        leaf(text, r#"#""#),
         "punctuation.definition.string.begin.raw.swift"
     );
     assert_eq!(
@@ -110,7 +110,7 @@ fn a_raw_string_keeps_its_backslashes() {
         "string.quoted.double.single-line.raw.swift"
     );
     assert_eq!(
-        leaf(text, "\"#"),
+        leaf(text, r##""#"##),
         "punctuation.definition.string.end.raw.swift"
     );
 }

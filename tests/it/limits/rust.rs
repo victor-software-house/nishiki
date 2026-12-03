@@ -26,7 +26,7 @@ fn hostile_lines_finish_within_the_default_limits() {
 #[test]
 fn a_raw_string_takes_any_number_of_hashes() {
     let hashes = "#".repeat(300);
-    let line = format!("r{hashes}\"x\"{hashes};");
+    let line = format!(r#"r{hashes}"x"{hashes};"#);
     let mut highlighter = Highlighter::new(Language::Rust);
     let (rows, state) = lex(&mut highlighter, &[&line]);
     assert!(rows[0].1.is_complete());
@@ -37,7 +37,7 @@ fn a_raw_string_takes_any_number_of_hashes() {
 fn a_markdown_fence_runs_its_rust_lines_under_the_same_limits() {
     let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
-    let rust = format!("let s = \"{}\"; let t = 1;", r"\n".repeat(200));
+    let rust = format!(r#"let s = "{}"; let t = 1;"#, r"\n".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```rust", &rust, "```"]);
     assert!(rows[1].1.reached(Limit::Work));
     assert!(rows[2].1.is_complete());

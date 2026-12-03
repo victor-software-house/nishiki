@@ -14,9 +14,9 @@ impl Flavour {
     fn quote(self) -> &'static [u8] {
         match self {
             Flavour::SingleOne => b"'",
-            Flavour::DoubleOne => b"\"",
+            Flavour::DoubleOne => br#"""#,
             Flavour::SingleThree => b"'''",
-            Flavour::DoubleThree => b"\"\"\"",
+            Flavour::DoubleThree => br#"""""#,
         }
     }
 
@@ -48,7 +48,7 @@ impl Lexer<'_> {
                 (self.at_eol(p) || self.starts(p, b"'''")).then_some(p)
             }
             RegexpPattern::CommentsStringDoubleThreeEnd => {
-                (self.at_eol(p) || self.starts(p, b"\"\"\"")).then_some(p)
+                (self.at_eol(p) || self.starts(p, br#"""""#)).then_some(p)
             }
             RegexpPattern::RegexpQuantifier => self.quantifier(p),
             RegexpPattern::RegexpBaseCommonAt0 => {

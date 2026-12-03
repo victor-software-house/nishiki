@@ -203,7 +203,7 @@ pub(crate) fn scope_file_with_extra(
             let cfg_attr = gate
                 .filter(|_| gated_only.contains(name))
                 .map(str::to_owned);
-            ScopeRow::new(cfg_attr, ident.to_owned(), format!("\"{name}\""), true)
+            ScopeRow::new(cfg_attr, ident.to_owned(), format!(r#""{name}""#), true)
         })
         .collect();
     let enum_lint_reason = (spec.scope_lint == EnumLint::ExpectEnumVariantNames)

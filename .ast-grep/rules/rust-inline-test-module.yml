@@ -2,21 +2,13 @@
 id: inline-test-module
 language: rust
 severity: error
-message: "Inline #[cfg(test)] module exceeds 100 lines"
+message: "Inline #[cfg(test)] module exceeds 40 lines"
 note: >-
   Move the test module body into its own file (for example foo/tests.rs) and
   replace the inline block with #[cfg(test)] mod tests;.
 ignores:
   - "tests/engine/*.rs"
-  - "crates/nishiki-langs/src/csharp/grammar.rs"
-  - "crates/nishiki-langs/src/blade/words.rs"
-  - "crates/nishiki-langs/src/hack/words.rs"
-  - "crates/nishiki-langs/src/php/words.rs"
-  - "crates/nishiki-langs/src/latex/words.rs"
-  - "crates/nishiki-langs/src/tex/words.rs"
-  - "crates/nishiki-langs/src/objective_c/words.rs"
-  - "crates/nishiki-textmate/src/regex/folds.rs"
-  - "crates/nishiki-textmate/src/regex/unicode.rs"
+  - "bench/corpus/**"
 rule:
   all:
     - kind: mod_item
@@ -40,7 +32,7 @@ rule:
               - kind: attribute_item
               - kind: line_comment
               - kind: block_comment
-    - regex: '(?s)(?:[^\n]*\n){100,}'
+    - regex: '(?s)(?:[^\n]*\n){40,}'
 labels:
   MOD_NAME:
     style: primary

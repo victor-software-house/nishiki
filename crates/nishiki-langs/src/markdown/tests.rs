@@ -213,11 +213,11 @@ fn javascript_fences_embed_the_javascript_grammar() {
 
 #[test]
 fn a_tsx_fence_embeds_the_tsx_grammar() {
-    let text = indoc! {"
+    let text = indoc! {r#"
         ```tsx
-        const x = <a b=\"1\" />;
+        const x = <a b="1" />;
         ```
-    "};
+    "#};
     let stack = stack_of(text, "a");
     assert_eq!(
         stack[..3],
@@ -405,12 +405,12 @@ fn python_fences_embed_the_python_lexer_without_its_root() {
 
 #[test]
 fn a_json_value_continues_across_the_lines_of_a_fence() {
-    let text = indoc! {"
+    let text = indoc! {r#"
         ```json
-        {\"a\": [1,
+        {"a": [1,
         2]}
         ```
-    "};
+    "#};
     assert_eq!(stack_of(text, "2")[3], "meta.structure.dictionary.json");
 }
 
@@ -1603,10 +1603,13 @@ fn a_fence_name_matches_with_oracles_case_folding() {
             ```"};
         assert!(second_line_is_embedded(&text), "{name:?}");
     }
-    assert!(!second_line_is_embedded(indoc! {"
+    let sharp_s = indoc! {"
         ```ru\u{df}t
         let x = 1;
-        ```"}));
+        ```
+    "}
+    .trim_end();
+    assert!(!second_line_is_embedded(sharp_s));
 }
 
 /// A dot in a fence name matches any one character but a line feed, as the
@@ -1664,11 +1667,11 @@ fn a_caret_does_not_match_where_a_list_took_the_start_of_the_line() {
             .iter()
             .any(|scope| scope == "meta.type.annotation.ts")
     );
-    let text = indoc! {"
+    let text = indoc! {r#"
         - a:
           ```ts
-          /// <reference types=\"x\" />
-          ```"};
+          /// <reference types="x" />
+          ```"#};
     assert!(
         stack_of(text, "//")
             .iter()
@@ -2651,7 +2654,7 @@ fn a_vue_fence_opens_where_a_typescript_rule_begins() {
     let cases: [(&str, &str, &str, &[&str]); 6] = [
         (
             "typescript",
-            "\"",
+            r#"""#,
             "typescript",
             &["string.quoted.double.ts"],
         ),
@@ -2744,11 +2747,11 @@ fn an_embedding_rule_takes_a_line_back_where_no_block_is_open() {
 fn an_embedding_rule_takes_a_line_back_after_a_block_closes_inside_it() {
     let lines = [
         "",
-        "<style lang=\"scss\">{#await slot {@html item ) 1.5- ",
+        r#"<style lang="scss">{#await slot {@html item ) 1.5- "#,
         "<!-- @component html",
         "$$propsp",
         "  +my-element",
-        "<style lang=\"less\">null!html1.5 {:catch  */snippet module{@render  ",
+        r#"<style lang="less">null!html1.5 {:catch  */snippet module{@render  "#,
         "<!-- &&{/if}{@html  , Foo.Bar=",
         "",
         "{/each}my-element{:else if  my-elementrenderawait animate:flipspan $effecteach $count",

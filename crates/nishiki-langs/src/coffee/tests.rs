@@ -72,7 +72,7 @@ fn a_backtick_hands_its_javascript_to_the_javascript_lexer() {
 /// A string it leaves open ends at that cut, as in Shiki.
 #[test]
 fn the_javascript_is_cut_at_the_last_backtick() {
-    let row = lex("y = `var a = \"b`");
+    let row = lex(r#"y = `var a = "b`"#);
     assert_eq!(leaf_in(&row, "b"), "invalid.illegal.newline.js");
     assert_eq!(
         row.last().map(|(_, scope)| scope.as_str()),

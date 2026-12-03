@@ -32,7 +32,7 @@ const NO_ARGUMENT: &[&[u8]] = &[
     b"showrefby",
     b"showrefs",
     b"tableofcontents",
-    b"\"",
+    br#"""#,
     b"#",
     b"$",
     b"%",

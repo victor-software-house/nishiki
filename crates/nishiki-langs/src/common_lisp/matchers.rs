@@ -84,7 +84,7 @@ impl Lexer<'_> {
             Pattern::BlockComment => self.lit(p, b"#|"),
             Pattern::BlockCommentEnd => self.lit(p, b"|#"),
             Pattern::String | Pattern::StringEnd => {
-                let end = self.lit(p, b"\"")?;
+                let end = self.lit(p, br#"""#)?;
                 self.capture(1, p, end);
                 Some(end)
             }

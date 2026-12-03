@@ -12,9 +12,9 @@ fn hostile_less_lines_finish_within_the_default_limits() {
         format!("{prefix}{}{suffix}", unit.repeat(count))
     };
     let lines = [
-        line("", "\"", 300_000, ""),
+        line("", r#"""#, 300_000, ""),
         line("", "'", 300_000, ""),
-        line("", "~\"", 150_000, ""),
+        line("", r#"~""#, 150_000, ""),
         line("", "\\", 300_000, ""),
         line("", "/*", 150_000, ""),
         line("", "//", 150_000, ""),
@@ -40,7 +40,7 @@ fn hostile_less_lines_finish_within_the_default_limits() {
         line("", ">", 300_000, ""),
         line("", "+_", 150_000, ""),
         line("", ".m() when ", 30_000, ""),
-        line("", "[a=\"", 75_000, ""),
+        line("", r#"[a=""#, 75_000, ""),
         line("", "[a='", 75_000, ""),
         line("", "[a$=", 75_000, ""),
         line("", "@import ", 30_000, ""),

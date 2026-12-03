@@ -1342,7 +1342,7 @@ fn tokens(stream: &TokenStream) -> usize {
 /// One pattern's generated code.
 pub(super) struct Matcher {
     /// The pattern's functions.
-    pub(super) items: TokenStream,
+    pub(super) tokens: TokenStream,
     /// The class functions the pattern's functions call.
     pub(super) classes: Vec<ClassFunction>,
     /// Whether the pattern keeps a scan skip in the field named after its
@@ -1458,7 +1458,7 @@ pub(super) fn matcher(
             .into_iter()
             .filter(|class| mentions(&items, &class.name))
             .collect(),
-        items: padded(items, digits),
+        tokens: padded(items, digits),
         skips: skipping,
         leading,
     })

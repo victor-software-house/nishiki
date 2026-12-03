@@ -193,7 +193,7 @@ fn an_empty_kdoc_looking_comment_stays_open() {
 #[test]
 fn a_use_site_target_and_an_annotation() {
     assert_eq!(
-        leaf("@file:JvmName(\"A\")", "@file"),
+        leaf(r#"@file:JvmName("A")"#, "@file"),
         "entity.name.type.annotation-site.kotlin"
     );
     assert_eq!(

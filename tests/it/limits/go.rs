@@ -12,7 +12,7 @@ fn hostile_go_lines_finish_within_the_default_limits() {
         format!("{prefix}{}{suffix}", unit.repeat(count))
     };
     let lines = [
-        line("", "\"", 300_000, ""),
+        line("", r#"""#, 300_000, ""),
         line("", "'", 300_000, ""),
         line("", "`", 300_000, ""),
         line("", "\\", 150_000, ""),
@@ -40,7 +40,7 @@ fn hostile_go_lines_finish_within_the_default_limits() {
         line("", "1.5e+", 60_000, ""),
         line("", "0x1_", 70_000, ""),
         line("", "%[1]*.[2]", 40_000, ""),
-        line("\"", "%", 300_000, ""),
+        line(r#"""#, "%", 300_000, ""),
         line("case ", "a,", 100_000, ""),
         line("case ", "a:", 100_000, ""),
         line("switch ", "a;", 100_000, ""),

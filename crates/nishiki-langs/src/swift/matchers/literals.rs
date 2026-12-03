@@ -237,7 +237,7 @@ impl Lexer<'_> {
             Triple::Unknown => {}
         }
         self.spend(self.lim());
-        let found = self.s.windows(3).rposition(|w| w == b"\"\"\"");
+        let found = self.s.windows(3).rposition(|w| w == br#"""""#);
         self.x
             .literals
             .triple
@@ -298,7 +298,7 @@ impl Lexer<'_> {
                     .find(|&i| self.starts(i, interpolation))
                     .unwrap_or(self.lim());
                 self.spend(stop - start);
-                let best = (start..=stop).rev().find(|&i| self.starts(i, b"\"\"\""));
+                let best = (start..=stop).rev().find(|&i| self.starts(i, br#"""""#));
                 let known = Stop {
                     from: start,
                     end: stop,
@@ -490,14 +490,14 @@ impl Lexer<'_> {
 
     /// `"""`, for `LiteralsStringAt0`.
     pub(in crate::swift) fn rx_literals_string_at_0(&mut self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"\"\"\"")?;
+        let end = self.lit(p, br#"""""#)?;
         self.capture(0, p, end);
         Some(end)
     }
 
     /// `"""(#*)`, for `LiteralsStringAt0End`.
     pub(in crate::swift) fn rx_literals_string_at_0_end(&mut self, p: usize) -> Option<usize> {
-        let quotes = self.lit(p, b"\"\"\"")?;
+        let quotes = self.lit(p, br#"""""#)?;
         let end = self.skip(quotes, |b| b == b'#');
         self.capture(0, p, end);
         self.capture(1, quotes, end);
@@ -657,7 +657,7 @@ impl Lexer<'_> {
 
     /// `#"""(?!#)(?=(?:[^"]|"(?!#))*$)`, for `LiteralsStringAt1`.
     pub(in crate::swift) fn rx_literals_string_at_1(&mut self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"#\"\"\"")?;
+        let end = self.lit(p, br#"#""""#)?;
         if self.at(end) == b'#' || self.quote_then_hashes(end, 1) {
             return None;
         }
@@ -667,7 +667,7 @@ impl Lexer<'_> {
 
     /// `"""#(#*)`, for `LiteralsStringAt1End`.
     pub(in crate::swift) fn rx_literals_string_at_1_end(&mut self, p: usize) -> Option<usize> {
-        let quotes = self.lit(p, b"\"\"\"#")?;
+        let quotes = self.lit(p, br##""""#"##)?;
         let end = self.skip(quotes, |b| b == b'#');
         self.capture(0, p, end);
         self.capture(1, quotes, end);
@@ -719,7 +719,7 @@ impl Lexer<'_> {
         if hashes < 2 {
             return None;
         }
-        let end = self.lit(quotes, b"\"\"\"")?;
+        let end = self.lit(quotes, br#"""""#)?;
         if self.skip(end, |b| b == b'#') - end >= hashes || self.quote_then_hashes(end, hashes) {
             return None;
         }
@@ -730,7 +730,7 @@ impl Lexer<'_> {
 
     /// `"""\1(#*)`, for `LiteralsStringAt2End`.
     pub(in crate::swift) fn rx_literals_string_at_2_end(&mut self, p: usize) -> Option<usize> {
-        let quotes = self.lit(p, b"\"\"\"")?;
+        let quotes = self.lit(p, br#"""""#)?;
         let hashes = quotes + self.begin_text_at(quotes)?;
         let end = self.skip(hashes, |b| b == b'#');
         self.capture(0, p, end);
@@ -740,14 +740,14 @@ impl Lexer<'_> {
 
     /// `"`, for `LiteralsStringAt3`.
     pub(in crate::swift) fn rx_literals_string_at_3(&mut self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"\"")?;
+        let end = self.lit(p, br#"""#)?;
         self.capture(0, p, end);
         Some(end)
     }
 
     /// `"(#*)`, for `LiteralsStringAt3End`.
     pub(in crate::swift) fn rx_literals_string_at_3_end(&mut self, p: usize) -> Option<usize> {
-        let quote = self.lit(p, b"\"")?;
+        let quote = self.lit(p, br#"""#)?;
         let end = self.skip(quote, |b| b == b'#');
         self.capture(0, p, end);
         self.capture(1, quote, end);
@@ -778,7 +778,7 @@ impl Lexer<'_> {
         if quote - p < 2 {
             return None;
         }
-        let end = self.lit(quote, b"\"")?;
+        let end = self.lit(quote, br#"""#)?;
         self.capture(0, p, end);
         self.capture(1, p, quote);
         Some(end)
@@ -786,7 +786,7 @@ impl Lexer<'_> {
 
     /// `"\1(#*)`, for `LiteralsStringAt4End`.
     pub(in crate::swift) fn rx_literals_string_at_4_end(&mut self, p: usize) -> Option<usize> {
-        let quote = self.lit(p, b"\"")?;
+        let quote = self.lit(p, br#"""#)?;
         let hashes = quote + self.begin_text_at(quote)?;
         let end = self.skip(hashes, |b| b == b'#');
         self.capture(0, p, end);
@@ -796,14 +796,14 @@ impl Lexer<'_> {
 
     /// `#"`, for `LiteralsStringAt5`.
     pub(in crate::swift) fn rx_literals_string_at_5(&mut self, p: usize) -> Option<usize> {
-        let end = self.lit(p, b"#\"")?;
+        let end = self.lit(p, br#"#""#)?;
         self.capture(0, p, end);
         Some(end)
     }
 
     /// `"#(#*)`, for `LiteralsStringAt5End`.
     pub(in crate::swift) fn rx_literals_string_at_5_end(&mut self, p: usize) -> Option<usize> {
-        let quote = self.lit(p, b"\"#")?;
+        let quote = self.lit(p, br##""#"##)?;
         let end = self.skip(quote, |b| b == b'#');
         self.capture(0, p, end);
         self.capture(1, quote, end);

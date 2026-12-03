@@ -13,11 +13,11 @@ use super::lex;
 fn hostile_scala_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Scala);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "`".repeat(12_000),
-        "\"\"\"".repeat(4_000),
-        "s\"${".repeat(3_000),
+        r#"""""#.repeat(4_000),
+        r#"s"${"#.repeat(3_000),
         "/*".repeat(6_000),
         "(".repeat(12_000),
         "{".repeat(12_000),

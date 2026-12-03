@@ -11,14 +11,14 @@ use crate::classes;
 /// The lookahead builds one at every word of a class body.
 struct CaptureList {
     len: usize,
-    items: [(usize, usize, S); Self::MAX],
+    entries: [(usize, usize, S); Self::MAX],
 }
 
 impl Default for CaptureList {
     fn default() -> Self {
         CaptureList {
             len: 0,
-            items: [(0, 0, S::Source); Self::MAX],
+            entries: [(0, 0, S::Source); Self::MAX],
         }
     }
 }
@@ -27,14 +27,14 @@ impl CaptureList {
     const MAX: usize = 4;
 
     fn push(&mut self, capture: (usize, usize, S)) {
-        if let Some(slot) = self.items.get_mut(self.len) {
+        if let Some(slot) = self.entries.get_mut(self.len) {
             *slot = capture;
             self.len += 1;
         }
     }
 
-    fn items(&self) -> &[(usize, usize, S)] {
-        &self.items[..self.len]
+    fn as_slice(&self) -> &[(usize, usize, S)] {
+        &self.entries[..self.len]
     }
 }
 
@@ -262,7 +262,7 @@ impl<const D: u8> Lexer<'_, D> {
             && self.keyword_after(k + "constructor".len())
         {
             self.flush(p);
-            for &(a, b, s) in prefix.captures.items() {
+            for &(a, b, s) in prefix.captures.as_slice() {
                 self.capture(Rule::Method, a, b, &[s]);
             }
             self.capture(Rule::Method, k, k + "constructor".len(), &[S::StorageType]);
@@ -287,7 +287,7 @@ impl<const D: u8> Lexer<'_, D> {
         let la = self.ws(sig);
         if self.type_parameters_paren(la).is_some() {
             self.flush(p);
-            for &(a, b, s) in prefix.captures.items() {
+            for &(a, b, s) in prefix.captures.as_slice() {
                 self.capture(Rule::Method, a, b, &[s]);
             }
             if let Some((a, b)) = new_capture {
@@ -317,7 +317,7 @@ impl<const D: u8> Lexer<'_, D> {
         }
         if self.named_method_ahead(j) {
             self.flush(p);
-            for &(a, b, s) in prefix.captures.items() {
+            for &(a, b, s) in prefix.captures.as_slice() {
                 self.capture(Rule::Method, a, b, &[s]);
             }
             if let Some((a, b)) = accessor {
@@ -339,7 +339,7 @@ impl<const D: u8> Lexer<'_, D> {
             }
             if self.named_method_ahead(j) {
                 self.flush(p);
-                for &(a, b, s) in prefix.captures.items() {
+                for &(a, b, s) in prefix.captures.as_slice() {
                     self.capture(Rule::Method, a, b, &[s]);
                 }
                 if let Some((a, b)) = star {
@@ -736,7 +736,7 @@ impl<const D: u8> Lexer<'_, D> {
             }
             if self.named_method_ahead(j) {
                 self.flush(p);
-                for &(a, b, s) in captures.items() {
+                for &(a, b, s) in captures.as_slice() {
                     self.capture(rule, a, b, &[s]);
                 }
                 if let Some((a, b)) = acc {
@@ -753,7 +753,7 @@ impl<const D: u8> Lexer<'_, D> {
                 break;
             }
         }
-        if !captures.items().is_empty() {
+        if !captures.as_slice().is_empty() {
             let j = p;
             if self.named_method_ahead(j) {
                 self.flush(p);

@@ -89,7 +89,7 @@ fn the_javascript_of_a_script_element_ends_at_its_end_tag() {
 /// on its own text must not hide a `<` after the tag.
 #[test]
 fn a_bare_angle_bracket_after_an_svg_start_tag_is_flagged() {
-    let text = "<svg viewBox=\"0 0 1 1\">   </";
+    let text = r#"<svg viewBox="0 0 1 1">   </"#;
     assert_eq!(
         leaf(Language::Html, text, "<").as_str(),
         "punctuation.definition.tag.begin.html"
@@ -144,7 +144,7 @@ fn a_brace_right_after_a_script_tag_opens_an_object_literal() {
 /// No line feed follows the group's end.
 #[test]
 fn an_event_handler_reads_a_less_than_after_its_quote_as_an_operator() {
-    for text in ["<a onclick=\"  <b c=d\">", "<a onclick=\"x <b\">"] {
+    for text in [r#"<a onclick="  <b c=d">"#, r#"<a onclick="x <b">"#] {
         assert_eq!(
             leaf(Language::Html, text, "b"),
             "variable.other.readwrite.js",
@@ -221,9 +221,9 @@ fn ruby_takes_an_html_heredoc_line_back_only_where_no_html_rule_is_open() {
         [("  x ".to_owned(), RUBY_HEREDOC.map(str::to_owned).to_vec())]
     );
     assert_eq!(ruby_halts(&["  a \\n b < c"]), [Some(4)]);
-    assert_eq!(ruby_halts(&["  <a title=\"#{x}\">t</a>"]), [None]);
+    assert_eq!(ruby_halts(&[r##"  <a title="#{x}">t</a>"##]), [None]);
     assert_eq!(
-        ruby_halts(&["  <a href=\"x\"", "     data-y=\"#{y}\">z</a>"]),
+        ruby_halts(&[r#"  <a href="x""#, r##"     data-y="#{y}">z</a>"##]),
         [None, None]
     );
     assert_eq!(ruby_halts(&["  <script>var a = #{x};</script>"]), [None]);

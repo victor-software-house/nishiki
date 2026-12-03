@@ -281,7 +281,7 @@ fn write_wrapped_str_field(out: &mut String, field: &str, text: &str) {
         let escaped = ch.escape_default();
         let add_len = escaped.clone().count();
         if !chunk.is_empty() && 8 + 1 + chunk.len() + add_len + 2 > 100 {
-            let _ = writeln!(out, "        \"{chunk}\",");
+            let _ = writeln!(out, r#"        "{chunk}","#);
             chunk.clear();
         }
         for c in escaped {
@@ -289,7 +289,7 @@ fn write_wrapped_str_field(out: &mut String, field: &str, text: &str) {
         }
     }
     if !chunk.is_empty() {
-        let _ = writeln!(out, "        \"{chunk}\",");
+        let _ = writeln!(out, r#"        "{chunk}","#);
     }
     out.push_str("    ),\n");
 }

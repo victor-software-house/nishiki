@@ -97,7 +97,7 @@ impl Lexer<'_> {
             Pattern::RawStringsAt4End => self.raw_close(p, RAW[4]),
             Pattern::RawStringsAt5End => self.raw_close(p, RAW[5]),
             Pattern::Qstring | Pattern::QstringEnd => self.lit(p, b"'"),
-            Pattern::Qqstring | Pattern::QqstringEnd => self.lit(p, b"\""),
+            Pattern::Qqstring | Pattern::QqstringEnd => self.lit(p, br#"""#),
             Pattern::IdentifierQuoted | Pattern::IdentifierQuotedEnd => self.lit(p, b"`"),
             Pattern::IdentifierQuotedAt0 => self.lit(p, b"\\`"),
             Pattern::EscapeCode => self.escape_code(p),

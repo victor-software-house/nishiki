@@ -13,7 +13,7 @@ use super::lex;
 fn hostile_coffee_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::CoffeeScript);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "`".repeat(12_000),
         "(".repeat(12_000),
@@ -24,7 +24,7 @@ fn hostile_coffee_lines_finish_within_the_default_limits() {
         "->".repeat(6_000),
         format!("a = {}", "(b) -> ".repeat(2_000)),
         format!("`{}`", "f(".repeat(4_000)),
-        format!("\"{}\"", "#{a ".repeat(3_000)),
+        format!(r#""{}""#, "#{a ".repeat(3_000)),
         format!("class A{}", " extends B".repeat(1_000)),
         format!("{}#", " ".repeat(12_000)),
         format!("{}x", "\u{a0}".repeat(4_000)),

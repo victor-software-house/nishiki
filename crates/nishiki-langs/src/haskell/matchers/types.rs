@@ -234,7 +234,7 @@ impl Lexer<'_> {
 
     /// `(?<=[]",;\[{}\s])(@)(?=")`, with group 1 around the `@`.
     pub(super) fn type_application_string(&mut self, p: usize) -> Option<usize> {
-        if !self.application_before(p) || !self.starts(p, b"@\"") {
+        if !self.application_before(p) || !self.starts(p, br#"@""#) {
             return None;
         }
         self.capture(1, p, p + 1);

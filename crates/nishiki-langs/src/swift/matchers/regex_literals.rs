@@ -101,8 +101,8 @@ enum Mode {
 /// One step through the contents of a literal.
 #[derive(Clone, Copy, Debug)]
 enum Step {
-    /// An item of the contents ends here.
-    Item(usize),
+    /// An atom of the contents ends here.
+    Atom(usize),
     /// A `(` opened a group.
     /// Its contents start here.
     Open(usize),
@@ -1512,8 +1512,8 @@ impl Lexer<'_> {
                 Mode::Walk { merge: false } => {}
                 Mode::Record => self.x.regex_literals.path.borrow_mut().push((i, depth)),
             }
-            match self.item(i, hashes) {
-                Step::Item(end) => i = end,
+            match self.atom(i, hashes) {
+                Step::Atom(end) => i = end,
                 Step::Open(end) => {
                     depth += 1;
                     i = end;
@@ -1544,24 +1544,24 @@ impl Lexer<'_> {
     }
 
     /// The item that starts at `i` in a literal's contents.
-    fn item(&self, i: usize, hashes: &[u8]) -> Step {
+    fn atom(&self, i: usize, hashes: &[u8]) -> Step {
         match self.at(i) {
-            b'\\' => self.escape_item(i, hashes),
+            b'\\' => self.escape_atom(i, hashes),
             b'(' => {
                 if self.starts(i, b"(?#") {
                     let close = self.paren_from(i + 3);
                     if close < self.lim() {
-                        return Step::Item(close + 1);
+                        return Step::Atom(close + 1);
                     }
                 }
                 if self.starts(i, b"(?{")
-                    && let Some(end) = self.code_item(i)
+                    && let Some(end) = self.code_atom(i)
                 {
-                    return Step::Item(end);
+                    return Step::Atom(end);
                 }
                 Step::Open(i + 1)
             }
-            b'[' => self.class_end(i, 1).map_or(Step::Stop, Step::Item),
+            b'[' => self.class_end(i, 1).map_or(Step::Stop, Step::Atom),
             b')' => Step::Stop,
             _ => {
                 let mut j = i;
@@ -1572,7 +1572,7 @@ impl Lexer<'_> {
                     j += 1;
                 }
                 self.spend(j - i);
-                if j > i { Step::Item(j) } else { Step::Stop }
+                if j > i { Step::Atom(j) } else { Step::Stop }
             }
         }
     }
@@ -1580,21 +1580,21 @@ impl Lexer<'_> {
     /// An item that starts with a backslash: a `\Q` quote or an escape.
     ///
     /// `\\.`: the escaped character is any but the line feed.
-    fn escape_item(&self, i: usize, hashes: &[u8]) -> Step {
+    fn escape_atom(&self, i: usize, hashes: &[u8]) -> Step {
         if self.starts(i, b"\\Q") {
             let memo = &self.x.regex_literals.quote;
             let stop = self.find_from(memo, hashes.len(), i + 2, |j| {
                 self.starts(j, b"\\E") || self.closes(j, hashes)
             });
             if self.starts(stop, b"\\E") {
-                return Step::Item(stop + 2);
+                return Step::Atom(stop + 2);
             }
             if self.closes(stop, hashes) {
-                return Step::Item(stop);
+                return Step::Atom(stop);
             }
         }
         if i + 1 < self.lim() {
-            Step::Item(self.char_end(i + 1))
+            Step::Atom(self.char_end(i + 1))
         } else {
             Step::Stop
         }
@@ -1607,7 +1607,7 @@ impl Lexer<'_> {
     /// `\{(?:[^{].*?|\{[^{].*?}|…|\{\{\{\{\{.+?}}}}})}`: with `extra` more
     /// `{` (up to five) the body ends at the first run of `extra + 1` `}`
     /// after a character that is not `{` (any character for five).
-    fn code_item(&self, i: usize) -> Option<usize> {
+    fn code_atom(&self, i: usize) -> Option<usize> {
         let open = i + 2;
         let extra = (0..5).take_while(|k| self.at(open + 1 + k) == b'{').count();
         let body = open + extra + 1;

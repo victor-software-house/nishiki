@@ -69,7 +69,7 @@ fn a_block_header_with_its_labels() {
         "meta.block.hcl entity.name.type.hcl"
     );
     assert_eq!(
-        scopes(text, 0, "\"aws_instance\""),
+        scopes(text, 0, r#""aws_instance""#),
         "meta.block.hcl variable.other.enummember.hcl"
     );
     assert_eq!(
@@ -129,14 +129,14 @@ fn a_member_that_starts_with_a_constant_loses_one_character() {
 
 #[test]
 fn object_keys() {
-    let text = indoc! {"
+    let text = indoc! {r#"
         x = {
           a = 1
-          \"b c\" = 2
+          "b c" = 2
           (k.v) = 3
           nullable = 4
         }
-    "};
+    "#};
     assert_eq!(
         scopes(text, 1, "a"),
         "meta.braces.hcl meta.mapping.key.hcl variable.other.readwrite.hcl"

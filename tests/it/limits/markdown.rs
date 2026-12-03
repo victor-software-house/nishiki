@@ -20,7 +20,7 @@ const HOSTILE: [(&str, &str, &str); 15] = [
     ("", "- ", ""),
     ("", "|a ", ""),
     // A title opener at every byte of a definition's destination.
-    ("[a]: ", "x\"", "x"),
+    ("[a]: ", r#"x""#, "x"),
     // A `}` that attributes could follow at every byte of a fence's info.
     ("```{.rustx", "} ", "`"),
 ];

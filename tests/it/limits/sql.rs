@@ -10,8 +10,8 @@ fn hostile_sql_lines_finish_within_the_default_limits() {
     for line in [
         "'".repeat(100_000),
         "''".repeat(100_000),
-        "\"".repeat(100_000),
-        "\"#{".repeat(60_000),
+        r#"""#.repeat(100_000),
+        r##""#{"##.repeat(60_000),
         "`".repeat(100_000),
         "[".repeat(100_000),
         "]]".repeat(100_000),

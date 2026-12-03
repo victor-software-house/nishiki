@@ -130,7 +130,7 @@ fn a_package_prefix_is_its_own_token_in_a_defined_name() {
 
 #[test]
 fn a_format_parameter_quote_takes_the_string_s_closing_quote() {
-    let rows = lex("(format t \"~'\"a\" b)");
+    let rows = lex(r#"(format t "~'"a" b)"#);
     assert_eq!(
         rows[0]
             .iter()
@@ -159,10 +159,10 @@ fn block_comments_nest_across_lines() {
 
 #[test]
 fn a_string_runs_on_to_the_next_line() {
-    let rows = lex(indoc! {"
-        (print \"open ~
-        still~a\")
-    "});
+    let rows = lex(indoc! {r#"
+        (print "open ~
+        still~a")
+    "#});
     assert_eq!(
         rows[1][0].1.last().map(String::as_str),
         Some("string.quoted.double.commonlisp")

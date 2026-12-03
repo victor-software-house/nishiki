@@ -101,17 +101,17 @@ impl Lexer<'_> {
             Pattern::FunctionIdentifierAt0 => self.function_name(p),
             Pattern::FunctionIdentifierAt1 => self.constructor_new(p),
 
-            Pattern::StringsAt0 => self.triple_open(p, b"\"\"\""),
+            Pattern::StringsAt0 => self.triple_open(p, br#"""""#),
             Pattern::StringsAt1 => self.triple_open(p, b"'''"),
-            Pattern::StringsAt2 => self.lit(p, b"r\"\"\""),
+            Pattern::StringsAt2 => self.lit(p, br#"r""""#),
             Pattern::StringsAt3 => self.lit(p, b"r'''"),
             Pattern::StringsAt0End | Pattern::StringsAt2End => self.triple_close(p, b'"'),
             Pattern::StringsAt1End | Pattern::StringsAt3End => self.triple_close(p, b'\''),
             Pattern::StringsAt4 => self.quote_open(p, b'"'),
             Pattern::StringsAt6 => self.quote_open(p, b'\''),
-            Pattern::StringsAt5 => self.lit(p, b"r\""),
+            Pattern::StringsAt5 => self.lit(p, br#"r""#),
             Pattern::StringsAt7 => self.lit(p, b"r'"),
-            Pattern::StringsAt4End | Pattern::StringsAt5End => self.lit(p, b"\""),
+            Pattern::StringsAt4End | Pattern::StringsAt5End => self.lit(p, br#"""#),
             Pattern::StringsAt6End | Pattern::StringsAt7End => self.lit(p, b"'"),
             Pattern::StringsAt4At0
             | Pattern::StringsAt5At0

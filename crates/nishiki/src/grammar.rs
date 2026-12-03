@@ -11,7 +11,7 @@ use std::borrow::Borrow;
 
 use nishiki_core::HandOff;
 use nishiki_langs::__internal::HAND_OFF_TARGETS;
-pub use nishiki_textmate::{Grammar, GrammarError, GrammarErrorKind};
+pub use nishiki_textmate::{Grammar, GrammarError, GrammarErrorReason};
 
 #[cfg(doc)]
 use crate::Language;

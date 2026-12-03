@@ -22,95 +22,107 @@ const CONCURRENT_DOCS: usize = 50;
 const LARGE_FILE_LINES: usize = 100_000;
 const STREAM_CHUNK_BYTES: usize = 64;
 
-const SAMPLES: &[(Language, &str)] = &[
+const SAMPLES: &[(Language, &[&str])] = &[
     (
         Language::Rust,
-        r"use std::collections::BTreeMap;
-
-/// Computes word frequencies for a slice of lines.
-pub fn count_words<'a>(lines: &[&'a str]) -> BTreeMap<&'a str, usize> {
-    let mut counts = BTreeMap::new();
-    for line in lines {
-        for word in line.split_whitespace() {
-            *counts.entry(word).or_insert(0) += 1;
-        }
-    }
-    counts
-}
-",
+        &[
+            "use std::collections::BTreeMap;",
+            "",
+            "/// Computes word frequencies for a slice of lines.",
+            "pub fn count_words<'a>(lines: &[&'a str]) -> BTreeMap<&'a str, usize> {",
+            "    let mut counts = BTreeMap::new();",
+            "    for line in lines {",
+            "        for word in line.split_whitespace() {",
+            "            *counts.entry(word).or_insert(0) += 1;",
+            "        }",
+            "    }",
+            "    counts",
+            "}",
+            "",
+        ],
     ),
     (
         Language::TypeScript,
-        r"export interface MetricSample {
-  readonly name: string;
-  readonly values: readonly number[];
-}
-
-export function percentile(sample: MetricSample, p: number): number {
-  const sorted = [...sample.values].sort((a, b) => a - b);
-  const index = Math.min(sorted.length - 1, Math.floor(sorted.length * p));
-  return sorted[index] ?? 0;
-}
-",
+        &[
+            "export interface MetricSample {",
+            "  readonly name: string;",
+            "  readonly values: readonly number[];",
+            "}",
+            "",
+            "export function percentile(sample: MetricSample, p: number): number {",
+            "  const sorted = [...sample.values].sort((a, b) => a - b);",
+            "  const index = Math.min(sorted.length - 1, Math.floor(sorted.length * p));",
+            "  return sorted[index] ?? 0;",
+            "}",
+            "",
+        ],
     ),
     (
         Language::Python,
-        r"from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class Record:
-    key: str
-    score: float
-
-def top_records(items: list[Record], limit: int = 10) -> list[Record]:
-    ranked = sorted(items, key=lambda r: (-r.score, r.key))
-    return ranked[:limit]
-",
+        &[
+            "from dataclasses import dataclass",
+            "",
+            "@dataclass(frozen=True)",
+            "class Record:",
+            "    key: str",
+            "    score: float",
+            "",
+            "def top_records(items: list[Record], limit: int = 10) -> list[Record]:",
+            "    ranked = sorted(items, key=lambda r: (-r.score, r.key))",
+            "    return ranked[:limit]",
+            "",
+        ],
     ),
     (
         Language::Go,
-        r#"package metrics
-
-import "sort"
-
-func Median(values []float64) float64 {
-	if len(values) == 0 {
-		return 0
-	}
-	cp := append([]float64(nil), values...)
-	sort.Float64s(cp)
-	mid := len(cp) / 2
-	return cp[mid]
-}
-"#,
+        &[
+            "package metrics",
+            "",
+            r#"import "sort""#,
+            "",
+            "func Median(values []float64) float64 {",
+            "\tif len(values) == 0 {",
+            "\t\treturn 0",
+            "\t}",
+            "\tcp := append([]float64(nil), values...)",
+            "\tsort.Float64s(cp)",
+            "\tmid := len(cp) / 2",
+            "\treturn cp[mid]",
+            "}",
+            "",
+        ],
     ),
     (
         Language::Json,
-        r#"{
-  "service": "nishiki-highlighter",
-  "version": "0.2.0",
-  "features": ["html", "ansi", "detect", "themes", "grammars"],
-  "limits": {
-    "line_bytes": 100000,
-    "nodes": 1000000
-  }
-}
-"#,
+        &[
+            "{",
+            r#"  "service": "nishiki-highlighter","#,
+            r#"  "version": "0.2.0","#,
+            r#"  "features": ["html", "ansi", "detect", "themes", "grammars"],"#,
+            r#"  "limits": {"#,
+            r#"    "line_bytes": 100000,"#,
+            r#"    "nodes": 1000000"#,
+            "  }",
+            "}",
+            "",
+        ],
     ),
     (
         Language::Markdown,
-        r#"# Streaming architecture
-
-`nishiki` highlights streamed deltas line by line.
-
-```rust
-let theme = nishiki::themes::GITHUB_DARK.clone();
-println!("{:?}", theme.color_scheme());
-```
-
-- Zero flicker under `Stability::Balanced`.
-- Shared theme handles across concurrent blocks.
-"#,
+        &[
+            "# Streaming architecture",
+            "",
+            "`nishiki` highlights streamed deltas line by line.",
+            "",
+            "```rust",
+            "let theme = nishiki::themes::GITHUB_DARK.clone();",
+            r#"println!("{:?}", theme.color_scheme());"#,
+            "```",
+            "",
+            "- Zero flicker under `Stability::Balanced`.",
+            "- Shared theme handles across concurrent blocks.",
+            "",
+        ],
     ),
 ];
 
@@ -133,10 +145,11 @@ fn measure_retained<T>(f: impl FnOnce() -> T) -> Snapshot {
     }
 }
 
-fn build_doc_text(base: &str, repeats: usize) -> String {
+fn build_doc_text(lines: &[&str], repeats: usize) -> String {
+    let base = lines.join("\n");
     let mut out = String::with_capacity(base.len() * repeats);
     for _ in 0..repeats {
-        out.push_str(base);
+        out.push_str(&base);
     }
     out
 }

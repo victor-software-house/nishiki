@@ -112,7 +112,7 @@ impl Lexer<'_> {
             Pattern::StringsAt0
             | Pattern::StringsAt0End
             | Pattern::VariablesAt0At2End
-            | Pattern::VariablesAt2At1End => self.lit(p, b"\""),
+            | Pattern::VariablesAt2At1End => self.lit(p, br#"""#),
             Pattern::StringcontentAt0 => self.escape(p),
             Pattern::StringcontentAt1 => {
                 (self.at(p) == b'\\' && p + 1 < self.lim()).then(|| self.char_end(p + 1))
@@ -172,7 +172,7 @@ impl Lexer<'_> {
             Pattern::VariablesAt0At1 => self.function_name(p, NameStart::Any),
             Pattern::VariablesAt0At2 => {
                 let blanks = self.fn_blanks(p)?;
-                let end = self.lit(blanks, b"@\"")?;
+                let end = self.lit(blanks, br#"@""#)?;
                 self.capture(1, p, p + 2);
                 Some(end)
             }
@@ -186,7 +186,7 @@ impl Lexer<'_> {
                 let end = self.skip(p + 1, is_word);
                 self.boundary(end).then_some(end)
             }
-            Pattern::VariablesAt2At1 => self.lit(p, b"@\""),
+            Pattern::VariablesAt2At1 => self.lit(p, br#"@""#),
         }
     }
 

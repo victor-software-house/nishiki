@@ -108,7 +108,7 @@ fn a_backslash_at_the_end_of_a_line_holds_the_next_line() {
 
 #[test]
 fn charset_opens_a_rule_that_wants_double_quotes() {
-    let row = lex("@charset \"UTF-8\";");
+    let row = lex(r#"@charset "UTF-8";"#);
     assert_eq!(
         leaf_in(&row, "charset"),
         "keyword.control.at-rule.charset.css"
@@ -123,13 +123,13 @@ fn charset_opens_a_rule_that_wants_double_quotes() {
 
 #[test]
 fn an_unclosed_string_is_illegal_to_the_end_of_the_line() {
-    let row = lex("a { content: \"x");
+    let row = lex(r#"a { content: "x"#);
     assert_eq!(leaf_in(&row, "x"), "invalid.illegal.unclosed.string.css");
 }
 
 #[test]
 fn url_takes_a_bare_argument_or_a_string() {
-    let row = lex("a { b: url(x.png) url(\"y.png\") }");
+    let row = lex(r#"a { b: url(x.png) url("y.png") }"#);
     assert_eq!(leaf_in(&row, "x.png"), "variable.parameter.url.css");
     assert_eq!(leaf_in(&row, "y.png"), "string.quoted.double.css");
 }
@@ -260,7 +260,7 @@ fn a_custom_property_name_is_a_variable() {
 
 #[test]
 fn charset_is_the_charset_rule_on_the_first_line_only() {
-    let rows = lex_lines(&["@charset \"a\";", "@charset \"b\";"]);
+    let rows = lex_lines(&[r#"@charset "a";"#, r#"@charset "b";"#]);
     assert_eq!(
         leaf_in(&rows[0], "charset"),
         "keyword.control.at-rule.charset.css"

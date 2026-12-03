@@ -13,12 +13,12 @@ use super::lex;
 fn hostile_shaderlab_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::ShaderLab);
     for line in [
-        "\"".repeat(12_000),
-        format!("\"{}", "a".repeat(12_000)),
+        r#"""#.repeat(12_000),
+        format!(r#""{}"#, "a".repeat(12_000)),
         "[".repeat(12_000),
         format!("[{}", "a".repeat(12_000)),
-        format!("[{}] {}", "a".repeat(6_000), "b (\"".repeat(1_000)),
-        format!("[a]{}b(\"", " ".repeat(12_000)),
+        format!("[{}] {}", "a".repeat(6_000), r#"b (""#.repeat(1_000)),
+        format!(r#"[a]{}b(""#, " ".repeat(12_000)),
         format!("{}(", "f".repeat(12_000)),
         format!("f{}(", " ".repeat(12_000)),
         "on off ".repeat(2_000),

@@ -330,16 +330,16 @@ fn content_classifier_disambiguates_siblings_with_zero_allocs() {
         "#include <stdio.h>",
         "#include <stdlib.h>",
         "typedef struct Node { int value; struct Node *next; } Node;",
-        "int main(void) { printf(\"%zu\", sizeof(Node)); return 0; }",
+        r#"int main(void) { printf("%zu", sizeof(Node)); return 0; }"#,
     ]
     .join("\n");
     let toml = [
         "[package]",
-        "name = \"demo\"",
-        "version = \"0.1.0\"",
-        "edition = \"2024\"",
+        r#"name = "demo""#,
+        r#"version = "0.1.0""#,
+        r#"edition = "2024""#,
         "[dependencies]",
-        "serde = \"1.0\"",
+        r#"serde = "1.0""#,
     ]
     .join("\n");
     let yaml = [
@@ -355,9 +355,9 @@ fn content_classifier_disambiguates_siblings_with_zero_allocs() {
     .join("\n");
     let json = [
         "{",
-        "  \"name\": \"demo\",",
-        "  \"version\": \"1.0.0\",",
-        "  \"private\": true",
+        r#"  "name": "demo","#,
+        r#"  "version": "1.0.0","#,
+        r#"  "private": true"#,
         "}",
     ]
     .join("\n");
@@ -421,9 +421,9 @@ fn content_classifier_skips_comment_headers_and_rejects_prose() {
     let go_with_header = [
         "// Copyright 2026",
         "package main",
-        "import \"fmt\"",
+        r#"import "fmt""#,
         "func main() {",
-        "    fmt.Println(\"hello\")",
+        r#"    fmt.Println("hello")"#,
         "}",
     ]
     .join("\n");

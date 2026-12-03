@@ -408,7 +408,7 @@ fn a_bad_range_leaves_the_document_unchanged() {
 fn a_reset_lexes_again_from_a_fresh_highlighter() {
     let limits = nishiki::Limits::builder().nodes(Some(64)).build();
     let text = (0..40)
-        .map(|n| format!("let v{n} = \"{n}\";"))
+        .map(|n| format!(r#"let v{n} = "{n}";"#))
         .collect::<Vec<_>>()
         .join("\n");
     let mut document =
@@ -476,7 +476,7 @@ fn a_push_after_finish_opens_the_document_again() {
 fn an_edit_to_a_line_just_completed_lexes_it_again() {
     let cases = [
         (["x", "abcdefghij"].join("\n"), 3..10, ""),
-        (["x", "ab"].join("\n"), 2..4, "\"\""),
+        (["x", "ab"].join("\n"), 2..4, r#""""#),
         (["x", "ab"].join("\n"), 3..3, "cd"),
     ];
     for (text, range, replacement) in cases {

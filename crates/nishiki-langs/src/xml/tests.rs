@@ -51,20 +51,20 @@ fn a_tag_has_a_name_attributes_and_strings() {
 #[test]
 fn an_attribute_needs_white_space_before_it() {
     assert_eq!(
-        lex("<a b=\"c\"d=\"e\">"),
+        lex(r#"<a b="c"d="e">"#),
         leaf_row(&[
             ("<", TAG),
             ("a", "entity.name.tag.localname.xml"),
             (" ", META_TAG),
             ("b", "entity.other.attribute-name.localname.xml"),
             ("=", META_TAG),
-            ("\"", "punctuation.definition.string.begin.xml"),
+            (r#"""#, "punctuation.definition.string.begin.xml"),
             ("c", "string.quoted.double.xml"),
-            ("\"", "punctuation.definition.string.end.xml"),
+            (r#"""#, "punctuation.definition.string.end.xml"),
             ("d=", META_TAG),
-            ("\"", "punctuation.definition.string.begin.xml"),
+            (r#"""#, "punctuation.definition.string.begin.xml"),
             ("e", "string.quoted.double.xml"),
-            ("\"", "punctuation.definition.string.end.xml"),
+            (r#"""#, "punctuation.definition.string.end.xml"),
             (">", TAG),
         ])
     );
@@ -76,16 +76,16 @@ fn an_attribute_needs_white_space_before_it() {
 fn an_element_with_no_content_is_one_rule() {
     let no_content = "meta.tag.no-content.xml";
     assert_eq!(
-        lex("<a b=\"c\"></a>"),
+        lex(r#"<a b="c"></a>"#),
         leaf_row(&[
             ("<", TAG),
             ("a", "entity.name.tag.localname.xml"),
             (" ", no_content),
             ("b", "entity.other.attribute-name.localname.xml"),
             ("=", no_content),
-            ("\"", "punctuation.definition.string.begin.xml"),
+            (r#"""#, "punctuation.definition.string.begin.xml"),
             ("c", "string.quoted.double.xml"),
-            ("\"", "punctuation.definition.string.end.xml"),
+            (r#"""#, "punctuation.definition.string.end.xml"),
             ("></", TAG),
             ("a", "entity.name.tag.localname.xml"),
             (">", TAG),
@@ -146,7 +146,7 @@ fn a_cdata_section_runs_across_lines() {
 
 #[test]
 fn a_doctype_holds_an_internal_subset_across_lines() {
-    let rows = lex_lines(&["<!DOCTYPE a [", "<!ENTITY % e SYSTEM \"u\"> %p;", "]> <b>"]);
+    let rows = lex_lines(&["<!DOCTYPE a [", r#"<!ENTITY % e SYSTEM "u"> %p;"#, "]> <b>"]);
     let doctype = "meta.tag.sgml.doctype.xml";
     assert_eq!(
         rows[0],
@@ -169,9 +169,9 @@ fn a_doctype_holds_an_internal_subset_across_lines() {
             ("% ", "punctuation.definition.entity.xml"),
             ("e", "variable.language.entity.xml"),
             (" SYSTEM ", "keyword.other.entitytype.xml"),
-            ("\"", "punctuation.definition.string.begin.xml"),
+            (r#"""#, "punctuation.definition.string.begin.xml"),
             ("u", "string.quoted.double.xml"),
-            ("\"", "punctuation.definition.string.end.xml"),
+            (r#"""#, "punctuation.definition.string.end.xml"),
             (">", TAG),
             (" ", subset),
             ("%", "punctuation.definition.constant.xml"),
@@ -194,12 +194,12 @@ fn a_doctype_holds_an_internal_subset_across_lines() {
 
 #[test]
 fn a_string_runs_across_lines() {
-    let rows = lex_lines(&["<a b=\"c", "d\" e='f'>"]);
+    let rows = lex_lines(&[r#"<a b="c"#, r#"d" e='f'>"#]);
     assert_eq!(
         rows[1],
         leaf_row(&[
             ("d", "string.quoted.double.xml"),
-            ("\"", "punctuation.definition.string.end.xml"),
+            (r#"""#, "punctuation.definition.string.end.xml"),
             (" ", META_TAG),
             ("e", "entity.other.attribute-name.localname.xml"),
             ("=", META_TAG),
@@ -292,7 +292,7 @@ fn java_in_a_page_runs_up_to_a_closing_mark_that_java_is_not_inside() {
 #[test]
 fn a_closing_mark_inside_a_java_string_or_line_comment_belongs_to_java() {
     for (lines, want) in [
-        (&["<% String s = \"%>\"; %> x"][..], 1),
+        (&[r#"<% String s = "%>"; %> x"#][..], 1),
         (&["<% // %> x", "y"][..], 0),
         (&["<% if (a) { %>", "// %> x <% } %> y"][..], 0),
     ] {
@@ -392,9 +392,9 @@ fn ruby_takes_an_xml_heredoc_line_back_only_where_no_xml_rule_is_open() {
         [("  x ".to_owned(), RUBY_HEREDOC.map(str::to_owned).to_vec())]
     );
     assert_eq!(ruby_halts(&["  a \\n b"]), [Some(4)]);
-    assert_eq!(ruby_halts(&["  <a title=\"#{x}\">t</a>"]), [None]);
+    assert_eq!(ruby_halts(&[r##"  <a title="#{x}">t</a>"##]), [None]);
     assert_eq!(
-        ruby_halts(&["  <a href=\"x\"", "     data-y=\"#{y}\">z</a>"]),
+        ruby_halts(&[r#"  <a href="x""#, r##"     data-y="#{y}">z</a>"##]),
         [None, None]
     );
     assert_eq!(ruby_halts(&["  <!-- c #{c} --> #{d}"]), [Some(18)]);

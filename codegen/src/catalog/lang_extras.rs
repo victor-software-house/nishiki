@@ -167,7 +167,7 @@ fn css_units_section(
             "/// The unit pattern's matcher looks up the word after a number here once."
         );
         let _ = writeln!(out, "pub(crate) const UNITS: [&str; {count}] = [");
-        let entries: Vec<String> = units.iter().map(|u| format!("\"{u}\",")).collect();
+        let entries: Vec<String> = units.iter().map(|u| format!(r#""{u}","#)).collect();
         crate::format::pack_tokens(&mut out, "    ", 100, entries);
         out.push_str(dedent!(
             r"

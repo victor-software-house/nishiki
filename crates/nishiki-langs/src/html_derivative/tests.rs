@@ -22,7 +22,7 @@ fn an_unknown_tag_is_the_grammar_s_own() {
 #[test]
 fn a_custom_element_stays_custom() {
     assert_eq!(
-        scopes_of(Language::HtmlDerivative, "<foo-bar x=\"1\">", "foo-bar")[1],
+        scopes_of(Language::HtmlDerivative, r#"<foo-bar x="1">"#, "foo-bar")[1],
         "meta.tag.custom.start.html"
     );
 }
@@ -33,7 +33,7 @@ fn its_tags_read_html_attributes() {
     assert_eq!(
         scopes_of(
             Language::HtmlDerivative,
-            "<Foo onclick=\"go()\">",
+            r#"<Foo onclick="go()">"#,
             "onclick"
         )[2],
         "meta.attribute.event-handler.click.html"
@@ -65,7 +65,7 @@ fn a_name_stops_at_a_less_than() {
 /// list.
 #[test]
 fn an_unknown_tag_reads_html_attributes_everywhere() {
-    let text = "<script type=\"text/x-template\"><Foo class=\"x\"></script>";
+    let text = r#"<script type="text/x-template"><Foo class="x"></script>"#;
     assert_eq!(
         scopes_of(Language::HtmlDerivative, text, "class")[4],
         "meta.attribute.class.html"

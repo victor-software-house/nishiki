@@ -9,7 +9,7 @@ use std::ops::Deref;
 /// At most `N` items, in the order they were pushed.
 #[derive(Clone, Copy)]
 pub(crate) struct Few<T: Copy, const N: usize> {
-    items: [T; N],
+    slots: [T; N],
     len: usize,
 }
 
@@ -17,7 +17,7 @@ impl<T: Copy + Default, const N: usize> Few<T, N> {
     /// No items.
     pub(crate) fn new() -> Self {
         Few {
-            items: [T::default(); N],
+            slots: [T::default(); N],
             len: 0,
         }
     }
@@ -29,7 +29,7 @@ impl<T: Copy, const N: usize> Few<T, N> {
     /// An item past `N` therefore cannot come.
     /// It would be dropped.
     pub(crate) fn push(&mut self, item: T) {
-        if let Some(slot) = self.items.get_mut(self.len) {
+        if let Some(slot) = self.slots.get_mut(self.len) {
             *slot = item;
             self.len += 1;
         }
@@ -51,7 +51,7 @@ impl<T: Copy, const N: usize> Deref for Few<T, N> {
     type Target = [T];
 
     fn deref(&self) -> &[T] {
-        &self.items[..self.len]
+        &self.slots[..self.len]
     }
 }
 
@@ -60,6 +60,6 @@ impl<T: Copy, const N: usize> IntoIterator for Few<T, N> {
     type IntoIter = Take<array::IntoIter<T, N>>;
 
     fn into_iter(self) -> Self::IntoIter {
-        self.items.into_iter().take(self.len)
+        self.slots.into_iter().take(self.len)
     }
 }

@@ -10,25 +10,25 @@ fn hostile_vue_lines_finish_within_the_default_limits() {
         "<".repeat(300_000),
         "<a".repeat(150_000),
         "<a lang=ts ".repeat(30_000),
-        "<a lang=\"md\"".repeat(25_000),
+        r#"<a lang="md""#.repeat(25_000),
         "<a/".repeat(100_000),
         "<a />".repeat(60_000),
         "<!--".repeat(75_000),
         "<!-- @a ".repeat(40_000),
         "<template>".repeat(30_000),
         "<template><Comp".repeat(20_000),
-        "<template><Comp v-if=\"".repeat(15_000),
+        r#"<template><Comp v-if=""#.repeat(15_000),
         "<template><template v-for=a>".repeat(10_000),
-        "<template><A :b=\"c\" @d.e.f='g' #h=`i`>".repeat(8_000),
+        r#"<template><A :b="c" @d.e.f='g' #h=`i`>"#.repeat(8_000),
         "<template><A :[b]=c v-x:y.z=w>".repeat(10_000),
-        "<script lang=\"ts\">".repeat(20_000),
+        r#"<script lang="ts">"#.repeat(20_000),
         "<script>".repeat(30_000),
         "<style>".repeat(40_000),
-        "<style lang=\"scss\">".repeat(15_000),
-        "<i18n lang=\"yaml\">".repeat(15_000),
-        "<x lang=\"pug\">".repeat(20_000),
-        format!("<a{}", " lang=\"js\"".repeat(30_000)),
-        format!("<template><A{}", " v-if=\"x\"".repeat(30_000)),
+        r#"<style lang="scss">"#.repeat(15_000),
+        r#"<i18n lang="yaml">"#.repeat(15_000),
+        r#"<x lang="pug">"#.repeat(20_000),
+        format!("<a{}", r#" lang="js""#.repeat(30_000)),
+        format!("<template><A{}", r#" v-if="x""#.repeat(30_000)),
         format!("<template><A v-x{}", ".m".repeat(100_000)),
         format!("<a{}", "-".repeat(300_000)),
     ] {
@@ -51,7 +51,7 @@ fn hostile_vue_lines_finish_within_the_default_limits() {
 #[test]
 fn nested_vue_blocks_share_one_stack() {
     let levels = 2_000;
-    let open = format!("{}x", "<a lang=\"vue\">".repeat(levels));
+    let open = format!("{}x", r#"<a lang="vue">"#.repeat(levels));
     let close = "</a>".repeat(levels);
     let mut highlighter = Highlighter::new_with_limits(Language::Vue, Limits::unlimited());
     let (rows, state) = lex(&mut highlighter, &[&open, &close]);

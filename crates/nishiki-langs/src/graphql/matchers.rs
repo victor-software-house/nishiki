@@ -337,7 +337,7 @@ impl Lexer<'_> {
     fn begin_at(&self, rule: Rule, p: usize) -> Option<Hit> {
         match rule {
             Rule::CommentTriple => self
-                .lit(p, b"\"\"\"")
+                .lit(p, br#"""""#)
                 .then(|| Hit::new(p, p + 3).capture(0, p, p + 3, S::LeadingSpace)),
             Rule::CommentSingle => (self.at(p) == b'"' && p < self.lim())
                 .then(|| Hit::new(p, p + 1).capture(0, p, p + 1, S::LeadingSpace)),
@@ -622,7 +622,7 @@ impl Lexer<'_> {
     pub(super) fn end_at(&self, rule: Rule, p: usize) -> Option<Hit> {
         match rule {
             Rule::Root => None,
-            Rule::CommentTriple => self.lit(p, b"\"\"\"").then(|| Hit::new(p, p + 3)),
+            Rule::CommentTriple => self.lit(p, br#"""""#).then(|| Hit::new(p, p + 3)),
             Rule::CommentSingle => {
                 (self.at(p) == b'"' && p < self.lim()).then(|| Hit::new(p, p + 1))
             }

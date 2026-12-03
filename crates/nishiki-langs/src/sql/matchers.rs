@@ -350,7 +350,7 @@ impl Lexer<'_> {
             Pattern::BlockBegin => self.begin(p, b"/*", S::PunctComment),
             Pattern::StringSingleBegin => self.begin(p, b"'", S::PunctStrBegin),
             Pattern::StringBacktickBegin => self.begin(p, b"`", S::PunctStrBegin),
-            Pattern::StringDoubleBegin => self.begin(p, b"\"", S::PunctStrBegin),
+            Pattern::StringDoubleBegin => self.begin(p, br#"""#, S::PunctStrBegin),
             Pattern::StringBraceBegin => self.begin(p, b"%{", S::PunctStrBegin),
             Pattern::StringRegexBegin => self.begin(p, b"%r{", S::PunctStrBegin),
             Pattern::End => self.end_at(self.top_rule(), p),

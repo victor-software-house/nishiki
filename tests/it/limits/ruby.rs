@@ -12,7 +12,7 @@ fn hostile_ruby_lines_finish_within_the_default_limits() {
         format!("{prefix}{}{suffix}", unit.repeat(count))
     };
     let lines = [
-        line("", "\"", 300_000, ""),
+        line("", r#"""#, 300_000, ""),
         line("", "'", 300_000, ""),
         line("", "`", 300_000, ""),
         line("", "\\", 150_000, ""),
@@ -27,8 +27,8 @@ fn hostile_ruby_lines_finish_within_the_default_limits() {
         line("", "do |", 60_000, ""),
         line("", "|a, ", 60_000, ""),
         line("", "#{", 150_000, ""),
-        line("\"", "#{", 150_000, ""),
-        line("\"", "#@a", 100_000, ""),
+        line(r#"""#, "#{", 150_000, ""),
+        line(r#"""#, "#@a", 100_000, ""),
         line("", "%w(", 100_000, ""),
         line("", "%r{", 100_000, ""),
         line("", "%q|", 100_000, ""),

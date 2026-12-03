@@ -12,7 +12,7 @@ fn hostile_xml_lines_finish_within_the_default_limits() {
         "<".repeat(300_000),
         "<a ".repeat(100_000),
         "<a b=".repeat(60_000),
-        "<a b=\"".repeat(40_000),
+        r#"<a b=""#.repeat(40_000),
         "<a ></a>".repeat(40_000),
         format!("{}></a>", "<a ".repeat(50_000)),
         "<a:b:c ".repeat(40_000),
@@ -27,12 +27,12 @@ fn hostile_xml_lines_finish_within_the_default_limits() {
         "<%".repeat(150_000),
         "<%@".repeat(100_000),
         "<% %>".repeat(60_000),
-        "<% \"%>".repeat(50_000),
+        r#"<% "%>"#.repeat(50_000),
         "<% /* %>".repeat(40_000),
         "&".repeat(300_000),
         "&a".repeat(150_000),
         "&#x".repeat(100_000),
-        "\"".repeat(300_000),
+        r#"""#.repeat(300_000),
         "'".repeat(300_000),
         format!("<a{}b=c", " ".repeat(300_000)),
         format!("<a{}x", "\u{a0}".repeat(100_000)),
@@ -69,7 +69,7 @@ fn xml_rules_past_the_depth_limit_are_not_opened() {
     for (depth, string_opens) in [(1, false), (2, true)] {
         let limits = Limits::builder().depth(Some(depth)).build();
         let mut highlighter = Highlighter::new_with_limits(Language::Xml, limits);
-        let (rows, _) = lex(&mut highlighter, &["<a b=\"c"]);
+        let (rows, _) = lex(&mut highlighter, &[r#"<a b="c"#]);
         let (tokens, report) = &rows[0];
         let has = |name: &str| {
             tokens

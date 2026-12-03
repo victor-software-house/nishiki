@@ -2,6 +2,7 @@
 //! [`Language`](crate::Language) lexers.
 
 #[cfg(any(
+    feature = "lang-diff",
     feature = "lang-css",
     feature = "lang-javascript",
     feature = "lang-coffee",
@@ -100,10 +101,12 @@ fn highlighter(grammar: Grammar) -> Highlighter<Grammar> {
 /// Diff's lexer cannot stop for it, so the linker refuses the grammar once
 /// the caller names Diff with [`Grammars::hand_off`].
 #[cfg(feature = "lang-diff")]
-const FAILING: &str = r#"{
-    "scopeName": "source.failing",
-    "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.diff" }] }]
-}"#;
+const FAILING: &str = indoc! {r#"
+    {
+        "scopeName": "source.failing",
+        "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.diff" }] }]
+    }
+"#};
 
 #[cfg(feature = "lang-diff")]
 #[test]
@@ -111,7 +114,7 @@ fn a_link_the_engine_refuses_fails() {
     let mut set = Grammars::new();
     set.hand_off(crate::Language::Diff);
     let failed = Highlighter::for_grammar(Grammar::from_json(FAILING).unwrap(), &set);
-    assert!(matches!(failed.unwrap_err().reason(), Reason::Link(_)));
+    assert!(matches!(failed.unwrap_err().detail(), Reason::Link(_)));
 }
 
 /// A region handed to CSS, whose end `\G>` matches only where the begin

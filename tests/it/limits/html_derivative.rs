@@ -13,7 +13,7 @@ fn hostile_html_derivative_lines_finish_within_the_default_limits() {
         "</A >".repeat(60_000),
         "<a:b".repeat(75_000),
         "<a:b<".repeat(60_000),
-        "<A b=\"".repeat(40_000),
+        r#"<A b=""#.repeat(40_000),
         format!("<{}", "A".repeat(300_000)),
         format!("<A{}", "/".repeat(300_000)),
         format!("<A {}", "b=c ".repeat(75_000)),

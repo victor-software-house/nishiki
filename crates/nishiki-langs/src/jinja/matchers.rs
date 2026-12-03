@@ -63,7 +63,7 @@ impl Lexer<'_> {
             Pattern::Punctuation => self.punctuation(p),
             Pattern::Comparison => self.comparison(p),
             Pattern::Assignment => self.lit(p, b"="),
-            Pattern::DoubleString | Pattern::DoubleStringEnd => self.lit(p, b"\""),
+            Pattern::DoubleString | Pattern::DoubleStringEnd => self.lit(p, br#"""#),
             Pattern::SingleString | Pattern::SingleStringEnd => self.lit(p, b"'"),
             Pattern::Regex => self.lit(p, b"@/"),
             Pattern::RegexEnd => self.lit(p, b"/"),

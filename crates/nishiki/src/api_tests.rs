@@ -16,9 +16,9 @@ use crate::{
     Token, Until, Work,
 };
 #[cfg(feature = "textmate")]
-use crate::{Grammar, GrammarError, GrammarErrorKind, Grammars};
+use crate::{Grammar, GrammarError, GrammarErrorReason, Grammars};
 #[cfg(feature = "json")]
-use crate::{ThemeError, ThemeErrorKind};
+use crate::{ThemeError, ThemeErrorReason};
 
 // Compile-time `Send` and `Sync` pins for every public type (`C-SEND-SYNC`).
 const _: () = {
@@ -62,7 +62,7 @@ const _: () = {
     #[cfg(feature = "json")]
     {
         assert_send_sync::<ThemeError>();
-        assert_send_sync::<ThemeErrorKind>();
+        assert_send_sync::<ThemeErrorReason>();
     }
 
     #[cfg(feature = "textmate")]
@@ -70,7 +70,7 @@ const _: () = {
         assert_send_sync::<Grammar>();
         assert_send_sync::<Grammars>();
         assert_send_sync::<GrammarError>();
-        assert_send_sync::<GrammarErrorKind>();
+        assert_send_sync::<GrammarErrorReason>();
         assert_send::<Highlighter<Grammar>>();
         assert_send::<Document<Grammar>>();
     }
@@ -128,21 +128,21 @@ fn font_style_flag_ops_and_radix_formatting() {
 
 #[cfg(feature = "json")]
 #[test]
-fn theme_error_reports_coarse_kind() {
+fn theme_error_reports_coarse_reason() {
     let invalid = Theme::from_json("{bad").unwrap_err();
-    assert_eq!(invalid.kind(), ThemeErrorKind::InvalidJson);
+    assert_eq!(invalid.reason(), ThemeErrorReason::InvalidJson);
     let not_obj = Theme::from_json("[1, 2, 3]").unwrap_err();
-    assert_eq!(not_obj.kind(), ThemeErrorKind::NotAnObject);
+    assert_eq!(not_obj.reason(), ThemeErrorReason::NotAnObject);
 }
 
 #[cfg(feature = "textmate")]
 #[test]
-fn grammar_error_reports_coarse_kind() {
+fn grammar_error_reports_coarse_reason() {
     let bad_json = Grammar::from_json("not json").unwrap_err();
-    assert_eq!(bad_json.kind(), GrammarErrorKind::Compile);
+    assert_eq!(bad_json.reason(), GrammarErrorReason::Compile);
 
     let bad_magic = Grammar::from_bytes(b"NOPE").unwrap_err();
-    assert_eq!(bad_magic.kind(), GrammarErrorKind::InvalidFormat);
+    assert_eq!(bad_magic.reason(), GrammarErrorReason::InvalidFormat);
 }
 
 #[cfg(feature = "serde")]
@@ -193,6 +193,6 @@ fn serde_round_trips_passive_public_types() {
     if let Some(&language) = Language::ALL.first() {
         round_trip(&language);
         let serialized = serde_json::to_string(&language).unwrap();
-        assert_eq!(serialized, format!("\"{}\"", language.id()));
+        assert_eq!(serialized, format!(r#""{}""#, language.id()));
     }
 }

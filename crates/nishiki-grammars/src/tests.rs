@@ -73,7 +73,7 @@ fn check_bundled_language(id: &str) {
     };
     let mut state = State::default();
     let mut tokens = Vec::new();
-    let report = hl.line("hello 123 \"world\"", &mut state, &mut tokens);
+    let report = hl.line(r#"hello 123 "world""#, &mut state, &mut tokens);
     assert!(
         report.is_complete(),
         "`{id}` reached limits: {:?}",

@@ -13,7 +13,7 @@ use super::lex;
 fn hostile_perl_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Perl);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "(".repeat(12_000),
         "{".repeat(12_000),
@@ -23,7 +23,7 @@ fn hostile_perl_lines_finish_within_the_default_limits() {
         "qw(".repeat(4_000),
         "=pod ".repeat(2_000),
         format!("$a = {}", "f(".repeat(4_000)),
-        format!("\"{}\"", "@{[ ".repeat(3_000)),
+        format!(r#""{}""#, "@{[ ".repeat(3_000)),
         format!("s/{}//", "(a)".repeat(4_000)),
         format!("sub a {}", "{ ".repeat(3_000)),
         format!("{}#", " ".repeat(12_000)),
@@ -31,9 +31,9 @@ fn hostile_perl_lines_finish_within_the_default_limits() {
         "x".repeat(12_000),
         format!("q{}", "{a".repeat(4_000)),
         format!("s{}{{b}}", "{a".repeat(4_000)),
-        format!("<<\"{}\";", "L".repeat(12_000)),
+        format!(r#"<<"{}";"#, "L".repeat(12_000)),
         format!("<<~{}", "L".repeat(12_000)),
-        "print <<A, <<B, <<'C', <<\"D\";".repeat(1_000),
+        r#"print <<A, <<B, <<'C', <<"D";"#.repeat(1_000),
         format!("tr/{}/b/", "\\/".repeat(4_000)),
         format!("y/{}", "\\".repeat(12_000)),
         "s/".repeat(6_000),
@@ -62,7 +62,7 @@ fn hostile_perl_lines_finish_within_the_default_limits() {
 #[test]
 fn a_line_of_heredoc_openers_reports_the_depth_limit() {
     let mut highlighter = Highlighter::new(Language::Perl);
-    let line = "print <<A, <<B, <<'C', <<\"D\";".repeat(1_000);
+    let line = r#"print <<A, <<B, <<'C', <<"D";"#.repeat(1_000);
     let (rows, _) = lex(&mut highlighter, &[&line]);
     let report = rows[0].1;
     assert!(

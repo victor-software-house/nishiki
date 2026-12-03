@@ -31,7 +31,7 @@ fn limits_in_a_message(line: &str) -> Vec<Limit> {
 fn hostile_proto_lines_end_under_the_work_limit() {
     let mut highlighter = Highlighter::new(Language::Proto);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "{".repeat(12_000),
         "<".repeat(12_000),

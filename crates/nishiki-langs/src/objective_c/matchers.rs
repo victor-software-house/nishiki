@@ -315,8 +315,8 @@ where
             Rx::MethodSuperEnd => {
                 (self.prev_is(p, b'}') || (self.at(p) == b'#' && p < self.lim())).then_some(p)
             }
-            Rx::AnonymousPattern3 => self.lit(p, b"@\""),
-            Rx::AnonymousPattern3End => self.lit(p, b"\""),
+            Rx::AnonymousPattern3 => self.lit(p, br#"@""#),
+            Rx::AnonymousPattern3End => self.lit(p, br#"""#),
             Rx::StringEscapedCharAt0 => self.escape(p, true),
             Rx::StringEscapedCharAt1 => {
                 (self.at(p) == b'\\' && p + 1 < self.lim()).then(|| self.char_end(p + 1))
@@ -643,7 +643,7 @@ where
                 self.blank_to_line_feed(p).then_some(p)
             }
             Rx::CPreprocessorRuleDefineLineContentsAt5End => self
-                .lit(p, b"\"")
+                .lit(p, br#"""#)
                 .or_else(|| self.blank_to_line_feed(p).then_some(p)),
             Rx::CPreprocessorRuleDefineLineContentsAt6End => self
                 .lit(p, b"'")

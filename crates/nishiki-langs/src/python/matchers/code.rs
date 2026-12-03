@@ -1240,7 +1240,7 @@ impl Lexer<'_> {
         }
         let r = self.space_end(end);
         let next = self.at(r);
-        let ok = r >= self.lim() || b"-\"#'(+:[{".contains(&next) || self.word_at(r).is_some();
+        let ok = r >= self.lim() || br##"-"#'(+:[{"##.contains(&next) || self.word_at(r).is_some();
         if !ok {
             return None;
         }

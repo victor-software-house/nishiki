@@ -165,19 +165,19 @@ fn non_ascii_word_chars_match_shiki_lookbehind_and_class_word_rules() {
 
 #[test]
 fn inline_struct_fields_stop_at_oniguruma_retry_limit() {
-    let under_chars = format!("type S struct {{{}\"}}", "a".repeat(19));
-    let over_chars = format!("type S struct {{{}\"}}", "a".repeat(20));
+    let under_chars = format!(r#"type S struct {{{}"}}"#, "a".repeat(19));
+    let over_chars = format!(r#"type S struct {{{}"}}"#, "a".repeat(20));
     assert_eq!(leaf_in(&lex(&under_chars), "}"), "string.quoted.double.go");
     assert_eq!(
-        leaf_in(&lex(&over_chars), "aaaaaaaaaaaaaaaaaaaa\"}"),
+        leaf_in(&lex(&over_chars), r#"aaaaaaaaaaaaaaaaaaaa"}"#),
         "source.go"
     );
 
-    let under_words = format!("type S struct {{{} \"}}", " a".repeat(25));
-    let over_words = format!("type S struct {{{} \"}}", " a".repeat(26));
+    let under_words = format!(r#"type S struct {{{} "}}"#, " a".repeat(25));
+    let over_words = format!(r#"type S struct {{{} "}}"#, " a".repeat(26));
     assert_eq!(leaf_in(&lex(&under_words), "}"), "string.quoted.double.go");
     assert_eq!(
-        leaf_in(&lex(&over_words), &format!("{} \"}}", " a".repeat(26))),
+        leaf_in(&lex(&over_words), &format!(r#"{} "}}"#, " a".repeat(26))),
         "source.go"
     );
 }

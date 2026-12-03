@@ -164,7 +164,7 @@ impl Lexer<'_> {
         }
         match rx {
             Rx::CommentsAt0At7Capture3At1 => self.lit(p, b","),
-            Rx::DiagnosticAt1 => self.lit(p, b"\""),
+            Rx::DiagnosticAt1 => self.lit(p, br#"""#),
             Rx::DiagnosticAt2 => self.lit(p, b"'"),
             Rx::CppAttributesAt4 => self.lit(p, b":"),
             Rx::TemplateCallRange => self.lit(p, b"<"),
@@ -185,7 +185,7 @@ impl Lexer<'_> {
             Rx::OperatorsAt6 => self.lit(p, b"--"),
             Rx::TernaryOperator => self.lit(p, b"?"),
             Rx::BlockCommentEnd => self.lit(p, b"*/"),
-            Rx::StringContextAt4End => self.lit(p, b")\""),
+            Rx::StringContextAt4End => self.lit(p, br#")""#),
             Rx::CppAttributes => self.lit(p, b"[["),
             Rx::OperatorsAt7 => self.lit(p, b"++"),
             Rx::OperatorsAt8 => self.lit_any(p, &[b"<<", b">>"]),
@@ -202,8 +202,8 @@ impl Lexer<'_> {
             Rx::TypedefClassAt0At0End => self
                 .lit_any(p, &[b"{", b"<%", b"??<"])
                 .or_else(|| (self.at(p) == b';').then_some(p)),
-            Rx::StringContextAt3End => self.lit_any(p, &[b")glsl\"", b")GLSL\""]),
-            Rx::StringContextAt2End => self.lit_any(p, &[b")_r\"", b")re\"", b")regex\""]),
+            Rx::StringContextAt3End => self.lit_any(p, &[br#")glsl""#, br#")GLSL""#]),
+            Rx::StringContextAt2End => self.lit_any(p, &[br#")_r""#, br#")re""#, br#")regex""#]),
 
             Rx::PreprocessorNumberLiteralCapture0At0End => self.at_eol(p).then_some(p),
             Rx::PreprocessorNumberLiteralCapture0At0 => (p < self.lim()).then_some(p),
@@ -297,7 +297,7 @@ impl Lexer<'_> {
             Rx::TemplateIsolatedDefinition => self.template_isolated(p),
             Rx::SquareBrackets => self.square_brackets(p),
             Rx::DiagnosticAt1End => self
-                .group_lit(p, 1, b"\"")
+                .group_lit(p, 1, br#"""#)
                 .or_else(|| self.logical_line_end(p).then_some(p)),
             Rx::DiagnosticAt2End => self
                 .group_lit(p, 1, b"'")

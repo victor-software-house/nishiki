@@ -167,18 +167,18 @@ fn a_bracketed_name_is_a_reference_unless_a_declaration_follows() {
         leaf("Cull [_Cull]", "[_Cull]"),
         "support.variable.reference.shaderlab"
     );
-    let rows = lex("[Toggle] _A (\"A\", Float) = 0");
+    let rows = lex(r#"[Toggle] _A ("A", Float) = 0"#);
     assert_eq!(rows[0][0].0, "[");
     assert_eq!(
         rows[0][0].1.last().map(String::as_str),
         Some("meta.attribute.shaderlab")
     );
     assert_eq!(
-        leaf("[Toggle] _A (\"A\", Float) = 0", "Toggle"),
+        leaf(r#"[Toggle] _A ("A", Float) = 0"#, "Toggle"),
         "support.type.attributename.shaderlab"
     );
     assert_eq!(
-        leaf("[Toggle] _A (\"A\", Float) = 0", "_A ("),
+        leaf(r#"[Toggle] _A ("A", Float) = 0"#, "_A ("),
         "support.variable.declaration.shaderlab"
     );
 }
@@ -187,7 +187,7 @@ fn a_bracketed_name_is_a_reference_unless_a_declaration_follows() {
 fn numbers_and_strings_follow_the_grammar() {
     assert_eq!(leaf("Offset 1.5x", "1."), "constant.numeric.shaderlab");
     assert_eq!(leaf("Offset 1. 2", "1"), "constant.numeric.shaderlab");
-    assert_eq!(scope_of(r#"Name "a\"x" Pass"#, "x\""), "");
+    assert_eq!(scope_of(r#"Name "a\"x" Pass"#, r#"x""#), "");
 }
 
 #[cfg(feature = "json")]

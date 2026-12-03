@@ -45,7 +45,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         "//! `oracle/unicode-tables.ts` measures them on Oniguruma as Shiki bundles it.",
         "",
         "#![cfg_attr(rustfmt, rustfmt::skip)]",
-        "#![expect(clippy::unreadable_literal, reason = \"generated tables of code points\")]",
+        r#"#![expect(clippy::unreadable_literal, reason = "generated tables of code points")]"#,
     ] {
         text.push_str(line);
         text.push('\n');

@@ -16,7 +16,7 @@ fn the_name_is_known() {
 
 #[test]
 fn a_tag_names_its_parts() {
-    let row = lex("<div class=\"a\">hi</div>");
+    let row = lex(r#"<div class="a">hi</div>"#);
     assert_eq!(leaf_in(&row, "div"), "entity.name.tag.svelte");
     assert_eq!(leaf_in(&row, "class"), "entity.other.attribute-name.svelte");
 }

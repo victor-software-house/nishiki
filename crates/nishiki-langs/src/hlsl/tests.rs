@@ -132,7 +132,7 @@ fn a_directive_starts_its_line_and_needs_no_end_of_word() {
     );
     assert_eq!(leaf("#ifx", "#if"), "keyword.preprocessor.hlsl");
     assert_eq!(
-        leaf("#include \"a.hlsli\"", "\""),
+        leaf(r#"#include "a.hlsli""#, r#"""#),
         "string.quoted.double.hlsl"
     );
     assert_eq!(scope_of("x #define", "#define"), "");

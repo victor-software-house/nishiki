@@ -91,7 +91,7 @@ impl Lexer<'_> {
         if self.at(p) != b'\\' {
             return None;
         }
-        if escapes == Escapes::TextBlock && self.starts(p + 1, b"\"\"\"") && self.at(p + 4) != b'"'
+        if escapes == Escapes::TextBlock && self.starts(p + 1, br#"""""#) && self.at(p + 4) != b'"'
         {
             return Some(p + 4);
         }

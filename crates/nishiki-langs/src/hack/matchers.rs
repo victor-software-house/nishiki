@@ -241,7 +241,7 @@ impl Lexer<'_> {
             Pattern::SqlStringDoubleQuotedEnd
             | Pattern::XhpStringDoubleQuoted
             | Pattern::StringDoubleQuoted
-            | Pattern::StringDoubleQuotedEnd => self.lit(p, b"\""),
+            | Pattern::StringDoubleQuotedEnd => self.lit(p, br#"""#),
             Pattern::SqlStringDoubleQuotedAt1 => self.sql_comment(p, b"#", b'"'),
             Pattern::SqlStringDoubleQuotedAt2 => self.sql_comment(p, b"--", b'"'),
             Pattern::SqlStringSingleQuotedAt1 => self.sql_comment(p, b"#", b'\''),

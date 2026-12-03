@@ -120,7 +120,7 @@ impl Lexer<'_> {
     /// The width of the quote at `p`, as [`Lexer::quote_width`].
     fn fquote(&self, p: usize, quotes: Quotes) -> Option<usize> {
         if quotes == Quotes::Three {
-            (self.starts(p, b"'''") || self.starts(p, b"\"\"\"")).then_some(3)
+            (self.starts(p, b"'''") || self.starts(p, br#"""""#)).then_some(3)
         } else {
             (matches!(self.at(p), b'"' | b'\'') && p < self.lim()).then_some(1)
         }
@@ -337,7 +337,7 @@ impl Lexer<'_> {
             let b = self.at(e);
             let special = matches!(b, b'\\' | b'{' | b'}')
                 || if quotes == Quotes::Three {
-                    self.starts(e, b"'''") || self.starts(e, b"\"\"\"")
+                    self.starts(e, b"'''") || self.starts(e, br#"""""#)
                 } else {
                     matches!(b, b'"' | b'\'')
                 };

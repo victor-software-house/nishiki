@@ -57,7 +57,7 @@ impl Lexer<'_> {
             Pattern::HlslBlock => self.block_keyword(p, b"HLSL"),
             Pattern::CgBlockEnd => self.end_keyword(p, b"ENDCG"),
             Pattern::HlslBlockEnd => self.end_keyword(p, b"ENDHLSL"),
-            Pattern::String | Pattern::StringEnd => self.lit(p, b"\""),
+            Pattern::String | Pattern::StringEnd => self.lit(p, br#"""#),
             Pattern::BasicType
             | Pattern::Structure
             | Pattern::PropertyName
@@ -169,7 +169,7 @@ impl Lexer<'_> {
         let next = self.space_end(end);
         let follows = starts_name(self.at(next)) && {
             let paren = self.space_end(self.skip(next + 1, is_word));
-            self.starts(paren, b"(\"")
+            self.starts(paren, br#"(""#)
         };
         (!follows).then_some(end)
     }

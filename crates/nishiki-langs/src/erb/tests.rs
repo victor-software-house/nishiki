@@ -33,7 +33,7 @@ fn code_that_its_line_closes_is_a_line_of_ruby() {
 /// opens code.
 #[test]
 fn code_opens_inside_a_quoted_value() {
-    let scopes = scopes_of(Language::Erb, "<a href=\"<%= url %>\">", "<%=");
+    let scopes = scopes_of(Language::Erb, r#"<a href="<%= url %>">"#, "<%=");
     assert!(
         scopes.contains(&"string.quoted.double.html".to_owned())
             && scopes.contains(&"meta.embedded.line.erb".to_owned()),
@@ -138,7 +138,7 @@ fn the_end_takes_a_dash_and_skips_strings() {
         scopes_of(Language::Erb, "<% if a -%>", "-%")[2..],
         ["punctuation.section.embedded.end.erb", "source.ruby"]
     );
-    let scopes = scopes_of(Language::Erb, "<%= \"%>\" %> y", "%>");
+    let scopes = scopes_of(Language::Erb, r#"<%= "%>" %> y"#, "%>");
     assert!(
         scopes
             .iter()

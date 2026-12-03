@@ -18,7 +18,7 @@
 
 /// A claimed range of the code space: the codes `c` with `c & mask == value`.
 struct Tag {
-    value: u16,
+    code: u16,
     mask: u16,
 }
 
@@ -47,7 +47,7 @@ macro_rules! tags {
         const CLAIMED: &[Tag] = &[
             $(
                 $(#[cfg($($cfg)*)])*
-                Tag { value: $name, mask: tags!(@mask $($mask)?) },
+                Tag { code: $name, mask: tags!(@mask $($mask)?) },
             )*
         ];
     };
@@ -267,7 +267,7 @@ const fn all_distinct() -> bool {
         let mut j = i + 1;
         while j < CLAIMED.len() {
             let both = CLAIMED[i].mask & CLAIMED[j].mask;
-            if (CLAIMED[i].value ^ CLAIMED[j].value) & both == 0 {
+            if (CLAIMED[i].code ^ CLAIMED[j].code) & both == 0 {
                 return false;
             }
             j += 1;

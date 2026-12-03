@@ -87,7 +87,7 @@ pub(super) const WORD_BYTE: [bool; 256] = {
 };
 
 /// Heap-allocated byte lookup tables and candidate slices for one rule.
-pub(super) struct TablesData<G: Tabled> {
+pub(super) struct CompiledTables<G: Tabled> {
     /// The patterns that can match where no byte stands, the end pattern
     /// first.
     /// No byte stands after the line feed, or at the end of a last line
@@ -109,7 +109,7 @@ pub(super) struct TablesData<G: Tabled> {
     one_blank_list: &'static [G::Pattern],
 }
 
-impl<G: Tabled> TablesData<G> {
+impl<G: Tabled> CompiledTables<G> {
     /// The class id for `place` and `byte`; 0 marks an empty candidate list.
     #[inline]
     pub(super) fn class(&self, place: Place, byte: u8) -> u16 {
@@ -147,7 +147,7 @@ impl<G: Tabled> TablesData<G> {
 ///
 /// Stores a single pointer so each `static OnceLock<Tables<G>>` stays 16 bytes
 /// in the binary's data section.
-pub(crate) struct Tables<G: Tabled>(Box<TablesData<G>>);
+pub(crate) struct Tables<G: Tabled>(Box<CompiledTables<G>>);
 
 impl<G: Tabled> Tables<G> {
     /// The tables of the rule that `definition` defines.
@@ -199,7 +199,7 @@ impl<G: Tabled> Tables<G> {
             &[]
         };
         let (in_word_skip, any_place_skip) = build_skip_tables(&byte_class, G::BLANK_RUNS);
-        Tables(Box::new(TablesData {
+        Tables(Box::new(CompiledTables {
             all: all
                 .iter()
                 .zip(&starts)
@@ -217,7 +217,7 @@ impl<G: Tabled> Tables<G> {
 
     /// Borrows the heap-allocated rule tables.
     #[inline]
-    pub(super) fn data(&self) -> &TablesData<G> {
+    pub(super) fn compiled(&self) -> &CompiledTables<G> {
         &self.0
     }
 }

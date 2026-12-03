@@ -43,7 +43,7 @@ impl Lexer<'_> {
             | Pattern::StringAt0 => self.escape(p),
             Pattern::LineComment => (self.at(p) == b'#').then(|| self.lim()),
             Pattern::EscapedString | Pattern::EscapedStringEnd => self.lit(p, b"\\\""),
-            Pattern::String | Pattern::StringEnd => self.lit(p, b"\""),
+            Pattern::String | Pattern::StringEnd => self.lit(p, br#"""#),
         }
     }
 

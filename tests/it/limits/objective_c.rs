@@ -14,7 +14,7 @@ use super::lex;
 fn hostile_objective_c_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::ObjectiveC);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "(".repeat(12_000),
         "{".repeat(12_000),
@@ -24,7 +24,7 @@ fn hostile_objective_c_lines_finish_within_the_default_limits() {
         "#".repeat(12_000),
         "^".repeat(12_000),
         format!("x = {}", "[a b:".repeat(3_000)),
-        format!("@\"{}\"", "%@ ".repeat(3_000)),
+        format!(r#"@"{}""#, "%@ ".repeat(3_000)),
         format!("@interface A{}", " : B".repeat(2_000)),
         format!("#define A{}", "(B)".repeat(3_000)),
         format!("{}x", " ".repeat(12_000)),
@@ -38,7 +38,7 @@ fn hostile_objective_c_lines_finish_within_the_default_limits() {
         format!("[x {}]", "y:".repeat(6_000)),
         format!("#if {}", "defined ".repeat(1_500)),
         format!("#if defined{}", "(".repeat(6_000)),
-        format!("\"{}\"", "%".repeat(12_000)),
+        format!(r#""{}""#, "%".repeat(12_000)),
         "1'".repeat(6_000),
         "NS".repeat(6_000),
     ] {

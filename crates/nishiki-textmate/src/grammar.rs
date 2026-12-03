@@ -259,7 +259,7 @@ impl Extend<Grammar> for Grammars {
 /// Coarse category of a [`GrammarError`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[non_exhaustive]
-pub enum GrammarErrorKind {
+pub enum GrammarErrorReason {
     /// The JSON grammar could not be compiled.
     Compile,
     /// The input bytes do not start with the compiled-grammar magic header.
@@ -279,20 +279,20 @@ pub struct GrammarError(Reason);
 impl GrammarError {
     /// Coarse category describing why grammar loading or linking failed.
     #[must_use]
-    pub fn kind(&self) -> GrammarErrorKind {
+    pub fn reason(&self) -> GrammarErrorReason {
         match &self.0 {
-            Reason::Compile(_) => GrammarErrorKind::Compile,
-            Reason::NotGrammarBytes => GrammarErrorKind::InvalidFormat,
-            Reason::Version { .. } => GrammarErrorKind::UnsupportedVersion,
-            Reason::Malformed { .. } => GrammarErrorKind::Malformed,
-            Reason::Link(_) => GrammarErrorKind::Link,
+            Reason::Compile(_) => GrammarErrorReason::Compile,
+            Reason::NotGrammarBytes => GrammarErrorReason::InvalidFormat,
+            Reason::Version { .. } => GrammarErrorReason::UnsupportedVersion,
+            Reason::Malformed { .. } => GrammarErrorReason::Malformed,
+            Reason::Link(_) => GrammarErrorReason::Link,
         }
     }
 
-    /// Internal failure reason, for workspace tests.
+    /// Internal failure detail, for workspace tests.
     #[doc(hidden)]
     #[must_use]
-    pub fn reason(&self) -> &Reason {
+    pub fn detail(&self) -> &Reason {
         &self.0
     }
 }

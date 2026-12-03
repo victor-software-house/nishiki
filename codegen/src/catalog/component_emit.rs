@@ -154,13 +154,13 @@ fn write_header(out: &mut String, opts: &CompEmitOpts<'_>) {
     out.push_str("/// The start function of a TypeScript/TSX entry, when built.\n");
     out.push_str("macro_rules! entry {\n");
     out.push_str("    ($start:ident) => {{\n");
-    let _ = writeln!(out, "        #[cfg(feature = \"{}\")]", opts.entry_feature);
+    let _ = writeln!(out, r#"        #[cfg(feature = "{}")]"#, opts.entry_feature);
     out.push_str(
         "        let start: Option<fn(&mut Arena, u32) -> u32> = Some(typescript::$start);\n",
     );
     let _ = writeln!(
         out,
-        "        #[cfg(not(feature = \"{}\"))]",
+        r#"        #[cfg(not(feature = "{}"))]"#,
         opts.entry_feature
     );
     out.push_str("        let start = None;\n");
@@ -251,7 +251,7 @@ fn write_rule_embed_methods(out: &mut String, walker: &CompWalker<'_>) {
         |_| None,
         |_, rule, buf| {
             if let Some(embed) = rule.embed {
-                let _ = writeln!(buf, "embedded!({}, \"{}\")", embed.lang, embed.feature);
+                let _ = writeln!(buf, r#"embedded!({}, "{}")"#, embed.lang, embed.feature);
                 buf.push_str(&" ".repeat(16));
                 buf.push_str(".map_or(rules::CarriedState::None, rules::CarriedState::Embed)");
             } else if let Some(group) = rule.backref {

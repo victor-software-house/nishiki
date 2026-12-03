@@ -62,12 +62,12 @@ impl Lexer<'_> {
             Pattern::ConstantsAt4 => self.binary(p),
             Pattern::ConstantsAt5 => self.word_in(p, &[b"this", b"super"]),
 
-            Pattern::StringsAt0 => self.lit(p, b"\"\"\""),
+            Pattern::StringsAt0 => self.lit(p, br#"""""#),
             Pattern::StringsAt0End => self.triple_quote_end(p),
             Pattern::StringsAt0At0 | Pattern::StringsAt2At1 => self.triple_escape(p),
-            Pattern::StringsAt1 => self.raw_string(p, b"\"\"\""),
+            Pattern::StringsAt1 => self.raw_string(p, br#"""""#),
             Pattern::StringsAt1End | Pattern::StringsAt2End => {
-                self.interpolated_string_end(p, b"\"\"\"")
+                self.interpolated_string_end(p, br#"""""#)
             }
             Pattern::StringsAt1At0 | Pattern::StringsAt4At0 | Pattern::StringsAt5At0 => {
                 self.dollar_escape(p)
@@ -76,7 +76,7 @@ impl Lexer<'_> {
             | Pattern::StringsAt2At2
             | Pattern::StringsAt4At2
             | Pattern::StringsAt5At4 => self.any_char(p),
-            Pattern::StringsAt2 => self.interpolated_string(p, b"\"\"\""),
+            Pattern::StringsAt2 => self.interpolated_string(p, br#"""""#),
             Pattern::StringsAt3
             | Pattern::StringsAt3End
             | Pattern::XmlDoublequotedString
@@ -87,11 +87,11 @@ impl Lexer<'_> {
             Pattern::StringsAt3At1 | Pattern::StringsAt5At3 | Pattern::CharLiteralAt1At1 => {
                 self.any_escape(p)
             }
-            Pattern::StringsAt4 => self.raw_string(p, b"\""),
+            Pattern::StringsAt4 => self.raw_string(p, br#"""#),
             Pattern::StringsAt4End | Pattern::StringsAt5End => {
-                self.interpolated_string_end(p, b"\"")
+                self.interpolated_string_end(p, br#"""#)
             }
-            Pattern::StringsAt5 => self.interpolated_string(p, b"\""),
+            Pattern::StringsAt5 => self.interpolated_string(p, br#"""#),
             Pattern::StringInterpolationAt0 => self.lit(p, b"$$"),
             Pattern::StringInterpolationAt1 => self.interpolated_name(p),
             Pattern::StringInterpolationAt2 => self.lit(p, b"${"),

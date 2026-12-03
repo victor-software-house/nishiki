@@ -246,7 +246,7 @@ impl Lexer<'_> {
             Pattern::InterpolationAt4 => self.brace_interpolation(p),
             Pattern::SqlStringDoubleQuotedEnd
             | Pattern::StringDoubleQuoted
-            | Pattern::StringDoubleQuotedEnd => self.lit(p, b"\""),
+            | Pattern::StringDoubleQuotedEnd => self.lit(p, br#"""#),
             Pattern::SqlStringDoubleQuotedAt0 => self.sql_string_comment(p, b"#", b'"'),
             Pattern::SqlStringDoubleQuotedAt1 => self.sql_string_comment(p, b"--", b'"'),
             Pattern::SqlStringDoubleQuotedAt2 => self.sql_escape(p),

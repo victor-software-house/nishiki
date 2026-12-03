@@ -397,7 +397,7 @@ pub mod unstable;
 
 #[cfg(feature = "textmate")]
 #[doc(inline)]
-pub use grammar::{Grammar, GrammarError, GrammarErrorKind, Grammars};
+pub use grammar::{Grammar, GrammarError, GrammarErrorReason, Grammars};
 #[doc(inline)]
 pub use nishiki_core::{
     Budget, Changes, Color, ColorScheme, DocumentLine, EditError, FontStyle, Freshness, HandOff,
@@ -407,7 +407,7 @@ pub use nishiki_core::{
 };
 #[cfg(feature = "json")]
 #[doc(inline)]
-pub use nishiki_core::{ThemeError, ThemeErrorKind};
+pub use nishiki_core::{ThemeError, ThemeErrorReason};
 #[cfg(feature = "detect")]
 #[cfg_attr(docsrs, doc(cfg(feature = "detect")))]
 #[doc(inline)]

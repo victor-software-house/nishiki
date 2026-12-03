@@ -83,7 +83,7 @@ impl Lexer<'_> {
 
     /// Whether `'''` or `"""` starts at `p`.
     fn triple_ahead(&self, p: usize) -> bool {
-        self.starts(p, b"'''") || self.starts(p, b"\"\"\"")
+        self.starts(p, b"'''") || self.starts(p, br#"""""#)
     }
 
     /// Whether a quote starts at `p`, or a line feed that no backslash
