@@ -131,7 +131,7 @@ for (const spec of tables) {
  * The grammars `codegen/` reads that no table links: word lists, matchers and
  * Svelte's injections into CoffeeScript.
  */
-const codegenGrammars = ["c", "less", "proto", "sql", "svelte"];
+const codegenGrammars = ["c", "less", "postcss", "proto", "sql", "svelte"];
 /**
  * Companion grammars registered beside another language in Shiki that
  * `codegen/` reads, as `[bundledLanguageId, grammarName]`.

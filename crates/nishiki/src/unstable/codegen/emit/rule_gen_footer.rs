@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use super::super::starts::start;
 use super::super::tables::Tables;
 use super::build_arms;
+use super::extras::matches_parts;
 use super::footer::{write_one_blank, write_start};
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
@@ -383,15 +384,4 @@ pub(super) fn write_end_halt(
 ",
     );
     Ok(())
-}
-
-/// Returns whether `text` equals the exact concatenation of `parts`.
-fn matches_parts(mut text: &str, parts: &[&str]) -> bool {
-    for part in parts {
-        let Some(rest) = text.strip_prefix(part) else {
-            return false;
-        };
-        text = rest;
-    }
-    text.is_empty()
 }

@@ -316,6 +316,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.md",
   },
+  postcss: {
+    bundled: "vuejs/vetur@8ccae3ba50b65837d4cd4acc71a3b84cd3bee27c",
+    origin: "vuejs/vetur",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   powershell: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",
     origin: "PowerShell/EditorSyntax",

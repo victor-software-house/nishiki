@@ -7,6 +7,9 @@ use super::super::starts::BackrefStart;
 pub enum ScopeNaming {
     /// Drop `.{suffix}` when present; leave other names unchanged.
     Plain,
+    /// Strip a trailing `,` first, then drop `.{suffix}` when present (for
+    /// PostCSS's comma-suffixed scope name).
+    TrimComma,
     /// Drop `.{suffix}` when present; append `"Bare"` to names without it.
     BareSuffix,
     /// Drop `.{suffix}` when present; append `"Bare"` only when a bare scope
@@ -74,6 +77,43 @@ pub enum NestedKind {
         /// in `scope.rs`.
         collect_child_scopes: bool,
     },
+    /// Emit `pub(crate) enum Nested` wrapping either a local `Rule` or an
+    /// included grammar's `Nested` enum (such as SCSS wrapping `Rule` and
+    /// `CssNested`).
+    RuleOrIncluded {
+        /// Doc comment text placed above `enum Nested`.
+        doc: &'static str,
+        /// Variant wrapping a local rule, such as `"Rule"`.
+        rule_variant: &'static str,
+        /// Variant wrapping an included grammar's `Nested`, such as `"Css"`.
+        included_variant: &'static str,
+        /// Included `Nested` type name imported in the header, such as
+        /// `"CssNested"`.
+        included_type: &'static str,
+        /// Predicates mapping included [`super::super::tables::HandCapture`]
+        /// entries to variants of `included_type`.
+        included_variants: &'static [HandNestedVariant],
+    },
+}
+
+/// Maps embedding rules to a language-specific `Rule::end_halt` enum or
+/// function return value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EmitEndHalt {
+    /// Return type name of `Rule::end_halt`, such as `"End"`.
+    pub ret_type: &'static str,
+    /// Fallback expression for rules that embed nothing, such as
+    /// `"End::Never"`.
+    pub otherwise: &'static str,
+    /// `(rule_id, expr)` overrides checked first for embedding rules.
+    pub by_rule: &'static [(&'static str, &'static str)],
+    /// `(end_regex_parts, expr)` matches for embedding rules with non-empty
+    /// `patterns`.
+    pub by_end_regex_nonempty: &'static [(&'static [&'static str], &'static str)],
+    /// `(end_regex_parts, expr)` matches for embedding rules.
+    pub by_end_regex: &'static [(&'static [&'static str], &'static str)],
+    /// Emit `Rule::embeds_after_own`.
+    pub embeds_after_own: bool,
 }
 
 /// Lint attribute placed on `enum Rule`.
@@ -137,8 +177,13 @@ pub struct EmitSpec {
     pub rule_order: RuleOrder,
     /// Extra lint attribute placed on `enum Rule`.
     pub rule_lint: RuleLint,
+    /// Extra lint attribute placed inside `scope_table!`.
+    pub scope_lint: RuleLint,
     /// Emit `Rule::carried_state`.
     pub carried_state: bool,
+    /// Emit `Rule::end_halt` (and optional `Rule::embeds_after_own`) when
+    /// present.
+    pub end_halt: Option<EmitEndHalt>,
     /// Emit `Rule::HAS_WHILE` and `Rule::while_pattern`, treating `Act::While`
     /// rules as `end: None` in `RuleDefinition`.
     pub while_rules: bool,
@@ -152,6 +197,9 @@ pub struct EmitSpec {
     pub embeds: &'static [EmbedSpec],
     /// Feature-gated injected patterns, when present.
     pub gated_patterns: Option<GatedPatterns>,
+    /// Emit `Pattern::<fn_name>(self) -> Option<<ty>>` mapping included
+    /// patterns, such as `("css", "CssPattern")` for SCSS.
+    pub included_pattern_fn: Option<(&'static str, &'static str)>,
     /// How backreferences start for [`super::super::starts::start`].
     pub backref_start: BackrefStart,
     /// Writer path recorded in the `@generated` header.

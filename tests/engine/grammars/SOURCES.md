@@ -55,6 +55,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `objective-cpp` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][objective-cpp-source] | [MIT][objective-cpp-licence] |
 | `perl` | [microsoft/vscode at e637ff1bf7f481134849625e982ec80df9b35bc8][perl-source] | [TextMate bundle licence][perl-licence] |
 | `php` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][php-source] | [MIT][php-licence] |
+| `postcss` | [vuejs/vetur at 8ccae3ba50b65837d4cd4acc71a3b84cd3bee27c][postcss-source] | [MIT][postcss-licence] |
 | `powershell` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][powershell-source] | [MIT][powershell-licence] |
 | `proto` | [zxh0/vscode-proto3 at 274be763ecae7055505354b44f4892a2669e1da8][proto-source] | [MIT][proto-licence] |
 | `pug` | [microsoft/vscode at 6ac83c7c7dda9f27ca1fe9d98675253e010b75d1][pug-source] | [MIT][pug-licence] |
@@ -183,6 +184,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [perl-licence]: https://github.com/textmate/perl.tmbundle/blob/HEAD/README.mdown
 [php-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [php-licence]: https://github.com/KapitanOczywisty/language-php/blob/HEAD/LICENSE.md
+[postcss-source]: https://github.com/vuejs/vetur/tree/8ccae3ba50b65837d4cd4acc71a3b84cd3bee27c
+[postcss-licence]: https://github.com/vuejs/vetur/blob/8ccae3ba50b65837d4cd4acc71a3b84cd3bee27c/LICENSE
 [powershell-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [powershell-licence]: https://github.com/PowerShell/EditorSyntax/blob/HEAD/LICENSE
 [proto-source]: https://github.com/zxh0/vscode-proto3/tree/274be763ecae7055505354b44f4892a2669e1da8

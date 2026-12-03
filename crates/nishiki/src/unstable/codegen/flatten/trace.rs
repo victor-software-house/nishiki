@@ -163,6 +163,11 @@ impl Walk<'_> {
                     if let Some(pat) = self.within(rule, &id, |walk| {
                         walk.register_with(rule, &id, Some(variant.regex), None, sub)
                     })? {
+                        if let Some(kept) = &variant.kept_captures {
+                            self.tables.patterns[pat]
+                                .captures
+                                .retain(|&(group, _)| kept.contains(&group));
+                        }
                         self.trace_pattern(pat);
                         out.push(pat);
                     }
@@ -184,6 +189,11 @@ impl Walk<'_> {
                     if let Some(pat) = self.within(rule, &named, |walk| {
                         walk.register_with(rule, &named, Some(variant.regex), None, sub)
                     })? {
+                        if let Some(kept) = &variant.kept_captures {
+                            self.tables.patterns[pat]
+                                .captures
+                                .retain(|&(group, _)| kept.contains(&group));
+                        }
                         self.trace_pattern(pat);
                         out.push(pat);
                     }

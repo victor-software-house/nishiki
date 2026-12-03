@@ -14,7 +14,7 @@ use crate::languages;
 pub(super) const GENERATOR: &str = "codegen/src/rule_tables.rs";
 
 /// Attribute guarding `Pattern::ALL` when the matcher probe uses JSON.
-const JSON_PROBE_CFG: &str = "#[cfg(all(test, feature = \"json\"))]";
+pub(super) const JSON_PROBE_CFG: &str = "#[cfg(all(test, feature = \"json\"))]";
 
 /// Attribute guarding Svelte-injected CoffeeScript patterns and scopes.
 const COFFEE_SVELTE_CFG: &str = "#[cfg(any(feature = \"lang-svelte\", feature = \"_textmate\"))]";
@@ -167,13 +167,16 @@ pub(super) const BASE_EMIT: EmitSpec = EmitSpec {
     scope_naming: ScopeNaming::Plain,
     rule_order: RuleOrder::RootLast,
     rule_lint: RuleLint::None,
+    scope_lint: RuleLint::None,
     carried_state: false,
+    end_halt: None,
     while_rules: false,
     pattern_all: None,
     one_blank: false,
     nested: NestedKind::None,
     embeds: &[],
     gated_patterns: None,
+    included_pattern_fn: None,
     backref_start: BackrefStart::Quote,
     generator: GENERATOR,
 };

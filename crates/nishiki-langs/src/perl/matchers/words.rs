@@ -50,7 +50,7 @@ fn function_word(at: usize) -> &'static [u8] {
         .and_then(|before| FUNCTION_ENDS.get(before))
         .map_or(0, |&end| usize::from(end));
     let end = FUNCTION_ENDS.get(at).map_or(start, |&end| usize::from(end));
-    FUNCTIONS.as_bytes().get(start..end).unwrap_or(&[])
+    FUNCTIONS.get(start..end).unwrap_or(&[])
 }
 
 /// Whether `word` is one of [`FUNCTIONS`].

@@ -170,8 +170,14 @@ pub(super) fn write_groups_assert(
     backrefs: &[Option<u8>],
     spec: &EmitSpec,
 ) {
-    let include_nested = matches!(spec.nested, NestedKind::Rule | NestedKind::RuleAlias);
-    let include_hand = matches!(spec.nested, NestedKind::HandEnum { .. });
+    let include_nested = matches!(
+        spec.nested,
+        NestedKind::Rule | NestedKind::RuleAlias | NestedKind::RuleOrIncluded { .. }
+    );
+    let include_hand = matches!(
+        spec.nested,
+        NestedKind::HandEnum { .. } | NestedKind::RuleOrIncluded { .. }
+    );
     let pattern_max = tables
         .patterns
         .iter()

@@ -26,6 +26,9 @@ pub(super) struct Variant {
     /// Group number and alternative text to substitute into `$n` /
     /// `${n:/downcase}` scope names, when splitting an alternation.
     pub(super) scope_sub: Option<(usize, String)>,
+    /// When `Some`, the original capture group indices retained by an
+    /// optional-group split variant.
+    pub(super) kept_captures: Option<Vec<u8>>,
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
@@ -91,14 +94,24 @@ pub(super) fn alternatives<'n>(
     Ok(Some(
         top_level(words)
             .into_iter()
-            .map(|alternative| Variant {
-                regex: match split {
-                    Split::None => unreachable!("returned early for Split::None"),
-                    Split::KeepsGroup => format!("{before}({alternative}){after}"),
-                    Split::DropsGroup => format!("{before}{alternative}{after}"),
-                },
-                word: word(alternative),
-                scope_sub: Some((number, alternative.to_owned())),
+            .map(|alternative| {
+                let w = word(alternative);
+                let head = alternative.split('(').next().unwrap_or(alternative);
+                let sub_text = if head.is_empty() {
+                    w.clone()
+                } else {
+                    head.to_owned()
+                };
+                Variant {
+                    regex: match split {
+                        Split::None => unreachable!("returned early for Split::None"),
+                        Split::KeepsGroup => format!("{before}({alternative}){after}"),
+                        Split::DropsGroup => format!("{before}{alternative}{after}"),
+                    },
+                    word: w,
+                    scope_sub: Some((number, sub_text)),
+                    kept_captures: None,
+                }
             })
             .collect(),
     ))
@@ -174,20 +187,58 @@ pub(super) fn optional_alternatives<'n>(
         }
     }
     let (before, after) = (&regex[..open], &regex[close + 2..]);
-    let mut out = top_level(&regex[open + 3..close])
-        .into_iter()
-        .map(|alternative| Variant {
+    let before_groups = count_captures(before);
+    let inside_groups = count_captures(&regex[open + 3..close]);
+    let after_groups = count_captures(after);
+    let after_start = before_groups + inside_groups + 1;
+    let mut next_group = before_groups + 1;
+    let mut out = Vec::new();
+    for alternative in top_level(&regex[open + 3..close]) {
+        let alt_count = count_captures(alternative);
+        let kept: Vec<u8> = (1..=before_groups)
+            .chain(next_group..next_group + alt_count)
+            .chain(after_start..after_start + after_groups)
+            .filter(|&g| g != number)
+            .filter_map(|g| u8::try_from(g).ok())
+            .collect();
+        next_group += alt_count;
+        out.push(Variant {
             regex: format!("{before}(?:{alternative}){after}"),
             word: word(alternative),
             scope_sub: None,
-        })
-        .collect::<Vec<_>>();
+            kept_captures: Some(kept),
+        });
+    }
+    let omitted_kept: Vec<u8> = (1..=before_groups)
+        .chain(after_start..after_start + after_groups)
+        .filter(|&g| g != number)
+        .filter_map(|g| u8::try_from(g).ok())
+        .collect();
     out.push(Variant {
         regex: format!("{before}{after}"),
         word: "none".to_owned(),
         scope_sub: None,
+        kept_captures: Some(omitted_kept),
     });
     Ok(Some(out))
+}
+
+/// Counts capturing groups in `regex`, ignoring escaped bytes and character
+/// classes.
+fn count_captures(regex: &str) -> usize {
+    let bytes = regex.as_bytes();
+    let mut count = 0_usize;
+    let mut index = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' => index += 1,
+            b'[' => index = class_end(bytes, index),
+            b'(' if captures(&bytes[index + 1..]) => count += 1,
+            _ => {}
+        }
+        index += 1;
+    }
+    count
 }
 
 /// Replaces `$group` and `${group:/downcase}` placeholders in `scope` with
