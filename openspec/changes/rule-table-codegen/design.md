@@ -27,7 +27,7 @@ Most of it is four features, each written several times:
 - nested capture lists, in 16;
 - parsers that find a capture group's text in a regex.
 
-The shared files are [`oracle/rule-grammar.ts`][rule-grammar] (994 lines), [`oracle/rule-generator.ts`][rule-generator] (803) and `oracle/php-family-grammar.ts` (801).
+The shared files are [`oracle/rule-grammar.ts`][rule-grammar] (994 lines), `oracle/rule-generator.ts` (803, replaced by `codegen/src/rule_tables/`) and `oracle/php-family-grammar.ts` (801).
 
 ## 2. The rule-engine tables
 
@@ -236,6 +236,5 @@ The `codegen/` binary drives it, and `codegen/src/languages/` contains each lang
 [default-matchers]: ../archive/2026-12-02-default-matchers/proposal.md
 [grammar-to-rust]: ../archive/2026-11-30-grammar-to-rust/proposal.md
 [proposal]: proposal.md
-[rule-generator]: ../../../oracle/rule-generator.ts
 [rule-grammar]: ../../../oracle/rule-grammar.ts
 [unstable-rule-engine]: ../unstable-rule-engine/proposal.md

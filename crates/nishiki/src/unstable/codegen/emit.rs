@@ -350,7 +350,7 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
         .rules
         .iter()
         .map(|rule| {
-            if resolve_embed(rule, spec.embeds).is_some() {
+            if rule.end.is_some() && resolve_embed(rule, spec.embeds).is_some() {
                 return Ok(None);
             }
             match rule.end {

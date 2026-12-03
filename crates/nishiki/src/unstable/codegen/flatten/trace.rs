@@ -63,11 +63,20 @@ impl Walk<'_> {
 
     /// Writes transitive embed and `$base`-slot metadata from `trace` onto
     /// rule `rule_idx`.
+    /// Preserves any direct `embed` already set by
+    /// [`Self::finish_begin_patterns`] and never propagates an embed onto
+    /// `Root`.
     pub(super) fn apply_trace(&mut self, rule_idx: usize, trace: RuleTrace) {
         let rule = &mut self.tables.rules[rule_idx];
-        if let Some((scope, first_pos)) = trace.embed {
-            rule.embed = Some(scope);
-            rule.embeds_after_own = trace.emitted > first_pos;
+        if let Some((scope, first_pos)) = trace.embed
+            && rule.id != "Root"
+        {
+            if rule.embed.is_none() {
+                rule.embed = Some(scope);
+                rule.embeds_after_own = trace.emitted > first_pos;
+            } else if rule.embed.as_deref() == Some(scope.as_str()) {
+                rule.embeds_after_own = trace.emitted > first_pos;
+            }
         }
         rule.base_patterns = (self.language.base_slots && trace.saw_base && rule.end.is_some())
             .then_some(trace.base_patterns);

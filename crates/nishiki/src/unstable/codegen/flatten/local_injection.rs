@@ -237,7 +237,14 @@ fn copy_rules(
                 embeds_after_own: tables.rules[rule_idx].embeds_after_own,
                 sibling_includes: tables.rules[rule_idx].sibling_includes.clone(),
                 patterns,
-                base_patterns: tables.rules[rule_idx].base_patterns.clone(),
+                base_patterns: tables.rules[rule_idx].base_patterns.as_ref().map(|base| {
+                    let mut out = repeat.to_vec();
+                    out.extend(
+                        base.iter()
+                            .map(|p| in_for_begin.get(p).copied().unwrap_or(*p)),
+                    );
+                    out
+                }),
             });
         }
     }
