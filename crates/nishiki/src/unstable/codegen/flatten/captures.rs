@@ -50,11 +50,12 @@ impl<'a> Walk<'a> {
                 groups.sort_by_key(|&(group, _)| group);
                 let mut out = Vec::with_capacity(groups.len());
                 for (group, rule) in groups {
-                    let group_u8 =
-                        u8::try_from(group).map_err(|_| GenerateError::CaptureGroupOutOfRange {
+                    let Ok(group_u8) = u8::try_from(group) else {
+                        return Err(GenerateError::CaptureGroupOutOfRange {
                             id: owner.to_owned(),
                             group,
-                        })?;
+                        });
+                    };
                     let index = if self.capture_lists_mode == CaptureLists::OwnerNamed {
                         self.owner_capture_list(rule, owner, group)?
                     } else {
