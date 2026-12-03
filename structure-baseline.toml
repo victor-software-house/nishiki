@@ -8,11 +8,6 @@
 "crates/nishiki-langs/src/csharp/matchers/expressions.rs" = 842
 "crates/nishiki-langs/src/hack/matchers/code.rs" = 1151
 "crates/nishiki-langs/src/haskell/matchers/decls.rs" = 1061
-"crates/nishiki-langs/src/html/blade.rs" = 1189
-"crates/nishiki-langs/src/html/matchers.rs" = 1790
-"crates/nishiki-langs/src/html/rules.rs" = 1253
-"crates/nishiki-langs/src/html/state.rs" = 861
-"crates/nishiki-langs/src/html/vue.rs" = 1516
 "crates/nishiki-langs/src/latex/matchers.rs" = 1809
 "crates/nishiki-langs/src/less/matchers.rs" = 1195
 "crates/nishiki-langs/src/markdown/inline.rs" = 899
