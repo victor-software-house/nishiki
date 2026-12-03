@@ -114,7 +114,8 @@ enum ContentSlot {
 
 /// The tables of `grammar`, read as `language` shows.
 /// `others` contains each grammar that an [`External::Pattern`], the
-/// [`Injection`] or an [`AddedRule`] of `language` names, by file name.
+/// [`super::tables::Injection`] or an [`super::tables::AddedRule`] of
+/// `language` names, by file name.
 ///
 /// # Errors
 ///
@@ -217,8 +218,8 @@ struct Walk<'a> {
     grammar: &'a UnlinkedGrammar,
     /// The language's own grammar.
     own: &'a UnlinkedGrammar,
-    /// The grammars that [`External::Pattern`], [`Injection`] and
-    /// [`AddedRule`] read, by file name.
+    /// The grammars that [`External::Pattern`], [`super::tables::Injection`]
+    /// and [`super::tables::AddedRule`] read, by file name.
     others: &'a [(&'a str, &'a UnlinkedGrammar)],
     /// What the language does differently.
     language: &'a RuleTables,
