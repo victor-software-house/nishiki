@@ -1,10 +1,4 @@
 # Sourced by callgrind.sh and identity.sh.
-#
-# Their builds run without mbx (MBX_DISABLE=1).
-# mbx can compile one source two ways at one codegen unit.
-# The two binaries' instruction counts can differ by 2%.
-# A comparison would then measure mbx variance instead.
-export MBX_DISABLE=1
 
 # `commit_target <dir> <side> <commit>` prints a cargo target directory.
 # The directory is `<dir>/<commit sha>/<side>`, where <side> is "base" or "head".

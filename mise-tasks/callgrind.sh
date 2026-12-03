@@ -34,6 +34,11 @@
 # The task stops when the valgrind on PATH is not the version mise.bench.toml
 # pins.
 set -euo pipefail
+# Callgrind builds run without mbx (MBX_DISABLE=1).
+# mbx can compile one source two ways at one codegen unit.
+# The two binaries' instruction counts can differ by 2%.
+# A comparison would then measure mbx variance instead.
+export MBX_DISABLE=1
 . "$(dirname "$0")/lib/commit-target.sh"
 base="${usage_base?}"
 languages=()
