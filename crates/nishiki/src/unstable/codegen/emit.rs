@@ -104,6 +104,7 @@ pub fn grammar_file_with_extra(
             count: tables.patterns.len(),
         });
     }
+    validate_hand_nested(tables, spec)?;
     let (scopes, _) = collect_scopes(tables, grammar_scope, spec)?;
     let backrefs = collect_backrefs(tables, spec)?;
     let mut out =
@@ -127,6 +128,25 @@ pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<
                 .require_sibling
                 .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
     })
+}
+
+/// Ensures every [`HandCapture`] matches a variant when `spec.nested` is
+/// [`NestedKind::HandEnum`].
+fn validate_hand_nested(tables: &Tables, spec: &EmitSpec) -> Result<(), GenerateError> {
+    let NestedKind::HandEnum { variants, .. } = spec.nested else {
+        return Ok(());
+    };
+    for pattern in &tables.patterns {
+        for hand in &pattern.hand_nested {
+            if resolve_hand_nested(hand, variants).is_none() {
+                return Err(GenerateError::UnknownHandNested {
+                    id: pattern.id.clone(),
+                    group: hand.group,
+                });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Resolves the matching [`HandNestedVariant`] for `capture`, if any.
