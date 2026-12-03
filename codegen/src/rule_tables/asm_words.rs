@@ -430,6 +430,11 @@ fn parse_merged_spellings(facts: &Value) -> Result<Vec<(String, Vec<usize>)>, Er
                 .ok_or_else(|| Error::Shape("asm-spellings.json: invalid owner".to_owned()))?;
             owners.push(n);
         }
+        if owners.is_empty() {
+            return Err(Error::Shape(format!(
+                "asm-spellings.json: {spelling} has no owners"
+            )));
+        }
         out.push((spelling, owners));
     }
     Ok(out)
