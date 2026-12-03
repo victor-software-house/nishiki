@@ -266,7 +266,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         let (grammar_scope, tables, plan) = prepare(root, spec)?;
         let scope_text = scope_file(&tables, &grammar_scope, &spec.emit)?;
         let end_halts = build_end_halts(&tables, spec)?;
-        let after_patterns = extra_after_patterns(&tables, &plan);
+        let after_patterns = extra_after_patterns(&tables, &plan)?;
         let extras = GrammarExtras {
             extra_scopes: &[],
             extra_header: END_HEADER,

@@ -1,0 +1,37 @@
+/// Every pattern that is a list of a word table, as a match arm.
+macro_rules! table_patterns {
+    () => {
+{%- for id in pattern_ids %}
+{%- if loop.first %}
+        Pattern::{{ id }}
+{%- else %}
+        | Pattern::{{ id }}
+{%- endif %}
+{%- endfor %}
+    };
+}
+pub(crate) use table_patterns;
+
+impl Pattern {
+    /// The pattern of a table's list, by its place in the table.
+    pub(crate) fn of_list(table: super::words::Table, list: u8) -> Self {
+        let lists: &[Self] = match table {
+{%- for table in tables %}
+            super::words::Table::{{ table.name }} => &{{ table.upper }}_LISTS,
+{%- endfor %}
+        };
+        lists[usize::from(list)]
+    }
+}
+{% for table in tables %}
+/// The patterns of the `{{ table.key }}` lists, in table order.
+{% if let Some(inline) = table.inline_list -%}
+static {{ table.upper }}_LISTS: [Pattern; {{ table.ids.len() }}] = [{{ inline }}];
+{%- else -%}
+static {{ table.upper }}_LISTS: [Pattern; {{ table.ids.len() }}] = [
+{%- for id in table.ids %}
+    Pattern::{{ id }},
+{%- endfor %}
+];
+{%- endif %}
+{% endfor %}

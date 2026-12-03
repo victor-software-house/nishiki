@@ -1,0 +1,25 @@
+{{ file_header }}//! The words that the big alternations of the `css` grammar spell out, lower
+//! case and sorted, in one table with the lists that hold each.
+
+/// A word list of the grammar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::css) enum List {
+{%- for entry in lists %}
+    {{ entry.variant }},
+{%- endfor %}
+}
+
+impl List {
+    /// The bit of the list in [`WORDS`].
+    pub(in crate::css) const fn bit(self) -> u32 {
+        match self {
+{%- for entry in lists %}
+            Self::{{ entry.variant }} => 1 << {{ entry.index }},
+{%- endfor %}
+        }
+    }
+}
+
+/// Every word of the lists, sorted, with the bits of the lists that hold it.
+pub(in crate::css) const WORDS: &[(&str, u32)] = &[
+{{ words_body }}];

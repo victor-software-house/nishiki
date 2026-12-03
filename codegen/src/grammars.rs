@@ -5,14 +5,15 @@
 //! `crates/nishiki-grammars/src/grammars.rs`.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
+use askama::Template;
 use nishiki_textmate::Grammar;
 
 mod lz;
 
+use crate::emit::template::render_template;
 use crate::error::Error;
 use crate::format::fmt_usize_sep;
 use crate::header::header;
@@ -126,7 +127,7 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
 
     let text_files = vec![File {
         path: OUTPUT_RS.to_owned(),
-        text: render_grammars_rs(&langs, &entries),
+        text: render_grammars_rs(&langs, &entries)?,
     }];
 
     Ok((text_files, binary_files))
@@ -157,275 +158,120 @@ fn collect_group_users(
     Ok(users)
 }
 
-fn render_grammars_rs(langs: &[FactLang], entries: &[PackedEntry]) -> String {
-    let mut out = header("codegen/src/grammars.rs", INPUT);
-    let _ = writeln!(
-        out,
-        "//! Compressed permissive long-tail Shiki grammars and feature-group tables."
-    );
-    out.push('\n');
-    write_any_group_cfg(&mut out, "");
-    let _ = writeln!(out, "use std::sync::OnceLock;");
-    out.push('\n');
-    let _ = writeln!(out, "use nishiki_textmate::{{Grammar, Grammars}};");
-    out.push('\n');
-    write_any_group_cfg(&mut out, "");
-    let _ = writeln!(out, "use crate::lz;");
-    out.push('\n');
-
-    write_bundles(&mut out);
-    write_names(&mut out, langs);
-    write_entry_tables(&mut out, langs, entries);
-    write_lookup_fns(&mut out);
-    out
+struct BundleRow {
+    group: &'static str,
+    upper: String,
 }
 
-fn write_any_group_cfg(out: &mut String, indent: &str) {
-    let _ = writeln!(out, "{indent}#[cfg(any(");
-    for &group in GROUPS {
-        let _ = writeln!(out, r#"{indent}    feature = "{group}","#);
-    }
-    let _ = writeln!(out, "{indent}))]");
+struct GrammarRow<'a> {
+    is_shared: bool,
+    bucket: &'a str,
+    upper: String,
+    id: u16,
+    start: String,
+    end: String,
 }
 
-fn write_bundles(out: &mut String) {
-    write_any_group_cfg(out, "");
-    let _ = writeln!(
-        out,
-        r#"static BUNDLE_SHARED: &[u8] = include_bytes!("data/shared.bin");"#
-    );
-    out.push('\n');
-    for &group in GROUPS {
-        let upper = group.to_ascii_uppercase();
-        let _ = writeln!(out, r#"#[cfg(feature = "{group}")]"#);
-        let _ = writeln!(
-            out,
-            r#"static BUNDLE_{upper}: &[u8] = include_bytes!("data/{group}.bin");"#
-        );
-        out.push('\n');
-    }
+struct ScopeTableRow<'a> {
+    is_shared: bool,
+    bucket: &'a str,
+    scope_lit: String,
+    id: u16,
 }
 
-fn write_names(out: &mut String, langs: &[FactLang]) {
-    let _ = writeln!(
-        out,
-        "/// All bundled long-tail Shiki language ids compiled into this build,"
-    );
-    let _ = writeln!(out, "/// sorted alphabetically.");
-    let _ = writeln!(out, "pub const NAMES: &[&str] = &[");
-    for lang in langs {
-        let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, lang.group);
-        let _ = writeln!(out, "    {:?},", lang.id);
-    }
-    let _ = writeln!(out, "];");
-    out.push('\n');
+struct LangRow<'a> {
+    group: &'a str,
+    id_lit: String,
+    root_idx: usize,
+    one_line: Option<String>,
+    dep_chunks: Vec<String>,
 }
 
-fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEntry]) {
-    write_any_group_cfg(out, "");
-    let _ = writeln!(out, "struct GrammarEntry {{");
-    let _ = writeln!(out, "    id: u16,");
-    let _ = writeln!(out, "    bundle: &'static [u8],");
-    let _ = writeln!(out, "    start: usize,");
-    let _ = writeln!(out, "    end: usize,");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-    write_any_group_cfg(out, "");
-    let _ = writeln!(out, "static GRAMMARS: &[GrammarEntry] = &[");
-    for entry in entries {
-        let upper = entry.bucket.to_ascii_uppercase();
-        if entry.bucket == "shared" {
-            write_any_group_cfg(out, "    ");
-        } else {
-            let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, entry.bucket);
-        }
-        let _ = writeln!(out, "    GrammarEntry {{");
-        let _ = writeln!(out, "        id: {},", entry.id);
-        let _ = writeln!(out, "        bundle: BUNDLE_{upper},");
-        let _ = writeln!(out, "        start: {},", fmt_usize_sep(entry.start));
-        let _ = writeln!(out, "        end: {},", fmt_usize_sep(entry.end));
-        let _ = writeln!(out, "    }},");
-    }
-    let _ = writeln!(out, "];");
-    out.push('\n');
+#[derive(Template)]
+#[template(path = "grammars.rs.j2", escape = "none")]
+struct GrammarsTemplate<'a> {
+    file_header: &'a str,
+    groups: &'a [&'static str],
+    bundles: &'a [BundleRow],
+    entries: &'a [GrammarRow<'a>],
+    scope_rows: &'a [ScopeTableRow<'a>],
+    langs: &'a [LangRow<'a>],
+}
 
-    let mut scope_rows: Vec<(&str, u16, &str)> = Vec::new();
+fn render_grammars_rs(langs: &[FactLang], entries: &[PackedEntry]) -> Result<String, Error> {
+    let file_header = header("codegen/src/grammars.rs", INPUT);
+    let bundles: Vec<BundleRow> = GROUPS
+        .iter()
+        .map(|&group| BundleRow {
+            group,
+            upper: group.to_ascii_uppercase(),
+        })
+        .collect();
+    let entry_rows: Vec<GrammarRow<'_>> = entries
+        .iter()
+        .map(|entry| GrammarRow {
+            is_shared: entry.bucket == "shared",
+            bucket: &entry.bucket,
+            upper: entry.bucket.to_ascii_uppercase(),
+            id: entry.id,
+            start: fmt_usize_sep(entry.start),
+            end: fmt_usize_sep(entry.end),
+        })
+        .collect();
+    let mut raw_scopes: Vec<(&str, u16, &str)> = Vec::new();
     let mut seen_scopes: BTreeSet<&str> = BTreeSet::new();
     for entry in entries {
         if seen_scopes.insert(entry.scope.as_str()) {
-            scope_rows.push((entry.scope.as_str(), entry.id, entry.bucket.as_str()));
+            raw_scopes.push((entry.scope.as_str(), entry.id, entry.bucket.as_str()));
         }
     }
-    scope_rows.sort_by_key(|&(scope, _, _)| scope);
-
-    let _ = writeln!(out, "static SCOPES: &[(&str, u16)] = &[");
-    for (scope, id, bucket) in scope_rows {
-        if bucket == "shared" {
-            write_any_group_cfg(out, "    ");
-        } else {
-            let _ = writeln!(out, r#"    #[cfg(feature = "{bucket}")]"#);
-        }
-        let _ = writeln!(out, "    ({scope:?}, {id}),");
-    }
-    let _ = writeln!(out, "];");
-    out.push('\n');
-
-    let _ = writeln!(out, "static LANGS: &[(&str, u16, &[u16])] = &[");
-    for lang in langs {
-        let deps: Vec<String> = lang.deps.iter().map(ToString::to_string).collect();
-        let joined = deps.join(", ");
-        let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, lang.group);
-        let one_line = format!("    ({:?}, {}, &[{joined}]),", lang.id, lang.root_idx);
-        if one_line.len() <= 96 {
-            let _ = writeln!(out, "{one_line}");
-        } else {
-            let _ = writeln!(out, "    (");
-            let _ = writeln!(out, "        {:?},", lang.id);
-            let _ = writeln!(out, "        {},", lang.root_idx);
-            let _ = writeln!(out, "        &[");
-            for chunk in deps.chunks(14) {
-                let _ = writeln!(out, "            {},", chunk.join(", "));
+    raw_scopes.sort_by_key(|&(scope, _, _)| scope);
+    let scope_rows: Vec<ScopeTableRow<'_>> = raw_scopes
+        .into_iter()
+        .map(|(scope, id, bucket)| ScopeTableRow {
+            is_shared: bucket == "shared",
+            bucket,
+            scope_lit: format!("{scope:?}"),
+            id,
+        })
+        .collect();
+    let lang_rows: Vec<LangRow<'_>> = langs
+        .iter()
+        .map(|lang| {
+            let deps: Vec<String> = lang.deps.iter().map(ToString::to_string).collect();
+            let joined = deps.join(", ");
+            let candidate = format!("    ({:?}, {}, &[{joined}]),", lang.id, lang.root_idx);
+            let (one_line, dep_chunks) = if candidate.len() <= 96 {
+                (Some(candidate), Vec::new())
+            } else {
+                (
+                    None,
+                    deps.chunks(14).map(|chunk| chunk.join(", ")).collect(),
+                )
+            };
+            LangRow {
+                group: &lang.group,
+                id_lit: format!("{:?}", lang.id),
+                root_idx: lang.root_idx,
+                one_line,
+                dep_chunks,
             }
-            let _ = writeln!(out, "        ],");
-            let _ = writeln!(out, "    ),");
-        }
-    }
-    let _ = writeln!(out, "];");
-    out.push('\n');
-}
-
-fn write_lookup_fns(out: &mut String) {
-    write_by_id_fns(out);
-    write_public_lookup_fns(out);
-}
-
-fn write_by_id_fns(out: &mut String) {
-    write_any_group_cfg(out, "");
-    let _ = writeln!(
-        out,
-        "static LOADED: [OnceLock<Option<Grammar>>; GRAMMARS.len()] ="
-    );
-    let _ = writeln!(out, "    [const {{ OnceLock::new() }}; GRAMMARS.len()];");
-    out.push('\n');
-    write_any_group_cfg(out, "");
-    let _ = writeln!(out, "fn by_id(id: u16) -> Option<Grammar> {{");
-    let _ = writeln!(
-        out,
-        "    let idx = GRAMMARS.binary_search_by_key(&id, |entry| entry.id).ok()?;"
-    );
-    let _ = writeln!(out, "    let slot = LOADED.get(idx)?;");
-    let _ = writeln!(out, "    *slot.get_or_init(|| {{");
-    let _ = writeln!(out, "        let entry = GRAMMARS.get(idx)?;");
-    let _ = writeln!(
-        out,
-        "        let compressed = entry.bundle.get(entry.start..entry.end)?;"
-    );
-    let _ = writeln!(out, "        let raw = lz::decompress(compressed)?;");
-    let _ = writeln!(out, "        Grammar::from_bytes(&raw).ok()");
-    let _ = writeln!(out, "    }})");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-
-    let _ = writeln!(out, "#[cfg(not(any(");
-    for &group in GROUPS {
-        let _ = writeln!(out, r#"    feature = "{group}","#);
-    }
-    let _ = writeln!(out, ")))]");
-    let _ = writeln!(out, "fn by_id(_id: u16) -> Option<Grammar> {{");
-    let _ = writeln!(out, "    None");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-}
-
-fn write_public_lookup_fns(out: &mut String) {
-    let _ = writeln!(
-        out,
-        "/// Loads the compiled [`Grammar`] for long-tail Shiki language id `name`."
-    );
-    let _ = writeln!(out, "///");
-    let _ = writeln!(
-        out,
-        "/// Matching is ASCII case-insensitive. Returns `None` when `name` is"
-    );
-    let _ = writeln!(
-        out,
-        "/// unknown or its feature group is disabled. Loaded grammars are"
-    );
-    let _ = writeln!(
-        out,
-        "/// interned once per process by [`Grammar::from_bytes`]."
-    );
-    let _ = writeln!(out, "#[must_use]");
-    let _ = writeln!(out, "pub fn grammar(name: &str) -> Option<Grammar> {{");
-    let _ = writeln!(out, "    let mut buf = [0_u8; 32];");
-    let _ = writeln!(out, "    let lower = to_lower_ascii(name, &mut buf)?;");
-    let _ = writeln!(
-        out,
-        "    let idx = LANGS.binary_search_by_key(&lower, |entry| entry.0).ok()?;"
-    );
-    let _ = writeln!(out, "    by_id(LANGS.get(idx)?.1)");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-
-    let _ = writeln!(
-        out,
-        "/// Loads any bundled grammar (root or helper) matching `TextMate` `scope`."
-    );
-    let _ = writeln!(out, "#[must_use]");
-    let _ = writeln!(out, "pub fn by_scope(scope: &str) -> Option<Grammar> {{");
-    let _ = writeln!(
-        out,
-        "    let idx = SCOPES.binary_search_by_key(&scope, |entry| entry.0).ok()?;"
-    );
-    let _ = writeln!(out, "    by_id(SCOPES.get(idx)?.1)");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-
-    let _ = writeln!(
-        out,
-        "/// Loads the root [`Grammar`] for `name` together with a [`Grammars`] set"
-    );
-    let _ = writeln!(
-        out,
-        "/// containing every transitive permissive sub-grammar it embeds."
-    );
-    let _ = writeln!(out, "///");
-    let _ = writeln!(
-        out,
-        "/// Pass the returned pair directly to `Highlighter::for_grammar`."
-    );
-    let _ = writeln!(out, "#[must_use]");
-    let _ = writeln!(
-        out,
-        "pub fn load(name: &str) -> Option<(Grammar, Grammars)> {{"
-    );
-    let _ = writeln!(out, "    let mut buf = [0_u8; 32];");
-    let _ = writeln!(out, "    let lower = to_lower_ascii(name, &mut buf)?;");
-    let _ = writeln!(
-        out,
-        "    let idx = LANGS.binary_search_by_key(&lower, |entry| entry.0).ok()?;"
-    );
-    let _ = writeln!(out, "    let &(_, root_id, deps) = LANGS.get(idx)?;");
-    let _ = writeln!(out, "    let root = by_id(root_id)?;");
-    let _ = writeln!(out, "    let mut set = Grammars::new();");
-    let _ = writeln!(out, "    for &dep in deps {{");
-    let _ = writeln!(out, "        let _ = set.insert(by_id(dep)?);");
-    let _ = writeln!(out, "    }}");
-    let _ = writeln!(out, "    Some((root, set))");
-    let _ = writeln!(out, "}}");
-    out.push('\n');
-
-    let _ = writeln!(
-        out,
-        "fn to_lower_ascii<'a>(name: &str, buf: &'a mut [u8; 32]) -> Option<&'a str> {{"
-    );
-    let _ = writeln!(out, "    let bytes = name.as_bytes();");
-    let _ = writeln!(out, "    let dst = buf.get_mut(..bytes.len())?;");
-    let _ = writeln!(out, "    for (slot, &byte) in dst.iter_mut().zip(bytes) {{");
-    let _ = writeln!(out, "        *slot = byte.to_ascii_lowercase();");
-    let _ = writeln!(out, "    }}");
-    let _ = writeln!(out, "    str::from_utf8(dst).ok()");
-    let _ = writeln!(out, "}}");
+        })
+        .collect();
+    let mut out = String::with_capacity(entries.len() * 192 + langs.len() * 128 + 4096);
+    render_template(
+        &mut out,
+        &GrammarsTemplate {
+            file_header: &file_header,
+            groups: GROUPS,
+            bundles: &bundles,
+            entries: &entry_rows,
+            scope_rows: &scope_rows,
+            langs: &lang_rows,
+        },
+        "grammars",
+    )?;
+    Ok(out)
 }
 
 fn parse_facts(raw: &[u8]) -> Result<(Vec<FactLang>, Vec<FactGrammar>), Error> {

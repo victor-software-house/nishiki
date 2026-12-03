@@ -8,11 +8,27 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use askama::Template;
+
 use super::{Cut, Source, sorted};
 use crate::File;
+use crate::emit::template::render_template;
 use crate::error::Error;
 use crate::header::header;
 use crate::numbers::fill;
+
+struct CssListEntry {
+    variant: String,
+    index: usize,
+}
+
+#[derive(Template)]
+#[template(path = "css_words.rs.j2", escape = "none")]
+struct CssWordsTemplate<'a> {
+    file_header: &'a str,
+    lists: &'a [CssListEntry],
+    words_body: &'a str,
+}
 
 /// A list after `(?<![-\w])(`, which ends before `(?![-\w])`.
 const KEYWORDS: Cut = Cut::After(r"(?<![-\w])(", r")(?![-\w])");
@@ -86,58 +102,31 @@ pub(super) fn file(root: &Path) -> Result<File, Error> {
             *bits.entry(word.to_ascii_lowercase()).or_default() |= 1 << index;
         }
     }
-    let mut text = header("codegen/src/words/css.rs", &source.path());
-    for line in [
-        "//! The words that the big alternations of the `css` grammar spell out, lower",
-        "//! case and sorted, in one table with the lists that hold each.",
-        "",
-        "/// A word list of the grammar.",
-        "#[derive(Clone, Copy, Debug, PartialEq, Eq)]",
-        "pub(in crate::css) enum List {",
-    ] {
-        text.push_str(line);
-        text.push('\n');
-    }
-    for &(name, ..) in LISTS {
-        text.push_str("    ");
-        text.push_str(&variant(name));
-        text.push_str(",\n");
-    }
-    for line in [
-        "}",
-        "",
-        "impl List {",
-        "    /// The bit of the list in [`WORDS`].",
-        "    pub(in crate::css) const fn bit(self) -> u32 {",
-        "        match self {",
-    ] {
-        text.push_str(line);
-        text.push('\n');
-    }
-    for (index, &(name, ..)) in LISTS.iter().enumerate() {
-        text.push_str("            Self::");
-        text.push_str(&variant(name));
-        text.push_str(" => 1 << ");
-        text.push_str(&index.to_string());
-        text.push_str(",\n");
-    }
-    for line in [
-        "        }",
-        "    }",
-        "}",
-        "",
-        "/// Every word of the lists, sorted, with the bits of the lists that hold it.",
-        "pub(in crate::css) const WORDS: &[(&str, u32)] = &[",
-    ] {
-        text.push_str(line);
-        text.push('\n');
-    }
+    let file_header = header("codegen/src/words/css.rs", &source.path());
+    let lists: Vec<CssListEntry> = LISTS
+        .iter()
+        .enumerate()
+        .map(|(index, &(name, ..))| CssListEntry {
+            variant: variant(name),
+            index,
+        })
+        .collect();
+    let mut words_body = String::new();
     fill(
-        &mut text,
+        &mut words_body,
         bits.iter()
             .map(|(word, mask)| format!("({word:?}, {mask})")),
     );
-    text.push_str("];\n");
+    let mut text = String::with_capacity(words_body.len() + 1024);
+    render_template(
+        &mut text,
+        &CssWordsTemplate {
+            file_header: &file_header,
+            lists: &lists,
+            words_body: &words_body,
+        },
+        "css_words",
+    )?;
     Ok(File {
         path: "crates/nishiki-langs/src/css/words.rs".to_owned(),
         text,

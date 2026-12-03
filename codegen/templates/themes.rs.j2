@@ -1,0 +1,57 @@
+{{ file_header }}//! Pre-baked permissive Shiki themes and name lookup tables.
+
+use nishiki_core::__internal::theme::{StaticTheme, font_style_from_bits, from_static};
+use nishiki_core::{Color, ColorScheme, Style, Theme};
+
+/// Shared UTF-8 scope part and selector pool across all bundled themes.
+const STRINGS: &str = include_str!("data/strings.txt");
+
+/// All bundled Shiki theme ids, sorted alphabetically.
+pub const NAMES: &[&str] = &[
+{%- for entry in entries %}
+    {{ entry.id_lit }},
+{%- endfor %}
+];
+
+{% for entry in entries -%}
+static {{ entry.static_name }}: StaticTheme = StaticTheme {
+    id: {{ entry.index }},
+    name: {{ entry.theme_name_lit }},
+    color_scheme: {{ entry.scheme_path }},
+    defaults: Style::new(
+        Color { r: {{ entry.fg_r }}, g: {{ entry.fg_g }}, b: {{ entry.fg_b }}, a: {{ entry.fg_a }} },
+        Color { r: {{ entry.bg_r }}, g: {{ entry.bg_g }}, b: {{ entry.bg_b }}, a: {{ entry.bg_a }} },
+        font_style_from_bits({{ entry.font_bits }}),
+    ),
+    keys: [{{ entry.key0 }}, {{ entry.key1 }}, {{ entry.key2 }}],
+    strings: STRINGS,
+    bytes: include_bytes!("data/{{ entry.id }}.bin"),
+    nodes_end: {{ entry.nodes_end }},
+    rules_end: {{ entry.rules_end }},
+    parents_end: {{ entry.parents_end }},
+};
+
+/// `{{ entry.display_name }}` ({{ entry.scheme_str }}, `{{ entry.id }}`).
+pub static {{ entry.const_name }}: Theme = from_static(&{{ entry.static_name }});
+
+{% endfor -%}
+/// Returns the pre-baked bundled theme matching Shiki id `name`.
+///
+/// Matching is ASCII case-insensitive and allocates nothing.
+#[must_use]
+pub fn by_name(name: &str) -> Option<Theme> {
+    let bytes = name.as_bytes();
+    let mut buf = [0_u8; 40];
+    let dst = buf.get_mut(..bytes.len())?;
+    for (slot, &byte) in dst.iter_mut().zip(bytes) {
+        *slot = byte.to_ascii_lowercase();
+    }
+    let lower = str::from_utf8(dst).ok()?;
+    let table = match lower {
+{%- for entry in entries %}
+        {{ entry.id_lit }} => &{{ entry.static_name }},
+{%- endfor %}
+        _ => return None,
+    };
+    Some(from_static(table))
+}

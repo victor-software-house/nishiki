@@ -116,7 +116,7 @@ fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<
     ));
     write_rules_section(&mut out, tables, scopes)?;
     write_patterns_section(&mut out, tables, scopes);
-    write_simple_starts(&mut out, tables, BackrefStart::Quote, false);
+    write_simple_starts(&mut out, tables, BackrefStart::Quote, false)?;
     let max_group = max_capture_group(tables, false);
     write_groups_assert_const(&mut out, max_group + 1, "Julia", true)?;
     write_rule_codes(&mut out, "Julia", "JULIA")?;

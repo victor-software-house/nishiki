@@ -177,7 +177,7 @@ pub(super) fn write_starts_and_footer(
         false,
         &tables,
         BackrefStart::Quote,
-    );
+    )?;
     let max_group = walker
         .patterns
         .iter()

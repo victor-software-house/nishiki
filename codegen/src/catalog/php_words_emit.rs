@@ -2,21 +2,88 @@
 
 use std::fmt::Write as _;
 
-use indoc::indoc;
+use askama::Template;
 use nishiki::unstable::codegen::tables::Tables;
 
 use super::php_words::{PhpWordPlan, ResolvedTable};
-use crate::emit::template::{build_arms, write_match_method};
+use crate::emit::template::{build_arms, render_template, write_match_method};
 use crate::error::Error;
+
+struct PhpTableMeta<'a> {
+    key: &'a str,
+    name: &'a str,
+    upper: String,
+    ids: Vec<&'a str>,
+    inline_list: Option<String>,
+}
+
+#[derive(Template)]
+#[template(path = "php_pattern_lists.rs.j2", escape = "none")]
+struct PhpPatternListsTemplate<'a> {
+    pattern_ids: &'a [&'a str],
+    tables: &'a [PhpTableMeta<'a>],
+}
+
+#[derive(Template)]
+#[template(path = "php_words.rs.j2", escape = "none")]
+struct PhpWordsTemplate<'a> {
+    language: &'a str,
+    tables: &'a [PhpTableMeta<'a>],
+}
 
 /// Renders the PHP-family post-pattern items (`Pattern::words`,
 /// `macro_rules! table_patterns!`, `Pattern::of_list`, and `*_LISTS` statics).
-pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> String {
+pub(super) fn extra_after_patterns(tables: &Tables, plan: &PhpWordPlan) -> Result<String, Error> {
     let mut out = String::with_capacity(8192);
     write_pattern_words_fn(&mut out, tables, plan);
-    write_table_patterns_macro(&mut out, tables, plan);
-    write_of_list_and_statics(&mut out, tables, plan);
-    out
+    let pattern_ids: Vec<&str> = plan
+        .tables
+        .iter()
+        .flat_map(|t| {
+            t.pattern_indices
+                .iter()
+                .map(|&idx| tables.patterns[idx].id.as_str())
+        })
+        .collect();
+    let table_meta: Vec<PhpTableMeta<'_>> = plan
+        .tables
+        .iter()
+        .map(|table| {
+            let name = table.spec.name;
+            let upper = name.to_ascii_uppercase();
+            let count = table.pattern_indices.len();
+            let ids: Vec<&str> = table
+                .pattern_indices
+                .iter()
+                .map(|&idx| tables.patterns[idx].id.as_str())
+                .collect();
+            let inline_len: usize =
+                ids.iter().map(|id| 9 + id.len()).sum::<usize>() + count.saturating_sub(1) * 2;
+            let head_len = format!("static {upper}_LISTS: [Pattern; {count}] = [").len();
+            let inline_list = (head_len + inline_len + 2 <= 100).then(|| {
+                ids.iter()
+                    .map(|id| format!("Pattern::{id}"))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            });
+            PhpTableMeta {
+                key: table.spec.key,
+                name,
+                upper,
+                ids,
+                inline_list,
+            }
+        })
+        .collect();
+    render_template(
+        &mut out,
+        &PhpPatternListsTemplate {
+            pattern_ids: &pattern_ids,
+            tables: &table_meta,
+        },
+        "php_pattern_lists",
+    )?;
+    Ok(out)
 }
 
 /// Appends `impl Pattern { pub(crate) fn words(self) -> Option<...> }`.
@@ -47,151 +114,29 @@ fn write_pattern_words_fn(out: &mut String, tables: &Tables, plan: &PhpWordPlan)
     out.push('\n');
 }
 
-/// Appends `macro_rules! table_patterns! { ... }`.
-fn write_table_patterns_macro(out: &mut String, tables: &Tables, plan: &PhpWordPlan) {
-    out.push_str(indoc!(
-        r"
-            /// Every pattern that is a list of a word table, as a match arm.
-            macro_rules! table_patterns {
-                () => {
-        "
-    ));
-    let mut first = true;
-    for table in &plan.tables {
-        for &pat_idx in &table.pattern_indices {
-            let id = &tables.patterns[pat_idx].id;
-            if first {
-                let _ = writeln!(out, "        Pattern::{id}");
-                first = false;
-            } else {
-                let _ = writeln!(out, "        | Pattern::{id}");
-            }
-        }
-    }
-    out.push_str(indoc!(
-        r"
-                };
-            }
-            pub(crate) use table_patterns;
-
-        "
-    ));
-}
-
-/// Appends `impl Pattern { pub(crate) fn of_list ... }` and `*_LISTS` statics.
-fn write_of_list_and_statics(out: &mut String, tables: &Tables, plan: &PhpWordPlan) {
-    out.push_str(indoc!(
-        r"
-            impl Pattern {
-                /// The pattern of a table's list, by its place in the table.
-                pub(crate) fn of_list(table: super::words::Table, list: u8) -> Self {
-                    let lists: &[Self] = match table {
-        "
-    ));
-    for table in &plan.tables {
-        let name = table.spec.name;
-        let upper = name.to_ascii_uppercase();
-        let _ = writeln!(
-            out,
-            "            super::words::Table::{name} => &{upper}_LISTS,"
-        );
-    }
-    out.push_str(indoc!(
-        r"
-                    };
-                    lists[usize::from(list)]
-                }
-            }
-        "
-    ));
-    for table in &plan.tables {
-        let upper = table.spec.name.to_ascii_uppercase();
-        let key = table.spec.key;
-        let count = table.pattern_indices.len();
-        out.push('\n');
-        let _ = writeln!(
-            out,
-            "/// The patterns of the `{key}` lists, in table order."
-        );
-        let inline_len: usize = table
-            .pattern_indices
-            .iter()
-            .map(|&idx| 9 + tables.patterns[idx].id.len())
-            .sum::<usize>()
-            + count.saturating_sub(1) * 2;
-        let head = format!("static {upper}_LISTS: [Pattern; {count}] = [");
-        if head.len() + inline_len + 2 <= 100 {
-            out.push_str(&head);
-            for (i, &idx) in table.pattern_indices.iter().enumerate() {
-                if i > 0 {
-                    out.push_str(", ");
-                }
-                let _ = write!(out, "Pattern::{}", tables.patterns[idx].id);
-            }
-            out.push_str("];\n");
-        } else {
-            out.push_str(&head);
-            out.push('\n');
-            for &idx in &table.pattern_indices {
-                let _ = writeln!(out, "    Pattern::{},", tables.patterns[idx].id);
-            }
-            out.push_str("];\n");
-        }
-    }
-    out.push('\n');
-}
-
 /// Renders `crates/nishiki-langs/src/<language>/words.rs` for a PHP-family
 /// grammar.
 pub(super) fn words_file(language: &str, plan: &PhpWordPlan) -> Result<String, Error> {
+    let table_meta: Vec<PhpTableMeta<'_>> = plan
+        .tables
+        .iter()
+        .map(|table| PhpTableMeta {
+            key: table.spec.key,
+            name: table.spec.name,
+            upper: table.spec.name.to_ascii_uppercase(),
+            ids: Vec::new(),
+            inline_list: None,
+        })
+        .collect();
     let mut out = String::with_capacity(65536);
-    out.push_str("// @generated by codegen/src/catalog/php_family.rs\n");
-    let _ = writeln!(out, "// from tests/engine/grammars/{language}.json.");
-    out.push_str(indoc!(
-        r"
-            // Regenerate with `mise run codegen`; do not edit.
-            //! The grammar's long word lists.
-            //!
-            //! A table holds every word of its lists, sorted, in one text.
-            //! Each word has the list that holds it first, in the grammar's order.
-
-            /// Which table a word list is in.
-            #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-            pub(crate) enum Table {
-        "
-    ));
-    for table in &plan.tables {
-        let _ = writeln!(
-            out,
-            "    /// The lists of the grammar's `{}` entry.",
-            table.spec.key
-        );
-        let _ = writeln!(out, "    {},", table.spec.name);
-    }
-    out.push_str(indoc!(
-        r"
-            }
-
-            impl Table {
-                /// The table's words.
-                pub(crate) fn words(self) -> &'static Words {
-                    match self {
-        "
-    ));
-    for table in &plan.tables {
-        let name = table.spec.name;
-        let upper = name.to_ascii_uppercase();
-        let _ = writeln!(out, "            Self::{name} => &{upper},");
-    }
-    out.push_str(indoc!(
-        r"
-                    }
-                }
-            }
-
-            pub(crate) use crate::php_family::words::{Backslash, Case, Words};
-        "
-    ));
+    render_template(
+        &mut out,
+        &PhpWordsTemplate {
+            language,
+            tables: &table_meta,
+        },
+        "php_words",
+    )?;
     for table in &plan.tables {
         write_words_static(&mut out, language, table)?;
     }

@@ -2,12 +2,12 @@
 //! `StringPattern`, `FstringPattern`, `RegexpPattern`, `Re`, and
 //! `Pattern::split`).
 
-use std::fmt::Write as _;
-
+use askama::Template;
 use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
-use crate::emit::template::write_template;
+use crate::emit::template::render_template;
+use crate::error::Error;
 
 /// `Flavour` enum emitted near the top of `python/grammar.rs`.
 pub(super) const HEADER: &str = indoc!(
@@ -24,60 +24,25 @@ pub(super) const HEADER: &str = indoc!(
     "
 );
 
-const SPLIT_FN_HEADER: &str = indoc!(
-    r#"
-        impl Pattern {
-            /// Which matchers decide the pattern, with the pattern typed for them.
-            /// The dispatch then needs one jump, and each matcher's match is
-            /// exhaustive over its own patterns.
-            /// Inlined, as the matchers call it for every pattern they try.
-            #[expect(clippy::too_many_lines, reason = "a generated table")]
-            #[inline]
-            pub(crate) fn split(self) -> Split {
-                match self {
-    "#
-);
+struct SplitArm<'a> {
+    id: &'a str,
+    rhs: String,
+    multiline: bool,
+}
 
-const SPLIT_ENUM: &str = indoc!(
-    r"
-                }
-            }
-        }
+struct FamilyEnum<'a> {
+    doc: &'a str,
+    name: &'a str,
+    variants: &'a [&'a str],
+}
 
-        /// A pattern as [`Pattern::split`] hands it to its matchers.
-        #[derive(Clone, Copy, Debug)]
-        pub(crate) enum Split {
-            /// A pattern of code outside strings.
-            Code(CodePattern),
-            /// A pattern of a string or docstring that is not an f-string.
-            String(StringPattern),
-            /// A pattern of an f-string.
-            Fstring(FstringPattern),
-            /// A pattern of a regular-expression string that the grammar writes once.
-            Regexp(RegexpPattern),
-            /// A pattern of a regular-expression string that the grammar writes out
-            /// once for each quote style.
-            Flavoured(Flavour, Re),
-        }
-
-    "
-);
-
-const FAMILY_ENUM_HEADER: &str = indoc!(
-    r"
-        /// {{doc}}
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub(crate) enum {{name}}Pattern {
-    "
-);
-
-const RE_ENUM_HEADER: &str = indoc!(
-    r"
-        /// The kinds of pattern a regular-expression string has for each quote style.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub(crate) enum Re {
-    "
-);
+#[derive(Template)]
+#[template(path = "python_split.rs.j2", escape = "none")]
+struct PythonSplitTemplate<'a> {
+    split_arms: &'a [SplitArm<'a>],
+    families: &'a [FamilyEnum<'a>],
+    re_patterns: &'a [&'a str],
+}
 
 /// Splits a flavoured regexp pattern id
 /// (`(Single|Double)(One|Three)Regexp<Re>`).
@@ -98,14 +63,13 @@ fn flavoured(id: &str) -> Option<(&'static str, &str)> {
 }
 
 /// Emits `impl Pattern { fn split }`, `Split`, the four family enums, and `Re`.
-pub(super) fn section(tables: &Tables) -> String {
+pub(super) fn section(tables: &Tables) -> Result<String, Error> {
     let mut re_patterns: Vec<&str> = Vec::new();
     let mut code: Vec<&str> = Vec::new();
     let mut string: Vec<&str> = Vec::new();
     let mut fstring: Vec<&str> = Vec::new();
     let mut regexp: Vec<&str> = Vec::new();
-    let mut out = String::with_capacity(tables.patterns.len() * 80 + 1024);
-    out.push_str(SPLIT_FN_HEADER);
+    let mut split_arms: Vec<SplitArm<'_>> = Vec::with_capacity(tables.patterns.len());
     for pattern in &tables.patterns {
         let id = pattern.id.as_str();
         let rhs = if let Some((flavour, re_name)) = flavoured(id) {
@@ -129,53 +93,41 @@ pub(super) fn section(tables: &Tables) -> String {
             code.push(id);
             format!("Split::Code(CodePattern::{id})")
         };
-        if 12 + "Self::".len() + id.len() + " => ".len() + rhs.len() < 100 {
-            let _ = writeln!(out, "            Self::{id} => {rhs},");
-        } else {
-            let _ = writeln!(out, "            Self::{id} => {{");
-            let _ = writeln!(out, "                {rhs}");
-            out.push_str("            }\n");
-        }
+        let multiline = 12 + "Self::".len() + id.len() + " => ".len() + rhs.len() >= 100;
+        split_arms.push(SplitArm { id, rhs, multiline });
     }
-    write_family_enums(&mut out, &code, &string, &fstring, &regexp, &re_patterns);
-    out
-}
-
-/// Appends `Split`, the four family enums, and `Re` into `out`.
-fn write_family_enums(
-    out: &mut String,
-    code: &[&str],
-    string: &[&str],
-    fstring: &[&str],
-    regexp: &[&str],
-    re_patterns: &[&str],
-) {
-    out.push_str(SPLIT_ENUM);
-    for (name, doc, variants) in [
-        ("Code", "The patterns of code outside strings.", code),
-        (
-            "String",
-            "The patterns of strings and docstrings that are not f-strings.",
-            string,
-        ),
-        ("Fstring", "The patterns of f-strings.", fstring),
-        (
-            "Regexp",
-            "The patterns of regular-expression strings that the grammar writes once.",
-            regexp,
-        ),
-    ] {
-        write_template(out, FAMILY_ENUM_HEADER, &[("doc", doc), ("name", name)]);
-        for id in variants {
-            let _ = writeln!(out, "    {id},");
-        }
-        out.push_str("}\n");
-        out.push('\n');
-    }
-    out.push_str(RE_ENUM_HEADER);
-    for id in re_patterns {
-        let _ = writeln!(out, "    {id},");
-    }
-    out.push_str("}\n");
+    let families = [
+        FamilyEnum {
+            doc: "The patterns of code outside strings.",
+            name: "Code",
+            variants: &code,
+        },
+        FamilyEnum {
+            doc: "The patterns of strings and docstrings that are not f-strings.",
+            name: "String",
+            variants: &string,
+        },
+        FamilyEnum {
+            doc: "The patterns of f-strings.",
+            name: "Fstring",
+            variants: &fstring,
+        },
+        FamilyEnum {
+            doc: "The patterns of regular-expression strings that the grammar writes once.",
+            name: "Regexp",
+            variants: &regexp,
+        },
+    ];
+    let mut out = String::with_capacity(tables.patterns.len() * 80 + 1024);
+    render_template(
+        &mut out,
+        &PythonSplitTemplate {
+            split_arms: &split_arms,
+            families: &families,
+            re_patterns: &re_patterns,
+        },
+        "python_split",
+    )?;
     out.push('\n');
+    Ok(out)
 }

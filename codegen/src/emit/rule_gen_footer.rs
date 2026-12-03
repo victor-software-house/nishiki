@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
-use indoc::indoc;
+use askama::Template;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::starts::start;
 use nishiki::unstable::codegen::tables::Tables;
@@ -15,43 +15,20 @@ use super::footer::{
 };
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
-use super::template::{close_block, write_match_method, write_template};
+use super::template::{close_block, render_template, write_match_method};
 use crate::error::Error;
 
-const RX_ENUM_HEADER: &str = indoc!(
-    r"
-        /// A regular expression of the grammar, which several patterns can share.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-        #[repr(u16)]
-        pub(crate) enum Rx {
-    "
-);
+struct RxEntry<'a> {
+    doc: String,
+    id: &'a str,
+}
 
-const RX_ALL_HEADER: &str = indoc!(
-    r#"
-        }
-
-        impl Rx {
-            /// Every expression, in code order.
-            #[cfg(all(test, feature = "json"))]
-            pub(crate) const ALL: [Self; {{count}}] = [
-    "#
-);
-
-const EXPR_ENUM_HEADER: &str = indoc!(
-    r"
-        /// The matchers that answer an expression.
-        #[derive(Clone, Copy, Debug)]
-        pub(crate) enum Expr {
-            /// An expression of `{{path}}`, whose matchers answer it.
-            Shared(SharedRx),
-            /// An expression of this grammar alone.
-            Own(Rx),
-        }
-
-        impl Pattern {
-    "
-);
+#[derive(Template)]
+#[template(path = "rx_section.rs.j2", escape = "none")]
+struct RxSectionTemplate<'a> {
+    rx_entries: &'a [RxEntry<'a>],
+    shared_rx_path: Option<&'a str>,
+}
 
 /// Builds `regex -> first pattern id` for a grammar's patterns.
 pub(super) fn rx_map(tables: &Tables) -> HashMap<&str, &str> {
@@ -70,36 +47,35 @@ pub(super) fn write_rx_section(
     tables: &Tables,
     spec: &RuleGenSpec,
     shared_tables: Option<&Tables>,
-) {
+) -> Result<(), Error> {
     let shared_ids = shared_tables.map(rx_map);
-    let mut rx_list: Vec<(&str, &str)> = Vec::new();
+    let mut rx_entries: Vec<RxEntry<'_>> = Vec::new();
     let mut rx_of: HashMap<&str, &str> = HashMap::new();
     for pattern in &tables.patterns {
         let regex = pattern.regex.as_str();
         let in_shared = shared_ids.as_ref().is_some_and(|m| m.contains_key(regex));
         if !in_shared && !rx_of.contains_key(regex) {
             rx_of.insert(regex, pattern.id.as_str());
-            rx_list.push((regex, pattern.id.as_str()));
+            rx_entries.push(RxEntry {
+                doc: format_doc_shown(regex, true),
+                id: pattern.id.as_str(),
+            });
         }
     }
-    out.push_str(RX_ENUM_HEADER);
-    for &(regex, id) in &rx_list {
-        let shown = format_doc_shown(regex, true);
-        let _ = writeln!(out, "    /// {shown}.");
-        let _ = writeln!(out, "    {id},");
-    }
-    let count = rx_list.len().to_string();
-    write_template(out, RX_ALL_HEADER, &[("count", count.as_str())]);
-    for &(_, id) in &rx_list {
-        let _ = writeln!(out, "        Self::{id},");
-    }
-    out.push_str("    ];\n");
-    close_block(out);
+    render_template(
+        out,
+        &RxSectionTemplate {
+            rx_entries: &rx_entries,
+            shared_rx_path: spec.shared_rx.map(|shared| shared.path),
+        },
+        "rx_section",
+    )?;
+    out.push('\n');
     write_rx_dispatch(out, tables, spec, shared_ids.as_ref(), &rx_of);
+    Ok(())
 }
 
-/// Writes `enum Expr` + `Pattern::expr` (when `shared_rx` is set) or
-/// `Pattern::rx`.
+/// Writes `Pattern::expr` (when `shared_rx` is set) or `Pattern::rx`.
 fn write_rx_dispatch(
     out: &mut String,
     tables: &Tables,
@@ -107,7 +83,8 @@ fn write_rx_dispatch(
     shared_map: Option<&HashMap<&str, &str>>,
     rx_of: &HashMap<&str, &str>,
 ) {
-    if let Some(shared_spec) = spec.shared_rx {
+    out.push_str("impl Pattern {\n");
+    if spec.shared_rx.is_some() {
         let arms = build_arms(
             "Self",
             &tables.patterns,
@@ -121,9 +98,7 @@ fn write_rx_dispatch(
                 }
             },
         );
-        write_template(out, EXPR_ENUM_HEADER, &[("path", shared_spec.path)]);
         write_match_method(out, &[], &[], "expr(self) -> Expr", None, &arms);
-        close_block(out);
     } else {
         let arms = build_arms(
             "Self",
@@ -134,15 +109,18 @@ fn write_rx_dispatch(
                 let _ = write!(buf, "Rx::{}", rx_of[pattern.regex.as_str()]);
             },
         );
-        out.push_str("impl Pattern {\n");
         write_match_method(out, &[], &[], "rx(self) -> Rx", None, &arms);
-        close_block(out);
     }
+    close_block(out);
 }
 
 /// Writes `Pattern::start`, `Pattern::WORDS_AT_START`, and optional
 /// `Pattern::takes_one_blank`.
-pub(super) fn write_rg_starts(out: &mut String, tables: &Tables, spec: &RuleGenSpec) {
+pub(super) fn write_rg_starts(
+    out: &mut String,
+    tables: &Tables,
+    spec: &RuleGenSpec,
+) -> Result<(), Error> {
     let mut words_at_start = false;
     let start_arms = build_arms(
         "Self",
@@ -162,7 +140,7 @@ pub(super) fn write_rg_starts(out: &mut String, tables: &Tables, spec: &RuleGenS
         spec.one_blank,
         tables,
         spec.backref_start,
-    );
+    )
 }
 
 /// Writes `Rule::code`, `Rule::from_code`, `impl rules::Tabled` (including

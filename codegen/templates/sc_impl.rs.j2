@@ -1,0 +1,33 @@
+/// {{ enum_doc }}
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Sc {
+    /// {{ fixed_doc }}
+    S(S),
+{%- if has_group %}
+{%- for line in group_doc %}
+    /// {{ line }}
+{%- endfor %}
+    Group(&'static str, u8, &'static str),
+{%- endif %}
+}
+
+impl Sc {
+{%- for line in code_doc %}
+    /// {{ line }}
+{%- endfor %}
+    #[expect(
+        clippy::as_conversions,
+        reason = "{{ as_reason }}"
+    )]
+    pub(crate) const fn code(self) -> u16 {
+        match self {
+            Self::S(scope) => scope as u16,
+{%- if has_group %}
+            Self::Group(..) => u16::MAX,
+{%- endif %}
+        }
+    }
+
+    /// The empty scope list.
+    pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
+}
