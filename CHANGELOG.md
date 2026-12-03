@@ -1,5 +1,11 @@
 # Changelog
 
+## nishiki 0.2.0-rc.3
+
+### Breaking
+
+- Rename `ThemeErrorKind` / `ThemeError::kind` to `ThemeErrorReason` / `ThemeError::reason` and `GrammarErrorKind` / `GrammarError::kind` to `GrammarErrorReason` / `GrammarError::reason` ([`1b69b06`](https://github.com/victor-software-house/nishiki/commit/1b69b0627b67effb9f680d8f9b4d18c19c36ef5c)).
+
 ## nishiki 0.2.0-rc.2
 
 - Move all 48 rule-engine language table generators into `codegen/` in Rust and compact generated grammar tables: ([`f41665f`](https://github.com/victor-software-house/nishiki/commit/f41665f60f9d4fbd9417f1f40a1f4729ad8cd714)).
