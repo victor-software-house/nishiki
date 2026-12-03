@@ -13,7 +13,7 @@ use super::super::tables::{
     Act, CaptureLists, EmptyRules, External, HandCapture, Identity, IncludedGrammar,
 };
 use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
-use super::{ContentSlot, Opened, Scope, Walk, csharp_split};
+use super::{ContentSlot, Scope, Walk, csharp_split};
 
 /// Inputs for opening a begin rule via [`Walk::open_begin`].
 pub(super) struct BeginOpen<'a, 'b> {
@@ -458,16 +458,7 @@ impl<'a> Walk<'a> {
                 end_hand,
             );
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), None)?;
-            self.opened.push(Opened {
-                rule: index,
-                grammar: self.grammar,
-                prefix: self.prefix,
-                capture_lists_mode: self.capture_lists_mode,
-                capture_names_mode: self.capture_names_mode,
-                list: &object.patterns,
-                id: id.to_owned(),
-                repositories: self.repositories.clone(),
-            });
+            self.push_opened(index, &object.patterns, id);
             let saved_dropped = mem::replace(&mut self.dropped_missing, false);
             let (patterns, trace) = self.with_trace(|walk| walk.rule_list(&object.patterns, id))?;
             self.dropped_missing = saved_dropped;

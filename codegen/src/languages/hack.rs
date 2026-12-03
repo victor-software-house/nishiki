@@ -7,7 +7,7 @@ use nishiki::unstable::codegen::tables::{
 
 /// Hack's tables, from `tests/engine/grammars/hack.json`.
 ///
-/// The JSON is preprocessed in `rule_tables::php_family` to drop the leading
+/// The JSON is preprocessed in `catalog::php_family` to drop the leading
 /// `text.html.basic` include from `Root`; `Document` is appended after
 /// flattening to list HTML before Hack's patterns.
 pub(crate) const HACK: RuleTables = RuleTables {

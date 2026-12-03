@@ -14,6 +14,7 @@ use nishiki_textmate::Grammar;
 mod lz;
 
 use crate::error::Error;
+use crate::format::fmt_usize_sep;
 use crate::header::header;
 use crate::{BinaryFile, File};
 
@@ -507,19 +508,4 @@ impl FactReader<'_> {
         String::from_utf8(slice.to_vec())
             .map_err(|err| Error::Shape(format!("{INPUT}: invalid UTF-8 string: {err}")))
     }
-}
-
-fn fmt_usize_sep(value: usize) -> String {
-    let digits = value.to_string();
-    if digits.len() <= 5 {
-        return digits;
-    }
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (idx, ch) in digits.chars().enumerate() {
-        if idx > 0 && (digits.len() - idx).is_multiple_of(3) {
-            out.push('_');
-        }
-        out.push(ch);
-    }
-    out
 }

@@ -304,7 +304,7 @@ impl Tables {
         self.named
             .iter()
             .map(|(ranges, name)| {
-                let length = proc_macro2::Literal::usize_unsuffixed(ranges.len());
+                let length = Literal::usize_unsuffixed(ranges.len());
                 let ranges = ranges.iter().map(|&(first, last)| {
                     let (first, last) =
                         (hex(u128::from(first), 1, ""), hex(u128::from(last), 1, ""));

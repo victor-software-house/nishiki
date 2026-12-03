@@ -164,15 +164,8 @@ fn number(n: usize) -> Literal {
 /// `value` in hexadecimal, padded to `digits` digits, then `suffix`.
 /// An underscore separates each group of four digits, counted from the right.
 pub(super) fn hex(value: u128, digits: usize, suffix: &str) -> Literal {
-    let text = format!("{value:0digits$x}");
-    let mut grouped = String::new();
-    for (i, digit) in text.chars().enumerate() {
-        if i > 0 && (text.len() - i) % 4 == 0 {
-            grouped.push('_');
-        }
-        grouped.push(digit);
-    }
-    syn::LitInt::new(&format!("0x{grouped}{suffix}"), Span::call_site()).token()
+    let grouped = crate::format::fmt_hex_grouped(value, digits);
+    syn::LitInt::new(&format!("{grouped}{suffix}"), Span::call_site()).token()
 }
 
 /// The turn counter of a lazy repeat, and the statement that counts a turn.

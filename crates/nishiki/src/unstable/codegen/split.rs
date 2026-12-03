@@ -227,13 +227,12 @@ pub(super) fn optional_alternatives<'n>(
     let mut out = Vec::new();
     for alternative in top_level(&regex[open + 3..close]) {
         let alt_count = count_captures(alternative);
-        let remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
-            .chain((1..=before_groups).map(|g| (g, g)))
-            .chain((0..alt_count).map(|i| (next_group + i, before_groups + 1 + i)))
-            .chain((0..after_groups).map(|i| (after_start + i, before_groups + alt_count + 1 + i)))
-            .filter(|&(old, _)| old != number)
-            .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
-            .collect();
+        let remap = build_split_remap(
+            before_groups,
+            (next_group, alt_count),
+            (after_start, after_groups),
+            number,
+        );
         next_group += alt_count;
         out.push(Variant {
             regex: format!("{before}(?:{alternative}){after}"),
@@ -243,12 +242,8 @@ pub(super) fn optional_alternatives<'n>(
             shared_end_id: None,
         });
     }
-    let omitted_remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
-        .chain((1..=before_groups).map(|g| (g, g)))
-        .chain((0..after_groups).map(|i| (after_start + i, before_groups + 1 + i)))
-        .filter(|&(old, _)| old != number)
-        .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
-        .collect();
+    let omitted_remap =
+        build_split_remap(before_groups, (0, 0), (after_start, after_groups), number);
     out.push(Variant {
         regex: format!("{before}{after}"),
         word: "none".to_owned(),
@@ -257,6 +252,23 @@ pub(super) fn optional_alternatives<'n>(
         shared_end_id: None,
     });
     Ok(Some(out))
+}
+
+fn build_split_remap(
+    before_groups: usize,
+    alt: (usize, usize),
+    after: (usize, usize),
+    dropped: usize,
+) -> Vec<(u8, u8)> {
+    let (alt_start, alt_count) = alt;
+    let (after_start, after_groups) = after;
+    iter::once((0_usize, 0_usize))
+        .chain((1..=before_groups).map(|g| (g, g)))
+        .chain((0..alt_count).map(|i| (alt_start + i, before_groups + 1 + i)))
+        .chain((0..after_groups).map(|i| (after_start + i, before_groups + alt_count + 1 + i)))
+        .filter(|&(old, _)| old != dropped)
+        .filter_map(|(old, new)| Some((u8::try_from(old).ok()?, u8::try_from(new).ok()?)))
+        .collect()
 }
 
 /// Counts capturing groups in `regex`, ignoring escaped bytes and character

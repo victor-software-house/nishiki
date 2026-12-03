@@ -162,19 +162,6 @@ queue:
         Pre-existing >40-line inline mod tests move to sibling tests.rs files
         and stale structure-baseline.toml entries are removed.
 
-  - id: NSK-033
-    title: Refactor codegen emitters with declarative templates and deduplication
-    scope: codegen
-    outcome: >-
-      Codegen owns its emitters under cohesive format, emit, and catalog modules with
-      declarative templates and zero duplicated code hotspots.
-    blocked_by: []
-    acceptance:
-      - Move emit/ into codegen/ with declarative templates under codegen/templates/.
-      - Group codegen/src/rule_tables/ into format, emit, and catalog modules.
-      - Resolve all 32 IntelliJ DuplicatedCode hotspots in unstable/codegen and codegen/.
-      - mise run verify and codegen:check pass with zero token diff.
-
   - id: NSK-035
     title: Resolve non-codegen workspace IntelliJ inspection findings
     scope: hygiene
@@ -187,6 +174,19 @@ queue:
       - Fix nishiki-alloc-count, resume_check.rs thread_local, and trait member order.
       - mise run verify and Identity pass with zero output change.
 archive:
+  - id: NSK-033
+    title: Refactor codegen emitters with declarative templates and deduplication
+    scope: codegen
+    outcome: >-
+      Codegen owns its emitters under cohesive format, emit, and catalog modules with
+      declarative templates and zero duplicated code hotspots.
+    completed: 2026-12-03T07:35:27
+    evidence:
+      - Moved emit/ into codegen/ and adopted Askama compile-time templates in codegen/templates/.
+      - Reorganized rule_tables/ into format, emit, and catalog modules with zero non-header diff.
+      - Resolved all IntelliJ DuplicatedCode hotspots in unstable/codegen/ and codegen/src/.
+    disposition: completed
+
   - id: NSK-034
     title: >-
       Migrate custom lint scripts to ast-grep rules and skip generated files in

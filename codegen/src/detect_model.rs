@@ -114,117 +114,48 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
 }
 
 fn write_str_array(out: &mut String, name: &str, items: &[String]) {
-    let _ = writeln!(out, "pub(crate) const {name}: [&str; {}] = [", items.len());
-    let mut line = String::from("   ");
-    for item in items {
-        let token = format!(" {item:?},");
-        if line.len() + token.len() > 98 {
-            out.push_str(&line);
-            out.push('\n');
-            line.clear();
-            line.push_str("   ");
-        }
-        line.push_str(&token);
-    }
-    if line.len() > 3 {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let decl = format!("pub(crate) const {name}: [&str; {}] = [", items.len());
+    crate::format::write_const_array(out, &decl, items.iter().map(|item| format!("{item:?},")));
 }
 
 fn write_i16_array(out: &mut String, name: &str, items: &[i16]) {
-    let _ = writeln!(out, "pub(crate) const {name}: [i16; {}] = [", items.len());
-    let mut line = String::from("   ");
-    for &item in items {
-        let token = format!(" {item},");
-        if line.len() + token.len() > 98 {
-            out.push_str(&line);
-            out.push('\n');
-            line.clear();
-            line.push_str("   ");
-        }
-        line.push_str(&token);
-    }
-    if line.len() > 3 {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let decl = format!("pub(crate) const {name}: [i16; {}] = [", items.len());
+    crate::format::write_const_array(out, &decl, items.iter().map(|item| format!("{item},")));
 }
 
 fn write_u32_hex_array(out: &mut String, name: &str, items: &[u32]) {
-    let _ = writeln!(out, "pub(crate) const {name}: &[u32] = &[");
-    let mut line = String::from("   ");
-    for &item in items {
-        let hi = item >> 16;
-        let lo = item & 0xffff;
-        let token = format!(" 0x{hi:04x}_{lo:04x},");
-        if line.len() + token.len() > 98 {
-            out.push_str(&line);
-            out.push('\n');
-            line.clear();
-            line.push_str("   ");
-        }
-        line.push_str(&token);
-    }
-    if line.len() > 3 {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let decl = format!("pub(crate) const {name}: &[u32] = &[");
+    crate::format::write_const_array(
+        out,
+        &decl,
+        items
+            .iter()
+            .map(|&item| format!("0x{:04x}_{:04x},", item >> 16, item & 0xffff)),
+    );
 }
 
 fn write_u32_dec_array(out: &mut String, name: &str, items: &[u32]) {
-    let _ = writeln!(out, "pub(crate) const {name}: &[u32] = &[");
-    let mut line = String::from("   ");
-    for &item in items {
-        let token = if item >= 10_000 {
-            format!(" {}_{:03},", item / 1000, item % 1000)
-        } else {
-            format!(" {item},")
-        };
-        if line.len() + token.len() > 98 {
-            out.push_str(&line);
-            out.push('\n');
-            line.clear();
-            line.push_str("   ");
-        }
-        line.push_str(&token);
-    }
-    if line.len() > 3 {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let decl = format!("pub(crate) const {name}: &[u32] = &[");
+    crate::format::write_const_array(
+        out,
+        &decl,
+        items.iter().map(|&item| {
+            if item >= 10_000 {
+                format!("{}_{:03},", item / 1000, item % 1000)
+            } else {
+                format!("{item},")
+            }
+        }),
+    );
 }
 
 fn write_weights_array(out: &mut String, name: &str, items: &[(u8, i8)]) {
-    let _ = writeln!(out, "pub(crate) const {name}: &[(u8, i8)] = &[");
-    let mut line = String::from("   ");
-    for &(lang, weight) in items {
-        let token = format!(" ({lang}, {weight}),");
-        if line.len() + token.len() > 98 {
-            out.push_str(&line);
-            out.push('\n');
-            line.clear();
-            line.push_str("   ");
-        }
-        line.push_str(&token);
-    }
-    if line.len() > 3 {
-        out.push_str(&line);
-        out.push('\n');
-    }
-    out.push_str("];");
-    out.push('\n');
-    out.push('\n');
+    let decl = format!("pub(crate) const {name}: &[(u8, i8)] = &[");
+    crate::format::write_const_array(
+        out,
+        &decl,
+        items
+            .iter()
+            .map(|&(lang, weight)| format!("({lang}, {weight}),")),
+    );
 }

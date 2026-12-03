@@ -74,14 +74,34 @@ fn find_target_rule(
     found
 }
 
-/// Rules reachable from `start` via `Act::Begin` edges, in stack order.
-fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
-    let rule_by_id: HashMap<&str, usize> = tables
+/// Maps every rule id in `tables` to its rule index.
+fn rule_index_by_id(tables: &Tables) -> HashMap<&str, usize> {
+    tables
         .rules
         .iter()
         .enumerate()
         .map(|(index, rule)| (rule.id.as_str(), index))
-        .collect();
+        .collect()
+}
+
+/// Returns the target rule index when `pat_idx` is an `Act::Begin` pattern.
+fn begin_target(
+    tables: &Tables,
+    pat_idx: usize,
+    rule_by_id: &HashMap<&str, usize>,
+) -> Option<usize> {
+    (tables.patterns[pat_idx].act == Act::Begin)
+        .then(|| {
+            rule_by_id
+                .get(tables.patterns[pat_idx].id.as_str())
+                .copied()
+        })
+        .flatten()
+}
+
+/// Rules reachable from `start` via `Act::Begin` edges, in stack order.
+fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
+    let rule_by_id = rule_index_by_id(tables);
     let mut reach = Vec::new();
     let mut seen = HashSet::new();
     let mut stack = vec![start];
@@ -91,9 +111,7 @@ fn reachable_rules(tables: &Tables, start: usize) -> Vec<usize> {
         }
         reach.push(rule_idx);
         for &pat_idx in &tables.rules[rule_idx].patterns {
-            if tables.patterns[pat_idx].act == Act::Begin
-                && let Some(&target) = rule_by_id.get(tables.patterns[pat_idx].id.as_str())
-            {
+            if let Some(target) = begin_target(tables, pat_idx, &rule_by_id) {
                 stack.push(target);
             }
         }
@@ -109,12 +127,7 @@ fn live_rules(
     deleted: &HashSet<usize>,
     pattern_captures: &HashMap<usize, Vec<usize>>,
 ) -> HashSet<usize> {
-    let rule_by_id: HashMap<&str, usize> = tables
-        .rules
-        .iter()
-        .enumerate()
-        .map(|(index, rule)| (rule.id.as_str(), index))
-        .collect();
+    let rule_by_id = rule_index_by_id(tables);
     let mut seen = HashSet::new();
     let mut stack = starts.to_vec();
     while let Some(rule_idx) = stack.pop() {
@@ -132,9 +145,7 @@ fn live_rules(
             if deleted.contains(&pat_idx) {
                 continue;
             }
-            if tables.patterns[pat_idx].act == Act::Begin
-                && let Some(&target) = rule_by_id.get(tables.patterns[pat_idx].id.as_str())
-            {
+            if let Some(target) = begin_target(tables, pat_idx, &rule_by_id) {
                 stack.push(target);
             }
             if let Some(caps) = pattern_captures.get(&pat_idx) {

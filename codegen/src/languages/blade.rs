@@ -7,7 +7,7 @@ use nishiki::unstable::codegen::tables::{
 
 /// Blade's copy of PHP tables, from `tests/engine/grammars/blade.json`.
 ///
-/// The JSON is preprocessed in `rule_tables::php_family` to scope `language`
+/// The JSON is preprocessed in `catalog::php_family` to scope `language`
 /// as root, rewrite `<<<BLADE` heredocs/nowdocs to embed `text.html.php.blade`,
 /// and split `support` around its end-less construct.
 pub(crate) const BLADE: RuleTables = RuleTables {
