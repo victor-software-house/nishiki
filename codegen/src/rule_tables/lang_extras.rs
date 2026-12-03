@@ -254,7 +254,11 @@ fn perl_words_file(tables: &Tables) -> Result<File, Error> {
         ],
     );
     write_packed(&mut out, &byte_entries);
-    write_template(&mut out, PERL_WORDS_ENDS_HEADER, &[("count", count.as_str())]);
+    write_template(
+        &mut out,
+        PERL_WORDS_ENDS_HEADER,
+        &[("count", count.as_str())],
+    );
     write_packed(&mut out, &ends);
     out.push_str("];\n");
     Ok(File {

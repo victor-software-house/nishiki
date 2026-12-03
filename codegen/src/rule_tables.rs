@@ -19,8 +19,7 @@ macro_rules! dedent {
     };
     ($indent:expr, $raw:literal) => {{
         const INDENT: usize = $indent;
-        const LEN: usize =
-            nishiki::unstable::codegen::emit::template::dedented_len($raw, INDENT);
+        const LEN: usize = nishiki::unstable::codegen::emit::template::dedented_len($raw, INDENT);
         const BYTES: [u8; LEN] =
             nishiki::unstable::codegen::emit::template::dedent_bytes::<LEN>($raw, INDENT);
         const TEXT: &str = nishiki::unstable::codegen::emit::template::as_utf8(&BYTES);
@@ -28,11 +27,10 @@ macro_rules! dedent {
     }};
 }
 
-use dedent;
-
 use std::collections::HashMap;
 use std::path::Path;
 
+use dedent;
 use nishiki::unstable::codegen::emit::{
     EmitSpec, RuleGenSpec, grammar_file_with_extras, rule_gen_grammar_file, rule_gen_scope_file,
     scope_file_with_extra,
