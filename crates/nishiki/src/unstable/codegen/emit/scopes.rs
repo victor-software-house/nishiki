@@ -353,7 +353,7 @@ pub(super) fn scope_list_len(
         ScopeFormat::Dynamic => names
             .iter()
             .map(|n| match parse_scope_ref(n, &[]) {
-                ScopeRef::Fixed(fixed) => 9 + scopes[fixed].len(),
+                ScopeRef::Fixed(fixed) => "Sc::S(S::)".len() + scopes[fixed].len(),
                 ScopeRef::Group(prefix, group, suffix) => {
                     format!("Sc::Group({prefix:?}, {group}, {suffix:?})").len()
                 }
