@@ -5,6 +5,7 @@
 
 mod asm;
 pub(crate) mod bat;
+pub(crate) mod cmake;
 pub(crate) mod coffee;
 pub(crate) mod common_lisp;
 mod cpp;
@@ -15,6 +16,7 @@ pub(crate) mod elixir;
 pub(crate) mod gdscript;
 pub(crate) mod go;
 pub(crate) mod haml;
+pub(crate) mod hlsl;
 pub(crate) mod java;
 pub(crate) mod jinja;
 mod julia;
@@ -22,8 +24,10 @@ pub(crate) mod latex;
 pub(crate) mod less;
 pub(crate) mod lua;
 pub(crate) mod matlab;
+pub(crate) mod nix;
 pub(crate) mod objective_c;
 pub(crate) mod objective_cpp;
+pub(crate) mod pascal;
 pub(crate) mod perl;
 mod php;
 pub(crate) mod postcss;
@@ -35,16 +39,19 @@ pub(crate) mod ruby;
 pub(crate) mod sass;
 pub(crate) mod scala;
 pub(crate) mod scss;
+pub(crate) mod shaderlab;
 mod swift;
 pub(crate) mod tex;
 pub(crate) mod vb;
+pub(crate) mod zig;
 
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 35] = [
+pub(crate) const ALL: [RuleTables; 41] = [
     asm::ASM,
     bat::BAT,
+    cmake::CMAKE,
     coffee::COFFEE,
     common_lisp::COMMON_LISP,
     cpp::CPP,
@@ -55,6 +62,7 @@ pub(crate) const ALL: [RuleTables; 35] = [
     gdscript::GDSCRIPT,
     go::GO,
     haml::HAML,
+    hlsl::HLSL,
     java::JAVA,
     jinja::JINJA,
     julia::JULIA,
@@ -62,8 +70,10 @@ pub(crate) const ALL: [RuleTables; 35] = [
     less::LESS,
     lua::LUA,
     matlab::MATLAB,
+    nix::NIX,
     objective_c::OBJECTIVE_C,
     objective_cpp::OBJECTIVE_CPP,
+    pascal::PASCAL,
     perl::PERL,
     php::PHP,
     postcss::POSTCSS,
@@ -75,7 +85,9 @@ pub(crate) const ALL: [RuleTables; 35] = [
     sass::SASS,
     scala::SCALA,
     scss::SCSS,
+    shaderlab::SHADERLAB,
     swift::SWIFT,
     tex::TEX,
     vb::VB,
+    zig::ZIG,
 ];

@@ -7,7 +7,7 @@ use nishiki::unstable::codegen::emit::template::write_template;
 use nishiki::unstable::codegen::emit::{EmitSpec, scope_ident_for};
 use nishiki::unstable::codegen::tables::Tables;
 
-use super::{dedent, python_split, word_extras};
+use super::{bit_words, dedent, python_split, word_extras, word_files};
 use crate::error::Error;
 use crate::{File, words};
 
@@ -102,7 +102,11 @@ pub(super) fn extra_after_patterns(
 /// Returns companion generated files (`words.rs`, etc.) for `language`.
 pub(super) fn extra_files(language: &str, tables: &Tables) -> Result<Vec<File>, Error> {
     match language {
+        "cmake" => Ok(vec![word_files::cmake_words_file(tables)?]),
+        "hlsl" => Ok(vec![bit_words::hlsl_words_file(tables)?]),
+        "pascal" => Ok(vec![word_files::pascal_words_file(tables)?]),
         "perl" => Ok(vec![perl_words_file(tables)?]),
+        "shaderlab" => Ok(vec![bit_words::shaderlab_words_file(tables)?]),
         _ => word_extras::extra_files(language, tables),
     }
 }

@@ -7,7 +7,7 @@ use super::super::error::GenerateError;
 use super::super::tables::{Pattern, Tables};
 use super::template::write_match_method;
 use super::{
-    EmitEndHalt, EmitSpec, NestedCaptures, build_arms, resolve_embed, resolve_hand_nested,
+    EmitEndHalt, EmitSpec, NestedCaptures, build_arms, resolve_hand_nested, resolve_spec_embed,
 };
 
 /// Returns whether `text` equals the exact concatenation of `parts`.
@@ -37,7 +37,7 @@ pub(super) fn write_end_halt(
         |_| None,
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
-            if resolve_embed(rule, spec.embeds).is_none() {
+            if resolve_spec_embed(rule, spec).is_none() {
                 buf.push_str(halts.otherwise);
                 return;
             }
@@ -100,7 +100,7 @@ pub(super) fn write_embeds_after_own(
         .iter()
         .filter_map(|&idx| {
             let rule = &tables.rules[idx];
-            (rule.embeds_after_own && resolve_embed(rule, spec.embeds).is_some())
+            (rule.embeds_after_own && resolve_spec_embed(rule, spec).is_some())
                 .then_some(rule.id.as_str())
         })
         .collect();

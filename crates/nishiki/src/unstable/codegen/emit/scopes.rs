@@ -40,13 +40,48 @@ pub fn scope_ident_for(name: &str, spec: &EmitSpec) -> String {
 /// Derives a Pascal-case scope identifier from `name`, stripping trailing
 /// `.{suffix}` and abbreviating the leading segment.
 fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
+    if naming == ScopeNaming::DropSegment {
+        let mut saw_suffix = false;
+        let mut out = String::with_capacity(name.len() + 4);
+        let mut emitted = 0_usize;
+        for part in name.split('.') {
+            if part == suffix {
+                saw_suffix = true;
+                continue;
+            }
+            for piece in part.split(['-', '_']) {
+                if emitted == 0
+                    && let Some(short) = abbreviate(piece)
+                {
+                    out.push_str(short);
+                } else {
+                    let mut chars = piece.chars();
+                    if let Some(first) = chars.next() {
+                        out.extend(first.to_uppercase());
+                        out.push_str(chars.as_str());
+                    }
+                }
+            }
+            emitted += 1;
+        }
+        if !saw_suffix {
+            out.push_str("Bare");
+        }
+        if out.is_empty() {
+            out.push_str("Plain");
+        }
+        return out;
+    }
     let (stripped, appended) = match name
         .strip_suffix(suffix)
         .and_then(|head| head.strip_suffix('.'))
     {
         Some(head) => (head, ""),
         None => match naming {
-            ScopeNaming::Plain | ScopeNaming::TrimComma | ScopeNaming::BareOnClash => (name, ""),
+            ScopeNaming::Plain
+            | ScopeNaming::TrimComma
+            | ScopeNaming::BareOnClash
+            | ScopeNaming::DropSegment => (name, ""),
             ScopeNaming::BareSuffix => (name, "Bare"),
             ScopeNaming::ReplaceSuffix(alt, repl) => match name
                 .strip_suffix(alt)

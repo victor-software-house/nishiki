@@ -12,6 +12,9 @@ pub enum ScopeNaming {
     TrimComma,
     /// Drop `.{suffix}` when present; append `"Bare"` to names without it.
     BareSuffix,
+    /// Drop any `.`-separated segment equal to `suffix`; append `"Bare"` when
+    /// no segment equals `suffix` (for scopes like `comment.block.pascal.one`).
+    DropSegment,
     /// Drop `.{suffix}` when present; append `"Bare"` only when a bare scope
     /// collides with a `.{suffix}` scope.
     BareOnClash,
@@ -111,8 +114,6 @@ pub struct EmitEndHalt {
     pub by_end_regex_nonempty: &'static [(&'static [&'static str], &'static str)],
     /// `(end_regex_parts, expr)` matches for embedding rules.
     pub by_end_regex: &'static [(&'static [&'static str], &'static str)],
-    /// Emit `Rule::embeds_after_own`.
-    pub embeds_after_own: bool,
 }
 
 /// Lint attribute placed on a generated enum (`Rule` or `S`).
@@ -137,6 +138,51 @@ pub struct EmbedSpec {
     /// Optional sibling include required in the same rule's `patterns` list
     /// (such as `"#interpolated_ruby"` for Ruby heredocs).
     pub require_sibling: Option<&'static str>,
+}
+
+/// How external grammar embeds are resolved and emitted on `Rule`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Embeds {
+    /// No external grammar embeds.
+    None,
+    /// Resolve direct [`super::super::tables::Rule::embed`] entries.
+    Direct {
+        /// External grammar scopes mapped to `embedded!(...)`.
+        entries: &'static [EmbedSpec],
+        /// Emit `Rule::embeds_after_own`.
+        after_own: bool,
+    },
+    /// Resolve direct embeds first, then
+    /// [`super::super::tables::Rule::transitive_embed`] entries (such as
+    /// ShaderLab's `#hlsl-embedded`).
+    Transitive {
+        /// External grammar scopes mapped to `embedded!(...)`.
+        entries: &'static [EmbedSpec],
+        /// Emit `Rule::embeds_after_own`.
+        after_own: bool,
+    },
+}
+
+impl Embeds {
+    /// Whether any external grammar embeds are configured.
+    #[must_use]
+    pub const fn is_empty(self) -> bool {
+        match self {
+            Embeds::None => true,
+            Embeds::Direct { entries, .. } | Embeds::Transitive { entries, .. } => {
+                entries.is_empty()
+            }
+        }
+    }
+
+    /// Whether `Rule::embeds_after_own` should be emitted.
+    #[must_use]
+    pub const fn emits_after_own(self) -> bool {
+        match self {
+            Embeds::None => false,
+            Embeds::Direct { after_own, .. } | Embeds::Transitive { after_own, .. } => after_own,
+        }
+    }
 }
 
 /// Feature-gated injected patterns (such as Svelte's `$` prefixes in
@@ -180,8 +226,7 @@ pub struct EmitSpec {
     pub scope_lint: EnumLint,
     /// Emit `Rule::carried_state`.
     pub carried_state: bool,
-    /// Emit `Rule::end_halt` (and optional `Rule::embeds_after_own`) when
-    /// present.
+    /// Emit `Rule::end_halt` when present.
     pub end_halt: Option<EmitEndHalt>,
     /// Emit `Rule::HAS_WHILE` and `Rule::while_pattern`, treating `Act::While`
     /// rules as `end: None` in `RuleDefinition`.
@@ -192,8 +237,8 @@ pub struct EmitSpec {
     pub one_blank: bool,
     /// Nested capture representation emitted in `grammar.rs`.
     pub nested: NestedCaptures,
-    /// External grammar scopes mapped to `embedded!(...)` in `carried_state`.
-    pub embeds: &'static [EmbedSpec],
+    /// External grammar embeds mapped to `embedded!(...)` in `carried_state`.
+    pub embeds: Embeds,
     /// Feature-gated injected patterns, when present.
     pub gated_patterns: Option<GatedPatterns>,
     /// Emit `Pattern::<fn_name>(self) -> Option<<return_enum>>` mapping

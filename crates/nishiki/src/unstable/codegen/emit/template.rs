@@ -183,7 +183,7 @@ pub fn write_template(out: &mut String, template: &str, replacements: &[(&str, &
 
 /// Appends a `pub(crate) fn <signature> { [prologue] match self { <arms> } }`
 /// method inside an `impl` block, inserting `#[expect(clippy::too_many_lines)]`
-/// when `arms` exceeds 95 lines.
+/// when the body exceeds clippy's 100-line threshold.
 pub(super) fn write_match_method(
     out: &mut String,
     before_expect: &[&str],
@@ -196,7 +196,8 @@ pub(super) fn write_match_method(
         out.push_str(line);
         out.push('\n');
     }
-    if arms.lines().count() > 95 {
+    let body_lines = arms.lines().count() + 2 + usize::from(prologue.is_some());
+    if body_lines > 100 {
         out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
     }
     for line in after_expect {

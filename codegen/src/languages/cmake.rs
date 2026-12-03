@@ -1,0 +1,53 @@
+//! CMake's tables.
+
+use nishiki::unstable::codegen::tables::{
+    CaptureLists, CaptureNames, EmptyRules, HeredocForms, Identity, LonePattern, Reentry,
+    RuleTables, Split, SplitIds,
+};
+
+/// CMake's tables, from `tests/engine/grammars/cmake.json`.
+pub(crate) const CMAKE: RuleTables = RuleTables {
+    language: "cmake",
+    grammar: "cmake",
+    key_spellings: &[],
+    capture_lists: CaptureLists::Rules,
+    pattern_names: &[
+        ("RootAt0", "Constants"),
+        ("RootAt1", "Keywords"),
+        ("RootAt2", "Commands"),
+        ("RootAt3", "Variables"),
+        ("RootAt4", "Expansion"),
+        ("RootAt5", "EnvExpansion"),
+        ("RootAt6", "TargetVariables"),
+        ("RootAt7", "CmakeVariables"),
+        ("RootAt8", "BracketComment"),
+        ("RootAt9", "BracketArgument"),
+        ("RootAt10", "LineComment"),
+        ("RootAt11", "CacheProperties"),
+        ("RootAt12", "SourceProperties"),
+        ("RootAt13", "TestProperties"),
+        ("RootAt14", "DirectoryProperties"),
+        ("RootAt15", "GlobalProperties"),
+        ("RootAt16", "TargetProperties"),
+        ("RootAt17", "EscapedString"),
+        ("RootAt18", "String"),
+        ("RootAt19", "BuildName"),
+        ("RootAt20", "CxxFlags"),
+    ],
+    split: Split::None,
+    split_ids: SplitIds::Positions,
+    capture_names: CaptureNames::Kept,
+    lone_pattern: LonePattern::OwnId,
+    identity: Identity::Id,
+    reentry: Reentry::WithinRule,
+    externals: &[],
+    injected: None,
+    added_rules: &[],
+    merged_words: None,
+    local_injection: None,
+    heredoc_forms: HeredocForms::Plain,
+    included_grammars: &[],
+    empty_rules: EmptyRules::Error,
+    repo_prefixes: &[],
+    base_slots: false,
+};

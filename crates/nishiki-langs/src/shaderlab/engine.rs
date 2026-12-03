@@ -8,6 +8,7 @@ use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
 use crate::arena::Arena;
 use crate::classes::{word_before, word_width};
+pub(super) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, FnHalt, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
 

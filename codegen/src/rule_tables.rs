@@ -1,6 +1,7 @@
 //! Writes `scope.rs` and `grammar.rs` for rule-engine languages migrated from
 //! `oracle/<language>-grammar.ts` to Rust codegen.
 
+mod bit_words;
 mod lang_extras;
 mod python_split;
 mod rule_gen_specs;
@@ -10,6 +11,7 @@ mod specs_extra;
 #[cfg(test)]
 mod tests;
 mod word_extras;
+mod word_files;
 
 /// Compile-time dedent returning a `&'static str`, backed by
 /// [`nishiki::unstable::codegen::emit::template`].
