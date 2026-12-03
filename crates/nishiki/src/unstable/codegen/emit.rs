@@ -136,21 +136,6 @@ pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<
     })
 }
 
-/// Resolves the matching [`EmbedSpec`] for a `rule_gen` rule, checking direct
-/// embeds first and falling back to transitive includes.
-pub(super) fn resolve_rule_gen_embed<'a>(
-    rule: &Rule,
-    embeds: &'a [EmbedSpec],
-) -> Option<&'a EmbedSpec> {
-    let scope = rule.embed.as_deref().or(rule.transitive_embed.as_deref())?;
-    embeds.iter().find(|entry| {
-        entry.scope == scope
-            && entry
-                .require_sibling
-                .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
-    })
-}
-
 /// Ensures every [`HandCapture`] matches a variant when `spec.nested` is
 /// [`NestedKind::HandEnum`].
 fn validate_hand_nested(tables: &Tables, spec: &EmitSpec) -> Result<(), GenerateError> {

@@ -5,10 +5,10 @@ use std::fmt::Write as _;
 
 use super::super::starts::start;
 use super::super::tables::Tables;
+use super::build_arms;
 use super::footer::{write_one_blank, write_start};
-use super::rule_gen::format_doc_shown;
+use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed};
 use super::rule_gen_spec::RuleGenSpec;
-use super::{build_arms, resolve_rule_gen_embed};
 
 /// Builds `regex -> first pattern id` for a grammar's patterns.
 pub(super) fn rx_map(tables: &Tables) -> HashMap<&str, &str> {
@@ -319,6 +319,7 @@ pub(super) fn write_end_halt(
     out: &mut String,
     tables: &Tables,
     order: &[usize],
+    backrefs: &[Option<u8>],
     spec: &RuleGenSpec,
 ) -> Result<(), super::super::error::GenerateError> {
     let Some(halts) = spec.end_halts else {
@@ -332,7 +333,9 @@ pub(super) fn write_end_halt(
         |_| None,
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
-            if rule.end.is_none() || resolve_rule_gen_embed(rule, spec.embeds).is_none() {
+            if rule.end.is_none()
+                || resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some()).is_none()
+            {
                 buf.push_str(halts.otherwise);
                 return;
             }

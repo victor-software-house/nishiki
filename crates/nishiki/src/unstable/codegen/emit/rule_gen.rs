@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::error::GenerateError;
-use super::super::tables::Tables;
+use super::super::tables::{Rule, Tables};
 use super::rule_gen_footer::{
     write_end_halt, write_rg_codes_and_groups, write_rg_starts, write_rx_section,
 };
@@ -13,7 +13,7 @@ use super::rule_gen_sections::{
     write_base_definitions, write_rg_embed_tables, write_rg_patterns, write_rg_rules,
 };
 use super::rule_gen_spec::RuleGenSpec;
-use super::{abbreviate, end_backref, resolve_rule_gen_embed};
+use super::{EmbedSpec, abbreviate, end_backref, resolve_embed};
 
 /// A scope reference in a `rule_gen` table: fixed `S` variant or dynamic
 /// `Sc::Group`.
@@ -193,7 +193,7 @@ pub fn rule_gen_grammar_file(
         write_base_definitions(&mut out, tables, &order, &scopes, &backrefs, spec);
     }
     write_rg_embed_tables(&mut out, tables, &order, &backrefs, spec);
-    write_end_halt(&mut out, tables, &order, spec)?;
+    write_end_halt(&mut out, tables, &order, &backrefs, spec)?;
     write_rg_patterns(&mut out, tables, &scopes, spec);
     write_rx_section(&mut out, tables, spec, shared_tables);
     write_rg_starts(&mut out, tables, spec);
@@ -225,6 +225,33 @@ fn stateful_first_order(tables: &Tables) -> Vec<usize> {
 }
 
 /// Computes backrefs per rule, applying `spec.raw_delimiter` when matched.
+/// Resolves the matching [`EmbedSpec`] for a `rule_gen` rule, checking direct
+/// embeds first and falling back to transitive includes only when the rule has
+/// no end backreference.
+pub(super) fn resolve_rule_gen_embed<'a>(
+    rule: &Rule,
+    embeds: &'a [EmbedSpec],
+    has_backref: bool,
+) -> Option<&'a EmbedSpec> {
+    let matches = |scope: &str| {
+        embeds.iter().find(|entry| {
+            entry.scope == scope
+                && entry
+                    .require_sibling
+                    .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
+        })
+    };
+    if let Some(direct) = rule.embed.as_deref().and_then(matches) {
+        return Some(direct);
+    }
+    if has_backref {
+        return None;
+    }
+    rule.transitive_embed.as_deref().and_then(matches)
+}
+
+/// Computes the single `\1`..`\9` or raw-delimiter backreference group for each
+/// rule.
 fn collect_rg_backrefs(
     tables: &Tables,
     spec: &RuleGenSpec,
@@ -242,7 +269,7 @@ fn collect_rg_backrefs(
             {
                 return Ok(Some(group));
             }
-            if resolve_rule_gen_embed(rule, spec.embeds).is_some() {
+            if resolve_embed(rule, spec.embeds).is_some() {
                 return Ok(None);
             }
             end_backref(regex, &rule.id)

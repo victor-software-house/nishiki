@@ -5,9 +5,9 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::tables::{Act, Pattern, Rule, Tables};
-use super::rule_gen::{format_doc_shown, write_sc_list};
+use super::build_arms;
+use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list};
 use super::rule_gen_spec::RuleGenSpec;
-use super::{build_arms, resolve_rule_gen_embed};
 
 /// Writes `enum Rule`, `Rule::ALL`, and `Rule::definition`.
 pub(super) fn write_rg_rules(
@@ -206,11 +206,12 @@ pub(super) fn write_rg_embed_tables(
 ) {
     let has_embed = order.iter().any(|&idx| {
         tables.rules[idx].end.is_some()
-            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds).is_some()
+            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, backrefs[idx].is_some())
+                .is_some()
     });
     let has_deferred = order.iter().any(|&idx| {
         tables.rules[idx].end.is_none()
-            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds).is_some()
+            && resolve_rule_gen_embed(&tables.rules[idx], spec.embeds, false).is_some()
     });
     if !has_embed && !has_deferred {
         return;
@@ -222,7 +223,7 @@ pub(super) fn write_rg_embed_tables(
     if has_deferred {
         write_rg_deferred(out, tables, order, spec);
     }
-    write_rg_after_own(out, tables, order, spec);
+    write_rg_after_own(out, tables, order, backrefs, spec);
     out.push_str(
         r"}
 
@@ -246,7 +247,8 @@ fn write_rg_carried(
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_some()
-                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds)
+                && let Some(embed) =
+                    resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some())
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(
@@ -295,7 +297,7 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
         |_, &idx, buf| {
             let rule = &tables.rules[idx];
             if rule.end.is_none()
-                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds)
+                && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, false)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
@@ -326,14 +328,20 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
 }
 
 /// Writes `Rule::embeds_after_own` inside `impl Rule` when any rule needs it.
-fn write_rg_after_own(out: &mut String, tables: &Tables, order: &[usize], spec: &RuleGenSpec) {
+fn write_rg_after_own(
+    out: &mut String,
+    tables: &Tables,
+    order: &[usize],
+    backrefs: &[Option<u8>],
+    spec: &RuleGenSpec,
+) {
     let after_own: Vec<&str> = order
         .iter()
         .filter(|&&idx| {
             let r = &tables.rules[idx];
             r.end.is_some()
                 && r.embeds_after_own
-                && resolve_rule_gen_embed(r, spec.embeds).is_some()
+                && resolve_rule_gen_embed(r, spec.embeds, backrefs[idx].is_some()).is_some()
         })
         .map(|&idx| tables.rules[idx].id.as_str())
         .collect();
