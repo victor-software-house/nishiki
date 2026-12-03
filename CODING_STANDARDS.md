@@ -307,6 +307,7 @@ Every file a reader opens reads as it stands: no line to scroll, no escapes to d
 - Multiline text in code and tests uses `indoc!` or `formatdoc!`.
   In the Bun scripts it uses `dedent`, from `oracle/dedent.ts`.
   - `lint:patterns` (`.ast-grep/rules/rust-no-escaped-newline.yml`) fails on a Rust string literal with escaped line feeds inside text.
+  - `check:ts-literals` fails on a TypeScript string literal with two or more escaped line feeds inside text.
   - A trailing line feed like `"1.2.3\n"` or CRLF fixture with `\r` passes.
 - No Rust string literal continues on the next line through a backslash line break.
   - A lint reason or a message fits on one line.

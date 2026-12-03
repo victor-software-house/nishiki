@@ -120,7 +120,7 @@ This guide and `openspec/` hold what they decided.
 
 5. Nobody runs the full suite before a push; CI does.
    - Work CI cannot do runs locally: a lexer's build-and-probe loop, its oracle fixtures, the Shiki differential and the bench.
-   - The pre-commit hook runs the cheapest checks: `mise run format` (rustfmt) and `mise run lint:patterns` when a commit touches a Rust file, and `mise run lint:md` when it touches Markdown.
+   - The pre-commit hook runs the cheapest checks: `mise run format` (rustfmt) and `mise run lint:patterns` when a commit touches a Rust file, `mise run check:ts-literals` when it touches TypeScript, and `mise run lint:md` when it touches Markdown.
    - Before a push, run the other cheap checks: `mise run lint:typos`, `mise run lint:toml`, `mise run format:toml` (tombi), `mise run format:ts` (oxfmt) and `mise run check:line-width`.
    - `mise run format:ts:apply` formats the TypeScript files, with the settings in `.oxfmtrc.json`.
    - When CI fails, fix forward.

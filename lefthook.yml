@@ -20,6 +20,10 @@ pre-commit:
       glob: "*.rs"
       env: *hookenv
       run: mise run lint:patterns
+    ts-literals:
+      glob: "*.ts"
+      env: *hookenv
+      run: mise run check:ts-literals
     markdown:
       glob: "*.md"
       env: *hookenv
