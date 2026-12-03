@@ -1,8 +1,8 @@
-//! Unit tests for linear template substitution.
+//! Unit tests for template rendering helpers.
 
 use indoc::indoc;
 
-use super::{write_indented, write_template};
+use super::{ScImplTemplate, render_template, write_indented};
 
 #[test]
 fn write_indented_prefixes_non_blank_lines_and_keeps_blank_lines_empty() {
@@ -36,24 +36,22 @@ fn write_indented_prefixes_non_blank_lines_and_keeps_blank_lines_empty() {
 }
 
 #[test]
-fn write_template_replaces_named_placeholders_and_keeps_single_braces() {
-    let template = indoc!(
-        r"
-            static T: [OnceLock<X<{{engine}}>>; 1] = [const { OnceLock::new() }; 1];
-            const K: u16 = tag::{{table}};
-        "
-    );
+fn sc_impl_template_omits_group_variant_when_disabled() {
     let mut out = String::new();
-    write_template(
+    render_template(
         &mut out,
-        template,
-        &[("engine", "Proto"), ("table", "PROTO")],
-    );
-    let expected = indoc!(
-        r"
-            static T: [OnceLock<X<Proto>>; 1] = [const { OnceLock::new() }; 1];
-            const K: u16 = tag::PROTO;
-        "
-    );
-    assert_eq!(out, expected);
+        &ScImplTemplate {
+            enum_doc: "A scope of a rule or a capture group.",
+            fixed_doc: "A fixed scope.",
+            has_group: false,
+            group_doc: &[],
+            code_doc: &["The code that keys a list of scopes made with `scopes!`."],
+            as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
+        },
+        "test",
+    )
+    .expect("ScImplTemplate renders cleanly");
+    assert!(!out.contains("Group("), "Group variant must be omitted");
+    assert!(out.contains("Self::S(scope) => scope as u16,"));
+    assert!(out.contains("NO_SCOPES: Scopes<Self>"));
 }

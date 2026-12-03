@@ -1,7 +1,75 @@
-//! Linear template writers and match-arm builders for generated Rust.
+//! Askama template helpers and match-arm builders for generated Rust.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+
+use askama::Template;
+
+use crate::error::Error;
+
+/// Renders an Askama [`Template`] into `out`, ending with a trailing newline,
+/// and maps render errors into [`Error::Shape`].
+pub(crate) fn render_template(
+    out: &mut String,
+    template: &impl Template,
+    context: &str,
+) -> Result<(), Error> {
+    template
+        .render_into(out)
+        .map_err(|err| Error::Shape(format!("{context}: {err}")))?;
+    out.push('\n');
+    Ok(())
+}
+
+/// Shared `enum Sc` + `impl Sc` Askama template for dynamic-scope grammars.
+#[derive(Debug, Template)]
+#[template(path = "sc_impl.rs.j2", escape = "none")]
+pub(crate) struct ScImplTemplate<'a> {
+    /// Doc comment on `enum Sc`.
+    pub(crate) enum_doc: &'a str,
+    /// Doc comment on `Sc::S(S)`.
+    pub(crate) fixed_doc: &'a str,
+    /// Whether `Sc::Group` is present.
+    pub(crate) has_group: bool,
+    /// Doc comment lines on `Sc::Group`.
+    pub(crate) group_doc: &'a [&'a str],
+    /// Doc comment lines on `Sc::code`.
+    pub(crate) code_doc: &'a [&'a str],
+    /// Reason string on `#[expect(clippy::as_conversions)]`.
+    pub(crate) as_reason: &'a str,
+}
+
+/// Shared grammar-module header Askama template (`emit.rs` and `rule_gen.rs`).
+#[derive(Debug, Template)]
+#[template(path = "grammar_header.rs.j2", escape = "none")]
+pub(crate) struct GrammarHeaderTemplate<'a> {
+    /// Generator source file path in the `@generated` banner.
+    pub(crate) generator: &'a str,
+    /// Grammar filename stem under `tests/engine/grammars/`.
+    pub(crate) grammar: &'a str,
+    /// Engine type name imported from `super::engine`.
+    pub(crate) engine: &'a str,
+    /// Whether `embedded` is also imported from `super::engine`.
+    pub(crate) has_embeds: bool,
+    /// Whether `Keyed` and `Scopes` are imported from `crate::scope`.
+    pub(crate) dynamic_scopes: bool,
+    /// Optional `use <path> as SharedRx;` import.
+    pub(crate) shared_rx_path: Option<&'a str>,
+}
+
+/// Askama template for two-variant `enum Nested` (`RuleOrIncluded`).
+#[derive(Debug, Template)]
+#[template(path = "nested_enum.rs.j2", escape = "none")]
+pub(crate) struct NestedEnumTemplate<'a> {
+    /// Doc comment on `enum Nested`.
+    pub(crate) doc: &'a str,
+    /// Variant wrapping `Rule`.
+    pub(crate) rule_variant: &'a str,
+    /// Variant wrapping `included_enum`.
+    pub(crate) included_variant: &'a str,
+    /// Imported nested enum type from an included grammar.
+    pub(crate) included_enum: &'a str,
+}
 
 /// Appends `text` to `out`, prefixing every non-blank line with `indent`
 /// spaces.
@@ -14,29 +82,6 @@ pub(crate) fn write_indented(out: &mut String, indent: usize, text: &str) {
         }
         out.push_str(segment);
     }
-}
-
-/// Appends `template` to `out`, substituting each `{{key}}` placeholder from
-/// `replacements` in one linear pass with zero intermediate allocations.
-pub(crate) fn write_template(out: &mut String, template: &str, replacements: &[(&str, &str)]) {
-    let mut rest = template;
-    while let Some(open) = rest.find("{{") {
-        out.push_str(&rest[..open]);
-        let after_open = &rest[open + 2..];
-        let Some(close) = after_open.find("}}") else {
-            out.push_str("{{");
-            rest = after_open;
-            continue;
-        };
-        let name = &after_open[..close];
-        if let Some(&(_, text)) = replacements.iter().find(|&&(key, _)| key == name) {
-            out.push_str(text);
-        } else {
-            out.push_str(&rest[open..open + 2 + close + 2]);
-        }
-        rest = &after_open[close + 2..];
-    }
-    out.push_str(rest);
 }
 
 /// Appends a `pub(crate) fn <signature> { [prologue] match self { <arms> } }`

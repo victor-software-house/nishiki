@@ -2,12 +2,13 @@
 //! `crates/nishiki-themes/src/data/strings.txt`, and one packed `.bin` table
 //! per audited Shiki theme from `oracle/facts/shiki-themes.json`.
 
-use std::fmt::Write as _;
 use std::path::Path;
 
+use askama::Template;
 use nishiki_core::__internal::theme::{StringPool, bake};
 use nishiki_core::{ColorScheme, Theme};
 
+use crate::emit::template::render_template;
 use crate::error::Error;
 use crate::format::fmt_usize_sep;
 use crate::header::header;
@@ -79,7 +80,7 @@ pub(crate) fn files(root: &Path) -> Result<(Vec<File>, Vec<BinaryFile>), Error> 
     });
     text_files.push(File {
         path: OUTPUT_RS.to_owned(),
-        text: render_themes_rs(&entries),
+        text: render_themes_rs(&entries)?,
     });
 
     Ok((text_files, bin_files))
@@ -161,151 +162,89 @@ fn to_const_name(id: &str) -> String {
         .collect()
 }
 
-fn render_themes_rs(entries: &[ThemeMeta]) -> String {
-    let mut out = header("codegen/src/themes.rs", INPUT);
-    let _ = writeln!(
-        out,
-        "//! Pre-baked permissive Shiki themes and name lookup tables."
-    );
-    out.push('\n');
-    let _ = writeln!(
-        out,
-        "use nishiki_core::__internal::theme::{{StaticTheme, font_style_from_bits, from_static}};"
-    );
-    let _ = writeln!(
-        out,
-        "use nishiki_core::{{Color, ColorScheme, Style, Theme}};"
-    );
-    out.push('\n');
-    let _ = writeln!(
-        out,
-        "/// Shared UTF-8 scope part and selector pool across all bundled themes."
-    );
-    let _ = writeln!(
-        out,
-        r#"const STRINGS: &str = include_str!("data/strings.txt");"#
-    );
-    out.push('\n');
-
-    let _ = writeln!(
-        out,
-        "/// All bundled Shiki theme ids, sorted alphabetically."
-    );
-    let _ = writeln!(out, "pub const NAMES: &[&str] = &[");
-    for entry in entries {
-        let _ = writeln!(out, "    {:?},", entry.id);
-    }
-    let _ = writeln!(out, "];");
-    out.push('\n');
-
-    for entry in entries {
-        write_theme_entry(&mut out, entry);
-    }
-
-    write_by_name_fn(&mut out, entries);
-    out
+struct ThemeRow<'a> {
+    id: &'a str,
+    id_lit: String,
+    index: u64,
+    theme_name_lit: String,
+    display_name: &'a str,
+    const_name: &'a str,
+    static_name: &'a str,
+    scheme_str: &'static str,
+    scheme_path: &'static str,
+    fg_r: u8,
+    fg_g: u8,
+    fg_b: u8,
+    fg_a: u8,
+    bg_r: u8,
+    bg_g: u8,
+    bg_b: u8,
+    bg_a: u8,
+    font_bits: u8,
+    key0: String,
+    key1: String,
+    key2: String,
+    nodes_end: String,
+    rules_end: String,
+    parents_end: String,
 }
 
-fn write_theme_entry(out: &mut String, entry: &ThemeMeta) {
-    let scheme_str = match entry.scheme {
-        ColorScheme::Light => "light",
-        ColorScheme::Dark => "dark",
-    };
-    let scheme_path = match entry.scheme {
-        ColorScheme::Light => "ColorScheme::Light",
-        ColorScheme::Dark => "ColorScheme::Dark",
-    };
-    let fg = entry.defaults.foreground;
-    let bg = entry.defaults.background;
-    let font = font_expr(entry.defaults.font);
-
-    let _ = writeln!(
-        out,
-        "static {}: StaticTheme = StaticTheme {{",
-        entry.static_name
-    );
-    let _ = writeln!(out, "    id: {},", entry.index);
-    let _ = writeln!(out, "    name: {:?},", entry.theme_name);
-    let _ = writeln!(out, "    color_scheme: {scheme_path},");
-    let _ = writeln!(out, "    defaults: Style::new(");
-    let _ = writeln!(
-        out,
-        "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
-        fg.r, fg.g, fg.b, fg.a
-    );
-    let _ = writeln!(
-        out,
-        "        Color {{ r: {}, g: {}, b: {}, a: {} }},",
-        bg.r, bg.g, bg.b, bg.a
-    );
-    let _ = writeln!(out, "        {font},");
-    let _ = writeln!(out, "    ),");
-    let _ = writeln!(
-        out,
-        "    keys: [{}, {}, {}],",
-        fmt_u64_hex(entry.keys[0]),
-        fmt_u64_hex(entry.keys[1]),
-        fmt_u64_hex(entry.keys[2]),
-    );
-    let _ = writeln!(out, "    strings: STRINGS,");
-    let _ = writeln!(
-        out,
-        r#"    bytes: include_bytes!("data/{}.bin"),"#,
-        entry.id
-    );
-    let _ = writeln!(out, "    nodes_end: {},", fmt_usize_sep(entry.nodes_end));
-    let _ = writeln!(out, "    rules_end: {},", fmt_usize_sep(entry.rules_end));
-    let _ = writeln!(
-        out,
-        "    parents_end: {},",
-        fmt_usize_sep(entry.parents_end)
-    );
-    let _ = writeln!(out, "}};");
-    out.push('\n');
-    let _ = writeln!(
-        out,
-        "/// `{}` ({scheme_str}, `{}`).",
-        entry.display_name, entry.id
-    );
-    let _ = writeln!(
-        out,
-        "pub static {}: Theme = from_static(&{});",
-        entry.const_name, entry.static_name
-    );
-    out.push('\n');
+#[derive(Template)]
+#[template(path = "themes.rs.j2", escape = "none")]
+struct ThemesTemplate<'a> {
+    file_header: &'a str,
+    entries: &'a [ThemeRow<'a>],
 }
 
-fn write_by_name_fn(out: &mut String, entries: &[ThemeMeta]) {
-    let _ = writeln!(
-        out,
-        "/// Returns the pre-baked bundled theme matching Shiki id `name`."
-    );
-    let _ = writeln!(out, "///");
-    let _ = writeln!(
-        out,
-        "/// Matching is ASCII case-insensitive and allocates nothing."
-    );
-    let _ = writeln!(out, "#[must_use]");
-    let _ = writeln!(out, "pub fn by_name(name: &str) -> Option<Theme> {{");
-    let _ = writeln!(out, "    let bytes = name.as_bytes();");
-    let _ = writeln!(out, "    let mut buf = [0_u8; 40];");
-    let _ = writeln!(out, "    let dst = buf.get_mut(..bytes.len())?;");
-    let _ = writeln!(out, "    for (slot, &byte) in dst.iter_mut().zip(bytes) {{");
-    let _ = writeln!(out, "        *slot = byte.to_ascii_lowercase();");
-    let _ = writeln!(out, "    }}");
-    let _ = writeln!(out, "    let lower = str::from_utf8(dst).ok()?;");
-    let _ = writeln!(out, "    let table = match lower {{");
-    for entry in entries {
-        let _ = writeln!(out, "        {:?} => &{},", entry.id, entry.static_name);
-    }
-    let _ = writeln!(out, "        _ => return None,");
-    let _ = writeln!(out, "    }};");
-    let _ = writeln!(out, "    Some(from_static(table))");
-    let _ = writeln!(out, "}}");
-}
-
-fn font_expr(font: nishiki_core::FontStyle) -> String {
-    format!("font_style_from_bits({})", font.bits())
+fn render_themes_rs(entries: &[ThemeMeta]) -> Result<String, Error> {
+    let file_header = header("codegen/src/themes.rs", INPUT);
+    let rows: Vec<ThemeRow<'_>> = entries
+        .iter()
+        .map(|entry| {
+            let (scheme_str, scheme_path) = match entry.scheme {
+                ColorScheme::Light => ("light", "ColorScheme::Light"),
+                ColorScheme::Dark => ("dark", "ColorScheme::Dark"),
+            };
+            let fg = entry.defaults.foreground;
+            let bg = entry.defaults.background;
+            ThemeRow {
+                id: &entry.id,
+                id_lit: format!("{:?}", entry.id),
+                index: entry.index,
+                theme_name_lit: format!("{:?}", entry.theme_name),
+                display_name: &entry.display_name,
+                const_name: &entry.const_name,
+                static_name: &entry.static_name,
+                scheme_str,
+                scheme_path,
+                fg_r: fg.r,
+                fg_g: fg.g,
+                fg_b: fg.b,
+                fg_a: fg.a,
+                bg_r: bg.r,
+                bg_g: bg.g,
+                bg_b: bg.b,
+                bg_a: bg.a,
+                font_bits: entry.defaults.font.bits(),
+                key0: fmt_u64_hex(entry.keys[0]),
+                key1: fmt_u64_hex(entry.keys[1]),
+                key2: fmt_u64_hex(entry.keys[2]),
+                nodes_end: fmt_usize_sep(entry.nodes_end),
+                rules_end: fmt_usize_sep(entry.rules_end),
+                parents_end: fmt_usize_sep(entry.parents_end),
+            }
+        })
+        .collect();
+    let mut out = String::with_capacity(entries.len() * 512 + 2048);
+    render_template(
+        &mut out,
+        &ThemesTemplate {
+            file_header: &file_header,
+            entries: &rows,
+        },
+        "themes",
+    )?;
+    Ok(out)
 }
 
 fn fmt_u64_hex(value: u64) -> String {

@@ -15,6 +15,7 @@ use crate::emit::simple::{
     write_end_and_backref, write_pattern_slice_field, write_rule_definition_method,
     write_simple_starts,
 };
+use crate::emit::template::{ScImplTemplate, render_template};
 use crate::emit::{
     build_arms, write_groups_assert_const, write_match_method, write_rule_codes_bits,
 };
@@ -194,44 +195,27 @@ fn emit_grammar_file(
 
         "
     ));
-    out.push_str(indoc!(
-        r"
-            /// A scope of a rule or a capture group.
-            #[derive(Clone, Copy, Debug)]
-            pub(crate) enum Sc {
-                /// A fixed scope.
-                S(S),
-                /// A scope made of a prefix, the text of a capture group of the match and
-                /// a suffix.
-                Group(&'static str, u8, &'static str),
-            }
-
-        "
-    ));
-    out.push_str(indoc!(
-        r#"
-            impl Sc {
-                /// The code that keys a list of scopes made with `scopes!`.
-                /// A fixed scope's list has one.
-                /// A scope a capture group spells has none.
-                /// Its lists are never cached.
-                #[expect(
-                    clippy::as_conversions,
-                    reason = "a fieldless `repr(u16)` enum has no `From` impl for its discriminant"
-                )]
-                pub(crate) const fn code(self) -> u16 {
-                    match self {
-                        Self::S(scope) => scope as u16,
-                        Self::Group(..) => u16::MAX,
-                    }
-                }
-
-                /// The empty scope list.
-                pub(crate) const NO_SCOPES: Scopes<Self> = &Keyed::new([], []);
-            }
-
-        "#
-    ));
+    render_template(
+        &mut out,
+        &ScImplTemplate {
+            enum_doc: "A scope of a rule or a capture group.",
+            fixed_doc: "A fixed scope.",
+            has_group: true,
+            group_doc: &[
+                "A scope made of a prefix, the text of a capture group of the match and",
+                "a suffix.",
+            ],
+            code_doc: &[
+                "The code that keys a list of scopes made with `scopes!`.",
+                "A fixed scope's list has one.",
+                "A scope a capture group spells has none.",
+                "Its lists are never cached.",
+            ],
+            as_reason: "a fieldless `repr(u16)` enum has no `From` impl for its discriminant",
+        },
+        "cpp_sc_impl",
+    )?;
+    out.push('\n');
     out.push_str(indoc!(
         r"
             /// A capture group whose text the patterns of a rule tokenize again, under
@@ -420,7 +404,7 @@ fn write_pattern_def(
 }
 
 fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
-    write_simple_starts(out, tables, BackrefStart::Quote, false);
+    write_simple_starts(out, tables, BackrefStart::Quote, false)?;
     write_rule_codes_bits(out, "Cpp", "CPP", 9)?;
     out.push('\n');
     let max_group = max_capture_group(tables, true);

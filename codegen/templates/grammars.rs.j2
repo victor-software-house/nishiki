@@ -1,0 +1,189 @@
+{{ file_header }}//! Compressed permissive long-tail Shiki grammars and feature-group tables.
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+use std::sync::OnceLock;
+
+use nishiki_textmate::{Grammar, Grammars};
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+use crate::lz;
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+static BUNDLE_SHARED: &[u8] = include_bytes!("data/shared.bin");
+
+{% for b in bundles -%}
+#[cfg(feature = "{{ b.group }}")]
+static BUNDLE_{{ b.upper }}: &[u8] = include_bytes!("data/{{ b.group }}.bin");
+
+{% endfor -%}
+/// All bundled long-tail Shiki language ids compiled into this build,
+/// sorted alphabetically.
+pub const NAMES: &[&str] = &[
+{%- for lang in langs %}
+    #[cfg(feature = "{{ lang.group }}")]
+    {{ lang.id_lit }},
+{%- endfor %}
+];
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+struct GrammarEntry {
+    id: u16,
+    bundle: &'static [u8],
+    start: usize,
+    end: usize,
+}
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+static GRAMMARS: &[GrammarEntry] = &[
+{%- for entry in entries %}
+{%- if entry.is_shared %}
+    #[cfg(any(
+{%- for group in groups %}
+        feature = "{{ group }}",
+{%- endfor %}
+    ))]
+{%- else %}
+    #[cfg(feature = "{{ entry.bucket }}")]
+{%- endif %}
+    GrammarEntry {
+        id: {{ entry.id }},
+        bundle: BUNDLE_{{ entry.upper }},
+        start: {{ entry.start }},
+        end: {{ entry.end }},
+    },
+{%- endfor %}
+];
+
+static SCOPES: &[(&str, u16)] = &[
+{%- for row in scope_rows %}
+{%- if row.is_shared %}
+    #[cfg(any(
+{%- for group in groups %}
+        feature = "{{ group }}",
+{%- endfor %}
+    ))]
+{%- else %}
+    #[cfg(feature = "{{ row.bucket }}")]
+{%- endif %}
+    ({{ row.scope_lit }}, {{ row.id }}),
+{%- endfor %}
+];
+
+static LANGS: &[(&str, u16, &[u16])] = &[
+{%- for lang in langs %}
+    #[cfg(feature = "{{ lang.group }}")]
+{%- if let Some(one_line) = lang.one_line %}
+{{ one_line }}
+{%- else %}
+    (
+        {{ lang.id_lit }},
+        {{ lang.root_idx }},
+        &[
+{%- for chunk in lang.dep_chunks %}
+            {{ chunk }},
+{%- endfor %}
+        ],
+    ),
+{%- endif %}
+{%- endfor %}
+];
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+static LOADED: [OnceLock<Option<Grammar>>; GRAMMARS.len()] =
+    [const { OnceLock::new() }; GRAMMARS.len()];
+
+#[cfg(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+))]
+fn by_id(id: u16) -> Option<Grammar> {
+    let idx = GRAMMARS.binary_search_by_key(&id, |entry| entry.id).ok()?;
+    let slot = LOADED.get(idx)?;
+    *slot.get_or_init(|| {
+        let entry = GRAMMARS.get(idx)?;
+        let compressed = entry.bundle.get(entry.start..entry.end)?;
+        let raw = lz::decompress(compressed)?;
+        Grammar::from_bytes(&raw).ok()
+    })
+}
+
+#[cfg(not(any(
+{%- for group in groups %}
+    feature = "{{ group }}",
+{%- endfor %}
+)))]
+fn by_id(_id: u16) -> Option<Grammar> {
+    None
+}
+
+/// Loads the compiled [`Grammar`] for long-tail Shiki language id `name`.
+///
+/// Matching is ASCII case-insensitive. Returns `None` when `name` is
+/// unknown or its feature group is disabled. Loaded grammars are
+/// interned once per process by [`Grammar::from_bytes`].
+#[must_use]
+pub fn grammar(name: &str) -> Option<Grammar> {
+    let mut buf = [0_u8; 32];
+    let lower = to_lower_ascii(name, &mut buf)?;
+    let idx = LANGS.binary_search_by_key(&lower, |entry| entry.0).ok()?;
+    by_id(LANGS.get(idx)?.1)
+}
+
+/// Loads any bundled grammar (root or helper) matching `TextMate` `scope`.
+#[must_use]
+pub fn by_scope(scope: &str) -> Option<Grammar> {
+    let idx = SCOPES.binary_search_by_key(&scope, |entry| entry.0).ok()?;
+    by_id(SCOPES.get(idx)?.1)
+}
+
+/// Loads the root [`Grammar`] for `name` together with a [`Grammars`] set
+/// containing every transitive permissive sub-grammar it embeds.
+///
+/// Pass the returned pair directly to `Highlighter::for_grammar`.
+#[must_use]
+pub fn load(name: &str) -> Option<(Grammar, Grammars)> {
+    let mut buf = [0_u8; 32];
+    let lower = to_lower_ascii(name, &mut buf)?;
+    let idx = LANGS.binary_search_by_key(&lower, |entry| entry.0).ok()?;
+    let &(_, root_id, deps) = LANGS.get(idx)?;
+    let root = by_id(root_id)?;
+    let mut set = Grammars::new();
+    for &dep in deps {
+        let _ = set.insert(by_id(dep)?);
+    }
+    Some((root, set))
+}
+
+fn to_lower_ascii<'a>(name: &str, buf: &'a mut [u8; 32]) -> Option<&'a str> {
+    let bytes = name.as_bytes();
+    let dst = buf.get_mut(..bytes.len())?;
+    for (slot, &byte) in dst.iter_mut().zip(bytes) {
+        *slot = byte.to_ascii_lowercase();
+    }
+    str::from_utf8(dst).ok()
+}

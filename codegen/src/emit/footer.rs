@@ -9,21 +9,18 @@ use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
 use nishiki::unstable::codegen::tables::Tables;
 
-use super::template::{close_block, write_indented, write_match_method, write_template};
+use super::template::{close_block, render_template, write_indented, write_match_method};
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
 };
 use crate::error::Error;
 use crate::format::fmt_hex_word;
 
-const WORDS_AT_START_DOC: &str = indoc!(
-    r"
-
-        /// Whether a pattern is tried inside a word at a scan's first position
-        /// though not past it ([`rules::Tabled::WORDS_AT_START`]).
-        pub(crate) const WORDS_AT_START: bool = {{words_at_start}};
-    "
-);
+#[derive(Debug, Template)]
+#[template(path = "words_at_start.rs.j2", escape = "none")]
+struct WordsAtStartTemplate {
+    words_at_start: bool,
+}
 
 const TAKES_ONE_BLANK_HEADER: &str = indoc!(
     r"
@@ -64,7 +61,7 @@ pub(super) fn write_starts(
     tables: &Tables,
     spec: &EmitSpec,
     start_regex_overrides: Option<&HashMap<String, String>>,
-) {
+) -> Result<(), Error> {
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let mut words_at_start = false;
     let start_arms = build_arms(
@@ -92,7 +89,7 @@ pub(super) fn write_starts(
         spec.one_blank,
         tables,
         spec.backref_start,
-    );
+    )
 }
 
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
@@ -104,7 +101,7 @@ pub(crate) fn write_start_impl(
     one_blank: bool,
     tables: &Tables,
     backref: BackrefStart,
-) {
+) -> Result<(), Error> {
     out.push_str("impl Pattern {\n");
     write_match_method(
         out,
@@ -114,14 +111,19 @@ pub(crate) fn write_start_impl(
         Some("use crate::rules::{Place, PlaceSet};"),
         start_arms,
     );
-    let flag = if words_at_start { "true" } else { "false" };
+    out.push('\n');
     let mut block = String::new();
-    write_template(&mut block, WORDS_AT_START_DOC, &[("words_at_start", flag)]);
+    render_template(
+        &mut block,
+        &WordsAtStartTemplate { words_at_start },
+        "words_at_start",
+    )?;
     write_indented(out, 4, &block);
     close_block(out);
     if one_blank {
         write_one_blank(out, tables, backref);
     }
+    Ok(())
 }
 
 /// Writes `Pattern::takes_one_blank` for `BlankRuns::ToLast` grammars.

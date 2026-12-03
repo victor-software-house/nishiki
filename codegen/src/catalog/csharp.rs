@@ -406,7 +406,7 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
 }
 
 fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
-    write_simple_starts(out, tables, BackrefStart::Quote, false);
+    write_simple_starts(out, tables, BackrefStart::Quote, false)?;
     let max_group = max_capture_group(tables, true);
     write_groups_assert_const(out, max_group + 1, "CSharp", true)?;
     write_rule_codes(out, "CSharp", "CSHARP")

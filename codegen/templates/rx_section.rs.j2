@@ -1,0 +1,30 @@
+/// A regular expression of the grammar, which several patterns can share.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[repr(u16)]
+pub(crate) enum Rx {
+{%- for entry in rx_entries %}
+    /// {{ entry.doc }}.
+    {{ entry.id }},
+{%- endfor %}
+}
+
+impl Rx {
+    /// Every expression, in code order.
+    #[cfg(all(test, feature = "json"))]
+    pub(crate) const ALL: [Self; {{ rx_entries.len() }}] = [
+{%- for entry in rx_entries %}
+        Self::{{ entry.id }},
+{%- endfor %}
+    ];
+}
+{%- if let Some(shared_path) = shared_rx_path %}
+
+/// The matchers that answer an expression.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Expr {
+    /// An expression of `{{ shared_path }}`, whose matchers answer it.
+    Shared(SharedRx),
+    /// An expression of this grammar alone.
+    Own(Rx),
+}
+{%- endif %}

@@ -364,7 +364,7 @@ pub(crate) fn write_simple_starts(
     tables: &Tables,
     backref: BackrefStart,
     one_blank: bool,
-) {
+) -> Result<(), Error> {
     let mut words_at_start = false;
     let start_arms = build_arms(
         "Self",
@@ -377,7 +377,7 @@ pub(crate) fn write_simple_starts(
             write_start(buf, computed);
         },
     );
-    write_start_impl(out, &start_arms, words_at_start, one_blank, tables, backref);
+    write_start_impl(out, &start_arms, words_at_start, one_blank, tables, backref)
 }
 
 /// Returns the highest capture group index across `tables.patterns` (plus
