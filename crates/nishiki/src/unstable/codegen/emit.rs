@@ -200,7 +200,7 @@ fn scope_ident(name: &str, suffix: &str, naming: ScopeNaming) -> String {
     {
         Some(head) => (head, ""),
         None => match naming {
-            ScopeNaming::Plain => (name, ""),
+            ScopeNaming::Plain | ScopeNaming::BareOnClash => (name, ""),
             ScopeNaming::BareSuffix => (name, "Bare"),
             ScopeNaming::ReplaceSuffix(alt, repl) => match name
                 .strip_suffix(alt)
@@ -255,15 +255,38 @@ fn collect_scopes<'a>(
         if by_name.contains_key(name) {
             return Ok(());
         }
-        let ident = scope_ident(name, spec.suffix, spec.scope_naming);
+        let mut ident = scope_ident(name, spec.suffix, spec.scope_naming);
         if let Some(&first) = by_ident.get(&ident)
             && first != name
         {
-            return Err(GenerateError::ScopeClash {
-                ident,
-                first: first.to_owned(),
-                second: name.to_owned(),
-            });
+            let suffix_dot = format!(".{}", spec.suffix);
+            if spec.scope_naming == ScopeNaming::BareOnClash && !name.ends_with(&suffix_dot) {
+                ident.push_str("Bare");
+            } else if spec.scope_naming == ScopeNaming::BareOnClash && !first.ends_with(&suffix_dot)
+            {
+                let bare_ident = format!("{ident}Bare");
+                if let Some(&other) = by_ident.get(&bare_ident)
+                    && other != first
+                {
+                    return Err(GenerateError::ScopeClash {
+                        ident: bare_ident,
+                        first: other.to_owned(),
+                        second: first.to_owned(),
+                    });
+                }
+                by_ident.remove(&ident);
+                by_ident.insert(bare_ident.clone(), first);
+                by_name.insert(first, bare_ident);
+            }
+            if let Some(&conflict) = by_ident.get(&ident)
+                && conflict != name
+            {
+                return Err(GenerateError::ScopeClash {
+                    ident,
+                    first: conflict.to_owned(),
+                    second: name.to_owned(),
+                });
+            }
         }
         by_ident.insert(ident.clone(), name);
         by_name.insert(name, ident);

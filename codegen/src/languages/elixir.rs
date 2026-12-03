@@ -20,7 +20,7 @@ pub(crate) const ELIXIR: RuleTables = RuleTables {
     reentry: Reentry::WithinWalk,
     externals: &[
         ("text.elixir", External::AddsNothing),
-        ("text.html.basic", External::AddsNothing),
+        ("text.html.basic", External::Embeds),
     ],
     injected: None,
     added_rules: &[],

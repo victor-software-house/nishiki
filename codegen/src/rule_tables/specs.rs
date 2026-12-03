@@ -64,6 +64,14 @@ const SCALA_NESTED: &[HandNestedVariant] = &[
     },
 ];
 
+/// Embedded languages handled by Elixir (`~H` / `~L` HTML sigils).
+const ELIXIR_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
+    scope: "text.html.basic",
+    engine: "Html",
+    feature: "lang-html",
+    require_sibling: None,
+}];
+
 /// Embedded languages handled by Lua (`ffi.cdef`).
 const LUA_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
     scope: "source.c",
@@ -182,6 +190,17 @@ pub(super) struct Shipped {
 /// Languages whose `scope.rs` and `grammar.rs` codegen writes directly.
 pub(super) const SHIPPED: &[Shipped] = &[
     Shipped {
+        tables: languages::bat::BAT,
+        emit: EmitSpec {
+            language: "bat",
+            grammar: "bat",
+            engine: "Bat",
+            table: "BAT",
+            suffix: "batchfile",
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
         tables: languages::coffee::COFFEE,
         emit: EmitSpec {
             language: "coffee",
@@ -202,6 +221,21 @@ pub(super) const SHIPPED: &[Shipped] = &[
         },
     },
     Shipped {
+        tables: languages::common_lisp::COMMON_LISP,
+        emit: EmitSpec {
+            language: "common_lisp",
+            grammar: "common-lisp",
+            engine: "CommonLisp",
+            table: "COMMON_LISP",
+            suffix: "commonlisp",
+            scope_naming: ScopeNaming::BareSuffix,
+            rule_order: RuleOrder::RootFirst,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedKind::RuleAlias,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
         tables: languages::dart::DART,
         emit: EmitSpec {
             language: "dart",
@@ -211,6 +245,37 @@ pub(super) const SHIPPED: &[Shipped] = &[
             suffix: "dart",
             rule_order: RuleOrder::RootFirst,
             nested: NestedKind::RuleAlias,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::elixir::ELIXIR,
+        emit: EmitSpec {
+            language: "elixir",
+            grammar: "elixir",
+            engine: "Elixir",
+            table: "ELIXIR",
+            suffix: "elixir",
+            rule_order: RuleOrder::RootFirst,
+            carried_state: true,
+            one_blank: true,
+            embeds: ELIXIR_EMBEDS,
+            backref_start: BackrefStart::Any,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::gdscript::GDSCRIPT,
+        emit: EmitSpec {
+            language: "gdscript",
+            grammar: "gdscript",
+            engine: "Gdscript",
+            table: "GDSCRIPT",
+            suffix: "gdscript",
+            scope_naming: ScopeNaming::BareOnClash,
+            rule_order: RuleOrder::RootFirst,
+            carried_state: true,
+            backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
     },
@@ -386,6 +451,20 @@ pub(super) const SHIPPED: &[Shipped] = &[
                 variants: SCALA_NESTED,
                 collect_child_scopes: true,
             },
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::vb::VB,
+        emit: EmitSpec {
+            language: "vb",
+            grammar: "vb",
+            engine: "Vb",
+            table: "VB",
+            suffix: "asp",
+            rule_order: RuleOrder::RootFirst,
+            carried_state: true,
+            backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
     },

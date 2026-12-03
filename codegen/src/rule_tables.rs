@@ -5,6 +5,7 @@ mod python_split;
 mod specs;
 #[cfg(test)]
 mod tests;
+mod word_extras;
 
 use std::path::Path;
 
@@ -56,7 +57,10 @@ fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<V
     let (extra_header, extra_after_patterns) = if emit.language == "python" {
         (python_split::HEADER, python_split::section(&tables))
     } else {
-        ("", String::new())
+        (
+            "",
+            word_extras::extra_after_patterns(emit.language, &tables)?,
+        )
     };
     let grammar_text = grammar_file_with_extra(
         &tables,
@@ -69,7 +73,7 @@ fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<V
         language: language.language,
         source,
     })?;
-    Ok(vec![
+    let mut out = vec![
         File {
             path: format!("crates/nishiki-langs/src/{}/scope.rs", emit.language),
             text: scope_text,
@@ -78,7 +82,9 @@ fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<V
             path: format!("crates/nishiki-langs/src/{}/grammar.rs", emit.language),
             text: grammar_text,
         },
-    ])
+    ];
+    out.extend(word_extras::extra_files(emit.language, &tables)?);
+    Ok(out)
 }
 
 /// Loads `language`'s grammar and companions, checks `oracle/licences.ts`

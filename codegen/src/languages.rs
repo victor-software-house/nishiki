@@ -4,15 +4,15 @@
 //! [`ALL`] lists the languages whose tables codegen builds so far.
 
 mod asm;
-mod bat;
+pub(crate) mod bat;
 pub(crate) mod coffee;
-mod common_lisp;
+pub(crate) mod common_lisp;
 mod cpp;
 mod csharp;
 mod css;
 pub(crate) mod dart;
-mod elixir;
-mod gdscript;
+pub(crate) mod elixir;
+pub(crate) mod gdscript;
 pub(crate) mod go;
 mod haml;
 pub(crate) mod java;
@@ -36,7 +36,7 @@ pub(crate) mod scala;
 mod scss;
 mod swift;
 mod tex;
-mod vb;
+pub(crate) mod vb;
 
 use nishiki::unstable::codegen::tables::RuleTables;
 
