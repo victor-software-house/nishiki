@@ -32,7 +32,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
     let (grammar_scope, tables) = flatten_shipped(root, &languages::cpp::CPP)?;
     let scopes = collect_scopes(&tables, &grammar_scope);
     let rx_list = collect_rx(&tables);
-    let scope_text = emit_scope_file(&scopes);
+    let scope_text = emit_scope_file(&scopes)?;
     let grammar_text = emit_grammar_file(&tables, &scopes, &rx_list)?;
     let types_text = cpp_types::emit_types_file(&rx_list)?;
     Ok(vec![
@@ -140,7 +140,7 @@ fn collect_rx(tables: &Tables) -> Vec<(&str, &str)> {
 }
 
 /// Renders `crates/nishiki-langs/src/cpp/scope.rs`.
-fn emit_scope_file(scopes: &HashMap<&str, String>) -> String {
+fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -247,7 +247,7 @@ fn emit_grammar_file(
     ));
     write_rules_section(&mut out, tables, scopes);
     write_patterns_and_rx(&mut out, tables, scopes, rx_list)?;
-    write_starts_and_footer(&mut out, tables);
+    write_starts_and_footer(&mut out, tables)?;
     Ok(out)
 }
 
@@ -418,12 +418,12 @@ fn write_pattern_def(
     buf.push_str("            }");
 }
 
-fn write_starts_and_footer(out: &mut String, tables: &Tables) {
+fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
     write_simple_starts(out, tables, BackrefStart::Quote, false);
-    write_rule_codes_bits(out, "Cpp", "CPP", 9);
+    write_rule_codes_bits(out, "Cpp", "CPP", 9)?;
     out.push('\n');
     let max_group = max_capture_group(tables, true);
-    write_groups_assert_const(out, max_group + 1, "Cpp", false);
+    write_groups_assert_const(out, max_group + 1, "Cpp", false)
 }
 
 fn write_sc_list(buf: &mut String, names: &[String], scopes: &HashMap<&str, String>) {

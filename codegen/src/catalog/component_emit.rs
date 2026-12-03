@@ -30,7 +30,10 @@ pub(super) struct CompEmitOpts<'a> {
 }
 
 /// Emits `scope.rs` for Svelte or Astro.
-pub(super) fn emit_scope_file(walker: &CompWalker<'_>, opts: &CompEmitOpts<'_>) -> String {
+pub(super) fn emit_scope_file(
+    walker: &CompWalker<'_>,
+    opts: &CompEmitOpts<'_>,
+) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = walker
         .scopes
         .iter()
@@ -72,7 +75,7 @@ pub(super) fn emit_grammar_file(
     write_header(&mut out, opts);
     write_rules_section(&mut out, walker, opts);
     write_patterns_section(&mut out, walker, opts);
-    write_starts_and_footer(&mut out, walker, opts);
+    write_starts_and_footer(&mut out, walker, opts)?;
     Ok(out)
 }
 

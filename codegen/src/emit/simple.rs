@@ -66,10 +66,12 @@ pub(crate) struct ScopeTemplate<'a> {
 
 /// Renders a `scope.rs` file via `codegen/templates/scope.rs.j2`, terminating
 /// with a single trailing newline.
-pub(crate) fn render_scope_file(template: &ScopeTemplate<'_>) -> String {
-    let mut text = template.render().unwrap_or_default();
+pub(crate) fn render_scope_file(template: &ScopeTemplate<'_>) -> Result<String, Error> {
+    let mut text = template
+        .render()
+        .map_err(|err| Error::Shape(format!("scope.rs ({}): {err}", template.table)))?;
     text.push('\n');
-    text
+    Ok(text)
 }
 
 /// Renders a sorted `scope.rs` from a `name -> ident` map using `scope.rs.j2`.
@@ -78,7 +80,7 @@ pub(crate) fn render_sorted_scope_file(
     table: &str,
     keyed: bool,
     scopes: &HashMap<&str, String>,
-) -> String {
+) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))

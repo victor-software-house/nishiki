@@ -27,7 +27,7 @@ use crate::{File, languages};
 pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
     let (grammar_scope, tables) = flatten_shipped(root, &languages::csharp::CSHARP)?;
     let scopes = collect_simple_scopes("csharp", &tables, &[], &grammar_scope, csharp_scope_ident)?;
-    let scope_text = emit_scope_file(&scopes);
+    let scope_text = emit_scope_file(&scopes)?;
     let grammar_text = emit_grammar_file(&tables, &scopes)?;
     Ok(vec![
         File {
@@ -54,7 +54,7 @@ fn csharp_scope_ident(name: &str) -> String {
 }
 
 /// Renders `crates/nishiki-langs/src/csharp/scope.rs`.
-fn emit_scope_file(scopes: &HashMap<&str, String>) -> String {
+fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -135,7 +135,7 @@ fn emit_grammar_file(tables: &Tables, scopes: &HashMap<&str, String>) -> Result<
     write_rules_section(&mut out, tables, scopes);
     write_patterns_section(&mut out, tables, scopes, &hows, &hand_by_source);
     write_how_and_fn(&mut out, &hand_sources);
-    write_starts_and_footer(&mut out, tables);
+    write_starts_and_footer(&mut out, tables)?;
     Ok(out)
 }
 
@@ -404,9 +404,9 @@ fn write_how_and_fn(out: &mut String, hand_sources: &[(&str, &str)]) {
     out.push('\n');
 }
 
-fn write_starts_and_footer(out: &mut String, tables: &Tables) {
+fn write_starts_and_footer(out: &mut String, tables: &Tables) -> Result<(), Error> {
     write_simple_starts(out, tables, BackrefStart::Quote, false);
     let max_group = max_capture_group(tables, true);
-    write_groups_assert_const(out, max_group + 1, "CSharp", true);
-    write_rule_codes(out, "CSharp", "CSHARP");
+    write_groups_assert_const(out, max_group + 1, "CSharp", true)?;
+    write_rule_codes(out, "CSharp", "CSHARP")
 }

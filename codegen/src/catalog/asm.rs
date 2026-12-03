@@ -35,7 +35,7 @@ pub(super) fn files(root: &Path) -> Result<Vec<File>, Error> {
         &grammar_scope,
         asm_scope_ident,
     )?;
-    let scope_text = emit_scope_file(&scopes);
+    let scope_text = emit_scope_file(&scopes)?;
     let grammar_text = emit_grammar_file(&tables, &merged_pats, &scopes)?;
     let words_text = asm_words::emit_words_file(root, &tables, &merged_pats, &scopes)?;
     Ok(vec![
@@ -108,7 +108,7 @@ fn asm_scope_ident(name: &str) -> String {
     out
 }
 
-fn emit_scope_file(scopes: &HashMap<&str, String>) -> String {
+fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
     let sorted: BTreeMap<&str, &str> = scopes
         .iter()
         .map(|(&name, ident)| (ident.as_str(), name))
@@ -182,8 +182,8 @@ fn emit_grammar_file(
         .any(|p| takes_one_blank(&p.regex, BackrefStart::Quote));
     write_simple_starts(&mut out, tables, BackrefStart::Quote, one_blank);
     let max_group = max_capture_group(tables, false);
-    write_groups_assert_const(&mut out, max_group + 1, "Asm", true);
-    write_rule_codes(&mut out, "Asm", "ASM");
+    write_groups_assert_const(&mut out, max_group + 1, "Asm", true)?;
+    write_rule_codes(&mut out, "Asm", "ASM")?;
     Ok(out)
 }
 

@@ -18,6 +18,7 @@ use super::scopes::write_formatted_scopes;
 use super::simple::{ScopeRow, ScopeTemplate, render_scope_file};
 use super::template::{dedent, write_template};
 use super::{EmbedSpec, ScopeRef, end_backref, match_embed_scope, parse_scope_ref, resolve_embed};
+use crate::error::Error;
 use crate::format::{scope_ident_split, short_doc};
 
 const RG_GRAMMAR_HEADER: &str = dedent!(
@@ -165,12 +166,11 @@ fn collect_rg_scopes<'a>(
 }
 
 /// Generates `scope.rs` (unkeyed `scope_table!`) for a `rule_gen` language.
-#[must_use]
 pub(crate) fn rule_gen_scope_file(
     tables: &Tables,
     grammar_scope: &str,
     spec: &RuleGenSpec,
-) -> String {
+) -> Result<String, Error> {
     let (scopes, _) = collect_rg_scopes(tables, grammar_scope, spec);
     let mut pairs: Vec<(&str, &str)> = scopes
         .iter()
@@ -200,34 +200,28 @@ pub(crate) fn rule_gen_scope_file(
 }
 
 /// Generates `grammar.rs` for a `rule_gen` language.
-///
-/// # Errors
-///
-/// - [`GenerateError::TooManyRules`] when `tables.rules.len() > 256`.
-/// - [`GenerateError::TooManyPatterns`] when `tables.patterns.len() >
-///   u16::MAX`.
-/// - [`GenerateError::MultipleBackrefs`] when an end repeats more than one
-///   group (unless matched by [`RuleGenSpec::raw_delimiter`]).
-/// - [`GenerateError::NoAct`] when an embedding rule has no matching entry in
-///   [`RuleGenSpec::end_halts`].
 pub(crate) fn rule_gen_grammar_file(
     tables: &Tables,
     grammar_scope: &str,
     spec: &RuleGenSpec,
     shared_tables: Option<&Tables>,
-) -> Result<String, GenerateError> {
+) -> Result<String, Error> {
+    let wrap = |source| Error::Generate {
+        language: spec.language,
+        source,
+    };
     if tables.rules.len() > 256 {
-        return Err(GenerateError::TooManyRules {
+        return Err(wrap(GenerateError::TooManyRules {
             count: tables.rules.len(),
-        });
+        }));
     }
     if tables.patterns.len() > usize::from(u16::MAX) {
-        return Err(GenerateError::TooManyPatterns {
+        return Err(wrap(GenerateError::TooManyPatterns {
             count: tables.patterns.len(),
-        });
+        }));
     }
     let (scopes, has_group) = collect_rg_scopes(tables, grammar_scope, spec);
-    let backrefs = collect_rg_backrefs(tables, spec)?;
+    let backrefs = collect_rg_backrefs(tables, spec).map_err(wrap)?;
     let order = stateful_first_order(tables);
     let has_base_slots = tables.rules.iter().any(|rule| rule.base_patterns.is_some());
     let mut out =
@@ -238,12 +232,12 @@ pub(crate) fn rule_gen_grammar_file(
         write_base_definitions(&mut out, tables, &order, &scopes, &backrefs, spec);
     }
     write_rg_embed_tables(&mut out, tables, &order, &backrefs, spec);
-    write_end_halt(&mut out, tables, &order, &backrefs, spec)?;
+    write_end_halt(&mut out, tables, &order, &backrefs, spec).map_err(wrap)?;
     write_rg_patterns(&mut out, tables, &scopes, spec);
     write_rx_section(&mut out, tables, spec, shared_tables);
     write_rg_starts(&mut out, tables, spec);
     let max_group = max_rg_group(tables, &backrefs, spec);
-    write_rg_codes_and_groups(&mut out, spec, has_base_slots, max_group);
+    write_rg_codes_and_groups(&mut out, spec, has_base_slots, max_group)?;
     Ok(out)
 }
 
