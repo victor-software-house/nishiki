@@ -9,6 +9,9 @@ pub enum ScopeNaming {
     Plain,
     /// Drop `.{suffix}` when present; append `"Bare"` to names without it.
     BareSuffix,
+    /// Drop `.{suffix}` when present; append `"Bare"` only when a bare scope
+    /// collides with a `.{suffix}` scope.
+    BareOnClash,
     /// Drop `.{suffix}` when present; otherwise drop `.{alt}` and append
     /// `replacement` (such as `.regexp` → `Re` in Python).
     ReplaceSuffix(&'static str, &'static str),

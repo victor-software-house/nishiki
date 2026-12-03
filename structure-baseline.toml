@@ -16,7 +16,6 @@
 "crates/nishiki-langs/src/c/lists.rs" = 1135
 "crates/nishiki-langs/src/coffee/grammar.rs" = 3451
 "crates/nishiki-langs/src/common_lisp/grammar.rs" = 1118
-"crates/nishiki-langs/src/common_lisp/words.rs" = 1062
 "crates/nishiki-langs/src/cpp/grammar.rs" = 39600
 "crates/nishiki-langs/src/csharp/matchers/expressions.rs" = 842
 "crates/nishiki-langs/src/css/grammar.rs" = 4975

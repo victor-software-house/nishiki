@@ -89,9 +89,9 @@ fn replace_branch(body: &str, branch: &str, with: &str) -> Result<String, Error>
 
 /// One word that a list spells.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-struct Word {
+pub(crate) struct Word {
     /// The word.
-    text: String,
+    pub(crate) text: String,
     /// Whether every letter of it matches both cases, as `(?i)` makes it.
     /// Its letters are then in lower case.
     folded: bool,
@@ -162,7 +162,7 @@ impl Spelling {
 /// A greedy repetition tries the most iterations first, a lazy one the
 /// fewest.
 /// Any other node is an error: the list is then no finite set of words.
-fn expand(list: &str) -> Result<Vec<Word>, Error> {
+pub(crate) fn expand(list: &str) -> Result<Vec<Word>, Error> {
     let parsed = parse(list, Dialect::Grammar).map_err(|source| Error::Pattern {
         pattern: list.to_owned(),
         source,
