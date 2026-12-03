@@ -205,7 +205,7 @@ impl Lexer<'_> {
                 }
             }
         }
-        if self.starts(p, b"\"\"") {
+        if self.starts(p, br#""""#) {
             for gap in self.gaps(p + 2) {
                 if self.word_before(gap.end) {
                     continue;

@@ -157,6 +157,6 @@ impl Halt for TripleQuote {
             }
             at += width;
         }
-        s.get(at..).is_some_and(|rest| rest.starts_with(b"\"\"\""))
+        s.get(at..).is_some_and(|rest| rest.starts_with(br#"""""#))
     }
 }

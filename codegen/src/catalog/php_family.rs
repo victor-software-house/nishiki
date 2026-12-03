@@ -496,9 +496,9 @@ fn build_end_halts(
                 ))
             })?;
             if rule.id.starts_with("HeredocInterior") {
-                format!("End::Heredoc(b\"{label}\")")
+                format!(r#"End::Heredoc(b"{label}")"#)
             } else if rule.id.starts_with("NowdocInterior") {
-                format!("End::Nowdoc(b\"{label}\")")
+                format!(r#"End::Nowdoc(b"{label}")"#)
             } else {
                 return Err(Error::Shape(format!(
                     "{}: {}: embedding rule of unknown kind",

@@ -107,7 +107,7 @@ fn php_wins_a_tie_between_tags() {
 
 #[test]
 fn an_echo_opens_inside_a_php_string() {
-    let text = "{{ $a ?? \"x {{ y }} z\" }}";
+    let text = r#"{{ $a ?? "x {{ y }} z" }}"#;
     let row = &lex(text)[0];
     let inner: Vec<_> = row
         .iter()
@@ -120,13 +120,13 @@ fn an_echo_opens_inside_a_php_string() {
 
 #[test]
 fn a_directive_opens_inside_a_php_string() {
-    let text = "{{ \"a {$b} @c d\" }}";
+    let text = r#"{{ "a {$b} @c d" }}"#;
     assert_eq!(leaf(text, 0, "@c"), "entity.name.function.blade");
 }
 
 #[test]
 fn blade_leads_inside_a_tag() {
-    let text = "<div class=\"{{ $a }}\" @click=\"x\">";
+    let text = r#"<div class="{{ $a }}" @click="x">"#;
     assert_eq!(
         leaf(text, 0, "{{"),
         "support.function.construct.begin.blade"

@@ -187,7 +187,7 @@ pub(crate) fn rule_gen_scope_file(
     ];
     let entries = pairs
         .into_iter()
-        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!("\"{name}\""), true))
+        .map(|(ident, name)| ScopeRow::new(None, ident.to_owned(), format!(r#""{name}""#), true))
         .collect();
     render_scope_file(&ScopeTemplate {
         header_lines: &header_lines,

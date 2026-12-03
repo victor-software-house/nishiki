@@ -70,7 +70,7 @@ impl Lexer<'_> {
             Pattern::RootAt30End => self.property_end(p),
             Pattern::ImportQuotes => self.import_quotes(p),
             Pattern::DoubleSlash => self.lit(p, b"//"),
-            Pattern::DoubleQuoted | Pattern::DoubleQuotedEnd => self.lit(p, b"\""),
+            Pattern::DoubleQuoted | Pattern::DoubleQuotedEnd => self.lit(p, br#"""#),
             Pattern::SingleQuoted | Pattern::SingleQuotedEnd => self.lit(p, b"'"),
             Pattern::QuotedInterpolation | Pattern::Interpolation => self.lit(p, b"#{"),
             Pattern::QuotedInterpolationEnd | Pattern::InterpolationEnd => self.lit(p, b"}"),

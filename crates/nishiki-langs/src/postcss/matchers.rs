@@ -204,7 +204,7 @@ impl Lexer<'_> {
             }
             Pattern::DoubleSlash => self.lit(p, b"//"),
             Pattern::DoubleSlashEnd => self.at_eol(p).then_some(p),
-            Pattern::DoubleQuoted | Pattern::DoubleQuotedEnd => self.lit(p, b"\""),
+            Pattern::DoubleQuoted | Pattern::DoubleQuotedEnd => self.lit(p, br#"""#),
             Pattern::SingleQuoted | Pattern::SingleQuotedEnd => self.lit(p, b"'"),
             Pattern::QuotedInterpolation | Pattern::Interpolation => self.lit(p, b"#{"),
             Pattern::QuotedInterpolationEnd | Pattern::InterpolationEnd => self.lit(p, b"}"),

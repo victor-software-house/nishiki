@@ -71,7 +71,7 @@ impl Lexer<'_> {
             return None;
         }
         let close = self.class_run1(text + 1, |c| c != '"')?;
-        let text_end = self.lit(close, b"\"")?;
+        let text_end = self.lit(close, br#"""#)?;
         let word = self.ws(text_end);
         let word_end = self.ci(word, b"as")?;
         let name = self.ws1(word_end)?;

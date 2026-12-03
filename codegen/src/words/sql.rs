@@ -161,7 +161,7 @@ fn literal(word: &str) -> String {
         ["i", "if"].concat(),
     ];
     if flagged.iter().any(|flag| flag == word) {
-        format!("\"{}\"", word.replacen('i', "\\x69", 1))
+        format!(r#""{}""#, word.replacen('i', "\\x69", 1))
     } else {
         format!("{word:?}")
     }

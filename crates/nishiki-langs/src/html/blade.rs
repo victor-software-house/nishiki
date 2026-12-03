@@ -370,12 +370,12 @@ fn directive(s: &[u8], p: usize) -> Option<(Blade, usize)> {
 /// Pattern 15 at a `:`.
 fn attribute(s: &[u8], p: usize) -> Option<(Blade, usize)> {
     let name = p + 1;
-    let end = name
+    let eq = name
         + s[name..]
             .iter()
             .take_while(|&&b| b == b'-' || b.is_ascii_lowercase())
             .count();
-    (end > name && s.get(end..end + 2) == Some(b"=\"")).then_some((Blade::Attribute(end), end + 2))
+    (eq > name && s.get(eq..eq + 2) == Some(br#"=""#)).then_some((Blade::Attribute(eq), eq + 2))
 }
 
 /// Patterns 17 and 18 at a `<`.
@@ -546,7 +546,7 @@ impl BladeRule {
             BladeRule::Echo | BladeRule::EchoEscaped => lit(b"}}"),
             BladeRule::EchoRaw => lit(b"!!}"),
             BladeRule::Directive | BladeRule::DirectiveCustom => lit(b")"),
-            BladeRule::Attribute => lit(b"\""),
+            BladeRule::Attribute => lit(br#"""#),
             BladeRule::PhpSection => ends_section(s, p).then_some(p),
             BladeRule::Comment
             | BladeRule::CommentPhpWrap

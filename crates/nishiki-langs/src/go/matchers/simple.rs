@@ -137,7 +137,7 @@ impl Lexer<'_> {
 
     /// `"`
     pub(in crate::go) fn double_quote(&mut self, p: usize) -> Option<usize> {
-        self.lit(p, b"\"")
+        self.lit(p, br#"""#)
     }
 
     /// `` ` ``

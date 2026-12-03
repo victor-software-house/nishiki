@@ -272,7 +272,7 @@ fn write_word_const(out: &mut String, name: &str, docs: &[&str], words: &[String
     }
     let _ = writeln!(out, "pub(super) const {name}: &[&[u8]] = &[");
     for word in words {
-        let _ = writeln!(out, "    b\"{word}\",");
+        let _ = writeln!(out, r#"    b"{word}","#);
     }
     out.push_str("];\n");
 }

@@ -6,7 +6,7 @@ use crate::classes::{is_digit, is_space, is_word};
 use crate::rules::Chars;
 
 /// The quotes of a triple-quoted string.
-const TRIPLE: &[u8] = b"\"\"\"";
+const TRIPLE: &[u8] = br#"""""#;
 
 impl Lexer<'_> {
     /// `(@doc)\s((?:doc)?""")|(doc""")`: a docstring that `@doc` or `doc`
@@ -27,7 +27,7 @@ impl Lexer<'_> {
                 return Some(quotes + 3);
             }
         }
-        self.lit(p, b"doc\"\"\"")
+        self.lit(p, br#"doc""""#)
     }
 
     /// `(""") ?(->)?`: group 1 is the quotes, group 2 the arrow.
@@ -190,7 +190,7 @@ impl Lexer<'_> {
 
     /// `"(?!"")`.
     pub(super) fn quoted(&self, p: usize) -> Option<usize> {
-        (self.at(p) == b'"' && !self.starts(p + 1, b"\"\"")).then_some(p + 1)
+        (self.at(p) == b'"' && !self.starts(p + 1, br#""""#)).then_some(p + 1)
     }
 
     /// `(quotes)([imsx]{0,4})?`: the end of a regex, whose quotes are group 1

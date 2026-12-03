@@ -86,7 +86,7 @@ fn expand_ordered(body: &str) -> Result<Vec<String>, Error> {
 
 /// Formats one byte literal `b"..."` with `\` and `"` escaped.
 fn push_byte_lit(out: &mut String, word: &str) {
-    out.push_str("b\"");
+    out.push_str(r#"b""#);
     for ch in word.chars() {
         match ch {
             '\\' => out.push_str("\\\\"),

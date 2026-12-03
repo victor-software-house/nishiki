@@ -130,9 +130,9 @@ pub(super) fn push_inline_open_tag(
     if omit_default && is_plain_default(theme, style) {
         return;
     }
-    out.push_str("<span style=\"");
+    out.push_str(r#"<span style=""#);
     push_inline_decls(theme, style, out);
-    out.push_str("\">");
+    out.push_str(r#"">"#);
 }
 
 pub(super) fn push_dual_open_tag(
@@ -146,21 +146,21 @@ pub(super) fn push_dual_open_tag(
     if omit_default && is_plain_default(light_theme, light) && is_plain_default(dark_theme, dark) {
         return;
     }
-    out.push_str("<span style=\"");
+    out.push_str(r#"<span style=""#);
     push_dual_inline_decls(light_theme, dark_theme, light, dark, out);
-    out.push_str("\">");
+    out.push_str(r#"">"#);
 }
 
 pub(super) fn push_class_open_tag(prefix: &str, class_id: usize, out: &mut String) {
-    out.push_str("<span class=\"");
+    out.push_str(r#"<span class=""#);
     escape_html_attr_into(prefix, out);
-    let _ = write!(out, "{class_id}\">");
+    let _ = write!(out, r#"{class_id}">"#);
 }
 
 pub(super) fn push_dual_class_open_tag(prefix: &str, class_id: usize, out: &mut String) {
-    out.push_str("<span class=\"");
+    out.push_str(r#"<span class=""#);
     escape_html_attr_into(prefix, out);
-    let _ = write!(out, "d{class_id}\">");
+    let _ = write!(out, r#"d{class_id}">"#);
 }
 
 pub(super) fn push_css_var_open_tag(
@@ -170,7 +170,7 @@ pub(super) fn push_css_var_open_tag(
     class_id: usize,
     out: &mut String,
 ) {
-    out.push_str("<span style=\"color:var(--");
+    out.push_str(r#"<span style="color:var(--"#);
     escape_html_attr_into(prefix, out);
     let _ = write!(out, "c{class_id})");
     if has_distinct_background(theme, style) {
@@ -179,7 +179,7 @@ pub(super) fn push_css_var_open_tag(
         let _ = write!(out, "bg{class_id})");
     }
     push_font_decls(style.font, true, out);
-    out.push_str("\">");
+    out.push_str(r#"">"#);
 }
 
 pub(super) fn push_dual_css_var_open_tag(
@@ -191,7 +191,7 @@ pub(super) fn push_dual_css_var_open_tag(
     class_id: usize,
     out: &mut String,
 ) {
-    out.push_str("<span style=\"color:light-dark(var(--");
+    out.push_str(r#"<span style="color:light-dark(var(--"#);
     escape_html_attr_into(prefix, out);
     let _ = write!(out, "lc{class_id}),var(--");
     escape_html_attr_into(prefix, out);
@@ -204,7 +204,7 @@ pub(super) fn push_dual_css_var_open_tag(
         let _ = write!(out, "dbg{class_id}))");
     }
     push_font_decls(light.font & dark.font, true, out);
-    out.push_str("\">");
+    out.push_str(r#"">"#);
 }
 
 #[inline]
@@ -265,9 +265,9 @@ pub(super) fn write_run_with_provisional<H: HtmlHooks>(
 }
 
 fn open_provisional(class: &str, out: &mut String) {
-    out.push_str("<span class=\"");
+    out.push_str(r#"<span class=""#);
     escape_html_attr_into(class, out);
-    out.push_str("\">");
+    out.push_str(r#"">"#);
 }
 
 fn write_span<H: HtmlHooks>(
@@ -301,7 +301,7 @@ fn write_pre_classes(options: &HtmlOptions, out: &mut String) {
         None
     });
     if custom.is_some() || classes_mode {
-        out.push_str(" class=\"");
+        out.push_str(r#" class=""#);
         if let Some(class) = custom {
             escape_html_attr_into(class, out);
             if classes_mode {
@@ -328,13 +328,13 @@ pub(super) fn open_wrapper_single<H: HtmlHooks>(
             write_pre_classes(options, out);
             if options.style_mode != HtmlStyleMode::Classes {
                 let defaults = theme.defaults();
-                out.push_str(" style=\"background-color:");
+                out.push_str(r#" style="background-color:"#);
                 if options.style_mode == HtmlStyleMode::CssVariables {
                     out.push_str("var(--");
                     escape_html_attr_into(options.class_prefix, out);
                     out.push_str("bg);color:var(--");
                     escape_html_attr_into(options.class_prefix, out);
-                    out.push_str("fg)\"");
+                    out.push_str(r#"fg)""#);
                 } else {
                     push_bg_color(theme, defaults, out);
                     out.push_str(";color:");
@@ -368,7 +368,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
             out.push_str("<pre");
             write_pre_classes(options, out);
             if options.style_mode != HtmlStyleMode::Classes {
-                out.push_str(" style=\"color-scheme:light dark;background-color:light-dark(");
+                out.push_str(r#" style="color-scheme:light dark;background-color:light-dark("#);
                 if options.style_mode == HtmlStyleMode::CssVariables {
                     out.push_str("var(--");
                     escape_html_attr_into(options.class_prefix, out);
@@ -378,7 +378,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
                     escape_html_attr_into(options.class_prefix, out);
                     out.push_str("lfg),var(--");
                     escape_html_attr_into(options.class_prefix, out);
-                    out.push_str("dfg))\"");
+                    out.push_str(r#"dfg))""#);
                 } else {
                     push_bg_color(light, light.defaults(), out);
                     out.push(',');
@@ -387,7 +387,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
                     push_fg_color(light, light.defaults(), out);
                     out.push(',');
                     push_fg_color(dark, dark.defaults(), out);
-                    out.push_str(")\"");
+                    out.push_str(r#")""#);
                 }
             }
             hooks.pre_attrs(out);
@@ -406,7 +406,7 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
 
 fn write_code_attrs<H: HtmlHooks>(options: &HtmlOptions, hooks: &mut H, out: &mut String) {
     if let Some(class) = options.code_class {
-        out.push_str(" class=\"");
+        out.push_str(r#" class=""#);
         escape_html_attr_into(class, out);
         out.push('"');
     }
@@ -428,17 +428,17 @@ pub(super) fn open_line<H: HtmlHooks>(
     out: &mut String,
 ) {
     if options.shiki_lines {
-        out.push_str("<span class=\"line\"");
+        out.push_str(r#"<span class="line""#);
         if options.line_numbers {
-            let _ = write!(out, " data-line=\"{}\"", line_index + 1);
+            let _ = write!(out, r#" data-line="{}""#, line_index + 1);
         }
         hooks.line_attrs(line_index, out);
         out.push('>');
     }
     if options.line_numbers {
-        out.push_str("<span class=\"");
+        out.push_str(r#"<span class=""#);
         escape_html_attr_into(options.class_prefix, out);
-        let _ = write!(out, "line-number\">{}</span>", line_index + 1);
+        let _ = write!(out, r#"line-number">{}</span>"#, line_index + 1);
     }
 }
 

@@ -164,10 +164,10 @@ fn unterminated_string_runs_to_the_end() {
     let mut h = highlighter();
     let (rows, states) = lex_with(
         &mut h,
-        indoc! {"
-        let s = \"open
+        indoc! {r#"
+        let s = "open
         still string
-        let t"},
+        let t"#},
     );
     assert_eq!(top(&h, states[0]), Rule::String);
     assert_eq!(rows[1][0].1, "string.quoted.double.rust");
@@ -242,7 +242,7 @@ fn attributes_and_macros() {
         ]
     );
     assert_eq!(
-        scope_of("println!(\"x\");", "println!"),
+        scope_of(r#"println!("x");"#, "println!"),
         "entity.name.function.macro.rust"
     );
     assert_eq!(
@@ -293,7 +293,7 @@ fn definitions_calls_and_generics() {
 /// on, gets the scopes a fresh highlighter gives it in one pass.
 #[test]
 fn a_saved_state_resumes_identically() {
-    let lines = ["let s = \"open", "still\" + 1"];
+    let lines = [r#"let s = "open"#, r#"still" + 1"#];
     let mut one_pass = highlighter();
     let mut state = State::default();
     let mut expected = Vec::new();

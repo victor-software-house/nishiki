@@ -81,7 +81,7 @@ impl Lexer<'_> {
             | Pattern::AtRuleKeyframesAt1At0
             | Pattern::AtRuleKeyframesAt2At0 => self.string_single_at0(p),
             Pattern::StringDouble | Pattern::StringDoubleEnd | Pattern::AtRuleKeyframesAt1End => {
-                self.lit(p, b"\"")
+                self.lit(p, br#"""#)
             }
             Pattern::ConstantFunctions => self.constant_functions(p),
             Pattern::ConstantFunctionsEnd

@@ -159,29 +159,25 @@ fn an_empty_line_leaves_the_state_alone() {
 
 #[test]
 fn blank_line_ends_a_type_alias_only_when_not_empty() {
+    let with_spaces = indoc! {"
+        type A = B
+        \x20\x20
+        /** doc */
+    "}
+    .trim_end();
     assert_eq!(
-        stack_of(
-            indoc! {"
-                type A = B
-                \x20\x20
-                /** doc */
-            "}
-            .trim_end(),
-            " doc "
-        )[1],
+        stack_of(with_spaces, " doc ")[1],
         "comment.block.documentation.ts",
         "a line of blanks ends the alias"
     );
-    assert_eq!(
-        stack_of(
-            indoc! {"
-                type A = B
+    let with_empty = indoc! {"
+        type A = B
 
-                /** doc */
-            "}
-            .trim_end(),
-            " doc "
-        )[1],
+        /** doc */
+    "}
+    .trim_end();
+    assert_eq!(
+        stack_of(with_empty, " doc ")[1],
         "meta.type.declaration.ts",
         "an empty line is skipped, so the alias is still open"
     );
@@ -390,7 +386,7 @@ fn gated_rules_match_only_inside_their_start_sets() {
         "}",
         "[",
         "]",
-        "\"",
+        r#"""#,
         "'",
         "`",
         "/",
@@ -490,7 +486,7 @@ fn the_dialects_differ_in_the_suffix_of_their_names() {
 
 #[test]
 fn a_tag_is_jsx_after_an_operator_in_the_jsx_dialects() {
-    let text = "const a = <div id=\"x\">hi &amp; {y}</div>;";
+    let text = r#"const a = <div id="x">hi &amp; {y}</div>;"#;
     for language in [Language::JavaScript, Language::Jsx, Language::Tsx] {
         let stack = stack_in(language, text, "div");
         assert!(
@@ -507,12 +503,12 @@ fn a_tag_is_jsx_after_an_operator_in_the_jsx_dialects() {
 
 #[test]
 fn a_component_name_has_its_own_scope() {
-    let stack = stack_in(Language::Tsx, "x = <Foo.Bar a=\"1\" />;", "Foo.Bar");
+    let stack = stack_in(Language::Tsx, r#"x = <Foo.Bar a="1" />;"#, "Foo.Bar");
     assert_eq!(
         stack[stack.len() - 2..],
         ["entity.name.tag.tsx", "support.class.component.tsx"]
     );
-    let stack = stack_in(Language::Tsx, "x = <a b=\"1\" />;", "a");
+    let stack = stack_in(Language::Tsx, r#"x = <a b="1" />;"#, "a");
     assert_eq!(
         stack.last().map(String::as_str),
         Some("entity.name.tag.tsx")
@@ -535,14 +531,14 @@ fn scope_in(language: Language, text: &str, token: &str) -> String {
 
 #[test]
 fn jsx_state_continues_across_lines() {
-    let text = indoc! {"
+    let text = indoc! {r#"
         x = (
           <div
-            a=\"1\"
+            a="1"
           >
             text
           </div>
-        );"};
+        );"#};
     let mut h = Highlighter::new(Language::Jsx);
     let (rows, states) = lex_with(&mut h, text);
     assert!(depth(&h, states[1]) > 0, "the tag is open");
@@ -791,7 +787,7 @@ fn a_script_ends_before_a_close_tag_in_any_case_that_no_context_waits_for() {
         ("let a = 1; </script>", Some(11)),
         ("x</SCRIPT >", Some(1)),
         ("</Script", Some(0)),
-        ("f({a: \"</script>\"}) </script>", Some(20)),
+        (r#"f({a: "</script>"}) </script>"#, Some(20)),
         ("if (a) { b(); </script>", None),
     ] {
         let rows = script(&[line]);
@@ -879,7 +875,7 @@ mod embedded {
             ("a.b(1) } c", 7),
             ("{x: 1}.x } c", 9),
             ("f(() => { return 1; }) } c", 23),
-            ("\"}\" } c", 4),
+            (r#""}" } c"#, 4),
             ("'}' + `a${b}` } c", 14),
             ("a /* } */ } c", 10),
             ("a // } ", usize::MAX),

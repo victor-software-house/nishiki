@@ -1,14 +1,49 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-031
+active: NSK-025
 queue:
+  - id: NSK-025
+    title: Burn structure-baseline.toml file-size ratchet down to zero
+    scope: hygiene
+    outcome: >-
+      Every hand-written Rust file sits within the check:structure ceiling with zero
+      hand-written baseline entries.
+    blocked_by: []
+    acceptance:
+      - Hand-written entries in structure-baseline.toml are split and check:structure passes.
+    plan: openspec/specs/workspace-layout/spec.md
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031); 37 hand-written files remain.
+
+  - id: NSK-026
+    title: Clear all warnings across Rust, docs, prose, and workflows
+    scope: hygiene
+    outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
+    blocked_by:
+      - NSK-025
+    acceptance:
+      - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
+
+  - id: NSK-030
+    title: Clean up repository-wide IDE IntelliSense findings
+    scope: hygiene
+    outcome: >-
+      IDE IntelliSense warnings and top duplicate hotspots from the 924-file sweep are cleared.
+    blocked_by: []
+    acceptance:
+      - IntelliJ IDEA lint_files reports zero paren, lift, trait-order, or qual warnings.
+      - verify, Identity, and Callgrind stay green.
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
+
   - id: NSK-031
     title: Cut stable 0.2.0 after 0.2.0-rc.1 verification
     scope: release
     outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.1 verification.
     blocked_by:
-      - NSK-032
       - NSK-025
       - NSK-026
       - NSK-030
@@ -114,58 +149,21 @@ queue:
     plan: openspec/changes/bench-later-questions/proposal.md
     notes:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
-
-  - id: NSK-025
-    title: Burn structure-baseline.toml file-size ratchet down to zero
-    scope: hygiene
-    outcome: >-
-      Every hand-written Rust file sits within the check:structure ceiling with zero
-      hand-written baseline entries.
-    blocked_by: []
-    acceptance:
-      - Hand-written entries in structure-baseline.toml are split and check:structure passes.
-    plan: openspec/specs/workspace-layout/spec.md
-    notes:
-      - 2026-12-01, non-breaking internal 0.2.x hygiene work.
-
-  - id: NSK-026
-    title: Clear all warnings across Rust, docs, prose, and workflows
-    scope: hygiene
-    outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
-    blocked_by:
-      - NSK-025
-    acceptance:
-      - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
-    notes:
-      - 2026-12-01, Rust and doc lints deny warnings; remaining polish ships in 0.2.x.
-
-  - id: NSK-030
-    title: Clean up repository-wide IDE IntelliSense findings
-    scope: hygiene
-    outcome: >-
-      IDE IntelliSense warnings and top duplicate hotspots from the 924-file sweep are cleared.
-    blocked_by: []
-    acceptance:
-      - IntelliJ IDEA lint_files reports zero paren, lift, trait-order, or qual warnings.
-      - verify, Identity, and Callgrind stay green.
-    notes:
-      - 2026-12-01, non-breaking 0.2.x cleanup (10 parens, 1 lift, 59 impl-order, 129 quals).
-
+archive:
   - id: NSK-032
     title: Retire deferred v0.0.170 Rust ast-grep and structure baselines
     scope: .copier-answers.yml, structure-baseline.toml, crates/
     outcome: >-
       Re-enable rust_no_escaped_quote, rust_placeholder_names, and
       rust_inline_test_max_lines=40, and shrink structure-baseline.toml.
-    blocked_by: []
-    acceptance:
-      - >-
-        rust_no_escaped_quote=true, rust_placeholder_names=true, and
-        rust_inline_test_max_lines=40 pass lint:patterns.
-      - >-
-        Pre-existing >40-line inline mod tests move to sibling tests.rs files
-        and stale structure-baseline.toml entries are removed.
-archive:
+    completed: 2026-12-03T09:26:30
+    evidence:
+      - Updated template to v0.0.180 and enabled no-escaped-quote, placeholder-name (with exact
+        item+name allowlist), and 40-line inline test limit.
+      - Renamed ThemeErrorKind/GrammarErrorKind to ThemeErrorReason/GrammarErrorReason, moved 13
+        inline test modules, and pruned 44 generated files from structure-baseline.toml.
+    disposition: completed
+
   - id: NSK-035
     title: Resolve non-codegen workspace IntelliJ inspection findings
     scope: hygiene

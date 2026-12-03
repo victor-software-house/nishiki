@@ -32,7 +32,7 @@ fn sample_theme() -> Theme {
 fn truecolor_emits_delta_sgr_without_midline_full_resets() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
-    let out = renderer.highlight("let x \"hi\"", MiniSyntax, &theme);
+    let out = renderer.highlight(r#"let x "hi""#, MiniSyntax, &theme);
     assert_eq!(
         out,
         "\x1b[1;38;2;255;0;0mlet\x1b[22;38;2;204;204;204m x \x1b[3;38;2;0;255;0m\"hi\"\x1b[0m"
@@ -54,11 +54,11 @@ fn reused_ansi_renderer_invalidates_cache_across_highlighters() {
 fn reset_at_eol_false_tracks_sgr_state_across_lines() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::builder().reset_at_eol(false).build());
-    let source = ["\"hi\"", "", "plain"].join("\n");
+    let source = [r#""hi""#, "", "plain"].join("\n");
     let out = renderer.highlight(&source, MiniSyntax, &theme);
     // Line 1 ends in italic green. The empty line emits nothing. Line 3 turns
     // italic off via SGR 23 instead of leaking it.
-    let expected = ["\"hi\"", "", "\x1b[23;38;2;204;204;204mplain\x1b[0m"].join("\n");
+    let expected = [r#""hi""#, "", "\x1b[23;38;2;204;204;204mplain\x1b[0m"].join("\n");
     assert!(out.contains(&expected));
 
     // Standalone render_line_into starts from clean SGR state every call.
@@ -178,7 +178,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
     let theme = sample_theme();
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let mut hl = Highlighter::new(MiniSyntax);
-    let source = ["let a \"hello\"", "let b \"world\"", ""].join("\n");
+    let source = [r#"let a "hello""#, r#"let b "world""#, ""].join("\n");
     let mut out = String::with_capacity(512);
 
     renderer.highlight_with_highlighter_into(&source, &mut hl, &theme, &mut out);
@@ -196,7 +196,7 @@ fn warm_highlight_into_allocates_zero_bytes() {
 fn render_to_writer_matches_render_document_into() {
     let theme = sample_theme();
     let mut doc = Document::new(MiniSyntax, theme);
-    doc.push_str("let x \"ok\"");
+    doc.push_str(r#"let x "ok""#);
     doc.lex(Until::End);
 
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
@@ -211,7 +211,7 @@ fn render_to_writer_matches_render_document_into() {
 fn document_finish_promotes_provisional_tail_to_exact() {
     let theme = sample_theme();
     let mut doc = Document::new(MiniSyntax, theme);
-    doc.push_str("\"ok\" tail");
+    doc.push_str(r#""ok" tail"#);
     doc.lex(Until::End);
 
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());

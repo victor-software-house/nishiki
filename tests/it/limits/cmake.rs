@@ -11,7 +11,7 @@ use super::lex;
 fn hostile_cmake_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::CMake);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "${".repeat(6_000),
         "$<".repeat(6_000),
         "[[".repeat(6_000),
@@ -21,7 +21,7 @@ fn hostile_cmake_lines_finish_within_the_default_limits() {
         "a(".repeat(6_000),
         "${a}".repeat(3_000),
         format!("if({}", "NOT ".repeat(3_000)),
-        format!("set(a {}", "\"b\" ".repeat(3_000)),
+        format!("set(a {}", r#""b" "#.repeat(3_000)),
         format!("{}#", " ".repeat(12_000)),
         format!("{}x", "\u{a0}".repeat(4_000)),
         "x".repeat(12_000),

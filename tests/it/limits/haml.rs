@@ -20,13 +20,13 @@ fn hostile_haml_lines_finish_within_the_default_limits() {
         "{".repeat(12_000),
         "(".repeat(12_000),
         "[".repeat(12_000),
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         format!("%a{}", "{:b => ".repeat(1_500)),
         format!("= {}", "f(".repeat(4_000)),
         format!("- {}", "[".repeat(6_000)),
         format!("%p.{}", "a.".repeat(6_000)),
-        format!("%p= \"{}\"", "#{".repeat(3_000)),
-        format!("%p= \"#{{{}}}\"", "{".repeat(6_000)),
+        format!(r#"%p= "{}""#, "#{".repeat(3_000)),
+        format!(r##"%p= "#{{{}}}""##, "{".repeat(6_000)),
         format!("%a{{{}}}", "b: 1, ".repeat(2_000)),
         format!("%a[{}]", "b, ".repeat(3_000)),
         format!("{}-#", " ".repeat(12_000)),
@@ -50,7 +50,11 @@ fn hostile_haml_lines_finish_within_the_default_limits() {
 fn hostile_haml_filters_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Haml);
     for filter in [":javascript", ":css", ":ruby", ":markdown"] {
-        for body in ["(".repeat(12_000), "{".repeat(12_000), "\"".repeat(12_000)] {
+        for body in [
+            "(".repeat(12_000),
+            "{".repeat(12_000),
+            r#"""#.repeat(12_000),
+        ] {
             let (rows, _) = lex(&mut highlighter, &[filter, &format!("  {body}")]);
             let report = rows[1].1;
             assert!(

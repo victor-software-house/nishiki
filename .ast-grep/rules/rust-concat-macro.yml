@@ -9,15 +9,7 @@ note: >-
   env!("OUT_DIR"), or env!("CARGO_MANIFEST_DIR") in test code.
 ignores:
   - "tests/engine/*.rs"
-  - "crates/nishiki-langs/src/csharp/grammar.rs"
-  - "crates/nishiki-langs/src/blade/words.rs"
-  - "crates/nishiki-langs/src/hack/words.rs"
-  - "crates/nishiki-langs/src/php/words.rs"
-  - "crates/nishiki-langs/src/latex/words.rs"
-  - "crates/nishiki-langs/src/tex/words.rs"
-  - "crates/nishiki-langs/src/objective_c/words.rs"
-  - "crates/nishiki-textmate/src/regex/folds.rs"
-  - "crates/nishiki-textmate/src/regex/unicode.rs"
+  - "bench/corpus/**"
 rule:
   any:
     - all:

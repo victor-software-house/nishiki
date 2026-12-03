@@ -183,7 +183,7 @@ fn render_grammars_rs(langs: &[FactLang], entries: &[PackedEntry]) -> String {
 fn write_any_group_cfg(out: &mut String, indent: &str) {
     let _ = writeln!(out, "{indent}#[cfg(any(");
     for &group in GROUPS {
-        let _ = writeln!(out, "{indent}    feature = \"{group}\",");
+        let _ = writeln!(out, r#"{indent}    feature = "{group}","#);
     }
     let _ = writeln!(out, "{indent}))]");
 }
@@ -192,15 +192,15 @@ fn write_bundles(out: &mut String) {
     write_any_group_cfg(out, "");
     let _ = writeln!(
         out,
-        "static BUNDLE_SHARED: &[u8] = include_bytes!(\"data/shared.bin\");"
+        r#"static BUNDLE_SHARED: &[u8] = include_bytes!("data/shared.bin");"#
     );
     out.push('\n');
     for &group in GROUPS {
         let upper = group.to_ascii_uppercase();
-        let _ = writeln!(out, "#[cfg(feature = \"{group}\")]");
+        let _ = writeln!(out, r#"#[cfg(feature = "{group}")]"#);
         let _ = writeln!(
             out,
-            "static BUNDLE_{upper}: &[u8] = include_bytes!(\"data/{group}.bin\");"
+            r#"static BUNDLE_{upper}: &[u8] = include_bytes!("data/{group}.bin");"#
         );
         out.push('\n');
     }
@@ -214,7 +214,7 @@ fn write_names(out: &mut String, langs: &[FactLang]) {
     let _ = writeln!(out, "/// sorted alphabetically.");
     let _ = writeln!(out, "pub const NAMES: &[&str] = &[");
     for lang in langs {
-        let _ = writeln!(out, "    #[cfg(feature = \"{}\")]", lang.group);
+        let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, lang.group);
         let _ = writeln!(out, "    {:?},", lang.id);
     }
     let _ = writeln!(out, "];");
@@ -237,7 +237,7 @@ fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEnt
         if entry.bucket == "shared" {
             write_any_group_cfg(out, "    ");
         } else {
-            let _ = writeln!(out, "    #[cfg(feature = \"{}\")]", entry.bucket);
+            let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, entry.bucket);
         }
         let _ = writeln!(out, "    GrammarEntry {{");
         let _ = writeln!(out, "        id: {},", entry.id);
@@ -263,7 +263,7 @@ fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEnt
         if bucket == "shared" {
             write_any_group_cfg(out, "    ");
         } else {
-            let _ = writeln!(out, "    #[cfg(feature = \"{bucket}\")]");
+            let _ = writeln!(out, r#"    #[cfg(feature = "{bucket}")]"#);
         }
         let _ = writeln!(out, "    ({scope:?}, {id}),");
     }
@@ -274,7 +274,7 @@ fn write_entry_tables(out: &mut String, langs: &[FactLang], entries: &[PackedEnt
     for lang in langs {
         let deps: Vec<String> = lang.deps.iter().map(ToString::to_string).collect();
         let joined = deps.join(", ");
-        let _ = writeln!(out, "    #[cfg(feature = \"{}\")]", lang.group);
+        let _ = writeln!(out, r#"    #[cfg(feature = "{}")]"#, lang.group);
         let one_line = format!("    ({:?}, {}, &[{joined}]),", lang.id, lang.root_idx);
         if one_line.len() <= 96 {
             let _ = writeln!(out, "{one_line}");
@@ -328,7 +328,7 @@ fn write_by_id_fns(out: &mut String) {
 
     let _ = writeln!(out, "#[cfg(not(any(");
     for &group in GROUPS {
-        let _ = writeln!(out, "    feature = \"{group}\",");
+        let _ = writeln!(out, r#"    feature = "{group}","#);
     }
     let _ = writeln!(out, ")))]");
     let _ = writeln!(out, "fn by_id(_id: u16) -> Option<Grammar> {{");

@@ -72,7 +72,7 @@ mod tests {
     #[test]
     fn escapes_html_attribute_quotes_and_delimiters() {
         let mut out = String::new();
-        escape_html_attr_into("a\"b'c<d>e&f", &mut out);
+        escape_html_attr_into(r#"a"b'c<d>e&f"#, &mut out);
         assert_eq!(out, "a&quot;b&#39;c&lt;d&gt;e&amp;f");
     }
 }

@@ -115,8 +115,8 @@ const SNIPPETS: &[&str] = &[
     "\n",
     "/*",
     "*/",
-    "\"",
-    "\"\"\"",
+    r#"""#,
+    r#"""""#,
     "`",
     "é",
     "let y = 42;\n",
@@ -220,7 +220,7 @@ fn replace_accepts_every_range_bounds_kind() {
 #[test]
 fn named_iterators_implement_exact_size_double_ended_and_fused() {
     let mut doc = Document::new(Language::Rust, demo_theme());
-    doc.push_str("let x = \"hi\";");
+    doc.push_str(r#"let x = "hi";"#);
     doc.finish();
     doc.lex(Until::End);
 

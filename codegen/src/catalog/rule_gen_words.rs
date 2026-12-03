@@ -187,7 +187,7 @@ fn render_words_file(
     }
     out.push_str(WORD_BYTES_HEADER);
     for line in &lines {
-        let _ = writeln!(out, "    \"{line}\",");
+        let _ = writeln!(out, r#"    "{line}","#);
     }
     let count = ends.len().to_string();
     write_template(&mut out, WORD_ENDS_HEADER, &[("count", count.as_str())]);

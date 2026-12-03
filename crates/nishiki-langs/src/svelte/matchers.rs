@@ -322,7 +322,7 @@ impl Lexer<'_> {
             }
             Pattern::GenericsDoubleQuoted => self.generics(p, b'"'),
             Pattern::GenericsSingleQuoted => self.generics(p, b'\''),
-            Pattern::GenericsDoubleQuotedEnd => self.lit_capture1(p, b"\""),
+            Pattern::GenericsDoubleQuotedEnd => self.lit_capture1(p, br#"""#),
             Pattern::GenericsSingleQuotedEnd => self.lit_capture1(p, b"'"),
 
             Pattern::AttributesCommentsAt0 => self.lit(p, b"//").map(|_| self.lim()),

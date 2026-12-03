@@ -76,10 +76,10 @@ fn assert_same_tokens_under(language: crate::Language, text: &str, limits: nishi
 #[cfg(feature = "lang-svelte")]
 #[test]
 fn a_script_closed_on_a_full_line_ends_there() {
-    let document = indoc::indoc! {"
+    let document = indoc::indoc! {r#"
         <script>let a = [1, {c: 2}];</script><div/>
-        <div class=\"x\">y</div>
-    "};
+        <div class="x">y</div>
+    "#};
     for nodes in 1..400 {
         let limits = nishiki_core::Limits::builder().nodes(Some(nodes)).build();
         let lines = scopes(crate::Language::Svelte, document, limits, false);
@@ -137,7 +137,7 @@ fn ruby_heredoc_calls_take_their_rules_over() {
 #[cfg(feature = "lang-svelte")]
 #[test]
 fn embedded_lines_at_the_node_limit_take_their_rules_over() {
-    let style = indoc::indoc! {"
+    let style = indoc::indoc! {r#"
         <style>
           a {
             color: red;
@@ -150,8 +150,8 @@ fn embedded_lines_at_the_node_limit_take_their_rules_over() {
             d { e: f }
           }
         </style>
-        <div class=\"b\">x</div>
-    "};
+        <div class="b">x</div>
+    "#};
     let script = indoc::indoc! {"
         <script>
           let a = 1;

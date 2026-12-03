@@ -8,7 +8,7 @@ use super::lex;
 fn hostile_ini_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Ini);
     for line in [
-        "\"".repeat(300_000),
+        r#"""#.repeat(300_000),
         "'".repeat(300_000),
         "\\".repeat(150_000),
         "'\\".repeat(100_000),

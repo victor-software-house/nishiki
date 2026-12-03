@@ -359,21 +359,27 @@ fn lex_lines<const DEEP: bool>(lines: &[&[u8]], halt: &dyn Halt) -> Vec<Option<u
 
 #[test]
 fn a_deep_halt_stops_the_line_inside_a_string() {
-    assert_eq!(deep_stop::<true>(b"a \"b @c\" d"), (Some(5), 1));
-    assert_eq!(deep_stop::<false>(b"a \"b @c\" d"), (None, 0));
+    assert_eq!(deep_stop::<true>(br#"a "b @c" d"#), (Some(5), 1));
+    assert_eq!(deep_stop::<false>(br#"a "b @c" d"#), (None, 0));
 }
 
 #[test]
 fn a_rule_that_shuts_the_deep_halt_out_keeps_it_out_of_its_strings() {
-    assert_eq!(deep_stop::<true>(b"[x \"@y\"] \"@z\""), (Some(10), 1));
+    assert_eq!(deep_stop::<true>(br#"[x "@y"] "@z""#), (Some(10), 1));
 }
 
 #[test]
 fn a_deep_halt_that_loses_ties_gives_way_to_a_pattern_at_its_place() {
-    let mention = lex_from::<true>(b"a \"b @c\" d", 0, ROOT, &Losing, Arena::new(None, &TABLES));
+    let mention = lex_from::<true>(
+        br#"a "b @c" d"#,
+        0,
+        ROOT,
+        &Losing,
+        Arena::new(None, &TABLES),
+    );
     assert_eq!(mention.0, None);
     let alone = lex_from::<true>(
-        b"a \"b @ c\" d",
+        br#"a "b @ c" d"#,
         0,
         ROOT,
         &Losing,
@@ -399,14 +405,14 @@ fn a_line_resumed_at_its_end_closes_an_open_line_comment() {
 #[test]
 fn a_rule_that_closes_where_it_opened_still_shuts_the_deep_halt_out() {
     assert_eq!(
-        lex_lines::<true>(&[b"!x", b"\"@y\""], &BladeLike),
+        lex_lines::<true>(&[b"!x", br#""@y""#], &BladeLike),
         [None, None]
     );
 }
 
 #[test]
 fn a_capture_lexed_again_as_a_rule_that_shuts_the_deep_halt_out_keeps_it_out() {
-    assert_eq!(deep_stop::<true>(b"<\"@y\"> z"), (None, 0));
+    assert_eq!(deep_stop::<true>(br#"<"@y"> z"#), (None, 0));
 }
 
 #[test]

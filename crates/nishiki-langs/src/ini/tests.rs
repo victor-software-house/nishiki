@@ -116,7 +116,7 @@ fn a_comment_starts_at_its_mark_anywhere_and_keeps_leading_blanks() {
 
 #[test]
 fn a_string_runs_across_lines_and_hides_comments_and_keys() {
-    let rows = lex_lines(&["a = \"x", "# b = c \\\" \" d"]);
+    let rows = lex_lines(&[r#"a = "x"#, "# b = c \\\" \" d"]);
     assert_eq!(
         rows[0],
         leaf_row(&[
@@ -124,7 +124,7 @@ fn a_string_runs_across_lines_and_hides_comments_and_keys() {
             (" ", SOURCE),
             ("=", EQUALS),
             (" ", SOURCE),
-            ("\"", BEGIN),
+            (r#"""#, BEGIN),
             ("x", DOUBLE),
         ])
     );
@@ -132,9 +132,9 @@ fn a_string_runs_across_lines_and_hides_comments_and_keys() {
         rows[1],
         leaf_row(&[
             ("# b = c \\", DOUBLE),
-            ("\"", END),
+            (r#"""#, END),
             (" ", SOURCE),
-            ("\"", BEGIN),
+            (r#"""#, BEGIN),
             (" d", DOUBLE),
         ])
     );
@@ -151,9 +151,9 @@ fn only_a_single_quoted_string_has_escapes() {
             ("b", SINGLE),
             ("'", END),
             (" ", SOURCE),
-            ("\"", BEGIN),
+            (r#"""#, BEGIN),
             ("c\\", DOUBLE),
-            ("\"", END),
+            (r#"""#, END),
             (" d", SOURCE),
         ])
     );
@@ -182,7 +182,7 @@ fn a_depth_limit_keeps_a_string_closed() {
     let mut highlighter = Highlighter::new_with_limits(Language::Ini, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
-    let report = highlighter.line("a = \"b", &mut state, &mut tokens);
+    let report = highlighter.line(r#"a = "b"#, &mut state, &mut tokens);
     assert!(report.reached(nishiki_core::Limit::Depth));
     assert_eq!(tokens.last().map(|token| token.end()), Some(6));
 }

@@ -11,7 +11,7 @@ use super::{lex, steps_spent};
 fn hostile_asm_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Asm);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "[".repeat(12_000),
         "%".repeat(12_000),

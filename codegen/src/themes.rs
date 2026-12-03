@@ -185,7 +185,7 @@ fn render_themes_rs(entries: &[ThemeMeta]) -> String {
     );
     let _ = writeln!(
         out,
-        "const STRINGS: &str = include_str!(\"data/strings.txt\");"
+        r#"const STRINGS: &str = include_str!("data/strings.txt");"#
     );
     out.push('\n');
 
@@ -250,7 +250,11 @@ fn write_theme_entry(out: &mut String, entry: &ThemeMeta) {
         fmt_u64_hex(entry.keys[2]),
     );
     let _ = writeln!(out, "    strings: STRINGS,");
-    let _ = writeln!(out, "    bytes: include_bytes!(\"data/{}.bin\"),", entry.id);
+    let _ = writeln!(
+        out,
+        r#"    bytes: include_bytes!("data/{}.bin"),"#,
+        entry.id
+    );
     let _ = writeln!(out, "    nodes_end: {},", fmt_usize_sep(entry.nodes_end));
     let _ = writeln!(out, "    rules_end: {},", fmt_usize_sep(entry.rules_end));
     let _ = writeln!(

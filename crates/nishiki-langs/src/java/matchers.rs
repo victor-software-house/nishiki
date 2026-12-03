@@ -246,9 +246,9 @@ impl Lexer<'_> {
             Pattern::PropertiesAt3 => self.property(p, Property::Digit),
             Pattern::MemberVariables => self.member_variable_ahead(p),
 
-            Pattern::StringsAt0 | Pattern::StringsAt0End => self.lit(p, b"\"\"\""),
+            Pattern::StringsAt0 | Pattern::StringsAt0End => self.lit(p, br#"""""#),
             Pattern::StringsAt0At0 => self.escape(p, Escapes::TextBlock),
-            Pattern::StringsAt1 | Pattern::StringsAt1End => self.lit(p, b"\""),
+            Pattern::StringsAt1 | Pattern::StringsAt1End => self.lit(p, br#"""#),
             Pattern::StringsAt1At0 | Pattern::StringsAt2At0 => self.escape(p, Escapes::String),
             Pattern::StringsAt2 | Pattern::StringsAt2End => self.lit(p, b"'"),
 

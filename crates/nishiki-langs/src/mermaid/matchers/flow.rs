@@ -193,7 +193,7 @@ impl Lexer<'_> {
     /// `\s*(")`.
     pub(super) fn quote_open(&mut self, p: usize) -> Option<usize> {
         let quote = self.ws(p);
-        self.group_one(quote, b"\"")
+        self.group_one(quote, br#"""#)
     }
 
     /// `([^"]*)`: text up to a quote, the line feed included.

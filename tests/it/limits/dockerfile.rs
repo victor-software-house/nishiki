@@ -8,7 +8,7 @@ use super::lex;
 fn hostile_dockerfile_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Dockerfile);
     for line in [
-        "\"".repeat(300_000),
+        r#"""#.repeat(300_000),
         "'".repeat(300_000),
         "\\".repeat(150_000),
         "\\\"".repeat(100_000),
@@ -39,7 +39,7 @@ fn hostile_dockerfile_lines_finish_within_the_default_limits() {
 fn a_markdown_fence_runs_its_dockerfile_lines_under_the_same_limits() {
     let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
-    let dockerfile = format!("RUN {}", "\"a\" ".repeat(100));
+    let dockerfile = format!("RUN {}", r#""a" "#.repeat(100));
     let (rows, _) = lex(&mut highlighter, &["```dockerfile", &dockerfile, "```"]);
     assert!(rows[1].1.reached(Limit::Work));
     assert!(rows[2].1.is_complete());

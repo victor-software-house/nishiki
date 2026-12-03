@@ -4,25 +4,15 @@ toml-version = "v1.0.0"
 [files]
 exclude = [
   "target/**",
-  # Benchmark inputs keep their sources' bytes (bench/corpus/README.md).
-  "bench/corpus/**",
   # Oracle inputs are test data, some of them invalid on purpose.
   "oracle/inputs/*.toml",
   "tests/engine/*.rs",
-  "crates/nishiki-langs/src/csharp/grammar.rs",
-  "crates/nishiki-langs/src/blade/words.rs",
-  "crates/nishiki-langs/src/hack/words.rs",
-  "crates/nishiki-langs/src/php/words.rs",
-  "crates/nishiki-langs/src/latex/words.rs",
-  "crates/nishiki-langs/src/tex/words.rs",
-  "crates/nishiki-langs/src/objective_c/words.rs",
-  "crates/nishiki-textmate/src/regex/folds.rs",
-  "crates/nishiki-textmate/src/regex/unicode.rs",
+  "bench/corpus/**",
 ]
 
 [format.rules]
 indent-width = 2
-line-width = 80
+line-width = 100
 
 [lint.rules]
 dotted-keys-out-of-order = "error"

@@ -13,8 +13,8 @@ use super::lex;
 fn hostile_hlsl_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Hlsl);
     for line in [
-        "\"".repeat(12_000),
-        format!("\"{}", "\\\"".repeat(6_000)),
+        r#"""#.repeat(12_000),
+        format!(r#""{}"#, "\\\"".repeat(6_000)),
         format!("/*{}", "comment ".repeat(1_500)),
         "/*".repeat(6_000),
         "/".repeat(12_000),

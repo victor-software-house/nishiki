@@ -282,7 +282,8 @@ fn a_link_waits_only_for_links_of_its_own_key() {
 #[test]
 fn a_set_keeps_one_grammar_per_scope() {
     let demo = Grammar::from_json(DEMO).unwrap();
-    let other = Grammar::from_json(&DEMO.replace("\"keyword.demo\"", "\"storage.demo\"")).unwrap();
+    let other =
+        Grammar::from_json(&DEMO.replace(r#""keyword.demo""#, r#""storage.demo""#)).unwrap();
     let mut set = Grammars::new();
     assert_eq!(set.insert(demo), None);
     assert_eq!(set.insert(other), Some(demo));
@@ -308,7 +309,7 @@ fn a_link_the_engine_refuses_fails() {
 #[test]
 fn a_failed_link_keeps_no_entry() {
     let grammar =
-        Grammar::from_json(&FAILING.replace("\"source.failing\"", "\"source.failing.entry\""))
+        Grammar::from_json(&FAILING.replace(r#""source.failing""#, r#""source.failing.entry""#))
             .unwrap();
     let mut set = Grammars::new();
     set.hand_off(NO_HALT_TARGET);

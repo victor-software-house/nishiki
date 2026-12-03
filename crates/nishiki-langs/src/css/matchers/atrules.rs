@@ -136,7 +136,7 @@ impl<G: CssLike> Lexer<'_, G> {
             }
         }
         if p >= 9 && self.text(p - 9, p) == b"@charset " {
-            let end = self.skip_to_any(p, b"\";");
+            let end = self.skip_to_any(p, br#"";"#);
             if end > p {
                 self.capture(5, p, end);
                 return Some(end);
@@ -186,7 +186,7 @@ impl<G: CssLike> Lexer<'_, G> {
 
     /// `"|$`
     pub(in crate::css) fn at_rules_at0_at2_end(&mut self, p: usize) -> Option<usize> {
-        self.lit(p, b"\"").or_else(|| self.at_eol(p).then_some(p))
+        self.lit(p, br#"""#).or_else(|| self.at_eol(p).then_some(p))
     }
 
     /// `(?:\G|^)(?=[^"]+$)`
@@ -251,7 +251,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// `(?i)((@)(word))(?=["';@{\s]|/\*|$)`
     fn font_feature(&mut self, p: usize, word: &str) -> Option<usize> {
         let end = self.at_word(p, word)?;
-        self.at_follows(end, b"\"';@{").then(|| {
+        self.at_follows(end, br#""';@{"#).then(|| {
             self.capture(1, p, end);
             self.capture(2, p, p + 1);
             end
@@ -338,7 +338,7 @@ impl<G: CssLike> Lexer<'_, G> {
 
     /// `(?i)(?=@counter-style(["';{\s]|/\*|$))`
     pub(in crate::css) fn at_rules_at5(&mut self, p: usize) -> Option<usize> {
-        self.at_ahead(p, "counter-style", b"\"';{")
+        self.at_ahead(p, "counter-style", br#""';{"#)
     }
 
     /// `(?i)\G(@)counter-style`
@@ -354,7 +354,7 @@ impl<G: CssLike> Lexer<'_, G> {
 
     /// `(?i)(?=@document(["';{\s]|/\*|$))`
     pub(in crate::css) fn at_rules_at6(&mut self, p: usize) -> Option<usize> {
-        self.at_ahead(p, "document", b"\"';{")
+        self.at_ahead(p, "document", br#""';{"#)
     }
 
     /// `(?i)\G(@)document`
@@ -381,7 +381,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// `(?i)(?=@(?:-(?:webkit|moz|o|ms)-)?keyframes(["';{\s]|/\*|$))`
     pub(in crate::css) fn at_rules_at7(&mut self, p: usize) -> Option<usize> {
         let end = self.keyframes_word(p)?;
-        self.at_follows(end, b"\"';{").then_some(p)
+        self.at_follows(end, br#""';{"#).then_some(p)
     }
 
     /// `(?i)\G(@)(?:-(?:webkit|moz|o|ms)-)?keyframes`
@@ -465,7 +465,7 @@ impl<G: CssLike> Lexer<'_, G> {
             }
         }
         let end = end.or_else(|| self.lit_ci(p + 1, "viewport"))?;
-        self.at_follows(end, b"\"';{").then(|| {
+        self.at_follows(end, br#""';{"#).then(|| {
             self.capture(1, p, end);
             self.capture(2, p, p + 1);
             end
@@ -481,7 +481,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// `(?i)((@)font-feature-values)(?=["';{\s]|/\*|$)\s*`
     pub(in crate::css) fn at_rules_at11(&mut self, p: usize) -> Option<usize> {
         let end = self.at_word(p, "font-feature-values")?;
-        self.at_follows(end, b"\"';{").then(|| {
+        self.at_follows(end, br#""';{"#).then(|| {
             self.capture(1, p, end);
             self.capture(2, p, p + 1);
             self.spaces(end)
@@ -491,7 +491,7 @@ impl<G: CssLike> Lexer<'_, G> {
     /// `(?i)((@)namespace)(?=["';\s]|/\*|$)`
     pub(in crate::css) fn at_rules_at13(&mut self, p: usize) -> Option<usize> {
         let end = self.at_word(p, "namespace")?;
-        self.at_follows(end, b"\"';").then(|| {
+        self.at_follows(end, br#""';"#).then(|| {
             self.capture(1, p, end);
             self.capture(2, p, p + 1);
             end

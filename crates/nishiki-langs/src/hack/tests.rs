@@ -70,14 +70,14 @@ fn a_function_and_its_parameters() {
 
 #[test]
 fn a_string_that_starts_with_a_sql_keyword_is_sql() {
-    let text = "$q = \"SELECT a FROM t\";";
+    let text = r#"$q = "SELECT a FROM t";"#;
     assert_eq!(leaf(text, 0, "SELECT"), "keyword.other.DML.sql");
     assert_eq!(leaf(text, 0, "FROM"), "keyword.other.DML.sql");
 }
 
 #[test]
 fn xhp_in_an_expression() {
-    let text = "$e = <div class=\"a\">{$x}</div>;";
+    let text = r#"$e = <div class="a">{$x}</div>;"#;
     assert_eq!(leaf(text, 0, "div"), "entity.name.tag.open.xhp");
     assert_eq!(leaf(text, 0, "class"), "entity.other.attribute-name.xhp");
 }

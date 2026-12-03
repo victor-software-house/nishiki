@@ -8,7 +8,7 @@ use super::lex;
 fn hostile_css_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Css);
     for line in [
-        "\"".repeat(300_000),
+        r#"""#.repeat(300_000),
         "'".repeat(300_000),
         "\\".repeat(150_000),
         "/*".repeat(150_000),
@@ -20,7 +20,7 @@ fn hostile_css_lines_finish_within_the_default_limits() {
         "@media ".repeat(50_000),
         "@media a".repeat(40_000),
         "@import url(".repeat(25_000),
-        format!("@charset {}", "\"a".repeat(100_000)),
+        format!("@charset {}", r#""a"#.repeat(100_000)),
         format!("@namespace {}", "/* ".repeat(100_000)),
         format!("@media {}", "(-webkit-a /* ".repeat(20_000)),
         format!("a{{b:{}", "1.5e+".repeat(60_000)),

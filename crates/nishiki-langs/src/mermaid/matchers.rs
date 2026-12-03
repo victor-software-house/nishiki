@@ -135,7 +135,7 @@ impl Lexer<'_> {
             Pattern::FlowchartAt5 => self.node(p),
             Pattern::FlowchartAt5End => self.node_end(p),
             Pattern::FlowchartAt5At0 => self.quote_open(p),
-            Pattern::FlowchartAt5At0End => self.group_one(p, b"\""),
+            Pattern::FlowchartAt5At0End => self.group_one(p, br#"""#),
             Pattern::FlowchartAt5At0At0 | Pattern::FlowchartAt5At0At0At0 => Some(self.unquoted(p)),
             Pattern::FlowchartAt5At0At0End => (self.at(p) == b'"').then_some(p),
             Pattern::FlowchartAt5At1 => self.label(p),

@@ -8,7 +8,7 @@ use super::lex;
 fn a_markdown_fence_runs_its_typescript_lines_under_the_same_limits() {
     let limits = Limits::builder().work(Some(Work::new(0, 64))).build();
     let mut highlighter = Highlighter::new_with_limits(Language::Markdown, limits);
-    let ts = format!("let s = \"{}\"; let t = 1;", "x".repeat(200));
+    let ts = format!(r#"let s = "{}"; let t = 1;"#, "x".repeat(200));
     let (rows, _) = lex(&mut highlighter, &["```ts", &ts, "```"]);
     assert!(rows[1].1.reached(Limit::Work));
     assert!(rows[2].1.is_complete());
@@ -54,7 +54,7 @@ fn hostile_jsx_lines_finish_within_the_default_limits() {
             "x = <a>".repeat(50_000),
             "<a><b>".repeat(50_000),
             "x = <a b={".repeat(30_000),
-            "x = <a b=\"".repeat(30_000),
+            r#"x = <a b=""#.repeat(30_000),
             "x = <a b='".repeat(30_000),
             "</a>".repeat(100_000),
             "(<".repeat(100_000),

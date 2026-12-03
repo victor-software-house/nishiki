@@ -56,11 +56,11 @@ fn stack_cache_hits_without_reformatting_and_resets_on_theme_switch() {
     let mut builds = 0_usize;
     let (k1, t1) = cache.get_or_insert_with(s3, |_, out| {
         builds += 1;
-        out.push_str("<span style=\"color:#FF00AA\">");
+        out.push_str(r#"<span style="color:#FF00AA">"#);
         key
     });
     assert_eq!(k1, key);
-    assert_eq!(t1, "<span style=\"color:#FF00AA\">");
+    assert_eq!(t1, r#"<span style="color:#FF00AA">"#);
     assert_eq!(builds, 1);
     assert_eq!(cache.cached_count(), 1);
 
@@ -69,7 +69,7 @@ fn stack_cache_hits_without_reformatting_and_resets_on_theme_switch() {
         StyleKey::default()
     });
     assert_eq!(k2, key);
-    assert_eq!(t2, "<span style=\"color:#FF00AA\">");
+    assert_eq!(t2, r#"<span style="color:#FF00AA">"#);
     assert_eq!(builds, 1);
 
     // Warm lookup performs zero heap allocations.

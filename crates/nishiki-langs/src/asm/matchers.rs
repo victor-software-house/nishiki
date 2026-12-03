@@ -155,7 +155,7 @@ impl Lexer<'_> {
             | Pattern::PreprocessorAt3At0 => self.continuation(p),
             Pattern::PreprocessorFunctionsAt0 => self.function(p),
             Pattern::PreprocessorFunctionsAt0End => self.function_end(p),
-            Pattern::PreprocessorAt1At1 | Pattern::PreprocessorAt1At1End => self.lit(p, b"\""),
+            Pattern::PreprocessorAt1At1 | Pattern::PreprocessorAt1At1End => self.lit(p, br#"""#),
             Pattern::PreprocessorAt1At2 => self.lit(p, b"<"),
             Pattern::PreprocessorAt1At2End => self.lit(p, b">"),
         }

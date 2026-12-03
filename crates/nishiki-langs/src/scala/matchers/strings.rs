@@ -18,7 +18,7 @@ fn may_follow_dollar(c: char) -> bool {
 impl Lexer<'_> {
     /// `"""(?!")`.
     pub(super) fn triple_quote_end(&self, p: usize) -> Option<usize> {
-        self.lit(p, b"\"\"\"").filter(|&end| self.at(end) != b'"')
+        self.lit(p, br#"""""#).filter(|&end| self.at(end) != b'"')
     }
 
     /// `\b(raw)(""")` or `\b(raw)(")`, with `quote` the quotes.

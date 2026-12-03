@@ -64,7 +64,7 @@ fn a_class_relation_gives_its_arrow_back_from_the_first_name() {
     assert_eq!(leaf(text, "-->"), "keyword.control.mermaid");
     assert_eq!(leaf(text, "B"), "entity.name.type.class.mermaid");
     assert_eq!(leaf(text, "uses"), "string");
-    assert_eq!(leaf(text, "\"1\""), "keyword.control.mermaid");
+    assert_eq!(leaf(text, r#""1""#), "keyword.control.mermaid");
     assert_eq!(leaf(text, "--o"), "keyword.control.mermaid");
     assert_eq!(leaf(text, "Duck"), "entity.name.type.class.mermaid");
 }
@@ -139,9 +139,9 @@ fn a_click_gives_the_space_before_its_tooltip_back() {
     "#};
     assert_eq!(leaf(text, "A "), "variable");
     assert_eq!(leaf(text, "callback"), "variable");
-    assert_eq!(leaf(text, "\"tip\""), "string");
+    assert_eq!(leaf(text, r#""tip""#), "string");
     assert_eq!(leaf(text, "B"), "variable");
-    assert_eq!(leaf(text, "\"https://x\""), "string");
+    assert_eq!(leaf(text, r#""https://x""#), "string");
 }
 
 /// The innermost scope of each byte of `row`, as `lex` gives it.
@@ -176,13 +176,13 @@ fn a_clicks_tooltip_ends_at_its_last_quote() {
     let want: [Vec<(&str, &str)>; 4] = [
         [
             &lead[..],
-            &[("\"https://example.com\"", "string"), ("\\", "")],
+            &[(r#""https://example.com""#, "string"), ("\\", "")],
         ]
         .concat(),
         [
             &lead[..],
             &[
-                ("\"a\"", "string"),
+                (r#""a""#, "string"),
                 (" ", ""),
                 ("x", "variable"),
                 ("\\", ""),
@@ -197,7 +197,7 @@ fn a_clicks_tooltip_ends_at_its_last_quote() {
         ],
         [
             &lead[..],
-            &[("\"", "string"), ("a ", "variable"), ("b", "variable")],
+            &[(r#"""#, "string"), ("a ", "variable"), ("b", "variable")],
         ]
         .concat(),
     ];
@@ -279,7 +279,7 @@ fn a_state_transition_gives_its_arrow_back_from_the_name() {
     assert_eq!(leaf(text, "Still"), "variable");
     assert_eq!(leaf(text, "Moving"), "variable");
     assert_eq!(leaf(text, "go"), "string");
-    assert_eq!(leaf(text, "\"Long name\""), "string");
+    assert_eq!(leaf(text, r#""Long name""#), "string");
     assert_eq!(leaf(text, "note right of"), "keyword.control.mermaid");
     assert_eq!(leaf(text, "a note"), "string");
     assert_eq!(leaf(text, "description"), "string");
@@ -301,7 +301,7 @@ fn an_entity_relation_gives_a_cardinality_back_from_the_name() {
     assert_eq!(leaf(text, "1+--1"), "keyword.control.mermaid");
     assert_eq!(leaf(text, "string"), "storage.type.mermaid");
     assert_eq!(leaf(text, "PK"), "keyword.control.mermaid");
-    assert_eq!(leaf(text, "\"the name\""), "string");
+    assert_eq!(leaf(text, r#""the name""#), "string");
 }
 
 #[test]
@@ -368,7 +368,7 @@ fn git_graph_options_name_their_values() {
           branch dev order: 2
     "#};
     assert_eq!(leaf(text, "commit"), "keyword.control.mermaid");
-    assert_eq!(leaf(text, "\"v1\""), "string");
+    assert_eq!(leaf(text, r#""v1""#), "string");
     assert_eq!(leaf(text, "dev"), "variable");
     assert_eq!(leaf(text, "2"), "constant.numeric.decimal.mermaid");
 }

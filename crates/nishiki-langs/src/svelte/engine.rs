@@ -307,7 +307,7 @@ impl End {
                 p > 0 && s.get(p - 1) == Some(&b']')
             }
             Rule::InterpolationAt0 => after(b"}") || (self.g == Some(p) && object_ahead(rest)),
-            Rule::GenericsDoubleQuoted => after(b"\""),
+            Rule::GenericsDoubleQuoted => after(br#"""#),
             Rule::GenericsSingleQuoted => after(b"'"),
             Rule::Root
             | Rule::BodyTypeScriptBlock

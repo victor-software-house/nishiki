@@ -193,6 +193,6 @@ fn serde_round_trips_passive_public_types() {
     if let Some(&language) = Language::ALL.first() {
         round_trip(&language);
         let serialized = serde_json::to_string(&language).unwrap();
-        assert_eq!(serialized, format!("\"{}\"", language.id()));
+        assert_eq!(serialized, format!(r#""{}""#, language.id()));
     }
 }

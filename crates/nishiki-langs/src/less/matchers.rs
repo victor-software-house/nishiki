@@ -334,7 +334,7 @@ impl Lexer<'_> {
             Pattern::LessVariableInterpolation => self.interpolation(p),
             Pattern::StringContentAt1 => self.line_continuation(p),
             Pattern::StringContentAt2 => self.string_escape(p),
-            Pattern::LiteralStringAt1 => self.lit(p, b"\""),
+            Pattern::LiteralStringAt1 => self.lit(p, br#"""#),
             Pattern::LiteralStringAt1End => self.string_end(p, b'"'),
             Pattern::LessStringsAt0 => self.escaped_string(p),
             Pattern::LessStringsAt0End => self.string_end_any(p),

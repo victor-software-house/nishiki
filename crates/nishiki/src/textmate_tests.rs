@@ -839,7 +839,7 @@ pub(super) fn lines_beyond_ascii() -> Vec<String> {
     ]);
     lines.extend(
         [
-            "let 漢字 = \"中文字符\"",
+            r#"let 漢字 = "中文字符""#,
             "Привет, мир",
             "λόγος και ἀρχή",
             "مرحبا بالعالم",
@@ -1695,7 +1695,7 @@ fn an_injection_wins_a_tie_where_its_selector_matches() {
 /// delimiter.
 #[test]
 fn a_tab_in_a_filled_name_stays_in_its_scope() {
-    let lines: Vec<Line> = ["cat <<-\"EOF\"", "\ttext", "\tEOF"]
+    let lines: Vec<Line> = [r#"cat <<-"EOF""#, "\ttext", "\tEOF"]
         .into_iter()
         .map(|text| Line {
             text: text.to_owned(),

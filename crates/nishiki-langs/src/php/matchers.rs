@@ -495,7 +495,7 @@ impl Lexer<'_> {
             }
             Pattern::SqlStringDoubleQuotedEnd
             | Pattern::StringDoubleQuoted
-            | Pattern::StringDoubleQuotedEnd => self.lit(p, b"\""),
+            | Pattern::StringDoubleQuotedEnd => self.lit(p, br#"""#),
             Pattern::SqlStringDoubleQuotedAt5
             | Pattern::SqlStringDoubleQuotedAt5End
             | Pattern::SqlStringSingleQuotedEnd

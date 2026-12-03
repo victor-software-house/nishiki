@@ -123,7 +123,7 @@ fn a_ligature_matches_only_where_the_expression_spells_its_letters() {
 
 #[test]
 fn a_quote_starts_no_string() {
-    assert_eq!(scope_at("msg db \"a;b\", 0", 9), "comment.line");
+    assert_eq!(scope_at(r#"msg db "a;b", 0"#, 9), "comment.line");
 }
 
 #[test]

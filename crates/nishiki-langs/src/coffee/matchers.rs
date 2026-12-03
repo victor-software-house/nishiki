@@ -64,12 +64,12 @@ where
     #[expect(clippy::too_many_lines, reason = "one arm per pattern of the grammar")]
     pub(super) fn pattern_matches(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
-            Pattern::DoubleString | Pattern::DoubleStringEnd => self.lit(p, b"\""),
+            Pattern::DoubleString | Pattern::DoubleStringEnd => self.lit(p, br#"""#),
             Pattern::SingleString | Pattern::SingleStringEnd => self.lit(p, b"'"),
             Pattern::DoubleEscape => self.string_escape(p, strings::Quote::Double),
             Pattern::SingleEscape => self.string_escape(p, strings::Quote::Single),
             Pattern::SingleHeredoc | Pattern::SingleHeredocEnd => self.lit(p, b"'''"),
-            Pattern::DoubleHeredoc | Pattern::DoubleHeredocEnd => self.lit(p, b"\"\"\""),
+            Pattern::DoubleHeredoc | Pattern::DoubleHeredocEnd => self.lit(p, br#"""""#),
             Pattern::SingleHeredocEscape | Pattern::DoubleHeredocEscape => {
                 let end = self.backslash_any(p)?;
                 self.capture(1, p, p + 1);

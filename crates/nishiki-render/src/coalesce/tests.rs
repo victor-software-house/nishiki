@@ -52,13 +52,13 @@ fn preserves_distinct_css_variable_runs_with_same_fallback_hex() {
         Token::from_parts(3, Stack::from_raw(1)),
         Token::from_parts(8, Stack::from_raw(2)),
     ];
-    let runs: Vec<_> = coalesce_runs("let\"str\"", &tokens, |stack| {
+    let runs: Vec<_> = coalesce_runs(r#"let"str""#, &tokens, |stack| {
         if stack.raw() == 1 { kw_key } else { str_key }
     })
     .collect();
     assert_eq!(runs.len(), 2);
     assert_eq!(runs[0].text, "let");
-    assert_eq!(runs[1].text, "\"str\"");
+    assert_eq!(runs[1].text, r#""str""#);
 }
 
 #[test]
@@ -83,7 +83,7 @@ fn warm_multiline_pass_with_stack_cache_allocates_zero_bytes() {
             ],
         ),
         (
-            "    \"hello\"",
+            r#"    "hello""#,
             [
                 Token::from_parts(4, Stack::from_raw(0)),
                 Token::from_parts(11, Stack::from_raw(2)),
@@ -105,8 +105,8 @@ fn warm_multiline_pass_with_stack_cache_allocates_zero_bytes() {
                 |cache, stack| {
                     let (key, _) = cache.get_or_insert_with(stack, |s, buf| {
                         let (k, tag) = match s.raw() {
-                            1 => (kw, "<span class=\"kw\">"),
-                            2 => (string, "<span class=\"str\">"),
+                            1 => (kw, r#"<span class="kw">"#),
+                            2 => (string, r#"<span class="str">"#),
                             _ => (plain, "<span>"),
                         };
                         buf.push_str(tag);
@@ -127,7 +127,7 @@ fn warm_multiline_pass_with_stack_cache_allocates_zero_bytes() {
 
     // Cold pass warms the cache and output buffer.
     render_doc(&mut cache, &mut out);
-    assert!(out.contains("<span class=\"kw\">fn</span>"));
+    assert!(out.contains(r#"<span class="kw">fn</span>"#));
 
     // Warm second pass performs zero allocations.
     let allocs = nishiki_alloc_count::measure(|| {

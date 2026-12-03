@@ -345,7 +345,7 @@ impl Lexer<'_> {
             }
         }
         let end = r + 1;
-        if !self.starts(end, b"\"(") {
+        if !self.starts(end, br#""("#) {
             return None;
         }
         self.capture(1, p, end);

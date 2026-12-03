@@ -14,10 +14,10 @@ use crate::languages;
 pub(super) const GENERATOR: &str = "codegen/src/catalog.rs";
 
 /// Attribute guarding `Pattern::ALL` when the matcher probe uses JSON.
-pub(super) const JSON_PROBE_CFG: &str = "#[cfg(all(test, feature = \"json\"))]";
+pub(super) const JSON_PROBE_CFG: &str = r#"#[cfg(all(test, feature = "json"))]"#;
 
 /// Attribute guarding Svelte-injected CoffeeScript patterns and scopes.
-const COFFEE_SVELTE_CFG: &str = "#[cfg(any(feature = \"lang-svelte\", feature = \"_textmate\"))]";
+const COFFEE_SVELTE_CFG: &str = r#"#[cfg(any(feature = "lang-svelte", feature = "_textmate"))]"#;
 
 /// Attribute guarding CoffeeScript's `Pattern::ALL` probe array.
 const COFFEE_ALL_CFG: &str = crate::emit::template::dedent!(

@@ -11,7 +11,7 @@ impl Lexer<'_> {
     pub(super) fn string_open(&mut self, p: usize) -> Option<usize> {
         let raw = self.starts(p, b"r").then_some(p);
         let quote = raw.map_or(p, |r| r + 1);
-        let end = if self.starts(quote, b"\"\"\"") || self.starts(quote, b"'''") {
+        let end = if self.starts(quote, br#"""""#) || self.starts(quote, b"'''") {
             quote + 3
         } else if quote < self.lim() && matches!(self.at(quote), b'"' | b'\'') {
             quote + 1

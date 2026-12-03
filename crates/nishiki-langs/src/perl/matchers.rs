@@ -210,7 +210,7 @@ impl Lexer<'_> {
             | Pattern::RootAt26End
             | Pattern::RootAt29
             | Pattern::RootAt29End => self.lit(p, b"'"),
-            Pattern::RootAt27 | Pattern::RootAt27End => self.lit(p, b"\""),
+            Pattern::RootAt27 | Pattern::RootAt27End => self.lit(p, br#"""#),
             Pattern::RootAt30 | Pattern::RootAt30End => self.lit(p, b"`"),
 
             Pattern::HeredocAt0Indented => {

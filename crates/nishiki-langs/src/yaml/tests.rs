@@ -189,7 +189,7 @@ fn escapes_in_double_quotes_take_decimal_digits_only() {
 
 #[test]
 fn a_double_quoted_string_and_its_escape_can_cross_lines() {
-    let lines = lex(&["a: \"x\\", "y\""].join("\n"));
+    let lines = lex(&["a: \"x\\", r#"y""#].join("\n"));
     assert_eq!(
         lines[0].last().map(|(_, s)| s.last().cloned()),
         Some(Some(
@@ -523,7 +523,7 @@ fn an_indented_ruby_interpolation_in_yaml_stays_yaml() {
             "  #{a}: b",
             "  key: #{value}",
             "  key: plain #{value} more",
-            "  key: \"q #{x}\" #{y}",
+            r#"  key: "q #{x}" #{y}"#,
             "    - #{item}",
             "  key: a#{b}",
         ]),

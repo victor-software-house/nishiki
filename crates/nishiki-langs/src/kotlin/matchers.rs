@@ -77,7 +77,7 @@ impl Lexer<'_> {
             Pattern::Key => self.key(p),
 
             Pattern::String => self.string_begin(p),
-            Pattern::StringEnd => self.lit(p, b"\""),
+            Pattern::StringEnd => self.lit(p, br#"""#),
             Pattern::StringEmpty => self.string_empty(p),
             Pattern::StringAt0 | Pattern::StringMultilineAt0 | Pattern::CharacterAt0 => {
                 self.escape(p)
@@ -85,7 +85,7 @@ impl Lexer<'_> {
             Pattern::StringEscapeSimple => self.template_variable(p),
             Pattern::StringEscapeBracketed => self.template_begin(p),
             Pattern::StringEscapeBracketedEnd => self.template_end(p),
-            Pattern::StringMultiline | Pattern::StringMultilineEnd => self.lit(p, b"\"\"\""),
+            Pattern::StringMultiline | Pattern::StringMultilineEnd => self.lit(p, br#"""""#),
             Pattern::Character | Pattern::CharacterEnd => self.lit(p, b"'"),
 
             Pattern::LambdaArrow => self.lit(p, b"->"),

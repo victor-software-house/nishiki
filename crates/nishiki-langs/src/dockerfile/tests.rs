@@ -96,10 +96,10 @@ fn a_comment_is_read_only_at_the_start_of_a_line() {
 
 #[test]
 fn a_string_runs_across_lines_and_hides_comments() {
-    let rows = lex_lines(&["RUN echo \"a", "# FROM x AS y \\q", "b\" 'c"]);
+    let rows = lex_lines(&[r#"RUN echo "a"#, "# FROM x AS y \\q", r#"b" 'c"#]);
     assert_eq!(
         rows[0],
-        leaf_row(&[("RUN", SPECIAL), (" echo ", SOURCE), ("\"a", DOUBLE)])
+        leaf_row(&[("RUN", SPECIAL), (" echo ", SOURCE), (r#""a"#, DOUBLE)])
     );
     assert_eq!(
         rows[1],
@@ -107,7 +107,7 @@ fn a_string_runs_across_lines_and_hides_comments() {
     );
     assert_eq!(
         rows[2],
-        leaf_row(&[("b\"", DOUBLE), (" ", SOURCE), ("'c", SINGLE)])
+        leaf_row(&[(r#"b""#, DOUBLE), (" ", SOURCE), ("'c", SINGLE)])
     );
 }
 
@@ -164,7 +164,7 @@ fn a_depth_limit_keeps_a_string_closed() {
     let mut highlighter = Highlighter::new_with_limits(Language::Dockerfile, limits);
     let mut state = State::default();
     let mut tokens = Vec::new();
-    let report = highlighter.line("RUN \"a", &mut state, &mut tokens);
+    let report = highlighter.line(r#"RUN "a"#, &mut state, &mut tokens);
     assert!(report.reached(nishiki_core::Limit::Depth));
     assert_eq!(tokens.last().map(|token| token.end()), Some(6));
 }

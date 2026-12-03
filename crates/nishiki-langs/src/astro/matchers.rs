@@ -255,7 +255,7 @@ impl Lexer<'_> {
                     end
                 })
             }
-            Pattern::EventScriptDouble => self.lit_capture1(p, b"\""),
+            Pattern::EventScriptDouble => self.lit_capture1(p, br#"""#),
             Pattern::EventScriptSingle => self.lit_capture1(p, b"'"),
             Pattern::EventScriptDoubleEnd
             | Pattern::EventScriptSingleEnd
@@ -277,7 +277,7 @@ impl Lexer<'_> {
                 (end > p).then_some(end)
             }
             Pattern::ValueQuoted => {
-                if !(self.starts(p, b"\"") || self.starts(p, b"'")) {
+                if !(self.starts(p, br#"""#) || self.starts(p, b"'")) {
                     return None;
                 }
                 self.capture(1, p, p + 1);

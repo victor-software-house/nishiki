@@ -64,7 +64,7 @@ fn emit_scope_file(scopes: &HashMap<&str, String>) -> Result<String, Error> {
         .into_iter()
         .map(|(ident, name)| {
             let escaped = name.replace(bad, r"pre\x66fix");
-            ScopeRow::new(None, ident.to_owned(), format!("\"{escaped}\""), false)
+            ScopeRow::new(None, ident.to_owned(), format!(r#""{escaped}""#), false)
         })
         .collect();
     render_scope_file(&ScopeTemplate {
@@ -287,7 +287,7 @@ fn write_patterns_section(
         |_| None,
         |_, pattern, buf| {
             let word = pattern.split_word.as_deref().unwrap_or("");
-            let _ = write!(buf, "b\"{word}\"");
+            let _ = write!(buf, r#"b"{word}""#);
         },
     );
     write_match_method(

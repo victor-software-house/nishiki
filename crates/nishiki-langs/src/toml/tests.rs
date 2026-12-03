@@ -96,7 +96,7 @@ fn a_date_is_read_only_when_every_part_is_in_range() {
 
 #[test]
 fn a_table_header_names_each_dotted_part() {
-    let rows = lex("[a.\"b c\"]");
+    let rows = lex(r#"[a."b c"]"#);
     let names: Vec<_> = rows[0]
         .iter()
         .filter(|(_, scopes)| {
@@ -106,7 +106,7 @@ fn a_table_header_names_each_dotted_part() {
         })
         .map(|(text, _)| text.as_str())
         .collect();
-    assert_eq!(names, ["a", "\"b", "c\""]);
+    assert_eq!(names, ["a", r#""b"#, r#"c""#]);
     assert_eq!(
         rows[0][0].1,
         [
@@ -202,14 +202,14 @@ fn an_inline_table_has_no_invalid_text_and_no_comments() {
 
 #[test]
 fn a_key_that_begins_with_a_quote_ends_at_the_first_quote_before_an_equals() {
-    let rows = lex("\"a\".\"b\" = 1");
+    let rows = lex(r#""a"."b" = 1"#);
     let invalid: Vec<_> = rows[0]
         .iter()
         .filter(|(_, scopes)| scopes.last().is_some_and(|s| s == INVALID))
         .map(|(t, _)| t.as_str())
         .collect();
-    assert_eq!(invalid, ["\"", "\""]);
-    let rows = lex("\"a\" = \"b\", \"c\" = 1");
+    assert_eq!(invalid, [r#"""#, r#"""#]);
+    let rows = lex(r#""a" = "b", "c" = 1"#);
     assert_eq!(rows[0].iter().filter(|(t, _)| t == "=").count(), 2);
 }
 
@@ -228,7 +228,7 @@ fn strings_continue_across_lines_and_close_with_up_to_five_quotes() {
             .iter()
             .all(|(_, scopes)| scopes.iter().any(|s| s == triple))
     );
-    assert_eq!(rows[2][1].0, "\"\"\"\"\"");
+    assert_eq!(rows[2][1].0, r#"""""""#);
     assert_eq!(
         rows[2][1].1.last().map(String::as_str),
         Some("punctuation.definition.string.end.toml")
@@ -249,7 +249,10 @@ fn strings_continue_across_lines_and_close_with_up_to_five_quotes() {
 /// No tool then reads them as one escape.
 #[test]
 fn escapes_are_valid_or_invalid_by_their_digits() {
-    let text = ["a = \"", "\\n", "\\", "u00e9", "\\", "u00e ", "\\q", "\""].concat();
+    let text = [
+        r#"a = ""#, "\\n", "\\", "u00e9", "\\", "u00e ", "\\q", r#"""#,
+    ]
+    .concat();
     let rows = lex(&text);
     let scoped: Vec<_> = rows[0]
         .iter()

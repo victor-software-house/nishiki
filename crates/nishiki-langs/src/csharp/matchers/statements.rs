@@ -511,7 +511,7 @@ impl Lexer<'_> {
         if self.at(at) == b'@' && at < self.lim() {
             at += 1;
         }
-        if !(self.ahead_in(at, b"\"'(_") || self.alnum_run(at) > at) {
+        if !(self.ahead_in(at, br#""'(_"#) || self.alnum_run(at) > at) {
             return None;
         }
         self.capture(1, p, open);

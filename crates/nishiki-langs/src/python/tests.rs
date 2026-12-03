@@ -56,7 +56,7 @@ fn a_class_and_its_bases() {
 fn a_decorator() {
     assert_eq!(last("@property", "property"), "support.type.python");
     assert_eq!(
-        last("@app.route(\"/\")", "route"),
+        last(r#"@app.route("/")"#, "route"),
         "entity.name.function.decorator.python"
     );
 }
@@ -115,11 +115,11 @@ fn a_raw_string_that_starts_with_r_is_a_regular_expression() {
 
 #[test]
 fn a_docstring_is_a_statement_that_starts_a_line() {
-    let text = indoc! {"
+    let text = indoc! {r#"
         def f():
-            \"\"\"Doc.\"\"\"
-            x = \"\"\"not\"\"\"
-    "};
+            """Doc."""
+            x = """not"""
+    "#};
     assert_eq!(last(text, "Doc."), "string.quoted.docstring.multi.python");
     assert_eq!(last(text, "not"), "string.quoted.multi.python");
 }

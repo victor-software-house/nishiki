@@ -15,7 +15,7 @@ WARN_LIMIT = 500
 FAIL_LIMIT = 800
 MAX_DIR_FILES = 0
 SINGLE_INTEGRATION_BINARY = True
-GENERATED_PATHS = ["tests/engine/*.rs", "crates/nishiki-langs/src/csharp/grammar.rs", "crates/nishiki-langs/src/blade/words.rs", "crates/nishiki-langs/src/hack/words.rs", "crates/nishiki-langs/src/php/words.rs", "crates/nishiki-langs/src/latex/words.rs", "crates/nishiki-langs/src/tex/words.rs", "crates/nishiki-langs/src/objective_c/words.rs", "crates/nishiki-textmate/src/regex/folds.rs", "crates/nishiki-textmate/src/regex/unicode.rs"]
+GENERATED_PATHS = ["tests/engine/*.rs", "bench/corpus/**"]
 BASELINE_FILE = Path("structure-baseline.toml")
 
 INLINE_TEST_MOD_RULE = r"""
@@ -126,9 +126,27 @@ def compile_globs(patterns: list[str], *, literal_separator: bool) -> list[re.Pa
 GENERATED_REGEXES = compile_globs(GENERATED_PATHS, literal_separator=False)
 
 
+def has_generated_header(path: Path) -> bool:
+    try:
+        with path.open("r", encoding="utf-8", errors="ignore") as handle:
+            for _ in range(12):
+                line = handle.readline()
+                if not line:
+                    break
+                if line.startswith("// @generated"):
+                    return True
+                if not line.startswith("//"):
+                    return False
+    except OSError:
+        return False
+    return False
+
+
 def is_generated(path: Path) -> bool:
     posix = path.as_posix()
-    return any(rx.match(posix) is not None for rx in GENERATED_REGEXES)
+    return any(rx.match(posix) is not None for rx in GENERATED_REGEXES) or has_generated_header(
+        path
+    )
 
 
 def git_ls_files(*patterns: str) -> list[Path]:

@@ -6,17 +6,17 @@ use super::lex;
 
 #[test]
 fn hostile_json_lines_finish_within_the_default_limits() {
-    let long_string = format!("\"{}\"", "x".repeat(300_000));
+    let long_string = format!(r#""{}""#, "x".repeat(300_000));
     for language in [Language::Json, Language::Jsonc, Language::Jsonl] {
         let mut highlighter = Highlighter::new(language);
         for line in [
             "[".repeat(100_000),
-            "{\"a\":".repeat(100_000),
+            r#"{"a":"#.repeat(100_000),
             "{[".repeat(50_000),
             "]}".repeat(50_000),
-            format!("\"{}", "\\n".repeat(100_000)),
-            format!("\"{}", "\\u12".repeat(60_000)),
-            format!("\"{}", "\\".repeat(100_000)),
+            format!(r#""{}"#, "\\n".repeat(100_000)),
+            format!(r#""{}"#, "\\u12".repeat(60_000)),
+            format!(r#""{}"#, "\\".repeat(100_000)),
             long_string.clone(),
             "/*".repeat(100_000),
             "/**".repeat(100_000),

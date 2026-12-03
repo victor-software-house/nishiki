@@ -184,7 +184,7 @@ fn write_carried_state(
                 && let Some(embed) = resolve_spec_embed(rule, spec)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = writeln!(buf, "embedded!({engine}, \"{feature}\")");
+                let _ = writeln!(buf, r#"embedded!({engine}, "{feature}")"#);
                 push_embed_map_or(buf);
                 return;
             }

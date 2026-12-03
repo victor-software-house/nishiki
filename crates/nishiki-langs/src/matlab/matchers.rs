@@ -184,7 +184,7 @@ impl Lexer<'_> {
             Rx::StringAt1End => self.close_quote(p, b'\''),
             Rx::StringAt2End => self.close_quote(p, b'"'),
             Rx::StringAt1At0 => self.lit(p, b"''"),
-            Rx::StringAt2At0 => self.lit(p, b"\"\""),
+            Rx::StringAt2At0 => self.lit(p, br#""""#),
             Rx::StringAt1At1 => self.lone_quote(p, b'\''),
             Rx::StringAt2At1 => self.lone_quote(p, b'"'),
             Rx::StringAt1At2 => self.format_escape(p),
@@ -325,11 +325,11 @@ impl Lexer<'_> {
                 (end > p).then_some(end)
             }
             Rx::ValidatorStringsAt0At1At2 => {
-                let end = self.not_run(p, b"\"");
+                let end = self.not_run(p, br#"""#);
                 (end > p).then_some(end)
             }
             Rx::BracedValidatorListAt3 => {
-                let end = self.not_run(p, b"\"'.{}");
+                let end = self.not_run(p, br#""'.{}"#);
                 (end > p).then(|| {
                     self.capture(1, p, end);
                     end

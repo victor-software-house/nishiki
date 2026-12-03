@@ -37,7 +37,7 @@ pub(super) const DOXYGEN_BARE: &[&str] = &[
     "showrefby",
     "showrefs",
     "tableofcontents",
-    "\"",
+    r#"""#,
     "#",
     "$",
     "%",

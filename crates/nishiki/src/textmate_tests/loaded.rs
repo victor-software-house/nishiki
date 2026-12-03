@@ -291,7 +291,7 @@ fn document_streams_and_edits_a_loaded_textmate_grammar() {
     doc.replace(0..=2, "fn").unwrap();
     doc.replace(..2, "let").unwrap();
     let tail_start = doc.text().find("return").unwrap();
-    doc.replace(tail_start.., "return \"ok\"; }").unwrap();
+    doc.replace(tail_start.., r#"return "ok"; }"#).unwrap();
     doc.lex(Until::End);
 
     let mut ref_hl = Highlighter::for_grammar(grammar, &grammars).unwrap();
@@ -329,8 +329,8 @@ fn document_streams_and_edits_a_loaded_textmate_grammar() {
         assert_eq!(forward, backward);
     }
 
-    doc.replace(.., "let z = \"done\";").unwrap();
+    doc.replace(.., r#"let z = "done";"#).unwrap();
     doc.lex(Until::End);
     assert_eq!(doc.line_count(), 1);
-    assert_eq!(doc.text(), "let z = \"done\";");
+    assert_eq!(doc.text(), r#"let z = "done";"#);
 }

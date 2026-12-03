@@ -101,7 +101,7 @@ impl Lexer<'_> {
             | Pattern::CullMode
             | Pattern::Filter
             | Pattern::AddressMode => self.listed(p, words::bit(pattern)),
-            Pattern::String | Pattern::StringEnd => self.lit(p, b"\""),
+            Pattern::String | Pattern::StringEnd => self.lit(p, br#"""#),
             Pattern::StringAt0 => self.escape(p),
         }
     }

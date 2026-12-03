@@ -35,7 +35,7 @@ fn lines_beyond_ascii() -> Vec<String> {
     ]);
     lines.extend(
         [
-            "let 漢字 = \"中文字符\"",
+            r#"let 漢字 = "中文字符""#,
             "Привет, мир",
             "λόγος και ἀρχή",
             "مرحبا بالعالم",

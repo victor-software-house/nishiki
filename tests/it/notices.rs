@@ -65,8 +65,8 @@ fn every_allowed_grammar_has_its_origin_in_the_notices() {
         .lines()
         .skip_while(|line| !line.starts_with("export const allowed"))
         .take_while(|line| *line != "};")
-        .filter_map(|line| line.trim().strip_prefix("origin: \""))
-        .filter_map(|rest| rest.strip_suffix("\","))
+        .filter_map(|line| line.trim().strip_prefix(r#"origin: ""#))
+        .filter_map(|rest| rest.strip_suffix(r#"","#))
         .collect();
     assert!(!origins.is_empty(), "oracle/licences.ts lists no origins");
     let missing: Vec<&str> = origins
@@ -87,8 +87,8 @@ fn every_allowed_theme_has_its_origin_in_the_notices() {
         .lines()
         .skip_while(|line| !line.starts_with("export const allowedThemes"))
         .take_while(|line| *line != "};")
-        .filter_map(|line| line.trim().strip_prefix("origin: \""))
-        .filter_map(|rest| rest.strip_suffix("\","))
+        .filter_map(|line| line.trim().strip_prefix(r#"origin: ""#))
+        .filter_map(|rest| rest.strip_suffix(r#"","#))
         .collect();
     assert!(
         !origins.is_empty(),
@@ -112,8 +112,8 @@ fn every_allowed_long_tail_grammar_has_its_origin_in_the_notices() {
         .lines()
         .skip_while(|line| !line.starts_with("export const allowedLongTail"))
         .take_while(|line| *line != "};")
-        .filter_map(|line| line.trim().strip_prefix("origin: \""))
-        .filter_map(|rest| rest.strip_suffix("\","))
+        .filter_map(|line| line.trim().strip_prefix(r#"origin: ""#))
+        .filter_map(|rest| rest.strip_suffix(r#"","#))
         .collect();
     assert!(
         !origins.is_empty(),

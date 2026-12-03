@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; edit with `copier update --data`.
-_commit: v0.0.175
+_commit: v0.0.180
 _src_path: https://github.com/victor-software-house/templates.git
 build_os: linux
 cargo_min_publish_age: 3 days
@@ -33,15 +33,7 @@ deny_licenses: []
 feature_sets: []
 generated_paths:
 - tests/engine/*.rs
-- crates/nishiki-langs/src/csharp/grammar.rs
-- crates/nishiki-langs/src/blade/words.rs
-- crates/nishiki-langs/src/hack/words.rs
-- crates/nishiki-langs/src/php/words.rs
-- crates/nishiki-langs/src/latex/words.rs
-- crates/nishiki-langs/src/tex/words.rs
-- crates/nishiki-langs/src/objective_c/words.rs
-- crates/nishiki-textmate/src/regex/folds.rs
-- crates/nishiki-textmate/src/regex/unicode.rs
+- bench/corpus/**
 github_owner: victor-software-house
 layer: whole
 layout: workspace
@@ -84,10 +76,213 @@ rust_asset_modules:
 - crates/nishiki-grammars/src/grammars.rs
 rust_embedded_text_max_lines: 20
 rust_inline_snapshot_max_lines: 10
-rust_inline_test_max_lines: 100
+rust_inline_test_max_lines: 40
 rust_nightly: nightly-2026-11-01
-rust_no_escaped_quote: false
-rust_placeholder_names: false
+rust_no_escaped_quote: true
+rust_placeholder_name_allow:
+-   item: enum
+    name: AttributeValue
+-   item: enum
+    name: DefaultValue
+-   item: enum
+    name: GitValue
+-   item: enum
+    name: LangValue
+-   item: field
+    name: ts_types
+-   item: field
+    name: types
+-   item: field
+    name: value
+-   item: fn
+    name: after_type
+-   item: fn
+    name: arrow_return_type
+-   item: fn
+    name: as_type
+-   item: fn
+    name: assigned_type
+-   item: fn
+    name: attribute_value
+-   item: fn
+    name: begin_type
+-   item: fn
+    name: block_type
+-   item: fn
+    name: builtin_types
+-   item: fn
+    name: catch_type
+-   item: fn
+    name: directive_types
+-   item: fn
+    name: directive_value
+-   item: fn
+    name: doc_type
+-   item: fn
+    name: doc_types
+-   item: fn
+    name: dotted_type
+-   item: fn
+    name: double_parentheses_types
+-   item: fn
+    name: each_type
+-   item: fn
+    name: end_of_type
+-   item: fn
+    name: find_type
+-   item: fn
+    name: first_type
+-   item: fn
+    name: function_param_type
+-   item: fn
+    name: function_type
+-   item: fn
+    name: function_types
+-   item: fn
+    name: generic_param_type
+-   item: fn
+    name: generic_type
+-   item: fn
+    name: generic_types
+-   item: fn
+    name: git_value
+-   item: fn
+    name: inline_builtin_type
+-   item: fn
+    name: interface_variables_types
+-   item: fn
+    name: invalid_type
+-   item: fn
+    name: javascript_type
+-   item: fn
+    name: key_value
+-   item: fn
+    name: lang_value
+-   item: fn
+    name: map_types
+-   item: fn
+    name: match_array_value
+-   item: fn
+    name: media_types
+-   item: fn
+    name: multi_types
+-   item: fn
+    name: named_type
+-   item: fn
+    name: number_type
+-   item: fn
+    name: number_value
+-   item: fn
+    name: object_type
+-   item: fn
+    name: object_types
+-   item: fn
+    name: object_value
+-   item: fn
+    name: parameter_type
+-   item: fn
+    name: possibly_arrow_return_type
+-   item: fn
+    name: put_type
+-   item: fn
+    name: qualified_type
+-   item: fn
+    name: quoted_type
+-   item: fn
+    name: requires_value
+-   item: fn
+    name: result_type
+-   item: fn
+    name: return_type
+-   item: fn
+    name: rgb_value
+-   item: fn
+    name: rx_builtin_types_builtin_class_type
+-   item: fn
+    name: rx_declarations_available_types_collection_type
+-   item: fn
+    name: rx_declarations_inheritance_clause_inherited_type
+-   item: fn
+    name: rx_declarations_inheritance_clause_more_types
+-   item: fn
+    name: rx_declarations_protocol_associated_type
+-   item: fn
+    name: rx_declarations_type_enum_associated_values
+-   item: fn
+    name: singleton_type
+-   item: fn
+    name: sized_type
+-   item: fn
+    name: struct_variables_types
+-   item: fn
+    name: switch_types
+-   item: fn
+    name: template_type
+-   item: fn
+    name: throws_type
+-   item: fn
+    name: time_type
+-   item: fn
+    name: type_function_return_type
+-   item: fn
+    name: type_switch_value
+-   item: fn
+    name: type_then_function_value
+-   item: fn
+    name: typename_type
+-   item: fn
+    name: types
+-   item: fn
+    name: union_type
+-   item: fn
+    name: value
+-   item: fn
+    name: word_value
+-   item: fn
+    name: word_with_value
+-   item: fn
+    name: yard_name_or_types
+-   item: fn
+    name: yard_param_types
+-   item: fn
+    name: yard_types
+-   item: mod
+    name: cpp_types
+-   item: mod
+    name: types
+-   item: mod
+    name: value
+-   item: mod
+    name: values
+-   item: variant
+    name: AttributeValue
+-   item: variant
+    name: BuiltinType
+-   item: variant
+    name: Data
+-   item: variant
+    name: EnumValue
+-   item: variant
+    name: FunctionType
+-   item: variant
+    name: MacType
+-   item: variant
+    name: OrValue
+-   item: variant
+    name: SchemaType
+-   item: variant
+    name: SysTypes
+-   item: variant
+    name: Type
+-   item: variant
+    name: Types
+-   item: variant
+    name: Value
+-   item: variant
+    name: Values
+-   item: variant
+    name: VueCommentKeyValue
+rust_placeholder_names: true
 rust_single_integration_binary: true
 rust_structure_max_dir_files: 0
 rust_structure_max_lines: 800

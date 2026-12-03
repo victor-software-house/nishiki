@@ -221,11 +221,11 @@ fn the_oracle_inputs_are_sorted() {
     assert_sorted("oracle/inputs.ts's commits", &commits);
     let inputs = block(&text, "export const inputs: Input[] = [", "];").join("\n");
     let keys: Vec<(&str, &str)> = inputs
-        .split("lang: \"")
+        .split(r#"lang: ""#)
         .skip(1)
         .map(|input| {
             let (lang, rest) = input.split_once('"').expect("a closing quote");
-            (lang, between(rest, "name: \"", "\""))
+            (lang, between(rest, r#"name: ""#, r#"""#))
         })
         .collect();
     assert_sorted("oracle/inputs.ts's inputs", &keys);

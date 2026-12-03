@@ -15,7 +15,7 @@ use super::lex;
 fn hostile_objective_cpp_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::ObjectiveCpp);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "(".repeat(12_000),
         "{".repeat(12_000),
@@ -27,7 +27,7 @@ fn hostile_objective_cpp_lines_finish_within_the_default_limits() {
         "::".repeat(6_000),
         format!("x = {}", "[a b:".repeat(3_000)),
         format!("template <{}", "typename T, ".repeat(1_000)),
-        format!("R\"x({}", "a".repeat(12_000)),
+        format!(r#"R"x({}"#, "a".repeat(12_000)),
         format!("@interface A{}", " : B".repeat(2_000)),
         format!("#define A{}", "(B)".repeat(3_000)),
         format!("{}x", " ".repeat(12_000)),
@@ -39,7 +39,7 @@ fn hostile_objective_cpp_lines_finish_within_the_default_limits() {
         format!("template <{}>", "a ".repeat(6_000)),
         format!("class A : public B{}", ", private C".repeat(1_000)),
         format!("using namespace {}", "a::".repeat(4_000)),
-        format!("R\"{}(", "a".repeat(12_000)),
+        format!(r#"R"{}("#, "a".repeat(12_000)),
     ] {
         let (rows, _) = lex(&mut highlighter, &[&line]);
         let report = rows[0].1;

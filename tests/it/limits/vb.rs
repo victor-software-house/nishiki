@@ -11,7 +11,7 @@ use super::lex;
 fn hostile_vb_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Vb);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "(".repeat(12_000),
         "<".repeat(12_000),
@@ -20,7 +20,7 @@ fn hostile_vb_lines_finish_within_the_default_limits() {
         "Sub ".repeat(3_000),
         format!("Dim a = {}", "f(".repeat(4_000)),
         format!("If a Then {}", "If b Then ".repeat(1_000)),
-        format!("\"{}\"", "\"\"".repeat(4_000)),
+        format!(r#""{}""#, r#""""#.repeat(4_000)),
         format!("{}'", " ".repeat(12_000)),
         format!("{}x", "\u{a0}".repeat(4_000)),
         "x".repeat(12_000),

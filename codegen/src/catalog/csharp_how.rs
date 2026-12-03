@@ -34,7 +34,7 @@ pub(super) fn format_how(
         }
         How::Word { word, dot, group } => {
             buf.push_str("How::Word {\n");
-            let _ = writeln!(buf, "                word: b\"{word}\",");
+            let _ = writeln!(buf, r#"                word: b"{word}","#);
             let _ = writeln!(buf, "                dot: {dot},");
             let _ = writeln!(buf, "                group: {group},");
             buf.push_str("            }");

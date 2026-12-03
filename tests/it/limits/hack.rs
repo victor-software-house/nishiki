@@ -12,7 +12,7 @@ use super::lex;
 fn hostile_hack_lines_finish_within_the_default_limits() {
     let mut highlighter = Highlighter::new(Language::Hack);
     for line in [
-        "\"".repeat(12_000),
+        r#"""#.repeat(12_000),
         "'".repeat(12_000),
         "(".repeat(12_000),
         "{".repeat(12_000),
@@ -24,9 +24,9 @@ fn hostile_hack_lines_finish_within_the_default_limits() {
         "<<".repeat(6_000),
         format!("<?hh $a = {}", "f(".repeat(4_000)),
         format!("<?hh $a = {}", "<a>".repeat(4_000)),
-        format!("<?hh $a = <a {}", "b=\"c\" ".repeat(2_000)),
-        format!("<?hh \"{}\"", "{$a ".repeat(3_000)),
-        format!("<?hh \"SELECT {}\"", "a, ".repeat(4_000)),
+        format!("<?hh $a = <a {}", r#"b="c" "#.repeat(2_000)),
+        format!(r#"<?hh "{}""#, "{$a ".repeat(3_000)),
+        format!(r#"<?hh "SELECT {}""#, "a, ".repeat(4_000)),
         format!("<?hh class A{}", " extends B".repeat(1_000)),
         format!("<?hh {}", "A\\".repeat(6_000)),
         format!("{}#", " ".repeat(12_000)),

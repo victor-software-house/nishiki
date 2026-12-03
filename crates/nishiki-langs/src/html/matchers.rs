@@ -1683,7 +1683,7 @@ impl Lexer<'_> {
             return true;
         }
         let q = self.skip_ws(q + 1);
-        if self.starts(q, b"''") || self.starts(q, b"\"\"") {
+        if self.starts(q, b"''") || self.starts(q, br#""""#) {
             return false;
         }
         let quoted = matches!(self.at(q), b'"' | b'\'');

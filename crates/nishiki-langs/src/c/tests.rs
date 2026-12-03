@@ -349,7 +349,7 @@ fn contexts_past_the_depth_limit_are_not_opened() {
 /// `source.c` once a comment line has closed the statement.
 #[test]
 fn a_line_of_spaces_inside_an_assembly_statement() {
-    let rows = lex(&["asm", "   ", "(\"nop\");"].join("\n"));
+    let rows = lex(&["asm", "   ", r#"("nop");"#].join("\n"));
     assert_eq!(
         rows[1],
         [(
@@ -357,6 +357,6 @@ fn a_line_of_spaces_inside_an_assembly_statement() {
             vec!["source.c".to_owned(), "meta.asm.c".to_owned()]
         )]
     );
-    let rows = lex(&["asm", "/* c */", "  ", "(\"nop\");"].join("\n"));
+    let rows = lex(&["asm", "/* c */", "  ", r#"("nop");"#].join("\n"));
     assert_eq!(rows[2], [("  ".to_owned(), vec!["source.c".to_owned()])]);
 }

@@ -77,15 +77,15 @@ impl Lexer<'_> {
             }
             Pattern::CoreSyntaxAt3At2 | Pattern::CoreSyntaxAt4At2 => self.word_in(p, GUARDS),
 
-            Pattern::CoreSyntaxAt5 => self.html_sigil(p, b"~L\"\"\""),
-            Pattern::CoreSyntaxAt6 => self.html_sigil(p, b"~H\"\"\""),
+            Pattern::CoreSyntaxAt5 => self.html_sigil(p, br#"~L""""#),
+            Pattern::CoreSyntaxAt6 => self.html_sigil(p, br#"~H""""#),
             Pattern::CoreSyntaxAt5End
             | Pattern::CoreSyntaxAt6End
             | Pattern::CoreSyntaxAt7End
-            | Pattern::CoreSyntaxAt8End => self.spaced_close(p, b"\"\"\""),
+            | Pattern::CoreSyntaxAt8End => self.spaced_close(p, br#"""""#),
             Pattern::CoreSyntaxAt9End | Pattern::CoreSyntaxAt10End => self.spaced_close(p, b"'''"),
-            Pattern::CoreSyntaxAt7 => self.doc_heredoc(p, b"\"\"\"", false),
-            Pattern::CoreSyntaxAt8 => self.doc_heredoc(p, b"\"\"\"", true),
+            Pattern::CoreSyntaxAt7 => self.doc_heredoc(p, br#"""""#, false),
+            Pattern::CoreSyntaxAt8 => self.doc_heredoc(p, br#"""""#, true),
             Pattern::CoreSyntaxAt9 => self.doc_heredoc(p, b"'''", false),
             Pattern::CoreSyntaxAt10 => self.doc_heredoc(p, b"'''", true),
             Pattern::CoreSyntaxAt11 => {
@@ -94,34 +94,34 @@ impl Lexer<'_> {
             }
             Pattern::CoreSyntaxAt12 => {
                 let end = self.doc_attribute(p)?;
-                self.lit(end, b" \"")
+                self.lit(end, br#" ""#)
             }
             Pattern::InterpolatedElixir => self.lit(p, b"#{"),
             Pattern::NestCurlyAndSelfAt0 => self.lit(p, b"{"),
             Pattern::InterpolatedElixirEnd | Pattern::NestCurlyAndSelfAt0End => self.lit(p, b"}"),
             Pattern::EscapedChar => self.escape(p),
             Pattern::CoreSyntaxAt27 => self.lit(p, b":'"),
-            Pattern::CoreSyntaxAt28 => self.lit(p, b":\""),
+            Pattern::CoreSyntaxAt28 => self.lit(p, br#":""#),
             Pattern::CoreSyntaxAt29 => self.lit(p, b"'''"),
             Pattern::CoreSyntaxAt30 | Pattern::CoreSyntaxAt27End | Pattern::CoreSyntaxAt30End => {
                 self.lit(p, b"'")
             }
-            Pattern::CoreSyntaxAt31 => self.lit(p, b"\"\"\""),
+            Pattern::CoreSyntaxAt31 => self.lit(p, br#"""""#),
             Pattern::CoreSyntaxAt32
             | Pattern::CoreSyntaxAt12End
             | Pattern::CoreSyntaxAt28End
-            | Pattern::CoreSyntaxAt32End => self.lit(p, b"\""),
+            | Pattern::CoreSyntaxAt32End => self.lit(p, br#"""#),
             Pattern::CoreSyntaxAt29End => self.line_close(p, b"'''"),
             Pattern::CoreSyntaxAt31End
             | Pattern::CoreSyntaxAt33End
-            | Pattern::CoreSyntaxAt39End => self.line_close(p, b"\"\"\""),
-            Pattern::CoreSyntaxAt33 => self.sigil_open(p, false, b"\"\"\""),
+            | Pattern::CoreSyntaxAt39End => self.line_close(p, br#"""""#),
+            Pattern::CoreSyntaxAt33 => self.sigil_open(p, false, br#"""""#),
             Pattern::CoreSyntaxAt34 => self.sigil_open(p, false, b"{"),
             Pattern::CoreSyntaxAt35 => self.sigil_open(p, false, b"["),
             Pattern::CoreSyntaxAt36 => self.sigil_open(p, false, b"<"),
             Pattern::CoreSyntaxAt37 => self.sigil_open(p, false, b"("),
             Pattern::CoreSyntaxAt38 => self.sigil_any(p, false),
-            Pattern::CoreSyntaxAt39 => self.sigil_open(p, true, b"\"\"\""),
+            Pattern::CoreSyntaxAt39 => self.sigil_open(p, true, br#"""""#),
             Pattern::CoreSyntaxAt40 => self.sigil_open(p, true, b"{"),
             Pattern::CoreSyntaxAt41 => self.sigil_open(p, true, b"["),
             Pattern::CoreSyntaxAt42 => self.sigil_open(p, true, b"<"),

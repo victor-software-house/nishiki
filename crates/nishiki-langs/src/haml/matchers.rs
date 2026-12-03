@@ -126,7 +126,7 @@ impl Lexer<'_> {
                 (end > p).then_some(end)
             }
             Pattern::TagAt4At1 => self.lit(p, b"="),
-            Pattern::TagAt4At3 | Pattern::TagAt4At3End => self.lit(p, b"\""),
+            Pattern::TagAt4At3 | Pattern::TagAt4At3End => self.lit(p, br#"""#),
             Pattern::TagAt4At3At0 => self.attribute_escape(p),
             Pattern::TagAt5 => halts::object_begin(self.s, p).then_some(p + 1),
             Pattern::TagAt5End => halts::object_end_at(self.s, p),

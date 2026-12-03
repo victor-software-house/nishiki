@@ -625,7 +625,7 @@ impl<G: CssLike> Lexer<'_, G> {
         &mut self,
         p: usize,
     ) -> Option<usize> {
-        self.lit(p, b"\"")
+        self.lit(p, br#"""#)
     }
 
     /// The language ranges `(?<=["\s])[*A-Za-z]+(-[*0-9A-Za-z]*)*(?=["\s])` in
