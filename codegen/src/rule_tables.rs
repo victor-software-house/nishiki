@@ -1,6 +1,7 @@
 //! Writes `scope.rs` and `grammar.rs` for rule-engine languages migrated from
 //! `oracle/<language>-grammar.ts` to Rust codegen.
 
+mod bit_words;
 mod lang_extras;
 mod python_split;
 mod rule_gen_specs;
