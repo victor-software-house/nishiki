@@ -5,6 +5,7 @@
 
 mod asm;
 pub(crate) mod bat;
+pub(crate) mod blade;
 pub(crate) mod cmake;
 pub(crate) mod coffee;
 pub(crate) mod common_lisp;
@@ -15,6 +16,7 @@ pub(crate) mod dart;
 pub(crate) mod elixir;
 pub(crate) mod gdscript;
 pub(crate) mod go;
+pub(crate) mod hack;
 pub(crate) mod haml;
 pub(crate) mod haskell;
 pub(crate) mod hlsl;
@@ -32,7 +34,7 @@ pub(crate) mod objective_c;
 pub(crate) mod objective_cpp;
 pub(crate) mod pascal;
 pub(crate) mod perl;
-mod php;
+pub(crate) mod php;
 pub(crate) mod postcss;
 pub(crate) mod powershell;
 pub(crate) mod proto;
@@ -51,9 +53,10 @@ pub(crate) mod zig;
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 44] = [
+pub(crate) const ALL: [RuleTables; 46] = [
     asm::ASM,
     bat::BAT,
+    blade::BLADE,
     cmake::CMAKE,
     coffee::COFFEE,
     common_lisp::COMMON_LISP,
@@ -64,6 +67,7 @@ pub(crate) const ALL: [RuleTables; 44] = [
     elixir::ELIXIR,
     gdscript::GDSCRIPT,
     go::GO,
+    hack::HACK,
     haml::HAML,
     haskell::HASKELL,
     hlsl::HLSL,

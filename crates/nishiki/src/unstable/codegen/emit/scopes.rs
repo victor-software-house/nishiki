@@ -16,14 +16,23 @@ pub(super) enum ScopeRef<'a> {
     Group(&'a str, u8, &'a str),
 }
 
-/// Parses `part` as `ScopeRef::Group` if it contains `$N` and is not listed in
-/// `literal_scopes`.
+/// Parses `part` as `ScopeRef::Group` if it contains `$N` or `${N:/downcase}`
+/// and is not listed in `literal_scopes`.
 pub(super) fn parse_scope_ref<'a>(part: &'a str, literal_scopes: &[&str]) -> ScopeRef<'a> {
     if literal_scopes.contains(&part) {
         return ScopeRef::Fixed(part);
     }
     if let Some(pos) = part.find('$') {
         let rest = &part[pos + 1..];
+        if let Some(braced) = rest.strip_prefix('{') {
+            let digits_len = braced.bytes().take_while(u8::is_ascii_digit).count();
+            if digits_len > 0
+                && let Ok(group) = braced[..digits_len].parse::<u8>()
+                && let Some(after) = braced[digits_len..].strip_prefix(":/downcase}")
+            {
+                return ScopeRef::Group(&part[..pos], group, after);
+            }
+        }
         let digits_len = rest.bytes().take_while(u8::is_ascii_digit).count();
         if digits_len > 0
             && let Ok(group) = rest[..digits_len].parse::<u8>()

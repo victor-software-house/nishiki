@@ -12,7 +12,6 @@ mod sections;
 mod spec;
 pub mod template;
 
-use std::collections::HashMap;
 use std::fmt::Write as _;
 
 pub use rule_gen::{rule_gen_grammar_file, rule_gen_scope_file};
@@ -23,10 +22,10 @@ use scopes::{
     write_scope_list_at,
 };
 pub use spec::{
-    EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested,
-    NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
+    EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, GrammarExtras, HandMatch,
+    HandNested, NestedCaptures, RuleOrder, ScopeFormat, ScopeNaming,
 };
-use template::{close_block, dedent, write_template};
+use template::{build_arms, close_block, dedent, write_template};
 
 use super::error::GenerateError;
 use super::tables::{Act, HandCapture, Rule, Tables};
@@ -92,6 +91,18 @@ const GRAMMAR_IMPORTS_DYNAMIC: &str = dedent!(
     "
 );
 
+const DYNAMIC_SC_ENUM_FIXED_ONLY: &str = dedent!(
+    r"
+        /// A scope of a rule or a capture group.
+        #[derive(Clone, Copy, Debug)]
+        pub(crate) enum Sc {
+            /// A fixed scope.
+            S(S),
+        }
+
+    "
+);
+
 const DYNAMIC_SC_ENUM: &str = dedent!(
     r"
         /// A scope of a rule or a capture group.
@@ -104,6 +115,27 @@ const DYNAMIC_SC_ENUM: &str = dedent!(
         }
 
     "
+);
+
+const DYNAMIC_SC_IMPL_FIXED_ONLY: &str = dedent!(
+    r#"
+        impl Sc {
+            /// The code that keys a list of scopes made with `scopes!`.
+            #[expect(
+                clippy::as_conversions,
+                reason = "a fieldless `repr(u16)` enum has no `From` impl for its discriminant"
+            )]
+            pub(crate) const fn code(self) -> u16 {
+                match self {
+                    Sc::S(scope) => scope as u16,
+                }
+            }
+
+            /// The empty scope list.
+            pub(crate) const NO_SCOPES: Scopes<Sc> = &Keyed::new([], []);
+        }
+
+    "#
 );
 
 const DYNAMIC_SC_IMPL: &str = dedent!(
@@ -251,6 +283,31 @@ pub fn grammar_file_with_extras(
     extra_header: &str,
     extra_after_patterns: &str,
 ) -> Result<String, GenerateError> {
+    grammar_file_with(
+        tables,
+        grammar_scope,
+        spec,
+        &GrammarExtras {
+            extra_scopes,
+            extra_header,
+            extra_after_patterns,
+            start_regex_overrides: None,
+            end_halt_overrides: None,
+        },
+    )
+}
+
+/// Generates `grammar.rs` with full [`GrammarExtras`] hooks.
+///
+/// # Errors
+///
+/// Same errors as [`grammar_file`].
+pub fn grammar_file_with(
+    tables: &Tables,
+    grammar_scope: &str,
+    spec: &EmitSpec,
+    extras: &GrammarExtras<'_>,
+) -> Result<String, GenerateError> {
     if tables.rules.len() > 256 {
         return Err(GenerateError::TooManyRules {
             count: tables.rules.len(),
@@ -262,18 +319,44 @@ pub fn grammar_file_with_extras(
         });
     }
     validate_hand_nested(tables, spec)?;
-    let (scopes, _) = collect_scopes(tables, grammar_scope, spec, extra_scopes)?;
+    let (scopes, _) = collect_scopes(tables, grammar_scope, spec, extras.extra_scopes)?;
     let backrefs = collect_backrefs(tables, spec)?;
+    let has_dynamic_group =
+        spec.scope_format == ScopeFormat::Dynamic && tables_has_dynamic_group(tables);
     let mut out =
         String::with_capacity(tables.patterns.len() * 320 + tables.rules.len() * 128 + 2048);
-    write_grammar_header(&mut out, spec, extra_header);
-    sections::write_rules(&mut out, tables, &scopes, &backrefs, spec)?;
+    write_grammar_header(&mut out, spec, extras.extra_header, has_dynamic_group);
+    sections::write_rules(
+        &mut out,
+        tables,
+        &scopes,
+        &backrefs,
+        spec,
+        extras.end_halt_overrides,
+    )?;
     sections::write_patterns(&mut out, tables, &scopes, spec);
-    out.push_str(extra_after_patterns);
-    footer::write_starts(&mut out, tables, spec);
+    out.push_str(extras.extra_after_patterns);
+    footer::write_starts(&mut out, tables, spec, extras.start_regex_overrides);
     footer::write_groups_assert(&mut out, tables, &backrefs, spec);
     footer::write_rule_codes(&mut out, spec.engine, spec.table);
     Ok(out)
+}
+
+/// Whether any scope in `tables` expands a capture group (`${N:...}`).
+fn tables_has_dynamic_group(tables: &Tables) -> bool {
+    let any_group = |names: &[String]| {
+        names
+            .iter()
+            .any(|name| matches!(parse_scope_ref(name, &[]), ScopeRef::Group(..)))
+    };
+    tables
+        .rules
+        .iter()
+        .any(|r| any_group(&r.name) || any_group(&r.content))
+        || tables
+            .patterns
+            .iter()
+            .any(|p| any_group(&p.name) || p.captures.iter().any(|(_, names)| any_group(names)))
 }
 
 /// Resolves the matching direct [`EmbedSpec`] for `rule`, if any.
@@ -408,7 +491,12 @@ pub(super) fn end_backref(regex: &str, id: &str) -> Result<Option<u8>, GenerateE
 
 /// Writes the file header, imports, type aliases, and `Nested` declaration of
 /// `grammar.rs`.
-fn write_grammar_header(out: &mut String, spec: &EmitSpec, extra_header: &str) {
+fn write_grammar_header(
+    out: &mut String,
+    spec: &EmitSpec,
+    extra_header: &str,
+    has_dynamic_group: bool,
+) {
     write_template(
         out,
         GRAMMAR_DOC_HEADER,
@@ -491,86 +579,12 @@ fn write_grammar_header(out: &mut String, spec: &EmitSpec, extra_header: &str) {
         }
     }
     if spec.scope_format == ScopeFormat::Dynamic {
-        out.push_str(DYNAMIC_SC_ENUM);
-        out.push_str(DYNAMIC_SC_IMPL);
-    }
-}
-
-/// Renders `entries` via `render` into a shared scratch buffer, groups
-/// identical arm bodies in encounter order, and returns the formatted match-arm
-/// block.
-/// Entries returning `Some(cfg_attr)` from `cfg_of` stay in separate arms
-/// guarded by `cfg_attr`.
-pub(super) fn build_arms<'a, T>(
-    enum_name: &str,
-    entries: &'a [T],
-    id_of: impl Fn(&'a T) -> &'a str,
-    cfg_of: impl Fn(&'a T) -> Option<&'static str>,
-    mut render: impl FnMut(usize, &'a T, &mut String),
-) -> String {
-    let mut scratch = String::with_capacity(256);
-    let mut groups: Vec<(Option<&'static str>, String, Vec<&'a str>)> =
-        Vec::with_capacity(entries.len());
-    let mut by_key: HashMap<(Option<&'static str>, String), usize> =
-        HashMap::with_capacity(entries.len());
-    for (index, entry) in entries.iter().enumerate() {
-        scratch.clear();
-        render(index, entry, &mut scratch);
-        let id = id_of(entry);
-        let cfg = cfg_of(entry);
-        if let Some(&slot) = by_key.get(&(cfg, scratch.clone())) {
-            groups[slot].2.push(id);
+        if has_dynamic_group {
+            out.push_str(DYNAMIC_SC_ENUM);
+            out.push_str(DYNAMIC_SC_IMPL);
         } else {
-            let slot = groups.len();
-            let owned = scratch.clone();
-            by_key.insert((cfg, owned.clone()), slot);
-            groups.push((cfg, owned, vec![id]));
+            out.push_str(DYNAMIC_SC_ENUM_FIXED_ONLY);
+            out.push_str(DYNAMIC_SC_IMPL_FIXED_ONLY);
         }
     }
-    let mut out = String::with_capacity(groups.len() * 192);
-    for (cfg, body, ids) in &groups {
-        if let Some(attr) = cfg {
-            let _ = writeln!(out, "            {attr}");
-        }
-        let joined_len: usize = ids
-            .iter()
-            .map(|id| enum_name.len() + 2 + id.len())
-            .sum::<usize>()
-            + ids.len().saturating_sub(1) * 3;
-        let first_line_len = body.find('\n').unwrap_or(body.len());
-        let is_single_line = !body.contains('\n');
-        let comma_len = usize::from(is_single_line);
-        if ids.len() == 1 || 12 + joined_len + 4 + first_line_len + comma_len <= 100 {
-            out.push_str("            ");
-            for (i, id) in ids.iter().enumerate() {
-                if i > 0 {
-                    out.push_str(" | ");
-                }
-                let _ = write!(out, "{enum_name}::{id}");
-            }
-            if is_single_line && 12 + joined_len + 4 + body.len() + 1 > 100 {
-                out.push_str(" =>\n");
-                let _ = writeln!(out, "                {body},");
-            } else {
-                let _ = writeln!(out, " => {body},");
-            }
-        } else {
-            for (i, id) in ids.iter().enumerate() {
-                if i == 0 {
-                    let _ = writeln!(out, "            {enum_name}::{id}");
-                } else if i + 1 == ids.len() {
-                    let pat_len = 14 + enum_name.len() + 2 + id.len();
-                    if is_single_line && pat_len + 4 + body.len() + 1 > 100 {
-                        let _ = writeln!(out, "            | {enum_name}::{id} =>");
-                        let _ = writeln!(out, "                {body},");
-                    } else {
-                        let _ = writeln!(out, "            | {enum_name}::{id} => {body},");
-                    }
-                } else {
-                    let _ = writeln!(out, "            | {enum_name}::{id}");
-                }
-            }
-        }
-    }
-    out
 }

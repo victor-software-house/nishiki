@@ -10,6 +10,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `asm` | [13xforever/x86_64-assembly-vscode at 5c1958f4283d260f5dc88fa4f5f31c620e061a5a][asm-source] | [MIT][asm-licence] |
 | `bat` | [microsoft/vscode at df15c8e832a341633acd2e9bb26e1b275d09cfe0][bat-source] | [MIT][bat-licence] |
 | `bibtex` | [microsoft/vscode at 9a2c94d213696a4453b6d9988b003d98e7646e75][bibtex-source] | [MIT][bibtex-licence] |
+| `blade` | [laravel/vs-code-extension at 80726f64975dc935d6b925d8230cdc1ea075802a][blade-source] | [MIT][blade-licence] |
 | `c` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][c-source] | [MIT][c-licence] |
 | `clojure` | [microsoft/vscode at a1a4c0a63b1ad59e84f54b874744fe35dea9abe1][clojure-source] | [MIT][clojure-licence] |
 | `cmake` | [twxs/vs.language.cmake at 19b1b8fe2d68d72cf294d0c3c22f0a3fc54f8f6f][cmake-source] | [MIT][cmake-licence] |
@@ -30,6 +31,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `git-rebase` | [microsoft/vscode at e95c74c4c7af876e79ec58df262464467c06df28][git-rebase-source] | [MIT][git-rebase-licence] |
 | `go` | [microsoft/vscode at 091ef378baaa141c8bc4bbe9775d4cb3bd655a80][go-source] | [MIT][go-licence] |
 | `graphql` | [prisma-labs/vscode-graphql at 4569aef2364b42b6acd8188e4a6ca9b0ba3c6a1d][graphql-source] | [MIT][graphql-licence] |
+| `hack` | [slackhq/vscode-hack at b518393296112ec3189d97a6051e06c4dd5b46d6][hack-source] | [MIT][hack-licence] |
 | `haml` | [karuna/haml-vscode at aa45415aefd691af0a501ea4f98e434490623e0d][haml-source] | [MIT][haml-licence] |
 | `handlebars` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][handlebars-source] | [MIT][handlebars-licence] |
 | `haskell` | [octref/language-haskell at ae87982aac2bf5cf6334c067e49c5ec8fc08b871][haskell-source] | [BSD-3-Clause][haskell-licence] |
@@ -103,6 +105,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [bat-licence]: https://github.com/mmims/language-batchfile/blob/HEAD/LICENSE.md
 [bibtex-source]: https://github.com/microsoft/vscode/tree/9a2c94d213696a4453b6d9988b003d98e7646e75
 [bibtex-licence]: https://github.com/jlelong/vscode-latex-basics/blob/HEAD/LICENSE.txt
+[blade-source]: https://github.com/laravel/vs-code-extension/tree/80726f64975dc935d6b925d8230cdc1ea075802a
+[blade-licence]: https://github.com/laravel/vs-code-extension/blob/80726f64975dc935d6b925d8230cdc1ea075802a/LICENSE.md
 [c-source]: https://github.com/microsoft/vscode/tree/bd1abe08c38bb5deccf65610f8f3c03d2338d20d
 [c-licence]: https://github.com/jeff-hykin/better-c-syntax/blob/HEAD/LICENSE
 [clojure-source]: https://github.com/microsoft/vscode/tree/a1a4c0a63b1ad59e84f54b874744fe35dea9abe1
@@ -143,6 +147,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [go-licence]: https://github.com/worlpaker/go-syntax/blob/HEAD/LICENSE
 [graphql-source]: https://github.com/prisma-labs/vscode-graphql/tree/4569aef2364b42b6acd8188e4a6ca9b0ba3c6a1d
 [graphql-licence]: https://github.com/prisma-labs/vscode-graphql/blob/4569aef2364b42b6acd8188e4a6ca9b0ba3c6a1d/LICENSE
+[hack-source]: https://github.com/slackhq/vscode-hack/tree/b518393296112ec3189d97a6051e06c4dd5b46d6
+[hack-licence]: https://github.com/slackhq/vscode-hack/blob/b518393296112ec3189d97a6051e06c4dd5b46d6/LICENSE.md
 [haml-source]: https://github.com/karuna/haml-vscode/tree/aa45415aefd691af0a501ea4f98e434490623e0d
 [haml-licence]: https://github.com/karuna/haml-vscode/blob/aa45415aefd691af0a501ea4f98e434490623e0d/LICENSE.md
 [handlebars-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
