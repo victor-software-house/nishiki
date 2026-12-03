@@ -1,27 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-025
+active: NSK-026
 queue:
-  - id: NSK-025
-    title: Burn structure-baseline.toml file-size ratchet down to zero
-    scope: hygiene
-    outcome: >-
-      Every hand-written Rust file sits within the check:structure ceiling with zero
-      hand-written baseline entries.
-    blocked_by: []
-    acceptance:
-      - Hand-written entries in structure-baseline.toml are split and check:structure passes.
-    plan: openspec/specs/workspace-layout/spec.md
-    notes:
-      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031); 37 hand-written files remain.
-
   - id: NSK-026
     title: Clear all warnings across Rust, docs, prose, and workflows
     scope: hygiene
     outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
-    blocked_by:
-      - NSK-025
+    blocked_by: []
     acceptance:
       - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
     notes:
@@ -44,7 +30,6 @@ queue:
     scope: release
     outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.1 verification.
     blocked_by:
-      - NSK-025
       - NSK-026
       - NSK-030
     acceptance:
@@ -150,6 +135,20 @@ queue:
     notes:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
 archive:
+  - id: NSK-025
+    title: Burn structure-baseline.toml file-size ratchet down to zero
+    scope: hygiene
+    outcome: >-
+      Every hand-written Rust file sits within the check:structure ceiling with zero
+      hand-written baseline entries.
+    plan: openspec/specs/workspace-layout/spec.md
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031); 37 hand-written files remain.
+    completed: 2026-12-03T21:01:50
+    evidence:
+      - 'PRs #199 to #204 split all 37 oversized Rust files into cohesive submodules under 500 lines and cleared structure-baseline.toml to zero entries.'
+    disposition: completed
+
   - id: NSK-032
     title: Retire deferred v0.0.170 Rust ast-grep and structure baselines
     scope: .copier-answers.yml, structure-baseline.toml, crates/
