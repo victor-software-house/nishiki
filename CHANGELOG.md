@@ -1,5 +1,13 @@
 # Changelog
 
+## nishiki 0.2.0-rc.2
+
+- Move all 48 rule-engine language table generators into `codegen/` in Rust and compact generated grammar tables: ([`f41665f`](https://github.com/victor-software-house/nishiki/commit/f41665f60f9d4fbd9417f1f40a1f4729ad8cd714)).
+
+  - Generate every rule-engine `scope.rs`, `grammar.rs`, word table, and companion table in Rust from committed Shiki grammars and Oniguruma fact files.
+  - Compact generated rule and pattern tables while keeping 100% Shiki oracle parity across all 48 languages.
+  - Remove the legacy Bun rule-grammar scripts and JSON pattern/start snapshots.
+
 ## nishiki 0.2.0-rc.1
 
 - Extract core types, arena, themes, limits, `Highlighter<S>`, and generic streaming `Document<S>` into the `nishiki-core` workspace crate under `crates/nishiki-core/` ([`3b4c1ef`](https://github.com/victor-software-house/nishiki/commit/3b4c1ef5f9c017513aece2b7ff804c227c6a78bc)).
