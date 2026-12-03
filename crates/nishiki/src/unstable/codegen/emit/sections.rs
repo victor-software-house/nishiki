@@ -10,8 +10,8 @@ use super::extras::{
 };
 use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
 use super::{
-    EmitSpec, EnumLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed, write_scope_list,
-    write_scope_list_at,
+    EmitSpec, EnumLint, RuleOrder, build_arms, is_gated_pattern, resolve_spec_embed,
+    write_scope_list, write_scope_list_at,
 };
 
 const RULE_ENUM_HEADER: &str = dedent!(
@@ -100,9 +100,9 @@ pub(super) fn write_rules(
     }
     if let Some(halts) = spec.end_halt {
         write_end_halt(out, tables, &order, spec, halts)?;
-        if halts.embeds_after_own {
-            write_embeds_after_own(out, tables, &order, spec);
-        }
+    }
+    if spec.embeds.emits_after_own() {
+        write_embeds_after_own(out, tables, &order, spec);
     }
     close_block(out);
     Ok(())
@@ -147,7 +147,7 @@ fn write_carried_state(
         |_| None,
         |_, &idx, buf| {
             if tables.rules[idx].end.is_some()
-                && let Some(embed) = resolve_embed(&tables.rules[idx], spec.embeds)
+                && let Some(embed) = resolve_spec_embed(&tables.rules[idx], spec)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = writeln!(buf, "embedded!({engine}, \"{feature}\")");

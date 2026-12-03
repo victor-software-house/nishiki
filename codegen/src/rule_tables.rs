@@ -10,6 +10,7 @@ mod specs_extra;
 #[cfg(test)]
 mod tests;
 mod word_extras;
+mod word_files;
 
 /// Compile-time dedent returning a `&'static str`, backed by
 /// [`nishiki::unstable::codegen::emit::template`].

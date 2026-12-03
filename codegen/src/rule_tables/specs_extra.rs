@@ -2,8 +2,8 @@
 //! spec table under the file-size ceiling.
 
 use nishiki::unstable::codegen::emit::{
-    EmbedSpec, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures, RuleOrder,
-    ScopeNaming,
+    EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures,
+    RuleOrder, ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 
@@ -85,7 +85,6 @@ const HAML_END_HALTS: EmitEndHalt = EmitEndHalt {
             "End::Filter(Filter::AfterLineFeed)",
         ),
     ],
-    embeds_after_own: true,
 };
 
 /// Embedded languages handled by Perl heredocs and POD HTML blocks.
@@ -132,8 +131,15 @@ const PERL_END_HALTS: EmitEndHalt = EmitEndHalt {
         (&[r"\n"], "End::LineFeed"),
         (&[r"^(?:(=end)\s+(html)|(?==cut))"], "End::PodHtml"),
     ],
-    embeds_after_own: false,
 };
+
+/// Embedded language handled by ShaderLab `CGPROGRAM` / `HLSLPROGRAM` blocks.
+const SHADERLAB_EMBEDS: &[EmbedSpec] = &[EmbedSpec {
+    scope: "source.hlsl",
+    engine: "Hlsl",
+    feature: "lang-hlsl",
+    require_sibling: None,
+}];
 
 /// Additional shipped rule-engine languages: CSS, HAML, Perl, PostCSS, and
 /// SCSS.
@@ -169,7 +175,10 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             end_halt: Some(HAML_END_HALTS),
             pattern_all: Some(JSON_PROBE_CFG),
             nested: NestedCaptures::Empty,
-            embeds: HAML_EMBEDS,
+            embeds: Embeds::Direct {
+                entries: HAML_EMBEDS,
+                after_own: true,
+            },
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
@@ -188,7 +197,10 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             end_halt: Some(PERL_END_HALTS),
             pattern_all: Some(JSON_PROBE_CFG),
             nested: NestedCaptures::Rule,
-            embeds: PERL_EMBEDS,
+            embeds: Embeds::Direct {
+                entries: PERL_EMBEDS,
+                after_own: false,
+            },
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
@@ -226,6 +238,96 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
                 included_variants: CSS_NESTED,
             },
             included_pattern_fn: Some(("css", "CssPattern")),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::cmake::CMAKE,
+        emit: EmitSpec {
+            language: "cmake",
+            grammar: "cmake",
+            engine: "CMake",
+            table: "CMAKE",
+            suffix: "cmake",
+            scope_naming: ScopeNaming::BareSuffix,
+            rule_order: RuleOrder::RootFirst,
+            nested: NestedCaptures::Empty,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::hlsl::HLSL,
+        emit: EmitSpec {
+            language: "hlsl",
+            grammar: "hlsl",
+            engine: "Hlsl",
+            table: "HLSL",
+            suffix: "hlsl",
+            scope_naming: ScopeNaming::DropSegment,
+            rule_order: RuleOrder::RootFirst,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::Empty,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::nix::NIX,
+        emit: EmitSpec {
+            language: "nix",
+            grammar: "nix",
+            engine: "Nix",
+            table: "NIX",
+            suffix: "nix",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::pascal::PASCAL,
+        emit: EmitSpec {
+            language: "pascal",
+            grammar: "pascal",
+            engine: "Pascal",
+            table: "PASCAL",
+            suffix: "pascal",
+            scope_naming: ScopeNaming::DropSegment,
+            rule_order: RuleOrder::RootFirst,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::Empty,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::shaderlab::SHADERLAB,
+        emit: EmitSpec {
+            language: "shaderlab",
+            grammar: "shaderlab",
+            engine: "ShaderLab",
+            table: "SHADERLAB",
+            suffix: "shaderlab",
+            scope_naming: ScopeNaming::DropSegment,
+            rule_order: RuleOrder::RootFirst,
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
+            nested: NestedCaptures::Empty,
+            embeds: Embeds::Transitive {
+                entries: SHADERLAB_EMBEDS,
+                after_own: true,
+            },
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::zig::ZIG,
+        emit: EmitSpec {
+            language: "zig",
+            grammar: "zig",
+            engine: "Zig",
+            table: "ZIG",
+            suffix: "zig",
+            carried_state: true,
+            pattern_all: Some(JSON_PROBE_CFG),
             ..BASE_EMIT
         },
     },

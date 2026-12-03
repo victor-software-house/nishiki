@@ -20,7 +20,7 @@ pub use rule_gen_spec::{EndHalts, RuleGenSpec, SharedRxSpec};
 pub use scopes::scope_ident_for;
 use scopes::{abbreviate, collect_scopes, write_scope_list, write_scope_list_at};
 pub use spec::{
-    EmbedSpec, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested,
+    EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested,
     NestedCaptures, RuleOrder, ScopeNaming,
 };
 use template::{close_block, dedent, write_template};
@@ -227,6 +227,28 @@ pub(super) fn resolve_embed<'a>(rule: &Rule, embeds: &'a [EmbedSpec]) -> Option<
     })
 }
 
+/// Resolves the matching [`EmbedSpec`] for `rule` under `spec`.
+pub(super) fn resolve_spec_embed<'a>(rule: &Rule, spec: &'a EmitSpec) -> Option<&'a EmbedSpec> {
+    let (entries, transitive) = match spec.embeds {
+        Embeds::None => return None,
+        Embeds::Direct { entries, .. } => (entries, false),
+        Embeds::Transitive { entries, .. } => (entries, true),
+    };
+    if let Some(direct) = resolve_embed(rule, entries) {
+        return Some(direct);
+    }
+    if !transitive {
+        return None;
+    }
+    let scope = rule.transitive_embed.as_deref()?;
+    entries.iter().find(|entry| {
+        entry.scope == scope
+            && entry
+                .require_sibling
+                .is_none_or(|req| rule.sibling_includes.iter().any(|inc| inc == req))
+    })
+}
+
 /// Ensures every [`HandCapture`] matches a variant when `spec.nested` maps
 /// hand captures.
 fn validate_hand_nested(tables: &Tables, spec: &EmitSpec) -> Result<(), GenerateError> {
@@ -285,7 +307,7 @@ fn collect_backrefs(tables: &Tables, spec: &EmitSpec) -> Result<Vec<Option<u8>>,
         .rules
         .iter()
         .map(|rule| {
-            if rule.end.is_some() && resolve_embed(rule, spec.embeds).is_some() {
+            if rule.end.is_some() && resolve_spec_embed(rule, spec).is_some() {
                 return Ok(None);
             }
             match rule.end {

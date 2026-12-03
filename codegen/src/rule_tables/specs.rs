@@ -2,8 +2,8 @@
 //! `grammar.rs` files.
 
 use nishiki::unstable::codegen::emit::{
-    EmbedSpec, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures, RuleOrder,
-    ScopeNaming,
+    EmbedSpec, Embeds, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures,
+    RuleOrder, ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::RuleTables;
@@ -174,7 +174,7 @@ pub(super) const BASE_EMIT: EmitSpec = EmitSpec {
     pattern_all: None,
     one_blank: false,
     nested: NestedCaptures::Omitted,
-    embeds: &[],
+    embeds: Embeds::None,
     gated_patterns: None,
     included_pattern_fn: None,
     backref_start: BackrefStart::Quote,
@@ -262,7 +262,10 @@ pub(super) const SHIPPED: &[Shipped] = &[
             rule_order: RuleOrder::RootFirst,
             carried_state: true,
             one_blank: true,
-            embeds: ELIXIR_EMBEDS,
+            embeds: Embeds::Direct {
+                entries: ELIXIR_EMBEDS,
+                after_own: false,
+            },
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
@@ -348,7 +351,10 @@ pub(super) const SHIPPED: &[Shipped] = &[
             suffix: "lua",
             carried_state: true,
             pattern_all: Some("#[cfg(test)]"),
-            embeds: LUA_EMBEDS,
+            embeds: Embeds::Direct {
+                entries: LUA_EMBEDS,
+                after_own: false,
+            },
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
@@ -421,7 +427,10 @@ pub(super) const SHIPPED: &[Shipped] = &[
             carried_state: true,
             while_rules: true,
             nested: NestedCaptures::RuleAlias,
-            embeds: RUBY_EMBEDS,
+            embeds: Embeds::Direct {
+                entries: RUBY_EMBEDS,
+                after_own: false,
+            },
             backref_start: BackrefStart::Any,
             ..BASE_EMIT
         },
