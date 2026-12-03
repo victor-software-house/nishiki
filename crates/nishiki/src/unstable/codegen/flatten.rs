@@ -141,6 +141,8 @@ pub fn flatten(
         expanding: HashSet::new(),
         expanding_top_level: HashSet::new(),
         opened: Vec::new(),
+        owner_captures: Vec::new(),
+        owner_capture_seen: HashSet::new(),
         named_captures: HashSet::new(),
         nested_ids: HashMap::new(),
         repositories: Vec::new(),
@@ -164,24 +166,7 @@ pub fn flatten(
     let (root, root_trace) = match language.reentry {
         Reentry::WithinRule => (first, first_trace),
         Reentry::WithinWalk => {
-            for opened in mem::take(&mut walk.opened) {
-                walk.expanding.clear();
-                walk.expanding_top_level.clear();
-                walk.grammar = opened.grammar;
-                walk.prefix = opened.prefix;
-                walk.capture_lists_mode = opened.capture_lists_mode;
-                walk.capture_names_mode = opened.capture_names_mode;
-                walk.repositories = opened.repositories;
-                let res = walk.with_trace(|w| w.list(opened.list, &opened.id));
-                walk.grammar = grammar;
-                walk.prefix = "";
-                walk.capture_lists_mode = language.capture_lists;
-                walk.capture_names_mode = language.capture_names;
-                walk.repositories.clear();
-                let (patterns, trace) = res?;
-                walk.tables.rules[opened.rule].patterns = patterns;
-                walk.apply_trace(opened.rule, trace);
-            }
+            walk.run_second_pass(grammar, language)?;
             walk.expanding.clear();
             walk.expanding_top_level.clear();
             walk.expanding_top_level
@@ -264,6 +249,12 @@ struct Walk<'a> {
     /// Each rule the walk opened, for the second pass of
     /// [`Reentry::WithinWalk`].
     opened: Vec<Opened<'a>>,
+    /// Each [`CaptureLists::OwnerNamed`] capture list seen in pass 1, re-run
+    /// and re-deduplicated in pass 2 of [`Reentry::WithinWalk`].
+    owner_captures: Vec<captures::OwnerCapture<'a>>,
+    /// `(pattern, group)` pairs already recorded in [`Self::owner_captures`],
+    /// preventing duplicate entries when pass 2 revisits known begin patterns.
+    owner_capture_seen: HashSet<(usize, u8)>,
     /// The index of each match with a capture that names a scope or lists
     /// patterns, which [`RuleTables::merged_words`] cannot merge.
     named_captures: HashSet<usize>,
@@ -1261,6 +1252,9 @@ impl<'a> Walk<'a> {
             nested: Vec::new(),
             hand_nested: Vec::new(),
             from_included,
+            split_word: None,
+            split_source: None,
+            begin_rule: None,
         });
         Ok(index)
     }

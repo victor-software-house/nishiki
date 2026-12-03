@@ -1,14 +1,30 @@
 //! Capture-list rule registration for [`Walk`]: `Rules`, `NamedRules`,
 //! `OwnerNamed`, and `IncludeNamed`.
 
+use std::collections::{HashMap, HashSet};
 use std::ptr;
 
-use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture};
+use nishiki_textmate::__internal::compile::{RuleId, UnlinkedCapture, UnlinkedGrammar};
 
 use super::super::error::GenerateError;
-use super::super::tables::{CaptureLists, External, HandCapture};
+use super::super::tables::{CaptureLists, CaptureNames, External, HandCapture, RuleTables};
 use super::text::{entry, pascal, scope_parts, shape};
-use super::{Opened, Walk};
+use super::{Opened, Scope, Walk};
+
+/// One [`CaptureLists::OwnerNamed`] capture list recorded in pass 1 for pass 2
+/// re-expansion and re-deduplication.
+#[derive(Debug)]
+pub(super) struct OwnerCapture<'a> {
+    pattern: usize,
+    group: u8,
+    grammar: &'a UnlinkedGrammar,
+    prefix: &'static str,
+    capture_lists_mode: CaptureLists,
+    capture_names_mode: CaptureNames,
+    list: &'a [RuleId],
+    name: String,
+    repositories: Vec<Scope<'a>>,
+}
 
 /// Deduplication key and optional explicit rule id for a capture list.
 struct CaptureKey {
@@ -114,24 +130,126 @@ impl<'a> Walk<'a> {
             patterns.clone(),
             trace.embed.as_ref().map(|(scope, _)| scope.clone()),
         );
-        if let Some(&index) = self.owner_contexts.get(&key) {
-            return Ok(index);
+        let index = if let Some(&existing) = self.owner_contexts.get(&key) {
+            existing
+        } else {
+            let index = self.put_rule(&ctx, None, None, None)?;
+            self.owner_contexts.insert(key, index);
+            self.tables.rules[index].patterns = patterns;
+            self.apply_trace(index, trace);
+            index
+        };
+        if let Some(&pattern) = self.patterns.get(owner)
+            && let Ok(group_u8) = u8::try_from(group)
+            && self.owner_capture_seen.insert((pattern, group_u8))
+        {
+            self.owner_captures.push(OwnerCapture {
+                pattern,
+                group: group_u8,
+                grammar: self.grammar,
+                prefix: self.prefix,
+                capture_lists_mode: self.capture_lists_mode,
+                capture_names_mode: self.capture_names_mode,
+                list,
+                name: ctx,
+                repositories: self.repositories.clone(),
+            });
         }
-        let index = self.put_rule(&ctx, None, None, None)?;
-        self.owner_contexts.insert(key, index);
-        self.opened.push(Opened {
-            rule: index,
-            grammar: self.grammar,
-            prefix: self.prefix,
-            capture_lists_mode: self.capture_lists_mode,
-            capture_names_mode: self.capture_names_mode,
-            list,
-            id: ctx,
-            repositories: self.repositories.clone(),
-        });
-        self.tables.rules[index].patterns = patterns;
-        self.apply_trace(index, trace);
         Ok(index)
+    }
+
+    /// Runs pass 2 of [`super::super::tables::Reentry::WithinWalk`]:
+    /// re-expands opened begin/end rules and re-expands + re-deduplicates
+    /// [`CaptureLists::OwnerNamed`] capture contexts.
+    pub(super) fn run_second_pass(
+        &mut self,
+        root_grammar: &'a UnlinkedGrammar,
+        language: &RuleTables,
+    ) -> Result<(), GenerateError> {
+        let mut claimed: HashSet<String> = HashSet::new();
+        let mut full_contexts: HashMap<(Vec<usize>, Option<String>), usize> = HashMap::new();
+        let mut opened_idx = 0;
+        let mut capture_idx = 0;
+        while opened_idx < self.opened.len() || capture_idx < self.owner_captures.len() {
+            if opened_idx < self.opened.len() {
+                let rule_slot = self.opened[opened_idx].rule;
+                let list = self.opened[opened_idx].list;
+                let id = self.opened[opened_idx].id.clone();
+                let repos = self.opened[opened_idx].repositories.clone();
+                self.expanding.clear();
+                self.expanding_top_level.clear();
+                self.grammar = self.opened[opened_idx].grammar;
+                self.prefix = self.opened[opened_idx].prefix;
+                self.capture_lists_mode = self.opened[opened_idx].capture_lists_mode;
+                self.capture_names_mode = self.opened[opened_idx].capture_names_mode;
+                self.repositories = repos;
+                let res = self.with_trace(|w| w.list(list, &id));
+                self.grammar = root_grammar;
+                self.prefix = "";
+                self.capture_lists_mode = language.capture_lists;
+                self.capture_names_mode = language.capture_names;
+                self.repositories.clear();
+                let (patterns, trace) = res?;
+                self.tables.rules[rule_slot].patterns = patterns;
+                self.apply_trace(rule_slot, trace);
+                opened_idx += 1;
+                continue;
+            }
+            let pattern = self.owner_captures[capture_idx].pattern;
+            let group = self.owner_captures[capture_idx].group;
+            let list = self.owner_captures[capture_idx].list;
+            let name = self.owner_captures[capture_idx].name.clone();
+            let repos = self.owner_captures[capture_idx].repositories.clone();
+            self.expanding.clear();
+            self.expanding_top_level.clear();
+            self.grammar = self.owner_captures[capture_idx].grammar;
+            self.prefix = self.owner_captures[capture_idx].prefix;
+            self.capture_lists_mode = self.owner_captures[capture_idx].capture_lists_mode;
+            self.capture_names_mode = self.owner_captures[capture_idx].capture_names_mode;
+            self.repositories = repos;
+            let res = self.with_trace(|w| w.rule_list(list, &name));
+            self.grammar = root_grammar;
+            self.prefix = "";
+            self.capture_lists_mode = language.capture_lists;
+            self.capture_names_mode = language.capture_names;
+            self.repositories.clear();
+            let (patterns, trace) = res?;
+            let key = (
+                patterns.clone(),
+                trace.embed.as_ref().map(|(scope, _)| scope.clone()),
+            );
+            let target_rule = if let Some(&existing) = full_contexts.get(&key) {
+                existing
+            } else {
+                let cur_rule = self.tables.patterns[pattern]
+                    .nested
+                    .iter()
+                    .find_map(|&(g, r)| (g == group).then_some(r));
+                let cur_id = cur_rule.map(|r| self.tables.rules[r].id.clone());
+                let rule_idx = match (cur_rule, cur_id) {
+                    (Some(r), Some(ref id)) if !claimed.contains(id) => {
+                        claimed.insert(id.clone());
+                        r
+                    }
+                    _ => {
+                        let fresh = format!("{name}X{}", claimed.len());
+                        claimed.insert(fresh.clone());
+                        self.put_rule(&fresh, None, None, None)?
+                    }
+                };
+                self.tables.rules[rule_idx].patterns = patterns;
+                self.apply_trace(rule_idx, trace);
+                full_contexts.insert(key, rule_idx);
+                rule_idx
+            };
+            for &mut (g, ref mut rule_slot) in &mut self.tables.patterns[pattern].nested {
+                if g == group {
+                    *rule_slot = target_rule;
+                }
+            }
+            capture_idx += 1;
+        }
+        Ok(())
     }
 
     /// Computes the rule id for `list` under [`CaptureLists::IncludeNamed`]:

@@ -176,6 +176,9 @@ fn copy_begins(
                 nested: tables.patterns[pat_idx].nested.clone(),
                 hand_nested: tables.patterns[pat_idx].hand_nested.clone(),
                 from_included: tables.patterns[pat_idx].from_included.clone(),
+                split_word: tables.patterns[pat_idx].split_word.clone(),
+                split_source: tables.patterns[pat_idx].split_source.clone(),
+                begin_rule: tables.patterns[pat_idx].begin_rule.clone(),
             });
             if let Some(caps) = pattern_captures.get(&pat_idx).cloned() {
                 pattern_captures.insert(new_idx, caps);
@@ -214,6 +217,9 @@ fn copy_rules(
             nested: tables.patterns[end_idx].nested.clone(),
             hand_nested: tables.patterns[end_idx].hand_nested.clone(),
             from_included: tables.patterns[end_idx].from_included.clone(),
+            split_word: tables.patterns[end_idx].split_word.clone(),
+            split_source: tables.patterns[end_idx].split_source.clone(),
+            begin_rule: tables.patterns[end_idx].begin_rule.clone(),
         });
         if let Some(caps) = pattern_captures.get(&end_idx).cloned() {
             pattern_captures.insert(end_copy_idx, caps);

@@ -155,2826 +155,687 @@ pub(crate) enum Rule {
 impl Rule {
     /// Every rule, in code order.
     pub(crate) const ALL: [Rule; 102] = [
-        Rule::Root,
-        Rule::CommentsAt0,
-        Rule::PhpDocAt3,
-        Rule::PhpDocTypesArrayMultiple,
-        Rule::Nested0,
-        Rule::Nested1,
-        Rule::ClassNameAt0,
-        Rule::Namespace,
-        Rule::ClassNameAt2,
-        Rule::CommentsAt1,
-        Rule::CommentsAt2,
-        Rule::CommentsAt2At0,
-        Rule::CommentsAt3,
-        Rule::CommentsAt3At0,
-        Rule::Nested2,
-        Rule::LanguageAt1,
-        Rule::LanguageAt2,
-        Rule::Nested3,
-        Rule::LanguageAt4,
-        Rule::LanguageAt4At2,
-        Rule::LanguageAt6,
-        Rule::LanguageAt6At1,
-        Rule::Nested4,
-        Rule::ScopeResolutionAt1,
-        Rule::LanguageAt7,
-        Rule::LanguageAt7At1,
-        Rule::LanguageAt7At1At0,
-        Rule::LanguageAt7At2,
-        Rule::LanguageAt7At2At1,
-        Rule::LanguageAt7At3,
-        Rule::SwitchStatementAt1,
-        Rule::SwitchStatementAt1At0,
-        Rule::LanguageAt10,
-        Rule::LanguageAt11,
-        Rule::Nested5,
-        Rule::LanguageAt13,
-        Rule::LanguageAt13At0,
-        Rule::FunctionParametersAt2,
-        Rule::RegexDoubleQuoted,
-        Rule::InterpolationAt4,
-        Rule::Nested6,
-        Rule::LanguageAt14,
-        Rule::Nested7,
-        Rule::SqlStringDoubleQuoted,
-        Rule::SqlStringDoubleQuotedAt5,
-        Rule::SqlStringDoubleQuotedAt6,
-        Rule::StringDoubleQuoted,
-        Rule::RegexSingleQuoted,
-        Rule::RegexSingleQuotedAt2,
-        Rule::SqlStringSingleQuoted,
-        Rule::StringSingleQuoted,
-        Rule::StringBacktick,
-        Rule::VariablesAt4,
-        Rule::LanguageAt20,
-        Rule::ObjectAt0,
-        Rule::ObjectAt1,
-        Rule::HeredocAt0,
-        Rule::HeredocInteriorAt0,
-        Rule::HeredocInteriorAt1,
-        Rule::HeredocInteriorAt2,
-        Rule::HeredocInteriorAt3,
-        Rule::HeredocInteriorAt4Javascript,
-        Rule::HeredocInteriorAt4Js,
-        Rule::HeredocInteriorAt5,
-        Rule::HeredocInteriorAt6,
-        Rule::HeredocInteriorAt7,
-        Rule::HeredocInteriorAt7At3,
-        Rule::HeredocInteriorAt7At5,
-        Rule::HeredocInteriorAt8,
-        Rule::HeredocAt1,
-        Rule::NowdocInteriorAt0,
-        Rule::NowdocInteriorAt1,
-        Rule::NowdocInteriorAt2,
-        Rule::NowdocInteriorAt3,
-        Rule::NowdocInteriorAt4Javascript,
-        Rule::NowdocInteriorAt4Js,
-        Rule::NowdocInteriorAt5,
-        Rule::NowdocInteriorAt6,
-        Rule::NowdocInteriorAt7,
-        Rule::NowdocInteriorAt8,
-        Rule::Nested8,
-        Rule::FunctionCallAt0,
-        Rule::Nested9,
-        Rule::Nested10,
-        Rule::SupportAt1,
-        Rule::FunctionCallAt1,
-        Rule::LanguageAt42,
-        Rule::Instantiation,
-        Rule::LanguageAt47,
-        Rule::LanguageAt48,
-        Rule::LanguageAt49,
-        Rule::ParameterDefaultTypesAt7,
-        Rule::ParameterDefaultTypesAt9,
-        Rule::Nested11,
-        Rule::FunctionParametersAt4,
-        Rule::FunctionParametersAt4At0,
-        Rule::FunctionParametersAt6,
-        Rule::RegexDoubleQuotedAt3,
-        Rule::LanguageAt13At1,
-        Rule::SwitchStatementAt1At1,
-        Rule::Nested12,
-        Rule::UseInnerAt1,
+        Rule::Root, Rule::CommentsAt0, Rule::PhpDocAt3, Rule::PhpDocTypesArrayMultiple,
+        Rule::Nested0, Rule::Nested1, Rule::ClassNameAt0, Rule::Namespace, Rule::ClassNameAt2,
+        Rule::CommentsAt1, Rule::CommentsAt2, Rule::CommentsAt2At0, Rule::CommentsAt3,
+        Rule::CommentsAt3At0, Rule::Nested2, Rule::LanguageAt1, Rule::LanguageAt2, Rule::Nested3,
+        Rule::LanguageAt4, Rule::LanguageAt4At2, Rule::LanguageAt6, Rule::LanguageAt6At1,
+        Rule::Nested4, Rule::ScopeResolutionAt1, Rule::LanguageAt7, Rule::LanguageAt7At1,
+        Rule::LanguageAt7At1At0, Rule::LanguageAt7At2, Rule::LanguageAt7At2At1,
+        Rule::LanguageAt7At3, Rule::SwitchStatementAt1, Rule::SwitchStatementAt1At0,
+        Rule::LanguageAt10, Rule::LanguageAt11, Rule::Nested5, Rule::LanguageAt13,
+        Rule::LanguageAt13At0, Rule::FunctionParametersAt2, Rule::RegexDoubleQuoted,
+        Rule::InterpolationAt4, Rule::Nested6, Rule::LanguageAt14, Rule::Nested7,
+        Rule::SqlStringDoubleQuoted, Rule::SqlStringDoubleQuotedAt5, Rule::SqlStringDoubleQuotedAt6,
+        Rule::StringDoubleQuoted, Rule::RegexSingleQuoted, Rule::RegexSingleQuotedAt2,
+        Rule::SqlStringSingleQuoted, Rule::StringSingleQuoted, Rule::StringBacktick,
+        Rule::VariablesAt4, Rule::LanguageAt20, Rule::ObjectAt0, Rule::ObjectAt1, Rule::HeredocAt0,
+        Rule::HeredocInteriorAt0, Rule::HeredocInteriorAt1, Rule::HeredocInteriorAt2,
+        Rule::HeredocInteriorAt3, Rule::HeredocInteriorAt4Javascript, Rule::HeredocInteriorAt4Js,
+        Rule::HeredocInteriorAt5, Rule::HeredocInteriorAt6, Rule::HeredocInteriorAt7,
+        Rule::HeredocInteriorAt7At3, Rule::HeredocInteriorAt7At5, Rule::HeredocInteriorAt8,
+        Rule::HeredocAt1, Rule::NowdocInteriorAt0, Rule::NowdocInteriorAt1, Rule::NowdocInteriorAt2,
+        Rule::NowdocInteriorAt3, Rule::NowdocInteriorAt4Javascript, Rule::NowdocInteriorAt4Js,
+        Rule::NowdocInteriorAt5, Rule::NowdocInteriorAt6, Rule::NowdocInteriorAt7,
+        Rule::NowdocInteriorAt8, Rule::Nested8, Rule::FunctionCallAt0, Rule::Nested9,
+        Rule::Nested10, Rule::SupportAt1, Rule::FunctionCallAt1, Rule::LanguageAt42,
+        Rule::Instantiation, Rule::LanguageAt47, Rule::LanguageAt48, Rule::LanguageAt49,
+        Rule::ParameterDefaultTypesAt7, Rule::ParameterDefaultTypesAt9, Rule::Nested11,
+        Rule::FunctionParametersAt4, Rule::FunctionParametersAt4At0, Rule::FunctionParametersAt6,
+        Rule::RegexDoubleQuotedAt3, Rule::LanguageAt13At1, Rule::SwitchStatementAt1At1,
+        Rule::Nested12, Rule::UseInnerAt1,
+    ];
+
+    const P0: &[Pattern] = &[
+        Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2, Pattern::CommentsAt3,
+        Pattern::LanguageAt1, Pattern::LanguageAt2, Pattern::LanguageAt3, Pattern::LanguageAt4,
+        Pattern::LanguageAt5, Pattern::LanguageAt6, Pattern::LanguageAt7,
+        Pattern::SwitchStatementAt0, Pattern::SwitchStatementAt1, Pattern::LanguageAt9,
+        Pattern::LanguageAt10, Pattern::LanguageAt11, Pattern::LanguageAt12, Pattern::LanguageAt13,
+        Pattern::LanguageAt14, Pattern::InvokeCall, Pattern::ScopeResolutionAt0,
+        Pattern::ScopeResolutionAt1, Pattern::ScopeResolutionAt2, Pattern::ScopeResolutionAt3,
+        Pattern::VarLanguage, Pattern::VarGlobal, Pattern::VarGlobalSafer, Pattern::VarBasic,
+        Pattern::VariablesAt4, Pattern::RegexDoubleQuoted, Pattern::SqlStringDoubleQuoted,
+        Pattern::StringDoubleQuoted, Pattern::RegexSingleQuoted, Pattern::SqlStringSingleQuoted,
+        Pattern::StringSingleQuoted, Pattern::LanguageAt19, Pattern::LanguageAt20,
+        Pattern::LanguageAt21, Pattern::LanguageAt22, Pattern::LanguageAt23, Pattern::ObjectAt0,
+        Pattern::ObjectAt1, Pattern::ObjectAt2, Pattern::LanguageAt25, Pattern::LanguageAt26,
+        Pattern::HeredocAt0, Pattern::HeredocAt1, Pattern::NumbersAt0, Pattern::NumbersAt1,
+        Pattern::NumbersAt2, Pattern::NumbersAt3, Pattern::NumbersAt4, Pattern::LanguageAt29,
+        Pattern::LanguageAt30, Pattern::LanguageAt31, Pattern::LanguageAt32, Pattern::LanguageAt33,
+        Pattern::LanguageAt34, Pattern::LanguageAt35, Pattern::LanguageAt36, Pattern::LanguageAt37,
+        Pattern::LanguageAt38, Pattern::LanguageAt39, Pattern::FunctionCallAt0,
+        Pattern::FunctionCallAt1, Pattern::SupportOutput, Pattern::LanguageAt41,
+        Pattern::LanguageAt42, Pattern::Instantiation, Pattern::LanguageAt44, Pattern::LanguageAt45,
+        Pattern::StringBacktick, Pattern::LanguageAt47, Pattern::LanguageAt48,
+        Pattern::LanguageAt49, Pattern::ConstantsAt0, Pattern::ConstantsAt1, Pattern::ConstantsAt5,
+        Pattern::FunctionParametersAt1,
+    ];
+    const P1: &[Pattern] = &[
+        Pattern::LanguageAt7At1At0, Pattern::ClassBuiltin, Pattern::Namespace, Pattern::Nested2At0,
+    ];
+    const P2: &[Pattern] = &[
+        Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2, Pattern::CommentsAt3,
+        Pattern::FunctionParametersAt1, Pattern::FunctionParametersAt2,
+        Pattern::FunctionParametersAt3, Pattern::FunctionParametersAt4,
+        Pattern::FunctionParametersAt5, Pattern::FunctionParametersAt6,
+    ];
+    const P3: &[Pattern] = &[
+        Pattern::RegexDoubleQuoted, Pattern::SqlStringDoubleQuoted, Pattern::StringDoubleQuoted,
+        Pattern::RegexSingleQuoted, Pattern::SqlStringSingleQuoted, Pattern::StringSingleQuoted,
+        Pattern::NumbersAt0, Pattern::NumbersAt1, Pattern::NumbersAt2, Pattern::NumbersAt3,
+        Pattern::NumbersAt4, Pattern::StringBacktick, Pattern::VarLanguage, Pattern::VarGlobal,
+        Pattern::VarGlobalSafer, Pattern::VarBasic, Pattern::VariablesAt4, Pattern::LanguageAt31,
+        Pattern::ParameterDefaultTypesAt5, Pattern::ParameterDefaultTypesAt6,
+        Pattern::ParameterDefaultTypesAt7, Pattern::Instantiation,
+        Pattern::ParameterDefaultTypesAt9, Pattern::ConstantsAt0, Pattern::ConstantsAt1,
+        Pattern::ConstantsAt5,
+    ];
+    const P4: &[Pattern] = &[
+        Pattern::InterpolationAt0, Pattern::InterpolationAt1, Pattern::InterpolationAt2,
+        Pattern::InterpolationAt3, Pattern::InterpolationAt4, Pattern::VarGlobal,
+        Pattern::VarGlobalSafer, Pattern::VariableNameAt2, Pattern::VariableNameAt3,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
             Rule::Root => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: Self::P0 },
             Rule::CommentsAt0 => RuleDefinition {
-                name: scopes![Sc::S(S::CmtBlockDocumentationPhpdoc)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt0End),
-                backref: None,
+                name: scopes![Sc::S(S::CmtBlockDocumentationPhpdoc)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt0End), backref: None,
                 patterns: &[
-                    Pattern::PhpDocAt0,
-                    Pattern::PhpDocAt1,
-                    Pattern::PhpDocAt2,
-                    Pattern::PhpDocAt3,
-                    Pattern::PhpDocAt4,
-                    Pattern::PhpDocAt5,
+                    Pattern::PhpDocAt0, Pattern::PhpDocAt1, Pattern::PhpDocAt2, Pattern::PhpDocAt3,
+                    Pattern::PhpDocAt4, Pattern::PhpDocAt5,
                 ],
             },
             Rule::PhpDocAt3 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::MetaOtherTypePhpdoc)],
-                end: Some(Pattern::PhpDocAt3End),
-                backref: None,
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::MetaOtherTypePhpdoc)],
+                end: Some(Pattern::PhpDocAt3End), backref: None,
                 patterns: &[
-                    Pattern::PhpDocTypesArrayMultiple,
-                    Pattern::PhpDocTypesArraySingle,
+                    Pattern::PhpDocTypesArrayMultiple, Pattern::PhpDocTypesArraySingle,
                     Pattern::PhpDocTypes,
                 ],
             },
             Rule::PhpDocTypesArrayMultiple => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::PhpDocTypesArrayMultipleEnd),
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::PhpDocTypesArrayMultipleEnd), backref: None,
                 patterns: &[
-                    Pattern::PhpDocTypesArrayMultiple,
-                    Pattern::PhpDocTypesArraySingle,
-                    Pattern::PhpDocTypes,
-                    Pattern::Nested1At2,
+                    Pattern::PhpDocTypesArrayMultiple, Pattern::PhpDocTypesArraySingle,
+                    Pattern::PhpDocTypes, Pattern::Nested1At2,
                 ],
             },
             Rule::Nested0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::PhpDocTypes],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::PhpDocTypes] },
             Rule::Nested1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::Nested1At0,
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::Nested1At2,
+                    Pattern::Nested1At0, Pattern::ClassNameAt0, Pattern::ClassBuiltin,
+                    Pattern::ClassNameAt2, Pattern::Nested1At2,
                 ],
             },
             Rule::ClassNameAt0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ClassNameAt0End),
-                backref: None,
-                patterns: &[Pattern::Namespace],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::ClassNameAt0End), backref: None,
+                patterns: &[Pattern::Namespace] },
             Rule::Namespace => RuleDefinition {
-                name: scopes![Sc::S(S::SuppOtherNamespace)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::NamespaceEnd),
-                backref: None,
-                patterns: &[Pattern::NamespaceAt0],
-            },
+                name: scopes![Sc::S(S::SuppOtherNamespace)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::NamespaceEnd), backref: None,
+                patterns: &[Pattern::NamespaceAt0] },
             Rule::ClassNameAt2 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ClassNameAt2End),
-                backref: None,
-                patterns: &[Pattern::Namespace],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::ClassNameAt2End), backref: None,
+                patterns: &[Pattern::Namespace] },
             Rule::CommentsAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::CmtBlock)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt1End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::CmtBlock)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt1End), backref: None,
+                patterns: &[] },
             Rule::CommentsAt2 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt2End),
-                backref: None,
-                patterns: &[Pattern::CommentsAt2At0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt2End), backref: None,
+                patterns: &[Pattern::CommentsAt2At0] },
             Rule::CommentsAt2At0 => RuleDefinition {
-                name: scopes![Sc::S(S::CmtLineDoubleSlash)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt2At0End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::CmtLineDoubleSlash)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt2At0End), backref: None,
+                patterns: &[] },
             Rule::CommentsAt3 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt3End),
-                backref: None,
-                patterns: &[Pattern::CommentsAt3At0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt3End), backref: None,
+                patterns: &[Pattern::CommentsAt3At0] },
             Rule::CommentsAt3At0 => RuleDefinition {
-                name: scopes![Sc::S(S::CmtLineNumberSign)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::CommentsAt3At0End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::CmtLineNumberSign)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::CommentsAt3At0End), backref: None,
+                patterns: &[] },
             Rule::Nested2 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Nested2At0, Pattern::Nested2At1],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Nested2At0, Pattern::Nested2At1] },
             Rule::LanguageAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaInterface)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt1End),
-                backref: None,
-                patterns: &[Pattern::Namespace],
-            },
+                name: scopes![Sc::S(S::MetaInterface)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt1End), backref: None,
+                patterns: &[Pattern::Namespace] },
             Rule::LanguageAt2 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaTrait)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt2End),
-                backref: None,
+                name: scopes![Sc::S(S::MetaTrait)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt2End), backref: None,
                 patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
+                    Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2,
                     Pattern::CommentsAt3,
                 ],
             },
             Rule::Nested3 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::NamespaceAt0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::NamespaceAt0] },
             Rule::LanguageAt4 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaNamespace)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt4End),
-                backref: None,
+                name: scopes![Sc::S(S::MetaNamespace)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt4End), backref: None,
                 patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt4At1,
-                    Pattern::LanguageAt4At2,
+                    Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2,
+                    Pattern::CommentsAt3, Pattern::LanguageAt4At1, Pattern::LanguageAt4At2,
                     Pattern::LanguageAt4At3,
                 ],
             },
             Rule::LanguageAt4At2 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt4At2End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt4At2End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt6 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaUse)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt6End),
-                backref: None,
+                name: scopes![Sc::S(S::MetaUse)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt6End), backref: None,
                 patterns: &[
-                    Pattern::LanguageAt6At0,
-                    Pattern::LanguageAt6At1,
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::UseInnerAt1,
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::FunctionParametersAt1,
+                    Pattern::LanguageAt6At0, Pattern::LanguageAt6At1, Pattern::CommentsAt0,
+                    Pattern::CommentsAt1, Pattern::CommentsAt2, Pattern::CommentsAt3,
+                    Pattern::UseInnerAt1, Pattern::ClassNameAt0, Pattern::ClassBuiltin,
+                    Pattern::ClassNameAt2, Pattern::FunctionParametersAt1,
                 ],
             },
             Rule::LanguageAt6At1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt6At1End),
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt6At1End), backref: None,
                 patterns: &[
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::LanguageAt6At1At1,
-                    Pattern::LanguageAt6At1At2,
-                    Pattern::LanguageAt6At1At3,
-                    Pattern::LanguageAt25,
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::UseInnerAt1,
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::FunctionParametersAt1,
+                    Pattern::ScopeResolutionAt0, Pattern::ScopeResolutionAt1,
+                    Pattern::ScopeResolutionAt2, Pattern::ScopeResolutionAt3,
+                    Pattern::LanguageAt6At1At1, Pattern::LanguageAt6At1At2,
+                    Pattern::LanguageAt6At1At3, Pattern::LanguageAt25, Pattern::CommentsAt0,
+                    Pattern::CommentsAt1, Pattern::CommentsAt2, Pattern::CommentsAt3,
+                    Pattern::UseInnerAt1, Pattern::ClassNameAt0, Pattern::ClassBuiltin,
+                    Pattern::ClassNameAt2, Pattern::FunctionParametersAt1,
                 ],
             },
             Rule::Nested4 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::Nested4At0,
-                    Pattern::Nested4At1,
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
+                    Pattern::Nested4At0, Pattern::Nested4At1, Pattern::ClassNameAt0,
+                    Pattern::ClassBuiltin, Pattern::ClassNameAt2, Pattern::VarGlobal,
+                    Pattern::VarGlobalSafer, Pattern::VariableNameAt2, Pattern::VariableNameAt3,
                 ],
             },
             Rule::ScopeResolutionAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaMethodCallStatic)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ScopeResolutionAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaMethodCallStatic)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::ScopeResolutionAt1End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt7 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaClass)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt7End),
-                backref: None,
+                name: scopes![Sc::S(S::MetaClass)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt7End), backref: None,
                 patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt7At1,
-                    Pattern::LanguageAt7At2,
+                    Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2,
+                    Pattern::CommentsAt3, Pattern::LanguageAt7At1, Pattern::LanguageAt7At2,
                     Pattern::LanguageAt7At3,
                 ],
             },
             Rule::LanguageAt7At1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::MetaOtherInheritedClass)],
-                end: Some(Pattern::LanguageAt7At1End),
-                backref: None,
-                patterns: &[
-                    Pattern::LanguageAt7At1At0,
-                    Pattern::ClassBuiltin,
-                    Pattern::Namespace,
-                    Pattern::Nested2At0,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::MetaOtherInheritedClass)],
+                end: Some(Pattern::LanguageAt7At1End), backref: None,
+                patterns: Self::P1 },
             Rule::LanguageAt7At1At0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt7At1At0End),
-                backref: None,
-                patterns: &[Pattern::Namespace],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt7At1At0End), backref: None,
+                patterns: &[Pattern::Namespace] },
             Rule::LanguageAt7At2 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt7At2End),
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt7At2End), backref: None,
                 patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt7At2At1,
+                    Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2,
+                    Pattern::CommentsAt3, Pattern::LanguageAt7At2At1,
                 ],
             },
             Rule::LanguageAt7At2At1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::MetaOtherInheritedClass)],
-                end: Some(Pattern::LanguageAt7At2At1End),
-                backref: None,
-                patterns: &[
-                    Pattern::LanguageAt7At1At0,
-                    Pattern::ClassBuiltin,
-                    Pattern::Namespace,
-                    Pattern::Nested2At0,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::MetaOtherInheritedClass)],
+                end: Some(Pattern::LanguageAt7At2At1End), backref: None,
+                patterns: Self::P1 },
             Rule::LanguageAt7At3 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::MetaClassBody)],
-                end: Some(Pattern::LanguageAt7At3End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::MetaClassBody)],
+                end: Some(Pattern::LanguageAt7At3End), backref: None,
+                patterns: Self::P0 },
             Rule::SwitchStatementAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaSwitchStatement)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SwitchStatementAt1End),
-                backref: None,
-                patterns: &[Pattern::SwitchStatementAt1At0, Pattern::SwitchStatementAt1At1],
-            },
+                name: scopes![Sc::S(S::MetaSwitchStatement)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::SwitchStatementAt1End), backref: None,
+                patterns: &[Pattern::SwitchStatementAt1At0, Pattern::SwitchStatementAt1At1] },
             Rule::SwitchStatementAt1At0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SwitchStatementAt1At0End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::SwitchStatementAt1At0End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt10 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaInclude)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt10End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaInclude)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt10End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt11 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaCatch)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt11End),
-                backref: None,
-                patterns: &[Pattern::Namespace, Pattern::LanguageAt11At1],
-            },
+                name: scopes![Sc::S(S::MetaCatch)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt11End), backref: None,
+                patterns: &[Pattern::Namespace, Pattern::LanguageAt11At1] },
             Rule::Nested5 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Nested5At0, Pattern::Nested1At2],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Nested5At0, Pattern::Nested1At2] },
             Rule::LanguageAt13 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaFunctionClosure)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt13End),
-                backref: None,
-                patterns: &[Pattern::LanguageAt13At0, Pattern::LanguageAt13At1],
-            },
+                name: scopes![Sc::S(S::MetaFunctionClosure)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt13End), backref: None,
+                patterns: &[Pattern::LanguageAt13At0, Pattern::LanguageAt13At1] },
             Rule::LanguageAt13At0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::MetaFunctionParameters)],
-                end: Some(Pattern::LanguageAt13At0End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::FunctionParametersAt1,
-                    Pattern::FunctionParametersAt2,
-                    Pattern::FunctionParametersAt3,
-                    Pattern::FunctionParametersAt4,
-                    Pattern::FunctionParametersAt5,
-                    Pattern::FunctionParametersAt6,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::MetaFunctionParameters)],
+                end: Some(Pattern::LanguageAt13At0End), backref: None,
+                patterns: Self::P2 },
             Rule::FunctionParametersAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunctionParameterArray)],
                 content: scopes![Sc::S(S::MetaArray)],
-                end: Some(Pattern::FunctionParametersAt2End),
-                backref: None,
+                end: Some(Pattern::FunctionParametersAt2End), backref: None,
                 patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
+                    Pattern::CommentsAt0, Pattern::CommentsAt1, Pattern::CommentsAt2,
+                    Pattern::CommentsAt3, Pattern::RegexDoubleQuoted,
+                    Pattern::SqlStringDoubleQuoted, Pattern::StringDoubleQuoted,
+                    Pattern::RegexSingleQuoted, Pattern::SqlStringSingleQuoted,
+                    Pattern::StringSingleQuoted, Pattern::NumbersAt0, Pattern::NumbersAt1,
+                    Pattern::NumbersAt2, Pattern::NumbersAt3, Pattern::NumbersAt4,
                 ],
             },
             Rule::RegexDoubleQuoted => RuleDefinition {
-                name: scopes![Sc::S(S::StrRegexpDoubleQuoted)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::RegexDoubleQuotedEnd),
-                backref: None,
+                name: scopes![Sc::S(S::StrRegexpDoubleQuoted)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::RegexDoubleQuotedEnd), backref: None,
                 patterns: &[
-                    Pattern::RegexDoubleQuotedAt0,
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                    Pattern::RegexSingleQuotedAt1,
-                    Pattern::RegexDoubleQuotedAt3,
+                    Pattern::RegexDoubleQuotedAt0, Pattern::InterpolationAt0,
+                    Pattern::InterpolationAt1, Pattern::InterpolationAt2, Pattern::InterpolationAt3,
+                    Pattern::InterpolationAt4, Pattern::VarGlobal, Pattern::VarGlobalSafer,
+                    Pattern::VariableNameAt2, Pattern::VariableNameAt3,
+                    Pattern::RegexSingleQuotedAt1, Pattern::RegexDoubleQuotedAt3,
                     Pattern::RegexSingleQuotedAt3,
                 ],
             },
             Rule::InterpolationAt4 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::InterpolationAt4End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::InterpolationAt4End), backref: None,
+                patterns: Self::P0 },
             Rule::Nested6 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Nested6At0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Nested6At0] },
             Rule::LanguageAt14 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaFunction)],
                 content: scopes![Sc::S(S::MetaFunctionParameters)],
-                end: Some(Pattern::LanguageAt14End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::FunctionParametersAt1,
-                    Pattern::FunctionParametersAt2,
-                    Pattern::FunctionParametersAt3,
-                    Pattern::FunctionParametersAt4,
-                    Pattern::FunctionParametersAt5,
-                    Pattern::FunctionParametersAt6,
-                ],
-            },
+                end: Some(Pattern::LanguageAt14End), backref: None,
+                patterns: Self::P2 },
             Rule::Nested7 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::StringBacktick,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::LanguageAt31,
-                    Pattern::ParameterDefaultTypesAt5,
-                    Pattern::ParameterDefaultTypesAt6,
-                    Pattern::ParameterDefaultTypesAt7,
-                    Pattern::Instantiation,
-                    Pattern::ParameterDefaultTypesAt9,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: Self::P3 },
             Rule::SqlStringDoubleQuoted => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedDoubleSql)],
                 content: scopes![Sc::S(S::SourceSqlEmbedded)],
-                end: Some(Pattern::SqlStringDoubleQuotedEnd),
-                backref: None,
+                end: Some(Pattern::SqlStringDoubleQuotedEnd), backref: None,
                 patterns: &[
-                    Pattern::SqlStringDoubleQuotedAt0,
-                    Pattern::SqlStringDoubleQuotedAt1,
-                    Pattern::SqlStringDoubleQuotedAt2,
-                    Pattern::SqlStringDoubleQuotedAt3,
-                    Pattern::SqlStringDoubleQuotedAt4,
-                    Pattern::SqlStringDoubleQuotedAt5,
-                    Pattern::SqlStringDoubleQuotedAt6,
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
+                    Pattern::SqlStringDoubleQuotedAt0, Pattern::SqlStringDoubleQuotedAt1,
+                    Pattern::SqlStringDoubleQuotedAt2, Pattern::SqlStringDoubleQuotedAt3,
+                    Pattern::SqlStringDoubleQuotedAt4, Pattern::SqlStringDoubleQuotedAt5,
+                    Pattern::SqlStringDoubleQuotedAt6, Pattern::InterpolationAt0,
+                    Pattern::InterpolationAt1, Pattern::InterpolationAt2, Pattern::InterpolationAt3,
+                    Pattern::InterpolationAt4, Pattern::VarGlobal, Pattern::VarGlobalSafer,
+                    Pattern::VariableNameAt2, Pattern::VariableNameAt3,
                 ],
             },
             Rule::SqlStringDoubleQuotedAt5 => RuleDefinition {
-                name: scopes![Sc::S(S::StrQuotedSingleSqlBare)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SqlStringDoubleQuotedAt5End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                name: scopes![Sc::S(S::StrQuotedSingleSqlBare)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::SqlStringDoubleQuotedAt5End), backref: None,
+                patterns: Self::P4 },
             Rule::SqlStringDoubleQuotedAt6 => RuleDefinition {
-                name: scopes![Sc::S(S::StrQuotedOtherBacktickSqlBare)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SqlStringDoubleQuotedAt6End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                name: scopes![Sc::S(S::StrQuotedOtherBacktickSqlBare)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::SqlStringDoubleQuotedAt6End), backref: None,
+                patterns: Self::P4 },
             Rule::StringDoubleQuoted => RuleDefinition {
-                name: scopes![Sc::S(S::StrQuotedDouble)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::StringDoubleQuotedEnd),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                name: scopes![Sc::S(S::StrQuotedDouble)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::StringDoubleQuotedEnd), backref: None,
+                patterns: Self::P4 },
             Rule::RegexSingleQuoted => RuleDefinition {
-                name: scopes![Sc::S(S::StrRegexpSingleQuoted)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::RegexSingleQuotedEnd),
-                backref: None,
+                name: scopes![Sc::S(S::StrRegexpSingleQuoted)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::RegexSingleQuotedEnd), backref: None,
                 patterns: &[
-                    Pattern::SingleQuoteRegexEscape,
-                    Pattern::RegexSingleQuotedAt1,
-                    Pattern::RegexSingleQuotedAt2,
-                    Pattern::RegexSingleQuotedAt3,
+                    Pattern::SingleQuoteRegexEscape, Pattern::RegexSingleQuotedAt1,
+                    Pattern::RegexSingleQuotedAt2, Pattern::RegexSingleQuotedAt3,
                 ],
             },
             Rule::RegexSingleQuotedAt2 => RuleDefinition {
-                name: scopes![Sc::S(S::StrRegexpCharacterClass)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::RegexSingleQuotedAt2End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::StrRegexpCharacterClass)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::RegexSingleQuotedAt2End), backref: None,
+                patterns: &[] },
             Rule::SqlStringSingleQuoted => RuleDefinition {
                 name: scopes![Sc::S(S::StrQuotedSingleSql)],
                 content: scopes![Sc::S(S::SourceSqlEmbedded)],
-                end: Some(Pattern::SqlStringSingleQuotedEnd),
-                backref: None,
+                end: Some(Pattern::SqlStringSingleQuotedEnd), backref: None,
                 patterns: &[
-                    Pattern::SqlStringSingleQuotedAt0,
-                    Pattern::SqlStringSingleQuotedAt1,
-                    Pattern::SqlStringDoubleQuotedAt2,
-                    Pattern::SqlStringSingleQuotedAt3,
+                    Pattern::SqlStringSingleQuotedAt0, Pattern::SqlStringSingleQuotedAt1,
+                    Pattern::SqlStringDoubleQuotedAt2, Pattern::SqlStringSingleQuotedAt3,
                     Pattern::SqlStringSingleQuotedAt4,
                 ],
             },
             Rule::StringSingleQuoted => RuleDefinition {
-                name: scopes![Sc::S(S::StrQuotedSingle)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::StringSingleQuotedEnd),
-                backref: None,
-                patterns: &[Pattern::StringSingleQuotedAt0],
-            },
+                name: scopes![Sc::S(S::StrQuotedSingle)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::StringSingleQuotedEnd), backref: None,
+                patterns: &[Pattern::StringSingleQuotedAt0] },
             Rule::StringBacktick => RuleDefinition {
-                name: scopes![Sc::S(S::StrInterpolated)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::StringBacktickEnd),
-                backref: None,
+                name: scopes![Sc::S(S::StrInterpolated)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::StringBacktickEnd), backref: None,
                 patterns: &[
-                    Pattern::StringBacktickAt0,
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
+                    Pattern::StringBacktickAt0, Pattern::InterpolationAt0,
+                    Pattern::InterpolationAt1, Pattern::InterpolationAt2, Pattern::InterpolationAt3,
+                    Pattern::InterpolationAt4, Pattern::VarGlobal, Pattern::VarGlobalSafer,
+                    Pattern::VariableNameAt2, Pattern::VariableNameAt3,
                 ],
             },
             Rule::VariablesAt4 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::VariablesAt4End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::VariablesAt4End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt20 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaArray)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt20End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaArray)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt20End), backref: None,
+                patterns: Self::P0 },
             Rule::ObjectAt0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ObjectAt0End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::ObjectAt0End), backref: None,
+                patterns: Self::P0 },
             Rule::ObjectAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaMethodCall)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ObjectAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaMethodCall)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::ObjectAt1End), backref: None,
+                patterns: Self::P0 },
             Rule::HeredocAt0 => RuleDefinition {
-                name: scopes![Sc::S(S::StrUnquotedHeredoc)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::HeredocAt0End),
-                backref: None,
+                name: scopes![Sc::S(S::StrUnquotedHeredoc)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::HeredocAt0End), backref: None,
                 patterns: &[
-                    Pattern::HeredocInteriorAt0,
-                    Pattern::HeredocInteriorAt1,
-                    Pattern::HeredocInteriorAt2,
-                    Pattern::HeredocInteriorAt3,
-                    Pattern::HeredocInteriorAt4Javascript,
-                    Pattern::HeredocInteriorAt4Js,
-                    Pattern::HeredocInteriorAt5,
-                    Pattern::HeredocInteriorAt6,
-                    Pattern::HeredocInteriorAt7,
-                    Pattern::HeredocInteriorAt8,
+                    Pattern::HeredocInteriorAt0, Pattern::HeredocInteriorAt1,
+                    Pattern::HeredocInteriorAt2, Pattern::HeredocInteriorAt3,
+                    Pattern::HeredocInteriorAt4Javascript, Pattern::HeredocInteriorAt4Js,
+                    Pattern::HeredocInteriorAt5, Pattern::HeredocInteriorAt6,
+                    Pattern::HeredocInteriorAt7, Pattern::HeredocInteriorAt8,
                 ],
             },
             Rule::HeredocInteriorAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedHtmlBare)],
                 content: scopes![Sc::S(S::TextHtmlBare)],
-                end: Some(Pattern::HeredocInteriorAt0End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt0End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBladeBare)],
                 content: scopes![Sc::S(S::TextBladeBare)],
-                end: Some(Pattern::HeredocInteriorAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt1End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedXmlBare)],
                 content: scopes![Sc::S(S::TextXmlBare)],
-                end: Some(Pattern::HeredocInteriorAt2End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt2End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedSqlBare)],
                 content: scopes![Sc::S(S::SourceSqlBare)],
-                end: Some(Pattern::HeredocInteriorAt3End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt3End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt4Javascript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsBare)],
                 content: scopes![Sc::S(S::SourceJsBare)],
-                end: Some(Pattern::HeredocInteriorAt4JavascriptEnd),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt4JavascriptEnd), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt4Js => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsBare)],
                 content: scopes![Sc::S(S::SourceJsBare)],
-                end: Some(Pattern::HeredocInteriorAt4JsEnd),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt4JsEnd), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt5 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsonBare)],
                 content: scopes![Sc::S(S::SourceJsonBare)],
-                end: Some(Pattern::HeredocInteriorAt5End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt5End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedCssBare)],
                 content: scopes![Sc::S(S::SourceCssBare)],
-                end: Some(Pattern::HeredocInteriorAt6End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                end: Some(Pattern::HeredocInteriorAt6End), backref: None,
+                patterns: Self::P4 },
             Rule::HeredocInteriorAt7 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::StrRegexpHeredoc)],
-                end: Some(Pattern::HeredocInteriorAt7End),
-                backref: Some(3),
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::StrRegexpHeredoc)],
+                end: Some(Pattern::HeredocInteriorAt7End), backref: Some(3),
                 patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                    Pattern::RegexDoubleQuotedAt0,
-                    Pattern::HeredocInteriorAt7At2,
-                    Pattern::HeredocInteriorAt7At3,
-                    Pattern::RegexSingleQuotedAt3,
+                    Pattern::InterpolationAt0, Pattern::InterpolationAt1, Pattern::InterpolationAt2,
+                    Pattern::InterpolationAt3, Pattern::InterpolationAt4, Pattern::VarGlobal,
+                    Pattern::VarGlobalSafer, Pattern::VariableNameAt2, Pattern::VariableNameAt3,
+                    Pattern::RegexDoubleQuotedAt0, Pattern::HeredocInteriorAt7At2,
+                    Pattern::HeredocInteriorAt7At3, Pattern::RegexSingleQuotedAt3,
                     Pattern::HeredocInteriorAt7At5,
                 ],
             },
             Rule::HeredocInteriorAt7At3 => RuleDefinition {
-                name: scopes![Sc::S(S::StrRegexpCharacterClass)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::HeredocInteriorAt7At3End),
-                backref: None,
-                patterns: &[Pattern::HeredocInteriorAt7At3At0],
-            },
+                name: scopes![Sc::S(S::StrRegexpCharacterClass)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::HeredocInteriorAt7At3End), backref: None,
+                patterns: &[Pattern::HeredocInteriorAt7At3At0] },
             Rule::HeredocInteriorAt7At5 => RuleDefinition {
-                name: scopes![Sc::S(S::CmtLineNumberSign)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::HeredocInteriorAt7At5End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::CmtLineNumberSign)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::HeredocInteriorAt7At5End), backref: None,
+                patterns: &[] },
             Rule::HeredocInteriorAt8 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::HeredocInteriorAt8End),
-                backref: Some(3),
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::HeredocInteriorAt8End), backref: Some(3),
+                patterns: Self::P4 },
             Rule::HeredocAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::StrUnquotedNowdoc)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::HeredocAt1End),
-                backref: None,
+                name: scopes![Sc::S(S::StrUnquotedNowdoc)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::HeredocAt1End), backref: None,
                 patterns: &[
-                    Pattern::NowdocInteriorAt0,
-                    Pattern::NowdocInteriorAt1,
-                    Pattern::NowdocInteriorAt2,
-                    Pattern::NowdocInteriorAt3,
-                    Pattern::NowdocInteriorAt4Javascript,
-                    Pattern::NowdocInteriorAt4Js,
-                    Pattern::NowdocInteriorAt5,
-                    Pattern::NowdocInteriorAt6,
-                    Pattern::NowdocInteriorAt7,
-                    Pattern::NowdocInteriorAt8,
+                    Pattern::NowdocInteriorAt0, Pattern::NowdocInteriorAt1,
+                    Pattern::NowdocInteriorAt2, Pattern::NowdocInteriorAt3,
+                    Pattern::NowdocInteriorAt4Javascript, Pattern::NowdocInteriorAt4Js,
+                    Pattern::NowdocInteriorAt5, Pattern::NowdocInteriorAt6,
+                    Pattern::NowdocInteriorAt7, Pattern::NowdocInteriorAt8,
                 ],
             },
             Rule::NowdocInteriorAt0 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedHtmlBare)],
                 content: scopes![Sc::S(S::TextHtmlBare)],
-                end: Some(Pattern::NowdocInteriorAt0End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt0End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt1 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedBladeBare)],
                 content: scopes![Sc::S(S::TextBladeBare)],
-                end: Some(Pattern::NowdocInteriorAt1End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt1End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt2 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedXmlBare)],
                 content: scopes![Sc::S(S::TextXmlBare)],
-                end: Some(Pattern::NowdocInteriorAt2End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt2End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt3 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedSqlBare)],
                 content: scopes![Sc::S(S::SourceSqlBare)],
-                end: Some(Pattern::NowdocInteriorAt3End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt3End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt4Javascript => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsBare)],
                 content: scopes![Sc::S(S::SourceJsBare)],
-                end: Some(Pattern::NowdocInteriorAt4JavascriptEnd),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt4JavascriptEnd), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt4Js => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsBare)],
                 content: scopes![Sc::S(S::SourceJsBare)],
-                end: Some(Pattern::NowdocInteriorAt4JsEnd),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt4JsEnd), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt5 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedJsonBare)],
                 content: scopes![Sc::S(S::SourceJsonBare)],
-                end: Some(Pattern::NowdocInteriorAt5End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt5End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt6 => RuleDefinition {
                 name: scopes![Sc::S(S::MetaEmbeddedCssBare)],
                 content: scopes![Sc::S(S::SourceCssBare)],
-                end: Some(Pattern::NowdocInteriorAt6End),
-                backref: None,
-                patterns: &[],
-            },
+                end: Some(Pattern::NowdocInteriorAt6End), backref: None,
+                patterns: &[] },
             Rule::NowdocInteriorAt7 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: scopes![Sc::S(S::StrRegexpNowdoc)],
-                end: Some(Pattern::NowdocInteriorAt7End),
-                backref: Some(2),
+                name: Sc::NO_SCOPES, content: scopes![Sc::S(S::StrRegexpNowdoc)],
+                end: Some(Pattern::NowdocInteriorAt7End), backref: Some(2),
                 patterns: &[
-                    Pattern::RegexDoubleQuotedAt0,
-                    Pattern::HeredocInteriorAt7At2,
-                    Pattern::HeredocInteriorAt7At3,
-                    Pattern::RegexSingleQuotedAt3,
+                    Pattern::RegexDoubleQuotedAt0, Pattern::HeredocInteriorAt7At2,
+                    Pattern::HeredocInteriorAt7At3, Pattern::RegexSingleQuotedAt3,
                     Pattern::HeredocInteriorAt7At5,
                 ],
             },
             Rule::NowdocInteriorAt8 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::NowdocInteriorAt8End),
-                backref: Some(2),
-                patterns: &[],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::NowdocInteriorAt8End), backref: Some(2),
+                patterns: &[] },
             Rule::Nested8 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Namespace, Pattern::Nested8At1],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Namespace, Pattern::Nested8At1] },
             Rule::FunctionCallAt0 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaFunctionCall)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::FunctionCallAt0End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaFunctionCall)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::FunctionCallAt0End), backref: None,
+                patterns: Self::P0 },
             Rule::Nested9 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Namespace],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Namespace] },
             Rule::Nested10 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::SupportHeadAt0,
-                    Pattern::SupportAt1,
-                    Pattern::SupportOutput,
-                    Pattern::SupportTailAt0,
-                    Pattern::Nested8At1,
+                    Pattern::SupportHeadAt0, Pattern::SupportAt1, Pattern::SupportOutput,
+                    Pattern::SupportTailAt0, Pattern::Nested8At1,
                 ],
             },
             Rule::SupportAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::SuppFunctionConstruct)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SupportAt1End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![Sc::S(S::SuppFunctionConstruct)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::SupportAt1End), backref: None,
+                patterns: &[] },
             Rule::FunctionCallAt1 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaFunctionCall)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::FunctionCallAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaFunctionCall)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::FunctionCallAt1End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt42 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt42End),
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt42End), backref: None,
                 patterns: &[
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
+                    Pattern::ClassNameAt0, Pattern::ClassBuiltin, Pattern::ClassNameAt2,
+                    Pattern::VarGlobal, Pattern::VarGlobalSafer, Pattern::VariableNameAt2,
                     Pattern::VariableNameAt3,
                 ],
             },
             Rule::Instantiation => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::InstantiationEnd),
-                backref: None,
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::InstantiationEnd), backref: None,
                 patterns: &[
-                    Pattern::InstantiationAt0,
-                    Pattern::ClassNameAt0,
-                    Pattern::ClassBuiltin,
-                    Pattern::ClassNameAt2,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
+                    Pattern::InstantiationAt0, Pattern::ClassNameAt0, Pattern::ClassBuiltin,
+                    Pattern::ClassNameAt2, Pattern::VarGlobal, Pattern::VarGlobalSafer,
+                    Pattern::VariableNameAt2, Pattern::VariableNameAt3,
                 ],
             },
             Rule::LanguageAt47 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt47End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt47End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt48 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt48End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt48End), backref: None,
+                patterns: Self::P0 },
             Rule::LanguageAt49 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt49End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt49End), backref: None,
+                patterns: Self::P0 },
             Rule::ParameterDefaultTypesAt7 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaArray)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ParameterDefaultTypesAt7End),
-                backref: None,
-                patterns: &[
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::StringBacktick,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::LanguageAt31,
-                    Pattern::ParameterDefaultTypesAt5,
-                    Pattern::ParameterDefaultTypesAt6,
-                    Pattern::ParameterDefaultTypesAt7,
-                    Pattern::Instantiation,
-                    Pattern::ParameterDefaultTypesAt9,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaArray)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::ParameterDefaultTypesAt7End), backref: None,
+                patterns: Self::P3 },
             Rule::ParameterDefaultTypesAt9 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::ParameterDefaultTypesAt9End),
-                backref: None,
-                patterns: &[Pattern::ClassNameAt0, Pattern::ClassBuiltin, Pattern::ClassNameAt2],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::ParameterDefaultTypesAt9End), backref: None,
+                patterns: &[Pattern::ClassNameAt0, Pattern::ClassBuiltin, Pattern::ClassNameAt2] },
             Rule::Nested11 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Nested11At0, Pattern::NamespaceAt0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Nested11At0, Pattern::NamespaceAt0] },
             Rule::FunctionParametersAt4 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaFunctionParameterTypehinted)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::FunctionParametersAt4End),
-                backref: None,
-                patterns: &[Pattern::FunctionParametersAt4At0],
-            },
+                name: scopes![Sc::S(S::MetaFunctionParameterTypehinted)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::FunctionParametersAt4End), backref: None,
+                patterns: &[Pattern::FunctionParametersAt4At0] },
             Rule::FunctionParametersAt4At0 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::FunctionParametersAt4At0End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::FunctionParametersAt4At0End), backref: None,
+                patterns: Self::P0 },
             Rule::FunctionParametersAt6 => RuleDefinition {
-                name: scopes![Sc::S(S::MetaFunctionParameterDefault)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::FunctionParametersAt6End),
-                backref: None,
-                patterns: &[
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::StringBacktick,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::LanguageAt31,
-                    Pattern::ParameterDefaultTypesAt5,
-                    Pattern::ParameterDefaultTypesAt6,
-                    Pattern::ParameterDefaultTypesAt7,
-                    Pattern::Instantiation,
-                    Pattern::ParameterDefaultTypesAt9,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                ],
-            },
+                name: scopes![Sc::S(S::MetaFunctionParameterDefault)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::FunctionParametersAt6End), backref: None,
+                patterns: Self::P3 },
             Rule::RegexDoubleQuotedAt3 => RuleDefinition {
-                name: scopes![Sc::S(S::StrRegexpCharacterClass)],
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::RegexDoubleQuotedAt3End),
-                backref: None,
-                patterns: &[
-                    Pattern::InterpolationAt0,
-                    Pattern::InterpolationAt1,
-                    Pattern::InterpolationAt2,
-                    Pattern::InterpolationAt3,
-                    Pattern::InterpolationAt4,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VariableNameAt2,
-                    Pattern::VariableNameAt3,
-                ],
-            },
+                name: scopes![Sc::S(S::StrRegexpCharacterClass)], content: Sc::NO_SCOPES,
+                end: Some(Pattern::RegexDoubleQuotedAt3End), backref: None,
+                patterns: Self::P4 },
             Rule::LanguageAt13At1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::LanguageAt13At1End),
-                backref: None,
-                patterns: &[Pattern::LanguageAt13At1At0],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::LanguageAt13At1End), backref: None,
+                patterns: &[Pattern::LanguageAt13At1At0] },
             Rule::SwitchStatementAt1At1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::SwitchStatementAt1At1End),
-                backref: None,
-                patterns: &[
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::CommentsAt3,
-                    Pattern::LanguageAt1,
-                    Pattern::LanguageAt2,
-                    Pattern::LanguageAt3,
-                    Pattern::LanguageAt4,
-                    Pattern::LanguageAt5,
-                    Pattern::LanguageAt6,
-                    Pattern::LanguageAt7,
-                    Pattern::SwitchStatementAt0,
-                    Pattern::SwitchStatementAt1,
-                    Pattern::LanguageAt9,
-                    Pattern::LanguageAt10,
-                    Pattern::LanguageAt11,
-                    Pattern::LanguageAt12,
-                    Pattern::LanguageAt13,
-                    Pattern::LanguageAt14,
-                    Pattern::InvokeCall,
-                    Pattern::ScopeResolutionAt0,
-                    Pattern::ScopeResolutionAt1,
-                    Pattern::ScopeResolutionAt2,
-                    Pattern::ScopeResolutionAt3,
-                    Pattern::VarLanguage,
-                    Pattern::VarGlobal,
-                    Pattern::VarGlobalSafer,
-                    Pattern::VarBasic,
-                    Pattern::VariablesAt4,
-                    Pattern::RegexDoubleQuoted,
-                    Pattern::SqlStringDoubleQuoted,
-                    Pattern::StringDoubleQuoted,
-                    Pattern::RegexSingleQuoted,
-                    Pattern::SqlStringSingleQuoted,
-                    Pattern::StringSingleQuoted,
-                    Pattern::LanguageAt19,
-                    Pattern::LanguageAt20,
-                    Pattern::LanguageAt21,
-                    Pattern::LanguageAt22,
-                    Pattern::LanguageAt23,
-                    Pattern::ObjectAt0,
-                    Pattern::ObjectAt1,
-                    Pattern::ObjectAt2,
-                    Pattern::LanguageAt25,
-                    Pattern::LanguageAt26,
-                    Pattern::HeredocAt0,
-                    Pattern::HeredocAt1,
-                    Pattern::NumbersAt0,
-                    Pattern::NumbersAt1,
-                    Pattern::NumbersAt2,
-                    Pattern::NumbersAt3,
-                    Pattern::NumbersAt4,
-                    Pattern::LanguageAt29,
-                    Pattern::LanguageAt30,
-                    Pattern::LanguageAt31,
-                    Pattern::LanguageAt32,
-                    Pattern::LanguageAt33,
-                    Pattern::LanguageAt34,
-                    Pattern::LanguageAt35,
-                    Pattern::LanguageAt36,
-                    Pattern::LanguageAt37,
-                    Pattern::LanguageAt38,
-                    Pattern::LanguageAt39,
-                    Pattern::FunctionCallAt0,
-                    Pattern::FunctionCallAt1,
-                    Pattern::SupportOutput,
-                    Pattern::LanguageAt41,
-                    Pattern::LanguageAt42,
-                    Pattern::Instantiation,
-                    Pattern::LanguageAt44,
-                    Pattern::LanguageAt45,
-                    Pattern::StringBacktick,
-                    Pattern::LanguageAt47,
-                    Pattern::LanguageAt48,
-                    Pattern::LanguageAt49,
-                    Pattern::ConstantsAt0,
-                    Pattern::ConstantsAt1,
-                    Pattern::ConstantsAt5,
-                    Pattern::FunctionParametersAt1,
-                ],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::SwitchStatementAt1At1End), backref: None,
+                patterns: Self::P0 },
             Rule::Nested12 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[Pattern::Nested12At0, Pattern::Nested12At1],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: None, backref: None,
+                patterns: &[Pattern::Nested12At0, Pattern::Nested12At1] },
             Rule::UseInnerAt1 => RuleDefinition {
-                name: Sc::NO_SCOPES,
-                content: Sc::NO_SCOPES,
-                end: Some(Pattern::UseInnerAt1End),
-                backref: None,
-                patterns: &[],
-            },
+                name: Sc::NO_SCOPES, content: Sc::NO_SCOPES,
+                end: Some(Pattern::UseInnerAt1End), backref: None,
+                patterns: &[] },
         }
     }
 
     /// What a rule carries from line to line.
     /// A rule whose end repeats a begin capture group carries that group.
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root
-            | Rule::CommentsAt0
-            | Rule::PhpDocAt3
-            | Rule::PhpDocTypesArrayMultiple
-            | Rule::Nested0
-            | Rule::Nested1
-            | Rule::ClassNameAt0
-            | Rule::Namespace
-            | Rule::ClassNameAt2
-            | Rule::CommentsAt1
-            | Rule::CommentsAt2
-            | Rule::CommentsAt2At0
-            | Rule::CommentsAt3
-            | Rule::CommentsAt3At0
-            | Rule::Nested2
-            | Rule::LanguageAt1
-            | Rule::LanguageAt2
-            | Rule::Nested3
-            | Rule::LanguageAt4
-            | Rule::LanguageAt4At2
-            | Rule::LanguageAt6
-            | Rule::LanguageAt6At1
-            | Rule::Nested4
-            | Rule::ScopeResolutionAt1
-            | Rule::LanguageAt7
-            | Rule::LanguageAt7At1
-            | Rule::LanguageAt7At1At0
-            | Rule::LanguageAt7At2
-            | Rule::LanguageAt7At2At1
-            | Rule::LanguageAt7At3
-            | Rule::SwitchStatementAt1
-            | Rule::SwitchStatementAt1At0
-            | Rule::LanguageAt10
-            | Rule::LanguageAt11
-            | Rule::Nested5
-            | Rule::LanguageAt13
-            | Rule::LanguageAt13At0
-            | Rule::FunctionParametersAt2
-            | Rule::RegexDoubleQuoted
-            | Rule::InterpolationAt4
-            | Rule::Nested6
-            | Rule::LanguageAt14
-            | Rule::Nested7
-            | Rule::SqlStringDoubleQuotedAt5
-            | Rule::SqlStringDoubleQuotedAt6
-            | Rule::StringDoubleQuoted
-            | Rule::RegexSingleQuoted
-            | Rule::RegexSingleQuotedAt2
-            | Rule::StringSingleQuoted
-            | Rule::StringBacktick
-            | Rule::VariablesAt4
-            | Rule::LanguageAt20
-            | Rule::ObjectAt0
-            | Rule::ObjectAt1
-            | Rule::HeredocAt0
-            | Rule::HeredocInteriorAt7At3
-            | Rule::HeredocInteriorAt7At5
-            | Rule::HeredocAt1
-            | Rule::Nested8
-            | Rule::FunctionCallAt0
-            | Rule::Nested9
-            | Rule::Nested10
-            | Rule::SupportAt1
-            | Rule::FunctionCallAt1
-            | Rule::LanguageAt42
-            | Rule::Instantiation
-            | Rule::LanguageAt47
-            | Rule::LanguageAt48
-            | Rule::LanguageAt49
-            | Rule::ParameterDefaultTypesAt7
-            | Rule::ParameterDefaultTypesAt9
-            | Rule::Nested11
-            | Rule::FunctionParametersAt4
-            | Rule::FunctionParametersAt4At0
-            | Rule::FunctionParametersAt6
-            | Rule::RegexDoubleQuotedAt3
-            | Rule::LanguageAt13At1
-            | Rule::SwitchStatementAt1At1
-            | Rule::Nested12
-            | Rule::UseInnerAt1 => rules::CarriedState::None,
-            Rule::SqlStringDoubleQuoted
-            | Rule::SqlStringSingleQuoted
-            | Rule::HeredocInteriorAt3
+            Rule::Root | Rule::CommentsAt0 | Rule::PhpDocAt3 | Rule::PhpDocTypesArrayMultiple
+            | Rule::Nested0 | Rule::Nested1 | Rule::ClassNameAt0 | Rule::Namespace
+            | Rule::ClassNameAt2 | Rule::CommentsAt1 | Rule::CommentsAt2 | Rule::CommentsAt2At0
+            | Rule::CommentsAt3 | Rule::CommentsAt3At0 | Rule::Nested2 | Rule::LanguageAt1
+            | Rule::LanguageAt2 | Rule::Nested3 | Rule::LanguageAt4 | Rule::LanguageAt4At2
+            | Rule::LanguageAt6 | Rule::LanguageAt6At1 | Rule::Nested4 | Rule::ScopeResolutionAt1
+            | Rule::LanguageAt7 | Rule::LanguageAt7At1 | Rule::LanguageAt7At1At0
+            | Rule::LanguageAt7At2 | Rule::LanguageAt7At2At1 | Rule::LanguageAt7At3
+            | Rule::SwitchStatementAt1 | Rule::SwitchStatementAt1At0 | Rule::LanguageAt10
+            | Rule::LanguageAt11 | Rule::Nested5 | Rule::LanguageAt13 | Rule::LanguageAt13At0
+            | Rule::FunctionParametersAt2 | Rule::RegexDoubleQuoted | Rule::InterpolationAt4
+            | Rule::Nested6 | Rule::LanguageAt14 | Rule::Nested7 | Rule::SqlStringDoubleQuotedAt5
+            | Rule::SqlStringDoubleQuotedAt6 | Rule::StringDoubleQuoted | Rule::RegexSingleQuoted
+            | Rule::RegexSingleQuotedAt2 | Rule::StringSingleQuoted | Rule::StringBacktick
+            | Rule::VariablesAt4 | Rule::LanguageAt20 | Rule::ObjectAt0 | Rule::ObjectAt1
+            | Rule::HeredocAt0 | Rule::HeredocInteriorAt7At3 | Rule::HeredocInteriorAt7At5
+            | Rule::HeredocAt1 | Rule::Nested8 | Rule::FunctionCallAt0 | Rule::Nested9
+            | Rule::Nested10 | Rule::SupportAt1 | Rule::FunctionCallAt1 | Rule::LanguageAt42
+            | Rule::Instantiation | Rule::LanguageAt47 | Rule::LanguageAt48 | Rule::LanguageAt49
+            | Rule::ParameterDefaultTypesAt7 | Rule::ParameterDefaultTypesAt9 | Rule::Nested11
+            | Rule::FunctionParametersAt4 | Rule::FunctionParametersAt4At0
+            | Rule::FunctionParametersAt6 | Rule::RegexDoubleQuotedAt3 | Rule::LanguageAt13At1
+            | Rule::SwitchStatementAt1At1 | Rule::Nested12 | Rule::UseInnerAt1 =>
+                rules::CarriedState::None,
+            Rule::SqlStringDoubleQuoted | Rule::SqlStringSingleQuoted | Rule::HeredocInteriorAt3
             | Rule::NowdocInteriorAt3 => embedded!(Sql, "lang-sql")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
             Rule::HeredocInteriorAt0 | Rule::NowdocInteriorAt0 => embedded!(Html, "lang-html")
@@ -2983,8 +844,7 @@ impl Rule {
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
             Rule::HeredocInteriorAt2 | Rule::NowdocInteriorAt2 => embedded!(Xml, "lang-xml")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::HeredocInteriorAt4Javascript
-            | Rule::HeredocInteriorAt4Js
+            Rule::HeredocInteriorAt4Javascript | Rule::HeredocInteriorAt4Js
             | Rule::NowdocInteriorAt4Javascript
             | Rule::NowdocInteriorAt4Js => embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
@@ -2998,93 +858,33 @@ impl Rule {
     }
 
     /// Where the rule takes the line back from the language it embeds.
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn end_halt(self) -> End {
         match self {
-            Rule::Root
-            | Rule::CommentsAt0
-            | Rule::PhpDocAt3
-            | Rule::PhpDocTypesArrayMultiple
-            | Rule::Nested0
-            | Rule::Nested1
-            | Rule::ClassNameAt0
-            | Rule::Namespace
-            | Rule::ClassNameAt2
-            | Rule::CommentsAt1
-            | Rule::CommentsAt2
-            | Rule::CommentsAt2At0
-            | Rule::CommentsAt3
-            | Rule::CommentsAt3At0
-            | Rule::Nested2
-            | Rule::LanguageAt1
-            | Rule::LanguageAt2
-            | Rule::Nested3
-            | Rule::LanguageAt4
-            | Rule::LanguageAt4At2
-            | Rule::LanguageAt6
-            | Rule::LanguageAt6At1
-            | Rule::Nested4
-            | Rule::ScopeResolutionAt1
-            | Rule::LanguageAt7
-            | Rule::LanguageAt7At1
-            | Rule::LanguageAt7At1At0
-            | Rule::LanguageAt7At2
-            | Rule::LanguageAt7At2At1
-            | Rule::LanguageAt7At3
-            | Rule::SwitchStatementAt1
-            | Rule::SwitchStatementAt1At0
-            | Rule::LanguageAt10
-            | Rule::LanguageAt11
-            | Rule::Nested5
-            | Rule::LanguageAt13
-            | Rule::LanguageAt13At0
-            | Rule::FunctionParametersAt2
-            | Rule::RegexDoubleQuoted
-            | Rule::InterpolationAt4
-            | Rule::Nested6
-            | Rule::LanguageAt14
-            | Rule::Nested7
-            | Rule::SqlStringDoubleQuotedAt5
-            | Rule::SqlStringDoubleQuotedAt6
-            | Rule::StringDoubleQuoted
-            | Rule::RegexSingleQuoted
-            | Rule::RegexSingleQuotedAt2
-            | Rule::StringSingleQuoted
-            | Rule::StringBacktick
-            | Rule::VariablesAt4
-            | Rule::LanguageAt20
-            | Rule::ObjectAt0
-            | Rule::ObjectAt1
-            | Rule::HeredocAt0
-            | Rule::HeredocInteriorAt7
-            | Rule::HeredocInteriorAt7At3
-            | Rule::HeredocInteriorAt7At5
-            | Rule::HeredocInteriorAt8
-            | Rule::HeredocAt1
-            | Rule::NowdocInteriorAt7
-            | Rule::NowdocInteriorAt8
-            | Rule::Nested8
-            | Rule::FunctionCallAt0
-            | Rule::Nested9
-            | Rule::Nested10
-            | Rule::SupportAt1
-            | Rule::FunctionCallAt1
-            | Rule::LanguageAt42
-            | Rule::Instantiation
-            | Rule::LanguageAt47
-            | Rule::LanguageAt48
-            | Rule::LanguageAt49
-            | Rule::ParameterDefaultTypesAt7
-            | Rule::ParameterDefaultTypesAt9
-            | Rule::Nested11
-            | Rule::FunctionParametersAt4
-            | Rule::FunctionParametersAt4At0
-            | Rule::FunctionParametersAt6
-            | Rule::RegexDoubleQuotedAt3
-            | Rule::LanguageAt13At1
-            | Rule::SwitchStatementAt1At1
-            | Rule::Nested12
-            | Rule::UseInnerAt1 => End::Never,
+            Rule::Root | Rule::CommentsAt0 | Rule::PhpDocAt3 | Rule::PhpDocTypesArrayMultiple
+            | Rule::Nested0 | Rule::Nested1 | Rule::ClassNameAt0 | Rule::Namespace
+            | Rule::ClassNameAt2 | Rule::CommentsAt1 | Rule::CommentsAt2 | Rule::CommentsAt2At0
+            | Rule::CommentsAt3 | Rule::CommentsAt3At0 | Rule::Nested2 | Rule::LanguageAt1
+            | Rule::LanguageAt2 | Rule::Nested3 | Rule::LanguageAt4 | Rule::LanguageAt4At2
+            | Rule::LanguageAt6 | Rule::LanguageAt6At1 | Rule::Nested4 | Rule::ScopeResolutionAt1
+            | Rule::LanguageAt7 | Rule::LanguageAt7At1 | Rule::LanguageAt7At1At0
+            | Rule::LanguageAt7At2 | Rule::LanguageAt7At2At1 | Rule::LanguageAt7At3
+            | Rule::SwitchStatementAt1 | Rule::SwitchStatementAt1At0 | Rule::LanguageAt10
+            | Rule::LanguageAt11 | Rule::Nested5 | Rule::LanguageAt13 | Rule::LanguageAt13At0
+            | Rule::FunctionParametersAt2 | Rule::RegexDoubleQuoted | Rule::InterpolationAt4
+            | Rule::Nested6 | Rule::LanguageAt14 | Rule::Nested7 | Rule::SqlStringDoubleQuotedAt5
+            | Rule::SqlStringDoubleQuotedAt6 | Rule::StringDoubleQuoted | Rule::RegexSingleQuoted
+            | Rule::RegexSingleQuotedAt2 | Rule::StringSingleQuoted | Rule::StringBacktick
+            | Rule::VariablesAt4 | Rule::LanguageAt20 | Rule::ObjectAt0 | Rule::ObjectAt1
+            | Rule::HeredocAt0 | Rule::HeredocInteriorAt7 | Rule::HeredocInteriorAt7At3
+            | Rule::HeredocInteriorAt7At5 | Rule::HeredocInteriorAt8 | Rule::HeredocAt1
+            | Rule::NowdocInteriorAt7 | Rule::NowdocInteriorAt8 | Rule::Nested8
+            | Rule::FunctionCallAt0 | Rule::Nested9 | Rule::Nested10 | Rule::SupportAt1
+            | Rule::FunctionCallAt1 | Rule::LanguageAt42 | Rule::Instantiation | Rule::LanguageAt47
+            | Rule::LanguageAt48 | Rule::LanguageAt49 | Rule::ParameterDefaultTypesAt7
+            | Rule::ParameterDefaultTypesAt9 | Rule::Nested11 | Rule::FunctionParametersAt4
+            | Rule::FunctionParametersAt4At0 | Rule::FunctionParametersAt6
+            | Rule::RegexDoubleQuotedAt3 | Rule::LanguageAt13At1 | Rule::SwitchStatementAt1At1
+            | Rule::Nested12 | Rule::UseInnerAt1 => End::Never,
             Rule::SqlStringDoubleQuoted => End::DoubleSql,
             Rule::SqlStringSingleQuoted => End::SingleSql,
             Rule::HeredocInteriorAt0 => End::Heredoc(b"HTML"),
@@ -3885,391 +1685,148 @@ impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
     pub(crate) const ALL: [Pattern; 384] = [
-        Pattern::CommentsAt0,
-        Pattern::CommentsAt0End,
-        Pattern::PhpDocAt0,
-        Pattern::PhpDocAt1,
-        Pattern::PhpDocAt2,
-        Pattern::PhpDocAt3,
-        Pattern::PhpDocAt3End,
-        Pattern::PhpDocTypesArrayMultiple,
-        Pattern::PhpDocTypesArrayMultipleEnd,
-        Pattern::Nested1At0,
-        Pattern::ClassNameAt0,
-        Pattern::ClassNameAt0End,
-        Pattern::Namespace,
-        Pattern::NamespaceEnd,
-        Pattern::NamespaceAt0,
-        Pattern::ClassBuiltin,
-        Pattern::ClassNameAt2,
-        Pattern::ClassNameAt2End,
-        Pattern::Nested1At2,
-        Pattern::PhpDocTypes,
-        Pattern::PhpDocTypesArraySingle,
-        Pattern::PhpDocAt4,
-        Pattern::PhpDocAt5,
-        Pattern::CommentsAt1,
-        Pattern::CommentsAt1End,
-        Pattern::CommentsAt2,
-        Pattern::CommentsAt2End,
-        Pattern::CommentsAt2At0,
-        Pattern::CommentsAt2At0End,
-        Pattern::CommentsAt3,
-        Pattern::CommentsAt3End,
-        Pattern::CommentsAt3At0,
-        Pattern::CommentsAt3At0End,
-        Pattern::LanguageAt1,
-        Pattern::Nested2At0,
-        Pattern::Nested2At1,
-        Pattern::LanguageAt1End,
-        Pattern::LanguageAt2,
-        Pattern::LanguageAt2End,
-        Pattern::LanguageAt3,
-        Pattern::LanguageAt4,
-        Pattern::LanguageAt4End,
-        Pattern::LanguageAt4At1,
-        Pattern::LanguageAt4At2,
-        Pattern::LanguageAt4At2End,
-        Pattern::LanguageAt5,
-        Pattern::LanguageAt6,
-        Pattern::LanguageAt6End,
-        Pattern::LanguageAt6At0,
-        Pattern::LanguageAt6At1,
-        Pattern::LanguageAt6At1End,
-        Pattern::Nested4At0,
-        Pattern::Nested4At1,
-        Pattern::VarGlobal,
-        Pattern::VarGlobalSafer,
-        Pattern::VariableNameAt2,
-        Pattern::VariableNameAt3,
-        Pattern::ScopeResolutionAt0,
-        Pattern::ScopeResolutionAt1,
-        Pattern::ScopeResolutionAt1End,
-        Pattern::LanguageAt7,
-        Pattern::LanguageAt7End,
-        Pattern::LanguageAt7At1,
-        Pattern::LanguageAt7At1End,
-        Pattern::LanguageAt7At1At0,
-        Pattern::LanguageAt7At1At0End,
-        Pattern::LanguageAt7At2,
-        Pattern::LanguageAt7At2End,
-        Pattern::LanguageAt7At2At1,
-        Pattern::LanguageAt7At2At1End,
-        Pattern::LanguageAt7At3,
-        Pattern::LanguageAt7At3End,
-        Pattern::SwitchStatementAt0,
-        Pattern::SwitchStatementAt1,
-        Pattern::SwitchStatementAt1End,
-        Pattern::SwitchStatementAt1At0,
-        Pattern::SwitchStatementAt1At0End,
-        Pattern::LanguageAt9,
-        Pattern::LanguageAt10,
-        Pattern::LanguageAt10End,
-        Pattern::LanguageAt11,
-        Pattern::LanguageAt11End,
-        Pattern::Nested5At0,
-        Pattern::LanguageAt11At1,
-        Pattern::LanguageAt12,
-        Pattern::LanguageAt13,
-        Pattern::LanguageAt13End,
-        Pattern::LanguageAt13At0,
-        Pattern::LanguageAt13At0End,
-        Pattern::FunctionParametersAt1,
-        Pattern::FunctionParametersAt2,
-        Pattern::FunctionParametersAt2End,
-        Pattern::RegexDoubleQuoted,
-        Pattern::RegexDoubleQuotedEnd,
-        Pattern::RegexDoubleQuotedAt0,
-        Pattern::InterpolationAt0,
-        Pattern::InterpolationAt1,
-        Pattern::InterpolationAt2,
-        Pattern::InterpolationAt3,
-        Pattern::InterpolationAt4,
-        Pattern::InterpolationAt4End,
-        Pattern::Nested6At0,
-        Pattern::LanguageAt14,
-        Pattern::LanguageAt14End,
-        Pattern::SqlStringDoubleQuoted,
-        Pattern::SqlStringDoubleQuotedEnd,
-        Pattern::SqlStringDoubleQuotedAt0,
-        Pattern::SqlStringDoubleQuotedAt1,
-        Pattern::SqlStringDoubleQuotedAt2,
-        Pattern::SqlStringDoubleQuotedAt3,
-        Pattern::SqlStringDoubleQuotedAt4,
-        Pattern::SqlStringDoubleQuotedAt5,
-        Pattern::SqlStringDoubleQuotedAt5End,
-        Pattern::SqlStringDoubleQuotedAt6,
-        Pattern::SqlStringDoubleQuotedAt6End,
-        Pattern::StringDoubleQuoted,
-        Pattern::StringDoubleQuotedEnd,
-        Pattern::RegexSingleQuoted,
-        Pattern::RegexSingleQuotedEnd,
-        Pattern::SingleQuoteRegexEscape,
-        Pattern::RegexSingleQuotedAt1,
-        Pattern::RegexSingleQuotedAt2,
-        Pattern::RegexSingleQuotedAt2End,
-        Pattern::RegexSingleQuotedAt3,
-        Pattern::SqlStringSingleQuoted,
-        Pattern::SqlStringSingleQuotedEnd,
-        Pattern::SqlStringSingleQuotedAt0,
-        Pattern::SqlStringSingleQuotedAt1,
-        Pattern::SqlStringSingleQuotedAt3,
-        Pattern::SqlStringSingleQuotedAt4,
-        Pattern::StringSingleQuoted,
-        Pattern::StringSingleQuotedEnd,
-        Pattern::StringSingleQuotedAt0,
-        Pattern::NumbersAt0,
-        Pattern::NumbersAt1,
-        Pattern::NumbersAt2,
-        Pattern::NumbersAt3,
-        Pattern::NumbersAt4,
-        Pattern::StringBacktick,
-        Pattern::StringBacktickEnd,
-        Pattern::StringBacktickAt0,
-        Pattern::VarLanguage,
-        Pattern::VarBasic,
-        Pattern::VariablesAt4,
-        Pattern::VariablesAt4End,
-        Pattern::InvokeCall,
-        Pattern::ScopeResolutionAt2,
-        Pattern::ScopeResolutionAt3,
-        Pattern::LanguageAt19,
-        Pattern::LanguageAt20,
-        Pattern::LanguageAt20End,
-        Pattern::LanguageAt21,
-        Pattern::LanguageAt22,
-        Pattern::LanguageAt23,
-        Pattern::ObjectAt0,
-        Pattern::ObjectAt0End,
-        Pattern::ObjectAt1,
-        Pattern::ObjectAt1End,
-        Pattern::ObjectAt2,
-        Pattern::LanguageAt25,
-        Pattern::LanguageAt26,
-        Pattern::HeredocAt0,
-        Pattern::HeredocAt0End,
-        Pattern::HeredocInteriorAt0,
-        Pattern::HeredocInteriorAt0End,
-        Pattern::HeredocInteriorAt1,
-        Pattern::HeredocInteriorAt1End,
-        Pattern::HeredocInteriorAt2,
-        Pattern::HeredocInteriorAt2End,
-        Pattern::HeredocInteriorAt3,
-        Pattern::HeredocInteriorAt3End,
-        Pattern::HeredocInteriorAt4Javascript,
-        Pattern::HeredocInteriorAt4JavascriptEnd,
-        Pattern::HeredocInteriorAt4Js,
-        Pattern::HeredocInteriorAt4JsEnd,
-        Pattern::HeredocInteriorAt5,
-        Pattern::HeredocInteriorAt5End,
-        Pattern::HeredocInteriorAt6,
-        Pattern::HeredocInteriorAt6End,
-        Pattern::HeredocInteriorAt7,
-        Pattern::HeredocInteriorAt7End,
-        Pattern::HeredocInteriorAt7At2,
-        Pattern::HeredocInteriorAt7At3,
-        Pattern::HeredocInteriorAt7At3End,
-        Pattern::HeredocInteriorAt7At3At0,
-        Pattern::HeredocInteriorAt7At5,
-        Pattern::HeredocInteriorAt7At5End,
-        Pattern::HeredocInteriorAt8,
-        Pattern::HeredocInteriorAt8End,
-        Pattern::HeredocAt1,
-        Pattern::HeredocAt1End,
-        Pattern::NowdocInteriorAt0,
-        Pattern::NowdocInteriorAt0End,
-        Pattern::NowdocInteriorAt1,
-        Pattern::NowdocInteriorAt1End,
-        Pattern::NowdocInteriorAt2,
-        Pattern::NowdocInteriorAt2End,
-        Pattern::NowdocInteriorAt3,
-        Pattern::NowdocInteriorAt3End,
-        Pattern::NowdocInteriorAt4Javascript,
-        Pattern::NowdocInteriorAt4JavascriptEnd,
-        Pattern::NowdocInteriorAt4Js,
-        Pattern::NowdocInteriorAt4JsEnd,
-        Pattern::NowdocInteriorAt5,
-        Pattern::NowdocInteriorAt5End,
-        Pattern::NowdocInteriorAt6,
-        Pattern::NowdocInteriorAt6End,
-        Pattern::NowdocInteriorAt7,
-        Pattern::NowdocInteriorAt7End,
-        Pattern::NowdocInteriorAt8,
-        Pattern::NowdocInteriorAt8End,
-        Pattern::LanguageAt29,
-        Pattern::LanguageAt30,
-        Pattern::LanguageAt31,
-        Pattern::LanguageAt32,
-        Pattern::LanguageAt33,
-        Pattern::LanguageAt34,
-        Pattern::LanguageAt35,
-        Pattern::LanguageAt36,
-        Pattern::LanguageAt37,
-        Pattern::LanguageAt38,
-        Pattern::LanguageAt39,
-        Pattern::Nested8At1,
-        Pattern::FunctionCallAt0,
-        Pattern::FunctionCallAt0End,
-        Pattern::SupportHeadAt0,
-        Pattern::SupportHeadAt1,
-        Pattern::SupportHeadAt2,
-        Pattern::SupportHeadAt3,
-        Pattern::SupportHeadAt4,
-        Pattern::SupportHeadAt5,
-        Pattern::SupportHeadAt6,
-        Pattern::SupportHeadAt7,
-        Pattern::SupportHeadAt8,
-        Pattern::SupportAt1,
-        Pattern::SupportAt1End,
-        Pattern::SupportOutput,
-        Pattern::SupportTailAt0,
-        Pattern::SupportTailAt1,
-        Pattern::SupportTailAt2,
-        Pattern::SupportTailAt3,
-        Pattern::SupportTailAt4,
-        Pattern::SupportTailAt5,
-        Pattern::SupportTailAt6,
-        Pattern::SupportTailAt7,
-        Pattern::SupportTailAt8,
-        Pattern::SupportTailAt9,
-        Pattern::SupportTailAt10,
-        Pattern::SupportTailAt11,
-        Pattern::SupportTailAt12,
-        Pattern::SupportTailAt13,
-        Pattern::SupportTailAt14,
-        Pattern::SupportTailAt15,
-        Pattern::SupportTailAt16,
-        Pattern::SupportTailAt17,
-        Pattern::SupportTailAt18,
-        Pattern::SupportTailAt19,
-        Pattern::SupportTailAt20,
-        Pattern::SupportTailAt21,
-        Pattern::SupportTailAt22,
-        Pattern::SupportTailAt23,
-        Pattern::SupportTailAt24,
-        Pattern::SupportTailAt25,
-        Pattern::SupportTailAt26,
-        Pattern::SupportTailAt27,
-        Pattern::SupportTailAt28,
-        Pattern::SupportTailAt29,
-        Pattern::SupportTailAt30,
-        Pattern::SupportTailAt31,
-        Pattern::SupportTailAt32,
-        Pattern::SupportTailAt33,
-        Pattern::SupportTailAt34,
-        Pattern::SupportTailAt35,
-        Pattern::SupportTailAt36,
-        Pattern::SupportTailAt37,
-        Pattern::SupportTailAt38,
-        Pattern::SupportTailAt39,
-        Pattern::SupportTailAt40,
-        Pattern::SupportTailAt41,
-        Pattern::SupportTailAt42,
-        Pattern::SupportTailAt43,
-        Pattern::SupportTailAt44,
-        Pattern::SupportTailAt45,
-        Pattern::SupportTailAt46,
-        Pattern::SupportTailAt47,
-        Pattern::SupportTailAt48,
-        Pattern::SupportTailAt49,
-        Pattern::SupportTailAt50,
-        Pattern::SupportTailAt51,
-        Pattern::SupportTailAt52,
-        Pattern::SupportTailAt53,
-        Pattern::SupportTailAt54,
-        Pattern::SupportTailAt55,
-        Pattern::SupportTailAt56,
-        Pattern::SupportTailAt57,
-        Pattern::SupportTailAt58,
-        Pattern::SupportTailAt59,
-        Pattern::SupportTailAt60,
-        Pattern::SupportTailAt61,
-        Pattern::SupportTailAt62,
-        Pattern::SupportTailAt63,
-        Pattern::SupportTailAt64,
-        Pattern::SupportTailAt65,
-        Pattern::SupportTailAt66,
-        Pattern::SupportTailAt67,
-        Pattern::SupportTailAt68,
-        Pattern::SupportTailAt69,
-        Pattern::SupportTailAt70,
-        Pattern::SupportTailAt71,
-        Pattern::SupportTailAt72,
-        Pattern::SupportTailAt73,
-        Pattern::SupportTailAt74,
-        Pattern::SupportTailAt75,
-        Pattern::SupportTailAt76,
-        Pattern::SupportTailAt77,
-        Pattern::SupportTailAt78,
-        Pattern::SupportTailAt79,
-        Pattern::SupportTailAt80,
-        Pattern::SupportTailAt81,
-        Pattern::SupportTailAt82,
-        Pattern::SupportTailAt83,
-        Pattern::SupportTailAt84,
-        Pattern::SupportTailAt85,
-        Pattern::SupportTailAt86,
-        Pattern::SupportTailAt87,
-        Pattern::SupportTailAt88,
-        Pattern::SupportTailAt89,
-        Pattern::SupportTailAt90,
-        Pattern::SupportTailAt91,
-        Pattern::SupportTailAt92,
-        Pattern::SupportTailAt93,
-        Pattern::SupportTailAt94,
-        Pattern::FunctionCallAt1,
-        Pattern::FunctionCallAt1End,
-        Pattern::LanguageAt41,
-        Pattern::LanguageAt42,
-        Pattern::LanguageAt42End,
-        Pattern::Instantiation,
-        Pattern::InstantiationEnd,
-        Pattern::InstantiationAt0,
-        Pattern::LanguageAt44,
-        Pattern::LanguageAt45,
-        Pattern::LanguageAt47,
-        Pattern::LanguageAt47End,
-        Pattern::LanguageAt48,
-        Pattern::LanguageAt48End,
-        Pattern::LanguageAt49,
-        Pattern::LanguageAt49End,
-        Pattern::ConstantsAt0,
-        Pattern::ConstantsAt1,
-        Pattern::ConstantsAt2,
-        Pattern::ConstantsAt3,
-        Pattern::ConstantsAt4,
-        Pattern::ConstantsAt5,
-        Pattern::ParameterDefaultTypesAt5,
-        Pattern::ParameterDefaultTypesAt6,
-        Pattern::ParameterDefaultTypesAt7,
-        Pattern::ParameterDefaultTypesAt7End,
-        Pattern::ParameterDefaultTypesAt9,
-        Pattern::ParameterDefaultTypesAt9End,
-        Pattern::FunctionParametersAt3,
-        Pattern::Nested11At0,
-        Pattern::FunctionParametersAt4,
-        Pattern::FunctionParametersAt4End,
-        Pattern::FunctionParametersAt4At0,
-        Pattern::FunctionParametersAt4At0End,
-        Pattern::FunctionParametersAt5,
-        Pattern::FunctionParametersAt6,
-        Pattern::FunctionParametersAt6End,
-        Pattern::RegexDoubleQuotedAt3,
-        Pattern::RegexDoubleQuotedAt3End,
-        Pattern::LanguageAt13At1,
-        Pattern::LanguageAt13At1End,
-        Pattern::LanguageAt13At1At0,
-        Pattern::SwitchStatementAt1At1,
-        Pattern::SwitchStatementAt1At1End,
-        Pattern::LanguageAt6At1At1,
-        Pattern::Nested12At0,
-        Pattern::Nested12At1,
-        Pattern::LanguageAt6At1At2,
-        Pattern::LanguageAt6At1At3,
-        Pattern::UseInnerAt1,
-        Pattern::UseInnerAt1End,
-        Pattern::LanguageAt4At3,
+        Pattern::CommentsAt0, Pattern::CommentsAt0End, Pattern::PhpDocAt0, Pattern::PhpDocAt1,
+        Pattern::PhpDocAt2, Pattern::PhpDocAt3, Pattern::PhpDocAt3End,
+        Pattern::PhpDocTypesArrayMultiple, Pattern::PhpDocTypesArrayMultipleEnd,
+        Pattern::Nested1At0, Pattern::ClassNameAt0, Pattern::ClassNameAt0End, Pattern::Namespace,
+        Pattern::NamespaceEnd, Pattern::NamespaceAt0, Pattern::ClassBuiltin, Pattern::ClassNameAt2,
+        Pattern::ClassNameAt2End, Pattern::Nested1At2, Pattern::PhpDocTypes,
+        Pattern::PhpDocTypesArraySingle, Pattern::PhpDocAt4, Pattern::PhpDocAt5,
+        Pattern::CommentsAt1, Pattern::CommentsAt1End, Pattern::CommentsAt2,
+        Pattern::CommentsAt2End, Pattern::CommentsAt2At0, Pattern::CommentsAt2At0End,
+        Pattern::CommentsAt3, Pattern::CommentsAt3End, Pattern::CommentsAt3At0,
+        Pattern::CommentsAt3At0End, Pattern::LanguageAt1, Pattern::Nested2At0, Pattern::Nested2At1,
+        Pattern::LanguageAt1End, Pattern::LanguageAt2, Pattern::LanguageAt2End,
+        Pattern::LanguageAt3, Pattern::LanguageAt4, Pattern::LanguageAt4End,
+        Pattern::LanguageAt4At1, Pattern::LanguageAt4At2, Pattern::LanguageAt4At2End,
+        Pattern::LanguageAt5, Pattern::LanguageAt6, Pattern::LanguageAt6End,
+        Pattern::LanguageAt6At0, Pattern::LanguageAt6At1, Pattern::LanguageAt6At1End,
+        Pattern::Nested4At0, Pattern::Nested4At1, Pattern::VarGlobal, Pattern::VarGlobalSafer,
+        Pattern::VariableNameAt2, Pattern::VariableNameAt3, Pattern::ScopeResolutionAt0,
+        Pattern::ScopeResolutionAt1, Pattern::ScopeResolutionAt1End, Pattern::LanguageAt7,
+        Pattern::LanguageAt7End, Pattern::LanguageAt7At1, Pattern::LanguageAt7At1End,
+        Pattern::LanguageAt7At1At0, Pattern::LanguageAt7At1At0End, Pattern::LanguageAt7At2,
+        Pattern::LanguageAt7At2End, Pattern::LanguageAt7At2At1, Pattern::LanguageAt7At2At1End,
+        Pattern::LanguageAt7At3, Pattern::LanguageAt7At3End, Pattern::SwitchStatementAt0,
+        Pattern::SwitchStatementAt1, Pattern::SwitchStatementAt1End, Pattern::SwitchStatementAt1At0,
+        Pattern::SwitchStatementAt1At0End, Pattern::LanguageAt9, Pattern::LanguageAt10,
+        Pattern::LanguageAt10End, Pattern::LanguageAt11, Pattern::LanguageAt11End,
+        Pattern::Nested5At0, Pattern::LanguageAt11At1, Pattern::LanguageAt12, Pattern::LanguageAt13,
+        Pattern::LanguageAt13End, Pattern::LanguageAt13At0, Pattern::LanguageAt13At0End,
+        Pattern::FunctionParametersAt1, Pattern::FunctionParametersAt2,
+        Pattern::FunctionParametersAt2End, Pattern::RegexDoubleQuoted,
+        Pattern::RegexDoubleQuotedEnd, Pattern::RegexDoubleQuotedAt0, Pattern::InterpolationAt0,
+        Pattern::InterpolationAt1, Pattern::InterpolationAt2, Pattern::InterpolationAt3,
+        Pattern::InterpolationAt4, Pattern::InterpolationAt4End, Pattern::Nested6At0,
+        Pattern::LanguageAt14, Pattern::LanguageAt14End, Pattern::SqlStringDoubleQuoted,
+        Pattern::SqlStringDoubleQuotedEnd, Pattern::SqlStringDoubleQuotedAt0,
+        Pattern::SqlStringDoubleQuotedAt1, Pattern::SqlStringDoubleQuotedAt2,
+        Pattern::SqlStringDoubleQuotedAt3, Pattern::SqlStringDoubleQuotedAt4,
+        Pattern::SqlStringDoubleQuotedAt5, Pattern::SqlStringDoubleQuotedAt5End,
+        Pattern::SqlStringDoubleQuotedAt6, Pattern::SqlStringDoubleQuotedAt6End,
+        Pattern::StringDoubleQuoted, Pattern::StringDoubleQuotedEnd, Pattern::RegexSingleQuoted,
+        Pattern::RegexSingleQuotedEnd, Pattern::SingleQuoteRegexEscape,
+        Pattern::RegexSingleQuotedAt1, Pattern::RegexSingleQuotedAt2,
+        Pattern::RegexSingleQuotedAt2End, Pattern::RegexSingleQuotedAt3,
+        Pattern::SqlStringSingleQuoted, Pattern::SqlStringSingleQuotedEnd,
+        Pattern::SqlStringSingleQuotedAt0, Pattern::SqlStringSingleQuotedAt1,
+        Pattern::SqlStringSingleQuotedAt3, Pattern::SqlStringSingleQuotedAt4,
+        Pattern::StringSingleQuoted, Pattern::StringSingleQuotedEnd, Pattern::StringSingleQuotedAt0,
+        Pattern::NumbersAt0, Pattern::NumbersAt1, Pattern::NumbersAt2, Pattern::NumbersAt3,
+        Pattern::NumbersAt4, Pattern::StringBacktick, Pattern::StringBacktickEnd,
+        Pattern::StringBacktickAt0, Pattern::VarLanguage, Pattern::VarBasic, Pattern::VariablesAt4,
+        Pattern::VariablesAt4End, Pattern::InvokeCall, Pattern::ScopeResolutionAt2,
+        Pattern::ScopeResolutionAt3, Pattern::LanguageAt19, Pattern::LanguageAt20,
+        Pattern::LanguageAt20End, Pattern::LanguageAt21, Pattern::LanguageAt22,
+        Pattern::LanguageAt23, Pattern::ObjectAt0, Pattern::ObjectAt0End, Pattern::ObjectAt1,
+        Pattern::ObjectAt1End, Pattern::ObjectAt2, Pattern::LanguageAt25, Pattern::LanguageAt26,
+        Pattern::HeredocAt0, Pattern::HeredocAt0End, Pattern::HeredocInteriorAt0,
+        Pattern::HeredocInteriorAt0End, Pattern::HeredocInteriorAt1, Pattern::HeredocInteriorAt1End,
+        Pattern::HeredocInteriorAt2, Pattern::HeredocInteriorAt2End, Pattern::HeredocInteriorAt3,
+        Pattern::HeredocInteriorAt3End, Pattern::HeredocInteriorAt4Javascript,
+        Pattern::HeredocInteriorAt4JavascriptEnd, Pattern::HeredocInteriorAt4Js,
+        Pattern::HeredocInteriorAt4JsEnd, Pattern::HeredocInteriorAt5,
+        Pattern::HeredocInteriorAt5End, Pattern::HeredocInteriorAt6, Pattern::HeredocInteriorAt6End,
+        Pattern::HeredocInteriorAt7, Pattern::HeredocInteriorAt7End, Pattern::HeredocInteriorAt7At2,
+        Pattern::HeredocInteriorAt7At3, Pattern::HeredocInteriorAt7At3End,
+        Pattern::HeredocInteriorAt7At3At0, Pattern::HeredocInteriorAt7At5,
+        Pattern::HeredocInteriorAt7At5End, Pattern::HeredocInteriorAt8,
+        Pattern::HeredocInteriorAt8End, Pattern::HeredocAt1, Pattern::HeredocAt1End,
+        Pattern::NowdocInteriorAt0, Pattern::NowdocInteriorAt0End, Pattern::NowdocInteriorAt1,
+        Pattern::NowdocInteriorAt1End, Pattern::NowdocInteriorAt2, Pattern::NowdocInteriorAt2End,
+        Pattern::NowdocInteriorAt3, Pattern::NowdocInteriorAt3End,
+        Pattern::NowdocInteriorAt4Javascript, Pattern::NowdocInteriorAt4JavascriptEnd,
+        Pattern::NowdocInteriorAt4Js, Pattern::NowdocInteriorAt4JsEnd, Pattern::NowdocInteriorAt5,
+        Pattern::NowdocInteriorAt5End, Pattern::NowdocInteriorAt6, Pattern::NowdocInteriorAt6End,
+        Pattern::NowdocInteriorAt7, Pattern::NowdocInteriorAt7End, Pattern::NowdocInteriorAt8,
+        Pattern::NowdocInteriorAt8End, Pattern::LanguageAt29, Pattern::LanguageAt30,
+        Pattern::LanguageAt31, Pattern::LanguageAt32, Pattern::LanguageAt33, Pattern::LanguageAt34,
+        Pattern::LanguageAt35, Pattern::LanguageAt36, Pattern::LanguageAt37, Pattern::LanguageAt38,
+        Pattern::LanguageAt39, Pattern::Nested8At1, Pattern::FunctionCallAt0,
+        Pattern::FunctionCallAt0End, Pattern::SupportHeadAt0, Pattern::SupportHeadAt1,
+        Pattern::SupportHeadAt2, Pattern::SupportHeadAt3, Pattern::SupportHeadAt4,
+        Pattern::SupportHeadAt5, Pattern::SupportHeadAt6, Pattern::SupportHeadAt7,
+        Pattern::SupportHeadAt8, Pattern::SupportAt1, Pattern::SupportAt1End,
+        Pattern::SupportOutput, Pattern::SupportTailAt0, Pattern::SupportTailAt1,
+        Pattern::SupportTailAt2, Pattern::SupportTailAt3, Pattern::SupportTailAt4,
+        Pattern::SupportTailAt5, Pattern::SupportTailAt6, Pattern::SupportTailAt7,
+        Pattern::SupportTailAt8, Pattern::SupportTailAt9, Pattern::SupportTailAt10,
+        Pattern::SupportTailAt11, Pattern::SupportTailAt12, Pattern::SupportTailAt13,
+        Pattern::SupportTailAt14, Pattern::SupportTailAt15, Pattern::SupportTailAt16,
+        Pattern::SupportTailAt17, Pattern::SupportTailAt18, Pattern::SupportTailAt19,
+        Pattern::SupportTailAt20, Pattern::SupportTailAt21, Pattern::SupportTailAt22,
+        Pattern::SupportTailAt23, Pattern::SupportTailAt24, Pattern::SupportTailAt25,
+        Pattern::SupportTailAt26, Pattern::SupportTailAt27, Pattern::SupportTailAt28,
+        Pattern::SupportTailAt29, Pattern::SupportTailAt30, Pattern::SupportTailAt31,
+        Pattern::SupportTailAt32, Pattern::SupportTailAt33, Pattern::SupportTailAt34,
+        Pattern::SupportTailAt35, Pattern::SupportTailAt36, Pattern::SupportTailAt37,
+        Pattern::SupportTailAt38, Pattern::SupportTailAt39, Pattern::SupportTailAt40,
+        Pattern::SupportTailAt41, Pattern::SupportTailAt42, Pattern::SupportTailAt43,
+        Pattern::SupportTailAt44, Pattern::SupportTailAt45, Pattern::SupportTailAt46,
+        Pattern::SupportTailAt47, Pattern::SupportTailAt48, Pattern::SupportTailAt49,
+        Pattern::SupportTailAt50, Pattern::SupportTailAt51, Pattern::SupportTailAt52,
+        Pattern::SupportTailAt53, Pattern::SupportTailAt54, Pattern::SupportTailAt55,
+        Pattern::SupportTailAt56, Pattern::SupportTailAt57, Pattern::SupportTailAt58,
+        Pattern::SupportTailAt59, Pattern::SupportTailAt60, Pattern::SupportTailAt61,
+        Pattern::SupportTailAt62, Pattern::SupportTailAt63, Pattern::SupportTailAt64,
+        Pattern::SupportTailAt65, Pattern::SupportTailAt66, Pattern::SupportTailAt67,
+        Pattern::SupportTailAt68, Pattern::SupportTailAt69, Pattern::SupportTailAt70,
+        Pattern::SupportTailAt71, Pattern::SupportTailAt72, Pattern::SupportTailAt73,
+        Pattern::SupportTailAt74, Pattern::SupportTailAt75, Pattern::SupportTailAt76,
+        Pattern::SupportTailAt77, Pattern::SupportTailAt78, Pattern::SupportTailAt79,
+        Pattern::SupportTailAt80, Pattern::SupportTailAt81, Pattern::SupportTailAt82,
+        Pattern::SupportTailAt83, Pattern::SupportTailAt84, Pattern::SupportTailAt85,
+        Pattern::SupportTailAt86, Pattern::SupportTailAt87, Pattern::SupportTailAt88,
+        Pattern::SupportTailAt89, Pattern::SupportTailAt90, Pattern::SupportTailAt91,
+        Pattern::SupportTailAt92, Pattern::SupportTailAt93, Pattern::SupportTailAt94,
+        Pattern::FunctionCallAt1, Pattern::FunctionCallAt1End, Pattern::LanguageAt41,
+        Pattern::LanguageAt42, Pattern::LanguageAt42End, Pattern::Instantiation,
+        Pattern::InstantiationEnd, Pattern::InstantiationAt0, Pattern::LanguageAt44,
+        Pattern::LanguageAt45, Pattern::LanguageAt47, Pattern::LanguageAt47End,
+        Pattern::LanguageAt48, Pattern::LanguageAt48End, Pattern::LanguageAt49,
+        Pattern::LanguageAt49End, Pattern::ConstantsAt0, Pattern::ConstantsAt1,
+        Pattern::ConstantsAt2, Pattern::ConstantsAt3, Pattern::ConstantsAt4, Pattern::ConstantsAt5,
+        Pattern::ParameterDefaultTypesAt5, Pattern::ParameterDefaultTypesAt6,
+        Pattern::ParameterDefaultTypesAt7, Pattern::ParameterDefaultTypesAt7End,
+        Pattern::ParameterDefaultTypesAt9, Pattern::ParameterDefaultTypesAt9End,
+        Pattern::FunctionParametersAt3, Pattern::Nested11At0, Pattern::FunctionParametersAt4,
+        Pattern::FunctionParametersAt4End, Pattern::FunctionParametersAt4At0,
+        Pattern::FunctionParametersAt4At0End, Pattern::FunctionParametersAt5,
+        Pattern::FunctionParametersAt6, Pattern::FunctionParametersAt6End,
+        Pattern::RegexDoubleQuotedAt3, Pattern::RegexDoubleQuotedAt3End, Pattern::LanguageAt13At1,
+        Pattern::LanguageAt13At1End, Pattern::LanguageAt13At1At0, Pattern::SwitchStatementAt1At1,
+        Pattern::SwitchStatementAt1At1End, Pattern::LanguageAt6At1At1, Pattern::Nested12At0,
+        Pattern::Nested12At1, Pattern::LanguageAt6At1At2, Pattern::LanguageAt6At1At3,
+        Pattern::UseInnerAt1, Pattern::UseInnerAt1End, Pattern::LanguageAt4At3,
     ];
+
+    const fn plain(act: Act) -> PatternDefinition {
+        PatternDefinition {
+            act,
+            captures: &[],
+            nested: &[],
+        }
+    }
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
@@ -4279,18 +1836,14 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentsAt0End
-            | Pattern::CommentsAt1End
+            Pattern::CommentsAt0End | Pattern::CommentsAt1End
             | Pattern::HeredocInteriorAt7At5End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::PhpDocAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::InvIllegalMissingAsteriskPhpdoc)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::PhpDocAt0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::InvIllegalMissingAsteriskPhpdoc)])),
             Pattern::PhpDocAt1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
@@ -4313,36 +1866,17 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::KwOtherPhpdoc)])],
                 nested: &[],
             },
-            Pattern::PhpDocAt3End
-            | Pattern::NamespaceEnd
-            | Pattern::CommentsAt2End
-            | Pattern::CommentsAt2At0End
-            | Pattern::CommentsAt3End
-            | Pattern::CommentsAt3At0End
-            | Pattern::LanguageAt2End
-            | Pattern::LanguageAt4End
-            | Pattern::LanguageAt6End
-            | Pattern::LanguageAt7At1End
-            | Pattern::LanguageAt7At2End
-            | Pattern::LanguageAt7At2At1End
-            | Pattern::LanguageAt7At3End
-            | Pattern::LanguageAt10End
-            | Pattern::LanguageAt13End
-            | Pattern::SqlStringDoubleQuotedAt5End
-            | Pattern::SqlStringDoubleQuotedAt6End
-            | Pattern::HeredocAt0End
-            | Pattern::HeredocAt1End
-            | Pattern::SupportAt1End
-            | Pattern::LanguageAt42End
-            | Pattern::InstantiationEnd
-            | Pattern::FunctionParametersAt4End
-            | Pattern::FunctionParametersAt4At0End
-            | Pattern::FunctionParametersAt6End
-            | Pattern::SwitchStatementAt1At1End => PatternDefinition {
-                act: Act::End,
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::PhpDocAt3End | Pattern::NamespaceEnd | Pattern::CommentsAt2End
+            | Pattern::CommentsAt2At0End | Pattern::CommentsAt3End | Pattern::CommentsAt3At0End
+            | Pattern::LanguageAt2End | Pattern::LanguageAt4End | Pattern::LanguageAt6End
+            | Pattern::LanguageAt7At1End | Pattern::LanguageAt7At2End
+            | Pattern::LanguageAt7At2At1End | Pattern::LanguageAt7At3End | Pattern::LanguageAt10End
+            | Pattern::LanguageAt13End | Pattern::SqlStringDoubleQuotedAt5End
+            | Pattern::SqlStringDoubleQuotedAt6End | Pattern::HeredocAt0End | Pattern::HeredocAt1End
+            | Pattern::SupportAt1End | Pattern::LanguageAt42End | Pattern::InstantiationEnd
+            | Pattern::FunctionParametersAt4End | Pattern::FunctionParametersAt4At0End
+            | Pattern::FunctionParametersAt6End | Pattern::SwitchStatementAt1At1End =>
+                Self::plain(Act::End),
             Pattern::PhpDocTypesArrayMultiple => PatternDefinition {
                 act: Act::Begin(Rule::PhpDocTypesArrayMultiple),
                 captures: &[
@@ -4358,16 +1892,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Nested1At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOtherType)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ClassNameAt0 => PatternDefinition {
-                act: Act::Begin(Rule::ClassNameAt0),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested1At0 => Self::plain(Act::Match(scopes![Sc::S(S::KwOtherType)])),
+            Pattern::ClassNameAt0 => Self::plain(Act::Begin(Rule::ClassNameAt0)),
             Pattern::ClassNameAt0End | Pattern::ClassNameAt2End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::SuppClass)])],
@@ -4381,26 +1907,16 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NamespaceAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::PSeparatorInheritance)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::NamespaceAt0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::PSeparatorInheritance)])),
             Pattern::ClassBuiltin => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppClassBuiltin)]),
                 captures: &[(1, scopes![Sc::S(S::PSeparatorInheritance)])],
                 nested: &[],
             },
-            Pattern::ClassNameAt2 => PatternDefinition {
-                act: Act::Begin(Rule::ClassNameAt2),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Nested1At2 | Pattern::FunctionParametersAt1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::PSeparatorDelimiter)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ClassNameAt2 => Self::plain(Act::Begin(Rule::ClassNameAt2)),
+            Pattern::Nested1At2 | Pattern::FunctionParametersAt1 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::PSeparatorDelimiter)])),
             Pattern::PhpDocTypes => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
@@ -4411,11 +1927,7 @@ impl Pattern {
                 captures: &[(2, scopes![Sc::S(S::KwOtherArrayPhpdoc)])],
                 nested: &[(1, Rule::Nested0)],
             },
-            Pattern::PhpDocAt4 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOtherPhpdoc)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::PhpDocAt4 => Self::plain(Act::Match(scopes![Sc::S(S::KwOtherPhpdoc)])),
             Pattern::PhpDocAt5 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::MetaTagInlinePhpdoc)]),
                 captures: &[(1, scopes![Sc::S(S::KwOtherPhpdoc)])],
@@ -4455,16 +1967,9 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Nested2At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::EntOtherInheritedClass)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Nested2At1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::PSeparatorClasses)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested2At0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::EntOtherInheritedClass)])),
+            Pattern::Nested2At1 => Self::plain(Act::Match(scopes![Sc::S(S::PSeparatorClasses)])),
             Pattern::LanguageAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(2, scopes![Sc::S(S::EntOtherInheritedClass)])],
@@ -4508,21 +2013,15 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionNamespaceEndBracketCurly)])],
                 nested: &[],
             },
-            Pattern::LanguageAt5 | Pattern::SwitchStatementAt0 => PatternDefinition {
-                act: Act::Match(Sc::NO_SCOPES),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt5 | Pattern::SwitchStatementAt0 =>
+                Self::plain(Act::Match(Sc::NO_SCOPES)),
             Pattern::LanguageAt6 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt6),
                 captures: &[(0, scopes![Sc::S(S::KwOtherUse)])],
                 nested: &[],
             },
-            Pattern::LanguageAt6At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::Group("storage.type.", 1, ".php")]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt6At0 =>
+                Self::plain(Act::Match(scopes![Sc::Group("storage.type.", 1, ".php")])),
             Pattern::LanguageAt6At1 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt6At1),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionUseBeginBracketCurly)])],
@@ -4533,19 +2032,9 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionUseEndBracketCurly)])],
                 nested: &[],
             },
-            Pattern::Nested4At0
-            | Pattern::LanguageAt22
-            | Pattern::InstantiationAt0
-            | Pattern::Nested11At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StorType)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Nested4At1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::EntNameClass)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested4At0 | Pattern::LanguageAt22 | Pattern::InstantiationAt0
+            | Pattern::Nested11At0 => Self::plain(Act::Match(scopes![Sc::S(S::StorType)])),
+            Pattern::Nested4At1 => Self::plain(Act::Match(scopes![Sc::S(S::EntNameClass)])),
             Pattern::VarGlobal => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::VarOtherGlobal)]),
                 captures: &[(1, scopes![Sc::S(S::PDefinitionVariable)])],
@@ -4595,9 +2084,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ScopeResolutionAt1End
-            | Pattern::ObjectAt1End
-            | Pattern::FunctionCallAt0End
+            Pattern::ScopeResolutionAt1End | Pattern::ObjectAt1End | Pattern::FunctionCallAt0End
             | Pattern::FunctionCallAt1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsEndBracketRound)])],
@@ -4622,11 +2109,7 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::StorModifierExtends)])],
                 nested: &[],
             },
-            Pattern::LanguageAt7At1At0 => PatternDefinition {
-                act: Act::Begin(Rule::LanguageAt7At1At0),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt7At1At0 => Self::plain(Act::Begin(Rule::LanguageAt7At1At0)),
             Pattern::LanguageAt7At1At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(1, scopes![Sc::S(S::EntOtherInheritedClass)])],
@@ -4637,11 +2120,7 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::StorModifierImplements)])],
                 nested: &[],
             },
-            Pattern::LanguageAt7At2At1 => PatternDefinition {
-                act: Act::Begin(Rule::LanguageAt7At2At1),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt7At2At1 => Self::plain(Act::Begin(Rule::LanguageAt7At2At1)),
             Pattern::LanguageAt7At3 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt7At3),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionClassBeginBracketCurly)])],
@@ -4691,18 +2170,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LanguageAt11End
-            | Pattern::LanguageAt13At0End
+            Pattern::LanguageAt11End | Pattern::LanguageAt13At0End
             | Pattern::LanguageAt13At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionParametersEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::Nested5At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppClassException)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested5At0 => Self::plain(Act::Match(scopes![Sc::S(S::SuppClassException)])),
             Pattern::LanguageAt11At1 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
@@ -4712,11 +2186,7 @@ impl Pattern {
                 ],
                 nested: &[(2, Rule::Nested5)],
             },
-            Pattern::LanguageAt12 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwControlException)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt12 => Self::plain(Act::Match(scopes![Sc::S(S::KwControlException)])),
             Pattern::LanguageAt13 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt13),
                 captures: &[(1, scopes![Sc::S(S::StorTypeFunction)])],
@@ -4742,8 +2212,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::FunctionParametersAt2End
-            | Pattern::LanguageAt20End
+            Pattern::FunctionParametersAt2End | Pattern::LanguageAt20End
             | Pattern::ParameterDefaultTypesAt7End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArrayEndBracketRound)])],
@@ -4754,66 +2223,39 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::RegexDoubleQuotedEnd
-            | Pattern::SqlStringDoubleQuotedEnd
-            | Pattern::StringDoubleQuotedEnd
-            | Pattern::RegexSingleQuotedEnd
-            | Pattern::SqlStringSingleQuotedEnd
-            | Pattern::StringSingleQuotedEnd
+            Pattern::RegexDoubleQuotedEnd | Pattern::SqlStringDoubleQuotedEnd
+            | Pattern::StringDoubleQuotedEnd | Pattern::RegexSingleQuotedEnd
+            | Pattern::SqlStringSingleQuotedEnd | Pattern::StringSingleQuotedEnd
             | Pattern::StringBacktickEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEnd)])],
                 nested: &[],
             },
-            Pattern::RegexDoubleQuotedAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeRegex)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::InterpolationAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeOctal)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::InterpolationAt1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeHex)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::InterpolationAt2 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstCharacterEscapeUnicode)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::InterpolationAt3
-            | Pattern::SqlStringDoubleQuotedAt2
-            | Pattern::SingleQuoteRegexEscape
-            | Pattern::StringSingleQuotedAt0
-            | Pattern::StringBacktickAt0
-            | Pattern::HeredocInteriorAt7At3At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RegexDoubleQuotedAt0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::ConstCharacterEscapeRegex)])),
+            Pattern::InterpolationAt0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::ConstCharacterEscapeOctal)])),
+            Pattern::InterpolationAt1 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::ConstCharacterEscapeHex)])),
+            Pattern::InterpolationAt2 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::ConstCharacterEscapeUnicode)])),
+            Pattern::InterpolationAt3 | Pattern::SqlStringDoubleQuotedAt2
+            | Pattern::SingleQuoteRegexEscape | Pattern::StringSingleQuotedAt0
+            | Pattern::StringBacktickAt0 | Pattern::HeredocInteriorAt7At3At0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::ConstCharacterEscape)])),
             Pattern::InterpolationAt4 => PatternDefinition {
                 act: Act::Begin(Rule::InterpolationAt4),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionVariable)])],
                 nested: &[],
             },
-            Pattern::InterpolationAt4End
-            | Pattern::VariablesAt4End
+            Pattern::InterpolationAt4End | Pattern::VariablesAt4End
             | Pattern::ObjectAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionVariable)])],
                 nested: &[],
             },
-            Pattern::Nested6At0
-            | Pattern::LanguageAt23
-            | Pattern::Nested12At0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StorModifier)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested6At0 | Pattern::LanguageAt23 | Pattern::Nested12At0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::StorModifier)])),
             Pattern::LanguageAt14 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt14),
                 captures: &[
@@ -4850,27 +2292,14 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::PDefinitionCommentSqlBare)])],
                 nested: &[],
             },
-            Pattern::SqlStringDoubleQuotedAt3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StrQuotedSingleUnclosedSqlBare)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SqlStringDoubleQuotedAt4
-            | Pattern::SqlStringSingleQuotedAt3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StrQuotedOtherBacktickUnclosedSqlBare)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SqlStringDoubleQuotedAt5 => PatternDefinition {
-                act: Act::Begin(Rule::SqlStringDoubleQuotedAt5),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SqlStringDoubleQuotedAt6 => PatternDefinition {
-                act: Act::Begin(Rule::SqlStringDoubleQuotedAt6),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::SqlStringDoubleQuotedAt3 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::StrQuotedSingleUnclosedSqlBare)])),
+            Pattern::SqlStringDoubleQuotedAt4 | Pattern::SqlStringSingleQuotedAt3 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::StrQuotedOtherBacktickUnclosedSqlBare)])),
+            Pattern::SqlStringDoubleQuotedAt5 =>
+                Self::plain(Act::Begin(Rule::SqlStringDoubleQuotedAt5)),
+            Pattern::SqlStringDoubleQuotedAt6 =>
+                Self::plain(Act::Begin(Rule::SqlStringDoubleQuotedAt6)),
             Pattern::StringDoubleQuoted => PatternDefinition {
                 act: Act::Begin(Rule::StringDoubleQuoted),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
@@ -4894,48 +2323,29 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionCharacterClass)])],
                 nested: &[],
             },
-            Pattern::RegexSingleQuotedAt2End
-            | Pattern::HeredocInteriorAt7At3End
+            Pattern::RegexSingleQuotedAt2End | Pattern::HeredocInteriorAt7At3End
             | Pattern::RegexDoubleQuotedAt3End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionCharacterClass)])],
                 nested: &[],
             },
-            Pattern::RegexSingleQuotedAt3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorRegexp)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RegexSingleQuotedAt3 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorRegexp)])),
             Pattern::SqlStringSingleQuoted => PatternDefinition {
                 act: Act::Begin(Rule::SqlStringSingleQuoted),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::SqlStringSingleQuotedAt4 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StrQuotedDoubleUnclosedSqlBare)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::SqlStringSingleQuotedAt4 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::StrQuotedDoubleUnclosedSqlBare)])),
             Pattern::StringSingleQuoted => PatternDefinition {
                 act: Act::Begin(Rule::StringSingleQuoted),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::NumbersAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstNumericHex)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::NumbersAt1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstNumericBinary)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::NumbersAt2 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstNumericOctal)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::NumbersAt0 => Self::plain(Act::Match(scopes![Sc::S(S::ConstNumericHex)])),
+            Pattern::NumbersAt1 => Self::plain(Act::Match(scopes![Sc::S(S::ConstNumericBinary)])),
+            Pattern::NumbersAt2 => Self::plain(Act::Match(scopes![Sc::S(S::ConstNumericOctal)])),
             Pattern::NumbersAt3 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstNumericDecimal)]),
                 captures: &[
@@ -4944,11 +2354,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NumbersAt4 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstNumericDecimal)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::NumbersAt4 => Self::plain(Act::Match(scopes![Sc::S(S::ConstNumericDecimal)])),
             Pattern::StringBacktick => PatternDefinition {
                 act: Act::Begin(Rule::StringBacktick),
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
@@ -5047,21 +2453,11 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LanguageAt25 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::PTerminatorExpression)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt26 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::PTerminatorStatement)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::HeredocAt0 => PatternDefinition {
-                act: Act::Begin(Rule::HeredocAt0),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt25 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::PTerminatorExpression)])),
+            Pattern::LanguageAt26 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::PTerminatorStatement)])),
+            Pattern::HeredocAt0 => Self::plain(Act::Begin(Rule::HeredocAt0)),
             Pattern::HeredocInteriorAt0 => PatternDefinition {
                 act: Act::Begin(Rule::HeredocInteriorAt0),
                 captures: &[
@@ -5072,14 +2468,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::HeredocInteriorAt0End
-            | Pattern::HeredocInteriorAt1End
-            | Pattern::HeredocInteriorAt2End
-            | Pattern::HeredocInteriorAt3End
-            | Pattern::HeredocInteriorAt4JavascriptEnd
-            | Pattern::HeredocInteriorAt4JsEnd
-            | Pattern::HeredocInteriorAt5End
-            | Pattern::HeredocInteriorAt6End
+            Pattern::HeredocInteriorAt0End | Pattern::HeredocInteriorAt1End
+            | Pattern::HeredocInteriorAt2End | Pattern::HeredocInteriorAt3End
+            | Pattern::HeredocInteriorAt4JavascriptEnd | Pattern::HeredocInteriorAt4JsEnd
+            | Pattern::HeredocInteriorAt5End | Pattern::HeredocInteriorAt6End
             | Pattern::HeredocInteriorAt7End => PatternDefinition {
                 act: Act::End,
                 captures: &[
@@ -5200,11 +2592,7 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::KwOperatorHeredoc)])],
                 nested: &[],
             },
-            Pattern::HeredocAt1 => PatternDefinition {
-                act: Act::Begin(Rule::HeredocAt1),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::HeredocAt1 => Self::plain(Act::Begin(Rule::HeredocAt1)),
             Pattern::NowdocInteriorAt0 => PatternDefinition {
                 act: Act::Begin(Rule::NowdocInteriorAt0),
                 captures: &[
@@ -5215,14 +2603,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::NowdocInteriorAt0End
-            | Pattern::NowdocInteriorAt1End
-            | Pattern::NowdocInteriorAt2End
-            | Pattern::NowdocInteriorAt3End
-            | Pattern::NowdocInteriorAt4JavascriptEnd
-            | Pattern::NowdocInteriorAt4JsEnd
-            | Pattern::NowdocInteriorAt5End
-            | Pattern::NowdocInteriorAt6End
+            Pattern::NowdocInteriorAt0End | Pattern::NowdocInteriorAt1End
+            | Pattern::NowdocInteriorAt2End | Pattern::NowdocInteriorAt3End
+            | Pattern::NowdocInteriorAt4JavascriptEnd | Pattern::NowdocInteriorAt4JsEnd
+            | Pattern::NowdocInteriorAt5End | Pattern::NowdocInteriorAt6End
             | Pattern::NowdocInteriorAt7End => PatternDefinition {
                 act: Act::End,
                 captures: &[
@@ -5325,21 +2709,9 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::KwOperatorNowdoc)])],
                 nested: &[],
             },
-            Pattern::LanguageAt29 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOtherClone)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt30 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorString)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt31 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorKey)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt29 => Self::plain(Act::Match(scopes![Sc::S(S::KwOtherClone)])),
+            Pattern::LanguageAt30 => Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorString)])),
+            Pattern::LanguageAt31 => Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorKey)])),
             Pattern::LanguageAt32 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[
@@ -5349,41 +2721,18 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::LanguageAt33 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorErrorControl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt34 | Pattern::LanguageAt36 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorComparison)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt35 | Pattern::ParameterDefaultTypesAt5 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorAssignment)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt37 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorIncrementDecrement)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt38 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorArithmetic)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LanguageAt39 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorLogical)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Nested8At1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::EntNameFunction)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt33 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorErrorControl)])),
+            Pattern::LanguageAt34 | Pattern::LanguageAt36 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorComparison)])),
+            Pattern::LanguageAt35 | Pattern::ParameterDefaultTypesAt5 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorAssignment)])),
+            Pattern::LanguageAt37 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorIncrementDecrement)])),
+            Pattern::LanguageAt38 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorArithmetic)])),
+            Pattern::LanguageAt39 => Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorLogical)])),
+            Pattern::Nested8At1 => Self::plain(Act::Match(scopes![Sc::S(S::EntNameFunction)])),
             Pattern::FunctionCallAt0 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionCallAt0),
                 captures: &[
@@ -5391,536 +2740,201 @@ impl Pattern {
                 ],
                 nested: &[(1, Rule::Nested8)],
             },
-            Pattern::SupportHeadAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionApc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionArray)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt2 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionBasicFunctions)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionBcmath)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt4 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionBlenc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt5 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionBz2)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt6 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionCalendar)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt7 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionClassobj)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportHeadAt8 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionCom)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportAt1 => PatternDefinition {
-                act: Act::Begin(Rule::SupportAt1),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportOutput => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionConstructOutput)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionCtype)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionCurl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt2 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionDatetime)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionDba)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt4 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionDbx)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt5 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionDir)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt6 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionEio)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt7 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionEnchant)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt8 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionEreg)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt9 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionErrorfunc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt10 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionExec)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt11 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionExif)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt12 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFann)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt13 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFile)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt14 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFileinfo)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt15 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFilter)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt16 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFpm)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt17 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionFunchand)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt18 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionGettext)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt19 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionGmp)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt20 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionHash)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt21 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionHttp)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt22 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionIconv)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt23 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionIisfunc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt24 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionImage)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt25 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionInfo)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt26 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionInterbase)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt27 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionIntl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt28 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionJson)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt29 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionLdap)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt30 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionLibxml)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt31 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMail)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt32 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMath)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt33 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMbstring)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt34 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMcrypt)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt35 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMemcache)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt36 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMhash)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt37 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMongo)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt38 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysql)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt39 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysqli)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt40 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndMemcache)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt41 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndMs)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt42 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndQc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt43 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndUh)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt44 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionNetwork)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt45 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionNsapi)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt46 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionOci8)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt47 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionOpcache)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt48 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionOpenssl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt49 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionOutput)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt50 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPassword)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt51 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPcntl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt52 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPgsql)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt53 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpApache)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt54 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpDom)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt55 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpFtp)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt56 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpImap)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt57 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpMssql)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt58 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpOdbc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt59 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpPcre)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt60 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpSpl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt61 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPhpZip)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt62 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPosix)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt63 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionProctitle)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt64 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionPspell)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt65 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionReadline)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt66 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionRecode)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt67 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionRrd)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt68 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSem)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt69 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSession)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt70 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionShmop)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt71 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSimplexml)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt72 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSnmp)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt73 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSoap)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt74 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSockets)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt75 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSqlite)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt76 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSqlsrv)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt77 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionStats)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt78 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionStreamsfuncs)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt79 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionString)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt80 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionSybase)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt81 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionTaint)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt82 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionTidy)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt83 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionTokenizer)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt84 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionTrader)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt85 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionUopz)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt86 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionUrl)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt87 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionVar)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt88 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionWddx)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt89 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionXhprof)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt90 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionXml)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt91 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionXmlrpc)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt92 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionXmlwriter)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt93 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionZlib)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SupportTailAt94 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::SuppFunctionAlias)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::SupportHeadAt0 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionApc)])),
+            Pattern::SupportHeadAt1 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionArray)])),
+            Pattern::SupportHeadAt2 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionBasicFunctions)])),
+            Pattern::SupportHeadAt3 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionBcmath)])),
+            Pattern::SupportHeadAt4 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionBlenc)])),
+            Pattern::SupportHeadAt5 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionBz2)])),
+            Pattern::SupportHeadAt6 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionCalendar)])),
+            Pattern::SupportHeadAt7 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionClassobj)])),
+            Pattern::SupportHeadAt8 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionCom)])),
+            Pattern::SupportAt1 => Self::plain(Act::Begin(Rule::SupportAt1)),
+            Pattern::SupportOutput =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionConstructOutput)])),
+            Pattern::SupportTailAt0 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionCtype)])),
+            Pattern::SupportTailAt1 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionCurl)])),
+            Pattern::SupportTailAt2 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionDatetime)])),
+            Pattern::SupportTailAt3 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionDba)])),
+            Pattern::SupportTailAt4 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionDbx)])),
+            Pattern::SupportTailAt5 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionDir)])),
+            Pattern::SupportTailAt6 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionEio)])),
+            Pattern::SupportTailAt7 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionEnchant)])),
+            Pattern::SupportTailAt8 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionEreg)])),
+            Pattern::SupportTailAt9 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionErrorfunc)])),
+            Pattern::SupportTailAt10 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionExec)])),
+            Pattern::SupportTailAt11 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionExif)])),
+            Pattern::SupportTailAt12 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFann)])),
+            Pattern::SupportTailAt13 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFile)])),
+            Pattern::SupportTailAt14 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFileinfo)])),
+            Pattern::SupportTailAt15 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFilter)])),
+            Pattern::SupportTailAt16 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFpm)])),
+            Pattern::SupportTailAt17 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionFunchand)])),
+            Pattern::SupportTailAt18 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionGettext)])),
+            Pattern::SupportTailAt19 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionGmp)])),
+            Pattern::SupportTailAt20 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionHash)])),
+            Pattern::SupportTailAt21 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionHttp)])),
+            Pattern::SupportTailAt22 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionIconv)])),
+            Pattern::SupportTailAt23 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionIisfunc)])),
+            Pattern::SupportTailAt24 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionImage)])),
+            Pattern::SupportTailAt25 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionInfo)])),
+            Pattern::SupportTailAt26 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionInterbase)])),
+            Pattern::SupportTailAt27 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionIntl)])),
+            Pattern::SupportTailAt28 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionJson)])),
+            Pattern::SupportTailAt29 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionLdap)])),
+            Pattern::SupportTailAt30 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionLibxml)])),
+            Pattern::SupportTailAt31 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMail)])),
+            Pattern::SupportTailAt32 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMath)])),
+            Pattern::SupportTailAt33 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMbstring)])),
+            Pattern::SupportTailAt34 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMcrypt)])),
+            Pattern::SupportTailAt35 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMemcache)])),
+            Pattern::SupportTailAt36 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMhash)])),
+            Pattern::SupportTailAt37 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMongo)])),
+            Pattern::SupportTailAt38 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysql)])),
+            Pattern::SupportTailAt39 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysqli)])),
+            Pattern::SupportTailAt40 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndMemcache)])),
+            Pattern::SupportTailAt41 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndMs)])),
+            Pattern::SupportTailAt42 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndQc)])),
+            Pattern::SupportTailAt43 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionMysqlndUh)])),
+            Pattern::SupportTailAt44 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionNetwork)])),
+            Pattern::SupportTailAt45 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionNsapi)])),
+            Pattern::SupportTailAt46 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionOci8)])),
+            Pattern::SupportTailAt47 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionOpcache)])),
+            Pattern::SupportTailAt48 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionOpenssl)])),
+            Pattern::SupportTailAt49 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionOutput)])),
+            Pattern::SupportTailAt50 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPassword)])),
+            Pattern::SupportTailAt51 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPcntl)])),
+            Pattern::SupportTailAt52 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPgsql)])),
+            Pattern::SupportTailAt53 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpApache)])),
+            Pattern::SupportTailAt54 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpDom)])),
+            Pattern::SupportTailAt55 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpFtp)])),
+            Pattern::SupportTailAt56 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpImap)])),
+            Pattern::SupportTailAt57 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpMssql)])),
+            Pattern::SupportTailAt58 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpOdbc)])),
+            Pattern::SupportTailAt59 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpPcre)])),
+            Pattern::SupportTailAt60 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpSpl)])),
+            Pattern::SupportTailAt61 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPhpZip)])),
+            Pattern::SupportTailAt62 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPosix)])),
+            Pattern::SupportTailAt63 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionProctitle)])),
+            Pattern::SupportTailAt64 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionPspell)])),
+            Pattern::SupportTailAt65 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionReadline)])),
+            Pattern::SupportTailAt66 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionRecode)])),
+            Pattern::SupportTailAt67 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionRrd)])),
+            Pattern::SupportTailAt68 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSem)])),
+            Pattern::SupportTailAt69 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSession)])),
+            Pattern::SupportTailAt70 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionShmop)])),
+            Pattern::SupportTailAt71 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSimplexml)])),
+            Pattern::SupportTailAt72 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSnmp)])),
+            Pattern::SupportTailAt73 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSoap)])),
+            Pattern::SupportTailAt74 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSockets)])),
+            Pattern::SupportTailAt75 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSqlite)])),
+            Pattern::SupportTailAt76 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSqlsrv)])),
+            Pattern::SupportTailAt77 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionStats)])),
+            Pattern::SupportTailAt78 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionStreamsfuncs)])),
+            Pattern::SupportTailAt79 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionString)])),
+            Pattern::SupportTailAt80 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionSybase)])),
+            Pattern::SupportTailAt81 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionTaint)])),
+            Pattern::SupportTailAt82 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionTidy)])),
+            Pattern::SupportTailAt83 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionTokenizer)])),
+            Pattern::SupportTailAt84 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionTrader)])),
+            Pattern::SupportTailAt85 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionUopz)])),
+            Pattern::SupportTailAt86 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionUrl)])),
+            Pattern::SupportTailAt87 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionVar)])),
+            Pattern::SupportTailAt88 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionWddx)])),
+            Pattern::SupportTailAt89 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionXhprof)])),
+            Pattern::SupportTailAt90 => Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionXml)])),
+            Pattern::SupportTailAt91 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionXmlrpc)])),
+            Pattern::SupportTailAt92 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionXmlwriter)])),
+            Pattern::SupportTailAt93 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionZlib)])),
+            Pattern::SupportTailAt94 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::SuppFunctionAlias)])),
             Pattern::FunctionCallAt1 => PatternDefinition {
                 act: Act::Begin(Rule::FunctionCallAt1),
                 captures: &[
@@ -5928,11 +2942,7 @@ impl Pattern {
                 ],
                 nested: &[(1, Rule::Nested9), (2, Rule::Nested10)],
             },
-            Pattern::LanguageAt41 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::KwOperatorBitwise)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt41 => Self::plain(Act::Match(scopes![Sc::S(S::KwOperatorBitwise)])),
             Pattern::LanguageAt42 => PatternDefinition {
                 act: Act::Begin(Rule::LanguageAt42),
                 captures: &[(1, scopes![Sc::S(S::KwOperatorType)])],
@@ -5986,11 +2996,7 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionEndBracketRound)])],
                 nested: &[],
             },
-            Pattern::ConstantsAt0 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstLanguage)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ConstantsAt0 => Self::plain(Act::Match(scopes![Sc::S(S::ConstLanguage)])),
             Pattern::ConstantsAt1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantCore)]),
                 captures: &[(1, scopes![Sc::S(S::PSeparatorInheritance)])],
@@ -6011,16 +3017,9 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::PSeparatorInheritance)])],
                 nested: &[],
             },
-            Pattern::ConstantsAt5 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::ConstOther)]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ParameterDefaultTypesAt6 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::StorModifierReference)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ConstantsAt5 => Self::plain(Act::Match(scopes![Sc::S(S::ConstOther)])),
+            Pattern::ParameterDefaultTypesAt6 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::StorModifierReference)])),
             Pattern::ParameterDefaultTypesAt7 => PatternDefinition {
                 act: Act::Begin(Rule::ParameterDefaultTypesAt7),
                 captures: &[
@@ -6029,11 +3028,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ParameterDefaultTypesAt9 => PatternDefinition {
-                act: Act::Begin(Rule::ParameterDefaultTypesAt9),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ParameterDefaultTypesAt9 =>
+                Self::plain(Act::Begin(Rule::ParameterDefaultTypesAt9)),
             Pattern::ParameterDefaultTypesAt9End => PatternDefinition {
                 act: Act::End,
                 captures: &[
@@ -6135,11 +3131,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::Nested12At1 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::EntOtherAlias)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Nested12At1 => Self::plain(Act::Match(scopes![Sc::S(S::EntOtherAlias)])),
             Pattern::LanguageAt6At1At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[(1, scopes![Sc::S(S::KwOtherUseAs)])],
@@ -6163,11 +3155,8 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::EntOtherAlias)])],
                 nested: &[],
             },
-            Pattern::LanguageAt4At3 => PatternDefinition {
-                act: Act::Match(scopes![Sc::S(S::InvIllegalIdentifier)]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LanguageAt4At3 =>
+                Self::plain(Act::Match(scopes![Sc::S(S::InvIllegalIdentifier)])),
         }
     }
 }
@@ -6177,280 +3166,113 @@ impl Pattern {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn words(self) -> Option<(super::words::Table, u8)> {
         match self {
-            Pattern::CommentsAt0
-            | Pattern::CommentsAt0End
-            | Pattern::PhpDocAt0
-            | Pattern::PhpDocAt1
-            | Pattern::PhpDocAt2
-            | Pattern::PhpDocAt3
-            | Pattern::PhpDocAt3End
-            | Pattern::PhpDocTypesArrayMultiple
-            | Pattern::PhpDocTypesArrayMultipleEnd
-            | Pattern::Nested1At0
-            | Pattern::ClassNameAt0
-            | Pattern::ClassNameAt0End
-            | Pattern::Namespace
-            | Pattern::NamespaceEnd
-            | Pattern::NamespaceAt0
-            | Pattern::ClassNameAt2
-            | Pattern::ClassNameAt2End
-            | Pattern::Nested1At2
-            | Pattern::PhpDocTypes
-            | Pattern::PhpDocTypesArraySingle
-            | Pattern::PhpDocAt4
-            | Pattern::PhpDocAt5
-            | Pattern::CommentsAt1
-            | Pattern::CommentsAt1End
-            | Pattern::CommentsAt2
-            | Pattern::CommentsAt2End
-            | Pattern::CommentsAt2At0
-            | Pattern::CommentsAt2At0End
-            | Pattern::CommentsAt3
-            | Pattern::CommentsAt3End
-            | Pattern::CommentsAt3At0
-            | Pattern::CommentsAt3At0End
-            | Pattern::LanguageAt1
-            | Pattern::Nested2At0
-            | Pattern::Nested2At1
-            | Pattern::LanguageAt1End
-            | Pattern::LanguageAt2
-            | Pattern::LanguageAt2End
-            | Pattern::LanguageAt3
-            | Pattern::LanguageAt4
-            | Pattern::LanguageAt4End
-            | Pattern::LanguageAt4At1
-            | Pattern::LanguageAt4At2
-            | Pattern::LanguageAt4At2End
-            | Pattern::LanguageAt5
-            | Pattern::LanguageAt6
-            | Pattern::LanguageAt6End
-            | Pattern::LanguageAt6At0
-            | Pattern::LanguageAt6At1
-            | Pattern::LanguageAt6At1End
-            | Pattern::Nested4At0
-            | Pattern::Nested4At1
-            | Pattern::VarGlobal
-            | Pattern::VarGlobalSafer
-            | Pattern::VariableNameAt2
-            | Pattern::VariableNameAt3
-            | Pattern::ScopeResolutionAt0
-            | Pattern::ScopeResolutionAt1
-            | Pattern::ScopeResolutionAt1End
-            | Pattern::LanguageAt7
-            | Pattern::LanguageAt7End
-            | Pattern::LanguageAt7At1
-            | Pattern::LanguageAt7At1End
-            | Pattern::LanguageAt7At1At0
-            | Pattern::LanguageAt7At1At0End
-            | Pattern::LanguageAt7At2
-            | Pattern::LanguageAt7At2End
-            | Pattern::LanguageAt7At2At1
-            | Pattern::LanguageAt7At2At1End
-            | Pattern::LanguageAt7At3
-            | Pattern::LanguageAt7At3End
-            | Pattern::SwitchStatementAt0
-            | Pattern::SwitchStatementAt1
-            | Pattern::SwitchStatementAt1End
-            | Pattern::SwitchStatementAt1At0
-            | Pattern::SwitchStatementAt1At0End
-            | Pattern::LanguageAt9
-            | Pattern::LanguageAt10
-            | Pattern::LanguageAt10End
-            | Pattern::LanguageAt11
-            | Pattern::LanguageAt11End
-            | Pattern::Nested5At0
-            | Pattern::LanguageAt11At1
-            | Pattern::LanguageAt12
-            | Pattern::LanguageAt13
-            | Pattern::LanguageAt13End
-            | Pattern::LanguageAt13At0
-            | Pattern::LanguageAt13At0End
-            | Pattern::FunctionParametersAt1
-            | Pattern::FunctionParametersAt2
-            | Pattern::FunctionParametersAt2End
-            | Pattern::RegexDoubleQuoted
-            | Pattern::RegexDoubleQuotedEnd
-            | Pattern::RegexDoubleQuotedAt0
-            | Pattern::InterpolationAt0
-            | Pattern::InterpolationAt1
-            | Pattern::InterpolationAt2
-            | Pattern::InterpolationAt3
-            | Pattern::InterpolationAt4
-            | Pattern::InterpolationAt4End
-            | Pattern::Nested6At0
-            | Pattern::LanguageAt14
-            | Pattern::LanguageAt14End
-            | Pattern::SqlStringDoubleQuoted
-            | Pattern::SqlStringDoubleQuotedEnd
-            | Pattern::SqlStringDoubleQuotedAt0
-            | Pattern::SqlStringDoubleQuotedAt1
-            | Pattern::SqlStringDoubleQuotedAt2
-            | Pattern::SqlStringDoubleQuotedAt3
-            | Pattern::SqlStringDoubleQuotedAt4
-            | Pattern::SqlStringDoubleQuotedAt5
-            | Pattern::SqlStringDoubleQuotedAt5End
-            | Pattern::SqlStringDoubleQuotedAt6
-            | Pattern::SqlStringDoubleQuotedAt6End
-            | Pattern::StringDoubleQuoted
-            | Pattern::StringDoubleQuotedEnd
-            | Pattern::RegexSingleQuoted
-            | Pattern::RegexSingleQuotedEnd
-            | Pattern::SingleQuoteRegexEscape
-            | Pattern::RegexSingleQuotedAt1
-            | Pattern::RegexSingleQuotedAt2
-            | Pattern::RegexSingleQuotedAt2End
-            | Pattern::RegexSingleQuotedAt3
-            | Pattern::SqlStringSingleQuoted
-            | Pattern::SqlStringSingleQuotedEnd
-            | Pattern::SqlStringSingleQuotedAt0
-            | Pattern::SqlStringSingleQuotedAt1
-            | Pattern::SqlStringSingleQuotedAt3
-            | Pattern::SqlStringSingleQuotedAt4
-            | Pattern::StringSingleQuoted
-            | Pattern::StringSingleQuotedEnd
-            | Pattern::StringSingleQuotedAt0
-            | Pattern::NumbersAt0
-            | Pattern::NumbersAt1
-            | Pattern::NumbersAt2
-            | Pattern::NumbersAt3
-            | Pattern::NumbersAt4
-            | Pattern::StringBacktick
-            | Pattern::StringBacktickEnd
-            | Pattern::StringBacktickAt0
-            | Pattern::VarLanguage
-            | Pattern::VarBasic
-            | Pattern::VariablesAt4
-            | Pattern::VariablesAt4End
-            | Pattern::InvokeCall
-            | Pattern::ScopeResolutionAt2
-            | Pattern::ScopeResolutionAt3
-            | Pattern::LanguageAt19
-            | Pattern::LanguageAt20
-            | Pattern::LanguageAt20End
-            | Pattern::LanguageAt21
-            | Pattern::LanguageAt22
-            | Pattern::LanguageAt23
-            | Pattern::ObjectAt0
-            | Pattern::ObjectAt0End
-            | Pattern::ObjectAt1
-            | Pattern::ObjectAt1End
-            | Pattern::ObjectAt2
-            | Pattern::LanguageAt25
-            | Pattern::LanguageAt26
-            | Pattern::HeredocAt0
-            | Pattern::HeredocAt0End
-            | Pattern::HeredocInteriorAt0
-            | Pattern::HeredocInteriorAt0End
-            | Pattern::HeredocInteriorAt1
-            | Pattern::HeredocInteriorAt1End
-            | Pattern::HeredocInteriorAt2
-            | Pattern::HeredocInteriorAt2End
-            | Pattern::HeredocInteriorAt3
-            | Pattern::HeredocInteriorAt3End
-            | Pattern::HeredocInteriorAt4Javascript
-            | Pattern::HeredocInteriorAt4JavascriptEnd
-            | Pattern::HeredocInteriorAt4Js
-            | Pattern::HeredocInteriorAt4JsEnd
-            | Pattern::HeredocInteriorAt5
-            | Pattern::HeredocInteriorAt5End
-            | Pattern::HeredocInteriorAt6
-            | Pattern::HeredocInteriorAt6End
-            | Pattern::HeredocInteriorAt7
-            | Pattern::HeredocInteriorAt7End
-            | Pattern::HeredocInteriorAt7At2
-            | Pattern::HeredocInteriorAt7At3
-            | Pattern::HeredocInteriorAt7At3End
-            | Pattern::HeredocInteriorAt7At3At0
-            | Pattern::HeredocInteriorAt7At5
-            | Pattern::HeredocInteriorAt7At5End
-            | Pattern::HeredocInteriorAt8
-            | Pattern::HeredocInteriorAt8End
-            | Pattern::HeredocAt1
-            | Pattern::HeredocAt1End
-            | Pattern::NowdocInteriorAt0
-            | Pattern::NowdocInteriorAt0End
-            | Pattern::NowdocInteriorAt1
-            | Pattern::NowdocInteriorAt1End
-            | Pattern::NowdocInteriorAt2
-            | Pattern::NowdocInteriorAt2End
-            | Pattern::NowdocInteriorAt3
-            | Pattern::NowdocInteriorAt3End
-            | Pattern::NowdocInteriorAt4Javascript
-            | Pattern::NowdocInteriorAt4JavascriptEnd
-            | Pattern::NowdocInteriorAt4Js
-            | Pattern::NowdocInteriorAt4JsEnd
-            | Pattern::NowdocInteriorAt5
-            | Pattern::NowdocInteriorAt5End
-            | Pattern::NowdocInteriorAt6
-            | Pattern::NowdocInteriorAt6End
-            | Pattern::NowdocInteriorAt7
-            | Pattern::NowdocInteriorAt7End
-            | Pattern::NowdocInteriorAt8
-            | Pattern::NowdocInteriorAt8End
-            | Pattern::LanguageAt29
-            | Pattern::LanguageAt30
-            | Pattern::LanguageAt31
-            | Pattern::LanguageAt32
-            | Pattern::LanguageAt33
-            | Pattern::LanguageAt34
-            | Pattern::LanguageAt35
-            | Pattern::LanguageAt36
-            | Pattern::LanguageAt37
-            | Pattern::LanguageAt38
-            | Pattern::LanguageAt39
-            | Pattern::Nested8At1
-            | Pattern::FunctionCallAt0
-            | Pattern::FunctionCallAt0End
-            | Pattern::SupportAt1
-            | Pattern::SupportAt1End
-            | Pattern::FunctionCallAt1
-            | Pattern::FunctionCallAt1End
-            | Pattern::LanguageAt41
-            | Pattern::LanguageAt42
-            | Pattern::LanguageAt42End
-            | Pattern::Instantiation
-            | Pattern::InstantiationEnd
-            | Pattern::InstantiationAt0
-            | Pattern::LanguageAt44
-            | Pattern::LanguageAt45
-            | Pattern::LanguageAt47
-            | Pattern::LanguageAt47End
-            | Pattern::LanguageAt48
-            | Pattern::LanguageAt48End
-            | Pattern::LanguageAt49
-            | Pattern::LanguageAt49End
-            | Pattern::ConstantsAt0
-            | Pattern::ConstantsAt5
-            | Pattern::ParameterDefaultTypesAt5
-            | Pattern::ParameterDefaultTypesAt6
-            | Pattern::ParameterDefaultTypesAt7
-            | Pattern::ParameterDefaultTypesAt7End
-            | Pattern::ParameterDefaultTypesAt9
-            | Pattern::ParameterDefaultTypesAt9End
-            | Pattern::FunctionParametersAt3
-            | Pattern::Nested11At0
-            | Pattern::FunctionParametersAt4
-            | Pattern::FunctionParametersAt4End
-            | Pattern::FunctionParametersAt4At0
-            | Pattern::FunctionParametersAt4At0End
-            | Pattern::FunctionParametersAt5
-            | Pattern::FunctionParametersAt6
-            | Pattern::FunctionParametersAt6End
-            | Pattern::RegexDoubleQuotedAt3
-            | Pattern::RegexDoubleQuotedAt3End
-            | Pattern::LanguageAt13At1
-            | Pattern::LanguageAt13At1End
-            | Pattern::LanguageAt13At1At0
-            | Pattern::SwitchStatementAt1At1
-            | Pattern::SwitchStatementAt1At1End
-            | Pattern::LanguageAt6At1At1
-            | Pattern::Nested12At0
-            | Pattern::Nested12At1
-            | Pattern::LanguageAt6At1At2
-            | Pattern::LanguageAt6At1At3
-            | Pattern::UseInnerAt1
-            | Pattern::UseInnerAt1End
-            | Pattern::LanguageAt4At3 => None,
+            Pattern::CommentsAt0 | Pattern::CommentsAt0End | Pattern::PhpDocAt0 | Pattern::PhpDocAt1
+            | Pattern::PhpDocAt2 | Pattern::PhpDocAt3 | Pattern::PhpDocAt3End
+            | Pattern::PhpDocTypesArrayMultiple | Pattern::PhpDocTypesArrayMultipleEnd
+            | Pattern::Nested1At0 | Pattern::ClassNameAt0 | Pattern::ClassNameAt0End
+            | Pattern::Namespace | Pattern::NamespaceEnd | Pattern::NamespaceAt0
+            | Pattern::ClassNameAt2 | Pattern::ClassNameAt2End | Pattern::Nested1At2
+            | Pattern::PhpDocTypes | Pattern::PhpDocTypesArraySingle | Pattern::PhpDocAt4
+            | Pattern::PhpDocAt5 | Pattern::CommentsAt1 | Pattern::CommentsAt1End
+            | Pattern::CommentsAt2 | Pattern::CommentsAt2End | Pattern::CommentsAt2At0
+            | Pattern::CommentsAt2At0End | Pattern::CommentsAt3 | Pattern::CommentsAt3End
+            | Pattern::CommentsAt3At0 | Pattern::CommentsAt3At0End | Pattern::LanguageAt1
+            | Pattern::Nested2At0 | Pattern::Nested2At1 | Pattern::LanguageAt1End
+            | Pattern::LanguageAt2 | Pattern::LanguageAt2End | Pattern::LanguageAt3
+            | Pattern::LanguageAt4 | Pattern::LanguageAt4End | Pattern::LanguageAt4At1
+            | Pattern::LanguageAt4At2 | Pattern::LanguageAt4At2End | Pattern::LanguageAt5
+            | Pattern::LanguageAt6 | Pattern::LanguageAt6End | Pattern::LanguageAt6At0
+            | Pattern::LanguageAt6At1 | Pattern::LanguageAt6At1End | Pattern::Nested4At0
+            | Pattern::Nested4At1 | Pattern::VarGlobal | Pattern::VarGlobalSafer
+            | Pattern::VariableNameAt2 | Pattern::VariableNameAt3 | Pattern::ScopeResolutionAt0
+            | Pattern::ScopeResolutionAt1 | Pattern::ScopeResolutionAt1End | Pattern::LanguageAt7
+            | Pattern::LanguageAt7End | Pattern::LanguageAt7At1 | Pattern::LanguageAt7At1End
+            | Pattern::LanguageAt7At1At0 | Pattern::LanguageAt7At1At0End | Pattern::LanguageAt7At2
+            | Pattern::LanguageAt7At2End | Pattern::LanguageAt7At2At1
+            | Pattern::LanguageAt7At2At1End | Pattern::LanguageAt7At3 | Pattern::LanguageAt7At3End
+            | Pattern::SwitchStatementAt0 | Pattern::SwitchStatementAt1
+            | Pattern::SwitchStatementAt1End | Pattern::SwitchStatementAt1At0
+            | Pattern::SwitchStatementAt1At0End | Pattern::LanguageAt9 | Pattern::LanguageAt10
+            | Pattern::LanguageAt10End | Pattern::LanguageAt11 | Pattern::LanguageAt11End
+            | Pattern::Nested5At0 | Pattern::LanguageAt11At1 | Pattern::LanguageAt12
+            | Pattern::LanguageAt13 | Pattern::LanguageAt13End | Pattern::LanguageAt13At0
+            | Pattern::LanguageAt13At0End | Pattern::FunctionParametersAt1
+            | Pattern::FunctionParametersAt2 | Pattern::FunctionParametersAt2End
+            | Pattern::RegexDoubleQuoted | Pattern::RegexDoubleQuotedEnd
+            | Pattern::RegexDoubleQuotedAt0 | Pattern::InterpolationAt0 | Pattern::InterpolationAt1
+            | Pattern::InterpolationAt2 | Pattern::InterpolationAt3 | Pattern::InterpolationAt4
+            | Pattern::InterpolationAt4End | Pattern::Nested6At0 | Pattern::LanguageAt14
+            | Pattern::LanguageAt14End | Pattern::SqlStringDoubleQuoted
+            | Pattern::SqlStringDoubleQuotedEnd | Pattern::SqlStringDoubleQuotedAt0
+            | Pattern::SqlStringDoubleQuotedAt1 | Pattern::SqlStringDoubleQuotedAt2
+            | Pattern::SqlStringDoubleQuotedAt3 | Pattern::SqlStringDoubleQuotedAt4
+            | Pattern::SqlStringDoubleQuotedAt5 | Pattern::SqlStringDoubleQuotedAt5End
+            | Pattern::SqlStringDoubleQuotedAt6 | Pattern::SqlStringDoubleQuotedAt6End
+            | Pattern::StringDoubleQuoted | Pattern::StringDoubleQuotedEnd
+            | Pattern::RegexSingleQuoted | Pattern::RegexSingleQuotedEnd
+            | Pattern::SingleQuoteRegexEscape | Pattern::RegexSingleQuotedAt1
+            | Pattern::RegexSingleQuotedAt2 | Pattern::RegexSingleQuotedAt2End
+            | Pattern::RegexSingleQuotedAt3 | Pattern::SqlStringSingleQuoted
+            | Pattern::SqlStringSingleQuotedEnd | Pattern::SqlStringSingleQuotedAt0
+            | Pattern::SqlStringSingleQuotedAt1 | Pattern::SqlStringSingleQuotedAt3
+            | Pattern::SqlStringSingleQuotedAt4 | Pattern::StringSingleQuoted
+            | Pattern::StringSingleQuotedEnd | Pattern::StringSingleQuotedAt0 | Pattern::NumbersAt0
+            | Pattern::NumbersAt1 | Pattern::NumbersAt2 | Pattern::NumbersAt3 | Pattern::NumbersAt4
+            | Pattern::StringBacktick | Pattern::StringBacktickEnd | Pattern::StringBacktickAt0
+            | Pattern::VarLanguage | Pattern::VarBasic | Pattern::VariablesAt4
+            | Pattern::VariablesAt4End | Pattern::InvokeCall | Pattern::ScopeResolutionAt2
+            | Pattern::ScopeResolutionAt3 | Pattern::LanguageAt19 | Pattern::LanguageAt20
+            | Pattern::LanguageAt20End | Pattern::LanguageAt21 | Pattern::LanguageAt22
+            | Pattern::LanguageAt23 | Pattern::ObjectAt0 | Pattern::ObjectAt0End
+            | Pattern::ObjectAt1 | Pattern::ObjectAt1End | Pattern::ObjectAt2
+            | Pattern::LanguageAt25 | Pattern::LanguageAt26 | Pattern::HeredocAt0
+            | Pattern::HeredocAt0End | Pattern::HeredocInteriorAt0 | Pattern::HeredocInteriorAt0End
+            | Pattern::HeredocInteriorAt1 | Pattern::HeredocInteriorAt1End
+            | Pattern::HeredocInteriorAt2 | Pattern::HeredocInteriorAt2End
+            | Pattern::HeredocInteriorAt3 | Pattern::HeredocInteriorAt3End
+            | Pattern::HeredocInteriorAt4Javascript | Pattern::HeredocInteriorAt4JavascriptEnd
+            | Pattern::HeredocInteriorAt4Js | Pattern::HeredocInteriorAt4JsEnd
+            | Pattern::HeredocInteriorAt5 | Pattern::HeredocInteriorAt5End
+            | Pattern::HeredocInteriorAt6 | Pattern::HeredocInteriorAt6End
+            | Pattern::HeredocInteriorAt7 | Pattern::HeredocInteriorAt7End
+            | Pattern::HeredocInteriorAt7At2 | Pattern::HeredocInteriorAt7At3
+            | Pattern::HeredocInteriorAt7At3End | Pattern::HeredocInteriorAt7At3At0
+            | Pattern::HeredocInteriorAt7At5 | Pattern::HeredocInteriorAt7At5End
+            | Pattern::HeredocInteriorAt8 | Pattern::HeredocInteriorAt8End | Pattern::HeredocAt1
+            | Pattern::HeredocAt1End | Pattern::NowdocInteriorAt0 | Pattern::NowdocInteriorAt0End
+            | Pattern::NowdocInteriorAt1 | Pattern::NowdocInteriorAt1End
+            | Pattern::NowdocInteriorAt2 | Pattern::NowdocInteriorAt2End
+            | Pattern::NowdocInteriorAt3 | Pattern::NowdocInteriorAt3End
+            | Pattern::NowdocInteriorAt4Javascript | Pattern::NowdocInteriorAt4JavascriptEnd
+            | Pattern::NowdocInteriorAt4Js | Pattern::NowdocInteriorAt4JsEnd
+            | Pattern::NowdocInteriorAt5 | Pattern::NowdocInteriorAt5End
+            | Pattern::NowdocInteriorAt6 | Pattern::NowdocInteriorAt6End
+            | Pattern::NowdocInteriorAt7 | Pattern::NowdocInteriorAt7End
+            | Pattern::NowdocInteriorAt8 | Pattern::NowdocInteriorAt8End | Pattern::LanguageAt29
+            | Pattern::LanguageAt30 | Pattern::LanguageAt31 | Pattern::LanguageAt32
+            | Pattern::LanguageAt33 | Pattern::LanguageAt34 | Pattern::LanguageAt35
+            | Pattern::LanguageAt36 | Pattern::LanguageAt37 | Pattern::LanguageAt38
+            | Pattern::LanguageAt39 | Pattern::Nested8At1 | Pattern::FunctionCallAt0
+            | Pattern::FunctionCallAt0End | Pattern::SupportAt1 | Pattern::SupportAt1End
+            | Pattern::FunctionCallAt1 | Pattern::FunctionCallAt1End | Pattern::LanguageAt41
+            | Pattern::LanguageAt42 | Pattern::LanguageAt42End | Pattern::Instantiation
+            | Pattern::InstantiationEnd | Pattern::InstantiationAt0 | Pattern::LanguageAt44
+            | Pattern::LanguageAt45 | Pattern::LanguageAt47 | Pattern::LanguageAt47End
+            | Pattern::LanguageAt48 | Pattern::LanguageAt48End | Pattern::LanguageAt49
+            | Pattern::LanguageAt49End | Pattern::ConstantsAt0 | Pattern::ConstantsAt5
+            | Pattern::ParameterDefaultTypesAt5 | Pattern::ParameterDefaultTypesAt6
+            | Pattern::ParameterDefaultTypesAt7 | Pattern::ParameterDefaultTypesAt7End
+            | Pattern::ParameterDefaultTypesAt9 | Pattern::ParameterDefaultTypesAt9End
+            | Pattern::FunctionParametersAt3 | Pattern::Nested11At0 | Pattern::FunctionParametersAt4
+            | Pattern::FunctionParametersAt4End | Pattern::FunctionParametersAt4At0
+            | Pattern::FunctionParametersAt4At0End | Pattern::FunctionParametersAt5
+            | Pattern::FunctionParametersAt6 | Pattern::FunctionParametersAt6End
+            | Pattern::RegexDoubleQuotedAt3 | Pattern::RegexDoubleQuotedAt3End
+            | Pattern::LanguageAt13At1 | Pattern::LanguageAt13At1End | Pattern::LanguageAt13At1At0
+            | Pattern::SwitchStatementAt1At1 | Pattern::SwitchStatementAt1At1End
+            | Pattern::LanguageAt6At1At1 | Pattern::Nested12At0 | Pattern::Nested12At1
+            | Pattern::LanguageAt6At1At2 | Pattern::LanguageAt6At1At3 | Pattern::UseInnerAt1
+            | Pattern::UseInnerAt1End | Pattern::LanguageAt4At3 => None,
             Pattern::ClassBuiltin => Some((super::words::Table::Classes, 0)),
             Pattern::SupportHeadAt0 => Some((super::words::Table::SupportHead, 0)),
             Pattern::SupportHeadAt1 => Some((super::words::Table::SupportHead, 1)),
@@ -6827,1879 +3649,702 @@ impl Pattern {
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::CommentsAt0
-            | Pattern::CommentsAt1
-            | Pattern::CommentsAt2At0
-            | Pattern::RegexDoubleQuotedEnd
-            | Pattern::RegexSingleQuotedEnd => Start {
-                bytes: [
-                    0x0000_8000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+            Pattern::CommentsAt0 | Pattern::CommentsAt1 | Pattern::CommentsAt2At0
+            | Pattern::RegexDoubleQuotedEnd | Pattern::RegexSingleQuotedEnd => Start {
+                bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt0End | Pattern::CommentsAt1End => Start {
-                bytes: [
-                    0x0000_0400_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::PhpDocAt0
-            | Pattern::HeredocInteriorAt7End
-            | Pattern::HeredocInteriorAt8End
-            | Pattern::NowdocInteriorAt7End
-            | Pattern::NowdocInteriorAt8End => Start {
+                matches_at_end: false },
+            Pattern::PhpDocAt0 | Pattern::HeredocInteriorAt7End | Pattern::HeredocInteriorAt8End
+            | Pattern::NowdocInteriorAt7End | Pattern::NowdocInteriorAt8End => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: true,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
             Pattern::PhpDocAt1 => Start {
-                bytes: [
-                    0x0000_0401_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::PhpDocAt2
-            | Pattern::PhpDocAt3
-            | Pattern::PhpDocAt4
+                bytes: [0x401_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::PhpDocAt2 | Pattern::PhpDocAt3 | Pattern::PhpDocAt4
             | Pattern::LanguageAt33 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::PhpDocAt3End => Start {
-                bytes: [
-                    0x0000_0401_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x401_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::PhpDocTypesArrayMultiple
-            | Pattern::SwitchStatementAt1At0
-            | Pattern::LanguageAt13At0
-            | Pattern::LanguageAt21
-            | Pattern::LanguageAt49 => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::PhpDocTypesArrayMultiple | Pattern::SwitchStatementAt1At0
+            | Pattern::LanguageAt13At0 | Pattern::LanguageAt21 | Pattern::LanguageAt49 => Start {
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::PhpDocTypesArrayMultipleEnd => Start {
-                bytes: [
-                    0x0000_0600_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x600_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Nested1At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x005c_e25e_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x5c_e25e_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ClassNameAt0 => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x07ff_fffe_97ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8004_0000_0028,
-                ],
+                bytes: [0x3ff_0000_0000_0000, 0x7ff_fffe_97ff_fffe, 0, 0x8004_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ClassNameAt0End
-            | Pattern::ClassNameAt2End
+                matches_at_end: false },
+            Pattern::ClassNameAt0End | Pattern::ClassNameAt2End
             | Pattern::LanguageAt7At1At0End => Start {
                 bytes: [
-                    0xfc00_ffff_ffff_ffff,
-                    0xffff_ffff_efff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xfc00_ffff_ffff_ffff, 0xffff_ffff_efff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::Namespace
-            | Pattern::PhpDocTypes
-            | Pattern::PhpDocTypesArraySingle
-            | Pattern::LanguageAt7At1At0
-            | Pattern::FunctionParametersAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x87ff_fffe_97ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_402c,
-                ],
+                matches_at_end: false },
+            Pattern::Namespace | Pattern::PhpDocTypes | Pattern::PhpDocTypesArraySingle
+            | Pattern::LanguageAt7At1At0 | Pattern::FunctionParametersAt4 => Start {
+                bytes: [0, 0x87ff_fffe_97ff_fffe, 0, 0x8006_0000_402c],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::NamespaceEnd => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_efff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_efff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::NamespaceAt0
-            | Pattern::RegexDoubleQuotedAt0
-            | Pattern::InterpolationAt0
-            | Pattern::InterpolationAt1
-            | Pattern::InterpolationAt2
-            | Pattern::InterpolationAt3
-            | Pattern::SqlStringDoubleQuotedAt2
-            | Pattern::SingleQuoteRegexEscape
-            | Pattern::StringSingleQuotedAt0
-            | Pattern::StringBacktickAt0
+                matches_at_end: false },
+            Pattern::NamespaceAt0 | Pattern::RegexDoubleQuotedAt0 | Pattern::InterpolationAt0
+            | Pattern::InterpolationAt1 | Pattern::InterpolationAt2 | Pattern::InterpolationAt3
+            | Pattern::SqlStringDoubleQuotedAt2 | Pattern::SingleQuoteRegexEscape
+            | Pattern::StringSingleQuotedAt0 | Pattern::StringBacktickAt0
             | Pattern::HeredocInteriorAt7At3At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ClassBuiltin => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_17ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8004_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x7ff_fffe_17ff_fffe, 0, 0x8004_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ClassNameAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_97ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x7ff_fffe_97ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Nested1At2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::PhpDocAt5
-            | Pattern::LanguageAt2End
-            | Pattern::LanguageAt4At2
-            | Pattern::LanguageAt6At1
-            | Pattern::LanguageAt7At3
-            | Pattern::LanguageAt13End
-            | Pattern::InterpolationAt4
-            | Pattern::RegexSingleQuotedAt1
-            | Pattern::HeredocInteriorAt7At2
-            | Pattern::LanguageAt47
+                matches_at_end: false },
+            Pattern::PhpDocAt5 | Pattern::LanguageAt2End | Pattern::LanguageAt4At2
+            | Pattern::LanguageAt6At1 | Pattern::LanguageAt7At3 | Pattern::LanguageAt13End
+            | Pattern::InterpolationAt4 | Pattern::RegexSingleQuotedAt1
+            | Pattern::HeredocInteriorAt7At2 | Pattern::LanguageAt47
             | Pattern::SwitchStatementAt1At1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt2 => Start {
-                bytes: [
-                    0x0000_8001_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt2End
-            | Pattern::CommentsAt3End
-            | Pattern::LanguageAt1End
-            | Pattern::LanguageAt4End
-            | Pattern::LanguageAt6End
-            | Pattern::LanguageAt10End
-            | Pattern::HeredocAt0End
-            | Pattern::HeredocInteriorAt7At5End
+                matches_at_end: false },
+            Pattern::CommentsAt2End | Pattern::CommentsAt3End | Pattern::LanguageAt1End
+            | Pattern::LanguageAt4End | Pattern::LanguageAt6End | Pattern::LanguageAt10End
+            | Pattern::HeredocAt0End | Pattern::HeredocInteriorAt7At5End
             | Pattern::HeredocAt1End => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
+                matches_at_end: true },
             Pattern::CommentsAt2At0End | Pattern::CommentsAt3At0End => Start {
-                bytes: [
-                    0x8000_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt3 => Start {
-                bytes: [
-                    0x0000_0009_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt3At0
-            | Pattern::SqlStringDoubleQuotedAt0
-            | Pattern::SqlStringSingleQuotedAt0
-            | Pattern::HeredocInteriorAt7At5 => Start {
-                bytes: [
-                    0x0000_0008_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::CommentsAt3At0 | Pattern::SqlStringDoubleQuotedAt0
+            | Pattern::SqlStringSingleQuotedAt0 | Pattern::HeredocInteriorAt7At5 => Start {
+                bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt1 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0200_0000_0200,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x200_0000_0200,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::Nested2At0
-            | Pattern::Nested5At0
-            | Pattern::LanguageAt11At1
-            | Pattern::Nested8At1
-            | Pattern::ConstantsAt5
-            | Pattern::Nested11At0
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::Nested2At0 | Pattern::Nested5At0 | Pattern::LanguageAt11At1
+            | Pattern::Nested8At1 | Pattern::ConstantsAt5 | Pattern::Nested11At0
             | Pattern::UseInnerAt1End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x87ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_402c,
-                ],
+                bytes: [0, 0x87ff_fffe_87ff_fffe, 0, 0x8006_0000_402c],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Nested2At1 | Pattern::FunctionParametersAt1 => Start {
-                bytes: [
-                    0x0000_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt2 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0010_0000_0010_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x10_0000_0010_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt3 | Pattern::LanguageAt4 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_4000_0000_4000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x4000_0000_4000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt4At1
-            | Pattern::LanguageAt7At2At1
+                matches_at_end: false },
+            Pattern::LanguageAt4At1 | Pattern::LanguageAt7At2At1
             | Pattern::ParameterDefaultTypesAt9 => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x87ff_fffe_97ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_402c,
-                ],
+                bytes: [0x3ff_0000_0000_0000, 0x87ff_fffe_97ff_fffe, 0, 0x8006_0000_402c],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt4At2End
-            | Pattern::LanguageAt7End
-            | Pattern::LanguageAt7At3End
-            | Pattern::SwitchStatementAt1End
-            | Pattern::LanguageAt47End
+                matches_at_end: false },
+            Pattern::LanguageAt4At2End | Pattern::LanguageAt7End | Pattern::LanguageAt7At3End
+            | Pattern::SwitchStatementAt1End | Pattern::LanguageAt47End
             | Pattern::SwitchStatementAt1At1End => Start {
-                bytes: [
-                    0x8000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000_0000, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt5 | Pattern::SwitchStatementAt0 => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt6 | Pattern::SupportTailAt85 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_0020_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_0020_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt6At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0048_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt6At1End
-            | Pattern::InterpolationAt4End
-            | Pattern::VariablesAt4End
+                bytes: [0, 0x48_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::LanguageAt6At1End | Pattern::InterpolationAt4End | Pattern::VariablesAt4End
             | Pattern::ObjectAt0End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Nested4At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x9_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Nested4At1 => Start {
                 bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VarGlobal
-            | Pattern::VarGlobalSafer
-            | Pattern::VariableNameAt2
-            | Pattern::VariableNameAt3
-            | Pattern::VarLanguage
-            | Pattern::VarBasic
-            | Pattern::VariablesAt4
-            | Pattern::InvokeCall => Start {
-                bytes: [
-                    0x0000_0010_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::VarGlobal | Pattern::VarGlobalSafer | Pattern::VariableNameAt2
+            | Pattern::VariableNameAt3 | Pattern::VarLanguage | Pattern::VarBasic
+            | Pattern::VariablesAt4 | Pattern::InvokeCall => Start {
+                bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ScopeResolutionAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x87ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_402c,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::ScopeResolutionAt1
-            | Pattern::ScopeResolutionAt2
-            | Pattern::ScopeResolutionAt3
-            | Pattern::LanguageAt26
-            | Pattern::ParameterDefaultTypesAt9End => Start {
-                bytes: [
-                    0x0400_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x87ff_fffe_87ff_fffe, 0, 0x8006_0000_402c],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::ScopeResolutionAt1 | Pattern::ScopeResolutionAt2 | Pattern::ScopeResolutionAt3
+            | Pattern::LanguageAt26 | Pattern::ParameterDefaultTypesAt9End => Start {
+                bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ScopeResolutionAt1End
-            | Pattern::SwitchStatementAt1At0End
-            | Pattern::LanguageAt20End
-            | Pattern::ObjectAt1End
-            | Pattern::FunctionCallAt0End
-            | Pattern::FunctionCallAt1End
-            | Pattern::LanguageAt49End => Start {
-                bytes: [
-                    0x8000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::ScopeResolutionAt1End | Pattern::SwitchStatementAt1At0End
+            | Pattern::LanguageAt20End | Pattern::ObjectAt1End | Pattern::FunctionCallAt0End
+            | Pattern::FunctionCallAt1End | Pattern::LanguageAt49End => Start {
+                bytes: [0x8000_0200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt7 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_004a_0000_004a,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x4a_0000_004a,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt7At1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0020_0000_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x20_0000_0020, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt7At1End
-            | Pattern::LanguageAt7At2At1End
+                matches_at_end: false },
+            Pattern::LanguageAt7At1End | Pattern::LanguageAt7At2At1End
             | Pattern::InstantiationEnd => Start {
                 bytes: [
-                    0xfc00_ffff_ffff_ffff,
-                    0x7800_0001_6800_0001,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xfc00_ffff_ffff_ffff, 0x7800_0001_6800_0001,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt7At2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0200_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x200_0000_0200, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt7At2End => Start {
-                bytes: [
-                    0x0800_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x800_0000_0000_0000, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SwitchStatementAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt9 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x02ac_027c_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x2ac_027c_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt10 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0004_0200_0004_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4_0200_0004_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt11 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0008_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt11End
-            | Pattern::LanguageAt13At0End
-            | Pattern::FunctionParametersAt2End
-            | Pattern::LanguageAt14End
-            | Pattern::ParameterDefaultTypesAt7End
-            | Pattern::LanguageAt13At1End => Start {
-                bytes: [
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x8_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::LanguageAt11End | Pattern::LanguageAt13At0End
+            | Pattern::FunctionParametersAt2End | Pattern::LanguageAt14End
+            | Pattern::ParameterDefaultTypesAt7End | Pattern::LanguageAt13At1End => Start {
+                bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt12 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0068_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt13
-            | Pattern::SupportTailAt12
-            | Pattern::SupportTailAt15
-            | Pattern::SupportTailAt16
-            | Pattern::SupportTailAt55 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0040_0000_0040,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0068_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::LanguageAt13 | Pattern::SupportTailAt12 | Pattern::SupportTailAt15
+            | Pattern::SupportTailAt16 | Pattern::SupportTailAt55 => Start {
+                bytes: [0, 0x40_0000_0040, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::FunctionParametersAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0002_0000_0002,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2_0000_0002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::RegexDoubleQuoted
-            | Pattern::SqlStringDoubleQuoted
-            | Pattern::SqlStringDoubleQuotedEnd
-            | Pattern::StringDoubleQuoted
-            | Pattern::StringDoubleQuotedEnd
-            | Pattern::SqlStringSingleQuotedAt4 => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::RegexDoubleQuoted | Pattern::SqlStringDoubleQuoted
+            | Pattern::SqlStringDoubleQuotedEnd | Pattern::StringDoubleQuoted
+            | Pattern::StringDoubleQuotedEnd | Pattern::SqlStringSingleQuotedAt4 => Start {
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Nested6At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0042_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x9_0042_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt14 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0042_0009_0042,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
+                bytes: [0, 0x9_0042_0009_0042, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::SqlStringDoubleQuotedAt1
-            | Pattern::SqlStringSingleQuotedAt1
-            | Pattern::ObjectAt0
-            | Pattern::ObjectAt1
-            | Pattern::ObjectAt2 => Start {
-                bytes: [
-                    0x0000_2000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::SqlStringDoubleQuotedAt1 | Pattern::SqlStringSingleQuotedAt1
+            | Pattern::ObjectAt0 | Pattern::ObjectAt1 | Pattern::ObjectAt2 => Start {
+                bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::SqlStringDoubleQuotedAt3
-            | Pattern::SqlStringDoubleQuotedAt5
-            | Pattern::SqlStringDoubleQuotedAt5End
-            | Pattern::RegexSingleQuoted
-            | Pattern::SqlStringSingleQuoted
-            | Pattern::SqlStringSingleQuotedEnd
-            | Pattern::StringSingleQuoted
-            | Pattern::StringSingleQuotedEnd => Start {
-                bytes: [
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::SqlStringDoubleQuotedAt3 | Pattern::SqlStringDoubleQuotedAt5
+            | Pattern::SqlStringDoubleQuotedAt5End | Pattern::RegexSingleQuoted
+            | Pattern::SqlStringSingleQuoted | Pattern::SqlStringSingleQuotedEnd
+            | Pattern::StringSingleQuoted | Pattern::StringSingleQuotedEnd => Start {
+                bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::SqlStringDoubleQuotedAt4
-            | Pattern::SqlStringDoubleQuotedAt6
-            | Pattern::SqlStringDoubleQuotedAt6End
-            | Pattern::SqlStringSingleQuotedAt3
-            | Pattern::StringBacktick
-            | Pattern::StringBacktickEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0001_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::SqlStringDoubleQuotedAt4 | Pattern::SqlStringDoubleQuotedAt6
+            | Pattern::SqlStringDoubleQuotedAt6End | Pattern::SqlStringSingleQuotedAt3
+            | Pattern::StringBacktick | Pattern::StringBacktickEnd => Start {
+                bytes: [0, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::RegexSingleQuotedAt2
-            | Pattern::HeredocInteriorAt7At3
-            | Pattern::LanguageAt48
+                matches_at_end: false },
+            Pattern::RegexSingleQuotedAt2 | Pattern::HeredocInteriorAt7At3 | Pattern::LanguageAt48
             | Pattern::RegexDoubleQuotedAt3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::RegexSingleQuotedAt2End
-            | Pattern::HeredocInteriorAt7At3End
+                matches_at_end: false },
+            Pattern::RegexSingleQuotedAt2End | Pattern::HeredocInteriorAt7At3End
             | Pattern::RegexDoubleQuotedAt3End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RegexSingleQuotedAt3 => Start {
-                bytes: [
-                    0x0000_0c10_0000_0000,
-                    0x0000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xc10_0000_0000, 0x4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::NumbersAt0 | Pattern::NumbersAt1 | Pattern::NumbersAt2 => Start {
-                bytes: [
-                    0x0001_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::NumbersAt3 => Start {
-                bytes: [
-                    0x03ff_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::NumbersAt4 => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt19
-            | Pattern::LanguageAt20
+                matches_at_end: false },
+            Pattern::LanguageAt19 | Pattern::LanguageAt20
             | Pattern::ParameterDefaultTypesAt7 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt22 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x005d_825e_005d_825e,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x5d_825e_005d_825e, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt23 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_02ea_0009_02ea,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x9_02ea_0009_02ea, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt25 => Start {
-                bytes: [
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x800_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::HeredocAt0
-            | Pattern::HeredocInteriorAt0
-            | Pattern::HeredocInteriorAt1
-            | Pattern::HeredocInteriorAt2
-            | Pattern::HeredocInteriorAt3
-            | Pattern::HeredocInteriorAt4Javascript
-            | Pattern::HeredocInteriorAt4Js
-            | Pattern::HeredocInteriorAt5
-            | Pattern::HeredocInteriorAt6
-            | Pattern::HeredocInteriorAt7
-            | Pattern::HeredocInteriorAt8
-            | Pattern::HeredocAt1
-            | Pattern::NowdocInteriorAt0
-            | Pattern::NowdocInteriorAt1
-            | Pattern::NowdocInteriorAt2
-            | Pattern::NowdocInteriorAt3
-            | Pattern::NowdocInteriorAt4Javascript
-            | Pattern::NowdocInteriorAt4Js
-            | Pattern::NowdocInteriorAt5
-            | Pattern::NowdocInteriorAt6
-            | Pattern::NowdocInteriorAt7
-            | Pattern::NowdocInteriorAt8 => Start {
-                bytes: [
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::HeredocAt0 | Pattern::HeredocInteriorAt0 | Pattern::HeredocInteriorAt1
+            | Pattern::HeredocInteriorAt2 | Pattern::HeredocInteriorAt3
+            | Pattern::HeredocInteriorAt4Javascript | Pattern::HeredocInteriorAt4Js
+            | Pattern::HeredocInteriorAt5 | Pattern::HeredocInteriorAt6
+            | Pattern::HeredocInteriorAt7 | Pattern::HeredocInteriorAt8 | Pattern::HeredocAt1
+            | Pattern::NowdocInteriorAt0 | Pattern::NowdocInteriorAt1 | Pattern::NowdocInteriorAt2
+            | Pattern::NowdocInteriorAt3 | Pattern::NowdocInteriorAt4Javascript
+            | Pattern::NowdocInteriorAt4Js | Pattern::NowdocInteriorAt5 | Pattern::NowdocInteriorAt6
+            | Pattern::NowdocInteriorAt7 | Pattern::NowdocInteriorAt8 => Start {
+                bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::HeredocInteriorAt0End | Pattern::NowdocInteriorAt0End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0100,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x100, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::HeredocInteriorAt1End | Pattern::NowdocInteriorAt1End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0004,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x4, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::HeredocInteriorAt2End | Pattern::NowdocInteriorAt2End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0100_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x100_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::HeredocInteriorAt3End | Pattern::NowdocInteriorAt3End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0008_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::HeredocInteriorAt4JavascriptEnd
-            | Pattern::HeredocInteriorAt4JsEnd
-            | Pattern::HeredocInteriorAt5End
-            | Pattern::NowdocInteriorAt4JavascriptEnd
-            | Pattern::NowdocInteriorAt4JsEnd
-            | Pattern::NowdocInteriorAt5End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0400,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x8_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::HeredocInteriorAt4JavascriptEnd | Pattern::HeredocInteriorAt4JsEnd
+            | Pattern::HeredocInteriorAt5End | Pattern::NowdocInteriorAt4JavascriptEnd
+            | Pattern::NowdocInteriorAt4JsEnd | Pattern::NowdocInteriorAt5End => Start {
+                bytes: [0x1_0000_3e00, 0x400, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::HeredocInteriorAt6End | Pattern::NowdocInteriorAt6End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0008,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x8, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt29 | Pattern::SupportTailAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0008_0000_0008,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0000_0008, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt30 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt31
-            | Pattern::ParameterDefaultTypesAt5
+                matches_at_end: false },
+            Pattern::LanguageAt31 | Pattern::ParameterDefaultTypesAt5
             | Pattern::FunctionParametersAt4At0 => Start {
-                bytes: [
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt32 => Start {
-                bytes: [
-                    0x2000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0040_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt34 => Start {
-                bytes: [
-                    0x3000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt35 => Start {
-                bytes: [
-                    0x7000_ac60_0000_0000,
-                    0x1000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x7000_ac60_0000_0000, 0x1000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt36 => Start {
-                bytes: [
-                    0x5000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt37 => Start {
-                bytes: [
-                    0x0000_2800_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt38 => Start {
-                bytes: [
-                    0x0000_ac20_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt39 => Start {
-                bytes: [
-                    0x0000_0042_0000_0000,
-                    0x1100_8002_0100_8002,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x42_0000_0000, 0x1100_8002_0100_8002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionCallAt0 | Pattern::FunctionCallAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x87ff_fffe_97ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_402c,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x87ff_fffe_97ff_fffe, 0, 0x8006_0000_402c],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x007d_7ffe_807d_7ffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8004_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x7d_7ffe_807d_7ffe, 0, 0x8004_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x002d_5a2a_002d_5a2a,
-                    0x0000_0000_0000_0000,
-                    0x0000_8004_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2d_5a2a_002d_5a2a, 0, 0x8004_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0039_03b8_8039_03b8,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x39_03b8_8039_03b8, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt3 | Pattern::SupportHeadAt4 | Pattern::SupportHeadAt5 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0004_0000_0004,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4_0000_0004, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt6 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_04e8_0020_04e8,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_04e8_0020_04e8, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt7 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0011_228a_8011_228a,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x11_228a_8011_228a, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportHeadAt8 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0040_0008_0040_0008,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0008_0040_0008, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_1220_0020_1220,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_1220_0020_1220, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportAt1End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
+                bytes: [0, 0, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SupportOutput => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0001_0020_0001_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1_0020_0001_0020, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x05ff_f7fe_05ff_f7fe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8002_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x5ff_f7fe_05ff_f7fe, 0, 0x8002_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0018_3298_0018_3298,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x18_3298_0018_3298, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt3 | Pattern::SupportTailAt4 | Pattern::SupportTailAt54 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0010_0000_0010,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0000_0010, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt5 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x000c_8098_000c_8098,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0xc_8098_000c_8098, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt6 | Pattern::SupportTailAt7 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0020_0000_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_0020, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt8 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0020_0008_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
+                bytes: [0, 0x8_0020_0008_0020, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SupportTailAt9 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x003c_0030_003c_0030,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x3c_0030_003c_0030, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt10 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0020_0009_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
+                bytes: [0, 0x9_0020_0009_0020, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SupportTailAt11 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0004_0020_0004_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4_0020_0004_0020, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt13 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x003d_32dc_003d_32dc,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x3d_32dc_003d_32dc, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt14 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_2040_0000_2040,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2040_0000_2040, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt17 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0024_00c8_0024_00c8,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x24_00c8_0024_00c8, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt18 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_4094_0010_4094,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_4094_0010_4094, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt19 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0080_0000_0080,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x80_0000_0080, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt20 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0100_0000_0100,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x100_0000_0100, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt21 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_8100_0000_8100,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8100_0000_8100, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt22 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_8200_0000_8200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt23
-            | Pattern::SupportTailAt26
-            | Pattern::SupportTailAt56
-            | Pattern::SupportTailAt94
-            | Pattern::LanguageAt42
+                bytes: [0, 0x8200_0000_8200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt23 | Pattern::SupportTailAt26 | Pattern::SupportTailAt56
+            | Pattern::SupportTailAt94 | Pattern::LanguageAt42
             | Pattern::LanguageAt6At1At3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0200_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x200_0000_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt24 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0001_0680_0001_0680,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1_0680_0001_0680, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt25 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x044d_22ba_044d_22ba,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x44d_22ba_044d_22ba, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt27 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0014_7298_0014_7298,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x14_7298_0014_7298, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt28 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0400_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x400_0000_0400, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt29 | Pattern::SupportTailAt30 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_1000_0000_1000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1000_0000_1000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt31 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_2020_0000_2020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2020_0000_2020, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt32 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x001d_b3fe_001d_b3fe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt33
-            | Pattern::SupportTailAt34
-            | Pattern::SupportTailAt35
-            | Pattern::SupportTailAt36
-            | Pattern::SupportTailAt38
-            | Pattern::SupportTailAt39
-            | Pattern::SupportTailAt40
-            | Pattern::SupportTailAt41
-            | Pattern::SupportTailAt42
-            | Pattern::SupportTailAt43
-            | Pattern::SupportTailAt57 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_2000_0000_2000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1d_b3fe_001d_b3fe, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt33 | Pattern::SupportTailAt34 | Pattern::SupportTailAt35
+            | Pattern::SupportTailAt36 | Pattern::SupportTailAt38 | Pattern::SupportTailAt39
+            | Pattern::SupportTailAt40 | Pattern::SupportTailAt41 | Pattern::SupportTailAt42
+            | Pattern::SupportTailAt43 | Pattern::SupportTailAt57 => Start {
+                bytes: [0, 0x2000_0000_2000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt37 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_1004_0000_1004,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1004_0000_1004, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt44 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_93d8_0009_93d8,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x9_93d8_0009_93d8, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt45 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_4000_0000_4000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt46
-            | Pattern::SupportTailAt47
-            | Pattern::SupportTailAt48
+                bytes: [0, 0x4000_0000_4000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt46 | Pattern::SupportTailAt47 | Pattern::SupportTailAt48
             | Pattern::SupportTailAt58 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_8000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8000_0000_8000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt49 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_8040_0000_8040,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt50
-            | Pattern::SupportTailAt51
-            | Pattern::SupportTailAt52
-            | Pattern::SupportTailAt59
-            | Pattern::SupportTailAt62
+                bytes: [0, 0x8040_0000_8040, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt50 | Pattern::SupportTailAt51 | Pattern::SupportTailAt52
+            | Pattern::SupportTailAt59 | Pattern::SupportTailAt62
             | Pattern::SupportTailAt64 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0001_0000_0001_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1_0000_0001_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt53 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0040_0082_0040_0082,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0082_0040_0082, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt60 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0208_0008_0208,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0208_0008_0208, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt61 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0400_0000_0400_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt63
-            | Pattern::SupportTailAt69
-            | Pattern::SupportTailAt70
-            | Pattern::SupportTailAt71
-            | Pattern::SupportTailAt72
-            | Pattern::SupportTailAt74
-            | Pattern::SupportTailAt75
-            | Pattern::SupportTailAt76
-            | Pattern::SupportTailAt77
-            | Pattern::SupportTailAt78
-            | Pattern::SupportTailAt80 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0000_0008_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt65
-            | Pattern::SupportTailAt66
+                bytes: [0, 0x400_0000_0400_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt63 | Pattern::SupportTailAt69 | Pattern::SupportTailAt70
+            | Pattern::SupportTailAt71 | Pattern::SupportTailAt72 | Pattern::SupportTailAt74
+            | Pattern::SupportTailAt75 | Pattern::SupportTailAt76 | Pattern::SupportTailAt77
+            | Pattern::SupportTailAt78 | Pattern::SupportTailAt80 => Start {
+                bytes: [0, 0x8_0000_0008_0000, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt65 | Pattern::SupportTailAt66
             | Pattern::SupportTailAt67 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0004_0000_0004_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4_0000_0004_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt68 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_2040_0008_2040,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_2040_0008_2040, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt73 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0200_0020_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0200_0020_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt79 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x00ff_f7ee_00ff_f7ee,
-                    0x0000_0000_0000_0000,
-                    0x0000_8002_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0xff_f7ee_00ff_f7ee, 0, 0x8002_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt81 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0030_0200_0030_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x30_0200_0030_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt82 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_8000_0010_8000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_8000_0010_8000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt83 | Pattern::SupportTailAt84 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0000_0010_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0000_0010_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt86 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0025_0184_0025_0184,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x25_0184_0025_0184, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt87 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0069_02f4_0069_02f4,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x69_02f4_0069_02f4, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt88 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0080_0000_0080_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::SupportTailAt89
-            | Pattern::SupportTailAt91
+                bytes: [0, 0x80_0000_0080_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::SupportTailAt89 | Pattern::SupportTailAt91
             | Pattern::SupportTailAt92 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0100_0000_0100_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x100_0000_0100_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt90 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0120_0000_0120_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x120_0000_0120_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SupportTailAt93 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0404_0080_0404_0080,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x404_0080_0404_0080, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt41 => Start {
-                bytes: [
-                    0x5000_0040_0000_0000,
-                    0x5000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_0040_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt42End => Start {
                 bytes: [
-                    0xfc00_ffef_ffff_ffff,
-                    0x7800_0001_6fff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xfc00_ffef_ffff_ffff, 0x7800_0001_6fff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Instantiation => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_4000_0000_4000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x4000_0000_4000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::InstantiationAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0000_0009_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
+                bytes: [0, 0x9_0000_0009_0000, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt44 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0080_0000_0080,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x80_0000_0080, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt45 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x87ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x87ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::LanguageAt48End => Start {
-                bytes: [
-                    0x8000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000_0000, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ConstantsAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0210_c044_8210_c044,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x210_c044_8210_c044, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ConstantsAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_973d_77fa,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x973d_77fa, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ConstantsAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_923d_73fa,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x923d_73fa, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ConstantsAt3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1109_36d8,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1109_36d8, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ConstantsAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1010_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1010_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ParameterDefaultTypesAt6 => Start {
-                bytes: [
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionParametersAt3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_000a_0000_000a,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0xa_0000_000a, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::FunctionParametersAt4End
-            | Pattern::FunctionParametersAt4At0End
+                matches_at_end: false },
+            Pattern::FunctionParametersAt4End | Pattern::FunctionParametersAt4At0End
             | Pattern::FunctionParametersAt6End => Start {
-                bytes: [
-                    0x0000_9208_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x9208_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionParametersAt5 | Pattern::FunctionParametersAt6 => Start {
-                bytes: [
-                    0x0000_4051_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x4051_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt13At1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_0020_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x20_0000_0020_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt13At1At0 => Start {
-                bytes: [
-                    0x0000_0051_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x51_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::LanguageAt6At1At1
-            | Pattern::LanguageAt6At1At2
+                matches_at_end: false },
+            Pattern::LanguageAt6At1At1 | Pattern::LanguageAt6At1At2
             | Pattern::UseInnerAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0002_0000_0002,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2_0000_0002, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Nested12At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0042_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x9_0042_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::Nested12At1 => Start {
                 bytes: [
-                    0xffff_ffff_ffff_fbff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LanguageAt4At3 => Start {
                 bytes: [
-                    0xffff_fffe_ffff_c1ff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_fffe_ffff_c1ff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

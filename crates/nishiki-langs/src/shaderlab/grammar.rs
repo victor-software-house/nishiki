@@ -35,108 +35,51 @@ pub(crate) enum Rule {
 impl Rule {
     /// Every rule, in code order.
     pub(crate) const ALL: [Rule; 6] = [
-        Rule::Root,
-        Rule::LineComment,
-        Rule::Attribute,
-        Rule::CgBlock,
-        Rule::HlslBlock,
+        Rule::Root, Rule::LineComment, Rule::Attribute, Rule::CgBlock, Rule::HlslBlock,
         Rule::String,
+    ];
+
+    const P0: &[Pattern] = &[
+        Pattern::Fixed, Pattern::Transformations, Pattern::Camera, Pattern::Time, Pattern::Lighting,
+        Pattern::FogVariable, Pattern::Various, Pattern::TargetPlatform, Pattern::TargetModel,
+        Pattern::UnityVersion, Pattern::PlatformDifference, Pattern::Texture2D, Pattern::Structures,
+        Pattern::Surface,
     ];
 
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
             Rule::Root => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::LineComment,
-                    Pattern::BasicType,
-                    Pattern::Number,
-                    Pattern::Structure,
-                    Pattern::PropertyName,
-                    Pattern::PropertyValue,
-                    Pattern::ComparisonFunction,
-                    Pattern::StencilOperation,
-                    Pattern::TextureCombiners,
-                    Pattern::Fog,
-                    Pattern::BindChannels,
-                    Pattern::BlendOperations,
-                    Pattern::BlendFactors,
-                    Pattern::Reference,
-                    Pattern::Attribute,
-                    Pattern::Declaration,
-                    Pattern::CgBlock,
-                    Pattern::HlslBlock,
-                    Pattern::String,
+                    Pattern::LineComment, Pattern::BasicType, Pattern::Number, Pattern::Structure,
+                    Pattern::PropertyName, Pattern::PropertyValue, Pattern::ComparisonFunction,
+                    Pattern::StencilOperation, Pattern::TextureCombiners, Pattern::Fog,
+                    Pattern::BindChannels, Pattern::BlendOperations, Pattern::BlendFactors,
+                    Pattern::Reference, Pattern::Attribute, Pattern::Declaration, Pattern::CgBlock,
+                    Pattern::HlslBlock, Pattern::String,
                 ],
             },
             Rule::LineComment => RuleDefinition {
-                name: scopes![S::CmtLineDoubleSlash],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::LineCommentEnd),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
+                end: Some(Pattern::LineCommentEnd), backref: None,
+                patterns: &[] },
             Rule::Attribute => RuleDefinition {
-                name: scopes![S::MetaAttribute],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::AttributeEnd),
-                backref: None,
-                patterns: &[Pattern::AttributeAt0, Pattern::Number],
-            },
+                name: scopes![S::MetaAttribute], content: S::NO_SCOPES,
+                end: Some(Pattern::AttributeEnd), backref: None,
+                patterns: &[Pattern::AttributeAt0, Pattern::Number] },
             Rule::CgBlock => RuleDefinition {
-                name: scopes![S::MetaCgblockBare],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CgBlockEnd),
-                backref: None,
-                patterns: &[
-                    Pattern::Fixed,
-                    Pattern::Transformations,
-                    Pattern::Camera,
-                    Pattern::Time,
-                    Pattern::Lighting,
-                    Pattern::FogVariable,
-                    Pattern::Various,
-                    Pattern::TargetPlatform,
-                    Pattern::TargetModel,
-                    Pattern::UnityVersion,
-                    Pattern::PlatformDifference,
-                    Pattern::Texture2D,
-                    Pattern::Structures,
-                    Pattern::Surface,
-                ],
-            },
+                name: scopes![S::MetaCgblockBare], content: S::NO_SCOPES,
+                end: Some(Pattern::CgBlockEnd), backref: None,
+                patterns: Self::P0 },
             Rule::HlslBlock => RuleDefinition {
-                name: scopes![S::MetaHlslblockBare],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::HlslBlockEnd),
-                backref: None,
-                patterns: &[
-                    Pattern::Fixed,
-                    Pattern::Transformations,
-                    Pattern::Camera,
-                    Pattern::Time,
-                    Pattern::Lighting,
-                    Pattern::FogVariable,
-                    Pattern::Various,
-                    Pattern::TargetPlatform,
-                    Pattern::TargetModel,
-                    Pattern::UnityVersion,
-                    Pattern::PlatformDifference,
-                    Pattern::Texture2D,
-                    Pattern::Structures,
-                    Pattern::Surface,
-                ],
-            },
+                name: scopes![S::MetaHlslblockBare], content: S::NO_SCOPES,
+                end: Some(Pattern::HlslBlockEnd), backref: None,
+                patterns: Self::P0 },
             Rule::String => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringEnd),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringEnd), backref: None,
+                patterns: &[] },
         }
     }
 
@@ -145,10 +88,8 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::Root
-            | Rule::LineComment
-            | Rule::Attribute
-            | Rule::String => rules::CarriedState::None,
+            Rule::Root | Rule::LineComment | Rule::Attribute | Rule::String =>
+                rules::CarriedState::None,
             Rule::CgBlock | Rule::HlslBlock => embedded!(Hlsl, "lang-hlsl")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
         }
@@ -248,142 +189,55 @@ impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(all(test, feature = "json"))]
     pub(crate) const ALL: [Pattern; 39] = [
-        Pattern::LineComment,
-        Pattern::LineCommentEnd,
-        Pattern::BasicType,
-        Pattern::Number,
-        Pattern::Structure,
-        Pattern::PropertyName,
-        Pattern::PropertyValue,
-        Pattern::ComparisonFunction,
-        Pattern::StencilOperation,
-        Pattern::TextureCombiners,
-        Pattern::Fog,
-        Pattern::BindChannels,
-        Pattern::BlendOperations,
-        Pattern::BlendFactors,
-        Pattern::Reference,
-        Pattern::Attribute,
-        Pattern::AttributeEnd,
-        Pattern::AttributeAt0,
-        Pattern::Declaration,
-        Pattern::CgBlock,
-        Pattern::CgBlockEnd,
-        Pattern::Fixed,
-        Pattern::Transformations,
-        Pattern::Camera,
-        Pattern::Time,
-        Pattern::Lighting,
-        Pattern::FogVariable,
-        Pattern::Various,
-        Pattern::TargetPlatform,
-        Pattern::TargetModel,
-        Pattern::UnityVersion,
-        Pattern::PlatformDifference,
-        Pattern::Texture2D,
-        Pattern::Structures,
-        Pattern::Surface,
-        Pattern::HlslBlock,
-        Pattern::HlslBlockEnd,
-        Pattern::String,
+        Pattern::LineComment, Pattern::LineCommentEnd, Pattern::BasicType, Pattern::Number,
+        Pattern::Structure, Pattern::PropertyName, Pattern::PropertyValue,
+        Pattern::ComparisonFunction, Pattern::StencilOperation, Pattern::TextureCombiners,
+        Pattern::Fog, Pattern::BindChannels, Pattern::BlendOperations, Pattern::BlendFactors,
+        Pattern::Reference, Pattern::Attribute, Pattern::AttributeEnd, Pattern::AttributeAt0,
+        Pattern::Declaration, Pattern::CgBlock, Pattern::CgBlockEnd, Pattern::Fixed,
+        Pattern::Transformations, Pattern::Camera, Pattern::Time, Pattern::Lighting,
+        Pattern::FogVariable, Pattern::Various, Pattern::TargetPlatform, Pattern::TargetModel,
+        Pattern::UnityVersion, Pattern::PlatformDifference, Pattern::Texture2D, Pattern::Structures,
+        Pattern::Surface, Pattern::HlslBlock, Pattern::HlslBlockEnd, Pattern::String,
         Pattern::StringEnd,
     ];
 
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
+    const fn plain(act: Act) -> PatternDefinition {
+        PatternDefinition {
+            act,
+            captures: &[],
+            nested: &[],
+        }
+    }
+
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::LineComment => PatternDefinition {
-                act: Act::Begin(Rule::LineComment),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LineCommentEnd
-            | Pattern::AttributeEnd
-            | Pattern::StringEnd => PatternDefinition {
-                act: Act::End,
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BasicType => PatternDefinition {
-                act: Act::Match(scopes![S::SuppTypeBasic]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Number => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumeric]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Structure => PatternDefinition {
-                act: Act::Match(scopes![S::StorTypeStructure]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::PropertyName => PatternDefinition {
-                act: Act::Match(scopes![S::SuppTypePropertyname]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::PropertyValue => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValue]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ComparisonFunction => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueComparisonfunction]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::StencilOperation => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueStenciloperation]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::TextureCombiners => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueTexturecombiners]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Fog => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueFog]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BindChannels => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueBindchannels]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BlendOperations => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueBlendoperations]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BlendFactors => PatternDefinition {
-                act: Act::Match(scopes![S::SuppConstantPropertyValueBlendfactors]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Reference => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableReference]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Attribute => PatternDefinition {
-                act: Act::Begin(Rule::Attribute),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::AttributeAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppTypeAttributename]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Declaration => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableDeclaration]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::LineComment => Self::plain(Act::Begin(Rule::LineComment)),
+            Pattern::LineCommentEnd | Pattern::AttributeEnd | Pattern::StringEnd =>
+                Self::plain(Act::End),
+            Pattern::BasicType => Self::plain(Act::Match(scopes![S::SuppTypeBasic])),
+            Pattern::Number => Self::plain(Act::Match(scopes![S::ConstNumeric])),
+            Pattern::Structure => Self::plain(Act::Match(scopes![S::StorTypeStructure])),
+            Pattern::PropertyName => Self::plain(Act::Match(scopes![S::SuppTypePropertyname])),
+            Pattern::PropertyValue =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValue])),
+            Pattern::ComparisonFunction =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueComparisonfunction])),
+            Pattern::StencilOperation =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueStenciloperation])),
+            Pattern::TextureCombiners =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueTexturecombiners])),
+            Pattern::Fog => Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueFog])),
+            Pattern::BindChannels =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBindchannels])),
+            Pattern::BlendOperations =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBlendoperations])),
+            Pattern::BlendFactors =>
+                Self::plain(Act::Match(scopes![S::SuppConstantPropertyValueBlendfactors])),
+            Pattern::Reference => Self::plain(Act::Match(scopes![S::SuppVariableReference])),
+            Pattern::Attribute => Self::plain(Act::Begin(Rule::Attribute)),
+            Pattern::AttributeAt0 => Self::plain(Act::Match(scopes![S::SuppTypeAttributename])),
+            Pattern::Declaration => Self::plain(Act::Match(scopes![S::SuppVariableDeclaration])),
             Pattern::CgBlock => PatternDefinition {
                 act: Act::Begin(Rule::CgBlock),
                 captures: &[(1, scopes![S::KwOtherBare])],
@@ -394,86 +248,32 @@ impl Pattern {
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::Fixed => PatternDefinition {
-                act: Act::Match(scopes![S::StorTypeBasic]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Transformations => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableTransformations]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Camera => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableCamera]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Time => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableTime]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Lighting => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableLighting]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::FogVariable => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableFog]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Various => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariableVarious]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::TargetPlatform => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariablePreprocessorTargetplatform]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::TargetModel => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariablePreprocessorTargetmodel]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::UnityVersion => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariablePreprocessorUnityversion]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::PlatformDifference => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariablePreprocessorPlatformdifference]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Texture2D => PatternDefinition {
-                act: Act::Match(scopes![S::SuppVariablePreprocessorTexture2D]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Structures => PatternDefinition {
-                act: Act::Match(scopes![S::SuppClassStructures]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Surface => PatternDefinition {
-                act: Act::Match(scopes![S::SuppClassSurface]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::Fixed => Self::plain(Act::Match(scopes![S::StorTypeBasic])),
+            Pattern::Transformations =>
+                Self::plain(Act::Match(scopes![S::SuppVariableTransformations])),
+            Pattern::Camera => Self::plain(Act::Match(scopes![S::SuppVariableCamera])),
+            Pattern::Time => Self::plain(Act::Match(scopes![S::SuppVariableTime])),
+            Pattern::Lighting => Self::plain(Act::Match(scopes![S::SuppVariableLighting])),
+            Pattern::FogVariable => Self::plain(Act::Match(scopes![S::SuppVariableFog])),
+            Pattern::Various => Self::plain(Act::Match(scopes![S::SuppVariableVarious])),
+            Pattern::TargetPlatform =>
+                Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTargetplatform])),
+            Pattern::TargetModel =>
+                Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTargetmodel])),
+            Pattern::UnityVersion =>
+                Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorUnityversion])),
+            Pattern::PlatformDifference =>
+                Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorPlatformdifference])),
+            Pattern::Texture2D =>
+                Self::plain(Act::Match(scopes![S::SuppVariablePreprocessorTexture2D])),
+            Pattern::Structures => Self::plain(Act::Match(scopes![S::SuppClassStructures])),
+            Pattern::Surface => Self::plain(Act::Match(scopes![S::SuppClassSurface])),
             Pattern::HlslBlock => PatternDefinition {
                 act: Act::Begin(Rule::HlslBlock),
                 captures: &[(1, scopes![S::KwOtherBare])],
                 nested: &[],
             },
-            Pattern::String => PatternDefinition {
-                act: Act::Begin(Rule::String),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::String => Self::plain(Act::Begin(Rule::String)),
         }
     }
 }
@@ -484,305 +284,103 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::LineComment => Start {
-                bytes: [
-                    0x0000_8000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LineCommentEnd | Pattern::AttributeAt0 => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
+                matches_at_end: true },
             Pattern::BasicType => Start {
-                bytes: [
-                    0x000c_0000_0000_0000,
-                    0x0044_024a_0044_024a,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0xc_0000_0000_0000, 0x44_024a_0044_024a, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Number => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Structure => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0009_0008_0009_0008,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x9_0008_0009_0008, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::PropertyName => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x04bc_f0fe_04bc_f0fe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4bc_f0fe_04bc_f0fe, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::PropertyValue => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0004_80e6_0004_80e6,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4_80e6_0004_80e6, 0, 0x8000_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ComparisonFunction => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_50a2_0000_50a2,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x50a2_0000_50a2, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::StencilOperation => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0404_0a10_0404_0a10,
-                    0x0000_0000_0000_0000,
-                    0x0000_0004_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x404_0a10_0404_0a10, 0, 0x4_0000_0000],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::TextureCombiners => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0013_101a_0013_101a,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x13_101a_0013_101a, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Fog => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_10a0_0000_10a0,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10a0_0000_10a0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::BindChannels => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0050_4000_0050_4000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x50_4000_0050_4000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::BlendOperations => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x000c_3002_000c_3002,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0xc_3002_000c_3002, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::BlendFactors => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0408_8010_0408_8010,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x408_8010_0408_8010, 0, 0x8000_0000_0028],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Reference | Pattern::Attribute => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::AttributeEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Declaration => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::CgBlock => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0008,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::CgBlockEnd | Pattern::HlslBlockEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Fixed => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Transformations => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_8020_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_8020_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Camera | Pattern::Time | Pattern::Lighting => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_8000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_8000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::FogVariable => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_0020_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_0020_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Various => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0020_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::TargetPlatform | Pattern::TargetModel => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0008_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::UnityVersion | Pattern::PlatformDifference | Pattern::Texture2D => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0020_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Structures => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Surface => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0008_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::HlslBlock => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0100,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x100, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::String | Pattern::StringEnd => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

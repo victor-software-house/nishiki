@@ -1540,31 +1540,20 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ClassdefAt0Capture3At0Capture1At1End
-            | Pattern::CommentsAt0End
-            | Pattern::CommentsAt0At0End
-            | Pattern::CommentsAt0At0At0End
-            | Pattern::CommentBlockEnd
-            | Pattern::CommentsAt2End
-            | Pattern::CommentsAt2At0End
-            | Pattern::ClassdefAt0At0Capture3At1End
-            | Pattern::ValidatorStringsAt0At0End
-            | Pattern::ValidatorStringsAt0At1End
-            | Pattern::ClassdefAt0At1Capture3At1End
-            | Pattern::ClassdefAt0At2Capture3At1End
-            | Pattern::FunctionAt0At0End
-            | Pattern::BlocksAt2At0End
-            | Pattern::BlocksAt3At0End
-            | Pattern::ParensEnd
-            | Pattern::SquareBracketsEnd
-            | Pattern::IndexingCurlyBracketsEnd
+            Pattern::ClassdefAt0Capture3At0Capture1At1End | Pattern::CommentsAt0End
+            | Pattern::CommentsAt0At0End | Pattern::CommentsAt0At0At0End | Pattern::CommentBlockEnd
+            | Pattern::CommentsAt2End | Pattern::CommentsAt2At0End
+            | Pattern::ClassdefAt0At0Capture3At1End | Pattern::ValidatorStringsAt0At0End
+            | Pattern::ValidatorStringsAt0At1End | Pattern::ClassdefAt0At1Capture3At1End
+            | Pattern::ClassdefAt0At2Capture3At1End | Pattern::FunctionAt0At0End
+            | Pattern::BlocksAt2At0End | Pattern::BlocksAt3At0End | Pattern::ParensEnd
+            | Pattern::SquareBracketsEnd | Pattern::IndexingCurlyBracketsEnd
             | Pattern::CurlyBracketsEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ClassdefAt0Capture3At0Capture1At1At0
-            | Pattern::ClassdefAt0At0Capture3At1At0
+            Pattern::ClassdefAt0Capture3At0Capture1At1At0 | Pattern::ClassdefAt0At0Capture3At1At0
             | Pattern::ClassdefAt0At1Capture3At1At0
             | Pattern::ClassdefAt0At2Capture3At1At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstLanguageBoolean)]),
@@ -1589,8 +1578,7 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEnd)])],
                 nested: &[],
             },
-            Pattern::StringAt1At0
-            | Pattern::StringAt1At2
+            Pattern::StringAt1At0 | Pattern::StringAt1At2
             | Pattern::StringAt2At0 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstCharacterEscape)]),
                 captures: &[],
@@ -1653,12 +1641,9 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::PDefinitionComment)])],
                 nested: &[],
             },
-            Pattern::CommentBlockAt1
-            | Pattern::ValidatorStringsAt0At0At0
-            | Pattern::ValidatorStringsAt0At0At1
-            | Pattern::ValidatorStringsAt0At0At2
-            | Pattern::ValidatorStringsAt0At1At0
-            | Pattern::ValidatorStringsAt0At1At1
+            Pattern::CommentBlockAt1 | Pattern::ValidatorStringsAt0At0At0
+            | Pattern::ValidatorStringsAt0At0At1 | Pattern::ValidatorStringsAt0At0At2
+            | Pattern::ValidatorStringsAt0At1At0 | Pattern::ValidatorStringsAt0At1At1
             | Pattern::ValidatorStringsAt0At1At2 => PatternDefinition {
                 act: Act::Match(Sc::NO_SCOPES),
                 captures: &[],
@@ -1725,8 +1710,7 @@ impl Pattern {
                 captures: &[],
                 nested: &[],
             },
-            Pattern::ClassdefAt0At0Capture3At1At1
-            | Pattern::ClassdefAt0At1Capture3At1At1
+            Pattern::ClassdefAt0At0Capture3At1At1 | Pattern::ClassdefAt0At1Capture3At1At1
             | Pattern::ClassdefAt0At2Capture3At1At1 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstLanguageAccess)]),
                 captures: &[],
@@ -1771,8 +1755,7 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::ValidatorsAt1
-            | Pattern::ValidatorsAt2
+            Pattern::ValidatorsAt1 | Pattern::ValidatorsAt2
             | Pattern::BracedValidatorListAt4 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::StorType)]),
                 captures: &[],
@@ -2378,37 +2361,24 @@ impl Pattern {
     pub(crate) fn rx(self) -> Rx {
         match self {
             Pattern::ClassdefAt0 => Rx::ClassdefAt0,
-            Pattern::ClassdefAt0End
-            | Pattern::ClassdefAt0At0End
-            | Pattern::ClassdefAt0At1End
-            | Pattern::ClassdefAt0At2End
-            | Pattern::ClassdefAt0At3End
-            | Pattern::FunctionAt0At1End
-            | Pattern::BlocksAt0End
-            | Pattern::BlocksAt1End
-            | Pattern::BlocksAt2End
-            | Pattern::BlocksAt3End
-            | Pattern::BlocksAt4End
-            | Pattern::BlocksAt5End
+            Pattern::ClassdefAt0End | Pattern::ClassdefAt0At0End | Pattern::ClassdefAt0At1End
+            | Pattern::ClassdefAt0At2End | Pattern::ClassdefAt0At3End | Pattern::FunctionAt0At1End
+            | Pattern::BlocksAt0End | Pattern::BlocksAt1End | Pattern::BlocksAt2End
+            | Pattern::BlocksAt3End | Pattern::BlocksAt4End | Pattern::BlocksAt5End
             | Pattern::BlocksAt6End => Rx::ClassdefAt0End,
             Pattern::ClassdefAt0Capture3At0 => Rx::ClassdefAt0Capture3At0,
-            Pattern::ClassdefAt0Capture3At0Capture1At0
-            | Pattern::ClassdefAt0At0Capture3At0
-            | Pattern::ClassdefAt0At1Capture3At0
-            | Pattern::ClassdefAt0At2Capture3At0
+            Pattern::ClassdefAt0Capture3At0Capture1At0 | Pattern::ClassdefAt0At0Capture3At0
+            | Pattern::ClassdefAt0At1Capture3At0 | Pattern::ClassdefAt0At2Capture3At0
             | Pattern::FunctionAt0At1Capture3At0 => Rx::ClassdefAt0Capture3At0Capture1At0,
-            Pattern::ClassdefAt0Capture3At0Capture1At1
-            | Pattern::ClassdefAt0At0Capture3At1
-            | Pattern::ClassdefAt0At1Capture3At1
-            | Pattern::ClassdefAt0At2Capture3At1 => Rx::ClassdefAt0Capture3At0Capture1At1,
-            Pattern::ClassdefAt0Capture3At0Capture1At1End
-            | Pattern::ClassdefAt0At0Capture3At1End
-            | Pattern::ClassdefAt0At1Capture3At1End
-            | Pattern::ClassdefAt0At2Capture3At1End => Rx::ClassdefAt0Capture3At0Capture1At1End,
-            Pattern::ClassdefAt0Capture3At0Capture1At1At0
-            | Pattern::ClassdefAt0At0Capture3At1At0
-            | Pattern::ClassdefAt0At1Capture3At1At0
-            | Pattern::ClassdefAt0At2Capture3At1At0 => Rx::ClassdefAt0Capture3At0Capture1At1At0,
+            Pattern::ClassdefAt0Capture3At0Capture1At1 | Pattern::ClassdefAt0At0Capture3At1
+            | Pattern::ClassdefAt0At1Capture3At1 | Pattern::ClassdefAt0At2Capture3At1 =>
+                Rx::ClassdefAt0Capture3At0Capture1At1,
+            Pattern::ClassdefAt0Capture3At0Capture1At1End | Pattern::ClassdefAt0At0Capture3At1End
+            | Pattern::ClassdefAt0At1Capture3At1End | Pattern::ClassdefAt0At2Capture3At1End =>
+                Rx::ClassdefAt0Capture3At0Capture1At1End,
+            Pattern::ClassdefAt0Capture3At0Capture1At1At0 | Pattern::ClassdefAt0At0Capture3At1At0
+            | Pattern::ClassdefAt0At1Capture3At1At0 | Pattern::ClassdefAt0At2Capture3At1At0 =>
+                Rx::ClassdefAt0Capture3At0Capture1At1At0,
             Pattern::StringAt0 => Rx::StringAt0,
             Pattern::StringAt1 | Pattern::ValidatorStringsAt0At0 => Rx::StringAt1,
             Pattern::StringAt1End | Pattern::ValidatorStringsAt0At0End => Rx::StringAt1End,
@@ -2441,8 +2411,7 @@ impl Pattern {
             Pattern::Numbers => Rx::Numbers,
             Pattern::Operators => Rx::Operators,
             Pattern::ClassdefAt0At0 => Rx::ClassdefAt0At0,
-            Pattern::ClassdefAt0At0Capture3At1At1
-            | Pattern::ClassdefAt0At1Capture3At1At1
+            Pattern::ClassdefAt0At0Capture3At1At1 | Pattern::ClassdefAt0At1Capture3At1At1
             | Pattern::ClassdefAt0At2Capture3At1At1 => Rx::ClassdefAt0At0Capture3At1At1,
             Pattern::Validators => Rx::Validators,
             Pattern::ValidatorsEnd => Rx::ValidatorsEnd,
@@ -2462,8 +2431,8 @@ impl Pattern {
             Pattern::ClassdefAt0At3 => Rx::ClassdefAt0At3,
             Pattern::FunctionAt0 => Rx::FunctionAt0,
             Pattern::FunctionAt0End => Rx::FunctionAt0End,
-            Pattern::FunctionAt0Capture4At0
-            | Pattern::FunctionAt0At0At1 => Rx::FunctionAt0Capture4At0,
+            Pattern::FunctionAt0Capture4At0 | Pattern::FunctionAt0At0At1 =>
+                Rx::FunctionAt0Capture4At0,
             Pattern::FunctionAt0At0 => Rx::FunctionAt0At0,
             Pattern::FunctionAt0At0End => Rx::FunctionAt0At0End,
             Pattern::FunctionAt0At1 => Rx::FunctionAt0At1,
@@ -2502,646 +2471,325 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::ClassdefAt0 => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0008_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0End
-            | Pattern::ClassdefAt0At0End
-            | Pattern::ClassdefAt0At1End
-            | Pattern::ClassdefAt0At2End
-            | Pattern::ClassdefAt0At3End
-            | Pattern::FunctionAt0End
-            | Pattern::FunctionAt0At1End
-            | Pattern::BlocksAt0End
-            | Pattern::BlocksAt1End
-            | Pattern::BlocksAt1At0
-            | Pattern::BlocksAt1At1
-            | Pattern::BlocksAt2End
-            | Pattern::BlocksAt3End
-            | Pattern::BlocksAt4End
-            | Pattern::BlocksAt5End
+                bytes: [0x1_0000_3e00, 0x8_0000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::ClassdefAt0End | Pattern::ClassdefAt0At0End | Pattern::ClassdefAt0At1End
+            | Pattern::ClassdefAt0At2End | Pattern::ClassdefAt0At3End | Pattern::FunctionAt0End
+            | Pattern::FunctionAt0At1End | Pattern::BlocksAt0End | Pattern::BlocksAt1End
+            | Pattern::BlocksAt1At0 | Pattern::BlocksAt1At1 | Pattern::BlocksAt2End
+            | Pattern::BlocksAt3End | Pattern::BlocksAt4End | Pattern::BlocksAt5End
             | Pattern::BlocksAt6End => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0000_0020_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x20_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ClassdefAt0Capture3At0 => Start {
                 bytes: [
-                    0x0000_0101_0000_3e00,
-                    0x07ff_fffe_07ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x101_0000_3e00, 0x7ff_fffe_07ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0Capture3At0Capture1At0
-            | Pattern::ClassdefAt0Capture3At0Capture5At0
-            | Pattern::ClassdefAt0At0Capture3At0
-            | Pattern::ValidatorsAt2
-            | Pattern::ClassdefAt0At1Capture3At0
-            | Pattern::ClassdefAt0At2Capture3At0
-            | Pattern::FunctionAt0At1Capture3At0
-            | Pattern::IndexingCurlyBrackets => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_07ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::ClassdefAt0Capture3At0Capture1At0 | Pattern::ClassdefAt0Capture3At0Capture5At0
+            | Pattern::ClassdefAt0At0Capture3At0 | Pattern::ValidatorsAt2
+            | Pattern::ClassdefAt0At1Capture3At0 | Pattern::ClassdefAt0At2Capture3At0
+            | Pattern::FunctionAt0At1Capture3At0 | Pattern::IndexingCurlyBrackets => Start {
+                bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0Capture3At0Capture1At1
-            | Pattern::ClassdefAt0At0Capture3At1
-            | Pattern::ValidatorsEndCapture1At1
-            | Pattern::ClassdefAt0At1Capture3At1
+                matches_at_end: false },
+            Pattern::ClassdefAt0Capture3At0Capture1At1 | Pattern::ClassdefAt0At0Capture3At1
+            | Pattern::ValidatorsEndCapture1At1 | Pattern::ClassdefAt0At1Capture3At1
             | Pattern::ClassdefAt0At2Capture3At1 => Start {
-                bytes: [
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0Capture3At0Capture1At1End
-            | Pattern::ClassdefAt0At0Capture3At1End
+                matches_at_end: false },
+            Pattern::ClassdefAt0Capture3At0Capture1At1End | Pattern::ClassdefAt0At0Capture3At1End
             | Pattern::ClassdefAt0At1Capture3At1End
             | Pattern::ClassdefAt0At2Capture3At1End => Start {
-                bytes: [
-                    0x0000_1200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0Capture3At0Capture1At1At0
-            | Pattern::ClassdefAt0At0Capture3At1At0
+                matches_at_end: false },
+            Pattern::ClassdefAt0Capture3At0Capture1At1At0 | Pattern::ClassdefAt0At0Capture3At1At0
             | Pattern::ClassdefAt0At1Capture3At1At0
             | Pattern::ClassdefAt0At2Capture3At1At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x10_0040_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt0 => Start {
-                bytes: [
-                    0x0000_0003_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::StringAt1
-            | Pattern::StringAt1End
-            | Pattern::StringAt1At0
-            | Pattern::StringAt1At1
-            | Pattern::ValidatorStringsAt0At0
-            | Pattern::ValidatorStringsAt0At0End
-            | Pattern::ValidatorStringsAt0At0At0
+                bytes: [0x3_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::StringAt1 | Pattern::StringAt1End | Pattern::StringAt1At0
+            | Pattern::StringAt1At1 | Pattern::ValidatorStringsAt0At0
+            | Pattern::ValidatorStringsAt0At0End | Pattern::ValidatorStringsAt0At0At0
             | Pattern::ValidatorStringsAt0At0At1 => Start {
-                bytes: [
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt1At2 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0000, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::StringAt2
-            | Pattern::StringAt2End
-            | Pattern::StringAt2At0
-            | Pattern::StringAt2At1
-            | Pattern::ValidatorStringsAt0At1
-            | Pattern::ValidatorStringsAt0At1End
-            | Pattern::ValidatorStringsAt0At1At0
+                matches_at_end: false },
+            Pattern::StringAt2 | Pattern::StringAt2End | Pattern::StringAt2At0
+            | Pattern::StringAt2At1 | Pattern::ValidatorStringsAt0At1
+            | Pattern::ValidatorStringsAt0At1End | Pattern::ValidatorStringsAt0At1At0
             | Pattern::ValidatorStringsAt0At1At1 => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ClassdefAt0Capture3At0Capture5At1 => Start {
-                bytes: [
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommandDual => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x07ff_fffe_07ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x7ff_fffe_07ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::LineContinuation
-            | Pattern::Transpose
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::LineContinuation | Pattern::Transpose
             | Pattern::BracedValidatorListAt4 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt0 | Pattern::CommentsAt2 => Start {
+                bytes: [0x21_0000_0200, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Pattern::CommentsAt0End | Pattern::CommentsAt0At0At0 | Pattern::CommentsAt2End
+            | Pattern::FunctionAt0At0 | Pattern::BlocksAt2At0 | Pattern::BlocksAt2At0End
+            | Pattern::BlocksAt3At0 | Pattern::BlocksAt3At0End => Start {
                 bytes: [
-                    0x0000_0021_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt0End
-            | Pattern::CommentsAt0At0At0
-            | Pattern::CommentsAt2End
-            | Pattern::FunctionAt0At0
-            | Pattern::BlocksAt2At0
-            | Pattern::BlocksAt2At0End
-            | Pattern::BlocksAt3At0
-            | Pattern::BlocksAt3At0End => Start {
-                bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
-            Pattern::CommentsAt0At0
-            | Pattern::CommentsAt2At0
+                matches_at_end: true },
+            Pattern::CommentsAt0At0 | Pattern::CommentsAt2At0
             | Pattern::ValidatorsEndCapture1At0 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt0At0End
-            | Pattern::CommentsAt0At0At0End
+                matches_at_end: false },
+            Pattern::CommentsAt0At0End | Pattern::CommentsAt0At0At0End
             | Pattern::CommentsAt2At0End => Start {
-                bytes: [
-                    0x0000_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentBlock | Pattern::CommentBlockEnd => Start {
-                bytes: [
-                    0x0000_0021_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x21_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::CommentBlockAt1 => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::ConjugateTranspose => Start {
-                bytes: [
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::InWord]),
-                matches_at_end: false,
-            },
+                bytes: [0x80_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
             Pattern::Constants => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0015_c260_0000_4200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x15_c260_0000_4200, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Variables => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0040_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_4000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Numbers => Start {
-                bytes: [
-                    0x03ff_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x3ff_4000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Operators => Start {
-                bytes: [
-                    0x7400_ec40_0000_0000,
-                    0x5000_0000_5000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                bytes: [0x7400_ec40_0000_0000, 0x5000_0000_5000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
             Pattern::ClassdefAt0At0 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0001_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x1_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::ClassdefAt0At0Capture3At1At1
-            | Pattern::ClassdefAt0At1Capture3At1At1
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::ClassdefAt0At0Capture3At1At1 | Pattern::ClassdefAt0At1Capture3At1At1
             | Pattern::ClassdefAt0At2Capture3At1At1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0001_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Validators => Start {
                 bytes: [
-                    0x0800_0001_0000_3e00,
-                    0x07ff_fffe_07ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_0001_0000_3e00, 0x7ff_fffe_07ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ValidatorsEnd => Start {
-                bytes: [
-                    0x2800_0020_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2800_0020_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ValidatorsEndCapture1At2 => Start {
-                bytes: [
-                    0x0800_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x800_0000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ValidatorsAt1 => Start {
-                bytes: [
-                    0x0000_0101_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x101_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BracedValidatorList => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0800_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x800_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BracedValidatorListEnd | Pattern::CurlyBracketsEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ValidatorStringsAt0At0At2 => Start {
                 bytes: [
-                    0xffff_ff7f_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ff7f_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ValidatorStringsAt0At1At2 => Start {
                 bytes: [
-                    0xffff_fffb_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_fffb_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BracedValidatorListAt3 => Start {
                 bytes: [
-                    0xffff_bf7b_ffff_ffff,
-                    0xd7ff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_bf7b_ffff_ffff, 0xd7ff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ClassdefAt0At1 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_2000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x2000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::ClassdefAt0At2 | Pattern::ClassdefAt0At3 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0020_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x20_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::FunctionAt0 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0040_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x40_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::FunctionAt0Capture4At0 | Pattern::FunctionAt0At0At1 => Start {
                 bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionAt0At0End => Start {
-                bytes: [
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionAt0At1 => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0002_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_3e00, 0x2_0000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::BlocksAt0 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0000_0040_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x40_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt1 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0000_0200_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x200_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt2 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0001_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x1_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt3 | Pattern::BlocksAt4 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0008_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x8_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt4At0 | Pattern::BlocksAt5At0 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0000_0008_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x8_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt4At1 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0000_8000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x8000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt5 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0010_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x10_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BlocksAt6 => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0080_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x80_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ControlStatements => Start {
                 bytes: [
-                    0x0800_1001_0000_3e00,
-                    0x0004_000c_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x800_1001_0000_3e00, 0x4_000c_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::GlobalPersistent => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0001_0080_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x1_0080_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::Parens => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ParensEnd | Pattern::IndexingCurlyBracketsEnd => Start {
                 bytes: [
-                    0xffff_ffff_ffff_fbff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EndInParens => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x20_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SquareBrackets => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SquareBracketsEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CurlyBrackets => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

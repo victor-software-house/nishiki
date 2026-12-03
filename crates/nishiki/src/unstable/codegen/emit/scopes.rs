@@ -44,7 +44,8 @@ pub(super) fn parse_scope_ref<'a>(part: &'a str, literal_scopes: &[&str]) -> Sco
 }
 
 /// Leading abbreviations applied to the first segment of a scope identifier.
-pub(super) fn abbreviate(piece: &str) -> Option<&'static str> {
+#[must_use]
+pub fn abbreviate(piece: &str) -> Option<&'static str> {
     match piece {
         "punctuation" => Some("P"),
         "keyword" => Some("Kw"),

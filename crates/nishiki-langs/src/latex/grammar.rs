@@ -7614,233 +7614,119 @@ impl Rule {
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::SongsEnvAt0
-            | Rule::MultilineOptionalArgNoHighlight
-            | Rule::EmbeddedCodeEnvAt0At18
-            | Rule::EmbeddedCodeEnvAt1
-            | Rule::EmbeddedCodeEnvAt1At1
-            | Rule::EmbeddedCodeEnvAt2
-            | Rule::EmbeddedCodeEnvAt2At1
-            | Rule::EmbeddedCodeEnvAt3
-            | Rule::EmbeddedCodeEnvAt3At1
-            | Rule::EmbeddedCodeEnvAt4
-            | Rule::EmbeddedCodeEnvAt4At1
-            | Rule::EmbeddedCodeEnvAt5
-            | Rule::EmbeddedCodeEnvAt5At1
-            | Rule::EmbeddedCodeEnvAt6
-            | Rule::EmbeddedCodeEnvAt6At1
-            | Rule::EmbeddedCodeEnvAt7
-            | Rule::EmbeddedCodeEnvAt7At1
-            | Rule::EmbeddedCodeEnvAt8
-            | Rule::EmbeddedCodeEnvAt8At1
-            | Rule::EmbeddedCodeEnvAt9
-            | Rule::EmbeddedCodeEnvAt9At1
-            | Rule::EmbeddedCodeEnvAt10
-            | Rule::EmbeddedCodeEnvAt10At1
-            | Rule::EmbeddedCodeEnvAt11
-            | Rule::EmbeddedCodeEnvAt11At1
-            | Rule::EmbeddedCodeEnvAt12
-            | Rule::EmbeddedCodeEnvAt12At1
-            | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1
-            | Rule::EmbeddedCodeEnvAt14
-            | Rule::EmbeddedCodeEnvAt14At1
-            | Rule::EmbeddedCodeEnvAt16At0
-            | Rule::EmbeddedCodeEnvAt16At0At0
-            | Rule::TexBraces
-            | Rule::EmbeddedCodeEnvAt16At1
-            | Rule::EmbeddedCodeEnvAt16At1At0
-            | Rule::EmbeddedCodeEnvAt16At2
-            | Rule::EmbeddedCodeEnvAt16At2At0
-            | Rule::EmbeddedCodeEnvAt16At3
-            | Rule::EmbeddedCodeEnvAt16At3At0
-            | Rule::EmbeddedCodeEnvAt16At4
-            | Rule::EmbeddedCodeEnvAt16At4At0
-            | Rule::EmbeddedCodeEnvAt16At5
-            | Rule::EmbeddedCodeEnvAt16At5At0
-            | Rule::EmbeddedCodeEnvAt16At6
-            | Rule::EmbeddedCodeEnvAt16At6At0
-            | Rule::EmbeddedCodeEnvAt16At7
-            | Rule::EmbeddedCodeEnvAt16At7At0
-            | Rule::EmbeddedCodeEnvAt16At8
-            | Rule::EmbeddedCodeEnvAt16At8At0
-            | Rule::EmbeddedCodeEnvAt16At9
-            | Rule::EmbeddedCodeEnvAt16At9At0
-            | Rule::EmbeddedCodeEnvAt16At10
-            | Rule::EmbeddedCodeEnvAt16At10At0
-            | Rule::EmbeddedCodeEnvAt16At11
-            | Rule::EmbeddedCodeEnvAt16At11At0
-            | Rule::EmbeddedCodeEnvAt16At12
-            | Rule::EmbeddedCodeEnvAt16At12At0
-            | Rule::EmbeddedCodeEnvAt16At13
-            | Rule::EmbeddedCodeEnvAt16At13At0
-            | Rule::EmbeddedCodeEnvAt16At14
-            | Rule::EmbeddedCodeEnvAt16At14At0
-            | Rule::EmbeddedCodeEnvAt16At15
-            | Rule::EmbeddedCodeEnvAt16At15At0
-            | Rule::EmbeddedCodeEnvAt16At16
-            | Rule::EmbeddedCodeEnvAt16At16At0
-            | Rule::EmbeddedCodeEnvAt16At17
-            | Rule::EmbeddedCodeEnvAt16At17At0
-            | Rule::EmbeddedCodeEnvAt16At17At1
-            | Rule::EmbeddedCodeEnvAt16At18
-            | Rule::EmbeddedCodeEnvAt16At18At0
-            | Rule::EmbeddedCodeEnvAt16At18At1
-            | Rule::EmbeddedCodeEnvAt17At1
-            | Rule::VerbatimEnvAt1
-            | Rule::VerbatimEnvAt2
-            | Rule::LabelMacro
-            | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock
-            | Rule::TexComment
-            | Rule::TexCommentAt0
-            | Rule::TexCommentAt1
-            | Rule::TexConditionals
-            | Rule::TexMathContentAt6
-            | Rule::AllBalancedEnvAt1
-            | Rule::AllBalancedEnvAt4
-            | Rule::AllBalancedEnvAt5
-            | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg
-            | Rule::DocumentclassUsepackageMacroAt1
-            | Rule::InputMacro
-            | Rule::SectionsMacro
-            | Rule::Braces
-            | Rule::TextFontMacroAt0
-            | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2
-            | Rule::TextFontMacroAt3
-            | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0
-            | Rule::ReferencesMacroAt2
-            | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2
-            | Rule::HyperrefMacroAt0
-            | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2
-            | Rule::NewcommandMacro
-            | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0
-            | Rule::InlineCodeMacroAt0At0
-            | Rule::InlineCodeMacroAt6
-            | Rule::InlineCodeMacroAt7
-            | Rule::InlineCodeMacroAt8
-            | Rule::InlineCodeMacroAt9
-            | Rule::InlineCodeMacroAt10
-            | Rule::InlineCodeMacroAt11
-            | Rule::InlineCodeMacroAt12
-            | Rule::InlineCodeMacroAt13
-            | Rule::InlineCodeMacroAt14
-            | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt16
-            | Rule::InlineCodeMacroAt17
-            | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt19
-            | Rule::InlineCodeMacroAt20
-            | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt22
-            | Rule::InlineCodeMacroAt23
-            | Rule::InlineCodeMacroAt23At1
-            | Rule::InlineCodeMacroAt24
-            | Rule::InlineCodeMacroAt24At1
-            | Rule::InlineCodeMacroAt25
-            | Rule::DisplayMathAt0
-            | Rule::DisplayMathAt1
-            | Rule::InlineMathAt0
-            | Rule::InlineMathAt1
-            | Rule::SongsChordsAt0
-            | Rule::SongsEnvAt1
-            | Rule::MultilineArgNoHighlight
-            | Rule::SongsEnvAt1At2
-            | Rule::Root
-            | Rule::EmbeddedCodeEnvAt0Capture0
-            | Rule::LabelMacroCapture3
-            | Rule::AutocitesArgAt0Capture1
-            | Rule::AutocitesArgAt0Capture2
-            | Rule::AutocitesArgAt0Capture6
-            | Rule::CitationMacroCapture3
-            | Rule::CitationMacroCapture4
-            | Rule::InlineCodeMacroAt3Capture5
-            | Rule::InlineCodeMacroAt4Capture5
-            | Rule::MacroWithArgsTokenizerCapture7 => rules::CarriedState::None,
-            Rule::EmbeddedCodeEnvAt0
-            | Rule::EmbeddedCodeEnvAt15
-            | Rule::EmbeddedCodeEnvAt17
+            Rule::SongsEnvAt0 | Rule::MultilineOptionalArgNoHighlight | Rule::EmbeddedCodeEnvAt0At18
+            | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1 | Rule::EmbeddedCodeEnvAt2
+            | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3 | Rule::EmbeddedCodeEnvAt3At1
+            | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1 | Rule::EmbeddedCodeEnvAt5
+            | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt6 | Rule::EmbeddedCodeEnvAt6At1
+            | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1 | Rule::EmbeddedCodeEnvAt8
+            | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt9 | Rule::EmbeddedCodeEnvAt9At1
+            | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1 | Rule::EmbeddedCodeEnvAt11
+            | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt12
+            | Rule::EmbeddedCodeEnvAt12At1 | Rule::EmbeddedCodeEnvAt13
+            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt14
+            | Rule::EmbeddedCodeEnvAt14At1 | Rule::EmbeddedCodeEnvAt16At0
+            | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces | Rule::EmbeddedCodeEnvAt16At1
+            | Rule::EmbeddedCodeEnvAt16At1At0 | Rule::EmbeddedCodeEnvAt16At2
+            | Rule::EmbeddedCodeEnvAt16At2At0 | Rule::EmbeddedCodeEnvAt16At3
+            | Rule::EmbeddedCodeEnvAt16At3At0 | Rule::EmbeddedCodeEnvAt16At4
+            | Rule::EmbeddedCodeEnvAt16At4At0 | Rule::EmbeddedCodeEnvAt16At5
+            | Rule::EmbeddedCodeEnvAt16At5At0 | Rule::EmbeddedCodeEnvAt16At6
+            | Rule::EmbeddedCodeEnvAt16At6At0 | Rule::EmbeddedCodeEnvAt16At7
+            | Rule::EmbeddedCodeEnvAt16At7At0 | Rule::EmbeddedCodeEnvAt16At8
+            | Rule::EmbeddedCodeEnvAt16At8At0 | Rule::EmbeddedCodeEnvAt16At9
+            | Rule::EmbeddedCodeEnvAt16At9At0 | Rule::EmbeddedCodeEnvAt16At10
+            | Rule::EmbeddedCodeEnvAt16At10At0 | Rule::EmbeddedCodeEnvAt16At11
+            | Rule::EmbeddedCodeEnvAt16At11At0 | Rule::EmbeddedCodeEnvAt16At12
+            | Rule::EmbeddedCodeEnvAt16At12At0 | Rule::EmbeddedCodeEnvAt16At13
+            | Rule::EmbeddedCodeEnvAt16At13At0 | Rule::EmbeddedCodeEnvAt16At14
+            | Rule::EmbeddedCodeEnvAt16At14At0 | Rule::EmbeddedCodeEnvAt16At15
+            | Rule::EmbeddedCodeEnvAt16At15At0 | Rule::EmbeddedCodeEnvAt16At16
+            | Rule::EmbeddedCodeEnvAt16At16At0 | Rule::EmbeddedCodeEnvAt16At17
+            | Rule::EmbeddedCodeEnvAt16At17At0 | Rule::EmbeddedCodeEnvAt16At17At1
+            | Rule::EmbeddedCodeEnvAt16At18 | Rule::EmbeddedCodeEnvAt16At18At0
+            | Rule::EmbeddedCodeEnvAt16At18At1 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt1
+            | Rule::VerbatimEnvAt2 | Rule::LabelMacro | Rule::TexMathContentAt0
+            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
+            | Rule::TexConditionals | Rule::TexMathContentAt6 | Rule::AllBalancedEnvAt1
+            | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5 | Rule::DocumentclassUsepackageMacro
+            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
+            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
+            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
+            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
+            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
+            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
+            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt6
+            | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9
+            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt12
+            | Rule::InlineCodeMacroAt13 | Rule::InlineCodeMacroAt14 | Rule::InlineCodeMacroAt15
+            | Rule::InlineCodeMacroAt16 | Rule::InlineCodeMacroAt17 | Rule::InlineCodeMacroAt18
+            | Rule::InlineCodeMacroAt19 | Rule::InlineCodeMacroAt20 | Rule::InlineCodeMacroAt21
+            | Rule::InlineCodeMacroAt22 | Rule::InlineCodeMacroAt23 | Rule::InlineCodeMacroAt23At1
+            | Rule::InlineCodeMacroAt24 | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25
+            | Rule::DisplayMathAt0 | Rule::DisplayMathAt1 | Rule::InlineMathAt0
+            | Rule::InlineMathAt1 | Rule::SongsChordsAt0 | Rule::SongsEnvAt1
+            | Rule::MultilineArgNoHighlight | Rule::SongsEnvAt1At2 | Rule::Root
+            | Rule::EmbeddedCodeEnvAt0Capture0 | Rule::LabelMacroCapture3
+            | Rule::AutocitesArgAt0Capture1 | Rule::AutocitesArgAt0Capture2
+            | Rule::AutocitesArgAt0Capture6 | Rule::CitationMacroCapture3
+            | Rule::CitationMacroCapture4 | Rule::InlineCodeMacroAt3Capture5
+            | Rule::InlineCodeMacroAt4Capture5 | Rule::MacroWithArgsTokenizerCapture7 =>
+                rules::CarriedState::None,
+            Rule::EmbeddedCodeEnvAt0 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt17
             | Rule::TexDollarMath => rules::CarriedState::Backref(1),
-            Rule::EmbeddedCodeEnvAt0At2
-            | Rule::EmbeddedCodeEnvAt16At1At1
+            Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt16At1At1
             | Rule::InlineCodeMacroAt7At1 => rules::embedded!(Shell, "lang-shell")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At4
-            | Rule::EmbeddedCodeEnvAt16At3At1
+            Rule::EmbeddedCodeEnvAt0At4 | Rule::EmbeddedCodeEnvAt16At3At1
             | Rule::InlineCodeMacroAt9At1 => rules::embedded!(Css, "lang-css")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At6
-            | Rule::EmbeddedCodeEnvAt5At2
+            Rule::EmbeddedCodeEnvAt0At6 | Rule::EmbeddedCodeEnvAt5At2
             | Rule::EmbeddedCodeEnvAt16At5At1
             | Rule::InlineCodeMacroAt11At1 => rules::embedded!(Haskell, "lang-haskell")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At7
-            | Rule::EmbeddedCodeEnvAt16At6At1
+            Rule::EmbeddedCodeEnvAt0At7 | Rule::EmbeddedCodeEnvAt16At6At1
             | Rule::InlineCodeMacroAt12At1 => rules::embedded!(Html, "lang-html")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At8
-            | Rule::EmbeddedCodeEnvAt6At2
+            Rule::EmbeddedCodeEnvAt0At8 | Rule::EmbeddedCodeEnvAt6At2
             | Rule::EmbeddedCodeEnvAt16At7At1
             | Rule::InlineCodeMacroAt13At1 => rules::embedded!(Java, "lang-java")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At9
-            | Rule::EmbeddedCodeEnvAt7At2
-            | Rule::EmbeddedCodeEnvAt8At2
+            Rule::EmbeddedCodeEnvAt0At9 | Rule::EmbeddedCodeEnvAt7At2 | Rule::EmbeddedCodeEnvAt8At2
             | Rule::EmbeddedCodeEnvAt16At8At1
             | Rule::InlineCodeMacroAt14At1 => rules::embedded!(Julia, "lang-julia")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At10
-            | Rule::EmbeddedCodeEnvAt16At9At1
+            Rule::EmbeddedCodeEnvAt0At10 | Rule::EmbeddedCodeEnvAt16At9At1
             | Rule::InlineCodeMacroAt15At1 => rules::embedded!(JavaScript, "lang-javascript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At11
-            | Rule::EmbeddedCodeEnvAt9At2
-            | Rule::EmbeddedCodeEnvAt16At10At1
-            | Rule::InlineCodeMacroAt5
+            Rule::EmbeddedCodeEnvAt0At11 | Rule::EmbeddedCodeEnvAt9At2
+            | Rule::EmbeddedCodeEnvAt16At10At1 | Rule::InlineCodeMacroAt5
             | Rule::InlineCodeMacroAt16At1 => rules::embedded!(Lua, "lang-lua")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At12
-            | Rule::EmbeddedCodeEnvAt10At2
-            | Rule::EmbeddedCodeEnvAt11At2
-            | Rule::EmbeddedCodeEnvAt12At2
-            | Rule::EmbeddedCodeEnvAt14At2
-            | Rule::EmbeddedCodeEnvAt16At11At1
+            Rule::EmbeddedCodeEnvAt0At12 | Rule::EmbeddedCodeEnvAt10At2
+            | Rule::EmbeddedCodeEnvAt11At2 | Rule::EmbeddedCodeEnvAt12At2
+            | Rule::EmbeddedCodeEnvAt14At2 | Rule::EmbeddedCodeEnvAt16At11At1
             | Rule::InlineCodeMacroAt17At1 => rules::embedded!(Python, "lang-python")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At13
-            | Rule::EmbeddedCodeEnvAt16At12At1
+            Rule::EmbeddedCodeEnvAt0At13 | Rule::EmbeddedCodeEnvAt16At12At1
             | Rule::InlineCodeMacroAt18At1 => rules::embedded!(Ruby, "lang-ruby")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At14
-            | Rule::EmbeddedCodeEnvAt16At13At1
+            Rule::EmbeddedCodeEnvAt0At14 | Rule::EmbeddedCodeEnvAt16At13At1
             | Rule::InlineCodeMacroAt19At1 => rules::embedded!(Rust, "lang-rust")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At15
-            | Rule::EmbeddedCodeEnvAt16At14At1
+            Rule::EmbeddedCodeEnvAt0At15 | Rule::EmbeddedCodeEnvAt16At14At1
             | Rule::InlineCodeMacroAt20At1 => rules::embedded!(TypeScript, "lang-typescript")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At16
-            | Rule::EmbeddedCodeEnvAt16At15At1
+            Rule::EmbeddedCodeEnvAt0At16 | Rule::EmbeddedCodeEnvAt16At15At1
             | Rule::InlineCodeMacroAt21At1 => rules::embedded!(Xml, "lang-xml")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt0At17
-            | Rule::EmbeddedCodeEnvAt16At16At1
+            Rule::EmbeddedCodeEnvAt0At17 | Rule::EmbeddedCodeEnvAt16At16At1
             | Rule::InlineCodeMacroAt22At1 => rules::embedded!(Yaml, "lang-yaml")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
             Rule::EmbeddedCodeEnvAt13At2 => rules::embedded!(Scala, "lang-scala")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
-            Rule::EmbeddedCodeEnvAt16
-            | Rule::VerbatimEnvAt0
-            | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt2
-            | Rule::AllBalancedEnvAt3
-            | Rule::AllBalancedEnvAt6
+            Rule::EmbeddedCodeEnvAt16 | Rule::VerbatimEnvAt0 | Rule::VerbatimEnvAt3
+            | Rule::AllBalancedEnvAt2 | Rule::AllBalancedEnvAt3 | Rule::AllBalancedEnvAt6
             | Rule::AllBalancedEnvAt8 => rules::CarriedState::Backref(2),
             Rule::AllBalancedEnvAt0 => rules::CarriedState::Backref(4),
             Rule::TexMathContentAt6At0 => rules::embedded!(R, "lang-r")
@@ -7849,221 +7735,96 @@ impl Rule {
     }
 
     /// The language that lexes a capture group whose list embeds it.
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn deferred(self) -> Option<crate::Language> {
         match self {
-            Rule::SongsEnvAt0
-            | Rule::EmbeddedCodeEnvAt0
-            | Rule::MultilineOptionalArgNoHighlight
-            | Rule::EmbeddedCodeEnvAt0At2
-            | Rule::EmbeddedCodeEnvAt0At4
-            | Rule::EmbeddedCodeEnvAt0At6
-            | Rule::EmbeddedCodeEnvAt0At7
-            | Rule::EmbeddedCodeEnvAt0At8
-            | Rule::EmbeddedCodeEnvAt0At9
-            | Rule::EmbeddedCodeEnvAt0At10
-            | Rule::EmbeddedCodeEnvAt0At11
-            | Rule::EmbeddedCodeEnvAt0At12
-            | Rule::EmbeddedCodeEnvAt0At13
-            | Rule::EmbeddedCodeEnvAt0At14
-            | Rule::EmbeddedCodeEnvAt0At15
-            | Rule::EmbeddedCodeEnvAt0At16
-            | Rule::EmbeddedCodeEnvAt0At17
-            | Rule::EmbeddedCodeEnvAt0At18
-            | Rule::EmbeddedCodeEnvAt1
-            | Rule::EmbeddedCodeEnvAt1At1
-            | Rule::EmbeddedCodeEnvAt2
-            | Rule::EmbeddedCodeEnvAt2At1
-            | Rule::EmbeddedCodeEnvAt3
-            | Rule::EmbeddedCodeEnvAt3At1
-            | Rule::EmbeddedCodeEnvAt4
-            | Rule::EmbeddedCodeEnvAt4At1
-            | Rule::EmbeddedCodeEnvAt5
-            | Rule::EmbeddedCodeEnvAt5At1
-            | Rule::EmbeddedCodeEnvAt5At2
-            | Rule::EmbeddedCodeEnvAt6
-            | Rule::EmbeddedCodeEnvAt6At1
-            | Rule::EmbeddedCodeEnvAt6At2
-            | Rule::EmbeddedCodeEnvAt7
-            | Rule::EmbeddedCodeEnvAt7At1
-            | Rule::EmbeddedCodeEnvAt7At2
-            | Rule::EmbeddedCodeEnvAt8
-            | Rule::EmbeddedCodeEnvAt8At1
-            | Rule::EmbeddedCodeEnvAt8At2
-            | Rule::EmbeddedCodeEnvAt9
-            | Rule::EmbeddedCodeEnvAt9At1
-            | Rule::EmbeddedCodeEnvAt9At2
-            | Rule::EmbeddedCodeEnvAt10
-            | Rule::EmbeddedCodeEnvAt10At1
-            | Rule::EmbeddedCodeEnvAt10At2
-            | Rule::EmbeddedCodeEnvAt11
-            | Rule::EmbeddedCodeEnvAt11At1
-            | Rule::EmbeddedCodeEnvAt11At2
-            | Rule::EmbeddedCodeEnvAt12
-            | Rule::EmbeddedCodeEnvAt12At1
-            | Rule::EmbeddedCodeEnvAt12At2
-            | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1
-            | Rule::EmbeddedCodeEnvAt13At2
-            | Rule::EmbeddedCodeEnvAt14
-            | Rule::EmbeddedCodeEnvAt14At1
-            | Rule::EmbeddedCodeEnvAt14At2
-            | Rule::EmbeddedCodeEnvAt15
-            | Rule::EmbeddedCodeEnvAt16
-            | Rule::EmbeddedCodeEnvAt16At0
-            | Rule::EmbeddedCodeEnvAt16At0At0
-            | Rule::TexBraces
-            | Rule::EmbeddedCodeEnvAt16At1
-            | Rule::EmbeddedCodeEnvAt16At1At0
-            | Rule::EmbeddedCodeEnvAt16At1At1
-            | Rule::EmbeddedCodeEnvAt16At2
-            | Rule::EmbeddedCodeEnvAt16At2At0
-            | Rule::EmbeddedCodeEnvAt16At3
-            | Rule::EmbeddedCodeEnvAt16At3At0
-            | Rule::EmbeddedCodeEnvAt16At3At1
-            | Rule::EmbeddedCodeEnvAt16At4
-            | Rule::EmbeddedCodeEnvAt16At4At0
-            | Rule::EmbeddedCodeEnvAt16At5
-            | Rule::EmbeddedCodeEnvAt16At5At0
-            | Rule::EmbeddedCodeEnvAt16At5At1
-            | Rule::EmbeddedCodeEnvAt16At6
-            | Rule::EmbeddedCodeEnvAt16At6At0
-            | Rule::EmbeddedCodeEnvAt16At6At1
-            | Rule::EmbeddedCodeEnvAt16At7
-            | Rule::EmbeddedCodeEnvAt16At7At0
-            | Rule::EmbeddedCodeEnvAt16At7At1
-            | Rule::EmbeddedCodeEnvAt16At8
-            | Rule::EmbeddedCodeEnvAt16At8At0
-            | Rule::EmbeddedCodeEnvAt16At8At1
-            | Rule::EmbeddedCodeEnvAt16At9
-            | Rule::EmbeddedCodeEnvAt16At9At0
-            | Rule::EmbeddedCodeEnvAt16At9At1
-            | Rule::EmbeddedCodeEnvAt16At10
-            | Rule::EmbeddedCodeEnvAt16At10At0
-            | Rule::EmbeddedCodeEnvAt16At10At1
-            | Rule::EmbeddedCodeEnvAt16At11
-            | Rule::EmbeddedCodeEnvAt16At11At0
-            | Rule::EmbeddedCodeEnvAt16At11At1
-            | Rule::EmbeddedCodeEnvAt16At12
-            | Rule::EmbeddedCodeEnvAt16At12At0
-            | Rule::EmbeddedCodeEnvAt16At12At1
-            | Rule::EmbeddedCodeEnvAt16At13
-            | Rule::EmbeddedCodeEnvAt16At13At0
-            | Rule::EmbeddedCodeEnvAt16At13At1
-            | Rule::EmbeddedCodeEnvAt16At14
-            | Rule::EmbeddedCodeEnvAt16At14At0
-            | Rule::EmbeddedCodeEnvAt16At14At1
-            | Rule::EmbeddedCodeEnvAt16At15
-            | Rule::EmbeddedCodeEnvAt16At15At0
-            | Rule::EmbeddedCodeEnvAt16At15At1
-            | Rule::EmbeddedCodeEnvAt16At16
-            | Rule::EmbeddedCodeEnvAt16At16At0
-            | Rule::EmbeddedCodeEnvAt16At16At1
-            | Rule::EmbeddedCodeEnvAt16At17
-            | Rule::EmbeddedCodeEnvAt16At17At0
-            | Rule::EmbeddedCodeEnvAt16At17At1
-            | Rule::EmbeddedCodeEnvAt16At18
-            | Rule::EmbeddedCodeEnvAt16At18At0
-            | Rule::EmbeddedCodeEnvAt16At18At1
-            | Rule::EmbeddedCodeEnvAt17
-            | Rule::EmbeddedCodeEnvAt17At1
-            | Rule::VerbatimEnvAt0
-            | Rule::VerbatimEnvAt1
-            | Rule::VerbatimEnvAt2
-            | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt0
-            | Rule::LabelMacro
-            | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock
-            | Rule::TexComment
-            | Rule::TexCommentAt0
-            | Rule::TexCommentAt1
-            | Rule::TexConditionals
-            | Rule::TexDollarMath
-            | Rule::TexMathContentAt6
-            | Rule::TexMathContentAt6At0
-            | Rule::AllBalancedEnvAt1
-            | Rule::AllBalancedEnvAt2
-            | Rule::AllBalancedEnvAt3
-            | Rule::AllBalancedEnvAt4
-            | Rule::AllBalancedEnvAt5
-            | Rule::AllBalancedEnvAt6
-            | Rule::AllBalancedEnvAt8
-            | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg
-            | Rule::DocumentclassUsepackageMacroAt1
-            | Rule::InputMacro
-            | Rule::SectionsMacro
-            | Rule::Braces
-            | Rule::TextFontMacroAt0
-            | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2
-            | Rule::TextFontMacroAt3
-            | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0
-            | Rule::ReferencesMacroAt2
-            | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2
-            | Rule::HyperrefMacroAt0
-            | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2
-            | Rule::NewcommandMacro
-            | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0
-            | Rule::InlineCodeMacroAt0At0
-            | Rule::InlineCodeMacroAt5
-            | Rule::InlineCodeMacroAt6
-            | Rule::InlineCodeMacroAt7
-            | Rule::InlineCodeMacroAt7At1
-            | Rule::InlineCodeMacroAt8
-            | Rule::InlineCodeMacroAt9
-            | Rule::InlineCodeMacroAt9At1
-            | Rule::InlineCodeMacroAt10
-            | Rule::InlineCodeMacroAt11
-            | Rule::InlineCodeMacroAt11At1
-            | Rule::InlineCodeMacroAt12
-            | Rule::InlineCodeMacroAt12At1
-            | Rule::InlineCodeMacroAt13
-            | Rule::InlineCodeMacroAt13At1
-            | Rule::InlineCodeMacroAt14
-            | Rule::InlineCodeMacroAt14At1
-            | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt15At1
-            | Rule::InlineCodeMacroAt16
-            | Rule::InlineCodeMacroAt16At1
-            | Rule::InlineCodeMacroAt17
-            | Rule::InlineCodeMacroAt17At1
-            | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt18At1
-            | Rule::InlineCodeMacroAt19
-            | Rule::InlineCodeMacroAt19At1
-            | Rule::InlineCodeMacroAt20
-            | Rule::InlineCodeMacroAt20At1
-            | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt21At1
-            | Rule::InlineCodeMacroAt22
-            | Rule::InlineCodeMacroAt22At1
-            | Rule::InlineCodeMacroAt23
-            | Rule::InlineCodeMacroAt23At1
-            | Rule::InlineCodeMacroAt24
-            | Rule::InlineCodeMacroAt24At1
-            | Rule::InlineCodeMacroAt25
-            | Rule::DisplayMathAt0
-            | Rule::DisplayMathAt1
-            | Rule::InlineMathAt0
-            | Rule::InlineMathAt1
-            | Rule::SongsChordsAt0
-            | Rule::SongsEnvAt1
-            | Rule::MultilineArgNoHighlight
-            | Rule::SongsEnvAt1At2
-            | Rule::Root
-            | Rule::EmbeddedCodeEnvAt0Capture0
-            | Rule::LabelMacroCapture3
-            | Rule::AutocitesArgAt0Capture1
-            | Rule::AutocitesArgAt0Capture2
-            | Rule::AutocitesArgAt0Capture6
-            | Rule::CitationMacroCapture3
-            | Rule::CitationMacroCapture4
+            Rule::SongsEnvAt0 | Rule::EmbeddedCodeEnvAt0 | Rule::MultilineOptionalArgNoHighlight
+            | Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt0At4
+            | Rule::EmbeddedCodeEnvAt0At6 | Rule::EmbeddedCodeEnvAt0At7
+            | Rule::EmbeddedCodeEnvAt0At8 | Rule::EmbeddedCodeEnvAt0At9
+            | Rule::EmbeddedCodeEnvAt0At10 | Rule::EmbeddedCodeEnvAt0At11
+            | Rule::EmbeddedCodeEnvAt0At12 | Rule::EmbeddedCodeEnvAt0At13
+            | Rule::EmbeddedCodeEnvAt0At14 | Rule::EmbeddedCodeEnvAt0At15
+            | Rule::EmbeddedCodeEnvAt0At16 | Rule::EmbeddedCodeEnvAt0At17
+            | Rule::EmbeddedCodeEnvAt0At18 | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1
+            | Rule::EmbeddedCodeEnvAt2 | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3
+            | Rule::EmbeddedCodeEnvAt3At1 | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1
+            | Rule::EmbeddedCodeEnvAt5 | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt5At2
+            | Rule::EmbeddedCodeEnvAt6 | Rule::EmbeddedCodeEnvAt6At1 | Rule::EmbeddedCodeEnvAt6At2
+            | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1 | Rule::EmbeddedCodeEnvAt7At2
+            | Rule::EmbeddedCodeEnvAt8 | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt8At2
+            | Rule::EmbeddedCodeEnvAt9 | Rule::EmbeddedCodeEnvAt9At1 | Rule::EmbeddedCodeEnvAt9At2
+            | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1
+            | Rule::EmbeddedCodeEnvAt10At2 | Rule::EmbeddedCodeEnvAt11
+            | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt11At2
+            | Rule::EmbeddedCodeEnvAt12 | Rule::EmbeddedCodeEnvAt12At1
+            | Rule::EmbeddedCodeEnvAt12At2 | Rule::EmbeddedCodeEnvAt13
+            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt13At2
+            | Rule::EmbeddedCodeEnvAt14 | Rule::EmbeddedCodeEnvAt14At1
+            | Rule::EmbeddedCodeEnvAt14At2 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt16
+            | Rule::EmbeddedCodeEnvAt16At0 | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces
+            | Rule::EmbeddedCodeEnvAt16At1 | Rule::EmbeddedCodeEnvAt16At1At0
+            | Rule::EmbeddedCodeEnvAt16At1At1 | Rule::EmbeddedCodeEnvAt16At2
+            | Rule::EmbeddedCodeEnvAt16At2At0 | Rule::EmbeddedCodeEnvAt16At3
+            | Rule::EmbeddedCodeEnvAt16At3At0 | Rule::EmbeddedCodeEnvAt16At3At1
+            | Rule::EmbeddedCodeEnvAt16At4 | Rule::EmbeddedCodeEnvAt16At4At0
+            | Rule::EmbeddedCodeEnvAt16At5 | Rule::EmbeddedCodeEnvAt16At5At0
+            | Rule::EmbeddedCodeEnvAt16At5At1 | Rule::EmbeddedCodeEnvAt16At6
+            | Rule::EmbeddedCodeEnvAt16At6At0 | Rule::EmbeddedCodeEnvAt16At6At1
+            | Rule::EmbeddedCodeEnvAt16At7 | Rule::EmbeddedCodeEnvAt16At7At0
+            | Rule::EmbeddedCodeEnvAt16At7At1 | Rule::EmbeddedCodeEnvAt16At8
+            | Rule::EmbeddedCodeEnvAt16At8At0 | Rule::EmbeddedCodeEnvAt16At8At1
+            | Rule::EmbeddedCodeEnvAt16At9 | Rule::EmbeddedCodeEnvAt16At9At0
+            | Rule::EmbeddedCodeEnvAt16At9At1 | Rule::EmbeddedCodeEnvAt16At10
+            | Rule::EmbeddedCodeEnvAt16At10At0 | Rule::EmbeddedCodeEnvAt16At10At1
+            | Rule::EmbeddedCodeEnvAt16At11 | Rule::EmbeddedCodeEnvAt16At11At0
+            | Rule::EmbeddedCodeEnvAt16At11At1 | Rule::EmbeddedCodeEnvAt16At12
+            | Rule::EmbeddedCodeEnvAt16At12At0 | Rule::EmbeddedCodeEnvAt16At12At1
+            | Rule::EmbeddedCodeEnvAt16At13 | Rule::EmbeddedCodeEnvAt16At13At0
+            | Rule::EmbeddedCodeEnvAt16At13At1 | Rule::EmbeddedCodeEnvAt16At14
+            | Rule::EmbeddedCodeEnvAt16At14At0 | Rule::EmbeddedCodeEnvAt16At14At1
+            | Rule::EmbeddedCodeEnvAt16At15 | Rule::EmbeddedCodeEnvAt16At15At0
+            | Rule::EmbeddedCodeEnvAt16At15At1 | Rule::EmbeddedCodeEnvAt16At16
+            | Rule::EmbeddedCodeEnvAt16At16At0 | Rule::EmbeddedCodeEnvAt16At16At1
+            | Rule::EmbeddedCodeEnvAt16At17 | Rule::EmbeddedCodeEnvAt16At17At0
+            | Rule::EmbeddedCodeEnvAt16At17At1 | Rule::EmbeddedCodeEnvAt16At18
+            | Rule::EmbeddedCodeEnvAt16At18At0 | Rule::EmbeddedCodeEnvAt16At18At1
+            | Rule::EmbeddedCodeEnvAt17 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt0
+            | Rule::VerbatimEnvAt1 | Rule::VerbatimEnvAt2 | Rule::VerbatimEnvAt3
+            | Rule::AllBalancedEnvAt0 | Rule::LabelMacro | Rule::TexMathContentAt0
+            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
+            | Rule::TexConditionals | Rule::TexDollarMath | Rule::TexMathContentAt6
+            | Rule::TexMathContentAt6At0 | Rule::AllBalancedEnvAt1 | Rule::AllBalancedEnvAt2
+            | Rule::AllBalancedEnvAt3 | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5
+            | Rule::AllBalancedEnvAt6 | Rule::AllBalancedEnvAt8 | Rule::DocumentclassUsepackageMacro
+            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
+            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
+            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
+            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
+            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
+            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
+            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt5
+            | Rule::InlineCodeMacroAt6 | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt7At1
+            | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9 | Rule::InlineCodeMacroAt9At1
+            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt11At1
+            | Rule::InlineCodeMacroAt12 | Rule::InlineCodeMacroAt12At1 | Rule::InlineCodeMacroAt13
+            | Rule::InlineCodeMacroAt13At1 | Rule::InlineCodeMacroAt14
+            | Rule::InlineCodeMacroAt14At1 | Rule::InlineCodeMacroAt15
+            | Rule::InlineCodeMacroAt15At1 | Rule::InlineCodeMacroAt16
+            | Rule::InlineCodeMacroAt16At1 | Rule::InlineCodeMacroAt17
+            | Rule::InlineCodeMacroAt17At1 | Rule::InlineCodeMacroAt18
+            | Rule::InlineCodeMacroAt18At1 | Rule::InlineCodeMacroAt19
+            | Rule::InlineCodeMacroAt19At1 | Rule::InlineCodeMacroAt20
+            | Rule::InlineCodeMacroAt20At1 | Rule::InlineCodeMacroAt21
+            | Rule::InlineCodeMacroAt21At1 | Rule::InlineCodeMacroAt22
+            | Rule::InlineCodeMacroAt22At1 | Rule::InlineCodeMacroAt23
+            | Rule::InlineCodeMacroAt23At1 | Rule::InlineCodeMacroAt24
+            | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25 | Rule::DisplayMathAt0
+            | Rule::DisplayMathAt1 | Rule::InlineMathAt0 | Rule::InlineMathAt1
+            | Rule::SongsChordsAt0 | Rule::SongsEnvAt1 | Rule::MultilineArgNoHighlight
+            | Rule::SongsEnvAt1At2 | Rule::Root | Rule::EmbeddedCodeEnvAt0Capture0
+            | Rule::LabelMacroCapture3 | Rule::AutocitesArgAt0Capture1
+            | Rule::AutocitesArgAt0Capture2 | Rule::AutocitesArgAt0Capture6
+            | Rule::CitationMacroCapture3 | Rule::CitationMacroCapture4
             | Rule::MacroWithArgsTokenizerCapture7 => None,
             Rule::InlineCodeMacroAt3Capture5 => rules::embedded!(Python, "lang-python"),
             Rule::InlineCodeMacroAt4Capture5 => rules::embedded!(Julia, "lang-julia"),
@@ -8080,183 +7841,77 @@ impl Rule {
     /// The halt where the embedding rule's end matches, for the language it
     /// embeds.
     /// A rule that embeds nothing gets one the engine never asks for.
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn end_halt(self) -> rules::FnHalt {
         match self {
-            Rule::SongsEnvAt0
-            | Rule::EmbeddedCodeEnvAt0
-            | Rule::MultilineOptionalArgNoHighlight
-            | Rule::EmbeddedCodeEnvAt0At18
-            | Rule::EmbeddedCodeEnvAt1
-            | Rule::EmbeddedCodeEnvAt1At1
-            | Rule::EmbeddedCodeEnvAt2
-            | Rule::EmbeddedCodeEnvAt2At1
-            | Rule::EmbeddedCodeEnvAt3
-            | Rule::EmbeddedCodeEnvAt3At1
-            | Rule::EmbeddedCodeEnvAt4
-            | Rule::EmbeddedCodeEnvAt4At1
-            | Rule::EmbeddedCodeEnvAt5
-            | Rule::EmbeddedCodeEnvAt5At1
-            | Rule::EmbeddedCodeEnvAt6
-            | Rule::EmbeddedCodeEnvAt6At1
-            | Rule::EmbeddedCodeEnvAt7
-            | Rule::EmbeddedCodeEnvAt7At1
-            | Rule::EmbeddedCodeEnvAt8
-            | Rule::EmbeddedCodeEnvAt8At1
-            | Rule::EmbeddedCodeEnvAt9
-            | Rule::EmbeddedCodeEnvAt9At1
-            | Rule::EmbeddedCodeEnvAt10
-            | Rule::EmbeddedCodeEnvAt10At1
-            | Rule::EmbeddedCodeEnvAt11
-            | Rule::EmbeddedCodeEnvAt11At1
-            | Rule::EmbeddedCodeEnvAt12
-            | Rule::EmbeddedCodeEnvAt12At1
-            | Rule::EmbeddedCodeEnvAt13
-            | Rule::EmbeddedCodeEnvAt13At1
-            | Rule::EmbeddedCodeEnvAt14
-            | Rule::EmbeddedCodeEnvAt14At1
-            | Rule::EmbeddedCodeEnvAt15
-            | Rule::EmbeddedCodeEnvAt16
-            | Rule::EmbeddedCodeEnvAt16At0
-            | Rule::EmbeddedCodeEnvAt16At0At0
-            | Rule::TexBraces
-            | Rule::EmbeddedCodeEnvAt16At1
-            | Rule::EmbeddedCodeEnvAt16At1At0
-            | Rule::EmbeddedCodeEnvAt16At2
-            | Rule::EmbeddedCodeEnvAt16At2At0
-            | Rule::EmbeddedCodeEnvAt16At3
-            | Rule::EmbeddedCodeEnvAt16At3At0
-            | Rule::EmbeddedCodeEnvAt16At4
-            | Rule::EmbeddedCodeEnvAt16At4At0
-            | Rule::EmbeddedCodeEnvAt16At5
-            | Rule::EmbeddedCodeEnvAt16At5At0
-            | Rule::EmbeddedCodeEnvAt16At6
-            | Rule::EmbeddedCodeEnvAt16At6At0
-            | Rule::EmbeddedCodeEnvAt16At7
-            | Rule::EmbeddedCodeEnvAt16At7At0
-            | Rule::EmbeddedCodeEnvAt16At8
-            | Rule::EmbeddedCodeEnvAt16At8At0
-            | Rule::EmbeddedCodeEnvAt16At9
-            | Rule::EmbeddedCodeEnvAt16At9At0
-            | Rule::EmbeddedCodeEnvAt16At10
-            | Rule::EmbeddedCodeEnvAt16At10At0
-            | Rule::EmbeddedCodeEnvAt16At11
-            | Rule::EmbeddedCodeEnvAt16At11At0
-            | Rule::EmbeddedCodeEnvAt16At12
-            | Rule::EmbeddedCodeEnvAt16At12At0
-            | Rule::EmbeddedCodeEnvAt16At13
-            | Rule::EmbeddedCodeEnvAt16At13At0
-            | Rule::EmbeddedCodeEnvAt16At14
-            | Rule::EmbeddedCodeEnvAt16At14At0
-            | Rule::EmbeddedCodeEnvAt16At15
-            | Rule::EmbeddedCodeEnvAt16At15At0
-            | Rule::EmbeddedCodeEnvAt16At16
-            | Rule::EmbeddedCodeEnvAt16At16At0
-            | Rule::EmbeddedCodeEnvAt16At17
-            | Rule::EmbeddedCodeEnvAt16At17At0
-            | Rule::EmbeddedCodeEnvAt16At17At1
-            | Rule::EmbeddedCodeEnvAt16At18
-            | Rule::EmbeddedCodeEnvAt16At18At0
-            | Rule::EmbeddedCodeEnvAt16At18At1
-            | Rule::EmbeddedCodeEnvAt17
-            | Rule::EmbeddedCodeEnvAt17At1
-            | Rule::VerbatimEnvAt0
-            | Rule::VerbatimEnvAt1
-            | Rule::VerbatimEnvAt2
-            | Rule::VerbatimEnvAt3
-            | Rule::AllBalancedEnvAt0
-            | Rule::LabelMacro
-            | Rule::TexMathContentAt0
-            | Rule::TexIffalseBlock
-            | Rule::TexComment
-            | Rule::TexCommentAt0
-            | Rule::TexCommentAt1
-            | Rule::TexConditionals
-            | Rule::TexDollarMath
-            | Rule::TexMathContentAt6
-            | Rule::AllBalancedEnvAt1
-            | Rule::AllBalancedEnvAt2
-            | Rule::AllBalancedEnvAt3
-            | Rule::AllBalancedEnvAt4
-            | Rule::AllBalancedEnvAt5
-            | Rule::AllBalancedEnvAt6
-            | Rule::AllBalancedEnvAt8
-            | Rule::DocumentclassUsepackageMacro
-            | Rule::MultilineOptionalArg
-            | Rule::DocumentclassUsepackageMacroAt1
-            | Rule::InputMacro
-            | Rule::SectionsMacro
-            | Rule::Braces
-            | Rule::TextFontMacroAt0
-            | Rule::TextFontMacroAt1
-            | Rule::TextFontMacroAt2
-            | Rule::TextFontMacroAt3
-            | Rule::CitationMacro
-            | Rule::ReferencesMacroAt0
-            | Rule::ReferencesMacroAt2
-            | Rule::AllOtherMacroAt1
-            | Rule::AllOtherMacroAt2
-            | Rule::HyperrefMacroAt0
-            | Rule::HyperrefMacroAt0At1
-            | Rule::HyperrefMacroAt0At2
-            | Rule::NewcommandMacro
-            | Rule::VerbMacroAt0
-            | Rule::InlineCodeMacroAt0
-            | Rule::InlineCodeMacroAt0At0
-            | Rule::InlineCodeMacroAt6
-            | Rule::InlineCodeMacroAt7
-            | Rule::InlineCodeMacroAt8
-            | Rule::InlineCodeMacroAt9
-            | Rule::InlineCodeMacroAt10
-            | Rule::InlineCodeMacroAt11
-            | Rule::InlineCodeMacroAt12
-            | Rule::InlineCodeMacroAt13
-            | Rule::InlineCodeMacroAt14
-            | Rule::InlineCodeMacroAt15
-            | Rule::InlineCodeMacroAt16
-            | Rule::InlineCodeMacroAt17
-            | Rule::InlineCodeMacroAt18
-            | Rule::InlineCodeMacroAt19
-            | Rule::InlineCodeMacroAt20
-            | Rule::InlineCodeMacroAt21
-            | Rule::InlineCodeMacroAt22
-            | Rule::InlineCodeMacroAt23
-            | Rule::InlineCodeMacroAt23At1
-            | Rule::InlineCodeMacroAt24
-            | Rule::InlineCodeMacroAt24At1
-            | Rule::InlineCodeMacroAt25
-            | Rule::DisplayMathAt0
-            | Rule::DisplayMathAt1
-            | Rule::InlineMathAt0
-            | Rule::InlineMathAt1
-            | Rule::SongsChordsAt0
-            | Rule::SongsEnvAt1
-            | Rule::MultilineArgNoHighlight
-            | Rule::SongsEnvAt1At2
-            | Rule::Root
-            | Rule::EmbeddedCodeEnvAt0Capture0
-            | Rule::LabelMacroCapture3
-            | Rule::AutocitesArgAt0Capture1
-            | Rule::AutocitesArgAt0Capture2
-            | Rule::AutocitesArgAt0Capture6
-            | Rule::CitationMacroCapture3
-            | Rule::CitationMacroCapture4
-            | Rule::InlineCodeMacroAt3Capture5
-            | Rule::InlineCodeMacroAt4Capture5
-            | Rule::MacroWithArgsTokenizerCapture7 => super::engine::never,
-            Rule::EmbeddedCodeEnvAt0At2
-            | Rule::EmbeddedCodeEnvAt0At4
-            | Rule::EmbeddedCodeEnvAt0At6
-            | Rule::EmbeddedCodeEnvAt0At7
-            | Rule::EmbeddedCodeEnvAt0At8
-            | Rule::EmbeddedCodeEnvAt0At9
-            | Rule::EmbeddedCodeEnvAt0At10
-            | Rule::EmbeddedCodeEnvAt0At11
-            | Rule::EmbeddedCodeEnvAt0At12
-            | Rule::EmbeddedCodeEnvAt0At13
-            | Rule::EmbeddedCodeEnvAt0At14
-            | Rule::EmbeddedCodeEnvAt0At15
-            | Rule::EmbeddedCodeEnvAt0At16
+            Rule::SongsEnvAt0 | Rule::EmbeddedCodeEnvAt0 | Rule::MultilineOptionalArgNoHighlight
+            | Rule::EmbeddedCodeEnvAt0At18 | Rule::EmbeddedCodeEnvAt1 | Rule::EmbeddedCodeEnvAt1At1
+            | Rule::EmbeddedCodeEnvAt2 | Rule::EmbeddedCodeEnvAt2At1 | Rule::EmbeddedCodeEnvAt3
+            | Rule::EmbeddedCodeEnvAt3At1 | Rule::EmbeddedCodeEnvAt4 | Rule::EmbeddedCodeEnvAt4At1
+            | Rule::EmbeddedCodeEnvAt5 | Rule::EmbeddedCodeEnvAt5At1 | Rule::EmbeddedCodeEnvAt6
+            | Rule::EmbeddedCodeEnvAt6At1 | Rule::EmbeddedCodeEnvAt7 | Rule::EmbeddedCodeEnvAt7At1
+            | Rule::EmbeddedCodeEnvAt8 | Rule::EmbeddedCodeEnvAt8At1 | Rule::EmbeddedCodeEnvAt9
+            | Rule::EmbeddedCodeEnvAt9At1 | Rule::EmbeddedCodeEnvAt10 | Rule::EmbeddedCodeEnvAt10At1
+            | Rule::EmbeddedCodeEnvAt11 | Rule::EmbeddedCodeEnvAt11At1 | Rule::EmbeddedCodeEnvAt12
+            | Rule::EmbeddedCodeEnvAt12At1 | Rule::EmbeddedCodeEnvAt13
+            | Rule::EmbeddedCodeEnvAt13At1 | Rule::EmbeddedCodeEnvAt14
+            | Rule::EmbeddedCodeEnvAt14At1 | Rule::EmbeddedCodeEnvAt15 | Rule::EmbeddedCodeEnvAt16
+            | Rule::EmbeddedCodeEnvAt16At0 | Rule::EmbeddedCodeEnvAt16At0At0 | Rule::TexBraces
+            | Rule::EmbeddedCodeEnvAt16At1 | Rule::EmbeddedCodeEnvAt16At1At0
+            | Rule::EmbeddedCodeEnvAt16At2 | Rule::EmbeddedCodeEnvAt16At2At0
+            | Rule::EmbeddedCodeEnvAt16At3 | Rule::EmbeddedCodeEnvAt16At3At0
+            | Rule::EmbeddedCodeEnvAt16At4 | Rule::EmbeddedCodeEnvAt16At4At0
+            | Rule::EmbeddedCodeEnvAt16At5 | Rule::EmbeddedCodeEnvAt16At5At0
+            | Rule::EmbeddedCodeEnvAt16At6 | Rule::EmbeddedCodeEnvAt16At6At0
+            | Rule::EmbeddedCodeEnvAt16At7 | Rule::EmbeddedCodeEnvAt16At7At0
+            | Rule::EmbeddedCodeEnvAt16At8 | Rule::EmbeddedCodeEnvAt16At8At0
+            | Rule::EmbeddedCodeEnvAt16At9 | Rule::EmbeddedCodeEnvAt16At9At0
+            | Rule::EmbeddedCodeEnvAt16At10 | Rule::EmbeddedCodeEnvAt16At10At0
+            | Rule::EmbeddedCodeEnvAt16At11 | Rule::EmbeddedCodeEnvAt16At11At0
+            | Rule::EmbeddedCodeEnvAt16At12 | Rule::EmbeddedCodeEnvAt16At12At0
+            | Rule::EmbeddedCodeEnvAt16At13 | Rule::EmbeddedCodeEnvAt16At13At0
+            | Rule::EmbeddedCodeEnvAt16At14 | Rule::EmbeddedCodeEnvAt16At14At0
+            | Rule::EmbeddedCodeEnvAt16At15 | Rule::EmbeddedCodeEnvAt16At15At0
+            | Rule::EmbeddedCodeEnvAt16At16 | Rule::EmbeddedCodeEnvAt16At16At0
+            | Rule::EmbeddedCodeEnvAt16At17 | Rule::EmbeddedCodeEnvAt16At17At0
+            | Rule::EmbeddedCodeEnvAt16At17At1 | Rule::EmbeddedCodeEnvAt16At18
+            | Rule::EmbeddedCodeEnvAt16At18At0 | Rule::EmbeddedCodeEnvAt16At18At1
+            | Rule::EmbeddedCodeEnvAt17 | Rule::EmbeddedCodeEnvAt17At1 | Rule::VerbatimEnvAt0
+            | Rule::VerbatimEnvAt1 | Rule::VerbatimEnvAt2 | Rule::VerbatimEnvAt3
+            | Rule::AllBalancedEnvAt0 | Rule::LabelMacro | Rule::TexMathContentAt0
+            | Rule::TexIffalseBlock | Rule::TexComment | Rule::TexCommentAt0 | Rule::TexCommentAt1
+            | Rule::TexConditionals | Rule::TexDollarMath | Rule::TexMathContentAt6
+            | Rule::AllBalancedEnvAt1 | Rule::AllBalancedEnvAt2 | Rule::AllBalancedEnvAt3
+            | Rule::AllBalancedEnvAt4 | Rule::AllBalancedEnvAt5 | Rule::AllBalancedEnvAt6
+            | Rule::AllBalancedEnvAt8 | Rule::DocumentclassUsepackageMacro
+            | Rule::MultilineOptionalArg | Rule::DocumentclassUsepackageMacroAt1 | Rule::InputMacro
+            | Rule::SectionsMacro | Rule::Braces | Rule::TextFontMacroAt0 | Rule::TextFontMacroAt1
+            | Rule::TextFontMacroAt2 | Rule::TextFontMacroAt3 | Rule::CitationMacro
+            | Rule::ReferencesMacroAt0 | Rule::ReferencesMacroAt2 | Rule::AllOtherMacroAt1
+            | Rule::AllOtherMacroAt2 | Rule::HyperrefMacroAt0 | Rule::HyperrefMacroAt0At1
+            | Rule::HyperrefMacroAt0At2 | Rule::NewcommandMacro | Rule::VerbMacroAt0
+            | Rule::InlineCodeMacroAt0 | Rule::InlineCodeMacroAt0At0 | Rule::InlineCodeMacroAt6
+            | Rule::InlineCodeMacroAt7 | Rule::InlineCodeMacroAt8 | Rule::InlineCodeMacroAt9
+            | Rule::InlineCodeMacroAt10 | Rule::InlineCodeMacroAt11 | Rule::InlineCodeMacroAt12
+            | Rule::InlineCodeMacroAt13 | Rule::InlineCodeMacroAt14 | Rule::InlineCodeMacroAt15
+            | Rule::InlineCodeMacroAt16 | Rule::InlineCodeMacroAt17 | Rule::InlineCodeMacroAt18
+            | Rule::InlineCodeMacroAt19 | Rule::InlineCodeMacroAt20 | Rule::InlineCodeMacroAt21
+            | Rule::InlineCodeMacroAt22 | Rule::InlineCodeMacroAt23 | Rule::InlineCodeMacroAt23At1
+            | Rule::InlineCodeMacroAt24 | Rule::InlineCodeMacroAt24At1 | Rule::InlineCodeMacroAt25
+            | Rule::DisplayMathAt0 | Rule::DisplayMathAt1 | Rule::InlineMathAt0
+            | Rule::InlineMathAt1 | Rule::SongsChordsAt0 | Rule::SongsEnvAt1
+            | Rule::MultilineArgNoHighlight | Rule::SongsEnvAt1At2 | Rule::Root
+            | Rule::EmbeddedCodeEnvAt0Capture0 | Rule::LabelMacroCapture3
+            | Rule::AutocitesArgAt0Capture1 | Rule::AutocitesArgAt0Capture2
+            | Rule::AutocitesArgAt0Capture6 | Rule::CitationMacroCapture3
+            | Rule::CitationMacroCapture4 | Rule::InlineCodeMacroAt3Capture5
+            | Rule::InlineCodeMacroAt4Capture5 | Rule::MacroWithArgsTokenizerCapture7 =>
+                super::engine::never,
+            Rule::EmbeddedCodeEnvAt0At2 | Rule::EmbeddedCodeEnvAt0At4 | Rule::EmbeddedCodeEnvAt0At6
+            | Rule::EmbeddedCodeEnvAt0At7 | Rule::EmbeddedCodeEnvAt0At8
+            | Rule::EmbeddedCodeEnvAt0At9 | Rule::EmbeddedCodeEnvAt0At10
+            | Rule::EmbeddedCodeEnvAt0At11 | Rule::EmbeddedCodeEnvAt0At12
+            | Rule::EmbeddedCodeEnvAt0At13 | Rule::EmbeddedCodeEnvAt0At14
+            | Rule::EmbeddedCodeEnvAt0At15 | Rule::EmbeddedCodeEnvAt0At16
             | Rule::EmbeddedCodeEnvAt0At17 => super::engine::closes_listing,
             Rule::EmbeddedCodeEnvAt5At2 => super::engine::closes_hscode,
             Rule::EmbeddedCodeEnvAt6At2 => super::engine::closes_java,
@@ -8268,35 +7923,21 @@ impl Rule {
             Rule::EmbeddedCodeEnvAt12At2 => super::engine::closes_sage,
             Rule::EmbeddedCodeEnvAt13At2 => super::engine::closes_scalacode,
             Rule::EmbeddedCodeEnvAt14At2 => super::engine::closes_sympy,
-            Rule::EmbeddedCodeEnvAt16At1At1
-            | Rule::EmbeddedCodeEnvAt16At3At1
-            | Rule::EmbeddedCodeEnvAt16At5At1
-            | Rule::EmbeddedCodeEnvAt16At6At1
-            | Rule::EmbeddedCodeEnvAt16At7At1
-            | Rule::EmbeddedCodeEnvAt16At8At1
-            | Rule::EmbeddedCodeEnvAt16At9At1
-            | Rule::EmbeddedCodeEnvAt16At10At1
-            | Rule::EmbeddedCodeEnvAt16At11At1
-            | Rule::EmbeddedCodeEnvAt16At12At1
-            | Rule::EmbeddedCodeEnvAt16At13At1
-            | Rule::EmbeddedCodeEnvAt16At14At1
-            | Rule::EmbeddedCodeEnvAt16At15At1
-            | Rule::EmbeddedCodeEnvAt16At16At1 => super::engine::closes_cache,
-            Rule::TexMathContentAt6At0
-            | Rule::InlineCodeMacroAt5
-            | Rule::InlineCodeMacroAt7At1
-            | Rule::InlineCodeMacroAt9At1
-            | Rule::InlineCodeMacroAt11At1
-            | Rule::InlineCodeMacroAt12At1
-            | Rule::InlineCodeMacroAt13At1
-            | Rule::InlineCodeMacroAt14At1
-            | Rule::InlineCodeMacroAt15At1
-            | Rule::InlineCodeMacroAt16At1
-            | Rule::InlineCodeMacroAt17At1
-            | Rule::InlineCodeMacroAt18At1
-            | Rule::InlineCodeMacroAt19At1
-            | Rule::InlineCodeMacroAt20At1
-            | Rule::InlineCodeMacroAt21At1
+            Rule::EmbeddedCodeEnvAt16At1At1 | Rule::EmbeddedCodeEnvAt16At3At1
+            | Rule::EmbeddedCodeEnvAt16At5At1 | Rule::EmbeddedCodeEnvAt16At6At1
+            | Rule::EmbeddedCodeEnvAt16At7At1 | Rule::EmbeddedCodeEnvAt16At8At1
+            | Rule::EmbeddedCodeEnvAt16At9At1 | Rule::EmbeddedCodeEnvAt16At10At1
+            | Rule::EmbeddedCodeEnvAt16At11At1 | Rule::EmbeddedCodeEnvAt16At12At1
+            | Rule::EmbeddedCodeEnvAt16At13At1 | Rule::EmbeddedCodeEnvAt16At14At1
+            | Rule::EmbeddedCodeEnvAt16At15At1 | Rule::EmbeddedCodeEnvAt16At16At1 =>
+                super::engine::closes_cache,
+            Rule::TexMathContentAt6At0 | Rule::InlineCodeMacroAt5 | Rule::InlineCodeMacroAt7At1
+            | Rule::InlineCodeMacroAt9At1 | Rule::InlineCodeMacroAt11At1
+            | Rule::InlineCodeMacroAt12At1 | Rule::InlineCodeMacroAt13At1
+            | Rule::InlineCodeMacroAt14At1 | Rule::InlineCodeMacroAt15At1
+            | Rule::InlineCodeMacroAt16At1 | Rule::InlineCodeMacroAt17At1
+            | Rule::InlineCodeMacroAt18At1 | Rule::InlineCodeMacroAt19At1
+            | Rule::InlineCodeMacroAt20At1 | Rule::InlineCodeMacroAt21At1
             | Rule::InlineCodeMacroAt22At1 => super::engine::closes_brace,
         }
     }
@@ -9262,18 +8903,11 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::SongsEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt16End
-            | Pattern::VerbatimEnvAt0End
-            | Pattern::VerbatimEnvAt1End
-            | Pattern::VerbatimEnvAt2End
-            | Pattern::VerbatimEnvAt3End
-            | Pattern::AllBalancedEnvAt1End
-            | Pattern::AllBalancedEnvAt2End
-            | Pattern::AllBalancedEnvAt3End
-            | Pattern::AllBalancedEnvAt4End
-            | Pattern::AllBalancedEnvAt5End
-            | Pattern::AllBalancedEnvAt6End
+            Pattern::SongsEnvAt0End | Pattern::EmbeddedCodeEnvAt16End | Pattern::VerbatimEnvAt0End
+            | Pattern::VerbatimEnvAt1End | Pattern::VerbatimEnvAt2End | Pattern::VerbatimEnvAt3End
+            | Pattern::AllBalancedEnvAt1End | Pattern::AllBalancedEnvAt2End
+            | Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt4End
+            | Pattern::AllBalancedEnvAt5End | Pattern::AllBalancedEnvAt6End
             | Pattern::AllBalancedEnvAt8End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
@@ -9318,22 +8952,14 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::EmbeddedCodeEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt1End
-            | Pattern::EmbeddedCodeEnvAt2End
-            | Pattern::EmbeddedCodeEnvAt3End
-            | Pattern::EmbeddedCodeEnvAt4End
-            | Pattern::EmbeddedCodeEnvAt5End
-            | Pattern::EmbeddedCodeEnvAt6End
-            | Pattern::EmbeddedCodeEnvAt7End
-            | Pattern::EmbeddedCodeEnvAt8End
-            | Pattern::EmbeddedCodeEnvAt9End
-            | Pattern::EmbeddedCodeEnvAt10End
-            | Pattern::EmbeddedCodeEnvAt11End
-            | Pattern::EmbeddedCodeEnvAt12End
-            | Pattern::EmbeddedCodeEnvAt13End
-            | Pattern::EmbeddedCodeEnvAt14End
-            | Pattern::EmbeddedCodeEnvAt15End
+            Pattern::EmbeddedCodeEnvAt0End | Pattern::EmbeddedCodeEnvAt1End
+            | Pattern::EmbeddedCodeEnvAt2End | Pattern::EmbeddedCodeEnvAt3End
+            | Pattern::EmbeddedCodeEnvAt4End | Pattern::EmbeddedCodeEnvAt5End
+            | Pattern::EmbeddedCodeEnvAt6End | Pattern::EmbeddedCodeEnvAt7End
+            | Pattern::EmbeddedCodeEnvAt8End | Pattern::EmbeddedCodeEnvAt9End
+            | Pattern::EmbeddedCodeEnvAt10End | Pattern::EmbeddedCodeEnvAt11End
+            | Pattern::EmbeddedCodeEnvAt12End | Pattern::EmbeddedCodeEnvAt13End
+            | Pattern::EmbeddedCodeEnvAt14End | Pattern::EmbeddedCodeEnvAt15End
             | Pattern::EmbeddedCodeEnvAt17End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
@@ -9365,95 +8991,50 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt0At2End
-            | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End
-            | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End
-            | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End
-            | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End
-            | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End
-            | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End
-            | Pattern::EmbeddedCodeEnvAt0At17End
-            | Pattern::EmbeddedCodeEnvAt0At18End
-            | Pattern::EmbeddedCodeEnvAt5At2End
-            | Pattern::EmbeddedCodeEnvAt6At2End
-            | Pattern::EmbeddedCodeEnvAt7At2End
-            | Pattern::EmbeddedCodeEnvAt8At2End
-            | Pattern::EmbeddedCodeEnvAt9At2End
-            | Pattern::EmbeddedCodeEnvAt10At2End
-            | Pattern::EmbeddedCodeEnvAt11At2End
-            | Pattern::EmbeddedCodeEnvAt12At2End
-            | Pattern::EmbeddedCodeEnvAt13At2End
-            | Pattern::EmbeddedCodeEnvAt14At2End
-            | Pattern::EmbeddedCodeEnvAt16At0End
-            | Pattern::EmbeddedCodeEnvAt16At1End
-            | Pattern::EmbeddedCodeEnvAt16At1At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End
-            | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At3At1End
-            | Pattern::EmbeddedCodeEnvAt16At4End
-            | Pattern::EmbeddedCodeEnvAt16At5End
-            | Pattern::EmbeddedCodeEnvAt16At5At1End
-            | Pattern::EmbeddedCodeEnvAt16At6End
-            | Pattern::EmbeddedCodeEnvAt16At6At1End
-            | Pattern::EmbeddedCodeEnvAt16At7End
-            | Pattern::EmbeddedCodeEnvAt16At7At1End
-            | Pattern::EmbeddedCodeEnvAt16At8End
-            | Pattern::EmbeddedCodeEnvAt16At8At1End
-            | Pattern::EmbeddedCodeEnvAt16At9End
-            | Pattern::EmbeddedCodeEnvAt16At9At1End
-            | Pattern::EmbeddedCodeEnvAt16At10End
-            | Pattern::EmbeddedCodeEnvAt16At10At1End
-            | Pattern::EmbeddedCodeEnvAt16At11End
-            | Pattern::EmbeddedCodeEnvAt16At11At1End
-            | Pattern::EmbeddedCodeEnvAt16At12End
-            | Pattern::EmbeddedCodeEnvAt16At12At1End
-            | Pattern::EmbeddedCodeEnvAt16At13End
-            | Pattern::EmbeddedCodeEnvAt16At13At1End
-            | Pattern::EmbeddedCodeEnvAt16At14End
-            | Pattern::EmbeddedCodeEnvAt16At14At1End
-            | Pattern::EmbeddedCodeEnvAt16At15End
-            | Pattern::EmbeddedCodeEnvAt16At15At1End
-            | Pattern::EmbeddedCodeEnvAt16At16End
-            | Pattern::EmbeddedCodeEnvAt16At16At1End
-            | Pattern::EmbeddedCodeEnvAt16At17End
-            | Pattern::EmbeddedCodeEnvAt16At17At1End
-            | Pattern::EmbeddedCodeEnvAt16At18End
-            | Pattern::EmbeddedCodeEnvAt16At18At1End
-            | Pattern::EmbeddedCodeEnvAt17At1End
-            | Pattern::TexCommentEnd
-            | Pattern::TexCommentAt0End
-            | Pattern::TexCommentAt1End
-            | Pattern::TexConditionalsEnd
-            | Pattern::TexMathContentAt6At0End
-            | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End
-            | Pattern::InlineCodeMacroAt0At0End
-            | Pattern::InlineCodeMacroAt6End
-            | Pattern::InlineCodeMacroAt7End
-            | Pattern::InlineCodeMacroAt8End
-            | Pattern::InlineCodeMacroAt9End
-            | Pattern::InlineCodeMacroAt10End
-            | Pattern::InlineCodeMacroAt11End
-            | Pattern::InlineCodeMacroAt12End
-            | Pattern::InlineCodeMacroAt13End
-            | Pattern::InlineCodeMacroAt14End
-            | Pattern::InlineCodeMacroAt15End
-            | Pattern::InlineCodeMacroAt16End
-            | Pattern::InlineCodeMacroAt17End
-            | Pattern::InlineCodeMacroAt18End
-            | Pattern::InlineCodeMacroAt19End
-            | Pattern::InlineCodeMacroAt20End
-            | Pattern::InlineCodeMacroAt21End
-            | Pattern::InlineCodeMacroAt22End
-            | Pattern::InlineCodeMacroAt23End
-            | Pattern::InlineCodeMacroAt24End
-            | Pattern::SongsChordsAt0End
+            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
+            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
+            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
+            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
+            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
+            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
+            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End
+            | Pattern::EmbeddedCodeEnvAt0At18End | Pattern::EmbeddedCodeEnvAt5At2End
+            | Pattern::EmbeddedCodeEnvAt6At2End | Pattern::EmbeddedCodeEnvAt7At2End
+            | Pattern::EmbeddedCodeEnvAt8At2End | Pattern::EmbeddedCodeEnvAt9At2End
+            | Pattern::EmbeddedCodeEnvAt10At2End | Pattern::EmbeddedCodeEnvAt11At2End
+            | Pattern::EmbeddedCodeEnvAt12At2End | Pattern::EmbeddedCodeEnvAt13At2End
+            | Pattern::EmbeddedCodeEnvAt14At2End | Pattern::EmbeddedCodeEnvAt16At0End
+            | Pattern::EmbeddedCodeEnvAt16At1End | Pattern::EmbeddedCodeEnvAt16At1At1End
+            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
+            | Pattern::EmbeddedCodeEnvAt16At3At1End | Pattern::EmbeddedCodeEnvAt16At4End
+            | Pattern::EmbeddedCodeEnvAt16At5End | Pattern::EmbeddedCodeEnvAt16At5At1End
+            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At6At1End
+            | Pattern::EmbeddedCodeEnvAt16At7End | Pattern::EmbeddedCodeEnvAt16At7At1End
+            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At8At1End
+            | Pattern::EmbeddedCodeEnvAt16At9End | Pattern::EmbeddedCodeEnvAt16At9At1End
+            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At10At1End
+            | Pattern::EmbeddedCodeEnvAt16At11End | Pattern::EmbeddedCodeEnvAt16At11At1End
+            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At12At1End
+            | Pattern::EmbeddedCodeEnvAt16At13End | Pattern::EmbeddedCodeEnvAt16At13At1End
+            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At14At1End
+            | Pattern::EmbeddedCodeEnvAt16At15End | Pattern::EmbeddedCodeEnvAt16At15At1End
+            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At16At1End
+            | Pattern::EmbeddedCodeEnvAt16At17End | Pattern::EmbeddedCodeEnvAt16At17At1End
+            | Pattern::EmbeddedCodeEnvAt16At18End | Pattern::EmbeddedCodeEnvAt16At18At1End
+            | Pattern::EmbeddedCodeEnvAt17At1End | Pattern::TexCommentEnd
+            | Pattern::TexCommentAt0End | Pattern::TexCommentAt1End | Pattern::TexConditionalsEnd
+            | Pattern::TexMathContentAt6At0End | Pattern::HyperrefMacroAt0At1End
+            | Pattern::HyperrefMacroAt0At2End | Pattern::InlineCodeMacroAt0At0End
+            | Pattern::InlineCodeMacroAt6End | Pattern::InlineCodeMacroAt7End
+            | Pattern::InlineCodeMacroAt8End | Pattern::InlineCodeMacroAt9End
+            | Pattern::InlineCodeMacroAt10End | Pattern::InlineCodeMacroAt11End
+            | Pattern::InlineCodeMacroAt12End | Pattern::InlineCodeMacroAt13End
+            | Pattern::InlineCodeMacroAt14End | Pattern::InlineCodeMacroAt15End
+            | Pattern::InlineCodeMacroAt16End | Pattern::InlineCodeMacroAt17End
+            | Pattern::InlineCodeMacroAt18End | Pattern::InlineCodeMacroAt19End
+            | Pattern::InlineCodeMacroAt20End | Pattern::InlineCodeMacroAt21End
+            | Pattern::InlineCodeMacroAt22End | Pattern::InlineCodeMacroAt23End
+            | Pattern::InlineCodeMacroAt24End | Pattern::SongsChordsAt0End
             | Pattern::SongsEnvAt1At2End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
@@ -9601,38 +9182,22 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::PDefinitionArgumentsBegin)])],
                 nested: &[],
             },
-            Pattern::EmbeddedCodeEnvAt1At1End
-            | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End
-            | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End
-            | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End
-            | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End
-            | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End
-            | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End
-            | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::EmbeddedCodeEnvAt16At0At0End
-            | Pattern::EmbeddedCodeEnvAt16At1At0End
-            | Pattern::EmbeddedCodeEnvAt16At2At0End
-            | Pattern::EmbeddedCodeEnvAt16At3At0End
-            | Pattern::EmbeddedCodeEnvAt16At4At0End
-            | Pattern::EmbeddedCodeEnvAt16At5At0End
-            | Pattern::EmbeddedCodeEnvAt16At6At0End
-            | Pattern::EmbeddedCodeEnvAt16At7At0End
-            | Pattern::EmbeddedCodeEnvAt16At8At0End
-            | Pattern::EmbeddedCodeEnvAt16At9At0End
-            | Pattern::EmbeddedCodeEnvAt16At10At0End
-            | Pattern::EmbeddedCodeEnvAt16At11At0End
-            | Pattern::EmbeddedCodeEnvAt16At12At0End
-            | Pattern::EmbeddedCodeEnvAt16At13At0End
-            | Pattern::EmbeddedCodeEnvAt16At14At0End
-            | Pattern::EmbeddedCodeEnvAt16At15At0End
-            | Pattern::EmbeddedCodeEnvAt16At16At0End
-            | Pattern::EmbeddedCodeEnvAt16At17At0End
+            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
+            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
+            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
+            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
+            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
+            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
+            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
+            | Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::EmbeddedCodeEnvAt16At1At0End
+            | Pattern::EmbeddedCodeEnvAt16At2At0End | Pattern::EmbeddedCodeEnvAt16At3At0End
+            | Pattern::EmbeddedCodeEnvAt16At4At0End | Pattern::EmbeddedCodeEnvAt16At5At0End
+            | Pattern::EmbeddedCodeEnvAt16At6At0End | Pattern::EmbeddedCodeEnvAt16At7At0End
+            | Pattern::EmbeddedCodeEnvAt16At8At0End | Pattern::EmbeddedCodeEnvAt16At9At0End
+            | Pattern::EmbeddedCodeEnvAt16At10At0End | Pattern::EmbeddedCodeEnvAt16At11At0End
+            | Pattern::EmbeddedCodeEnvAt16At12At0End | Pattern::EmbeddedCodeEnvAt16At13At0End
+            | Pattern::EmbeddedCodeEnvAt16At14At0End | Pattern::EmbeddedCodeEnvAt16At15At0End
+            | Pattern::EmbeddedCodeEnvAt16At16At0End | Pattern::EmbeddedCodeEnvAt16At17At0End
             | Pattern::EmbeddedCodeEnvAt16At18At0End
             | Pattern::HyperrefMacroAt0End => PatternDefinition {
                 act: Act::End,
@@ -10337,33 +9902,19 @@ impl Pattern {
                     },
                 )],
             },
-            Pattern::LabelMacroEnd
-            | Pattern::DocumentclassUsepackageMacroEnd
-            | Pattern::DocumentclassUsepackageMacroAt1End
-            | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd
-            | Pattern::CitationMacroEnd
-            | Pattern::ReferencesMacroAt0End
-            | Pattern::ReferencesMacroAt2End
-            | Pattern::NewcommandMacroEnd
-            | Pattern::InlineCodeMacroAt5End
-            | Pattern::InlineCodeMacroAt7At1End
-            | Pattern::InlineCodeMacroAt9At1End
-            | Pattern::InlineCodeMacroAt11At1End
-            | Pattern::InlineCodeMacroAt12At1End
-            | Pattern::InlineCodeMacroAt13At1End
-            | Pattern::InlineCodeMacroAt14At1End
-            | Pattern::InlineCodeMacroAt15At1End
-            | Pattern::InlineCodeMacroAt16At1End
-            | Pattern::InlineCodeMacroAt17At1End
-            | Pattern::InlineCodeMacroAt18At1End
-            | Pattern::InlineCodeMacroAt19At1End
-            | Pattern::InlineCodeMacroAt20At1End
-            | Pattern::InlineCodeMacroAt21At1End
-            | Pattern::InlineCodeMacroAt22At1End
-            | Pattern::InlineCodeMacroAt23At1End
-            | Pattern::InlineCodeMacroAt24At1End
-            | Pattern::InlineCodeMacroAt25End
+            Pattern::LabelMacroEnd | Pattern::DocumentclassUsepackageMacroEnd
+            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::InputMacroEnd
+            | Pattern::SectionsMacroEnd | Pattern::CitationMacroEnd | Pattern::ReferencesMacroAt0End
+            | Pattern::ReferencesMacroAt2End | Pattern::NewcommandMacroEnd
+            | Pattern::InlineCodeMacroAt5End | Pattern::InlineCodeMacroAt7At1End
+            | Pattern::InlineCodeMacroAt9At1End | Pattern::InlineCodeMacroAt11At1End
+            | Pattern::InlineCodeMacroAt12At1End | Pattern::InlineCodeMacroAt13At1End
+            | Pattern::InlineCodeMacroAt14At1End | Pattern::InlineCodeMacroAt15At1End
+            | Pattern::InlineCodeMacroAt16At1End | Pattern::InlineCodeMacroAt17At1End
+            | Pattern::InlineCodeMacroAt18At1End | Pattern::InlineCodeMacroAt19At1End
+            | Pattern::InlineCodeMacroAt20At1End | Pattern::InlineCodeMacroAt21At1End
+            | Pattern::InlineCodeMacroAt22At1End | Pattern::InlineCodeMacroAt23At1End
+            | Pattern::InlineCodeMacroAt24At1End | Pattern::InlineCodeMacroAt25End
             | Pattern::MultilineArgNoHighlightEnd => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionArgumentsEnd)])],
@@ -10782,7 +10333,7 @@ impl Pattern {
                     (
                         3,
                         Nested {
-                            rule: Rule::CitationMacroCapture3,
+                            rule: Rule::AutocitesArgAt0Capture6,
                             scopes: Sc::NO_SCOPES,
                         },
                     ),
@@ -11464,8 +11015,7 @@ impl Pattern {
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringBegin)])],
                 nested: &[],
             },
-            Pattern::DisplayMathAt0End
-            | Pattern::DisplayMathAt1End
+            Pattern::DisplayMathAt0End | Pattern::DisplayMathAt1End
             | Pattern::InlineMathAt0End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![Sc::S(S::PDefinitionStringEnd)])],
@@ -12188,28 +11738,21 @@ impl Pattern {
             Pattern::SongsEnvAt0End => Expr::Own(Rx::SongsEnvAt0End),
             Pattern::MacroWithArgsTokenizer => Expr::Own(Rx::MacroWithArgsTokenizer),
             Pattern::EmbeddedCodeEnvAt0 => Expr::Own(Rx::EmbeddedCodeEnvAt0),
-            Pattern::EmbeddedCodeEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt17End => Expr::Own(Rx::EmbeddedCodeEnvAt0End),
+            Pattern::EmbeddedCodeEnvAt0End | Pattern::EmbeddedCodeEnvAt17End =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt0End),
             Pattern::MultilineOptionalArgNoHighlight =>
                 Expr::Own(Rx::MultilineOptionalArgNoHighlight),
-            Pattern::MultilineOptionalArgNoHighlightEnd
-            | Pattern::MultilineOptionalArgEnd
+            Pattern::MultilineOptionalArgNoHighlightEnd | Pattern::MultilineOptionalArgEnd
             | Pattern::SongsChordsAt0End => Expr::Own(Rx::MultilineOptionalArgNoHighlightEnd),
             Pattern::EmbeddedCodeEnvAt0At2 => Expr::Own(Rx::EmbeddedCodeEnvAt0At2),
-            Pattern::EmbeddedCodeEnvAt0At2End
-            | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End
-            | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End
-            | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End
-            | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End
-            | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End
-            | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End
-            | Pattern::EmbeddedCodeEnvAt0At17End => Expr::Own(Rx::EmbeddedCodeEnvAt0At2End),
+            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
+            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
+            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
+            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
+            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
+            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
+            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt0At2End),
             Pattern::EmbeddedCodeEnvAt0At4 => Expr::Own(Rx::EmbeddedCodeEnvAt0At4),
             Pattern::EmbeddedCodeEnvAt0At6 => Expr::Own(Rx::EmbeddedCodeEnvAt0At6),
             Pattern::EmbeddedCodeEnvAt0At7 => Expr::Own(Rx::EmbeddedCodeEnvAt0At7),
@@ -12227,36 +11770,22 @@ impl Pattern {
             Pattern::EmbeddedCodeEnvAt0At18End => Expr::Own(Rx::EmbeddedCodeEnvAt0At18End),
             Pattern::EmbeddedCodeEnvAt1 => Expr::Own(Rx::EmbeddedCodeEnvAt1),
             Pattern::EmbeddedCodeEnvAt1End => Expr::Own(Rx::EmbeddedCodeEnvAt1End),
-            Pattern::EmbeddedCodeEnvAt1At1
-            | Pattern::EmbeddedCodeEnvAt2At1
-            | Pattern::EmbeddedCodeEnvAt3At1
-            | Pattern::EmbeddedCodeEnvAt4At1
-            | Pattern::EmbeddedCodeEnvAt5At1
-            | Pattern::EmbeddedCodeEnvAt6At1
-            | Pattern::EmbeddedCodeEnvAt7At1
-            | Pattern::EmbeddedCodeEnvAt8At1
-            | Pattern::EmbeddedCodeEnvAt9At1
-            | Pattern::EmbeddedCodeEnvAt10At1
-            | Pattern::EmbeddedCodeEnvAt11At1
-            | Pattern::EmbeddedCodeEnvAt12At1
-            | Pattern::EmbeddedCodeEnvAt13At1
-            | Pattern::EmbeddedCodeEnvAt14At1 => Expr::Own(Rx::EmbeddedCodeEnvAt1At1),
-            Pattern::EmbeddedCodeEnvAt1At1End
-            | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End
-            | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End
-            | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End
-            | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End
-            | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End
-            | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End
-            | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::DocumentclassUsepackageMacroAt1End
-            | Pattern::HyperrefMacroAt0End
+            Pattern::EmbeddedCodeEnvAt1At1 | Pattern::EmbeddedCodeEnvAt2At1
+            | Pattern::EmbeddedCodeEnvAt3At1 | Pattern::EmbeddedCodeEnvAt4At1
+            | Pattern::EmbeddedCodeEnvAt5At1 | Pattern::EmbeddedCodeEnvAt6At1
+            | Pattern::EmbeddedCodeEnvAt7At1 | Pattern::EmbeddedCodeEnvAt8At1
+            | Pattern::EmbeddedCodeEnvAt9At1 | Pattern::EmbeddedCodeEnvAt10At1
+            | Pattern::EmbeddedCodeEnvAt11At1 | Pattern::EmbeddedCodeEnvAt12At1
+            | Pattern::EmbeddedCodeEnvAt13At1 | Pattern::EmbeddedCodeEnvAt14At1 =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt1At1),
+            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
+            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
+            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
+            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
+            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
+            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
+            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
+            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::HyperrefMacroAt0End
             | Pattern::VerbMacroAt0End => Expr::Own(Rx::EmbeddedCodeEnvAt1At1End),
             Pattern::EmbeddedCodeEnvAt2 => Expr::Own(Rx::EmbeddedCodeEnvAt2),
             Pattern::EmbeddedCodeEnvAt2End => Expr::Own(Rx::EmbeddedCodeEnvAt2End),
@@ -12266,16 +11795,12 @@ impl Pattern {
             Pattern::EmbeddedCodeEnvAt4End => Expr::Own(Rx::EmbeddedCodeEnvAt4End),
             Pattern::EmbeddedCodeEnvAt5 => Expr::Own(Rx::EmbeddedCodeEnvAt5),
             Pattern::EmbeddedCodeEnvAt5End => Expr::Own(Rx::EmbeddedCodeEnvAt5End),
-            Pattern::EmbeddedCodeEnvAt5At2
-            | Pattern::EmbeddedCodeEnvAt6At2
-            | Pattern::EmbeddedCodeEnvAt7At2
-            | Pattern::EmbeddedCodeEnvAt8At2
-            | Pattern::EmbeddedCodeEnvAt9At2
-            | Pattern::EmbeddedCodeEnvAt10At2
-            | Pattern::EmbeddedCodeEnvAt11At2
-            | Pattern::EmbeddedCodeEnvAt12At2
-            | Pattern::EmbeddedCodeEnvAt13At2
-            | Pattern::EmbeddedCodeEnvAt14At2 => Expr::Own(Rx::EmbeddedCodeEnvAt5At2),
+            Pattern::EmbeddedCodeEnvAt5At2 | Pattern::EmbeddedCodeEnvAt6At2
+            | Pattern::EmbeddedCodeEnvAt7At2 | Pattern::EmbeddedCodeEnvAt8At2
+            | Pattern::EmbeddedCodeEnvAt9At2 | Pattern::EmbeddedCodeEnvAt10At2
+            | Pattern::EmbeddedCodeEnvAt11At2 | Pattern::EmbeddedCodeEnvAt12At2
+            | Pattern::EmbeddedCodeEnvAt13At2 | Pattern::EmbeddedCodeEnvAt14At2 =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt5At2),
             Pattern::EmbeddedCodeEnvAt5At2End => Expr::Own(Rx::EmbeddedCodeEnvAt5At2End),
             Pattern::EmbeddedCodeEnvAt6 => Expr::Own(Rx::EmbeddedCodeEnvAt6),
             Pattern::EmbeddedCodeEnvAt6End => Expr::Own(Rx::EmbeddedCodeEnvAt6End),
@@ -12307,106 +11832,62 @@ impl Pattern {
             Pattern::EmbeddedCodeEnvAt15 => Expr::Own(Rx::EmbeddedCodeEnvAt15),
             Pattern::EmbeddedCodeEnvAt15End => Expr::Own(Rx::EmbeddedCodeEnvAt15End),
             Pattern::EmbeddedCodeEnvAt16 => Expr::Own(Rx::EmbeddedCodeEnvAt16),
-            Pattern::EmbeddedCodeEnvAt16End
-            | Pattern::VerbatimEnvAt0End
+            Pattern::EmbeddedCodeEnvAt16End | Pattern::VerbatimEnvAt0End
             | Pattern::VerbatimEnvAt3End => Expr::Own(Rx::EmbeddedCodeEnvAt16End),
             Pattern::EmbeddedCodeEnvAt16At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0),
-            Pattern::EmbeddedCodeEnvAt16At0End
-            | Pattern::EmbeddedCodeEnvAt16At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End
-            | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At4End
-            | Pattern::EmbeddedCodeEnvAt16At5End
-            | Pattern::EmbeddedCodeEnvAt16At6End
-            | Pattern::EmbeddedCodeEnvAt16At7End
-            | Pattern::EmbeddedCodeEnvAt16At8End
-            | Pattern::EmbeddedCodeEnvAt16At9End
-            | Pattern::EmbeddedCodeEnvAt16At10End
-            | Pattern::EmbeddedCodeEnvAt16At11End
-            | Pattern::EmbeddedCodeEnvAt16At12End
-            | Pattern::EmbeddedCodeEnvAt16At13End
-            | Pattern::EmbeddedCodeEnvAt16At14End
-            | Pattern::EmbeddedCodeEnvAt16At15End
-            | Pattern::EmbeddedCodeEnvAt16At16End
-            | Pattern::EmbeddedCodeEnvAt16At17End
+            Pattern::EmbeddedCodeEnvAt16At0End | Pattern::EmbeddedCodeEnvAt16At1End
+            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
+            | Pattern::EmbeddedCodeEnvAt16At4End | Pattern::EmbeddedCodeEnvAt16At5End
+            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At7End
+            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At9End
+            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At11End
+            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At13End
+            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At15End
+            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At17End
             | Pattern::EmbeddedCodeEnvAt16At18End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0End),
-            Pattern::EmbeddedCodeEnvAt16At0At0
-            | Pattern::EmbeddedCodeEnvAt16At1At0
-            | Pattern::EmbeddedCodeEnvAt16At2At0
-            | Pattern::EmbeddedCodeEnvAt16At3At0
-            | Pattern::EmbeddedCodeEnvAt16At4At0
-            | Pattern::EmbeddedCodeEnvAt16At5At0
-            | Pattern::EmbeddedCodeEnvAt16At6At0
-            | Pattern::EmbeddedCodeEnvAt16At7At0
-            | Pattern::EmbeddedCodeEnvAt16At8At0
-            | Pattern::EmbeddedCodeEnvAt16At9At0
-            | Pattern::EmbeddedCodeEnvAt16At10At0
-            | Pattern::EmbeddedCodeEnvAt16At11At0
-            | Pattern::EmbeddedCodeEnvAt16At12At0
-            | Pattern::EmbeddedCodeEnvAt16At13At0
-            | Pattern::EmbeddedCodeEnvAt16At14At0
-            | Pattern::EmbeddedCodeEnvAt16At15At0
-            | Pattern::EmbeddedCodeEnvAt16At16At0
-            | Pattern::EmbeddedCodeEnvAt16At17At0
+            Pattern::EmbeddedCodeEnvAt16At0At0 | Pattern::EmbeddedCodeEnvAt16At1At0
+            | Pattern::EmbeddedCodeEnvAt16At2At0 | Pattern::EmbeddedCodeEnvAt16At3At0
+            | Pattern::EmbeddedCodeEnvAt16At4At0 | Pattern::EmbeddedCodeEnvAt16At5At0
+            | Pattern::EmbeddedCodeEnvAt16At6At0 | Pattern::EmbeddedCodeEnvAt16At7At0
+            | Pattern::EmbeddedCodeEnvAt16At8At0 | Pattern::EmbeddedCodeEnvAt16At9At0
+            | Pattern::EmbeddedCodeEnvAt16At10At0 | Pattern::EmbeddedCodeEnvAt16At11At0
+            | Pattern::EmbeddedCodeEnvAt16At12At0 | Pattern::EmbeddedCodeEnvAt16At13At0
+            | Pattern::EmbeddedCodeEnvAt16At14At0 | Pattern::EmbeddedCodeEnvAt16At15At0
+            | Pattern::EmbeddedCodeEnvAt16At16At0 | Pattern::EmbeddedCodeEnvAt16At17At0
             | Pattern::EmbeddedCodeEnvAt16At18At0 => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0),
-            Pattern::EmbeddedCodeEnvAt16At0At0End
-            | Pattern::EmbeddedCodeEnvAt16At1At0End
-            | Pattern::EmbeddedCodeEnvAt16At2At0End
-            | Pattern::EmbeddedCodeEnvAt16At3At0End
-            | Pattern::EmbeddedCodeEnvAt16At4At0End
-            | Pattern::EmbeddedCodeEnvAt16At5At0End
-            | Pattern::EmbeddedCodeEnvAt16At6At0End
-            | Pattern::EmbeddedCodeEnvAt16At7At0End
-            | Pattern::EmbeddedCodeEnvAt16At8At0End
-            | Pattern::EmbeddedCodeEnvAt16At9At0End
-            | Pattern::EmbeddedCodeEnvAt16At10At0End
-            | Pattern::EmbeddedCodeEnvAt16At11At0End
-            | Pattern::EmbeddedCodeEnvAt16At12At0End
-            | Pattern::EmbeddedCodeEnvAt16At13At0End
-            | Pattern::EmbeddedCodeEnvAt16At14At0End
-            | Pattern::EmbeddedCodeEnvAt16At15At0End
-            | Pattern::EmbeddedCodeEnvAt16At16At0End
-            | Pattern::EmbeddedCodeEnvAt16At17At0End
+            Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::EmbeddedCodeEnvAt16At1At0End
+            | Pattern::EmbeddedCodeEnvAt16At2At0End | Pattern::EmbeddedCodeEnvAt16At3At0End
+            | Pattern::EmbeddedCodeEnvAt16At4At0End | Pattern::EmbeddedCodeEnvAt16At5At0End
+            | Pattern::EmbeddedCodeEnvAt16At6At0End | Pattern::EmbeddedCodeEnvAt16At7At0End
+            | Pattern::EmbeddedCodeEnvAt16At8At0End | Pattern::EmbeddedCodeEnvAt16At9At0End
+            | Pattern::EmbeddedCodeEnvAt16At10At0End | Pattern::EmbeddedCodeEnvAt16At11At0End
+            | Pattern::EmbeddedCodeEnvAt16At12At0End | Pattern::EmbeddedCodeEnvAt16At13At0End
+            | Pattern::EmbeddedCodeEnvAt16At14At0End | Pattern::EmbeddedCodeEnvAt16At15At0End
+            | Pattern::EmbeddedCodeEnvAt16At16At0End | Pattern::EmbeddedCodeEnvAt16At17At0End
             | Pattern::EmbeddedCodeEnvAt16At18At0End => Expr::Own(Rx::EmbeddedCodeEnvAt16At0At0End),
-            Pattern::TexBraces
-            | Pattern::TexMathContentAt8
-            | Pattern::Braces => Expr::Shared(SharedRx::Braces),
-            Pattern::TexBracesEnd
-            | Pattern::TexMathContentAt9
-            | Pattern::BracesEnd => Expr::Shared(SharedRx::BracesEnd),
+            Pattern::TexBraces | Pattern::TexMathContentAt8 | Pattern::Braces =>
+                Expr::Shared(SharedRx::Braces),
+            Pattern::TexBracesEnd | Pattern::TexMathContentAt9 | Pattern::BracesEnd =>
+                Expr::Shared(SharedRx::BracesEnd),
             Pattern::EmbeddedCodeEnvAt16At1 => Expr::Own(Rx::EmbeddedCodeEnvAt16At1),
-            Pattern::EmbeddedCodeEnvAt16At1At1
-            | Pattern::EmbeddedCodeEnvAt16At3At1
-            | Pattern::EmbeddedCodeEnvAt16At5At1
-            | Pattern::EmbeddedCodeEnvAt16At6At1
-            | Pattern::EmbeddedCodeEnvAt16At7At1
-            | Pattern::EmbeddedCodeEnvAt16At8At1
-            | Pattern::EmbeddedCodeEnvAt16At9At1
-            | Pattern::EmbeddedCodeEnvAt16At10At1
-            | Pattern::EmbeddedCodeEnvAt16At11At1
-            | Pattern::EmbeddedCodeEnvAt16At12At1
-            | Pattern::EmbeddedCodeEnvAt16At13At1
-            | Pattern::EmbeddedCodeEnvAt16At14At1
-            | Pattern::EmbeddedCodeEnvAt16At15At1
-            | Pattern::EmbeddedCodeEnvAt16At16At1
-            | Pattern::EmbeddedCodeEnvAt16At17At1
-            | Pattern::EmbeddedCodeEnvAt16At18At1 => Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1),
-            Pattern::EmbeddedCodeEnvAt16At1At1End
-            | Pattern::EmbeddedCodeEnvAt16At3At1End
-            | Pattern::EmbeddedCodeEnvAt16At5At1End
-            | Pattern::EmbeddedCodeEnvAt16At6At1End
-            | Pattern::EmbeddedCodeEnvAt16At7At1End
-            | Pattern::EmbeddedCodeEnvAt16At8At1End
-            | Pattern::EmbeddedCodeEnvAt16At9At1End
-            | Pattern::EmbeddedCodeEnvAt16At10At1End
-            | Pattern::EmbeddedCodeEnvAt16At11At1End
-            | Pattern::EmbeddedCodeEnvAt16At12At1End
-            | Pattern::EmbeddedCodeEnvAt16At13At1End
-            | Pattern::EmbeddedCodeEnvAt16At14At1End
-            | Pattern::EmbeddedCodeEnvAt16At15At1End
-            | Pattern::EmbeddedCodeEnvAt16At16At1End
-            | Pattern::EmbeddedCodeEnvAt16At17At1End
-            | Pattern::EmbeddedCodeEnvAt16At18At1End => Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1End),
+            Pattern::EmbeddedCodeEnvAt16At1At1 | Pattern::EmbeddedCodeEnvAt16At3At1
+            | Pattern::EmbeddedCodeEnvAt16At5At1 | Pattern::EmbeddedCodeEnvAt16At6At1
+            | Pattern::EmbeddedCodeEnvAt16At7At1 | Pattern::EmbeddedCodeEnvAt16At8At1
+            | Pattern::EmbeddedCodeEnvAt16At9At1 | Pattern::EmbeddedCodeEnvAt16At10At1
+            | Pattern::EmbeddedCodeEnvAt16At11At1 | Pattern::EmbeddedCodeEnvAt16At12At1
+            | Pattern::EmbeddedCodeEnvAt16At13At1 | Pattern::EmbeddedCodeEnvAt16At14At1
+            | Pattern::EmbeddedCodeEnvAt16At15At1 | Pattern::EmbeddedCodeEnvAt16At16At1
+            | Pattern::EmbeddedCodeEnvAt16At17At1 | Pattern::EmbeddedCodeEnvAt16At18At1 =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1),
+            Pattern::EmbeddedCodeEnvAt16At1At1End | Pattern::EmbeddedCodeEnvAt16At3At1End
+            | Pattern::EmbeddedCodeEnvAt16At5At1End | Pattern::EmbeddedCodeEnvAt16At6At1End
+            | Pattern::EmbeddedCodeEnvAt16At7At1End | Pattern::EmbeddedCodeEnvAt16At8At1End
+            | Pattern::EmbeddedCodeEnvAt16At9At1End | Pattern::EmbeddedCodeEnvAt16At10At1End
+            | Pattern::EmbeddedCodeEnvAt16At11At1End | Pattern::EmbeddedCodeEnvAt16At12At1End
+            | Pattern::EmbeddedCodeEnvAt16At13At1End | Pattern::EmbeddedCodeEnvAt16At14At1End
+            | Pattern::EmbeddedCodeEnvAt16At15At1End | Pattern::EmbeddedCodeEnvAt16At16At1End
+            | Pattern::EmbeddedCodeEnvAt16At17At1End | Pattern::EmbeddedCodeEnvAt16At18At1End =>
+                Expr::Own(Rx::EmbeddedCodeEnvAt16At1At1End),
             Pattern::EmbeddedCodeEnvAt16At2 => Expr::Own(Rx::EmbeddedCodeEnvAt16At2),
             Pattern::EmbeddedCodeEnvAt16At3 => Expr::Own(Rx::EmbeddedCodeEnvAt16At3),
             Pattern::EmbeddedCodeEnvAt16At4 => Expr::Own(Rx::EmbeddedCodeEnvAt16At4),
@@ -12438,47 +11919,28 @@ impl Pattern {
             Pattern::DocumentEnvAt1 => Expr::Own(Rx::DocumentEnvAt1),
             Pattern::AllBalancedEnvAt0 => Expr::Own(Rx::AllBalancedEnvAt0),
             Pattern::AllBalancedEnvAt0End => Expr::Own(Rx::AllBalancedEnvAt0End),
-            Pattern::AllBalancedEnvAt0At0
-            | Pattern::AllBalancedEnvAt1At0
+            Pattern::AllBalancedEnvAt0At0 | Pattern::AllBalancedEnvAt1At0
             | Pattern::AllBalancedEnvAt2At0 => Expr::Own(Rx::AllBalancedEnvAt0At0),
-            Pattern::AllBalancedEnvAt0At1
-            | Pattern::TexRootAt6
-            | Pattern::AllBalancedEnvAt1At1
+            Pattern::AllBalancedEnvAt0At1 | Pattern::TexRootAt6 | Pattern::AllBalancedEnvAt1At1
             | Pattern::AllBalancedEnvAt2At1 => Expr::Shared(SharedRx::RootAt6),
             Pattern::LabelMacro => Expr::Own(Rx::LabelMacro),
-            Pattern::LabelMacroEnd
-            | Pattern::TexMathContentAt0End
-            | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd
-            | Pattern::TextFontMacroAt0End
-            | Pattern::TextFontMacroAt1End
-            | Pattern::TextFontMacroAt2End
-            | Pattern::TextFontMacroAt3End
-            | Pattern::CitationMacroEnd
-            | Pattern::ReferencesMacroAt0End
-            | Pattern::ReferencesMacroAt2End
-            | Pattern::AllOtherMacroAt1End
-            | Pattern::AllOtherMacroAt2End
-            | Pattern::NewcommandMacroEnd
-            | Pattern::InlineCodeMacroAt5End
-            | Pattern::InlineCodeMacroAt7At1End
-            | Pattern::InlineCodeMacroAt9At1End
-            | Pattern::InlineCodeMacroAt11At1End
-            | Pattern::InlineCodeMacroAt12At1End
-            | Pattern::InlineCodeMacroAt13At1End
-            | Pattern::InlineCodeMacroAt14At1End
-            | Pattern::InlineCodeMacroAt15At1End
-            | Pattern::InlineCodeMacroAt16At1End
-            | Pattern::InlineCodeMacroAt17At1End
-            | Pattern::InlineCodeMacroAt18At1End
-            | Pattern::InlineCodeMacroAt19At1End
-            | Pattern::InlineCodeMacroAt20At1End
-            | Pattern::InlineCodeMacroAt21At1End
-            | Pattern::InlineCodeMacroAt22At1End
-            | Pattern::InlineCodeMacroAt23At1End
-            | Pattern::InlineCodeMacroAt24At1End
-            | Pattern::InlineCodeMacroAt25End
-            | Pattern::MultilineArgNoHighlightEnd => Expr::Shared(SharedRx::MathContentAt0End),
+            Pattern::LabelMacroEnd | Pattern::TexMathContentAt0End | Pattern::InputMacroEnd
+            | Pattern::SectionsMacroEnd | Pattern::TextFontMacroAt0End
+            | Pattern::TextFontMacroAt1End | Pattern::TextFontMacroAt2End
+            | Pattern::TextFontMacroAt3End | Pattern::CitationMacroEnd
+            | Pattern::ReferencesMacroAt0End | Pattern::ReferencesMacroAt2End
+            | Pattern::AllOtherMacroAt1End | Pattern::AllOtherMacroAt2End
+            | Pattern::NewcommandMacroEnd | Pattern::InlineCodeMacroAt5End
+            | Pattern::InlineCodeMacroAt7At1End | Pattern::InlineCodeMacroAt9At1End
+            | Pattern::InlineCodeMacroAt11At1End | Pattern::InlineCodeMacroAt12At1End
+            | Pattern::InlineCodeMacroAt13At1End | Pattern::InlineCodeMacroAt14At1End
+            | Pattern::InlineCodeMacroAt15At1End | Pattern::InlineCodeMacroAt16At1End
+            | Pattern::InlineCodeMacroAt17At1End | Pattern::InlineCodeMacroAt18At1End
+            | Pattern::InlineCodeMacroAt19At1End | Pattern::InlineCodeMacroAt20At1End
+            | Pattern::InlineCodeMacroAt21At1End | Pattern::InlineCodeMacroAt22At1End
+            | Pattern::InlineCodeMacroAt23At1End | Pattern::InlineCodeMacroAt24At1End
+            | Pattern::InlineCodeMacroAt25End | Pattern::MultilineArgNoHighlightEnd =>
+                Expr::Shared(SharedRx::MathContentAt0End),
             Pattern::OptionalArgBracketAt0 => Expr::Own(Rx::OptionalArgBracketAt0),
             Pattern::LabelMacroAt0 | Pattern::ReferencesMacroAt0At0 => Expr::Own(Rx::LabelMacroAt0),
             Pattern::TexMathContentAt0 => Expr::Shared(SharedRx::MathContentAt0),
@@ -12487,8 +11949,7 @@ impl Pattern {
             Pattern::TexComment => Expr::Shared(SharedRx::Comment),
             Pattern::TexCommentEnd => Expr::Shared(SharedRx::CommentEnd),
             Pattern::TexCommentAt0 => Expr::Shared(SharedRx::CommentAt0),
-            Pattern::TexCommentAt0End
-            | Pattern::TexCommentAt1End
+            Pattern::TexCommentAt0End | Pattern::TexCommentAt1End
             | Pattern::InlineCodeMacroAt0At0End => Expr::Shared(SharedRx::CommentAt0End),
             Pattern::TexCommentAt1 => Expr::Shared(SharedRx::CommentAt1),
             Pattern::TexConditionals => Expr::Shared(SharedRx::Conditionals),
@@ -12498,9 +11959,8 @@ impl Pattern {
             Pattern::TexRootAt4 => Expr::Shared(SharedRx::RootAt4),
             Pattern::TexDollarMath => Expr::Shared(SharedRx::DollarMath),
             Pattern::TexDollarMathEnd => Expr::Shared(SharedRx::DollarMathEnd),
-            Pattern::TexDollarMathAt0
-            | Pattern::DisplayMathAt1At0
-            | Pattern::InlineMathAt1At0 => Expr::Shared(SharedRx::DollarMathAt0),
+            Pattern::TexDollarMathAt0 | Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt1At0 =>
+                Expr::Shared(SharedRx::DollarMathAt0),
             Pattern::TexIfnextchar => Expr::Shared(SharedRx::Ifnextchar),
             Pattern::TexMacroGeneralAt0 => Expr::Shared(SharedRx::MacroGeneralAt0),
             Pattern::TexMacroGeneralAt1 => Expr::Shared(SharedRx::MacroGeneralAt1),
@@ -12514,8 +11974,7 @@ impl Pattern {
             Pattern::TexMathContentAt6 => Expr::Shared(SharedRx::MathContentAt6),
             Pattern::TexMathContentAt6End => Expr::Shared(SharedRx::MathContentAt6End),
             Pattern::TexMathContentAt6At0 => Expr::Shared(SharedRx::MathContentAt6At0),
-            Pattern::TexMathContentAt6At0End
-            | Pattern::HyperrefMacroAt0At1End
+            Pattern::TexMathContentAt6At0End | Pattern::HyperrefMacroAt0At1End
             | Pattern::HyperrefMacroAt0At2End => Expr::Shared(SharedRx::MathContentAt6At0End),
             Pattern::TexMathContentAt7 => Expr::Shared(SharedRx::MathContentAt7),
             Pattern::TexMathContentAt10 => Expr::Shared(SharedRx::MathContentAt10),
@@ -12527,8 +11986,7 @@ impl Pattern {
             Pattern::AllBalancedEnvAt2 => Expr::Own(Rx::AllBalancedEnvAt2),
             Pattern::AllBalancedEnvAt2End => Expr::Own(Rx::AllBalancedEnvAt2End),
             Pattern::AllBalancedEnvAt3 => Expr::Own(Rx::AllBalancedEnvAt3),
-            Pattern::AllBalancedEnvAt3End
-            | Pattern::AllBalancedEnvAt6End
+            Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt6End
             | Pattern::AllBalancedEnvAt8End => Expr::Own(Rx::AllBalancedEnvAt3End),
             Pattern::AllBalancedEnvAt4 => Expr::Own(Rx::AllBalancedEnvAt4),
             Pattern::AllBalancedEnvAt4End => Expr::Own(Rx::AllBalancedEnvAt4End),
@@ -12537,26 +11995,17 @@ impl Pattern {
             Pattern::AllBalancedEnvAt6 => Expr::Own(Rx::AllBalancedEnvAt6),
             Pattern::AllBalancedEnvAt8 => Expr::Own(Rx::AllBalancedEnvAt8),
             Pattern::DocumentclassUsepackageMacro => Expr::Own(Rx::DocumentclassUsepackageMacro),
-            Pattern::DocumentclassUsepackageMacroEnd
-            | Pattern::InlineCodeMacroAt6End
-            | Pattern::InlineCodeMacroAt7End
-            | Pattern::InlineCodeMacroAt8End
-            | Pattern::InlineCodeMacroAt9End
-            | Pattern::InlineCodeMacroAt10End
-            | Pattern::InlineCodeMacroAt11End
-            | Pattern::InlineCodeMacroAt12End
-            | Pattern::InlineCodeMacroAt13End
-            | Pattern::InlineCodeMacroAt14End
-            | Pattern::InlineCodeMacroAt15End
-            | Pattern::InlineCodeMacroAt16End
-            | Pattern::InlineCodeMacroAt17End
-            | Pattern::InlineCodeMacroAt18End
-            | Pattern::InlineCodeMacroAt19End
-            | Pattern::InlineCodeMacroAt20End
-            | Pattern::InlineCodeMacroAt21End
-            | Pattern::InlineCodeMacroAt22End
-            | Pattern::InlineCodeMacroAt23End
-            | Pattern::InlineCodeMacroAt24End => Expr::Own(Rx::DocumentclassUsepackageMacroEnd),
+            Pattern::DocumentclassUsepackageMacroEnd | Pattern::InlineCodeMacroAt6End
+            | Pattern::InlineCodeMacroAt7End | Pattern::InlineCodeMacroAt8End
+            | Pattern::InlineCodeMacroAt9End | Pattern::InlineCodeMacroAt10End
+            | Pattern::InlineCodeMacroAt11End | Pattern::InlineCodeMacroAt12End
+            | Pattern::InlineCodeMacroAt13End | Pattern::InlineCodeMacroAt14End
+            | Pattern::InlineCodeMacroAt15End | Pattern::InlineCodeMacroAt16End
+            | Pattern::InlineCodeMacroAt17End | Pattern::InlineCodeMacroAt18End
+            | Pattern::InlineCodeMacroAt19End | Pattern::InlineCodeMacroAt20End
+            | Pattern::InlineCodeMacroAt21End | Pattern::InlineCodeMacroAt22End
+            | Pattern::InlineCodeMacroAt23End | Pattern::InlineCodeMacroAt24End =>
+                Expr::Own(Rx::DocumentclassUsepackageMacroEnd),
             Pattern::MultilineOptionalArg => Expr::Own(Rx::MultilineOptionalArg),
             Pattern::DocumentclassUsepackageMacroAt1 =>
                 Expr::Own(Rx::DocumentclassUsepackageMacroAt1),
@@ -12604,22 +12053,15 @@ impl Pattern {
             Pattern::InlineCodeMacroAt5 => Expr::Own(Rx::InlineCodeMacroAt5),
             Pattern::InlineCodeMacroAt6 => Expr::Own(Rx::InlineCodeMacroAt6),
             Pattern::InlineCodeMacroAt7 => Expr::Own(Rx::InlineCodeMacroAt7),
-            Pattern::InlineCodeMacroAt7At1
-            | Pattern::InlineCodeMacroAt9At1
-            | Pattern::InlineCodeMacroAt11At1
-            | Pattern::InlineCodeMacroAt12At1
-            | Pattern::InlineCodeMacroAt13At1
-            | Pattern::InlineCodeMacroAt14At1
-            | Pattern::InlineCodeMacroAt15At1
-            | Pattern::InlineCodeMacroAt16At1
-            | Pattern::InlineCodeMacroAt17At1
-            | Pattern::InlineCodeMacroAt18At1
-            | Pattern::InlineCodeMacroAt19At1
-            | Pattern::InlineCodeMacroAt20At1
-            | Pattern::InlineCodeMacroAt21At1
-            | Pattern::InlineCodeMacroAt22At1
-            | Pattern::InlineCodeMacroAt23At1
-            | Pattern::InlineCodeMacroAt24At1 => Expr::Own(Rx::InlineCodeMacroAt7At1),
+            Pattern::InlineCodeMacroAt7At1 | Pattern::InlineCodeMacroAt9At1
+            | Pattern::InlineCodeMacroAt11At1 | Pattern::InlineCodeMacroAt12At1
+            | Pattern::InlineCodeMacroAt13At1 | Pattern::InlineCodeMacroAt14At1
+            | Pattern::InlineCodeMacroAt15At1 | Pattern::InlineCodeMacroAt16At1
+            | Pattern::InlineCodeMacroAt17At1 | Pattern::InlineCodeMacroAt18At1
+            | Pattern::InlineCodeMacroAt19At1 | Pattern::InlineCodeMacroAt20At1
+            | Pattern::InlineCodeMacroAt21At1 | Pattern::InlineCodeMacroAt22At1
+            | Pattern::InlineCodeMacroAt23At1 | Pattern::InlineCodeMacroAt24At1 =>
+                Expr::Own(Rx::InlineCodeMacroAt7At1),
             Pattern::InlineCodeMacroAt8 => Expr::Own(Rx::InlineCodeMacroAt8),
             Pattern::InlineCodeMacroAt9 => Expr::Own(Rx::InlineCodeMacroAt9),
             Pattern::InlineCodeMacroAt10 => Expr::Own(Rx::InlineCodeMacroAt10),
@@ -12662,746 +12104,342 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::RootAt0 => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::SongsEnvAt0
-            | Pattern::MacroWithArgsTokenizer
-            | Pattern::EmbeddedCodeEnvAt0
-            | Pattern::EmbeddedCodeEnvAt1
-            | Pattern::EmbeddedCodeEnvAt1End
-            | Pattern::EmbeddedCodeEnvAt2
-            | Pattern::EmbeddedCodeEnvAt2End
-            | Pattern::EmbeddedCodeEnvAt3
-            | Pattern::EmbeddedCodeEnvAt3End
-            | Pattern::EmbeddedCodeEnvAt4
-            | Pattern::EmbeddedCodeEnvAt4End
-            | Pattern::EmbeddedCodeEnvAt5
-            | Pattern::EmbeddedCodeEnvAt5End
-            | Pattern::EmbeddedCodeEnvAt6
-            | Pattern::EmbeddedCodeEnvAt6End
-            | Pattern::EmbeddedCodeEnvAt7
-            | Pattern::EmbeddedCodeEnvAt7End
-            | Pattern::EmbeddedCodeEnvAt8
-            | Pattern::EmbeddedCodeEnvAt8End
-            | Pattern::EmbeddedCodeEnvAt9
-            | Pattern::EmbeddedCodeEnvAt9End
-            | Pattern::EmbeddedCodeEnvAt10
-            | Pattern::EmbeddedCodeEnvAt10End
-            | Pattern::EmbeddedCodeEnvAt11
-            | Pattern::EmbeddedCodeEnvAt11End
-            | Pattern::EmbeddedCodeEnvAt12
-            | Pattern::EmbeddedCodeEnvAt12End
-            | Pattern::EmbeddedCodeEnvAt13
-            | Pattern::EmbeddedCodeEnvAt13End
-            | Pattern::EmbeddedCodeEnvAt14
-            | Pattern::EmbeddedCodeEnvAt14End
-            | Pattern::EmbeddedCodeEnvAt15
-            | Pattern::EmbeddedCodeEnvAt16
-            | Pattern::EmbeddedCodeEnvAt17
-            | Pattern::VerbatimEnvAt0
-            | Pattern::VerbatimEnvAt1
-            | Pattern::VerbatimEnvAt2
-            | Pattern::VerbatimEnvAt3
-            | Pattern::DocumentEnvAt0
-            | Pattern::DocumentEnvAt1
-            | Pattern::AllBalancedEnvAt0
-            | Pattern::AllBalancedEnvAt0End
-            | Pattern::AllBalancedEnvAt1
-            | Pattern::AllBalancedEnvAt1End
-            | Pattern::AllBalancedEnvAt2
-            | Pattern::AllBalancedEnvAt2End
-            | Pattern::AllBalancedEnvAt3
-            | Pattern::AllBalancedEnvAt4
-            | Pattern::AllBalancedEnvAt5
-            | Pattern::AllBalancedEnvAt6
-            | Pattern::AllBalancedEnvAt8
-            | Pattern::HyperrefMacroAt0
-            | Pattern::HyperrefMacroAt1
-            | Pattern::UnbalancedEnvAt0
-            | Pattern::SongsEnvAt1
+                bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Pattern::SongsEnvAt0 | Pattern::MacroWithArgsTokenizer | Pattern::EmbeddedCodeEnvAt0
+            | Pattern::EmbeddedCodeEnvAt1 | Pattern::EmbeddedCodeEnvAt1End
+            | Pattern::EmbeddedCodeEnvAt2 | Pattern::EmbeddedCodeEnvAt2End
+            | Pattern::EmbeddedCodeEnvAt3 | Pattern::EmbeddedCodeEnvAt3End
+            | Pattern::EmbeddedCodeEnvAt4 | Pattern::EmbeddedCodeEnvAt4End
+            | Pattern::EmbeddedCodeEnvAt5 | Pattern::EmbeddedCodeEnvAt5End
+            | Pattern::EmbeddedCodeEnvAt6 | Pattern::EmbeddedCodeEnvAt6End
+            | Pattern::EmbeddedCodeEnvAt7 | Pattern::EmbeddedCodeEnvAt7End
+            | Pattern::EmbeddedCodeEnvAt8 | Pattern::EmbeddedCodeEnvAt8End
+            | Pattern::EmbeddedCodeEnvAt9 | Pattern::EmbeddedCodeEnvAt9End
+            | Pattern::EmbeddedCodeEnvAt10 | Pattern::EmbeddedCodeEnvAt10End
+            | Pattern::EmbeddedCodeEnvAt11 | Pattern::EmbeddedCodeEnvAt11End
+            | Pattern::EmbeddedCodeEnvAt12 | Pattern::EmbeddedCodeEnvAt12End
+            | Pattern::EmbeddedCodeEnvAt13 | Pattern::EmbeddedCodeEnvAt13End
+            | Pattern::EmbeddedCodeEnvAt14 | Pattern::EmbeddedCodeEnvAt14End
+            | Pattern::EmbeddedCodeEnvAt15 | Pattern::EmbeddedCodeEnvAt16
+            | Pattern::EmbeddedCodeEnvAt17 | Pattern::VerbatimEnvAt0 | Pattern::VerbatimEnvAt1
+            | Pattern::VerbatimEnvAt2 | Pattern::VerbatimEnvAt3 | Pattern::DocumentEnvAt0
+            | Pattern::DocumentEnvAt1 | Pattern::AllBalancedEnvAt0 | Pattern::AllBalancedEnvAt0End
+            | Pattern::AllBalancedEnvAt1 | Pattern::AllBalancedEnvAt1End
+            | Pattern::AllBalancedEnvAt2 | Pattern::AllBalancedEnvAt2End
+            | Pattern::AllBalancedEnvAt3 | Pattern::AllBalancedEnvAt4 | Pattern::AllBalancedEnvAt5
+            | Pattern::AllBalancedEnvAt6 | Pattern::AllBalancedEnvAt8 | Pattern::HyperrefMacroAt0
+            | Pattern::HyperrefMacroAt1 | Pattern::UnbalancedEnvAt0 | Pattern::SongsEnvAt1
             | Pattern::SongsEnvAt1At2End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_1000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x1_0000_3e00, 0x1000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::SongsEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt0End
-            | Pattern::EmbeddedCodeEnvAt15End
-            | Pattern::EmbeddedCodeEnvAt16End
-            | Pattern::EmbeddedCodeEnvAt16At0End
-            | Pattern::EmbeddedCodeEnvAt16At1End
-            | Pattern::EmbeddedCodeEnvAt16At2End
-            | Pattern::EmbeddedCodeEnvAt16At3End
-            | Pattern::EmbeddedCodeEnvAt16At4End
-            | Pattern::EmbeddedCodeEnvAt16At5End
-            | Pattern::EmbeddedCodeEnvAt16At6End
-            | Pattern::EmbeddedCodeEnvAt16At7End
-            | Pattern::EmbeddedCodeEnvAt16At8End
-            | Pattern::EmbeddedCodeEnvAt16At9End
-            | Pattern::EmbeddedCodeEnvAt16At10End
-            | Pattern::EmbeddedCodeEnvAt16At11End
-            | Pattern::EmbeddedCodeEnvAt16At12End
-            | Pattern::EmbeddedCodeEnvAt16At13End
-            | Pattern::EmbeddedCodeEnvAt16At14End
-            | Pattern::EmbeddedCodeEnvAt16At15End
-            | Pattern::EmbeddedCodeEnvAt16At16End
-            | Pattern::EmbeddedCodeEnvAt16At17End
-            | Pattern::EmbeddedCodeEnvAt16At18End
-            | Pattern::EmbeddedCodeEnvAt17End
-            | Pattern::VerbatimEnvAt0End
-            | Pattern::VerbatimEnvAt1End
-            | Pattern::VerbatimEnvAt2End
-            | Pattern::VerbatimEnvAt2At0
-            | Pattern::VerbatimEnvAt3End
-            | Pattern::AllBalancedEnvAt0At1
-            | Pattern::LabelMacro
-            | Pattern::TexMathContentAt0
-            | Pattern::TexIffalseBlock
-            | Pattern::TexIffalseBlockEnd
-            | Pattern::TexConditionals
-            | Pattern::TexConditionalsEnd
-            | Pattern::TexMacroControl
-            | Pattern::TexCatcode
-            | Pattern::TexDollarMathAt0
-            | Pattern::TexRootAt6
-            | Pattern::TexIfnextchar
-            | Pattern::TexMacroGeneralAt0
-            | Pattern::TexMacroGeneralAt2
-            | Pattern::TexMacroGeneralAt3
-            | Pattern::TexMathContentAt1
-            | Pattern::TexMathContentAt2
-            | Pattern::TexMathContentAt3
-            | Pattern::TexMathContentAt4
-            | Pattern::TexMathContentAt5
-            | Pattern::TexMathContentAt6
-            | Pattern::TexMathContentAt7
-            | Pattern::AllBalancedEnvAt1At1
-            | Pattern::AllBalancedEnvAt2At1
-            | Pattern::AllBalancedEnvAt3End
-            | Pattern::AllBalancedEnvAt4End
-            | Pattern::AllBalancedEnvAt5End
-            | Pattern::AllBalancedEnvAt6End
-            | Pattern::AllBalancedEnvAt8End
-            | Pattern::DocumentclassUsepackageMacro
-            | Pattern::InputMacro
-            | Pattern::SectionsMacro
-            | Pattern::TextFontMacroAt0
-            | Pattern::TextFontMacroAt1
-            | Pattern::TextFontMacroAt2
-            | Pattern::TextFontMacroAt3
-            | Pattern::CitationMacro
-            | Pattern::ReferencesMacroAt0
-            | Pattern::ReferencesMacroAt1
-            | Pattern::ReferencesMacroAt2
-            | Pattern::AllOtherMacroAt0
-            | Pattern::AllOtherMacroAt1
-            | Pattern::AllOtherMacroAt2
-            | Pattern::AllOtherMacroAt3
-            | Pattern::AllOtherMacroAt4
-            | Pattern::AllOtherMacroAt5
-            | Pattern::NewcommandMacro
-            | Pattern::VerbMacroAt0
-            | Pattern::VerbMacroAt1
-            | Pattern::InlineCodeMacroAt0
-            | Pattern::InlineCodeMacroAt1
-            | Pattern::InlineCodeMacroAt2
-            | Pattern::InlineCodeMacroAt3
-            | Pattern::InlineCodeMacroAt4
-            | Pattern::InlineCodeMacroAt5
-            | Pattern::InlineCodeMacroAt6
-            | Pattern::InlineCodeMacroAt7
-            | Pattern::InlineCodeMacroAt8
-            | Pattern::InlineCodeMacroAt9
-            | Pattern::InlineCodeMacroAt10
-            | Pattern::InlineCodeMacroAt11
-            | Pattern::InlineCodeMacroAt12
-            | Pattern::InlineCodeMacroAt13
-            | Pattern::InlineCodeMacroAt14
-            | Pattern::InlineCodeMacroAt15
-            | Pattern::InlineCodeMacroAt16
-            | Pattern::InlineCodeMacroAt17
-            | Pattern::InlineCodeMacroAt18
-            | Pattern::InlineCodeMacroAt19
-            | Pattern::InlineCodeMacroAt20
-            | Pattern::InlineCodeMacroAt21
-            | Pattern::InlineCodeMacroAt22
-            | Pattern::InlineCodeMacroAt23
-            | Pattern::InlineCodeMacroAt24
-            | Pattern::InlineCodeMacroAt25
-            | Pattern::DisplayMathAt0
-            | Pattern::DisplayMathAt0End
-            | Pattern::DisplayMathAt1At0
-            | Pattern::InlineMathAt0
-            | Pattern::InlineMathAt0End
-            | Pattern::InlineMathAt1At0
-            | Pattern::SongsChordsAt0
+                matches_at_end: false },
+            Pattern::SongsEnvAt0End | Pattern::EmbeddedCodeEnvAt0End
+            | Pattern::EmbeddedCodeEnvAt15End | Pattern::EmbeddedCodeEnvAt16End
+            | Pattern::EmbeddedCodeEnvAt16At0End | Pattern::EmbeddedCodeEnvAt16At1End
+            | Pattern::EmbeddedCodeEnvAt16At2End | Pattern::EmbeddedCodeEnvAt16At3End
+            | Pattern::EmbeddedCodeEnvAt16At4End | Pattern::EmbeddedCodeEnvAt16At5End
+            | Pattern::EmbeddedCodeEnvAt16At6End | Pattern::EmbeddedCodeEnvAt16At7End
+            | Pattern::EmbeddedCodeEnvAt16At8End | Pattern::EmbeddedCodeEnvAt16At9End
+            | Pattern::EmbeddedCodeEnvAt16At10End | Pattern::EmbeddedCodeEnvAt16At11End
+            | Pattern::EmbeddedCodeEnvAt16At12End | Pattern::EmbeddedCodeEnvAt16At13End
+            | Pattern::EmbeddedCodeEnvAt16At14End | Pattern::EmbeddedCodeEnvAt16At15End
+            | Pattern::EmbeddedCodeEnvAt16At16End | Pattern::EmbeddedCodeEnvAt16At17End
+            | Pattern::EmbeddedCodeEnvAt16At18End | Pattern::EmbeddedCodeEnvAt17End
+            | Pattern::VerbatimEnvAt0End | Pattern::VerbatimEnvAt1End | Pattern::VerbatimEnvAt2End
+            | Pattern::VerbatimEnvAt2At0 | Pattern::VerbatimEnvAt3End
+            | Pattern::AllBalancedEnvAt0At1 | Pattern::LabelMacro | Pattern::TexMathContentAt0
+            | Pattern::TexIffalseBlock | Pattern::TexIffalseBlockEnd | Pattern::TexConditionals
+            | Pattern::TexConditionalsEnd | Pattern::TexMacroControl | Pattern::TexCatcode
+            | Pattern::TexDollarMathAt0 | Pattern::TexRootAt6 | Pattern::TexIfnextchar
+            | Pattern::TexMacroGeneralAt0 | Pattern::TexMacroGeneralAt2
+            | Pattern::TexMacroGeneralAt3 | Pattern::TexMathContentAt1 | Pattern::TexMathContentAt2
+            | Pattern::TexMathContentAt3 | Pattern::TexMathContentAt4 | Pattern::TexMathContentAt5
+            | Pattern::TexMathContentAt6 | Pattern::TexMathContentAt7
+            | Pattern::AllBalancedEnvAt1At1 | Pattern::AllBalancedEnvAt2At1
+            | Pattern::AllBalancedEnvAt3End | Pattern::AllBalancedEnvAt4End
+            | Pattern::AllBalancedEnvAt5End | Pattern::AllBalancedEnvAt6End
+            | Pattern::AllBalancedEnvAt8End | Pattern::DocumentclassUsepackageMacro
+            | Pattern::InputMacro | Pattern::SectionsMacro | Pattern::TextFontMacroAt0
+            | Pattern::TextFontMacroAt1 | Pattern::TextFontMacroAt2 | Pattern::TextFontMacroAt3
+            | Pattern::CitationMacro | Pattern::ReferencesMacroAt0 | Pattern::ReferencesMacroAt1
+            | Pattern::ReferencesMacroAt2 | Pattern::AllOtherMacroAt0 | Pattern::AllOtherMacroAt1
+            | Pattern::AllOtherMacroAt2 | Pattern::AllOtherMacroAt3 | Pattern::AllOtherMacroAt4
+            | Pattern::AllOtherMacroAt5 | Pattern::NewcommandMacro | Pattern::VerbMacroAt0
+            | Pattern::VerbMacroAt1 | Pattern::InlineCodeMacroAt0 | Pattern::InlineCodeMacroAt1
+            | Pattern::InlineCodeMacroAt2 | Pattern::InlineCodeMacroAt3
+            | Pattern::InlineCodeMacroAt4 | Pattern::InlineCodeMacroAt5
+            | Pattern::InlineCodeMacroAt6 | Pattern::InlineCodeMacroAt7
+            | Pattern::InlineCodeMacroAt8 | Pattern::InlineCodeMacroAt9
+            | Pattern::InlineCodeMacroAt10 | Pattern::InlineCodeMacroAt11
+            | Pattern::InlineCodeMacroAt12 | Pattern::InlineCodeMacroAt13
+            | Pattern::InlineCodeMacroAt14 | Pattern::InlineCodeMacroAt15
+            | Pattern::InlineCodeMacroAt16 | Pattern::InlineCodeMacroAt17
+            | Pattern::InlineCodeMacroAt18 | Pattern::InlineCodeMacroAt19
+            | Pattern::InlineCodeMacroAt20 | Pattern::InlineCodeMacroAt21
+            | Pattern::InlineCodeMacroAt22 | Pattern::InlineCodeMacroAt23
+            | Pattern::InlineCodeMacroAt24 | Pattern::InlineCodeMacroAt25 | Pattern::DisplayMathAt0
+            | Pattern::DisplayMathAt0End | Pattern::DisplayMathAt1At0 | Pattern::InlineMathAt0
+            | Pattern::InlineMathAt0End | Pattern::InlineMathAt1At0 | Pattern::SongsChordsAt0
             | Pattern::SongsEnvAt1End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::MultilineOptionalArgNoHighlight
-            | Pattern::EmbeddedCodeEnvAt0At2
-            | Pattern::EmbeddedCodeEnvAt0At4
-            | Pattern::EmbeddedCodeEnvAt0At6
-            | Pattern::EmbeddedCodeEnvAt0At7
-            | Pattern::EmbeddedCodeEnvAt0At8
-            | Pattern::EmbeddedCodeEnvAt0At9
-            | Pattern::EmbeddedCodeEnvAt0At10
-            | Pattern::EmbeddedCodeEnvAt0At11
-            | Pattern::EmbeddedCodeEnvAt0At12
-            | Pattern::EmbeddedCodeEnvAt0At13
-            | Pattern::EmbeddedCodeEnvAt0At14
-            | Pattern::EmbeddedCodeEnvAt0At15
-            | Pattern::EmbeddedCodeEnvAt0At16
-            | Pattern::EmbeddedCodeEnvAt0At17
-            | Pattern::EmbeddedCodeEnvAt0At18
-            | Pattern::EmbeddedCodeEnvAt1At1
-            | Pattern::EmbeddedCodeEnvAt2At1
-            | Pattern::EmbeddedCodeEnvAt3At1
-            | Pattern::EmbeddedCodeEnvAt4At1
-            | Pattern::EmbeddedCodeEnvAt5At1
-            | Pattern::EmbeddedCodeEnvAt6At1
-            | Pattern::EmbeddedCodeEnvAt7At1
-            | Pattern::EmbeddedCodeEnvAt8At1
-            | Pattern::EmbeddedCodeEnvAt9At1
-            | Pattern::EmbeddedCodeEnvAt10At1
-            | Pattern::EmbeddedCodeEnvAt11At1
-            | Pattern::EmbeddedCodeEnvAt12At1
-            | Pattern::EmbeddedCodeEnvAt13At1
-            | Pattern::EmbeddedCodeEnvAt14At1
-            | Pattern::EmbeddedCodeEnvAt16At0
-            | Pattern::EmbeddedCodeEnvAt16At0At0
-            | Pattern::EmbeddedCodeEnvAt16At1
-            | Pattern::EmbeddedCodeEnvAt16At1At0
-            | Pattern::EmbeddedCodeEnvAt16At2
-            | Pattern::EmbeddedCodeEnvAt16At2At0
-            | Pattern::EmbeddedCodeEnvAt16At3
-            | Pattern::EmbeddedCodeEnvAt16At3At0
-            | Pattern::EmbeddedCodeEnvAt16At4
-            | Pattern::EmbeddedCodeEnvAt16At4At0
-            | Pattern::EmbeddedCodeEnvAt16At5
-            | Pattern::EmbeddedCodeEnvAt16At5At0
-            | Pattern::EmbeddedCodeEnvAt16At6
-            | Pattern::EmbeddedCodeEnvAt16At6At0
-            | Pattern::EmbeddedCodeEnvAt16At7
-            | Pattern::EmbeddedCodeEnvAt16At7At0
-            | Pattern::EmbeddedCodeEnvAt16At8
-            | Pattern::EmbeddedCodeEnvAt16At8At0
-            | Pattern::EmbeddedCodeEnvAt16At9
-            | Pattern::EmbeddedCodeEnvAt16At9At0
-            | Pattern::EmbeddedCodeEnvAt16At10
-            | Pattern::EmbeddedCodeEnvAt16At10At0
-            | Pattern::EmbeddedCodeEnvAt16At11
-            | Pattern::EmbeddedCodeEnvAt16At11At0
-            | Pattern::EmbeddedCodeEnvAt16At12
-            | Pattern::EmbeddedCodeEnvAt16At12At0
-            | Pattern::EmbeddedCodeEnvAt16At13
-            | Pattern::EmbeddedCodeEnvAt16At13At0
-            | Pattern::EmbeddedCodeEnvAt16At14
-            | Pattern::EmbeddedCodeEnvAt16At14At0
-            | Pattern::EmbeddedCodeEnvAt16At15
-            | Pattern::EmbeddedCodeEnvAt16At15At0
-            | Pattern::EmbeddedCodeEnvAt16At16
-            | Pattern::EmbeddedCodeEnvAt16At16At0
-            | Pattern::EmbeddedCodeEnvAt16At17
-            | Pattern::EmbeddedCodeEnvAt16At17At0
-            | Pattern::EmbeddedCodeEnvAt16At18
-            | Pattern::EmbeddedCodeEnvAt16At18At0
-            | Pattern::EmbeddedCodeEnvAt17At1
-            | Pattern::TexCommentEnd
-            | Pattern::TexCommentAt0End
-            | Pattern::TexCommentAt1End
-            | Pattern::TexDollarMathEnd
-            | Pattern::TexMathContentAt6At0
-            | Pattern::MultilineOptionalArg
-            | Pattern::DocumentclassUsepackageMacroAt1
-            | Pattern::HyperrefMacroAt0At1
-            | Pattern::HyperrefMacroAt0At2
-            | Pattern::InlineCodeMacroAt0At0End
-            | Pattern::MultilineArgNoHighlight
+                matches_at_end: false },
+            Pattern::MultilineOptionalArgNoHighlight | Pattern::EmbeddedCodeEnvAt0At2
+            | Pattern::EmbeddedCodeEnvAt0At4 | Pattern::EmbeddedCodeEnvAt0At6
+            | Pattern::EmbeddedCodeEnvAt0At7 | Pattern::EmbeddedCodeEnvAt0At8
+            | Pattern::EmbeddedCodeEnvAt0At9 | Pattern::EmbeddedCodeEnvAt0At10
+            | Pattern::EmbeddedCodeEnvAt0At11 | Pattern::EmbeddedCodeEnvAt0At12
+            | Pattern::EmbeddedCodeEnvAt0At13 | Pattern::EmbeddedCodeEnvAt0At14
+            | Pattern::EmbeddedCodeEnvAt0At15 | Pattern::EmbeddedCodeEnvAt0At16
+            | Pattern::EmbeddedCodeEnvAt0At17 | Pattern::EmbeddedCodeEnvAt0At18
+            | Pattern::EmbeddedCodeEnvAt1At1 | Pattern::EmbeddedCodeEnvAt2At1
+            | Pattern::EmbeddedCodeEnvAt3At1 | Pattern::EmbeddedCodeEnvAt4At1
+            | Pattern::EmbeddedCodeEnvAt5At1 | Pattern::EmbeddedCodeEnvAt6At1
+            | Pattern::EmbeddedCodeEnvAt7At1 | Pattern::EmbeddedCodeEnvAt8At1
+            | Pattern::EmbeddedCodeEnvAt9At1 | Pattern::EmbeddedCodeEnvAt10At1
+            | Pattern::EmbeddedCodeEnvAt11At1 | Pattern::EmbeddedCodeEnvAt12At1
+            | Pattern::EmbeddedCodeEnvAt13At1 | Pattern::EmbeddedCodeEnvAt14At1
+            | Pattern::EmbeddedCodeEnvAt16At0 | Pattern::EmbeddedCodeEnvAt16At0At0
+            | Pattern::EmbeddedCodeEnvAt16At1 | Pattern::EmbeddedCodeEnvAt16At1At0
+            | Pattern::EmbeddedCodeEnvAt16At2 | Pattern::EmbeddedCodeEnvAt16At2At0
+            | Pattern::EmbeddedCodeEnvAt16At3 | Pattern::EmbeddedCodeEnvAt16At3At0
+            | Pattern::EmbeddedCodeEnvAt16At4 | Pattern::EmbeddedCodeEnvAt16At4At0
+            | Pattern::EmbeddedCodeEnvAt16At5 | Pattern::EmbeddedCodeEnvAt16At5At0
+            | Pattern::EmbeddedCodeEnvAt16At6 | Pattern::EmbeddedCodeEnvAt16At6At0
+            | Pattern::EmbeddedCodeEnvAt16At7 | Pattern::EmbeddedCodeEnvAt16At7At0
+            | Pattern::EmbeddedCodeEnvAt16At8 | Pattern::EmbeddedCodeEnvAt16At8At0
+            | Pattern::EmbeddedCodeEnvAt16At9 | Pattern::EmbeddedCodeEnvAt16At9At0
+            | Pattern::EmbeddedCodeEnvAt16At10 | Pattern::EmbeddedCodeEnvAt16At10At0
+            | Pattern::EmbeddedCodeEnvAt16At11 | Pattern::EmbeddedCodeEnvAt16At11At0
+            | Pattern::EmbeddedCodeEnvAt16At12 | Pattern::EmbeddedCodeEnvAt16At12At0
+            | Pattern::EmbeddedCodeEnvAt16At13 | Pattern::EmbeddedCodeEnvAt16At13At0
+            | Pattern::EmbeddedCodeEnvAt16At14 | Pattern::EmbeddedCodeEnvAt16At14At0
+            | Pattern::EmbeddedCodeEnvAt16At15 | Pattern::EmbeddedCodeEnvAt16At15At0
+            | Pattern::EmbeddedCodeEnvAt16At16 | Pattern::EmbeddedCodeEnvAt16At16At0
+            | Pattern::EmbeddedCodeEnvAt16At17 | Pattern::EmbeddedCodeEnvAt16At17At0
+            | Pattern::EmbeddedCodeEnvAt16At18 | Pattern::EmbeddedCodeEnvAt16At18At0
+            | Pattern::EmbeddedCodeEnvAt17At1 | Pattern::TexCommentEnd | Pattern::TexCommentAt0End
+            | Pattern::TexCommentAt1End | Pattern::TexDollarMathEnd | Pattern::TexMathContentAt6At0
+            | Pattern::MultilineOptionalArg | Pattern::DocumentclassUsepackageMacroAt1
+            | Pattern::HyperrefMacroAt0At1 | Pattern::HyperrefMacroAt0At2
+            | Pattern::InlineCodeMacroAt0At0End | Pattern::MultilineArgNoHighlight
             | Pattern::SongsEnvAt1At2 => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
-            Pattern::MultilineOptionalArgNoHighlightEnd
-            | Pattern::MultilineOptionalArgEnd
+                matches_at_end: true },
+            Pattern::MultilineOptionalArgNoHighlightEnd | Pattern::MultilineOptionalArgEnd
             | Pattern::SongsChordsAt0End => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmbeddedCodeEnvAt0At2End
-            | Pattern::EmbeddedCodeEnvAt0At4End
-            | Pattern::EmbeddedCodeEnvAt0At6End
-            | Pattern::EmbeddedCodeEnvAt0At7End
-            | Pattern::EmbeddedCodeEnvAt0At8End
-            | Pattern::EmbeddedCodeEnvAt0At9End
-            | Pattern::EmbeddedCodeEnvAt0At10End
-            | Pattern::EmbeddedCodeEnvAt0At11End
-            | Pattern::EmbeddedCodeEnvAt0At12End
-            | Pattern::EmbeddedCodeEnvAt0At13End
-            | Pattern::EmbeddedCodeEnvAt0At14End
-            | Pattern::EmbeddedCodeEnvAt0At15End
-            | Pattern::EmbeddedCodeEnvAt0At16End
-            | Pattern::EmbeddedCodeEnvAt0At17End
-            | Pattern::EmbeddedCodeEnvAt0At18End
-            | Pattern::EmbeddedCodeEnvAt5At2End
-            | Pattern::EmbeddedCodeEnvAt6At2End
-            | Pattern::EmbeddedCodeEnvAt7At2End
-            | Pattern::EmbeddedCodeEnvAt8At2End
-            | Pattern::EmbeddedCodeEnvAt9At2End
-            | Pattern::EmbeddedCodeEnvAt10At2End
-            | Pattern::EmbeddedCodeEnvAt11At2End
-            | Pattern::EmbeddedCodeEnvAt12At2End
-            | Pattern::EmbeddedCodeEnvAt13At2End
-            | Pattern::EmbeddedCodeEnvAt14At2End
-            | Pattern::EmbeddedCodeEnvAt16At1At1End
-            | Pattern::EmbeddedCodeEnvAt16At3At1End
-            | Pattern::EmbeddedCodeEnvAt16At5At1End
-            | Pattern::EmbeddedCodeEnvAt16At6At1End
-            | Pattern::EmbeddedCodeEnvAt16At7At1End
-            | Pattern::EmbeddedCodeEnvAt16At8At1End
-            | Pattern::EmbeddedCodeEnvAt16At9At1End
-            | Pattern::EmbeddedCodeEnvAt16At10At1End
-            | Pattern::EmbeddedCodeEnvAt16At11At1End
-            | Pattern::EmbeddedCodeEnvAt16At12At1End
-            | Pattern::EmbeddedCodeEnvAt16At13At1End
-            | Pattern::EmbeddedCodeEnvAt16At14At1End
-            | Pattern::EmbeddedCodeEnvAt16At15At1End
-            | Pattern::EmbeddedCodeEnvAt16At16At1End
-            | Pattern::EmbeddedCodeEnvAt16At17At1End
-            | Pattern::EmbeddedCodeEnvAt16At18At1End
-            | Pattern::EmbeddedCodeEnvAt17At1End => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_1000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::EmbeddedCodeEnvAt1At1End
-            | Pattern::EmbeddedCodeEnvAt2At1End
-            | Pattern::EmbeddedCodeEnvAt3At1End
-            | Pattern::EmbeddedCodeEnvAt4At1End
-            | Pattern::EmbeddedCodeEnvAt5At1End
-            | Pattern::EmbeddedCodeEnvAt6At1End
-            | Pattern::EmbeddedCodeEnvAt7At1End
-            | Pattern::EmbeddedCodeEnvAt8At1End
-            | Pattern::EmbeddedCodeEnvAt9At1End
-            | Pattern::EmbeddedCodeEnvAt10At1End
-            | Pattern::EmbeddedCodeEnvAt11At1End
-            | Pattern::EmbeddedCodeEnvAt12At1End
-            | Pattern::EmbeddedCodeEnvAt13At1End
-            | Pattern::EmbeddedCodeEnvAt14At1End
-            | Pattern::EmbeddedCodeEnvAt16At0At0End
-            | Pattern::TexBracesEnd
-            | Pattern::EmbeddedCodeEnvAt16At1At0End
-            | Pattern::EmbeddedCodeEnvAt16At2At0End
-            | Pattern::EmbeddedCodeEnvAt16At3At0End
-            | Pattern::EmbeddedCodeEnvAt16At4At0End
-            | Pattern::EmbeddedCodeEnvAt16At5At0End
-            | Pattern::EmbeddedCodeEnvAt16At6At0End
-            | Pattern::EmbeddedCodeEnvAt16At7At0End
-            | Pattern::EmbeddedCodeEnvAt16At8At0End
-            | Pattern::EmbeddedCodeEnvAt16At9At0End
-            | Pattern::EmbeddedCodeEnvAt16At10At0End
-            | Pattern::EmbeddedCodeEnvAt16At11At0End
-            | Pattern::EmbeddedCodeEnvAt16At12At0End
-            | Pattern::EmbeddedCodeEnvAt16At13At0End
-            | Pattern::EmbeddedCodeEnvAt16At14At0End
-            | Pattern::EmbeddedCodeEnvAt16At15At0End
-            | Pattern::EmbeddedCodeEnvAt16At16At0End
-            | Pattern::EmbeddedCodeEnvAt16At17At0End
-            | Pattern::EmbeddedCodeEnvAt16At18At0End
-            | Pattern::LabelMacroEnd
-            | Pattern::TexMathContentAt0End
-            | Pattern::TexMathContentAt6End
-            | Pattern::TexMathContentAt6At0End
-            | Pattern::TexMathContentAt9
-            | Pattern::DocumentclassUsepackageMacroAt1End
-            | Pattern::InputMacroEnd
-            | Pattern::SectionsMacroEnd
-            | Pattern::BracesEnd
-            | Pattern::TextFontMacroAt0End
-            | Pattern::TextFontMacroAt1End
-            | Pattern::TextFontMacroAt2End
-            | Pattern::TextFontMacroAt3End
-            | Pattern::CitationMacroEnd
-            | Pattern::ReferencesMacroAt0End
-            | Pattern::ReferencesMacroAt2End
-            | Pattern::AllOtherMacroAt1End
-            | Pattern::AllOtherMacroAt2End
-            | Pattern::HyperrefMacroAt0End
-            | Pattern::HyperrefMacroAt0At1End
-            | Pattern::HyperrefMacroAt0At2End
-            | Pattern::NewcommandMacroEnd
-            | Pattern::VerbMacroAt0End
-            | Pattern::InlineCodeMacroAt5End
-            | Pattern::InlineCodeMacroAt7At1End
-            | Pattern::InlineCodeMacroAt9At1End
-            | Pattern::InlineCodeMacroAt11At1End
-            | Pattern::InlineCodeMacroAt12At1End
-            | Pattern::InlineCodeMacroAt13At1End
-            | Pattern::InlineCodeMacroAt14At1End
-            | Pattern::InlineCodeMacroAt15At1End
-            | Pattern::InlineCodeMacroAt16At1End
-            | Pattern::InlineCodeMacroAt17At1End
-            | Pattern::InlineCodeMacroAt18At1End
-            | Pattern::InlineCodeMacroAt19At1End
-            | Pattern::InlineCodeMacroAt20At1End
-            | Pattern::InlineCodeMacroAt21At1End
-            | Pattern::InlineCodeMacroAt22At1End
-            | Pattern::InlineCodeMacroAt23At1End
-            | Pattern::InlineCodeMacroAt24At1End
-            | Pattern::InlineCodeMacroAt25End
-            | Pattern::MultilineArgNoHighlightEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::EmbeddedCodeEnvAt0At2End | Pattern::EmbeddedCodeEnvAt0At4End
+            | Pattern::EmbeddedCodeEnvAt0At6End | Pattern::EmbeddedCodeEnvAt0At7End
+            | Pattern::EmbeddedCodeEnvAt0At8End | Pattern::EmbeddedCodeEnvAt0At9End
+            | Pattern::EmbeddedCodeEnvAt0At10End | Pattern::EmbeddedCodeEnvAt0At11End
+            | Pattern::EmbeddedCodeEnvAt0At12End | Pattern::EmbeddedCodeEnvAt0At13End
+            | Pattern::EmbeddedCodeEnvAt0At14End | Pattern::EmbeddedCodeEnvAt0At15End
+            | Pattern::EmbeddedCodeEnvAt0At16End | Pattern::EmbeddedCodeEnvAt0At17End
+            | Pattern::EmbeddedCodeEnvAt0At18End | Pattern::EmbeddedCodeEnvAt5At2End
+            | Pattern::EmbeddedCodeEnvAt6At2End | Pattern::EmbeddedCodeEnvAt7At2End
+            | Pattern::EmbeddedCodeEnvAt8At2End | Pattern::EmbeddedCodeEnvAt9At2End
+            | Pattern::EmbeddedCodeEnvAt10At2End | Pattern::EmbeddedCodeEnvAt11At2End
+            | Pattern::EmbeddedCodeEnvAt12At2End | Pattern::EmbeddedCodeEnvAt13At2End
+            | Pattern::EmbeddedCodeEnvAt14At2End | Pattern::EmbeddedCodeEnvAt16At1At1End
+            | Pattern::EmbeddedCodeEnvAt16At3At1End | Pattern::EmbeddedCodeEnvAt16At5At1End
+            | Pattern::EmbeddedCodeEnvAt16At6At1End | Pattern::EmbeddedCodeEnvAt16At7At1End
+            | Pattern::EmbeddedCodeEnvAt16At8At1End | Pattern::EmbeddedCodeEnvAt16At9At1End
+            | Pattern::EmbeddedCodeEnvAt16At10At1End | Pattern::EmbeddedCodeEnvAt16At11At1End
+            | Pattern::EmbeddedCodeEnvAt16At12At1End | Pattern::EmbeddedCodeEnvAt16At13At1End
+            | Pattern::EmbeddedCodeEnvAt16At14At1End | Pattern::EmbeddedCodeEnvAt16At15At1End
+            | Pattern::EmbeddedCodeEnvAt16At16At1End | Pattern::EmbeddedCodeEnvAt16At17At1End
+            | Pattern::EmbeddedCodeEnvAt16At18At1End | Pattern::EmbeddedCodeEnvAt17At1End => Start {
+                bytes: [0x1_0000_3e00, 0x1000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Pattern::EmbeddedCodeEnvAt1At1End | Pattern::EmbeddedCodeEnvAt2At1End
+            | Pattern::EmbeddedCodeEnvAt3At1End | Pattern::EmbeddedCodeEnvAt4At1End
+            | Pattern::EmbeddedCodeEnvAt5At1End | Pattern::EmbeddedCodeEnvAt6At1End
+            | Pattern::EmbeddedCodeEnvAt7At1End | Pattern::EmbeddedCodeEnvAt8At1End
+            | Pattern::EmbeddedCodeEnvAt9At1End | Pattern::EmbeddedCodeEnvAt10At1End
+            | Pattern::EmbeddedCodeEnvAt11At1End | Pattern::EmbeddedCodeEnvAt12At1End
+            | Pattern::EmbeddedCodeEnvAt13At1End | Pattern::EmbeddedCodeEnvAt14At1End
+            | Pattern::EmbeddedCodeEnvAt16At0At0End | Pattern::TexBracesEnd
+            | Pattern::EmbeddedCodeEnvAt16At1At0End | Pattern::EmbeddedCodeEnvAt16At2At0End
+            | Pattern::EmbeddedCodeEnvAt16At3At0End | Pattern::EmbeddedCodeEnvAt16At4At0End
+            | Pattern::EmbeddedCodeEnvAt16At5At0End | Pattern::EmbeddedCodeEnvAt16At6At0End
+            | Pattern::EmbeddedCodeEnvAt16At7At0End | Pattern::EmbeddedCodeEnvAt16At8At0End
+            | Pattern::EmbeddedCodeEnvAt16At9At0End | Pattern::EmbeddedCodeEnvAt16At10At0End
+            | Pattern::EmbeddedCodeEnvAt16At11At0End | Pattern::EmbeddedCodeEnvAt16At12At0End
+            | Pattern::EmbeddedCodeEnvAt16At13At0End | Pattern::EmbeddedCodeEnvAt16At14At0End
+            | Pattern::EmbeddedCodeEnvAt16At15At0End | Pattern::EmbeddedCodeEnvAt16At16At0End
+            | Pattern::EmbeddedCodeEnvAt16At17At0End | Pattern::EmbeddedCodeEnvAt16At18At0End
+            | Pattern::LabelMacroEnd | Pattern::TexMathContentAt0End | Pattern::TexMathContentAt6End
+            | Pattern::TexMathContentAt6At0End | Pattern::TexMathContentAt9
+            | Pattern::DocumentclassUsepackageMacroAt1End | Pattern::InputMacroEnd
+            | Pattern::SectionsMacroEnd | Pattern::BracesEnd | Pattern::TextFontMacroAt0End
+            | Pattern::TextFontMacroAt1End | Pattern::TextFontMacroAt2End
+            | Pattern::TextFontMacroAt3End | Pattern::CitationMacroEnd
+            | Pattern::ReferencesMacroAt0End | Pattern::ReferencesMacroAt2End
+            | Pattern::AllOtherMacroAt1End | Pattern::AllOtherMacroAt2End
+            | Pattern::HyperrefMacroAt0End | Pattern::HyperrefMacroAt0At1End
+            | Pattern::HyperrefMacroAt0At2End | Pattern::NewcommandMacroEnd
+            | Pattern::VerbMacroAt0End | Pattern::InlineCodeMacroAt5End
+            | Pattern::InlineCodeMacroAt7At1End | Pattern::InlineCodeMacroAt9At1End
+            | Pattern::InlineCodeMacroAt11At1End | Pattern::InlineCodeMacroAt12At1End
+            | Pattern::InlineCodeMacroAt13At1End | Pattern::InlineCodeMacroAt14At1End
+            | Pattern::InlineCodeMacroAt15At1End | Pattern::InlineCodeMacroAt16At1End
+            | Pattern::InlineCodeMacroAt17At1End | Pattern::InlineCodeMacroAt18At1End
+            | Pattern::InlineCodeMacroAt19At1End | Pattern::InlineCodeMacroAt20At1End
+            | Pattern::InlineCodeMacroAt21At1End | Pattern::InlineCodeMacroAt22At1End
+            | Pattern::InlineCodeMacroAt23At1End | Pattern::InlineCodeMacroAt24At1End
+            | Pattern::InlineCodeMacroAt25End | Pattern::MultilineArgNoHighlightEnd => Start {
+                bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmbeddedCodeEnvAt5At2
-            | Pattern::EmbeddedCodeEnvAt6At2
-            | Pattern::EmbeddedCodeEnvAt7At2
-            | Pattern::EmbeddedCodeEnvAt8At2
-            | Pattern::EmbeddedCodeEnvAt9At2
-            | Pattern::EmbeddedCodeEnvAt10At2
-            | Pattern::EmbeddedCodeEnvAt11At2
-            | Pattern::EmbeddedCodeEnvAt12At2
-            | Pattern::EmbeddedCodeEnvAt13At2
-            | Pattern::EmbeddedCodeEnvAt14At2
-            | Pattern::EmbeddedCodeEnvAt16At1At1
-            | Pattern::EmbeddedCodeEnvAt16At3At1
-            | Pattern::EmbeddedCodeEnvAt16At5At1
-            | Pattern::EmbeddedCodeEnvAt16At6At1
-            | Pattern::EmbeddedCodeEnvAt16At7At1
-            | Pattern::EmbeddedCodeEnvAt16At8At1
-            | Pattern::EmbeddedCodeEnvAt16At9At1
-            | Pattern::EmbeddedCodeEnvAt16At10At1
-            | Pattern::EmbeddedCodeEnvAt16At11At1
-            | Pattern::EmbeddedCodeEnvAt16At12At1
-            | Pattern::EmbeddedCodeEnvAt16At13At1
-            | Pattern::EmbeddedCodeEnvAt16At14At1
-            | Pattern::EmbeddedCodeEnvAt16At15At1
-            | Pattern::EmbeddedCodeEnvAt16At16At1
-            | Pattern::EmbeddedCodeEnvAt16At17At1
-            | Pattern::EmbeddedCodeEnvAt16At18At1 => Start {
+                matches_at_end: false },
+            Pattern::EmbeddedCodeEnvAt5At2 | Pattern::EmbeddedCodeEnvAt6At2
+            | Pattern::EmbeddedCodeEnvAt7At2 | Pattern::EmbeddedCodeEnvAt8At2
+            | Pattern::EmbeddedCodeEnvAt9At2 | Pattern::EmbeddedCodeEnvAt10At2
+            | Pattern::EmbeddedCodeEnvAt11At2 | Pattern::EmbeddedCodeEnvAt12At2
+            | Pattern::EmbeddedCodeEnvAt13At2 | Pattern::EmbeddedCodeEnvAt14At2
+            | Pattern::EmbeddedCodeEnvAt16At1At1 | Pattern::EmbeddedCodeEnvAt16At3At1
+            | Pattern::EmbeddedCodeEnvAt16At5At1 | Pattern::EmbeddedCodeEnvAt16At6At1
+            | Pattern::EmbeddedCodeEnvAt16At7At1 | Pattern::EmbeddedCodeEnvAt16At8At1
+            | Pattern::EmbeddedCodeEnvAt16At9At1 | Pattern::EmbeddedCodeEnvAt16At10At1
+            | Pattern::EmbeddedCodeEnvAt16At11At1 | Pattern::EmbeddedCodeEnvAt16At12At1
+            | Pattern::EmbeddedCodeEnvAt16At13At1 | Pattern::EmbeddedCodeEnvAt16At14At1
+            | Pattern::EmbeddedCodeEnvAt16At15At1 | Pattern::EmbeddedCodeEnvAt16At16At1
+            | Pattern::EmbeddedCodeEnvAt16At17At1 | Pattern::EmbeddedCodeEnvAt16At18At1 => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: true,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
             Pattern::TexBraces | Pattern::TexMathContentAt8 | Pattern::Braces => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::AllBalancedEnvAt0At0
-            | Pattern::AllBalancedEnvAt1At0
+                matches_at_end: false },
+            Pattern::AllBalancedEnvAt0At0 | Pattern::AllBalancedEnvAt1At0
             | Pattern::AllBalancedEnvAt2At0 => Start {
-                bytes: [
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OptionalArgBracketAt0 | Pattern::OptionalArgBracketNoHighlightAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LabelMacroAt0 | Pattern::ReferencesMacroAt0At0 => Start {
                 bytes: [
-                    0x07ff_f402_0000_0000,
-                    0x07ff_fffe_c7ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x7ff_f402_0000_0000, 0x7ff_fffe_c7ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexComment => Start {
-                bytes: [
-                    0x0000_0021_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x21_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::TexCommentAt0
-            | Pattern::CitationMacroAt0
+                matches_at_end: false },
+            Pattern::TexCommentAt0 | Pattern::CitationMacroAt0
             | Pattern::InlineCodeMacroAt0At0 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexCommentAt1 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x20_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::TexRootAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::TexDollarMath
-            | Pattern::DisplayMathAt1
-            | Pattern::DisplayMathAt1End
-            | Pattern::InlineMathAt1
-            | Pattern::InlineMathAt1End => Start {
-                bytes: [
-                    0x0000_0010_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::TexDollarMath | Pattern::DisplayMathAt1 | Pattern::DisplayMathAt1End
+            | Pattern::InlineMathAt1 | Pattern::InlineMathAt1End => Start {
+                bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexMacroGeneralAt1 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexMathContentAt10 | Pattern::OptionalArgParenthesisNoHighlightAt0 => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexMathContentAt11 => Start {
-                bytes: [
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexMathContentAt12 => Start {
-                bytes: [
-                    0x03ff_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::TexMathContentAt13 => Start {
-                bytes: [
-                    0x0000_ac00_0000_0000,
-                    0x0000_0000_c000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xac00_0000_0000, 0xc000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::DocumentclassUsepackageMacroEnd
-            | Pattern::InlineCodeMacroAt6End
-            | Pattern::InlineCodeMacroAt7End
-            | Pattern::InlineCodeMacroAt8End
-            | Pattern::InlineCodeMacroAt9End
-            | Pattern::InlineCodeMacroAt10End
-            | Pattern::InlineCodeMacroAt11End
-            | Pattern::InlineCodeMacroAt12End
-            | Pattern::InlineCodeMacroAt13End
-            | Pattern::InlineCodeMacroAt14End
-            | Pattern::InlineCodeMacroAt15End
-            | Pattern::InlineCodeMacroAt16End
-            | Pattern::InlineCodeMacroAt17End
-            | Pattern::InlineCodeMacroAt18End
-            | Pattern::InlineCodeMacroAt19End
-            | Pattern::InlineCodeMacroAt20End
-            | Pattern::InlineCodeMacroAt21End
-            | Pattern::InlineCodeMacroAt22End
-            | Pattern::InlineCodeMacroAt23End
-            | Pattern::InlineCodeMacroAt24End => Start {
+                matches_at_end: false },
+            Pattern::DocumentclassUsepackageMacroEnd | Pattern::InlineCodeMacroAt6End
+            | Pattern::InlineCodeMacroAt7End | Pattern::InlineCodeMacroAt8End
+            | Pattern::InlineCodeMacroAt9End | Pattern::InlineCodeMacroAt10End
+            | Pattern::InlineCodeMacroAt11End | Pattern::InlineCodeMacroAt12End
+            | Pattern::InlineCodeMacroAt13End | Pattern::InlineCodeMacroAt14End
+            | Pattern::InlineCodeMacroAt15End | Pattern::InlineCodeMacroAt16End
+            | Pattern::InlineCodeMacroAt17End | Pattern::InlineCodeMacroAt18End
+            | Pattern::InlineCodeMacroAt19End | Pattern::InlineCodeMacroAt20End
+            | Pattern::InlineCodeMacroAt21End | Pattern::InlineCodeMacroAt22End
+            | Pattern::InlineCodeMacroAt23End | Pattern::InlineCodeMacroAt24End => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: true,
-            },
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
             Pattern::AutocitesArgAt0 => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0800_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0x800_0000_0800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OptionalArgAngleNoHighlightAt0 => Start {
-                bytes: [
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CitationMacroAt1 => Start {
                 bytes: [
-                    0x07ff_6000_0000_0000,
-                    0x07ff_fffe_07ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x7ff_6000_0000_0000, 0x7ff_fffe_07ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ReferencesMacroAt2At0 => Start {
                 bytes: [
-                    0x07ff_4000_0000_0000,
-                    0x07ff_fffe_07ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x7ff_4000_0000_0000, 0x7ff_fffe_07ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::InlineCodeMacroAt0End => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x2000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x2000_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::InlineCodeMacroAt7At1
-            | Pattern::InlineCodeMacroAt9At1
-            | Pattern::InlineCodeMacroAt11At1
-            | Pattern::InlineCodeMacroAt12At1
-            | Pattern::InlineCodeMacroAt13At1
-            | Pattern::InlineCodeMacroAt14At1
-            | Pattern::InlineCodeMacroAt15At1
-            | Pattern::InlineCodeMacroAt16At1
-            | Pattern::InlineCodeMacroAt17At1
-            | Pattern::InlineCodeMacroAt18At1
-            | Pattern::InlineCodeMacroAt19At1
-            | Pattern::InlineCodeMacroAt20At1
-            | Pattern::InlineCodeMacroAt21At1
-            | Pattern::InlineCodeMacroAt22At1
-            | Pattern::InlineCodeMacroAt23At1
-            | Pattern::InlineCodeMacroAt24At1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
+            Pattern::InlineCodeMacroAt7At1 | Pattern::InlineCodeMacroAt9At1
+            | Pattern::InlineCodeMacroAt11At1 | Pattern::InlineCodeMacroAt12At1
+            | Pattern::InlineCodeMacroAt13At1 | Pattern::InlineCodeMacroAt14At1
+            | Pattern::InlineCodeMacroAt15At1 | Pattern::InlineCodeMacroAt16At1
+            | Pattern::InlineCodeMacroAt17At1 | Pattern::InlineCodeMacroAt18At1
+            | Pattern::InlineCodeMacroAt19At1 | Pattern::InlineCodeMacroAt20At1
+            | Pattern::InlineCodeMacroAt21At1 | Pattern::InlineCodeMacroAt22At1
+            | Pattern::InlineCodeMacroAt23At1 | Pattern::InlineCodeMacroAt24At1 => Start {
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
             Pattern::ColumnSpecials => Start {
-                bytes: [
-                    0x5000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SongsChordsAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

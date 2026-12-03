@@ -288,20 +288,40 @@ pub fn build_arms<'a, T>(
                 let _ = writeln!(out, " => {body},");
             }
         } else {
+            let mut row = String::from("            ");
             for (i, id) in ids.iter().enumerate() {
-                if i == 0 {
-                    let _ = writeln!(out, "            {enum_name}::{id}");
-                } else if i + 1 == ids.len() {
-                    let pat_len = 14 + enum_name.len() + 2 + id.len();
-                    if is_single_line && pat_len + 4 + body.len() + 1 > 100 {
-                        let _ = writeln!(out, "            | {enum_name}::{id} =>");
-                        let _ = writeln!(out, "                {body},");
+                let piece = if i == 0 {
+                    format!("{enum_name}::{id}")
+                } else {
+                    format!("| {enum_name}::{id}")
+                };
+                let tail = if i + 1 == ids.len() {
+                    if is_single_line {
+                        3
                     } else {
-                        let _ = writeln!(out, "            | {enum_name}::{id} => {body},");
+                        4 + first_line_len
                     }
                 } else {
-                    let _ = writeln!(out, "            | {enum_name}::{id}");
+                    0
+                };
+                if i > 0 && row.len() + 1 + piece.len() + tail > 100 {
+                    out.push_str(&row);
+                    out.push('\n');
+                    row.clear();
+                    row.push_str("            ");
+                    row.push_str(&piece);
+                } else {
+                    if i > 0 {
+                        row.push(' ');
+                    }
+                    row.push_str(&piece);
                 }
+            }
+            if is_single_line && row.len() + 4 + body.len() + 1 > 100 {
+                let _ = writeln!(out, "{row} =>");
+                let _ = writeln!(out, "                {body},");
+            } else {
+                let _ = writeln!(out, "{row} => {body},");
             }
         }
     }

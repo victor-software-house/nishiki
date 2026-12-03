@@ -88,6 +88,9 @@ impl Walk<'_> {
             nested: Vec::new(),
             hand_nested: Vec::new(),
             from_included: None,
+            split_word: None,
+            split_source: None,
+            begin_rule: None,
         });
         self.tables.patterns = kept;
         self.patterns = self

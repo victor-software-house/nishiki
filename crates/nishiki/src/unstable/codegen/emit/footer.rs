@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use std::str;
 
 use super::super::starts::{BackrefStart, Start, start, takes_one_blank};
 use super::super::tables::Tables;
@@ -182,7 +183,7 @@ pub(super) fn write_starts(
 
 /// Shared body for `impl Pattern { fn start; const WORDS_AT_START; }` and
 /// optional `Pattern::takes_one_blank`.
-pub(super) fn write_start_impl(
+pub fn write_start_impl(
     out: &mut String,
     start_arms: &str,
     words_at_start: bool,
@@ -258,22 +259,49 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
     close_block(out);
 }
 
-/// Appends one `Start { bytes, places, matches_at_end }` arm body into `buf`.
-pub(super) fn write_start(buf: &mut String, computed: Start) {
-    buf.push_str("Start {\n");
-    buf.push_str("                bytes: [\n");
-    for word in computed.bytes {
-        let _ = writeln!(
-            buf,
-            "                    0x{:04x}_{:04x}_{:04x}_{:04x},",
-            (word >> 48) & 0xffff,
-            (word >> 32) & 0xffff,
-            (word >> 16) & 0xffff,
-            word & 0xffff,
-        );
+/// Formats a `u64` mask concisely with 4-digit hex separators for Clippy's
+/// `unreadable_literal` lint (`0` stays `0`; values above `0xffff` insert `_`
+/// every four hex digits from the right).
+fn fmt_hex_word(word: u64) -> String {
+    if word == 0 {
+        return "0".to_owned();
     }
-    buf.push_str("                ],\n");
-    buf.push_str("                places: PlaceSet::of(&[");
+    let hex = format!("{word:x}");
+    if hex.len() <= 4 {
+        return format!("0x{hex}");
+    }
+    let mut out = String::with_capacity(hex.len() + 5);
+    out.push_str("0x");
+    let head = hex.len() % 4;
+    if head > 0 {
+        out.push_str(&hex[..head]);
+    }
+    for (i, chunk) in hex.as_bytes()[head..].chunks(4).enumerate() {
+        if head > 0 || i > 0 {
+            out.push('_');
+        }
+        if let Ok(s) = str::from_utf8(chunk) {
+            out.push_str(s);
+        }
+    }
+    out
+}
+
+/// Appends one `Start { bytes, places, matches_at_end }` arm body into `buf`.
+pub fn write_start(buf: &mut String, computed: Start) {
+    let [w0, w1, w2, w3] = computed.bytes.map(fmt_hex_word);
+    let one_line = format!("                bytes: [{w0}, {w1}, {w2}, {w3}],");
+    buf.push_str("Start {\n");
+    if one_line.len() <= 100 {
+        buf.push_str(&one_line);
+        buf.push('\n');
+    } else {
+        buf.push_str("                bytes: [\n");
+        let _ = writeln!(buf, "                    {w0}, {w1},");
+        let _ = writeln!(buf, "                    {w2}, {w3},");
+        buf.push_str("                ],\n");
+    }
+    let mut places = String::from("PlaceSet::of(&[");
     let mut first = true;
     for (present, label) in [
         (computed.places.away, "Place::Away"),
@@ -282,19 +310,27 @@ pub(super) fn write_start(buf: &mut String, computed: Start) {
     ] {
         if present {
             if !first {
-                buf.push_str(", ");
+                places.push_str(", ");
             }
             first = false;
-            buf.push_str(label);
+            places.push_str(label);
         }
     }
-    buf.push_str("]),\n");
-    let _ = writeln!(
-        buf,
-        "                matches_at_end: {},",
+    places.push_str("])");
+    let tail = format!(
+        "                places: {places}, matches_at_end: {} }}",
         computed.matches_at_end
     );
-    buf.push_str("            }");
+    if tail.len() < 100 {
+        buf.push_str(&tail);
+    } else {
+        let _ = writeln!(buf, "                places: {places},");
+        let _ = write!(
+            buf,
+            "                matches_at_end: {} }}",
+            computed.matches_at_end
+        );
+    }
 }
 
 /// Writes the compile-time assertion that `GROUPS` covers every capture group.
@@ -385,7 +421,7 @@ pub(super) fn write_groups_assert(
 }
 
 /// Writes `const _: () = assert!(<needed> <= <<engine> as Grammar>::GROUPS)`.
-pub(super) fn write_groups_assert_const(
+pub fn write_groups_assert_const(
     out: &mut String,
     needed: usize,
     engine: &str,
@@ -402,9 +438,114 @@ pub(super) fn write_groups_assert_const(
     }
 }
 
-/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled`.
-pub(super) fn write_rule_codes(out: &mut String, engine: &str, table: &str) {
+/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled` for an
+/// 8-bit (`repr(u8)`) rule enum.
+pub fn write_rule_codes(out: &mut String, engine: &str, table: &str) {
     write_rule_codes_impl(out, engine, table, false);
+}
+
+/// Writes `Rule::code`, `Rule::from_code`, and `impl rules::Tabled` with a
+/// custom low-bit width (such as 9 bits for C++'s `repr(u16)` `Rule`).
+pub fn write_rule_codes_bits(out: &mut String, engine: &str, table: &str, bits: u8) {
+    if bits == 8 {
+        write_rule_codes(out, engine, table);
+        return;
+    }
+    let low_mask = (1_u16 << bits) - 1;
+    let high_mask = !low_mask;
+    let repr = if bits > 8 { "u16" } else { "u8" };
+    let bits_str = bits.to_string();
+    let low_hex = format!("0x{low_mask:x}");
+    let high_hex = format!("0x{high_mask:x}");
+    let vars = [
+        ("bits", bits_str.as_str()),
+        ("repr", repr),
+        ("table", table),
+        ("high_hex", high_hex.as_str()),
+        ("low_hex", low_hex.as_str()),
+        ("engine", engine),
+    ];
+    write_template(
+        out,
+        dedent!(
+            r#"
+                impl Rule {
+                    /// The rule as a frame stores it: the language's tag in the high bits, the
+                    /// position in [`Rule::ALL`] in the low {{bits}} bits.
+                    #[expect(
+                        clippy::as_conversions,
+                        reason = "a fieldless `repr({{repr}})` enum has no `From` impl"
+                    )]
+                    pub(crate) const fn code(self) -> u16 {
+                        use crate::tag;
+
+                        tag::{{table}} | self as u16
+                    }
+
+            "#
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r"
+                    /// The rule a frame's code names; [`Rule::Root`] for a code that is
+                    /// not the language's, such as the empty state's.
+                    pub(crate) fn from_code(code: u16) -> Rule {
+                        use crate::tag;
+
+                        if code & {{high_hex}} != tag::{{table}} {
+                            return Rule::Root;
+                        }
+                        Rule::ALL
+                            .get(usize::from(code & {{low_hex}}))
+                            .copied()
+                            .unwrap_or(Rule::Root)
+                    }
+                }
+
+            "
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r"
+                impl rules::Tabled for {{engine}} {
+                    const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
+                    const MIXED_BLANK_RUNS: bool = rules::blank_runs::{{table}};
+
+                    fn pattern_start(pattern: Pattern) -> rules::Start {
+                        pattern.start()
+                    }
+
+            "
+        ),
+        &vars,
+    );
+    write_template(
+        out,
+        dedent!(
+            r#"
+                    fn tables(rule: Rule) -> &'static rules::Tables<Self> {
+                        use std::sync::OnceLock;
+
+                        static TABLES: [OnceLock<rules::Tables<{{engine}}>>; Rule::ALL.len()] =
+                            [const { OnceLock::new() }; Rule::ALL.len()];
+                        #[expect(
+                            clippy::as_conversions,
+                            reason = "a fieldless `repr({{repr}})` enum has no `From` impl"
+                        )]
+                        let index = rule as usize;
+                        TABLES[index].get_or_init(move || rules::Tables::build(rule.definition()))
+                    }
+                }
+            "#
+        ),
+        &vars,
+    );
 }
 
 /// Shared implementation of `Rule::code`, `Rule::from_code`, and

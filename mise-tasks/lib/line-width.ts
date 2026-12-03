@@ -55,6 +55,16 @@ const unbreakable: Unbreakable[] = [
       (file.startsWith("crates/nishiki-langs/src/swift/") || file.startsWith("src/swift/")) &&
       /\brx_\w{40,}/.test(text),
   },
+  {
+    name: "an unbreakable generated rule-table identifier or scope name",
+    // Upstream grammar repository keys and scope names in C#, C++, and Swift
+    // produce single tokens that rustfmt cannot split across lines.
+    holds: ({ file, text }) => {
+      const target =
+        /^(?:crates\/nishiki-langs\/)?src\/(?:cpp|csharp|swift)\/(?:grammar|scope|dispatch)\.rs$/;
+      return target.test(file) && /(\b[A-Za-z_]\w{49,}\b|"[a-z0-9._-]{85,}")/.test(text);
+    },
+  },
 ];
 
 /** A Rust doc line's fence: its run of backticks and its info string. */
