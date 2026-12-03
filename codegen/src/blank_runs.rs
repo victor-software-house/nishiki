@@ -10,11 +10,6 @@
 //!   lookbehind that can pass after a wide space and a start that can be one.
 //!   This file writes that fact as an impl of `rules::WideSpaceLookbehind` for
 //!   the grammar's type.
-//!
-//! Each `oracle/<language>-grammar.ts` writes its grammar's patterns to
-//! `codegen/patterns/<language>.json`.
-//! This module reads them, and checks that each file lists the variants of
-//! its grammar's `Pattern` enum.
 
 #[cfg(test)]
 mod tests;
@@ -27,39 +22,19 @@ use nishiki::unstable::codegen::blank_runs::{
     looks_behind_at_a_wide_space, treats_wide_spaces_as_spaces,
 };
 use nishiki::unstable::codegen::tables::Act;
-use serde_json::Value;
 
 use crate::error::Error;
-use crate::facts::read;
 use crate::header::header;
 use crate::{File, rule_tables};
 
 /// The file this module writes, from the repository root.
 const PATH: &str = "crates/nishiki-langs/src/rules/blank_runs.rs";
 
-/// The directory of the pattern files it reads, from the repository root.
-pub(crate) const PATTERNS: &str = "codegen/patterns";
-
-/// The blank-run file, generated from the pattern files under `root`.
-///
-/// It fails when a pattern file has no grammar, or a grammar no pattern file,
-/// or when a file's ids differ from its grammar's `Pattern` variants.
+/// The blank-run file, generated from the flattened rule-engine tables under
+/// `root`.
 pub(crate) fn file(root: &Path) -> Result<File, Error> {
-    let files = names(&root.join(PATTERNS), ".json")?;
     let grammars = grammars(root)?;
-    let expected_files: BTreeSet<String> = grammars
-        .iter()
-        .filter(|language| !rule_tables::is_shipped(language))
-        .cloned()
-        .collect();
-    if files != expected_files {
-        return Err(Error::Check(format!(
-            "{PATTERNS}/ has no file for {:?}, and a file with no grammar for {:?}",
-            expected_files.difference(&files).collect::<Vec<_>>(),
-            files.difference(&expected_files).collect::<Vec<_>>(),
-        )));
-    }
-    let mut text = header("codegen/src/blank_runs.rs", &format!("{PATTERNS}/"));
+    let mut text = header("codegen/src/blank_runs.rs", "tests/engine/grammars/");
     for line in [
         "//! Whether each grammar's scan passes a run of spaces, tabs and wide",
         "//! spaces in one step ([`super::Tabled::MIXED_BLANK_RUNS`]).",
@@ -72,46 +47,14 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
         text.push('\n');
     }
     for language in &grammars {
-        let (mixed, looks_behind) = if rule_tables::is_shipped(language) {
-            let tables = rule_tables::tables_of(root, language)?;
-            let mut mixed = true;
-            let mut looks_behind = false;
-            for pattern in &tables.patterns {
-                let repeats_begin = matches!(pattern.act, Act::End | Act::While);
-                mixed &= treats_wide_spaces_as_spaces(&pattern.regex, repeats_begin);
-                looks_behind |= looks_behind_at_a_wide_space(&pattern.regex);
-            }
-            (mixed, looks_behind)
-        } else {
-            let path = format!("{PATTERNS}/{language}.json");
-            let patterns = read(root, &path)?;
-            let patterns = patterns
-                .as_object()
-                .ok_or_else(|| Error::Shape(format!("{path}: no object")))?;
-            let ids = patterns.keys().cloned().collect::<BTreeSet<_>>();
-            let variants = variants(root, language)?;
-            if ids != variants {
-                let rerun = "rerun the oracle generators with `mise run check:rule-grammars`";
-                return Err(Error::Check(format!(
-                    "{path} lists other ids than src/{language}/grammar.rs's Pattern; {rerun}"
-                )));
-            }
-            let mut mixed = true;
-            let mut looks_behind = false;
-            for (id, pattern) in patterns {
-                let field = |key: &str| {
-                    pattern
-                        .get(key)
-                        .and_then(Value::as_str)
-                        .ok_or_else(|| Error::Shape(format!("{path}: {id} has no {key}")))
-                };
-                let repeats_begin = matches!(field("role")?, "end" | "while");
-                let regex = field("regex")?;
-                mixed &= treats_wide_spaces_as_spaces(regex, repeats_begin);
-                looks_behind |= looks_behind_at_a_wide_space(regex);
-            }
-            (mixed, looks_behind)
-        };
+        let tables = rule_tables::tables_of(root, language)?;
+        let mut mixed = true;
+        let mut looks_behind = false;
+        for pattern in &tables.patterns {
+            let repeats_begin = matches!(pattern.act, Act::End | Act::While);
+            mixed &= treats_wide_spaces_as_spaces(&pattern.regex, repeats_begin);
+            looks_behind |= looks_behind_at_a_wide_space(&pattern.regex);
+        }
         let (generics, import_path, ty) = grammar_type(root, language)?;
         let feature = language.replace('_', "-");
         let name = language.to_uppercase();
@@ -173,23 +116,6 @@ pub(crate) fn grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
         }
     }
     Ok(found)
-}
-
-/// The variants of the `Pattern` enum in `src/<language>/grammar.rs`.
-fn variants(root: &Path, language: &str) -> Result<BTreeSet<String>, Error> {
-    let path = format!("crates/nishiki-langs/src/{language}/grammar.rs");
-    for item in &parse(root, &path)?.items {
-        if let syn::Item::Enum(pattern) = item
-            && pattern.ident == "Pattern"
-        {
-            return Ok(pattern
-                .variants
-                .iter()
-                .map(|variant| variant.ident.to_string())
-                .collect());
-        }
-    }
-    Err(Error::Shape(format!("{path}: no enum Pattern")))
 }
 
 /// The generic parameters and the path of the type that

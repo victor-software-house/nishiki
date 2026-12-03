@@ -28,4 +28,4 @@ Protocol Buffers moves to generated matchers in [rule-table-codegen][rule-table-
 [design]: design.md
 [fix-1-prototype]: https://github.com/victor-software-house/nishiki-archive/commit/9d804fae0de3b6073f38e3faf57d77ca915583cf
 [fix-2-prototype]: https://github.com/victor-software-house/nishiki-archive/commit/30390626b75a582a60da875573339ee08c0286a9
-[rule-table-codegen]: ../../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/tasks.md

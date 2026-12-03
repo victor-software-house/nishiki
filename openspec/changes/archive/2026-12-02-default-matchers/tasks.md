@@ -84,4 +84,4 @@ The first language moves to default matchers in [rule-table-codegen][rule-table-
 [pr-11-head]: https://github.com/victor-software-house/nishiki/commit/51988b24e0f4affadc1b26acc29c87d1c9712edc
 [pr-17]: https://github.com/victor-software-house/nishiki/pull/17
 [research]: research.md
-[rule-table-codegen]: ../../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/tasks.md

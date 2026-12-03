@@ -1,7 +1,11 @@
 // The line bound of check:line-width and the sorts of lines exempt from it.
 // CODING_STANDARDS 3.10 sets the bound and its exemptions.
 // A line counts its characters, not its bytes.
-import { commentText } from "./rust-writers.ts";
+
+/** The text of a comment line, without its marker, or the line when it is code. */
+function commentText(line: string): string {
+  return line.trim().replace(/^(\/\/[/!]?|#|\*)\s?/, "");
+}
 
 export const WIDTH = 100;
 

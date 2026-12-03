@@ -40,6 +40,6 @@ Running every pattern on the crate's regex engine costs 2.56 to 4.54 times the h
 
 [default-matchers]: proposal.md
 [grammar-to-rust]: ../2026-11-30-grammar-to-rust/proposal.md
-[rule-table-codegen]: ../../rule-table-codegen/proposal.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/proposal.md
 [rust-codegen]: ../2026-11-12-rust-codegen/proposal.md
 [unstable-rule-engine]: ../../unstable-rule-engine/proposal.md

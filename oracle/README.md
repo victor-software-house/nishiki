@@ -37,23 +37,21 @@ The rules for working here are in [AGENTS.md](AGENTS.md).
 
 ## Generated tables
 
-Each writes Rust source under `src/` from Shiki's grammars or from Oniguruma.
-The file it writes marks itself as generated in its first line; edit the script, never the output.
+Each script records facts or test grammars from Shiki or Oniguruma as JSON.
+[`codegen/`](../codegen/src/main.rs) reads those JSON files and writes every generated Rust table under `crates/`.
+`mise run codegen` writes the tables, and `mise run codegen -- --check` in `verify` fails when one would change.
 
 | Script | Writes |
 |:--|:--|
-| `<language>-grammar.ts` | `src/<language>/scope.rs` and `grammar.rs` for a language on the rule engine. [`rule-grammar.ts`](rule-grammar.ts) contains what they share, and [`rule-grammar.test.ts`](rule-grammar.test.ts) tests its pattern analysis. |
-| [`engine-grammars.ts`](engine-grammars.ts) | `tests/engine/grammars/`: the Shiki grammars the engine's tests link into tables, with what each table links and where each grammar comes from. |
+| [`engine-grammars.ts`](engine-grammars.ts) | `tests/engine/grammars/`: the Shiki grammars the engine's tests and `codegen/` read, with where each grammar comes from. |
 | [`classes.ts`](classes.ts) | `facts/classes.json`: the five classes it reads by tokenizing, over the points it probes. `codegen/src/classes.rs` writes `src/classes/table.rs` from it and `facts/unicode-sets.json`. |
 | [`unicode-tables.ts`](unicode-tables.ts) | `facts/unicode-sets.json`: Oniguruma's Unicode sets. |
 | [`absent-probe.ts`](absent-probe.ts) | `tests/engine/absent/`: Oniguruma's answers for patterns with the absent operator `(?~…)`, which test how `src/textmate/regex/parse.rs` reads it. |
 | [`case-folds.ts`](case-folds.ts) | `facts/case-folds.json`: Oniguruma's case orbits and the folds of more than one character. [`case-fold-probe.ts`](case-fold-probe.ts) writes the cases that test them. |
+| [`asm-spellings.ts`](asm-spellings.ts) | `facts/asm-spellings.json`: Oniguruma case-folded spellings for Assembly's word lists. |
+| [`julia-classes.ts`](julia-classes.ts) | `facts/julia-classes.json`: Oniguruma-measured character classes for Julia. |
 
 Both regex probes read each Oniguruma answer with [`oniguruma-answer.ts`](oniguruma-answer.ts).
-
-The word tables, each `src/<language>/words.rs`, come from [`codegen/`](../codegen/src/words.rs) instead.
-It reads the grammars that `engine-grammars.ts` writes.
-`mise run codegen` writes the tables, and `mise run codegen -- --check` in `verify` fails when one would change.
 
 [`licences.ts`](licences.ts) records each grammar's licence, read at its source.
 `engine-grammars.ts` refuses a grammar that list refuses or lacks.

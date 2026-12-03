@@ -61,11 +61,9 @@ lod = "lod"
 # Each src/<language>/grammar.rs listed here is generated from that
 # language's grammar and keeps the grammar's own words.
 # tests/engine/grammars/ contains Shiki's grammars as Shiki ships them.
-# codegen/patterns/ contains each rule grammar's patterns as its grammar spells them.
 # oracle/facts/ contains code points in hex, such as `AADB..AADD`.
 extend-exclude = [
   "*.lock",
-  "codegen/patterns/",
   "crates/nishiki-detect/src/shiki_table.rs",
   "crates/nishiki-langs/src/asm/grammar.rs",
   "crates/nishiki-langs/src/asm/scope.rs",

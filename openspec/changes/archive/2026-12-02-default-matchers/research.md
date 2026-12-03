@@ -251,7 +251,7 @@ The tests of [rule-table-codegen][rule-table-codegen] task 1.1 run it at 102 byt
 [note-small]: ../../../research/2026-11-10-default-matchers.md#small-patterns-inline
 [note-step-8]: ../../../research/2026-11-10-default-matchers.md#where-step-8s-saving-comes-from
 [prototype]: https://github.com/victor-software-house/nishiki/tree/818ebaa1aa569c6f2c0ac025090c644658f47b33
-[rule-table-codegen]: ../../rule-table-codegen/tasks.md
+[rule-table-codegen]: ../2026-12-03-rule-table-codegen/tasks.md
 [step-9]: https://github.com/victor-software-house/nishiki-archive/commit/e7f466043e2d3440c2266c94e2de9cb5ef6a02d7
 [step-10]: https://github.com/victor-software-house/nishiki-archive/commit/9101b49627ddeab7635df84334595e7a2fb8740a
 [step-12]: https://github.com/victor-software-house/nishiki-archive/commit/0647d46a4b192320f8212b852633bf6c7482c943
