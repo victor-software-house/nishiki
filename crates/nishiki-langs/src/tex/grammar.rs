@@ -238,15 +238,9 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::IffalseBlock
-            | Rule::Comment
-            | Rule::CommentAt0
-            | Rule::CommentAt1
-            | Rule::Braces
-            | Rule::Conditionals
-            | Rule::MathContentAt0
-            | Rule::MathContentAt6
-            | Rule::Root => rules::CarriedState::None,
+            Rule::IffalseBlock | Rule::Comment | Rule::CommentAt0 | Rule::CommentAt1 | Rule::Braces
+            | Rule::Conditionals | Rule::MathContentAt0 | Rule::MathContentAt6 | Rule::Root =>
+                rules::CarriedState::None,
             Rule::DollarMath => rules::CarriedState::Backref(1),
             Rule::MathContentAt6At0 => rules::embedded!(R, "lang-r")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
@@ -260,15 +254,8 @@ impl Rule {
     /// A rule that embeds nothing gets one the engine never asks for.
     pub(crate) fn end_halt(self) -> rules::FnHalt {
         match self {
-            Rule::IffalseBlock
-            | Rule::Comment
-            | Rule::CommentAt0
-            | Rule::CommentAt1
-            | Rule::Braces
-            | Rule::Conditionals
-            | Rule::DollarMath
-            | Rule::MathContentAt0
-            | Rule::MathContentAt6
+            Rule::IffalseBlock | Rule::Comment | Rule::CommentAt0 | Rule::CommentAt1 | Rule::Braces
+            | Rule::Conditionals | Rule::DollarMath | Rule::MathContentAt0 | Rule::MathContentAt6
             | Rule::Root => super::engine::never,
             Rule::MathContentAt6At0 => super::engine::closes_brace,
         }
@@ -390,11 +377,8 @@ impl Pattern {
                 captures: &[(1, scopes![Sc::S(S::PWhitespaceCommentLeading)])],
                 nested: &[],
             },
-            Pattern::CommentEnd
-            | Pattern::CommentAt0End
-            | Pattern::CommentAt1End
-            | Pattern::ConditionalsEnd
-            | Pattern::MathContentAt6At0End => PatternDefinition {
+            Pattern::CommentEnd | Pattern::CommentAt0End | Pattern::CommentAt1End
+            | Pattern::ConditionalsEnd | Pattern::MathContentAt6At0End => PatternDefinition {
                 act: Act::End,
                 captures: &[],
                 nested: &[],
@@ -759,177 +743,75 @@ impl Pattern {
 }
 
 impl Pattern {
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn start(self) -> Start {
         use crate::rules::{Place, PlaceSet};
         match self {
-            Pattern::IffalseBlock
-            | Pattern::IffalseBlockEnd
-            | Pattern::Conditionals
-            | Pattern::ConditionalsEnd
-            | Pattern::MacroControl
-            | Pattern::Catcode
-            | Pattern::DollarMathAt0
-            | Pattern::MathContentAt0
-            | Pattern::RootAt6
-            | Pattern::Ifnextchar
-            | Pattern::MacroGeneralAt0
-            | Pattern::MacroGeneralAt2
-            | Pattern::MacroGeneralAt3
-            | Pattern::MathContentAt1
-            | Pattern::MathContentAt2
-            | Pattern::MathContentAt3
-            | Pattern::MathContentAt4
-            | Pattern::MathContentAt5
-            | Pattern::MathContentAt6
-            | Pattern::MathContentAt7 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+            Pattern::IffalseBlock | Pattern::IffalseBlockEnd | Pattern::Conditionals
+            | Pattern::ConditionalsEnd | Pattern::MacroControl | Pattern::Catcode
+            | Pattern::DollarMathAt0 | Pattern::MathContentAt0 | Pattern::RootAt6
+            | Pattern::Ifnextchar | Pattern::MacroGeneralAt0 | Pattern::MacroGeneralAt2
+            | Pattern::MacroGeneralAt3 | Pattern::MathContentAt1 | Pattern::MathContentAt2
+            | Pattern::MathContentAt3 | Pattern::MathContentAt4 | Pattern::MathContentAt5
+            | Pattern::MathContentAt6 | Pattern::MathContentAt7 => Start {
+                bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Comment => Start {
+                bytes: [0x21_0000_0200, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Pattern::CommentEnd | Pattern::CommentAt0End | Pattern::CommentAt1End
+            | Pattern::DollarMathEnd | Pattern::MathContentAt6At0 => Start {
                 bytes: [
-                    0x0000_0021_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentEnd
-            | Pattern::CommentAt0End
-            | Pattern::CommentAt1End
-            | Pattern::DollarMathEnd
-            | Pattern::MathContentAt6At0 => Start {
-                bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
+                matches_at_end: true },
             Pattern::CommentAt0 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentAt1 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x20_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::Braces | Pattern::MathContentAt8 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::BracesEnd
-            | Pattern::MathContentAt0End
-            | Pattern::MathContentAt6End
-            | Pattern::MathContentAt6At0End
-            | Pattern::MathContentAt9 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::BracesEnd | Pattern::MathContentAt0End | Pattern::MathContentAt6End
+            | Pattern::MathContentAt6At0End | Pattern::MathContentAt9 => Start {
+                bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::DollarMath => Start {
-                bytes: [
-                    0x0000_0010_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MacroGeneralAt1 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MathContentAt10 => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MathContentAt11 => Start {
-                bytes: [
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MathContentAt12 => Start {
-                bytes: [
-                    0x03ff_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MathContentAt13 => Start {
-                bytes: [
-                    0x0000_ac00_0000_0000,
-                    0x0000_0000_c000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xac00_0000_0000, 0xc000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

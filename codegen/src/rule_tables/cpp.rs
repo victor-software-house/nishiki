@@ -359,12 +359,22 @@ fn write_rule_def(buf: &mut String, rule: &Rule, tables: &Tables, scopes: &HashM
         buf.push_str("],\n");
     } else {
         buf.push('\n');
+        let mut row = String::from("                    ");
         for &idx in rule.patterns.iter().chain(end_in_patterns.iter()) {
-            let _ = writeln!(
-                buf,
-                "                    Pattern::{},",
-                tables.patterns[idx].id
-            );
+            let item = format!("Pattern::{},", tables.patterns[idx].id);
+            if row.len() > 20 && row.len() + 1 + item.len() > 100 {
+                buf.push_str(&row);
+                buf.push('\n');
+                row.truncate(20);
+            }
+            if row.len() > 20 {
+                row.push(' ');
+            }
+            row.push_str(&item);
+        }
+        if row.len() > 20 {
+            buf.push_str(&row);
+            buf.push('\n');
         }
         buf.push_str("                ],\n");
     }
@@ -460,23 +470,27 @@ fn write_pattern_def(
     } else {
         buf.push_str("                nested: &[\n");
         for &(group, rule_idx) in &pattern.nested {
-            let _ = writeln!(buf, "                    (");
-            let _ = writeln!(buf, "                        {group},");
-            buf.push_str("                        Nested {\n");
-            let _ = writeln!(
-                buf,
-                "                            rule: Rule::{},",
-                tables.rules[rule_idx].id
-            );
-            buf.push_str("                            scopes: ");
-            write_sc_list(
-                buf,
-                caps_by_group.get(&group).copied().unwrap_or(&[]),
-                scopes,
-            );
-            buf.push_str(",\n");
-            buf.push_str("                        },\n");
-            buf.push_str("                    ),\n");
+            let rule_id = &tables.rules[rule_idx].id;
+            let names = caps_by_group.get(&group).copied().unwrap_or(&[]);
+            let mut inline_sc = String::new();
+            write_sc_list(&mut inline_sc, names, scopes);
+            let pad = " ".repeat(20);
+            let one_line =
+                format!("{pad}({group}, Nested {{ rule: Rule::{rule_id}, scopes: {inline_sc} }}),");
+            if !inline_sc.contains('\n') && one_line.len() <= 100 {
+                buf.push_str(&one_line);
+                buf.push('\n');
+            } else {
+                let _ = writeln!(buf, "                    (");
+                let _ = writeln!(buf, "                        {group},");
+                buf.push_str("                        Nested {\n");
+                let _ = writeln!(buf, "                            rule: Rule::{rule_id},");
+                buf.push_str("                            scopes: ");
+                buf.push_str(&inline_sc);
+                buf.push_str(",\n");
+                buf.push_str("                        },\n");
+                buf.push_str("                    ),\n");
+            }
         }
         buf.push_str("                ],\n");
     }

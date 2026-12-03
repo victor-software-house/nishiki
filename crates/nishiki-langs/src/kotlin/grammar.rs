@@ -44,209 +44,108 @@ pub(crate) enum Rule {
 impl Rule {
     /// Every rule, in code order.
     pub(crate) const ALL: [Rule; 12] = [
-        Rule::Import,
-        Rule::CommentLine,
-        Rule::CommentBlock,
-        Rule::CommentJavadocAt0,
-        Rule::Package,
-        Rule::AnnotationSiteList,
-        Rule::AnnotationSite,
-        Rule::String,
-        Rule::StringEscapeBracketed,
-        Rule::StringMultiline,
-        Rule::Character,
-        Rule::Root,
+        Rule::Import, Rule::CommentLine, Rule::CommentBlock, Rule::CommentJavadocAt0, Rule::Package,
+        Rule::AnnotationSiteList, Rule::AnnotationSite, Rule::String, Rule::StringEscapeBracketed,
+        Rule::StringMultiline, Rule::Character, Rule::Root,
     ];
 
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
             Rule::Import => RuleDefinition {
-                name: scopes![S::MetaImport],
-                content: scopes![S::EntNamePackage],
-                end: Some(Pattern::ImportEnd),
-                backref: None,
+                name: scopes![S::MetaImport], content: scopes![S::EntNamePackage],
+                end: Some(Pattern::ImportEnd), backref: None,
                 patterns: &[
-                    Pattern::CommentLine,
-                    Pattern::CommentBlock,
-                    Pattern::CommentJavadocAt0,
-                    Pattern::HardKeywords,
-                    Pattern::ImportAt2,
+                    Pattern::CommentLine, Pattern::CommentBlock, Pattern::CommentJavadocAt0,
+                    Pattern::HardKeywords, Pattern::ImportAt2,
                 ],
             },
             Rule::CommentLine => RuleDefinition {
-                name: scopes![S::CmtLineDoubleSlash],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentLineEnd),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtLineDoubleSlash], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentLineEnd), backref: None,
+                patterns: &[] },
             Rule::CommentBlock => RuleDefinition {
-                name: scopes![S::CmtBlock],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentBlockEnd),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtBlock], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentBlockEnd), backref: None,
+                patterns: &[] },
             Rule::CommentJavadocAt0 => RuleDefinition {
-                name: scopes![S::CmtBlockJavadoc],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentJavadocAt0End),
-                backref: None,
+                name: scopes![S::CmtBlockJavadoc], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentJavadocAt0End), backref: None,
                 patterns: &[
-                    Pattern::CommentJavadocAt0At0,
-                    Pattern::CommentJavadocAt0At1,
-                    Pattern::CommentJavadocAt0At2,
-                    Pattern::CommentJavadocAt0At3,
+                    Pattern::CommentJavadocAt0At0, Pattern::CommentJavadocAt0At1,
+                    Pattern::CommentJavadocAt0At2, Pattern::CommentJavadocAt0At3,
                     Pattern::CommentJavadocAt0At4,
                 ],
             },
             Rule::Package => RuleDefinition {
-                name: scopes![S::MetaPackage],
-                content: scopes![S::EntNamePackage],
-                end: Some(Pattern::PackageEnd),
-                backref: None,
+                name: scopes![S::MetaPackage], content: scopes![S::EntNamePackage],
+                end: Some(Pattern::PackageEnd), backref: None,
                 patterns: &[
-                    Pattern::CommentLine,
-                    Pattern::CommentBlock,
-                    Pattern::CommentJavadocAt0,
+                    Pattern::CommentLine, Pattern::CommentBlock, Pattern::CommentJavadocAt0,
                 ],
             },
             Rule::AnnotationSiteList => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::AnnotationSiteListEnd),
-                backref: None,
-                patterns: &[Pattern::UnescapedAnnotation],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::AnnotationSiteListEnd), backref: None,
+                patterns: &[Pattern::UnescapedAnnotation] },
             Rule::AnnotationSite => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::AnnotationSiteEnd),
-                backref: None,
-                patterns: &[Pattern::UnescapedAnnotation],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::AnnotationSiteEnd), backref: None,
+                patterns: &[Pattern::UnescapedAnnotation] },
             Rule::String => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringEnd),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringEnd), backref: None,
                 patterns: &[
-                    Pattern::StringAt0,
-                    Pattern::StringEscapeSimple,
-                    Pattern::StringEscapeBracketed,
+                    Pattern::StringAt0, Pattern::StringEscapeSimple, Pattern::StringEscapeBracketed,
                 ],
             },
             Rule::StringEscapeBracketed => RuleDefinition {
-                name: scopes![S::MetaTemplateExpression],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringEscapeBracketedEnd),
-                backref: None,
+                name: scopes![S::MetaTemplateExpression], content: S::NO_SCOPES,
+                end: Some(Pattern::StringEscapeBracketedEnd), backref: None,
                 patterns: &[
-                    Pattern::CommentLine,
-                    Pattern::CommentBlock,
-                    Pattern::CommentJavadocAt0,
-                    Pattern::PrefixModifiers,
-                    Pattern::PostfixModifiers,
-                    Pattern::SoftKeywords,
-                    Pattern::HardKeywords,
-                    Pattern::ControlKeywords,
-                    Pattern::AnnotationSimple,
-                    Pattern::AnnotationSiteList,
-                    Pattern::AnnotationSite,
-                    Pattern::ClassDeclaration,
-                    Pattern::Object,
-                    Pattern::TypeAlias,
-                    Pattern::Function,
-                    Pattern::VariableDeclaration,
-                    Pattern::TypeAnnotation,
-                    Pattern::FunctionCall,
-                    Pattern::MethodReference,
-                    Pattern::Key,
-                    Pattern::String,
-                    Pattern::StringEmpty,
-                    Pattern::StringMultiline,
-                    Pattern::Character,
-                    Pattern::LambdaArrow,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::OperatorsAt6,
-                    Pattern::SelfReference,
-                    Pattern::DecimalLiteral,
-                    Pattern::HexLiteral,
-                    Pattern::BinaryLiteral,
-                    Pattern::BooleanLiteral,
+                    Pattern::CommentLine, Pattern::CommentBlock, Pattern::CommentJavadocAt0,
+                    Pattern::PrefixModifiers, Pattern::PostfixModifiers, Pattern::SoftKeywords,
+                    Pattern::HardKeywords, Pattern::ControlKeywords, Pattern::AnnotationSimple,
+                    Pattern::AnnotationSiteList, Pattern::AnnotationSite, Pattern::ClassDeclaration,
+                    Pattern::Object, Pattern::TypeAlias, Pattern::Function,
+                    Pattern::VariableDeclaration, Pattern::TypeAnnotation, Pattern::FunctionCall,
+                    Pattern::MethodReference, Pattern::Key, Pattern::String, Pattern::StringEmpty,
+                    Pattern::StringMultiline, Pattern::Character, Pattern::LambdaArrow,
+                    Pattern::OperatorsAt0, Pattern::OperatorsAt1, Pattern::OperatorsAt2,
+                    Pattern::OperatorsAt3, Pattern::OperatorsAt4, Pattern::OperatorsAt5,
+                    Pattern::OperatorsAt6, Pattern::SelfReference, Pattern::DecimalLiteral,
+                    Pattern::HexLiteral, Pattern::BinaryLiteral, Pattern::BooleanLiteral,
                     Pattern::NullLiteral,
                 ],
             },
             Rule::StringMultiline => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringMultilineEnd),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringMultilineEnd), backref: None,
                 patterns: &[
-                    Pattern::StringMultilineAt0,
-                    Pattern::StringEscapeSimple,
+                    Pattern::StringMultilineAt0, Pattern::StringEscapeSimple,
                     Pattern::StringEscapeBracketed,
                 ],
             },
             Rule::Character => RuleDefinition {
-                name: scopes![S::StrQuotedSingle],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CharacterEnd),
-                backref: None,
-                patterns: &[Pattern::CharacterAt0],
-            },
+                name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
+                end: Some(Pattern::CharacterEnd), backref: None,
+                patterns: &[Pattern::CharacterAt0] },
             Rule::Root => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::Import,
-                    Pattern::Package,
-                    Pattern::CommentLine,
-                    Pattern::CommentBlock,
-                    Pattern::CommentJavadocAt0,
-                    Pattern::PrefixModifiers,
-                    Pattern::PostfixModifiers,
-                    Pattern::SoftKeywords,
-                    Pattern::HardKeywords,
-                    Pattern::ControlKeywords,
-                    Pattern::AnnotationSimple,
-                    Pattern::AnnotationSiteList,
-                    Pattern::AnnotationSite,
-                    Pattern::ClassDeclaration,
-                    Pattern::Object,
-                    Pattern::TypeAlias,
-                    Pattern::Function,
-                    Pattern::VariableDeclaration,
-                    Pattern::TypeAnnotation,
-                    Pattern::FunctionCall,
-                    Pattern::MethodReference,
-                    Pattern::Key,
-                    Pattern::String,
-                    Pattern::StringEmpty,
-                    Pattern::StringMultiline,
-                    Pattern::Character,
-                    Pattern::LambdaArrow,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::OperatorsAt6,
-                    Pattern::SelfReference,
-                    Pattern::DecimalLiteral,
-                    Pattern::HexLiteral,
-                    Pattern::BinaryLiteral,
-                    Pattern::BooleanLiteral,
-                    Pattern::NullLiteral,
+                    Pattern::Import, Pattern::Package, Pattern::CommentLine, Pattern::CommentBlock,
+                    Pattern::CommentJavadocAt0, Pattern::PrefixModifiers, Pattern::PostfixModifiers,
+                    Pattern::SoftKeywords, Pattern::HardKeywords, Pattern::ControlKeywords,
+                    Pattern::AnnotationSimple, Pattern::AnnotationSiteList, Pattern::AnnotationSite,
+                    Pattern::ClassDeclaration, Pattern::Object, Pattern::TypeAlias,
+                    Pattern::Function, Pattern::VariableDeclaration, Pattern::TypeAnnotation,
+                    Pattern::FunctionCall, Pattern::MethodReference, Pattern::Key, Pattern::String,
+                    Pattern::StringEmpty, Pattern::StringMultiline, Pattern::Character,
+                    Pattern::LambdaArrow, Pattern::OperatorsAt0, Pattern::OperatorsAt1,
+                    Pattern::OperatorsAt2, Pattern::OperatorsAt3, Pattern::OperatorsAt4,
+                    Pattern::OperatorsAt5, Pattern::OperatorsAt6, Pattern::SelfReference,
+                    Pattern::DecimalLiteral, Pattern::HexLiteral, Pattern::BinaryLiteral,
+                    Pattern::BooleanLiteral, Pattern::NullLiteral,
                 ],
             },
         }
@@ -386,6 +285,14 @@ pub(crate) enum Pattern {
 }
 
 impl Pattern {
+    const fn plain(act: Act) -> PatternDefinition {
+        PatternDefinition {
+            act,
+            captures: &[],
+            nested: &[],
+        }
+    }
+
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
@@ -394,40 +301,15 @@ impl Pattern {
                 captures: &[(1, scopes![S::KwSoft])],
                 nested: &[],
             },
-            Pattern::ImportEnd
-            | Pattern::CommentLineEnd
-            | Pattern::CommentBlockEnd
-            | Pattern::CommentJavadocAt0End
-            | Pattern::PackageEnd
-            | Pattern::AnnotationSiteListEnd
-            | Pattern::AnnotationSiteEnd
-            | Pattern::StringEnd
-            | Pattern::StringMultilineEnd
-            | Pattern::CharacterEnd => PatternDefinition {
-                act: Act::End,
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::CommentLine => PatternDefinition {
-                act: Act::Begin(Rule::CommentLine),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::CommentBlock => PatternDefinition {
-                act: Act::Begin(Rule::CommentBlock),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::CommentJavadocAt0 => PatternDefinition {
-                act: Act::Begin(Rule::CommentJavadocAt0),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::CommentJavadocAt0At0 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOtherDocumentationJavadoc]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ImportEnd | Pattern::CommentLineEnd | Pattern::CommentBlockEnd
+            | Pattern::CommentJavadocAt0End | Pattern::PackageEnd | Pattern::AnnotationSiteListEnd
+            | Pattern::AnnotationSiteEnd | Pattern::StringEnd | Pattern::StringMultilineEnd
+            | Pattern::CharacterEnd => Self::plain(Act::End),
+            Pattern::CommentLine => Self::plain(Act::Begin(Rule::CommentLine)),
+            Pattern::CommentBlock => Self::plain(Act::Begin(Rule::CommentBlock)),
+            Pattern::CommentJavadocAt0 => Self::plain(Act::Begin(Rule::CommentJavadocAt0)),
+            Pattern::CommentJavadocAt0At0 =>
+                Self::plain(Act::Match(scopes![S::KwOtherDocumentationJavadoc])),
             Pattern::CommentJavadocAt0At1 | Pattern::CommentJavadocAt0At2 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
@@ -453,41 +335,19 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::HardKeywords => PatternDefinition {
-                act: Act::Match(scopes![S::KwHard]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ImportAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::VarLanguageWildcard]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::HardKeywords => Self::plain(Act::Match(scopes![S::KwHard])),
+            Pattern::ImportAt2 => Self::plain(Act::Match(scopes![S::VarLanguageWildcard])),
             Pattern::Package => PatternDefinition {
                 act: Act::Begin(Rule::Package),
                 captures: &[(1, scopes![S::KwHardPackage])],
                 nested: &[],
             },
-            Pattern::PrefixModifiers | Pattern::PostfixModifiers => PatternDefinition {
-                act: Act::Match(scopes![S::StorModifierOther]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SoftKeywords => PatternDefinition {
-                act: Act::Match(scopes![S::KwSoft]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ControlKeywords => PatternDefinition {
-                act: Act::Match(scopes![S::KwControl]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::AnnotationSimple | Pattern::UnescapedAnnotation => PatternDefinition {
-                act: Act::Match(scopes![S::EntNameTypeAnnotation]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::PrefixModifiers | Pattern::PostfixModifiers =>
+                Self::plain(Act::Match(scopes![S::StorModifierOther])),
+            Pattern::SoftKeywords => Self::plain(Act::Match(scopes![S::KwSoft])),
+            Pattern::ControlKeywords => Self::plain(Act::Match(scopes![S::KwControl])),
+            Pattern::AnnotationSimple | Pattern::UnescapedAnnotation =>
+                Self::plain(Act::Match(scopes![S::EntNameTypeAnnotation])),
             Pattern::AnnotationSiteList => PatternDefinition {
                 act: Act::Begin(Rule::AnnotationSiteList),
                 captures: &[(1, scopes![S::EntNameTypeAnnotationSite])],
@@ -559,23 +419,10 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::String => PatternDefinition {
-                act: Act::Begin(Rule::String),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::StringAt0
-            | Pattern::StringMultilineAt0
-            | Pattern::CharacterAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstCharacterEscape]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::StringEscapeSimple => PatternDefinition {
-                act: Act::Match(scopes![S::VarStringEscape]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::String => Self::plain(Act::Begin(Rule::String)),
+            Pattern::StringAt0 | Pattern::StringMultilineAt0 | Pattern::CharacterAt0 =>
+                Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
+            Pattern::StringEscapeSimple => Self::plain(Act::Match(scopes![S::VarStringEscape])),
             Pattern::StringEscapeBracketed => PatternDefinition {
                 act: Act::Begin(Rule::StringEscapeBracketed),
                 captures: &[(1, scopes![S::PDefinitionTemplateExpressionBegin])],
@@ -586,91 +433,25 @@ impl Pattern {
                 captures: &[(1, scopes![S::PDefinitionTemplateExpressionEnd])],
                 nested: &[],
             },
-            Pattern::StringEmpty => PatternDefinition {
-                act: Act::Match(scopes![S::StrQuotedDouble]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::StringMultiline => PatternDefinition {
-                act: Act::Begin(Rule::StringMultiline),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::Character => PatternDefinition {
-                act: Act::Begin(Rule::Character),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::LambdaArrow => PatternDefinition {
-                act: Act::Match(scopes![S::StorTypeFunctionArrow]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorComparison]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt1 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorAssignmentArithmetic]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorAssignment]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt3 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorArithmetic]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt4 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorLogical]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt5 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorIncrementDecrement]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt6 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorRange]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::SelfReference => PatternDefinition {
-                act: Act::Match(scopes![S::VarLanguageThis]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::DecimalLiteral => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericDecimal]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::HexLiteral => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericHex]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BinaryLiteral => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericBinary]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::BooleanLiteral => PatternDefinition {
-                act: Act::Match(scopes![S::ConstLanguageBoolean]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::NullLiteral => PatternDefinition {
-                act: Act::Match(scopes![S::ConstLanguageNull]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::StringEmpty => Self::plain(Act::Match(scopes![S::StrQuotedDouble])),
+            Pattern::StringMultiline => Self::plain(Act::Begin(Rule::StringMultiline)),
+            Pattern::Character => Self::plain(Act::Begin(Rule::Character)),
+            Pattern::LambdaArrow => Self::plain(Act::Match(scopes![S::StorTypeFunctionArrow])),
+            Pattern::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Pattern::OperatorsAt1 =>
+                Self::plain(Act::Match(scopes![S::KwOperatorAssignmentArithmetic])),
+            Pattern::OperatorsAt2 => Self::plain(Act::Match(scopes![S::KwOperatorAssignment])),
+            Pattern::OperatorsAt3 => Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
+            Pattern::OperatorsAt4 => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Pattern::OperatorsAt5 =>
+                Self::plain(Act::Match(scopes![S::KwOperatorIncrementDecrement])),
+            Pattern::OperatorsAt6 => Self::plain(Act::Match(scopes![S::KwOperatorRange])),
+            Pattern::SelfReference => Self::plain(Act::Match(scopes![S::VarLanguageThis])),
+            Pattern::DecimalLiteral => Self::plain(Act::Match(scopes![S::ConstNumericDecimal])),
+            Pattern::HexLiteral => Self::plain(Act::Match(scopes![S::ConstNumericHex])),
+            Pattern::BinaryLiteral => Self::plain(Act::Match(scopes![S::ConstNumericBinary])),
+            Pattern::BooleanLiteral => Self::plain(Act::Match(scopes![S::ConstLanguageBoolean])),
+            Pattern::NullLiteral => Self::plain(Act::Match(scopes![S::ConstLanguageNull])),
         }
     }
 }
@@ -681,417 +462,163 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::Import => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::ImportEnd
-            | Pattern::CommentLineEnd
-            | Pattern::PackageEnd
+                bytes: [0, 0x200_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::ImportEnd | Pattern::CommentLineEnd | Pattern::PackageEnd
             | Pattern::AnnotationSiteEnd => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
+                matches_at_end: true },
             Pattern::CommentLine | Pattern::CommentBlock | Pattern::CommentJavadocAt0 => Start {
-                bytes: [
-                    0x0000_8000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentBlockEnd | Pattern::CommentJavadocAt0End | Pattern::ImportAt2 => Start {
-                bytes: [
-                    0x0000_0400_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentJavadocAt0At0
-            | Pattern::CommentJavadocAt0At1
-            | Pattern::CommentJavadocAt0At2
-            | Pattern::CommentJavadocAt0At3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::CommentJavadocAt0At0 | Pattern::CommentJavadocAt0At1
+            | Pattern::CommentJavadocAt0At2 | Pattern::CommentJavadocAt0At3 => Start {
+                bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentJavadocAt0At4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0800_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::HardKeywords => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0202_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0202_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Package => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0001_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::PrefixModifiers => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x005d_d27a_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x5d_d27a_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::PostfixModifiers => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0088_0084_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x88_0084_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::SoftKeywords | Pattern::ClassDeclaration => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0248_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x248_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ControlKeywords => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0094_027c_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::AnnotationSimple
-            | Pattern::AnnotationSiteList
+                bytes: [0, 0x94_027c_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::AnnotationSimple | Pattern::AnnotationSiteList
             | Pattern::AnnotationSite => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::AnnotationSiteListEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::UnescapedAnnotation => Start {
                 bytes: [
-                    0x03ff_4000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x3ff_4000_0000_0000, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Object => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::TypeAlias => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::Function => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::VariableDeclaration => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0040_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::TypeAnnotation => Start {
-                bytes: [
-                    0x0400_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::FunctionCall => Start {
                 bytes: [
-                    0x83ff_4000_0000_0000,
-                    0x07ff_ffff_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x83ff_4000_0000_0000, 0x7ff_ffff_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::MethodReference => Start {
-                bytes: [
-                    0x8400_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Key => Start {
                 bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x3ff_0000_0000_0000, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
-            Pattern::String
-            | Pattern::StringEnd
-            | Pattern::StringEmpty
-            | Pattern::StringMultiline
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Pattern::String | Pattern::StringEnd | Pattern::StringEmpty | Pattern::StringMultiline
             | Pattern::StringMultilineEnd => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt0 | Pattern::StringMultilineAt0 | Pattern::CharacterAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringEscapeSimple | Pattern::StringEscapeBracketed => Start {
-                bytes: [
-                    0x0000_0010_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x10_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringEscapeBracketedEnd => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::Character | Pattern::CharacterEnd => Start {
-                bytes: [
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LambdaArrow => Start {
-                bytes: [
-                    0x0000_2000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt0 => Start {
-                bytes: [
-                    0x7000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x7000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt1 | Pattern::OperatorsAt3 => Start {
-                bytes: [
-                    0x0000_ac20_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xac20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt2 => Start {
-                bytes: [
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt4 => Start {
-                bytes: [
-                    0x0000_0042_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x42_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt5 => Start {
-                bytes: [
-                    0x0000_2800_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2800_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt6 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::SelfReference => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0018_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x18_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::DecimalLiteral => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::HexLiteral | Pattern::BinaryLiteral => Start {
-                bytes: [
-                    0x0001_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::BooleanLiteral => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0010_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x10_0040_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::NullLiteral => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
         }
     }
 

@@ -73,685 +73,287 @@ pub(crate) enum Rule {
 impl Rule {
     /// Every rule, in code order.
     pub(crate) const ALL: [Rule; 48] = [
-        Rule::RootAt0,
-        Rule::CommentAt0,
-        Rule::CommentAt0At0,
-        Rule::StringAt0,
-        Rule::StringAt1,
-        Rule::StringAt2,
-        Rule::StringAt3,
-        Rule::StringAt3At0,
-        Rule::StringAt4,
-        Rule::CommentAt1,
-        Rule::EmmydocAt0,
-        Rule::EmmydocAt1,
-        Rule::EmmydocAt1At0,
-        Rule::EmmydocAt2,
-        Rule::EmmydocTypeAt0,
-        Rule::EmmydocTypeAt4,
-        Rule::EmmydocAt3,
-        Rule::EmmydocAt3At0,
-        Rule::EmmydocAt4,
-        Rule::EmmydocAt5,
-        Rule::EmmydocAt5At0,
-        Rule::EmmydocAt6,
-        Rule::EmmydocAt6At0,
-        Rule::EmmydocAt7,
-        Rule::EmmydocAt8,
-        Rule::EmmydocAt8At0,
-        Rule::EmmydocAt9,
-        Rule::EmmydocAt9At0,
-        Rule::EmmydocAt10,
-        Rule::EmmydocAt11,
-        Rule::EmmydocAt12,
-        Rule::EmmydocAt13,
-        Rule::EmmydocAt14,
-        Rule::EmmydocAt15,
-        Rule::EmmydocAt16,
-        Rule::EmmydocAt17,
-        Rule::EmmydocAt18,
-        Rule::EmmydocAt19,
-        Rule::EmmydocAt19At0,
-        Rule::EmmydocAt20,
-        Rule::EmmydocAt22,
-        Rule::CommentAt0At1,
-        Rule::CommentAt0At2,
-        Rule::CommentAt0At3,
-        Rule::CommentAt0At4,
-        Rule::RootAt0At1,
-        Rule::RootAt0At1At4,
-        Rule::Root,
+        Rule::RootAt0, Rule::CommentAt0, Rule::CommentAt0At0, Rule::StringAt0, Rule::StringAt1,
+        Rule::StringAt2, Rule::StringAt3, Rule::StringAt3At0, Rule::StringAt4, Rule::CommentAt1,
+        Rule::EmmydocAt0, Rule::EmmydocAt1, Rule::EmmydocAt1At0, Rule::EmmydocAt2,
+        Rule::EmmydocTypeAt0, Rule::EmmydocTypeAt4, Rule::EmmydocAt3, Rule::EmmydocAt3At0,
+        Rule::EmmydocAt4, Rule::EmmydocAt5, Rule::EmmydocAt5At0, Rule::EmmydocAt6,
+        Rule::EmmydocAt6At0, Rule::EmmydocAt7, Rule::EmmydocAt8, Rule::EmmydocAt8At0,
+        Rule::EmmydocAt9, Rule::EmmydocAt9At0, Rule::EmmydocAt10, Rule::EmmydocAt11,
+        Rule::EmmydocAt12, Rule::EmmydocAt13, Rule::EmmydocAt14, Rule::EmmydocAt15,
+        Rule::EmmydocAt16, Rule::EmmydocAt17, Rule::EmmydocAt18, Rule::EmmydocAt19,
+        Rule::EmmydocAt19At0, Rule::EmmydocAt20, Rule::EmmydocAt22, Rule::CommentAt0At1,
+        Rule::CommentAt0At2, Rule::CommentAt0At3, Rule::CommentAt0At4, Rule::RootAt0At1,
+        Rule::RootAt0At1At4, Rule::Root,
+    ];
+
+    const P0: &[Pattern] = &[
+        Pattern::RootAt0, Pattern::RootAt1, Pattern::RootAt2, Pattern::RootAt3, Pattern::RootAt4,
+        Pattern::RootAt5, Pattern::RootAt6, Pattern::StringAt0, Pattern::StringAt1,
+        Pattern::StringAt2, Pattern::StringAt3, Pattern::StringAt4, Pattern::RootAt8,
+        Pattern::CommentAt0, Pattern::CommentAt1, Pattern::RootAt10, Pattern::RootAt11,
+        Pattern::RootAt12, Pattern::RootAt13, Pattern::RootAt14, Pattern::RootAt15,
+        Pattern::RootAt16, Pattern::RootAt17, Pattern::RootAt18, Pattern::RootAt19,
+        Pattern::RootAt20, Pattern::RootAt21, Pattern::RootAt22, Pattern::RootAt23,
+        Pattern::RootAt24, Pattern::RootAt25, Pattern::RootAt26, Pattern::RootAt27,
+        Pattern::RootAt28, Pattern::RootAt29, Pattern::RootAt30,
+    ];
+    const P1: &[Pattern] = &[
+        Pattern::EscapedCharAt0, Pattern::EscapedCharAt1, Pattern::EscapedCharAt2,
+        Pattern::EscapedCharAt3, Pattern::EscapedCharAt4, Pattern::EscapedCharAt5,
+    ];
+    const P2: &[Pattern] = &[
+        Pattern::EmmydocAt0, Pattern::EmmydocAt1, Pattern::EmmydocAt2, Pattern::EmmydocAt3,
+        Pattern::EmmydocAt4, Pattern::EmmydocAt5, Pattern::EmmydocAt6, Pattern::EmmydocAt7,
+        Pattern::EmmydocAt8, Pattern::EmmydocAt9, Pattern::EmmydocAt10, Pattern::EmmydocAt11,
+        Pattern::EmmydocAt12, Pattern::EmmydocAt13, Pattern::EmmydocAt14, Pattern::EmmydocAt15,
+        Pattern::EmmydocAt16, Pattern::EmmydocAt17, Pattern::EmmydocAt18, Pattern::EmmydocAt19,
+        Pattern::EmmydocAt20, Pattern::EmmydocAt21, Pattern::EmmydocAt22, Pattern::LdocTag,
+    ];
+    const P3: &[Pattern] = &[
+        Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt1, Pattern::EmmydocTypeAt2,
+        Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4,
+    ];
+    const P4: &[Pattern] = &[
+        Pattern::StringAt0, Pattern::StringAt1, Pattern::StringAt2, Pattern::StringAt3,
+        Pattern::StringAt4,
     ];
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
             Rule::RootAt0 => RuleDefinition {
-                name: scopes![S::MetaFunction],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::RootAt0End),
-                backref: None,
+                name: scopes![S::MetaFunction], content: S::NO_SCOPES,
+                end: Some(Pattern::RootAt0End), backref: None,
                 patterns: &[
-                    Pattern::CommentAt0,
-                    Pattern::CommentAt1,
-                    Pattern::RootAt0At1,
-                    Pattern::RootAt0At2,
-                    Pattern::RootAt0At3,
+                    Pattern::CommentAt0, Pattern::CommentAt1, Pattern::RootAt0At1,
+                    Pattern::RootAt0At2, Pattern::RootAt0At3,
                 ],
             },
             Rule::CommentAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0End), backref: None,
                 patterns: &[
-                    Pattern::CommentAt0At0,
-                    Pattern::CommentAt0At1,
-                    Pattern::CommentAt0At2,
-                    Pattern::CommentAt0At3,
-                    Pattern::CommentAt0At4,
+                    Pattern::CommentAt0At0, Pattern::CommentAt0At1, Pattern::CommentAt0At2,
+                    Pattern::CommentAt0At3, Pattern::CommentAt0At4,
                 ],
             },
             Rule::CommentAt0At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0At0End),
-                backref: Some(1),
-                patterns: &[
-                    Pattern::RootAt0,
-                    Pattern::RootAt1,
-                    Pattern::RootAt2,
-                    Pattern::RootAt3,
-                    Pattern::RootAt4,
-                    Pattern::RootAt5,
-                    Pattern::RootAt6,
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
-                    Pattern::RootAt8,
-                    Pattern::CommentAt0,
-                    Pattern::CommentAt1,
-                    Pattern::RootAt10,
-                    Pattern::RootAt11,
-                    Pattern::RootAt12,
-                    Pattern::RootAt13,
-                    Pattern::RootAt14,
-                    Pattern::RootAt15,
-                    Pattern::RootAt16,
-                    Pattern::RootAt17,
-                    Pattern::RootAt18,
-                    Pattern::RootAt19,
-                    Pattern::RootAt20,
-                    Pattern::RootAt21,
-                    Pattern::RootAt22,
-                    Pattern::RootAt23,
-                    Pattern::RootAt24,
-                    Pattern::RootAt25,
-                    Pattern::RootAt26,
-                    Pattern::RootAt27,
-                    Pattern::RootAt28,
-                    Pattern::RootAt29,
-                    Pattern::RootAt30,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0At0End), backref: Some(1),
+                patterns: Self::P0 },
             Rule::StringAt0 => RuleDefinition {
-                name: scopes![S::StrQuotedSingle],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringAt0End),
-                backref: None,
-                patterns: &[
-                    Pattern::EscapedCharAt0,
-                    Pattern::EscapedCharAt1,
-                    Pattern::EscapedCharAt2,
-                    Pattern::EscapedCharAt3,
-                    Pattern::EscapedCharAt4,
-                    Pattern::EscapedCharAt5,
-                ],
-            },
+                name: scopes![S::StrQuotedSingle], content: S::NO_SCOPES,
+                end: Some(Pattern::StringAt0End), backref: None,
+                patterns: Self::P1 },
             Rule::StringAt1 => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::EscapedCharAt0,
-                    Pattern::EscapedCharAt1,
-                    Pattern::EscapedCharAt2,
-                    Pattern::EscapedCharAt3,
-                    Pattern::EscapedCharAt4,
-                    Pattern::EscapedCharAt5,
-                ],
-            },
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringAt1End), backref: None,
+                patterns: Self::P1 },
             Rule::StringAt2 => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringAt2End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringAt2End), backref: None,
+                patterns: &[] },
             Rule::StringAt3 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: scopes![S::MetaEmbedded],
-                end: Some(Pattern::StringAt3End),
-                backref: Some(2),
-                patterns: &[Pattern::StringAt3At0],
-            },
+                name: S::NO_SCOPES, content: scopes![S::MetaEmbedded],
+                end: Some(Pattern::StringAt3End), backref: Some(2),
+                patterns: &[Pattern::StringAt3At0] },
             Rule::StringAt3At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringAt3At0End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::StringAt3At0End), backref: None,
+                patterns: &[] },
             Rule::StringAt4 => RuleDefinition {
-                name: scopes![S::StrQuotedOtherMultiline],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringAt4End),
-                backref: Some(1),
-                patterns: &[],
-            },
+                name: scopes![S::StrQuotedOtherMultiline], content: S::NO_SCOPES,
+                end: Some(Pattern::StringAt4End), backref: Some(1),
+                patterns: &[] },
             Rule::CommentAt1 => RuleDefinition {
-                name: scopes![S::CmtBlock],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt1End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocAt0,
-                    Pattern::EmmydocAt1,
-                    Pattern::EmmydocAt2,
-                    Pattern::EmmydocAt3,
-                    Pattern::EmmydocAt4,
-                    Pattern::EmmydocAt5,
-                    Pattern::EmmydocAt6,
-                    Pattern::EmmydocAt7,
-                    Pattern::EmmydocAt8,
-                    Pattern::EmmydocAt9,
-                    Pattern::EmmydocAt10,
-                    Pattern::EmmydocAt11,
-                    Pattern::EmmydocAt12,
-                    Pattern::EmmydocAt13,
-                    Pattern::EmmydocAt14,
-                    Pattern::EmmydocAt15,
-                    Pattern::EmmydocAt16,
-                    Pattern::EmmydocAt17,
-                    Pattern::EmmydocAt18,
-                    Pattern::EmmydocAt19,
-                    Pattern::EmmydocAt20,
-                    Pattern::EmmydocAt21,
-                    Pattern::EmmydocAt22,
-                    Pattern::LdocTag,
-                ],
-            },
+                name: scopes![S::CmtBlock], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt1End), backref: None,
+                patterns: Self::P2 },
             Rule::EmmydocAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt0End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt0At0, Pattern::EmmydocAt0At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt0End), backref: None,
+                patterns: &[Pattern::EmmydocAt0At0, Pattern::EmmydocAt0At1] },
             Rule::EmmydocAt1 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt1End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt1At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt1End), backref: None,
+                patterns: &[Pattern::EmmydocAt1At0] },
             Rule::EmmydocAt1At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt1At0End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt1At0End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt2 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt2End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt2End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocTypeAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocTypeAt0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocTypeAt0End), backref: None,
                 patterns: &[
-                    Pattern::EmmydocTypeAt0At0,
-                    Pattern::EmmydocTypeAt0At1,
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
+                    Pattern::EmmydocTypeAt0At0, Pattern::EmmydocTypeAt0At1, Pattern::EmmydocTypeAt0,
+                    Pattern::EmmydocTypeAt1, Pattern::EmmydocTypeAt2, Pattern::EmmydocTypeAt3,
+                    Pattern::EmmydocTypeAt4, Pattern::StringAt0, Pattern::StringAt1,
+                    Pattern::StringAt2, Pattern::StringAt3, Pattern::StringAt4,
                 ],
             },
             Rule::EmmydocTypeAt4 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocTypeAt4End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocTypeAt4End), backref: None,
                 patterns: &[
-                    Pattern::EmmydocTypeAt4At0,
-                    Pattern::EmmydocTypeAt4At1,
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
+                    Pattern::EmmydocTypeAt4At0, Pattern::EmmydocTypeAt4At1, Pattern::StringAt0,
+                    Pattern::StringAt1, Pattern::StringAt2, Pattern::StringAt3, Pattern::StringAt4,
                 ],
             },
             Rule::EmmydocAt3 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt3End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt3At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt3End), backref: None,
+                patterns: &[Pattern::EmmydocAt3At0] },
             Rule::EmmydocAt3At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt3At0End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt3At0End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocAt4 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt4End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt4End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocAt5 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt5End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt5At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt5End), backref: None,
+                patterns: &[Pattern::EmmydocAt5At0] },
             Rule::EmmydocAt5At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt5At0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt5At0End), backref: None,
                 patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                    Pattern::EmmydocAt5At0At1,
+                    Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt1, Pattern::EmmydocTypeAt2,
+                    Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4, Pattern::EmmydocAt5At0At1,
                 ],
             },
             Rule::EmmydocAt6 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt6End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt6At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt6End), backref: None,
+                patterns: &[Pattern::EmmydocAt6At0] },
             Rule::EmmydocAt6At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt6At0End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt6At0End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocAt7 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt7End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt7End), backref: None,
                 patterns: &[
-                    Pattern::EmmydocAt7At0,
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
+                    Pattern::EmmydocAt7At0, Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt1,
+                    Pattern::EmmydocTypeAt2, Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4,
                 ],
             },
             Rule::EmmydocAt8 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt8End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt8At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt8End), backref: None,
+                patterns: &[Pattern::EmmydocAt8At0] },
             Rule::EmmydocAt8At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt8At0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt8At0End), backref: None,
                 patterns: &[
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
+                    Pattern::StringAt0, Pattern::StringAt1, Pattern::StringAt2, Pattern::StringAt3,
+                    Pattern::StringAt4, Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt1,
+                    Pattern::EmmydocTypeAt2, Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4,
                     Pattern::EmmydocAt8At0At2,
                 ],
             },
             Rule::EmmydocAt9 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt9End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt9At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt9End), backref: None,
+                patterns: &[Pattern::EmmydocAt9At0] },
             Rule::EmmydocAt9At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt9At0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt9At0End), backref: None,
                 patterns: &[
-                    Pattern::EmmydocAt9At0At0,
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
+                    Pattern::EmmydocAt9At0At0, Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt1,
+                    Pattern::EmmydocTypeAt2, Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4,
                 ],
             },
             Rule::EmmydocAt10 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt10End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt10End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocAt11 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt11End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt11End), backref: None,
+                patterns: Self::P3 },
             Rule::EmmydocAt12 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt12End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt12End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt13 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt13End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt13End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt14 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt14End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt14End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt15 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt15End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt15End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt16 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt16End),
-                backref: None,
-                patterns: &[],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt16End), backref: None,
+                patterns: &[] },
             Rule::EmmydocAt17 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt17End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt17At0, Pattern::EmmydocAt17At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt17End), backref: None,
+                patterns: &[Pattern::EmmydocAt17At0, Pattern::EmmydocAt17At1] },
             Rule::EmmydocAt18 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt18End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt18At0, Pattern::EmmydocAt18At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt18End), backref: None,
+                patterns: &[Pattern::EmmydocAt18At0, Pattern::EmmydocAt18At1] },
             Rule::EmmydocAt19 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt19End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt19At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt19End), backref: None,
+                patterns: &[Pattern::EmmydocAt19At0] },
             Rule::EmmydocAt19At0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt19At0End),
-                backref: None,
-                patterns: &[Pattern::EmmydocAt19At0At0, Pattern::EmmydocAt19At0At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt19At0End), backref: None,
+                patterns: &[Pattern::EmmydocAt19At0At0, Pattern::EmmydocAt19At0At1] },
             Rule::EmmydocAt20 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt20End),
-                backref: None,
-                patterns: &[
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt20End), backref: None,
+                patterns: Self::P4 },
             Rule::EmmydocAt22 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::EmmydocAt22End),
-                backref: None,
-                patterns: &[
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::EmmydocAt22End), backref: None,
+                patterns: Self::P4 },
             Rule::CommentAt0At1 => RuleDefinition {
-                name: scopes![S::CmtBlock],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0At1End),
-                backref: Some(1),
-                patterns: &[
-                    Pattern::EmmydocAt0,
-                    Pattern::EmmydocAt1,
-                    Pattern::EmmydocAt2,
-                    Pattern::EmmydocAt3,
-                    Pattern::EmmydocAt4,
-                    Pattern::EmmydocAt5,
-                    Pattern::EmmydocAt6,
-                    Pattern::EmmydocAt7,
-                    Pattern::EmmydocAt8,
-                    Pattern::EmmydocAt9,
-                    Pattern::EmmydocAt10,
-                    Pattern::EmmydocAt11,
-                    Pattern::EmmydocAt12,
-                    Pattern::EmmydocAt13,
-                    Pattern::EmmydocAt14,
-                    Pattern::EmmydocAt15,
-                    Pattern::EmmydocAt16,
-                    Pattern::EmmydocAt17,
-                    Pattern::EmmydocAt18,
-                    Pattern::EmmydocAt19,
-                    Pattern::EmmydocAt20,
-                    Pattern::EmmydocAt21,
-                    Pattern::EmmydocAt22,
-                    Pattern::LdocTag,
-                ],
-            },
+                name: scopes![S::CmtBlock], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0At1End), backref: Some(1),
+                patterns: Self::P2 },
             Rule::CommentAt0At2 => RuleDefinition {
-                name: scopes![S::CmtLineDoubleDash],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0At2End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtLineDoubleDash], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0At2End), backref: None,
+                patterns: &[] },
             Rule::CommentAt0At3 => RuleDefinition {
-                name: scopes![S::CmtLineDoubleDashDocumentation],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0At3End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocAt0,
-                    Pattern::EmmydocAt1,
-                    Pattern::EmmydocAt2,
-                    Pattern::EmmydocAt3,
-                    Pattern::EmmydocAt4,
-                    Pattern::EmmydocAt5,
-                    Pattern::EmmydocAt6,
-                    Pattern::EmmydocAt7,
-                    Pattern::EmmydocAt8,
-                    Pattern::EmmydocAt9,
-                    Pattern::EmmydocAt10,
-                    Pattern::EmmydocAt11,
-                    Pattern::EmmydocAt12,
-                    Pattern::EmmydocAt13,
-                    Pattern::EmmydocAt14,
-                    Pattern::EmmydocAt15,
-                    Pattern::EmmydocAt16,
-                    Pattern::EmmydocAt17,
-                    Pattern::EmmydocAt18,
-                    Pattern::EmmydocAt19,
-                    Pattern::EmmydocAt20,
-                    Pattern::EmmydocAt21,
-                    Pattern::EmmydocAt22,
-                    Pattern::LdocTag,
-                ],
-            },
+                name: scopes![S::CmtLineDoubleDashDocumentation], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0At3End), backref: None,
+                patterns: Self::P2 },
             Rule::CommentAt0At4 => RuleDefinition {
-                name: scopes![S::CmtLineDoubleDash],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentAt0At4End),
-                backref: None,
-                patterns: &[Pattern::LdocTag],
-            },
+                name: scopes![S::CmtLineDoubleDash], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentAt0At4End), backref: None,
+                patterns: &[Pattern::LdocTag] },
             Rule::RootAt0At1 => RuleDefinition {
-                name: scopes![S::MetaParameter],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::RootAt0At1End),
-                backref: None,
+                name: scopes![S::MetaParameter], content: S::NO_SCOPES,
+                end: Some(Pattern::RootAt0At1End), backref: None,
                 patterns: &[
-                    Pattern::CommentAt0,
-                    Pattern::CommentAt1,
-                    Pattern::RootAt0At1At1,
-                    Pattern::RootAt0At1At2,
-                    Pattern::RootAt0At1At3,
-                    Pattern::RootAt0At1At4,
+                    Pattern::CommentAt0, Pattern::CommentAt1, Pattern::RootAt0At1At1,
+                    Pattern::RootAt0At1At2, Pattern::RootAt0At1At3, Pattern::RootAt0At1At4,
                 ],
             },
             Rule::RootAt0At1At4 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::RootAt0At1At4End),
-                backref: None,
-                patterns: &[
-                    Pattern::EmmydocTypeAt0,
-                    Pattern::EmmydocTypeAt1,
-                    Pattern::EmmydocTypeAt2,
-                    Pattern::EmmydocTypeAt3,
-                    Pattern::EmmydocTypeAt4,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::RootAt0At1At4End), backref: None,
+                patterns: Self::P3 },
             Rule::Root => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: None,
-                backref: None,
-                patterns: &[
-                    Pattern::RootAt0,
-                    Pattern::RootAt1,
-                    Pattern::RootAt2,
-                    Pattern::RootAt3,
-                    Pattern::RootAt4,
-                    Pattern::RootAt5,
-                    Pattern::RootAt6,
-                    Pattern::StringAt0,
-                    Pattern::StringAt1,
-                    Pattern::StringAt2,
-                    Pattern::StringAt3,
-                    Pattern::StringAt4,
-                    Pattern::RootAt8,
-                    Pattern::CommentAt0,
-                    Pattern::CommentAt1,
-                    Pattern::RootAt10,
-                    Pattern::RootAt11,
-                    Pattern::RootAt12,
-                    Pattern::RootAt13,
-                    Pattern::RootAt14,
-                    Pattern::RootAt15,
-                    Pattern::RootAt16,
-                    Pattern::RootAt17,
-                    Pattern::RootAt18,
-                    Pattern::RootAt19,
-                    Pattern::RootAt20,
-                    Pattern::RootAt21,
-                    Pattern::RootAt22,
-                    Pattern::RootAt23,
-                    Pattern::RootAt24,
-                    Pattern::RootAt25,
-                    Pattern::RootAt26,
-                    Pattern::RootAt27,
-                    Pattern::RootAt28,
-                    Pattern::RootAt29,
-                    Pattern::RootAt30,
-                ],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: None, backref: None,
+                patterns: Self::P0 },
         }
     }
 
@@ -760,52 +362,19 @@ impl Rule {
     #[inline]
     pub(crate) fn carried_state(self) -> rules::CarriedState {
         match self {
-            Rule::RootAt0
-            | Rule::CommentAt0
-            | Rule::StringAt0
-            | Rule::StringAt1
-            | Rule::StringAt2
-            | Rule::CommentAt1
-            | Rule::EmmydocAt0
-            | Rule::EmmydocAt1
-            | Rule::EmmydocAt1At0
-            | Rule::EmmydocAt2
-            | Rule::EmmydocTypeAt0
-            | Rule::EmmydocTypeAt4
-            | Rule::EmmydocAt3
-            | Rule::EmmydocAt3At0
-            | Rule::EmmydocAt4
-            | Rule::EmmydocAt5
-            | Rule::EmmydocAt5At0
-            | Rule::EmmydocAt6
-            | Rule::EmmydocAt6At0
-            | Rule::EmmydocAt7
-            | Rule::EmmydocAt8
-            | Rule::EmmydocAt8At0
-            | Rule::EmmydocAt9
-            | Rule::EmmydocAt9At0
-            | Rule::EmmydocAt10
-            | Rule::EmmydocAt11
-            | Rule::EmmydocAt12
-            | Rule::EmmydocAt13
-            | Rule::EmmydocAt14
-            | Rule::EmmydocAt15
-            | Rule::EmmydocAt16
-            | Rule::EmmydocAt17
-            | Rule::EmmydocAt18
-            | Rule::EmmydocAt19
-            | Rule::EmmydocAt19At0
-            | Rule::EmmydocAt20
-            | Rule::EmmydocAt22
-            | Rule::CommentAt0At2
-            | Rule::CommentAt0At3
-            | Rule::CommentAt0At4
-            | Rule::RootAt0At1
-            | Rule::RootAt0At1At4
-            | Rule::Root => rules::CarriedState::None,
-            Rule::CommentAt0At0
-            | Rule::StringAt4
-            | Rule::CommentAt0At1 => rules::CarriedState::Backref(1),
+            Rule::RootAt0 | Rule::CommentAt0 | Rule::StringAt0 | Rule::StringAt1 | Rule::StringAt2
+            | Rule::CommentAt1 | Rule::EmmydocAt0 | Rule::EmmydocAt1 | Rule::EmmydocAt1At0
+            | Rule::EmmydocAt2 | Rule::EmmydocTypeAt0 | Rule::EmmydocTypeAt4 | Rule::EmmydocAt3
+            | Rule::EmmydocAt3At0 | Rule::EmmydocAt4 | Rule::EmmydocAt5 | Rule::EmmydocAt5At0
+            | Rule::EmmydocAt6 | Rule::EmmydocAt6At0 | Rule::EmmydocAt7 | Rule::EmmydocAt8
+            | Rule::EmmydocAt8At0 | Rule::EmmydocAt9 | Rule::EmmydocAt9At0 | Rule::EmmydocAt10
+            | Rule::EmmydocAt11 | Rule::EmmydocAt12 | Rule::EmmydocAt13 | Rule::EmmydocAt14
+            | Rule::EmmydocAt15 | Rule::EmmydocAt16 | Rule::EmmydocAt17 | Rule::EmmydocAt18
+            | Rule::EmmydocAt19 | Rule::EmmydocAt19At0 | Rule::EmmydocAt20 | Rule::EmmydocAt22
+            | Rule::CommentAt0At2 | Rule::CommentAt0At3 | Rule::CommentAt0At4 | Rule::RootAt0At1
+            | Rule::RootAt0At1At4 | Rule::Root => rules::CarriedState::None,
+            Rule::CommentAt0At0 | Rule::StringAt4 | Rule::CommentAt0At1 =>
+                rules::CarriedState::Backref(1),
             Rule::StringAt3 => rules::CarriedState::Backref(2),
             Rule::StringAt3At0 => embedded!(C, "lang-c")
                 .map_or(rules::CarriedState::None, rules::CarriedState::Embed),
@@ -1131,161 +700,60 @@ impl Pattern {
     /// Every pattern, for the tool that compares the matchers with Oniguruma.
     #[cfg(test)]
     pub(crate) const ALL: [Pattern; 154] = [
-        Pattern::RootAt0,
-        Pattern::RootAt0End,
-        Pattern::CommentAt0,
-        Pattern::CommentAt0End,
-        Pattern::CommentAt0At0,
-        Pattern::CommentAt0At0End,
-        Pattern::RootAt1,
-        Pattern::RootAt2,
-        Pattern::RootAt3,
-        Pattern::RootAt4,
-        Pattern::RootAt5,
-        Pattern::RootAt6,
-        Pattern::StringAt0,
-        Pattern::StringAt0End,
-        Pattern::EscapedCharAt0,
-        Pattern::EscapedCharAt1,
-        Pattern::EscapedCharAt2,
-        Pattern::EscapedCharAt3,
-        Pattern::EscapedCharAt4,
-        Pattern::EscapedCharAt5,
-        Pattern::StringAt1,
-        Pattern::StringAt1End,
-        Pattern::StringAt2,
-        Pattern::StringAt2End,
-        Pattern::StringAt3,
-        Pattern::StringAt3End,
-        Pattern::StringAt3At0,
-        Pattern::StringAt3At0End,
-        Pattern::StringAt4,
-        Pattern::StringAt4End,
-        Pattern::RootAt8,
-        Pattern::CommentAt1,
-        Pattern::CommentAt1End,
-        Pattern::EmmydocAt0,
-        Pattern::EmmydocAt0End,
-        Pattern::EmmydocAt0At0,
-        Pattern::EmmydocAt0At1,
-        Pattern::EmmydocAt1,
-        Pattern::EmmydocAt1End,
-        Pattern::EmmydocAt1At0,
-        Pattern::EmmydocAt1At0End,
-        Pattern::EmmydocAt2,
-        Pattern::EmmydocAt2End,
-        Pattern::EmmydocTypeAt0,
-        Pattern::EmmydocTypeAt0End,
-        Pattern::EmmydocTypeAt0At0,
-        Pattern::EmmydocTypeAt0At1,
-        Pattern::EmmydocTypeAt1,
-        Pattern::EmmydocTypeAt2,
-        Pattern::EmmydocTypeAt3,
-        Pattern::EmmydocTypeAt4,
-        Pattern::EmmydocTypeAt4End,
-        Pattern::EmmydocTypeAt4At0,
-        Pattern::EmmydocTypeAt4At1,
-        Pattern::EmmydocAt3,
-        Pattern::EmmydocAt3End,
-        Pattern::EmmydocAt3At0,
-        Pattern::EmmydocAt3At0End,
-        Pattern::EmmydocAt4,
-        Pattern::EmmydocAt4End,
-        Pattern::EmmydocAt5,
-        Pattern::EmmydocAt5End,
-        Pattern::EmmydocAt5At0,
-        Pattern::EmmydocAt5At0End,
-        Pattern::EmmydocAt5At0At1,
-        Pattern::EmmydocAt6,
-        Pattern::EmmydocAt6End,
-        Pattern::EmmydocAt6At0,
-        Pattern::EmmydocAt6At0End,
-        Pattern::EmmydocAt7,
-        Pattern::EmmydocAt7End,
-        Pattern::EmmydocAt7At0,
-        Pattern::EmmydocAt8,
-        Pattern::EmmydocAt8End,
-        Pattern::EmmydocAt8At0,
-        Pattern::EmmydocAt8At0End,
-        Pattern::EmmydocAt8At0At2,
-        Pattern::EmmydocAt9,
-        Pattern::EmmydocAt9End,
-        Pattern::EmmydocAt9At0,
-        Pattern::EmmydocAt9At0End,
-        Pattern::EmmydocAt9At0At0,
-        Pattern::EmmydocAt10,
-        Pattern::EmmydocAt10End,
-        Pattern::EmmydocAt11,
-        Pattern::EmmydocAt11End,
-        Pattern::EmmydocAt12,
-        Pattern::EmmydocAt12End,
-        Pattern::EmmydocAt13,
-        Pattern::EmmydocAt13End,
-        Pattern::EmmydocAt14,
-        Pattern::EmmydocAt14End,
-        Pattern::EmmydocAt15,
-        Pattern::EmmydocAt15End,
-        Pattern::EmmydocAt16,
-        Pattern::EmmydocAt16End,
-        Pattern::EmmydocAt17,
-        Pattern::EmmydocAt17End,
-        Pattern::EmmydocAt17At0,
-        Pattern::EmmydocAt17At1,
-        Pattern::EmmydocAt18,
-        Pattern::EmmydocAt18End,
-        Pattern::EmmydocAt18At0,
-        Pattern::EmmydocAt18At1,
-        Pattern::EmmydocAt19,
-        Pattern::EmmydocAt19End,
-        Pattern::EmmydocAt19At0,
-        Pattern::EmmydocAt19At0End,
-        Pattern::EmmydocAt19At0At0,
-        Pattern::EmmydocAt19At0At1,
-        Pattern::EmmydocAt20,
-        Pattern::EmmydocAt20End,
-        Pattern::EmmydocAt21,
-        Pattern::EmmydocAt22,
-        Pattern::EmmydocAt22End,
-        Pattern::LdocTag,
-        Pattern::RootAt10,
-        Pattern::RootAt11,
-        Pattern::RootAt12,
-        Pattern::RootAt13,
-        Pattern::RootAt14,
-        Pattern::RootAt15,
-        Pattern::RootAt16,
-        Pattern::RootAt17,
-        Pattern::RootAt18,
-        Pattern::RootAt19,
-        Pattern::RootAt20,
-        Pattern::RootAt21,
-        Pattern::RootAt22,
-        Pattern::RootAt23,
-        Pattern::RootAt24,
-        Pattern::RootAt25,
-        Pattern::RootAt26,
-        Pattern::RootAt27,
-        Pattern::RootAt28,
-        Pattern::RootAt29,
-        Pattern::RootAt30,
-        Pattern::CommentAt0At1,
-        Pattern::CommentAt0At1End,
-        Pattern::CommentAt0At2,
-        Pattern::CommentAt0At2End,
-        Pattern::CommentAt0At3,
-        Pattern::CommentAt0At3End,
-        Pattern::CommentAt0At4,
-        Pattern::CommentAt0At4End,
-        Pattern::RootAt0At1,
-        Pattern::RootAt0At1End,
-        Pattern::RootAt0At1At1,
-        Pattern::RootAt0At1At2,
-        Pattern::RootAt0At1At3,
-        Pattern::RootAt0At1At4,
-        Pattern::RootAt0At1At4End,
-        Pattern::RootAt0At2,
-        Pattern::RootAt0At3,
+        Pattern::RootAt0, Pattern::RootAt0End, Pattern::CommentAt0, Pattern::CommentAt0End,
+        Pattern::CommentAt0At0, Pattern::CommentAt0At0End, Pattern::RootAt1, Pattern::RootAt2,
+        Pattern::RootAt3, Pattern::RootAt4, Pattern::RootAt5, Pattern::RootAt6, Pattern::StringAt0,
+        Pattern::StringAt0End, Pattern::EscapedCharAt0, Pattern::EscapedCharAt1,
+        Pattern::EscapedCharAt2, Pattern::EscapedCharAt3, Pattern::EscapedCharAt4,
+        Pattern::EscapedCharAt5, Pattern::StringAt1, Pattern::StringAt1End, Pattern::StringAt2,
+        Pattern::StringAt2End, Pattern::StringAt3, Pattern::StringAt3End, Pattern::StringAt3At0,
+        Pattern::StringAt3At0End, Pattern::StringAt4, Pattern::StringAt4End, Pattern::RootAt8,
+        Pattern::CommentAt1, Pattern::CommentAt1End, Pattern::EmmydocAt0, Pattern::EmmydocAt0End,
+        Pattern::EmmydocAt0At0, Pattern::EmmydocAt0At1, Pattern::EmmydocAt1, Pattern::EmmydocAt1End,
+        Pattern::EmmydocAt1At0, Pattern::EmmydocAt1At0End, Pattern::EmmydocAt2,
+        Pattern::EmmydocAt2End, Pattern::EmmydocTypeAt0, Pattern::EmmydocTypeAt0End,
+        Pattern::EmmydocTypeAt0At0, Pattern::EmmydocTypeAt0At1, Pattern::EmmydocTypeAt1,
+        Pattern::EmmydocTypeAt2, Pattern::EmmydocTypeAt3, Pattern::EmmydocTypeAt4,
+        Pattern::EmmydocTypeAt4End, Pattern::EmmydocTypeAt4At0, Pattern::EmmydocTypeAt4At1,
+        Pattern::EmmydocAt3, Pattern::EmmydocAt3End, Pattern::EmmydocAt3At0,
+        Pattern::EmmydocAt3At0End, Pattern::EmmydocAt4, Pattern::EmmydocAt4End, Pattern::EmmydocAt5,
+        Pattern::EmmydocAt5End, Pattern::EmmydocAt5At0, Pattern::EmmydocAt5At0End,
+        Pattern::EmmydocAt5At0At1, Pattern::EmmydocAt6, Pattern::EmmydocAt6End,
+        Pattern::EmmydocAt6At0, Pattern::EmmydocAt6At0End, Pattern::EmmydocAt7,
+        Pattern::EmmydocAt7End, Pattern::EmmydocAt7At0, Pattern::EmmydocAt8, Pattern::EmmydocAt8End,
+        Pattern::EmmydocAt8At0, Pattern::EmmydocAt8At0End, Pattern::EmmydocAt8At0At2,
+        Pattern::EmmydocAt9, Pattern::EmmydocAt9End, Pattern::EmmydocAt9At0,
+        Pattern::EmmydocAt9At0End, Pattern::EmmydocAt9At0At0, Pattern::EmmydocAt10,
+        Pattern::EmmydocAt10End, Pattern::EmmydocAt11, Pattern::EmmydocAt11End,
+        Pattern::EmmydocAt12, Pattern::EmmydocAt12End, Pattern::EmmydocAt13,
+        Pattern::EmmydocAt13End, Pattern::EmmydocAt14, Pattern::EmmydocAt14End,
+        Pattern::EmmydocAt15, Pattern::EmmydocAt15End, Pattern::EmmydocAt16,
+        Pattern::EmmydocAt16End, Pattern::EmmydocAt17, Pattern::EmmydocAt17End,
+        Pattern::EmmydocAt17At0, Pattern::EmmydocAt17At1, Pattern::EmmydocAt18,
+        Pattern::EmmydocAt18End, Pattern::EmmydocAt18At0, Pattern::EmmydocAt18At1,
+        Pattern::EmmydocAt19, Pattern::EmmydocAt19End, Pattern::EmmydocAt19At0,
+        Pattern::EmmydocAt19At0End, Pattern::EmmydocAt19At0At0, Pattern::EmmydocAt19At0At1,
+        Pattern::EmmydocAt20, Pattern::EmmydocAt20End, Pattern::EmmydocAt21, Pattern::EmmydocAt22,
+        Pattern::EmmydocAt22End, Pattern::LdocTag, Pattern::RootAt10, Pattern::RootAt11,
+        Pattern::RootAt12, Pattern::RootAt13, Pattern::RootAt14, Pattern::RootAt15,
+        Pattern::RootAt16, Pattern::RootAt17, Pattern::RootAt18, Pattern::RootAt19,
+        Pattern::RootAt20, Pattern::RootAt21, Pattern::RootAt22, Pattern::RootAt23,
+        Pattern::RootAt24, Pattern::RootAt25, Pattern::RootAt26, Pattern::RootAt27,
+        Pattern::RootAt28, Pattern::RootAt29, Pattern::RootAt30, Pattern::CommentAt0At1,
+        Pattern::CommentAt0At1End, Pattern::CommentAt0At2, Pattern::CommentAt0At2End,
+        Pattern::CommentAt0At3, Pattern::CommentAt0At3End, Pattern::CommentAt0At4,
+        Pattern::CommentAt0At4End, Pattern::RootAt0At1, Pattern::RootAt0At1End,
+        Pattern::RootAt0At1At1, Pattern::RootAt0At1At2, Pattern::RootAt0At1At3,
+        Pattern::RootAt0At1At4, Pattern::RootAt0At1At4End, Pattern::RootAt0At2, Pattern::RootAt0At3,
     ];
+
+    const fn plain(act: Act) -> PatternDefinition {
+        PatternDefinition {
+            act,
+            captures: &[],
+            nested: &[],
+        }
+    }
 
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
@@ -1295,46 +763,19 @@ impl Pattern {
                 captures: &[(1, scopes![S::KwLocal]), (2, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::RootAt0End
-            | Pattern::StringAt3At0End
-            | Pattern::EmmydocAt0End
-            | Pattern::EmmydocAt1End
-            | Pattern::EmmydocAt1At0End
-            | Pattern::EmmydocAt2End
-            | Pattern::EmmydocTypeAt0End
-            | Pattern::EmmydocTypeAt4End
-            | Pattern::EmmydocAt3End
-            | Pattern::EmmydocAt3At0End
-            | Pattern::EmmydocAt4End
-            | Pattern::EmmydocAt5End
-            | Pattern::EmmydocAt5At0End
-            | Pattern::EmmydocAt6End
-            | Pattern::EmmydocAt6At0End
-            | Pattern::EmmydocAt7End
-            | Pattern::EmmydocAt8End
-            | Pattern::EmmydocAt8At0End
-            | Pattern::EmmydocAt9End
-            | Pattern::EmmydocAt10End
-            | Pattern::EmmydocAt11End
-            | Pattern::EmmydocAt12End
-            | Pattern::EmmydocAt13End
-            | Pattern::EmmydocAt14End
-            | Pattern::EmmydocAt15End
-            | Pattern::EmmydocAt16End
-            | Pattern::EmmydocAt17End
-            | Pattern::EmmydocAt18End
-            | Pattern::EmmydocAt19End
-            | Pattern::EmmydocAt19At0End
-            | Pattern::EmmydocAt20End
-            | Pattern::EmmydocAt22End
-            | Pattern::CommentAt0At2End
-            | Pattern::CommentAt0At3End
-            | Pattern::CommentAt0At4End
-            | Pattern::RootAt0At1At4End => PatternDefinition {
-                act: Act::End,
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RootAt0End | Pattern::StringAt3At0End | Pattern::EmmydocAt0End
+            | Pattern::EmmydocAt1End | Pattern::EmmydocAt1At0End | Pattern::EmmydocAt2End
+            | Pattern::EmmydocTypeAt0End | Pattern::EmmydocTypeAt4End | Pattern::EmmydocAt3End
+            | Pattern::EmmydocAt3At0End | Pattern::EmmydocAt4End | Pattern::EmmydocAt5End
+            | Pattern::EmmydocAt5At0End | Pattern::EmmydocAt6End | Pattern::EmmydocAt6At0End
+            | Pattern::EmmydocAt7End | Pattern::EmmydocAt8End | Pattern::EmmydocAt8At0End
+            | Pattern::EmmydocAt9End | Pattern::EmmydocAt10End | Pattern::EmmydocAt11End
+            | Pattern::EmmydocAt12End | Pattern::EmmydocAt13End | Pattern::EmmydocAt14End
+            | Pattern::EmmydocAt15End | Pattern::EmmydocAt16End | Pattern::EmmydocAt17End
+            | Pattern::EmmydocAt18End | Pattern::EmmydocAt19End | Pattern::EmmydocAt19At0End
+            | Pattern::EmmydocAt20End | Pattern::EmmydocAt22End | Pattern::CommentAt0At2End
+            | Pattern::CommentAt0At3End | Pattern::CommentAt0At4End | Pattern::RootAt0At1At4End =>
+                Self::plain(Act::End),
             Pattern::CommentAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt0),
                 captures: &[(1, scopes![S::PWhitespaceCommentLeading])],
@@ -1350,66 +791,37 @@ impl Pattern {
                 captures: &[(0, scopes![S::PDefinitionCommentBegin])],
                 nested: &[],
             },
-            Pattern::CommentAt0At0End
-            | Pattern::CommentAt1End
+            Pattern::CommentAt0At0End | Pattern::CommentAt1End
             | Pattern::CommentAt0At1End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionCommentEnd])],
                 nested: &[],
             },
-            Pattern::RootAt1 | Pattern::RootAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericFloatHexadecimal]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt3 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericIntegerHexadecimal]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt4 | Pattern::RootAt5 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericFloat]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt6 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumericInteger]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RootAt1 | Pattern::RootAt2 =>
+                Self::plain(Act::Match(scopes![S::ConstNumericFloatHexadecimal])),
+            Pattern::RootAt3 => Self::plain(Act::Match(scopes![S::ConstNumericIntegerHexadecimal])),
+            Pattern::RootAt4 | Pattern::RootAt5 =>
+                Self::plain(Act::Match(scopes![S::ConstNumericFloat])),
+            Pattern::RootAt6 => Self::plain(Act::Match(scopes![S::ConstNumericInteger])),
             Pattern::StringAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt0),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
                 nested: &[],
             },
-            Pattern::StringAt0End
-            | Pattern::StringAt1End
-            | Pattern::StringAt2End
+            Pattern::StringAt0End | Pattern::StringAt1End | Pattern::StringAt2End
             | Pattern::StringAt4End => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PDefinitionStringEnd])],
                 nested: &[],
             },
-            Pattern::EscapedCharAt0 | Pattern::EscapedCharAt1 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstCharacterEscape]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EscapedCharAt2 | Pattern::EscapedCharAt3 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstCharacterEscapeByte]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EscapedCharAt4 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstCharacterEscapeUnicode]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EscapedCharAt5 => PatternDefinition {
-                act: Act::Match(scopes![S::InvIllegalCharacterEscape]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::EscapedCharAt0 | Pattern::EscapedCharAt1 =>
+                Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
+            Pattern::EscapedCharAt2 | Pattern::EscapedCharAt3 =>
+                Self::plain(Act::Match(scopes![S::ConstCharacterEscapeByte])),
+            Pattern::EscapedCharAt4 =>
+                Self::plain(Act::Match(scopes![S::ConstCharacterEscapeUnicode])),
+            Pattern::EscapedCharAt5 =>
+                Self::plain(Act::Match(scopes![S::InvIllegalCharacterEscape])),
             Pattern::StringAt1 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt1),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
@@ -1436,11 +848,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::StringAt3At0 => PatternDefinition {
-                act: Act::Begin(Rule::StringAt3At0),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::StringAt3At0 => Self::plain(Act::Begin(Rule::StringAt3At0)),
             Pattern::StringAt4 => PatternDefinition {
                 act: Act::Begin(Rule::StringAt4),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
@@ -1461,30 +869,13 @@ impl Pattern {
                 captures: &[(0, scopes![S::StorTypeAnnotation])],
                 nested: &[],
             },
-            Pattern::EmmydocAt0At0
-            | Pattern::EmmydocAt17At0
-            | Pattern::EmmydocAt18At0
-            | Pattern::EmmydocAt19At0At0 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppClass]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocAt0At1
-            | Pattern::EmmydocTypeAt0At0
-            | Pattern::EmmydocTypeAt3
-            | Pattern::EmmydocAt5At0At1
-            | Pattern::EmmydocAt7At0
-            | Pattern::EmmydocAt8At0At2
-            | Pattern::EmmydocAt9At0At0
-            | Pattern::EmmydocAt17At1
-            | Pattern::EmmydocAt18At1
-            | Pattern::EmmydocAt19At0At1
-            | Pattern::RootAt23
-            | Pattern::RootAt30 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperator]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::EmmydocAt0At0 | Pattern::EmmydocAt17At0 | Pattern::EmmydocAt18At0
+            | Pattern::EmmydocAt19At0At0 => Self::plain(Act::Match(scopes![S::SuppClass])),
+            Pattern::EmmydocAt0At1 | Pattern::EmmydocTypeAt0At0 | Pattern::EmmydocTypeAt3
+            | Pattern::EmmydocAt5At0At1 | Pattern::EmmydocAt7At0 | Pattern::EmmydocAt8At0At2
+            | Pattern::EmmydocAt9At0At0 | Pattern::EmmydocAt17At1 | Pattern::EmmydocAt18At1
+            | Pattern::EmmydocAt19At0At1 | Pattern::RootAt23 | Pattern::RootAt30 =>
+                Self::plain(Act::Match(scopes![S::KwOperator])),
             Pattern::EmmydocAt1 => PatternDefinition {
                 act: Act::Begin(Rule::EmmydocAt1),
                 captures: &[(0, scopes![S::StorTypeAnnotation])],
@@ -1505,36 +896,15 @@ impl Pattern {
                 captures: &[(0, scopes![S::KwControl])],
                 nested: &[],
             },
-            Pattern::EmmydocTypeAt0At1 => PatternDefinition {
-                act: Act::Match(scopes![S::EntNameVariable]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocTypeAt1 | Pattern::RootAt13 => PatternDefinition {
-                act: Act::Match(scopes![S::StorTypeGeneric]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocTypeAt2 | Pattern::RootAt21 => PatternDefinition {
-                act: Act::Match(scopes![S::EntNameTag]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocTypeAt4 => PatternDefinition {
-                act: Act::Begin(Rule::EmmydocTypeAt4),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocTypeAt4At0 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppType]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EmmydocTypeAt4At1 | Pattern::RootAt18 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstLanguage]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::EmmydocTypeAt0At1 => Self::plain(Act::Match(scopes![S::EntNameVariable])),
+            Pattern::EmmydocTypeAt1 | Pattern::RootAt13 =>
+                Self::plain(Act::Match(scopes![S::StorTypeGeneric])),
+            Pattern::EmmydocTypeAt2 | Pattern::RootAt21 =>
+                Self::plain(Act::Match(scopes![S::EntNameTag])),
+            Pattern::EmmydocTypeAt4 => Self::plain(Act::Begin(Rule::EmmydocTypeAt4)),
+            Pattern::EmmydocTypeAt4At0 => Self::plain(Act::Match(scopes![S::SuppType])),
+            Pattern::EmmydocTypeAt4At1 | Pattern::RootAt18 =>
+                Self::plain(Act::Match(scopes![S::ConstLanguage])),
             Pattern::EmmydocAt3 => PatternDefinition {
                 act: Act::Begin(Rule::EmmydocAt3),
                 captures: &[(0, scopes![S::StorTypeAnnotation])],
@@ -1672,11 +1042,7 @@ impl Pattern {
                 captures: &[(0, scopes![S::StorTypeAnnotation])],
                 nested: &[],
             },
-            Pattern::EmmydocAt21 => PatternDefinition {
-                act: Act::Match(scopes![S::StorTypeAnnotation]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::EmmydocAt21 => Self::plain(Act::Match(scopes![S::StorTypeAnnotation])),
             Pattern::EmmydocAt22 => PatternDefinition {
                 act: Act::Begin(Rule::EmmydocAt22),
                 captures: &[(0, scopes![S::StorTypeAnnotation])],
@@ -1708,66 +1074,24 @@ impl Pattern {
                 captures: &[(0, scopes![S::StorTypeAttribute])],
                 nested: &[],
             },
-            Pattern::RootAt14 | Pattern::RootAt17 => PatternDefinition {
-                act: Act::Match(scopes![S::KwControl]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt15 => PatternDefinition {
-                act: Act::Match(scopes![S::KwLocal]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RootAt14 | Pattern::RootAt17 => Self::plain(Act::Match(scopes![S::KwControl])),
+            Pattern::RootAt15 => Self::plain(Act::Match(scopes![S::KwLocal])),
             Pattern::RootAt16 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[(1, scopes![S::KwGlobal])],
                 nested: &[],
             },
-            Pattern::RootAt19 => PatternDefinition {
-                act: Act::Match(scopes![S::VarLanguageSelf]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt20 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppFunction]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt22 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppFunctionLibrary]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt24 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorLogical]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt25 => PatternDefinition {
-                act: Act::Match(scopes![S::SuppFunctionAnyMethod]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt26 | Pattern::RootAt0At2 => PatternDefinition {
-                act: Act::Match(scopes![S::EntNameClass]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt27 => PatternDefinition {
-                act: Act::Match(scopes![S::EntOtherAttribute]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt28 => PatternDefinition {
-                act: Act::Match(scopes![S::VarOther]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt29 | Pattern::RootAt0At3 => PatternDefinition {
-                act: Act::Match(scopes![S::EntNameFunction]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RootAt19 => Self::plain(Act::Match(scopes![S::VarLanguageSelf])),
+            Pattern::RootAt20 => Self::plain(Act::Match(scopes![S::SuppFunction])),
+            Pattern::RootAt22 => Self::plain(Act::Match(scopes![S::SuppFunctionLibrary])),
+            Pattern::RootAt24 => Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Pattern::RootAt25 => Self::plain(Act::Match(scopes![S::SuppFunctionAnyMethod])),
+            Pattern::RootAt26 | Pattern::RootAt0At2 =>
+                Self::plain(Act::Match(scopes![S::EntNameClass])),
+            Pattern::RootAt27 => Self::plain(Act::Match(scopes![S::EntOtherAttribute])),
+            Pattern::RootAt28 => Self::plain(Act::Match(scopes![S::VarOther])),
+            Pattern::RootAt29 | Pattern::RootAt0At3 =>
+                Self::plain(Act::Match(scopes![S::EntNameFunction])),
             Pattern::CommentAt0At1 => PatternDefinition {
                 act: Act::Begin(Rule::CommentAt0At1),
                 captures: &[(0, scopes![S::PDefinitionCommentBegin])],
@@ -1806,16 +1130,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::RootAt0At1At2 => PatternDefinition {
-                act: Act::Match(scopes![S::VarParameterFunction]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::RootAt0At1At3 => PatternDefinition {
-                act: Act::Match(scopes![S::PSeparatorArguments]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::RootAt0At1At2 => Self::plain(Act::Match(scopes![S::VarParameterFunction])),
+            Pattern::RootAt0At1At3 => Self::plain(Act::Match(scopes![S::PSeparatorArguments])),
             Pattern::RootAt0At1At4 => PatternDefinition {
                 act: Act::Begin(Rule::RootAt0At1At4),
                 captures: &[(0, scopes![S::PSeparatorArguments])],
@@ -1831,728 +1147,277 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::RootAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_1040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1040_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt0End => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: true,
-            },
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: true },
             Pattern::CommentAt0 => Start {
-                bytes: [
-                    0x0000_2001_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2001_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentAt0End | Pattern::StringAt3At0 | Pattern::LdocTag => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true,
-            },
-            Pattern::CommentAt0At0
-            | Pattern::CommentAt0At1
-            | Pattern::CommentAt0At2
-            | Pattern::CommentAt0At3
-            | Pattern::CommentAt0At4 => Start {
-                bytes: [
-                    0x0000_2000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: true },
+            Pattern::CommentAt0At0 | Pattern::CommentAt0At1 | Pattern::CommentAt0At2
+            | Pattern::CommentAt0At3 | Pattern::CommentAt0At4 => Start {
+                bytes: [0x2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentAt0At0End | Pattern::CommentAt0At1End => Start {
-                bytes: [
-                    0x0000_2000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt1 | Pattern::RootAt2 | Pattern::RootAt3 => Start {
-                bytes: [
-                    0x0001_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt4 | Pattern::RootAt6 => Start {
-                bytes: [
-                    0x03ff_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x3ff_0000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt5 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x4000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::StringAt0 => Start {
-                bytes: [
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt0End => Start {
-                bytes: [
-                    0x0000_0080_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x80_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EscapedCharAt0
-            | Pattern::EscapedCharAt1
-            | Pattern::EscapedCharAt2
-            | Pattern::EscapedCharAt3
-            | Pattern::EscapedCharAt4
-            | Pattern::EscapedCharAt5 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_1000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::EscapedCharAt0 | Pattern::EscapedCharAt1 | Pattern::EscapedCharAt2
+            | Pattern::EscapedCharAt3 | Pattern::EscapedCharAt4 | Pattern::EscapedCharAt5 => Start {
+                bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt1 => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt1End => Start {
-                bytes: [
-                    0x0000_0004_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0001_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt2End => Start {
-                bytes: [
-                    0x0000_0000_0000_0400,
-                    0x0000_0001_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400, 0x1_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt3 => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0800_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::StringAt3End
-            | Pattern::StringAt3At0End
-            | Pattern::StringAt4End
+                bytes: [0x1_0000_3e00, 0x800_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Pattern::StringAt3End | Pattern::StringAt3At0End | Pattern::StringAt4End
             | Pattern::EmmydocAt8At0At2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_2000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt8 | Pattern::EmmydocAt18At1 => Start {
-                bytes: [
-                    0x0000_0008_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentAt1 => Start {
-                bytes: [
-                    0x0000_8000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentAt1End => Start {
-                bytes: [
-                    0x0000_0400_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt0
-            | Pattern::EmmydocAt1
-            | Pattern::EmmydocAt2
-            | Pattern::EmmydocAt3
-            | Pattern::EmmydocAt4
-            | Pattern::EmmydocAt5
-            | Pattern::EmmydocAt6
-            | Pattern::EmmydocAt7
-            | Pattern::EmmydocAt8
-            | Pattern::EmmydocAt9
-            | Pattern::EmmydocAt10
-            | Pattern::EmmydocAt11
-            | Pattern::EmmydocAt12
-            | Pattern::EmmydocAt13
-            | Pattern::EmmydocAt14
-            | Pattern::EmmydocAt15
-            | Pattern::EmmydocAt16
-            | Pattern::EmmydocAt17
-            | Pattern::EmmydocAt18
-            | Pattern::EmmydocAt19
-            | Pattern::EmmydocAt20
-            | Pattern::EmmydocAt21 => Start {
-                bytes: [
-                    0x0000_0001_0000_0200,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt0End
-            | Pattern::EmmydocAt1End
-            | Pattern::EmmydocAt2End
-            | Pattern::EmmydocAt3End
-            | Pattern::EmmydocAt4End
-            | Pattern::EmmydocAt5End
-            | Pattern::EmmydocAt6End
-            | Pattern::EmmydocAt7End
-            | Pattern::EmmydocAt8End
-            | Pattern::EmmydocAt9End
-            | Pattern::EmmydocAt10End
-            | Pattern::EmmydocAt11End
-            | Pattern::EmmydocAt12End
-            | Pattern::EmmydocAt13End
-            | Pattern::EmmydocAt14End
-            | Pattern::EmmydocAt15End
-            | Pattern::EmmydocAt16End
-            | Pattern::EmmydocAt17End
-            | Pattern::EmmydocAt18End
-            | Pattern::EmmydocAt19End
-            | Pattern::EmmydocAt20End
+                matches_at_end: false },
+            Pattern::EmmydocAt0 | Pattern::EmmydocAt1 | Pattern::EmmydocAt2 | Pattern::EmmydocAt3
+            | Pattern::EmmydocAt4 | Pattern::EmmydocAt5 | Pattern::EmmydocAt6 | Pattern::EmmydocAt7
+            | Pattern::EmmydocAt8 | Pattern::EmmydocAt9 | Pattern::EmmydocAt10
+            | Pattern::EmmydocAt11 | Pattern::EmmydocAt12 | Pattern::EmmydocAt13
+            | Pattern::EmmydocAt14 | Pattern::EmmydocAt15 | Pattern::EmmydocAt16
+            | Pattern::EmmydocAt17 | Pattern::EmmydocAt18 | Pattern::EmmydocAt19
+            | Pattern::EmmydocAt20 | Pattern::EmmydocAt21 => Start {
+                bytes: [0x1_0000_0200, 0x1, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Pattern::EmmydocAt0End | Pattern::EmmydocAt1End | Pattern::EmmydocAt2End
+            | Pattern::EmmydocAt3End | Pattern::EmmydocAt4End | Pattern::EmmydocAt5End
+            | Pattern::EmmydocAt6End | Pattern::EmmydocAt7End | Pattern::EmmydocAt8End
+            | Pattern::EmmydocAt9End | Pattern::EmmydocAt10End | Pattern::EmmydocAt11End
+            | Pattern::EmmydocAt12End | Pattern::EmmydocAt13End | Pattern::EmmydocAt14End
+            | Pattern::EmmydocAt15End | Pattern::EmmydocAt16End | Pattern::EmmydocAt17End
+            | Pattern::EmmydocAt18End | Pattern::EmmydocAt19End | Pattern::EmmydocAt20End
             | Pattern::EmmydocAt22End => Start {
-                bytes: [
-                    0x0000_0008_0000_0400,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8_0000_0400, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt0At0
-            | Pattern::EmmydocAt1At0
-            | Pattern::EmmydocAt3At0
-            | Pattern::EmmydocAt5At0
-            | Pattern::EmmydocAt18At0
+                matches_at_end: false },
+            Pattern::EmmydocAt0At0 | Pattern::EmmydocAt1At0 | Pattern::EmmydocAt3At0
+            | Pattern::EmmydocAt5At0 | Pattern::EmmydocAt18At0
             | Pattern::EmmydocAt19At0At0 => Start {
-                bytes: [
-                    0x0000_0400_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x400_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::EmmydocAt0At1 => Start {
-                bytes: [
-                    0x0400_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt1At0End
-            | Pattern::EmmydocAt5At0End
-            | Pattern::EmmydocAt19At0End
-            | Pattern::CommentAt0At2End
-            | Pattern::CommentAt0At3End
+                matches_at_end: false },
+            Pattern::EmmydocAt1At0End | Pattern::EmmydocAt5At0End | Pattern::EmmydocAt19At0End
+            | Pattern::CommentAt0At2End | Pattern::CommentAt0At3End
             | Pattern::CommentAt0At4End => Start {
-                bytes: [
-                    0x0000_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt0 | Pattern::RootAt17 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0040_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x40_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::EmmydocTypeAt0End => Start {
-                bytes: [
-                    0x0000_0009_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x9_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt0At0 => Start {
-                bytes: [
-                    0xd400_1300_0000_0000,
-                    0x0000_0000_2800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xd400_1300_0000_0000, 0x2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt0At1 | Pattern::RootAt0At1At2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt1 | Pattern::RootAt12 | Pattern::RootAt13 => Start {
-                bytes: [
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt2 | Pattern::RootAt21 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x2_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::EmmydocTypeAt3 => Start {
-                bytes: [
-                    0x8400_1000_0000_0000,
-                    0x3800_0001_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8400_1000_0000_0000, 0x3800_0001_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt4 => Start {
-                bytes: [
-                    0x0000_4484_0000_0000,
-                    0x07ff_fffe_8fff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4484_0000_0000, 0x7ff_fffe_8fff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt4End => Start {
                 bytes: [
-                    0x8400_1209_0000_3e00,
-                    0x3000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x8400_1209_0000_3e00, 0x3000_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt4At0 => Start {
-                bytes: [
-                    0x53ff_7400_0000_0000,
-                    0x07ff_fffe_afff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x53ff_7400_0000_0000, 0x7ff_fffe_afff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocTypeAt4At1 | Pattern::RootAt0At1At1 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt3At0End
-            | Pattern::EmmydocAt6At0End
+                matches_at_end: false },
+            Pattern::EmmydocAt3At0End | Pattern::EmmydocAt6At0End
             | Pattern::EmmydocAt8At0End => Start {
-                bytes: [
-                    0x0000_0008_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt5At0At1 => Start {
-                bytes: [
-                    0xffff_f800_0000_0000,
-                    0x1fff_ffff_ffff_ffff,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0xffff_f800_0000_0000, 0x1fff_ffff_ffff_ffff, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::EmmydocAt6At0
-            | Pattern::EmmydocAt9At0
-            | Pattern::RootAt25
-            | Pattern::RootAt26
-            | Pattern::RootAt28
-            | Pattern::RootAt29
-            | Pattern::RootAt0At2
+                matches_at_end: false },
+            Pattern::EmmydocAt6At0 | Pattern::EmmydocAt9At0 | Pattern::RootAt25 | Pattern::RootAt26
+            | Pattern::RootAt28 | Pattern::RootAt29 | Pattern::RootAt0At2
             | Pattern::RootAt0At3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::EmmydocAt7At0 => Start {
-                bytes: [
-                    0x8000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x8000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt8At0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_8fff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x7ff_fffe_8fff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt9At0End => Start {
-                bytes: [
-                    0x0000_1000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt9At0At0 | Pattern::RootAt11 | Pattern::RootAt0At1At4 => Start {
-                bytes: [
-                    0x0400_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt17At0 => Start {
-                bytes: [
-                    0x0020_0000_0000_0000,
-                    0x0000_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x20_0000_0000_0000, 0x400, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::EmmydocAt17At1 => Start {
-                bytes: [
-                    0x5000_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt19At0 => Start {
-                bytes: [
-                    0x03ff_2000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x3ff_2000_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt19At0At1 | Pattern::RootAt0At1At3 => Start {
-                bytes: [
-                    0x0000_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EmmydocAt22 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::InWord]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1000_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
             Pattern::RootAt10 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0080_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x80_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt14 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x00b4_02f4_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0xb4_02f4_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt15 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x1000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt16 => Start {
                 bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0080_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x80_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
-                places: PlaceSet::of(&[Place::LineStart]),
-                matches_at_end: false,
-            },
+                places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Pattern::RootAt18 => Start {
-                bytes: [
-                    0x0000_4000_0000_0000,
-                    0x0031_6240_8000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4000_0000_0000, 0x31_6240_8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt19 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x8_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt20 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x013d_72ba_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x13d_72ba_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt22 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0039_a21c_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x39_a21c_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt23 => Start {
-                bytes: [
-                    0x0000_0042_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0x42_0000_0000, 0x1000_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt24 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_c002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0xc002_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::RootAt27 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x07ff_fffe_87ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x7ff_fffe_87ff_fffe, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
             Pattern::RootAt30 => Start {
-                bytes: [
-                    0x7000_ec2a_0000_0000,
-                    0x4000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x7000_ec2a_0000_0000, 0x4000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt0At1 => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt0At1End => Start {
-                bytes: [
-                    0x0000_6284_0000_0000,
-                    0x2800_0000_2800_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x6284_0000_0000, 0x2800_0000_2800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::RootAt0At1At4End => Start {
-                bytes: [
-                    0x0000_1200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
         }
     }
 

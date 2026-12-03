@@ -74,54 +74,23 @@ pub(crate) enum Rule {
 impl Rule {
     /// Every rule, in code order.
     pub(crate) const ALL: [Rule; 49] = [
-        Rule::CommandsAt1,
-        Rule::VariableAt0,
-        Rule::VariableAt0At0,
-        Rule::VariableAt0At1,
-        Rule::VariableAt0At1At1,
-        Rule::VariableDelayedExpansionAt0,
-        Rule::VariableDelayedExpansionAt0At0,
-        Rule::VariableDelayedExpansionAt0At1,
-        Rule::VariableDelayedExpansionAt0At1At3,
-        Rule::StringsAt0,
-        Rule::CommandSetAt0,
-        Rule::ParensAt0,
-        Rule::CommentsAt0,
-        Rule::CommentsAt0At0,
-        Rule::CommentsAt1,
-        Rule::CommentsAt2,
-        Rule::ControlsAt3,
-        Rule::CommandSetStringsAt0,
-        Rule::CommandSetInsideAt6,
-        Rule::CommandSetInsideAt7,
-        Rule::CommandSetInsideAt7At0,
-        Rule::CommandSetGroupAt0,
-        Rule::CommandSetInsideAt8,
-        Rule::CommandSetInsideAt8At1,
-        Rule::Root,
-        Rule::VariableDelayedExpansionAt0InFor,
-        Rule::VariableDelayedExpansionAt0At1InFor,
-        Rule::VariableDelayedExpansionAt0At1At3InFor,
-        Rule::VariableAt0InFor,
-        Rule::VariableAt0At1InFor,
-        Rule::VariableAt0At1At1InFor,
-        Rule::VariableAt0At0InFor,
-        Rule::VariableDelayedExpansionAt0At0InFor,
-        Rule::StringsAt0InFor,
-        Rule::ParensAt0InFor,
-        Rule::CommentsAt2InFor,
-        Rule::CommentsAt1InFor,
-        Rule::CommentsAt0InFor,
-        Rule::CommentsAt0At0InFor,
-        Rule::CommandSetAt0InFor,
-        Rule::CommandSetInsideAt8InFor,
-        Rule::CommandSetInsideAt8At1InFor,
-        Rule::CommandSetStringsAt0InFor,
-        Rule::CommandSetInsideAt7InFor,
-        Rule::CommandSetGroupAt0InFor,
-        Rule::CommandSetInsideAt7At0InFor,
-        Rule::CommandSetInsideAt6InFor,
-        Rule::CommandsAt1InFor,
+        Rule::CommandsAt1, Rule::VariableAt0, Rule::VariableAt0At0, Rule::VariableAt0At1,
+        Rule::VariableAt0At1At1, Rule::VariableDelayedExpansionAt0,
+        Rule::VariableDelayedExpansionAt0At0, Rule::VariableDelayedExpansionAt0At1,
+        Rule::VariableDelayedExpansionAt0At1At3, Rule::StringsAt0, Rule::CommandSetAt0,
+        Rule::ParensAt0, Rule::CommentsAt0, Rule::CommentsAt0At0, Rule::CommentsAt1,
+        Rule::CommentsAt2, Rule::ControlsAt3, Rule::CommandSetStringsAt0, Rule::CommandSetInsideAt6,
+        Rule::CommandSetInsideAt7, Rule::CommandSetInsideAt7At0, Rule::CommandSetGroupAt0,
+        Rule::CommandSetInsideAt8, Rule::CommandSetInsideAt8At1, Rule::Root,
+        Rule::VariableDelayedExpansionAt0InFor, Rule::VariableDelayedExpansionAt0At1InFor,
+        Rule::VariableDelayedExpansionAt0At1At3InFor, Rule::VariableAt0InFor,
+        Rule::VariableAt0At1InFor, Rule::VariableAt0At1At1InFor, Rule::VariableAt0At0InFor,
+        Rule::VariableDelayedExpansionAt0At0InFor, Rule::StringsAt0InFor, Rule::ParensAt0InFor,
+        Rule::CommentsAt2InFor, Rule::CommentsAt1InFor, Rule::CommentsAt0InFor,
+        Rule::CommentsAt0At0InFor, Rule::CommandSetAt0InFor, Rule::CommandSetInsideAt8InFor,
+        Rule::CommandSetInsideAt8At1InFor, Rule::CommandSetStringsAt0InFor,
+        Rule::CommandSetInsideAt7InFor, Rule::CommandSetGroupAt0InFor,
+        Rule::CommandSetInsideAt7At0InFor, Rule::CommandSetInsideAt6InFor, Rule::CommandsAt1InFor,
         Rule::ControlsAt3At0InFor,
     ];
 
@@ -129,662 +98,387 @@ impl Rule {
     pub(crate) fn definition(self) -> RuleDefinition {
         match self {
             Rule::CommandsAt1 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandsAt1End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandsAt1End), backref: None,
                 patterns: &[
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::StringsAt0,
+                    Pattern::EscapedCharactersAt0, Pattern::VariablesAt0, Pattern::VariableAt0,
+                    Pattern::VariableDelayedExpansionAt0, Pattern::NumbersAt0, Pattern::StringsAt0,
                 ],
             },
             Rule::VariableAt0 => RuleDefinition {
-                name: scopes![S::VarOtherReadwrite],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0End),
-                backref: None,
-                patterns: &[Pattern::VariableAt0At0, Pattern::VariableAt0At1],
-            },
+                name: scopes![S::VarOtherReadwrite], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0End), backref: None,
+                patterns: &[Pattern::VariableAt0At0, Pattern::VariableAt0At1] },
             Rule::VariableAt0At0 => RuleDefinition {
-                name: scopes![S::MetaVariableSubstring],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At0End),
-                backref: None,
-                patterns: &[Pattern::VariableSubstringAt0],
-            },
+                name: scopes![S::MetaVariableSubstring], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At0End), backref: None,
+                patterns: &[Pattern::VariableSubstringAt0] },
             Rule::VariableAt0At1 => RuleDefinition {
-                name: scopes![S::MetaVariableSubstitution],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At1End),
-                backref: None,
-                patterns: &[Pattern::VariableReplaceAt0, Pattern::VariableAt0At1At1],
-            },
+                name: scopes![S::MetaVariableSubstitution], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At1End), backref: None,
+                patterns: &[Pattern::VariableReplaceAt0, Pattern::VariableAt0At1At1] },
             Rule::VariableAt0At1At1 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At1At1End),
-                backref: None,
-                patterns: &[Pattern::VariableDelayedExpansionAt0, Pattern::VariableAt0At1At1At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At1At1End), backref: None,
+                patterns: &[Pattern::VariableDelayedExpansionAt0, Pattern::VariableAt0At1At1At1] },
             Rule::VariableDelayedExpansionAt0 => RuleDefinition {
-                name: scopes![S::VarOtherReadwrite],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0End),
-                backref: None,
+                name: scopes![S::VarOtherReadwrite], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0End), backref: None,
                 patterns: &[
                     Pattern::VariableDelayedExpansionAt0At0,
                     Pattern::VariableDelayedExpansionAt0At1,
                 ],
             },
             Rule::VariableDelayedExpansionAt0At0 => RuleDefinition {
-                name: scopes![S::MetaVariableSubstring],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At0End),
-                backref: None,
-                patterns: &[Pattern::VariableSubstringAt0],
-            },
+                name: scopes![S::MetaVariableSubstring], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At0End), backref: None,
+                patterns: &[Pattern::VariableSubstringAt0] },
             Rule::VariableDelayedExpansionAt0At1 => RuleDefinition {
-                name: scopes![S::MetaVariableSubstitution],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At1End),
-                backref: None,
+                name: scopes![S::MetaVariableSubstitution], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At1End), backref: None,
                 patterns: &[
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariableReplaceAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0At1At3,
+                    Pattern::EscapedCharactersAt0, Pattern::VariableReplaceAt0,
+                    Pattern::VariableAt0, Pattern::VariableDelayedExpansionAt0At1At3,
                 ],
             },
             Rule::VariableDelayedExpansionAt0At1At3 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At1At3End),
-                backref: None,
-                patterns: &[Pattern::VariableAt0, Pattern::VariableDelayedExpansionAt0At1At3At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At1At3End), backref: None,
+                patterns: &[Pattern::VariableAt0, Pattern::VariableDelayedExpansionAt0At1At3At1] },
             Rule::StringsAt0 => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringsAt0End),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringsAt0End), backref: None,
                 patterns: &[
-                    Pattern::StringsAt0At0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
+                    Pattern::StringsAt0At0, Pattern::VariablesAt0, Pattern::VariableAt0,
                     Pattern::VariableDelayedExpansionAt0,
                 ],
             },
             Rule::CommandSetAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetAt0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetAt0End), backref: None,
                 patterns: &[
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::ParensAt0,
-                    Pattern::CommandSetStringsAt0,
-                    Pattern::StringsAt0,
-                    Pattern::CommandSetInsideAt6,
-                    Pattern::CommandSetInsideAt7,
+                    Pattern::EscapedCharactersAt0, Pattern::VariablesAt0, Pattern::VariableAt0,
+                    Pattern::VariableDelayedExpansionAt0, Pattern::NumbersAt0, Pattern::ParensAt0,
+                    Pattern::CommandSetStringsAt0, Pattern::StringsAt0,
+                    Pattern::CommandSetInsideAt6, Pattern::CommandSetInsideAt7,
                     Pattern::CommandSetInsideAt8,
                 ],
             },
             Rule::ParensAt0 => RuleDefinition {
-                name: scopes![S::MetaGroup],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::ParensAt0End),
-                backref: None,
+                name: scopes![S::MetaGroup], content: S::NO_SCOPES,
+                end: Some(Pattern::ParensAt0End), backref: None,
                 patterns: &[
-                    Pattern::ParensAt0At0,
-                    Pattern::CommandsAt0,
-                    Pattern::CommandsAt1,
-                    Pattern::CommandsAt2,
-                    Pattern::CommandSetAt0,
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::ConstantsAt0,
-                    Pattern::ControlsAt0,
-                    Pattern::ControlsAt1,
-                    Pattern::ControlsAt2,
-                    Pattern::ControlsAt3,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::LabelsAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::ParensAt0,
-                    Pattern::StringsAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
+                    Pattern::ParensAt0At0, Pattern::CommandsAt0, Pattern::CommandsAt1,
+                    Pattern::CommandsAt2, Pattern::CommandSetAt0, Pattern::CommentsAt0,
+                    Pattern::CommentsAt1, Pattern::CommentsAt2, Pattern::ConstantsAt0,
+                    Pattern::ControlsAt0, Pattern::ControlsAt1, Pattern::ControlsAt2,
+                    Pattern::ControlsAt3, Pattern::EscapedCharactersAt0, Pattern::LabelsAt0,
+                    Pattern::NumbersAt0, Pattern::OperatorsAt0, Pattern::OperatorsAt1,
+                    Pattern::OperatorsAt2, Pattern::OperatorsAt3, Pattern::OperatorsAt4,
+                    Pattern::OperatorsAt5, Pattern::ParensAt0, Pattern::StringsAt0,
+                    Pattern::VariablesAt0, Pattern::VariableAt0,
                     Pattern::VariableDelayedExpansionAt0,
                 ],
             },
             Rule::CommentsAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt0End),
-                backref: None,
-                patterns: &[Pattern::CommentsAt0At0],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt0End), backref: None,
+                patterns: &[Pattern::CommentsAt0At0] },
             Rule::CommentsAt0At0 => RuleDefinition {
-                name: scopes![S::CmtLineColon],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt0At0End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtLineColon], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt0At0End), backref: None,
+                patterns: &[] },
             Rule::CommentsAt1 => RuleDefinition {
-                name: scopes![S::CmtLineRem],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt1End),
-                backref: None,
-                patterns: &[],
-            },
+                name: scopes![S::CmtLineRem], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt1End), backref: None,
+                patterns: &[] },
             Rule::CommentsAt2 => RuleDefinition {
-                name: scopes![S::CmtLineRem],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt2End),
-                backref: None,
-                patterns: &[Pattern::CommentsAt2At0],
-            },
+                name: scopes![S::CmtLineRem], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt2End), backref: None,
+                patterns: &[Pattern::CommentsAt2At0] },
             Rule::ControlsAt3 => RuleDefinition {
-                name: scopes![S::MetaBlockRepeat],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::ControlsAt3EndInFor),
-                backref: None,
+                name: scopes![S::MetaBlockRepeat], content: S::NO_SCOPES,
+                end: Some(Pattern::ControlsAt3EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::ControlsAt3At0InFor,
-                    Pattern::CommandsAt0,
-                    Pattern::CommandsAt1InFor,
-                    Pattern::CommandsAt2,
-                    Pattern::CommandSetAt0InFor,
-                    Pattern::CommentsAt0InFor,
-                    Pattern::CommentsAt1InFor,
-                    Pattern::CommentsAt2InFor,
-                    Pattern::ConstantsAt0,
-                    Pattern::ControlsAt0,
-                    Pattern::ControlsAt1,
-                    Pattern::ControlsAt2,
-                    Pattern::ControlsAt3,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::LabelsAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::ParensAt0InFor,
-                    Pattern::StringsAt0InFor,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::ControlsAt3At0InFor, Pattern::CommandsAt0,
+                    Pattern::CommandsAt1InFor, Pattern::CommandsAt2, Pattern::CommandSetAt0InFor,
+                    Pattern::CommentsAt0InFor, Pattern::CommentsAt1InFor, Pattern::CommentsAt2InFor,
+                    Pattern::ConstantsAt0, Pattern::ControlsAt0, Pattern::ControlsAt1,
+                    Pattern::ControlsAt2, Pattern::ControlsAt3, Pattern::EscapedCharactersAt0,
+                    Pattern::LabelsAt0, Pattern::NumbersAt0, Pattern::OperatorsAt0,
+                    Pattern::OperatorsAt1, Pattern::OperatorsAt2, Pattern::OperatorsAt3,
+                    Pattern::OperatorsAt4, Pattern::OperatorsAt5, Pattern::ParensAt0InFor,
+                    Pattern::StringsAt0InFor, Pattern::VariablesAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0InFor,
                 ],
             },
             Rule::CommandSetStringsAt0 => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetStringsAt0End),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetStringsAt0End), backref: None,
                 patterns: &[
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0,
-                    Pattern::NumbersAt0,
+                    Pattern::VariablesAt0, Pattern::VariableAt0,
+                    Pattern::VariableDelayedExpansionAt0, Pattern::NumbersAt0,
                     Pattern::EscapedCharactersAt0,
                 ],
             },
             Rule::CommandSetInsideAt6 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt6End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt6End), backref: None,
                 patterns: &[
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::ParensAt0,
+                    Pattern::EscapedCharactersAt0, Pattern::VariablesAt0, Pattern::VariableAt0,
+                    Pattern::VariableDelayedExpansionAt0, Pattern::NumbersAt0, Pattern::ParensAt0,
                     Pattern::StringsAt0,
                 ],
             },
             Rule::CommandSetInsideAt7 => RuleDefinition {
-                name: scopes![S::MetaExpressionSet],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt7End),
-                backref: None,
+                name: scopes![S::MetaExpressionSet], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt7End), backref: None,
                 patterns: &[
-                    Pattern::CommandSetInsideAt7At0,
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
-                    Pattern::CommandSetInsideArithmeticAt2,
-                    Pattern::CommandSetGroupAt0,
+                    Pattern::CommandSetInsideAt7At0, Pattern::CommandSetOperatorsAt0,
+                    Pattern::CommandSetOperatorsAt1, Pattern::CommandSetOperatorsAt2,
+                    Pattern::CommandSetOperatorsAt3, Pattern::NumbersAt0,
+                    Pattern::CommandSetInsideArithmeticAt2, Pattern::CommandSetGroupAt0,
                 ],
             },
             Rule::CommandSetInsideAt7At0 => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt7At0End),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt7At0End), backref: None,
                 patterns: &[
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
-                    Pattern::CommandSetInsideArithmeticAt2,
-                    Pattern::CommandSetGroupAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
+                    Pattern::CommandSetOperatorsAt0, Pattern::CommandSetOperatorsAt1,
+                    Pattern::CommandSetOperatorsAt2, Pattern::CommandSetOperatorsAt3,
+                    Pattern::NumbersAt0, Pattern::CommandSetInsideArithmeticAt2,
+                    Pattern::CommandSetGroupAt0, Pattern::VariablesAt0, Pattern::VariableAt0,
                     Pattern::VariableDelayedExpansionAt0,
                 ],
             },
             Rule::CommandSetGroupAt0 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetGroupAt0End),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetGroupAt0End), backref: None,
                 patterns: &[
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
-                    Pattern::CommandSetInsideArithmeticAt2,
+                    Pattern::CommandSetOperatorsAt0, Pattern::CommandSetOperatorsAt1,
+                    Pattern::CommandSetOperatorsAt2, Pattern::CommandSetOperatorsAt3,
+                    Pattern::NumbersAt0, Pattern::CommandSetInsideArithmeticAt2,
                 ],
             },
             Rule::CommandSetInsideAt8 => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt8End),
-                backref: None,
-                patterns: &[Pattern::CommandSetStringsAt0, Pattern::CommandSetInsideAt8At1],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt8End), backref: None,
+                patterns: &[Pattern::CommandSetStringsAt0, Pattern::CommandSetInsideAt8At1] },
             Rule::CommandSetInsideAt8At1 => RuleDefinition {
-                name: scopes![S::MetaPromptSet],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt8At1End),
-                backref: None,
-                patterns: &[Pattern::StringsAt0],
-            },
+                name: scopes![S::MetaPromptSet], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt8At1End), backref: None,
+                patterns: &[Pattern::StringsAt0] },
             Rule::Root => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: None,
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: None, backref: None,
                 patterns: &[
-                    Pattern::CommandsAt0,
-                    Pattern::CommandsAt1,
-                    Pattern::CommandsAt2,
-                    Pattern::CommandSetAt0,
-                    Pattern::CommentsAt0,
-                    Pattern::CommentsAt1,
-                    Pattern::CommentsAt2,
-                    Pattern::ConstantsAt0,
-                    Pattern::ControlsAt0,
-                    Pattern::ControlsAt1,
-                    Pattern::ControlsAt2,
-                    Pattern::ControlsAt3,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::LabelsAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::ParensAt0,
-                    Pattern::StringsAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0,
-                    Pattern::VariableDelayedExpansionAt0,
+                    Pattern::CommandsAt0, Pattern::CommandsAt1, Pattern::CommandsAt2,
+                    Pattern::CommandSetAt0, Pattern::CommentsAt0, Pattern::CommentsAt1,
+                    Pattern::CommentsAt2, Pattern::ConstantsAt0, Pattern::ControlsAt0,
+                    Pattern::ControlsAt1, Pattern::ControlsAt2, Pattern::ControlsAt3,
+                    Pattern::EscapedCharactersAt0, Pattern::LabelsAt0, Pattern::NumbersAt0,
+                    Pattern::OperatorsAt0, Pattern::OperatorsAt1, Pattern::OperatorsAt2,
+                    Pattern::OperatorsAt3, Pattern::OperatorsAt4, Pattern::OperatorsAt5,
+                    Pattern::ParensAt0, Pattern::StringsAt0, Pattern::VariablesAt0,
+                    Pattern::VariableAt0, Pattern::VariableDelayedExpansionAt0,
                 ],
             },
             Rule::VariableDelayedExpansionAt0InFor => RuleDefinition {
-                name: scopes![S::VarOtherReadwrite],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0EndInFor),
-                backref: None,
+                name: scopes![S::VarOtherReadwrite], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariableDelayedExpansionAt0At0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::VariableDelayedExpansionAt0At0InFor,
                     Pattern::VariableDelayedExpansionAt0At1InFor,
                 ],
             },
             Rule::VariableDelayedExpansionAt0At1InFor => RuleDefinition {
-                name: scopes![S::MetaVariableSubstitution],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At1EndInFor),
-                backref: None,
+                name: scopes![S::MetaVariableSubstitution], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At1EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariableReplaceAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::EscapedCharactersAt0,
+                    Pattern::VariableReplaceAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0At1At3InFor,
                 ],
             },
             Rule::VariableDelayedExpansionAt0At1At3InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At1At3EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At1At3EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0At1At3At1,
                 ],
             },
             Rule::VariableAt0InFor => RuleDefinition {
-                name: scopes![S::VarOtherReadwrite],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0EndInFor),
-                backref: None,
+                name: scopes![S::VarOtherReadwrite], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariableAt0At0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::VariableAt0At0InFor,
                     Pattern::VariableAt0At1InFor,
                 ],
             },
             Rule::VariableAt0At1InFor => RuleDefinition {
-                name: scopes![S::MetaVariableSubstitution],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At1EndInFor),
-                backref: None,
+                name: scopes![S::MetaVariableSubstitution], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At1EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariableReplaceAt0,
+                    Pattern::RepeatParameterAt0, Pattern::VariableReplaceAt0,
                     Pattern::VariableAt0At1At1InFor,
                 ],
             },
             Rule::VariableAt0At1At1InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At1At1EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At1At1EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariableDelayedExpansionAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::VariableDelayedExpansionAt0InFor,
                     Pattern::VariableAt0At1At1At1,
                 ],
             },
             Rule::VariableAt0At0InFor => RuleDefinition {
-                name: scopes![S::MetaVariableSubstring],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableAt0At0EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0, Pattern::VariableSubstringAt0],
-            },
+                name: scopes![S::MetaVariableSubstring], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableAt0At0EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0, Pattern::VariableSubstringAt0] },
             Rule::VariableDelayedExpansionAt0At0InFor => RuleDefinition {
-                name: scopes![S::MetaVariableSubstring],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::VariableDelayedExpansionAt0At0EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0, Pattern::VariableSubstringAt0],
-            },
+                name: scopes![S::MetaVariableSubstring], content: S::NO_SCOPES,
+                end: Some(Pattern::VariableDelayedExpansionAt0At0EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0, Pattern::VariableSubstringAt0] },
             Rule::StringsAt0InFor => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::StringsAt0EndInFor),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::StringsAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::StringsAt0At0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
-                    Pattern::VariableDelayedExpansionAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::StringsAt0At0, Pattern::VariablesAt0,
+                    Pattern::VariableAt0InFor, Pattern::VariableDelayedExpansionAt0InFor,
                 ],
             },
             Rule::ParensAt0InFor => RuleDefinition {
-                name: scopes![S::MetaGroup],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::ParensAt0EndInFor),
-                backref: None,
+                name: scopes![S::MetaGroup], content: S::NO_SCOPES,
+                end: Some(Pattern::ParensAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::ParensAt0At0,
-                    Pattern::CommandsAt0,
-                    Pattern::CommandsAt1InFor,
-                    Pattern::CommandsAt2,
-                    Pattern::CommandSetAt0InFor,
-                    Pattern::CommentsAt0InFor,
-                    Pattern::CommentsAt1InFor,
-                    Pattern::CommentsAt2InFor,
-                    Pattern::ConstantsAt0,
-                    Pattern::ControlsAt0,
-                    Pattern::ControlsAt1,
-                    Pattern::ControlsAt2,
-                    Pattern::ControlsAt3,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::LabelsAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::ParensAt0InFor,
-                    Pattern::StringsAt0InFor,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::ParensAt0At0, Pattern::CommandsAt0,
+                    Pattern::CommandsAt1InFor, Pattern::CommandsAt2, Pattern::CommandSetAt0InFor,
+                    Pattern::CommentsAt0InFor, Pattern::CommentsAt1InFor, Pattern::CommentsAt2InFor,
+                    Pattern::ConstantsAt0, Pattern::ControlsAt0, Pattern::ControlsAt1,
+                    Pattern::ControlsAt2, Pattern::ControlsAt3, Pattern::EscapedCharactersAt0,
+                    Pattern::LabelsAt0, Pattern::NumbersAt0, Pattern::OperatorsAt0,
+                    Pattern::OperatorsAt1, Pattern::OperatorsAt2, Pattern::OperatorsAt3,
+                    Pattern::OperatorsAt4, Pattern::OperatorsAt5, Pattern::ParensAt0InFor,
+                    Pattern::StringsAt0InFor, Pattern::VariablesAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0InFor,
                 ],
             },
             Rule::CommentsAt2InFor => RuleDefinition {
-                name: scopes![S::CmtLineRem],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt2EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0, Pattern::CommentsAt2At0],
-            },
+                name: scopes![S::CmtLineRem], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt2EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0, Pattern::CommentsAt2At0] },
             Rule::CommentsAt1InFor => RuleDefinition {
-                name: scopes![S::CmtLineRem],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt1EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0],
-            },
+                name: scopes![S::CmtLineRem], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt1EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0] },
             Rule::CommentsAt0InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt0EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0, Pattern::CommentsAt0At0InFor],
-            },
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt0EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0, Pattern::CommentsAt0At0InFor] },
             Rule::CommentsAt0At0InFor => RuleDefinition {
-                name: scopes![S::CmtLineColon],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommentsAt0At0EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0],
-            },
+                name: scopes![S::CmtLineColon], content: S::NO_SCOPES,
+                end: Some(Pattern::CommentsAt0At0EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0] },
             Rule::CommandSetAt0InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetAt0EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
-                    Pattern::VariableDelayedExpansionAt0InFor,
-                    Pattern::NumbersAt0,
-                    Pattern::ParensAt0InFor,
-                    Pattern::CommandSetStringsAt0InFor,
-                    Pattern::StringsAt0InFor,
-                    Pattern::CommandSetInsideAt6InFor,
-                    Pattern::CommandSetInsideAt7InFor,
-                    Pattern::CommandSetInsideAt8InFor,
+                    Pattern::RepeatParameterAt0, Pattern::EscapedCharactersAt0,
+                    Pattern::VariablesAt0, Pattern::VariableAt0InFor,
+                    Pattern::VariableDelayedExpansionAt0InFor, Pattern::NumbersAt0,
+                    Pattern::ParensAt0InFor, Pattern::CommandSetStringsAt0InFor,
+                    Pattern::StringsAt0InFor, Pattern::CommandSetInsideAt6InFor,
+                    Pattern::CommandSetInsideAt7InFor, Pattern::CommandSetInsideAt8InFor,
                 ],
             },
             Rule::CommandSetInsideAt8InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt8EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt8EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::CommandSetStringsAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::CommandSetStringsAt0InFor,
                     Pattern::CommandSetInsideAt8At1InFor,
                 ],
             },
             Rule::CommandSetInsideAt8At1InFor => RuleDefinition {
-                name: scopes![S::MetaPromptSet],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt8At1EndInFor),
-                backref: None,
-                patterns: &[Pattern::RepeatParameterAt0, Pattern::StringsAt0InFor],
-            },
+                name: scopes![S::MetaPromptSet], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt8At1EndInFor), backref: None,
+                patterns: &[Pattern::RepeatParameterAt0, Pattern::StringsAt0InFor] },
             Rule::CommandSetStringsAt0InFor => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetStringsAt0EndInFor),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetStringsAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
-                    Pattern::VariableDelayedExpansionAt0InFor,
-                    Pattern::NumbersAt0,
+                    Pattern::RepeatParameterAt0, Pattern::VariablesAt0, Pattern::VariableAt0InFor,
+                    Pattern::VariableDelayedExpansionAt0InFor, Pattern::NumbersAt0,
                     Pattern::EscapedCharactersAt0,
                 ],
             },
             Rule::CommandSetInsideAt7InFor => RuleDefinition {
-                name: scopes![S::MetaExpressionSet],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt7EndInFor),
-                backref: None,
+                name: scopes![S::MetaExpressionSet], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt7EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::CommandSetInsideAt7At0InFor,
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
-                    Pattern::CommandSetInsideArithmeticAt2,
+                    Pattern::RepeatParameterAt0, Pattern::CommandSetInsideAt7At0InFor,
+                    Pattern::CommandSetOperatorsAt0, Pattern::CommandSetOperatorsAt1,
+                    Pattern::CommandSetOperatorsAt2, Pattern::CommandSetOperatorsAt3,
+                    Pattern::NumbersAt0, Pattern::CommandSetInsideArithmeticAt2,
                     Pattern::CommandSetGroupAt0InFor,
                 ],
             },
             Rule::CommandSetGroupAt0InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetGroupAt0EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetGroupAt0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
+                    Pattern::RepeatParameterAt0, Pattern::CommandSetOperatorsAt0,
+                    Pattern::CommandSetOperatorsAt1, Pattern::CommandSetOperatorsAt2,
+                    Pattern::CommandSetOperatorsAt3, Pattern::NumbersAt0,
                     Pattern::CommandSetInsideArithmeticAt2,
                 ],
             },
             Rule::CommandSetInsideAt7At0InFor => RuleDefinition {
-                name: scopes![S::StrQuotedDouble],
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt7At0EndInFor),
-                backref: None,
+                name: scopes![S::StrQuotedDouble], content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt7At0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::CommandSetOperatorsAt0,
-                    Pattern::CommandSetOperatorsAt1,
-                    Pattern::CommandSetOperatorsAt2,
-                    Pattern::CommandSetOperatorsAt3,
-                    Pattern::NumbersAt0,
-                    Pattern::CommandSetInsideArithmeticAt2,
-                    Pattern::CommandSetGroupAt0InFor,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::CommandSetOperatorsAt0,
+                    Pattern::CommandSetOperatorsAt1, Pattern::CommandSetOperatorsAt2,
+                    Pattern::CommandSetOperatorsAt3, Pattern::NumbersAt0,
+                    Pattern::CommandSetInsideArithmeticAt2, Pattern::CommandSetGroupAt0InFor,
+                    Pattern::VariablesAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0InFor,
                 ],
             },
             Rule::CommandSetInsideAt6InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandSetInsideAt6EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandSetInsideAt6EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
-                    Pattern::VariableDelayedExpansionAt0InFor,
-                    Pattern::NumbersAt0,
-                    Pattern::ParensAt0InFor,
-                    Pattern::StringsAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::EscapedCharactersAt0,
+                    Pattern::VariablesAt0, Pattern::VariableAt0InFor,
+                    Pattern::VariableDelayedExpansionAt0InFor, Pattern::NumbersAt0,
+                    Pattern::ParensAt0InFor, Pattern::StringsAt0InFor,
                 ],
             },
             Rule::CommandsAt1InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::CommandsAt1EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::CommandsAt1EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
-                    Pattern::VariableDelayedExpansionAt0InFor,
-                    Pattern::NumbersAt0,
+                    Pattern::RepeatParameterAt0, Pattern::EscapedCharactersAt0,
+                    Pattern::VariablesAt0, Pattern::VariableAt0InFor,
+                    Pattern::VariableDelayedExpansionAt0InFor, Pattern::NumbersAt0,
                     Pattern::StringsAt0InFor,
                 ],
             },
             Rule::ControlsAt3At0InFor => RuleDefinition {
-                name: S::NO_SCOPES,
-                content: S::NO_SCOPES,
-                end: Some(Pattern::ControlsAt3At0EndInFor),
-                backref: None,
+                name: S::NO_SCOPES, content: S::NO_SCOPES,
+                end: Some(Pattern::ControlsAt3At0EndInFor), backref: None,
                 patterns: &[
-                    Pattern::RepeatParameterAt0,
-                    Pattern::CommandsAt0,
-                    Pattern::CommandsAt1InFor,
-                    Pattern::CommandsAt2,
-                    Pattern::CommandSetAt0InFor,
-                    Pattern::CommentsAt0InFor,
-                    Pattern::CommentsAt1InFor,
-                    Pattern::CommentsAt2InFor,
-                    Pattern::ConstantsAt0,
-                    Pattern::ControlsAt0,
-                    Pattern::ControlsAt1,
-                    Pattern::ControlsAt2,
-                    Pattern::ControlsAt3,
-                    Pattern::EscapedCharactersAt0,
-                    Pattern::LabelsAt0,
-                    Pattern::NumbersAt0,
-                    Pattern::OperatorsAt0,
-                    Pattern::OperatorsAt1,
-                    Pattern::OperatorsAt2,
-                    Pattern::OperatorsAt3,
-                    Pattern::OperatorsAt4,
-                    Pattern::OperatorsAt5,
-                    Pattern::ParensAt0InFor,
-                    Pattern::StringsAt0InFor,
-                    Pattern::VariablesAt0,
-                    Pattern::VariableAt0InFor,
+                    Pattern::RepeatParameterAt0, Pattern::CommandsAt0, Pattern::CommandsAt1InFor,
+                    Pattern::CommandsAt2, Pattern::CommandSetAt0InFor, Pattern::CommentsAt0InFor,
+                    Pattern::CommentsAt1InFor, Pattern::CommentsAt2InFor, Pattern::ConstantsAt0,
+                    Pattern::ControlsAt0, Pattern::ControlsAt1, Pattern::ControlsAt2,
+                    Pattern::ControlsAt3, Pattern::EscapedCharactersAt0, Pattern::LabelsAt0,
+                    Pattern::NumbersAt0, Pattern::OperatorsAt0, Pattern::OperatorsAt1,
+                    Pattern::OperatorsAt2, Pattern::OperatorsAt3, Pattern::OperatorsAt4,
+                    Pattern::OperatorsAt5, Pattern::ParensAt0InFor, Pattern::StringsAt0InFor,
+                    Pattern::VariablesAt0, Pattern::VariableAt0InFor,
                     Pattern::VariableDelayedExpansionAt0InFor,
                 ],
             },
@@ -1049,14 +743,18 @@ pub(crate) enum Pattern {
 }
 
 impl Pattern {
+    const fn plain(act: Act) -> PatternDefinition {
+        PatternDefinition {
+            act,
+            captures: &[],
+            nested: &[],
+        }
+    }
+
     #[expect(clippy::too_many_lines, reason = "a generated table")]
     pub(crate) fn definition(self) -> PatternDefinition {
         match self {
-            Pattern::CommandsAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::KwCommand]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandsAt0 => Self::plain(Act::Match(scopes![S::KwCommand])),
             Pattern::CommandsAt1 => PatternDefinition {
                 act: Act::Begin(Rule::CommandsAt1),
                 captures: &[
@@ -1065,48 +763,25 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommandsAt1End
-            | Pattern::VariableAt0At0End
-            | Pattern::VariableAt0At1End
-            | Pattern::VariableAt0At1At1End
-            | Pattern::VariableDelayedExpansionAt0At0End
+            Pattern::CommandsAt1End | Pattern::VariableAt0At0End | Pattern::VariableAt0At1End
+            | Pattern::VariableAt0At1At1End | Pattern::VariableDelayedExpansionAt0At0End
             | Pattern::VariableDelayedExpansionAt0At1End
-            | Pattern::VariableDelayedExpansionAt0At1At3End
-            | Pattern::CommandSetAt0End
-            | Pattern::CommentsAt0End
-            | Pattern::CommentsAt0At0End
-            | Pattern::CommentsAt1End
-            | Pattern::CommentsAt2End
-            | Pattern::CommandSetInsideAt6End
-            | Pattern::CommandSetInsideAt7End
-            | Pattern::CommandSetInsideAt8End
-            | Pattern::CommandSetInsideAt8At1End
-            | Pattern::ControlsAt3EndInFor
+            | Pattern::VariableDelayedExpansionAt0At1At3End | Pattern::CommandSetAt0End
+            | Pattern::CommentsAt0End | Pattern::CommentsAt0At0End | Pattern::CommentsAt1End
+            | Pattern::CommentsAt2End | Pattern::CommandSetInsideAt6End
+            | Pattern::CommandSetInsideAt7End | Pattern::CommandSetInsideAt8End
+            | Pattern::CommandSetInsideAt8At1End | Pattern::ControlsAt3EndInFor
             | Pattern::VariableDelayedExpansionAt0At1EndInFor
-            | Pattern::VariableDelayedExpansionAt0At1At3EndInFor
-            | Pattern::VariableAt0At1EndInFor
-            | Pattern::VariableAt0At1At1EndInFor
-            | Pattern::VariableAt0At0EndInFor
-            | Pattern::VariableDelayedExpansionAt0At0EndInFor
-            | Pattern::CommentsAt2EndInFor
-            | Pattern::CommentsAt1EndInFor
-            | Pattern::CommentsAt0EndInFor
-            | Pattern::CommentsAt0At0EndInFor
-            | Pattern::CommandSetAt0EndInFor
-            | Pattern::CommandSetInsideAt8EndInFor
-            | Pattern::CommandSetInsideAt8At1EndInFor
-            | Pattern::CommandSetInsideAt7EndInFor
-            | Pattern::CommandSetInsideAt6EndInFor
-            | Pattern::CommandsAt1EndInFor => PatternDefinition {
-                act: Act::End,
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::EscapedCharactersAt0 | Pattern::StringsAt0At0 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstCharacterEscape]),
-                captures: &[],
-                nested: &[],
-            },
+            | Pattern::VariableDelayedExpansionAt0At1At3EndInFor | Pattern::VariableAt0At1EndInFor
+            | Pattern::VariableAt0At1At1EndInFor | Pattern::VariableAt0At0EndInFor
+            | Pattern::VariableDelayedExpansionAt0At0EndInFor | Pattern::CommentsAt2EndInFor
+            | Pattern::CommentsAt1EndInFor | Pattern::CommentsAt0EndInFor
+            | Pattern::CommentsAt0At0EndInFor | Pattern::CommandSetAt0EndInFor
+            | Pattern::CommandSetInsideAt8EndInFor | Pattern::CommandSetInsideAt8At1EndInFor
+            | Pattern::CommandSetInsideAt7EndInFor | Pattern::CommandSetInsideAt6EndInFor
+            | Pattern::CommandsAt1EndInFor => Self::plain(Act::End),
+            Pattern::EscapedCharactersAt0 | Pattern::StringsAt0At0 =>
+                Self::plain(Act::Match(scopes![S::ConstCharacterEscape])),
             Pattern::VariablesAt0 => PatternDefinition {
                 act: Act::Match(scopes![S::VarParameter]),
                 captures: &[(1, scopes![S::PDefinitionVariable])],
@@ -1117,8 +792,7 @@ impl Pattern {
                 captures: &[(0, scopes![S::PDefinitionVariableBegin])],
                 nested: &[],
             },
-            Pattern::VariableAt0End
-            | Pattern::VariableDelayedExpansionAt0End
+            Pattern::VariableAt0End | Pattern::VariableDelayedExpansionAt0End
             | Pattern::VariableDelayedExpansionAt0EndInFor
             | Pattern::VariableAt0EndInFor => PatternDefinition {
                 act: Act::End,
@@ -1144,13 +818,8 @@ impl Pattern {
                 captures: &[(0, scopes![S::PSeparator])],
                 nested: &[],
             },
-            Pattern::VariableReplaceAt0
-            | Pattern::VariableDelayedExpansionAt0At1At3At1
-            | Pattern::VariableAt0At1At1At1 => PatternDefinition {
-                act: Act::Match(scopes![S::StrUnquoted]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::VariableReplaceAt0 | Pattern::VariableDelayedExpansionAt0At1At3At1
+            | Pattern::VariableAt0At1At1At1 => Self::plain(Act::Match(scopes![S::StrUnquoted])),
             Pattern::VariableAt0At1At1 => PatternDefinition {
                 act: Act::Begin(Rule::VariableAt0At1At1),
                 captures: &[(0, scopes![S::PSeparator])],
@@ -1176,11 +845,7 @@ impl Pattern {
                 captures: &[(0, scopes![S::PSeparator])],
                 nested: &[],
             },
-            Pattern::NumbersAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstNumeric]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::NumbersAt0 => Self::plain(Act::Match(scopes![S::ConstNumeric])),
             Pattern::StringsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::StringsAt0),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
@@ -1212,19 +877,14 @@ impl Pattern {
                 captures: &[(0, scopes![S::PSectionGroupBegin])],
                 nested: &[],
             },
-            Pattern::ParensAt0End
-            | Pattern::CommandSetGroupAt0End
-            | Pattern::ParensAt0EndInFor
+            Pattern::ParensAt0End | Pattern::CommandSetGroupAt0End | Pattern::ParensAt0EndInFor
             | Pattern::CommandSetGroupAt0EndInFor => PatternDefinition {
                 act: Act::End,
                 captures: &[(0, scopes![S::PSectionGroupEnd])],
                 nested: &[],
             },
-            Pattern::ParensAt0At0 | Pattern::CommandSetInsideArithmeticAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::PSeparator]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ParensAt0At0 | Pattern::CommandSetInsideArithmeticAt2 =>
+                Self::plain(Act::Match(scopes![S::PSeparator])),
             Pattern::CommentsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommentsAt0),
                 captures: &[(1, scopes![S::KwOperatorConditional])],
@@ -1245,21 +905,10 @@ impl Pattern {
                 captures: &[(0, scopes![S::KwCommandRem])],
                 nested: &[],
             },
-            Pattern::CommentsAt2At0 => PatternDefinition {
-                act: Act::Match(scopes![S::InvIllegalUnexpectedCharacter]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ConstantsAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::ConstLanguage]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::ControlsAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::KwControlStatement]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommentsAt2At0 =>
+                Self::plain(Act::Match(scopes![S::InvIllegalUnexpectedCharacter])),
+            Pattern::ConstantsAt0 => Self::plain(Act::Match(scopes![S::ConstLanguage])),
+            Pattern::ControlsAt0 => Self::plain(Act::Match(scopes![S::KwControlStatement])),
             Pattern::ControlsAt1 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
@@ -1269,11 +918,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::ControlsAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::KwControlConditional]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::ControlsAt2 => Self::plain(Act::Match(scopes![S::KwControlConditional])),
             Pattern::ControlsAt3 => PatternDefinition {
                 act: Act::Begin(Rule::ControlsAt3),
                 captures: &[(0, scopes![S::KwControlRepeat])],
@@ -1287,36 +932,13 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::OperatorsAt0 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorAt]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt1 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorComparison]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt2 | Pattern::CommandSetOperatorsAt2 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorLogical]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt3 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorConditional]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt4 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorPipe]),
-                captures: &[],
-                nested: &[],
-            },
-            Pattern::OperatorsAt5 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorRedirection]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::OperatorsAt0 => Self::plain(Act::Match(scopes![S::KwOperatorAt])),
+            Pattern::OperatorsAt1 => Self::plain(Act::Match(scopes![S::KwOperatorComparison])),
+            Pattern::OperatorsAt2 | Pattern::CommandSetOperatorsAt2 =>
+                Self::plain(Act::Match(scopes![S::KwOperatorLogical])),
+            Pattern::OperatorsAt3 => Self::plain(Act::Match(scopes![S::KwOperatorConditional])),
+            Pattern::OperatorsAt4 => Self::plain(Act::Match(scopes![S::KwOperatorPipe])),
+            Pattern::OperatorsAt5 => Self::plain(Act::Match(scopes![S::KwOperatorRedirection])),
             Pattern::CommandSetStringsAt0 => PatternDefinition {
                 act: Act::Begin(Rule::CommandSetStringsAt0),
                 captures: &[
@@ -1326,8 +948,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommandSetStringsAt0End
-            | Pattern::CommandSetInsideAt7At0End
+            Pattern::CommandSetStringsAt0End | Pattern::CommandSetInsideAt7At0End
             | Pattern::CommandSetStringsAt0EndInFor
             | Pattern::CommandSetInsideAt7At0EndInFor => PatternDefinition {
                 act: Act::End,
@@ -1342,11 +963,7 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommandSetInsideAt7 => PatternDefinition {
-                act: Act::Begin(Rule::CommandSetInsideAt7),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandSetInsideAt7 => Self::plain(Act::Begin(Rule::CommandSetInsideAt7)),
             Pattern::CommandSetInsideAt7At0 => PatternDefinition {
                 act: Act::Begin(Rule::CommandSetInsideAt7At0),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
@@ -1360,11 +977,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommandSetOperatorsAt1 => PatternDefinition {
-                act: Act::Match(scopes![S::KwOperatorArithmetic]),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandSetOperatorsAt1 =>
+                Self::plain(Act::Match(scopes![S::KwOperatorArithmetic])),
             Pattern::CommandSetOperatorsAt3 => PatternDefinition {
                 act: Act::Match(S::NO_SCOPES),
                 captures: &[
@@ -1378,11 +992,7 @@ impl Pattern {
                 captures: &[(0, scopes![S::PSectionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CommandSetInsideAt8 => PatternDefinition {
-                act: Act::Begin(Rule::CommandSetInsideAt8),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandSetInsideAt8 => Self::plain(Act::Begin(Rule::CommandSetInsideAt8)),
             Pattern::CommandSetInsideAt8At1 => PatternDefinition {
                 act: Act::Begin(Rule::CommandSetInsideAt8At1),
                 captures: &[
@@ -1501,11 +1111,8 @@ impl Pattern {
                 ],
                 nested: &[],
             },
-            Pattern::CommandSetInsideAt7InFor => PatternDefinition {
-                act: Act::Begin(Rule::CommandSetInsideAt7InFor),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandSetInsideAt7InFor =>
+                Self::plain(Act::Begin(Rule::CommandSetInsideAt7InFor)),
             Pattern::CommandSetInsideAt7At0InFor => PatternDefinition {
                 act: Act::Begin(Rule::CommandSetInsideAt7At0InFor),
                 captures: &[(0, scopes![S::PDefinitionStringBegin])],
@@ -1516,11 +1123,8 @@ impl Pattern {
                 captures: &[(0, scopes![S::PSectionGroupBegin])],
                 nested: &[],
             },
-            Pattern::CommandSetInsideAt8InFor => PatternDefinition {
-                act: Act::Begin(Rule::CommandSetInsideAt8InFor),
-                captures: &[],
-                nested: &[],
-            },
+            Pattern::CommandSetInsideAt8InFor =>
+                Self::plain(Act::Begin(Rule::CommandSetInsideAt8InFor)),
             Pattern::CommandSetInsideAt8At1InFor => PatternDefinition {
                 act: Act::Begin(Rule::CommandSetInsideAt8At1InFor),
                 captures: &[
@@ -1596,502 +1200,216 @@ impl Pattern {
         use crate::rules::{Place, PlaceSet};
         match self {
             Pattern::CommandsAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x03ff_fffe_03ff_fffe,
-                    0x0000_0000_0000_0000,
-                    0x0000_8006_0000_0028,
-                ],
+                bytes: [0, 0x3ff_fffe_03ff_fffe, 0, 0x8006_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommandsAt1 | Pattern::CommandsAt1InFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0020_0000_0020,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x20_0000_0020, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommandsAt1End
-            | Pattern::CommandSetAt0End
-            | Pattern::CommentsAt1End
-            | Pattern::CommandSetInsideAt6End
-            | Pattern::CommandSetInsideAt7End
-            | Pattern::CommandSetInsideAt8End
-            | Pattern::CommandSetInsideAt8At1End
-            | Pattern::CommentsAt1EndInFor
-            | Pattern::CommandSetAt0EndInFor
-            | Pattern::CommandSetInsideAt8EndInFor
-            | Pattern::CommandSetInsideAt8At1EndInFor
-            | Pattern::CommandSetInsideAt7EndInFor
-            | Pattern::CommandSetInsideAt6EndInFor
+                matches_at_end: false },
+            Pattern::CommandsAt1End | Pattern::CommandSetAt0End | Pattern::CommentsAt1End
+            | Pattern::CommandSetInsideAt6End | Pattern::CommandSetInsideAt7End
+            | Pattern::CommandSetInsideAt8End | Pattern::CommandSetInsideAt8At1End
+            | Pattern::CommentsAt1EndInFor | Pattern::CommandSetAt0EndInFor
+            | Pattern::CommandSetInsideAt8EndInFor | Pattern::CommandSetInsideAt8At1EndInFor
+            | Pattern::CommandSetInsideAt7EndInFor | Pattern::CommandSetInsideAt6EndInFor
             | Pattern::CommandsAt1EndInFor => Start {
-                bytes: [
-                    0x5000_0240_0000_0400,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_0240_0000_0400, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::EscapedCharactersAt0 => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0000, 0x4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariablesAt0
-            | Pattern::VariableAt0
-            | Pattern::StringsAt0At0
-            | Pattern::RepeatParameterAt0
-            | Pattern::VariableAt0InFor => Start {
-                bytes: [
-                    0x0000_0020_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::VariablesAt0 | Pattern::VariableAt0 | Pattern::StringsAt0At0
+            | Pattern::RepeatParameterAt0 | Pattern::VariableAt0InFor => Start {
+                bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariableAt0End
-            | Pattern::VariableAt0At0End
-            | Pattern::VariableAt0At1End
-            | Pattern::VariableAt0At1At1End
-            | Pattern::VariableAt0EndInFor
-            | Pattern::VariableAt0At1EndInFor
-            | Pattern::VariableAt0At1At1EndInFor
+                matches_at_end: false },
+            Pattern::VariableAt0End | Pattern::VariableAt0At0End | Pattern::VariableAt0At1End
+            | Pattern::VariableAt0At1At1End | Pattern::VariableAt0EndInFor
+            | Pattern::VariableAt0At1EndInFor | Pattern::VariableAt0At1At1EndInFor
             | Pattern::VariableAt0At0EndInFor => Start {
-                bytes: [
-                    0x0000_0020_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x20_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariableAt0At0
-            | Pattern::VariableAt0At1
-            | Pattern::VariableDelayedExpansionAt0At0
-            | Pattern::VariableDelayedExpansionAt0At1
-            | Pattern::CommentsAt0At0
-            | Pattern::VariableAt0At0InFor
-            | Pattern::VariableAt0At1InFor
+                matches_at_end: false },
+            Pattern::VariableAt0At0 | Pattern::VariableAt0At1
+            | Pattern::VariableDelayedExpansionAt0At0 | Pattern::VariableDelayedExpansionAt0At1
+            | Pattern::CommentsAt0At0 | Pattern::VariableAt0At0InFor | Pattern::VariableAt0At1InFor
             | Pattern::VariableDelayedExpansionAt0At0InFor
-            | Pattern::VariableDelayedExpansionAt0At1InFor
-            | Pattern::CommentsAt0At0InFor => Start {
-                bytes: [
-                    0x0400_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+            | Pattern::VariableDelayedExpansionAt0At1InFor | Pattern::CommentsAt0At0InFor => Start {
+                bytes: [0x400_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::VariableSubstringAt0 | Pattern::NumbersAt0 => Start {
-                bytes: [
-                    0x03ff_2800_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x3ff_2800_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::VariableReplaceAt0 => Start {
                 bytes: [
-                    0xdfff_ffdd_ffff_fbff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xdfff_ffdd_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariableAt0At1At1
-            | Pattern::VariableDelayedExpansionAt0At1At3
+                matches_at_end: false },
+            Pattern::VariableAt0At1At1 | Pattern::VariableDelayedExpansionAt0At1At3
             | Pattern::VariableAt0At1At1InFor
             | Pattern::VariableDelayedExpansionAt0At1At3InFor => Start {
-                bytes: [
-                    0x2000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariableDelayedExpansionAt0
-            | Pattern::CommandSetOperatorsAt2
+                matches_at_end: false },
+            Pattern::VariableDelayedExpansionAt0 | Pattern::CommandSetOperatorsAt2
             | Pattern::VariableDelayedExpansionAt0InFor => Start {
-                bytes: [
-                    0x0000_0002_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::VariableDelayedExpansionAt0End
-            | Pattern::VariableDelayedExpansionAt0At0End
+                matches_at_end: false },
+            Pattern::VariableDelayedExpansionAt0End | Pattern::VariableDelayedExpansionAt0At0End
             | Pattern::VariableDelayedExpansionAt0At1End
             | Pattern::VariableDelayedExpansionAt0At1At3End
             | Pattern::VariableDelayedExpansionAt0EndInFor
             | Pattern::VariableDelayedExpansionAt0At1EndInFor
             | Pattern::VariableDelayedExpansionAt0At1At3EndInFor
             | Pattern::VariableDelayedExpansionAt0At0EndInFor => Start {
-                bytes: [
-                    0x0000_0002_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::VariableDelayedExpansionAt0At1At3At1 => Start {
                 bytes: [
-                    0xffff_fffd_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_fffd_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::VariableAt0At1At1At1 => Start {
                 bytes: [
-                    0xffff_ffdf_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
+                    0xffff_ffdf_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::StringsAt0
-            | Pattern::CommandSetStringsAt0
-            | Pattern::CommandSetStringsAt0End
-            | Pattern::CommandSetInsideAt7At0
-            | Pattern::CommandSetInsideAt7At0End
-            | Pattern::StringsAt0InFor
-            | Pattern::CommandSetStringsAt0InFor
-            | Pattern::CommandSetInsideAt7At0InFor
-            | Pattern::CommandSetStringsAt0EndInFor
+                matches_at_end: false },
+            Pattern::StringsAt0 | Pattern::CommandSetStringsAt0 | Pattern::CommandSetStringsAt0End
+            | Pattern::CommandSetInsideAt7At0 | Pattern::CommandSetInsideAt7At0End
+            | Pattern::StringsAt0InFor | Pattern::CommandSetStringsAt0InFor
+            | Pattern::CommandSetInsideAt7At0InFor | Pattern::CommandSetStringsAt0EndInFor
             | Pattern::CommandSetInsideAt7At0EndInFor => Start {
-                bytes: [
-                    0x0000_0004_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::StringsAt0End | Pattern::StringsAt0EndInFor => Start {
-                bytes: [
-                    0x0000_0004_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x4_0000_0400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommandsAt2 | Pattern::CommandSetAt0 | Pattern::CommandSetAt0InFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0008_0000_0008_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0028,
-                ],
+                bytes: [0, 0x8_0000_0008_0000, 0, 0x8000_0000_0028],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ParensAt0
-            | Pattern::CommandSetGroupAt0
-            | Pattern::ParensAt0InFor
+                matches_at_end: false },
+            Pattern::ParensAt0 | Pattern::CommandSetGroupAt0 | Pattern::ParensAt0InFor
             | Pattern::CommandSetGroupAt0InFor => Start {
-                bytes: [
-                    0x0000_0100_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x100_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::ParensAt0End
-            | Pattern::CommandSetGroupAt0End
-            | Pattern::ParensAt0EndInFor
+                matches_at_end: false },
+            Pattern::ParensAt0End | Pattern::CommandSetGroupAt0End | Pattern::ParensAt0EndInFor
             | Pattern::CommandSetGroupAt0EndInFor => Start {
-                bytes: [
-                    0x0000_0200_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ParensAt0At0 => Start {
-                bytes: [
-                    0x0800_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x800_1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt0 | Pattern::CommentsAt0InFor => Start {
-                bytes: [
-                    0x0400_0041_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x400_0041_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt0End
-            | Pattern::CommentsAt0At0End
-            | Pattern::CommentsAt2End
-            | Pattern::ControlsAt3EndInFor
-            | Pattern::CommentsAt2EndInFor
-            | Pattern::CommentsAt0EndInFor
-            | Pattern::CommentsAt0At0EndInFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0400,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                matches_at_end: false },
+            Pattern::CommentsAt0End | Pattern::CommentsAt0At0End | Pattern::CommentsAt2End
+            | Pattern::ControlsAt3EndInFor | Pattern::CommentsAt2EndInFor
+            | Pattern::CommentsAt0EndInFor | Pattern::CommentsAt0At0EndInFor => Start {
+                bytes: [0x400, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommentsAt1
-            | Pattern::CommentsAt2
-            | Pattern::CommentsAt1InFor
+                matches_at_end: false },
+            Pattern::CommentsAt1 | Pattern::CommentsAt2 | Pattern::CommentsAt1InFor
             | Pattern::CommentsAt2InFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0004_0000_0004_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x4_0000_0004_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommentsAt2At0 => Start {
-                bytes: [
-                    0x5000_0000_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_0000_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ConstantsAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_4000_0000_4000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4000_0000_4000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Pattern::ControlsAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_00a8_0000_00a8,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0xa8_0000_00a8, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ControlsAt1 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0200_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x200_0000_0200, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ControlsAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0220_0000_0220,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x220_0000_0220, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ControlsAt3 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0040_0000_0040,
-                    0x0000_0000_0000_0000,
-                    0x0000_8000_0000_0000,
-                ],
+                bytes: [0, 0x40_0000_0040, 0, 0x8000_0000_0000],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::LabelsAt0 => Start {
-                bytes: [
-                    0x0400_0001_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                bytes: [0x400_0001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt0 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0001,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt1 => Start {
-                bytes: [
-                    0x2000_0000_0000_0000,
-                    0x0000_50a0_0000_50a0,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x2000_0000_0000_0000, 0x50a0_0000_50a0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt2 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_4000_0000_4000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x4000_0000_4000, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
             Pattern::OperatorsAt3 => Start {
-                bytes: [
-                    0x0000_0040_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x40_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt4 => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x1000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::OperatorsAt5 => Start {
+                bytes: [0x5000_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Pattern::CommandSetInsideAt6 | Pattern::CommandSetOperatorsAt0
+            | Pattern::CommandSetOperatorsAt3 | Pattern::CommandSetInsideAt8At1
+            | Pattern::CommandSetInsideAt6InFor | Pattern::CommandSetInsideAt8At1InFor => Start {
                 bytes: [
-                    0x5000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
+                    0xffff_fffe_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommandSetInsideAt6
-            | Pattern::CommandSetOperatorsAt0
-            | Pattern::CommandSetOperatorsAt3
-            | Pattern::CommandSetInsideAt8At1
-            | Pattern::CommandSetInsideAt6InFor
-            | Pattern::CommandSetInsideAt8At1InFor => Start {
-                bytes: [
-                    0xffff_fffe_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
+                matches_at_end: false },
+            Pattern::CommandSetInsideAt7 | Pattern::CommandSetInsideAt8
+            | Pattern::CommandSetInsideAt7InFor | Pattern::CommandSetInsideAt8InFor => Start {
+                bytes: [0x1_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
-            Pattern::CommandSetInsideAt7
-            | Pattern::CommandSetInsideAt8
-            | Pattern::CommandSetInsideAt7InFor
-            | Pattern::CommandSetInsideAt8InFor => Start {
-                bytes: [
-                    0x0000_0001_0000_3e00,
-                    0x0000_0000_0000_0000,
-                    0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommandSetOperatorsAt1 => Start {
-                bytes: [
-                    0x5000_ac60_0000_0000,
-                    0x5000_0000_4000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x5000_ac60_0000_0000, 0x5000_0000_4000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::CommandSetInsideArithmeticAt2 => Start {
-                bytes: [
-                    0x0000_1000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
+                bytes: [0x1000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false,
-            },
+                matches_at_end: false },
             Pattern::ControlsAt3At0InFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0000,
-                    0x0000_0200_0000_0200,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                bytes: [0, 0x200_0000_0200, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
             Pattern::ControlsAt3At0EndInFor => Start {
-                bytes: [
-                    0x0000_0000_0000_0400,
-                    0x0000_0010_0000_0010,
-                    0x0000_0000_0000_0000,
-                    0x0000_0000_0000_0000,
-                ],
-                places: PlaceSet::of(&[Place::Away]),
-                matches_at_end: false,
-            },
+                bytes: [0x400, 0x10_0000_0010, 0, 0],
+                places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
         }
     }
 

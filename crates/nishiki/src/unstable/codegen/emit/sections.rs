@@ -74,17 +74,44 @@ pub(super) fn write_rules(
     let len = order.len();
     out.push_str("    /// Every rule, in code order.\n");
     let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {len}] = [");
-    for &idx in &order {
-        let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
-    }
+    write_packed_variants(
+        out,
+        "        ",
+        "Rule",
+        order.iter().map(|&idx| tables.rules[idx].id.as_str()),
+    );
     out.push_str("    ];\n");
     out.push('\n');
+    let shared_patterns = collect_shared_patterns(tables, &order, spec);
+    for (i, slice) in shared_patterns.list.iter().enumerate() {
+        let _ = writeln!(out, "    const P{i}: &[Pattern] = &[");
+        write_packed_variants(
+            out,
+            "        ",
+            "Pattern",
+            slice.iter().map(|&idx| tables.patterns[idx].id.as_str()),
+        );
+        out.push_str("    ];\n");
+    }
+    if !shared_patterns.list.is_empty() {
+        out.push('\n');
+    }
     let def_arms = build_arms(
         "Rule",
         &order,
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
-        |_, &idx, buf| write_rule_def(buf, &tables.rules[idx], tables, scopes, backrefs[idx], spec),
+        |_, &idx, buf| {
+            write_rule_def(
+                buf,
+                &tables.rules[idx],
+                tables,
+                scopes,
+                backrefs[idx],
+                spec,
+                &shared_patterns.by_slice,
+            );
+        },
     );
     write_match_method(
         out,
@@ -196,6 +223,75 @@ fn rule_order(tables: &Tables, order: RuleOrder) -> Vec<usize> {
     indices
 }
 
+/// Deduplicated `patterns` slices shared by two or more rules.
+struct SharedPatterns {
+    list: Vec<Vec<usize>>,
+    by_slice: HashMap<Vec<usize>, usize>,
+}
+
+fn rule_effective_patterns(
+    rule: &Rule,
+    tables: &Tables,
+    spec: &EmitSpec,
+) -> (Option<usize>, Vec<usize>) {
+    let effective_end = rule
+        .end
+        .filter(|&idx| !(spec.while_rules && tables.patterns[idx].act == Act::While));
+    let end_field = effective_end.filter(|_| !rule.apply_end_last);
+    let mut list = rule.patterns.clone();
+    if let Some(end_idx) = effective_end.filter(|_| rule.apply_end_last) {
+        list.push(end_idx);
+    }
+    (end_field, list)
+}
+
+fn collect_shared_patterns(tables: &Tables, order: &[usize], spec: &EmitSpec) -> SharedPatterns {
+    let mut counts: HashMap<Vec<usize>, usize> = HashMap::new();
+    for &idx in order {
+        let (_, list) = rule_effective_patterns(&tables.rules[idx], tables, spec);
+        if list.len() > 2 {
+            *counts.entry(list).or_insert(0) += 1;
+        }
+    }
+    let mut list = Vec::new();
+    let mut by_slice = HashMap::new();
+    for &idx in order {
+        let (_, pats) = rule_effective_patterns(&tables.rules[idx], tables, spec);
+        if counts.get(&pats).copied().unwrap_or(0) >= 2 && !by_slice.contains_key(&pats) {
+            let id = list.len();
+            by_slice.insert(pats.clone(), id);
+            list.push(pats);
+        }
+    }
+    SharedPatterns { list, by_slice }
+}
+
+fn write_packed_variants<'a>(
+    out: &mut String,
+    indent: &str,
+    enum_name: &str,
+    ids: impl IntoIterator<Item = &'a str>,
+) {
+    let base = indent.len();
+    let mut row = String::from(indent);
+    for id in ids {
+        let item = format!("{enum_name}::{id},");
+        if row.len() > base && row.len() + 1 + item.len() > 100 {
+            out.push_str(&row);
+            out.push('\n');
+            row.truncate(base);
+        }
+        if row.len() > base {
+            row.push(' ');
+        }
+        row.push_str(&item);
+    }
+    if row.len() > base {
+        out.push_str(&row);
+        out.push('\n');
+    }
+}
+
 /// Appends one `RuleDefinition { ... }` arm body into `buf`.
 fn write_rule_def(
     buf: &mut String,
@@ -204,68 +300,66 @@ fn write_rule_def(
     scopes: &HashMap<&str, String>,
     backref: Option<u8>,
     spec: &EmitSpec,
+    shared: &HashMap<Vec<usize>, usize>,
 ) {
+    let (end_field, patterns) = rule_effective_patterns(rule, tables, spec);
+    let mut name_s = String::new();
+    write_scope_list(&mut name_s, &rule.name, scopes, spec.scope_format);
+    let mut content_s = String::new();
+    write_scope_list(&mut content_s, &rule.content, scopes, spec.scope_format);
+    let end_s = match end_field {
+        Some(idx) => format!("Some(Pattern::{})", tables.patterns[idx].id),
+        None => "None".to_owned(),
+    };
+    let backref_s = match backref {
+        Some(group) => format!("Some({group})"),
+        None => "None".to_owned(),
+    };
     buf.push_str("RuleDefinition {\n");
-    buf.push_str("                name: ");
-    write_scope_list(buf, &rule.name, scopes, spec.scope_format);
-    buf.push_str(",\n");
-    buf.push_str("                content: ");
-    write_scope_list(buf, &rule.content, scopes, spec.scope_format);
-    buf.push_str(",\n");
-    let effective_end = rule
-        .end
-        .filter(|&idx| !(spec.while_rules && tables.patterns[idx].act == Act::While));
-    let end_in_patterns = effective_end.filter(|_| rule.apply_end_last);
-    match effective_end.filter(|_| !rule.apply_end_last) {
-        Some(idx) => {
-            let _ = writeln!(
-                buf,
-                "                end: Some(Pattern::{}),",
-                tables.patterns[idx].id
-            );
-        }
-        None => buf.push_str("                end: None,\n"),
+    let nc = format!("                name: {name_s}, content: {content_s},");
+    if nc.len() <= 100 {
+        buf.push_str(&nc);
+        buf.push('\n');
+    } else {
+        let _ = writeln!(buf, "                name: {name_s},");
+        let _ = writeln!(buf, "                content: {content_s},");
     }
-    match backref {
-        Some(group) => {
-            let _ = writeln!(buf, "                backref: Some({group}),");
-        }
-        None => buf.push_str("                backref: None,\n"),
+    let eb = format!("                end: {end_s}, backref: {backref_s},");
+    if eb.len() <= 100 {
+        buf.push_str(&eb);
+        buf.push('\n');
+    } else {
+        let _ = writeln!(buf, "                end: {end_s},");
+        let _ = writeln!(buf, "                backref: {backref_s},");
+    }
+    if let Some(&shared_id) = shared.get(&patterns) {
+        let _ = write!(buf, "                patterns: Self::P{shared_id} }}");
+        return;
     }
     buf.push_str("                patterns: &[");
-    let count = rule.patterns.len() + usize::from(end_in_patterns.is_some());
-    let single_len: usize = rule
-        .patterns
+    let count = patterns.len();
+    let single_len: usize = patterns
         .iter()
-        .chain(end_in_patterns.iter())
         .map(|&idx| 9 + tables.patterns[idx].id.len())
         .sum::<usize>()
         + count.saturating_sub(1) * 2;
-    if count == 0 || 16 + 12 + single_len + 2 <= 100 {
-        for (i, &idx) in rule
-            .patterns
-            .iter()
-            .chain(end_in_patterns.iter())
-            .enumerate()
-        {
-            if i > 0 {
-                buf.push_str(", ");
-            }
-            let _ = write!(buf, "Pattern::{}", tables.patterns[idx].id);
+    if count == 0 || 16 + 12 + single_len + 4 <= 100 {
+        for (i, &idx) in patterns.iter().enumerate() {
+            let sep = if i > 0 { ", " } else { "" };
+            let _ = write!(buf, "{sep}Pattern::{}", tables.patterns[idx].id);
         }
-        buf.push_str("],\n");
+        buf.push_str("] }");
     } else {
         buf.push('\n');
-        for &idx in rule.patterns.iter().chain(end_in_patterns.iter()) {
-            let _ = writeln!(
-                buf,
-                "                    Pattern::{},",
-                tables.patterns[idx].id
-            );
-        }
+        write_packed_variants(
+            buf,
+            "                    ",
+            "Pattern",
+            patterns.iter().map(|&idx| tables.patterns[idx].id.as_str()),
+        );
         buf.push_str("                ],\n");
+        buf.push_str("            }");
     }
-    buf.push_str("            }");
 }
 
 /// Writes `enum Pattern`, optional gated/ALL constants, and
@@ -304,6 +398,7 @@ pub(super) fn write_patterns(
     out.push_str("impl Pattern {\n");
     write_pattern_consts(out, tables, spec);
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
+    let mut has_plain = false;
     let def_arms = build_arms(
         "Pattern",
         &tables.patterns,
@@ -313,8 +408,25 @@ pub(super) fn write_patterns(
                 .then_some(gate_attr)
                 .flatten()
         },
-        |_, pattern, buf| write_pattern_def(buf, pattern, tables, scopes, spec),
+        |_, pattern, buf| {
+            has_plain |= write_pattern_def(buf, pattern, tables, scopes, spec);
+        },
     );
+    if has_plain {
+        out.push_str(dedent!(
+            4,
+            r"
+                const fn plain(act: Act) -> PatternDefinition {
+                    PatternDefinition {
+                        act,
+                        captures: &[],
+                        nested: &[],
+                    }
+                }
+
+            "
+        ));
+    }
     write_match_method(
         out,
         &[],
@@ -358,56 +470,70 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
         );
         let _ = writeln!(out, "    {cfg_attr}");
         let _ = writeln!(out, "    pub(crate) const ALL: [Pattern; {len}] = [");
-        for pattern in &tables.patterns {
-            let _ = writeln!(out, "        Pattern::{},", pattern.id);
-        }
+        write_packed_variants(
+            out,
+            "        ",
+            "Pattern",
+            tables.patterns.iter().map(|p| p.id.as_str()),
+        );
         out.push_str("    ];\n");
         out.push('\n');
     }
 }
 
 /// Appends one `PatternDefinition { ... }` arm body into `buf`.
+/// Returns `true` when it emitted a `plain(...)` call.
 fn write_pattern_def(
     buf: &mut String,
     pattern: &Pattern,
     tables: &Tables,
     scopes: &HashMap<&str, String>,
     spec: &EmitSpec,
-) {
-    buf.push_str("PatternDefinition {\n");
-    buf.push_str("                act: ");
+) -> bool {
+    let mut act = String::new();
     match pattern.act {
         Act::Match => {
-            buf.push_str("Act::Match(");
+            act.push_str("Act::Match(");
             write_scope_list_at(
-                buf,
+                &mut act,
                 &pattern.name,
                 scopes,
                 spec.scope_format,
                 34,
                 "                ",
             );
-            buf.push(')');
+            act.push(')');
         }
         Act::Begin => {
-            let _ = write!(buf, "Act::Begin(Rule::{})", pattern.id);
+            let _ = write!(act, "Act::Begin(Rule::{})", pattern.id);
         }
-        Act::End => buf.push_str("Act::End"),
+        Act::End => act.push_str("Act::End"),
         Act::While => {
             if spec.while_rules {
-                buf.push_str(match spec.scope_format {
+                act.push_str(match spec.scope_format {
                     ScopeFormat::Fixed => "Act::Match(S::NO_SCOPES)",
                     ScopeFormat::Dynamic => "Act::Match(Sc::NO_SCOPES)",
                 });
             } else {
-                buf.push_str("Act::While");
+                act.push_str("Act::While");
             }
         }
     }
-    buf.push_str(",\n");
+    if pattern.captures.is_empty()
+        && pattern.nested.is_empty()
+        && pattern.hand_nested.is_empty()
+        && !act.contains('\n')
+        && 16 + "Self::plain(".len() + act.len() + "),".len() <= 100
+    {
+        let _ = write!(buf, "Self::plain({act})");
+        return true;
+    }
+    buf.push_str("PatternDefinition {\n");
+    let _ = writeln!(buf, "                act: {act},");
     write_pattern_captures(buf, pattern, scopes, spec.scope_format);
     write_pattern_nested(buf, pattern, tables, spec.nested);
     buf.push_str("            }");
+    false
 }
 
 /// Appends `captures: &[...],\n` into `buf`.

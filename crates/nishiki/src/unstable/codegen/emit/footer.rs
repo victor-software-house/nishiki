@@ -258,22 +258,49 @@ pub(super) fn write_one_blank(out: &mut String, tables: &Tables, backref: Backre
     close_block(out);
 }
 
+/// Formats a `u64` mask concisely with 4-digit hex separators for Clippy's
+/// `unreadable_literal` lint (`0` stays `0`; values above `0xffff` insert `_`
+/// every four hex digits from the right).
+fn fmt_hex_word(word: u64) -> String {
+    if word == 0 {
+        return "0".to_owned();
+    }
+    let hex = format!("{word:x}");
+    if hex.len() <= 4 {
+        return format!("0x{hex}");
+    }
+    let mut out = String::with_capacity(hex.len() + 5);
+    out.push_str("0x");
+    let head = hex.len() % 4;
+    if head > 0 {
+        out.push_str(&hex[..head]);
+    }
+    for (i, chunk) in hex.as_bytes()[head..].chunks(4).enumerate() {
+        if head > 0 || i > 0 {
+            out.push('_');
+        }
+        if let Ok(s) = std::str::from_utf8(chunk) {
+            out.push_str(s);
+        }
+    }
+    out
+}
+
 /// Appends one `Start { bytes, places, matches_at_end }` arm body into `buf`.
 pub fn write_start(buf: &mut String, computed: Start) {
+    let [w0, w1, w2, w3] = computed.bytes.map(fmt_hex_word);
+    let one_line = format!("                bytes: [{w0}, {w1}, {w2}, {w3}],");
     buf.push_str("Start {\n");
-    buf.push_str("                bytes: [\n");
-    for word in computed.bytes {
-        let _ = writeln!(
-            buf,
-            "                    0x{:04x}_{:04x}_{:04x}_{:04x},",
-            (word >> 48) & 0xffff,
-            (word >> 32) & 0xffff,
-            (word >> 16) & 0xffff,
-            word & 0xffff,
-        );
+    if one_line.len() <= 100 {
+        buf.push_str(&one_line);
+        buf.push('\n');
+    } else {
+        buf.push_str("                bytes: [\n");
+        let _ = writeln!(buf, "                    {w0}, {w1},");
+        let _ = writeln!(buf, "                    {w2}, {w3},");
+        buf.push_str("                ],\n");
     }
-    buf.push_str("                ],\n");
-    buf.push_str("                places: PlaceSet::of(&[");
+    let mut places = String::from("PlaceSet::of(&[");
     let mut first = true;
     for (present, label) in [
         (computed.places.away, "Place::Away"),
@@ -282,19 +309,27 @@ pub fn write_start(buf: &mut String, computed: Start) {
     ] {
         if present {
             if !first {
-                buf.push_str(", ");
+                places.push_str(", ");
             }
             first = false;
-            buf.push_str(label);
+            places.push_str(label);
         }
     }
-    buf.push_str("]),\n");
-    let _ = writeln!(
-        buf,
-        "                matches_at_end: {},",
+    places.push_str("])");
+    let tail = format!(
+        "                places: {places}, matches_at_end: {} }}",
         computed.matches_at_end
     );
-    buf.push_str("            }");
+    if tail.len() + 1 <= 100 {
+        buf.push_str(&tail);
+    } else {
+        let _ = writeln!(buf, "                places: {places},");
+        let _ = write!(
+            buf,
+            "                matches_at_end: {} }}",
+            computed.matches_at_end
+        );
+    }
 }
 
 /// Writes the compile-time assertion that `GROUPS` covers every capture group.
