@@ -260,9 +260,14 @@ fn collect_scopes<'a>(
             && first != name
         {
             let suffix_dot = format!(".{}", spec.suffix);
-            if spec.scope_naming == ScopeNaming::BareOnClash && !name.ends_with(&suffix_dot) {
+            if spec.scope_naming == ScopeNaming::BareOnClash
+                && !name.ends_with(&suffix_dot)
+                && first.ends_with(&suffix_dot)
+            {
                 ident.push_str("Bare");
-            } else if spec.scope_naming == ScopeNaming::BareOnClash && !first.ends_with(&suffix_dot)
+            } else if spec.scope_naming == ScopeNaming::BareOnClash
+                && name.ends_with(&suffix_dot)
+                && !first.ends_with(&suffix_dot)
             {
                 let bare_ident = format!("{ident}Bare");
                 if let Some(&other) = by_ident.get(&bare_ident)

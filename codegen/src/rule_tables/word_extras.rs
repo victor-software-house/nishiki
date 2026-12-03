@@ -100,11 +100,32 @@ fn write_byte_slice(out: &mut String, words: &[String], col: usize, indent: &str
         return;
     }
     out.push_str("&[\n");
+    let item_indent = format!("{indent}    ");
+    let mut line = String::from(&item_indent);
     for word in words {
-        out.push_str(indent);
-        out.push_str("    ");
-        push_byte_lit(out, word);
-        out.push_str(",\n");
+        let mut lit = String::with_capacity(word.len() + 4);
+        push_byte_lit(&mut lit, word);
+        let sep = if line.len() == item_indent.len() {
+            ""
+        } else {
+            " "
+        };
+        if line.len() > item_indent.len() && line.len() + sep.len() + lit.len() >= 100 {
+            out.push_str(&line);
+            out.push('\n');
+            line.clear();
+            line.push_str(&item_indent);
+            line.push_str(&lit);
+            line.push(',');
+        } else {
+            line.push_str(sep);
+            line.push_str(&lit);
+            line.push(',');
+        }
+    }
+    if line.len() > item_indent.len() {
+        out.push_str(&line);
+        out.push('\n');
     }
     out.push_str(indent);
     out.push(']');
