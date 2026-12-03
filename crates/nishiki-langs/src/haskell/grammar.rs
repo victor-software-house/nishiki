@@ -3759,7 +3759,10 @@ impl Pattern {
             },
             Pattern::RootAt6 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::ConstLanguageUnit)]),
-                captures: &[(1, scopes![Sc::S(S::PParen)]), (2, scopes![Sc::S(S::PParen)])],
+                captures: &[
+                    (1, scopes![Sc::S(S::PParen)]),
+                    (2, scopes![Sc::S(S::PParen)]),
+                ],
                 nested: &[],
             },
             Pattern::RootAt7 => PatternDefinition {
@@ -3774,7 +3777,10 @@ impl Pattern {
             },
             Pattern::RootAt8 => PatternDefinition {
                 act: Act::Match(scopes![Sc::S(S::SuppConstantTuple)]),
-                captures: &[(1, scopes![Sc::S(S::PParen)]), (2, scopes![Sc::S(S::PParen)])],
+                captures: &[
+                    (1, scopes![Sc::S(S::PParen)]),
+                    (2, scopes![Sc::S(S::PParen)]),
+                ],
                 nested: &[],
             },
             Pattern::RootAt10 => PatternDefinition {
