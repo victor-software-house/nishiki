@@ -146,7 +146,8 @@ archive:
       - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031); 37 hand-written files remain.
     completed: 2026-12-03T21:01:50
     evidence:
-      - 'PRs #199 to #204 split all 37 oversized Rust files into cohesive submodules under 500 lines and cleared structure-baseline.toml to zero entries.'
+      - Pull requests 199 to 204 split all 37 oversized Rust files into cohesive submodules
+        under 500 lines and cleared structure-baseline.toml to zero entries.
     disposition: completed
 
   - id: NSK-032

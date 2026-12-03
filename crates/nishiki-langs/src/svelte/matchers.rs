@@ -77,9 +77,10 @@ impl Lexer<'_> {
             Pattern::SpecialTagsVoid => self.special_tag(p, |b| b == b':' || b == b'@'),
             Pattern::SpecialTagsBlockBegin => self.special_tag(p, |b| b == b'#'),
             Pattern::SpecialTagsBlockEnd => self.special_tag(p, |b| b == b'/'),
-            Pattern::SpecialTagsBlockBeginEnd | Pattern::SpecialTagsBlockEndEnd => {
-                self.lit_capture1(p, b"}")
-            }
+            Pattern::SpecialTagsBlockBeginEnd
+            | Pattern::SpecialTagsBlockEndEnd
+            | Pattern::AttributesAttachEnd
+            | Pattern::AttributesInterpolatedEnd => self.lit_capture1(p, b"}"),
 
             Pattern::SpecialTagsModesAt0 => self.mode(p, PLAIN_MODES),
             Pattern::SpecialTagsModesAt1 => self.mode(p, &[b"snippet"]),
@@ -211,9 +212,6 @@ impl Lexer<'_> {
             Pattern::AttributesKeyvalue => self.attribute_key(p),
             Pattern::AttributesAttach => self.attribute_attach(p),
             Pattern::AttributesInterpolated => self.attribute_interpolated(p),
-            Pattern::AttributesAttachEnd | Pattern::AttributesInterpolatedEnd => {
-                self.lit_capture1(p, b"}")
-            }
             Pattern::TagsVoid => self.void_tag_open(p),
             Pattern::TagsVoidEnd => self.void_tag_end(p),
             Pattern::TagsGeneralEndEnd | Pattern::TagsGeneralStartEnd => {
