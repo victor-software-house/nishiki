@@ -1,6 +1,6 @@
-# Per-test time limits and CPU-slot reservations for cargo-nextest.
-# Tests that run past slow-timeout * terminate-after fail fast so regressions
-# or hangs cannot stretch CI.
+# Per-test time limits, CPU-slot reservations, and declarative suite profiles
+# for cargo-nextest. Tests that run past slow-timeout * terminate-after fail
+# fast so regressions or hangs cannot stretch CI.
 
 [profile.default]
 # Ordinary unit, grammar, and limit tests warn at 20s and fail at 60s.
@@ -34,3 +34,45 @@ slow-timeout = { period = "60s", terminate-after = 3 }
 fail-fast = false
 status-level = "pass"
 final-status-level = "slow"
+
+# Declarative CI suite profiles. cargo-nextest intersects `-E $TEST_FILTERSET`
+# with each profile's `default-filter` automatically.
+[profile.ci-unit]
+inherits = "ci"
+default-filter = "not package(nishiki-tests)"
+
+[profile.ci-unit-corpus]
+inherits = "ci"
+default-filter = """
+  not package(nishiki-tests)
+  & (test(=document_tests::streaming_allocates_nothing_per_line)
+     | test(=lua::tests::generated::the_matchers_match_the_regex_engine))
+"""
+
+[profile.ci-unit-rest]
+inherits = "ci"
+default-filter = """
+  not package(nishiki-tests)
+  & not (test(=document_tests::streaming_allocates_nothing_per_line)
+         | test(=lua::tests::generated::the_matchers_match_the_regex_engine))
+"""
+
+[profile.ci-limits]
+inherits = "ci"
+default-filter = "package(nishiki-tests) & not (test(/^oracle::/) | test(/^stream::/))"
+
+[profile.ci-oracle]
+inherits = "ci"
+default-filter = "package(nishiki-tests) & test(/^oracle::/)"
+
+[profile.ci-stream-lex]
+inherits = "ci"
+default-filter = "package(nishiki-tests) & test(=stream::every_language_streams_as_shiki_lexes)"
+
+[profile.ci-stream-rest]
+inherits = "ci"
+default-filter = """
+  package(nishiki-tests)
+  & test(/^stream::/)
+  & not test(=stream::every_language_streams_as_shiki_lexes)
+"""

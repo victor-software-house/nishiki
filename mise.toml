@@ -73,6 +73,17 @@ MBX_REMOTE_NAMESPACE = "{{ env.MBX_REMOTE_NAMESPACE | default(value='v1') }}"
 # specs:budget reads the word budget of each file kind from here.
 OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 research=2500"
 
+[task_templates."doc:rustdoc"]
+env = { RUSTDOCFLAGS = "--cfg docsrs -D warnings" }
+vars = { scope = "-p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate", flags = "" }
+run = [
+  "mkdir -p ${CARGO_TARGET_DIR}/doc/{nishiki,nishiki_core,nishiki_langs,nishiki_textmate}",
+  "cargo +${RUST_NIGHTLY} doc --locked --no-deps {{ vars.flags }} {{ vars.scope }}",
+]
+
+[task_templates."codegen:cargo"]
+env = { CARGO_TARGET_DIR = "target/codegen", RUSTFLAGS = "--cfg nishiki_unstable" }
+
 # The one offline gate locally; CI fans out verify:static and the build shards
 # across parallel runners via verify_tasks in .copier-answers.yml.
 # deny:advisories and semver need the network, so they run as their own CI steps.
@@ -110,22 +121,6 @@ depends = [
 description = "Clippy, doctests, Miri, wasm, and script tests"
 depends = ["lint", "test:doc", "test:miri", "check:wasm", "test:scripts"]
 
-[tasks."verify:test:unit"]
-description = "Workspace unit and crate tests outside nishiki-tests"
-run = [{ task = "verify:test unit" }]
-
-[tasks."verify:test:limits"]
-description = "Integration tests excluding oracle and stream suites"
-run = [{ task = "verify:test limits" }]
-
-[tasks."verify:test:oracle"]
-description = "Integration oracle scope and colour tests"
-run = [{ task = "verify:test oracle" }]
-
-[tasks."verify:test:stream-only"]
-description = "Integration streaming and incremental edit tests"
-run = [{ task = "verify:test stream" }]
-
 [tasks."verify:docs:rustdoc"]
 description = "Rustdoc builds across all, default, and minimal features"
 depends = ["doc", "doc:default-features", "doc:no-default-features"]
@@ -158,18 +153,23 @@ wait_for = ["lint"]
 env = { CARGO_BUILD_JOBS = "2" }
 
 [tasks.doc]
+extends = "doc:rustdoc"
 description = "Build workspace rustdoc with all features and deny warnings"
-run = [{ task = "doc:build all" }]
+vars = { scope = "--workspace --all-features" }
+env = { CARGO_TARGET_DIR = "target/rustdoc" }
 
 [tasks."doc:default-features"]
+extends = "doc:rustdoc"
 description = "Build published crate rustdoc with default features"
 wait_for = ["doc"]
-run = [{ task = "doc:build default" }]
+env = { CARGO_TARGET_DIR = "target/rustdoc-default" }
 
 [tasks."doc:no-default-features"]
+extends = "doc:rustdoc"
 description = "Build published crate rustdoc with no default features"
 wait_for = ["doc:default-features"]
-run = [{ task = "doc:build minimal" }]
+vars = { flags = "--no-default-features" }
+env = { CARGO_TARGET_DIR = "target/rustdoc-minimal" }
 
 # The tests of the Bun scripts under oracle/, bench/ and mise-tasks/.
 # They need no network, unlike the oracle runs.

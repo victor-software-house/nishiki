@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
+#MISE extends="ci:sharded"
 #MISE description="Fail when a size program's sections at a tier grow past its budgets"
-#USAGE include file="../lib/shard.usage.kdl"
-#USAGE use "shard"
 # Builds one release program per tier listed in `[workspace.metadata.size]`
 # of the root Cargo.toml.
 # Each tier names a package and binary or builds nishiki-examples's `size`.
@@ -18,21 +17,8 @@ if [[ "${platform}" != "Linux-x86_64" ]]; then
   exit 0
 fi
 
-shard="${usage_shard:-}"
-shard_index=0
-shard_total=0
-if [[ -n "${shard}" ]]; then
-  if [[ ! "${shard}" =~ ^[1-9][0-9]*/[1-9][0-9]*$ ]]; then
-    echo "invalid shard ${shard}; expected i/N (1-based)" >&2
-    exit 2
-  fi
-  shard_index="${shard%/*}"
-  shard_total="${shard#*/}"
-  if ((shard_index > shard_total)); then
-    echo "invalid shard ${shard}; index exceeds total" >&2
-    exit 2
-  fi
-fi
+# shellcheck source=.config/mise/scripts/lib/shard.sh
+. "${MISE_PROJECT_ROOT:-.}/.config/mise/scripts/lib/shard.sh"
 
 config="$(cargo metadata --format-version 1 --no-deps --locked | jq -c '.metadata.size')"
 tolerance="$(jq -r '.["tolerance-percent"]' <<<"${config}")"
@@ -50,13 +36,8 @@ done < <(
       .value.features // ""
     ] | @tsv' <<<"${config}"
 )
-total="${#tiers[@]}"
-start=0
-end="${total}"
-if ((shard_total > 0)); then
-  start=$(((shard_index - 1) * total / shard_total))
-  end=$((shard_index * total / shard_total))
-fi
+bounds=$(shard_bounds "${#tiers[@]}" "${usage_shard:-}")
+read -r start end <<<"${bounds}"
 status=0
 for ((idx = start; idx < end; idx++)); do
   IFS=$'\t' read -r tier package kind name text_budget data_budget features <<<"${tiers[idx]}"

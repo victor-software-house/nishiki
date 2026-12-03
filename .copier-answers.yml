@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; edit with `copier update --data`.
-_commit: v0.0.171
+_commit: v0.0.172
 _src_path: https://github.com/victor-software-house/templates.git
 build_os: linux
 cargo_min_publish_age: 3 days
@@ -98,17 +98,19 @@ tokio: false
 verify_tasks:
 -   name: Lint
     task: verify:lint
--   name: Unit tests
-    shards: 2
-    task: verify:test:unit
+-   name: Unit tests 1/2
+    task: verify:test:unit:corpus
+-   name: Unit tests 2/2
+    task: verify:test:unit:rest
 -   name: Limit tests
     shards: 2
     task: verify:test:limits
 -   name: Oracle tests
     task: verify:test:oracle
--   name: Stream tests
-    shards: 2
-    task: verify:test:stream-only
+-   name: Stream tests 1/2
+    task: verify:test:stream:lex
+-   name: Stream tests 2/2
+    task: verify:test:stream:rest
 -   name: Docs
     task: verify:docs:rustdoc
 -   name: Unstable

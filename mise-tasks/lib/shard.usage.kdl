@@ -1,3 +1,0 @@
-flagset "shard" {
-  flag "--shard <shard>" env="SHARD" help="1-based shard partition in i/N form"
-}
