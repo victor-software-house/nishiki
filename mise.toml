@@ -74,6 +74,7 @@ MBX_REMOTE_NAMESPACE = "{{ env.MBX_REMOTE_NAMESPACE | default(value='v1') }}"
 OPENSPEC_BUDGETS = "proposal=600 design=2500 tasks=1500 note=60 spec=1200 research=2500"
 
 [task_templates."doc:rustdoc"]
+shell = "bash -c"
 env = { RUSTDOCFLAGS = "--cfg docsrs -D warnings" }
 vars = { scope = "-p nishiki -p nishiki-core -p nishiki-langs -p nishiki-textmate", flags = "" }
 run = [
