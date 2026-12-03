@@ -142,7 +142,9 @@ pub(super) fn alternatives<'n>(
 /// - the innermost one is lazy or possessive, `(?:…)??` or `(?:…)?+`, since the
 ///   split reads only a plain `?`;
 /// - a group between them has several alternatives, or a `?`, `*` or `{` after
-///   it, since the named group could then match nothing.
+///   it, since the named group could then match nothing;
+/// - the expression contains a numbered backreference (`\1`..`\9`), because
+///   dropping alternatives can shift group numbers.
 pub(super) fn optional_alternatives<'n>(
     regex: &str,
     names: impl IntoIterator<Item = &'n str>,
@@ -160,6 +162,9 @@ pub(super) fn optional_alternatives<'n>(
         [number] => number,
         _ => return Err(refused()),
     };
+    if has_numbered_backref(regex) {
+        return Err(refused());
+    }
     let (start, named_close) = group(regex, number).ok_or_else(refused)?;
     if regex[named_close + 1..].starts_with(['?', '*', '{']) {
         return Err(refused());
@@ -244,6 +249,30 @@ fn count_captures(regex: &str) -> usize {
         index += 1;
     }
     count
+}
+
+/// Whether `regex` contains a numbered backreference (`\1`..`\9`) outside
+/// character classes.
+fn has_numbered_backref(regex: &str) -> bool {
+    let bytes = regex.as_bytes();
+    let mut index = 0;
+    while index < bytes.len() {
+        match bytes[index] {
+            b'\\' => {
+                if bytes
+                    .get(index + 1)
+                    .is_some_and(|b| (b'1'..=b'9').contains(b))
+                {
+                    return true;
+                }
+                index += 1;
+            }
+            b'[' => index = class_end(bytes, index),
+            _ => {}
+        }
+        index += 1;
+    }
+    false
 }
 
 /// Replaces `$group` and `${group:/downcase}` placeholders in `scope` with

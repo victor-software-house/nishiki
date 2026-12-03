@@ -326,3 +326,21 @@ fn optional_group_split_remaps_shifted_capture_groups() {
         ])
     );
 }
+
+/// Optional-group splitting refuses a regex containing a numbered
+/// backreference (`\1`..`\9`), because dropping alternatives shifts groups.
+#[test]
+fn optional_group_split_refuses_numbered_backreferences() {
+    let json = serde_json::json!({
+        "scopeName": "source.demo",
+        "patterns": [{
+            "match": "(a)(?:(b)|(c))?\\1",
+            "captures": {"3": {"name": "unit.$3.demo"}}
+        }]
+    });
+    let splits = RuleTables {
+        capture_names: CaptureNames::SplitsOptionalGroup,
+        ..PLAIN
+    };
+    assert!(tables(&json.to_string(), &splits).is_err());
+}

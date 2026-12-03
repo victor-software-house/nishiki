@@ -8,6 +8,33 @@ use super::super::tables::{Act, Pattern, Rule, Tables};
 use super::build_arms;
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list};
 use super::rule_gen_spec::RuleGenSpec;
+use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
+
+const RG_RULE_ENUM_HEADER: &str = dedent!(
+    r"
+        /// A rule of the grammar.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u8)]
+        pub(crate) enum Rule {
+    "
+);
+
+const RG_PATTERN_ENUM_HEADER: &str = dedent!(
+    r"
+        /// A pattern of the grammar.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u16)]
+        pub(crate) enum Pattern {
+    "
+);
+
+const BASE_SLOT_VARIANT: &str = dedent!(
+    4,
+    r"
+        /// The `$base` slot: the embedding document's root patterns compete here.
+        Base,
+    "
+);
 
 /// Writes `enum Rule`, `Rule::ALL`, and `Rule::definition`.
 pub(super) fn write_rg_rules(
@@ -18,34 +45,20 @@ pub(super) fn write_rg_rules(
     backrefs: &[Option<u8>],
     spec: &RuleGenSpec,
 ) {
-    out.push_str(
-        r"/// A rule of the grammar.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub(crate) enum Rule {
-",
-    );
+    out.push_str(RG_RULE_ENUM_HEADER);
     for &idx in order {
         let _ = writeln!(out, "    {},", tables.rules[idx].id);
     }
     let len = order.len();
-    let _ = write!(
-        out,
-        r"}}
-
-impl Rule {{
-    /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; {len}] = [
-",
-    );
+    close_block(out);
+    out.push_str("impl Rule {\n");
+    out.push_str("    /// Every rule, in code order.\n");
+    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {len}] = [");
     for &idx in order {
         let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
     }
-    out.push_str(
-        r"    ];
-
-",
-    );
+    out.push_str("    ];\n");
+    out.push('\n');
     let def_arms = build_arms(
         "Rule",
         order,
@@ -64,22 +77,15 @@ impl Rule {{
             );
         },
     );
-    if def_arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn definition(self) -> RuleDefinition {
-        match self {
-",
+    write_match_method(
+        out,
+        &[],
+        &[],
+        "definition(self) -> RuleDefinition",
+        None,
+        &def_arms,
     );
-    out.push_str(&def_arms);
-    out.push_str(
-        r"        }
-    }
-}
-
-",
-    );
+    close_block(out);
 }
 
 /// Appends one `RuleDefinition { ... }` body for `patterns`.
@@ -171,28 +177,19 @@ pub(super) fn write_base_definitions(
             buf.push(')');
         },
     );
-    out.push_str(
-        r"impl Rule {
-    /// The rule with each `$base` include as [`Pattern::Base`], or `None` when
-    /// the rule includes no `$base`.
-",
+    out.push_str("impl Rule {\n");
+    write_match_method(
+        out,
+        &[
+            "    /// The rule with each `$base` include as [`Pattern::Base`], or `None` when",
+            "    /// the rule includes no `$base`.",
+        ],
+        &[],
+        "base_definition(self) -> Option<RuleDefinition>",
+        None,
+        &arms,
     );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn base_definition(self) -> Option<RuleDefinition> {
-        match self {
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-}
-
-",
-    );
+    close_block(out);
 }
 
 /// Writes `Rule::carried_state`, `Rule::deferred`, and `Rule::embeds_after_own`
@@ -224,11 +221,7 @@ pub(super) fn write_rg_embed_tables(
         write_rg_deferred(out, tables, order, spec);
     }
     write_rg_after_own(out, tables, order, backrefs, spec);
-    out.push_str(
-        r"}
-
-",
-    );
+    close_block(out);
 }
 
 /// Writes `Rule::carried_state` inside `impl Rule`.
@@ -251,11 +244,8 @@ fn write_rg_carried(
                     resolve_rule_gen_embed(rule, spec.embeds, backrefs[idx].is_some())
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = write!(
-                    buf,
-                    r#"rules::embedded!({engine}, "{feature}")
-                .map_or(rules::CarriedState::None, rules::CarriedState::Embed)"#,
-                );
+                let _ = writeln!(buf, "rules::embedded!({engine}, \"{feature}\")");
+                push_embed_map_or(buf);
                 return;
             }
             match backrefs[idx] {
@@ -266,24 +256,16 @@ fn write_rg_carried(
             }
         },
     );
-    out.push_str(
-        r"    /// What the rule carries from line to line.
-    #[inline]
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn carried_state(self) -> rules::CarriedState {
-        match self {
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+    write_match_method(
+        out,
+        &[
+            "    /// What the rule carries from line to line.",
+            "    #[inline]",
+        ],
+        &[],
+        "carried_state(self) -> rules::CarriedState",
+        None,
+        &arms,
     );
 }
 
@@ -300,30 +282,22 @@ fn write_rg_deferred(out: &mut String, tables: &Tables, order: &[usize], spec: &
                 && let Some(embed) = resolve_rule_gen_embed(rule, spec.embeds, false)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = write!(buf, r#"rules::embedded!({engine}, "{feature}")"#);
+                let _ = write!(buf, "rules::embedded!({engine}, \"{feature}\")");
             } else {
                 buf.push_str("None");
             }
         },
     );
-    out.push_str(
-        r"
-    /// The language that lexes a capture group whose list embeds it.
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn deferred(self) -> Option<crate::Language> {
-        match self {
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+    write_match_method(
+        out,
+        &[
+            "",
+            "    /// The language that lexes a capture group whose list embeds it.",
+        ],
+        &[],
+        "deferred(self) -> Option<crate::Language>",
+        None,
+        &arms,
     );
 }
 
@@ -348,12 +322,11 @@ fn write_rg_after_own(
     if after_own.is_empty() {
         return;
     }
+    out.push('\n');
     out.push_str(
-        r"
-    /// Whether the rule lists patterns of its own after the language it embeds.
-    pub(crate) fn embeds_after_own(self) -> bool {
-",
+        "    /// Whether the rule lists patterns of its own after the language it embeds.\n",
     );
+    out.push_str("    pub(crate) fn embeds_after_own(self) -> bool {\n");
     let inline: usize = after_own.iter().map(|id| 6 + id.len()).sum::<usize>()
         + after_own.len().saturating_sub(1) * 3;
     if 8 + "matches!(self, ".len() + inline < 100 {
@@ -366,11 +339,8 @@ fn write_rg_after_own(
         }
         out.push_str(")\n");
     } else {
-        out.push_str(
-            r"        matches!(
-            self,
-",
-        );
+        out.push_str("        matches!(\n");
+        out.push_str("            self,\n");
         for (i, id) in after_own.iter().enumerate() {
             if i == 0 {
                 let _ = writeln!(out, "            Rule::{id}");
@@ -390,32 +360,18 @@ pub(super) fn write_rg_patterns(
     scopes: &HashMap<&str, String>,
     spec: &RuleGenSpec,
 ) {
-    out.push_str(
-        r"/// A pattern of the grammar.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u16)]
-pub(crate) enum Pattern {
-",
-    );
+    out.push_str(RG_PATTERN_ENUM_HEADER);
     for pattern in &tables.patterns {
         if pattern.id == "Base" {
-            out.push_str(
-                r"    /// The `$base` slot: the embedding document's root patterns compete here.
-    Base,
-",
-            );
+            out.push_str(BASE_SLOT_VARIANT);
         } else {
             let shown = format_doc_shown(&pattern.regex, false);
             let _ = writeln!(out, "    /// The {}: {shown}.", pattern.act.role());
             let _ = writeln!(out, "    {},", pattern.id);
         }
     }
-    out.push_str(
-        r"}
-
-impl Pattern {
-",
-    );
+    close_block(out);
+    out.push_str("impl Pattern {\n");
     let def_arms = build_arms(
         "Pattern",
         &tables.patterns,
@@ -423,22 +379,15 @@ impl Pattern {
         |_| None,
         |_, pattern, buf| write_rg_pattern_def(buf, pattern, tables, scopes, spec),
     );
-    if def_arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn definition(self) -> PatternDefinition {
-        match self {
-",
+    write_match_method(
+        out,
+        &[],
+        &[],
+        "definition(self) -> PatternDefinition",
+        None,
+        &def_arms,
     );
-    out.push_str(&def_arms);
-    out.push_str(
-        r"        }
-    }
-}
-
-",
-    );
+    close_block(out);
 }
 
 /// Appends one `PatternDefinition { ... }` arm body with `Nested { rule, scopes

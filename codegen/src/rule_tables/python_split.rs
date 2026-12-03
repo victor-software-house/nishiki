@@ -4,19 +4,80 @@
 
 use std::fmt::Write as _;
 
+use nishiki::unstable::codegen::emit::template::write_template;
 use nishiki::unstable::codegen::tables::Tables;
 
-/// `Flavour` enum emitted near the top of `python/grammar.rs`.
-pub(super) const HEADER: &str = r"/// The quote style of a grammar regex rule.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Flavour {
-    SingleOne,
-    DoubleOne,
-    SingleThree,
-    DoubleThree,
-}
+use super::dedent;
 
-";
+/// `Flavour` enum emitted near the top of `python/grammar.rs`.
+pub(super) const HEADER: &str = dedent!(
+    r"
+        /// The quote style of a grammar regex rule.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub(crate) enum Flavour {
+            SingleOne,
+            DoubleOne,
+            SingleThree,
+            DoubleThree,
+        }
+
+    "
+);
+
+const SPLIT_FN_HEADER: &str = dedent!(
+    r#"
+        impl Pattern {
+            /// Which matchers decide the pattern, with the pattern typed for them.
+            /// The dispatch then needs one jump, and each matcher's match is
+            /// exhaustive over its own patterns.
+            /// Inlined, as the matchers call it for every pattern they try.
+            #[expect(clippy::too_many_lines, reason = "a generated table")]
+            #[inline]
+            pub(crate) fn split(self) -> Split {
+                match self {
+    "#
+);
+
+const SPLIT_ENUM: &str = dedent!(
+    r"
+                }
+            }
+        }
+
+        /// A pattern as [`Pattern::split`] hands it to its matchers.
+        #[derive(Clone, Copy, Debug)]
+        pub(crate) enum Split {
+            /// A pattern of code outside strings.
+            Code(CodePattern),
+            /// A pattern of a string or docstring that is not an f-string.
+            String(StringPattern),
+            /// A pattern of an f-string.
+            Fstring(FstringPattern),
+            /// A pattern of a regular-expression string that the grammar writes once.
+            Regexp(RegexpPattern),
+            /// A pattern of a regular-expression string that the grammar writes out
+            /// once for each quote style.
+            Flavoured(Flavour, Re),
+        }
+
+    "
+);
+
+const FAMILY_ENUM_HEADER: &str = dedent!(
+    r"
+        /// {{doc}}
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub(crate) enum {{name}}Pattern {
+    "
+);
+
+const RE_ENUM_HEADER: &str = dedent!(
+    r"
+        /// The kinds of pattern a regular-expression string has for each quote style.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub(crate) enum Re {
+    "
+);
 
 /// Splits a flavoured regexp pattern id
 /// (`(Single|Double)(One|Three)Regexp<Re>`).
@@ -44,18 +105,7 @@ pub(super) fn section(tables: &Tables) -> String {
     let mut fstring: Vec<&str> = Vec::new();
     let mut regexp: Vec<&str> = Vec::new();
     let mut out = String::with_capacity(tables.patterns.len() * 80 + 1024);
-    out.push_str(
-        r#"impl Pattern {
-    /// Which matchers decide the pattern, with the pattern typed for them.
-    /// The dispatch then needs one jump, and each matcher's match is
-    /// exhaustive over its own patterns.
-    /// Inlined, as the matchers call it for every pattern they try.
-    #[expect(clippy::too_many_lines, reason = "a generated table")]
-    #[inline]
-    pub(crate) fn split(self) -> Split {
-        match self {
-"#,
-    );
+    out.push_str(SPLIT_FN_HEADER);
     for pattern in &tables.patterns {
         let id = pattern.id.as_str();
         let rhs = if let Some((flavour, re_name)) = flavoured(id) {
@@ -100,30 +150,8 @@ fn write_family_enums(
     regexp: &[&str],
     re_patterns: &[&str],
 ) {
-    out.push_str(
-        r"        }
-    }
-}
-
-/// A pattern as [`Pattern::split`] hands it to its matchers.
-#[derive(Clone, Copy, Debug)]
-pub(crate) enum Split {
-    /// A pattern of code outside strings.
-    Code(CodePattern),
-    /// A pattern of a string or docstring that is not an f-string.
-    String(StringPattern),
-    /// A pattern of an f-string.
-    Fstring(FstringPattern),
-    /// A pattern of a regular-expression string that the grammar writes once.
-    Regexp(RegexpPattern),
-    /// A pattern of a regular-expression string that the grammar writes out
-    /// once for each quote style.
-    Flavoured(Flavour, Re),
-}
-
-",
-    );
-    for (name, doc, items) in [
+    out.push_str(SPLIT_ENUM);
+    for (name, doc, variants) in [
         ("Code", "The patterns of code outside strings.", code),
         (
             "String",
@@ -137,34 +165,17 @@ pub(crate) enum Split {
             regexp,
         ),
     ] {
-        let _ = write!(
-            out,
-            r"/// {doc}
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum {name}Pattern {{
-",
-        );
-        for id in items {
+        write_template(out, FAMILY_ENUM_HEADER, &[("doc", doc), ("name", name)]);
+        for id in variants {
             let _ = writeln!(out, "    {id},");
         }
-        out.push_str(
-            r"}
-
-",
-        );
+        out.push_str("}\n");
+        out.push('\n');
     }
-    out.push_str(
-        r"/// The kinds of pattern a regular-expression string has for each quote style.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Re {
-",
-    );
+    out.push_str(RE_ENUM_HEADER);
     for id in re_patterns {
         let _ = writeln!(out, "    {id},");
     }
-    out.push_str(
-        r"}
-
-",
-    );
+    out.push_str("}\n");
+    out.push('\n');
 }

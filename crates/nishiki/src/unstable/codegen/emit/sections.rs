@@ -8,10 +8,37 @@ use super::super::tables::{Act, Pattern, Rule, Tables};
 use super::extras::{
     write_embeds_after_own, write_end_halt, write_included_pattern_fn, write_pattern_nested,
 };
+use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
 use super::{
-    EmitSpec, RuleLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed, write_scope_list,
+    EmitSpec, EnumLint, RuleOrder, build_arms, is_gated_pattern, resolve_embed, write_scope_list,
     write_scope_list_at,
 };
+
+const RULE_ENUM_HEADER: &str = dedent!(
+    r"
+        /// A rule of the grammar that can be open at the end of a line.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u8)]
+    "
+);
+
+const RULE_ENUM_LINT: &str = dedent!(
+    r#"
+        #[expect(
+            clippy::enum_variant_names,
+            reason = "the names are the grammar's rule names"
+        )]
+    "#
+);
+
+const PATTERN_ENUM_HEADER: &str = dedent!(
+    r"
+        /// A pattern of the grammar.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u16)]
+        pub(crate) enum Pattern {
+    "
+);
 
 /// Writes `enum Rule`, `Rule::ALL`, `Rule::definition`, and optional
 /// `while_pattern` / `carried_state` / `end_halt` / `embeds_after_own`.
@@ -23,59 +50,33 @@ pub(super) fn write_rules(
     spec: &EmitSpec,
 ) -> Result<(), GenerateError> {
     let order = rule_order(tables, spec.rule_order);
-    out.push_str(
-        r"/// A rule of the grammar that can be open at the end of a line.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u8)]
-",
-    );
-    if spec.rule_lint == RuleLint::ExpectEnumVariantNames {
-        out.push_str(
-            r#"#[expect(
-    clippy::enum_variant_names,
-    reason = "the names are the grammar's rule names"
-)]
-"#,
-        );
+    out.push_str(RULE_ENUM_HEADER);
+    if spec.rule_lint == EnumLint::ExpectEnumVariantNames {
+        out.push_str(RULE_ENUM_LINT);
     }
     out.push_str("pub(crate) enum Rule {\n");
     for &idx in &order {
         let _ = writeln!(out, "    {},", tables.rules[idx].id);
     }
-    out.push_str(
-        r"}
-
-impl Rule {
-",
-    );
+    close_block(out);
+    out.push_str("impl Rule {\n");
     if spec.while_rules {
         let has_while = tables.rules.iter().any(|rule| {
             rule.end
                 .is_some_and(|e| tables.patterns[e].act == Act::While)
         });
-        let _ = write!(
-            out,
-            r"    /// Whether a rule has a `while` pattern ([`Rule::while_pattern`]).
-    pub(crate) const HAS_WHILE: bool = {has_while};
-
-",
-        );
+        out.push_str("    /// Whether a rule has a `while` pattern ([`Rule::while_pattern`]).\n");
+        let _ = writeln!(out, "    pub(crate) const HAS_WHILE: bool = {has_while};");
+        out.push('\n');
     }
     let len = order.len();
-    let _ = write!(
-        out,
-        r"    /// Every rule, in code order.
-    pub(crate) const ALL: [Rule; {len}] = [
-",
-    );
+    out.push_str("    /// Every rule, in code order.\n");
+    let _ = writeln!(out, "    pub(crate) const ALL: [Rule; {len}] = [");
     for &idx in &order {
         let _ = writeln!(out, "        Rule::{},", tables.rules[idx].id);
     }
-    out.push_str(
-        r"    ];
-
-",
-    );
+    out.push_str("    ];\n");
+    out.push('\n');
     let def_arms = build_arms(
         "Rule",
         &order,
@@ -83,19 +84,13 @@ impl Rule {
         |_| None,
         |_, &idx, buf| write_rule_def(buf, &tables.rules[idx], tables, scopes, backrefs[idx], spec),
     );
-    if def_arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn definition(self) -> RuleDefinition {
-        match self {
-",
-    );
-    out.push_str(&def_arms);
-    out.push_str(
-        r"        }
-    }
-",
+    write_match_method(
+        out,
+        &[],
+        &[],
+        "definition(self) -> RuleDefinition",
+        None,
+        &def_arms,
     );
     if spec.while_rules {
         write_while_pattern(out, tables, &order);
@@ -109,11 +104,7 @@ impl Rule {
             write_embeds_after_own(out, tables, &order, spec);
         }
     }
-    out.push_str(
-        r"}
-
-",
-    );
+    close_block(out);
     Ok(())
 }
 
@@ -131,24 +122,13 @@ fn write_while_pattern(out: &mut String, tables: &Tables, order: &[usize]) {
             _ => buf.push_str("None"),
         },
     );
-    out.push_str(
-        r"
-    /// The `while` pattern of a rule that has one.
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn while_pattern(self) -> Option<Pattern> {
-        match self {
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+    write_match_method(
+        out,
+        &["", "    /// The `while` pattern of a rule that has one."],
+        &[],
+        "while_pattern(self) -> Option<Pattern>",
+        None,
+        &arms,
     );
 }
 
@@ -170,11 +150,8 @@ fn write_carried_state(
                 && let Some(embed) = resolve_embed(&tables.rules[idx], spec.embeds)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
-                let _ = write!(
-                    buf,
-                    r#"embedded!({engine}, "{feature}")
-                .map_or(rules::CarriedState::None, rules::CarriedState::Embed)"#,
-                );
+                let _ = writeln!(buf, "embedded!({engine}, \"{feature}\")");
+                push_embed_map_or(buf);
                 return;
             }
             match backrefs[idx] {
@@ -185,42 +162,33 @@ fn write_carried_state(
             }
         },
     );
-    out.push_str(
-        r"
-    /// What a rule carries from line to line.
-    /// A rule whose end repeats a begin capture group carries that group.
-",
-    );
-    if arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    #[inline]
-    pub(crate) fn carried_state(self) -> rules::CarriedState {
-        match self {
-",
-    );
-    out.push_str(&arms);
-    out.push_str(
-        r"        }
-    }
-",
+    write_match_method(
+        out,
+        &[
+            "",
+            "    /// What a rule carries from line to line.",
+            "    /// A rule whose end repeats a begin capture group carries that group.",
+        ],
+        &["    #[inline]"],
+        "carried_state(self) -> rules::CarriedState",
+        None,
+        &arms,
     );
 }
 
 /// Returns rule indices in emission order (`Root` first or last).
-fn rule_order(tables: &Tables, order_kind: RuleOrder) -> Vec<usize> {
+fn rule_order(tables: &Tables, order: RuleOrder) -> Vec<usize> {
     let len = tables.rules.len();
-    if order_kind == RuleOrder::RootLast {
+    if order == RuleOrder::RootLast {
         return (0..len).collect();
     }
     let Some(root_idx) = tables.rules.iter().position(|rule| rule.id == "Root") else {
         return (0..len).collect();
     };
-    let mut order = Vec::with_capacity(len);
-    order.push(root_idx);
-    order.extend((0..len).filter(|&idx| idx != root_idx));
-    order
+    let mut indices = Vec::with_capacity(len);
+    indices.push(root_idx);
+    indices.extend((0..len).filter(|&idx| idx != root_idx));
+    indices
 }
 
 /// Appends one `RuleDefinition { ... }` arm body into `buf`.
@@ -303,13 +271,7 @@ pub(super) fn write_patterns(
     scopes: &HashMap<&str, String>,
     spec: &EmitSpec,
 ) {
-    out.push_str(
-        r"/// A pattern of the grammar.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u16)]
-pub(crate) enum Pattern {
-",
-    );
+    out.push_str(PATTERN_ENUM_HEADER);
     let mut doc = String::with_capacity(64);
     for pattern in &tables.patterns {
         doc.clear();
@@ -333,12 +295,8 @@ pub(crate) enum Pattern {
         }
         let _ = writeln!(out, "    {},", pattern.id);
     }
-    out.push_str(
-        r"}
-
-impl Pattern {
-",
-    );
+    close_block(out);
+    out.push_str("impl Pattern {\n");
     write_pattern_consts(out, tables, spec);
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let def_arms = build_arms(
@@ -352,28 +310,18 @@ impl Pattern {
         },
         |_, pattern, buf| write_pattern_def(buf, pattern, tables, scopes, spec),
     );
-    if def_arms.lines().count() > 95 {
-        out.push_str("    #[expect(clippy::too_many_lines, reason = \"a generated table\")]\n");
-    }
-    out.push_str(
-        r"    pub(crate) fn definition(self) -> PatternDefinition {
-        match self {
-",
+    write_match_method(
+        out,
+        &[],
+        &[],
+        "definition(self) -> PatternDefinition",
+        None,
+        &def_arms,
     );
-    out.push_str(&def_arms);
-    out.push_str(
-        r"        }
+    if let Some((fn_name, return_enum)) = spec.included_pattern_fn {
+        write_included_pattern_fn(out, tables, fn_name, return_enum);
     }
-",
-    );
-    if let Some((fn_name, ty)) = spec.included_pattern_fn {
-        write_included_pattern_fn(out, tables, fn_name, ty);
-    }
-    out.push_str(
-        r"}
-
-",
-    );
+    close_block(out);
 }
 
 /// Writes optional gated-pattern and `Pattern::ALL` constants inside `impl
@@ -395,29 +343,21 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
             }
             let _ = write!(out, "Pattern::{id}");
         }
-        out.push_str(
-            r"];
-
-",
-        );
+        out.push_str("];\n");
+        out.push('\n');
     }
     if let Some(cfg_attr) = spec.pattern_all {
         let len = tables.patterns.len();
-        let _ = write!(
-            out,
-            r"    /// Every pattern, for the tool that compares the matchers with Oniguruma.
-    {cfg_attr}
-    pub(crate) const ALL: [Pattern; {len}] = [
-",
+        out.push_str(
+            "    /// Every pattern, for the tool that compares the matchers with Oniguruma.\n",
         );
+        let _ = writeln!(out, "    {cfg_attr}");
+        let _ = writeln!(out, "    pub(crate) const ALL: [Pattern; {len}] = [");
         for pattern in &tables.patterns {
             let _ = writeln!(out, "        Pattern::{},", pattern.id);
         }
-        out.push_str(
-            r"    ];
-
-",
-        );
+        out.push_str("    ];\n");
+        out.push('\n');
     }
 }
 
