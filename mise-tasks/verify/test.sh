@@ -3,7 +3,7 @@
 #USAGE include file="../lib/shard.usage.kdl"
 #USAGE use "shard"
 #USAGE arg "<suite>" help="Test suite to run" {
-#USAGE   choices "unit" "limits" "oracle" "stream" "oracle-stream"
+#USAGE   choices "unit" "limits" "oracle" "stream"
 #USAGE }
 #USAGE flag "--filterset <expr>" env="TEST_FILTERSET" help="Nextest filterset to intersect"
 # Runs cargo-nextest with the CI profile from .config/nextest.toml.
@@ -32,10 +32,6 @@ case "${suite}" in
     args+=(-p nishiki-tests --test it)
     suite_filter='test(/^stream::/)'
     ;;
-  oracle-stream)
-    args+=(-p nishiki-tests --test it)
-    suite_filter='test(/^oracle::/) | test(/^stream::/)'
-    ;;
 esac
 
 if [[ -n "${shard}" ]]; then
@@ -49,7 +45,7 @@ if [[ -n "${shard}" ]]; then
     echo "invalid shard ${shard}; index exceeds total" >&2
     exit 2
   fi
-  args+=(--partition "count:${shard}")
+  args+=(--partition "hash:${shard}")
 fi
 
 filter=""
