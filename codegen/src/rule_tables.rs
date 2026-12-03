@@ -2,14 +2,20 @@
 //! `oracle/<language>-grammar.ts` to Rust codegen.
 
 mod python_split;
+mod rule_gen_specs;
+mod rule_gen_words;
 mod specs;
 #[cfg(test)]
 mod tests;
 mod word_extras;
 
+use std::collections::HashMap;
 use std::path::Path;
 
-use nishiki::unstable::codegen::emit::{EmitSpec, grammar_file_with_extra, scope_file};
+use nishiki::unstable::codegen::emit::{
+    EmitSpec, RuleGenSpec, grammar_file_with_extra, rule_gen_grammar_file, rule_gen_scope_file,
+    scope_file,
+};
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::tables::{External, RuleTables, Tables};
 
@@ -23,30 +29,100 @@ pub(crate) fn is_shipped(language: &str) -> bool {
     specs::SHIPPED
         .iter()
         .any(|item| item.tables.language == language)
+        || rule_gen_specs::RULE_GEN_SHIPPED
+            .iter()
+            .any(|item| item.tables.language == language)
 }
 
 /// Flattened [`Tables`] for a shipped language, after verifying its grammars
 /// are permitted for shipped tables.
 pub(crate) fn tables_of(root: &Path, language: &str) -> Result<Tables, Error> {
-    let item = specs::SHIPPED
+    if let Some(item) = specs::SHIPPED
         .iter()
         .find(|item| item.tables.language == language)
-        .ok_or_else(|| Error::Shape(format!("{language}: not a shipped rule-table language")))?;
-    Ok(flatten_shipped(root, &item.tables)?.1)
+    {
+        return Ok(flatten_shipped(root, &item.tables)?.1);
+    }
+    if let Some(item) = rule_gen_specs::RULE_GEN_SHIPPED
+        .iter()
+        .find(|item| item.tables.language == language)
+    {
+        return Ok(flatten_shipped(root, &item.tables)?.1);
+    }
+    Err(Error::Shape(format!(
+        "{language}: not a shipped rule-table language"
+    )))
 }
 
-/// Generates `scope.rs` and `grammar.rs` for every language in
-/// [`specs::SHIPPED`].
+/// Generates `scope.rs`, `grammar.rs`, and companion word files for every
+/// migrated language.
 pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
-    let mut out = Vec::with_capacity(specs::SHIPPED.len() * 2);
+    let cap = (specs::SHIPPED.len() + rule_gen_specs::RULE_GEN_SHIPPED.len()) * 2 + 4;
+    let mut out = Vec::with_capacity(cap);
     for item in specs::SHIPPED {
         out.extend(generate_for(root, &item.tables, &item.emit)?);
+    }
+    let mut rg_tables: HashMap<&'static str, Tables> =
+        HashMap::with_capacity(rule_gen_specs::RULE_GEN_SHIPPED.len());
+    for item in rule_gen_specs::RULE_GEN_SHIPPED {
+        let (grammar_scope, tables) = flatten_shipped(root, &item.tables)?;
+        let shared = item
+            .emit
+            .shared_rx
+            .map(|spec| {
+                rg_tables.get(spec.language).ok_or_else(|| {
+                    Error::Shape(format!(
+                        "{}: shared grammar {} must precede it in RULE_GEN_SHIPPED",
+                        item.emit.language, spec.language
+                    ))
+                })
+            })
+            .transpose()?;
+        out.extend(generate_rule_gen(
+            &tables,
+            &grammar_scope,
+            &item.emit,
+            shared,
+        )?);
+        rg_tables.insert(item.emit.language, tables);
     }
     Ok(out)
 }
 
-/// Generates `scope.rs` and `grammar.rs` for one language after verifying its
-/// grammar and companion grammars are not test-only.
+/// Generates `scope.rs`, `grammar.rs`, and optional `words.rs` for one
+/// `rule_gen`-family language.
+fn generate_rule_gen(
+    tables: &Tables,
+    grammar_scope: &str,
+    emit: &RuleGenSpec,
+    shared_tables: Option<&Tables>,
+) -> Result<Vec<File>, Error> {
+    let scope_text = rule_gen_scope_file(tables, grammar_scope, emit);
+    let grammar_text =
+        rule_gen_grammar_file(tables, grammar_scope, emit, shared_tables).map_err(|source| {
+            Error::Generate {
+                language: emit.language,
+                source,
+            }
+        })?;
+    let mut out = vec![
+        File {
+            path: format!("crates/nishiki-langs/src/{}/scope.rs", emit.language),
+            text: scope_text,
+        },
+        File {
+            path: format!("crates/nishiki-langs/src/{}/grammar.rs", emit.language),
+            text: grammar_text,
+        },
+    ];
+    if let Some(words) = rule_gen_words::words_file(emit.language, emit.grammar, tables)? {
+        out.push(words);
+    }
+    Ok(out)
+}
+
+/// Generates `scope.rs` and `grammar.rs` for one standard language after
+/// verifying its grammar and companion grammars are not test-only.
 fn generate_for(root: &Path, language: &RuleTables, emit: &EmitSpec) -> Result<Vec<File>, Error> {
     let (grammar_scope, tables) = flatten_shipped(root, language)?;
     let scope_text =

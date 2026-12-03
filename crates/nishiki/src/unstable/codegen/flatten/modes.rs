@@ -92,6 +92,18 @@ impl<'a> Walk<'a> {
             .map_or((include, None), |(s, k)| (s, Some(k)));
         if include == "$base" {
             self.saw_base = true;
+            let enter_slot = self.language.base_slots
+                && self
+                    .trace
+                    .as_ref()
+                    .is_some_and(|trace| trace.base_depth == 0);
+            if let Some(trace) = self.trace.as_mut() {
+                if enter_slot {
+                    trace.saw_base = true;
+                    trace.base_patterns.push(usize::MAX);
+                }
+                trace.base_depth += 1;
+            }
             let own = self.own;
             let inc = IncludedGrammar {
                 scope: "",
@@ -100,8 +112,11 @@ impl<'a> Walk<'a> {
                 capture_lists: None,
                 capture_names: None,
             };
-            let patterns = self.in_grammar(inc, own, |walk| walk.walk_top_level(own))?;
-            return Ok(Some(patterns));
+            let patterns = self.in_grammar(inc, own, |walk| walk.walk_top_level(own));
+            if let Some(trace) = self.trace.as_mut() {
+                trace.base_depth -= 1;
+            }
+            return Ok(Some(patterns?));
         }
         if scope == self.own.scope {
             let own = self.own;
@@ -402,9 +417,10 @@ impl<'a> Walk<'a> {
                 repositories: self.repositories.clone(),
             });
             let saved_dropped = mem::replace(&mut self.dropped_missing, false);
-            let patterns = self.rule_list(&object.patterns, id)?;
+            let (patterns, trace) = self.with_trace(|walk| walk.rule_list(&object.patterns, id))?;
             self.dropped_missing = saved_dropped;
             self.tables.rules[index].patterns = patterns;
+            self.apply_trace(index, trace);
         }
         Ok(out)
     }

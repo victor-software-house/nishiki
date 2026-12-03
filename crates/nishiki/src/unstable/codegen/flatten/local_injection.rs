@@ -223,9 +223,18 @@ fn copy_rules(
         for &pat_idx in &tables.rules[rule_idx].patterns {
             patterns.push(in_for_begin.get(&pat_idx).copied().unwrap_or(pat_idx));
         }
+        let base_patterns = tables.rules[rule_idx].base_patterns.as_ref().map(|base| {
+            let mut out = repeat.to_vec();
+            out.extend(
+                base.iter()
+                    .map(|p| in_for_begin.get(p).copied().unwrap_or(*p)),
+            );
+            out
+        });
         if rule_idx == for_rule {
             tables.rules[rule_idx].end = Some(end_copy_idx);
             tables.rules[rule_idx].patterns = patterns;
+            tables.rules[rule_idx].base_patterns = base_patterns;
         } else {
             tables.rules.push(Rule {
                 id: format!("{}{}", tables.rules[rule_idx].id, injection.suffix),
@@ -234,8 +243,11 @@ fn copy_rules(
                 end: Some(end_copy_idx),
                 apply_end_last: tables.rules[rule_idx].apply_end_last,
                 embed: tables.rules[rule_idx].embed.clone(),
+                transitive_embed: tables.rules[rule_idx].transitive_embed.clone(),
+                embeds_after_own: tables.rules[rule_idx].embeds_after_own,
                 sibling_includes: tables.rules[rule_idx].sibling_includes.clone(),
                 patterns,
+                base_patterns,
             });
         }
     }

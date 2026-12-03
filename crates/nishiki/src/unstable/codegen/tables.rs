@@ -439,12 +439,22 @@ pub struct Rule {
     pub end: Option<usize>,
     /// Whether the grammar sets `applyEndPatternLast` on this rule.
     pub apply_end_last: bool,
-    /// External grammar scope included by this rule, when present.
+    /// Direct external grammar scope included by this rule, when present.
     pub embed: Option<String>,
+    /// Transitive external grammar scope reached while walking this rule's
+    /// includes (used by `rule_gen` grammars for nested embeds and deferred
+    /// capture-list embeds without altering direct-embed rules).
+    pub transitive_embed: Option<String>,
+    /// Whether this rule lists patterns of its own after its first embedded
+    /// external grammar include.
+    pub embeds_after_own: bool,
     /// Other `include` targets appearing alongside [`Rule::embed`] in the
     /// rule's own `patterns` list.
     pub sibling_includes: Vec<String>,
     /// The indices of the patterns it tries, in [`Tables::patterns`], in the
     /// grammar's order with its includes flattened.
     pub patterns: Vec<usize>,
+    /// For [`RuleTables::base_slots`] grammars, the pattern list with each
+    /// top-level `$base` include replaced by the `Base` slot pattern index.
+    pub base_patterns: Option<Vec<usize>>,
 }

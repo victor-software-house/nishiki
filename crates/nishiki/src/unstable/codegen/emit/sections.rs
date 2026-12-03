@@ -155,7 +155,9 @@ fn write_carried_state(
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
         |_, &idx, buf| {
-            if let Some(embed) = resolve_embed(&tables.rules[idx], spec.embeds) {
+            if tables.rules[idx].end.is_some()
+                && let Some(embed) = resolve_embed(&tables.rules[idx], spec.embeds)
+            {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = write!(
                     buf,
