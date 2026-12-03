@@ -26,6 +26,7 @@ rustdoc-args = ["--cap-lints", "warn"]
 nishiki-core = { workspace = true }
 
 [dev-dependencies]
+indoc = { workspace = true }
 nishiki-alloc-count = { workspace = true }
 
 [lints]

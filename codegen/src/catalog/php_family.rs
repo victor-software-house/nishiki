@@ -5,12 +5,12 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::flatten::flatten;
 use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::{Rule, RuleTables, Tables};
 use serde_json::{Map, Value, json};
 
-use super::dedent;
 use super::php_words::{WordTableSpec, plan_word_tables};
 use super::php_words_emit::{extra_after_patterns, words_file};
 use super::specs::{BASE_EMIT, JSON_PROBE_CFG};
@@ -24,7 +24,7 @@ use crate::source::Source;
 use crate::{File, languages};
 
 /// Header import injected into PHP-family `grammar.rs` files.
-const END_HEADER: &str = dedent!(
+const END_HEADER: &str = indoc!(
     r"
         use super::engine::End;
 

@@ -4,13 +4,13 @@
 
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::tables::Tables;
 
-use super::dedent;
 use crate::emit::template::write_template;
 
 /// `Flavour` enum emitted near the top of `python/grammar.rs`.
-pub(super) const HEADER: &str = dedent!(
+pub(super) const HEADER: &str = indoc!(
     r"
         /// The quote style of a grammar regex rule.
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,7 +24,7 @@ pub(super) const HEADER: &str = dedent!(
     "
 );
 
-const SPLIT_FN_HEADER: &str = dedent!(
+const SPLIT_FN_HEADER: &str = indoc!(
     r#"
         impl Pattern {
             /// Which matchers decide the pattern, with the pattern typed for them.
@@ -38,7 +38,7 @@ const SPLIT_FN_HEADER: &str = dedent!(
     "#
 );
 
-const SPLIT_ENUM: &str = dedent!(
+const SPLIT_ENUM: &str = indoc!(
     r"
                 }
             }
@@ -63,7 +63,7 @@ const SPLIT_ENUM: &str = dedent!(
     "
 );
 
-const FAMILY_ENUM_HEADER: &str = dedent!(
+const FAMILY_ENUM_HEADER: &str = indoc!(
     r"
         /// {{doc}}
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -71,7 +71,7 @@ const FAMILY_ENUM_HEADER: &str = dedent!(
     "
 );
 
-const RE_ENUM_HEADER: &str = dedent!(
+const RE_ENUM_HEADER: &str = indoc!(
     r"
         /// The kinds of pattern a regular-expression string has for each quote style.
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]

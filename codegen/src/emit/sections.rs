@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
@@ -10,14 +11,14 @@ use super::extras::{
     write_embeds_after_own, write_end_halt, write_end_halt_map, write_included_pattern_fn,
     write_pattern_nested,
 };
-use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
+use super::template::{close_block, push_embed_map_or, write_match_method};
 use super::{
     EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
     scope_list_len, write_scope_list, write_scope_list_at,
 };
 use crate::format::{pack_variants, short_doc};
 
-const RULE_ENUM_HEADER: &str = dedent!(
+const RULE_ENUM_HEADER: &str = indoc!(
     r"
         /// A rule of the grammar that can be open at the end of a line.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -25,7 +26,7 @@ const RULE_ENUM_HEADER: &str = dedent!(
     "
 );
 
-const RULE_ENUM_LINT: &str = dedent!(
+const RULE_ENUM_LINT: &str = indoc!(
     r#"
         #[expect(
             clippy::enum_variant_names,
@@ -34,7 +35,7 @@ const RULE_ENUM_LINT: &str = dedent!(
     "#
 );
 
-const PATTERN_ENUM_HEADER: &str = dedent!(
+const PATTERN_ENUM_HEADER: &str = indoc!(
     r"
         /// A pattern of the grammar.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -372,7 +373,7 @@ pub(super) fn write_patterns(
         },
     );
     if has_plain {
-        out.push_str(dedent!(
+        out.push_str(indoc!(
             4,
             r"
                 const fn plain(act: Act) -> PatternDefinition {

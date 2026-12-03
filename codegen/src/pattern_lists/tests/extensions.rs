@@ -1,19 +1,19 @@
 //! Tests for local injections, indented heredocs, and dropped self-referential
 //! begins.
 
+use indoc::indoc;
 use nishiki::unstable::codegen::tables::{
     Act, CaptureLists, CaptureNames, External, HeredocForms, Identity, LocalInjection, RuleTables,
 };
 
 use super::{PLAIN, expected, ids, rule_ids, tables, tried};
-use crate::emit::template::dedent;
 
 /// Under `CaptureLists::NamedRules`, reusing a top-level `#shared` capture
 /// include both inside and outside an unrelated entry repository hits the
 /// cache.
 #[test]
 fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#scoped"}, {"match": "out",
@@ -44,7 +44,7 @@ fn named_capture_rule_hits_cache_across_unrelated_entry_repositories() {
 /// the uncopied target rule.
 #[test]
 fn local_injection_copies_reachable_rules_and_prunes_dead_originals() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}, {"include": "#shared"}],
@@ -100,7 +100,7 @@ fn local_injection_copies_reachable_rules_and_prunes_dead_originals() {
 /// the patterns they reference.
 #[test]
 fn local_injection_keeps_capture_list_rules() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}],
@@ -139,7 +139,7 @@ fn local_injection_keeps_capture_list_rules() {
 /// patterns inside pruned original begin rules.
 #[test]
 fn local_injection_prunes_capture_rules_of_dead_originals() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#for"}],
@@ -181,7 +181,7 @@ fn local_injection_prunes_capture_rules_of_dead_originals() {
 /// and handles self-referential `beginCaptures` without looping.
 #[test]
 fn indented_tilde_heredoc_splits_and_handles_self_referential_begin_captures() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [{
@@ -222,7 +222,7 @@ fn indented_tilde_heredoc_splits_and_handles_self_referential_begin_captures() {
 /// dropped as well.
 #[test]
 fn nested_missing_begin_drops_enclosing_begin() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [
@@ -248,7 +248,7 @@ fn nested_missing_begin_drops_enclosing_begin() {
 /// pattern index to the dropped begin.
 #[test]
 fn dropped_self_referential_begin_leaves_no_dangling_index() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [

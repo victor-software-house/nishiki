@@ -1,6 +1,7 @@
 //! Tests for included grammars, ignored empty rules, unsplit `$n`, owner-named
 //! and include-named capture lists, and C# expanded-word splitting.
 
+use indoc::indoc;
 use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
@@ -11,7 +12,6 @@ use nishiki::unstable::codegen::tables::{
 use nishiki::unstable::grammar::unlinked;
 
 use super::{Failure, PLAIN, expected, ids, rule_ids, tables, tried};
-use crate::emit::template::dedent;
 
 fn pat_triples(tables: &Tables) -> Vec<(&str, Act, &str)> {
     tables
@@ -25,7 +25,7 @@ fn pat_triples(tables: &Tables) -> Vec<(&str, Act, &str)> {
 /// and switches back to the root grammar on `source.demo#key` callbacks.
 #[test]
 fn included_grammar_prefixes_ids_and_returns_to_root_on_callback() {
-    let main = Grammar::from_json(dedent!(
+    let main = Grammar::from_json(indoc!(
         r#"
             {"scopeName": "source.demo",
             "patterns": [{"include": "source.sub"}],
@@ -33,7 +33,7 @@ fn included_grammar_prefixes_ids_and_returns_to_root_on_callback() {
             "#
     ))
     .expect("valid main grammar");
-    let sub = Grammar::from_json(dedent!(
+    let sub = Grammar::from_json(indoc!(
         r##"
             {"scopeName": "source.sub",
             "patterns": [{"include": "#item"}, {"include": "source.demo#shared"}],
@@ -85,7 +85,7 @@ fn empty_rules_ignored_skips_empty_rule_objects() {
 /// unsplit pattern.
 #[test]
 fn split_none_keeps_dynamic_scope_pattern_unsplit() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [{"match": "\\b(if|else)\\b", "name": "keyword.$1.demo"}]}
@@ -106,7 +106,7 @@ fn split_none_keeps_dynamic_scope_pattern_unsplit() {
 /// and deduplicates identical flattened capture pattern lists.
 #[test]
 fn owner_named_capture_lists_register_owner_first_and_deduplicate() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [
@@ -147,7 +147,7 @@ fn owner_named_capture_lists_register_owner_first_and_deduplicate() {
 /// from their items and append the map size on name collision.
 #[test]
 fn include_named_capture_lists_name_from_items_and_disambiguate() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [
@@ -175,7 +175,7 @@ fn include_named_capture_lists_name_from_items_and_disambiguate() {
 /// prefixes unwrap with a `(?!)` fallback, and split begins share one rule.
 #[test]
 fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [
@@ -216,7 +216,7 @@ fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
 /// `IdTaken`.
 #[test]
 fn include_named_skips_colliding_existing_rule_ids() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [
@@ -248,7 +248,7 @@ fn include_named_skips_colliding_existing_rule_ids() {
 /// that rule.
 #[test]
 fn expanded_begin_collision_with_other_rule_is_id_taken() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [
@@ -277,7 +277,7 @@ fn expanded_begin_collision_with_other_rule_is_id_taken() {
 /// active nested repositories intact.
 #[test]
 fn own_scope_key_include_preserves_nested_repositories() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#outer"}],
@@ -297,7 +297,7 @@ fn own_scope_key_include_preserves_nested_repositories() {
 /// repeats a begin group expands that group's words into one variant per label.
 #[test]
 fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [
@@ -334,7 +334,7 @@ fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
 /// inline siblings keep their list index.
 #[test]
 fn drops_lost_skips_rule_before_captures_and_preserves_sibling_index() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [
@@ -361,7 +361,7 @@ fn drops_lost_skips_rule_before_captures_and_preserves_sibling_index() {
 /// keeping top-level repository entries unprefixed.
 #[test]
 fn repo_prefixes_prefix_nested_repository_entries_only() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#c_lang"}],
@@ -386,7 +386,7 @@ fn repo_prefixes_prefix_nested_repository_entries_only() {
 /// `Base` match pattern is appended after the walk.
 #[test]
 fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [{"begin": "\\(", "end": "\\)",
@@ -411,7 +411,7 @@ fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
 /// groups, and handles non-ASCII escaped characters without panicking.
 #[test]
 fn labelled_embed_handles_class_parens_named_groups_and_utf8_escapes() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo",
         "patterns": [

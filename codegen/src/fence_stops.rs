@@ -258,16 +258,13 @@ fn compare(stopping: &[&str], named: &[String]) -> Result<(), Error> {
     if stopping.iter().eq(named.iter()) {
         return Ok(());
     }
-    Err(Error::Check(
-        [
-            format!(
-                "fence grammars that can stop at their root: {}",
-                listed(stopping)
-            ),
-            format!("languages Language::pops_host names: {}", listed(named)),
-        ]
-        .join("\n"),
-    ))
+    Err(Error::Check(indoc::formatdoc!(
+        "
+        fence grammars that can stop at their root: {}
+        languages Language::pops_host names: {}",
+        listed(stopping),
+        listed(named),
+    )))
 }
 
 /// `names` joined by commas, or `none`.

@@ -164,7 +164,9 @@ fn only_a_single_quoted_string_has_escapes() {
 fn a_fence_inside_a_quote_loses_its_line_start_anchors() {
     let rows = merge_by_leaf(test_support::rows::lex(
         Language::Markdown,
-        &["> ```ini", ">   [a]"].join("\n"),
+        indoc::indoc! {"
+            > ```ini
+            >   [a]"},
     ));
     assert_eq!(
         rows[1],

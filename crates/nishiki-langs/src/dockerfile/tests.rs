@@ -146,7 +146,9 @@ fn the_folds_of_case_insensitive_matching_apply() {
 fn a_fence_inside_a_quote_loses_its_line_start_anchors() {
     let rows = merge_by_leaf(test_support::rows::lex(
         Language::Markdown,
-        &["> ```dockerfile", "> RUN x"].join("\n"),
+        indoc::indoc! {"
+            > ```dockerfile
+            > RUN x"},
     ));
     assert_eq!(
         rows[1],

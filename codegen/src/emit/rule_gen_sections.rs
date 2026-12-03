@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use indoc::indoc;
 use nishiki::unstable::codegen::tables::{Act, Pattern, Rule, Tables};
 
 use super::build_arms;
@@ -11,9 +12,9 @@ use super::extras::write_inline_rule_matches;
 use super::rule_gen::{format_doc_shown, resolve_rule_gen_embed, write_sc_list};
 use super::rule_gen_spec::RuleGenSpec;
 use super::simple::{plain_captures, write_end_and_backref, write_pattern_slice_field};
-use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
+use super::template::{close_block, push_embed_map_or, write_match_method};
 
-const RG_RULE_ENUM_HEADER: &str = dedent!(
+const RG_RULE_ENUM_HEADER: &str = indoc!(
     r"
         /// A rule of the grammar.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -22,7 +23,7 @@ const RG_RULE_ENUM_HEADER: &str = dedent!(
     "
 );
 
-const RG_PATTERN_ENUM_HEADER: &str = dedent!(
+const RG_PATTERN_ENUM_HEADER: &str = indoc!(
     r"
         /// A pattern of the grammar.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -31,7 +32,7 @@ const RG_PATTERN_ENUM_HEADER: &str = dedent!(
     "
 );
 
-const BASE_SLOT_VARIANT: &str = dedent!(
+const BASE_SLOT_VARIANT: &str = indoc!(
     4,
     r"
         /// The `$base` slot: the embedding document's root patterns compete here.

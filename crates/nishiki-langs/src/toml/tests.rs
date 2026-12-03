@@ -131,7 +131,9 @@ fn a_table_header_is_read_only_at_the_start_of_a_line() {
 
 #[test]
 fn a_comment_after_blanks_has_the_leading_space_scope() {
-    let rows = lex(&["  # c", "\u{a0}# c"].join("\n"));
+    let rows = lex(indoc! {"
+          # c
+        \u{a0}# c"});
     assert_eq!(
         rows[0][0].1.last().map(String::as_str),
         Some("punctuation.whitespace.comment.leading.toml")
@@ -184,7 +186,9 @@ fn a_value_after_a_value_in_an_array_needs_a_comma_across_lines() {
 
 #[test]
 fn an_inline_table_has_no_invalid_text_and_no_comments() {
-    let rows = lex(&["a = { b, c = 1 # d", "}"].join("\n"));
+    let rows = lex(indoc! {"
+        a = { b, c = 1 # d
+        }"});
     assert!(
         rows.iter()
             .flatten()

@@ -119,8 +119,14 @@ fn tagged_fence_closer_does_not_corrupt_following_untagged_fence() {
         }
     }
     assert_eq!(locked, Some((4, Language::Go)));
-    let expected_sql = ["```sql", "SELECT 1;", "```", ""].join("\n");
-    let expected_go = ["```go", "// Copyright 2026"].join("\n");
-    assert!(doc.text().contains(&expected_sql));
-    assert!(doc.text().contains(&expected_go));
+    let expected_sql = indoc::indoc! {"
+        ```sql
+        SELECT 1;
+        ```
+    "};
+    let expected_go = indoc::indoc! {"
+        ```go
+        // Copyright 2026"};
+    assert!(doc.text().contains(expected_sql));
+    assert!(doc.text().contains(expected_go));
 }

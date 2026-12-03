@@ -265,12 +265,16 @@ fn a_begin_that_runs_to_the_end_of_the_line_anchors_the_next_one() {
 
 #[test]
 fn a_directive_is_one_only_at_the_start_of_the_line() {
-    let rows = lex(&["  #if 0", "x"].join("\n"));
+    let rows = lex(indoc! {"
+          #if 0
+        x"});
     assert_eq!(
         rows[1][0].1,
         ["source.c", "comment.block.preprocessor.if-branch.c"]
     );
-    let rows = lex(&["x #if 0", "y"].join("\n"));
+    let rows = lex(indoc! {"
+        x #if 0
+        y"});
     assert_ne!(
         rows[1][0].1,
         ["source.c", "comment.block.preprocessor.if-branch.c"],

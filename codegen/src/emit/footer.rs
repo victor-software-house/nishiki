@@ -5,17 +5,18 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use askama::Template;
+use indoc::indoc;
 use nishiki::unstable::codegen::starts::{BackrefStart, Start, start, takes_one_blank};
 use nishiki::unstable::codegen::tables::Tables;
 
-use super::template::{close_block, dedent, write_match_method, write_template};
+use super::template::{close_block, write_match_method, write_template};
 use super::{
     EmitSpec, NestedCaptures, ScopeFormat, ScopeRef, build_arms, is_gated_pattern, parse_scope_ref,
 };
 use crate::error::Error;
 use crate::format::fmt_hex_word;
 
-const WORDS_AT_START_DOC: &str = dedent!(
+const WORDS_AT_START_DOC: &str = indoc!(
     4,
     r"
 
@@ -25,7 +26,7 @@ const WORDS_AT_START_DOC: &str = dedent!(
     "
 );
 
-const TAKES_ONE_BLANK_HEADER: &str = dedent!(
+const TAKES_ONE_BLANK_HEADER: &str = indoc!(
     r"
         impl Pattern {
             /// Whether the pattern takes one blank and then requires a non-blank

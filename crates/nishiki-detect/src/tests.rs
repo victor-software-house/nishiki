@@ -1,3 +1,5 @@
+use indoc::indoc;
+
 use crate::content::skip_leading_comments;
 use crate::filename::{self, COMPOUND_EXTENSIONS, CURATED_EXTENSIONS, EXACT_FILENAMES};
 use crate::lookup::{EXTRA_ALIASES, canonical_id};
@@ -145,34 +147,45 @@ fn detects_exact_filenames_compound_extensions_and_paths() {
 fn detects_shebangs_including_env_split_and_versioned_interpreters() {
     let detector = Detector::new();
     let cases = [
-        (["#!/usr/bin/env bash", "echo hi"].join("\n"), "shellscript"),
         (
-            ["#!/usr/bin/env -S python3.12 -u", "print(1)"].join("\n"),
+            indoc! {"
+                #!/usr/bin/env bash
+                echo hi"},
+            "shellscript",
+        ),
+        (
+            indoc! {"
+                #!/usr/bin/env -S python3.12 -u
+                print(1)"},
             "python",
         ),
         (
-            "#!/usr/bin/env -S FOO=1 node --experimental-strip-types".to_owned(),
+            "#!/usr/bin/env -S FOO=1 node --experimental-strip-types",
             "javascript",
         ),
+        ("#!/usr/bin/env --split-string='bun run'", "typescript"),
         (
-            "#!/usr/bin/env --split-string='bun run'".to_owned(),
-            "typescript",
-        ),
-        (
-            ["#!/usr/bin/env pwsh", "Write-Host hi"].join("\n"),
+            indoc! {"
+                #!/usr/bin/env pwsh
+                Write-Host hi"},
             "powershell",
         ),
-        (["#!/usr/local/bin/ruby3.3", "puts 1"].join("\n"), "ruby"),
-        ("#!/bin/sh".to_owned(), "shellscript"),
-        ("#!/usr/bin/env lua5.4".to_owned(), "lua"),
-        ("#!/usr/bin/env crystal".to_owned(), "crystal"),
-        ("#!/bin/csh".to_owned(), "shellscript"),
-        ("#!/usr/bin/env -S uv run --script".to_owned(), "python"),
+        (
+            indoc! {"
+                #!/usr/local/bin/ruby3.3
+                puts 1"},
+            "ruby",
+        ),
+        ("#!/bin/sh", "shellscript"),
+        ("#!/usr/bin/env lua5.4", "lua"),
+        ("#!/usr/bin/env crystal", "crystal"),
+        ("#!/bin/csh", "shellscript"),
+        ("#!/usr/bin/env -S uv run --script", "python"),
     ];
     let allocs = nishiki_alloc_count::measure(|| {
-        for (text, expected) in &cases {
+        for (text, expected) in cases {
             let hit = detector.detect_shebang(text).expect(text);
-            assert_eq!(hit.language(), *expected, "shebang {text:?}");
+            assert_eq!(hit.language(), expected, "shebang {text:?}");
             assert_eq!(hit.source(), DetectionSource::Shebang);
         }
     });
@@ -183,18 +196,42 @@ fn detects_shebangs_including_env_split_and_versioned_interpreters() {
 #[test]
 fn detects_vim_emacs_and_kate_modelines_at_top_and_bottom() {
     let detector = Detector::new();
-    let vim_top = ["# vim: set ft=python ts=4:", "x = 1"].join("\n");
-    let vim_bottom = ["a", "b", "c", "d", "e", "f", "// vi: syntax=rust"].join("\n");
-    let emacs_short = ["# -*- yaml -*-", "key: val"].join("\n");
-    let emacs_kv = ["/* -*- mode: c++-mode; tab-width: 2 -*- */", "int x;"].join("\n");
-    let kate_hl = ["// kate: hl Go; indent-width 4;", "package main"].join("\n");
-
     let cases = [
-        (vim_top.as_str(), "python"),
-        (vim_bottom.as_str(), "rust"),
-        (emacs_short.as_str(), "yaml"),
-        (emacs_kv.as_str(), "cpp"),
-        (kate_hl.as_str(), "go"),
+        (
+            indoc! {"
+                # vim: set ft=python ts=4:
+                x = 1"},
+            "python",
+        ),
+        (
+            indoc! {"
+                a
+                b
+                c
+                d
+                e
+                f
+                // vi: syntax=rust"},
+            "rust",
+        ),
+        (
+            indoc! {"
+                # -*- yaml -*-
+                key: val"},
+            "yaml",
+        ),
+        (
+            indoc! {"
+                /* -*- mode: c++-mode; tab-width: 2 -*- */
+                int x;"},
+            "cpp",
+        ),
+        (
+            indoc! {"
+                // kate: hl Go; indent-width 4;
+                package main"},
+            "go",
+        ),
     ];
     let allocs = nishiki_alloc_count::measure(|| {
         for (text, expected) in cases {
@@ -246,9 +283,11 @@ fn detect_ladder_respects_precedence_and_allowed_filter() {
     assert_eq!(hit.source(), DetectionSource::Extension);
 
     // Extensionless file falls through to shebang.
-    let script = ["#!/usr/bin/env bash", "echo ok"].join("\n");
+    let script = indoc! {"
+        #!/usr/bin/env bash
+        echo ok"};
     let hit = detector
-        .detect(Some("deploy"), &script)
+        .detect(Some("deploy"), script)
         .expect("shebang fallback");
     assert_eq!(hit.language(), "shellscript");
     assert_eq!(hit.source(), DetectionSource::Shebang);
@@ -292,84 +331,68 @@ fn content_model_tables_are_sorted_and_well_formed() {
 #[test]
 fn content_classifier_disambiguates_siblings_with_zero_allocs() {
     let detector = Detector::new();
-    let rust = [
-        "pub fn add(a: usize, b: usize) -> Result<usize, String> {",
-        "    Ok(a + b)",
-        "}",
-    ]
-    .join("\n");
-    let ts = [
-        "export interface User {",
-        "  readonly id: string;",
-        "  name: string;",
-        "}",
-        "export function greet(user: User): string {",
-        "  return `hi ${user.name}`;",
-        "}",
-    ]
-    .join("\n");
-    let js = [
-        "const express = require('express');",
-        "function handle(req, res) {",
-        "  console.log(req.url);",
-        "  res.send('ok');",
-        "}",
-        "module.exports = { handle };",
-    ]
-    .join("\n");
-    let cpp = [
-        "#include <vector>",
-        "#include <iostream>",
-        "namespace app {",
-        "template <typename T>",
-        "class Box { public: std::vector<T> items; };",
-        "}",
-    ]
-    .join("\n");
-    let c_code = [
-        "#include <stdio.h>",
-        "#include <stdlib.h>",
-        "typedef struct Node { int value; struct Node *next; } Node;",
-        r#"int main(void) { printf("%zu", sizeof(Node)); return 0; }"#,
-    ]
-    .join("\n");
-    let toml = [
-        "[package]",
-        r#"name = "demo""#,
-        r#"version = "0.1.0""#,
-        r#"edition = "2024""#,
-        "[dependencies]",
-        r#"serde = "1.0""#,
-    ]
-    .join("\n");
-    let yaml = [
-        "name: ci",
-        "on:",
-        "  push:",
-        "    branches:",
-        "      - main",
-        "jobs:",
-        "  build:",
-        "    runs-on: ubuntu-latest",
-    ]
-    .join("\n");
-    let json = [
-        "{",
-        r#"  "name": "demo","#,
-        r#"  "version": "1.0.0","#,
-        r#"  "private": true"#,
-        "}",
-    ]
-    .join("\n");
+    let rust = indoc! {"
+        pub fn add(a: usize, b: usize) -> Result<usize, String> {
+            Ok(a + b)
+        }"};
+    let ts = indoc! {"
+        export interface User {
+          readonly id: string;
+          name: string;
+        }
+        export function greet(user: User): string {
+          return `hi ${user.name}`;
+        }"};
+    let js = indoc! {"
+        const express = require('express');
+        function handle(req, res) {
+          console.log(req.url);
+          res.send('ok');
+        }
+        module.exports = { handle };"};
+    let cpp = indoc! {"
+        #include <vector>
+        #include <iostream>
+        namespace app {
+        template <typename T>
+        class Box { public: std::vector<T> items; };
+        }"};
+    let c_code = indoc! {r#"
+        #include <stdio.h>
+        #include <stdlib.h>
+        typedef struct Node { int value; struct Node *next; } Node;
+        int main(void) { printf("%zu", sizeof(Node)); return 0; }"#};
+    let toml = indoc! {r#"
+        [package]
+        name = "demo"
+        version = "0.1.0"
+        edition = "2024"
+        [dependencies]
+        serde = "1.0""#};
+    let yaml = indoc! {"
+        name: ci
+        on:
+          push:
+            branches:
+              - main
+        jobs:
+          build:
+            runs-on: ubuntu-latest"};
+    let json = indoc! {r#"
+        {
+          "name": "demo",
+          "version": "1.0.0",
+          "private": true
+        }"#};
     let cases = [
-        (rust.as_str(), "rust"),
-        (ts.as_str(), "typescript"),
-        (js.as_str(), "javascript"),
-        (cpp.as_str(), "cpp"),
-        (c_code.as_str(), "c"),
-        (toml.as_str(), "toml"),
-        (yaml.as_str(), "yaml"),
-        (json.as_str(), "json"),
+        (rust, "rust"),
+        (ts, "typescript"),
+        (js, "javascript"),
+        (cpp, "cpp"),
+        (c_code, "c"),
+        (toml, "toml"),
+        (yaml, "yaml"),
+        (json, "json"),
     ];
     let allocs = nishiki_alloc_count::measure(|| {
         for (text, expected) in cases {
@@ -387,46 +410,34 @@ fn content_classifier_disambiguates_siblings_with_zero_allocs() {
 #[test]
 fn content_classifier_skips_comment_headers_and_rejects_prose() {
     let detector = Detector::new();
-    let css_comment_only = [
-        "/*",
-        " * Copyright 2026 Example Contributors",
-        " * Licensed under the MIT License",
-        " */",
-    ]
-    .join("\n");
-    let sql_comment_only = [
-        "-- Copyright 2026 Example Contributors",
-        "-- Schema migration for user accounts",
-    ]
-    .join("\n");
-    let go_comment_only = [
-        "// SPDX-License-Identifier: Apache-2.0",
-        "// Copyright 2026 Example Contributors",
-    ]
-    .join("\n");
-    let css_with_header = [
-        "/* Copyright 2026 */",
-        ".container {",
-        "  display: flex;",
-        "  background-color: var(--bg);",
-        "  padding: 12px 16px;",
-        "}",
-    ]
-    .join("\n");
-    let sql_with_header = [
-        "-- Copyright 2026",
-        "SELECT u.id, u.email FROM users u WHERE u.active = true ORDER BY u.created_at DESC;",
-    ]
-    .join("\n");
-    let go_with_header = [
-        "// Copyright 2026",
-        "package main",
-        r#"import "fmt""#,
-        "func main() {",
-        r#"    fmt.Println("hello")"#,
-        "}",
-    ]
-    .join("\n");
+    let css_comment_only = indoc! {"
+        /*
+         * Copyright 2026 Example Contributors
+         * Licensed under the MIT License
+         */"};
+    let sql_comment_only = indoc! {"
+        -- Copyright 2026 Example Contributors
+        -- Schema migration for user accounts"};
+    let go_comment_only = indoc! {"
+        // SPDX-License-Identifier: Apache-2.0
+        // Copyright 2026 Example Contributors"};
+    let css_with_header = indoc! {"
+        /* Copyright 2026 */
+        .container {
+          display: flex;
+          background-color: var(--bg);
+          padding: 12px 16px;
+        }"};
+    let sql_with_header = indoc! {"
+        -- Copyright 2026
+        SELECT u.id, u.email FROM users u WHERE u.active = true ORDER BY u.created_at DESC;"};
+    let go_with_header = indoc! {r#"
+        // Copyright 2026
+        package main
+        import "fmt"
+        func main() {
+            fmt.Println("hello")
+        }"#};
     let prose = [
         "This document explains how the highlighter processes streamed source code across lines.",
         "Every step runs without allocating on the hot path so editors remain responsive.",
@@ -435,17 +446,17 @@ fn content_classifier_skips_comment_headers_and_rejects_prose() {
     let css_candidates = ["css", "sql", "go", "rust", "python", "typescript"];
 
     let allocs = nishiki_alloc_count::measure(|| {
-        assert!(detector.detect_content(&css_comment_only).is_none());
-        assert!(detector.detect_content(&sql_comment_only).is_none());
-        assert!(detector.detect_content(&go_comment_only).is_none());
+        assert!(detector.detect_content(css_comment_only).is_none());
+        assert!(detector.detect_content(sql_comment_only).is_none());
+        assert!(detector.detect_content(go_comment_only).is_none());
 
-        let sql_hit = detector.detect_content(&sql_with_header).expect("sql");
+        let sql_hit = detector.detect_content(sql_with_header).expect("sql");
         assert_eq!(sql_hit.language(), "sql");
-        let go_hit = detector.detect_content(&go_with_header).expect("go");
+        let go_hit = detector.detect_content(go_with_header).expect("go");
         assert_eq!(go_hit.language(), "go");
 
         let css_hit = detector
-            .detect_content_in(&css_with_header, &css_candidates)
+            .detect_content_in(css_with_header, &css_candidates)
             .expect("scoped css detects");
         assert_eq!(css_hit.language(), "css");
 
@@ -462,23 +473,23 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
     let mut tracker = UntaggedFenceTracker::new(FenceLockConfig::new());
     let allowed = ["css", "sql", "go", "rust"];
 
-    let header = ["/* Copyright 2026 */", "/* Licensed under MIT */"].join("\n");
+    let header = indoc! {"
+        /* Copyright 2026 */
+        /* Licensed under MIT */"};
     assert_eq!(
-        tracker.observe(&header, Some(&allowed)),
+        tracker.observe(header, Some(&allowed)),
         FenceDecision::Pending
     );
 
-    let full = [
-        "/* Copyright 2026 */",
-        ".card {",
-        "  display: flex;",
-        "  background-color: var(--bg);",
-        "  padding: 12px 16px;",
-        "}",
-    ]
-    .join("\n");
+    let full = indoc! {"
+        /* Copyright 2026 */
+        .card {
+          display: flex;
+          background-color: var(--bg);
+          padding: 12px 16px;
+        }"};
     let allocs = nishiki_alloc_count::measure(|| {
-        let FenceDecision::Locked(hit) = tracker.observe(&full, Some(&allowed)) else {
+        let FenceDecision::Locked(hit) = tracker.observe(full, Some(&allowed)) else {
             panic!("expected Locked(css)");
         };
         assert_eq!(hit.language(), "css");
@@ -492,6 +503,8 @@ fn untagged_fence_tracker_stays_pending_on_comments_and_locks_once() {
     assert_eq!(allocs.bytes, 0);
 
     // CSS custom properties starting with `--` are not dropped as SQL comments.
-    let css_prop = ["--bg: #fff;", "color: var(--bg);"].join("\n");
-    assert_eq!(skip_leading_comments(&css_prop), Some(css_prop.as_str()));
+    let css_prop = indoc! {"
+        --bg: #fff;
+        color: var(--bg);"};
+    assert_eq!(skip_leading_comments(css_prop), Some(css_prop));
 }

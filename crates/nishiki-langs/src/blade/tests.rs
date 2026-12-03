@@ -156,21 +156,28 @@ fn a_php_section_spans_lines() {
 /// that ends with one gives it back for the \s+ before the variable.
 #[test]
 fn a_type_gives_back_its_last_unicode_space_for_the_variable() {
-    let text = ["<?php", "function f(Q\u{a0}$h, S\u{a0}\u{a0}$j) {}"].join("\n");
-    assert_eq!(leaf(&text, 1, "Q"), "storage.type.php");
+    let text = indoc! {"
+        <?php
+        function f(Q\u{a0}$h, S\u{a0}\u{a0}$j) {}"};
+    assert_eq!(leaf(text, 1, "Q"), "storage.type.php");
     assert_eq!(
-        leaf(&text, 1, "\u{a0}"),
+        leaf(text, 1, "\u{a0}"),
         "meta.function.parameter.typehinted.php"
     );
-    assert_eq!(leaf(&text, 1, "S\u{a0}"), "storage.type.php");
+    assert_eq!(leaf(text, 1, "S\u{a0}"), "storage.type.php");
 }
 
 #[test]
 fn a_heredoc_label_after_unicode_white_space_closes_it() {
-    let text = ["<?php", "$q = <<<SQL", "SELECT 1", "\u{a0}SQL;", "$z;"].join("\n");
-    assert_eq!(leaf(&text, 3, "SQL"), "keyword.operator.heredoc.php");
-    assert_eq!(leaf(&text, 3, ";"), "punctuation.terminator.expression.php");
-    assert_eq!(leaf(&text, 4, "z"), "variable.other.php");
+    let text = indoc! {"
+        <?php
+        $q = <<<SQL
+        SELECT 1
+        \u{a0}SQL;
+        $z;"};
+    assert_eq!(leaf(text, 3, "SQL"), "keyword.operator.heredoc.php");
+    assert_eq!(leaf(text, 3, ";"), "punctuation.terminator.expression.php");
+    assert_eq!(leaf(text, 4, "z"), "variable.other.php");
 }
 
 /// A space past ASCII is both a name character and \s, so a \s* or a \s+

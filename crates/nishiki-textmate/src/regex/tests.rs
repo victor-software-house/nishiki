@@ -149,7 +149,10 @@ fn anchors_and_search_position() {
     assert!(search("(^|\\G)ab", "xab", 0, None).is_none());
     assert!(search("(^|\\G)ab", "xab", 0, Some(1)).is_some());
     assert_eq!(find("a$", "a\n"), Some((0, 1)));
-    assert_eq!(find("^b", &["a", "b"].join("\n")), Some((2, 3)));
+    let ab = indoc::indoc! {"
+        a
+        b"};
+    assert_eq!(find("^b", ab), Some((2, 3)));
     assert_eq!(find("^", "a\n"), Some((0, 0)));
     assert_eq!(search("^$", "\n", 1, None), None);
     assert_eq!(find("\\Aab", "ab"), Some((0, 2)));
@@ -278,10 +281,19 @@ fn a_required_character_missing_from_the_text_ends_the_search() {
 
 #[test]
 fn oniguruma_escapes_for_line_breaks_and_any_character() {
-    assert_eq!(find("\\N+", &["ab", "cd"].join("\n")), Some((0, 2)));
-    assert_eq!(find("a\\Ob", &["a", "b"].join("\n")), Some((0, 3)));
+    let ab_cd = indoc::indoc! {"
+        ab
+        cd"};
+    let a_b = indoc::indoc! {"
+        a
+        b"};
+    let x_y = indoc::indoc! {"
+        x
+        y"};
+    assert_eq!(find("\\N+", ab_cd), Some((0, 2)));
+    assert_eq!(find("a\\Ob", a_b), Some((0, 3)));
     assert_eq!(find("x\\R", "x\r\ny"), Some((0, 3)));
-    assert_eq!(find("x\\R", &["x", "y"].join("\n")), Some((0, 2)));
+    assert_eq!(find("x\\R", x_y), Some((0, 2)));
     assert_eq!(find("\\X", "e\u{301}x"), Some((0, 3)));
 }
 

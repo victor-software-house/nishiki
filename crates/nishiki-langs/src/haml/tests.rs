@@ -135,7 +135,11 @@ fn a_ruby_filter_ends_at_the_first_line_indented_no_deeper() {
 
 #[test]
 fn a_filter_reads_a_mixed_indent_exactly() {
-    let rows = lex(&[":javascript", "\t  var a = 1;", " \tvar b = 2;", ""].join("\n"));
+    let rows = lex(indoc! {"
+        :javascript
+        \t  var a = 1;
+         \tvar b = 2;
+    "});
     assert!(
         rows[1]
             .iter()
@@ -146,7 +150,11 @@ fn a_filter_reads_a_mixed_indent_exactly() {
             .iter()
             .any(|(_, scopes)| scopes.iter().any(|s| s == "js.haml"))
     );
-    let deeper = lex(&["\t:javascript", "\t var a = 1;", " \tvar b = 2;", ""].join("\n"));
+    let deeper = lex(indoc! {"
+        \t:javascript
+        \t var a = 1;
+         \tvar b = 2;
+    "});
     assert!(
         deeper[1]
             .iter()
@@ -205,7 +213,11 @@ fn a_comment_block_lexes_haml_inside_it() {
 #[test]
 fn a_scss_php_or_plain_line_opens_no_filter() {
     for filter in [":scss", ":php", ":plain"] {
-        let rows = lex(&[filter, "  .e { f: g; }"].join("\n"));
+        let rows = lex(&indoc::formatdoc!(
+            "
+            {filter}
+              .e {{ f: g; }}"
+        ));
         assert!(rows[0].iter().all(|(_, scopes)| scopes == &["text.haml"]));
         let class = rows[1].iter().find(|(t, _)| t == ".e").expect("the class");
         assert!(
@@ -231,7 +243,11 @@ fn names_a_tag(row: &Row) -> bool {
 #[test]
 fn a_ruby_line_closes_after_a_comment_a_pipe_or_do() {
     for ending in ["- a # c", "- b, |", "- c do", "- d do # e", "- .", "- a::"] {
-        let rows = lex(&[ending, "%p x"].join("\n"));
+        let rows = lex(&indoc::formatdoc!(
+            "
+            {ending}
+            %p x"
+        ));
         assert!(names_a_tag(&rows[1]), "{ending:?}: {:?}", rows[1]);
     }
 }

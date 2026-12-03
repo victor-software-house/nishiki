@@ -1,6 +1,7 @@
 mod extensions;
 mod modes;
 
+use indoc::indoc;
 use nishiki::Grammar;
 use nishiki::unstable::codegen::GenerateError;
 use nishiki::unstable::codegen::flatten::flatten;
@@ -9,8 +10,6 @@ use nishiki::unstable::codegen::tables::{
     Injection, LonePattern, MergedWords, Reentry, RuleTables, Split, SplitIds, Tables,
 };
 use nishiki::unstable::grammar::unlinked;
-
-use crate::emit::template::dedent;
 
 /// A language with no respelling, whose capture lists become rules.
 const PLAIN: RuleTables = RuleTables {
@@ -96,7 +95,7 @@ fn expected(patterns: &[(&str, Act)]) -> Vec<(String, Act)> {
 /// list's id and position, and a begin's end the begin's id and `End`.
 #[test]
 fn each_pattern_takes_its_id_from_where_the_walk_finds_it() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [
         {"include": "#string-quoted"}, {"match": "x"}],
@@ -119,7 +118,7 @@ fn each_pattern_takes_its_id_from_where_the_walk_finds_it() {
 /// list first reached it, as a JavaScript `Map` keeps a key's first place.
 #[test]
 fn a_pattern_a_capture_list_reaches_first_keeps_that_place() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#word"}],
         "repository": {"word": {"match": "(w)",
@@ -138,7 +137,7 @@ fn a_pattern_a_capture_list_reaches_first_keeps_that_place() {
 /// A language that lexes captures by hand adds no rule for their lists.
 #[test]
 fn capture_lists_by_hand_add_no_pattern() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [{"match": "(w)",
         "captures": {"1": {"patterns": [{"match": "v"}]}}}]}
@@ -157,7 +156,7 @@ fn capture_lists_by_hand_add_no_pattern() {
 /// A key's misspelling is respelled before the key becomes an id.
 #[test]
 fn a_misspelled_key_takes_the_spelling_the_language_gives() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#charecter-escape"}],
         "repository": {"charecter-escape": {"match": "\\\\."}}}
@@ -198,7 +197,7 @@ fn an_include_of_another_grammar_is_an_error() {
 /// as `$self` does.
 #[test]
 fn an_include_of_the_own_scope_name_adds_the_top_level_patterns() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"match": "a"}, {"include": "#block"}],
         "repository": {"block": {"begin": "b", "end": "c",
@@ -214,7 +213,7 @@ fn an_include_of_the_own_scope_name_adds_the_top_level_patterns() {
 /// A list that includes itself adds nothing where it reaches itself again.
 #[test]
 fn a_list_that_reaches_itself_adds_nothing_there() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#words"}],
         "repository": {"words": {"patterns": [{"match": "w"}, {"include": "#words"}]}}}
@@ -227,7 +226,7 @@ fn a_list_that_reaches_itself_adds_nothing_there() {
 /// list is still being expanded around it.
 #[test]
 fn a_rule_inside_a_list_lists_that_list_in_full() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#list"}],
         "repository": {"list": {"patterns": [
@@ -245,7 +244,7 @@ fn a_rule_inside_a_list_lists_that_list_in_full() {
 /// each with its own place, in or out of the group as `split` sets.
 #[test]
 fn a_match_named_after_its_group_becomes_one_pattern_per_alternative() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "\\b(extends|super)\\b", "name": "storage.$1.demo"}, {"match": "x"}]}
@@ -288,7 +287,7 @@ fn a_match_named_after_its_group_becomes_one_pattern_per_alternative() {
 /// Each takes the entry's id and its position, and lists its own patterns.
 #[test]
 fn an_entry_begin_named_after_a_group_becomes_one_begin_per_alternative() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#at-rule"}],
         "repository": {"at-rule": {"begin": "((@)(page|font))\\b", "end": ";",
@@ -323,7 +322,7 @@ fn an_entry_begin_named_after_a_group_becomes_one_begin_per_alternative() {
 /// Names that hold the text of two groups give no split.
 #[test]
 fn names_of_two_groups_do_not_split() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(a|b)(c|d)", "name": "keyword.$1.$2.demo"}]}
@@ -342,7 +341,7 @@ fn names_of_two_groups_do_not_split() {
 /// or splits the optional group around it, as `capture_names` sets.
 #[test]
 fn a_capture_named_after_a_group_splits_its_optional_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "1(?:(%)|(px|em)\\b)?",
@@ -385,7 +384,7 @@ fn a_capture_named_after_a_group_splits_its_optional_group() {
 /// split.
 #[test]
 fn a_capture_named_after_a_required_group_does_not_split() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [{"match": "1(px|em)",
         "captures": {"1": {"name": "unit.$1.demo"}}}]}
@@ -408,7 +407,7 @@ fn a_capture_named_after_a_required_group_does_not_split() {
 /// patterns inside it take their ids from that name.
 #[test]
 fn a_pattern_name_replaces_the_derived_id() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "b", "end": "e", "patterns": [{"match": "m"}]}]}
@@ -432,7 +431,7 @@ fn a_pattern_name_replaces_the_derived_id() {
 /// `LonePattern::ListId`.
 #[test]
 fn a_lone_pattern_takes_the_entry_id_under_list_id() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#word"}],
         "repository": {"word": {"patterns": [{"match": "w"}]}}}
@@ -449,7 +448,7 @@ fn a_lone_pattern_takes_the_entry_id_under_list_id() {
 /// A begin's end id that a repository entry also takes is an error.
 #[test]
 fn an_end_id_another_pattern_takes_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#foo-end"}, {"include": "#foo"}],
@@ -468,7 +467,7 @@ fn an_end_id_another_pattern_takes_is_an_error() {
 /// since the two patterns differ in their act.
 #[test]
 fn an_end_id_a_match_with_its_expression_takes_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#foo"}, {"include": "#foo-end"}],
@@ -486,7 +485,7 @@ fn an_end_id_a_match_with_its_expression_takes_is_an_error() {
 /// A begin's id that a capture list's rule already has is an error.
 #[test]
 fn a_rule_id_a_capture_list_takes_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(w)", "captures": {"1": {"patterns": [{"match": "v"}]}}},
@@ -505,7 +504,7 @@ fn a_rule_id_a_capture_list_takes_is_an_error() {
 /// A begin that its own capture list reaches is written once, with one rule.
 #[test]
 fn a_begin_its_capture_list_reaches_is_written_once() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#foo"}],
         "repository": {"foo": {"begin": "(b)", "end": "e",
@@ -530,7 +529,7 @@ fn a_begin_its_capture_list_reaches_is_written_once() {
 /// `Root`.
 #[test]
 fn a_self_in_the_top_level_list_adds_nothing() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "x"}, {"include": "$self"}]}
@@ -545,7 +544,7 @@ fn a_self_in_the_top_level_list_adds_nothing() {
 /// A match named after its first group fails when it has no group.
 #[test]
 fn a_name_of_a_missing_group_does_not_split() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "\\bfoo\\b", "name": "keyword.$1.demo"}]}
@@ -588,7 +587,7 @@ fn a_group_splits_at_its_own_level() {
 /// expands that list, whose own lone match takes the list's id.
 #[test]
 fn a_lone_list_still_adds_its_patterns() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#outer"}],
         "repository": {"outer": {"patterns": [{"patterns": [{"match": "w"}]}]}}}
@@ -605,7 +604,7 @@ fn a_lone_list_still_adds_its_patterns() {
 /// reaches itself gets its full list from the second pass.
 #[test]
 fn the_second_pass_lists_what_the_walk_cut_short() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#list"}],
         "repository": {"list": {"patterns": [
@@ -627,7 +626,7 @@ fn the_second_pass_lists_what_the_walk_cut_short() {
 /// from that context, and takes no pattern id itself.
 #[test]
 fn a_list_takes_no_pattern_id() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#foo"}, {"include": "#foo-"}],
@@ -649,7 +648,7 @@ fn a_list_takes_no_pattern_id() {
 /// adds nothing, and the patterns after it keep their places.
 #[test]
 fn an_external_that_adds_nothing_keeps_the_places_after_it() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"include": "source.gone"}, {"match": "a"}]}
@@ -666,7 +665,7 @@ fn an_external_that_adds_nothing_keeps_the_places_after_it() {
 /// gives a begin with the include's inline id, its end and an empty rule.
 #[test]
 fn an_external_begin_takes_the_include_id() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#block"}],
         "repository": {"block": {"begin": "b", "end": "e",
@@ -700,7 +699,7 @@ fn an_external_begin_takes_the_include_id() {
 /// patterns to the top-level list.
 #[test]
 fn a_list_under_the_key_root_adds_its_patterns() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#root"}],
         "repository": {"root": {"patterns": [{"match": "r"}]}}}
@@ -716,7 +715,7 @@ fn a_list_under_the_key_root_adds_its_patterns() {
 /// its patterns to the top-level list.
 #[test]
 fn a_list_under_the_key_self_adds_its_patterns() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#$self"}],
         "repository": {"$self": {"patterns": [{"match": "s"}]}}}
@@ -732,7 +731,7 @@ fn a_list_under_the_key_self_adds_its_patterns() {
 /// keeps its first id, though its new place names it otherwise.
 #[test]
 fn content_identity_keeps_the_first_id_of_equal_patterns() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [
         {"match": "a"}, {"include": "#again"}],
@@ -757,7 +756,7 @@ fn content_identity_keeps_the_first_id_of_equal_patterns() {
 /// end and rule, and stays dropped when reached again.
 #[test]
 fn a_begin_with_only_a_missing_grammar_is_dropped() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [
         {"include": "#plain"}, {"match": "a"}, {"include": "#plain"}],
@@ -781,7 +780,7 @@ fn a_begin_with_only_a_missing_grammar_is_dropped() {
 /// lists one made-up begin, its body, which ends where the rule would.
 #[test]
 fn an_embedding_rule_with_a_backreference_lists_its_body() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "^(\\s*):ruby", "end": "^(?!\\1\\s+)",
@@ -811,7 +810,7 @@ fn an_embedding_rule_with_a_backreference_lists_its_body() {
 /// A rule that embeds a grammar in a body cannot list patterns of its own.
 #[test]
 fn an_embedding_body_beside_patterns_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "(a)", "end": "\\1",
@@ -857,14 +856,14 @@ fn with_ruby(json: &str, ruby: &str) -> Result<Tables, Failure> {
 /// Pascal case, and its place the first time the walk reaches it.
 #[test]
 fn an_external_pattern_takes_the_grammar_and_key_once() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"include": "source.ruby#escaped_char"}, {"match": "a"},
         {"include": "source.ruby#escaped_char"}]}
         "#
     );
-    let ruby = dedent!(
+    let ruby = indoc!(
         r#"
         {"scopeName": "source.ruby", "patterns": [],
         "repository": {"escaped_char": {"match": "\\\\."}}}
@@ -890,13 +889,13 @@ fn an_external_pattern_takes_the_grammar_and_key_once() {
 /// An external pattern whose entry is not a plain match is an error.
 #[test]
 fn an_external_pattern_that_is_no_match_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"include": "source.ruby#escaped_char"}]}
         "#
     );
-    let ruby = dedent!(
+    let ruby = indoc!(
         r#"
         {"scopeName": "source.ruby", "patterns": [],
         "repository": {"escaped_char": {"begin": "b", "end": "e"}}}
@@ -914,7 +913,7 @@ fn an_external_pattern_that_is_no_match_is_an_error() {
 /// the entries after it take its place.
 #[test]
 fn an_entry_of_one_dropped_include_takes_no_place() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "/", "end": "/", "patterns": [{"include": "source.js.regexp"}]},
@@ -933,7 +932,7 @@ fn an_entry_of_one_dropped_include_takes_no_place() {
 /// and any other list takes `Nested` and a number.
 #[test]
 fn named_capture_rules_take_the_key_or_the_external_id() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"match": "(a)(b)(c)",
         "captures": {"1": {"patterns": [{"include": "#function_names"}]},
@@ -984,7 +983,7 @@ fn with_svelte(json: &str, svelte: &str) -> Result<Tables, Failure> {
 #[test]
 fn injected_matches_follow_every_pattern_and_no_rule_lists_them() {
     let json = r#"{"scopeName": "source.demo", "patterns": [{"match": "a"}]}"#;
-    let svelte = dedent!(
+    let svelte = indoc!(
         r#"
         {"scopeName": "source.svelte", "patterns": [],
         "injections": {"L:source.demo": {"patterns": [{"match": "v"}, {"match": "p"}]}}}
@@ -1013,7 +1012,7 @@ fn injected_matches_follow_every_pattern_and_no_rule_lists_them() {
 #[test]
 fn an_injection_of_another_length_is_an_error() {
     let json = r#"{"scopeName": "source.demo", "patterns": []}"#;
-    let svelte = dedent!(
+    let svelte = indoc!(
         r#"
         {"scopeName": "source.svelte", "patterns": [],
         "injections": {"L:source.demo": {"patterns": [{"match": "v"}]}}}
@@ -1032,7 +1031,7 @@ fn an_injection_of_another_length_is_an_error() {
 /// body.
 #[test]
 fn a_backslash_before_a_backreference_still_repeats_its_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "a", "end": "\\\\1", "patterns": [{"include": "source.ruby"}]}]}
@@ -1057,7 +1056,7 @@ fn a_backslash_before_a_backreference_still_repeats_its_group() {
 /// and an embedding rule whose end contains both lists no body.
 #[test]
 fn a_two_digit_backreference_is_its_own_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "a", "end": "\\1\\10", "patterns": [{"include": "source.ruby"}]}]}
@@ -1081,7 +1080,7 @@ fn a_two_digit_backreference_is_its_own_group() {
 /// embedding rule lists a body.
 #[test]
 fn a_named_backreference_repeats_no_begin_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "(a)", "end": "(?<q>e)\\k<q>\\1",
@@ -1107,7 +1106,7 @@ fn a_named_backreference_repeats_no_begin_group() {
 /// drops only the begin, its end and its rule.
 #[test]
 fn a_dropped_begin_with_end_capture_rules_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "b", "end": "(e)", "endCaptures": {"1": {"patterns": [{"match": "e"}]}},
@@ -1139,7 +1138,7 @@ const ADDS_STYLE: RuleTables = RuleTables {
 
 /// The grammar `host`, whose `style-attr` entry contains a string begin.
 /// The string's list includes an entry of the demo grammar.
-const HOST: &str = dedent!(
+const HOST: &str = indoc!(
     r#"
     {"scopeName": "text.host", "patterns": [],
     "repository": {"style-attr": {"begin": "s=", "end": "$", "patterns": [
@@ -1164,7 +1163,7 @@ fn with_host(json: &str, host: &str, language: &RuleTables) -> Result<Tables, Fa
 /// An include of the language's own scope with a key adds its own entry.
 #[test]
 fn an_added_rule_lists_another_grammars_list() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [{"match": "a"}],
         "repository": {"escapes": {"match": "\\\\."}}}
@@ -1253,7 +1252,7 @@ fn merged(json: &str, language: &RuleTables) -> Result<Merged, Failure> {
 /// It follows every other pattern, and `Root` tries it first.
 #[test]
 fn the_first_entries_matches_merge_into_one() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#a"}, {"include": "#b"}, {"match": "x+"}],
@@ -1289,7 +1288,7 @@ fn the_first_entries_matches_merge_into_one() {
 /// match keeps no capture.
 #[test]
 fn a_named_capture_does_not_merge() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#a"}],
         "repository": {"a": {"patterns": [{"match": "(?i)\\b(ax)\\b",
@@ -1308,7 +1307,7 @@ fn a_named_capture_does_not_merge() {
 /// the merge would leave it out.
 #[test]
 fn a_word_match_after_the_merge_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#a"}, {"match": "(?i)\\b(cx)\\b"}],
@@ -1327,7 +1326,7 @@ fn a_word_match_after_the_merge_is_an_error() {
 /// the tables.
 #[test]
 fn a_merged_match_in_another_rule_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#a"}, {"begin": "<", "end": ">",
@@ -1357,7 +1356,7 @@ fn regexes(json: &str, language: &RuleTables) -> Result<Vec<String>, Failure> {
 /// No group contains it, so the pattern does not split.
 #[test]
 fn a_name_of_the_whole_match_does_not_split() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "\\b(a|b)\\b", "name": "keyword.$0.demo"}]}
@@ -1370,7 +1369,7 @@ fn a_name_of_the_whole_match_does_not_split() {
 /// A lookbehind takes none.
 #[test]
 fn a_named_group_counts_and_a_lookbehind_does_not() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(?<=y)(?<q>x)(a|b)", "name": "keyword.$2.demo"}]}
@@ -1389,7 +1388,7 @@ fn a_named_group_counts_and_a_lookbehind_does_not() {
 /// reads only a plain group as words.
 #[test]
 fn a_name_of_a_named_group_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(?<q>a|b)", "name": "keyword.$1.demo"}]}
@@ -1408,7 +1407,7 @@ fn a_name_of_a_named_group_is_an_error() {
 /// group's number, so the split refuses it.
 #[test]
 fn dropping_a_group_before_another_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(a|b)(c)", "name": "keyword.$1.demo"}]}
@@ -1431,7 +1430,7 @@ fn dropping_a_group_before_another_is_an_error() {
 /// plain group that lies between it and the named group.
 #[test]
 fn the_innermost_optional_group_splits_past_a_plain_one() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "1(?:(%)|((px|em))\\b)?",
@@ -1456,7 +1455,7 @@ fn the_innermost_optional_group_splits_past_a_plain_one() {
 /// split.
 #[test]
 fn a_lazy_optional_group_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "1(?:(%)|(px))??",
@@ -1480,7 +1479,7 @@ fn a_lazy_optional_group_is_an_error() {
 /// embedding rule whose end contains both lists a body.
 #[test]
 fn a_leading_zero_names_the_same_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "(a)", "end": "\\1\\01", "patterns": [{"include": "source.ruby"}]}]}
@@ -1523,7 +1522,7 @@ fn inner_captures_and_inline_options_do_not_split() {
 /// Each pattern adds its alternative's word to that place's id.
 #[test]
 fn a_split_in_a_list_is_named_by_its_words() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "\\b(class(?!\\s)|struct)\\b", "name": "keyword.$1.demo"},
@@ -1548,7 +1547,7 @@ fn a_split_in_a_list_is_named_by_its_words() {
 /// alternative's word to the entry's id.
 #[test]
 fn a_split_entry_is_named_by_its_words() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#type-enum"}],
         "repository": {"type-enum": {"match": "\\b(enum|union)\\b", "name": "storage.$1.demo"}}}
@@ -1571,7 +1570,7 @@ fn a_split_entry_is_named_by_its_words() {
 /// gives no id.
 #[test]
 fn an_alternative_without_a_word_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "(a|_b)", "name": "keyword.$1.demo"}]}
@@ -1594,7 +1593,7 @@ fn an_alternative_without_a_word_is_an_error() {
 /// alternatives and the omitted variant.
 #[test]
 fn optional_split_under_word_ids_names_each_variant() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"match": "1(?:(px)|(em)\\b)?", "captures": {"1": {"name": "unit.$1.demo"}}}]}
@@ -1640,7 +1639,7 @@ fn colliding_split_words_are_an_error() {
 /// group as the pattern's own name does.
 #[test]
 fn a_begin_capture_name_splits_the_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "\\b(enum|union)\\s+(\\w+)", "end": "}",
@@ -1670,7 +1669,7 @@ fn a_begin_capture_name_splits_the_group() {
 /// match is no plain words and does not merge.
 #[test]
 fn an_alternation_outside_a_group_does_not_merge() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#a"}],
         "repository": {"a": {"match": "(?i)\\b(ax)|(bx)\\b"}}}
@@ -1695,7 +1694,7 @@ fn an_alternation_outside_a_group_does_not_merge() {
 /// later words in the merged list, so the merge refuses it.
 #[test]
 fn an_inline_option_in_a_word_match_does_not_merge() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo", "patterns": [{"include": "#a"}],
         "repository": {"a": {"match": "(?i)\\b(?-i)ax\\b"}}}
@@ -1768,7 +1767,7 @@ fn a_group_that_can_skip_the_named_group_is_an_error() {
 /// lose the group the end repeats, so the split refuses it.
 #[test]
 fn dropping_a_group_the_end_repeats_is_an_error() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "\\b(a|b)\\b", "end": "\\1", "name": "keyword.$1.demo"}]}
@@ -1791,7 +1790,7 @@ fn dropping_a_group_the_end_repeats_is_an_error() {
 /// embedding rule whose end contains only it lists no body.
 #[test]
 fn an_overflowing_group_number_repeats_no_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "(a)", "end": "\\99999999999999999999999",
@@ -1815,7 +1814,7 @@ fn an_overflowing_group_number_repeats_no_group() {
 /// `<id>While`.
 #[test]
 fn a_begin_with_a_while_adds_its_while() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "^>", "while": "^>", "whileCaptures": {"0": {"patterns": [{"match": "m"}]}},
@@ -1842,7 +1841,7 @@ fn a_begin_with_a_while_adds_its_while() {
 /// Outside that entry, its own keys add nothing.
 #[test]
 fn an_entry_repository_resolves_its_keys_first() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#params"}, {"include": "#inner"}],
@@ -1867,7 +1866,7 @@ fn an_entry_repository_resolves_its_keys_first() {
 /// entry of the same name is not skipped as recursion.
 #[test]
 fn a_shadowed_entry_repository_key_keeps_its_own_id_and_expands() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#foo"}, {"include": "#bar"}],
@@ -1892,7 +1891,7 @@ fn a_shadowed_entry_repository_key_keeps_its_own_id_and_expands() {
 /// own scope.
 #[test]
 fn content_identity_separates_entry_repository_scopes() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#a"}, {"include": "#b"}],
@@ -1925,7 +1924,7 @@ fn content_identity_separates_entry_repository_scopes() {
 #[test]
 fn added_rule_propagates_nested_repositories() {
     let json = r#"{"scopeName": "source.demo", "patterns": []}"#;
-    let host = dedent!(
+    let host = indoc!(
         r##"
         {"scopeName": "text.host", "patterns": [],
         "repository": {"style-attr": {
@@ -1947,7 +1946,7 @@ fn added_rule_propagates_nested_repositories() {
 /// lists clears those nested capture rules from `capture_lists` and `contents`.
 #[test]
 fn dropping_a_begin_clears_nested_dropped_begin_capture_lists() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "outer", "end": "end", "patterns": [
@@ -1977,7 +1976,7 @@ fn dropping_a_begin_clears_nested_dropped_begin_capture_lists() {
 /// even under `Split::DropsGroup`.
 #[test]
 fn begin_split_reads_only_applied_captures_and_keeps_targeted_group() {
-    let json = dedent!(
+    let json = indoc!(
         r#"
         {"scopeName": "source.demo", "patterns": [
         {"begin": "\\b(enum|union)\\b", "end": "}",
@@ -2005,7 +2004,7 @@ fn begin_split_reads_only_applied_captures_and_keeps_targeted_group() {
 /// get distinct scoped ids instead of reusing the first bare id.
 #[test]
 fn sibling_list_only_entry_repositories_do_not_collide() {
-    let json = dedent!(
+    let json = indoc!(
         r##"
         {"scopeName": "source.demo",
         "patterns": [{"include": "#a"}, {"include": "#b"}],

@@ -45,6 +45,8 @@ askama = { version = "0.16.1", default-features = false, features = [
   "config",
   "derive",
 ] }
+# Compile-time dedented multiline literals for inline codegen snippets and tests.
+indoc = "2.0.8"
 
 [lints.rust]
 unsafe_code = "deny"
