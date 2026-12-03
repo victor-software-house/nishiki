@@ -192,7 +192,7 @@ impl Lexer<'_> {
     /// The parts are `\s*(\()?([-\w\s]+)?(:)?([-\w\s]+)?(\))?`, then
     /// `\s*(\[)?([-\w\s]+)?\s*(])?` and `\s*(in)?\s*([-\w]+)?`.
     /// All are optional and nothing follows, so each takes what it can.
-    pub(super) fn architecture_item(&mut self, p: usize) -> Option<usize> {
+    pub(super) fn architecture_node(&mut self, p: usize) -> Option<usize> {
         let start = self.ws(p);
         let word = self
             .ci(start, b"group")

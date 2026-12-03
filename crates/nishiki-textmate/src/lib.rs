@@ -26,7 +26,7 @@ mod selector;
 mod table;
 mod tokenizer;
 
-pub use grammar::{Grammar, GrammarError, GrammarErrorKind, Grammars};
+pub use grammar::{Grammar, GrammarError, GrammarErrorReason, Grammars};
 
 /// The names that the tokens of `Grammar`'s `ToTokens` write.
 ///

@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use nishiki_core::{FontStyle, Style, Theme};
 
 use super::format::{
-    has_distinct_background, push_bg_value, push_fg_value, push_font_decls, push_inline_decls,
+    has_distinct_background, push_bg_color, push_fg_color, push_font_decls, push_inline_decls,
 };
 use crate::{DualStyleKey, StyleKey};
 
@@ -89,9 +89,9 @@ pub(super) fn build_stylesheet(theme: &Theme, prefix: &str, styles: &[Style]) ->
     out.push('.');
     out.push_str(prefix);
     out.push_str("pre{background-color:");
-    push_bg_value(theme, defaults, &mut out);
+    push_bg_color(theme, defaults, &mut out);
     out.push_str(";color:");
-    push_fg_value(theme, defaults, &mut out);
+    push_fg_color(theme, defaults, &mut out);
     out.push_str("}\n");
     for (id, &style) in styles.iter().enumerate() {
         out.push('.');
@@ -113,28 +113,28 @@ pub(super) fn build_dual_stylesheet(
     out.push('.');
     out.push_str(prefix);
     out.push_str("pre{color-scheme:light dark;background-color:light-dark(");
-    push_bg_value(light, light.defaults(), &mut out);
+    push_bg_color(light, light.defaults(), &mut out);
     out.push(',');
-    push_bg_value(dark, dark.defaults(), &mut out);
+    push_bg_color(dark, dark.defaults(), &mut out);
     out.push_str(");color:light-dark(");
-    push_fg_value(light, light.defaults(), &mut out);
+    push_fg_color(light, light.defaults(), &mut out);
     out.push(',');
-    push_fg_value(dark, dark.defaults(), &mut out);
+    push_fg_color(dark, dark.defaults(), &mut out);
     out.push_str(")}\n");
     let mut has_dark_font_diff = false;
     for (id, &(ls, ds)) in pairs.iter().enumerate() {
         out.push('.');
         out.push_str(prefix);
         let _ = write!(out, "d{id}{{color:light-dark(");
-        push_fg_value(light, ls, &mut out);
+        push_fg_color(light, ls, &mut out);
         out.push(',');
-        push_fg_value(dark, ds, &mut out);
+        push_fg_color(dark, ds, &mut out);
         out.push(')');
         if has_distinct_background(light, ls) || has_distinct_background(dark, ds) {
             out.push_str(";background-color:light-dark(");
-            push_bg_value(light, ls, &mut out);
+            push_bg_color(light, ls, &mut out);
             out.push(',');
-            push_bg_value(dark, ds, &mut out);
+            push_bg_color(dark, ds, &mut out);
             out.push(')');
         }
         push_font_decls(ls.font, true, &mut out);
@@ -165,24 +165,24 @@ pub(super) fn build_css_vars(theme: &Theme, prefix: &str, styles: &[Style]) -> S
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("fg:");
-    push_fg_value(theme, defaults, &mut out);
+    push_fg_color(theme, defaults, &mut out);
     out.push_str(";\n");
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("bg:");
-    push_bg_value(theme, defaults, &mut out);
+    push_bg_color(theme, defaults, &mut out);
     out.push_str(";\n");
     for (id, &style) in styles.iter().enumerate() {
         out.push_str("  --");
         out.push_str(prefix);
         let _ = write!(out, "c{id}:");
-        push_fg_value(theme, style, &mut out);
+        push_fg_color(theme, style, &mut out);
         out.push_str(";\n");
         if has_distinct_background(theme, style) {
             out.push_str("  --");
             out.push_str(prefix);
             let _ = write!(out, "bg{id}:");
-            push_bg_value(theme, style, &mut out);
+            push_bg_color(theme, style, &mut out);
             out.push_str(";\n");
         }
     }
@@ -200,44 +200,44 @@ pub(super) fn build_dual_css_vars(
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("lfg:");
-    push_fg_value(light, light.defaults(), &mut out);
+    push_fg_color(light, light.defaults(), &mut out);
     out.push_str(";\n");
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("dfg:");
-    push_fg_value(dark, dark.defaults(), &mut out);
+    push_fg_color(dark, dark.defaults(), &mut out);
     out.push_str(";\n");
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("lbg:");
-    push_bg_value(light, light.defaults(), &mut out);
+    push_bg_color(light, light.defaults(), &mut out);
     out.push_str(";\n");
     out.push_str("  --");
     out.push_str(prefix);
     out.push_str("dbg:");
-    push_bg_value(dark, dark.defaults(), &mut out);
+    push_bg_color(dark, dark.defaults(), &mut out);
     out.push_str(";\n");
     for (id, &(ls, ds)) in pairs.iter().enumerate() {
         out.push_str("  --");
         out.push_str(prefix);
         let _ = write!(out, "lc{id}:");
-        push_fg_value(light, ls, &mut out);
+        push_fg_color(light, ls, &mut out);
         out.push_str(";\n");
         out.push_str("  --");
         out.push_str(prefix);
         let _ = write!(out, "dc{id}:");
-        push_fg_value(dark, ds, &mut out);
+        push_fg_color(dark, ds, &mut out);
         out.push_str(";\n");
         if has_distinct_background(light, ls) || has_distinct_background(dark, ds) {
             out.push_str("  --");
             out.push_str(prefix);
             let _ = write!(out, "lbg{id}:");
-            push_bg_value(light, ls, &mut out);
+            push_bg_color(light, ls, &mut out);
             out.push_str(";\n");
             out.push_str("  --");
             out.push_str(prefix);
             let _ = write!(out, "dbg{id}:");
-            push_bg_value(dark, ds, &mut out);
+            push_bg_color(dark, ds, &mut out);
             out.push_str(";\n");
         }
     }

@@ -259,7 +259,7 @@ impl<const D: u8> Lexer<'_, D> {
 
     /// The return type of an arrow function, `([^()<>{}]|<…>|\(…\)|\{…})+`, up
     /// to where the text stops being one: its end, with at least one item.
-    fn arrow_return_items(&self, i: usize) -> Option<usize> {
+    fn arrow_return_parts(&self, i: usize) -> Option<usize> {
         let end = self.window();
         let mut j = i;
         while j < end {
@@ -282,7 +282,7 @@ impl<const D: u8> Lexer<'_, D> {
         let j = self.ws(i);
         if self.byte(j) == b':' {
             let start = self.ws(j + 1);
-            let Some(end) = self.arrow_return_items(start) else {
+            let Some(end) = self.arrow_return_parts(start) else {
                 return false;
             };
             return self.byte(end) == b'>' && end > start && self.byte(end - 1) == b'=';
@@ -367,7 +367,7 @@ impl<const D: u8> Lexer<'_, D> {
     /// An arrow function's return type, of at least one item, followed by
     /// `=>`: the text after the colon.
     pub(crate) fn arrow_return_ahead(&self, i: usize) -> bool {
-        self.arrow_return_items(i)
+        self.arrow_return_parts(i)
             .is_some_and(|end| self.byte(end) == b'>' && end > i + 1 && self.byte(end - 1) == b'=')
     }
 

@@ -20,11 +20,15 @@ pub(super) const JSON_PROBE_CFG: &str = "#[cfg(all(test, feature = \"json\"))]";
 const COFFEE_SVELTE_CFG: &str = "#[cfg(any(feature = \"lang-svelte\", feature = \"_textmate\"))]";
 
 /// Attribute guarding CoffeeScript's `Pattern::ALL` probe array.
-const COFFEE_ALL_CFG: &str = r#"#[cfg(all(
-        test,
-        feature = "json",
-        any(feature = "lang-svelte", feature = "_textmate")
-    ))]"#;
+const COFFEE_ALL_CFG: &str = crate::emit::template::dedent!(
+    r#"
+        #[cfg(all(
+            test,
+            feature = "json",
+            any(feature = "lang-svelte", feature = "_textmate")
+        ))]
+    "#
+);
 
 /// Hand-written nested capture kinds for Java.
 const JAVA_NESTED: &[HandNested] = &[

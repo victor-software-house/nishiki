@@ -255,7 +255,7 @@ impl<const D: u8> Lexer<'_, D> {
                 return Some(j);
             }
         }
-        if let Some(r) = self.doc_kind(p) {
+        if let Some(r) = self.doc_tag(p) {
             return Some(r);
         }
         if let Some(r) = self.doc_see(p) {
@@ -363,7 +363,7 @@ impl<const D: u8> Lexer<'_, D> {
         Some(z)
     }
 
-    fn doc_kind(&mut self, p: usize) -> Option<usize> {
+    fn doc_tag(&mut self, p: usize) -> Option<usize> {
         let e = self.tag_end(p, "kind")?;
         let j = self.ws(e);
         if j == e {

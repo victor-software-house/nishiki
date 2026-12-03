@@ -61,7 +61,7 @@ pub(crate) fn file(root: &Path) -> Result<File, Error> {
             mixed &= treats_wide_spaces_as_spaces(&pattern.regex, repeats_begin);
             looks_behind |= looks_behind_at_a_wide_space(&pattern.regex);
         }
-        let (generics, import_path, ty) = grammar_type(root, language)?;
+        let (generics, import_path, ty) = grammar_ident(root, language)?;
         let feature = language.replace('_', "-");
         let name = language.to_uppercase();
         let (import_line, impl_ty) = match ty.strip_prefix(name.as_str()) {
@@ -127,7 +127,7 @@ pub(crate) fn grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
 /// The type is defined in `src/<language>/engine.rs`.
 /// A type with const parameters, as `Coffee<const D: u8>`, gets them in both
 /// parts, so one impl covers each of its dialects.
-fn grammar_type(root: &Path, language: &str) -> Result<(String, String, String), Error> {
+fn grammar_ident(root: &Path, language: &str) -> Result<(String, String, String), Error> {
     let path = format!("crates/nishiki-langs/src/{language}/grammar.rs");
     let name = parse(root, &path)?
         .items

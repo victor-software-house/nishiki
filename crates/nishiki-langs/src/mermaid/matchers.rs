@@ -181,7 +181,7 @@ impl Lexer<'_> {
             Pattern::StateDiagramAt10 => self.state_note_block(p),
             Pattern::StateDiagramAt10End => self.state_note_end(p),
 
-            Pattern::ArchitectureAt1 => self.architecture_item(p),
+            Pattern::ArchitectureAt1 => self.architecture_node(p),
             Pattern::ArchitectureAt2 => self.architecture_edge(p),
             Pattern::ArchitectureAt3 => self.junction(p),
             Pattern::ErDiagramAt1 => self.entity(p),

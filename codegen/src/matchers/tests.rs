@@ -35,7 +35,7 @@ fn written_with(regex: &str, reads: &[usize], options: Options) -> String {
     let skips = quote!(lx.x.m);
     let code = matcher(regex, &format_ident!("m"), reads, Some(&skips), options)
         .unwrap_or_else(|Refusal(reason)| panic!("{regex} has no matcher: {reason}"));
-    code.items.to_string().split_whitespace().collect()
+    code.tokens.to_string().split_whitespace().collect()
 }
 
 /// The position anchor every match of `regex` starts with.

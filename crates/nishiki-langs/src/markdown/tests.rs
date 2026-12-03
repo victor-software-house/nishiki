@@ -1603,10 +1603,14 @@ fn a_fence_name_matches_with_oracles_case_folding() {
             ```"};
         assert!(second_line_is_embedded(&text), "{name:?}");
     }
-    assert!(!second_line_is_embedded(indoc! {"
-        ```ru\u{df}t
-        let x = 1;
-        ```"}));
+    assert!(!second_line_is_embedded(
+        indoc! {"
+            ```ru\u{df}t
+            let x = 1;
+            ```
+        "}
+        .trim_end()
+    ));
 }
 
 /// A dot in a fence name matches any one character but a line feed, as the

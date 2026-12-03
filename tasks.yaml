@@ -7,7 +7,11 @@ queue:
     title: Cut stable 0.2.0 after 0.2.0-rc.1 verification
     scope: release
     outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.1 verification.
-    blocked_by: []
+    blocked_by:
+      - NSK-032
+      - NSK-025
+      - NSK-026
+      - NSK-030
     acceptance:
       - All 0.2.0 workspace Rust crates build cleanly on docs.rs and pass clean consumer tests.
       - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.1 with zero API gaps.

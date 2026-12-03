@@ -97,10 +97,12 @@ fn a_class_intersection_is_read_as_the_engine_reads_it() {
 /// Extended mode skips its blanks and comments.
 #[test]
 fn extended_mode_skips_its_blanks_and_comments() {
-    assert!(alike(
-        r"(?x) \s* # a comment
- x"
-    ));
+    assert!(alike(crate::emit::template::dedent!(
+        r"
+            (?x) \s* # a comment
+             x
+        "
+    )));
     assert!(!alike(r"(?x: \s* ) "));
 }
 

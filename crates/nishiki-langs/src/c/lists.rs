@@ -407,7 +407,7 @@ impl Rule {
         clippy::too_many_lines,
         reason = "one arm per context: the table of pattern lists"
     )]
-    fn items(self) -> &'static [&'static [Entry]] {
+    fn entries(self) -> &'static [&'static [Entry]] {
         match self {
             Rule::Top | Rule::Parens | Rule::LiveElse | Rule::EnabledBody | Rule::SwitchTail => {
                 &[SELF]
@@ -1051,7 +1051,7 @@ impl Table {
     /// Only a set not seen before gets a list.
     fn build(r: Rule) -> Table {
         let mut flat = Vec::new();
-        for list in r.items() {
+        for list in r.entries() {
             flatten(list, &mut flat);
         }
         let words = flat.len().div_ceil(64).max(1);

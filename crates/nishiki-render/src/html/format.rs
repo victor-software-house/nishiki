@@ -31,7 +31,7 @@ pub(super) fn push_hex_color(color: Color, out: &mut String) {
     }
 }
 
-pub(super) fn push_fg_value(theme: &Theme, style: Style, out: &mut String) {
+pub(super) fn push_fg_color(theme: &Theme, style: Style, out: &mut String) {
     if let Some(css) = theme.foreground_css(style) {
         escape_html_attr_into(css, out);
     } else {
@@ -39,7 +39,7 @@ pub(super) fn push_fg_value(theme: &Theme, style: Style, out: &mut String) {
     }
 }
 
-pub(super) fn push_bg_value(theme: &Theme, style: Style, out: &mut String) {
+pub(super) fn push_bg_color(theme: &Theme, style: Style, out: &mut String) {
     if let Some(css) = theme.background_css(style) {
         escape_html_attr_into(css, out);
     } else {
@@ -91,10 +91,10 @@ pub(super) fn push_font_decls(font: FontStyle, mut needs_sep: bool, out: &mut St
 
 pub(super) fn push_inline_decls(theme: &Theme, style: Style, out: &mut String) {
     out.push_str("color:");
-    push_fg_value(theme, style, out);
+    push_fg_color(theme, style, out);
     if has_distinct_background(theme, style) {
         out.push_str(";background-color:");
-        push_bg_value(theme, style, out);
+        push_bg_color(theme, style, out);
     }
     push_font_decls(style.font, true, out);
 }
@@ -107,15 +107,15 @@ pub(super) fn push_dual_inline_decls(
     out: &mut String,
 ) {
     out.push_str("color:light-dark(");
-    push_fg_value(light_theme, light, out);
+    push_fg_color(light_theme, light, out);
     out.push(',');
-    push_fg_value(dark_theme, dark, out);
+    push_fg_color(dark_theme, dark, out);
     out.push(')');
     if has_distinct_background(light_theme, light) || has_distinct_background(dark_theme, dark) {
         out.push_str(";background-color:light-dark(");
-        push_bg_value(light_theme, light, out);
+        push_bg_color(light_theme, light, out);
         out.push(',');
-        push_bg_value(dark_theme, dark, out);
+        push_bg_color(dark_theme, dark, out);
         out.push(')');
     }
     push_font_decls(light.font & dark.font, true, out);
@@ -336,9 +336,9 @@ pub(super) fn open_wrapper_single<H: HtmlHooks>(
                     escape_html_attr_into(options.class_prefix, out);
                     out.push_str("fg)\"");
                 } else {
-                    push_bg_value(theme, defaults, out);
+                    push_bg_color(theme, defaults, out);
                     out.push_str(";color:");
-                    push_fg_value(theme, defaults, out);
+                    push_fg_color(theme, defaults, out);
                     out.push('"');
                 }
             }
@@ -380,13 +380,13 @@ pub(super) fn open_wrapper_dual<H: HtmlHooks>(
                     escape_html_attr_into(options.class_prefix, out);
                     out.push_str("dfg))\"");
                 } else {
-                    push_bg_value(light, light.defaults(), out);
+                    push_bg_color(light, light.defaults(), out);
                     out.push(',');
-                    push_bg_value(dark, dark.defaults(), out);
+                    push_bg_color(dark, dark.defaults(), out);
                     out.push_str(");color:light-dark(");
-                    push_fg_value(light, light.defaults(), out);
+                    push_fg_color(light, light.defaults(), out);
                     out.push(',');
-                    push_fg_value(dark, dark.defaults(), out);
+                    push_fg_color(dark, dark.defaults(), out);
                     out.push_str(")\"");
                 }
             }

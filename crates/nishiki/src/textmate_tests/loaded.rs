@@ -114,14 +114,16 @@ fn graphql_alone_matches_shiki() {
 
 #[test]
 fn max_end_patterns_supports_default_override_and_disable() {
-    let json = r#"{
-        "scopeName": "source.endlimit",
-        "patterns": [{
-            "name": "string.quoted.block",
-            "begin": "\\[(=*)\\[",
-            "end": "\\]\\1\\]"
-        }]
-    }"#;
+    let json = indoc! {r#"
+        {
+            "scopeName": "source.endlimit",
+            "patterns": [{
+                "name": "string.quoted.block",
+                "begin": "\\[(=*)\\[",
+                "end": "\\]\\1\\]"
+            }]
+        }
+    "#};
     let grammar = Grammar::from_json(json).unwrap();
     let grammars = Grammars::new();
     let line = "[=[a]=] [==[b]==] [===[c]===]";
@@ -147,14 +149,18 @@ fn max_end_patterns_supports_default_override_and_disable() {
 
 #[test]
 fn max_regex_instructions_supports_default_override_and_disable() {
-    let small_json = r#"{
-        "scopeName": "source.instsmall",
-        "patterns": [{ "name": "keyword.a", "match": "a{1,20}" }]
-    }"#;
-    let huge_json = r#"{
-        "scopeName": "source.insthuge",
-        "patterns": [{ "name": "keyword.huge", "match": "a{1,45000}" }]
-    }"#;
+    let small_json = indoc! {r#"
+        {
+            "scopeName": "source.instsmall",
+            "patterns": [{ "name": "keyword.a", "match": "a{1,20}" }]
+        }
+    "#};
+    let huge_json = indoc! {r#"
+        {
+            "scopeName": "source.insthuge",
+            "patterns": [{ "name": "keyword.huge", "match": "a{1,45000}" }]
+        }
+    "#};
     let small = Grammar::from_json(small_json).unwrap();
     let huge = Grammar::from_json(huge_json).unwrap();
     let grammars = Grammars::new();
@@ -194,13 +200,15 @@ fn max_regex_instructions_supports_default_override_and_disable() {
 
 #[test]
 fn max_regex_calls_supports_default_override_and_disable() {
-    let json = r#"{
-        "scopeName": "source.calllimit",
-        "patterns": [{
-            "name": "meta.parens",
-            "match": "(?<p>\\((?:[^()]|\\g<p>)*\\))"
-        }]
-    }"#;
+    let json = indoc! {r#"
+        {
+            "scopeName": "source.calllimit",
+            "patterns": [{
+                "name": "meta.parens",
+                "match": "(?<p>\\((?:[^()]|\\g<p>)*\\))"
+            }]
+        }
+    "#};
     let grammar = Grammar::from_json(json).unwrap();
     let grammars = Grammars::new();
     let shallow = format!("{}x{}", "(".repeat(5), ")".repeat(5));
@@ -237,18 +245,20 @@ fn max_regex_calls_supports_default_override_and_disable() {
 
 #[test]
 fn document_streams_and_edits_a_loaded_textmate_grammar() {
-    let json = r#"{
-        "scopeName": "source.streamdemo",
-        "patterns": [
-            { "name": "keyword.demo", "match": "\\b(let|fn|return)\\b" },
-            {
-                "name": "comment.block.demo",
-                "begin": "/\\*",
-                "end": "\\*/"
-            },
-            { "name": "string.quoted.demo", "match": "\"[^\"]*\"" }
-        ]
-    }"#;
+    let json = indoc! {r#"
+        {
+            "scopeName": "source.streamdemo",
+            "patterns": [
+                { "name": "keyword.demo", "match": "\\b(let|fn|return)\\b" },
+                {
+                    "name": "comment.block.demo",
+                    "begin": "/\\*",
+                    "end": "\\*/"
+                },
+                { "name": "string.quoted.demo", "match": "\"[^\"]*\"" }
+            ]
+        }
+    "#};
     let grammar = Grammar::from_json(json).unwrap();
     let grammars = Grammars::new();
     let theme = Theme::new(ThemeSource::new().with_rules(vec![
@@ -266,7 +276,9 @@ fn document_streams_and_edits_a_loaded_textmate_grammar() {
         let msg = "héllo";
         /* open
         comment */
-        fn run() { return msg; }"#};
+        fn run() { return msg; }
+    "#}
+    .trim_end();
     for chunk in initial.as_bytes().chunks(3) {
         doc.push(chunk);
         doc.lex(Until::End);

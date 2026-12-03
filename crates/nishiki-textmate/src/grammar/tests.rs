@@ -290,10 +290,12 @@ fn a_set_keeps_one_grammar_per_scope() {
     assert_eq!(set.get("source.other"), None);
 }
 
-const FAILING: &str = r#"{
-    "scopeName": "source.failing",
-    "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.nohalt" }] }]
-}"#;
+const FAILING: &str = indoc! {r#"
+    {
+        "scopeName": "source.failing",
+        "patterns": [{ "begin": "<", "end": ">", "patterns": [{ "include": "source.nohalt" }] }]
+    }
+"#};
 
 #[test]
 fn a_link_the_engine_refuses_fails() {

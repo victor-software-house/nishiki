@@ -11,6 +11,7 @@ use nishiki::unstable::codegen::tables::{
 use nishiki::unstable::grammar::unlinked;
 
 use super::{Failure, PLAIN, expected, ids, rule_ids, tables, tried};
+use crate::emit::template::dedent;
 
 fn pat_triples(tables: &Tables) -> Vec<(&str, Act, &str)> {
     tables
@@ -24,17 +25,21 @@ fn pat_triples(tables: &Tables) -> Vec<(&str, Act, &str)> {
 /// and switches back to the root grammar on `source.demo#key` callbacks.
 #[test]
 fn included_grammar_prefixes_ids_and_returns_to_root_on_callback() {
-    let main = Grammar::from_json(
-        r#"{"scopeName": "source.demo",
+    let main = Grammar::from_json(dedent!(
+        r#"
+            {"scopeName": "source.demo",
             "patterns": [{"include": "source.sub"}],
-            "repository": {"shared": {"match": "root"}}}"#,
-    )
+            "repository": {"shared": {"match": "root"}}}
+            "#
+    ))
     .expect("valid main grammar");
-    let sub = Grammar::from_json(
-        r##"{"scopeName": "source.sub",
+    let sub = Grammar::from_json(dedent!(
+        r##"
+            {"scopeName": "source.sub",
             "patterns": [{"include": "#item"}, {"include": "source.demo#shared"}],
-            "repository": {"item": {"match": "sub"}}}"##,
-    )
+            "repository": {"item": {"match": "sub"}}}
+            "##
+    ))
     .expect("valid sub grammar");
     let lang = RuleTables {
         included_grammars: &[IncludedGrammar {
@@ -80,8 +85,12 @@ fn empty_rules_ignored_skips_empty_rule_objects() {
 /// unsplit pattern.
 #[test]
 fn split_none_keeps_dynamic_scope_pattern_unsplit() {
-    let json = r#"{"scopeName": "source.demo",
-        "patterns": [{"match": "\\b(if|else)\\b", "name": "keyword.$1.demo"}]}"#;
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
+        "patterns": [{"match": "\\b(if|else)\\b", "name": "keyword.$1.demo"}]}
+        "#
+    );
     let unsplit = RuleTables {
         split: Split::None,
         ..PLAIN
@@ -97,13 +106,17 @@ fn split_none_keeps_dynamic_scope_pattern_unsplit() {
 /// and deduplicates identical flattened capture pattern lists.
 #[test]
 fn owner_named_capture_lists_register_owner_first_and_deduplicate() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "(a)", "end": "(b)",
-                "beginCaptures": {"1": {"patterns": [{"include": "#lit"}]}},
-                "endCaptures": {"1": {"patterns": [{"include": "#lit"}]}},
-                "patterns": []}],
-        "repository": {"lit": {"match": "x"}}}"##;
+        {"begin": "(a)", "end": "(b)",
+        "beginCaptures": {"1": {"patterns": [{"include": "#lit"}]}},
+        "endCaptures": {"1": {"patterns": [{"include": "#lit"}]}},
+        "patterns": []}],
+        "repository": {"lit": {"match": "x"}}}
+        "##
+    );
     let owner = RuleTables {
         capture_lists: CaptureLists::OwnerNamed,
         ..PLAIN
@@ -134,11 +147,15 @@ fn owner_named_capture_lists_register_owner_first_and_deduplicate() {
 /// from their items and append the map size on name collision.
 #[test]
 fn include_named_capture_lists_name_from_items_and_disambiguate() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"match": "(a)(b)", "captures": {
-                "1": {"patterns": [{"match": "x"}]},
-                "2": {"patterns": [{"match": "y"}]}}}]}"#;
+        {"match": "(a)(b)", "captures": {
+        "1": {"patterns": [{"match": "x"}]},
+        "2": {"patterns": [{"match": "y"}]}}}]}
+        "#
+    );
     let inc_named = RuleTables {
         capture_lists: CaptureLists::IncludeNamed,
         ..PLAIN
@@ -158,14 +175,18 @@ fn include_named_capture_lists_name_from_items_and_disambiguate() {
 /// prefixes unwrap with a `(?!)` fallback, and split begins share one rule.
 #[test]
 fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"match": "async|static", "name": "storage.modifier.$0.demo"},
-            {"match": "(?:\\b(in|out)\\b\\s*)?(\\w+)",
-                "captures": {"1": {"name": "storage.modifier.$1.demo"}}},
-            {"begin": "\\b(re(?:f|adonly))\\b", "end": ";",
-                "beginCaptures": {"1": {"name": "keyword.$1.demo"}},
-                "patterns": []}]}"#;
+        {"match": "async|static", "name": "storage.modifier.$0.demo"},
+        {"match": "(?:\\b(in|out)\\b\\s*)?(\\w+)",
+        "captures": {"1": {"name": "storage.modifier.$1.demo"}}},
+        {"begin": "\\b(re(?:f|adonly))\\b", "end": ";",
+        "beginCaptures": {"1": {"name": "keyword.$1.demo"}},
+        "patterns": []}]}
+        "#
+    );
     let csharp_like = RuleTables {
         capture_names: CaptureNames::SplitsExpandedWords,
         ..PLAIN
@@ -195,14 +216,18 @@ fn splits_expanded_words_handles_whole_match_optional_and_shared_begin() {
 /// `IdTaken`.
 #[test]
 fn include_named_skips_colliding_existing_rule_ids() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"include": "#nested-pattern1"},
-            {"match": "(a)(b)", "captures": {
-                "1": {"patterns": [{"match": "x"}]},
-                "2": {"patterns": [{"match": "y"}]}}}],
+        {"include": "#nested-pattern1"},
+        {"match": "(a)(b)", "captures": {
+        "1": {"patterns": [{"match": "x"}]},
+        "2": {"patterns": [{"match": "y"}]}}}],
         "repository": {
-            "nested-pattern1": {"begin": "\\[", "end": "]", "patterns": []}}}"##;
+        "nested-pattern1": {"begin": "\\[", "end": "]", "patterns": []}}}
+        "##
+    );
     let inc_named = RuleTables {
         capture_lists: CaptureLists::IncludeNamed,
         ..PLAIN
@@ -223,15 +248,19 @@ fn include_named_skips_colliding_existing_rule_ids() {
 /// that rule.
 #[test]
 fn expanded_begin_collision_with_other_rule_is_id_taken() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"include": "#dup-rule"},
-            {"include": "#dup_rule"}],
+        {"include": "#dup-rule"},
+        {"include": "#dup_rule"}],
         "repository": {
-            "dup-rule": {"begin": "\\{", "end": ";", "patterns": []},
-            "dup_rule": {"begin": "\\b(a|b)\\b", "end": ";",
-                "beginCaptures": {"1": {"name": "keyword.$1.demo"}},
-                "patterns": []}}}"##;
+        "dup-rule": {"begin": "\\{", "end": ";", "patterns": []},
+        "dup_rule": {"begin": "\\b(a|b)\\b", "end": ";",
+        "beginCaptures": {"1": {"name": "keyword.$1.demo"}},
+        "patterns": []}}}
+        "##
+    );
     let csharp_like = RuleTables {
         capture_names: CaptureNames::SplitsExpandedWords,
         ..PLAIN
@@ -248,13 +277,17 @@ fn expanded_begin_collision_with_other_rule_is_id_taken() {
 /// active nested repositories intact.
 #[test]
 fn own_scope_key_include_preserves_nested_repositories() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#outer"}],
         "repository": {
-            "outer": {
-                "patterns": [{"include": "source.demo#inner"}],
-                "repository": {"inner": {"match": "scoped"}}},
-            "inner": {"match": "top"}}}"##;
+        "outer": {
+        "patterns": [{"include": "source.demo#inner"}],
+        "repository": {"inner": {"match": "scoped"}}},
+        "inner": {"match": "top"}}}
+        "##
+    );
     let got = tables(json, &PLAIN).expect("own scope key resolves");
     assert_eq!(got.patterns.len(), 1);
     assert_eq!(got.patterns[0].regex, "scoped");
@@ -264,12 +297,16 @@ fn own_scope_key_include_preserves_nested_repositories() {
 /// repeats a begin group expands that group's words into one variant per label.
 #[test]
 fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "<<<([DS]QL)", "end": "^(\\1)$",
-                "patterns": [{"include": "source.sql"}]},
-            {"begin": "<<<(HTML)", "end": "^(\\1)$",
-                "patterns": [{"include": "text.html.basic"}]}]}"#;
+        {"begin": "<<<([DS]QL)", "end": "^(\\1)$",
+        "patterns": [{"include": "source.sql"}]},
+        {"begin": "<<<(HTML)", "end": "^(\\1)$",
+        "patterns": [{"include": "text.html.basic"}]}]}
+        "#
+    );
     let php_like = RuleTables {
         externals: &[
             ("source.sql", External::Embeds),
@@ -297,13 +334,17 @@ fn labelled_embed_expands_heredoc_labels_and_keeps_single_label_unsuffixed() {
 /// inline siblings keep their list index.
 #[test]
 fn drops_lost_skips_rule_before_captures_and_preserves_sibling_index() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "(x)", "end": "y",
-                "beginCaptures": {"1": {"patterns": [{"include": "#cap"}]}},
-                "patterns": [{"include": "source.missing"}]},
-            {"match": "ok"}],
-        "repository": {"cap": {"match": "never"}}}"##;
+        {"begin": "(x)", "end": "y",
+        "beginCaptures": {"1": {"patterns": [{"include": "#cap"}]}},
+        "patterns": [{"include": "source.missing"}]},
+        {"match": "ok"}],
+        "repository": {"cap": {"match": "never"}}}
+        "##
+    );
     let drops_lost = RuleTables {
         externals: &[("source.missing", External::Missing)],
         empty_rules: EmptyRules::DropsLost,
@@ -320,13 +361,17 @@ fn drops_lost_skips_rule_before_captures_and_preserves_sibling_index() {
 /// keeping top-level repository entries unprefixed.
 #[test]
 fn repo_prefixes_prefix_nested_repository_entries_only() {
-    let json = r##"{"scopeName": "source.demo",
+    let json = dedent!(
+        r##"
+        {"scopeName": "source.demo",
         "patterns": [{"include": "#c_lang"}],
         "repository": {
-            "c_lang": {
-                "patterns": [{"include": "#item"}, {"include": "#top"}],
-                "repository": {"item": {"match": "c"}}},
-            "top": {"match": "t"}}}"##;
+        "c_lang": {
+        "patterns": [{"include": "#item"}, {"include": "#top"}],
+        "repository": {"item": {"match": "c"}}},
+        "top": {"match": "t"}}}
+        "##
+    );
     let objc_like = RuleTables {
         repo_prefixes: &[("CLang", "C")],
         ..PLAIN
@@ -341,9 +386,13 @@ fn repo_prefixes_prefix_nested_repository_entries_only() {
 /// `Base` match pattern is appended after the walk.
 #[test]
 fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [{"begin": "\\(", "end": "\\)",
-            "patterns": [{"include": "$base"}]}]}"#;
+        "patterns": [{"include": "$base"}]}]}
+        "#
+    );
     let with_base = RuleTables {
         base_slots: true,
         ..PLAIN
@@ -362,12 +411,16 @@ fn base_slots_appends_base_pattern_when_dollar_base_is_included() {
 /// groups, and handles non-ASCII escaped characters without panicking.
 #[test]
 fn labelled_embed_handles_class_parens_named_groups_and_utf8_escapes() {
-    let json = r#"{"scopeName": "source.demo",
+    let json = dedent!(
+        r#"
+        {"scopeName": "source.demo",
         "patterns": [
-            {"begin": "[(](?<tag>[DS]QL)", "end": "^(\\1)$",
-                "patterns": [{"include": "source.sql"}]},
-            {"begin": "<<<(\\é|HTML)", "end": "^(\\1)$",
-                "patterns": [{"include": "text.html.basic"}]}]}"#;
+        {"begin": "[(](?<tag>[DS]QL)", "end": "^(\\1)$",
+        "patterns": [{"include": "source.sql"}]},
+        {"begin": "<<<(\\é|HTML)", "end": "^(\\1)$",
+        "patterns": [{"include": "text.html.basic"}]}]}
+        "#
+    );
     let php_like = RuleTables {
         externals: &[
             ("source.sql", External::Embeds),

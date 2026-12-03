@@ -22,9 +22,9 @@ mod json;
 mod style;
 mod trie;
 
-pub use baked::{BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
+pub use baked::{BakeError, BakedTheme, STATIC_THEME_ID_BIT, StaticTheme, StringPool};
 #[cfg(feature = "json")]
-pub use json::{ThemeError, ThemeErrorKind};
+pub use json::{ThemeError, ThemeErrorReason};
 pub use style::{Color, ColorScheme, FontStyle, ParseColorError, Style};
 
 /// The scopes a theme rule applies to, as a theme file writes them.
@@ -364,7 +364,7 @@ impl Theme {
     ///
     /// Returns [`BakeError`] when the theme is already static, uses non-hex
     /// CSS colours, or exceeds packed index bounds.
-    pub(crate) fn bake(&self, pool: &mut StringPool) -> Result<BakedThemeData, BakeError> {
+    pub(crate) fn bake(&self, pool: &mut StringPool) -> Result<BakedTheme, BakeError> {
         match &self.repr {
             ThemeRepr::Owned(owned) => baked::bake_trie(&owned.rules, pool),
             ThemeRepr::Static(_) => Err(BakeError::AlreadyStatic),

@@ -427,7 +427,9 @@ fn write_pattern_consts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
         out.push_str(
             "    /// Every pattern, for the tool that compares the matchers with Oniguruma.\n",
         );
-        let _ = writeln!(out, "    {cfg_attr}");
+        for line in cfg_attr.lines() {
+            let _ = writeln!(out, "    {line}");
+        }
         let _ = writeln!(out, "    pub(crate) const ALL: [Pattern; {len}] = [");
         pack_variants(
             out,

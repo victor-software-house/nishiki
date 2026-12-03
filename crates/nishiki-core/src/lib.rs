@@ -47,7 +47,7 @@ pub use theme::{
     Color, ColorScheme, FontStyle, ParseColorError, RuleScope, Style, Theme, ThemeRule, ThemeSource,
 };
 #[cfg(feature = "json")]
-pub use theme::{ThemeError, ThemeErrorKind};
+pub use theme::{ThemeError, ThemeErrorReason};
 
 /// Internal building blocks shared with sibling workspace crates
 /// (`nishiki-langs`, `nishiki-textmate`, `nishiki`).
@@ -132,7 +132,7 @@ pub mod __internal {
     }
     pub mod theme {
         pub use crate::theme::{
-            BakeError, BakedThemeData, STATIC_THEME_ID_BIT, StaticTheme, StringPool,
+            BakeError, BakedTheme, STATIC_THEME_ID_BIT, StaticTheme, StringPool,
         };
         use crate::{FontStyle, Style, Theme};
 
@@ -159,7 +159,7 @@ pub mod __internal {
         ///
         /// Returns [`BakeError`] when the theme is already static, uses
         /// non-hex CSS colours, or exceeds packed index bounds.
-        pub fn bake(theme: &Theme, pool: &mut StringPool) -> Result<BakedThemeData, BakeError> {
+        pub fn bake(theme: &Theme, pool: &mut StringPool) -> Result<BakedTheme, BakeError> {
             theme.bake(pool)
         }
 

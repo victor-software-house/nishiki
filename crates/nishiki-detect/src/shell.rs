@@ -15,7 +15,7 @@ const FILE_COMMANDS: &[&str] = &[
 
 /// Returns `true` when `flag` consumes the following argument for `cmd`
 /// (such as `head -n 20 foo.rs` or `tail -c 100 bar.json`).
-fn takes_value(cmd: &str, flag: &str) -> bool {
+fn takes_arg(cmd: &str, flag: &str) -> bool {
     match cmd {
         "head" | "tail" => matches!(flag, "-n" | "-c"),
         "fold" => flag == "-w",
@@ -164,7 +164,7 @@ fn extract_command_operand(line: &str) -> Option<&str> {
         }
         if token.starts_with('-') {
             if let Some(active_cmd) = cmd
-                && takes_value(active_cmd, token)
+                && takes_arg(active_cmd, token)
             {
                 skip_next = true;
             }

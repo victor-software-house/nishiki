@@ -336,20 +336,22 @@ fn html_from_json_hands_its_style_to_the_css_lexer() {
 #[cfg(feature = "lang-objective-c")]
 #[test]
 fn a_textmate_grammar_answers_objective_c_base_slots() {
-    let host_json = r##"{
-        "scopeName": "text.host",
-        "patterns": [
-            { "name": "markup.heading.host", "match": "^= .*$" },
-            { "name": "variable.other.hash.host", "match": "#[a-z]+" },
-            { "name": "markup.quote.host", "begin": "(?:^|\\G)> ", "end": "$" },
-            {
-                "name": "markup.code.objc.host",
-                "begin": "^```objc$",
-                "end": "^```$",
-                "patterns": [{ "include": "source.objc" }]
-            }
-        ]
-    }"##;
+    let host_json = indoc::indoc! {r##"
+        {
+            "scopeName": "text.host",
+            "patterns": [
+                { "name": "markup.heading.host", "match": "^= .*$" },
+                { "name": "variable.other.hash.host", "match": "#[a-z]+" },
+                { "name": "markup.quote.host", "begin": "(?:^|\\G)> ", "end": "$" },
+                {
+                    "name": "markup.code.objc.host",
+                    "begin": "^```objc$",
+                    "end": "^```$",
+                    "patterns": [{ "include": "source.objc" }]
+                }
+            ]
+        }
+    "##};
     let host = Grammar::from_json(host_json).unwrap();
     let mut grammars = Grammars::new();
     grammars.hand_off(Language::ObjectiveC);

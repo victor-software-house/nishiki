@@ -19,7 +19,7 @@ const LICENCES: &str = "oracle/licences.ts";
 pub(crate) fn test_data_grammars(root: &Path) -> Result<BTreeSet<String>, Error> {
     let path = root.join(LICENCES);
     let text = fs::read_to_string(&path).map_err(|source| Error::Io { path, source })?;
-    parse_test_data(&text)
+    parse_test_only_grammars(&text)
 }
 
 /// Refuses `grammar` when it appears in the parsed `testData` set.
@@ -33,7 +33,7 @@ pub(crate) fn ensure_shippable(test_only: &BTreeSet<String>, grammar: &str) -> R
 }
 
 /// Parses top-level entry keys inside `export const testData: ... = { ... };`.
-fn parse_test_data(text: &str) -> Result<BTreeSet<String>, Error> {
+fn parse_test_only_grammars(text: &str) -> Result<BTreeSet<String>, Error> {
     let mut lines = text.lines();
     let mut found = false;
     for line in &mut lines {

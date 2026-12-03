@@ -217,10 +217,9 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
         "var(--a))(",
         "rgb(1 2 3 /* comment */)",
         "var(--a/*x*/)",
-        r"var(--a
-)",
-        "var(--a\"onload=1)",
+        r#"var(--a"onload=1)"#,
     ];
+    let with_newline = ["var(--a", ")"].join("\n");
     let oversized = format!("var(--{})", "a".repeat(260));
     let mut rules: Vec<ThemeRule> = rejected
         .iter()
@@ -231,6 +230,11 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
                 .with_foreground(*value)
         })
         .collect();
+    rules.push(
+        ThemeRule::new()
+            .with_scope(RuleScope::Selectors("meta.newline".into()))
+            .with_foreground(with_newline),
+    );
     rules.push(
         ThemeRule::new()
             .with_scope(RuleScope::Selectors("meta.oversized".into()))
@@ -250,11 +254,10 @@ fn unsafe_and_named_css_colour_strings_are_rejected() {
             "expected rejected value {value:?} to fall back to inherited colour"
         );
     }
-    let oversized_style = theme.style(["meta.oversized", "source.rust"]);
-    assert_eq!(
-        theme.foreground_css(oversized_style),
-        Some("var(--shiki-fg)")
-    );
+    for scope in ["meta.newline", "meta.oversized"] {
+        let style = theme.style([scope, "source.rust"]);
+        assert_eq!(theme.foreground_css(style), Some("var(--shiki-fg)"));
+    }
 
     let nested = Theme::new(ThemeSource::new().with_rules(vec![
         ThemeRule::new()
@@ -347,7 +350,7 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
         }
     };
     let strings: &'static str = Box::leak(pool.as_str().to_owned().into_boxed_str());
-    let data: &'static [u8] = Box::leak(baked.data.into_boxed_slice());
+    let bytes: &'static [u8] = Box::leak(baked.bytes.into_boxed_slice());
     let static_table: &'static StaticTheme = Box::leak(Box::new(StaticTheme {
         id: 7,
         name: "sample-dark",
@@ -355,7 +358,7 @@ fn baked_static_theme_matches_owned_theme_with_zero_allocations() {
         defaults: owned.defaults(),
         keys: baked.keys,
         strings,
-        data,
+        bytes,
         nodes_end: baked.nodes_end,
         rules_end: baked.rules_end,
         parents_end: baked.parents_end,
@@ -434,7 +437,7 @@ fn malformed_static_theme_never_panics() {
         ),
         keys: [0, 0, 0],
         strings: "",
-        data: &[],
+        bytes: &[],
         nodes_end: 0,
         rules_end: 0,
         parents_end: 0,

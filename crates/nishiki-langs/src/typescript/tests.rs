@@ -162,9 +162,11 @@ fn blank_line_ends_a_type_alias_only_when_not_empty() {
     assert_eq!(
         stack_of(
             indoc! {"
-            type A = B
-            \x20\x20
-            /** doc */"},
+                type A = B
+                \x20\x20
+                /** doc */
+            "}
+            .trim_end(),
             " doc "
         )[1],
         "comment.block.documentation.ts",
@@ -173,9 +175,11 @@ fn blank_line_ends_a_type_alias_only_when_not_empty() {
     assert_eq!(
         stack_of(
             indoc! {"
-            type A = B
+                type A = B
 
-            /** doc */"},
+                /** doc */
+            "}
+            .trim_end(),
             " doc "
         )[1],
         "meta.type.declaration.ts",

@@ -40,14 +40,18 @@ fn a_variant_is_named_in_kebab_case() {
 /// include.
 #[test]
 fn an_entry_that_includes_another_is_followed() {
-    let text = r##"{
-        "scopeName": "source.alias",
-        "patterns": [{ "include": "#alias" }],
-        "repository": {
-            "alias": { "include": "#empty" },
-            "empty": { "match": "(?=x)" }
+    let text = crate::emit::template::dedent!(
+        r##"
+        {
+            "scopeName": "source.alias",
+            "patterns": [{ "include": "#alias" }],
+            "repository": {
+                "alias": { "include": "#empty" },
+                "empty": { "match": "(?=x)" }
+            }
         }
-    }"##;
+        "##
+    );
     let stops = Source::parse("alias", text).map(stops_at_root);
     assert!(matches!(stops, Ok(Ok(true))), "{stops:?}");
 }

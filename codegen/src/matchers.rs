@@ -109,7 +109,7 @@ fn language(root: &Path, spec: Spec) -> Result<File, Error> {
             backref: pattern.backref,
         };
         let Matcher {
-            items: code,
+            tokens: code,
             classes,
             skips: skipping,
             leading,
