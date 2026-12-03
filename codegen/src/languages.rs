@@ -16,14 +16,17 @@ pub(crate) mod elixir;
 pub(crate) mod gdscript;
 pub(crate) mod go;
 pub(crate) mod haml;
+pub(crate) mod haskell;
 pub(crate) mod hlsl;
 pub(crate) mod java;
 pub(crate) mod jinja;
 mod julia;
+pub(crate) mod kotlin;
 pub(crate) mod latex;
 pub(crate) mod less;
 pub(crate) mod lua;
 pub(crate) mod matlab;
+pub(crate) mod mermaid;
 pub(crate) mod nix;
 pub(crate) mod objective_c;
 pub(crate) mod objective_cpp;
@@ -48,7 +51,7 @@ pub(crate) mod zig;
 use nishiki::unstable::codegen::tables::RuleTables;
 
 /// The languages whose tables codegen builds, by module name.
-pub(crate) const ALL: [RuleTables; 41] = [
+pub(crate) const ALL: [RuleTables; 44] = [
     asm::ASM,
     bat::BAT,
     cmake::CMAKE,
@@ -62,14 +65,17 @@ pub(crate) const ALL: [RuleTables; 41] = [
     gdscript::GDSCRIPT,
     go::GO,
     haml::HAML,
+    haskell::HASKELL,
     hlsl::HLSL,
     java::JAVA,
     jinja::JINJA,
     julia::JULIA,
+    kotlin::KOTLIN,
     latex::LATEX,
     less::LESS,
     lua::LUA,
     matlab::MATLAB,
+    mermaid::MERMAID,
     nix::NIX,
     objective_c::OBJECTIVE_C,
     objective_cpp::OBJECTIVE_CPP,

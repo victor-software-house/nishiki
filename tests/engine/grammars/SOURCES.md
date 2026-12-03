@@ -32,6 +32,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `graphql` | [prisma-labs/vscode-graphql at 4569aef2364b42b6acd8188e4a6ca9b0ba3c6a1d][graphql-source] | [MIT][graphql-licence] |
 | `haml` | [karuna/haml-vscode at aa45415aefd691af0a501ea4f98e434490623e0d][haml-source] | [MIT][haml-licence] |
 | `handlebars` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][handlebars-source] | [MIT][handlebars-licence] |
+| `haskell` | [octref/language-haskell at ae87982aac2bf5cf6334c067e49c5ec8fc08b871][haskell-source] | [BSD-3-Clause][haskell-licence] |
 | `hlsl` | [microsoft/vscode at efa12b2f49ec6ee84ed1e7bbd948808efec452f6][hlsl-source] | [MIT][hlsl-licence] |
 | `html` | [microsoft/vscode at 45324363153075dab0482312ae24d8c068d81e4f][html-source] | [TextMate bundle licence][html-licence] |
 | `html-derivative` | [microsoft/vscode at 4064f172528461afc6944383d07521f6a30da89c][html-derivative-source] | [TextMate bundle licence][html-derivative-licence] |
@@ -45,6 +46,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `jsonl` | [microsoft/vscode at 0adddd82816db666c52038e8277312dc55da2756][jsonl-source] | [MIT][jsonl-licence] |
 | `jsx` | [microsoft/vscode at 210541906e5a96ab39f9c753f921b1bd35f4138b][jsx-source] | [MIT][jsx-licence] |
 | `julia` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][julia-source] | [MIT][julia-licence] |
+| `kotlin` | [fwcd/vscode-kotlin at 626e20d5c51a4379c4c0ee293aa89e58b5232aec][kotlin-source] | [MIT][kotlin-licence] |
 | `latex` | [microsoft/vscode at af600487b1e94374d9f48f57cbf2cad24656b07f][latex-source] | [MIT][latex-licence] |
 | `less` | [microsoft/vscode at 03dc55030b3b2b5c4779d4ac1e2e46cd1f5a6b7c][less-source] | [MIT][less-licence] |
 | `log` | [emilast/vscode-logfile-highlighter at 396c8552ff99d0e07142fdd940d75dae212dd28c][log-source] | [MIT][log-licence] |
@@ -53,6 +55,7 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 | `markdown` | [microsoft/vscode at 6d8ab9737d58fc5eaf07e2ae6553b38183a5de47][markdown-source] | [MIT][markdown-licence] |
 | `markdown-vue` | [vuejs/language-tools at 784dd56026e07f1dadb9ef2498418eccbb3dee29][markdown-vue-source] | [MIT][markdown-vue-licence] |
 | `matlab` | [mathworks/MATLAB-Language-grammar at 69dbf20c1eb19efd629c0438a2a493e60617e8de][matlab-source] | [BSD-2-Clause][matlab-licence] |
+| `mermaid` | [bpruitt-goddard/vscode-mermaid-syntax-highlight at 8b62f487cb7a89afcd152febfbf47f5d4787657f][mermaid-source] | [MIT][mermaid-licence] |
 | `nix` | [nix-community/vscode-nix-ide at effbf3494a43250a537834805b305793994b9ca8][nix-source] | [MIT][nix-licence] |
 | `objective-c` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][objective-c-source] | [MIT][objective-c-licence] |
 | `objective-cpp` | [microsoft/vscode at bd1abe08c38bb5deccf65610f8f3c03d2338d20d][objective-cpp-source] | [MIT][objective-cpp-licence] |
@@ -144,6 +147,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [haml-licence]: https://github.com/karuna/haml-vscode/blob/aa45415aefd691af0a501ea4f98e434490623e0d/LICENSE.md
 [handlebars-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [handlebars-licence]: https://github.com/daaain/Handlebars/blob/HEAD/LICENSE
+[haskell-source]: https://github.com/octref/language-haskell/tree/ae87982aac2bf5cf6334c067e49c5ec8fc08b871
+[haskell-licence]: https://github.com/octref/language-haskell/blob/ae87982aac2bf5cf6334c067e49c5ec8fc08b871/LICENSE
 [hlsl-source]: https://github.com/microsoft/vscode/tree/efa12b2f49ec6ee84ed1e7bbd948808efec452f6
 [hlsl-licence]: https://github.com/tgjones/shaders-tmLanguage/blob/HEAD/LICENSE
 [html-source]: https://github.com/microsoft/vscode/tree/45324363153075dab0482312ae24d8c068d81e4f
@@ -170,6 +175,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [jsx-licence]: https://github.com/microsoft/TypeScript-TmLanguage/blob/HEAD/LICENSE.txt
 [julia-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [julia-licence]: https://github.com/JuliaEditorSupport/atom-language-julia/blob/HEAD/LICENSE.md
+[kotlin-source]: https://github.com/fwcd/vscode-kotlin/tree/626e20d5c51a4379c4c0ee293aa89e58b5232aec
+[kotlin-licence]: https://github.com/fwcd/vscode-kotlin/blob/626e20d5c51a4379c4c0ee293aa89e58b5232aec/LICENSE
 [latex-source]: https://github.com/microsoft/vscode/tree/af600487b1e94374d9f48f57cbf2cad24656b07f
 [latex-licence]: https://github.com/jlelong/vscode-latex-basics/blob/HEAD/LICENSE.txt
 [less-source]: https://github.com/microsoft/vscode/tree/03dc55030b3b2b5c4779d4ac1e2e46cd1f5a6b7c
@@ -186,6 +193,8 @@ The grammars are test data: `Cargo.toml` leaves `tests/` out of the published cr
 [markdown-vue-licence]: https://github.com/vuejs/language-tools/blob/784dd56026e07f1dadb9ef2498418eccbb3dee29/LICENSE
 [matlab-source]: https://github.com/mathworks/MATLAB-Language-grammar/tree/69dbf20c1eb19efd629c0438a2a493e60617e8de
 [matlab-licence]: https://github.com/mathworks/MATLAB-Language-grammar/blob/69dbf20c1eb19efd629c0438a2a493e60617e8de/license.txt
+[mermaid-source]: https://github.com/bpruitt-goddard/vscode-mermaid-syntax-highlight/tree/8b62f487cb7a89afcd152febfbf47f5d4787657f
+[mermaid-licence]: https://github.com/bpruitt-goddard/vscode-mermaid-syntax-highlight/blob/8b62f487cb7a89afcd152febfbf47f5d4787657f/LICENSE
 [nix-source]: https://github.com/nix-community/vscode-nix-ide/tree/effbf3494a43250a537834805b305793994b9ca8
 [nix-licence]: https://github.com/nix-community/vscode-nix-ide/blob/effbf3494a43250a537834805b305793994b9ca8/LICENSE
 [objective-c-source]: https://github.com/microsoft/vscode/tree/bd1abe08c38bb5deccf65610f8f3c03d2338d20d

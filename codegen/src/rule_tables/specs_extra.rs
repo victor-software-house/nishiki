@@ -3,7 +3,7 @@
 
 use nishiki::unstable::codegen::emit::{
     EmbedSpec, Embeds, EmitEndHalt, EmitSpec, EnumLint, HandMatch, HandNested, NestedCaptures,
-    RuleOrder, ScopeNaming,
+    RuleOrder, ScopeFormat, ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 
@@ -24,6 +24,13 @@ const CSS_NESTED: &[HandNested] = &[
         matches: HandMatch::Include("#comment-block"),
     },
 ];
+
+/// Hand-written nested capture kinds for Kotlin.
+const KOTLIN_NESTED: &[HandNested] = &[HandNested {
+    variant: "TypeParameter",
+    doc: "A name and the `in` and `out` words the grammar names as type parameters.",
+    matches: HandMatch::Include("#type-parameter"),
+}];
 
 /// Embedded languages handled by HAML filters and inline Ruby.
 const HAML_EMBEDS: &[EmbedSpec] = &[
@@ -328,6 +335,51 @@ pub(super) const SHIPPED_EXTRA: &[Shipped] = &[
             suffix: "zig",
             carried_state: true,
             pattern_all: Some(JSON_PROBE_CFG),
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::haskell::HASKELL,
+        emit: EmitSpec {
+            language: "haskell",
+            grammar: "haskell",
+            engine: "Haskell",
+            table: "HASKELL",
+            suffix: "haskell",
+            scope_format: ScopeFormat::Dynamic,
+            backref_start: BackrefStart::Any,
+            rule_order: RuleOrder::RootFirst,
+            nested: NestedCaptures::RuleAlias,
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::kotlin::KOTLIN,
+        emit: EmitSpec {
+            language: "kotlin",
+            grammar: "kotlin",
+            engine: "Kotlin",
+            table: "KOTLIN",
+            suffix: "kotlin",
+            nested: NestedCaptures::Hand {
+                variants: KOTLIN_NESTED,
+                collect_child_scopes: false,
+            },
+            ..BASE_EMIT
+        },
+    },
+    Shipped {
+        tables: languages::mermaid::MERMAID,
+        emit: EmitSpec {
+            language: "mermaid",
+            grammar: "mermaid",
+            engine: "Mermaid",
+            table: "MERMAID",
+            suffix: "mermaid",
+            scope_naming: ScopeNaming::BareSuffix,
+            rule_order: RuleOrder::RootFirst,
+            pattern_all: Some(JSON_PROBE_CFG),
+            one_blank: true,
             ..BASE_EMIT
         },
     },

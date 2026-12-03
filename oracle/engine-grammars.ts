@@ -134,8 +134,11 @@ for (const spec of tables) {
 const codegenGrammars = [
   "c",
   "cmake",
+  "haskell",
   "hlsl",
+  "kotlin",
   "less",
+  "mermaid",
   "nix",
   "pascal",
   "postcss",

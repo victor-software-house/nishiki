@@ -3,7 +3,7 @@
 
 use nishiki::unstable::codegen::emit::{
     EmbedSpec, Embeds, EmitSpec, EnumLint, GatedPatterns, HandMatch, HandNested, NestedCaptures,
-    RuleOrder, ScopeNaming,
+    RuleOrder, ScopeFormat, ScopeNaming,
 };
 use nishiki::unstable::codegen::starts::BackrefStart;
 use nishiki::unstable::codegen::tables::RuleTables;
@@ -165,6 +165,7 @@ pub(super) const BASE_EMIT: EmitSpec = EmitSpec {
     suffix: "",
     root_scope: "Source",
     scope_naming: ScopeNaming::Plain,
+    scope_format: ScopeFormat::Fixed,
     rule_order: RuleOrder::RootLast,
     rule_lint: EnumLint::None,
     scope_lint: EnumLint::None,

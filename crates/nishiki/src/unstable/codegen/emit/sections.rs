@@ -10,8 +10,8 @@ use super::extras::{
 };
 use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
 use super::{
-    EmitSpec, EnumLint, RuleOrder, build_arms, is_gated_pattern, resolve_spec_embed,
-    write_scope_list, write_scope_list_at,
+    EmitSpec, EnumLint, RuleOrder, ScopeFormat, build_arms, is_gated_pattern, resolve_spec_embed,
+    scope_list_len, write_scope_list, write_scope_list_at,
 };
 
 const RULE_ENUM_HEADER: &str = dedent!(
@@ -202,10 +202,10 @@ fn write_rule_def(
 ) {
     buf.push_str("RuleDefinition {\n");
     buf.push_str("                name: ");
-    write_scope_list(buf, &rule.name, scopes);
+    write_scope_list(buf, &rule.name, scopes, spec.scope_format);
     buf.push_str(",\n");
     buf.push_str("                content: ");
-    write_scope_list(buf, &rule.content, scopes);
+    write_scope_list(buf, &rule.content, scopes, spec.scope_format);
     buf.push_str(",\n");
     let effective_end = rule
         .end
@@ -374,7 +374,14 @@ fn write_pattern_def(
     match pattern.act {
         Act::Match => {
             buf.push_str("Act::Match(");
-            write_scope_list_at(buf, &pattern.name, scopes, 34, "                ");
+            write_scope_list_at(
+                buf,
+                &pattern.name,
+                scopes,
+                spec.scope_format,
+                34,
+                "                ",
+            );
             buf.push(')');
         }
         Act::Begin => {
@@ -383,20 +390,28 @@ fn write_pattern_def(
         Act::End => buf.push_str("Act::End"),
         Act::While => {
             if spec.while_rules {
-                buf.push_str("Act::Match(S::NO_SCOPES)");
+                buf.push_str(match spec.scope_format {
+                    ScopeFormat::Fixed => "Act::Match(S::NO_SCOPES)",
+                    ScopeFormat::Dynamic => "Act::Match(Sc::NO_SCOPES)",
+                });
             } else {
                 buf.push_str("Act::While");
             }
         }
     }
     buf.push_str(",\n");
-    write_pattern_captures(buf, pattern, scopes);
+    write_pattern_captures(buf, pattern, scopes, spec.scope_format);
     write_pattern_nested(buf, pattern, tables, spec.nested);
     buf.push_str("            }");
 }
 
 /// Appends `captures: &[...],\n` into `buf`.
-fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<&str, String>) {
+fn write_pattern_captures(
+    buf: &mut String,
+    pattern: &Pattern,
+    scopes: &HashMap<&str, String>,
+    format: ScopeFormat,
+) {
     buf.push_str("                captures: &[");
     let single_len: usize = pattern
         .captures
@@ -409,16 +424,7 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
             } else {
                 1
             };
-            let scopes_len = if names.is_empty() {
-                "S::NO_SCOPES".len()
-            } else {
-                "scopes![]".len()
-                    + names
-                        .iter()
-                        .map(|n| 3 + scopes[n.as_str()].len())
-                        .sum::<usize>()
-                    + names.len().saturating_sub(1) * 2
-            };
+            let scopes_len = scope_list_len(names, scopes, format);
             digits + 4 + scopes_len
         })
         .sum::<usize>()
@@ -429,7 +435,7 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
                 buf.push_str(", ");
             }
             let _ = write!(buf, "({group}, ");
-            write_scope_list(buf, names, scopes);
+            write_scope_list(buf, names, scopes, format);
             buf.push(')');
         }
         buf.push_str("],\n");
@@ -448,6 +454,7 @@ fn write_pattern_captures(buf: &mut String, pattern: &Pattern, scopes: &HashMap<
                 buf,
                 names,
                 scopes,
+                format,
                 20 + 1 + digits + 2 + 2,
                 "                    ",
             );

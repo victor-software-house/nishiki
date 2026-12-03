@@ -188,7 +188,9 @@ fn group_header_len(rest: &str) -> usize {
 
 /// Expands an alternation of ASCII letters and nested `(?:…)?` groups into
 /// distinct non-empty words in order.
-fn expand_words(body: &str) -> Option<Vec<String>> {
+/// Expands a finite alternation of ASCII letters and `(?:…)` groups into
+/// distinct words, preserving order.
+pub(crate) fn expand_words(body: &str) -> Option<Vec<String>> {
     let mut seen = HashSet::new();
     let mut out = Vec::new();
     for part in split_top_level(body) {

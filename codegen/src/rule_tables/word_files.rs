@@ -238,7 +238,12 @@ pub(super) fn pascal_words_file(tables: &Tables) -> Result<File, Error> {
 
 /// Writes `pub(super) const <name>: &[&[u8]] = &[...];` wrapped to 100 columns.
 pub(super) fn write_const_bytes(out: &mut String, name: &str, words: &[String]) {
-    let prefix = format!("pub(super) const {name}: &[&[u8]] = &[");
+    write_const_bytes_vis(out, "pub(super)", name, words);
+}
+
+/// Writes `<vis> const <name>: &[&[u8]] = &[...];` wrapped to 100 columns.
+pub(super) fn write_const_bytes_vis(out: &mut String, vis: &str, name: &str, words: &[String]) {
+    let prefix = format!("{vis} const {name}: &[&[u8]] = &[");
     let inline_len: usize =
         words.iter().map(|w| w.len() + 3).sum::<usize>() + words.len().saturating_sub(1) * 2;
     if words.is_empty() || prefix.len() + inline_len + 2 <= 100 {

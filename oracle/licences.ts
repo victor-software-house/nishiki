@@ -231,6 +231,12 @@ export const allowed: Record<string, Allowed> = {
     licence: "MIT",
     file: "LICENSE.md",
   },
+  kotlin: {
+    bundled: "fwcd/vscode-kotlin@626e20d5c51a4379c4c0ee293aa89e58b5232aec",
+    origin: "fwcd/vscode-kotlin",
+    licence: "MIT",
+    file: "LICENSE",
+  },
   latex: {
     bundled: "microsoft/vscode@af600487b1e94374d9f48f57cbf2cad24656b07f",
     origin: "jlelong/vscode-latex-basics",

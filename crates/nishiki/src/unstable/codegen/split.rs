@@ -15,6 +15,7 @@
 use std::iter;
 
 use super::error::GenerateError;
+use super::flatten::csharp_split;
 use super::tables::Split;
 
 /// One pattern of a split: its expression and the word it is named by.
@@ -32,6 +33,9 @@ pub(super) struct Variant {
     /// group indices onto the rewritten regex of an optional-group split
     /// variant (omitting dropped alternatives and the dynamic `$n` group).
     pub(super) capture_remap: Option<Vec<(u8, u8)>>,
+    /// When `Some`, shared end-pattern id reused across every begin variant
+    /// under [`Split::SharedEnd`].
+    pub(super) shared_end_id: Option<String>,
 }
 
 /// The expression of each pattern that a match or begin `regex`, named with
@@ -67,6 +71,9 @@ pub(super) fn alternatives<'n>(
     if split == Split::None {
         return Ok(None);
     }
+    if split == Split::SharedEnd && end.is_none() {
+        return Ok(None);
+    }
     let refused = || GenerateError::Split {
         id: id.to_owned(),
         regex: regex.to_owned(),
@@ -81,6 +88,22 @@ pub(super) fn alternatives<'n>(
     };
     let (start, close) = group(regex, number).ok_or_else(refused)?;
     let words = &regex[start + 1..close];
+    if split == Split::SharedEnd {
+        let expanded = csharp_split::expand_words(words).ok_or_else(refused)?;
+        let shared_end = format!("{id}End");
+        return Ok(Some(
+            expanded
+                .into_iter()
+                .map(|w| Variant {
+                    regex: regex.to_owned(),
+                    word: w.clone(),
+                    scope_sub: Some((number, w)),
+                    capture_remap: None,
+                    shared_end_id: Some(shared_end.clone()),
+                })
+                .collect(),
+        ));
+    }
     if words.starts_with('?') || has_inline_flags(words) {
         return Err(refused());
     }
@@ -107,13 +130,14 @@ pub(super) fn alternatives<'n>(
                 };
                 Variant {
                     regex: match split {
-                        Split::None => unreachable!("returned early for Split::None"),
+                        Split::None | Split::SharedEnd => unreachable!("handled above"),
                         Split::KeepsGroup => format!("{before}({alternative}){after}"),
                         Split::DropsGroup => format!("{before}{alternative}{after}"),
                     },
                     word: w,
                     scope_sub: Some((number, sub_text)),
                     capture_remap: None,
+                    shared_end_id: None,
                 }
             })
             .collect(),
@@ -216,6 +240,7 @@ pub(super) fn optional_alternatives<'n>(
             word: word(alternative),
             scope_sub: None,
             capture_remap: Some(remap),
+            shared_end_id: None,
         });
     }
     let omitted_remap: Vec<(u8, u8)> = iter::once((0_usize, 0_usize))
@@ -229,6 +254,7 @@ pub(super) fn optional_alternatives<'n>(
         word: "none".to_owned(),
         scope_sub: None,
         capture_remap: Some(omitted_remap),
+        shared_end_id: None,
     });
     Ok(Some(out))
 }

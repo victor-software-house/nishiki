@@ -9,9 +9,11 @@ use nishiki_textmate::__internal::compile::{
 };
 
 use super::super::error::GenerateError;
-use super::super::tables::{Act, CaptureLists, EmptyRules, External, HandCapture, IncludedGrammar};
+use super::super::tables::{
+    Act, CaptureLists, EmptyRules, External, HandCapture, Identity, IncludedGrammar,
+};
 use super::text::{CloseSpec, capture_scopes, close_spec, entry, pascal};
-use super::{Opened, Scope, Walk, csharp_split};
+use super::{ContentSlot, Opened, Scope, Walk, csharp_split};
 
 /// Inputs for opening a begin rule via [`Walk::open_begin`].
 pub(super) struct BeginOpen<'a, 'b> {
@@ -23,6 +25,9 @@ pub(super) struct BeginOpen<'a, 'b> {
     pub(super) begin: String,
     /// Closing end or while specification.
     pub(super) close: &'b CloseSpec<'a>,
+    /// Optional shared end pattern id reused across [`Split::SharedEnd`]
+    /// copies.
+    pub(super) shared_end_id: Option<&'b str>,
     /// Optional split scope substitution `(group, alternative)`.
     pub(super) scope_sub: Option<(usize, &'b str)>,
     /// Optional content-deduplication key.
@@ -217,6 +222,7 @@ impl<'a> Walk<'a> {
             id,
             begin,
             close,
+            shared_end_id,
             scope_sub,
             content,
             sentinel,
@@ -227,7 +233,7 @@ impl<'a> Walk<'a> {
             .as_deref()
             .or(object.captures.as_deref());
         let end_captures = close.captures.or(object.captures.as_deref());
-        let end_id = format!("{id}{}", close.suffix);
+        let end_id = shared_end_id.map_or_else(|| format!("{id}{}", close.suffix), str::to_owned);
         if self.capture_lists_mode == CaptureLists::OwnerNamed {
             let rules_before = self.tables.rules.len();
             let opened = self.put(id.to_owned(), begin, Act::Begin)?;
@@ -275,16 +281,8 @@ impl<'a> Walk<'a> {
                 begin_hand,
             );
             self.record_content(content, Some(opened));
-            let end_caps = self.captures(end_captures, &end_id)?;
-            let closed = self.put(end_id, close.regex.clone(), close.act)?;
-            let end_hand = self.hand_captures(end_captures);
-            self.set_pattern_meta(
-                closed,
-                Vec::new(),
-                capture_scopes(self.grammar, end_captures, scope_sub),
-                end_caps,
-                end_hand,
-            );
+            let closed =
+                self.register_close(&end_id, close, end_captures, shared_end_id, scope_sub)?;
             let index = self.put_rule(id, Some(closed), Some((self.grammar, rule)), scope_sub)?;
             Ok(OpenBegin::Opened {
                 rules_before,
@@ -292,6 +290,45 @@ impl<'a> Walk<'a> {
                 index,
             })
         }
+    }
+
+    /// Registers or reuses a closing `end`/`while` pattern, honoring shared
+    /// split ends and [`Identity::ContentWithEnds`] deduplication.
+    fn register_close(
+        &mut self,
+        end_id: &str,
+        close: &CloseSpec<'a>,
+        end_captures: Option<&'a [UnlinkedCapture]>,
+        shared_end_id: Option<&str>,
+        scope_sub: Option<(usize, &str)>,
+    ) -> Result<usize, GenerateError> {
+        if shared_end_id.is_some()
+            && let Some(known) = self.known(end_id, &close.regex, close.act)?
+        {
+            return Ok(known);
+        }
+        let end_scopes = capture_scopes(self.grammar, end_captures, scope_sub);
+        let end_caps = self.captures(end_captures, end_id)?;
+        let end_key = (self.language.identity == Identity::ContentWithEnds).then(|| {
+            let key = format!(
+                "END|{}|{}|{end_scopes:?}|{end_caps:?}",
+                close.act.role(),
+                close.regex
+            );
+            (self.repo_key(), key)
+        });
+        if let Some(key) = &end_key
+            && let Some(&ContentSlot::Ready(Some(known))) = self.contents.get(key)
+        {
+            return Ok(known);
+        }
+        let closed = self.put(end_id.to_owned(), close.regex.clone(), close.act)?;
+        let end_hand = self.hand_captures(end_captures);
+        self.set_pattern_meta(closed, Vec::new(), end_scopes, end_caps, end_hand);
+        if let Some(key) = end_key {
+            self.contents.insert(key, ContentSlot::Ready(Some(closed)));
+        }
+        Ok(closed)
     }
 
     /// Registers a match or begin under [`CaptureNames::SplitsExpandedWords`],
