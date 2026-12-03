@@ -1,6 +1,7 @@
 //! Optional rule and pattern methods shared across emitters: `Rule::end_halt`,
 //! `Rule::embeds_after_own`, and `Pattern::<included>`.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::error::GenerateError;
@@ -75,6 +76,47 @@ pub(super) fn write_end_halt(
         return Err(GenerateError::NoAct { id });
     }
     let signature = format!("end_halt(self) -> {}", halts.returns);
+    write_match_method(
+        out,
+        &[
+            "",
+            "    /// Where the rule takes the line back from the language it embeds.",
+        ],
+        &[],
+        &signature,
+        None,
+        &arms,
+    );
+    Ok(())
+}
+
+/// Writes `Rule::end_halt` from an explicit `rule_id -> expr` map.
+pub(super) fn write_end_halt_map(
+    out: &mut String,
+    tables: &Tables,
+    order: &[usize],
+    returns: &str,
+    map: &HashMap<String, String>,
+) -> Result<(), GenerateError> {
+    let mut missing: Option<String> = None;
+    let arms = build_arms(
+        "Rule",
+        order,
+        |&idx| tables.rules[idx].id.as_str(),
+        |_| None,
+        |_, &idx, buf| {
+            let id = &tables.rules[idx].id;
+            if let Some(expr) = map.get(id) {
+                buf.push_str(expr);
+            } else if missing.is_none() {
+                missing = Some(format!("{id}: missing end_halt entry"));
+            }
+        },
+    );
+    if let Some(id) = missing {
+        return Err(GenerateError::NoAct { id });
+    }
+    let signature = format!("end_halt(self) -> {returns}");
     write_match_method(
         out,
         &[

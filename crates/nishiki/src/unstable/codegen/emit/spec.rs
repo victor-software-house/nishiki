@@ -1,5 +1,7 @@
 //! Configuration types for [`super`]: [`EmitSpec`] and its enums.
 
+use std::collections::HashMap;
+
 use super::super::starts::BackrefStart;
 
 /// How scope names without the language's trailing `.{suffix}` are named.
@@ -260,4 +262,22 @@ pub struct EmitSpec {
     pub backref_start: BackrefStart,
     /// Writer path recorded in the `@generated` header.
     pub generator: &'static str,
+}
+
+/// Optional extra inputs and overrides for [`super::grammar_file_with`].
+#[derive(Clone, Copy, Debug, Default)]
+pub struct GrammarExtras<'a> {
+    /// Additional scope names to register alongside those referenced by
+    /// `tables`.
+    pub extra_scopes: &'a [String],
+    /// Extra lines emitted after the standard imports and type aliases.
+    pub extra_header: &'a str,
+    /// Extra items emitted after `Pattern::definition` and before
+    /// `Pattern::start`.
+    pub extra_after_patterns: &'a str,
+    /// Optional per-pattern regex overrides used only for `Pattern::start`.
+    pub start_regex_overrides: Option<&'a HashMap<String, String>>,
+    /// Optional explicit `(return_type, rule_id -> expr)` table for
+    /// `Rule::end_halt`.
+    pub end_halt_overrides: Option<(&'a str, &'a HashMap<String, String>)>,
 }

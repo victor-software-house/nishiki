@@ -1,6 +1,7 @@
 //! Footer emitters for `grammar.rs`: start tables, `takes_one_blank`, group
 //! bounds, and `Rule::code` / `rules::Tabled`.
 
+use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::starts::{BackrefStart, Start, start, takes_one_blank};
@@ -143,7 +144,12 @@ const TABLED_BASE_TABLES_FN: &str = dedent!(
 
 /// Writes `impl Pattern { fn start; const WORDS_AT_START; }` and optionally
 /// `Pattern::takes_one_blank`.
-pub(super) fn write_starts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
+pub(super) fn write_starts(
+    out: &mut String,
+    tables: &Tables,
+    spec: &EmitSpec,
+    start_regex_overrides: Option<&HashMap<String, String>>,
+) {
     let mut words_at_start = false;
     let gate_attr = spec.gated_patterns.map(|g| g.cfg_attr);
     let start_arms = build_arms(
@@ -156,7 +162,10 @@ pub(super) fn write_starts(out: &mut String, tables: &Tables, spec: &EmitSpec) {
                 .flatten()
         },
         |_, pattern, buf| {
-            let computed = start(&pattern.regex, spec.backref_start);
+            let regex = start_regex_overrides
+                .and_then(|map| map.get(&pattern.id))
+                .map_or(pattern.regex.as_str(), String::as_str);
+            let computed = start(regex, spec.backref_start);
             words_at_start |= computed.in_word_first;
             write_start(buf, computed);
         },

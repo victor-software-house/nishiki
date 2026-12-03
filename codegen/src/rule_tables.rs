@@ -3,6 +3,9 @@
 
 mod bit_words;
 mod lang_extras;
+mod php_family;
+mod php_words;
+mod php_words_emit;
 mod python_split;
 mod rule_gen_specs;
 mod rule_gen_words;
@@ -56,6 +59,7 @@ pub(crate) fn is_shipped(language: &str) -> bool {
         || rule_gen_specs::RULE_GEN_SHIPPED
             .iter()
             .any(|item| item.tables.language == language)
+        || php_family::is_shipped(language)
 }
 
 /// Flattened [`Tables`] for a shipped language, after verifying its grammars
@@ -69,6 +73,9 @@ pub(crate) fn tables_of(root: &Path, language: &str) -> Result<Tables, Error> {
         .find(|item| item.tables.language == language)
     {
         return Ok(flatten_shipped(root, &item.tables)?.1);
+    }
+    if let Some(tables) = php_family::tables_of(root, language)? {
+        return Ok(tables);
     }
     Err(Error::Shape(format!(
         "{language}: not a shipped rule-table language"
@@ -111,6 +118,7 @@ pub(crate) fn files(root: &Path) -> Result<Vec<File>, Error> {
         )?);
         rg_tables.insert(item.emit.language, tables);
     }
+    out.extend(php_family::files(root)?);
     Ok(out)
 }
 

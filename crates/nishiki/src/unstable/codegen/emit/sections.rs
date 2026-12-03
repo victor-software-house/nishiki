@@ -6,7 +6,8 @@ use std::fmt::Write as _;
 use super::super::error::GenerateError;
 use super::super::tables::{Act, Pattern, Rule, Tables};
 use super::extras::{
-    write_embeds_after_own, write_end_halt, write_included_pattern_fn, write_pattern_nested,
+    write_embeds_after_own, write_end_halt, write_end_halt_map, write_included_pattern_fn,
+    write_pattern_nested,
 };
 use super::template::{close_block, dedent, push_embed_map_or, write_match_method};
 use super::{
@@ -48,6 +49,7 @@ pub(super) fn write_rules(
     scopes: &HashMap<&str, String>,
     backrefs: &[Option<u8>],
     spec: &EmitSpec,
+    end_halt_overrides: Option<(&str, &HashMap<String, String>)>,
 ) -> Result<(), GenerateError> {
     let order = rule_order(tables, spec.rule_order);
     out.push_str(RULE_ENUM_HEADER);
@@ -98,7 +100,9 @@ pub(super) fn write_rules(
     if spec.carried_state {
         write_carried_state(out, tables, &order, backrefs, spec);
     }
-    if let Some(halts) = spec.end_halt {
+    if let Some((returns, map)) = end_halt_overrides {
+        write_end_halt_map(out, tables, &order, returns, map)?;
+    } else if let Some(halts) = spec.end_halt {
         write_end_halt(out, tables, &order, spec, halts)?;
     }
     if spec.embeds.emits_after_own() {
@@ -146,8 +150,9 @@ fn write_carried_state(
         |&idx| tables.rules[idx].id.as_str(),
         |_| None,
         |_, &idx, buf| {
-            if tables.rules[idx].end.is_some()
-                && let Some(embed) = resolve_spec_embed(&tables.rules[idx], spec)
+            let rule = &tables.rules[idx];
+            if (rule.end.is_some() || rule.embed.is_some())
+                && let Some(embed) = resolve_spec_embed(rule, spec)
             {
                 let (engine, feature) = (embed.engine, embed.feature);
                 let _ = writeln!(buf, "embedded!({engine}, \"{feature}\")");
