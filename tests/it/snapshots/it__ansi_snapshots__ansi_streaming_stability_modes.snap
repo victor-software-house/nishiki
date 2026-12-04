@@ -1,0 +1,10 @@
+---
+source: tests/it/ansi_snapshots.rs
+expression: report
+---
+=== fast: mid_decl ===
+<ESC>[?2026h<ESC>[38;2;249;117;131mexport<ESC>[38;2;225;228;232m <ESC>[38;2;249;117;131mdefault<ESC>[38;2;225;228;232m <ESC>[38;2;249;117;131masync<ESC>[38;2;225;228;232m <ESC>[38;2;249;117;131mfunction<ESC>[38;2;225;228;232m <ESC>[38;2;107;93;143mbuild<ESC>[0m<ESC>[?2026l
+=== balanced: mid_decl ===
+<ESC>[?2026h<ESC>[38;2;249;117;131mexport<ESC>[38;2;225;228;232m <ESC>[38;2;249;117;131mdefault<ESC>[38;2;225;228;232m <ESC>[38;2;249;117;131masync<ESC>[38;2;130;134;139m <ESC>[38;2;142;79;88mfunction<ESC>[38;2;130;134;139m <ESC>[38;2;107;93;143mbuild<ESC>[0m<ESC>[?2026l
+=== zero_flicker: mid_decl ===
+<ESC>[?2026h<ESC>[38;2;142;79;88mexport<ESC>[38;2;130;134;139m <ESC>[38;2;142;79;88mdefault<ESC>[38;2;130;134;139m <ESC>[38;2;142;79;88masync<ESC>[38;2;130;134;139m <ESC>[38;2;142;79;88mfunction<ESC>[38;2;130;134;139m <ESC>[38;2;107;93;143mbuild<ESC>[0m<ESC>[?2026l

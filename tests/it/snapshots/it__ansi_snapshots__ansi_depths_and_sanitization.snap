@@ -1,0 +1,14 @@
+---
+source: tests/it/ansi_snapshots.rs
+expression: out
+---
+=== ansi256_fill_sync ===
+<ESC>[?2026h<ESC>[48;5;234m<ESC>[38;5;101m// italic comment<ESC>[K<ESC>[0m
+<ESC>[48;5;234m<ESC>[3;38;5;81mlet<ESC>[23;38;5;255m answer <ESC>[38;5;197m=<ESC>[38;5;255m <ESC>[38;5;141m42<ESC>[38;5;255m;<ESC>[K<ESC>[0m
+<ESC>[?2026l
+=== ansi16_no_eol_reset ===
+<ESC>[90m// italic comment
+<ESC>[3;37mlet<ESC>[23;97m answer <ESC>[91m=<ESC>[97m <ESC>[37m42<ESC>[97m;
+<ESC>[0m
+=== control_neutralized ===
+<ESC>[38;2;249;117;131mlet<ESC>[38;2;225;228;232m payload <ESC>[38;2;249;117;131m=<ESC>[38;2;225;228;232m <ESC>[38;2;158;203;255m"␛]52;c;YWJj␇␛[2J"<ESC>[38;2;225;228;232m;<ESC>[0m

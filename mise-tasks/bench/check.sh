@@ -53,3 +53,7 @@ cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
 # Rust file. No figure in it can fail the job.
 cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
   --bin memory-probe
+# The high-throughput ANSI streaming simulator verifies flicker counts and
+# byte-for-byte final ANSI parity against full-document rendering.
+cargo run --quiet --locked --release --manifest-path bench/Cargo.toml \
+  --bin stream-sim -- --mode bench --passes 1 --chunk-bytes 32 recolor-stress

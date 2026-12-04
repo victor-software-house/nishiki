@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nishiki Ghostty Stream Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Fira+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #0f111a;
+    --panel: #161925;
+    --line: #282c3f;
+    --term: #0d1117;
+    --fg: #e2dfd5;
+    --muted: #8f96ad;
+    --accent: #7aa2f7;
+    --good: #73daca;
+    --warn: #f7768e;
+    --ui: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+    --num: "Fira Code", ui-monospace, Menlo, monospace;
+    --term-font: "GhosttyTerm", "Fira Code", ui-monospace, Menlo, monospace;
+  }
+  @font-face { font-family: "GhosttyTerm"; font-weight: 400; src: local("FiraCodeNFM-Ret"), local("FiraCode Nerd Font Mono Ret"); }
+  @font-face { font-family: "GhosttyTerm"; font-weight: 700; src: local("FiraCodeNFM-Bold"), local("FiraCode Nerd Font Mono Bold"); }
+  * { box-sizing: border-box; }
+  body { background: var(--page); color: var(--fg); font: 13.5px/1.45 var(--ui); margin: 0; }
+  .wrap { padding: 12px 16px 18px; display: grid; gap: 10px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .sub { color: var(--muted); font-size: 12.5px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; position: sticky; top: 0; z-index: 4; }
+  .group { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+  button, select { font: inherit; font-size: 12.5px; color: var(--fg); background: var(--page); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: #0f111a; border-color: var(--accent); font-weight: 600; }
+  .stage { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); align-items: start; }
+  .pane { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--term); }
+  .pane.wide { grid-column: 1 / -1; }
+  .pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .pane-title { font-weight: 600; font-size: 13px; }
+  .badge { font: 500 11.5px var(--num); padding: 1px 6px; border-radius: 4px; background: var(--page); border: 1px solid var(--line); color: var(--muted); }
+  .badge.good { color: var(--good); border-color: #2b4d47; }
+  .badge.warn { color: var(--warn); border-color: #542834; }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px; font: 11.5px var(--num); font-variant-numeric: tabular-nums; }
+  .pane-body { padding: 10px 8px; background: var(--term); overflow-x: auto; }
+  .pane-body canvas { display: block; }
+  .pane-ctl { display: flex; align-items: center; gap: 8px; padding: 5px 10px; background: var(--panel); border-top: 1px solid var(--line); font: 11.5px var(--num); color: var(--muted); }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  #status { color: var(--muted); font: 12px var(--num); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="page-title">nishiki Ghostty Stream Simulator</h1>
+    <span class="sub" id="status">Loading ghostty-web 0.4.0...</span>
+  </header>
+
+  <div class="bar" role="toolbar">
+    <button id="run" class="primary" type="button">Stream</button>
+    <button id="pause" type="button">Pause</button>
+    <label class="group">Scenario
+      <select id="scenario">
+        <option value="polyglot-md">polyglot-md</option>
+        <option value="recolor-stress">recolor-stress</option>
+        <option value="rust-deep">rust-deep</option>
+        <option value="burst-json">burst-json</option>
+      </select>
+    </label>
+    <label class="group">Theme
+      <select id="theme">
+        <option value="github-dark">github-dark</option>
+        <option value="monokai">monokai</option>
+        <option value="tokyo-night">tokyo-night</option>
+        <option value="catppuccin-mocha">catppuccin-mocha</option>
+        <option value="rose-pine">rose-pine</option>
+        <option value="dracula">dracula</option>
+        <option value="nord">nord</option>
+        <option value="vitesse-dark">vitesse-dark</option>
+      </select>
+    </label>
+    <label class="group">Depth
+      <select id="depth">
+        <option value="truecolor">truecolor</option>
+        <option value="256">256</option>
+        <option value="16">16</option>
+      </select>
+    </label>
+    <label class="group">Chunk
+      <select id="chunk">
+        <option value="4">4 B</option>
+        <option value="12" selected>12 B</option>
+        <option value="32">32 B</option>
+        <option value="128">128 B</option>
+      </select>
+    </label>
+    <label class="group">Rate
+      <select id="rate">
+        <option value="50">50 tok/s</option>
+        <option value="250" selected>250 tok/s</option>
+        <option value="1000">1,000 tok/s</option>
+        <option value="5000">5,000 tok/s</option>
+        <option value="25000">25,000 tok/s</option>
+        <option value="100000">100,000 tok/s</option>
+        <option value="0">Uncapped Firehose</option>
+      </select>
+    </label>
+  </div>
+
+  <main class="stage" id="stage"></main>
+</div>
+
+<script type="module">
+import {
+  init,
+  Terminal,
+  CanvasRenderer,
+} from "https://cdn.jsdelivr.net/npm/ghostty-web@0.4.0/dist/ghostty-web.js";
+
+const COLS = 96;
+const ROWS = 28;
+const FONT = getComputedStyle(document.documentElement).getPropertyValue("--term-font").trim();
+const THEME_PALETTES = {
+  "github-dark": { bg: "#0d1117", fg: "#c9d1d9" },
+  monokai: { bg: "#272822", fg: "#f8f8f2" },
+  "tokyo-night": { bg: "#1a1b26", fg: "#c0caf5" },
+  "catppuccin-mocha": { bg: "#1e1e2e", fg: "#cdd6f4" },
+  "rose-pine": { bg: "#191724", fg: "#e0def4" },
+  dracula: { bg: "#282a36", fg: "#f8f8f2" },
+  nord: { bg: "#2e3440", fg: "#d8dee9" },
+  "vitesse-dark": { bg: "#121212", fg: "#dbd7ca" },
+};
+
+CanvasRenderer.prototype.measureFont = function () {
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `1000px ${this.fontFamily}`;
+  const m = ctx.measureText("M");
+  const scale = this.fontSize / 1000;
+  const height =
+    Math.round((m.fontBoundingBoxAscent + m.fontBoundingBoxDescent) * scale * dpr) / dpr;
+  return {
+    width: Math.round(m.width * scale * dpr) / dpr,
+    height,
+    baseline: height - Math.round(m.fontBoundingBoxDescent * scale * dpr) / dpr,
+  };
+};
+
+const $ = (id) => document.getElementById(id);
+const panes = [];
+let paused = false;
+
+function buildPane(label, stability, wide = false) {
+  const card = document.createElement("section");
+  card.className = wide ? "pane wide" : "pane";
+
+  const head = document.createElement("div");
+  head.className = "pane-head";
+  const title = document.createElement("span");
+  title.className = "pane-title";
+  title.textContent = label;
+  const hud = document.createElement("div");
+  hud.className = "hud";
+  head.append(title, hud);
+
+  const body = document.createElement("div");
+  body.className = "pane-body";
+  const termHost = document.createElement("div");
+  body.append(termHost);
+
+  const ctl = document.createElement("div");
+  ctl.className = "pane-ctl";
+  const scrub = document.createElement("input");
+  scrub.type = "range";
+  scrub.min = "0";
+  scrub.max = "0";
+  scrub.value = "0";
+  const info = document.createElement("span");
+  info.textContent = "idle";
+  ctl.append(scrub, info);
+
+  card.append(head, body, ctl);
+  $("stage").append(card);
+
+  const pal = THEME_PALETTES[$("theme").value] ?? THEME_PALETTES["github-dark"];
+  const term = new Terminal({
+    cols: wide ? 116 : COLS,
+    rows: wide ? 34 : ROWS,
+    fontFamily: FONT,
+    fontSize: 12,
+    theme: { background: pal.bg, foreground: pal.fg, cursor: "#7aa2f7" },
+    scrollback: 2000,
+  });
+  term.open(termHost);
+
+  const pane = {
+    label,
+    stability,
+    wide,
+    card,
+    body,
+    hud,
+    scrub,
+    info,
+    term,
+    ws: null,
+    frames: [],
+  };
+  scrub.addEventListener("input", () => {
+    const idx = Number(scrub.value);
+    const f = pane.frames[idx];
+    if (!f) return;
+    pane.term.reset();
+    pane.term.write(f.ansi);
+    renderHud(pane, f, idx + 1);
+  });
+  return pane;
+}
+
+function renderHud(pane, f, shown) {
+  const flickClass = f.flickers === 0 ? "badge good" : "badge warn";
+  pane.hud.innerHTML =
+    `<span class="badge">${f.mib_s.toFixed(1)} MiB/s</span>` +
+    `<span class="badge">${Math.round(f.chunks_s).toLocaleString()} ch/s</span>` +
+    `<span class="badge">p99 ${f.p99_us} us</span>` +
+    `<span class="${flickClass}">flicker ${f.flickers}</span>` +
+    `<span class="badge">${(f.ansi_bytes / 1024).toFixed(1)} KiB</span>`;
+  pane.info.textContent =
+    `frame ${shown}/${pane.frames.length} · ${f.chunks}/${f.total_chunks} chunks · ${f.t_ms.toFixed(0)} ms`;
+}
+
+function startStream() {
+  paused = false;
+  $("pause").textContent = "Pause";
+  const scenario = $("scenario").value;
+  const theme = $("theme").value;
+  const depth = $("depth").value;
+  const chunkBytes = $("chunk").value;
+  const rateTps = $("rate").value;
+  const pal = THEME_PALETTES[theme] ?? THEME_PALETTES["github-dark"];
+  document.documentElement.style.setProperty("--term", pal.bg);
+
+  for (const pane of panes) {
+    if (!pane.stability) continue;
+    pane.ws?.close();
+    pane.frames = [];
+    pane.scrub.max = "0";
+    pane.scrub.value = "0";
+    pane.term.options.theme = { background: pal.bg, foreground: pal.fg, cursor: "#7aa2f7" };
+    pane.term.reset();
+    const qs = new URLSearchParams({
+      scenario,
+      stability: pane.stability,
+      theme,
+      depth,
+      chunkBytes,
+      rateTps,
+      cols: String(COLS),
+      rows: String(ROWS),
+    });
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${proto}//${location.host}/ws/stream?${qs}`);
+    pane.ws = ws;
+    ws.onmessage = (ev) => {
+      const f = JSON.parse(ev.data);
+      pane.frames.push(f);
+      pane.scrub.max = String(pane.frames.length - 1);
+      if (!paused) {
+        pane.scrub.value = String(pane.frames.length - 1);
+        pane.term.write(f.ansi);
+        renderHud(pane, f, pane.frames.length);
+      }
+    };
+  }
+  $("status").textContent = `Streaming ${scenario} (${theme}, ${depth}, ${chunkBytes}B @ ${rateTps === "0" ? "uncapped" : rateTps + " tok/s"})`;
+}
+
+function attachPtyPane(label) {
+  const pane = buildPane(`Live PTY · ${label}`, null, true);
+  pane.scrub.hidden = true;
+  pane.info.textContent = "interactive ghostty-web PTY";
+  panes.push(pane);
+  const proto = location.protocol === "https:" ? "wss:" : "ws:";
+  const ws = new WebSocket(`${proto}//${location.host}/ws/pty?cols=116&rows=34`);
+  ws.binaryType = "arraybuffer";
+  pane.ws = ws;
+  ws.onmessage = (ev) => {
+    const data = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : ev.data;
+    pane.term.write(data);
+  };
+  pane.term.onData((data) => {
+    if (ws.readyState === WebSocket.OPEN) ws.send(data);
+  });
+}
+
+await init();
+const cfg = await fetch("/api/config").then((r) => r.json());
+$("page-title").textContent = cfg.title;
+panes.push(buildPane("nishiki · Stability::Fast", "fast"));
+panes.push(buildPane("nishiki · Stability::ZeroFlicker", "zero-flicker"));
+if (cfg.hasPty) attachPtyPane(cfg.ptyLabel);
+
+$("run").addEventListener("click", startStream);
+$("pause").addEventListener("click", () => {
+  paused = !paused;
+  $("pause").textContent = paused ? "Resume" : "Pause";
+});
+for (const id of ["scenario", "theme", "depth", "chunk", "rate"]) {
+  $(id).addEventListener("change", startStream);
+}
+startStream();
+</script>
+</body>
+</html>
