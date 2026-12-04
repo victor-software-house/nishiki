@@ -36,6 +36,7 @@ function splitArgs(argv: string[]): { flags: string[]; ptyCmd: string[] } {
 }
 
 function clampInt(raw: string | null, fallback: number, min: number, max: number): number {
+  if (raw === null || raw.trim() === "") return fallback;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, Math.trunc(parsed)));
@@ -128,6 +129,17 @@ async function main(): Promise<void> {
     port,
     fetch(req, srv) {
       const url = new URL(req.url);
+      if (url.pathname.startsWith("/ws/")) {
+        const origin = req.headers.get("origin");
+        const allowed = new Set([
+          `http://${host}:${port}`,
+          `http://127.0.0.1:${port}`,
+          `http://localhost:${port}`,
+        ]);
+        if (!origin || !allowed.has(origin)) {
+          return new Response("forbidden", { status: 403 });
+        }
+      }
       if (url.pathname === "/ws/stream") {
         const ok = srv.upgrade(req, { data: { kind: "stream", params: url.searchParams } });
         return ok ? undefined : new Response("upgrade failed", { status: 400 });
@@ -184,7 +196,7 @@ async function main(): Promise<void> {
               "--rows",
               String(rows),
             ],
-            { cwd: ROOT, stdout: "pipe", stderr: "pipe" },
+            { cwd: ROOT, stdout: "pipe", stderr: "inherit" },
           );
           ws.data.proc = proc;
           void pumpNdjson(proc, ws).finally(() => ws.close());
