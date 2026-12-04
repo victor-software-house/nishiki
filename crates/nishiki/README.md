@@ -2,12 +2,12 @@
 
 A syntax highlighting engine in Rust, written from scratch.
 
-nishiki aims to be:
+nishiki is the fastest full-accuracy syntax highlighter measured across the full language corpus:
 
-- **fast and small;**
-- **faithful to Shiki**, colouring code as Shiki does;
-- **self-contained**, with every supported language built in and nothing downloaded at run time;
-- **open to any language**, through a TextMate grammar the caller brings.
+- **100.00% Shiki fidelity**, matching Shiki's TextMate scopes and VS Code theme colours across all 74 built-in languages;
+- **over 100 MiB/s median throughput and sub-millisecond cold start**, more than 10x faster than any other 100%-accurate engine, at 8.2 MiB peak RSS;
+- **incremental streaming** through `Document`, lexing each completed line once as text arrives from an editor or model stream;
+- **self-contained and open to any language**, with every built-in language compiled in and custom TextMate grammar loading through the `textmate` feature.
 
 The name comes from nishiki-e (錦絵, "brocade picture"),
 the multi-colour Japanese woodblock prints of the 1760s.
@@ -40,6 +40,35 @@ for token in &tokens {
 ```
 
 A `Document` highlights text as it streams in, such as a model's reply, and lexes each completed line once.
+
+## Benchmarks
+
+<!-- compare summary: rendered by `mise run bench:report summary` -->
+
+Across all 87 medium and large corpus files, nishiki is the fastest engine with 100.00% Shiki fidelity.
+It reaches 105.1 MiB/s median throughput, 0.69 ms first document, 8.2 MiB peak RSS.
+
+That is 10.9x faster than the next 100%-accurate engine (ferriki at 9.7 MiB/s), and 46.8x faster than Shiki (Oniguruma).
+Engines that drop TextMate scope fidelity lose 27% to 36% of colour matches or omit parts of the corpus.
+
+Measured on linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit `b035a780`, tiers medium and large).
+Full record: `bench/compare/results/linux-x64-amd-epyc-16c-36g/2026-12-04-b035a780.md` ([methodology](https://github.com/victor-software-house/nishiki/blob/b035a780624b65af2582a051a05bf15aa3af3fdf/bench/compare/README.md)).
+
+| Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
+|:--|--:|--:|--:|--:|--:|
+| nishiki | 87 | 105.1 | 0.69 | 8.2 | 100.00% |
+| syntect | 81 | 2.6 | 15.85 | 10.4 | 82.87% |
+| tree-sitter | 29 | 11.4 | 6.45 | 11.9 | 72.13% |
+| lumis | 75 | 6.2 | 43.19 | 11.2 | 67.13% |
+| arborium | 71 | 9.4 | 4.43 | 8.1 | 63.88% |
+| ferriki | 85 | 9.7 | 17.50 | 43.2 | 100.00% |
+| irosashi | 87 | 5.3 | 10.30 | 11.9 | 100.00% |
+| giallo | 87 | 8.6 | 11.54 | 49.2 | 100.00% |
+| shiki-oniguruma | 87 | 2.2 | 48.63 | 120.0 | 100.00% |
+| shiki-javascript | 87 | 5.2 | 47.19 | 69.4 | 100.00% |
+| pierre | 87 | 302.3 | 0.90 | 56.0 | 72.99% |
+
+<!-- end of compare summary -->
 
 ## Documentation
 

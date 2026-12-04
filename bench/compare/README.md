@@ -97,20 +97,25 @@ It runs every engine on the medium and large tiers, with an anchor at the start 
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-namespace-8x16, 2026-11-04, commit `855723c6`, tiers medium and large; [the full record](results/namespace-8x16/2026-11-04-855723c6.md).
+linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `b035a780`, tiers medium and large; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-b035a780.md).
+
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
 Speed decisions rest on Callgrind instruction counts.
 
-| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |
-|:--|--:|--:|--:|--:|
-| nishiki | 62 | 22.9 | 4.78 | 100.00% |
-| syntect | 60 | 2.4 | 18.76 | 83.32% |
-| tree-sitter | 29 | 9.3 | 8.71 | 72.13% |
-| giallo | 62 | 2.1 | 29.72 | 100.00% |
-| shiki-oniguruma | 62 | 1.9 | 67.43 | 100.00% |
-| shiki-javascript | 62 | 3.8 | 71.45 | 100.00% |
-| pierre | 62 | 254.5 | 2.01 | 74.39% |
+| Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
+|:--|--:|--:|--:|--:|--:|
+| nishiki | 87 | 105.1 | 0.69 | 8.2 | 100.00% |
+| syntect | 81 | 2.6 | 15.85 | 10.4 | 82.87% |
+| tree-sitter | 29 | 11.4 | 6.45 | 11.9 | 72.13% |
+| lumis | 75 | 6.2 | 43.19 | 11.2 | 67.13% |
+| arborium | 71 | 9.4 | 4.43 | 8.1 | 63.88% |
+| ferriki | 85 | 9.7 | 17.50 | 43.2 | 100.00% |
+| irosashi | 87 | 5.3 | 10.30 | 11.9 | 100.00% |
+| giallo | 87 | 8.6 | 11.54 | 49.2 | 100.00% |
+| shiki-oniguruma | 87 | 2.2 | 48.63 | 120.0 | 100.00% |
+| shiki-javascript | 87 | 5.2 | 47.19 | 69.4 | 100.00% |
+| pierre | 87 | 302.3 | 0.90 | 56.0 | 72.99% |
 
 <!-- end of record summary -->
 

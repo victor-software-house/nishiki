@@ -42,7 +42,7 @@ The worst line under the default limits and the comparison with other highlighte
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-namespace-8x16, 2026-11-04, commit `0a58343a`; [the full record](results/namespace-8x16/2026-11-04-0a58343a.md).
+namespace-8x16: AMD EPYC, 8 CPUs (2 threads a core), 15.7 GiB, Wolfi, Linux 7.1.4, 2026-11-04, commit `0a58343a`; [the full record](results/namespace-8x16/2026-11-04-0a58343a.md).
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
 Speed decisions rest on Callgrind instruction counts.

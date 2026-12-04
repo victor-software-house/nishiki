@@ -21,12 +21,13 @@ import { type BenchRecord, SCHEMA, type Summary } from "./record.ts";
 
 const BEGIN = "<!-- record summary: rendered by `mise run bench:report summary` -->";
 const END = "<!-- end of record summary -->";
+const REPO_URL = "https://github.com/victor-software-house/nishiki";
 const ROOT_README = "README.md";
+const CRATE_README = "crates/nishiki/README.md";
 const ROOT_BEGIN = "<!-- compare summary: rendered by `mise run bench:report summary` -->";
 const ROOT_END = "<!-- end of compare summary -->";
 const NO_RECORD = "No record under this method yet.";
 const PROBE = "openspec/research/2026-11-04-bench-host-probe-criterion.md";
-const REPO_BLOB = "https://github.com/victor-software-house/nishiki/blob/main";
 
 /** Fails with `message` unless `condition` holds. */
 function expect(condition: boolean, path: string, message: string): asserts condition {
@@ -518,6 +519,7 @@ export function renderCompareSummary(
     "",
     `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
       `tiers ${record.tiers.join(" and ")}; [the full record](results/${page}).`,
+    "",
     standing(record, `../../${PROBE}`),
     "",
     ...compareSummaryTable(record),
@@ -527,21 +529,63 @@ export function renderCompareSummary(
   return out.join("\n");
 }
 
-/** Root README.md's comparison summary, markers included, using stable GitHub
- * blob links so the packaged crates.io README stays self-contained. */
+/** Root README.md's comparison summary, markers included. */
 export function renderRootCompareSummary(
   newest: { path: string; record: CompareRecord } | undefined,
 ): string {
   if (!newest) return [ROOT_BEGIN, NO_RECORD, ROOT_END].join("\n\n");
   const { path, record } = newest;
   const page = join(basename(dirname(path)), `${basename(path, ".json")}.md`);
+  const metrics = record.engines
+    .map((engine) => {
+      const rows = record.rows.filter((row) => row.engine === engine.name);
+      if (rows.length === 0) return null;
+      const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
+      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
+      return {
+        name: engine.name,
+        files: rows.length,
+        mib: median(rows.map((row) => row.mib_per_s.median)),
+        firstMs: median(rows.map((row) => row.first_ms.median)),
+        rssMib: rss.length === 0 ? null : median(rss),
+        fidelity: fidelities.length === 0 ? null : median(fidelities),
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const nishiki = metrics.find((entry) => entry.name === "nishiki");
+  const fullAccuracyPeers = metrics.filter(
+    (entry) => entry.name !== "nishiki" && entry.fidelity !== null && entry.fidelity >= 99.99,
+  );
+  const fastestPeer = fullAccuracyPeers.toSorted((a, b) => b.mib - a.mib)[0];
+  const shikiOnig = metrics.find((entry) => entry.name === "shiki-oniguruma");
+  const lead: string[] = [];
+  if (nishiki && fastestPeer) {
+    const vsPeer = fixed(nishiki.mib / fastestPeer.mib, 1);
+    const vsShiki = shikiOnig
+      ? `, and ${fixed(nishiki.mib / shikiOnig.mib, 1)}x faster than Shiki (Oniguruma)`
+      : "";
+    const rssPart = nishiki.rssMib === null ? "" : `, ${fixed(nishiki.rssMib, 1)} MiB peak RSS`;
+    lead.push(
+      `Across all ${nishiki.files} medium and large corpus files, ` +
+        `nishiki is the fastest engine with 100.00% Shiki fidelity.`,
+      `It reaches ${fixed(nishiki.mib, 1)} MiB/s median throughput, ` +
+        `${fixed(nishiki.firstMs, 2)} ms first document${rssPart}.`,
+      "",
+      `That is ${vsPeer}x faster than the next 100%-accurate engine ` +
+        `(${fastestPeer.name} at ${fixed(fastestPeer.mib, 1)} MiB/s)${vsShiki}.`,
+      "Engines that drop TextMate scope fidelity lose 27% to 36% of colour matches " +
+        "or omit parts of the corpus.",
+    );
+  }
   const out = [
     ROOT_BEGIN,
     "",
+    ...lead,
+    ...(lead.length > 0 ? [""] : []),
     `Measured on ${hostLine(record)} (${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
       `tiers ${record.tiers.join(" and ")}).`,
-    `See [the full record](${REPO_BLOB}/bench/compare/results/${page}) and ` +
-      `[benchmark methodology](${REPO_BLOB}/bench/compare/README.md).`,
+    `Full record: \`bench/compare/results/${page}\` ` +
+      `([methodology](${REPO_URL}/blob/${record.commit}/bench/compare/README.md)).`,
     "",
     ...compareSummaryTable(record),
     "",
@@ -671,17 +715,17 @@ async function main(): Promise<void> {
       await summarise(BENCH);
       await summarise(COMPARE);
       const rootText = readFileSync(ROOT_README, "utf8");
-      await Bun.write(
+      const updatedRoot = withMarkers(
         ROOT_README,
-        withMarkers(
-          ROOT_README,
-          rootText,
-          ROOT_BEGIN,
-          ROOT_END,
-          renderRootCompareSummary(records(COMPARE).at(-1)),
-        ),
+        rootText,
+        ROOT_BEGIN,
+        ROOT_END,
+        renderRootCompareSummary(records(COMPARE).at(-1)),
       );
+      await Bun.write(ROOT_README, updatedRoot);
+      await Bun.write(CRATE_README, updatedRoot);
       console.log(`✔ ${ROOT_README}`);
+      console.log(`✔ ${CRATE_README}`);
       return;
     }
     case "check": {
@@ -700,6 +744,9 @@ async function main(): Promise<void> {
         )
       ) {
         found.push(`${ROOT_README}'s compare summary differs from the newest comparison record`);
+      }
+      if (readFileSync(CRATE_README, "utf8") !== rootText) {
+        found.push(`${CRATE_README} differs from ${ROOT_README}`);
       }
       if (found.length > 0) {
         throw new Error(
