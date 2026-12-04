@@ -36,6 +36,7 @@ function splitArgs(argv: string[]): { flags: string[]; ptyCmd: string[] } {
 }
 
 function clampInt(raw: string | null, fallback: number, min: number, max: number): number {
+  if (raw === null || raw.trim() === "") return fallback;
   const parsed = Number(raw);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, Math.trunc(parsed)));
@@ -98,6 +99,33 @@ async function pumpNdjson(proc: Bun.Subprocess, ws: Bun.ServerWebSocket<WsData>)
   }
 }
 
+function formatHostForUrl(host: string): string {
+  return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+}
+
+function buildAllowedOrigins(host: string, port: number, extra: string | undefined): Set<string> {
+  const allowed = new Set([
+    `http://127.0.0.1:${port}`,
+    `http://localhost:${port}`,
+    `http://[::1]:${port}`,
+  ]);
+  if (host !== "0.0.0.0" && host !== "::") {
+    allowed.add(`http://${formatHostForUrl(host)}:${port}`);
+  }
+  if (extra) {
+    for (const item of extra.split(",")) {
+      const trimmed = item.trim();
+      if (trimmed.length === 0) continue;
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw new Error(`--allow-origin must use http or https: ${trimmed}`);
+      }
+      allowed.add(parsed.origin);
+    }
+  }
+  return allowed;
+}
+
 async function main(): Promise<void> {
   const { flags, ptyCmd } = splitArgs(process.argv.slice(2));
   const { values } = parseArgs({
@@ -105,6 +133,7 @@ async function main(): Promise<void> {
     options: {
       port: { type: "string", default: "47834" },
       host: { type: "string", default: "127.0.0.1" },
+      "allow-origin": { type: "string" },
       bin: { type: "string" },
       title: { type: "string", default: "nishiki Ghostty Stream Simulator" },
     },
@@ -123,11 +152,19 @@ async function main(): Promise<void> {
     themes: [...ALLOWED_THEMES],
   });
 
+  const allowedOrigins = buildAllowedOrigins(host, port, values["allow-origin"]);
+
   const server = Bun.serve<WsData>({
     hostname: host,
     port,
     fetch(req, srv) {
       const url = new URL(req.url);
+      if (url.pathname.startsWith("/ws/")) {
+        const origin = req.headers.get("origin");
+        if (!origin || !allowedOrigins.has(origin)) {
+          return new Response("forbidden", { status: 403 });
+        }
+      }
       if (url.pathname === "/ws/stream") {
         const ok = srv.upgrade(req, { data: { kind: "stream", params: url.searchParams } });
         return ok ? undefined : new Response("upgrade failed", { status: 400 });
@@ -184,7 +221,7 @@ async function main(): Promise<void> {
               "--rows",
               String(rows),
             ],
-            { cwd: ROOT, stdout: "pipe", stderr: "pipe" },
+            { cwd: ROOT, stdout: "pipe", stderr: "inherit" },
           );
           ws.data.proc = proc;
           void pumpNdjson(proc, ws).finally(() => ws.close());
