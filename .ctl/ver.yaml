@@ -52,11 +52,6 @@ patterns:
       path = "crates/nishiki-themes"
       version = "={version}"
     occurrences: once
-  nishiki-requirement:
-    match: |
-      path = "crates/nishiki"
-      version = "={version}"
-    occurrences: once
 
 pins:
   - file: Cargo.toml
@@ -69,7 +64,6 @@ pins:
       - nishiki-render-requirement
       - nishiki-textmate-requirement
       - nishiki-themes-requirement
-      - nishiki-requirement
 
 # Maintainers and Apps a changelog never credits.
 changelog:
