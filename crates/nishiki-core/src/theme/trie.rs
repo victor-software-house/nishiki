@@ -404,20 +404,30 @@ impl Trie {
 
     /// Applies the rule for the innermost scope of `path`, outermost first,
     /// to `style`: the attributes the rule sets replace those in `style`.
-    ///
-    /// It walks the scope's dot-separated parts with a byte loop.
-    /// `str::split` searches with `memchr`, whose call cost more than the few
-    /// bytes of a part.
     pub(super) fn apply(&self, path: &[&str], style: &mut Style) {
         let Some((scope, outer)) = path.split_last() else {
             return;
         };
+        let outer = outer.iter().rev().copied();
+        self.apply_scope(scope, &outer, style);
+    }
+
+    /// Applies the rule for `scope` with enclosing scopes `outer` (innermost
+    /// first) to `style`.
+    ///
+    /// It walks the scope's dot-separated parts with a byte loop.
+    /// `str::split` searches with `memchr`, whose call cost more than the few
+    /// bytes of a part.
+    pub(super) fn apply_scope<'a>(
+        &self,
+        scope: &str,
+        outer: &(impl Iterator<Item = &'a str> + Clone),
+        style: &mut Style,
+    ) {
         let index = walk_scope_parts(scope, |node, part| self.find(node, part));
         let matched = match &*self.nodes[index].ordered {
             [only] if only.parents.is_empty() => Some(only),
-            rules => rules
-                .iter()
-                .find(|rule| rule.matches(outer.iter().rev().copied())),
+            rules => rules.iter().find(|rule| rule.matches(outer.clone())),
         };
         if let Some(rule) = matched {
             style.font = rule.font_style.unwrap_or(style.font);

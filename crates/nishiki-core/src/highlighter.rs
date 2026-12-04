@@ -381,8 +381,9 @@ pub fn lex_line<S: Syntax>(
     report
 }
 
-/// Stack depth kept inline when folding a theme's rules over a scope chain.
-const INLINE_SCOPES: usize = 64;
+/// Uncached ancestor chain depth kept on the stack before spilling to a heap
+/// vector.
+const INLINE_UNCACHED: usize = 16;
 
 impl Store {
     #[inline]
@@ -431,9 +432,9 @@ impl Store {
 
     /// Out of line, so a hit saves no registers for the miss.
     ///
-    /// Walks back to the deepest cached ancestor in `by_stack` and applies the
-    /// theme trie only to the uncached suffix.
-    /// Each intermediate ancestor is cached along the way.
+    /// Takes a zero-allocation single-step path when the parent stack is
+    /// already cached or [`ROOT`], and otherwise walks back to the deepest
+    /// cached ancestor via [`Self::style_miss_chain`].
     #[inline(never)]
     fn style_miss(&mut self, theme: &Theme, stack: u32) -> Style {
         let Self { arena, styles, .. } = self;
@@ -445,58 +446,74 @@ impl Store {
         if by_stack.len() < count {
             by_stack.resize(count, Style::UNCACHED);
         }
-        if stack == ROOT {
+        let Some((parent, scope)) = arena.scope_entry(stack) else {
             let style = theme.defaults();
             if let Some(slot) = by_stack.get_mut(target) {
                 *slot = style;
             }
             return style;
-        }
-        let mut inline_ids = [0_u32; INLINE_SCOPES];
-        let mut inline_names = [""; INLINE_SCOPES];
-        let mut spilled_ids = Vec::new();
-        let mut spilled_names = Vec::new();
-        let mut len = 0_usize;
-        for (id, name) in arena.scope_entries(stack) {
-            if let (Some(id_slot), Some(name_slot)) =
-                (inline_ids.get_mut(len), inline_names.get_mut(len))
-            {
-                *id_slot = id;
-                *name_slot = name;
-            } else {
-                if spilled_ids.is_empty() {
-                    spilled_ids.extend_from_slice(&inline_ids);
-                    spilled_names.extend_from_slice(&inline_names);
-                }
-                spilled_ids.push(id);
-                spilled_names.push(name);
-            }
-            len += 1;
-        }
-        let (ids, names) = if spilled_ids.is_empty() {
-            (
-                inline_ids.get_mut(..len).unwrap_or_default(),
-                inline_names.get_mut(..len).unwrap_or_default(),
-            )
-        } else {
-            (spilled_ids.as_mut_slice(), spilled_names.as_mut_slice())
         };
-        ids.reverse();
-        names.reverse();
-        let mut start_depth = 0_usize;
+        let parent_style = if parent == ROOT {
+            Some(theme.defaults())
+        } else {
+            usize::try_from(parent)
+                .ok()
+                .and_then(|index| by_stack.get(index))
+                .copied()
+                .filter(|style| style.is_cached())
+        };
+        if let Some(mut style) = parent_style {
+            let outer = arena.scopes(parent);
+            theme.apply_scope(scope, &outer, &mut style);
+            if let Some(slot) = by_stack.get_mut(target) {
+                *slot = style;
+            }
+            return style;
+        }
+        Self::style_miss_chain(arena, by_stack, theme, stack, parent)
+    }
+
+    /// Cold fallback for [`Self::style_miss`] when `parent` is also uncached.
+    #[inline(never)]
+    fn style_miss_chain(
+        arena: &Arena,
+        by_stack: &mut [Style],
+        theme: &Theme,
+        stack: u32,
+        parent: u32,
+    ) -> Style {
+        let mut inline = [0_u32; INLINE_UNCACHED];
+        inline[0] = stack;
+        let mut len = 1_usize;
+        let mut spilled = Vec::new();
+        let mut node = parent;
         let mut style = theme.defaults();
-        for depth in (1..len).rev() {
-            if let Some(&cached) = usize::try_from(ids[depth - 1])
+        while node != ROOT {
+            if let Some(&cached) = usize::try_from(node)
                 .ok()
                 .and_then(|index| by_stack.get(index))
                 && cached.is_cached()
             {
                 style = cached;
-                start_depth = depth;
                 break;
             }
+            if let Some(slot) = inline.get_mut(len) {
+                *slot = node;
+            } else {
+                if spilled.is_empty() {
+                    spilled.extend_from_slice(&inline);
+                }
+                spilled.push(node);
+            }
+            len += 1;
+            node = arena.parent(node);
         }
-        theme.apply_chain(names, ids, start_depth, &mut style, by_stack);
+        let uncached = if spilled.is_empty() {
+            inline.get(..len).unwrap_or_default()
+        } else {
+            spilled.as_slice()
+        };
+        theme.apply_uncached_chain(arena, uncached, &mut style, by_stack);
         style
     }
 }
