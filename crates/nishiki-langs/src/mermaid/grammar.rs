@@ -1705,17 +1705,23 @@ impl Pattern {
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },
-            Self::MermaidCodeBlockEnd | Self::ArchitectureEnd | Self::ClassDiagramAt2At1At1At0
-            | Self::GanttAt8End | Self::FlowchartAt5At0At0 | Self::FlowchartAt5At0At0At0 => Start {
+            Self::MermaidCodeBlockEnd => Start {
                 bytes: [
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0x1_0000_3e00, 0x4000_0001_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true },
+                matches_at_end: false },
             Self::Architecture => Start {
                 bytes: [0x1_0000_3e00, 0x2_0000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Self::ArchitectureEnd => Start {
+                bytes: [
+                    0x400_0001_0000_3e00, 0x4000_0001_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::ArchitectureAt0 => Start {
                 bytes: [0x20_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -1849,6 +1855,14 @@ impl Pattern {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::ClassDiagramAt2At1At1At0 | Self::GanttAt8End | Self::FlowchartAt5At0At0
+            | Self::FlowchartAt5At0At0At0 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: true },
             Self::ClassDiagramAt2At1At2 | Self::GitGraphAt4 => Start {
                 bytes: [
                     0x1_0000_3e00, 0x2000_0000_2000,

@@ -2733,8 +2733,8 @@ impl Pattern {
             Self::PackageNameAt0 => Start {
                 bytes: [0, 0x1_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::PackageNameAt0End | Self::ImportAt0End | Self::CommentsAt1End | Self::RunesAt0At0
-            | Self::Nested4At0End | Self::Nested4At0At0 | Self::Nested4At0At1 => Start {
+            Self::PackageNameAt0End | Self::ImportAt0End | Self::CommentsAt1End
+            | Self::Nested4At0End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2886,6 +2886,13 @@ impl Pattern {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::RunesAt0At0 | Self::Nested4At0 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::RunesAt0At1 => Start {
                 bytes: [
                     0xffff_ff7f_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2927,16 +2934,17 @@ impl Pattern {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::Nested4At0 => Start {
-                bytes: [
-                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
             Self::Nested5At0 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Self::Nested4At0At0 => Start {
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested4At0At1 => Start {
+                bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::Nested4At0At2 => Start {
                 bytes: [0x3ff_6800_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),

@@ -4211,11 +4211,11 @@ impl Pattern {
             Self::ImportAt0 | Self::Generator => Start {
                 bytes: [0, 0x40_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::ImportAt0End | Self::CommentsAt0End | Self::CommentsAt0At0 | Self::CommentsBaseEnd
+            Self::ImportAt0End | Self::CommentsAt0End | Self::CommentsBaseEnd
             | Self::CommentsStringSingleThreeEnd | Self::CommentsStringDoubleThreeEnd
             | Self::LambdaParameterWithDefaultEnd | Self::LineContinuationAt1End
             | Self::MemberAccessEnd | Self::ImportAt1End | Self::MemberAccessClassEnd
-            | Self::DocstringStatementEnd | Self::DocstringPrompt => Start {
+            | Self::DocstringStatementEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -4232,6 +4232,10 @@ impl Pattern {
             | Self::CommentsStringDoubleThree | Self::FstringTerminatorMultiTailAt6
             | Self::FstringTerminatorSingleTailAt6 => Start {
                 bytes: [0x8_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::CommentsAt0At0 => Start {
+                bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::CommentsAt0At1 => Start {
@@ -4710,6 +4714,10 @@ impl Pattern {
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Self::DocstringPrompt => Start {
+                bytes: [0x4000_4001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::DocstringAt1 | Self::DocstringAt3 => Start {
                 bytes: [0, 0x4_0000_0004_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),

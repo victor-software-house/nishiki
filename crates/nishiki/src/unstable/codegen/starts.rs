@@ -91,13 +91,13 @@ pub fn start(regex: &str, backref: BackrefStart) -> Start {
     .alternation(&parsed.root);
     let kept = found.kept;
     Start {
-        bytes: if found.anywhere { Bytes::ALL.0 } else { bytes.0 },
+        bytes: bytes.0,
         places: Places {
             away: !kept.line_start_only,
             line_start: !kept.off_line_start,
             in_word: !kept.line_start_only && !kept.out_of_words,
         },
-        matches_at_end: end.anywhere || end.empty.is_some_and(Bytes::is_all),
+        matches_at_end: end.empty.is_some_and(Bytes::is_all),
         in_word_first: kept.out_of_words && !strict.kept.out_of_words && !kept.line_start_only,
     }
 }
@@ -163,7 +163,7 @@ pub fn takes_one_blank(regex: &str, backref: BackrefStart) -> bool {
         let set = after
             .empty
             .map_or(after.set, |empty| after.set.union(empty));
-        !after.anywhere && !after.kept.line_start_only && !set.has(b' ') && !set.has(b'\t')
+        !after.kept.line_start_only && !set.has(b' ') && !set.has(b'\t')
     })
 }
 
@@ -195,7 +195,7 @@ fn blank_start(items: &[&Node], backref: BackrefStart) -> bool {
     let set = found
         .empty
         .map_or(found.set, |empty| found.set.union(empty));
-    found.anywhere || set.has(b' ') || set.has(b'\t')
+    set.has(b' ') || set.has(b'\t')
 }
 
 /// The analysis of `items` read as one sequence.

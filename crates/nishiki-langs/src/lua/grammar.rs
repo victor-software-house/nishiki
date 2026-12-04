@@ -1147,7 +1147,7 @@ impl Pattern {
                 bytes: [0x2001_0000_0200, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::CommentAt0End | Self::StringAt3At0 | Self::LdocTag => Start {
+            Self::CommentAt0End | Self::StringAt3At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -1347,6 +1347,10 @@ impl Pattern {
             Self::EmmydocAt22 => Start {
                 bytes: [0, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Self::LdocTag => Start {
+                bytes: [0x1_0000_0200, 0x1, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::RootAt10 => Start {
                 bytes: [0, 0x80_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },

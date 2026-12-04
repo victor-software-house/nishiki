@@ -12159,54 +12159,42 @@ impl Pattern {
                 bytes: [0, 0x1000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::MultilineOptionalArgNoHighlight | Self::EmbeddedCodeEnvAt0At2
-            | Self::EmbeddedCodeEnvAt0At4 | Self::EmbeddedCodeEnvAt0At6
+            Self::MultilineOptionalArgNoHighlight => Start {
+                bytes: [0x1_0000_3e00, 0x800_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::MultilineOptionalArgNoHighlightEnd | Self::MultilineOptionalArgEnd
+            | Self::SongsChordsAt0End => Start {
+                bytes: [0, 0x2000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::EmbeddedCodeEnvAt0At2 | Self::EmbeddedCodeEnvAt0At4 | Self::EmbeddedCodeEnvAt0At6
             | Self::EmbeddedCodeEnvAt0At7 | Self::EmbeddedCodeEnvAt0At8
             | Self::EmbeddedCodeEnvAt0At9 | Self::EmbeddedCodeEnvAt0At10
             | Self::EmbeddedCodeEnvAt0At11 | Self::EmbeddedCodeEnvAt0At12
             | Self::EmbeddedCodeEnvAt0At13 | Self::EmbeddedCodeEnvAt0At14
             | Self::EmbeddedCodeEnvAt0At15 | Self::EmbeddedCodeEnvAt0At16
-            | Self::EmbeddedCodeEnvAt0At17 | Self::EmbeddedCodeEnvAt0At18
-            | Self::EmbeddedCodeEnvAt1At1 | Self::EmbeddedCodeEnvAt2At1
-            | Self::EmbeddedCodeEnvAt3At1 | Self::EmbeddedCodeEnvAt4At1
-            | Self::EmbeddedCodeEnvAt5At1 | Self::EmbeddedCodeEnvAt6At1
-            | Self::EmbeddedCodeEnvAt7At1 | Self::EmbeddedCodeEnvAt8At1
-            | Self::EmbeddedCodeEnvAt9At1 | Self::EmbeddedCodeEnvAt10At1
-            | Self::EmbeddedCodeEnvAt11At1 | Self::EmbeddedCodeEnvAt12At1
-            | Self::EmbeddedCodeEnvAt13At1 | Self::EmbeddedCodeEnvAt14At1
-            | Self::EmbeddedCodeEnvAt16At0 | Self::EmbeddedCodeEnvAt16At0At0
-            | Self::EmbeddedCodeEnvAt16At1 | Self::EmbeddedCodeEnvAt16At1At0
-            | Self::EmbeddedCodeEnvAt16At2 | Self::EmbeddedCodeEnvAt16At2At0
-            | Self::EmbeddedCodeEnvAt16At3 | Self::EmbeddedCodeEnvAt16At3At0
-            | Self::EmbeddedCodeEnvAt16At4 | Self::EmbeddedCodeEnvAt16At4At0
-            | Self::EmbeddedCodeEnvAt16At5 | Self::EmbeddedCodeEnvAt16At5At0
-            | Self::EmbeddedCodeEnvAt16At6 | Self::EmbeddedCodeEnvAt16At6At0
-            | Self::EmbeddedCodeEnvAt16At7 | Self::EmbeddedCodeEnvAt16At7At0
-            | Self::EmbeddedCodeEnvAt16At8 | Self::EmbeddedCodeEnvAt16At8At0
-            | Self::EmbeddedCodeEnvAt16At9 | Self::EmbeddedCodeEnvAt16At9At0
-            | Self::EmbeddedCodeEnvAt16At10 | Self::EmbeddedCodeEnvAt16At10At0
-            | Self::EmbeddedCodeEnvAt16At11 | Self::EmbeddedCodeEnvAt16At11At0
-            | Self::EmbeddedCodeEnvAt16At12 | Self::EmbeddedCodeEnvAt16At12At0
-            | Self::EmbeddedCodeEnvAt16At13 | Self::EmbeddedCodeEnvAt16At13At0
-            | Self::EmbeddedCodeEnvAt16At14 | Self::EmbeddedCodeEnvAt16At14At0
-            | Self::EmbeddedCodeEnvAt16At15 | Self::EmbeddedCodeEnvAt16At15At0
-            | Self::EmbeddedCodeEnvAt16At16 | Self::EmbeddedCodeEnvAt16At16At0
-            | Self::EmbeddedCodeEnvAt16At17 | Self::EmbeddedCodeEnvAt16At17At0
-            | Self::EmbeddedCodeEnvAt16At18 | Self::EmbeddedCodeEnvAt16At18At0
-            | Self::EmbeddedCodeEnvAt17At1 | Self::TexCommentEnd | Self::TexCommentAt0End
-            | Self::TexCommentAt1End | Self::TexDollarMathEnd | Self::TexMathContentAt6At0
-            | Self::MultilineOptionalArg | Self::DocumentclassUsepackageMacroAt1
-            | Self::HyperrefMacroAt0At1 | Self::HyperrefMacroAt0At2 | Self::InlineCodeMacroAt0At0End
-            | Self::MultilineArgNoHighlight | Self::SongsEnvAt1At2 => Start {
-                bytes: [
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true },
-            Self::MultilineOptionalArgNoHighlightEnd | Self::MultilineOptionalArgEnd
-            | Self::SongsChordsAt0End => Start {
-                bytes: [0, 0x2000_0000, 0, 0],
+            | Self::EmbeddedCodeEnvAt0At17 | Self::EmbeddedCodeEnvAt1At1
+            | Self::EmbeddedCodeEnvAt2At1 | Self::EmbeddedCodeEnvAt3At1
+            | Self::EmbeddedCodeEnvAt4At1 | Self::EmbeddedCodeEnvAt5At1
+            | Self::EmbeddedCodeEnvAt6At1 | Self::EmbeddedCodeEnvAt7At1
+            | Self::EmbeddedCodeEnvAt8At1 | Self::EmbeddedCodeEnvAt9At1
+            | Self::EmbeddedCodeEnvAt10At1 | Self::EmbeddedCodeEnvAt11At1
+            | Self::EmbeddedCodeEnvAt12At1 | Self::EmbeddedCodeEnvAt13At1
+            | Self::EmbeddedCodeEnvAt14At1 | Self::EmbeddedCodeEnvAt16At0 | Self::TexBraces
+            | Self::EmbeddedCodeEnvAt16At1 | Self::EmbeddedCodeEnvAt16At2
+            | Self::EmbeddedCodeEnvAt16At3 | Self::EmbeddedCodeEnvAt16At4
+            | Self::EmbeddedCodeEnvAt16At5 | Self::EmbeddedCodeEnvAt16At6
+            | Self::EmbeddedCodeEnvAt16At7 | Self::EmbeddedCodeEnvAt16At8
+            | Self::EmbeddedCodeEnvAt16At9 | Self::EmbeddedCodeEnvAt16At10
+            | Self::EmbeddedCodeEnvAt16At11 | Self::EmbeddedCodeEnvAt16At12
+            | Self::EmbeddedCodeEnvAt16At13 | Self::EmbeddedCodeEnvAt16At14
+            | Self::EmbeddedCodeEnvAt16At15 | Self::EmbeddedCodeEnvAt16At16
+            | Self::EmbeddedCodeEnvAt16At17 | Self::EmbeddedCodeEnvAt16At18
+            | Self::EmbeddedCodeEnvAt17At1 | Self::TexMathContentAt8
+            | Self::DocumentclassUsepackageMacroAt1 | Self::Braces | Self::HyperrefMacroAt0At1
+            | Self::HyperrefMacroAt0At2 | Self::MultilineArgNoHighlight => Start {
+                bytes: [0, 0x800_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::EmbeddedCodeEnvAt0At2End | Self::EmbeddedCodeEnvAt0At4End
@@ -12232,6 +12220,25 @@ impl Pattern {
             | Self::EmbeddedCodeEnvAt16At18At1End | Self::EmbeddedCodeEnvAt17At1End => Start {
                 bytes: [0x1_0000_3e00, 0x1000_0000, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
+            Self::EmbeddedCodeEnvAt0At18 | Self::EmbeddedCodeEnvAt16At0At0
+            | Self::EmbeddedCodeEnvAt16At1At0 | Self::EmbeddedCodeEnvAt16At2At0
+            | Self::EmbeddedCodeEnvAt16At3At0 | Self::EmbeddedCodeEnvAt16At4At0
+            | Self::EmbeddedCodeEnvAt16At5At0 | Self::EmbeddedCodeEnvAt16At6At0
+            | Self::EmbeddedCodeEnvAt16At7At0 | Self::EmbeddedCodeEnvAt16At8At0
+            | Self::EmbeddedCodeEnvAt16At9At0 | Self::EmbeddedCodeEnvAt16At10At0
+            | Self::EmbeddedCodeEnvAt16At11At0 | Self::EmbeddedCodeEnvAt16At12At0
+            | Self::EmbeddedCodeEnvAt16At13At0 | Self::EmbeddedCodeEnvAt16At14At0
+            | Self::EmbeddedCodeEnvAt16At15At0 | Self::EmbeddedCodeEnvAt16At16At0
+            | Self::EmbeddedCodeEnvAt16At17At0 | Self::EmbeddedCodeEnvAt16At18At0
+            | Self::TexCommentEnd | Self::TexCommentAt0End | Self::TexCommentAt1End
+            | Self::TexDollarMathEnd | Self::TexMathContentAt6At0 | Self::InlineCodeMacroAt0At0End
+            | Self::SongsEnvAt1At2 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: true },
             Self::EmbeddedCodeEnvAt1At1End | Self::EmbeddedCodeEnvAt2At1End
             | Self::EmbeddedCodeEnvAt3At1End | Self::EmbeddedCodeEnvAt4At1End
             | Self::EmbeddedCodeEnvAt5At1End | Self::EmbeddedCodeEnvAt6At1End
@@ -12288,16 +12295,13 @@ impl Pattern {
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: true },
-            Self::TexBraces | Self::TexMathContentAt8 | Self::Braces => Start {
-                bytes: [0, 0x800_0000_0000_0000, 0, 0],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
             Self::AllBalancedEnvAt0At0 | Self::AllBalancedEnvAt1At0
             | Self::AllBalancedEnvAt2At0 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::OptionalArgBracketAt0 | Self::OptionalArgBracketNoHighlightAt0 => Start {
+            Self::OptionalArgBracketAt0 | Self::MultilineOptionalArg
+            | Self::OptionalArgBracketNoHighlightAt0 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },

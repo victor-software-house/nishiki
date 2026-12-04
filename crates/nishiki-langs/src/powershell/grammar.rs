@@ -838,14 +838,10 @@ impl Pattern {
                 bytes: [0x8_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::CommentEmbeddedDocsAt0 | Self::CommentEmbeddedDocsAt1 | Self::CommentLineEnd
-            | Self::RequiresDirectiveEnd | Self::StopParsingEnd => Start {
-                bytes: [
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
+            Self::CommentEmbeddedDocsAt0 | Self::CommentEmbeddedDocsAt1 => Start {
+                bytes: [0x4001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true },
+                matches_at_end: false },
             Self::RootAt1 => Start {
                 bytes: [0x507e_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -868,6 +864,13 @@ impl Pattern {
             Self::CommandsAt4 => Start {
                 bytes: [0, 0x10_0000_0010_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Self::CommentLineEnd | Self::RequiresDirectiveEnd | Self::StopParsingEnd => Start {
+                bytes: [
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: true },
             Self::RequiresDirective => Start {
                 bytes: [0, 0x4_0000_0004_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away]), matches_at_end: false },

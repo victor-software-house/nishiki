@@ -380,6 +380,16 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     pub(crate) fn pass_char(&self, i: usize, mixed: bool, each: bool) -> usize {
         match self.s.get(i) {
             Some(&b) if b < 0x80 => i + 1,
+            _ => self.pass_non_ascii(i, mixed, each),
+        }
+    }
+
+    /// Cold non-ASCII continuation of [`Lexer::pass_char`].
+    #[cfg(feature = "_rule-tables")]
+    #[cold]
+    #[inline(never)]
+    fn pass_non_ascii(&self, i: usize, mixed: bool, each: bool) -> usize {
+        match self.s.get(i) {
             Some(&b) if !each && starts_wide_space(b) => self.pass_wide_space(i, mixed),
             _ => self.char_end(i),
         }

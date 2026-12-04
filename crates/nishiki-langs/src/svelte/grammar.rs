@@ -2274,18 +2274,10 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::CommentsAt1 | Self::SpecialTagsModesAt1At0 | Self::SpecialTagsModesAt1At3
-            | Self::SpecialTagsModesAt2At1 | Self::SpecialTagsModesAt3At0
-            | Self::SpecialTagsModesAt4At0 | Self::TagsLangAt0 | Self::TagsLangStartAttributes
-            | Self::AttributesDirectivesAt0End | Self::InterpolationAt0At0
-            | Self::NestedAttributesKeyvalueGroup0At1 | Self::AttributesKeyvalueAt0End
-            | Self::TagsStartAttributes => Start {
-                bytes: [
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
+            Self::CommentsAt1 => Start {
+                bytes: [0x5000_2000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: true },
+                matches_at_end: false },
             Self::NestedSpecialTagsKeywordsGroup2At0 => Start {
                 bytes: [0, 0x220_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -2353,10 +2345,27 @@ impl Pattern {
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: true },
+            Self::SpecialTagsModesAt1At0 | Self::SpecialTagsModesAt2At1
+            | Self::SpecialTagsModesAt3At1At2 => Start {
+                bytes: [
+                    0x11_0000_3e00, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::SpecialTagsModesAt1At1End | Self::TagsGeneralEndEnd => Start {
                 bytes: [0x4000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::SpecialTagsModesAt1At3 | Self::TagsLangStartAttributes
+            | Self::AttributesDirectivesAt0End | Self::NestedAttributesKeyvalueGroup0At1
+            | Self::AttributesKeyvalueAt0End | Self::TagsStartAttributes => Start {
+                bytes: [
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: true },
             Self::DestructuringConstAt1 | Self::DestructuringAt1 => Start {
                 bytes: [0, 0x800_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -2372,6 +2381,13 @@ impl Pattern {
             Self::SpecialTagsModesAt2At2End | Self::SpecialTagsModesAt2At3
             | Self::AttributesDirectivesAt0 | Self::AttributesKeyvalueAt0 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::SpecialTagsModesAt3At0 | Self::SpecialTagsModesAt4At0 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::SpecialTagsModesAt3At0End => Start {
@@ -2391,13 +2407,6 @@ impl Pattern {
                 matches_at_end: false },
             Self::SpecialTagsModesAt3At1At1End => Start {
                 bytes: [0x200_0000_0000, 0x2000_0000_0000_0000, 0, 0],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
-            Self::SpecialTagsModesAt3At1At2 => Start {
-                bytes: [
-                    0x11_0000_3e00, 0x7ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::SpecialTagsModesAt3At1At3 | Self::SpecialTagsModesAt5At1 => Start {
@@ -2436,6 +2445,13 @@ impl Pattern {
                 matches_at_end: false },
             Self::TagsEndNode | Self::TagsLangEnd | Self::TagsLangAt0End => Start {
                 bytes: [0x1000_8000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::TagsLangAt0 => Start {
+                bytes: [
+                    0xbfff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::TagsLangStartAttributesEnd | Self::TagsVoidEnd | Self::TagsGeneralStartEnd
@@ -2497,6 +2513,14 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::InterpolationAt0At0 | Self::AttributesAttach
+            | Self::AttributesInterpolated => Start {
+                bytes: [
+                    0x1_0000_3e00, 0x800_0000_0000_0000,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::AttributesValueAt1 => Start {
                 bytes: [0x3ff_4084_0000_0000, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -2519,13 +2543,6 @@ impl Pattern {
             Self::AttributesKeyvalue => Start {
                 bytes: [
                     0x2010_0000_0000, 0x7ff_fffe_87ff_fffe,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
-            Self::AttributesAttach | Self::AttributesInterpolated => Start {
-                bytes: [
-                    0x1_0000_3e00, 0x800_0000_0000_0000,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),

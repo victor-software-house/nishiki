@@ -2295,15 +2295,12 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::SelectorEnd | Self::StringAt0End | Self::StringAt0At0 | Self::StringAt0At0End
-            | Self::StringAt1End | Self::StringAt1At0 | Self::StringAt1At0End | Self::AtRulesAt0End
-            | Self::AtRulesAt0At0 | Self::AtRulesAt0At2End | Self::AtRulesAt0At2At0
-            | Self::AtRulesAt0At2At0End | Self::AtRulesAt1At0 | Self::MediaQuery
-            | Self::AtRulesAt2End | Self::SharedNamesAt0End | Self::SharedNamesAt1End
-            | Self::RuleListInnardsAt7End | Self::AtRulesAt3End | Self::AtRulesAt4At0
-            | Self::AtRulesAt5At0 | Self::AtRulesAt6At0 | Self::AtRulesAt7At0 | Self::AtRulesAt8End
-            | Self::AtRulesAt8At0 | Self::AtRulesAt9End | Self::AtRulesAt9At0 | Self::AtRulesAt13At1
-            | Self::AtRulesAt14At0 | Self::AtRulesAt15At0 | Self::VueStyleAttributeAt4End => Start {
+            Self::SelectorEnd | Self::StringAt0End | Self::StringAt0At0End | Self::StringAt1End
+            | Self::StringAt1At0End | Self::AtRulesAt0End | Self::AtRulesAt0At2End
+            | Self::AtRulesAt0At2At0End | Self::MediaQuery | Self::AtRulesAt2End
+            | Self::SharedNamesAt0End | Self::SharedNamesAt1End | Self::RuleListInnardsAt7End
+            | Self::AtRulesAt3End | Self::AtRulesAt8End | Self::AtRulesAt9End
+            | Self::VueStyleAttributeAt4End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2356,9 +2353,23 @@ impl Pattern {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::StringAt0At0 | Self::AtRulesAt0At2At0 => Start {
+                bytes: [
+                    0xffff_fffb_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::StringAt1 | Self::FunctionalPseudoClassesAt1At2
             | Self::FunctionalPseudoClassesAt1At2End => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::StringAt1At0 => Start {
+                bytes: [
+                    0xffff_ff7f_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::SelectorInnardsAt11At2 => Start {
@@ -2564,18 +2575,31 @@ impl Pattern {
                 bytes: [0x1_0000_3e00, 0x1, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::AtRulesAt0At0 => Start {
+                bytes: [
+                    0xf7ff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::AtRulesAt0At1 | Self::AtRulesAt1 | Self::AtRulesAt2 | Self::FontFeaturesAt0
             | Self::FontFeaturesAt1 | Self::FontFeaturesAt2 | Self::FontFeaturesAt3
             | Self::FontFeaturesAt4 | Self::FontFeaturesAt5 | Self::AtRulesAt3 | Self::AtRulesAt4
-            | Self::AtRulesAt5 | Self::AtRulesAt6 | Self::AtRulesAt7 | Self::AtRulesAt8
-            | Self::AtRulesAt9 | Self::AtRulesAt10 | Self::AtRulesAt11 | Self::AtRulesAt13
-            | Self::AtRulesAt14 | Self::AtRulesAt15 => Start {
+            | Self::AtRulesAt4At0 | Self::AtRulesAt5 | Self::AtRulesAt5At0 | Self::AtRulesAt6
+            | Self::AtRulesAt6At0 | Self::AtRulesAt7 | Self::AtRulesAt7At0 | Self::AtRulesAt8
+            | Self::AtRulesAt8At0 | Self::AtRulesAt9 | Self::AtRulesAt9At0 | Self::AtRulesAt10
+            | Self::AtRulesAt11 | Self::AtRulesAt13 | Self::AtRulesAt14 | Self::AtRulesAt14At0
+            | Self::AtRulesAt15 | Self::AtRulesAt15At0 => Start {
                 bytes: [0, 0x1, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::AtRulesAt1End | Self::RuleListInnardsAt9 | Self::AtRulesAt14At0End
             | Self::VueStyleAttributeAt6 => Start {
                 bytes: [0x800_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::AtRulesAt1At0 => Start {
+                bytes: [0x8001_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::AtRulesAt1At0End => Start {
@@ -2702,6 +2726,13 @@ impl Pattern {
                 matches_at_end: false },
             Self::AtRulesAt13End => Start {
                 bytes: [0x800_0000_0000_0000, 0x800_0000_0000_0001, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::AtRulesAt13At1 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::VueStyleAttributeAt5End => Start {

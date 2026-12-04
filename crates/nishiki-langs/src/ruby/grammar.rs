@@ -2927,11 +2927,11 @@ impl Pattern {
             Self::RootAt21 => Start {
                 bytes: [0, 0x4_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::RootAt21End | Self::Params | Self::RootAt32End | Self::RootAt32At0End
-            | Self::RegexSubAt6End | Self::RootAt46End | Self::RootAt51End | Self::RootAt56End
-            | Self::RootAt61End | Self::RootAt66End | Self::RootAt71End | Self::RootAt72End
-            | Self::RootAt77End | Self::RootAt82End | Self::RootAt86End | Self::HeredocEnd
-            | Self::RootAt106At0 | Self::RootAt106At0At0 => Start {
+            Self::RootAt21End | Self::RootAt32End | Self::RootAt32At0End | Self::RegexSubAt6End
+            | Self::RootAt46End | Self::RootAt51End | Self::RootAt56End | Self::RootAt61End
+            | Self::RootAt66End | Self::RootAt71End | Self::RootAt72End | Self::RootAt77End
+            | Self::RootAt82End | Self::RootAt86End | Self::HeredocEnd
+            | Self::RootAt106At0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2977,7 +2977,8 @@ impl Pattern {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::RootAt30At0 | Self::RootAt31At0 | Self::RootAt32At0 => Start {
+            Self::RootAt30At0 | Self::RootAt31At0 | Self::Params | Self::RootAt32At0
+            | Self::RootAt106At0At0 => Start {
                 bytes: [0x440_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },

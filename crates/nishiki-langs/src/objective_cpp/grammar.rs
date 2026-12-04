@@ -17588,15 +17588,7 @@ impl Pattern {
             | Self::PreprocessorRuleDisabledInterfaceAt1 | Self::CommentAt1End
             | Self::PreprocessorRuleEnabledImplementationAt1
             | Self::PreprocessorRuleDisabledImplementationAt1 | Self::MethodSuperEnd
-            | Self::CPreprocessorRuleEnabledAt0At0 | Self::CCommentsAt3End | Self::CNumbersEnd
-            | Self::CNumbersAt0 | Self::CNumbersAt1 | Self::CNumbersAt2 | Self::CNumbersAt3
-            | Self::CNumbersAt4 | Self::CNumbersAt5 | Self::CPreprocessorRuleEnabledBlockAt0At0
-            | Self::CPreprocessorRuleDisabledBlockAt0At0
-            | Self::CPreprocessorRuleEnabledElifBlockAt0 | Self::CPreprocessorRuleDisabledElifAt0
-            | Self::CPreprocessorRuleDisabledBlockAt0At5At0
-            | Self::CPreprocessorRuleConditionalBlockAt0At0 | Self::CPreprocessorRuleDisabledAt0At0
-            | Self::CPreprocessorRuleEnabledElifAt0 | Self::CPreprocessorRuleDisabledAt0At5At0
-            | Self::CPreprocessorRuleConditionalAt0At0 | Self::CSwitchStatementEnd
+            | Self::CCommentsAt3End | Self::CNumbersEnd | Self::CSwitchStatementEnd
             | Self::CSwitchStatementAt0 | Self::CPreprocessorRuleDefineLineContentsAt4End
             | Self::CppSpecialBlockAt2End | Self::CppSpecialBlockAt3End => Start {
                 bytes: [
@@ -17804,6 +17796,21 @@ impl Pattern {
             Self::AppleFoundationFunctionalMacros => Start {
                 bytes: [0, 0x4002, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Self::CPreprocessorRuleEnabledAt0At0 | Self::CMethodAccessCapture1At1
+            | Self::CMemberAccessCapture1At1 | Self::CMemberAccessCapture4At2Capture1At1
+            | Self::CMethodAccessCapture4At2Capture1At1 | Self::CPreprocessorRuleEnabledBlockAt0At0
+            | Self::CPreprocessorRuleDisabledBlockAt0At0
+            | Self::CPreprocessorRuleEnabledElifBlockAt0 | Self::CPreprocessorRuleDisabledElifAt0
+            | Self::CPreprocessorRuleDisabledBlockAt0At5At0
+            | Self::CPreprocessorRuleConditionalBlockAt0At0 | Self::CPreprocessorRuleDisabledAt0At0
+            | Self::CPreprocessorRuleEnabledElifAt0 | Self::CPreprocessorRuleDisabledAt0At5At0
+            | Self::CPreprocessorRuleConditionalAt0At0 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::CPreprocessorRuleEnabledAt0At0End | Self::CPreprocessorRuleEnabledBlockAt0At0End
             | Self::CPreprocessorRuleDisabledBlockAt0At0End
             | Self::CPreprocessorRuleEnabledElifBlockAt0End
@@ -17834,6 +17841,10 @@ impl Pattern {
             Self::CNumbers => Start {
                 bytes: [0x3ff_4000_0000_0000, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
+            Self::CNumbersAt0 | Self::CNumbersAt2 | Self::CNumbersAt3 | Self::CNumbersAt4 => Start {
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::CNumbersAt0Capture2At0 | Self::CNumbersAt0Capture5At0
             | Self::CNumbersAt0Capture11At0 | Self::CNumbersAt1Capture2At0
             | Self::CNumbersAt1Capture5At0 | Self::CNumbersAt1Capture11At0
@@ -17842,6 +17853,14 @@ impl Pattern {
             | Self::CNumbersAt5Capture2At0 | Self::CNumbersAt5Capture8At0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Self::CNumbersAt1 => Start {
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::CNumbersAt5 => Start {
+                bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::CNumbersAt6 => Start {
                 bytes: [0x3ff_6880_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -17910,15 +17929,6 @@ impl Pattern {
             Self::SpecialVariablesAt0 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::CMethodAccessCapture1At1 | Self::CMemberAccessCapture1At1
-            | Self::CMemberAccessCapture4At2Capture1At1
-            | Self::CMethodAccessCapture4At2Capture1At1 => Start {
-                bytes: [
-                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
             Self::CFunctionCallInnardsAt5 | Self::CCFunctionCall
             | Self::CPreprocessorRuleDefineLineContentsAt4
             | Self::CPreprocessorRuleDefineLineFunctionsAt6 | Self::CFunctionInnardsAt4 => Start {
