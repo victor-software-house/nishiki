@@ -1,4 +1,4 @@
-//! Haskell on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Haskell on the shared rule engine ([`rules`]): the grammar's types.
 
 use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::scope::S;
@@ -16,18 +16,28 @@ pub(crate) struct Haskell;
 
 impl Grammar for Haskell {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Haskell";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 16;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {

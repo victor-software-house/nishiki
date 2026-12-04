@@ -1,4 +1,4 @@
-//! TeX on the shared rule engine ([`crate::rules`]): the grammar's types,
+//! TeX on the shared rule engine ([`rules`]): the grammar's types,
 //! and where R, which `\Sexpr{…}` embeds, hands the line back.
 
 use super::grammar::{Nested, Pattern, Rule, Sc};
@@ -18,17 +18,26 @@ pub(crate) struct Tex;
 
 impl Grammar for Tex {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "TeX";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 5;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {

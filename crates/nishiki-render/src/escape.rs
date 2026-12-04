@@ -5,7 +5,7 @@ use memchr::memchr3_iter;
 /// Appends `text` to `out`, escaping HTML text characters (`&`, `<`, `>`).
 ///
 /// Clean spans between special bytes are copied in bulk using
-/// [`memchr::memchr3_iter`].
+/// [`memchr3_iter`].
 pub fn escape_html_text_into(text: &str, out: &mut String) {
     let bytes = text.as_bytes();
     let mut last = 0;

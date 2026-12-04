@@ -1,4 +1,4 @@
-//! Objective-C++ on the shared rule engine ([`crate::rules`]): the grammar's
+//! Objective-C++ on the shared rule engine ([`rules`]): the grammar's
 //! types and what a line keeps for its matchers.
 
 use super::grammar::{Expr, Nested, Pattern, Rule, Sc};
@@ -34,22 +34,30 @@ impl ObjcMemory for Extra {
 
 impl Grammar for ObjectiveCpp {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Objective-C++";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 13;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const TRACKS_LIMIT_HITS: bool = true;
-    /// A parameter name, `(?<=[0-9A-Z_a-z] |…)\s*([A-Z_a-z]\w*)`, can start
-    /// at the second blank of a run: the blank before it must follow a word.
-    const BLANK_RUNS: BlankRuns = BlankRuns::Visit;
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -77,6 +85,10 @@ impl Grammar for ObjectiveCpp {
     fn rule_content(rule: Rule) -> Scopes<Sc> {
         rule.definition().content
     }
+
+    /// A parameter name, `(?<=[0-9A-Z_a-z] |…)\s*([A-Z_a-z]\w*)`, can start
+    /// at the second blank of a run: the blank before it must follow a word.
+    const BLANK_RUNS: BlankRuns = BlankRuns::Visit;
 
     /// A raw string keeps its delimiter, which its end repeats.
     fn rule_carried_state(rule: Rule) -> CarriedState {

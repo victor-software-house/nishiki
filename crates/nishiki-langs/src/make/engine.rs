@@ -1,4 +1,4 @@
-//! Makefiles on the shared rule engine ([`crate::rules`]).
+//! Makefiles on the shared rule engine ([`rules`]).
 //! The matchers answer with a [`Hit`].
 //! The glue here turns each hit into the spans the engine emits.
 

@@ -1,4 +1,4 @@
-//! Sass on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Sass on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::convert::Infallible;
 
@@ -18,26 +18,26 @@ pub(crate) struct Sass;
 
 impl Grammar for Sass {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Sass";
-    const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
-    const GROUPS: usize = 4;
-    /// The operators `\s-\s`, `\s-(?=\$)` and `\s-(?=\()` and the end
-    /// `(?=\s\(|and\(|\),)` take one blank and then require a character that
-    /// is not a blank ([`Pattern::takes_one_blank`]).
-    /// They match only at the last blank of a run.
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const ROOT: Rule = Rule::Root;
+
+    const GROUPS: usize = 4;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -57,6 +57,16 @@ impl Grammar for Sass {
 
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
+    }
+
+    /// The operators `\s-\s`, `\s-(?=\$)` and `\s-(?=\()` and the end
+    /// `(?=\s\(|and\(|\),)` take one blank and then require a character that
+    /// is not a blank ([`Pattern::takes_one_blank`]).
+    /// They match only at the last blank of a run.
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     fn rule_carried_state(rule: Rule) -> CarriedState {

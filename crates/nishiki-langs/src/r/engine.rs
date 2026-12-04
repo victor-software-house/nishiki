@@ -1,4 +1,4 @@
-//! R on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! R on the shared rule engine ([`rules`]): the grammar's types.
 
 use super::grammar::{Pattern, Rule};
 use super::scope::S;
@@ -16,21 +16,31 @@ pub(crate) struct R;
 
 impl Grammar for R {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "R";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     /// A markdown link, `(\[)(?:(\w+)(:{2,3}))?(\w+)(\(\))?(])`, records six.
     const GROUPS: usize = 7;
+
     /// A roxygen fence's begin, `` (`{3,})\s*(.*) ``, and `@examples`, with
     /// `\s*` before the line's end, take the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

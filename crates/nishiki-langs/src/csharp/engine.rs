@@ -1,4 +1,4 @@
-//! C# on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! C# on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::cell::Cell;
 
@@ -29,19 +29,31 @@ pub(crate) struct Extra {
 
 impl Grammar for CSharp {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "C#";
+
     const ROOT: Rule = Rule::Root;
-    const MARKS_FIRST_LINE: bool = true;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 13;
+
     const CAPTURED_EOL: bool = true;
+
+    const MARKS_FIRST_LINE: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: S) -> ScopeName {
@@ -64,11 +76,11 @@ impl Grammar for CSharp {
         rule.definition().content
     }
 
-    const WHILES: bool = Rule::HAS_WHILE;
-
     fn rule_while(rule: Rule) -> Option<Pattern> {
         rule.while_pattern()
     }
+
+    const WHILES: bool = Rule::HAS_WHILE;
 
     fn rule_carried_state(_rule: Rule) -> CarriedState {
         CarriedState::None

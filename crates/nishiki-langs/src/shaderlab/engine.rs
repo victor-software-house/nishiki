@@ -1,4 +1,4 @@
-//! ShaderLab on the shared rule engine ([`crate::rules`]): the grammar's
+//! ShaderLab on the shared rule engine ([`rules`]): the grammar's
 //! types, what its matchers remember about a line, and where HLSL hands the
 //! line back.
 
@@ -53,21 +53,26 @@ pub(crate) struct ShaderLab;
 
 impl Grammar for ShaderLab {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "ShaderLab";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 2;
-    /// A Unity word that matches inside a block gives the line back to the
-    /// block mid-line, which hands it to HLSL again.
-    const EMBEDS: bool = true;
-    const SKIPS_PLACES: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -88,6 +93,10 @@ impl Grammar for ShaderLab {
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
     }
+
+    /// A Unity word that matches inside a block gives the line back to the
+    /// block mid-line, which hands it to HLSL again.
+    const EMBEDS: bool = true;
 
     fn rule_carried_state(rule: Rule) -> CarriedState {
         rule.carried_state()
@@ -111,16 +120,18 @@ impl Grammar for ShaderLab {
         table_scan(lexer)
     }
 
-    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
-        lexer.after_missed_word(p)
-    }
-
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {
         lexer.matcher(pattern, p)
     }
 
     fn tokenize_nested(_: &mut Lexer<'_>, nested: Nested, _: usize, _: usize, _: u32) {
         match nested {}
+    }
+
+    const SKIPS_PLACES: bool = true;
+
+    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
+        lexer.after_missed_word(p)
     }
 }
 

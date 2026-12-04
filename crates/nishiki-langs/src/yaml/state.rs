@@ -7,7 +7,7 @@ use crate::tag;
 /// The high byte that marks a frame as one of YAML's.
 const TAG: u16 = tag::YAML;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// An open context.
     pub(crate) enum Rule: TAG {
         /// Outside every context.

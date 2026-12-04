@@ -12,9 +12,9 @@
 //! `[0-9]` and `[A-Za-z]` are ASCII.
 //!
 //! Most of the grammar is `\b(…)\b` and `\b(?i:…)\b` alternations of words.
-//! Their words are in [`super::words`], each with the bits of the patterns
+//! Their words are in [`words`], each with the bits of the patterns
 //! that list it.
-//! `(?i)` compares words through [`crate::case_fold`].
+//! `(?i)` compares words through [`case_fold`].
 
 use super::engine::{Lexer, Word};
 use super::grammar::Pattern;

@@ -1,4 +1,4 @@
-//! GDScript on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! GDScript on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::convert::Infallible;
 
@@ -18,20 +18,30 @@ pub(crate) struct Gdscript;
 
 impl Grammar for Gdscript {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "GDScript";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 6;
+
     /// A comment's `\n?`, a line continuation's `\s*$\n?` and a node path's
     /// trailing `\s*` take the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

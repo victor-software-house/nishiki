@@ -1,4 +1,4 @@
-//! C++ on the shared rule engine ([`crate::rules`]): the grammar's types and
+//! C++ on the shared rule engine ([`rules`]): the grammar's types and
 //! what its matchers remember about a line.
 
 use std::cell::Cell;
@@ -142,19 +142,31 @@ impl Cpp {
 
 impl Grammar for Cpp {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "C++";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 128;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const LONGEST_NAMED_DELIMITER: usize = RAW_DELIMITER_MAX;
+
     const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {

@@ -1,4 +1,4 @@
-//! CoffeeScript on the shared rule engine ([`crate::rules`]): the grammar's
+//! CoffeeScript on the shared rule engine ([`rules`]): the grammar's
 //! types.
 
 use std::cell::Cell;

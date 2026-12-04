@@ -69,7 +69,7 @@ impl Lexer<'_> {
                 let space = self.space_end(end);
                 end = self.lit(space, second).filter(|_| space > end)?;
             }
-            (self.word_at(end).is_none()).then_some(end)
+            self.word_at(end).is_none().then_some(end)
         })
     }
 

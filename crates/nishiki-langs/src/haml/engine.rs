@@ -1,4 +1,4 @@
-//! HAML on the shared rule engine ([`crate::rules`]): the grammar's types, and
+//! HAML on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
 use super::grammar::{Nested, Pattern, Rule};
@@ -21,20 +21,33 @@ pub(crate) struct Haml;
 
 impl Grammar for Haml {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     /// The buffer for a filter's indent, which the engine fills at each
     /// hand-over ([`rules::Embeds::parent_text`]).
     type Extra = Vec<u8>;
+
     /// The same buffer, kept for its room.
     type Kept = Vec<u8>;
 
     const NAME: &'static str = "HAML";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Text.scope();
+
     const GROUPS: usize = 4;
+
+    const SOURCE: Scope = S::Text.scope();
+
+    fn scope(scope: S) -> ScopeName {
+        ScopeName::Fixed(scope.scope())
+    }
 
     fn extra(kept: Vec<u8>) -> Vec<u8> {
         kept
@@ -42,10 +55,6 @@ impl Grammar for Haml {
 
     fn keep(extra: Vec<u8>) -> Vec<u8> {
         extra
-    }
-
-    fn scope(scope: S) -> ScopeName {
-        ScopeName::Fixed(scope.scope())
     }
 
     fn rule_code(rule: Rule) -> u16 {

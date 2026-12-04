@@ -1,4 +1,4 @@
-//! Blade's copy of PHP on the shared rule engine ([`crate::rules`]): the
+//! Blade's copy of PHP on the shared rule engine ([`rules`]): the
 //! grammar's types, and where an embedded language hands the line back.
 
 use std::num::NonZeroU32;
@@ -27,24 +27,30 @@ pub(crate) struct Blade;
 
 impl Grammar for Blade {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     /// The place of the open rule nearest the root that shuts Blade's
     /// injection out ([`shuts_out`]).
     /// The root never does, so the place is never 0.
     type Extra = Option<NonZeroU32>;
+
     type Kept = Option<NonZeroU32>;
 
     const NAME: &'static str = "Blade";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     /// A heredoc's begin, `(<<<)\s*("?)(HTML)(\2)(\s*)$`, takes the line feed.
     const CAPTURED_EOL: bool = true;
-    /// Blade's injection contains inside the PHP of an echo at every depth.
-    const DEPTH_HALTS: bool = true;
-    const WATCHES_FRAMES: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -57,10 +63,12 @@ impl Grammar for Blade {
         }
     }
 
-    /// Every name the grammar builds from a capture lowers it, as
-    /// `keyword.control.${1:/downcase}.php` does.
-    fn dyn_name_case(_prefix: &'static str) -> NameCase {
-        NameCase::Lowered
+    fn extra(kept: Option<NonZeroU32>) -> Option<NonZeroU32> {
+        kept
+    }
+
+    fn keep(extra: Option<NonZeroU32>) -> Option<NonZeroU32> {
+        extra
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -120,13 +128,7 @@ impl Grammar for Blade {
         lexer.tokenize_capture(nested, from, to, base);
     }
 
-    fn extra(kept: Option<NonZeroU32>) -> Option<NonZeroU32> {
-        kept
-    }
-
-    fn keep(extra: Option<NonZeroU32>) -> Option<NonZeroU32> {
-        extra
-    }
+    const WATCHES_FRAMES: bool = true;
 
     fn frames_opened(lexer: &mut Lexer<'_>) {
         lexer.x = lexer
@@ -135,6 +137,9 @@ impl Grammar for Blade {
             .last()
             .and_then(|(at, _)| place(at));
     }
+
+    /// Blade's injection contains inside the PHP of an echo at every depth.
+    const DEPTH_HALTS: bool = true;
 
     fn frame_pushed(lexer: &mut Lexer<'_>) {
         let innermost = lexer.open_rules().next();
@@ -158,6 +163,12 @@ impl Grammar for Blade {
 
     fn deep_halts_open(lexer: &Lexer<'_>) -> bool {
         lexer.x.is_none()
+    }
+
+    /// Every name the grammar builds from a capture lowers it, as
+    /// `keyword.control.${1:/downcase}.php` does.
+    fn dyn_name_case(_prefix: &'static str) -> NameCase {
+        NameCase::Lowered
     }
 }
 
@@ -334,7 +345,7 @@ fn interpolation(s: &[u8], p: usize) -> bool {
 
 /// The end of the `\s*` that starts `s`.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] contains it.
+/// [`classes::is_space`] contains it.
 fn blanks_end(s: &[u8]) -> usize {
     let mut at = 0;
     while let Some((c, n)) = utf8::char_at(s, at)

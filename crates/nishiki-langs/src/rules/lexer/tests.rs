@@ -59,17 +59,26 @@ const CLOSE: Scope = Scope::dynamic(3);
 
 impl Grammar for Brackets {
     type Scope = Scope;
+
     const NO_SCOPES: Scopes<Scope> = Scope::NO_SCOPES;
+
     type Rule = Root;
+
     type Pattern = Pattern;
+
     type Nested = Inside;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "brackets";
+
     const ROOT: Root = Root;
-    const SOURCE: Scope = OPEN;
+
     const GROUPS: usize = 4;
+
+    const SOURCE: Scope = OPEN;
 
     fn scope(scope: Scope) -> ScopeName {
         ScopeName::Fixed(scope)

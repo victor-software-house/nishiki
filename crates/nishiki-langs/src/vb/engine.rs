@@ -1,4 +1,4 @@
-//! Visual Basic on the shared rule engine ([`crate::rules`]): the grammar's
+//! Visual Basic on the shared rule engine ([`rules`]): the grammar's
 //! types.
 
 use std::convert::Infallible;
@@ -19,21 +19,31 @@ pub(crate) struct Vb;
 
 impl Grammar for Vb {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Visual Basic";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 6;
+
     /// `\n` is a match of its own.
     /// A function head's `.*\n?`, a comment's `\n` and the trailing `\s*` of a
     /// `Dim` name or a storage word take the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

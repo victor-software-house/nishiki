@@ -42,6 +42,8 @@ mod words;
 pub(crate) use blade::probe as blade_probe;
 #[cfg(feature = "lang-html-derivative")]
 pub(crate) use engine::GiveBack;
+#[cfg(not(feature = "lang-html-derivative"))]
+use engine::GiveBack;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 use scope::S;
@@ -143,7 +145,7 @@ pub(crate) fn lex_until(
     }
     let halts = (end, after);
     let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Html);
-    lexer.give_back = Some(engine::GiveBack::Halts(&halts));
+    lexer.give_back = Some(GiveBack::Halts(&halts));
     let (finished, halt) = lexer.run_until();
     (finished, halt.map(Stopped::halt))
 }
@@ -194,7 +196,7 @@ pub(crate) fn lex_derivative_until(
     line: Line<'_>,
     state: u32,
     span: Span,
-    give_back: Option<engine::GiveBack<'_>>,
+    give_back: Option<GiveBack<'_>>,
 ) -> (Finished, Option<usize>) {
     if line.text.len() <= line.start {
         return (Finished::unspent(state), None);
@@ -285,7 +287,7 @@ pub(crate) fn lex_blade_until(
     }
     let halts = (end, after);
     let mut lexer = engine::Lexer::new(cx, line, state, engine::Document::Blade);
-    lexer.give_back = Some(engine::GiveBack::Halts(&halts));
+    lexer.give_back = Some(GiveBack::Halts(&halts));
     let (finished, halt) = lexer.run_until();
     (finished, halt.map(Stopped::halt))
 }

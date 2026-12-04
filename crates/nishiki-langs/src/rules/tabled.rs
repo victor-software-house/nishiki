@@ -97,7 +97,7 @@ pub enum BlankRuns {
     Skip,
     /// It jumps to the run's last blank and tries there only the patterns
     /// that take exactly one blank
-    /// ([`Grammar::takes_one_blank`](super::Grammar::takes_one_blank)).
+    /// ([`Grammar::takes_one_blank`]).
     ///
     /// Such a pattern, as Sass's `\s-\s`, requires a character that is not a
     /// blank after its blank.

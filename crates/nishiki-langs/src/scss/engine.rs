@@ -1,4 +1,4 @@
-//! SCSS on the shared rule engine ([`crate::rules`]): the grammar's types,
+//! SCSS on the shared rule engine ([`rules`]): the grammar's types,
 //! and what the matchers remember about a line.
 //! The patterns that `source.css#…` brings in run on CSS's matchers.
 //! A line therefore keeps CSS's memory for them too.
@@ -54,25 +54,31 @@ pub(crate) struct Scss;
 
 impl Grammar for Scss {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "SCSS";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 14;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
-    }
-
-    fn dyn_name_case(prefix: &'static str) -> NameCase {
-        css::unit_name_case(prefix)
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -131,11 +137,13 @@ impl Grammar for Scss {
             Nested::Css(css) => lexer.css_capture(css, from, to, base),
         }
     }
+
+    fn dyn_name_case(prefix: &'static str) -> NameCase {
+        css::unit_name_case(prefix)
+    }
 }
 
 impl CssLike for Scss {
-    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
-
     #[inline]
     fn css_extra(extra: &Extra) -> &css::Extra {
         &extra.css
@@ -147,4 +155,6 @@ impl CssLike for Scss {
             .iter()
             .fold(base, |stack, scope| lexer.path_fixed(stack, scope.scope()))
     }
+
+    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
 }

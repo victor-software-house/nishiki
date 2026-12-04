@@ -121,7 +121,7 @@ impl Lexer<'_> {
             Pattern::RootAt7At1End => self.quote_x_end(p),
             Pattern::RootAt7At2End => self.repeat_x_end(p),
             Pattern::RootAt8 => self.slash_open(p),
-            Pattern::RootAt8At0 => (self.starts(p, b"$/")).then_some(p + 1),
+            Pattern::RootAt8At0 => self.starts(p, b"$/").then_some(p + 1),
             Pattern::RootAt3At3At0 => self.dollar_before(p, Delim::QrParen),
             Pattern::NestedParensInterpolatedAt0 => self.dollar_before(p, Delim::Qr),
             Pattern::RootAt4At5At0 => self.dollar_before(p, Delim::MatchQuote),

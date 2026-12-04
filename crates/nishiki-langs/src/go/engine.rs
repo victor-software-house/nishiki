@@ -1,4 +1,4 @@
-//! Go on the shared rule engine ([`crate::rules`]).
+//! Go on the shared rule engine ([`rules`]).
 //! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
@@ -57,18 +57,28 @@ impl HasRuns for Extra {
 
 impl Grammar for Go {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Go";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 54;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

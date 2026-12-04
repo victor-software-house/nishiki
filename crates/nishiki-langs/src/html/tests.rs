@@ -73,13 +73,13 @@ fn the_javascript_of_a_script_element_ends_at_its_end_tag() {
         second.last(),
         Some(&(">", "punctuation.definition.tag.end.html"))
     );
-    assert!(
+    assert_eq!(
         rows[1][0]
             .1
             .iter()
             .filter(|scope| *scope == "source.js")
-            .count()
-            == 1,
+            .count(),
+        1,
         "{:?}",
         rows[1][0].1
     );

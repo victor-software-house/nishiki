@@ -1,4 +1,4 @@
-//! PostCSS on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! PostCSS on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::convert::Infallible;
 
@@ -18,26 +18,26 @@ pub(crate) struct PostCss;
 
 impl Grammar for PostCss {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "PostCSS";
-    const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
-    const GROUPS: usize = 1;
-    /// The operator `\s-(?=\$)` and the property list's end `(?=\s\()` take
-    /// one blank and then require a character that is not a blank
-    /// ([`Pattern::takes_one_blank`]).
-    /// In `.a  -$x` the operator starts at the second blank, the last.
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const ROOT: Rule = Rule::Root;
+
+    const GROUPS: usize = 1;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -57,6 +57,16 @@ impl Grammar for PostCss {
 
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
+    }
+
+    /// The operator `\s-(?=\$)` and the property list's end `(?=\s\()` take
+    /// one blank and then require a character that is not a blank
+    /// ([`Pattern::takes_one_blank`]).
+    /// In `.a  -$x` the operator starts at the second blank, the last.
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     fn rule_carried_state(rule: Rule) -> CarriedState {

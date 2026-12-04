@@ -10,7 +10,7 @@
 //!
 //! `^` contains only at the start of the line: Shiki's engine does not match it
 //! after the line feed that ends the line.
-//! `(?i)` compares words through [`crate::case_fold`], so `ſ`, the Kelvin sign,
+//! `(?i)` compares words through [`case_fold`], so `ſ`, the Kelvin sign,
 //! `ß` and the Latin ligatures match the letters they fold to.
 
 mod comments;

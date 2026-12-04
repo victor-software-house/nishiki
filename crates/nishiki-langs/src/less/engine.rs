@@ -1,4 +1,4 @@
-//! Less on the shared rule engine ([`crate::rules`]): the grammar's types,
+//! Less on the shared rule engine ([`rules`]): the grammar's types,
 //! and what the matchers remember about a line.
 
 use std::cell::{Cell, OnceCell};
@@ -64,18 +64,28 @@ pub(crate) struct Less;
 
 impl Grammar for Less {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Less";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::SourceCss.scope();
+
     const GROUPS: usize = 5;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::SourceCss.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

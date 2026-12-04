@@ -44,18 +44,24 @@ enum DeepPattern {
 
 impl<const DEEP: bool> Grammar for Strings<DEEP> {
     type Scope = Scope;
+
     const NO_SCOPES: Scopes<Scope> = Scope::NO_SCOPES;
+
     type Rule = DeepRule;
+
     type Pattern = DeepPattern;
+
     type Nested = Inside;
+
     type Extra = Option<usize>;
+
     type Kept = Option<usize>;
 
     const NAME: &'static str = "strings";
+
     const ROOT: DeepRule = DeepRule::Root;
+
     const SOURCE: Scope = WORD;
-    const DEPTH_HALTS: bool = DEEP;
-    const WATCHES_FRAMES: bool = DEEP;
 
     fn scope(scope: Scope) -> ScopeName {
         ScopeName::Fixed(scope)
@@ -171,12 +177,16 @@ impl<const DEEP: bool> Grammar for Strings<DEEP> {
         }
     }
 
+    const WATCHES_FRAMES: bool = DEEP;
+
     fn frames_opened(lexer: &mut Lexer<'_, Self>) {
         lexer.x = lexer
             .frames
             .iter()
             .position(|frame| frame.rule == DeepRule::Shut);
     }
+
+    const DEPTH_HALTS: bool = DEEP;
 
     fn frame_pushed(lexer: &mut Lexer<'_, Self>) {
         if lexer.x.is_none() && lexer.top_rule() == DeepRule::Shut {

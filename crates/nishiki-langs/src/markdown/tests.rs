@@ -680,8 +680,9 @@ fn latex_and_tex_fences_embed_latex() {
                 .any(|scope| scope == "meta.embedded.block.latex"),
             "{name}: {stack:?}"
         );
-        assert!(
-            stack.last().and_then(|scope| scope.rsplit('.').next()) == Some("latex"),
+        assert_eq!(
+            stack.last().and_then(|scope| scope.rsplit('.').next()),
+            Some("latex"),
             "{name}: {stack:?}"
         );
     }

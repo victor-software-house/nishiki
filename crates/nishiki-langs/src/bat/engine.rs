@@ -1,4 +1,4 @@
-//! Batch on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Batch on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::convert::Infallible;
 
@@ -37,18 +37,31 @@ pub(crate) struct Bat;
 
 impl Grammar for Bat {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = Extra;
+
     /// Whether a Markdown fence embeds the line, which `lex` sets.
     type Kept = bool;
 
     const NAME: &'static str = "Batch";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 4;
+
+    const SOURCE: Scope = S::Source.scope();
+
+    fn scope(scope: S) -> ScopeName {
+        ScopeName::Fixed(scope.scope())
+    }
 
     fn extra(kept: bool) -> Extra {
         Extra {
@@ -59,10 +72,6 @@ impl Grammar for Bat {
 
     fn keep(extra: Extra) -> bool {
         extra.embedded
-    }
-
-    fn scope(scope: S) -> ScopeName {
-        ScopeName::Fixed(scope.scope())
     }
 
     fn rule_code(rule: Rule) -> u16 {

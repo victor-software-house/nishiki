@@ -1,4 +1,4 @@
-//! Java on the shared rule engine ([`crate::rules`]).
+//! Java on the shared rule engine ([`rules`]).
 //! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
@@ -97,17 +97,26 @@ impl Default for Extra {
 
 impl Grammar for Java {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Java";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 7;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

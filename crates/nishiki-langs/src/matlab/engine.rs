@@ -1,4 +1,4 @@
-//! MATLAB on the shared rule engine ([`crate::rules`]): the grammar's types
+//! MATLAB on the shared rule engine ([`rules`]): the grammar's types
 //! and what its matchers remember about a line.
 
 use std::cell::Cell;
@@ -41,27 +41,30 @@ impl Default for Extra {
 
 impl Grammar for Matlab {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "MATLAB";
-    const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
-    const GROUPS: usize = 29;
-    const CAPTURED_EOL: bool = true;
-    const TRACKS_LIMIT_HITS: bool = true;
-    /// The parens and indexing braces end at `(?<!\.\.\.).\n`, which matches
-    /// only at the last blank of a run that ends the line
-    /// ([`Pattern::takes_one_blank`]).
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const ROOT: Rule = Rule::Root;
+
+    const GROUPS: usize = 29;
+
+    const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
+    const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -83,6 +86,15 @@ impl Grammar for Matlab {
 
     fn rule_content(rule: Rule) -> Scopes<Sc> {
         rule.definition().content
+    }
+
+    /// The parens and indexing braces end at `(?<!\.\.\.).\n`, which matches
+    /// only at the last blank of a run that ends the line
+    /// ([`Pattern::takes_one_blank`]).
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     fn pattern_act(pattern: Pattern) -> Act<Self> {

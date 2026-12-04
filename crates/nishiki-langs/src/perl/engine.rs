@@ -1,4 +1,4 @@
-//! Perl on the shared rule engine ([`crate::rules`]): the grammar's types, and
+//! Perl on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
 use super::grammar::{Pattern, Rule};
@@ -29,18 +29,28 @@ pub(crate) struct Perl;
 
 impl Grammar for Perl {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Perl";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     /// A heredoc's begin, `(.*)\n?` after its label, takes the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: S) -> ScopeName {

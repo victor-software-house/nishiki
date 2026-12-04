@@ -8,7 +8,7 @@ use crate::tag;
 /// The high byte that marks a frame as one of the GraphQL lexer's.
 const TAG: u16 = tag::GRAPHQL;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// A begin/end rule of the grammar.
     /// It can stay open at the end of a line.
     pub(crate) enum Rule: TAG {

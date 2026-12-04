@@ -172,7 +172,7 @@ impl Lexer<'_> {
     }
 
     /// Where [`GiveBack::Halts`] takes the line back before `found`, the root's
-    /// next match (see [`crate::language::halt_before`]).
+    /// next match (see [`halt_before`]).
     fn halt_before(
         &self,
         found: Option<&Hit>,

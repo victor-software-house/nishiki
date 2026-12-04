@@ -343,7 +343,7 @@ impl<'a> Lexer<'a> {
     }
 
     /// Where `halts` takes the line back before `found`, the next match, while
-    /// only the root is open (see [`crate::language::halt_before`]).
+    /// only the root is open (see [`halt_before`]).
     ///
     /// `#[cold]`: only XML that another language embeds has halts, and kept
     /// out of `tokenize`, the test costs a document one branch per match.

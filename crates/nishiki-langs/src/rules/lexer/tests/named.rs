@@ -3,7 +3,12 @@
 #[cfg(feature = "_embedding")]
 use super::super::Deferrals;
 use super::super::Lexer;
-#[cfg(feature = "_embedding")]
+#[cfg(any(
+    feature = "_embedding",
+    feature = "lang-rust",
+    feature = "lang-javascript",
+    feature = "lang-html",
+))]
 use crate::Language;
 #[cfg(all(feature = "_embedding", feature = "lang-rust"))]
 use crate::arena::Arena;
@@ -63,13 +68,13 @@ pub(super) enum Mark {
 /// embedded body, under another function, so a test can tell it apart.
 #[cfg(all(feature = "_embedding", feature = "lang-rust"))]
 pub(super) fn inner_start(arena: &mut Arena, base: u32) -> u32 {
-    crate::Language::Rust.start_embedded(arena, base)
+    Language::Rust.start_embedded(arena, base)
 }
 
 /// What [`Rule::Inner`] carries: Rust, or nothing in a build without Rust.
 fn inner_state() -> CarriedState {
     #[cfg(feature = "lang-rust")]
-    let carried = CarriedState::Embed(crate::Language::Rust);
+    let carried = CarriedState::Embed(Language::Rust);
     #[cfg(not(feature = "lang-rust"))]
     let carried = CarriedState::None;
     carried
@@ -79,7 +84,7 @@ fn inner_state() -> CarriedState {
 /// without it.
 fn held_state() -> CarriedState {
     #[cfg(feature = "lang-javascript")]
-    let carried = CarriedState::Embed(crate::Language::JavaScript);
+    let carried = CarriedState::Embed(Language::JavaScript);
     #[cfg(not(feature = "lang-javascript"))]
     let carried = CarriedState::None;
     carried
@@ -88,7 +93,7 @@ fn held_state() -> CarriedState {
 /// What [`Rule::Mixed`] carries: HTML, or nothing in a build without it.
 fn mixed_state() -> CarriedState {
     #[cfg(feature = "lang-html")]
-    let carried = CarriedState::Embed(crate::Language::Html);
+    let carried = CarriedState::Embed(Language::Html);
     #[cfg(not(feature = "lang-html"))]
     let carried = CarriedState::None;
     carried
@@ -126,24 +131,35 @@ impl Name {
 pub(super) const AFTER: Scope = Scope::dynamic(1);
 
 impl Grammar for Named {
-    const NO_SCOPES: Scopes<Name> = Name::NO_SCOPES;
     type Scope = Name;
+
+    const NO_SCOPES: Scopes<Name> = Name::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Mark;
+
     type Nested = Lexed;
+
     #[cfg(feature = "_embedding")]
     type Extra = NamedKept;
+
     #[cfg(not(feature = "_embedding"))]
     type Extra = ();
+
     #[cfg(feature = "_embedding")]
     type Kept = NamedKept;
+
     #[cfg(not(feature = "_embedding"))]
     type Kept = ();
 
     const NAME: &'static str = "named";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = AFTER;
+
     const GROUPS: usize = 4;
+
+    const SOURCE: Scope = AFTER;
 
     fn scope(scope: Name) -> ScopeName {
         match scope {
@@ -156,9 +172,14 @@ impl Grammar for Named {
         }
     }
 
-    /// A word's name lowers its text, as `${0:/downcase}` would.
-    fn dyn_name_case(prefix: &'static str) -> NameCase {
-        if prefix == "word." { NameCase::Lowered } else { NameCase::AsWritten }
+    #[cfg(feature = "_embedding")]
+    fn extra(kept: Self::Kept) -> Self::Extra {
+        kept
+    }
+
+    #[cfg(feature = "_embedding")]
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -341,13 +362,13 @@ impl Grammar for Named {
     const DEFERS_NESTED: bool = true;
 
     #[cfg(feature = "_embedding")]
-    fn extra(kept: Self::Kept) -> Self::Extra {
-        kept
-    }
-
-    #[cfg(feature = "_embedding")]
-    fn keep(extra: Self::Extra) -> Self::Kept {
-        extra
+    fn defers_nested(nested: Lexed) -> Option<Language> {
+        match nested {
+            #[cfg(feature = "lang-javascript")]
+            Lexed::Script => Some(Language::JavaScript),
+            #[cfg(not(feature = "lang-javascript"))]
+            Lexed::Script => None,
+        }
     }
 
     #[cfg(feature = "_embedding")]
@@ -360,13 +381,8 @@ impl Grammar for Named {
         Some(&mut kept.deferrals)
     }
 
-    #[cfg(feature = "_embedding")]
-    fn defers_nested(nested: Lexed) -> Option<Language> {
-        match nested {
-            #[cfg(feature = "lang-javascript")]
-            Lexed::Script => Some(Language::JavaScript),
-            #[cfg(not(feature = "lang-javascript"))]
-            Lexed::Script => None,
-        }
+    /// A word's name lowers its text, as `${0:/downcase}` would.
+    fn dyn_name_case(prefix: &'static str) -> NameCase {
+        if prefix == "word." { NameCase::Lowered } else { NameCase::AsWritten }
     }
 }

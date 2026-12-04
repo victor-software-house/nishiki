@@ -1,4 +1,4 @@
-//! Astro on the shared rule engine ([`crate::rules`]): the grammar's types,
+//! Astro on the shared rule engine ([`rules`]): the grammar's types,
 //! and where each embedding rule takes its line back.
 
 use std::str;
@@ -27,28 +27,36 @@ pub(crate) struct Astro;
 
 impl Grammar for Astro {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     /// The capture groups the line defers ([`Grammar::deferred`]).
     type Extra = Option<Box<Deferrals>>;
+
     /// The same groups between the run and the engine's splice, and their
     /// buffers from line to line.
     type Kept = Option<Box<Deferrals>>;
 
     const NAME: &'static str = "Astro";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 5;
+
     /// A `//` comment in a quoted event handler value ends at the line
     /// feed, `(?=")|\n`, and takes it.
     const CAPTURED_EOL: bool = true;
-    /// An expression's object literal hands TSX back to the expression
-    /// mid-line, which then embeds TSX again.
-    const EMBEDS: bool = true;
+
     /// The frontmatter opens only at `\A`, on the document's first line.
     const MARKS_FIRST_LINE: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -59,6 +67,14 @@ impl Grammar for Astro {
                 suffix,
             },
         }
+    }
+
+    fn extra(kept: Self::Kept) -> Self::Extra {
+        kept
+    }
+
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -76,6 +92,10 @@ impl Grammar for Astro {
     fn rule_content(rule: Rule) -> Scopes<Sc> {
         rule.definition().content
     }
+
+    /// An expression's object literal hands TSX back to the expression
+    /// mid-line, which then embeds TSX again.
+    const EMBEDS: bool = true;
 
     fn rule_carried_state(rule: Rule) -> CarriedState {
         rule.carried_state()
@@ -134,14 +154,6 @@ impl Grammar for Astro {
         (nested == Rule::NestedJavaScript).then_some(Language::JavaScript)
     }
 
-    fn extra(kept: Self::Kept) -> Self::Extra {
-        kept
-    }
-
-    fn keep(extra: Self::Extra) -> Self::Kept {
-        extra
-    }
-
     fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<Deferrals>>> {
         Some(extra)
     }
@@ -167,18 +179,6 @@ impl Embeds for Astro {
         )
     }
 
-    /// An event handler value goes to JavaScript, from a fresh state on the
-    /// group's stack, as `TextMate` lexes a capture group again.
-    fn lex_nested(
-        _language: Language,
-        cx: &mut Context<'_>,
-        line: Line<'_>,
-        base: u32,
-    ) -> Option<Finished> {
-        let state = typescript::start_embedded(cx.arena, base);
-        Some(typescript::lex_capture(cx, line, state))
-    }
-
     /// The end of the embedding rule, and the patterns it lists before the
     /// embedded grammar. No embedding rule lists patterns after it.
     /// A backtick attribute value lists the bodies first: in a `<script>` or
@@ -192,6 +192,18 @@ impl Embeds for Astro {
             },
             None,
         )
+    }
+
+    /// An event handler value goes to JavaScript, from a fresh state on the
+    /// group's stack, as `TextMate` lexes a capture group again.
+    fn lex_nested(
+        _language: Language,
+        cx: &mut Context<'_>,
+        line: Line<'_>,
+        base: u32,
+    ) -> Option<Finished> {
+        let state = typescript::start_embedded(cx.arena, base);
+        Some(typescript::lex_capture(cx, line, state))
     }
 }
 

@@ -11,7 +11,7 @@
 //! A regular expression sees the line feed at the end of a line.
 //! So `\s` and a negated class such as `[^"]` match it there, and a match can
 //! end one past the text.
-//! `(?i)` compares words through [`crate::case_fold`], so `ſ` and the Kelvin
+//! `(?i)` compares words through [`case_fold`], so `ſ` and the Kelvin
 //! sign match `s` and `k`.
 
 mod blocks;

@@ -1,4 +1,4 @@
-//! Svelte on the shared rule engine ([`crate::rules`]): the grammar's types,
+//! Svelte on the shared rule engine ([`rules`]): the grammar's types,
 //! and where each embedding rule takes its line back.
 
 use super::grammar::{Pattern, Rule};
@@ -27,27 +27,40 @@ pub(crate) struct Svelte;
 
 impl Grammar for Svelte {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     /// The capture groups the line defers ([`Grammar::deferred`]).
     type Extra = Option<Box<Deferrals>>;
+
     /// The same groups between the run and the engine's splice, and their
     /// buffers from line to line.
     type Kept = Option<Box<Deferrals>>;
 
     const NAME: &'static str = "Svelte";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 7;
-    /// An interpolation's object literal hands TypeScript back to the
-    /// interpolation mid-line, which then embeds TypeScript again.
-    const EMBEDS: bool = true;
-    const WHILES: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
+    }
+
+    fn extra(kept: Self::Kept) -> Self::Extra {
+        kept
+    }
+
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -69,6 +82,12 @@ impl Grammar for Svelte {
     fn rule_while(rule: Rule) -> Option<Pattern> {
         rule.while_pattern()
     }
+
+    const WHILES: bool = true;
+
+    /// An interpolation's object literal hands TypeScript back to the
+    /// interpolation mid-line, which then embeds TypeScript again.
+    const EMBEDS: bool = true;
 
     fn rule_carried_state(rule: Rule) -> CarriedState {
         rule.carried_state()
@@ -135,17 +154,9 @@ impl Grammar for Svelte {
         )]
         match nested {
             Rule::NestedTypeScript => Some(Language::TypeScript),
-            Rule::NestedMarkdown => crate::rules::embedded!(Markdown, "lang-markdown"),
+            Rule::NestedMarkdown => rules::embedded!(Markdown, "lang-markdown"),
             _ => None,
         }
-    }
-
-    fn extra(kept: Self::Kept) -> Self::Extra {
-        kept
-    }
-
-    fn keep(extra: Self::Extra) -> Self::Kept {
-        extra
     }
 
     fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<Deferrals>>> {
@@ -166,6 +177,18 @@ impl Embeds for Svelte {
         (
             End {
                 rule: Rule::Root,
+                g: embedding.anchored.then_some(embedding.at),
+            },
+            None,
+        )
+    }
+
+    /// The end of the embedding rule, and the patterns it lists before the
+    /// embedded grammar. No embedding rule lists patterns after it.
+    fn embed_halts_for(rule: Rule, embedding: &Embedding, _: &Arena) -> (End, Option<FnHalt>) {
+        (
+            End {
+                rule,
                 g: embedding.anchored.then_some(embedding.at),
             },
             None,
@@ -222,18 +245,6 @@ impl Embeds for Svelte {
         } else {
             None
         }
-    }
-
-    /// The end of the embedding rule, and the patterns it lists before the
-    /// embedded grammar. No embedding rule lists patterns after it.
-    fn embed_halts_for(rule: Rule, embedding: &Embedding, _: &Arena) -> (End, Option<FnHalt>) {
-        (
-            End {
-                rule,
-                g: embedding.anchored.then_some(embedding.at),
-            },
-            None,
-        )
     }
 }
 
