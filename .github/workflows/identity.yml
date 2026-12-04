@@ -78,7 +78,7 @@ jobs:
         with:
           mirror-url: ${{ secrets.RELEASE_MIRROR_URL }}
           mirror-key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
-          version: 2026.11.16
+          version: 2026.12.2
           cache_save_post: "false"
           cache_key: >-
             {{cache_key_prefix}}-{{platform}}-{{version}}-{{mise_env}}-lock-${{

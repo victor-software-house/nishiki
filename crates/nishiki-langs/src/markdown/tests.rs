@@ -1901,15 +1901,15 @@ fn row(text: &str, index: usize) -> Vec<(String, Vec<String>)> {
 #[cfg(feature = "lang-html-derivative")]
 #[test]
 fn an_html_block_takes_its_lines_up_to_a_blank_one() {
-    let text = [
-        "<div>",
-        "# not a heading",
-        "",
-        "> still html",
-        " ",
-        "# heading",
-    ]
-    .join("\n");
+    let text = formatdoc! {"
+        <div>
+        # not a heading
+
+        > still html
+        {sp}
+        # heading",
+        sp = " ",
+    };
     let text = text.as_str();
     assert_eq!(
         stack_of(text, "div"),

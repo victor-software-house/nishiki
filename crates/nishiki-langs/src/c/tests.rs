@@ -1,4 +1,4 @@
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use nishiki_core::{Limit, Limits};
 
 use crate::test_support::rows::Row;
@@ -254,7 +254,12 @@ fn a_switch_with_cases() {
 
 #[test]
 fn a_begin_that_runs_to_the_end_of_the_line_anchors_the_next_one() {
-    let rows = lex(&["asm ", "/% x"].join("\n"));
+    let text = formatdoc! {"
+        asm{sp}
+        /% x",
+        sp = " ",
+    };
+    let rows = lex(&text);
     assert_eq!(
         rows[1][0].1,
         ["source.c", "meta.asm.c"],
@@ -353,7 +358,13 @@ fn contexts_past_the_depth_limit_are_not_opened() {
 /// `source.c` once a comment line has closed the statement.
 #[test]
 fn a_line_of_spaces_inside_an_assembly_statement() {
-    let rows = lex(&["asm", "   ", r#"("nop");"#].join("\n"));
+    let text = formatdoc! {r#"
+        asm
+        {ws}
+        ("nop");"#,
+        ws = "   ",
+    };
+    let rows = lex(&text);
     assert_eq!(
         rows[1],
         [(
@@ -361,6 +372,13 @@ fn a_line_of_spaces_inside_an_assembly_statement() {
             vec!["source.c".to_owned(), "meta.asm.c".to_owned()]
         )]
     );
-    let rows = lex(&["asm", "/* c */", "  ", r#"("nop");"#].join("\n"));
+    let text = formatdoc! {r#"
+        asm
+        /* c */
+        {ws}
+        ("nop");"#,
+        ws = "  ",
+    };
+    let rows = lex(&text);
     assert_eq!(rows[2], [("  ".to_owned(), vec!["source.c".to_owned()])]);
 }
