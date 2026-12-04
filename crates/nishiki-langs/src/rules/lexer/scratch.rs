@@ -185,7 +185,7 @@ impl<G: Grammar> Scratch<G> {
     }
 
     /// The buffer for an embedding rule's parent begin text, for a
-    /// grammar that keeps one ([`crate::rules::Embeds::parent_text`]).
+    /// grammar that keeps one ([`Embeds::parent_text`]).
     #[cfg(feature = "_embedding")]
     pub(crate) fn parent_text(&mut self) -> Option<&mut Vec<u8>>
     where

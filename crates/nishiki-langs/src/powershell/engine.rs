@@ -1,4 +1,4 @@
-//! PowerShell on the shared rule engine ([`crate::rules`]): the grammar's
+//! PowerShell on the shared rule engine ([`rules`]): the grammar's
 //! types.
 
 use super::grammar::{Nested, Pattern, Rule};
@@ -17,17 +17,27 @@ pub(crate) struct PowerShell;
 
 impl Grammar for PowerShell {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "PowerShell";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 7;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const NESTED_SPANS: bool = true;
 
     fn scope(scope: S) -> ScopeName {

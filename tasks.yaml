@@ -1,37 +1,13 @@
 # yaml-language-server: $schema=https://github.com/victor-software-house/qctl/releases/download/v0.7.0/tasks.schema.json
 schema_version: 6
 prefix: NSK
-active: NSK-026
+active: NSK-031
 queue:
-  - id: NSK-026
-    title: Clear all warnings across Rust, docs, prose, and workflows
-    scope: hygiene
-    outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
-    blocked_by: []
-    acceptance:
-      - Zero warnings in compiler, clippy, rustdoc, cargo-deny, md, TOML, prose, and workflows.
-    notes:
-      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
-
-  - id: NSK-030
-    title: Clean up repository-wide IDE IntelliSense findings
-    scope: hygiene
-    outcome: >-
-      IDE IntelliSense warnings and top duplicate hotspots from the 924-file sweep are cleared.
-    blocked_by: []
-    acceptance:
-      - IntelliJ IDEA lint_files reports zero paren, lift, trait-order, or qual warnings.
-      - verify, Identity, and Callgrind stay green.
-    notes:
-      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
-
   - id: NSK-031
     title: Cut stable 0.2.0 after 0.2.0-rc.1 verification
     scope: release
     outcome: Stable 0.2.0 publishes across all workspace Rust crates after rc.1 verification.
-    blocked_by:
-      - NSK-026
-      - NSK-030
+    blocked_by: []
     acceptance:
       - All 0.2.0 workspace Rust crates build cleanly on docs.rs and pass clean consumer tests.
       - Downstream Rust consumers migrate cleanly off syntect on 0.2.0-rc.1 with zero API gaps.
@@ -157,6 +133,29 @@ queue:
         industry-standard highlighters, and do not assume Namespace (mention historical machine
         characteristics only).
 archive:
+  - id: NSK-030
+    title: Clean up repository-wide IDE IntelliSense findings
+    scope: hygiene
+    outcome: >-
+      IDE IntelliSense warnings and top duplicate hotspots from the 924-file sweep are cleared.
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
+    completed: 2026-12-04T00:32:40
+    evidence:
+      - Full 1,130-file IntelliJ IDEA lint_files sweep cleared all 135 RsUnnecessaryQualifications, 58 RsSortImplTraitMembers, 10 RsUnnecessaryParentheses, 1 RsLift, 4 RsAssertEqual, and 3 RsThreadLocalStableMethodCanBeUsed findings to 0 remaining.
+    disposition: completed
+
+  - id: NSK-026
+    title: Clear all warnings across Rust, docs, prose, and workflows
+    scope: hygiene
+    outcome: Zero warnings remain across compiler, clippy, rustdoc, deny, prose, and CI.
+    notes:
+      - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
+    completed: 2026-12-04T00:32:40
+    evidence:
+      - Zero warnings verified across CI compiler, clippy, rustdoc, cargo-deny, markdown, TOML, prose, line-width, and workflow checks; cleared remaining SentencePerLine alerts in halt-contract tasks.
+    disposition: completed
+
   - id: NSK-025
     title: Burn structure-baseline.toml file-size ratchet down to zero
     scope: hygiene

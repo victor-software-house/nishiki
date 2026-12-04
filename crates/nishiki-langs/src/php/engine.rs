@@ -1,4 +1,4 @@
-//! PHP on the shared rule engine ([`crate::rules`]): the grammar's types, and
+//! PHP on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
 use super::grammar::{Pattern, Rule, Sc};
@@ -24,18 +24,27 @@ pub(crate) struct Php;
 
 impl Grammar for Php {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "PHP";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     /// A heredoc's begin, `(<<<)\s*("?)(HTML)(\2)(\s*)$`, takes the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: Sc) -> ScopeName {
         match scope {
@@ -46,12 +55,6 @@ impl Grammar for Php {
                 suffix,
             },
         }
-    }
-
-    /// Every name the grammar builds from a capture lowers it, as
-    /// `keyword.control.${1:/downcase}.php` does.
-    fn dyn_name_case(_prefix: &'static str) -> NameCase {
-        NameCase::Lowered
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -109,6 +112,12 @@ impl Grammar for Php {
 
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Rule, from: usize, to: usize, base: u32) {
         lexer.tokenize_capture(nested, from, to, base);
+    }
+
+    /// Every name the grammar builds from a capture lowers it, as
+    /// `keyword.control.${1:/downcase}.php` does.
+    fn dyn_name_case(_prefix: &'static str) -> NameCase {
+        NameCase::Lowered
     }
 }
 
@@ -234,7 +243,7 @@ fn interpolation(s: &[u8], p: usize) -> bool {
 
 /// The end of the `\s*` that starts `s`.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] contains it.
+/// [`classes::is_space`] contains it.
 fn blanks_end(s: &[u8]) -> usize {
     let mut at = 0;
     while let Some((c, n)) = utf8::char_at(s, at)

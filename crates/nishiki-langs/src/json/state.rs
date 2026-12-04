@@ -7,7 +7,7 @@ use crate::tag;
 /// The high byte that marks a frame as one of JSON's.
 const TAG: u16 = tag::JSON;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// An open context: a begin/end rule of the JSON grammar.
     pub(crate) enum Rule: TAG {
         /// Outside every context.

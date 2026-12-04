@@ -13,7 +13,7 @@
 //! So a match is the whole run of characters up to the next of those, which
 //! [`Lexer::run_end`] measures once for every pattern that asks.
 //!
-//! `(?i)` compares words through [`crate::case_fold`].
+//! `(?i)` compares words through [`case_fold`].
 //! Under `(?i)`, a symbol class takes `ſ` for `s` and the Kelvin sign for `k`.
 //! `\s` reads Unicode, through [`crate::classes`].
 

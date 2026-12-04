@@ -1,4 +1,4 @@
-//! Elixir on the shared rule engine ([`crate::rules`]).
+//! Elixir on the shared rule engine ([`rules`]).
 //! The module contains the grammar's types, what its matchers remember about a
 //! line, and where HTML in a sigil hands the line back.
 
@@ -45,27 +45,29 @@ impl Default for Extra {
 
 impl Grammar for Elixir {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Elixir";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 5;
+
     /// A comment's `\n` and a `def` head's `\s*` take the line feed.
     const CAPTURED_EOL: bool = true;
-    /// A default argument, `\s(\\\\)`, takes one blank and then requires
-    /// `\\` ([`Pattern::takes_one_blank`]).
-    /// It matches only at the last blank of a run.
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -85,6 +87,15 @@ impl Grammar for Elixir {
 
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
+    }
+
+    /// A default argument, `\s(\\\\)`, takes one blank and then requires
+    /// `\\` ([`Pattern::takes_one_blank`]).
+    /// It matches only at the last blank of a run.
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     const EMBEDS_ON_DEMAND: bool = true;

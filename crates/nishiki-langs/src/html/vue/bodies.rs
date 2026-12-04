@@ -11,7 +11,7 @@ use crate::utf8;
 
 /// The length of the `\s` character at `i` of `s`, or 0 where none stands.
 /// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`crate::classes::is_space`] contains it.
+/// [`classes::is_space`] contains it.
 fn space_len(s: &[u8], i: usize) -> usize {
     utf8::char_at(s, i)
         .filter(|&(c, _)| is_space(c))

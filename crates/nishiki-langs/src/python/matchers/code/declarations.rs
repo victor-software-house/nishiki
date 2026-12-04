@@ -216,14 +216,14 @@ impl Lexer<'_> {
         let q = self.space_end(e);
         self.capture(1, p, e);
         if q < self.lim() {
-            match self.at(q) {
+            return match self.at(q) {
                 b',' => {
                     self.capture(2, q, q + 1);
-                    return Some(q + 1);
+                    Some(q + 1)
                 }
-                b'#' | b')' | b'=' => return Some(q),
-                _ => return None,
-            }
+                b'#' | b')' | b'=' => Some(q),
+                _ => None,
+            };
         }
         Some(self.lim())
     }

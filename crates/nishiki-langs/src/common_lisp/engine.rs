@@ -1,4 +1,4 @@
-//! Common Lisp on the shared rule engine ([`crate::rules`]): the grammar's
+//! Common Lisp on the shared rule engine ([`rules`]): the grammar's
 //! types and what its matchers remember about a line.
 
 use std::cell::Cell;
@@ -127,18 +127,26 @@ pub(crate) struct CommonLisp;
 
 impl Grammar for CommonLisp {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Common Lisp";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 13;
-    const SKIPS_PLACES: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -182,15 +190,17 @@ impl Grammar for CommonLisp {
         table_scan(lexer)
     }
 
-    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
-        lexer.after_miss(p)
-    }
-
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {
         lexer.matcher(pattern, p)
     }
 
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         lexer.retokenise(nested, from, to, base);
+    }
+
+    const SKIPS_PLACES: bool = true;
+
+    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
+        lexer.after_miss(p)
     }
 }

@@ -6,7 +6,7 @@ use crate::tag;
 /// The high byte that marks a frame as one of the shell lexer's.
 const TAG: u16 = tag::SHELL;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// A rule of the grammar.
     /// It is a rule that is open at the end of a line, or a pseudo rule.
     /// A pseudo rule only lists the patterns a capture is retokenised with.

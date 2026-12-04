@@ -8,7 +8,7 @@
 //! Blade's own rules, such as `{{ … }}` and `@if (…)`, are rules of that lexer.
 //!
 //! The PHP inside them is Blade's own copy of PHP's rules, which the modules
-//! here lex on the shared rule engine ([`crate::rules`]).
+//! here lex on the shared rule engine ([`rules`]).
 //! That PHP hands the line back where the Blade rule ends.
 //! It also hands the line back where Blade's injection starts, at any depth
 //! of the PHP, as in Shiki.

@@ -1,4 +1,4 @@
-//! Kotlin on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Kotlin on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::cell::{Cell, OnceCell};
 
@@ -35,18 +35,28 @@ pub(crate) struct Kotlin;
 
 impl Grammar for Kotlin {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Kotlin";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 6;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

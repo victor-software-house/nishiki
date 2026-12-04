@@ -40,11 +40,6 @@ impl Hasher for IdHasher {
     }
 
     #[inline]
-    fn write_u64(&mut self, i: u64) {
-        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(SEED);
-    }
-
-    #[inline]
     fn write_u16(&mut self, i: u16) {
         self.write_u64(u64::from(i));
     }
@@ -52,6 +47,11 @@ impl Hasher for IdHasher {
     #[inline]
     fn write_u32(&mut self, i: u32) {
         self.write_u64(u64::from(i));
+    }
+
+    #[inline]
+    fn write_u64(&mut self, i: u64) {
+        self.0 = (self.0.rotate_left(5) ^ i).wrapping_mul(SEED);
     }
 }
 

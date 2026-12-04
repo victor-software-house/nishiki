@@ -70,7 +70,7 @@ pub(crate) struct Embedding {
 }
 
 /// A grammar whose rules embed other languages
-/// ([`CarriedState::Embed`](super::CarriedState::Embed)).
+/// ([`CarriedState::Embed`]).
 /// It marks where the embedding rule takes the line back.
 pub(crate) trait Embeds: Grammar {
     /// The halt of the embedding rule's end and of the patterns it lists before
@@ -150,7 +150,7 @@ pub(crate) trait Embeds: Grammar {
     /// `rule` is the embedding rule.
     /// It returns where the language halted, at one of `halts`.
     /// None leaves the line to the language's own
-    /// [`crate::Language::lex_until`].
+    /// [`Language::lex_until`].
     /// Svelte lexes TypeScript and JavaScript with its `$` prefixes added.
     ///
     /// By default, none, and the body names no function.
@@ -190,7 +190,7 @@ pub(crate) trait Embeds: Grammar {
 }
 
 /// Lexes `line` like [`lex`](super::lex), for grammar `G` whose rules embed
-/// other languages ([`CarriedState::Embed`](super::CarriedState::Embed)).
+/// other languages ([`CarriedState::Embed`]).
 /// The engine stops where the innermost rule embeds a language, and that
 /// language lexes the text from there.
 ///

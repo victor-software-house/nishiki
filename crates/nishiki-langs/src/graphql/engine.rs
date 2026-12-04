@@ -1,4 +1,4 @@
-//! GraphQL on the shared rule engine ([`crate::rules`]).
+//! GraphQL on the shared rule engine ([`rules`]).
 //! The matchers answer with a [`Hit`].
 //! The code here turns a hit into the spans the engine emits.
 //!
@@ -213,20 +213,28 @@ impl Lexer<'_> {
 
 impl Grammar for GraphQl {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "GraphQL";
+
     const ROOT: Rule = Rule::Root;
+
     const SOURCE: Scope = S::Source.scope();
+
     /// A string's quote carries the string's scope.
     /// Inside it, the quote carries its own.
     const NESTED_SPANS: bool = true;
-    const EMBEDS: bool = true;
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -247,6 +255,8 @@ impl Grammar for GraphQl {
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.content()
     }
+
+    const EMBEDS: bool = true;
 
     fn rule_carried_state(rule: Rule) -> CarriedState {
         if rule == Rule::Interpolation {

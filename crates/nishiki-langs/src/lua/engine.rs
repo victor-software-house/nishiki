@@ -1,4 +1,4 @@
-//! Lua on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Lua on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::convert::Infallible;
 
@@ -20,19 +20,30 @@ pub(crate) struct Lua;
 
 impl Grammar for Lua {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = Skips;
+
     type Kept = ();
 
     const NAME: &'static str = "Lua";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 4;
+
     const CAPTURED_EOL: bool = true;
+
     const MARKS_FIRST_LINE: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

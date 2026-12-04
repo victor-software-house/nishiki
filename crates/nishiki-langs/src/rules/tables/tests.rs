@@ -137,18 +137,26 @@ mod tab_grammar {
 
     impl Grammar for TabGrammar {
         type Scope = Scope;
+
         const NO_SCOPES: Scopes<Scope> = Scope::NO_SCOPES;
+
         type Rule = Root;
+
         type Pattern = TabPattern;
+
         type Nested = ();
+
         type Extra = ();
+
         type Kept = ();
 
         const NAME: &'static str = "tab-skip-test";
+
         const ROOT: Root = Root;
-        const SOURCE: Scope = ROOT_SCOPE;
+
         const GROUPS: usize = 1;
-        const BLANK_RUNS: BlankRuns = BlankRuns::Skip;
+
+        const SOURCE: Scope = ROOT_SCOPE;
 
         fn scope(scope: Scope) -> ScopeName {
             ScopeName::Fixed(scope)
@@ -169,6 +177,8 @@ mod tab_grammar {
         fn rule_content(_: Root) -> Scopes<Scope> {
             Scope::NO_SCOPES
         }
+
+        const BLANK_RUNS: BlankRuns = BlankRuns::Skip;
 
         fn pattern_act(_: TabPattern) -> Act<Self> {
             Act::Match(scopes![TAB_FOO])

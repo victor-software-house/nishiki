@@ -1,4 +1,4 @@
-//! CSS on the shared rule engine ([`crate::rules`]).
+//! CSS on the shared rule engine ([`rules`]).
 //! The module contains the grammar's types and the answers its lookaheads keep
 //! for a line.
 //! Those answers keep the scan of a run of the line linear.
@@ -45,8 +45,6 @@ pub(crate) trait CssLike: Grammar {
 }
 
 impl CssLike for Css {
-    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
-
     #[inline]
     fn css_extra(extra: &Extra) -> &Extra {
         extra
@@ -55,6 +53,8 @@ impl CssLike for Css {
     fn css_path(lexer: &mut Lexer<'_>, base: u32, scopes: Scopes<S>) -> u32 {
         lexer.path(base, scopes)
     }
+
+    const UNIT_SCOPES: &'static [S] = &super::grammar::UNIT_SCOPES;
 }
 
 /// What the CSS matchers remember about a line.
@@ -99,26 +99,33 @@ impl Default for Extra {
 
 impl Grammar for Css {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "CSS";
+
     const ROOT: Rule = Rule::Root;
-    const MARKS_FIRST_LINE: bool = true;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 8;
+
     const CAPTURED_EOL: bool = true;
+
+    const MARKS_FIRST_LINE: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
-    }
-
-    fn dyn_name_case(prefix: &'static str) -> NameCase {
-        unit_name_case(prefix)
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -167,5 +174,9 @@ impl Grammar for Css {
 
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Nested, from: usize, to: usize, base: u32) {
         lexer.css_capture(nested, from, to, base);
+    }
+
+    fn dyn_name_case(prefix: &'static str) -> NameCase {
+        unit_name_case(prefix)
     }
 }

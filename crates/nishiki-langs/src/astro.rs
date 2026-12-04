@@ -2,7 +2,7 @@
 //! The grammar comes from withastro/language-tools.
 //!
 //! The lexer runs the grammar's begin/end rules on the shared rule engine
-//! ([`crate::rules`]).
+//! ([`rules`]).
 //! The tables in `grammar` are generated from the grammar.
 //! Its `matchers` decide where each pattern matches.
 //! A rule left open at the end of a line is a frame of the highlighter's
@@ -59,7 +59,7 @@ pub(crate) fn start_embedded(arena: &mut Arena, base: u32) -> u32 {
 /// ([`Language::lex`](crate::Language)), and returns the state after it.
 /// Token ends count from the start of the whole line.
 /// An embedded language's text goes to that language's lexer, up to where
-/// its rule takes the line back ([`crate::rules::lex_embedding`]).
+/// its rule takes the line back ([`rules::lex_embedding`]).
 pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished {
     rules::lex_embedding::<Astro>(cx, line, state, buffers)
 }

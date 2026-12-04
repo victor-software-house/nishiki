@@ -11,8 +11,8 @@
 //! [`Chars`].
 //!
 //! Most of the grammar is `\b(?i:(…))\b` alternations of words.
-//! Their words are in [`super::words`].
-//! `(?i)` compares words through [`crate::case_fold`].
+//! Their words are in [`words`].
+//! `(?i)` compares words through [`case_fold`].
 
 use super::engine::{LONGEST_WORD, Lexer, Lowered};
 use super::grammar::{Pattern, Rule};

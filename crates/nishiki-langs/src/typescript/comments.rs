@@ -35,7 +35,8 @@ impl<const D: u8> Lexer<'_, D> {
                 while matches!(self.byte(j), b' ' | b'\t') {
                     j += 1;
                 }
-                (self.starts(j, "//")).then(|| self.line_comment_begin(p, j, Rule::CommentLine))?
+                self.starts(j, "//")
+                    .then(|| self.line_comment_begin(p, j, Rule::CommentLine))?
             }
             _ => None,
         }

@@ -1,4 +1,4 @@
-//! Ruby on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Ruby on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::cell::Cell;
 
@@ -40,21 +40,45 @@ impl HasRuns for Extra {
 
 impl Grammar for Ruby {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = Extra;
+
     type Kept = Option<Box<rules::Deferrals>>;
 
     const NAME: &'static str = "Ruby";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 16;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
+    }
+
+    fn extra(mut kept: Self::Kept) -> Self::Extra {
+        if let Some(deferrals) = &mut kept {
+            deferrals.groups.clear();
+        }
+        Extra {
+            deferrals: kept,
+            ..Extra::default()
+        }
+    }
+
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra.deferrals
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -73,36 +97,13 @@ impl Grammar for Ruby {
         rule.definition().content
     }
 
-    const WHILES: bool = Rule::HAS_WHILE;
-
     fn rule_while(rule: Rule) -> Option<Pattern> {
         rule.while_pattern()
     }
 
+    const WHILES: bool = Rule::HAS_WHILE;
+
     const EMBEDS: bool = true;
-    const DEFERS_NESTED: bool = true;
-
-    fn extra(mut kept: Self::Kept) -> Self::Extra {
-        if let Some(deferrals) = &mut kept {
-            deferrals.groups.clear();
-        }
-        Extra {
-            deferrals: kept,
-            ..Extra::default()
-        }
-    }
-
-    fn keep(extra: Self::Extra) -> Self::Kept {
-        extra.deferrals
-    }
-
-    fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<rules::Deferrals>>> {
-        Some(&mut extra.deferrals)
-    }
-
-    fn deferred_kept(kept: &mut Self::Kept) -> Option<&mut Option<Box<rules::Deferrals>>> {
-        Some(kept)
-    }
 
     #[expect(
         clippy::inline_always,
@@ -137,5 +138,15 @@ impl Grammar for Ruby {
 
     fn tokenize_nested(lexer: &mut Lexer<'_>, nested: Rule, from: usize, to: usize, base: u32) {
         lexer.tokenize_capture(nested, from, to, base);
+    }
+
+    const DEFERS_NESTED: bool = true;
+
+    fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(&mut extra.deferrals)
+    }
+
+    fn deferred_kept(kept: &mut Self::Kept) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(kept)
     }
 }

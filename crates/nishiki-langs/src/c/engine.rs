@@ -1,4 +1,4 @@
-//! C on the shared rule engine ([`crate::rules`]).
+//! C on the shared rule engine ([`rules`]).
 //! The module contains:
 //! - the grammar's rules and patterns, as C's hand-written tables;
 //! - the search that finds the next match;
@@ -152,18 +152,29 @@ pub(super) enum Head {
 
 impl Grammar for C {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "C";
-    const SOURCE: Scope = S::Source.scope();
+
     const ROOT: Rule = Rule::Top;
+
     const GROUPS: usize = 1;
+
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const NESTED_SPANS: bool = true;
 
     fn scope(scope: S) -> ScopeName {

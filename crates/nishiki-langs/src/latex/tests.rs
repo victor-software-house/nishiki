@@ -82,8 +82,9 @@ fn gnuplot_code_is_plain() {
         plot sin(x)
         \end{gnuplot}
     "});
-    assert!(
-        leaf_in(&rows[1], "plot sin(x)") == "text.tex.latex",
+    assert_eq!(
+        leaf_in(&rows[1], "plot sin(x)"),
+        "text.tex.latex",
         "{:?}",
         rows[1]
     );

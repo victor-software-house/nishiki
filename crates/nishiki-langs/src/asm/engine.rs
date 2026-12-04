@@ -1,4 +1,4 @@
-//! Assembly on the shared rule engine ([`crate::rules`]): the grammar's types
+//! Assembly on the shared rule engine ([`rules`]): the grammar's types
 //! and what its matchers remember about a line.
 
 use std::cell::Cell;
@@ -101,24 +101,26 @@ pub(crate) struct Asm;
 
 impl Grammar for Asm {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Assembly";
-    const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
-    const GROUPS: usize = 4;
-    /// A comment can start at the blank before its `#`, as `(^|\s)#\s` reads
-    /// ([`Pattern::takes_one_blank`]).
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const ROOT: Rule = Rule::Root;
+
+    const GROUPS: usize = 4;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -138,6 +140,14 @@ impl Grammar for Asm {
 
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
+    }
+
+    /// A comment can start at the blank before its `#`, as `(^|\s)#\s` reads
+    /// ([`Pattern::takes_one_blank`]).
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     fn rule_carried_state(_: Rule) -> CarriedState {

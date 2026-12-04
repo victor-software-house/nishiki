@@ -1,4 +1,4 @@
-//! CoffeeScript on the shared rule engine ([`crate::rules`]): the grammar's
+//! CoffeeScript on the shared rule engine ([`rules`]): the grammar's
 //! types.
 
 use std::cell::Cell;
@@ -159,7 +159,7 @@ macro_rules! dialect {
             const DEFERS_NESTED: bool = true;
 
             fn defers_nested(nested: Nested) -> Option<crate::Language> {
-                (nested == Rule::Javascript).then_some(crate::Language::JavaScript)
+                (nested == Rule::Javascript).then_some(Language::JavaScript)
             }
 
             /// The deferrals' buffers go from line to line; the runs start empty.

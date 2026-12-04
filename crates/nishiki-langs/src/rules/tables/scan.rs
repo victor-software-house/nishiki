@@ -66,7 +66,7 @@ pub(crate) fn table_scan<G: Tabled + WideSpaceLookbehind>(
 /// A line that another document embeds scans a rule with a `$base` include
 /// with the rule's base tables ([`Tabled::base_tables`]).
 /// The slot then contains where the document's root patterns first match
-/// ([`Halt::root`](crate::language::Halt::root)).
+/// ([`Halt::root`]).
 /// The scan stops there, as at a halt, unless a pattern listed before the slot
 /// matches first.
 /// Then the document goes on from there.

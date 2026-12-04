@@ -3,7 +3,7 @@
 //!
 //! - [`Grammar`] is a handle to one compiled grammar, interned for the process.
 //! - [`Grammars`] is the set an include can name, defaulting unresolved
-//!   whole-grammar includes to compiled [`Language`](crate::Language) lexers.
+//!   whole-grammar includes to compiled [`Language`] lexers.
 //! - [`Highlighter::for_grammar`](crate::Highlighter::for_grammar) links a
 //!   grammar with a set into the engine's tables.
 

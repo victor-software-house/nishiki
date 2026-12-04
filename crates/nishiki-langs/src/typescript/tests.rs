@@ -545,10 +545,7 @@ fn jsx_state_continues_across_lines() {
     let mut h = Highlighter::new(Language::Jsx);
     let (rows, states) = lex_with(&mut h, text);
     assert!(depth(&h, states[1]) > 0, "the tag is open");
-    assert!(
-        depth(&h, states[5]) == depth(&h, states[0]),
-        "the tag closed"
-    );
+    assert_eq!(depth(&h, states[5]), depth(&h, states[0]), "the tag closed");
     assert!(
         rows[4]
             .iter()
@@ -850,7 +847,7 @@ fn a_script_carries_its_state_to_the_next_line() {
     assert_eq!(rows[3].0, Some(0));
 }
 
-/// The tests of [`crate::typescript::start_embedded`].
+/// The tests of [`start_embedded`].
 /// The function compiles only with a language that embeds TypeScript's
 /// dialects, or with HTML.
 #[cfg(any(feature = "_start-embedded", feature = "lang-html"))]

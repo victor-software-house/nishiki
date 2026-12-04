@@ -1,4 +1,4 @@
-//! Hack on the shared rule engine ([`crate::rules`]): the grammar's types, and
+//! Hack on the shared rule engine ([`rules`]): the grammar's types, and
 //! where an embedded language hands the line back.
 
 use super::grammar::{Pattern, Rule, Sc};
@@ -22,19 +22,28 @@ pub(crate) struct Hack;
 
 impl Grammar for Hack {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Rule;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Hack";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     /// A doc comment's begin, `/\*\*(?:#@\+)?\s*$`, and a heredoc's take the
     /// line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     /// No scope of the grammar is built from a capture.
     fn scope(scope: Sc) -> ScopeName {

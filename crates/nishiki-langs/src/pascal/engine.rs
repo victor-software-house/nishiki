@@ -1,4 +1,4 @@
-//! Pascal on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Pascal on the shared rule engine ([`rules`]): the grammar's types.
 
 use std::cell::Cell;
 
@@ -58,18 +58,26 @@ pub(crate) struct Pascal;
 
 impl Grammar for Pascal {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = ();
 
     const NAME: &'static str = "Pascal";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 3;
-    const SKIPS_PLACES: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -113,15 +121,17 @@ impl Grammar for Pascal {
         table_scan(lexer)
     }
 
-    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
-        lexer.after_missed_word(p)
-    }
-
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {
         lexer.matcher(pattern, p)
     }
 
     fn tokenize_nested(_: &mut Lexer<'_>, nested: Nested, _: usize, _: usize, _: u32) {
         match nested {}
+    }
+
+    const SKIPS_PLACES: bool = true;
+
+    fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
+        lexer.after_missed_word(p)
     }
 }

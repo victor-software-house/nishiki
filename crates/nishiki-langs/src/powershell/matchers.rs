@@ -8,7 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or how the matcher gives them back.
 //!
-//! `(?i)` compares words through [`crate::case_fold`], so `ſ`, the Kelvin sign,
+//! `(?i)` compares words through [`case_fold`], so `ſ`, the Kelvin sign,
 //! `ß` and the Latin ligatures match the letters they fold to.
 
 mod commands;

@@ -1,7 +1,7 @@
 //! C, with the scopes of the `c` grammar that Shiki bundles.
 //!
 //! The lexer runs the grammar's begin/end rules on the shared rule engine
-//! ([`crate::rules`]).
+//! ([`rules`]).
 //! It uses C's hand-written pattern lists and matchers, in the `engine`
 //! module.
 //! The rules left open at the end of a line are frames of the highlighter's
@@ -64,7 +64,7 @@ pub(crate) fn lex(cx: &mut Context<'_>, line: Line<'_>, state: u32) -> Finished 
 }
 
 /// Lexes `line` like [`lex`], for C that another language embeds, up to
-/// where `end` or `after` halts it (see [`crate::rules::lex_until`]).
+/// where `end` or `after` halts it (see [`rules::lex_until`]).
 #[inline]
 pub(crate) fn lex_until(
     cx: &mut Context<'_>,

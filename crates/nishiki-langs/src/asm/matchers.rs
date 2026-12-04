@@ -11,7 +11,7 @@
 //! Most patterns are `\b(…)\b` over words made of `\w`.
 //! Such a pattern matches only the whole run of `\w` from a run's start, so a
 //! matcher looks the run up in a sorted list.
-//! `(?i)` compares words through [`crate::case_fold`].
+//! `(?i)` compares words through [`case_fold`].
 //! `\w`, `\s` and `[[:alpha:]]` read Unicode, through [`crate::classes`].
 
 mod directives;

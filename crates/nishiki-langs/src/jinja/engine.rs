@@ -1,4 +1,4 @@
-//! Jinja on the shared rule engine ([`crate::rules`]): the grammar's
+//! Jinja on the shared rule engine ([`rules`]): the grammar's
 //! types.
 
 use std::convert::Infallible;
@@ -19,20 +19,30 @@ pub(crate) struct Jinja;
 
 impl Grammar for Jinja {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Infallible;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Jinja";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 12;
+
     /// The escape `\\` before the line feed, in a string or a regular
     /// expression, takes the line feed.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

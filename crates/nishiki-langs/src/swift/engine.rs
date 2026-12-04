@@ -1,4 +1,4 @@
-//! Swift on the shared rule engine ([`crate::rules`]): the grammar's types and
+//! Swift on the shared rule engine ([`rules`]): the grammar's types and
 //! what the matchers remember about a line.
 
 use super::grammar::{Nested, Pattern, Rule};
@@ -31,19 +31,30 @@ pub(crate) struct Extra {
 
 impl Grammar for Swift {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = Vec<(usize, usize)>;
 
     const NAME: &'static str = "Swift";
+
     const ROOT: Rule = Rule::Root;
-    const MARKS_FIRST_LINE: bool = true;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 32;
+
     const CAPTURED_EOL: bool = true;
+
+    const MARKS_FIRST_LINE: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())

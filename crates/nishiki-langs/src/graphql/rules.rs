@@ -107,293 +107,300 @@ impl Pattern {
     }
 }
 
-use Pattern::{
-    Alias, Ampersand, Boolean, BuiltinType, Colon, Comma, EnumValue, EscapeSimple, EscapeUnicode,
-    Field, Float, Hash, Implemented, Location, Name, Null, ObjectField, Open, Operation, Scalar,
-    SchemaType, SkipNewlines, Spaces, TypeName, UnionMember, VariableName,
-};
-
-const ROOT: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Fragment),
-    Open(Rule::DirectiveDefinition),
-    Open(Rule::TypeInterface),
-    Open(Rule::Enum),
-    Scalar,
-    Open(Rule::Union),
-    Open(Rule::Schema),
-    Operation,
-    Name,
-    Open(Rule::Variables),
-    Open(Rule::Directive),
-    Open(Rule::Selection),
-];
-
-/// A rule that only has an end pattern, or whose text is not lexed by patterns.
-const NONE: &[Pattern] = &[];
-
-const FRAGMENT: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Selection),
-    Open(Rule::Directive),
-    SkipNewlines,
-];
-
-const DIRECTIVE_DEFINITION: &[Pattern] = &[
-    Open(Rule::Variables),
-    Open(Rule::DirectiveLocations),
-    SkipNewlines,
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-];
-
-const DIRECTIVE_LOCATIONS: &[Pattern] = &[
-    SkipNewlines,
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Location,
-];
-
-const TYPE_INTERFACE: &[Pattern] = &[
-    Open(Rule::Implements),
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    Open(Rule::TypeObject),
-    Spaces,
-];
-
-const IMPLEMENTS: &[Pattern] = &[
-    Implemented,
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    Ampersand,
-    Comma,
-];
-
-const ENUM: &[Pattern] = &[
-    Open(Rule::EnumBody),
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-];
-
-const ENUM_BODY: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    EnumValue,
-];
-
-const SCHEMA: &[Pattern] = &[
-    Open(Rule::SchemaBody),
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    SkipNewlines,
-];
-
-const SCHEMA_BODY: &[Pattern] = &[
-    Open(Rule::SchemaField),
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    SkipNewlines,
-];
-
-const SCHEMA_FIELD: &[Pattern] = &[
-    SchemaType,
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Colon,
-    SkipNewlines,
-];
-
-const UNION: &[Pattern] = &[
-    Open(Rule::UnionMembers),
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    SkipNewlines,
-];
-
-const UNION_MEMBERS: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    SkipNewlines,
-    UnionMember,
-];
-
-const DIRECTIVE: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Arguments),
-    SkipNewlines,
-];
-
-const ARGUMENTS: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Argument),
-];
-
-const ARGUMENT: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    VariableName,
-    Float,
-    Open(Rule::String),
-    Boolean,
-    Null,
-    EnumValue,
-    Open(Rule::List),
-    Open(Rule::Object),
-    SkipNewlines,
-];
-
-const STRING: &[Pattern] = &[EscapeSimple, EscapeUnicode];
-
-const LIST: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    VariableName,
-    Float,
-    Open(Rule::String),
-    Boolean,
-    Null,
-    EnumValue,
-    Open(Rule::List),
-    Open(Rule::Object),
-];
-
-const OBJECT: &[Pattern] = &[
-    ObjectField,
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    VariableName,
-    Float,
-    Open(Rule::String),
-    Boolean,
-    Null,
-    EnumValue,
-    Open(Rule::List),
-    Open(Rule::Object),
-];
-
-const VARIABLES: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Variable),
-];
-
-const VARIABLE: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    Colon,
-    BuiltinType,
-    TypeName,
-    Open(Rule::TypeList),
-    Open(Rule::Default),
-    SkipNewlines,
-];
-
-const TYPE_LIST: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    BuiltinType,
-    TypeName,
-    Open(Rule::TypeList),
-    Comma,
-];
-
-const SELECTION: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Alias,
-    Field,
-    Open(Rule::Arguments),
-    Open(Rule::Directive),
-    Open(Rule::Selection),
-    SkipNewlines,
-    Open(Rule::Spread),
-    Open(Rule::InlineFragment),
-    Comma,
-    Open(Rule::Interpolation),
-];
-
-const TYPE_OBJECT: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::TypeField),
-];
-
-const TYPE_FIELD: &[Pattern] = &[
-    Hash,
-    Open(Rule::CommentTriple),
-    Open(Rule::CommentSingle),
-    Open(Rule::Directive),
-    Open(Rule::Variables),
-    Open(Rule::TypeObject),
-    Colon,
-    BuiltinType,
-    TypeName,
-    Open(Rule::TypeList),
-];
-
 /// The patterns of `rule`, in the order the grammar tries them.
-pub(super) fn patterns(rule: Rule) -> &'static [Pattern] {
-    match rule {
-        Rule::Root => ROOT,
-        Rule::CommentTriple | Rule::CommentSingle | Rule::Interpolation => NONE,
-        Rule::Fragment | Rule::Spread | Rule::InlineFragment => FRAGMENT,
-        Rule::DirectiveDefinition => DIRECTIVE_DEFINITION,
-        Rule::DirectiveLocations => DIRECTIVE_LOCATIONS,
-        Rule::TypeInterface => TYPE_INTERFACE,
-        Rule::Implements => IMPLEMENTS,
-        Rule::Enum => ENUM,
-        Rule::EnumBody => ENUM_BODY,
-        Rule::Schema => SCHEMA,
-        Rule::SchemaBody => SCHEMA_BODY,
-        Rule::SchemaField => SCHEMA_FIELD,
-        Rule::Union => UNION,
-        Rule::UnionMembers => UNION_MEMBERS,
-        Rule::Directive => DIRECTIVE,
-        Rule::Arguments => ARGUMENTS,
-        Rule::Argument => ARGUMENT,
-        Rule::String => STRING,
-        Rule::List | Rule::Default => LIST,
-        Rule::Object => OBJECT,
-        Rule::Variables => VARIABLES,
-        Rule::Variable => VARIABLE,
-        Rule::TypeList => TYPE_LIST,
-        Rule::Selection => SELECTION,
-        Rule::TypeObject => TYPE_OBJECT,
-        Rule::TypeField => TYPE_FIELD,
+pub(super) use lists::patterns;
+
+mod lists {
+    use super::Pattern::{
+        self, Alias, Ampersand, Boolean, BuiltinType, Colon, Comma, EnumValue, EscapeSimple,
+        EscapeUnicode, Field, Float, Hash, Implemented, Location, Name, Null, ObjectField, Open,
+        Operation, Scalar, SchemaType, SkipNewlines, Spaces, TypeName, UnionMember, VariableName,
+    };
+    use super::Rule;
+
+    const ROOT: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Fragment),
+        Open(Rule::DirectiveDefinition),
+        Open(Rule::TypeInterface),
+        Open(Rule::Enum),
+        Scalar,
+        Open(Rule::Union),
+        Open(Rule::Schema),
+        Operation,
+        Name,
+        Open(Rule::Variables),
+        Open(Rule::Directive),
+        Open(Rule::Selection),
+    ];
+
+    /// A rule that only has an end pattern, or whose text is not lexed by
+    /// patterns.
+    const NONE: &[Pattern] = &[];
+
+    const FRAGMENT: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Selection),
+        Open(Rule::Directive),
+        SkipNewlines,
+    ];
+
+    const DIRECTIVE_DEFINITION: &[Pattern] = &[
+        Open(Rule::Variables),
+        Open(Rule::DirectiveLocations),
+        SkipNewlines,
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+    ];
+
+    const DIRECTIVE_LOCATIONS: &[Pattern] = &[
+        SkipNewlines,
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Location,
+    ];
+
+    const TYPE_INTERFACE: &[Pattern] = &[
+        Open(Rule::Implements),
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        Open(Rule::TypeObject),
+        Spaces,
+    ];
+
+    const IMPLEMENTS: &[Pattern] = &[
+        Implemented,
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        Ampersand,
+        Comma,
+    ];
+
+    const ENUM: &[Pattern] = &[
+        Open(Rule::EnumBody),
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+    ];
+
+    const ENUM_BODY: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        EnumValue,
+    ];
+
+    const SCHEMA: &[Pattern] = &[
+        Open(Rule::SchemaBody),
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        SkipNewlines,
+    ];
+
+    const SCHEMA_BODY: &[Pattern] = &[
+        Open(Rule::SchemaField),
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        SkipNewlines,
+    ];
+
+    const SCHEMA_FIELD: &[Pattern] = &[
+        SchemaType,
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Colon,
+        SkipNewlines,
+    ];
+
+    const UNION: &[Pattern] = &[
+        Open(Rule::UnionMembers),
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        SkipNewlines,
+    ];
+
+    const UNION_MEMBERS: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        SkipNewlines,
+        UnionMember,
+    ];
+
+    const DIRECTIVE: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Arguments),
+        SkipNewlines,
+    ];
+
+    const ARGUMENTS: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Argument),
+    ];
+
+    const ARGUMENT: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        VariableName,
+        Float,
+        Open(Rule::String),
+        Boolean,
+        Null,
+        EnumValue,
+        Open(Rule::List),
+        Open(Rule::Object),
+        SkipNewlines,
+    ];
+
+    const STRING: &[Pattern] = &[EscapeSimple, EscapeUnicode];
+
+    const LIST: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        VariableName,
+        Float,
+        Open(Rule::String),
+        Boolean,
+        Null,
+        EnumValue,
+        Open(Rule::List),
+        Open(Rule::Object),
+    ];
+
+    const OBJECT: &[Pattern] = &[
+        ObjectField,
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        VariableName,
+        Float,
+        Open(Rule::String),
+        Boolean,
+        Null,
+        EnumValue,
+        Open(Rule::List),
+        Open(Rule::Object),
+    ];
+
+    const VARIABLES: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Variable),
+    ];
+
+    const VARIABLE: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        Colon,
+        BuiltinType,
+        TypeName,
+        Open(Rule::TypeList),
+        Open(Rule::Default),
+        SkipNewlines,
+    ];
+
+    const TYPE_LIST: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        BuiltinType,
+        TypeName,
+        Open(Rule::TypeList),
+        Comma,
+    ];
+
+    const SELECTION: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Alias,
+        Field,
+        Open(Rule::Arguments),
+        Open(Rule::Directive),
+        Open(Rule::Selection),
+        SkipNewlines,
+        Open(Rule::Spread),
+        Open(Rule::InlineFragment),
+        Comma,
+        Open(Rule::Interpolation),
+    ];
+
+    const TYPE_OBJECT: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::TypeField),
+    ];
+
+    const TYPE_FIELD: &[Pattern] = &[
+        Hash,
+        Open(Rule::CommentTriple),
+        Open(Rule::CommentSingle),
+        Open(Rule::Directive),
+        Open(Rule::Variables),
+        Open(Rule::TypeObject),
+        Colon,
+        BuiltinType,
+        TypeName,
+        Open(Rule::TypeList),
+    ];
+
+    /// The patterns of `rule`, in the order the grammar tries them.
+    pub(super) fn patterns(rule: Rule) -> &'static [Pattern] {
+        match rule {
+            Rule::Root => ROOT,
+            Rule::CommentTriple | Rule::CommentSingle | Rule::Interpolation => NONE,
+            Rule::Fragment | Rule::Spread | Rule::InlineFragment => FRAGMENT,
+            Rule::DirectiveDefinition => DIRECTIVE_DEFINITION,
+            Rule::DirectiveLocations => DIRECTIVE_LOCATIONS,
+            Rule::TypeInterface => TYPE_INTERFACE,
+            Rule::Implements => IMPLEMENTS,
+            Rule::Enum => ENUM,
+            Rule::EnumBody => ENUM_BODY,
+            Rule::Schema => SCHEMA,
+            Rule::SchemaBody => SCHEMA_BODY,
+            Rule::SchemaField => SCHEMA_FIELD,
+            Rule::Union => UNION,
+            Rule::UnionMembers => UNION_MEMBERS,
+            Rule::Directive => DIRECTIVE,
+            Rule::Arguments => ARGUMENTS,
+            Rule::Argument => ARGUMENT,
+            Rule::String => STRING,
+            Rule::List | Rule::Default => LIST,
+            Rule::Object => OBJECT,
+            Rule::Variables => VARIABLES,
+            Rule::Variable => VARIABLE,
+            Rule::TypeList => TYPE_LIST,
+            Rule::Selection => SELECTION,
+            Rule::TypeObject => TYPE_OBJECT,
+            Rule::TypeField => TYPE_FIELD,
+        }
     }
 }

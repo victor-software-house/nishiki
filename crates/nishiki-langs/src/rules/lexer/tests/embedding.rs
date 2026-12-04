@@ -77,7 +77,7 @@ impl Halt for AtOnce {
     }
 }
 
-std::thread_local! {
+thread_local! {
     /// How many times the engine had [`Named`] lex an embedded
     /// language its own way, on this test's thread.
     static ASKED: Cell<usize> = const { Cell::new(0) };
@@ -129,7 +129,7 @@ impl Embeds for Named {
         _: u32,
         _: (&dyn Halt, Option<&dyn Halt>),
     ) -> Option<(Finished, Option<Stopped>)> {
-        ASKED.with(|asked| asked.set(asked.get() + 1));
+        ASKED.set(ASKED.get() + 1);
         None
     }
 
@@ -174,7 +174,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     let (finished, embedding) = Lexer::new(parts, text, state, &mut scratch).run_embedding();
     let embedding = embedding.expect("the line stops where Rust starts");
     assert_eq!(embedding.at, 2);
-    assert_eq!(embedding.language, crate::Language::Rust);
+    assert_eq!(embedding.language, Language::Rust);
     let rule = Named::rule_from_code(arena.frame(finished.state()).rule);
     assert_eq!(Named::rule_code(rule), Named::rule_code(Rule::Inner));
     let start = Named::embed_start(rule).expect("the entry's start function");
@@ -182,7 +182,7 @@ fn a_rule_that_embeds_from_an_entry_stops_on_its_frame() {
     assert!(ptr::fn_addr_eq(start, expected));
 }
 
-/// [`Named`]'s buffers for [`crate::rules::embed::lex_embedding`], in the crate
+/// [`Named`]'s buffers for [`embed::lex_embedding`], in the crate
 /// scratch's slot for a test grammar.
 /// The groups a run defers stay there until the engine lexes them.
 #[cfg(any(
@@ -254,7 +254,7 @@ fn javascript_yield(arena: &mut Arena, bytes: &'static [u8], state: u32) -> (u32
     };
     let (finished, embedding) = Lexer::new(parts, text, state, &mut scratch).run_embedding();
     let embedding = embedding.expect("the line stops where JavaScript goes on");
-    assert_eq!(embedding.language, crate::Language::JavaScript);
+    assert_eq!(embedding.language, Language::JavaScript);
     (finished.state(), embedding)
 }
 
@@ -295,7 +295,7 @@ fn a_language_that_halts_at_once_leaves_the_anchor_where_it_was() {
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("%%!x", 0);
-    ASKED.with(|asked| asked.set(0));
+    ASKED.set(0);
     let _ = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     assert_ne!(ASKED.with(Cell::get), 0, "the engine asked the grammar");
     let bang = out
@@ -326,7 +326,7 @@ fn a_hand_over_that_leaves_no_text_stops_where_its_end_holds() {
     let mut report = LineReport::default();
     let mut cx = Context::new(&mut scratch, &mut arena, &limits, &mut out, &mut report);
     let line = Line::new("a %%", 0);
-    ASKED.with(|asked| asked.set(0));
+    ASKED.set(0);
     let next = lex_embedding::<Named>(&mut cx, line, state, named_buffers).state();
     assert_eq!(ASKED.with(Cell::get), 0, "no language was asked");
     assert_eq!(

@@ -1,4 +1,4 @@
-//! Scala on the shared rule engine ([`crate::rules`]): the grammar's types.
+//! Scala on the shared rule engine ([`rules`]): the grammar's types.
 
 use super::grammar::{Nested, Pattern, Rule};
 use super::scope::S;
@@ -16,31 +16,28 @@ pub(crate) struct Scala;
 
 impl Grammar for Scala {
     type Scope = S;
+
     const NO_SCOPES: Scopes<S> = S::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = ();
+
     type Kept = ();
 
     const NAME: &'static str = "Scala";
-    const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
-    const GROUPS: usize = 8;
-    const CAPTURED_EOL: bool = true;
-    /// `\s(as)\s` in an import and ` …=` before an XML attribute take one
-    /// blank and then require a character that is not a blank
-    /// ([`Pattern::takes_one_blank`]).
-    ///
-    /// They match only at the last blank of a run.
-    /// In a character literal, `(?<!')[^']` can match at the second blank.
-    /// `[^']{2,}`, before it in the same list, matches at the first blank of
-    /// any run of two or more.
-    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
 
-    fn takes_one_blank(pattern: Pattern) -> bool {
-        pattern.takes_one_blank()
-    }
+    const ROOT: Rule = Rule::Root;
+
+    const GROUPS: usize = 8;
+
+    const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
 
     fn scope(scope: S) -> ScopeName {
         ScopeName::Fixed(scope.scope())
@@ -60,6 +57,20 @@ impl Grammar for Scala {
 
     fn rule_content(rule: Rule) -> Scopes<S> {
         rule.definition().content
+    }
+
+    /// `\s(as)\s` in an import and ` …=` before an XML attribute take one
+    /// blank and then require a character that is not a blank
+    /// ([`Pattern::takes_one_blank`]).
+    ///
+    /// They match only at the last blank of a run.
+    /// In a character literal, `(?<!')[^']` can match at the second blank.
+    /// `[^']{2,}`, before it in the same list, matches at the first blank of
+    /// any run of two or more.
+    const BLANK_RUNS: BlankRuns = BlankRuns::ToLast;
+
+    fn takes_one_blank(pattern: Pattern) -> bool {
+        pattern.takes_one_blank()
     }
 
     fn rule_carried_state(rule: Rule) -> CarriedState {

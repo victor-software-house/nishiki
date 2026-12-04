@@ -1,4 +1,4 @@
-//! LaTeX on the shared rule engine ([`crate::rules`]).
+//! LaTeX on the shared rule engine ([`rules`]).
 //!
 //! It contains the grammar's types, what its matchers remember about a line,
 //! and where an embedded language hands the line back.
@@ -33,19 +33,30 @@ pub(crate) struct Extra {
 
 impl Grammar for Latex {
     type Scope = Sc;
+
     const NO_SCOPES: Scopes<Sc> = Sc::NO_SCOPES;
+
     type Rule = Rule;
+
     type Pattern = Pattern;
+
     type Nested = Nested;
+
     type Extra = Extra;
+
     type Kept = Option<Box<rules::Deferrals>>;
 
     const NAME: &'static str = "LaTeX";
+
     const ROOT: Rule = Rule::Root;
-    const SOURCE: Scope = S::Source.scope();
+
     const GROUPS: usize = 12;
+
     /// Environments such as `tabular` take the line feed after `\begin{…}`.
     const CAPTURED_EOL: bool = true;
+
+    const SOURCE: Scope = S::Source.scope();
+
     const TRACKS_LIMIT_HITS: bool = true;
 
     fn scope(scope: Sc) -> ScopeName {
@@ -57,6 +68,18 @@ impl Grammar for Latex {
                 suffix,
             },
         }
+    }
+
+    /// The deferrals' buffers go from line to line; the depth starts at 0.
+    fn extra(kept: Self::Kept) -> Self::Extra {
+        Extra {
+            deferrals: kept,
+            ..Extra::default()
+        }
+    }
+
+    fn keep(extra: Self::Extra) -> Self::Kept {
+        extra.deferrals
     }
 
     fn rule_code(rule: Rule) -> u16 {
@@ -126,34 +149,6 @@ impl Grammar for Latex {
         }
     }
 
-    /// The code of `\py{…}` and `\jl{…}`, which Python and Julia lex
-    /// ([`rules::Embeds::lex_nested`]).
-    const DEFERS_NESTED: bool = true;
-
-    fn defers_nested(nested: Nested) -> Option<Language> {
-        nested.rule.deferred()
-    }
-
-    /// The deferrals' buffers go from line to line; the depth starts at 0.
-    fn extra(kept: Self::Kept) -> Self::Extra {
-        Extra {
-            deferrals: kept,
-            ..Extra::default()
-        }
-    }
-
-    fn keep(extra: Self::Extra) -> Self::Kept {
-        extra.deferrals
-    }
-
-    fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<rules::Deferrals>>> {
-        Some(&mut extra.deferrals)
-    }
-
-    fn deferred_kept(kept: &mut Self::Kept) -> Option<&mut Option<Box<rules::Deferrals>>> {
-        Some(kept)
-    }
-
     /// Lexes the group again with its rule, under the stack the engine
     /// gives and the group's own scopes.
     /// Past `Limits::max_type_depth` groups lexed again around it, the text
@@ -167,6 +162,22 @@ impl Grammar for Latex {
         lexer.x.nested += 1;
         lexer.retokenise(nested.rule, from, to, inner);
         lexer.x.nested -= 1;
+    }
+
+    /// The code of `\py{…}` and `\jl{…}`, which Python and Julia lex
+    /// ([`rules::Embeds::lex_nested`]).
+    const DEFERS_NESTED: bool = true;
+
+    fn defers_nested(nested: Nested) -> Option<Language> {
+        nested.rule.deferred()
+    }
+
+    fn deferred(extra: &mut Self::Extra) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(&mut extra.deferrals)
+    }
+
+    fn deferred_kept(kept: &mut Self::Kept) -> Option<&mut Option<Box<rules::Deferrals>>> {
+        Some(kept)
     }
 }
 

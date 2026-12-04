@@ -35,7 +35,7 @@ use crate::{Token, tag};
 /// The high byte that marks a frame as one of the Dockerfile lexer's.
 const TAG: u16 = tag::DOCKERFILE;
 
-crate::tag::frame_rules! {
+tag::frame_rules! {
     /// What a frame is.
     enum Rule: TAG {
         /// Outside a string.

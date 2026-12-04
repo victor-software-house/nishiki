@@ -1,6 +1,6 @@
 //! The patterns of Blade's injection, as plain functions of the line.
 //! The injection opens Blade's own rules wherever it applies
-//! ([`Rule::blade_injection`](super::state::Rule::blade_injection)).
+//! ([`Rule::blade_injection`]).
 //!
 //! The grammar's patterns, in order:
 //!
@@ -169,7 +169,7 @@ impl BladeRule {
         let lit = |end: &[u8]| rest.starts_with(end).then_some(p + end.len());
         match self {
             Self::CommentPhpBlock | Self::PhpBlock => lit(b"?>"),
-            Self::PhpLineCode => (rest.starts_with(b"?>")).then_some(p + 1),
+            Self::PhpLineCode => rest.starts_with(b"?>").then_some(p + 1),
             Self::EchoTriple => lit(b"}}}"),
             Self::Echo | Self::EchoEscaped => lit(b"}}"),
             Self::EchoRaw => lit(b"!!}"),

@@ -93,7 +93,7 @@ impl Lexer<'_> {
         if zero == blanks || self.at(zero) != b'0' {
             return None;
         }
-        (self.word_at(zero + 1).is_none()).then_some(zero + 1)
+        self.word_at(zero + 1).is_none().then_some(zero + 1)
     }
 
     /// `(?=/[*/])|$`: before a comment, or at the end of the line.
