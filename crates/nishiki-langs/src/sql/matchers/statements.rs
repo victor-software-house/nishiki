@@ -6,6 +6,67 @@ use crate::sql::engine::{Hit, Lexer};
 use crate::sql::scope::S;
 use crate::sql::words::{FUNCTIONS, GLOBALS, KEYWORDS};
 
+/// First-letter index ranges into a sorted lowercase ASCII slice.
+#[expect(
+    clippy::as_conversions,
+    reason = "u8 subtraction to usize is lossless and usize::from is not const"
+)]
+const fn keyword_buckets() -> [(usize, usize); 26] {
+    let mut ranges = [(0, 0); 26];
+    let mut i = 0;
+    while i < KEYWORDS.len() {
+        let b = KEYWORDS[i].as_bytes()[0];
+        if b.is_ascii_lowercase() {
+            let slot = (b - b'a') as usize;
+            if ranges[slot].1 == 0 {
+                ranges[slot].0 = i;
+            }
+            ranges[slot].1 = i + 1;
+        }
+        i += 1;
+    }
+    ranges
+}
+
+/// First-letter index ranges into [`FUNCTIONS`].
+#[expect(
+    clippy::as_conversions,
+    reason = "u8 subtraction to usize is lossless and usize::from is not const"
+)]
+const fn function_buckets() -> [(usize, usize); 26] {
+    let mut ranges = [(0, 0); 26];
+    let mut i = 0;
+    while i < FUNCTIONS.len() {
+        let b = FUNCTIONS[i].0.as_bytes()[0];
+        if b.is_ascii_lowercase() {
+            let slot = (b - b'a') as usize;
+            if ranges[slot].1 == 0 {
+                ranges[slot].0 = i;
+            }
+            ranges[slot].1 = i + 1;
+        }
+        i += 1;
+    }
+    ranges
+}
+
+const KW_BUCKETS: [(usize, usize); 26] = keyword_buckets();
+const FN_BUCKETS: [(usize, usize); 26] = function_buckets();
+
+#[inline]
+fn lookup_function(word: &[u8]) -> Option<S> {
+    let &first = word.first()?;
+    if !first.is_ascii_lowercase() {
+        return None;
+    }
+    let (lo, hi) = FN_BUCKETS[usize::from(first - b'a')];
+    let bucket = &FUNCTIONS[lo..hi];
+    let index = bucket
+        .binary_search_by(|(name, _)| name.as_bytes().cmp(word))
+        .ok()?;
+    Some(bucket[index].1)
+}
+
 impl Lexer<'_> {
     /// `\b\d+\b`
     #[inline]
@@ -174,7 +235,7 @@ impl Lexer<'_> {
 
     /// `^\s*(comment\s+on\s+(table|...))\s+`
     #[inline]
-    pub(super) fn comment_on(&self, p: usize) -> Option<Hit> {
+    pub(in super::super) fn comment_on(&self, p: usize) -> Option<Hit> {
         if p != 0 {
             return None;
         }
@@ -206,6 +267,10 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.word_run(start);
+        let paren = self.spaces(end);
+        if self.at(paren) != b'(' || paren >= self.lim() {
+            return None;
+        }
         let mut buf = [0; LONGEST];
         let word = self.lower(start, end, &mut buf)?;
         let scope = if global {
@@ -214,15 +279,21 @@ impl Lexer<'_> {
                 .ok()
                 .map(|_| S::FnGlobalvar)
         } else {
-            FUNCTIONS
-                .binary_search_by(|(name, _)| name.as_bytes().cmp(word))
-                .ok()
-                .and_then(|index| FUNCTIONS.get(index))
-                .map(|&(_, scope)| scope)
+            lookup_function(word)
         }?;
+        Some(Hit::new(p, paren + 1).capture(0, start, end, scope))
+    }
+
+    /// Non-global [`Self::function`] using the already-lowered `word` covering
+    /// `p..end`.
+    #[inline]
+    pub(in super::super) fn function_word(&self, p: usize, end: usize, word: &[u8]) -> Option<Hit> {
         let paren = self.spaces(end);
-        (self.at(paren) == b'(' && paren < self.lim())
-            .then(|| Hit::new(p, paren + 1).capture(0, start, end, scope))
+        if self.at(paren) != b'(' || paren >= self.lim() {
+            return None;
+        }
+        let scope = lookup_function(word)?;
+        Some(Hit::new(p, paren + 1).capture(0, p, end, scope))
     }
 
     /// `(\w+?)\.(\w+)`
@@ -232,6 +303,12 @@ impl Lexer<'_> {
             return None;
         }
         let database = self.word_run(p);
+        self.db_table_from(p, database)
+    }
+
+    /// [`Self::db_table`] once `database = self.word_run(p)` is known.
+    #[inline]
+    pub(in super::super) fn db_table_from(&self, p: usize, database: usize) -> Option<Hit> {
         if self.at(database) != b'.'
             || database >= self.lim()
             || word_width(self.s, database + 1) == 0
@@ -257,20 +334,35 @@ impl Lexer<'_> {
         }
         let end = self.word_run(p);
         let mut buf = [0; LONGEST];
-        if let Some(word) = self.lower(p, end, &mut buf) {
-            if KEYWORDS
-                .binary_search_by(|name| name.as_bytes().cmp(word))
-                .is_ok()
-            {
-                return Some(Hit::new(p, self.create_group(word, end)));
-            }
-            if word == b"priority"
-                && self.at(end) == b' '
-                && end < self.lim()
-                && word_width(self.s, end + 1) > 0
-            {
-                return Some(Hit::new(p, end + 1));
-            }
+        let word = self.lower(p, end, &mut buf)?;
+        self.keyword_lowered(p, end, word)
+    }
+
+    /// [`Self::keyword`] using the already-lowered `word` covering `p..end`.
+    #[inline]
+    pub(in super::super) fn keyword_lowered(
+        &self,
+        p: usize,
+        end: usize,
+        word: &[u8],
+    ) -> Option<Hit> {
+        let &first = word.first()?;
+        if !first.is_ascii_lowercase() {
+            return None;
+        }
+        let (lo, hi) = KW_BUCKETS[usize::from(first - b'a')];
+        if KEYWORDS[lo..hi]
+            .binary_search_by(|name| name.as_bytes().cmp(word))
+            .is_ok()
+        {
+            return Some(Hit::new(p, self.create_group(word, end)));
+        }
+        if word == b"priority"
+            && self.at(end) == b' '
+            && end < self.lim()
+            && word_width(self.s, end + 1) > 0
+        {
+            return Some(Hit::new(p, end + 1));
         }
         None
     }
