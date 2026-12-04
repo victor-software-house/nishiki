@@ -12,7 +12,8 @@ use std::{error, fmt};
 use super::trie::children::{EMPTY, Keys, MAX_PROBE, home};
 use super::trie::css::RuleColor;
 use super::trie::{Trie, match_ancestor, walk_scope_parts};
-use super::{Color, ColorScheme, FontStyle, Style, apply_chain_with};
+use super::{Color, ColorScheme, FontStyle, Style, apply_uncached_chain_with};
+use crate::arena::Arena;
 use crate::bytes;
 
 /// Top bit reserved for deterministic compile-time ids of static themes so they
@@ -78,21 +79,20 @@ pub struct StaticTheme {
 }
 
 impl StaticTheme {
-    /// Applies every scope depth in `(start_depth + 1)..=names.len()`, caching
-    /// each intermediate ancestor into `by_stack`.
+    /// Applies each uncached stack in `uncached` (innermost first) onto
+    /// `style`, caching each intermediate ancestor into `by_stack`.
     ///
     /// Kept out of line so `style_miss` stays compact for owned themes.
     #[inline(never)]
-    pub(super) fn apply_chain(
+    pub(super) fn apply_uncached_chain(
         &self,
-        names: &[&str],
-        ids: &[u32],
-        start_depth: usize,
+        arena: &Arena,
+        uncached: &[u32],
         style: &mut Style,
         by_stack: &mut [Style],
     ) {
-        apply_chain_with(names, ids, start_depth, style, by_stack, |prefix, s| {
-            self.apply(prefix, s);
+        apply_uncached_chain_with(arena, uncached, style, by_stack, |scope, outer, s| {
+            self.apply_scope(scope, &outer, s);
         });
     }
 
@@ -102,6 +102,18 @@ impl StaticTheme {
         let Some((scope, outer)) = path.split_last() else {
             return;
         };
+        let outer = outer.iter().rev().copied();
+        self.apply_scope(scope, &outer, style);
+    }
+
+    /// Applies the rules for `scope` with enclosing scopes `outer` (innermost
+    /// first) onto `style`.
+    pub(super) fn apply_scope<'a>(
+        &self,
+        scope: &str,
+        outer: &(impl Iterator<Item = &'a str> + Clone),
+        style: &mut Style,
+    ) {
         let index = walk_scope_parts(scope, |node, part| self.find(node, part));
         let Some((rule_start, rule_len)) = self.node_rules(index) else {
             return;
@@ -111,11 +123,7 @@ impl StaticTheme {
                 break;
             };
             let matched = rule.parent_len == 0
-                || self.rule_matches(
-                    rule.parent_start,
-                    rule.parent_len,
-                    outer.iter().rev().copied(),
-                );
+                || self.rule_matches(rule.parent_start, rule.parent_len, outer.clone());
             if matched {
                 if rule.flags & FLAG_FONT != 0 {
                     style.font = FontStyle::from_raw_bits(rule.flags >> 4);

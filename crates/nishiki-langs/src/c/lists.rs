@@ -4,14 +4,24 @@
 mod entries;
 mod starts;
 
-use std::collections::HashMap;
+use std::array;
 use std::sync::OnceLock;
 
 use entries::Entry;
+use nishiki_core::__internal::arena::IdMap;
 use starts::place::COUNT as PLACES;
 pub(super) use starts::{EOT, blank_run_live, place};
 
 use super::state::Rule;
+
+/// Number of `u64` words in a C rule's pattern bitmask.
+const MASK_WORDS: usize = 6;
+
+/// Maximum number of flattened patterns a C rule's bitmask covers.
+#[cfg(test)]
+const MASK_BITS: usize = MASK_WORDS * 64;
+
+type Mask = [u64; MASK_WORDS];
 
 /// A pattern of the grammar: a `match` rule or the begin of a begin/end rule.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -231,51 +241,70 @@ impl Table {
         for list in r.entries() {
             flatten(list, &mut flat);
         }
-        let words = flat.len().div_ceil(64).max(1);
-        let set = |keep: &dyn Fn(Pattern) -> bool| {
-            let mut bits = vec![0_u64; words];
-            for (i, &p) in flat.iter().enumerate() {
-                if keep(p) {
-                    bits[i / 64] |= 1 << (i % 64);
+        let mut byte_sigs: [Mask; EOT + 1] = [[0; MASK_WORDS]; EOT + 1];
+        for (i, &p) in flat.iter().enumerate() {
+            let word = i / 64;
+            let bit = 1_u64 << (i % 64);
+            if let Some(slot) = byte_sigs[EOT].get_mut(word) {
+                *slot |= bit;
+            }
+            for b in 0..=u8::MAX {
+                if starts::starts(p, b)
+                    && let Some(slot) = byte_sigs[usize::from(b)].get_mut(word)
+                {
+                    *slot |= bit;
                 }
             }
-            bits
-        };
-        let mut signatures: Vec<Vec<u64>> = Vec::new();
-        let mut class_of = [0; EOT + 1];
+        }
+        let mut signatures: Vec<Mask> = Vec::new();
+        let mut sig_ids: IdMap<Mask, u8> = IdMap::default();
+        let mut class_of = [0_u8; EOT + 1];
         for (byte, class) in class_of.iter_mut().enumerate() {
-            let signature = set(&|p| u8::try_from(byte).map_or(true, |b| starts::starts(p, b)));
-            let index = signatures
-                .iter()
-                .position(|known| *known == signature)
-                .unwrap_or_else(|| {
-                    signatures.push(signature);
-                    signatures.len() - 1
-                });
-            *class = u8::try_from(index).unwrap_or(u8::MAX);
+            let signature = byte_sigs[byte];
+            *class = if let Some(&id) = sig_ids.get(&signature) {
+                id
+            } else {
+                let id = u8::try_from(signatures.len()).unwrap_or(u8::MAX);
+                signatures.push(signature);
+                sig_ids.insert(signature, id);
+                id
+            };
         }
         let mut lists: Vec<Vec<Pattern>> = Vec::new();
-        let mut seen: HashMap<Vec<u64>, u16> = HashMap::new();
+        let mut seen: IdMap<Mask, u16> = IdMap::default();
         let mut ids = Vec::with_capacity(PLACES * signatures.len());
-        let mut key = vec![0_u64; words];
         for flags in 0..PLACES {
-            let allows = set(&|p| starts::allowed(flags, p));
-            for signature in &signatures {
-                for ((bits, starts), allows) in key.iter_mut().zip(signature).zip(&allows) {
-                    *bits = starts & allows;
+            let mut allows: Mask = [0; MASK_WORDS];
+            for (i, &p) in flat.iter().enumerate() {
+                if starts::allowed(flags, p)
+                    && let Some(slot) = allows.get_mut(i / 64)
+                {
+                    *slot |= 1_u64 << (i % 64);
                 }
-                let id = if let Some(&id) = seen.get(key.as_slice()) {
+            }
+            for &signature in &signatures {
+                let key = array::from_fn(|word| signature[word] & allows[word]);
+                let id = if let Some(&id) = seen.get(&key) {
                     id
                 } else {
-                    let list = flat
+                    let count: usize = key
                         .iter()
-                        .enumerate()
-                        .filter(|&(i, _)| key[i / 64] & (1 << (i % 64)) != 0)
-                        .map(|(_, &p)| p)
-                        .collect();
+                        .map(|&word| usize::try_from(word.count_ones()).unwrap_or(0))
+                        .sum();
+                    let mut list = Vec::with_capacity(count);
+                    for (word_index, &(mut word)) in key.iter().enumerate() {
+                        let offset = word_index * 64;
+                        while word != 0 {
+                            let bit = usize::try_from(word.trailing_zeros()).unwrap_or(0);
+                            if let Some(&pattern) = flat.get(offset + bit) {
+                                list.push(pattern);
+                            }
+                            word &= word - 1;
+                        }
+                    }
                     lists.push(list);
                     let id = u16::try_from(lists.len() - 1).unwrap_or(0);
-                    seen.insert(key.clone(), id);
+                    seen.insert(key, id);
                     id
                 };
                 ids.push(id);
@@ -312,11 +341,20 @@ fn flatten(list: &[Entry], out: &mut Vec<Pattern>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{Rule, Table};
+    use super::{MASK_BITS, Rule, Table, flatten};
 
     #[test]
     fn tables_fit_their_indices() {
         for &r in Rule::ALL {
+            let mut flat = Vec::new();
+            for list in r.entries() {
+                flatten(list, &mut flat);
+            }
+            assert!(
+                flat.len() <= MASK_BITS,
+                "{r:?}: {} patterns exceed bitmask width",
+                flat.len()
+            );
             let table = Table::of(r).unwrap_or_else(|| panic!("no table for {r:?}"));
             assert!(table.classes <= 1 << 8, "{r:?}: {} classes", table.classes);
             assert!(

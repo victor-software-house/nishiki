@@ -10,7 +10,6 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::hash::{BuildHasherDefault, Hasher};
-use std::iter;
 
 use crate::limits::{Limit, LineReport};
 use crate::scope::Scope;
@@ -305,27 +304,19 @@ impl Arena {
         }
     }
 
-    /// The `(stack_id, scope_name)` pairs of `stack`, innermost first.
+    /// The `(parent, scope_name)` of `stack`, or `None` for [`ROOT`] or an id
+    /// this arena never made.
     #[inline]
-    pub(crate) fn scope_entries(&self, stack: u32) -> impl Iterator<Item = (u32, &str)> {
-        let mut node = if usize::try_from(stack).is_ok_and(|index| index < self.scopes.len()) {
-            stack
-        } else {
-            ROOT
-        };
-        iter::from_fn(move || {
-            if node == ROOT {
-                return None;
-            }
-            let current = node;
-            let entry = self.scopes[usize::try_from(current).ok()?];
-            node = entry.parent;
-            let name = entry.scope.dynamic_index().map_or_else(
-                || entry.scope.name_in(self.scope_tables),
-                |index| self.strings.get(index).map_or("", |text| text),
-            );
-            Some((current, name))
-        })
+    pub(crate) fn scope_entry(&self, stack: u32) -> Option<(u32, &str)> {
+        if stack == ROOT {
+            return None;
+        }
+        let entry = *self.scopes.get(usize::try_from(stack).ok()?)?;
+        let name = entry.scope.dynamic_index().map_or_else(
+            || entry.scope.name_in(self.scope_tables),
+            |index| self.strings.get(index).map_or("", |text| text),
+        );
+        Some((entry.parent, name))
     }
 
     /// The frame of `state`.

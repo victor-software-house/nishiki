@@ -16,6 +16,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(feature = "serde")]
 use serde::{Deserialize, Serialize};
 
+use crate::arena::{Arena, Scopes};
+
 mod baked;
 #[cfg(feature = "json")]
 mod json;
@@ -455,29 +457,43 @@ impl Theme {
         self.id
     }
 
-    /// Applies the rules for every scope depth in `(start_depth +
-    /// 1)..=names.len()`, caching each intermediate ancestor into `by_stack`.
+    /// Applies the rules for `scope` with enclosing scopes `outer` (innermost
+    /// first) onto `style`.
+    #[inline]
+    pub(crate) fn apply_scope<'a>(
+        &self,
+        scope: &str,
+        outer: &(impl Iterator<Item = &'a str> + Clone),
+        style: &mut Style,
+    ) {
+        match &self.repr {
+            ThemeRepr::Owned(owned) => owned.rules.apply_scope(scope, outer, style),
+            ThemeRepr::Static(baked) => baked.apply_scope(scope, outer, style),
+        }
+    }
+
+    /// Applies each uncached stack in `uncached` (innermost first) onto
+    /// `style`, caching each intermediate ancestor into `by_stack`.
     ///
     /// Matching [`ThemeRepr`] once outside the depth loop keeps owned themes
     /// branch-free across deep scope stacks such as HTML.
     #[inline]
-    pub(crate) fn apply_chain(
+    pub(crate) fn apply_uncached_chain(
         &self,
-        names: &[&str],
-        ids: &[u32],
-        start_depth: usize,
+        arena: &Arena,
+        uncached: &[u32],
         style: &mut Style,
         by_stack: &mut [Style],
     ) {
         match &self.repr {
             ThemeRepr::Owned(owned) => {
                 let rules = &owned.rules;
-                apply_chain_with(names, ids, start_depth, style, by_stack, |prefix, s| {
-                    rules.apply(prefix, s);
+                apply_uncached_chain_with(arena, uncached, style, by_stack, |scope, outer, s| {
+                    rules.apply_scope(scope, &outer, s);
                 });
             }
             ThemeRepr::Static(baked) => {
-                baked.apply_chain(names, ids, start_depth, style, by_stack);
+                baked.apply_uncached_chain(arena, uncached, style, by_stack);
             }
         }
     }
@@ -529,22 +545,21 @@ impl Theme {
     }
 }
 
-/// Applies each scope prefix past `start_depth` via `apply` and stores each
-/// style in `by_stack`.
+/// Applies each uncached stack in `uncached` (innermost first) from outermost
+/// to innermost via `apply` and stores each style in `by_stack`.
 #[inline]
-pub(super) fn apply_chain_with(
-    names: &[&str],
-    ids: &[u32],
-    start_depth: usize,
+pub(super) fn apply_uncached_chain_with(
+    arena: &Arena,
+    uncached: &[u32],
     style: &mut Style,
     by_stack: &mut [Style],
-    mut apply: impl FnMut(&[&str], &mut Style),
+    mut apply: impl for<'a> FnMut(&'a str, Scopes<'a>, &mut Style),
 ) {
-    for depth in (start_depth + 1)..=names.len() {
-        if let Some(prefix) = names.get(..depth) {
-            apply(prefix, style);
+    for &id in uncached.iter().rev() {
+        if let Some((parent, scope)) = arena.scope_entry(id) {
+            apply(scope, arena.scopes(parent), style);
         }
-        if let Some(slot) = usize::try_from(ids[depth - 1])
+        if let Some(slot) = usize::try_from(id)
             .ok()
             .and_then(|index| by_stack.get_mut(index))
         {

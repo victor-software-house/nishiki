@@ -374,6 +374,11 @@ mod tests {
     fn every_rule_fits_its_tables() {
         for &rule in Rule::ALL {
             let definition = rule_definition(rule);
+            assert!(
+                definition.order.len() <= super::tables::MASK_BITS,
+                "{rule:?}: {} patterns exceed bitmask width",
+                definition.order.len()
+            );
             let zero_width = definition
                 .order
                 .iter()
