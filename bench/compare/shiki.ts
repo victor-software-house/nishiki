@@ -264,11 +264,18 @@ function median(values: number[]): number {
 }
 
 /** What `time` measures and how it prints, from the command line. */
-type TimeOptions = { rounds: number; cold: number; tiers: string[]; output: "medians" | "tsv" };
+type TimeOptions = {
+  rounds: number;
+  cold: number;
+  tiers: string[];
+  languages: string[];
+  output: "medians" | "tsv";
+};
 
 function timeOptions(args: string[]): TimeOptions {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
     args,
+    allowPositionals: true,
     options: {
       rounds: { type: "string", default: "5" },
       cold: { type: "string", default: "1" },
@@ -282,13 +289,22 @@ function timeOptions(args: string[]): TimeOptions {
     throw new Error("--rounds needs a whole number of at least 1");
   if (!Number.isInteger(cold) || cold < 1)
     throw new Error("--cold needs a whole number of at least 1");
-  return { rounds, cold, tiers: values.tier, output: values.tsv ? "tsv" : "medians" };
+  return {
+    rounds,
+    cold,
+    tiers: values.tier,
+    languages: positionals,
+    output: values.tsv ? "tsv" : "medians",
+  };
 }
 
 async function time(options: TimeOptions): Promise<void> {
-  const all = files().filter(
-    (file) => options.tiers.length === 0 || options.tiers.includes(file.name.split("/")[1] ?? ""),
-  );
+  const all = files().filter((file) => {
+    const [language = "", tier = ""] = file.name.split("/");
+    const tierOk = options.tiers.length === 0 || options.tiers.includes(tier);
+    const langOk = options.languages.length === 0 || options.languages.includes(language);
+    return tierOk && langOk;
+  });
   const names = Object.keys(engines) as EngineName[];
   if (options.output === "tsv")
     console.log("file\tengine\tsetup_ms\tfirst_ms\tmib_per_s\trss_mib\ttokens\tfidelity");

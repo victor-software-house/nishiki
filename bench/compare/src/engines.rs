@@ -60,7 +60,7 @@ pub fn setup(name: &str, language: Language, extension: &str) -> Option<Box<dyn 
 }
 
 /// Groups a per-byte colour slice into line-by-line `(end_byte, colour)` spans.
-pub fn per_byte_to_colours(text: &str, per_byte: &[String]) -> Colours {
+pub fn per_byte_to_colours<S: AsRef<str>>(text: &str, per_byte: &[S]) -> Colours {
     let mut colours = Vec::new();
     let mut offset = 0;
     for line in text.split('\n') {
@@ -72,9 +72,10 @@ pub fn per_byte_to_colours(text: &str, per_byte: &[String]) -> Colours {
             .flatten()
             .enumerate()
         {
+            let colour = colour.as_ref();
             match spans.last_mut() {
                 Some((end, last)) if last == colour => *end = at + 1,
-                _ => spans.push((at + 1, colour.clone())),
+                _ => spans.push((at + 1, colour.to_owned())),
             }
         }
         colours.push(spans);
@@ -489,7 +490,7 @@ impl Engine for TreeSitter {
     }
 
     fn colours(&mut self, text: &str) -> Colours {
-        let mut per_byte = vec![self.default.clone(); text.len()];
+        let mut per_byte = vec![self.default.as_str(); text.len()];
         if let Ok(events) =
             self.highlighter
                 .highlight(&self.config, text.as_bytes(), None, None, |_| None)
@@ -508,8 +509,7 @@ impl Engine for TreeSitter {
                                 .get(top)
                                 .map_or(self.default.as_str(), String::as_str);
                             for slot in per_byte.get_mut(start..end).into_iter().flatten() {
-                                slot.clear();
-                                slot.push_str(colour);
+                                *slot = colour;
                             }
                         }
                     }

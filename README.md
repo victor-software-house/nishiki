@@ -49,7 +49,7 @@ Across all 87 medium and large corpus files, nishiki is the fastest engine with 
 It reaches 105.1 MiB/s median throughput, 0.69 ms first document, 8.2 MiB peak RSS.
 
 That is 10.9x faster than the next 100%-accurate engine (ferriki at 9.7 MiB/s), and 46.8x faster than Shiki (Oniguruma).
-Engines that drop TextMate scope fidelity lose 27% to 36% of colour matches or omit parts of the corpus.
+Engines that drop TextMate scope fidelity lose 17% to 36% of colour matches or omit parts of the corpus.
 
 Measured on linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit `b035a780`, tiers medium and large).
 Full record: `bench/compare/results/linux-x64-amd-epyc-16c-36g/2026-12-04-b035a780.md` ([methodology](https://github.com/victor-software-house/nishiki/blob/b035a780624b65af2582a051a05bf15aa3af3fdf/bench/compare/README.md)).

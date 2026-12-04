@@ -18,6 +18,7 @@
     "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
     "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)"
   },
+  "profile": "quick",
   "rounds": 5,
   "cold_processes": 11,
   "anchor": {

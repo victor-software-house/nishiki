@@ -212,7 +212,7 @@ export function renderRecord(record: BenchRecord, stem: string): string {
     tableRow("When", `${record.started} to ${record.finished}`),
     tableRow(
       "Rounds",
-      `${record.rounds} of every Criterion bench and of the latency program; ` +
+      `${record.rounds} of every Criterion bench${record.profile ? ` (${record.profile} profile)` : ""} and of the latency program; ` +
         `${record.cold_processes} cold processes per file, the first 3 rounds dropped`,
     ),
     tableRow(
@@ -560,12 +560,23 @@ export function renderRootCompareSummary(
   const fastestPeer = fullAccuracyPeers.toSorted((a, b) => b.mib - a.mib)[0];
   const shikiOnig = metrics.find((entry) => entry.name === "shiki-oniguruma");
   const lead: string[] = [];
-  if (nishiki && fastestPeer) {
+  if (
+    nishiki &&
+    fastestPeer &&
+    nishiki.fidelity !== null &&
+    nishiki.fidelity >= 99.99 &&
+    nishiki.mib > fastestPeer.mib
+  ) {
     const vsPeer = fixed(nishiki.mib / fastestPeer.mib, 1);
     const vsShiki = shikiOnig
       ? `, and ${fixed(nishiki.mib / shikiOnig.mib, 1)}x faster than Shiki (Oniguruma)`
       : "";
     const rssPart = nishiki.rssMib === null ? "" : `, ${fixed(nishiki.rssMib, 1)} MiB peak RSS`;
+    const approxLosses = metrics
+      .filter((entry) => entry.fidelity !== null && entry.fidelity < 99.99)
+      .map((entry) => Math.round(100 - (entry.fidelity ?? 100)));
+    const minLoss = Math.min(...approxLosses);
+    const maxLoss = Math.max(...approxLosses);
     lead.push(
       `Across all ${nishiki.files} medium and large corpus files, ` +
         `nishiki is the fastest engine with 100.00% Shiki fidelity.`,
@@ -574,9 +585,13 @@ export function renderRootCompareSummary(
       "",
       `That is ${vsPeer}x faster than the next 100%-accurate engine ` +
         `(${fastestPeer.name} at ${fixed(fastestPeer.mib, 1)} MiB/s)${vsShiki}.`,
-      "Engines that drop TextMate scope fidelity lose 27% to 36% of colour matches " +
-        "or omit parts of the corpus.",
     );
+    if (approxLosses.length > 0) {
+      lead.push(
+        `Engines that drop TextMate scope fidelity lose ${minLoss}% to ${maxLoss}% ` +
+          "of colour matches or omit parts of the corpus.",
+      );
+    }
   }
   const out = [
     ROOT_BEGIN,

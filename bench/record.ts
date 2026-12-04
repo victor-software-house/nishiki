@@ -82,6 +82,7 @@ export type BenchRecord = {
     kernel: string;
   };
   toolchain: { rustc: string; cargo: string };
+  profile?: Profile;
   rounds: number;
   cold_processes: number;
   anchor: {
@@ -213,7 +214,7 @@ export async function detectHost(hostClass?: string): Promise<BenchRecord["host"
   };
 }
 
-type Profile = "quick" | "standard" | "deep";
+export type Profile = "quick" | "standard" | "deep";
 
 const PROFILE_ARGS: Record<Profile, string[]> = {
   quick: [
@@ -439,6 +440,7 @@ async function main(): Promise<void> {
       rustc: (await $`rustc -V`.text()).trim(),
       cargo: (await $`cargo -V`.text()).trim(),
     },
+    profile,
     rounds,
     cold_processes: coldProcesses,
     anchor: {
