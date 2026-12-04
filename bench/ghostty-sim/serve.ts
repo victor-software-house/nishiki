@@ -115,7 +115,12 @@ function buildAllowedOrigins(host: string, port: number, extra: string | undefin
   if (extra) {
     for (const item of extra.split(",")) {
       const trimmed = item.trim();
-      if (trimmed.length > 0) allowed.add(trimmed);
+      if (trimmed.length === 0) continue;
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+        throw new Error(`--allow-origin must use http or https: ${trimmed}`);
+      }
+      allowed.add(parsed.origin);
     }
   }
   return allowed;
