@@ -260,11 +260,7 @@ fn measure_large_file(theme: &Theme) -> (Snapshot, Snapshot, Snapshot, usize) {
         for round in 0..200_usize {
             let needle = format!("compute_{}", round * 500);
             if let Some(at) = doc.text().find(&needle) {
-                let replacement = if round.is_multiple_of(2) {
-                    "compute"
-                } else {
-                    "calc_fn"
-                };
+                let replacement = if round.is_multiple_of(2) { "compute" } else { "calc_fn" };
                 let _ = doc.replace(at..at + 7, replacement);
                 doc.lex(Until::End);
             }

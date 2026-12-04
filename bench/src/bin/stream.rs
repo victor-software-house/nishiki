@@ -149,11 +149,7 @@ fn fidelity(document: &Document, theme: &Theme, shiki: &Colours) -> f64 {
             }
         }
     }
-    if total == 0 {
-        100.0
-    } else {
-        f64::from(same) * 100.0 / f64::from(total)
-    }
+    if total == 0 { 100.0 } else { f64::from(same) * 100.0 / f64::from(total) }
 }
 
 /// Reads every styled token of the lines that changed since the last call,

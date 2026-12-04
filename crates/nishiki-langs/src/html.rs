@@ -42,6 +42,8 @@ mod words;
 pub(crate) use blade::probe as blade_probe;
 #[cfg(feature = "lang-html-derivative")]
 pub(crate) use engine::GiveBack;
+#[cfg(not(feature = "lang-html-derivative"))]
+use engine::GiveBack;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 use scope::S;
