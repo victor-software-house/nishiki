@@ -62,6 +62,7 @@ mod core_shims;
     feature = "lang-nix",
     feature = "lang-objective-c",
     feature = "lang-postcss",
+    feature = "lang-powershell",
     feature = "lang-python",
     feature = "lang-ruby",
     feature = "lang-sass",

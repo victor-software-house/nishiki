@@ -7,91 +7,92 @@
 use super::super::engine::Lexer;
 use super::is_name;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
-/// The variables named `variable.other.constant.powershell`, in the grammar's
-/// order.
-pub(super) const CONSTANTS: &[&[u8]] = &[
-    b"Error",
-    b"ExecutionContext",
-    b"Host",
-    b"Home",
-    b"PID",
-    b"PsHome",
-    b"PsVersionTable",
-    b"ShellID",
-];
+/// The language constant variables, lowercase.
+const LANGUAGE_CONSTANTS: WordSet = WordSet::new(&[b"false", b"null", b"true"]);
 
-/// The automatic variables, in the grammar's order.
-const AUTOMATIC: &[&[u8]] = &[
+/// The variables named `variable.other.constant.powershell`, lowercase.
+pub(super) const CONSTANTS: WordSet = WordSet::new(&[
+    b"error",
+    b"executioncontext",
+    b"host",
+    b"home",
+    b"pid",
+    b"pshome",
+    b"psversiontable",
+    b"shellid",
+]);
+
+/// The automatic variables, lowercase.
+const AUTOMATIC: WordSet = WordSet::new(&[
     b"_",
-    b"Args",
-    b"ConsoleFileName",
-    b"Event",
-    b"EventArgs",
-    b"EventSubscriber",
-    b"ForEach",
-    b"Input",
-    b"LastExitCode",
-    b"Matches",
-    b"MyInvocation",
-    b"NestedPromptLevel",
-    b"Profile",
-    b"PSBoundParameters",
-    b"PsCmdlet",
-    b"PsCulture",
-    b"PSDebugContext",
-    b"PSItem",
-    b"PSCommandPath",
-    b"PSScriptRoot",
-    b"PsUICulture",
-    b"Pwd",
-    b"Sender",
-    b"SourceArgs",
-    b"SourceEventArgs",
-    b"StackTrace",
-    b"Switch",
-    b"This",
-];
+    b"args",
+    b"consolefilename",
+    b"event",
+    b"eventargs",
+    b"eventsubscriber",
+    b"foreach",
+    b"input",
+    b"lastexitcode",
+    b"matches",
+    b"myinvocation",
+    b"nestedpromptlevel",
+    b"profile",
+    b"psboundparameters",
+    b"pscmdlet",
+    b"psculture",
+    b"psdebugcontext",
+    b"psitem",
+    b"pscommandpath",
+    b"psscriptroot",
+    b"psuiculture",
+    b"pwd",
+    b"sender",
+    b"sourceargs",
+    b"sourceeventargs",
+    b"stacktrace",
+    b"switch",
+    b"this",
+]);
 
-/// The preference variables, named `variable.language.powershell`, in the
-/// grammar's order.
-pub(super) const PREFERENCES: &[&[u8]] = &[
-    b"ConfirmPreference",
-    b"DebugPreference",
-    b"ErrorActionPreference",
-    b"ErrorView",
-    b"FormatEnumerationLimit",
-    b"InformationPreference",
-    b"LogCommandHealthEvent",
-    b"LogCommandLifecycleEvent",
-    b"LogEngineHealthEvent",
-    b"LogEngineLifecycleEvent",
-    b"LogProviderHealthEvent",
-    b"LogProviderLifecycleEvent",
-    b"MaximumAliasCount",
-    b"MaximumDriveCount",
-    b"MaximumErrorCount",
-    b"MaximumFunctionCount",
-    b"MaximumHistoryCount",
-    b"MaximumVariableCount",
-    b"OFS",
-    b"OutputEncoding",
-    b"PSCulture",
-    b"PSDebugContext",
-    b"PSDefaultParameterValues",
-    b"PSEmailServer",
-    b"PSItem",
-    b"PSModuleAutoLoadingPreference",
-    b"PSModuleAutoloadingPreference",
-    b"PSSenderInfo",
-    b"PSSessionApplicationName",
-    b"PSSessionConfigurationName",
-    b"PSSessionOption",
-    b"ProgressPreference",
-    b"VerbosePreference",
-    b"WarningPreference",
-    b"WhatIfPreference",
-];
+/// The preference variables, named `variable.language.powershell`, lowercase.
+pub(super) const PREFERENCES: WordSet = WordSet::new(&[
+    b"confirmpreference",
+    b"debugpreference",
+    b"erroractionpreference",
+    b"errorview",
+    b"formatenumerationlimit",
+    b"informationpreference",
+    b"logcommandhealthevent",
+    b"logcommandlifecycleevent",
+    b"logenginehealthevent",
+    b"logenginelifecycleevent",
+    b"logproviderhealthevent",
+    b"logproviderlifecycleevent",
+    b"maximumaliascount",
+    b"maximumdrivecount",
+    b"maximumerrorcount",
+    b"maximumfunctioncount",
+    b"maximumhistorycount",
+    b"maximumvariablecount",
+    b"ofs",
+    b"outputencoding",
+    b"psculture",
+    b"psdebugcontext",
+    b"psdefaultparametervalues",
+    b"psemailserver",
+    b"psitem",
+    b"psmoduleautoloadingpreference",
+    b"pssenderinfo",
+    b"pssessionapplicationname",
+    b"pssessionconfigurationname",
+    b"pssessionoption",
+    b"progresspreference",
+    b"verbosepreference",
+    b"warningpreference",
+    b"whatifpreference",
+]);
 
 /// The scopes a variable may name, in the grammar's order.
 const SCOPES: &[&[u8]] = &[
@@ -127,9 +128,7 @@ impl Lexer<'_> {
         if self.at(p) != b'$' {
             return None;
         }
-        let end = self.first_folded(p + 1, &[b"False", b"Null", b"True"], |lexer, at| {
-            lexer.word_at(at).is_none()
-        })?;
+        let end = self.folded_word(p + 1, &LANGUAGE_CONSTANTS)?;
         self.capture(1, p, p + 1);
         Some(end)
     }
@@ -177,19 +176,17 @@ impl Lexer<'_> {
     pub(super) fn listed_variable(
         &mut self,
         p: usize,
-        words: &[&[u8]],
+        words: &WordSet,
         members: Members,
     ) -> Option<usize> {
         if self.at(p) != b'$' {
             return None;
         }
-        let (name, end) = words.iter().find_map(|word| {
-            let name = self.folded(p + 1, word)?;
-            match members {
-                Members::Kept => self.members(name).map(|end| (name, end)),
-                Members::Never => self.boundary(name).then_some((name, name)),
-            }
-        })?;
+        let name = self.folded_word(p + 1, words)?;
+        let end = match members {
+            Members::Kept => self.members(name)?,
+            Members::Never => name,
+        };
         self.capture(1, p, p + 1);
         self.capture(2, p + 1, name);
         if members == Members::Kept {
@@ -207,7 +204,7 @@ impl Lexer<'_> {
         }
         let name = match self.at(p + 1) {
             b'$' | b'?' | b'^' => p + 2,
-            _ => self.first_folded(p + 1, AUTOMATIC, Chars::boundary)?,
+            _ => self.folded_word(p + 1, &AUTOMATIC)?,
         };
         self.capture(1, p, p + 1);
         self.capture(2, p + 1, name);

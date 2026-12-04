@@ -283,7 +283,7 @@ impl<G: Grammar> Lexer<'_, G> {
         }
         let saved = (self.s, self.nl, self.pos, self.anchor, self.frames.len());
         #[cfg(feature = "_rule-tables")]
-        let saved_word_memo = self.word_memo.replace((u32::MAX, 0));
+        let saved_word_memo = self.word_memo.replace((0, 0));
         let saved_embeds = if G::EMBEDS { self.embeds.take() } else { None };
         let saved_base = self.span_base;
         self.span_base = self.spans.len();
