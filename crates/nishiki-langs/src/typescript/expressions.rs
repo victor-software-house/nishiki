@@ -2,12 +2,50 @@
 //! object literals.
 
 use super::bytes::{
-    ANY, ARROW_START, BLANK, Bytes, CALL_START, COMMENT_START, DIGIT, LITERAL_START, NAME_START,
-    OPERATOR_START, STRING_START,
+    ARROW_START, ASCII_NAME_CHAR, BLANK, Bytes, CALL_START, COMMENT_START, DIGIT, LITERAL_START,
+    NAME_START, OPERATOR_START, STRING_START,
 };
 use super::lexer::Lexer;
 use super::scope::S;
 use super::state::Rule;
+
+const E_JSX: u32 = 1 << 0;
+const E_STRING: u32 = 1 << 1;
+const E_REGEX: u32 = 1 << 2;
+const E_COMMENT: u32 = 1 << 3;
+const E_FN: u32 = 1 << 4;
+const E_CLASS: u32 = 1 << 5;
+const E_ARROW: u32 = 1 << 6;
+const E_CAST: u32 = 1 << 7;
+const E_TERNARY: u32 = 1 << 8;
+const E_NEW: u32 = 1 << 9;
+const E_INSTANCEOF: u32 = 1 << 10;
+const E_OBJECT: u32 = 1 << 11;
+const E_OP: u32 = 1 << 12;
+const E_CALL: u32 = 1 << 13;
+const E_LITERAL: u32 = 1 << 14;
+const E_SUPPORT: u32 = 1 << 15;
+const E_PAREN: u32 = 1 << 16;
+
+const EXPR_MASK: [u32; 256] = Bytes::mask_table(&[
+    (E_JSX, BLANK.with(b'<')),
+    (E_STRING, STRING_START),
+    (E_REGEX, BLANK.with(b'/')),
+    (E_COMMENT, COMMENT_START),
+    (E_FN, Bytes::of(b"af")),
+    (E_CLASS, Bytes::of(b"ac")),
+    (E_ARROW, ARROW_START),
+    (E_CAST, BLANK.with(b'<')),
+    (E_TERNARY, Bytes::of(b"?")),
+    (E_NEW, Bytes::of(b"n")),
+    (E_INSTANCEOF, Bytes::of(b"i")),
+    (E_OBJECT, Bytes::of(b"{")),
+    (E_OP, OPERATOR_START),
+    (E_CALL, CALL_START),
+    (E_LITERAL, LITERAL_START),
+    (E_SUPPORT, Bytes::of(b"aPinem.?")),
+    (E_PAREN, Bytes::of(b"(")),
+]);
 
 impl<const D: u8> Lexer<'_, D> {
     /// The `expression` rule group: everything that is not an identifier,
@@ -19,76 +57,92 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn expression_without_identifiers(&mut self, p: usize) -> Option<usize> {
-        self.only("e.jsx", BLANK.with(b'<'), p, Self::jsx)
-            .or_else(|| self.only("e.string", STRING_START, p, Self::string))
-            .or_else(|| self.only("e.regex", BLANK.with(b'/'), p, Self::regex))
-            .or_else(|| self.only("e.comment", COMMENT_START, p, Self::comment))
+        let b = self.byte(p);
+        let mask = EXPR_MASK[usize::from(b)];
+        let string_ready = b == b'\'' || b == b'"' || self.has_backtick_after(p);
+        let string_mask = if string_ready { mask } else { mask & !E_STRING };
+        let call_mask = if self.has_open_after(p) { mask } else { mask & !E_CALL };
+        let possibly_arrow = p == 0
+            || self
+                .bytes
+                .get(p - 1)
+                .is_some_and(|&prev| matches!(prev, b'(' | b',' | b'=' | b'>' | b'n' | b')'));
+        self.when(mask, E_JSX, "e.jsx", p, Self::jsx)
+            .or_else(|| self.when(string_mask, E_STRING, "e.string", p, Self::string))
+            .or_else(|| self.when(mask, E_REGEX, "e.regex", p, Self::regex))
+            .or_else(|| self.when(mask, E_COMMENT, "e.comment", p, Self::comment))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_FN,
                     "e.function_expression",
-                    Bytes::of(b"af"),
                     p,
                     Self::function_expression,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_CLASS,
                     "e.class_expression",
-                    Bytes::of(b"ac"),
                     p,
                     Self::class_expression,
                 )
             })
-            .or_else(|| self.only("e.arrow_function", ARROW_START, p, Self::arrow_function))
+            .or_else(|| self.when(mask, E_ARROW, "e.arrow_function", p, Self::arrow_function))
             .or_else(|| {
-                self.only(
-                    "e.paren_expression_possibly_arrow",
-                    ANY,
-                    p,
-                    Self::paren_expression_possibly_arrow,
-                )
+                if cfg!(debug_assertions) || possibly_arrow {
+                    self.paren_expression_possibly_arrow(p)
+                } else {
+                    None
+                }
             })
-            .or_else(|| self.only("e.cast", BLANK.with(b'<'), p, Self::cast))
+            .or_else(|| self.when(mask, E_CAST, "e.cast", p, Self::cast))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_TERNARY,
                     "e.ternary_expression",
-                    Bytes::of(b"?"),
                     p,
                     Self::ternary_expression,
                 )
             })
-            .or_else(|| self.only("e.new_expression", Bytes::of(b"n"), p, Self::new_expression))
+            .or_else(|| self.when(mask, E_NEW, "e.new_expression", p, Self::new_expression))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_INSTANCEOF,
                     "e.instanceof_expression",
-                    Bytes::of(b"i"),
                     p,
                     Self::instanceof_expression,
                 )
             })
-            .or_else(|| self.only("e.object_literal", Bytes::of(b"{"), p, Self::object_literal))
+            .or_else(|| self.when(mask, E_OBJECT, "e.object_literal", p, Self::object_literal))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_OP,
                     "e.expression_operators",
-                    OPERATOR_START,
                     p,
                     Self::expression_operators,
                 )
             })
-            .or_else(|| self.only("e.function_call", CALL_START, p, Self::function_call))
-            .or_else(|| self.only("e.literal", LITERAL_START, p, Self::literal))
+            .or_else(|| self.when(call_mask, E_CALL, "e.function_call", p, Self::function_call))
+            .or_else(|| self.when(mask, E_LITERAL, "e.literal", p, Self::literal))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_SUPPORT,
                     "e.support_objects",
-                    Bytes::of(b"aPinem.?"),
                     p,
                     Self::support_objects,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    E_PAREN,
                     "e.paren_expression",
-                    Bytes::of(b"("),
                     p,
                     Self::paren_expression,
                 )
@@ -121,48 +175,53 @@ impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn expression_operators(&mut self, p: usize) -> Option<usize> {
         let b = self.byte(p);
         if b.is_ascii_lowercase() {
-            if let Some(e) = self.keyword(p, "await") {
-                return self.token_rule(p, e, S::KeywordControlFlow);
-            }
-            if let Some(e) = self.keyword(p, "yield") {
-                let j = self.ws(e);
-                if let Some(c) = self.block_comment(j)
-                    && self.byte(self.ws(c)) == b'*'
-                {
-                    return self.open_token(Rule::YieldComment, p, e, &[S::KeywordControlFlow]);
-                }
-                self.token(p, e, &[S::KeywordControlFlow]);
-                let j = self.ws(e);
-                if self.byte(j) == b'*' {
-                    self.capture(Rule::Top, j, j + 1, &[S::KeywordGeneratorAsterisk]);
-                    return Some(j + 1);
-                }
-                return Some(e);
-            }
-            for (word, scope) in [
-                ("delete", S::KeywordOperatorExpressionDelete),
-                ("in", S::KeywordOperatorExpressionIn),
-                ("of", S::KeywordOperatorExpressionOf),
-                ("instanceof", S::KeywordOperatorExpressionInstanceof),
-                ("new", S::KeywordOperatorNew),
-            ] {
-                if let Some(e) = self.keyword(p, word) {
-                    if (word == "in" || word == "of") && self.byte(e) == b'(' {
-                        continue;
+            return match b {
+                b'a' => self
+                    .keyword(p, "await")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordControlFlow))
+                    .or_else(|| self.as_expression(p)),
+                b'y' => {
+                    let e = self.keyword(p, "yield")?;
+                    let j = self.ws(e);
+                    if let Some(c) = self.block_comment(j)
+                        && self.byte(self.ws(c)) == b'*'
+                    {
+                        return self.open_token(Rule::YieldComment, p, e, &[S::KeywordControlFlow]);
                     }
-                    return self.token_rule(p, e, scope);
+                    self.token(p, e, &[S::KeywordControlFlow]);
+                    let j = self.ws(e);
+                    if self.byte(j) == b'*' {
+                        self.capture(Rule::Top, j, j + 1, &[S::KeywordGeneratorAsterisk]);
+                        return Some(j + 1);
+                    }
+                    Some(e)
                 }
-            }
-            if let Some(r) = self.typeof_operator(p) {
-                return Some(r);
-            }
-            if let Some(e) = self.keyword(p, "void") {
-                return self.token_rule(p, e, S::KeywordOperatorExpressionVoid);
-            }
-            if let Some(r) = self.as_expression(p) {
-                return Some(r);
-            }
-            return None;
+                b'd' => self
+                    .keyword(p, "delete")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordOperatorExpressionDelete)),
+                b'i' => {
+                    if let Some(e) = self.keyword(p, "in")
+                        && self.byte(e) != b'('
+                    {
+                        return self.token_rule(p, e, S::KeywordOperatorExpressionIn);
+                    }
+                    self.keyword(p, "instanceof")
+                        .and_then(|e| self.token_rule(p, e, S::KeywordOperatorExpressionInstanceof))
+                }
+                b'o' => self
+                    .keyword(p, "of")
+                    .filter(|&e| self.byte(e) != b'(')
+                    .and_then(|e| self.token_rule(p, e, S::KeywordOperatorExpressionOf)),
+                b'n' => self
+                    .keyword(p, "new")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordOperatorNew)),
+                b't' => self.typeof_operator(p),
+                b'v' => self
+                    .keyword(p, "void")
+                    .and_then(|e| self.token_rule(p, e, S::KeywordOperatorExpressionVoid)),
+                b's' => self.as_expression(p),
+                _ => None,
+            };
         }
         self.symbol_operators(p)
     }
@@ -338,34 +397,37 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn keyword_literal(&mut self, p: usize) -> Option<usize> {
-        if !self.byte(p).is_ascii_alphabetic() {
-            return None;
-        }
-        for (word, scope) in [
-            ("true", S::ConstantLanguageBooleanTrue),
-            ("false", S::ConstantLanguageBooleanFalse),
-            ("null", S::ConstantLanguageNull),
-            ("undefined", S::ConstantLanguageUndefined),
-            ("NaN", S::ConstantLanguageNan),
-            ("Infinity", S::ConstantLanguageInfinity),
-        ] {
-            if let Some(e) = self.keyword(p, word) {
-                return self.token_rule(p, e, scope);
+        let (word, scope) = match self.byte(p) {
+            b't' => {
+                if let Some(e) = self.keyword(p, "true") {
+                    return self.token_rule(p, e, S::ConstantLanguageBooleanTrue);
+                }
+                if self.starts(p, "this") {
+                    let e = p + "this".len();
+                    if self.keyword_before(p) && self.boundary(e) && self.byte(e) != b'$' {
+                        return self.token_rule(p, e, S::VariableLanguageThis);
+                    }
+                }
+                return None;
             }
-        }
-        if self.starts(p, "this") {
-            let e = p + "this".len();
-            if self.keyword_before(p) && self.boundary(e) && self.byte(e) != b'$' {
-                return self.token_rule(p, e, S::VariableLanguageThis);
+            b'f' => ("false", S::ConstantLanguageBooleanFalse),
+            b'n' => ("null", S::ConstantLanguageNull),
+            b'u' => ("undefined", S::ConstantLanguageUndefined),
+            b'N' => ("NaN", S::ConstantLanguageNan),
+            b'I' => ("Infinity", S::ConstantLanguageInfinity),
+            b's' => {
+                if self.starts(p, "super") {
+                    let e = p + "super".len();
+                    if self.keyword_before(p) && self.boundary(e) && self.byte(e) != b'$' {
+                        return self.token_rule(p, e, S::VariableLanguageSuper);
+                    }
+                }
+                return None;
             }
-        }
-        if self.starts(p, "super") {
-            let e = p + "super".len();
-            if self.keyword_before(p) && self.boundary(e) && self.byte(e) != b'$' {
-                return self.token_rule(p, e, S::VariableLanguageSuper);
-            }
-        }
-        None
+            _ => return None,
+        };
+        let e = self.keyword(p, word)?;
+        self.token_rule(p, e, scope)
     }
 
     /// `\s*(\[)`.
@@ -407,77 +469,106 @@ impl<const D: u8> Lexer<'_, D> {
     /// it, so the constant gets no scope.
     /// Shiki's output has none, and so has ours.
     pub(crate) fn support_objects(&mut self, p: usize) -> Option<usize> {
-        let b = self.byte(p);
-        if b.is_ascii_lowercase() || b.is_ascii_uppercase() {
-            if let Some(e) = self.word_guard(p, "arguments") {
-                return self.token_rule(p, e, S::VariableLanguageArguments);
-            }
-            if let Some(e) = self.word_guard(p, "Promise") {
-                return self.token_rule(p, e, S::SupportClassPromise);
-            }
-            for (word, member, scope, member_scope) in [
-                (
-                    "import",
-                    "meta",
-                    S::KeywordControlImport,
-                    S::SupportVariablePropertyImportmeta,
-                ),
-                (
-                    "new",
-                    "target",
-                    S::KeywordOperatorNew,
-                    S::SupportVariablePropertyTarget,
-                ),
-            ] {
-                if let Some(e) = self.word_guard(p, word) {
-                    let j = self.ws(e);
-                    if let Some(a) = self.accessor_at(j) {
-                        let k = self.ws(a);
-                        if self.starts(k, member)
-                            && self.boundary(k + member.len())
-                            && self.byte(k + member.len()) != b'$'
-                        {
-                            self.token(p, e, &[scope]);
-                            self.capture(Rule::Top, j, a, &[Self::accessor_scope(j, a)]);
-                            self.capture(Rule::Top, k, k + member.len(), &[member_scope]);
-                            return Some(k + member.len());
-                        }
-                    }
-                }
-            }
-            if let Some(r) = self.module_exports(p) {
-                return Some(r);
-            }
+        match self.byte(p) {
+            b'a' => self
+                .word_guard(p, "arguments")
+                .and_then(|e| self.token_rule(p, e, S::VariableLanguageArguments)),
+            b'P' => self
+                .word_guard(p, "Promise")
+                .and_then(|e| self.token_rule(p, e, S::SupportClassPromise)),
+            b'i' => self.support_word_member(
+                p,
+                "import",
+                "meta",
+                S::KeywordControlImport,
+                S::SupportVariablePropertyImportmeta,
+            ),
+            b'n' => self.support_word_member(
+                p,
+                "new",
+                "target",
+                S::KeywordOperatorNew,
+                S::SupportVariablePropertyTarget,
+            ),
+            b'e' => self
+                .word_guard(p, "exports")
+                .and_then(|e| self.token_rule(p, e, S::SupportTypeObjectModule)),
+            b'm' => self.module_exports(p),
+            b'.' | b'?' => self.support_accessor_property(p),
+            _ => None,
         }
-        if let Some(a) = self.accessor_at(p) {
-            let k = self.ws(a);
-            for word in ["constructor", "length", "prototype", "__proto__"] {
-                if self.starts(k, word)
-                    && self.boundary(k + word.len())
-                    && self.byte(k + word.len()) != b'$'
-                    && !self.call_after_type_arguments(k + word.len())
-                {
-                    self.token(p, a, &[Self::accessor_scope(p, a)]);
-                    self.capture(Rule::Top, k, k + word.len(), &[S::SupportVariableProperty]);
-                    return Some(k + word.len());
-                }
+    }
+
+    fn support_word_member(
+        &mut self,
+        p: usize,
+        word: &str,
+        member: &str,
+        scope: S,
+        member_scope: S,
+    ) -> Option<usize> {
+        let word_end = self.word_guard(p, word)?;
+        let ws_end = self.ws(word_end);
+        let accessor = self.accessor_at(ws_end)?;
+        let member_at = self.ws(accessor);
+        let member_end = member_at + member.len();
+        if self.starts(member_at, member)
+            && self.boundary(member_end)
+            && self.byte(member_end) != b'$'
+        {
+            self.token(p, word_end, &[scope]);
+            self.capture(
+                Rule::Top,
+                ws_end,
+                accessor,
+                &[Self::accessor_scope(ws_end, accessor)],
+            );
+            self.capture(Rule::Top, member_at, member_end, &[member_scope]);
+            return Some(member_end);
+        }
+        None
+    }
+
+    fn support_accessor_property(&mut self, p: usize) -> Option<usize> {
+        let a = self.accessor_at(p)?;
+        let k = self.ws(a);
+        let prop = match self.byte(k) {
+            b'c' => Some("constructor"),
+            b'l' => Some("length"),
+            b'p' => Some("prototype"),
+            b'_' => Some("__proto__"),
+            _ => None,
+        };
+        if let Some(word) = prop {
+            let end = k + word.len();
+            if self.starts(k, word)
+                && self.boundary(end)
+                && self.byte(end) != b'$'
+                && !self.call_after_type_arguments(end)
+            {
+                self.token(p, a, &[Self::accessor_scope(p, a)]);
+                self.capture(Rule::Top, k, end, &[S::SupportVariableProperty]);
+                return Some(end);
             }
-            for word in [
-                "EPSILON",
+            return None;
+        }
+        let number_const: &[&str] = match self.byte(k) {
+            b'E' => &["EPSILON"],
+            b'M' => &[
                 "MAX_SAFE_INTEGER",
                 "MAX_VALUE",
                 "MIN_SAFE_INTEGER",
                 "MIN_VALUE",
-                "NEGATIVE_INFINITY",
-                "POSITIVE_INFINITY",
-            ] {
-                if self.starts(k, word)
-                    && self.boundary(k + word.len())
-                    && self.byte(k + word.len()) != b'$'
-                {
-                    self.token(p, a, &[Self::accessor_scope(p, a)]);
-                    return Some(k + word.len());
-                }
+            ],
+            b'N' => &["NEGATIVE_INFINITY"],
+            b'P' => &["POSITIVE_INFINITY"],
+            _ => return None,
+        };
+        for word in number_const {
+            let end = k + word.len();
+            if self.starts(k, word) && self.boundary(end) && self.byte(end) != b'$' {
+                self.token(p, a, &[Self::accessor_scope(p, a)]);
+                return Some(end);
             }
         }
         None
@@ -498,13 +589,9 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn module_exports(&mut self, p: usize) -> Option<usize> {
-        if let Some(e) = self.word_guard(p, "exports") {
-            return self.token_rule(p, e, S::SupportTypeObjectModule);
-        }
         let e = self.word_guard(p, "module")?;
-        let j = e;
-        if let Some(a) = self.accessor_at(self.ws(j)) {
-            let at = self.ws(j);
+        if let Some(a) = self.accessor_at(self.ws(e)) {
+            let at = self.ws(e);
             let k = self.ws(a);
             for word in ["exports", "id", "filename", "loaded", "parent", "children"] {
                 if self.starts(k, word)
@@ -522,22 +609,51 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn identifiers(&mut self, p: usize) -> Option<usize> {
-        self.only(
-            "i.object",
-            NAME_START.or(Bytes::of(b".?")),
-            p,
-            Self::object_identifiers,
-        )
-        .or_else(|| {
-            self.only(
-                "i.assigned_function",
-                NAME_START.or(Bytes::of(b".?")),
-                p,
-                Self::assigned_function_name,
-            )
-        })
-        .or_else(|| self.only("i.property", Bytes::of(b".?"), p, Self::property_name))
-        .or_else(|| self.only("i.variable", NAME_START, p, Self::variable_name))
+        let first = self.byte(p);
+        if first == b'.' || first == b'?' {
+            return self
+                .object_identifiers(p)
+                .or_else(|| self.assigned_function_name(p))
+                .or_else(|| self.property_name(p));
+        }
+        if !NAME_START.has(first) {
+            return None;
+        }
+        let end = self.ident(p)?;
+        let ws_end = self.ws(end);
+        let after = self.byte(ws_end);
+        if after == b'.' || after == b'?' {
+            let dot = if after == b'?' { ws_end + 1 } else { ws_end };
+            if self.byte(dot) == b'.' {
+                let member_at = self.ws(dot + 1);
+                let proto_end = member_at + "prototype".len();
+                if self.starts(member_at, "prototype")
+                    && self.boundary(proto_end)
+                    && self.byte(proto_end) != b'$'
+                {
+                    return self.token_rule(p, end, S::SupportClass);
+                }
+                if self.hash_ident(member_at).is_some() {
+                    let scope = if self.constant_name(p) == Some(end) {
+                        S::VariableOtherConstantObject
+                    } else {
+                        S::VariableOtherObject
+                    };
+                    return self.token_rule(p, end, scope);
+                }
+            }
+        } else if after == b'=' && self.function_value_ahead(self.ws(ws_end + 1)) {
+            self.token(p, end, &[S::EntityNameFunction]);
+            return Some(end);
+        }
+        let scope = if (first >= 0x80 || first.is_ascii_uppercase())
+            && self.constant_name(p) == Some(end)
+        {
+            S::VariableOtherConstant
+        } else {
+            S::VariableOtherReadwrite
+        };
+        self.token_rule(p, end, scope)
     }
 
     /// The names that start a member chain: `Name.prototype`, and a property
@@ -624,15 +740,8 @@ impl<const D: u8> Lexer<'_, D> {
         Some(e)
     }
 
-    fn variable_name(&mut self, p: usize) -> Option<usize> {
-        if let Some(e) = self.constant_name(p) {
-            return self.token_rule(p, e, S::VariableOtherConstant);
-        }
-        let e = self.ident(p)?;
-        self.token_rule(p, e, S::VariableOtherReadwrite)
-    }
-
     /// `.` or `?.` (not before a digit) at `i`: the end of the accessor.
+    #[inline]
     pub(crate) fn accessor_at(&self, i: usize) -> Option<usize> {
         match self.byte(i) {
             b'.' => Some(i + 1),
@@ -647,6 +756,7 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     /// The scope of an accessor token of width `end - at`.
+    #[inline]
     pub(crate) fn accessor_scope(at: usize, end: usize) -> S {
         if end - at == 1 {
             S::PunctuationAccessor
@@ -656,19 +766,50 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     /// `#?` and a [`Lexer::constant_name`]: its end.
+    #[inline]
     pub(crate) fn hash_constant_name(&self, i: usize) -> Option<usize> {
         let j = if self.byte(i) == b'#' { i + 1 } else { i };
         self.constant_name(j)
     }
 
     /// `\p{upper}[$_\d[:upper:]]*` not followed by a name character: its end.
+    #[inline]
     pub(crate) fn constant_name(&self, i: usize) -> Option<usize> {
-        let mut j = i;
-        let first = self.char_at(j)?;
-        if !first.is_uppercase() {
-            return None;
+        let &first = self.bytes.get(i)?;
+        if first < 0x80 {
+            if !first.is_ascii_uppercase() {
+                return None;
+            }
+            let mut j = i + 1;
+            while let Some(&b) = self.bytes.get(j) {
+                if b < 0x80 {
+                    if b == b'$' || b == b'_' || b.is_ascii_digit() || b.is_ascii_uppercase() {
+                        j += 1;
+                    } else {
+                        self.spend(j - i);
+                        return (!ASCII_NAME_CHAR.has(b)).then_some(j);
+                    }
+                } else {
+                    return self.constant_name_utf8(i, j);
+                }
+            }
+            self.spend(j - i);
+            return Some(j);
         }
-        j += first.len_utf8();
+        self.constant_name_utf8(i, i)
+    }
+
+    /// Cold non-ASCII path for [`Lexer::constant_name`].
+    #[cold]
+    #[inline(never)]
+    fn constant_name_utf8(&self, i: usize, mut j: usize) -> Option<usize> {
+        if j == i {
+            let first = self.char_at(j)?;
+            if !first.is_uppercase() {
+                return None;
+            }
+            j += first.len_utf8();
+        }
         while let Some(c) = self.char_at(j) {
             if c == '$' || c == '_' || c.is_ascii_digit() || c.is_uppercase() {
                 j += c.len_utf8();

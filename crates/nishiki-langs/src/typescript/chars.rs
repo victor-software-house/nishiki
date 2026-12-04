@@ -41,23 +41,32 @@ pub(crate) struct Before {
 
 impl<'a, const D: u8> Lexer<'a, D> {
     /// The width of the character at `i`, 1 at or past the end.
+    #[inline]
     pub(crate) fn char_len(&self, i: usize) -> usize {
         self.spend(1);
         match self.bytes.get(i) {
             Some(&b) if b < 0x80 => 1,
-            _ => self
-                .src
-                .get(i..)
-                .and_then(|rest| rest.chars().next())
-                .map_or(1, char::len_utf8),
+            None => 1,
+            Some(_) => self.char_len_utf8(i),
         }
     }
 
+    #[cold]
+    #[inline(never)]
+    fn char_len_utf8(&self, i: usize) -> usize {
+        self.src
+            .get(i..)
+            .and_then(|rest| rest.chars().next())
+            .map_or(1, char::len_utf8)
+    }
+
+    #[inline]
     pub(crate) fn char_at(&self, i: usize) -> Option<char> {
         self.src.get(i..).and_then(|rest| rest.chars().next())
     }
 
     /// The regex `\s` at `i`, the newline that ends the line included.
+    #[inline]
     pub(crate) fn space_at(&self, i: usize) -> bool {
         let b = self.byte(i);
         if b < 0x80 {
@@ -70,13 +79,20 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// The character before `i`.
     /// The newline that ends the line, when one follows, is the one before
     /// `len + 1`.
+    #[inline]
     pub(crate) fn prev_char(&self, i: usize) -> Option<char> {
         if i == self.len + 1 {
             return (self.byte(self.len) == b'\n').then_some('\n');
         }
+        if let Some(&b) = i.checked_sub(1).and_then(|j| self.bytes.get(j))
+            && b < 0x80
+        {
+            return Some(char::from(b));
+        }
         self.src.get(..i).and_then(|head| head.chars().next_back())
     }
 
+    #[inline]
     pub(crate) fn starts(&self, i: usize, lit: &str) -> bool {
         self.bytes
             .get(i..)
@@ -84,6 +100,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// Whether the line, with its newline, ends at or before `i`.
+    #[inline]
     pub(crate) fn eol(&self, i: usize) -> bool {
         i >= self.len
     }
@@ -92,12 +109,23 @@ impl<'a, const D: u8> Lexer<'a, D> {
     ///
     /// At every position inside a blank run, rules need the run's end.
     /// So the last run found is remembered, and a long run costs one scan.
+    #[inline]
     pub(crate) fn ws(&self, i: usize) -> usize {
-        let first = self.byte(i);
-        if first < 0x80 && !is_ascii_space(first) {
+        if let Some(&first) = self.bytes.get(i) {
+            if first < 0x80 && !is_ascii_space(first) {
+                self.spend(1);
+                return i;
+            }
+        } else if Self::BARE || i > self.len {
             self.spend(1);
             return i;
         }
+        self.ws_slow(i)
+    }
+
+    /// Continuation of [`Lexer::ws`] when `i` starts at whitespace or the
+    /// synthetic trailing newline.
+    fn ws_slow(&self, i: usize) -> usize {
         let (start, end) = self.blanks.get();
         if i >= start && i < end {
             return end;
@@ -123,6 +151,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// `[$_[:alpha:]]` at `i`.
+    #[inline]
     pub(crate) fn id_start(&self, i: usize) -> bool {
         match self.bytes.get(i) {
             Some(&b) if b < 0x80 => ASCII_NAME_START.has(b),
@@ -132,6 +161,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// `[$_[:alnum:]]` at `i`.
+    #[inline]
     pub(crate) fn alnum_at(&self, i: usize) -> bool {
         match self.bytes.get(i) {
             Some(&b) if b < 0x80 => ASCII_NAME_CHAR.has(b),
@@ -141,6 +171,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// `[$_[:alnum:]]` right before `i`.
+    #[inline]
     pub(crate) fn alnum_before(&self, i: usize) -> bool {
         match i.checked_sub(1).and_then(|j| self.bytes.get(j)) {
             Some(&b) if b < 0x80 => ASCII_NAME_CHAR.has(b),
@@ -149,8 +180,31 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// The end of `[$_[:alnum:]]*` from `i`.
+    #[inline]
     pub(crate) fn alnum_end(&self, from: usize) -> usize {
+        let bytes = self.bytes;
+        let len = bytes.len();
         let mut i = from;
+        while i < len {
+            let b = bytes[i];
+            if b < 0x80 {
+                if !ASCII_NAME_CHAR.has(b) {
+                    break;
+                }
+                i += 1;
+            } else {
+                i = self.alnum_end_utf8(i);
+                break;
+            }
+        }
+        self.spend(i - from + 1);
+        i
+    }
+
+    /// Cold non-ASCII continuation of [`Lexer::alnum_end`].
+    #[cold]
+    #[inline(never)]
+    fn alnum_end_utf8(&self, mut i: usize) -> usize {
         while let Some(&b) = self.bytes.get(i) {
             if b < 0x80 {
                 if !ASCII_NAME_CHAR.has(b) {
@@ -164,7 +218,6 @@ impl<'a, const D: u8> Lexer<'a, D> {
                 }
             }
         }
-        self.spend(i - from + 1);
         i
     }
 
@@ -172,25 +225,36 @@ impl<'a, const D: u8> Lexer<'a, D> {
     ///
     /// Every rule reads the name at the position.
     /// The last answer is therefore kept.
+    #[inline]
     pub(crate) fn ident(&self, i: usize) -> Option<usize> {
         let (at, end) = self.last_ident.get();
         if at == i {
             return end;
         }
-        let end = self
-            .id_start(i)
-            .then(|| self.alnum_end(i + self.char_len(i)));
+        let &first = self.bytes.get(i)?;
+        let end = if first < 0x80 {
+            if !ASCII_NAME_START.has(first) {
+                return None;
+            }
+            self.spend(1);
+            Some(self.alnum_end(i + 1))
+        } else {
+            self.id_start(i)
+                .then(|| self.alnum_end(i + self.char_len(i)))
+        };
         self.last_ident.set((i, end));
         end
     }
 
     /// `#?[$_[:alpha:]][$_[:alnum:]]*` at `i`: its end.
+    #[inline]
     pub(crate) fn hash_ident(&self, i: usize) -> Option<usize> {
         let j = if self.byte(i) == b'#' { i + 1 } else { i };
         self.ident(j)
     }
 
     /// The regex `\w` before `i`.
+    #[inline]
     fn word_before(&self, i: usize) -> bool {
         match i.checked_sub(1).and_then(|j| self.bytes.get(j)) {
             Some(&b) if b < 0x80 => classes::is_ascii_word(b),
@@ -198,6 +262,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         }
     }
 
+    #[inline]
     fn word_at(&self, i: usize) -> bool {
         match self.bytes.get(i) {
             Some(&b) if b < 0x80 => classes::is_ascii_word(b),
@@ -207,22 +272,26 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// The regex `\b` at `i`.
+    #[inline]
     pub(crate) fn boundary(&self, i: usize) -> bool {
         self.word_before(i) != self.word_at(i)
     }
 
     /// `(?<![$_[:alnum:]])(?:(?<=\.\.\.)|(?<!\.))`, the grammar's guard before
     /// a keyword: not inside a name and not a property after a dot.
+    #[inline]
     pub(crate) fn keyword_before(&self, i: usize) -> bool {
         !self.alnum_before(i)
-            && (self.bytes[..i.min(self.len)].ends_with(b"...") || !self.after_dot(i))
+            && (!self.after_dot(i) || self.bytes[..i.min(self.len)].ends_with(b"..."))
     }
 
     /// `(?![$_[:alnum:]])(?:(?=\.\.\.)|(?!\.))`, the guard after a keyword.
+    #[inline]
     pub(crate) fn keyword_after(&self, i: usize) -> bool {
-        !self.alnum_at(i) && (self.starts(i, "...") || self.byte(i) != b'.')
+        !self.alnum_at(i) && (self.byte(i) != b'.' || self.starts(i, "..."))
     }
 
+    #[inline]
     fn after_dot(&self, i: usize) -> bool {
         i > 0 && self.bytes.get(i - 1) == Some(&b'.')
     }
@@ -231,15 +300,13 @@ impl<'a, const D: u8> Lexer<'a, D> {
     ///
     /// Most calls fail on the first byte.
     /// That byte is therefore checked alone first.
+    #[inline]
     pub(crate) fn keyword(&self, p: usize, word: &str) -> Option<usize> {
         let word = word.as_bytes();
         let e = p + word.len();
         if self.bytes.get(p) != word.first()
             || e > self.len
-            || self
-                .bytes
-                .get(p..e)
-                .is_none_or(|text| !bytes::same(text, word))
+            || !bytes::same(&self.bytes[p..e], word)
         {
             return None;
         }

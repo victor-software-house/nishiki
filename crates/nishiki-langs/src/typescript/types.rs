@@ -6,87 +6,113 @@ use super::look::Annotation;
 use super::scope::S;
 use super::state::Rule;
 
+const T_COMMENT: u32 = 1 << 0;
+const T_STRING: u32 = 1 << 1;
+const T_NUM: u32 = 1 << 2;
+const T_PRIM: u32 = 1 << 3;
+const T_BUILTIN: u32 = 1 << 4;
+const T_PARAMS: u32 = 1 << 5;
+const T_TUPLE: u32 = 1 << 6;
+const T_OBJECT: u32 = 1 << 7;
+const T_OPS: u32 = 1 << 8;
+const T_COND: u32 = 1 << 9;
+const T_FN_PARAMS: u32 = 1 << 10;
+const T_PAREN_PARAMS: u32 = 1 << 11;
+const T_RETURN: u32 = 1 << 12;
+const T_READONLY: u32 = 1 << 13;
+const T_NAME: u32 = 1 << 14;
+
+const TYPE_MASK: [u32; 256] = Bytes::mask_table(&[
+    (T_COMMENT, COMMENT_START),
+    (T_STRING, STRING_START),
+    (T_NUM, DIGIT.with(b'.')),
+    (T_PRIM, Bytes::of(b"snbavu")),
+    (T_BUILTIN, Bytes::of(b"tfuno")),
+    (T_PARAMS, Bytes::of(b"<")),
+    (T_TUPLE, Bytes::of(b"[")),
+    (T_OBJECT, Bytes::of(b"{")),
+    (T_OPS, Bytes::of(b"tik&|:?")),
+    (T_COND, Bytes::of(b"e")),
+    (T_FN_PARAMS, Bytes::of(b"an(")),
+    (T_PAREN_PARAMS, Bytes::of(b"(")),
+    (T_RETURN, Bytes::of(b"=")),
+    (T_READONLY, Bytes::of(b"r")),
+    (T_NAME, NAME_START),
+]);
+
 impl<const D: u8> Lexer<'_, D> {
     /// The `type` rule group.
     pub(crate) fn type_(&mut self, p: usize) -> Option<usize> {
-        self.only("t.comment", COMMENT_START, p, Self::comment)
-            .or_else(|| self.only("t.type_string", STRING_START, p, Self::type_string))
+        let b = self.byte(p);
+        let mask = TYPE_MASK[usize::from(b)];
+        if !cfg!(debug_assertions) && mask == 0 {
+            return None;
+        }
+        let string_ready = b == b'\'' || b == b'"' || self.has_backtick_after(p);
+        let string_mask = if string_ready { mask } else { mask & !T_STRING };
+        self.when(mask, T_COMMENT, "t.comment", p, Self::comment)
+            .or_else(|| self.when(string_mask, T_STRING, "t.type_string", p, Self::type_string))
+            .or_else(|| self.when(mask, T_NUM, "t.numeric_literal", p, Self::numeric_literal))
+            .or_else(|| self.when(mask, T_PRIM, "t.type_primitive", p, Self::type_primitive))
             .or_else(|| {
-                self.only(
-                    "t.numeric_literal",
-                    DIGIT.with(b'.'),
-                    p,
-                    Self::numeric_literal,
-                )
-            })
-            .or_else(|| {
-                self.only(
-                    "t.type_primitive",
-                    Bytes::of(b"snbavu"),
-                    p,
-                    Self::type_primitive,
-                )
-            })
-            .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_BUILTIN,
                     "t.type_builtin_literals",
-                    Bytes::of(b"tfuno"),
                     p,
                     Self::type_builtin_literals,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_PARAMS,
                     "t.type_parameters",
-                    Bytes::of(b"<"),
                     p,
                     Self::type_parameters,
                 )
             })
-            .or_else(|| self.only("t.type_tuple", Bytes::of(b"["), p, Self::type_tuple))
-            .or_else(|| self.only("t.type_object", Bytes::of(b"{"), p, Self::type_object))
+            .or_else(|| self.when(mask, T_TUPLE, "t.type_tuple", p, Self::type_tuple))
+            .or_else(|| self.when(mask, T_OBJECT, "t.type_object", p, Self::type_object))
+            .or_else(|| self.when(mask, T_OPS, "t.type_operators", p, Self::type_operators))
             .or_else(|| {
-                self.only(
-                    "t.type_operators",
-                    Bytes::of(b"tik&|:?"),
-                    p,
-                    Self::type_operators,
-                )
-            })
-            .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_COND,
                     "t.type_conditional",
-                    Bytes::of(b"e"),
                     p,
                     Self::type_conditional,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_FN_PARAMS,
                     "t.type_function_type_parameters",
-                    Bytes::of(b"an("),
                     p,
                     Self::type_function_type_parameters,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_PAREN_PARAMS,
                     "t.type_paren_or_function_parameters",
-                    Bytes::of(b"("),
                     p,
                     Self::type_paren_or_function_parameters,
                 )
             })
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    T_RETURN,
                     "t.type_function_return_type",
-                    Bytes::of(b"="),
                     p,
                     Self::type_function_return_type,
                 )
             })
-            .or_else(|| self.only("t.type_readonly", Bytes::of(b"r"), p, Self::type_readonly))
-            .or_else(|| self.only("t.type_name", NAME_START, p, Self::type_name))
+            .or_else(|| self.when(mask, T_READONLY, "t.type_readonly", p, Self::type_readonly))
+            .or_else(|| self.when(mask, T_NAME, "t.type_name", p, Self::type_name))
     }
 
     fn type_string(&mut self, p: usize) -> Option<usize> {
@@ -108,19 +134,34 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     fn type_primitive(&mut self, p: usize) -> Option<usize> {
-        let e = self.keyword_of(
-            p,
-            &[
-                "string", "number", "bigint", "boolean", "symbol", "any", "void", "never",
-                "unknown",
-            ],
-        )?;
-        self.token_rule(p, e, S::SupportTypePrimitive)
+        let word = match self.byte(p) {
+            b's' => self
+                .keyword(p, "string")
+                .or_else(|| self.keyword(p, "symbol")),
+            b'n' => self
+                .keyword(p, "number")
+                .or_else(|| self.keyword(p, "never")),
+            b'b' => self
+                .keyword(p, "bigint")
+                .or_else(|| self.keyword(p, "boolean")),
+            b'a' => self.keyword(p, "any"),
+            b'v' => self.keyword(p, "void"),
+            b'u' => self.keyword(p, "unknown"),
+            _ => None,
+        }?;
+        self.token_rule(p, word, S::SupportTypePrimitive)
     }
 
     fn type_builtin_literals(&mut self, p: usize) -> Option<usize> {
-        let e = self.keyword_of(p, &["this", "true", "false", "undefined", "null", "object"])?;
-        self.token_rule(p, e, S::SupportTypeBuiltin)
+        let word = match self.byte(p) {
+            b't' => self.keyword(p, "this").or_else(|| self.keyword(p, "true")),
+            b'f' => self.keyword(p, "false"),
+            b'u' => self.keyword(p, "undefined"),
+            b'n' => self.keyword(p, "null"),
+            b'o' => self.keyword(p, "object"),
+            _ => None,
+        }?;
+        self.token_rule(p, word, S::SupportTypeBuiltin)
     }
 
     /// `<` of a type-parameter list.

@@ -50,8 +50,28 @@ impl Bytes {
         Self(words)
     }
 
+    #[inline]
     pub(crate) fn has(self, byte: u8) -> bool {
         self.0[usize::from(byte >> 6)] >> (byte & 63) & 1 != 0
+    }
+
+    /// Builds a 256-entry bitmask table mapping each byte to the OR of bit
+    /// flags for every `(bit, starts)` entry whose set contains that byte.
+    pub(crate) const fn mask_table(entries: &[(u32, Self)]) -> [u32; 256] {
+        let mut table = [0_u32; 256];
+        let mut i = 0;
+        while i < entries.len() {
+            let (bit, set) = entries[i];
+            let mut b = 0;
+            while b < 256 {
+                if (set.0[b >> 6] >> (b & 63)) & 1 != 0 {
+                    table[b] |= bit;
+                }
+                b += 1;
+            }
+            i += 1;
+        }
+        table
     }
 }
 
@@ -87,9 +107,6 @@ pub(crate) const ASCII_NAME_CHAR: Bytes = ASCII_NAME_START.or(DIGIT);
 /// Every byte.
 pub(crate) const ANY: Bytes = Bytes::range(0, 255);
 
-/// `a`-`z` and `A`-`Z`.
-pub(crate) const LETTER: Bytes = LOWER.or(UPPER);
-
 /// Where a string or a template literal can start.
 /// That is a quote, a tag's name or member chain, or the blanks and `<` of a
 /// tag that has type arguments.
@@ -109,7 +126,7 @@ pub(crate) const CALL_START: Bytes = NAME_START.or(BLANK).or(Bytes::of(b".?!<(")
 
 /// Where a literal can start: a number, a keyword such as `true`, or an array
 /// after blanks.
-pub(crate) const LITERAL_START: Bytes = DIGIT.or(LETTER).or(BLANK).or(Bytes::of(b".["));
+pub(crate) const LITERAL_START: Bytes = DIGIT.or(Bytes::of(b"tfnuNIs.[")).or(BLANK);
 
 /// Where an operator can start: a keyword operator or a symbol.
 pub(crate) const OPERATOR_START: Bytes = Bytes::of(b"aydionstv")
