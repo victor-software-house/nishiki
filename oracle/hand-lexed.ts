@@ -53,7 +53,7 @@ const bodyOf = (i: number): string =>
 /** The `reads` list of a row's text. */
 const readsOf = (body: string): string[] =>
   body
-    .match(/\breads: \[([^\]]+)\]/)?.[1]
+    .match(/\breads: \[([^\]]+)]/)?.[1]
     .split(",")
     .map((name) => name.trim()) ?? [];
 

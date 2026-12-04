@@ -14,7 +14,9 @@ pub(crate) mod scopes;
 #[cfg(any(
     feature = "_test-leaves",
     feature = "lang-dockerfile",
+    feature = "lang-graphql",
     feature = "lang-ini",
+    feature = "lang-ruby",
     feature = "lang-xml"
 ))]
 pub(crate) mod leaves;

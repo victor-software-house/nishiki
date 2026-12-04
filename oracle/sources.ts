@@ -108,10 +108,10 @@ const spdxIds: Record<string, string> = {
 function recordedLicences(): Map<string, Omit<PinnedFile, "url">> {
   const text = readFileSync(`${repository}tests/oracle/SOURCES.md`, "utf8");
   const links = new Map<string, string>();
-  for (const [, label, url] of text.matchAll(/^\[([^\]]+)\]: (\S+)$/gm)) links.set(label, url);
+  for (const [, label, url] of text.matchAll(/^\[([^\]]+)]: (\S+)$/gm)) links.set(label, url);
   const rows = new Map<string, Omit<PinnedFile, "url">>();
   for (const [, key, name, label] of text.matchAll(
-    /^\| `?([^`|]+?)`? \| .+ \| \[([^\]]+)\]\[([^\]]+)\] \|$/gm,
+    /^\| `?([^`|]+?)`? \| .+ \| \[([^\]]+)]\[([^\]]+)] \|$/gm,
   )) {
     const link = links.get(label);
     if (link === undefined)

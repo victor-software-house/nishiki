@@ -10,7 +10,7 @@ use crate::arena::Arena;
 use crate::language::{Context, Halt, Line, Stopped};
 use crate::limits::Finished;
 use crate::php_family::PhpFamily;
-use crate::php_family::halts::{quoted_to, sql_common};
+use crate::php_family::halts::{blanks_end, single_sql, sql_common};
 pub(crate) use crate::rules::embedded;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, NameCase, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
@@ -205,13 +205,7 @@ impl Halt for End {
                     || sql_common(s, p)
                     || interpolation(s, p)
             }
-            Self::SingleSql => match s.get(p) {
-                Some(b'\'' | b'#') => true,
-                Some(b'N') => s.get(p + 1) == Some(&b'\''),
-                Some(b'`') => quoted_to(s, p + 1, b'`', b'\''),
-                Some(b'"') => quoted_to(s, p + 1, b'"', b'\''),
-                _ => sql_common(s, p),
-            },
+            Self::SingleSql => single_sql(s, p),
             Self::Never => false,
         }
     }
@@ -341,17 +335,4 @@ fn interpolation(s: &[u8], p: usize) -> bool {
         },
         _ => false,
     }
-}
-
-/// The end of the `\s*` that starts `s`.
-/// `\s` is Oniguruma's Unicode white space, such as U+00A0, as
-/// [`classes::is_space`] contains it.
-fn blanks_end(s: &[u8]) -> usize {
-    let mut at = 0;
-    while let Some((c, n)) = utf8::char_at(s, at)
-        && classes::is_space(c)
-    {
-        at += n;
-    }
-    at
 }

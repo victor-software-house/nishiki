@@ -146,6 +146,7 @@ lang-asm = [
   "_rule-tables",
   "_classes",
   "_blank-runs-to-last",
+  "_test-rows",
 ]
 lang-astro = [
   "_hand-lexers",
@@ -167,7 +168,13 @@ lang-astro = [
   "_capture-names",
   "_test-scopes",
 ]
-lang-bat = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-bat = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-blade = [
   "_hand-lexers",
   "_scope-table",
@@ -182,6 +189,7 @@ lang-blade = [
   "lang-json",
   "lang-css",
   "_capture-names",
+  "_test-rows",
 ]
 lang-c = [
   "_hand-lexers",
@@ -191,7 +199,13 @@ lang-c = [
   "_utf8",
   "_test-scopes",
 ]
-lang-cmake = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-cmake = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-coffee = [
   "_hand-lexers",
   "_scope-table",
@@ -202,7 +216,13 @@ lang-coffee = [
   "_blank-runs-to-last",
   "_test-leaves",
 ]
-lang-common-lisp = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-common-lisp = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-cpp = [
   "_hand-lexers",
   "_scope-table",
@@ -210,8 +230,14 @@ lang-cpp = [
   "_class-widths",
   "_capture-names",
   "_test-scopes",
+  "_word-set",
 ]
-lang-csharp = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-csharp = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+]
 lang-css = [
   "_hand-lexers",
   "_scope-table",
@@ -219,8 +245,19 @@ lang-css = [
   "_classes",
   "_test-leaves",
 ]
-lang-dart = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
-lang-diff = ["_hand-lexers", "_scope-table", "_class-widths", "_utf8"]
+lang-dart = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
+lang-diff = [
+  "_hand-lexers",
+  "_scope-table",
+  "_class-widths",
+  "_utf8",
+]
 lang-dockerfile = [
   "_hand-lexers",
   "_scope-table",
@@ -237,15 +274,29 @@ lang-elixir = [
   "_utf8",
   "_halting-embedding",
   "_blank-runs-to-last",
+  "_test-rows",
+  "_word-set",
 ]
-lang-erb = ["_hand-lexers", "lang-html", "lang-ruby"]
-lang-gdscript = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-erb = [
+  "_hand-lexers",
+  "lang-html",
+  "lang-ruby",
+]
+lang-gdscript = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+  "_word-set",
+]
 lang-go = [
   "_hand-lexers",
   "_scope-table",
   "_rule-tables",
   "_classes",
   "_test-leaves",
+  "_word-set",
 ]
 lang-graphql = [
   "_hand-lexers",
@@ -256,6 +307,7 @@ lang-graphql = [
   "_classes",
   "_utf8",
   "_frame-rules",
+  "_test-rows",
 ]
 lang-hack = [
   "_hand-lexers",
@@ -267,6 +319,7 @@ lang-hack = [
   "_php-family",
   "lang-html",
   "lang-sql",
+  "_test-rows",
 ]
 lang-haml = [
   "_hand-lexers",
@@ -280,6 +333,7 @@ lang-haml = [
   "lang-markdown",
   "lang-ruby",
   "lang-sass",
+  "_test-rows",
 ]
 lang-haskell = [
   "_hand-lexers",
@@ -287,6 +341,7 @@ lang-haskell = [
   "_rule-tables",
   "_classes",
   "_capture-names",
+  "_test-rows",
 ]
 lang-hcl = [
   "_hand-lexers",
@@ -294,8 +349,15 @@ lang-hcl = [
   "_class-widths",
   "_utf8",
   "_frame-rules",
+  "_test-rows",
 ]
-lang-hlsl = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-hlsl = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-html = [
   "_hand-lexers",
   "_scope-table",
@@ -308,7 +370,10 @@ lang-html = [
   "_stopped-halt",
   "_context-first-token",
 ]
-lang-html-derivative = ["_hand-lexers", "lang-html"]
+lang-html-derivative = [
+  "_hand-lexers",
+  "lang-html",
+]
 lang-ini = [
   "_hand-lexers",
   "_scope-table",
@@ -331,7 +396,14 @@ lang-javascript = [
   "_context-scratch",
   "_stopped-halt",
 ]
-lang-jinja = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-jinja = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+  "_word-set",
+]
 lang-json = [
   "_hand-lexers",
   "_class-widths",
@@ -358,8 +430,15 @@ lang-julia = [
   "lang-python",
   "lang-r",
   "lang-sql",
+  "_test-rows",
 ]
-lang-kotlin = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-kotlin = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-latex = [
   "_hand-lexers",
   "_scope-table",
@@ -368,6 +447,7 @@ lang-latex = [
   "_halting-embedding",
   "lang-tex",
   "_capture-names",
+  "_word-set",
 ]
 lang-less = [
   "_hand-lexers",
@@ -416,6 +496,7 @@ lang-mermaid = [
   "_rule-tables",
   "_classes",
   "_blank-runs-to-last",
+  "_test-rows",
 ]
 lang-nix = [
   "_hand-lexers",
@@ -423,6 +504,7 @@ lang-nix = [
   "_rule-tables",
   "_classes",
   "_test-leaves",
+  "_word-set",
 ]
 lang-objective-c = [
   "_hand-lexers",
@@ -431,9 +513,19 @@ lang-objective-c = [
   "_classes",
   "_capture-names",
   "_test-leaves",
+  "_word-set",
 ]
-lang-objective-cpp = ["_hand-lexers", "lang-objective-c"]
-lang-pascal = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-objective-cpp = [
+  "_hand-lexers",
+  "lang-objective-c",
+]
+lang-pascal = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-perl = [
   "_hand-lexers",
   "_scope-table",
@@ -446,6 +538,7 @@ lang-perl = [
   "lang-javascript",
   "lang-sql",
   "lang-xml",
+  "_word-set",
 ]
 lang-php = [
   "_hand-lexers",
@@ -461,6 +554,7 @@ lang-php = [
   "lang-sql",
   "lang-xml",
   "_capture-names",
+  "_test-rows",
 ]
 lang-postcss = [
   "_hand-lexers",
@@ -470,8 +564,16 @@ lang-postcss = [
   "_blank-runs-to-last",
   "_test-scopes",
   "_test-leaves",
+  "_word-set",
 ]
-lang-powershell = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-powershell = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+  "_word-set",
+]
 lang-proto = [
   "_hand-lexers",
   "_scope-table",
@@ -479,16 +581,35 @@ lang-proto = [
   "_classes",
   "_test-leaves",
 ]
-lang-python = ["_hand-lexers", "_scope-table", "_rule-tables", "_test-scopes"]
-lang-r = ["_hand-lexers", "_scope-table", "_rule-tables", "_identifier-classes"]
+lang-python = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_test-scopes",
+  "_word-set",
+]
+lang-r = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_identifier-classes",
+]
 lang-ruby = [
   "_hand-lexers",
   "_scope-table",
   "_rule-tables",
   "_classes",
   "_embedding",
+  "_test-rows",
+  "_word-set",
 ]
-lang-rust = ["_hand-lexers", "_scope-table", "_class-widths", "_space", "_utf8"]
+lang-rust = [
+  "_hand-lexers",
+  "_scope-table",
+  "_class-widths",
+  "_space",
+  "_utf8",
+]
 lang-sass = [
   "_hand-lexers",
   "_scope-table",
@@ -496,6 +617,7 @@ lang-sass = [
   "_classes",
   "_blank-runs-to-last",
   "_test-leaves",
+  "_word-set",
 ]
 lang-scala = [
   "_hand-lexers",
@@ -503,8 +625,13 @@ lang-scala = [
   "_rule-tables",
   "_classes",
   "_blank-runs-to-last",
+  "_test-rows",
+  "_word-set",
 ]
-lang-scss = ["_hand-lexers", "lang-css"]
+lang-scss = [
+  "_hand-lexers",
+  "lang-css",
+]
 lang-shaderlab = [
   "_hand-lexers",
   "_scope-table",
@@ -512,6 +639,7 @@ lang-shaderlab = [
   "_class-widths",
   "_embedding",
   "lang-hlsl",
+  "_test-rows",
 ]
 lang-shell = [
   "_hand-lexers",
@@ -567,6 +695,7 @@ lang-toml = [
   "_class-widths",
   "_utf8",
   "_frame-rules",
+  "_test-rows",
 ]
 lang-tsx = [
   "_hand-lexers",
@@ -582,7 +711,13 @@ lang-typescript = [
   "_context-scratch",
   "_stopped-halt",
 ]
-lang-vb = ["_hand-lexers", "_scope-table", "_rule-tables", "_classes"]
+lang-vb = [
+  "_hand-lexers",
+  "_scope-table",
+  "_rule-tables",
+  "_classes",
+  "_test-rows",
+]
 lang-vue = [
   "_hand-lexers",
   "lang-html-derivative",
@@ -619,6 +754,7 @@ lang-zig = [
   "_rule-tables",
   "_classes",
   "_test-leaves",
+  "_word-set",
 ]
 _language = []
 _hand-lexers = ["_language"]
@@ -645,6 +781,7 @@ _rule-tables = ["_rule-engine"]
 _space = []
 _textmate = ["_start-embedded", "_stopped-halt", "_context-first-token"]
 _utf8 = []
+_word-set = []
 json = []
 serde = ["dep:serde", "nishiki-core/serde"]
 

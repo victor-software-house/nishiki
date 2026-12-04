@@ -17,7 +17,7 @@ const EXCLUDED = [
 ];
 
 function hasMultilineEscapes(body: string): boolean {
-  const pieces = body.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, "x").match(/\\.|[^\\]/g) ?? [];
+  const pieces = body.replace(/\$\{(?:[^{}]|\{[^{}]*})*}/g, "x").match(/\\.|[^\\]/g) ?? [];
   const lineFeeds = pieces.filter((piece) => piece === "\\n").length;
   return lineFeeds >= 2 && pieces.some((piece) => piece !== "\\n");
 }

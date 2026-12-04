@@ -1,32 +1,7 @@
 use indoc::indoc;
 
+use crate::test_support::leaves::{LeafRow as Row, lex_line as lex_in};
 use crate::{Highlighter, Language, State};
-
-/// One lexed line: each token's text and its innermost scope name.
-type Row = Vec<(String, String)>;
-
-fn lex_in(highlighter: &mut Highlighter<Language>, state: &mut State, line: &str) -> Row {
-    let mut tokens = Vec::new();
-    let report = highlighter.line(line, state, &mut tokens);
-    assert!(report.is_complete(), "{line:?} reached a limit");
-    let mut start = 0;
-    let mut row = Row::new();
-    for token in &tokens {
-        let innermost = highlighter
-            .scopes(token.stack())
-            .next()
-            .unwrap_or_default()
-            .to_owned();
-        let text = &line[start..token.end()];
-        match row.last_mut() {
-            Some((last, scope)) if *scope == innermost => last.push_str(text),
-            _ => row.push((text.to_owned(), innermost)),
-        }
-        start = token.end();
-    }
-    assert_eq!(start, line.len(), "the tokens cover the line {line:?}");
-    row
-}
 
 /// Lexes the lines of `text` in order from one start state.
 fn lex_lines(text: &str) -> Vec<Row> {
