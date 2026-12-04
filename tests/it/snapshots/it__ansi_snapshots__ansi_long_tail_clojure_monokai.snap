@@ -1,0 +1,10 @@
+---
+source: tests/it/ansi_snapshots.rs
+expression: visible_ansi(&raw)
+---
+<ESC>[38;2;136;132;111m; Compute squares of positive values<ESC>[0m
+<ESC>[38;2;248;248;242m(<ESC>[38;2;249;38;114mdefn<ESC>[38;2;248;248;242m positive-squares [xs]<ESC>[0m
+<ESC>[38;2;248;248;242m  (<ESC>[38;2;166;226;46m->><ESC>[38;2;248;248;242m xs<ESC>[0m
+<ESC>[38;2;248;248;242m       (<ESC>[38;2;166;226;46mfilter<ESC>[38;2;248;248;242m pos?)<ESC>[0m
+<ESC>[38;2;248;248;242m       (<ESC>[38;2;166;226;46mmap<ESC>[38;2;248;248;242m #(<ESC>[38;2;166;226;46m*<ESC>[38;2;248;248;242m % %))<ESC>[0m
+<ESC>[38;2;248;248;242m       (<ESC>[38;2;166;226;46minto<ESC>[38;2;248;248;242m [])))<ESC>[0m

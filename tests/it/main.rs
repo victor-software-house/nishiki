@@ -1,6 +1,7 @@
 //! nishiki's integration tests, linked as one binary.
 
 mod alloc;
+mod ansi_snapshots;
 mod fuzz;
 mod grammars;
 mod limits;

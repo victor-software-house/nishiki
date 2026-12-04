@@ -28,6 +28,8 @@ repository = "https://github.com/victor-software-house/nishiki"
 # The dependencies shared across workspace members.
 [workspace.dependencies]
 indoc = "2.0.8"
+# Snapshot tests for rendered ANSI output, kept plain for clean review diffs.
+insta = { version = "=1.49.0", default-features = false }
 memchr = "2.8.3"
 prettyplease = { version = "0.3.0", default-features = false }
 proc-macro2 = { version = "1.0.107", default-features = false }
