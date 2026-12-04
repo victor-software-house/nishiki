@@ -1,3 +1,5 @@
+use indoc::formatdoc;
+
 use crate::test_support::leaves::{LeafRow, leaf_in, merge_by_leaf};
 use crate::{Language, test_support};
 
@@ -33,7 +35,12 @@ fn a_command_names_its_call_and_comment() {
 /// The next line is then a command again.
 #[test]
 fn indexing_braces_end_at_the_last_trailing_blank() {
-    let text = ["a {", "y ,  ", "format on"].join("\n");
+    let text = formatdoc! {"
+        a {{
+        y ,{ws}
+        format on",
+        ws = "  ",
+    };
     let rows = merge_by_leaf(test_support::rows::lex(Language::Matlab, &text));
     assert_eq!(leaf_in(&rows[2], "format"), "variable.other.command.matlab");
 }

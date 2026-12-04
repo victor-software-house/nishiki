@@ -1,4 +1,4 @@
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 use nishiki_core::Limits;
 
 use crate::test_support::rows::{self, Row};
@@ -120,7 +120,12 @@ fn a_comment_after_blanks_has_the_leading_space_scope() {
 
 #[test]
 fn text_that_is_no_rule_is_invalid_with_the_white_space_that_follows_it() {
-    let rows = lex(&["x y", "z  "].join("\n"));
+    let text = formatdoc! {"
+        x y
+        z{ws}",
+        ws = "  ",
+    };
+    let rows = lex(&text);
     assert_eq!(rows[0][0].0, "x ");
     assert_eq!(rows[0][0].1.last().map(String::as_str), Some(INVALID));
     assert_eq!(rows[1][0].0, "z");

@@ -1,4 +1,4 @@
-use indoc::indoc;
+use indoc::{formatdoc, indoc};
 
 use crate::Language;
 use crate::test_support::rows::lex;
@@ -152,7 +152,14 @@ fn the_end_takes_a_dash_and_skips_strings() {
 /// their own.
 #[test]
 fn code_across_lines_has_its_blanks_named() {
-    let text = ["<html>", "  <%# a", "  b %>", "  <% if x", "  y %>  "].join("\n");
+    let text = formatdoc! {"
+        <html>
+          <%# a
+          b %>
+          <% if x
+          y %>{ws}",
+        ws = "  ",
+    };
     let rows = lex(Language::Erb, &text);
     assert_eq!(
         rows[1][0],

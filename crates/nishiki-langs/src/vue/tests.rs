@@ -48,21 +48,21 @@ fn a_bare_quote_line_closes_a_list_in_a_vue_markdown_template() {
 
 #[test]
 fn a_whitespace_line_closes_a_vue_fence_inside_an_html_block_of_a_lang_md_body() {
-    let doc = [
-        "```vue",
-        r#"<docs lang="md">one line</docs>"#,
-        "<template>",
-        "  <p>a</p>",
-        "",
-        "1. item",
-        "   ~~~vue",
-        "   <script setup>",
-        "   const x = 1",
-        "   ",
-        "   const y = 2",
-        "```",
-    ]
-    .join("\n");
+    let doc = formatdoc! {r#"
+        ```vue
+        <docs lang="md">one line</docs>
+        <template>
+          <p>a</p>
+
+        1. item
+           ~~~vue
+           <script setup>
+           const x = 1
+        {ws}
+           const y = 2
+        ```"#,
+        ws = "   ",
+    };
     let rows = test_support::rows::lex(Language::Markdown, &doc);
     let const_y = rows[10]
         .iter()
