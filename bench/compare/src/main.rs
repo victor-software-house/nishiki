@@ -20,8 +20,10 @@
 //! `@pierre/highlights`, which `shiki.ts time` reads.
 
 mod engines;
+mod ferriki;
 #[cfg(feature = "giallo")]
 mod giallo;
+mod irosashi;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
@@ -97,8 +99,25 @@ fn extension(name: &str) -> &str {
     name.rsplit_once('.').map_or("", |(_, extension)| extension)
 }
 
+/// Peak resident set size of this process in MiB, read from Linux
+/// `/proc/self/status` (`VmHWM`).
+fn peak_rss_mib() -> f64 {
+    let Ok(status) = std::fs::read_to_string("/proc/self/status") else {
+        return 0.0;
+    };
+    for line in status.lines() {
+        if let Some(rest) = line.strip_prefix("VmHWM:")
+            && let Some(kib) = rest.split_whitespace().next()
+            && let Ok(value) = kib.parse::<u32>()
+        {
+            return f64::from(value) / 1024.0;
+        }
+    }
+    0.0
+}
+
 /// One cold sample: set up `engine` for the file's language and colour the
-/// file once, printing both times in ms.
+/// file once, printing setup ms, first-document ms, and peak RSS in MiB.
 fn sample(engine: &str, name: &str) -> Result<(), String> {
     let language = name
         .split('/')
@@ -114,15 +133,17 @@ fn sample(engine: &str, name: &str) -> Result<(), String> {
     ready.run(&text);
     let first = start.elapsed().saturating_sub(set_up);
     println!(
-        "{} {}",
+        "{} {} {}",
         set_up.as_secs_f64() * 1e3,
-        first.as_secs_f64() * 1e3
+        first.as_secs_f64() * 1e3,
+        peak_rss_mib()
     );
     Ok(())
 }
 
-/// Runs this program for one cold sample; returns setup and first ms.
-fn cold_sample(engine: &str, name: &str) -> Result<(f64, f64), String> {
+/// Runs this program for one cold sample; returns setup ms, first ms, and peak
+/// RSS MiB.
+fn cold_sample(engine: &str, name: &str) -> Result<(f64, f64, f64), String> {
     let exe = std::env::current_exe().map_err(|error| error.to_string())?;
     let output = Command::new(exe)
         .args(["--sample", engine, name])
@@ -133,8 +154,8 @@ fn cold_sample(engine: &str, name: &str) -> Result<(f64, f64), String> {
     }
     let text = String::from_utf8_lossy(&output.stdout);
     let mut numbers = text.split_whitespace().map(str::parse::<f64>);
-    match (numbers.next(), numbers.next()) {
-        (Some(Ok(setup)), Some(Ok(first))) => Ok((setup, first)),
+    match (numbers.next(), numbers.next(), numbers.next()) {
+        (Some(Ok(setup)), Some(Ok(first)), Some(Ok(rss))) => Ok((setup, first, rss)),
         _ => Err(format!("unreadable sample: {text:?}")),
     }
 }
@@ -221,6 +242,7 @@ struct Row {
     setup_ms: Vec<f64>,
     first_ms: Vec<f64>,
     mib_per_s: Vec<f64>,
+    rss_mib: Vec<f64>,
     tokens: usize,
     fidelity: Option<f64>,
 }
@@ -229,11 +251,12 @@ impl Row {
     /// The row as the Markdown table prints it: medians.
     fn table_line(&self, file: &str) -> String {
         format!(
-            "| {file} | {} | {:.2} | {:.2} | {:.1} | {} | {} |",
+            "| {file} | {} | {:.2} | {:.2} | {:.1} | {:.1} | {} | {} |",
             self.engine,
             median(&mut self.setup_ms.clone()),
             median(&mut self.first_ms.clone()),
             median(&mut self.mib_per_s.clone()),
+            median(&mut self.rss_mib.clone()),
             self.tokens,
             self.fidelity
                 .map_or_else(|| "n/a".to_owned(), |share| format!("{share:.2}")),
@@ -250,11 +273,12 @@ impl Row {
                 .join(",")
         };
         format!(
-            "{file}\t{}\t{}\t{}\t{}\t{}\t{}",
+            "{file}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
             self.engine,
             list(&self.setup_ms),
             list(&self.first_ms),
             list(&self.mib_per_s),
+            list(&self.rss_mib),
             self.tokens,
             self.fidelity
                 .map_or_else(|| "n/a".to_owned(), |share| share.to_string()),
@@ -285,12 +309,15 @@ fn print_head(options: &Options) {
                     ("setup ms", Align::Right),
                     ("first document ms", Align::Right),
                     ("warm MiB/s", Align::Right),
+                    ("peak RSS MiB", Align::Right),
                     ("tokens", Align::Right),
                     ("fidelity %", Align::Right),
                 ])
             );
         }
-        Output::Tsv => println!("file\tengine\tsetup_ms\tfirst_ms\tmib_per_s\ttokens\tfidelity"),
+        Output::Tsv => {
+            println!("file\tengine\tsetup_ms\tfirst_ms\tmib_per_s\trss_mib\ttokens\tfidelity");
+        }
     }
 }
 
@@ -347,10 +374,12 @@ fn runner(options: &Options) -> Result<(), String> {
         for ((engine, ready), speed) in ready.iter_mut().zip(speeds) {
             let mut setups = Vec::new();
             let mut firsts = Vec::new();
+            let mut rss = Vec::new();
             for _ in 0..options.cold {
-                let (setup_ms, first_ms) = cold_sample(engine, &document.name)?;
+                let (setup_ms, first_ms, peak_mib) = cold_sample(engine, &document.name)?;
                 setups.push(setup_ms);
                 firsts.push(first_ms);
+                rss.push(peak_mib);
             }
             let tokens = ready.run(&text);
             let fidelity = shiki
@@ -361,6 +390,7 @@ fn runner(options: &Options) -> Result<(), String> {
                 setup_ms: setups,
                 first_ms: firsts,
                 mib_per_s: speed,
+                rss_mib: rss,
                 tokens,
                 fidelity,
             });

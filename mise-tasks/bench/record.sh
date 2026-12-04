@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="A benchmark record, written to bench/results/namespace-8x16/<date>-<sha8>.json"
+#MISE description="Record a benchmark session under bench/results/<host-class>/<date>-<sha8>.json"
 #MISE env={CARGO_TARGET_DIR = "target/bench"}
-# Runs only on the reference host class, Namespace 8x16, on a clean tree
+# Captures the Linux host's hardware specs dynamically on a clean tree
 # (bench/AGENTS.md): `mise run bench:record`.
 # bench/record.ts says what a session runs.
 set -euo pipefail

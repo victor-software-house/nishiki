@@ -36,10 +36,9 @@ The worst line under the default limits and the comparison with other highlighte
 
 ## The newest record
 
-`mise run bench:record` records a session as `results/namespace-8x16/<date>-<sha8>.json`.
-It runs only on that reference class ([why](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
-`mise run bench:report` renders each record's page and the summary below.
-`check:bench-report` fails when either differs from its JSON.
+`mise run bench:record` records a session as `results/<host-class>/<date>-<sha8>.json`, capturing the Linux host's CPU model, core topology, RAM, OS, and kernel dynamically.
+`mise run bench:report` renders each record's page and the summaries in this file, `bench/compare/README.md`, and the root `README.md`.
+`check:bench-report` fails when any rendered file differs from its JSON.
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
