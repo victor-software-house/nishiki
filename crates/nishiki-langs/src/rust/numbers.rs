@@ -4,9 +4,31 @@ use super::lexer::Lexer;
 use super::scope::S;
 use crate::classes::digit_width;
 
+/// Whether `word` is one of Rust's primitive numeric types.
+#[inline]
+pub(super) fn is_numeric(word: &[u8]) -> bool {
+    matches!(
+        word,
+        b"f32"
+            | b"f64"
+            | b"i8"
+            | b"i16"
+            | b"i32"
+            | b"i64"
+            | b"i128"
+            | b"isize"
+            | b"u8"
+            | b"u16"
+            | b"u32"
+            | b"u64"
+            | b"u128"
+            | b"usize"
+    )
+}
+
 /// The numeric type names.
 /// They are also the literal suffixes.
-pub(super) const NUMERIC: [&[u8]; 14] = [
+const NUMERIC: [&[u8]; 14] = [
     b"f32", b"f64", b"i128", b"i16", b"i32", b"i64", b"i8", b"isize", b"u128", b"u16", b"u32",
     b"u64", b"u8", b"usize",
 ];
@@ -46,7 +68,11 @@ impl Lexer<'_> {
     }
 
     /// The end of a type suffix at `i` that ends on a word boundary.
+    #[inline]
     fn suffix_at(&self, i: usize) -> Option<usize> {
+        if !matches!(self.at(i), b'f' | b'i' | b'u') {
+            return None;
+        }
         NUMERIC
             .iter()
             .find(|suffix| self.starts_with(i, suffix) && self.boundary(i + suffix.len()))
