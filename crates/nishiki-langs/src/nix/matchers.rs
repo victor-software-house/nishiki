@@ -8,6 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or what giving them back leaves to test.
 
+use crate::word_set::WordSet;
 mod lookahead;
 mod operators;
 mod strings;
@@ -225,7 +226,7 @@ impl Lexer<'_> {
             | Pattern::FunctionDefinitionAt1At0
             | Pattern::ParameterName => self.name(p),
             Pattern::ConstantsAt0 => self.word_in(p, &[b"builtins", b"true", b"false", b"null"]),
-            Pattern::ConstantsAt1 => self.word_in(p, FUNCTIONS),
+            Pattern::ConstantsAt1 => self.word_in_set(p, const { &WordSet::new(FUNCTIONS) }),
             Pattern::ConstantsAt2 => self.integer(p),
             Pattern::OperatorUnary => matches!(self.at(p), b'-' | b'!').then_some(p + 1),
             Pattern::OperatorBinary => self.binary_operator(p),

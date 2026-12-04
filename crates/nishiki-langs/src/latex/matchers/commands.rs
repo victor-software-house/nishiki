@@ -8,6 +8,7 @@ use super::super::words::{TEXT_SYMBOL, WORD_BYTES, WORD_ENDS, WORD_LISTS};
 use crate::classes::is_alpha;
 use crate::rules::Chars;
 use crate::tex::matchers::listed;
+use crate::word_set::WordSet;
 
 /// The sectioning commands `SectionsMacro` names.
 const SECTIONS: &[&[u8]] = &[
@@ -177,7 +178,7 @@ impl Lexer<'_> {
     /// `\linebreak` or `\pause`.
     pub(super) fn break_macro(&self, p: usize) -> Option<usize> {
         let name = self.lit(p, b"\\")?;
-        self.word_in(name, BREAKS)
+        self.word_in_set(name, const { &WordSet::new(BREAKS) })
     }
 
     /// `AllOtherMacroAt3`: `\item`.

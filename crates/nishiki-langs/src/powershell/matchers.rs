@@ -26,6 +26,7 @@ use super::grammar::Pattern;
 use crate::case_fold;
 use crate::classes::{is_digit, is_letter};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The longest word a case-insensitive word list contains, with room for the
 /// letters a ligature folds to.
@@ -76,13 +77,13 @@ impl Lexer<'_> {
             Pattern::StopParsingAt0 => (p < self.lim()).then(|| self.lim()),
 
             Pattern::VariableAt0 | Pattern::VariableNoPropertyAt0 => self.language_constant(p),
-            Pattern::VariableAt1 => self.listed_variable(p, variables::CONSTANTS, Kept),
-            Pattern::VariableNoPropertyAt1 => self.listed_variable(p, variables::CONSTANTS, Never),
+            Pattern::VariableAt1 => self.listed_variable(p, &variables::CONSTANTS, Kept),
+            Pattern::VariableNoPropertyAt1 => self.listed_variable(p, &variables::CONSTANTS, Never),
             Pattern::VariableAt2 => self.automatic(p, Kept),
             Pattern::VariableNoPropertyAt2 => self.automatic(p, Never),
-            Pattern::VariableAt3 => self.listed_variable(p, variables::PREFERENCES, Kept),
+            Pattern::VariableAt3 => self.listed_variable(p, &variables::PREFERENCES, Kept),
             Pattern::VariableNoPropertyAt3 => {
-                self.listed_variable(p, variables::PREFERENCES, Never)
+                self.listed_variable(p, &variables::PREFERENCES, Never)
             }
             Pattern::VariableAt4 => self.scoped(p, Both, Kept),
             Pattern::VariableNoPropertyAt4 => self.scoped(p, Dollar, Never),
@@ -176,14 +177,14 @@ impl Lexer<'_> {
     ///
     /// No word is cut short.
     /// The `(?!\w)` after it applies only where the run ends.
-    fn folded_word(&self, i: usize, words: &[&[u8]]) -> Option<usize> {
+    fn folded_word(&self, i: usize, words: &WordSet) -> Option<usize> {
         let end = self.word_end(i);
         if end == i {
             return None;
         }
         let mut lower = [0; LONGEST_WORD];
         let len = case_fold::lower_into(self.text(i, end), &mut lower)?;
-        words.contains(&&lower[..len]).then_some(end)
+        words.contains(&lower[..len]).then_some(end)
     }
 
     /// The end of the run from `i` whose characters `class` accepts.

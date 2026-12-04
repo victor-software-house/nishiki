@@ -50,6 +50,27 @@ mod coffee;
 #[cfg(feature = "lang-common-lisp")]
 mod common_lisp;
 mod core_shims;
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-java",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-powershell",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-yaml",
+    feature = "lang-zig"
+))]
+mod word_set;
 #[cfg(feature = "_language")]
 #[cfg_attr(
     not(test),

@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::super::grammar::{ANNOTATIONS, BUILTIN_CLASSES};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 impl Lexer<'_> {
     /// `(extends)\s+([A-Z_a-z]\w*\.[A-Z_a-z]\w*)?`.
@@ -384,7 +385,7 @@ impl Lexer<'_> {
             Some(b'.') if p >= 2 && self.prev(p - 1) != Some(b'.') => return None,
             Some(_) | None => {}
         }
-        let end = self.word_in(p, BUILTIN_CLASSES)?;
+        let end = self.word_in_set(p, const { &WordSet::new(BUILTIN_CLASSES) })?;
         self.capture(1, p, end);
         Some(end)
     }
@@ -454,7 +455,7 @@ impl Lexer<'_> {
     /// `(@)(annotations)\b`: an annotation.
     pub(super) fn annotation(&mut self, p: usize) -> Option<usize> {
         let name = self.lit(p, b"@")?;
-        let end = self.word_in(name, ANNOTATIONS)?;
+        let end = self.word_in_set(name, const { &WordSet::new(ANNOTATIONS) })?;
         self.capture(1, p, name);
         self.capture(2, name, end);
         Some(end)

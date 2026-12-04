@@ -5,6 +5,7 @@ use super::Quotes;
 use crate::python::engine::{Ahead, Lexer};
 use crate::python::grammar::FstringPattern;
 use crate::rules::Chars;
+use crate::word_set::byte_table;
 
 impl Lexer<'_> {
     pub(super) fn fstring_matcher(&mut self, pattern: FstringPattern, p: usize) -> Option<usize> {
@@ -51,11 +52,14 @@ impl Lexer<'_> {
                 (self.at(p) == b'}' && p < self.lim() || p == self.lim()).then_some(p)
             }
             FstringPattern::FstringTerminatorMultiTailAt2
-            | FstringPattern::FstringTerminatorSingleTailAt2 => (p < self.lim()
-                && b"%EFGXbcdefgnosx".contains(&self.at(p))
-                && self.at(p + 1) == b'}'
-                && p + 1 < self.lim())
-            .then_some(p + 1),
+            | FstringPattern::FstringTerminatorSingleTailAt2 => {
+                const SPEC_END: [bool; 256] = byte_table(b"%EFGXbcdefgnosx");
+                (p < self.lim()
+                    && SPEC_END[usize::from(self.at(p))]
+                    && self.at(p + 1) == b'}'
+                    && p + 1 < self.lim())
+                .then_some(p + 1)
+            }
             FstringPattern::FstringTerminatorMultiTailAt3
             | FstringPattern::FstringTerminatorSingleTailAt3 => {
                 if self.at(p) != b'.' || p >= self.lim() {

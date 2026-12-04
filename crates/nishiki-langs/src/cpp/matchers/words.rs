@@ -17,7 +17,7 @@ enum RawPrefix {
 impl Lexer<'_> {
     /// `(?<!\w)word(?!\w)`: where the word ends.
     pub(super) fn word_lit(&self, p: usize, word: &[u8]) -> Option<usize> {
-        self.word_in(p, &[word])
+        self.keyword(p, word)
     }
 
     /// `(?<!\w)word(?!\w)` as capture group 1.

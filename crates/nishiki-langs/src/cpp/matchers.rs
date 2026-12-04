@@ -8,6 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter.
 
+use crate::word_set::WordSet;
 mod access;
 mod basic;
 mod casing;
@@ -277,12 +278,22 @@ impl Lexer<'_> {
             Rx::PreprocessorNumberLiteralCapture0At0At6 => self.number_tail(p),
             Rx::StaticAssertAt0 => self.static_assert_comma(p),
             Rx::TemplateExplicitInstantiation => self.explicit_instantiation(p),
-            Rx::InheritanceContextAt2 => self.word_in(p, &[b"protected", b"private", b"public"]),
-            Rx::LanguageConstants => self.word_in(p, &[b"nullptr", b"false", b"NULL", b"true"]),
-            Rx::ConstructorBracketCallCapture1At1 => {
-                self.word_in(p, &[b"struct", b"class", b"union", b"enum"])
-            }
-            Rx::LambdasAt1 => self.word_in(p, &[b"constexpr", b"consteval", b"mutable"]),
+            Rx::InheritanceContextAt2 => self.word_in_set(
+                p,
+                const { &WordSet::new(&[b"protected", b"private", b"public"]) },
+            ),
+            Rx::LanguageConstants => self.word_in_set(
+                p,
+                const { &WordSet::new(&[b"nullptr", b"false", b"NULL", b"true"]) },
+            ),
+            Rx::ConstructorBracketCallCapture1At1 => self.word_in_set(
+                p,
+                const { &WordSet::new(&[b"struct", b"class", b"union", b"enum"]) },
+            ),
+            Rx::LambdasAt1 => self.word_in_set(
+                p,
+                const { &WordSet::new(&[b"constexpr", b"consteval", b"mutable"]) },
+            ),
             Rx::Assembly => self.asm_begin(p),
             Rx::PragmaMarkCapture3At0 => self.spaced_comment(p),
             Rx::PragmaEnd => self.logical_line_end(p).then_some(p),
@@ -388,17 +399,19 @@ impl Lexer<'_> {
                 3,
             ),
 
-            Rx::FunctionalSpecifiersPreParameters => self.word_in(
+            Rx::FunctionalSpecifiersPreParameters => self.word_in_set(
                 p,
-                &[
-                    b"constexpr",
-                    b"consteval",
-                    b"explicit",
-                    b"mutable",
-                    b"virtual",
-                    b"inline",
-                    b"friend",
-                ],
+                const {
+                    &WordSet::new(&[
+                        b"constexpr",
+                        b"consteval",
+                        b"explicit",
+                        b"mutable",
+                        b"virtual",
+                        b"inline",
+                        b"friend",
+                    ])
+                },
             ),
             Rx::ConstructorRootCapture9At0 => self.ident_ahead_colon(p),
             Rx::ConstructorRootCapture9At1 => self.after_colon_ident(p),
@@ -408,24 +421,26 @@ impl Lexer<'_> {
             Rx::CommentsAt0At7Capture3At0 => self.word_ident(p),
             Rx::CppAttributesAt5 => self.ident_ahead_scope(p),
             Rx::ConstructorInlineAt0At3At1 => self.ident_brace(p),
-            Rx::WordlikeOperatorsAt0 => self.word_in(
+            Rx::WordlikeOperatorsAt0 => self.word_in_set(
                 p,
-                &[
-                    b"noexcept",
-                    b"xor_eq",
-                    b"and_eq",
-                    b"delete",
-                    b"not_eq",
-                    b"bitand",
-                    b"bitor",
-                    b"compl",
-                    b"or_eq",
-                    b"not",
-                    b"xor",
-                    b"new",
-                    b"and",
-                    b"or",
-                ],
+                const {
+                    &WordSet::new(&[
+                        b"noexcept",
+                        b"xor_eq",
+                        b"and_eq",
+                        b"delete",
+                        b"not_eq",
+                        b"bitand",
+                        b"bitor",
+                        b"compl",
+                        b"or_eq",
+                        b"not",
+                        b"xor",
+                        b"new",
+                        b"and",
+                        b"or",
+                    ])
+                },
             ),
             Rx::CppAttributesAt2 => self.using_alias(p),
             Rx::MacroAt0Capture2At0 => self.macro_parameter(p),

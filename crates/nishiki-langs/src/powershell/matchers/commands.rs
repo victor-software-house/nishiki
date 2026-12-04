@@ -3,9 +3,10 @@
 use super::super::engine::Lexer;
 use crate::classes::{is_digit, is_letter};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The verbs of a command's name, lowercase.
-const VERBS: &[&[u8]] = &[
+const VERB_WORDS: &[&[u8]] = &[
     b"add",
     b"approve",
     b"assert",
@@ -108,6 +109,9 @@ const VERBS: &[&[u8]] = &[
     b"write",
 ];
 
+/// Indexed lookup set over [`VERB_WORDS`].
+const VERBS: WordSet = WordSet::new(VERB_WORDS);
+
 /// The extensions a command's name may end with, in the grammar's order.
 const COMMAND_EXTENSIONS: &[&[u8]] = &[b"exe", b"cmd", b"bat", b"ps1"];
 
@@ -121,7 +125,7 @@ const FUNCTIONS: &[&[u8]] = &[b"function", b"filter", b"configuration", b"workfl
 const FUNCTION_SCOPES: &[&[u8]] = &[b"global", b"local", b"script", b"private"];
 
 /// The attributes the grammar names, lowercase.
-const ATTRIBUTES: &[&[u8]] = &[
+const ATTRIBUTES: WordSet = WordSet::new(&[
     b"cmdletbinding",
     b"alias",
     b"outputtype",
@@ -138,10 +142,10 @@ const ATTRIBUTES: &[&[u8]] = &[
     b"validatepattern",
     b"validatelength",
     b"supportswildcards",
-];
+]);
 
 /// The named arguments of an attribute, lowercase.
-const ATTRIBUTE_ARGUMENTS: &[&[u8]] = &[
+const ATTRIBUTE_ARGUMENTS: WordSet = WordSet::new(&[
     b"mandatory",
     b"valuefrompipeline",
     b"valuefrompipelinebypropertyname",
@@ -155,7 +159,7 @@ const ATTRIBUTE_ARGUMENTS: &[&[u8]] = &[
     b"helpuri",
     b"confirmimpact",
     b"helpmessage",
-];
+]);
 
 /// The longest verb, in bytes.
 const LONGEST_VERB: usize = 11;
@@ -239,7 +243,7 @@ impl Lexer<'_> {
     fn verb(&self, q: usize) -> Option<usize> {
         let letters = self.skip(q, |b| b.is_ascii_alphabetic());
         if self.at(letters) >= 0x80 {
-            return VERBS
+            return VERB_WORDS
                 .iter()
                 .find_map(|verb| self.folded(q, verb).filter(|&end| self.at(end) == b'-'));
         }
@@ -250,7 +254,7 @@ impl Lexer<'_> {
         let word = lower.get_mut(..letters - q)?;
         word.copy_from_slice(self.text(q, letters));
         word.make_ascii_lowercase();
-        VERBS.contains(&&*word).then_some(letters)
+        VERBS.contains(word).then_some(letters)
     }
 
     /// `(?<!\w)(?i:word)(?!\w)` for the command `word`, such as
@@ -369,7 +373,7 @@ impl Lexer<'_> {
         if !self.boundary(name_at) {
             return None;
         }
-        let name = self.folded_word(name_at, ATTRIBUTES)?;
+        let name = self.folded_word(name_at, &ATTRIBUTES)?;
         self.capture(1, p, p + 1);
         self.capture(2, name_at, name);
         Some(name)
@@ -381,7 +385,7 @@ impl Lexer<'_> {
         if !self.boundary(p) {
             return None;
         }
-        let name = self.folded_word(p, ATTRIBUTE_ARGUMENTS)?;
+        let name = self.folded_word(p, &ATTRIBUTE_ARGUMENTS)?;
         self.capture(1, p, name);
         let equals = self.space_end(name);
         if self.at(equals) == b'=' {

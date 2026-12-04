@@ -5,7 +5,26 @@
 //! literal and keyword tests built on them.
 
 use super::{Grammar, Lexer};
+use crate::bytes;
 use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-zig"
+))]
+use crate::word_set::WordSet;
 
 /// The character classes and literal tests that the matchers of every grammar
 /// on the rule engine share.
@@ -61,6 +80,26 @@ pub(crate) trait Chars {
     /// This is what `\b(a|b|c)\b` accepts when no word of the list is a prefix
     /// of a word that follows it.
     fn word_in(&self, i: usize, words: &[&[u8]]) -> Option<usize>;
+
+    /// Like [`Chars::word_in`], using a precomputed [`WordSet`].
+    #[cfg(any(
+        test,
+        feature = "lang-cpp",
+        feature = "lang-elixir",
+        feature = "lang-gdscript",
+        feature = "lang-go",
+        feature = "lang-jinja",
+        feature = "lang-latex",
+        feature = "lang-nix",
+        feature = "lang-objective-c",
+        feature = "lang-postcss",
+        feature = "lang-python",
+        feature = "lang-ruby",
+        feature = "lang-sass",
+        feature = "lang-scala",
+        feature = "lang-zig"
+    ))]
+    fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize>;
 }
 
 /// Every method is `#[inline]`.
@@ -117,25 +156,61 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
 
     /// The end of the run of `\w` characters from `i`.
     #[inline]
-    fn word_end(&self, mut i: usize) -> usize {
-        let from = i;
-        while let Some(width) = self.word_at(i) {
-            i += width;
+    fn word_end(&self, i: usize) -> usize {
+        let bytes = self.s;
+        let lim = bytes.len();
+        if i >= lim {
+            return i;
         }
-        self.spend(i - from);
-        i
+        let first = bytes[i];
+        if first < 0x80 && !is_ascii_word(first) {
+            return i;
+        }
+        let (memo_from, memo_to) = self.word_memo.get();
+        if memo_from <= i && i < memo_to {
+            self.spend(memo_to - i);
+            return memo_to;
+        }
+        let end = if first < 0x80 {
+            let mut end = i + 1;
+            while end < lim {
+                let b = bytes[end];
+                if b < 0x80 {
+                    if is_ascii_word(b) {
+                        end += 1;
+                        continue;
+                    }
+                    break;
+                }
+                end = self.word_end_utf8(end);
+                break;
+            }
+            end
+        } else {
+            self.word_end_utf8(i)
+        };
+        self.spend(end - i);
+        self.word_memo.set((i, end));
+        end
     }
 
     /// The end of the `\s*` from `i`.
     #[inline]
     fn space_end(&self, mut i: usize) -> usize {
-        loop {
-            let width = self.space_at(i);
-            if width == 0 {
+        let bytes = self.s;
+        let lim = bytes.len();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
+                    i += 1;
+                    continue;
+                }
                 return i;
             }
-            i += width;
+            return self.space_end_utf8(i);
         }
+        i + usize::from(i == lim && self.nl)
     }
 
     /// The end of the run of `\d` characters from `i`.
@@ -222,6 +297,67 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             return None;
         }
         let end = self.word_end(i);
-        words.contains(&self.text(i, end)).then_some(end)
+        let word = self.text(i, end);
+        let len = word.len();
+        let &first = word.first()?;
+        let last = word[len - 1];
+        words
+            .iter()
+            .any(|&cand| {
+                cand.len() == len
+                    && cand[0] == first
+                    && cand[len - 1] == last
+                    && bytes::same(cand, word)
+            })
+            .then_some(end)
+    }
+
+    #[cfg(any(
+        test,
+        feature = "lang-cpp",
+        feature = "lang-elixir",
+        feature = "lang-gdscript",
+        feature = "lang-go",
+        feature = "lang-jinja",
+        feature = "lang-latex",
+        feature = "lang-nix",
+        feature = "lang-objective-c",
+        feature = "lang-postcss",
+        feature = "lang-python",
+        feature = "lang-ruby",
+        feature = "lang-sass",
+        feature = "lang-scala",
+        feature = "lang-zig"
+    ))]
+    #[inline]
+    fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize> {
+        if !self.boundary(i) {
+            return None;
+        }
+        let end = self.word_end(i);
+        set.contains(self.text(i, end)).then_some(end)
+    }
+}
+
+impl<G: Grammar> Lexer<'_, G> {
+    /// Cold non-ASCII continuation of [`Chars::word_end`].
+    #[inline(never)]
+    fn word_end_utf8(&self, mut i: usize) -> usize {
+        while let Some(width) = self.word_at(i) {
+            i += width;
+        }
+        i
+    }
+
+    /// Cold non-ASCII continuation of [`Chars::space_end`].
+    #[inline(never)]
+    fn space_end_utf8(&self, mut i: usize) -> usize {
+        loop {
+            let width = self.space_at(i);
+            if width == 0 {
+                return i;
+            }
+            i += width;
+        }
     }
 }

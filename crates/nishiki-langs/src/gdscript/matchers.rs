@@ -14,6 +14,7 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
+use crate::word_set::WordSet;
 mod declarations;
 mod nodes;
 mod strings;
@@ -107,8 +108,8 @@ impl Lexer<'_> {
 
             Pattern::BuiltinClasses => self.builtin_class(p),
             Pattern::ConstVars => self.const_var(p),
-            Pattern::Keywords => self.word_in(p, KEYWORDS),
-            Pattern::ControlFlow => self.word_in(p, CONTROL_FLOW),
+            Pattern::Keywords => self.word_in_set(p, const { &WordSet::new(KEYWORDS) }),
+            Pattern::ControlFlow => self.word_in_set(p, const { &WordSet::new(CONTROL_FLOW) }),
             Pattern::WordlikeOperator => self.word_in(p, &[b"and", b"or", b"not"]),
             Pattern::Letter => self.word_in(p, &[b"true", b"false", b"null"]),
             Pattern::StatementKeywordAt0 => self.statement_keyword(p, STATEMENT_KEYWORDS),

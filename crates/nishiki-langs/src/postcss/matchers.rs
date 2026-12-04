@@ -16,6 +16,7 @@ use super::grammar::Pattern;
 use crate::bytes;
 use crate::classes::{is_digit, is_space};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The units of `unit`, in the grammar's order.
 /// No unit is a prefix of one after it, so the first that matches is the one
@@ -288,7 +289,7 @@ impl Lexer<'_> {
                 let end = self.skip(p, is_property);
                 (end > p && (self.at(end) == b':' || self.starts(end, b"#{"))).then_some(end)
             }
-            Pattern::ReservedWords => self.word_in(p, RESERVED),
+            Pattern::ReservedWords => self.word_in_set(p, const { &WordSet::new(RESERVED) }),
         }
     }
 

@@ -89,9 +89,6 @@ impl Stops {
 /// What the Python matchers remember about a line.
 #[derive(Debug)]
 pub(crate) struct Extra {
-    /// The last run of word characters found: where it starts and ends.
-    /// A search from inside the run ends where the run does.
-    pub(crate) word_run: Cell<(usize, usize)>,
     /// The last word looked up in the word lists: where it starts and which
     /// lists have it.
     pub(crate) word_mask: Cell<(usize, u8)>,
@@ -105,7 +102,6 @@ pub(crate) struct Extra {
 impl Default for Extra {
     fn default() -> Self {
         Self {
-            word_run: Cell::new((usize::MAX, 0)),
             word_mask: Cell::new((usize::MAX, 0)),
             ahead: [const { Cell::new(Seen::Unknown) }; Ahead::COUNT],
             stops: [const { Cell::new((usize::MAX, 0)) }; 2],

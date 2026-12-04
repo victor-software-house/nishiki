@@ -2,20 +2,10 @@
 //! subsets of compiled languages.
 
 #[cfg(any(
-    feature = "lang-asm",
-    feature = "lang-astro",
-    feature = "lang-cmake",
-    feature = "lang-coffee",
-    feature = "lang-common-lisp",
-    feature = "lang-hlsl",
+    feature = "_rule-tables",
     feature = "lang-html",
     feature = "lang-javascript",
     feature = "lang-jsx",
-    feature = "lang-objective-c",
-    feature = "lang-pascal",
-    feature = "lang-postcss",
-    feature = "lang-shaderlab",
-    feature = "lang-tex",
     feature = "lang-tsx",
     feature = "lang-typescript"
 ))]

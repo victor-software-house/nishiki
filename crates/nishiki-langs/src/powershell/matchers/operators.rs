@@ -3,9 +3,10 @@
 use super::super::engine::Lexer;
 use crate::classes::{is_digit, is_letter, is_number, is_space};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The control keywords, lowercase.
-const CONTROL: &[&[u8]] = &[
+const CONTROL: WordSet = WordSet::new(&[
     b"begin",
     b"break",
     b"catch",
@@ -38,7 +39,10 @@ const CONTROL: &[&[u8]] = &[
     b"until",
     b"var",
     b"while",
-];
+]);
+
+/// The member modifiers, lowercase.
+const MODIFIERS: WordSet = WordSet::new(&[b"hidden", b"static"]);
 
 /// The comparison operators after `-` and an optional `c` or `i`, in the
 /// order the grammar's alternation tries them.
@@ -95,7 +99,7 @@ impl Lexer<'_> {
             return None;
         }
         self.short_keyword(p)
-            .or_else(|| self.folded_word(p, CONTROL))
+            .or_else(|| self.folded_word(p, &CONTROL))
     }
 
     /// `(?<![-\w]|[^)]\.)((?i:(foreach|where)(?!-object))|[%?])(?!\w)`:
@@ -120,7 +124,7 @@ impl Lexer<'_> {
         if self.word_before(p) {
             return None;
         }
-        self.folded_word(p, &[b"hidden", b"static"])
+        self.folded_word(p, &MODIFIERS)
     }
 
     /// `(?<!\w)-(?i:is(?:not)?|as)\b`: a type operator.

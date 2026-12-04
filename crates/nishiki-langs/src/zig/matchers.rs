@@ -8,6 +8,7 @@
 //! Where a quantifier could give characters back, the doc comment shows why it
 //! cannot matter, or what giving them back leaves to test.
 
+use crate::word_set::WordSet;
 mod numbers;
 mod strings;
 
@@ -105,7 +106,7 @@ impl Lexer<'_> {
                 self.at_eol(p).then_some(p)
             }
             Pattern::CommentContentsAt0 => {
-                let end = self.word_in(p, TODO)?;
+                let end = self.word_in_set(p, const { &WordSet::new(TODO) })?;
                 Some(if self.at(end) == b':' { end + 1 } else { end })
             }
             Pattern::CommentsAt1 => self.lit(p, b"//"),
@@ -126,7 +127,7 @@ impl Lexer<'_> {
                     .then_some(end)
             }
             Pattern::KeywordsAt1 => self.word_in(p, &[b"while", b"for"]),
-            Pattern::KeywordsAt2 => self.word_in(p, STORAGE),
+            Pattern::KeywordsAt2 => self.word_in_set(p, const { &WordSet::new(STORAGE) }),
             Pattern::KeywordsAt3 => self.word_in(p, &[b"struct", b"enum", b"union", b"opaque"]),
             Pattern::KeywordsAt4 => self.word_in(p, &[b"asm", b"unreachable"]),
             Pattern::KeywordsAt5 => self.word_in(
@@ -139,9 +140,9 @@ impl Lexer<'_> {
             Pattern::KeywordsAt9 => self.word_in(p, &[b"null", b"undefined"]),
             Pattern::KeywordsAt10 => self.word_in(p, &[b"true", b"false"]),
             Pattern::KeywordsAt11 => self.word_in(p, &[b"test", b"and", b"or"]),
-            Pattern::KeywordsAt12 => self.word_in(p, TYPES),
+            Pattern::KeywordsAt12 => self.word_in_set(p, const { &WordSet::new(TYPES) }),
             Pattern::KeywordsAt13 => self.number_type(p),
-            Pattern::KeywordsAt14 => self.word_in(p, C_TYPES),
+            Pattern::KeywordsAt14 => self.word_in_set(p, const { &WordSet::new(C_TYPES) }),
             Pattern::OperatorsAt0 => {
                 (self.prev(p) == Some(b'[') && self.starts(p, b"*c") && self.at(p + 2) == b']')
                     .then_some(p + 2)
@@ -199,7 +200,7 @@ impl Lexer<'_> {
     /// `\d` is a word character, so `u\d+` before `\b` takes the whole run
     /// of digits, and the word must end there.
     fn number_type(&self, p: usize) -> Option<usize> {
-        if let Some(end) = self.word_in(p, NUMBER_TYPES) {
+        if let Some(end) = self.word_in_set(p, const { &WordSet::new(NUMBER_TYPES) }) {
             return Some(end);
         }
         if !matches!(self.at(p), b'u' | b'i') || !self.boundary(p) {

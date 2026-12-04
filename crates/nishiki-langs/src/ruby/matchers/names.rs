@@ -2,6 +2,7 @@
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The words a condition starts with, before the variable it assigns.
 const CONDITIONS: &[&[u8]] = &[b"case", b"if", b"elsif", b"unless", b"until", b"while"];
@@ -64,7 +65,7 @@ impl Lexer<'_> {
                 if !self.not_after_dot(p) {
                     return None;
                 }
-                let word = self.word_in(p, CONDITIONS)?;
+                let word = self.word_in_set(p, const { &WordSet::new(CONDITIONS) })?;
                 let parens = self.skip(self.space_end(word), |b| b == b'(');
                 Some((self.space_end(parens), word))
             }
