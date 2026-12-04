@@ -250,7 +250,10 @@ async function main(): Promise<void> {
     started ${started.toISOString()}
     `;
   const run = async (title: string, command: string[]): Promise<string> => {
+    const t0 = performance.now();
     const output = await $`${command}`.text();
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    console.log(`[bench:compare] ${title} (${secs}s)`);
     raw += ["", `## ${title}`, "", output].join("\n");
     return output;
   };
@@ -277,8 +280,6 @@ async function main(): Promise<void> {
     return summary((nishiki.mib_per_s ?? "").split(",").map(Number)).median;
   };
 
-  const anchorStart = await anchor("anchor, start");
-  const rows: CompareRow[] = [];
   const lumisCargo = [
     "cargo",
     "run",
@@ -299,6 +300,60 @@ async function main(): Promise<void> {
     ARBORIUM_MANIFEST,
     "--",
   ];
+
+  // Layer 0: fast canary across every harness on one language (python/medium)
+  // so broken binaries, themes, or schemas fail in seconds.
+  const anchorStart = await anchor("layer 0 canary + anchor, start");
+  const canaryLumis = tsvRows(
+    await run("layer 0 canary: lumis (python)", [
+      ...lumisCargo,
+      "--tsv",
+      "--tier",
+      "medium",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "python",
+    ]),
+  );
+  const canaryArborium = tsvRows(
+    await run("layer 0 canary: arborium (python)", [
+      ...arboriumCargo,
+      "--tsv",
+      "--tier",
+      "medium",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "python",
+    ]),
+  );
+  const canaryBun = tsvRows(
+    await run("layer 0 canary: bun engines (python)", [
+      "bun",
+      "bench/compare/shiki.ts",
+      "time",
+      "--tsv",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "--tier",
+      "medium",
+      "python",
+    ]),
+  );
+  if (canaryLumis.length === 0 || canaryArborium.length === 0 || canaryBun.length === 0) {
+    throw new Error("layer 0 canary returned no rows from one of the comparator harnesses");
+  }
+  console.log(
+    `✔ layer 0 canary: anchor ${anchorStart.toFixed(1)} MiB/s ` +
+      `(lumis=${canaryLumis.length}, arborium=${canaryArborium.length}, bun=${canaryBun.length})`,
+  );
+
+  const rows: CompareRow[] = [];
   for (const tier of TIERS) {
     const output = await run(`Rust engines, ${tier} tier`, [
       ...cargo,

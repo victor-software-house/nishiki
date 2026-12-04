@@ -174,3 +174,11 @@ The reasons for these rules are in the [`bench-methodology` design](../openspec/
       On 2026-11-04 a box run outside the task, on valgrind 3.22, read SQL's base at 99.4 million instructions.
       CI read 94.2 million.
     - A row a decision relies on names the valgrind version it ran on.
+
+21. Long benchmarks run breadth-first in layers and fail fast (operator, 2026-12-03).
+    Never leave a harness running blind for hours before surfacing harness defects or full-corpus signal.
+    - **Layer 0 (canary):** run one representative language end-to-end across every stage in under a minute.
+      Verify output parsing, binary health, and baseline timing before expanding.
+    - **Layer 1 (breadth pass):** cover every language or comparator once and write a live checkpoint summary in a few minutes.
+    - **Layer 2 (deepening rounds):** add rounds only to tighten variance (`--rounds 5` for committed records).
+      Print progress and elapsed time after each phase.

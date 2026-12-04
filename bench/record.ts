@@ -189,8 +189,10 @@ export async function detectHost(hostClass?: string): Promise<BenchRecord["host"
   const meminfo = readFileSync("/proc/meminfo", "utf8");
   const osRelease = readFileSync("/etc/os-release", "utf8");
   const lscpu = await $`lscpu`.nothrow().quiet().text();
+  const nprocOut = (await $`nproc`.nothrow().quiet().text()).trim();
   const cpu = cpuinfo.match(/^model name\s*:\s*(.+)$/m)?.[1]?.trim() ?? "unknown";
-  const cpus = availableParallelism();
+  const onlineCpus = Number(nprocOut);
+  const cpus = Number.isInteger(onlineCpus) && onlineCpus > 0 ? onlineCpus : availableParallelism();
   const threads_per_core = Number(lscpu.match(/^Thread\(s\) per core:\s*(\d+)/m)?.[1] ?? 1);
   const memory_mib = Math.round(Number(meminfo.match(/^MemTotal:\s*(\d+) kB/m)?.[1] ?? 0) / 1024);
   const os = osRelease.match(/^PRETTY_NAME="?([^"\n]+)"?$/m)?.[1] ?? "unknown";
@@ -211,6 +213,41 @@ export async function detectHost(hostClass?: string): Promise<BenchRecord["host"
   };
 }
 
+type Profile = "quick" | "standard" | "deep";
+
+const PROFILE_ARGS: Record<Profile, string[]> = {
+  quick: [
+    "--noplot",
+    "--warm-up-time",
+    "0.15",
+    "--measurement-time",
+    "0.3",
+    "--sample-size",
+    "10",
+    "--nresamples",
+    "5000",
+  ],
+  standard: [
+    "--noplot",
+    "--warm-up-time",
+    "0.25",
+    "--measurement-time",
+    "0.5",
+    "--sample-size",
+    "20",
+    "--nresamples",
+    "10000",
+  ],
+  deep: ["--noplot", "--warm-up-time", "1", "--measurement-time", "3", "--sample-size", "50"],
+};
+
+function medianOf(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (sorted.length === 0) return 0;
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
@@ -218,19 +255,26 @@ async function main(): Promise<void> {
       "cold-processes": { type: "string", default: "31" },
       "host-class": { type: "string" },
       "bound-pct": { type: "string", default: String(DEFAULT_BOUND_PCT) },
+      profile: { type: "string", default: "standard" },
+      "max-layer": { type: "string", default: "2" },
     },
   });
   const rounds = Number(values.rounds);
   const coldProcesses = Number(values["cold-processes"]);
   const boundPct = Number(values["bound-pct"]);
+  const profile = values.profile as Profile;
+  const maxLayer = Number(values["max-layer"]);
   if (!Number.isInteger(rounds) || rounds < 5)
     throw new Error("--rounds needs a whole number of at least 5");
   if (!Number.isInteger(coldProcesses) || coldProcesses < 4)
     throw new Error("--cold-processes needs a whole number of at least 4");
   if (!Number.isFinite(boundPct) || boundPct <= 0)
     throw new Error("--bound-pct needs a positive number");
+  if (!(profile in PROFILE_ARGS)) throw new Error("--profile must be one of quick, standard, deep");
+  if (!Number.isInteger(maxLayer) || maxLayer < 0 || maxLayer > 2)
+    throw new Error("--max-layer must be 0 (canary), 1 (breadth pass), or 2 (full record)");
   const host = await detectHost(values["host-class"]);
-  if ((await $`git status --porcelain`.text()).trim() !== "") {
+  if (maxLayer === 2 && (await $`git status --porcelain`.text()).trim() !== "") {
     throw new Error(
       "the tree has changes: a record names one commit, so commit or stash them first",
     );
@@ -247,6 +291,7 @@ async function main(): Promise<void> {
   rmSync(home, { recursive: true, force: true });
   mkdirSync(home, { recursive: true });
   const env = { ...process.env, CRITERION_HOME: home };
+  const criterionArgs = PROFILE_ARGS[profile];
 
   const benches = await executables(["bench", "--no-run"]);
   const bins = await executables(["build", "--release", "--bins"]);
@@ -262,7 +307,10 @@ async function main(): Promise<void> {
     started ${started.toISOString()}
     `;
   const run = async (title: string, command: string[]): Promise<string> => {
+    const t0 = performance.now();
     const output = await $`${command}`.env(env).text();
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    console.log(`[bench:record] ${title} (${secs}s)`);
     raw += ["", `## ${title}`, "", output].join("\n");
     return output;
   };
@@ -271,6 +319,7 @@ async function main(): Promise<void> {
       throughput,
       "--bench",
       `^${ANCHOR}$`,
+      "--noplot",
       "--warm-up-time",
       "1",
       "--measurement-time",
@@ -283,24 +332,88 @@ async function main(): Promise<void> {
     return figure.value;
   };
 
+  // Layer 0: fast end-to-end canary on one representative language (python).
   const anchorStart = await anchor("anchor-start");
+  await run("layer 0 canary: styling (python)", [
+    styling,
+    "--bench",
+    "^(style|colour)/python/medium$",
+    ...PROFILE_ARGS.quick,
+    "--save-baseline",
+    "canary",
+  ]);
+  const canaryLatency = tsv(
+    await run("layer 0 canary: latency (python)", [latency, "--tsv", "python"]),
+  );
+  const canaryCold = tsv(
+    await run("layer 0 canary: cold (python)", [cold, "--processes", "4", "--tsv", "python"]),
+  );
+  console.log(
+    `✔ layer 0 canary: anchor ${anchorStart.toFixed(1)} MiB/s, ` +
+      `${canaryLatency.length} latency rows, ${canaryCold.length} cold rows`,
+  );
+  if (maxLayer === 0) return;
+
   const criterion = new Map<string, { unit: CriterionFigure["unit"]; rounds: number[] }>();
   const latencyRows = new Map<string, Record<string, string>[]>();
-  for (let round = 1; round <= rounds; round++) {
+  const runRound = async (round: number): Promise<void> => {
     const baseline = `round-${round}`;
-    await run(`throughput, round ${round}`, [throughput, "--bench", "--save-baseline", baseline]);
-    await run(`styling, round ${round}`, [styling, "--bench", "--save-baseline", baseline]);
+    await run(`throughput, round ${round}/${rounds}`, [
+      throughput,
+      "--bench",
+      ...criterionArgs,
+      "--save-baseline",
+      baseline,
+    ]);
+    await run(`styling, round ${round}/${rounds}`, [
+      styling,
+      "--bench",
+      ...criterionArgs,
+      "--save-baseline",
+      baseline,
+    ]);
     for (const [id, figure] of criterionFigures(home, baseline)) {
       const entry = criterion.get(id) ?? { unit: figure.unit, rounds: [] };
       entry.rounds.push(figure.value);
       criterion.set(id, entry);
     }
-    for (const row of tsv(await run(`latency, round ${round}`, [latency, "--tsv"]))) {
+    for (const row of tsv(await run(`latency, round ${round}/${rounds}`, [latency, "--tsv"]))) {
       const key = `${row.language}\t${row.tier}`;
       latencyRows.set(key, [...(latencyRows.get(key) ?? []), row]);
     }
-  }
+    const medMib = medianOf(
+      [...criterion]
+        .filter(([id]) => id.startsWith("lex/") && id.endsWith("/medium"))
+        .map(([, entry]) => summary(entry.rounds).median),
+    );
+    const medP99Us =
+      medianOf(
+        [...latencyRows.values()]
+          .filter((rows) => rows[0].tier === "medium")
+          .map((rows) => summary(rows.map((row) => Number(row.steady_p99_ns))).median),
+      ) / 1000;
+    await Bun.write(
+      join(home, `checkpoint-round-${round}.json`),
+      `${JSON.stringify({ round, criterion_count: criterion.size, medium_mib_s: medMib, medium_p99_us: medP99Us }, null, 2)}\n`,
+    );
+    console.log(
+      `[bench:record] round ${round}/${rounds} checkpoint: ${criterion.size} benches, ` +
+        `median ${medMib.toFixed(1)} MiB/s, p99 ${medP99Us.toFixed(2)} us`,
+    );
+  };
+
+  // Layer 1: full breadth-first pass across every language, latency, and cold.
+  await runRound(1);
   const coldRows = tsv(await run("cold", [cold, "--processes", String(coldProcesses), "--tsv"]));
+  console.log(
+    `✔ layer 1 breadth pass complete (${criterion.size} benchmarks, ${coldRows.length} cold rows)`,
+  );
+  if (maxLayer === 1) return;
+
+  // Layer 2: remaining rounds to tighten median and spread.
+  for (let round = 2; round <= rounds; round++) {
+    await runRound(round);
+  }
   const anchorEnd = await anchor("anchor-end");
   const driftPct = Math.abs(anchorEnd / anchorStart - 1) * 100;
 
