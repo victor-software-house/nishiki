@@ -42,7 +42,7 @@ The worst line under the default limits and the comparison with other highlighte
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `b229b78b`; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-b229b78b.md).
+linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `a8d9a578`; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-a8d9a578.md).
 
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
@@ -50,10 +50,10 @@ Speed decisions rest on Callgrind instruction counts.
 
 | Figure | Median over languages | Worst | Median spread over rounds |
 |:--|--:|--:|--:|
-| Medium throughput, MiB/s | 105.2 | 11.1 (cpp) | 4.1% |
-| Medium steady p99 per line, µs | 1.3 | 12.5 (cpp) | 46.3% |
-| Medium first-contact max per line, µs | 30.1 | 393.6 (shellscript) | 344.7% |
-| Small first line in a fresh process, µs | 58.4 | 440.5 (shellscript) | per process |
+| Medium throughput, MiB/s | 117.4 | 13.2 (cpp) | 5.6% |
+| Medium steady p99 per line, µs | 1.2 | 9.9 (cpp) | 8.3% |
+| Medium first-contact max per line, µs | 26.4 | 176.0 (c) | 11.3% |
+| Small first line in a fresh process, µs | 56.1 | 137.0 (coffee) | per process |
 
 <!-- end of record summary -->
 

@@ -46,27 +46,27 @@ A `Document` highlights text as it streams in, such as a model's reply, and lexe
 <!-- compare summary: rendered by `mise run bench:report summary` -->
 
 Across all 87 medium and large corpus files, nishiki is the fastest engine with 100.00% Shiki fidelity.
-It reaches 105.1 MiB/s median throughput, 0.69 ms first document, 8.2 MiB peak RSS.
+It reaches 120.6 MiB/s median throughput, 0.58 ms first document, 7.1 MiB peak RSS.
 
-That is 10.9x faster than the next 100%-accurate engine (ferriki at 9.7 MiB/s), and 46.8x faster than Shiki (Oniguruma).
+That is 11.8x faster than the next 100%-accurate engine (ferriki at 10.2 MiB/s), and 52.4x faster than Shiki (Oniguruma).
 Engines that drop TextMate scope fidelity lose 17% to 36% of colour matches or omit parts of the corpus.
 
-Measured on linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit `b035a780`, tiers medium and large).
-Full record: `bench/compare/results/linux-x64-amd-epyc-16c-36g/2026-12-04-b035a780.md` ([methodology](https://github.com/victor-software-house/nishiki/blob/b035a780624b65af2582a051a05bf15aa3af3fdf/bench/compare/README.md)).
+Measured on linux-x64-amd-epyc-14c-36g: AMD EPYC, 14 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60 (2026-12-04, commit `a8d9a578`, tiers medium and large).
+Full record: `bench/compare/results/linux-x64-amd-epyc-14c-36g/2026-12-04-a8d9a578.md` ([methodology](https://github.com/victor-software-house/nishiki/blob/a8d9a578d941b91f45f5dc66940204f22438b724/bench/compare/README.md)).
 
 | Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
 |:--|--:|--:|--:|--:|--:|
-| nishiki | 87 | 105.1 | 0.69 | 8.2 | 100.00% |
-| syntect | 81 | 2.6 | 15.85 | 10.4 | 82.87% |
-| tree-sitter | 29 | 11.4 | 6.45 | 11.9 | 72.13% |
-| lumis | 75 | 6.2 | 43.19 | 11.2 | 67.13% |
-| arborium | 71 | 9.4 | 4.43 | 8.1 | 63.88% |
-| ferriki | 85 | 9.7 | 17.50 | 43.2 | 100.00% |
-| irosashi | 87 | 5.3 | 10.30 | 11.9 | 100.00% |
-| giallo | 87 | 8.6 | 11.54 | 49.2 | 100.00% |
-| shiki-oniguruma | 87 | 2.2 | 48.63 | 120.0 | 100.00% |
-| shiki-javascript | 87 | 5.2 | 47.19 | 69.4 | 100.00% |
-| pierre | 87 | 302.3 | 0.90 | 56.0 | 72.99% |
+| nishiki | 87 | 120.6 | 0.58 | 7.1 | 100.00% |
+| syntect | 81 | 2.9 | 15.14 | 9.2 | 82.87% |
+| tree-sitter | 29 | 12.0 | 5.90 | 10.9 | 72.13% |
+| lumis | 75 | 6.3 | 41.75 | 10.1 | 67.13% |
+| arborium | 71 | 9.2 | 4.70 | 7.3 | 63.88% |
+| ferriki | 85 | 10.2 | 16.06 | 42.1 | 100.00% |
+| irosashi | 87 | 5.6 | 9.55 | 10.9 | 100.00% |
+| giallo | 87 | 9.1 | 11.25 | 48.9 | 100.00% |
+| shiki-oniguruma | 87 | 2.3 | 45.65 | 121.9 | 100.00% |
+| shiki-javascript | 87 | 5.4 | 40.72 | 67.6 | 100.00% |
+| pierre | 87 | 319.8 | 0.87 | 55.6 | 72.99% |
 
 <!-- end of compare summary -->
 
