@@ -368,6 +368,7 @@ export function renderSummary(newest: { path: string; record: BenchRecord } | un
     "",
     `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
       `[the full record](results/${page}).`,
+    "",
     standing(record, `../${PROBE}`),
     "",
     "| Figure | Median over languages | Worst | Median spread over rounds |",
