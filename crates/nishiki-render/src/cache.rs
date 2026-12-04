@@ -180,23 +180,56 @@ impl<K: Copy + Default> StackCache<K> {
             && let Some(slot) = self.slots.get(index)
             && slot.is_populated()
         {
-            let start = usize::try_from(slot.start).unwrap_or(0);
-            let end = usize::try_from(slot.end).unwrap_or(start);
-            return (slot.key, self.buf.get(start..end).unwrap_or_default());
+            return (slot.key, self.slice_range((slot.start, slot.end)));
         }
-        self.insert_miss(stack, build)
+        let (key, start, end) = self.insert_miss(stack, build);
+        (key, self.buf.get(start..end).unwrap_or_default())
+    }
+
+    /// Slices the flat buffer using a `(start, end)` byte range returned by
+    /// [`Self::get_or_insert_range`].
+    #[inline]
+    #[must_use]
+    pub(crate) fn slice_range(&self, (start, end): (u32, u32)) -> &str {
+        if start == end {
+            return "";
+        }
+        let start = usize::try_from(start).unwrap_or(0);
+        let end = usize::try_from(end).unwrap_or(start);
+        self.buf.get(start..end).unwrap_or_default()
+    }
+
+    /// Looks up the cached key and flat-buffer `(start, end)` byte range for
+    /// `stack`, calling `build` on a cold miss.
+    #[cfg(feature = "html")]
+    #[inline]
+    pub(crate) fn get_or_insert_range<F>(&mut self, stack: Stack, build: F) -> (K, (u32, u32))
+    where
+        F: FnOnce(Stack, &mut String) -> K,
+    {
+        if let Ok(index) = usize::try_from(stack.raw())
+            && let Some(slot) = self.slots.get(index)
+            && slot.is_populated()
+        {
+            return (slot.key, (slot.start, slot.end));
+        }
+        let (key, start, end) = self.insert_miss(stack, build);
+        let range = match (u32::try_from(start), u32::try_from(end)) {
+            (Ok(s), Ok(e)) => (s, e),
+            _ => (0, 0),
+        };
+        (key, range)
     }
 
     #[cold]
     #[inline(never)]
-    fn insert_miss<F>(&mut self, stack: Stack, build: F) -> (K, &str)
+    fn insert_miss<F>(&mut self, stack: Stack, build: F) -> (K, usize, usize)
     where
         F: FnOnce(Stack, &mut String) -> K,
     {
         let start = self.buf.len();
         let key = build(stack, &mut self.buf);
         let end = self.buf.len();
-        let slice = self.buf.get(start..end).unwrap_or_default();
 
         if let Ok(index) = usize::try_from(stack.raw())
             && let Ok(start_u32) = u32::try_from(start)
@@ -217,7 +250,7 @@ impl<K: Copy + Default> StackCache<K> {
                 };
             }
         }
-        (key, slice)
+        (key, start, end)
     }
 }
 

@@ -221,7 +221,8 @@ fn is_plain_default(theme: &Theme, style: Style) -> bool {
     clippy::too_many_arguments,
     reason = "splits one coalesced run across the provisional boundary without allocating"
 )]
-pub(super) fn write_run_with_provisional<H: HtmlHooks>(
+#[inline]
+pub(super) fn write_run_with_provisional<const WITH_HOOKS: bool, H: HtmlHooks>(
     text: &str,
     start: usize,
     end: usize,
@@ -234,11 +235,11 @@ pub(super) fn write_run_with_provisional<H: HtmlHooks>(
     out: &mut String,
 ) {
     let Some(stable) = stable_limit else {
-        write_span(open_tag, text, line_index, start, hooks, out);
+        write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
         return;
     };
     if end <= stable {
-        write_span(open_tag, text, line_index, start, hooks, out);
+        write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
         return;
     }
     if start < stable
@@ -246,14 +247,14 @@ pub(super) fn write_run_with_provisional<H: HtmlHooks>(
         && let (Some(stable_part), Some(tail_part)) = (text.get(..split_at), text.get(split_at..))
     {
         if !stable_part.is_empty() {
-            write_span(open_tag, stable_part, line_index, start, hooks, out);
+            write_span::<WITH_HOOKS, H>(open_tag, stable_part, line_index, start, hooks, out);
         }
         if !*provisional_open {
             open_provisional(provisional_class, out);
             *provisional_open = true;
         }
         if !tail_part.is_empty() {
-            write_span(open_tag, tail_part, line_index, stable, hooks, out);
+            write_span::<WITH_HOOKS, H>(open_tag, tail_part, line_index, stable, hooks, out);
         }
         return;
     }
@@ -261,7 +262,7 @@ pub(super) fn write_run_with_provisional<H: HtmlHooks>(
         open_provisional(provisional_class, out);
         *provisional_open = true;
     }
-    write_span(open_tag, text, line_index, start, hooks, out);
+    write_span::<WITH_HOOKS, H>(open_tag, text, line_index, start, hooks, out);
 }
 
 fn open_provisional(class: &str, out: &mut String) {
@@ -270,7 +271,8 @@ fn open_provisional(class: &str, out: &mut String) {
     out.push_str(r#"">"#);
 }
 
-fn write_span<H: HtmlHooks>(
+#[inline]
+fn write_span<const WITH_HOOKS: bool, H: HtmlHooks>(
     open_tag: &str,
     text: &str,
     line_index: usize,
@@ -282,7 +284,7 @@ fn write_span<H: HtmlHooks>(
         escape_html_text_into(text, out);
         return;
     }
-    if let Some(prefix) = open_tag.strip_suffix('>') {
+    if WITH_HOOKS && let Some(prefix) = open_tag.strip_suffix('>') {
         out.push_str(prefix);
         hooks.token_attrs(line_index, run_start, out);
         out.push('>');
