@@ -3,6 +3,7 @@
 
 use crate::python::engine::{Ahead, Lexer};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The keywords of `illegal-names` that name flow control.
 const FLOW_KEYWORDS: &[&[u8]] = &[
@@ -135,8 +136,7 @@ impl Lexer<'_> {
         if self.prev_is(p, b'.') {
             return None;
         }
-        let end = self.word_in(p, STATEMENT_FLOW)?;
-        Some(end)
+        self.word_in_set(p, const { &WordSet::new(STATEMENT_FLOW) })
     }
 
     /// A keyword with `\b` on both sides, as `\bfor\b`.
@@ -201,8 +201,7 @@ impl Lexer<'_> {
         }
         let end = self.word_end(p);
         let word = self.text(p, end);
-        debug_assert!(FLOW_KEYWORDS.is_sorted(), "FLOW_KEYWORDS not sorted");
-        if FLOW_KEYWORDS.binary_search(&word).is_ok() {
+        if const { WordSet::new(FLOW_KEYWORDS) }.contains(word) {
             self.capture(1, p, end);
             return Some(end);
         }

@@ -2,6 +2,7 @@
 
 use super::super::scope::S;
 use super::{Lexer, is_blank, is_flow_indicator};
+use crate::word_set::byte_table;
 
 /// The directives the grammar distinguishes.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -15,6 +16,7 @@ enum Directive {
 /// bytes `extra` allows.
 /// `!` is not among them, because it ends a handle.
 fn uri_text(text: &[u8], extra: &[u8]) -> bool {
+    const URI_CHARS: [bool; 256] = byte_table(b"-_.~*'():@&=+$/?#;");
     let mut i = 0;
     while i < text.len() {
         let b = text[i];
@@ -26,8 +28,7 @@ fn uri_text(text: &[u8], extra: &[u8]) -> bool {
             i += 3;
             continue;
         }
-        if !(b.is_ascii_alphanumeric() || b"-_.~*'():@&=+$/?#;".contains(&b) || extra.contains(&b))
-        {
+        if !(b.is_ascii_alphanumeric() || URI_CHARS[usize::from(b)] || extra.contains(&b)) {
             return false;
         }
         i += 1;
@@ -249,6 +250,7 @@ impl Lexer<'_> {
     /// How much of the word `from..word` is a tag prefix: URI characters
     /// and `%` escapes.
     fn prefix_len(&self, from: usize, word: usize) -> usize {
+        const PREFIX_CHARS: [bool; 256] = byte_table(b"-_.~*'():@&=+$/?#;,[]!");
         let mut i = from;
         while i < word {
             let b = self.s[i];
@@ -259,7 +261,7 @@ impl Lexer<'_> {
                     .is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit));
             if escape {
                 i += 3;
-            } else if b.is_ascii_alphanumeric() || b"-_.~*'():@&=+$/?#;,[]!".contains(&b) {
+            } else if b.is_ascii_alphanumeric() || PREFIX_CHARS[usize::from(b)] {
                 i += 1;
             } else {
                 break;

@@ -9,6 +9,7 @@ use super::directives::Reference;
 use super::gaps::{Gap, GapForm};
 use super::qualified::{Layout, TypeMatch};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The storage words a head may begin with.
 pub(super) const STORAGE: &[&[u8]] = &[
@@ -149,7 +150,7 @@ impl Lexer<'_> {
     ) -> Option<R> {
         let _depth = self.deeper()?;
         for gap in self.gaps(p) {
-            let Some(word) = self.word_in(gap.end, STORAGE) else {
+            let Some(word) = self.word_in_set(gap.end, const { &WordSet::new(STORAGE) }) else {
                 continue;
             };
             let spaces = self.skip_space(word);

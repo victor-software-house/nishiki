@@ -7,6 +7,7 @@ use super::heads::{Head, Pointer, Pointers, Shape};
 use super::qualified::{Layout, Step};
 use super::scopes::Chain;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The head of `OperatorOverload`: the return type and its pointer marks.
 const RETURN: Shape = Shape {
@@ -363,7 +364,7 @@ impl Lexer<'_> {
         let Some(_depth) = self.deeper() else {
             return rest(self, p, last);
         };
-        if let Some(word) = self.word_in(p, SPECIFIERS) {
+        if let Some(word) = self.word_in_set(p, const { &WordSet::new(SPECIFIERS) }) {
             for gap in self.gaps(word) {
                 if gap.end > p
                     && let Some(found) =

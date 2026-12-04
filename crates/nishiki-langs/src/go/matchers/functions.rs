@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::types::Lead;
 use crate::rules::{CachedRuns, Chars};
+use crate::word_set::WordSet;
 
 /// The built-in functions that `built_in_functions_at0` names.
 const BUILT_INS: &[&[u8]] = &[
@@ -213,7 +214,7 @@ impl Lexer<'_> {
 
     /// `\b(append|capture|...|clear)\b(?=\()`
     pub(in crate::go) fn built_in_functions_at0(&mut self, p: usize) -> Option<usize> {
-        let end = self.word_in(p, BUILT_INS)?;
+        let end = self.word_in_set(p, const { &WordSet::new(BUILT_INS) })?;
         (end < self.lim() && self.at(end) == b'(').then(|| {
             self.capture(1, p, end);
             end

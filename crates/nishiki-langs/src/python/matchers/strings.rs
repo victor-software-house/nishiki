@@ -5,6 +5,7 @@ use super::Quotes;
 use crate::python::engine::{Ahead, Lexer, Stops};
 use crate::python::grammar::StringPattern;
 use crate::rules::Chars;
+use crate::word_set::byte_table;
 
 /// How a string closes.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -414,7 +415,10 @@ impl Lexer<'_> {
                 }
             }
         }
-        let conversion = |b: u8| b"%EFGXabcdefgiorsux".contains(&b);
+        let conversion = |b: u8| {
+            const CONVERSION: [bool; 256] = byte_table(b"%EFGXabcdefgiorsux");
+            CONVERSION[usize::from(b)]
+        };
         if matches!(self.at(i), b'L' | b'h' | b'l')
             && conversion(self.at(i + 1))
             && i + 1 < self.lim()
@@ -533,7 +537,10 @@ impl Lexer<'_> {
                     None
                 }
             }
-            _ => (live && b"%EFGXbcdefgnosx".contains(&b)).then_some(i + 1),
+            _ => {
+                const SPEC_END: [bool; 256] = byte_table(b"%EFGXbcdefgnosx");
+                (live && SPEC_END[usize::from(b)]).then_some(i + 1)
+            }
         };
         if let Some(next) = taken {
             if let Some(close) = self.spec_from(next, stage + 1) {

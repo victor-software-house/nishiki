@@ -3,6 +3,7 @@
 
 use super::super::engine::Lexer;
 use crate::rules::{CachedRuns, Chars};
+use crate::word_set::WordSet;
 
 /// The words of the grammar's `keywords` that stand for themselves.
 const CONTROL: &[&[u8]] = &[
@@ -250,7 +251,10 @@ impl Lexer<'_> {
 
     /// `\b(?:(true|false)|(nil)|(iota))\b`
     pub(in crate::go) fn language_constants(&mut self, p: usize) -> Option<usize> {
-        let end = self.word_in(p, &[b"false", b"iota", b"nil", b"true"])?;
+        let end = self.word_in_set(
+            p,
+            const { &WordSet::new(&[b"false", b"iota", b"nil", b"true"]) },
+        )?;
         self.capture(1, p, end);
         match &self.s[p..end] {
             b"true" | b"false" => {}
@@ -277,7 +281,7 @@ impl Lexer<'_> {
 
     /// `\b(break|case|...)\b`
     pub(in crate::go) fn keywords_at0(&mut self, p: usize) -> Option<usize> {
-        self.word_in(p, CONTROL)
+        self.word_in_set(p, const { &WordSet::new(CONTROL) })
     }
 
     /// `\bchan\b`
@@ -382,7 +386,7 @@ impl Lexer<'_> {
 
     /// `\b(complex(64|128)|float(32|64)|u?int(8|16|32|64)?)\b`
     pub(in crate::go) fn storage_types_at3(&mut self, p: usize) -> Option<usize> {
-        let end = self.word_in(p, NUMERIC)?;
+        let end = self.word_in_set(p, const { &WordSet::new(NUMERIC) })?;
         self.capture(1, p, end);
         if self.s[p..end].starts_with(b"complex") {
             self.capture(2, p + 7, end);

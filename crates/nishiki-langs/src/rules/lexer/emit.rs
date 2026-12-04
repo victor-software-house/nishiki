@@ -282,6 +282,11 @@ impl<G: Grammar> Lexer<'_, G> {
             return;
         }
         let saved = (self.s, self.nl, self.pos, self.anchor, self.frames.len());
+        #[cfg(feature = "_rule-tables")]
+        let saved_memos = (
+            self.word_memo.replace((u32::MAX, 0)),
+            self.space_memo.replace((u32::MAX, 0)),
+        );
         let saved_embeds = if G::EMBEDS { self.embeds.take() } else { None };
         let saved_base = self.span_base;
         self.span_base = self.spans.len();
@@ -329,6 +334,11 @@ impl<G: Grammar> Lexer<'_, G> {
         }
         let depth;
         (self.s, self.nl, self.pos, self.anchor, depth) = saved;
+        #[cfg(feature = "_rule-tables")]
+        {
+            self.word_memo.set(saved_memos.0);
+            self.space_memo.set(saved_memos.1);
+        }
         self.frames.truncate(depth);
         if G::DEPTH_HALTS {
             G::frames_popped(self);

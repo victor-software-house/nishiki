@@ -8,8 +8,8 @@
 //! of PHP spells the same way.
 
 use super::PhpFamily;
-use crate::case_fold;
 use crate::rules::{Chars, Lexer};
+use crate::{bytes, case_fold};
 
 #[cfg(any(feature = "lang-php", feature = "lang-blade"))]
 mod comments;
@@ -327,7 +327,17 @@ impl<G: PhpFamily> Lexer<'_, G> {
         let mut buf = [0; 32];
         let len = case_fold::lower_into(self.text(p, end), &mut buf)?;
         let word = buf.get(..len)?;
-        words.contains(&word).then_some(end)
+        let &first = word.first()?;
+        let last = word[len - 1];
+        words
+            .iter()
+            .any(|&cand| {
+                cand.len() == len
+                    && cand[0] == first
+                    && cand[len - 1] == last
+                    && bytes::same(cand, word)
+            })
+            .then_some(end)
     }
 
     /// `\[(?:\^?])?`.

@@ -2,6 +2,7 @@
 
 use std::sync::OnceLock;
 
+use crate::bytes;
 use crate::classes::is_alpha;
 use crate::fnv::FnvMap;
 use crate::python::engine::Lexer;
@@ -10,22 +11,10 @@ use crate::rules::Chars;
 
 impl Lexer<'_> {
     /// The end of the run of `\w` characters from `i`.
-    /// Patterns test the same word one after another.
-    /// The last run is therefore kept.
+    /// Delegates to the shared rule-engine memoized [`Chars::word_end`].
+    #[inline]
     pub(in crate::python) fn word_end(&self, i: usize) -> usize {
-        let (start, end) = self.x.word_run.get();
-        if start <= i && i < end {
-            return end;
-        }
-        let mut e = i;
-        while let Some(width) = self.word_at(e) {
-            e += width;
-        }
-        self.spend(e - i);
-        if e > i {
-            self.x.word_run.set((i, e));
-        }
-        e
+        <Self as Chars>::word_end(self, i)
     }
 
     /// The end of the identifier `[_[:alpha:]]\w*` at `i`, when one starts.
@@ -45,7 +34,18 @@ impl Lexer<'_> {
             return None;
         }
         let end = self.word_end(i);
-        list.binary_search(&self.text(i, end)).ok().map(|_| end)
+        let word = self.text(i, end);
+        let len = word.len();
+        let &first = word.first()?;
+        let tail = word[len - 1];
+        list.iter()
+            .any(|&cand| {
+                cand.len() == len
+                    && cand[0] == first
+                    && cand[len - 1] == tail
+                    && bytes::same(cand, word)
+            })
+            .then_some(end)
     }
 
     /// The end of the word at `i` when `\b` contains before it and one of the

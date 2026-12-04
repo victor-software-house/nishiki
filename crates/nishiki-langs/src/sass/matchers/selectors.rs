@@ -2,6 +2,7 @@
 
 use super::{Lexer, is_ident};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The tag names of the grammar's selector rule, but `h1` to `h6`.
 const TAGS: &[&[u8]] = &[
@@ -137,7 +138,9 @@ impl Lexer<'_> {
         if matches!(self.prev(p), Some(b'-' | b'(')) {
             return None;
         }
-        let end = self.word_in(p, TAGS).or_else(|| self.heading(p))?;
+        let end = self
+            .word_in_set(p, const { &WordSet::new(TAGS) })
+            .or_else(|| self.heading(p))?;
         let refused = match self.at(end) {
             b'-' | b')' => true,
             b':' => self.space_at(end + 1) > 0,

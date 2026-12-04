@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::gaps::{Gap, GapForm};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The groups of `delete[]`, `delete` and `new`: the keyword and the brackets,
 /// the lone `delete`, and the `new`.
@@ -200,7 +201,7 @@ impl Lexer<'_> {
     pub(super) fn qualifier_chain(&self, from: usize) -> Option<usize> {
         let _depth = self.deeper()?;
         self.gaps(from).find_map(|gap| {
-            let end = self.word_in(gap.end, QUALIFIERS)?;
+            let end = self.word_in_set(gap.end, const { &WordSet::new(QUALIFIERS) })?;
             self.qualifier_chain_after(end)
         })
     }
@@ -212,7 +213,7 @@ impl Lexer<'_> {
         let _depth = self.deeper()?;
         self.gaps(pos)
             .find_map(|gap| {
-                let end = self.word_in(gap.end, QUALIFIERS)?;
+                let end = self.word_in_set(gap.end, const { &WordSet::new(QUALIFIERS) })?;
                 self.qualifier_chain_after(end)
             })
             .or_else(|| self.ahead_qualifier_end(pos).then_some(pos))

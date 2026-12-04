@@ -14,6 +14,7 @@
 //! the line feed too.
 //! `\w`, `\s` and `\d` read Unicode, through [`crate::classes`].
 
+use crate::word_set::WordSet;
 mod heads;
 mod literals;
 mod symbols;
@@ -75,7 +76,9 @@ impl Lexer<'_> {
                     self.at_eol(p).then_some(p)
                 }
             }
-            Pattern::CoreSyntaxAt3At2 | Pattern::CoreSyntaxAt4At2 => self.word_in(p, GUARDS),
+            Pattern::CoreSyntaxAt3At2 | Pattern::CoreSyntaxAt4At2 => {
+                self.word_in_set(p, const { &WordSet::new(GUARDS) })
+            }
 
             Pattern::CoreSyntaxAt5 => self.html_sigil(p, br#"~L""""#),
             Pattern::CoreSyntaxAt6 => self.html_sigil(p, br#"~H""""#),

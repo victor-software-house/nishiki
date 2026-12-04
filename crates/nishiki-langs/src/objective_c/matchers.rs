@@ -8,6 +8,7 @@
 //! `\w`, `\s` and `\d` take non-ASCII characters, as in Oniguruma, through
 //! [`Chars`] and [`crate::classes`].
 
+use crate::word_set::WordSet;
 mod declarations;
 mod directives;
 mod keywords;
@@ -68,7 +69,9 @@ where
             Rx::PropertiesAt0End | Rx::MethodAt0End => {
                 self.close_paren_word(p, rx == Rx::MethodAt0End)
             }
-            Rx::PropertiesAt0At0 => self.word_in(p, PROPERTY_ATTRIBUTES),
+            Rx::PropertiesAt0At0 => {
+                self.word_in_set(p, const { &WordSet::new(PROPERTY_ATTRIBUTES) })
+            }
             Rx::PropertiesAt1 => self.property_bare(p),
             Rx::ProtocolList => self.one_char(p, b'<'),
             Rx::ProtocolListEnd => self.one_char(p, b'>'),
@@ -81,7 +84,7 @@ where
                 _ => None,
             },
             Rx::MethodAt0 => self.one_char(p, b'('),
-            Rx::ProtocolTypeQualifier => self.word_in(p, QUALIFIERS),
+            Rx::ProtocolTypeQualifier => self.word_in_set(p, const { &WordSet::new(QUALIFIERS) }),
             Rx::AnonymousPattern2 => self.implementation_begin(p),
             Rx::PropertyDirective => self.at_sign_word(p, &[b"dynamic", b"synthesize"]),
             Rx::MethodSuper => {
@@ -234,10 +237,10 @@ where
                 let q = self.space_end(p);
                 (self.at(q) == b';' && q < self.lim()).then_some(q)
             }
-            Rx::CLangAt5 => self.word_in(p, CONTROL),
+            Rx::CLangAt5 => self.word_in_set(p, const { &WordSet::new(CONTROL) }),
             Rx::CLangAt7 => self.lit(p, b"typedef"),
             Rx::CLangAt8 => self.keyword(p, b"in"),
-            Rx::CLangAt9 => self.word_in(p, MODIFIERS),
+            Rx::CLangAt9 => self.word_in_set(p, const { &WordSet::new(MODIFIERS) }),
             Rx::CLangAt10 => self.prefixed_name(p, b'k'),
             Rx::CLangAt11 => self.prefixed_name(p, b'g'),
             Rx::CLangAt12 => self.prefixed_name(p, b's'),
@@ -275,8 +278,8 @@ where
             Rx::CLangAt23 => self.hash_word(p, &[b"undef"]).map(|(_, end)| end),
             Rx::CLangAt24 => self.hash_word(p, &[b"pragma"]).map(|(_, end)| end),
             Rx::CLangAt24At1 => self.dollar_name(p, true),
-            Rx::CLangAt25 => self.word_in(p, SYSTEM_TYPES),
-            Rx::CLangAt26 => self.word_in(p, PTHREAD_TYPES),
+            Rx::CLangAt25 => self.word_in_set(p, const { &WordSet::new(SYSTEM_TYPES) }),
+            Rx::CLangAt26 => self.word_in_set(p, const { &WordSet::new(PTHREAD_TYPES) }),
             Rx::CLangAt27 => self.stdint_word(p),
             Rx::CLangAt28 => self.word_in(
                 p,
@@ -304,7 +307,7 @@ where
             Rx::AnonymousPattern9 => self.at_sign_word(p, &[b"required", b"optional"]),
             Rx::AnonymousPattern10 => self.at_sign_word(p, &[b"defs", b"encode"]),
             Rx::AnonymousPattern11 => self.keyword(p, b"id"),
-            Rx::AnonymousPattern12 => self.word_in(p, OBJC_TYPES),
+            Rx::AnonymousPattern12 => self.word_in_set(p, const { &WordSet::new(OBJC_TYPES) }),
             Rx::AnonymousPattern13 => self.at_sign_word(p, &[b"class", b"protocol"]),
             Rx::AnonymousPattern14 => self.selector_open(p),
             Rx::AnonymousPattern14At0 => self.selector_name(p),

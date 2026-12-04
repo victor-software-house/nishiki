@@ -5,7 +5,9 @@
 //! literal and keyword tests built on them.
 
 use super::{Grammar, Lexer};
+use crate::bytes;
 use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
+use crate::word_set::WordSet;
 
 /// The character classes and literal tests that the matchers of every grammar
 /// on the rule engine share.
@@ -61,6 +63,9 @@ pub(crate) trait Chars {
     /// This is what `\b(a|b|c)\b` accepts when no word of the list is a prefix
     /// of a word that follows it.
     fn word_in(&self, i: usize, words: &[&[u8]]) -> Option<usize>;
+
+    /// Like [`Chars::word_in`], using a precomputed [`WordSet`].
+    fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize>;
 }
 
 /// Every method is `#[inline]`.
@@ -118,24 +123,80 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
     /// The end of the run of `\w` characters from `i`.
     #[inline]
     fn word_end(&self, mut i: usize) -> usize {
+        let (memo_from, memo_to) = self.word_memo.get();
+        if let (Ok(mf), Ok(mt)) = (usize::try_from(memo_from), usize::try_from(memo_to))
+            && mf <= i
+            && i <= mt
+        {
+            self.spend(mt - i);
+            return mt;
+        }
         let from = i;
-        while let Some(width) = self.word_at(i) {
-            i += width;
+        let bytes = self.s;
+        let lim = bytes.len();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if is_ascii_word(b) {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            let Some((c, end)) = self.char_at(i) else {
+                break;
+            };
+            if is_word(c) {
+                i = end;
+            } else {
+                break;
+            }
         }
         self.spend(i - from);
+        if let (Ok(f), Ok(t)) = (u32::try_from(from), u32::try_from(i)) {
+            self.word_memo.set((f, t));
+        }
         i
     }
 
     /// The end of the `\s*` from `i`.
     #[inline]
     fn space_end(&self, mut i: usize) -> usize {
-        loop {
-            let width = self.space_at(i);
-            if width == 0 {
-                return i;
-            }
-            i += width;
+        let (memo_from, memo_to) = self.space_memo.get();
+        if let (Ok(mf), Ok(mt)) = (usize::try_from(memo_from), usize::try_from(memo_to))
+            && mf <= i
+            && i <= mt
+        {
+            return mt;
         }
+        let from = i;
+        let bytes = self.s;
+        let lim = bytes.len();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if matches!(b, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r') {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            let Some((c, end)) = self.char_at(i) else {
+                break;
+            };
+            if is_space(c) {
+                i = end;
+            } else {
+                break;
+            }
+        }
+        if i == lim && self.nl {
+            i += 1;
+        }
+        if let (Ok(f), Ok(t)) = (u32::try_from(from), u32::try_from(i)) {
+            self.space_memo.set((f, t));
+        }
+        i
     }
 
     /// The end of the run of `\d` characters from `i`.
@@ -222,6 +283,27 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             return None;
         }
         let end = self.word_end(i);
-        words.contains(&self.text(i, end)).then_some(end)
+        let word = self.text(i, end);
+        let len = word.len();
+        let &first = word.first()?;
+        let last = word[len - 1];
+        words
+            .iter()
+            .any(|&cand| {
+                cand.len() == len
+                    && cand[0] == first
+                    && cand[len - 1] == last
+                    && bytes::same(cand, word)
+            })
+            .then_some(end)
+    }
+
+    #[inline]
+    fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize> {
+        if !self.boundary(i) {
+            return None;
+        }
+        let end = self.word_end(i);
+        set.contains(self.text(i, end)).then_some(end)
     }
 }

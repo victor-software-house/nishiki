@@ -3,8 +3,8 @@
 //! They start at every word or every position of a line.
 
 use super::super::engine::Lexer;
-use crate::classes;
 use crate::rules::{CachedRuns, Chars};
+use crate::{bytes, classes};
 
 /// The characters of `[-\]!%*+./:<=>\[_[:alnum:]]`.
 #[inline]
@@ -26,7 +26,9 @@ impl Lexer<'_> {
         let Some(start) = p.checked_sub(word.len()) else {
             return false;
         };
-        self.text(start, p) == word && !self.word_before(start) && self.word_at(p).is_none()
+        bytes::same(self.text(start, p), word)
+            && !self.word_before(start)
+            && self.word_at(p).is_none()
     }
 
     /// `(?<=\brange\b|;|\bif\b|\bfor\b|[<>]|<=|>=|==|!=|\w[-%*+/]|

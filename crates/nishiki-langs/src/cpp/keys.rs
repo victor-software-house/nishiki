@@ -19,13 +19,70 @@ type Key = [u64; 3];
 /// The longest word a key holds.
 const KEY_BYTES: usize = 24;
 
-/// A sorted word list as keys.
-pub(super) struct Words(&'static [Key]);
+/// A sorted word list as keys, with compile-time bitmasks for fast rejection.
+pub(super) struct Words {
+    len_mask: u32,
+    first_mask: [u64; 2],
+    last_mask: [u64; 2],
+    keys: &'static [Key],
+}
 
 impl Words {
+    /// Builds a keyed word list with length, first-byte, and last-byte masks.
+    const fn new(words: &[&[u8]], keys: &'static [Key]) -> Self {
+        let mut len_mask = 0_u32;
+        let mut first_mask = [0_u64; 2];
+        let mut last_mask = [0_u64; 2];
+        let mut i = 0;
+        while i < words.len() {
+            let word = words[i];
+            let len = word.len();
+            if len > 0 && len <= KEY_BYTES {
+                len_mask |= 1_u32 << len;
+                let first = word[0];
+                let last = word[len - 1];
+                if first < 64 {
+                    first_mask[0] |= 1_u64 << first;
+                } else if first < 128 {
+                    first_mask[1] |= 1_u64 << (first - 64);
+                }
+                if last < 64 {
+                    last_mask[0] |= 1_u64 << last;
+                } else if last < 128 {
+                    last_mask[1] |= 1_u64 << (last - 64);
+                }
+            }
+            i += 1;
+        }
+        Self {
+            len_mask,
+            first_mask,
+            last_mask,
+            keys,
+        }
+    }
+
     /// Whether `word` is in the list.
+    #[inline]
     pub(super) fn contains(&self, word: &[u8]) -> bool {
-        word.len() <= KEY_BYTES && self.0.binary_search(&key(word)).is_ok()
+        let len = word.len();
+        if len == 0 || len > KEY_BYTES || (self.len_mask >> len) & 1 == 0 {
+            return false;
+        }
+        let first = word[0];
+        if first >= 128 || (self.first_mask[usize::from(first >> 6)] >> (first & 63)) & 1 == 0 {
+            return false;
+        }
+        let last = word[len - 1];
+        if last >= 128 || (self.last_mask[usize::from(last >> 6)] >> (last & 63)) & 1 == 0 {
+            return false;
+        }
+        self.contains_key(word)
+    }
+
+    #[inline]
+    fn contains_key(&self, word: &[u8]) -> bool {
+        self.keys.binary_search(&key(word)).is_ok()
     }
 }
 
@@ -81,17 +138,23 @@ const fn keys<const N: usize>(words: &[&[u8]]) -> [Key; N] {
 }
 
 /// [`PRIMITIVE_TYPES`] as keys.
-pub(super) const PRIMITIVE_KEYS: Words = Words(&keys::<{ PRIMITIVE_TYPES.len() }>(PRIMITIVE_TYPES));
+pub(super) const PRIMITIVE_KEYS: Words = Words::new(
+    PRIMITIVE_TYPES,
+    &keys::<{ PRIMITIVE_TYPES.len() }>(PRIMITIVE_TYPES),
+);
 /// [`STDINT_TYPES`] as keys.
-pub(super) const STDINT_KEYS: Words = Words(&keys::<{ STDINT_TYPES.len() }>(STDINT_TYPES));
+pub(super) const STDINT_KEYS: Words =
+    Words::new(STDINT_TYPES, &keys::<{ STDINT_TYPES.len() }>(STDINT_TYPES));
 /// [`TYPE_WORDS`] as keys.
-pub(super) const TYPE_KEYS: Words = Words(&keys::<{ TYPE_WORDS.len() }>(TYPE_WORDS));
+pub(super) const TYPE_KEYS: Words =
+    Words::new(TYPE_WORDS, &keys::<{ TYPE_WORDS.len() }>(TYPE_WORDS));
 /// [`BEHIND_4D9B`] as keys.
-pub(super) const BEHIND_KEYS: Words = Words(&keys::<{ BEHIND_4D9B.len() }>(BEHIND_4D9B));
+pub(super) const BEHIND_KEYS: Words =
+    Words::new(BEHIND_4D9B, &keys::<{ BEHIND_4D9B.len() }>(BEHIND_4D9B));
 /// [`NOT_0C8F`] as keys.
-pub(super) const NOT_0C8F_KEYS: Words = Words(&keys::<{ NOT_0C8F.len() }>(NOT_0C8F));
+pub(super) const NOT_0C8F_KEYS: Words = Words::new(NOT_0C8F, &keys::<{ NOT_0C8F.len() }>(NOT_0C8F));
 /// [`NOT_C3E4`] as keys.
-pub(super) const NOT_C3E4_KEYS: Words = Words(&keys::<{ NOT_C3E4.len() }>(NOT_C3E4));
+pub(super) const NOT_C3E4_KEYS: Words = Words::new(NOT_C3E4, &keys::<{ NOT_C3E4.len() }>(NOT_C3E4));
 
 #[cfg(test)]
 mod tests {

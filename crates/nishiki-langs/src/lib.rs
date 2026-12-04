@@ -50,6 +50,8 @@ mod coffee;
 #[cfg(feature = "lang-common-lisp")]
 mod common_lisp;
 mod core_shims;
+#[cfg(any(test, feature = "_rule-tables", feature = "lang-yaml"))]
+mod word_set;
 #[cfg(feature = "_language")]
 #[cfg_attr(
     not(test),

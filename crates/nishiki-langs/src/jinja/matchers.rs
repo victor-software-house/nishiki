@@ -15,6 +15,7 @@
 use super::engine::Lexer;
 use super::grammar::Pattern;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The keywords of `Keywords` that are one word, in the grammar's order.
 /// Each must be the whole word, so the order does not decide a match.
@@ -164,7 +165,7 @@ impl Lexer<'_> {
     /// `(out)?` without `\s+context` after it gives way, and `\s+` then
     /// fails at the `o`.
     fn keyword(&self, p: usize) -> Option<usize> {
-        if let Some(end) = self.word_in(p, KEYWORDS) {
+        if let Some(end) = self.word_in_set(p, const { &WordSet::new(KEYWORDS) }) {
             return Some(end);
         }
         if self.word_before(p) {

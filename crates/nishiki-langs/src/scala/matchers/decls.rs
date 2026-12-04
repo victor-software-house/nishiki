@@ -3,6 +3,7 @@
 use super::super::engine::Lexer;
 use super::names::{is_lower_start, is_name_start, is_upper_start};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The words `\b(synchronized|@volatile|…)\b` lists, in its order.
 const OTHER_MODIFIERS: &[&[u8]] = &[
@@ -348,7 +349,7 @@ impl Lexer<'_> {
         if p != 0 && self.space_at(self.char_start_before(p)) == 0 {
             return None;
         }
-        let end = self.word_in(p, SOFT_MODIFIERS)?;
+        let end = self.word_in_set(p, const { &WordSet::new(SOFT_MODIFIERS) })?;
         let mut run = end;
         while run < self.lim() {
             let width = self.space_at(run);
@@ -363,7 +364,10 @@ impl Lexer<'_> {
         self.spend(run - end);
         let mut k = run;
         loop {
-            if self.word_in(k, DECLARATION_WORDS).is_some() {
+            if self
+                .word_in_set(k, const { &WordSet::new(DECLARATION_WORDS) })
+                .is_some()
+            {
                 return Some(end);
             }
             if k == end {
@@ -398,7 +402,10 @@ impl Lexer<'_> {
         let mut stop = end;
         while stop < self.lim() {
             let next = self.char_end(stop);
-            if self.word_in(next, INLINE_STOPS).is_some() {
+            if self
+                .word_in_set(next, const { &WordSet::new(INLINE_STOPS) })
+                .is_some()
+            {
                 break;
             }
             stop = next;

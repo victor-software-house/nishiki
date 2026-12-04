@@ -7,6 +7,7 @@ use super::RAW_DELIMITER_MAX;
 use super::chars::{is_space, is_word};
 use crate::cpp::types::PREDEFINED;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 impl Lexer<'_> {
     /// One of the bytes of `set`, a character class such as `[&^|~]`.
@@ -217,7 +218,7 @@ impl Lexer<'_> {
     /// `\b__([A-Z_]+)__\b`.
     /// `\b(__cplusplus|…)\b`: one of the listed predefined macros.
     pub(super) fn predefined_macro(&mut self, p: usize) -> Option<usize> {
-        let end = self.word_in(p, PREDEFINED)?;
+        let end = self.word_in_set(p, const { &WordSet::new(PREDEFINED) })?;
         self.capture(1, p, end);
         Some(end)
     }

@@ -2,6 +2,7 @@
 
 use crate::java::engine::Lexer;
 use crate::rules::Chars;
+use crate::word_set::byte_table;
 
 impl Lexer<'_> {
     /// One of `set` at `p`.
@@ -206,9 +207,9 @@ impl Lexer<'_> {
     /// The end of the lookahead `(?=[])-.:;?}]|/(?![*/])|[!%\&=^|])` that
     /// ends a `new` expression.
     pub(super) fn new_expression_end(&self, p: usize) -> Option<usize> {
+        const STOPS: [bool; 256] = byte_table(b"])*+,-.:;?}!%&=^|");
         let b = self.at(p);
-        let stops = b"])*+,-.:;?}!%&=^|";
-        if p < self.lim() && stops.contains(&b) {
+        if p < self.lim() && STOPS[usize::from(b)] {
             return Some(p);
         }
         (b == b'/' && p < self.lim() && !matches!(self.at(p + 1), b'*' | b'/')).then_some(p)
