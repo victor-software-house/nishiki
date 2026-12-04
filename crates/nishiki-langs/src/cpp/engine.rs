@@ -37,18 +37,14 @@ pub(crate) struct Extra {
     pub(super) loops: Cell<u32>,
     /// How many capture groups are being lexed again around this point.
     nested: u32,
-    /// Text length that `needs_valid` and `needs` belong to.
-    needs_len: Cell<usize>,
-    /// Bitmask of valid slots in `needs` for `needs_len`.
-    needs_valid: Cell<u32>,
-    /// For each text of [`NEEDS`], `(from, found)` where `found == NEED_NONE`
-    /// means the text does not occur at or after `from`.
+    /// For each text of [`NEEDS`], `(from, len, found)` where `found ==
+    /// NEED_NONE` means the text does not occur at or after `from`.
     ///
     /// It answers every later search of a text that long, from a place up
     /// to that one.
-    /// A capture group lexed again sees a shorter text and clears
-    /// `needs_valid`.
-    needs: [Cell<(usize, usize)>; NEEDS.len()],
+    /// A capture group lexed again sees a shorter text, and only the slot it
+    /// queries is overwritten.
+    needs: [Cell<(usize, usize, usize)>; NEEDS.len()],
 }
 
 impl Default for Extra {
@@ -57,9 +53,7 @@ impl Default for Extra {
             blank_run: Cell::new((usize::MAX, 0, 0, false)),
             loops: Cell::new(0),
             nested: 0,
-            needs_len: Cell::new(usize::MAX),
-            needs_valid: Cell::new(0),
-            needs: [const { Cell::new((0, NEED_NONE)) }; NEEDS.len()],
+            needs: [const { Cell::new((usize::MAX, 0, NEED_NONE)) }; NEEDS.len()],
         }
     }
 }
@@ -105,29 +99,17 @@ fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
 impl Lexer<'_> {
     /// The first place at or after `p` where the text `NEEDS[need]` lies.
     fn next_need(&self, need: usize, p: usize) -> Option<usize> {
-        let len = self.s.len();
-        let bit = 1_u32 << need;
-        let valid = if self.x.needs_len.get() == len {
-            self.x.needs_valid.get()
-        } else {
-            self.x.needs_len.set(len);
-            self.x.needs_valid.set(0);
-            0
-        };
         let cell = &self.x.needs[need];
-        if valid & bit != 0 {
-            let (from, found) = cell.get();
-            if from <= p && (found == NEED_NONE || found >= p) {
-                return (found != NEED_NONE).then_some(found);
-            }
+        let (from, len, found) = cell.get();
+        if len == self.s.len() && from <= p && (found == NEED_NONE || found >= p) {
+            return (found != NEED_NONE).then_some(found);
         }
         let rest = self.s.get(p..).unwrap_or(&[]);
         let (needle, anchor) = NEEDS[need];
         let at = find_bytes(rest, needle, anchor);
         self.spend(at.unwrap_or(rest.len()));
         let found = at.map(|q| p + q);
-        cell.set((p, found.unwrap_or(NEED_NONE)));
-        self.x.needs_valid.set(valid | bit);
+        cell.set((p, self.s.len(), found.unwrap_or(NEED_NONE)));
         found
     }
 
