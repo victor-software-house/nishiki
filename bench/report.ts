@@ -579,7 +579,7 @@ export function renderRootCompareSummary(
     const maxLoss = Math.max(...approxLosses);
     lead.push(
       `Across all ${nishiki.files} medium and large corpus files, ` +
-        `nishiki is the fastest engine with 100.00% Shiki fidelity.`,
+        `nishiki is the fastest engine with ${fixed(nishiki.fidelity, 2)}% Shiki fidelity.`,
       `It reaches ${fixed(nishiki.mib, 1)} MiB/s median throughput, ` +
         `${fixed(nishiki.firstMs, 2)} ms first document${rssPart}.`,
       "",
