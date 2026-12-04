@@ -289,7 +289,8 @@ fn main() {
     // Warm up process-global lazy regex/grammar tables once per language so
     // per-document measurements reflect document residency alone.
     for &(lang, sample) in SAMPLES {
-        let _ = stream_into_doc(lang, sample, static_theme.clone(), true);
+        let text = build_doc_text(sample, 1);
+        let _ = stream_into_doc(lang, &text, static_theme.clone(), true);
     }
 
     println!();
