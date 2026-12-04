@@ -1,5 +1,26 @@
 # Changelog
 
+## nishiki 0.2.0-rc.4
+
+- Speed up deep scope styling by resolving cached-parent theme misses in one step without heap allocation.
+  Build Shell and C dispatch tables with fixed bitmasks instead of per-byte heap vectors to cut cold-start overhead ([`1e600d2`](https://github.com/victor-software-house/nishiki/commit/1e600d264c2f0782ea8275941d8925b023ee1114)).
+- Speed up C++ and Go lexing with anchored `memchr` ahead-checks, bitmask word rejection, and ASCII fast paths for hot matchers ([`cd04a0b`](https://github.com/victor-software-house/nishiki/commit/cd04a0b3ac5ce46655afd1fd117df9e885e72636)).
+- Speed up HTML rendering by removing duplicate per-run `StackCache` lookups and skipping hook attribute splicing when no hooks are attached.
+  Add a clean-span fast path to `escape_html_text_into` and reuse cached highlighter styles on cold renderer misses ([`b9d13b6`](https://github.com/victor-software-house/nishiki/commit/b9d13b6da1d8abfa660f704662d1f65203fa5727)).
+- Speed up rule-engine lexing in TeX, LaTeX, Perl, ShaderLab, and High-Level Shading Language (HLSL).
+  Mark UTF-8 continuation paths cold, add ASCII TeX letter scanning, and use a `WordSet` for Perl control keywords ([`9103abf`](https://github.com/victor-software-house/nishiki/commit/9103abfdc2f2ca0c3b69da755aab7178da464e0c)).
+- Speed up the Rust lexer with single-pass identifier scanning and direct per-context word dispatch.
+  Rust lexing uses 29% fewer instructions with unchanged tokens and allocations ([`25a7562`](https://github.com/victor-software-house/nishiki/commit/25a7562aecc02004f451d726031e41be5895ef40)).
+- Speed up SQL lexing by dispatching root patterns on the current byte and sharing one lowercased word scan across keyword, type, and function matchers ([`5d03810`](https://github.com/victor-software-house/nishiki/commit/5d03810efe17b046d1a032276577ede29bde3586)).
+- Speed up the TypeScript, JavaScript, TSX, and JSX lexers with compile-time byte dispatch tables and inlined cursor helpers.
+  TypeScript and JavaScript lexing uses 25% fewer instructions, and embedded Svelte, Vue, and Astro lexing improves 10% to 15% with unchanged output ([`c4ca4f6`](https://github.com/victor-software-house/nishiki/commit/c4ca4f6b5decb50312bbd42d27e17d0e31812f73)).
+- Speed up rule-engine lexing with compile-time word bitmask sets, per-position word memoization, and inline byte-table lookups.
+  Instruction counts drop by 6% to 15% on Objective-C, Ruby, GDScript, Go, Zig, PHP, and Python, and improve across C++, Java, Swift, Scala, Elixir, Perl, and Blade with unchanged output ([`e141d38`](https://github.com/victor-software-house/nishiki/commit/e141d38084701047e0c72c939ffef12d6eb2584a)).
+- Tighten `\G` anchor start-byte tables in rule-engine grammars.
+  Python lexing uses 7.5% fewer instructions, and CSS, LaTeX, Swift, Ruby, Svelte, Astro, and C++ also improve with unchanged output ([`6f5dc58`](https://github.com/victor-software-house/nishiki/commit/6f5dc589b1bf16b74b09a41ebc299d10de2d2196)).
+- Updated dependencies:
+  - nishiki@0.2.0-rc.4
+
 ## nishiki 0.2.0-rc.3
 
 ### Breaking

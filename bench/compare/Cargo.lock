@@ -411,7 +411,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "nishiki-core",
  "nishiki-langs",
@@ -466,7 +466,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-core"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "memchr",
  "serde_json",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-langs"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "memchr",
  "nishiki-core",
@@ -482,7 +482,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-render"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "memchr",
  "nishiki-core",
@@ -490,7 +490,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-textmate"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "memchr",
  "nishiki-core",
@@ -502,7 +502,7 @@ dependencies = [
 
 [[package]]
 name = "nishiki-themes"
-version = "0.2.0-rc.3"
+version = "0.2.0-rc.4"
 dependencies = [
  "nishiki-core",
 ]
