@@ -85,7 +85,11 @@ impl Lexer<'_> {
 
     /// `(?!(?:LIST)\b)` at `p`, without the leading boundary: the run of
     /// word characters from `p` is not a word of `list`.
+    #[inline]
     fn not_listed_word(&self, p: usize, list: &Words) -> bool {
+        if !self.s.get(p).is_some_and(|&byte| list.accepts_first(byte)) {
+            return true;
+        }
         let end = self.word_end(p);
         !list.contains(self.text(p, end))
     }

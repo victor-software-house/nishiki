@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::chars::{is_digit, is_space};
 use super::gaps::GapForm;
+use crate::classes::is_ascii_word;
 use crate::rules::Chars;
 
 /// Where each prefix of an identifier ends, the longest first, as
@@ -62,33 +63,43 @@ impl<'a> Lexer<'a> {
     /// `(?:[A-Z_a-z]|\\(?:u\h{4}|U\h{8}))(?:[0-9A-Z_a-z]|\\(?:u\h{4}|U\h{8}))*`
     /// can give back one character or name at a time.
     pub(super) fn ident_ends(&self, p: usize) -> IdentEnds<'a> {
-        let first = self.at(p);
-        let first_end = if p < self.lim() && (first.is_ascii_alphabetic() || first == b'_') {
-            Some(p + 1)
+        let bytes = self.s;
+        let lim = bytes.len();
+        let first_end = if p < lim {
+            let first = bytes[p];
+            if first.is_ascii_alphabetic() || first == b'_' {
+                Some(p + 1)
+            } else if first == b'\\' {
+                self.ucn(p)
+            } else {
+                None
+            }
         } else {
-            self.ucn(p)
+            None
         };
         let Some(first_end) = first_end else {
             return IdentEnds {
-                s: self.s,
+                s: bytes,
                 start: p,
                 first: p,
                 next: None,
             };
         };
         let mut end = first_end;
-        loop {
-            let b = self.at(end);
-            if end < self.lim() && (b.is_ascii_alphanumeric() || b == b'_') {
+        while end < lim {
+            let b = bytes[end];
+            if is_ascii_word(b) {
                 end += 1;
-            } else if let Some(next) = self.ucn(end) {
+            } else if b == b'\\'
+                && let Some(next) = self.ucn(end)
+            {
                 end = next;
             } else {
                 break;
             }
         }
         IdentEnds {
-            s: self.s,
+            s: bytes,
             start: p,
             first: first_end,
             next: Some(end),

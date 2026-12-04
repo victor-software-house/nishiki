@@ -3,13 +3,14 @@
 
 use std::cell::Cell;
 
-use memchr::{memchr, memmem};
+use memchr::memchr;
 
 use super::few::Few;
 use super::grammar::{Nested, Pattern, Rule, Sc};
 use super::limits::MAX_ENDS;
 use super::matchers::{NEEDS, RAW_DELIMITER, RAW_DELIMITER_MAX};
 use super::scope::S;
+use crate::bytes;
 use crate::limits::Limit;
 use crate::rules::{self, Act, Captures, CarriedState, Grammar, ScopeName, table_scan};
 use crate::scope::{Scope, Scopes};
@@ -23,6 +24,9 @@ pub(crate) type Scratch = rules::Scratch<Cpp>;
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Cpp;
 
+/// Sentinel stored in `Extra::needs` when a need is absent past `from`.
+const NEED_NONE: usize = usize::MAX;
+
 /// What the C++ matchers remember about a line.
 pub(crate) struct Extra {
     /// The last run of white space found: where it starts, where it ends, and
@@ -33,16 +37,18 @@ pub(crate) struct Extra {
     pub(super) loops: Cell<u32>,
     /// How many capture groups are being lexed again around this point.
     nested: u32,
-    /// For each text of [`NEEDS`], the last search for it.
-    /// It contains:
-    /// - where the search started;
-    /// - how long the text it searched was;
-    /// - the first place at or after the start where the text lies.
+    /// Text length that `needs_valid` and `needs` belong to.
+    needs_len: Cell<usize>,
+    /// Bitmask of valid slots in `needs` for `needs_len`.
+    needs_valid: Cell<u32>,
+    /// For each text of [`NEEDS`], `(from, found)` where `found == NEED_NONE`
+    /// means the text does not occur at or after `from`.
     ///
     /// It answers every later search of a text that long, from a place up
     /// to that one.
-    /// A capture group lexed again sees a shorter text.
-    needs: [Cell<(usize, usize, Option<usize>)>; NEEDS.len()],
+    /// A capture group lexed again sees a shorter text and clears
+    /// `needs_valid`.
+    needs: [Cell<(usize, usize)>; NEEDS.len()],
 }
 
 impl Default for Extra {
@@ -51,61 +57,92 @@ impl Default for Extra {
             blank_run: Cell::new((usize::MAX, 0, 0, false)),
             loops: Cell::new(0),
             nested: 0,
-            needs: [const { Cell::new((usize::MAX, 0, None)) }; NEEDS.len()],
+            needs_len: Cell::new(usize::MAX),
+            needs_valid: Cell::new(0),
+            needs: [const { Cell::new((0, NEED_NONE)) }; NEEDS.len()],
         }
     }
 }
 
-/// Finds the first occurrence of `needle` in `haystack`.
-/// Single-byte and two-byte needles dispatch directly to [`memchr`] instead of
-/// building a `memmem` finder on every call.
+/// Finds the first occurrence of `needle` in `haystack` by scanning for its
+/// rarest byte `needle[anchor]` with [`memchr`] before verifying the match.
 #[inline]
-fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    match needle {
-        [b] => memchr(*b, haystack),
-        [b0, b1] => {
-            let mut offset = 0;
-            while let Some(i) = memchr(*b0, &haystack[offset..]) {
-                let at = offset + i;
-                if haystack.get(at + 1) == Some(b1) {
-                    return Some(at);
-                }
-                offset = at + 1;
-            }
-            None
-        }
-        _ => memmem::find(haystack, needle),
+fn find_bytes(haystack: &[u8], needle: &[u8], anchor: usize) -> Option<usize> {
+    let len = needle.len();
+    if len == 1 {
+        return memchr(needle[0], haystack);
     }
+    if haystack.len() < len {
+        return None;
+    }
+    let anchor_byte = needle[anchor];
+    let limit = haystack.len() - (len - 1 - anchor);
+    let mut offset = anchor;
+    if len == 2 {
+        let other_idx = 1 - anchor;
+        let other_byte = needle[other_idx];
+        while offset < limit {
+            let rel = memchr(anchor_byte, &haystack[offset..limit])?;
+            let start = offset + rel - anchor;
+            if haystack[start + other_idx] == other_byte {
+                return Some(start);
+            }
+            offset = offset + rel + 1;
+        }
+        return None;
+    }
+    while offset < limit {
+        let rel = memchr(anchor_byte, &haystack[offset..limit])?;
+        let start = offset + rel - anchor;
+        if bytes::same(&haystack[start..start + len], needle) {
+            return Some(start);
+        }
+        offset = offset + rel + 1;
+    }
+    None
 }
 
 impl Lexer<'_> {
     /// The first place at or after `p` where the text `NEEDS[need]` lies.
     fn next_need(&self, need: usize, p: usize) -> Option<usize> {
+        let len = self.s.len();
+        let bit = 1_u32 << need;
+        let valid = if self.x.needs_len.get() == len {
+            self.x.needs_valid.get()
+        } else {
+            self.x.needs_len.set(len);
+            self.x.needs_valid.set(0);
+            0
+        };
         let cell = &self.x.needs[need];
-        let (from, len, found) = cell.get();
-        if len == self.s.len() && from <= p && found.is_none_or(|q| q >= p) {
-            return found;
+        if valid & bit != 0 {
+            let (from, found) = cell.get();
+            if from <= p && (found == NEED_NONE || found >= p) {
+                return (found != NEED_NONE).then_some(found);
+            }
         }
         let rest = self.s.get(p..).unwrap_or(&[]);
-        let at = find_bytes(rest, NEEDS[need]);
+        let (needle, anchor) = NEEDS[need];
+        let at = find_bytes(rest, needle, anchor);
         self.spend(at.unwrap_or(rest.len()));
         let found = at.map(|q| p + q);
-        cell.set((p, self.s.len(), found));
+        cell.set((p, found.unwrap_or(NEED_NONE)));
+        self.x.needs_valid.set(valid | bit);
         found
     }
 
     /// Whether the text `NEEDS[need]` lies inside the text at `p` or after
     /// it: a cheap test that an expression which always contains it can
     /// match.
+    #[inline]
     pub(crate) fn has_ahead(&self, need: usize, p: usize) -> bool {
-        self.next_need(need, p)
-            .is_some_and(|q| q + NEEDS[need].len() <= self.s.len())
+        self.next_need(need, p).is_some()
     }
 
     /// The first [`MAX_ENDS`] places at or after `from` where the text
     /// `NEEDS[need]` lies.
     pub(crate) fn occurrences(&self, need: usize, from: usize) -> Few<usize, MAX_ENDS> {
-        let text = NEEDS[need];
+        let text = NEEDS[need].0;
         let configured = self.limits().max_qualified_segments;
         let cap = configured.map_or(MAX_ENDS, |max| max.min(MAX_ENDS));
         let mut ends = Few::new();

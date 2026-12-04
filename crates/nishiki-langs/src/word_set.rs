@@ -90,6 +90,17 @@ impl WordSet {
         }
     }
 
+    /// Returns whether any word in this set can start with `byte`.
+    #[inline]
+    #[must_use]
+    pub(crate) fn accepts_first(&self, byte: u8) -> bool {
+        if byte < 128 {
+            (self.first_mask[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
+        } else {
+            self.has_non_ascii_first
+        }
+    }
+
     /// Returns whether `word` is present in this set.
     #[inline]
     #[must_use]
@@ -102,11 +113,7 @@ impl WordSet {
             return false;
         }
         let first = word[0];
-        if first < 128 {
-            if (self.first_mask[usize::from(first >> 6)] >> (first & 63)) & 1 == 0 {
-                return false;
-            }
-        } else if !self.has_non_ascii_first {
+        if !self.accepts_first(first) {
             return false;
         }
         let last = word[len - 1];

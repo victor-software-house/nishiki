@@ -41,35 +41,54 @@ use super::engine::Lexer;
 use super::grammar::Rx;
 use crate::rules::Chars;
 
-/// Texts that some expressions always contain after where they start.
+/// Texts that some expressions always contain after where they start, paired
+/// with the index of their rarest byte for [`memchr::memchr`] anchoring.
 /// If none of them follows `p`, the line cannot match the expression, which
 /// saves running its matcher at every word of the line.
-pub(super) const NEEDS: &[&[u8]] = &[
-    b"[",
-    b"(",
-    b"=",
-    b"~",
-    b"::",
-    b"operator",
-    b"{",
-    b"]]",
-    b")",
-    b"(*",
-    b".",
-    b"->",
-    b":",
-    b"goto",
-    b"tatic_assert",
-    b"new",
-    b"delete",
-    b"pragma",
-    b"typename",
-    b"#",
+pub(super) const NEEDS: &[(&[u8], usize)] = &[
+    (b"[", 0),
+    (b"(", 0),
+    (b"=", 0),
+    (b"~", 0),
+    (b"::", 0),
+    (b"operator", 1),
+    (b"{", 0),
+    (b"]]", 0),
+    (b")", 0),
+    (b"(*", 1),
+    (b".", 0),
+    (b"->", 1),
+    (b":", 0),
+    (b"goto", 0),
+    (b"tatic_assert", 5),
+    (b"new", 2),
+    (b"delete", 0),
+    (b"pragma", 3),
+    (b"typename", 1),
+    (b"#", 0),
 ];
 
+/// The index in [`NEEDS`] of `[`.
+const NEED_OPEN_BRACKET: usize = 0;
 /// The index in [`NEEDS`] of `(`, which a builtin type's initializer,
 /// `GAP(int)GAP(\()`, ends with.
 const NEED_OPEN_PAREN: usize = 1;
+/// The index in [`NEEDS`] of `=`.
+const NEED_EQUALS: usize = 2;
+/// The index in [`NEEDS`] of `~`.
+const NEED_TILDE: usize = 3;
+/// The index in [`NEEDS`] of `::`.
+const NEED_SCOPE: usize = 4;
+/// The index in [`NEEDS`] of `operator`.
+const NEED_OPERATOR: usize = 5;
+/// The index in [`NEEDS`] of `{`.
+const NEED_OPEN_BRACE: usize = 6;
+/// The index in [`NEEDS`] of `(*`.
+const NEED_FN_PTR: usize = 9;
+/// The index in [`NEEDS`] of `.`.
+const NEED_DOT: usize = 10;
+/// The index in [`NEEDS`] of `->`.
+const NEED_ARROW: usize = 11;
 /// The index in [`NEEDS`] of `:`, which an access specifier,
 /// `GAP(public)\s*(:)`, and a label, `GAP(ID)GAP(:)(?!:)`, end with.
 const NEED_COLON: usize = 12;
@@ -112,56 +131,17 @@ pub(super) const NEED_BRACKETS: usize = 7;
 /// The index in [`NEEDS`] of `)`.
 pub(super) const NEED_PAREN: usize = 8;
 
-/// The texts of [`NEEDS`], by index, of which `rx` always contains one.
-#[expect(
-    clippy::wildcard_enum_match_arm,
-    reason = "few of the expressions have one"
-)]
-fn need(rx: Rx) -> Option<&'static [usize]> {
-    Some(match rx {
-        Rx::SimpleArrayAssignment => &[0],
-        Rx::FunctionDefinition | Rx::FunctionCallAt0 | Rx::FunctionCallAt1 => &[1],
-        Rx::FunctionPointerParameter => &[9],
-        Rx::MethodAccess | Rx::MemberAccess => &[10, 11],
-        Rx::SimpleConstructorCall => &[1, 6],
-        Rx::VariableAssignment | Rx::NormalVariableAssignment => &[2],
-        Rx::DestructorRoot => &[3],
-        Rx::ConstructorRoot | Rx::ScopeResolutionInnerGenerated => &[4],
-        Rx::OperatorOverload => &[5],
-        Rx::ConstructorBracketCall | Rx::CurlyInitializer => &[6],
-        Rx::BuiltinStorageTypeInitializer => &[NEED_OPEN_PAREN],
-        Rx::AccessControlKeywords | Rx::Label => &[NEED_COLON],
-        Rx::GotoStatement => &[NEED_GOTO],
-        Rx::StaticAssert => &[NEED_STATIC_ASSERT],
-        Rx::MemoryOperators => &[NEED_NEW, NEED_DELETE],
-        Rx::PragmaMark => &[NEED_PRAGMA],
-        Rx::Typename => &[NEED_TYPENAME],
-        Rx::PreprocessorConditionalRange
-        | Rx::PreprocessorConditionalStandalone
-        | Rx::Diagnostic
-        | Rx::Macro
-        | Rx::Undef
-        | Rx::Include => &[NEED_HASH],
-        _ => return None,
-    })
-}
-
 impl Lexer<'_> {
     /// Whether `rx` matches at `p`, and where its match ends.
     #[expect(
         clippy::wildcard_enum_match_arm,
-        reason = "the expressions that no hand matcher answers match nowhere"
+        reason = "macro_base handles the remaining variants"
     )]
     pub(super) fn matcher(&mut self, rx: Rx, p: usize) -> Option<usize> {
         if let Some(base) = rx.macro_base() {
             return self
                 .matcher(base, p)
                 .or_else(|| self.macro_line_end(p).then_some(p));
-        }
-        if let Some(needs) = need(rx)
-            && !needs.iter().any(|&need| self.has_ahead(need, p))
-        {
-            return None;
         }
         match rx {
             Rx::CommentsAt0At7Capture3At1 => self.lit(p, b","),
@@ -321,19 +301,21 @@ impl Lexer<'_> {
             Rx::AssemblyAt2 => self.gap_paren(p, Paren::Plain),
             Rx::SwitchConditionalParentheses => self.gap_paren(p, Paren::Group),
             Rx::Parameter => self.gap_ahead_word(p),
-            Rx::TheThisKeyword => self.gap_word(p, &[b"this"], 3),
+            Rx::TheThisKeyword => self.gap_word(p, const { &WordSet::new(&[b"this"]) }, 3),
             Rx::ExternBlock => self.extern_block(p),
-            Rx::CaseStatement => self.gap4_word(p, &[b"case"]),
-            Rx::SwitchStatement => self.gap4_word(p, &[b"switch"]),
-            Rx::DefaultStatement => self.gap4_word(p, &[b"default"]),
-            Rx::QualifiersAndSpecifiersPostParametersAt1Capture1At0 => self.gap4_word(
-                p,
-                &[b"override", b"volatile", b"noexcept", b"final", b"const"],
-            ),
+            Rx::CaseStatement => self.gap4_word(p, const { &WordSet::new(&[b"case"]) }),
+            Rx::SwitchStatement => self.gap4_word(p, const { &WordSet::new(&[b"switch"]) }),
+            Rx::DefaultStatement => self.gap4_word(p, const { &WordSet::new(&[b"default"]) }),
+            Rx::QualifiersAndSpecifiersPostParametersAt1Capture1At0 => {
+                self.gap4_word(p, &directives::QUALIFIER_SET)
+            }
             Rx::AssemblyAt0 => self.gap_line(p),
             Rx::Line => self.directive_head(p, b"line"),
             Rx::Pragma => self.directive_head(p, b"pragma"),
-            Rx::PreprocessorConditionalRange => self.conditional_head(p),
+            Rx::PreprocessorConditionalRange => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.conditional_head(p))
+                .flatten(),
             Rx::TypedefClassAt0Capture11At0 => self.final_gap(p),
             Rx::OperatorsAt5 => self.sizeof_pack(p),
             Rx::OperatorsAt0 => self.word_gap_paren(p, b"sizeof"),
@@ -344,58 +326,73 @@ impl Lexer<'_> {
             Rx::Decltype => self.word_gap_paren(p, b"decltype"),
             Rx::QualifiersAndSpecifiersPostParametersAt0 => self.word_gap_paren(p, b"requires"),
             Rx::ConstructorInlineAt0At1 => self.equals_default(p),
-            Rx::StaticAssert => self.static_assert(p),
-            Rx::ExceptionKeywords => self.gap_word(p, &[b"throw", b"catch", b"try"], 3),
+            Rx::StaticAssert => self
+                .has_ahead(NEED_STATIC_ASSERT, p)
+                .then(|| self.static_assert(p))
+                .flatten(),
+            Rx::ExceptionKeywords => {
+                self.gap_word(p, const { &WordSet::new(&[b"throw", b"catch", b"try"]) }, 3)
+            }
             Rx::TypeCastingOperators => self.gap_word(
                 p,
-                &[
-                    b"reinterpret_cast",
-                    b"dynamic_cast",
-                    b"static_cast",
-                    b"const_cast",
-                ],
+                const {
+                    &WordSet::new(&[
+                        b"reinterpret_cast",
+                        b"dynamic_cast",
+                        b"static_cast",
+                        b"const_cast",
+                    ])
+                },
                 3,
             ),
-            Rx::MiscKeywords => self.gap_word(
-                p,
-                &[b"constinit", b"typedef", b"concept", b"export", b"module"],
-                3,
-            ),
+            Rx::MiscKeywords => {
+                self.gap_word(
+                    p,
+                    const {
+                        &WordSet::new(&[b"constinit", b"typedef", b"concept", b"export", b"module"])
+                    },
+                    3,
+                )
+            }
             Rx::StorageSpecifiers => self.gap_word(
                 p,
-                &[
-                    b"thread_local",
-                    b"volatile",
-                    b"register",
-                    b"restrict",
-                    b"static",
-                    b"extern",
-                    b"const",
-                ],
+                const {
+                    &WordSet::new(&[
+                        b"thread_local",
+                        b"volatile",
+                        b"register",
+                        b"restrict",
+                        b"static",
+                        b"extern",
+                        b"const",
+                    ])
+                },
                 3,
             ),
             Rx::ControlFlowKeywords => self.gap_word(
                 p,
-                &[
-                    b"co_return",
-                    b"co_yield",
-                    b"co_await",
-                    b"continue",
-                    b"default",
-                    b"switch",
-                    b"return",
-                    b"catch",
-                    b"while",
-                    b"throw",
-                    b"break",
-                    b"case",
-                    b"goto",
-                    b"else",
-                    b"for",
-                    b"try",
-                    b"if",
-                    b"do",
-                ],
+                const {
+                    &WordSet::new(&[
+                        b"co_return",
+                        b"co_yield",
+                        b"co_await",
+                        b"continue",
+                        b"default",
+                        b"switch",
+                        b"return",
+                        b"catch",
+                        b"while",
+                        b"throw",
+                        b"break",
+                        b"case",
+                        b"goto",
+                        b"else",
+                        b"for",
+                        b"try",
+                        b"if",
+                        b"do",
+                    ])
+                },
                 3,
             ),
 
@@ -454,17 +451,43 @@ impl Lexer<'_> {
             Rx::ParameterOrMaybeValueAt13 => {
                 self.parameter_name_gap(p, Self::ahead_parameter_value_end)
             }
-            Rx::Undef => self.undef(p),
-            Rx::Macro => self.macro_define(p),
-            Rx::GotoStatement => self.goto_statement(p),
-            Rx::Label => self.label(p),
+            Rx::Undef => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.undef(p))
+                .flatten(),
+            Rx::Macro => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.macro_define(p))
+                .flatten(),
+            Rx::GotoStatement => self
+                .has_ahead(NEED_GOTO, p)
+                .then(|| self.goto_statement(p))
+                .flatten(),
+            Rx::Label => self
+                .has_ahead(NEED_COLON, p)
+                .then(|| self.label(p))
+                .flatten(),
             Rx::TypedefClassAt0Capture11At1 => self.class_name_final(p),
             Rx::FunctionDefinitionCapture7At0 => self.specifier_gap(p),
-            Rx::PragmaMark => self.pragma_mark(p),
-            Rx::AccessControlKeywords => self.access_label(p),
-            Rx::Diagnostic => self.diagnostic(p),
-            Rx::MemoryOperators => self.memory_operator(p),
-            Rx::PreprocessorConditionalStandalone => self.conditional_standalone(p),
+            Rx::PragmaMark => self
+                .has_ahead(NEED_PRAGMA, p)
+                .then(|| self.pragma_mark(p))
+                .flatten(),
+            Rx::AccessControlKeywords => self
+                .has_ahead(NEED_COLON, p)
+                .then(|| self.access_label(p))
+                .flatten(),
+            Rx::Diagnostic => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.diagnostic(p))
+                .flatten(),
+            Rx::MemoryOperators => (self.has_ahead(NEED_NEW, p) || self.has_ahead(NEED_DELETE, p))
+                .then(|| self.memory_operator(p))
+                .flatten(),
+            Rx::PreprocessorConditionalStandalone => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.conditional_standalone(p))
+                .flatten(),
             Rx::TemplateCallRangeHelperAt0 => self.number_angle(p, b"<<"),
             Rx::TemplateCallRangeHelperAt1 => self.number_angle(p, b"<"),
             Rx::QualifiersAndSpecifiersPostParametersAt1 => self.trailing_qualifiers(p),
@@ -505,8 +528,12 @@ impl Lexer<'_> {
             Rx::CommentsAt0At7 => self.doc_parameter(p),
             Rx::MethodAccessCapture13At1 => self.object_operator(p, OperatorAt::AfterObject),
             Rx::MethodAccessCapture13At0 => self.object_operator(p, OperatorAt::Before),
-            Rx::MethodAccess => self.method_access(p),
-            Rx::MemberAccess => self.member_access(p),
+            Rx::MethodAccess => (self.has_ahead(NEED_DOT, p) || self.has_ahead(NEED_ARROW, p))
+                .then(|| self.method_access(p))
+                .flatten(),
+            Rx::MemberAccess => (self.has_ahead(NEED_DOT, p) || self.has_ahead(NEED_ARROW, p))
+                .then(|| self.member_access(p))
+                .flatten(),
             Rx::TypedefClassAt0 => self.typedef_tag(p, b"class"),
             Rx::TypedefUnionAt0 => self.typedef_tag(p, b"union"),
             Rx::TypedefStructAt0 => self.typedef_tag(p, b"struct"),
@@ -517,46 +544,97 @@ impl Lexer<'_> {
             Rx::ConstructorInline => self.constructor_inline(p),
             Rx::DestructorInline => self.destructor_inline(p),
             Rx::FunctionPointerParameterEnd => self.function_pointer_end(p),
-            Rx::Include => self.include(p),
+            Rx::Include => self
+                .has_ahead(NEED_HASH, p)
+                .then(|| self.include(p))
+                .flatten(),
             Rx::TemplateDefinitionArgument => self.template_parameter(p),
             Rx::OverQualifiedTypesAt0 => self.over_qualified(p, b"struct"),
             Rx::OverQualifiedTypesAt1 => self.over_qualified(p, b"enum"),
             Rx::OverQualifiedTypesAt2 => self.over_qualified(p, b"union"),
             Rx::OverQualifiedTypesAt3 => self.over_qualified(p, b"class"),
             Rx::InlineBuiltinStorageType => self.inline_builtin_type(p),
-            Rx::BuiltinStorageTypeInitializer => self.builtin_type_call(p),
+            Rx::BuiltinStorageTypeInitializer => self
+                .has_ahead(NEED_OPEN_PAREN, p)
+                .then(|| self.builtin_type_call(p))
+                .flatten(),
             Rx::TypedefStructAt0At2At0 => self.typedef_declarator(p),
             Rx::ConstructorInlineAt0At3At0 => self.call_with_template(p),
             Rx::Lambdas => self.lambda_introducer(p),
             Rx::EnumeratorList => self.enumerator(p),
             Rx::EmacsFileBanner => self.emacs_banner(p),
             Rx::QualifiedType => self.qualified_type(p),
-            Rx::Typename => self.typename_type(p),
+            Rx::Typename => self
+                .has_ahead(NEED_TYPENAME, p)
+                .then(|| self.typename_type(p))
+                .flatten(),
             Rx::InheritanceContextAt4 => self.base_class(p),
-            Rx::CurlyInitializer => self.type_brace(p),
-            Rx::SimpleConstructorCall => self.simple_constructor_call(p),
-            Rx::ConstructorBracketCall => self.constructor_bracket_call(p),
+            Rx::CurlyInitializer => self
+                .has_ahead(NEED_OPEN_BRACE, p)
+                .then(|| self.type_brace(p))
+                .flatten(),
+            Rx::SimpleConstructorCall => (self.has_ahead(NEED_OPEN_PAREN, p)
+                || self.has_ahead(NEED_OPEN_BRACE, p))
+            .then(|| self.simple_constructor_call(p))
+            .flatten(),
+            Rx::ConstructorBracketCall => self
+                .has_ahead(NEED_OPEN_BRACE, p)
+                .then(|| self.constructor_bracket_call(p))
+                .flatten(),
             Rx::UsingNamespace => self.using_namespace(p),
             Rx::NamespaceBlockAt0At4 => self.namespace_name(p),
             Rx::NamespaceAlias => self.namespace_alias(p),
-            Rx::ConstructorRoot => self.constructor_root(p),
-            Rx::DestructorRoot => self.destructor_root(p),
-            Rx::FunctionCallAt0 => self.function_call_head(p, Callee::UpperCase),
-            Rx::FunctionCallAt1 => self.function_call_head(p, Callee::Any),
-            Rx::ScopeResolutionInnerGenerated => self.scope_resolution_inner(p),
+            Rx::ConstructorRoot => self
+                .has_ahead(NEED_SCOPE, p)
+                .then(|| self.constructor_root(p))
+                .flatten(),
+            Rx::DestructorRoot => self
+                .has_ahead(NEED_TILDE, p)
+                .then(|| self.destructor_root(p))
+                .flatten(),
+            Rx::FunctionCallAt0 => self
+                .has_ahead(NEED_OPEN_PAREN, p)
+                .then(|| self.function_call_head(p, Callee::UpperCase))
+                .flatten(),
+            Rx::FunctionCallAt1 => self
+                .has_ahead(NEED_OPEN_PAREN, p)
+                .then(|| self.function_call_head(p, Callee::Any))
+                .flatten(),
+            Rx::ScopeResolutionInnerGenerated => self
+                .has_ahead(NEED_SCOPE, p)
+                .then(|| self.scope_resolution_inner(p))
+                .flatten(),
             Rx::ParameterAt5 => self.parameter_storage(p),
-            Rx::FunctionPointerParameter => self.function_pointer_parameter(p),
+            Rx::FunctionPointerParameter => self
+                .has_ahead(NEED_FN_PTR, p)
+                .then(|| self.function_pointer_parameter(p))
+                .flatten(),
             Rx::StringContextAt5End => self.raw_close(p),
             Rx::NormalVariableDeclaration => self.normal_variable(p, VariableForm::Declaration),
-            Rx::NormalVariableAssignment => self.normal_variable(p, VariableForm::Assignment),
-            Rx::VariableAssignment => self.variable_assignment(p),
-            Rx::SimpleArrayAssignment => self.simple_array_assignment(p),
+            Rx::NormalVariableAssignment => self
+                .has_ahead(NEED_EQUALS, p)
+                .then(|| self.normal_variable(p, VariableForm::Assignment))
+                .flatten(),
+            Rx::VariableAssignment => self
+                .has_ahead(NEED_EQUALS, p)
+                .then(|| self.variable_assignment(p))
+                .flatten(),
+            Rx::SimpleArrayAssignment => self
+                .has_ahead(NEED_OPEN_BRACKET, p)
+                .then(|| self.simple_array_assignment(p))
+                .flatten(),
             Rx::RangeForInnerAt0 => self.range_for_variable(p),
             Rx::RangeForInnerAt1 => self.range_for_binding(p),
             Rx::TypeAlias => self.type_alias(p),
             Rx::FunctionDefinitionAt0At2 => self.trailing_return(p),
-            Rx::OperatorOverload => self.operator_overload(p),
-            Rx::FunctionDefinition => self.function_definition(p),
+            Rx::OperatorOverload => self
+                .has_ahead(NEED_OPERATOR, p)
+                .then(|| self.operator_overload(p))
+                .flatten(),
+            Rx::FunctionDefinition => self
+                .has_ahead(NEED_OPEN_PAREN, p)
+                .then(|| self.function_definition(p))
+                .flatten(),
             Rx::EnumBlock => self.enum_block(p),
             Rx::PredefinedMacrosAt0 => self.predefined_macro(p),
             _ => None,

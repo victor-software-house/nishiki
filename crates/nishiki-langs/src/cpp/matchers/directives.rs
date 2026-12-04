@@ -17,6 +17,9 @@ pub(super) type Reference = (usize, Option<Gap>, Option<(usize, Gap)>);
 /// The qualifiers that may end a function's declarator.
 const QUALIFIERS: &[&[u8]] = &[b"override", b"volatile", b"noexcept", b"final", b"const"];
 
+/// Precomputed lookup set for [`QUALIFIERS`].
+pub(super) const QUALIFIER_SET: WordSet = WordSet::new(QUALIFIERS);
+
 impl Lexer<'_> {
     /// `^(GAP(#)\s+{0,1}pragma\s+mark)\s+(.*)`.
     pub(super) fn pragma_mark(&mut self, p: usize) -> Option<usize> {
@@ -148,8 +151,10 @@ impl Lexer<'_> {
                 continue;
             }
             let name = self.skip_space(gap.end + 1);
-            let words: &[&[u8]] = &[b"endif", b"else", b"elif", b"elifdef", b"elifndef"];
-            let Some(end) = self.word_in(name, words) else {
+            let Some(end) = self.word_in_set(
+                name,
+                const { &WordSet::new(&[b"endif", b"else", b"elif", b"elifdef", b"elifndef"]) },
+            ) else {
                 continue;
             };
             self.put_gap(1, GapForm::Plain, 0, &gap);
@@ -201,7 +206,7 @@ impl Lexer<'_> {
     pub(super) fn qualifier_chain(&self, from: usize) -> Option<usize> {
         let _depth = self.deeper()?;
         self.gaps(from).find_map(|gap| {
-            let end = self.word_in_set(gap.end, const { &WordSet::new(QUALIFIERS) })?;
+            let end = self.word_in_set(gap.end, &QUALIFIER_SET)?;
             self.qualifier_chain_after(end)
         })
     }
@@ -213,7 +218,7 @@ impl Lexer<'_> {
         let _depth = self.deeper()?;
         self.gaps(pos)
             .find_map(|gap| {
-                let end = self.word_in_set(gap.end, const { &WordSet::new(QUALIFIERS) })?;
+                let end = self.word_in_set(gap.end, &QUALIFIER_SET)?;
                 self.qualifier_chain_after(end)
             })
             .or_else(|| self.ahead_qualifier_end(pos).then_some(pos))

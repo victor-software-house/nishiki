@@ -2,7 +2,7 @@
 //! type.
 
 use super::super::engine::Lexer;
-use super::types::Lead;
+use super::types::{INTERFACE_STRUCT, Lead};
 use crate::rules::{CachedRuns, Chars};
 
 /// Whether white space may stand before each comma of a name list.
@@ -81,7 +81,7 @@ impl Lexer<'_> {
             return None;
         }
         self.after_chans(blank, Lead::Spaces, |lx, q, _| {
-            let word = lx.word_in(lx.marks(q), &[b"interface", b"struct"])?;
+            let word = lx.word_in_set(lx.marks(q), &INTERFACE_STRUCT)?;
             lx.opens_curly(lx.spaces(word)).then_some(())
         })?;
         self.capture(1, p, names);

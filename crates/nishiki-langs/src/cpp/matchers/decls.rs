@@ -4,6 +4,7 @@
 use super::super::engine::Lexer;
 use super::super::few::Few;
 use super::super::limits::MAX_ENDS;
+use super::directives::QUALIFIER_SET;
 use super::gaps::{Gap, GapForm};
 use crate::cpp::matchers::{NEED_BRACKETS, NEED_PAREN};
 use crate::rules::Chars;
@@ -355,9 +356,8 @@ impl Lexer<'_> {
         rest: &mut impl FnMut(&Self, usize, Qualifier) -> Option<R>,
     ) -> Option<R> {
         let _depth = self.deeper()?;
-        let words: &[&[u8]] = &[b"override", b"volatile", b"noexcept", b"final", b"const"];
         for gap in self.gaps(pos) {
-            if let Some(end) = self.word_in(gap.end, words)
+            if let Some(end) = self.word_in_set(gap.end, &QUALIFIER_SET)
                 && let Some(found) =
                     self.find_qualifier_loop(end, count + 1, Some((pos, gap, end)), rest)
             {
