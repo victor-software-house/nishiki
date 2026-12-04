@@ -196,7 +196,8 @@ fn a_call_of_the_group_it_sits_in_is_not_followed() {
 }
 
 /// A `\G` anchor is zero-width, so the following atoms still limit start bytes.
-/// A bare `\G` or optional prefix before `\G$` still matches at any byte and at line end.
+/// A bare `\G` or optional prefix before `\G$` still matches at any byte and at
+/// line end.
 #[test]
 fn a_last_match_anchor_keeps_following_start_bytes() {
     let gx = any(r"\Gx");
