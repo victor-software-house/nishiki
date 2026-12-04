@@ -308,6 +308,7 @@ impl Lexer<'_> {
     ///
     /// The rules hold only their ends and the string's escape, which start
     /// with no `\w`, and the line comment's `$` that a run cannot pass.
+    #[inline]
     pub(super) fn after_missed_word(&self, p: usize) -> usize {
         if !is_word(self.at(p)) {
             return self.char_end(p);

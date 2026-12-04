@@ -120,6 +120,7 @@ impl Grammar for ShaderLab {
         table_scan(lexer)
     }
 
+    #[inline]
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {
         lexer.matcher(pattern, p)
     }
@@ -130,6 +131,7 @@ impl Grammar for ShaderLab {
 
     const SKIPS_PLACES: bool = true;
 
+    #[inline]
     fn next_place(lexer: &Lexer<'_>, p: usize) -> usize {
         lexer.after_missed_word(p)
     }

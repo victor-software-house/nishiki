@@ -17,6 +17,7 @@ use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
     feature = "lang-latex",
     feature = "lang-nix",
     feature = "lang-objective-c",
+    feature = "lang-perl",
     feature = "lang-postcss",
     feature = "lang-python",
     feature = "lang-ruby",
@@ -92,6 +93,7 @@ pub(crate) trait Chars {
         feature = "lang-latex",
         feature = "lang-nix",
         feature = "lang-objective-c",
+        feature = "lang-perl",
         feature = "lang-postcss",
         feature = "lang-python",
         feature = "lang-ruby",
@@ -322,6 +324,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         feature = "lang-latex",
         feature = "lang-nix",
         feature = "lang-objective-c",
+        feature = "lang-perl",
         feature = "lang-postcss",
         feature = "lang-python",
         feature = "lang-ruby",
@@ -341,6 +344,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
 
 impl<G: Grammar> Lexer<'_, G> {
     /// Cold non-ASCII continuation of [`Chars::word_end`].
+    #[cold]
     #[inline(never)]
     fn word_end_utf8(&self, mut i: usize) -> usize {
         while let Some(width) = self.word_at(i) {
@@ -350,6 +354,7 @@ impl<G: Grammar> Lexer<'_, G> {
     }
 
     /// Cold non-ASCII continuation of [`Chars::space_end`].
+    #[cold]
     #[inline(never)]
     fn space_end_utf8(&self, mut i: usize) -> usize {
         loop {

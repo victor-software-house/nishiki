@@ -6,6 +6,7 @@ use std::cmp::Ordering;
 use super::super::engine::Lexer;
 use super::super::words::{FUNCTION_ENDS, FUNCTIONS};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// The keywords of `(?<!->)\b(continue|…|eval)\b`.
 const CONTROL: [&[u8]; 27] = [
@@ -37,6 +38,9 @@ const CONTROL: [&[u8]; 27] = [
     b"use",
     b"eval",
 ];
+
+/// Precomputed bitmask lookup for [`CONTROL`].
+static CONTROL_SET: WordSet = WordSet::new(&CONTROL);
 
 /// `[-0-9A-Z_a-z]`: a character of a sub's name.
 fn is_sub_name(b: u8) -> bool {
@@ -84,7 +88,7 @@ impl Lexer<'_> {
         if p >= 2 && self.starts(p - 2, b"->") {
             return None;
         }
-        self.word_in(p, &CONTROL)
+        self.word_in_set(p, &CONTROL_SET)
     }
 
     /// `\b(\w+)\s*(?==>)`: a word before `=>`.
