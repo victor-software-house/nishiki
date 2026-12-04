@@ -2,7 +2,7 @@
 //! and the built-in functions.
 
 use super::super::engine::Lexer;
-use super::types::Lead;
+use super::types::{INTERFACE_STRUCT, Lead};
 use crate::rules::{CachedRuns, Chars};
 use crate::word_set::WordSet;
 
@@ -48,7 +48,7 @@ impl Lexer<'_> {
         }
         let start = self.spaces(p);
         let result = self.after_chans(start, Lead::Tight, |lx, q, _| {
-            if !lx.not_marked_word(q, &[b"interface", b"struct"]) {
+            if !lx.not_marked_word(q, &INTERFACE_STRUCT) {
                 return None;
             }
             let end = lx.words_and(q, |b| matches!(b, b'-' | b']' | b'*' | b'.' | b'['));

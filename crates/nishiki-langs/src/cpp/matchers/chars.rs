@@ -86,7 +86,14 @@ impl Lexer<'_> {
     }
 
     /// The end of `\s*` from `p`.
+    #[inline]
     pub(crate) fn skip_space(&self, p: usize) -> usize {
+        if p < self.s.len() {
+            let b = self.s[p];
+            if b > b' ' && b < 0x80 {
+                return p;
+            }
+        }
         let (start, end, len, nl) = self.x.blank_run.get();
         if start <= p && p < end && len == self.s.len() && nl == self.nl {
             self.spend(1);

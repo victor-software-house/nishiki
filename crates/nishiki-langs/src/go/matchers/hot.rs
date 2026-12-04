@@ -6,26 +6,40 @@ use super::super::engine::Lexer;
 use crate::rules::{CachedRuns, Chars};
 use crate::{bytes, classes};
 
-/// The characters of `[-\]!%*+./:<=>\[_[:alnum:]]`.
+/// Whether an ASCII byte matches `[-\]!%*+./:<=>\[_[:alnum:]]`.
 #[inline]
-fn control_char(c: char) -> bool {
-    if c.is_ascii() {
-        c.is_ascii_alphanumeric()
-            || matches!(
-                c,
-                '-' | ']' | '!' | '%' | '*' | '+' | '.' | '/' | ':' | '<' | '=' | '>' | '[' | '_'
-            )
-    } else {
-        classes::is_alnum(c)
-    }
+fn ascii_control_char(b: u8) -> bool {
+    b.is_ascii_alphanumeric()
+        || matches!(
+            b,
+            b'-' | b']'
+                | b'!'
+                | b'%'
+                | b'*'
+                | b'+'
+                | b'.'
+                | b'/'
+                | b':'
+                | b'<'
+                | b'='
+                | b'>'
+                | b'['
+                | b'_'
+        )
 }
 
 impl Lexer<'_> {
     /// The text `word` ends at `p`, with a `\b` on both sides.
+    #[inline]
     pub(in crate::go) fn word_ends_at(&self, p: usize, word: &[u8]) -> bool {
         let Some(start) = p.checked_sub(word.len()) else {
             return false;
         };
+        if let Some(&last) = word.last()
+            && self.at(p - 1) != last
+        {
+            return false;
+        }
         bytes::same(self.text(start, p), word)
             && !self.word_before(start)
             && self.word_at(p).is_none()
@@ -69,12 +83,23 @@ impl Lexer<'_> {
         if matches!(self.at(start), b']' | b'[') {
             return None;
         }
+        let bytes = self.s;
+        let lim = bytes.len();
         let mut end = start;
-        while let Some((c, next)) = self.char_at(end).filter(|_| end < self.lim()) {
-            if !control_char(c) {
+        while end < lim {
+            let b = bytes[end];
+            if b < 0x80 {
+                if !ascii_control_char(b) {
+                    break;
+                }
+                end += 1;
+            } else if let Some((c, next)) = self.char_at(end)
+                && classes::is_alnum(c)
+            {
+                end = next;
+            } else {
                 break;
             }
-            end = next;
         }
         if end == start {
             return None;
@@ -122,24 +147,25 @@ impl Lexer<'_> {
         if end == p {
             return None;
         }
+        let brackets = self.balanced_brackets(end);
+        let after = brackets.unwrap_or(end);
+        if after >= self.lim() || self.at(after) != b'{' {
+            return None;
+        }
         if self.keyword(p, b"struct").is_some() || self.keyword(p, b"interface").is_some() {
             return None;
         }
-        let brackets = self.balanced_brackets(end);
-        let after = brackets.unwrap_or(end);
-        (self.at(after) == b'{' && after < self.lim()).then(|| {
-            self.capture(1, p, end);
-            if let Some(close) = brackets {
-                self.capture(2, end, close);
-            }
-            after
-        })
+        self.capture(1, p, end);
+        if let Some(close) = brackets {
+            self.capture(2, end, close);
+        }
+        Some(after)
     }
 
     /// `(?:((?<=\.)\b\w+)|\b(\w+))(?<brackets>\[(?:[^]\[]|\g<brackets>)*])?(?=\
     /// ()`
     pub(in crate::go) fn support_functions(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) || self.word_at(p).is_none() || p >= self.lim() {
+        if p >= self.lim() || self.word_at(p).is_none() || self.word_before(p) {
             return None;
         }
         let end = self.word_run(p);
@@ -169,12 +195,16 @@ impl Lexer<'_> {
             self.spend(1);
             return to;
         }
+        let bytes = self.s;
+        let lim = bytes.len();
         let mut i = p;
-        while i < self.lim() && class(self, i) {
-            i = self.char_end(i);
+        while i < lim && class(self, i) {
+            i = if bytes[i] < 0x80 { i + 1 } else { self.char_end(i) };
         }
         self.spend(i - p + 1);
-        self.x.runs[slot].set((p, i));
+        if i > p {
+            self.x.runs[slot].set((p, i));
+        }
         i
     }
 
@@ -212,7 +242,7 @@ impl Lexer<'_> {
 
     /// `\b\w+(?:,\s*\w+)*(?=\s*:=)`
     pub(in crate::go) fn variable_assignment_at0(&mut self, p: usize) -> Option<usize> {
-        if self.word_before(p) || self.word_at(p).is_none() || p >= self.lim() {
+        if p >= self.lim() || self.word_at(p).is_none() || self.word_before(p) {
             return None;
         }
         let end = self.comma_list(2, 0, p, |lx: &Self, i: usize| lx.word_at(i).is_some());
@@ -223,7 +253,7 @@ impl Lexer<'_> {
     /// `\b[*.\w]+(?:,\s*[*.\w]+)*(?=\s*=(?!=))`
     pub(in crate::go) fn variable_assignment_at1(&mut self, p: usize) -> Option<usize> {
         let in_class = |lx: &Self, i: usize| matches!(lx.at(i), b'*' | b'.') || lx.class_word_at(i);
-        if self.word_before(p) == self.word_at(p).is_some() || p >= self.lim() || !in_class(self, p)
+        if p >= self.lim() || !in_class(self, p) || self.word_before(p) == self.word_at(p).is_some()
         {
             return None;
         }
@@ -235,7 +265,7 @@ impl Lexer<'_> {
     /// `\b([.\w]+:(?!=))`
     pub(in crate::go) fn property_variables(&mut self, p: usize) -> Option<usize> {
         let in_class = |lx: &Self, i: usize| lx.at(i) == b'.' || lx.class_word_at(i);
-        if self.word_before(p) == self.word_at(p).is_some() || p >= self.lim() || !in_class(self, p)
+        if p >= self.lim() || !in_class(self, p) || self.word_before(p) == self.word_at(p).is_some()
         {
             return None;
         }

@@ -12,6 +12,14 @@
 
 use super::super::engine::Lexer;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
+
+/// Keyword set for `func`, `map`, and `struct`.
+pub(in crate::go) const FUNC_MAP_STRUCT: WordSet = WordSet::new(&[b"func", b"map", b"struct"]);
+/// Keyword set for `interface` and `struct`.
+pub(in crate::go) const INTERFACE_STRUCT: WordSet = WordSet::new(&[b"interface", b"struct"]);
+/// Keyword set for `func`, `interface`, and `struct`.
+const FUNC_INTERFACE_STRUCT: WordSet = WordSet::new(&[b"func", b"interface", b"struct"]);
 
 /// Whether each `chan` unit of a prefix may start with white space.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,9 +165,9 @@ impl Lexer<'_> {
         })
     }
 
-    /// Whether `(?!B\b(?:words)\b)` contains at `p`, with B the marks.
-    pub(in crate::go) fn not_marked_word(&self, p: usize, words: &[&[u8]]) -> bool {
-        self.word_in(self.marks(p), words).is_none()
+    /// Whether `(?!B\b(?:words)\b)` matches at `p`, with B the marks.
+    pub(in crate::go) fn not_marked_word(&self, p: usize, words: &WordSet) -> bool {
+        self.word_in_set(self.marks(p), words).is_none()
     }
 
     /// Tries `rest` at each end of the type arguments
@@ -272,7 +280,7 @@ impl Lexer<'_> {
         }
         self.capture(1, p, p + 1);
         let value = self.after_chans(p + 1, Lead::Tight, |lx, q, _| {
-            if !lx.not_marked_word(q, &[b"func", b"map", b"struct"]) {
+            if !lx.not_marked_word(q, &FUNC_MAP_STRUCT) {
                 return None;
             }
             let name = lx.marks(q);
@@ -376,7 +384,7 @@ impl Lexer<'_> {
         }
         let declares = |lx: &Self, at: usize| {
             let after = if at < lx.lim() && lx.at(at) == b'=' { lx.spaces(at + 1) } else { at };
-            !lx.not_marked_word(after, &[b"interface", b"struct"])
+            !lx.not_marked_word(after, &INTERFACE_STRUCT)
         };
         let mut start = blank;
         while start > name_end && (!self.avail(start) || declares(self, start)) {
@@ -430,7 +438,7 @@ impl Lexer<'_> {
             blank
         };
         let end = self.after_chans(start, Lead::Tight, |lx, q, _| {
-            if !lx.not_marked_word(q, &[b"func", b"interface", b"struct"]) {
+            if !lx.not_marked_word(q, &FUNC_INTERFACE_STRUCT) {
                 return None;
             }
             let mut end = lx.words_and(q, |b| matches!(b, b'-' | b']' | b'*' | b'.' | b'['));

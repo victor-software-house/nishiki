@@ -40,6 +40,30 @@ enum TailEnd {
     LineOrSemicolon,
 }
 
+#[inline]
+fn is_pthread_name(run: &[u8]) -> bool {
+    run.strip_prefix(b"pthread_").is_some_and(|rest| {
+        matches!(
+            rest,
+            b"rwlockattr_t"
+                | b"mutexattr_t"
+                | b"condattr_t"
+                | b"rwlock_t"
+                | b"mutex_t"
+                | b"cond_t"
+                | b"attr_t"
+                | b"once_t"
+                | b"key_t"
+                | b"t"
+        )
+    })
+}
+
+#[inline]
+fn is_posix_t_name(run: &[u8]) -> bool {
+    run.len() >= 3 && (run[0].is_ascii_alphabetic() || run[0] == b'_') && run.ends_with(b"_t")
+}
+
 impl Lexer<'_> {
     /// `(?:\n|$)` and `(?=//)`, and for [`TailEnd::LineOrSemicolon`]
     /// `(?=//|;)`, as the end of a directive's line: where the match ends.
@@ -446,33 +470,10 @@ impl Lexer<'_> {
         if STDINT_KEYS.contains(run) {
             out.push((2, start, run_end));
         }
-        if let Some(word) = self.lit(start, b"pthread_") {
-            for suffix in [
-                &b"rwlockattr_"[..],
-                b"mutexattr_",
-                b"condattr_",
-                b"rwlock_",
-                b"mutex_",
-                b"cond_",
-                b"attr_",
-                b"once_",
-                b"key_",
-                b"",
-            ] {
-                let after = self.lit(word, suffix);
-                if let Some(t) = after.and_then(|e| self.lit(e, b"t"))
-                    && self.word_at(t).is_none()
-                {
-                    out.push((3, start, t));
-                    break;
-                }
-            }
+        if is_pthread_name(run) {
+            out.push((3, start, run_end));
         }
-        let lead = self.at(start);
-        if (lead.is_ascii_alphabetic() || lead == b'_')
-            && run_end >= start + 3
-            && self.ends_with_at(run_end, b"_t")
-        {
+        if is_posix_t_name(run) {
             out.push((4, start, run_end));
         }
         out
@@ -480,9 +481,28 @@ impl Lexer<'_> {
 
     /// `\s*+(?<!\w)(?:…)(?!\w)`.
     pub(super) fn inline_builtin_type(&mut self, p: usize) -> Option<usize> {
-        let (group, start, end) = *self.builtin_types(p).first()?;
-        self.capture(group, start, end);
-        Some(end)
+        let start = self.skip_space(p);
+        if self.word_before(start) {
+            return None;
+        }
+        let run_end = self.word_end(start);
+        if run_end == start {
+            return None;
+        }
+        let run = self.text(start, run_end);
+        let group = if PRIMITIVE_KEYS.contains(run) {
+            1
+        } else if STDINT_KEYS.contains(run) {
+            2
+        } else if is_pthread_name(run) {
+            3
+        } else if is_posix_t_name(run) {
+            4
+        } else {
+            return None;
+        };
+        self.capture(group, start, run_end);
+        Some(run_end)
     }
 
     /// `\s*+(?<!\w)(?:…)(?!\w)\s*+(?<!\w)(\()`.

@@ -62,6 +62,12 @@ impl Words {
         }
     }
 
+    /// Whether any word in this list can start with `byte`.
+    #[inline]
+    pub(super) fn accepts_first(&self, byte: u8) -> bool {
+        byte < 128 && (self.first_mask[usize::from(byte >> 6)] >> (byte & 63)) & 1 != 0
+    }
+
     /// Whether `word` is in the list.
     #[inline]
     pub(super) fn contains(&self, word: &[u8]) -> bool {
@@ -70,7 +76,7 @@ impl Words {
             return false;
         }
         let first = word[0];
-        if first >= 128 || (self.first_mask[usize::from(first >> 6)] >> (first & 63)) & 1 == 0 {
+        if !self.accepts_first(first) {
             return false;
         }
         let last = word[len - 1];

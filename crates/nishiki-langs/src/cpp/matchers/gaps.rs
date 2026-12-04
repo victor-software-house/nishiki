@@ -169,6 +169,30 @@ impl<'a> Lexer<'a> {
     /// `\n?$`.
     /// `\n?$` takes the line feed when one follows.
     pub(crate) fn gaps(&self, p: usize) -> Gaps<'a> {
+        if p < self.s.len() {
+            let b = self.s[p];
+            if b > b' ' && b < 0x80 && b != b'/' {
+                let mut plain = Few::new();
+                let boundary = !is_ascii_word(b)
+                    || p == 0
+                    || match self.s[p - 1] {
+                        prev if prev < 0x80 => !is_ascii_word(prev),
+                        _ => self.ch_before(p).is_some_and(|c| !is_word(c)),
+                    };
+                if boundary {
+                    plain.push(p);
+                }
+                return Gaps {
+                    s: self.s,
+                    nl: self.nl,
+                    first: p,
+                    kept: 0,
+                    taken: 0,
+                    plain,
+                    plain_taken: 0,
+                };
+            }
+        }
         let spaces = self.skip_space(p);
         let (first, kept) = self.comment_runs(spaces);
         let mut out = Gaps {

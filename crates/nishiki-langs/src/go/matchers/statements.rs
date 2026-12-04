@@ -3,8 +3,9 @@
 
 use super::super::engine::Lexer;
 use super::params::Commas;
-use super::types::{Lead, Prefix};
+use super::types::{FUNC_MAP_STRUCT, Lead, Prefix};
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// Whether `b` is one of `[-\]%&(-+./<>\[|]`, the punctuation of a switch
 /// header's operands.
@@ -316,7 +317,7 @@ impl Lexer<'_> {
     /// `(?!B\b(?:struct|func|map)\b)(?:[]*.\[\w]+(?:,\s*[]*.\[\w]+)*)?\s*=?`
     /// at `p`.
     fn assigned_type(&self, p: usize) -> Option<usize> {
-        if !self.not_marked_word(p, &[b"func", b"map", b"struct"]) {
+        if !self.not_marked_word(p, &FUNC_MAP_STRUCT) {
             return None;
         }
         let mut end = self.type_run(p);
@@ -373,7 +374,10 @@ impl Lexer<'_> {
                 return Some(end);
             }
         }
-        let word = self.word_in(start, &[b"break", b"continue", b"goto"])?;
+        let word = self.word_in_set(
+            start,
+            const { &WordSet::new(&[b"break", b"continue", b"goto"]) },
+        )?;
         let name = self.spaces(word);
         let name_end = self.word_name(name);
         if name == word || name_end == name {

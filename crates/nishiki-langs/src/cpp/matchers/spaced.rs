@@ -1,8 +1,10 @@
 //! Expressions that put the gap block before or after a word.
 
 use super::super::engine::Lexer;
-use super::gaps::GapForm;
+use super::gaps::{Gap, GapForm};
+use crate::classes::is_ascii_word;
 use crate::rules::Chars;
+use crate::word_set::WordSet;
 
 /// Whether a parenthesis is a capture group, for [`Lexer::gap_paren`].
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -19,11 +21,30 @@ impl Lexer<'_> {
     pub(super) fn gap_word(
         &mut self,
         p: usize,
-        words: &[&[u8]],
+        words: &WordSet,
         word_group: usize,
     ) -> Option<usize> {
+        if p < self.lim() {
+            let b = self.s[p];
+            if b > b' ' && b < 0x80 && b != b'/' {
+                if !words.accepts_first(b) {
+                    return None;
+                }
+                if is_ascii_word(b) {
+                    let end = self.word_in_set(p, words)?;
+                    let gap = Gap {
+                        end: p,
+                        run: false,
+                        comment: None,
+                    };
+                    self.put_gap(1, GapForm::Plain, p, &gap);
+                    self.capture(word_group, p, end);
+                    return Some(end);
+                }
+            }
+        }
         for gap in self.gaps(p) {
-            if let Some(end) = self.word_in(gap.end, words) {
+            if let Some(end) = self.word_in_set(gap.end, words) {
                 self.put_gap(1, GapForm::Plain, p, &gap);
                 self.capture(word_group, gap.end, end);
                 return Some(end);
@@ -34,9 +55,28 @@ impl Lexer<'_> {
 
     /// `GAP((?<!\w)word(?!\w))` with the gap of the form that captures a
     /// comment's parts as groups 1 to 4 and the word as group 5.
-    pub(super) fn gap4_word(&mut self, p: usize, words: &[&[u8]]) -> Option<usize> {
+    pub(super) fn gap4_word(&mut self, p: usize, words: &WordSet) -> Option<usize> {
+        if p < self.lim() {
+            let b = self.s[p];
+            if b > b' ' && b < 0x80 && b != b'/' {
+                if !words.accepts_first(b) {
+                    return None;
+                }
+                if is_ascii_word(b) {
+                    let end = self.word_in_set(p, words)?;
+                    let gap = Gap {
+                        end: p,
+                        run: false,
+                        comment: None,
+                    };
+                    self.put_gap(1, GapForm::Parts, p, &gap);
+                    self.capture(5, p, end);
+                    return Some(end);
+                }
+            }
+        }
         for gap in self.gaps(p) {
-            if let Some(end) = self.word_in(gap.end, words) {
+            if let Some(end) = self.word_in_set(gap.end, words) {
                 self.put_gap(1, GapForm::Parts, p, &gap);
                 self.capture(5, gap.end, end);
                 return Some(end);
@@ -244,24 +284,26 @@ impl Lexer<'_> {
     /// `((?<!\w)(?:(?:constexpr|…|friend)|(?:thread_local|…|const))(?!\w))GAP`
     /// with the gap as groups 2 to 5.
     pub(super) fn specifier_gap(&mut self, p: usize) -> Option<usize> {
-        let end = self.word_in(
+        let end = self.word_in_set(
             p,
-            &[
-                b"constexpr",
-                b"consteval",
-                b"explicit",
-                b"mutable",
-                b"virtual",
-                b"inline",
-                b"friend",
-                b"thread_local",
-                b"volatile",
-                b"register",
-                b"restrict",
-                b"static",
-                b"extern",
-                b"const",
-            ],
+            const {
+                &WordSet::new(&[
+                    b"constexpr",
+                    b"consteval",
+                    b"explicit",
+                    b"mutable",
+                    b"virtual",
+                    b"inline",
+                    b"friend",
+                    b"thread_local",
+                    b"volatile",
+                    b"register",
+                    b"restrict",
+                    b"static",
+                    b"extern",
+                    b"const",
+                ])
+            },
         )?;
         let gap = self.gaps(end).next()?;
         self.capture(1, p, end);

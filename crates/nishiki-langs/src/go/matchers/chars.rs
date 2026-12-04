@@ -21,23 +21,32 @@ impl Lexer<'_> {
     }
 
     /// The end of the white space from `p`: `\s*`.
+    #[inline]
     pub(in crate::go) fn spaces(&self, p: usize) -> usize {
+        if let Some(&b) = self.s.get(p)
+            && b > b' '
+            && b < 0x80
+        {
+            self.spend(1);
+            return p;
+        }
+        self.spaces_slow(p)
+    }
+
+    /// Cached white-space scan for [`Lexer::spaces`] when `p` may stand on
+    /// white space or at end of line.
+    fn spaces_slow(&self, p: usize) -> usize {
         self.sync_runs();
         let (from, to) = self.x.space_run.get();
         if from <= p && p < to {
             self.spend(1);
             return to;
         }
-        let mut i = p;
-        loop {
-            let width = self.space_at(i);
-            if width == 0 {
-                break;
-            }
-            i += width;
-        }
+        let i = self.space_end(p);
         self.spend(i - p + 1);
-        self.x.space_run.set((p, i));
+        if i > p {
+            self.x.space_run.set((p, i));
+        }
         i
     }
 
