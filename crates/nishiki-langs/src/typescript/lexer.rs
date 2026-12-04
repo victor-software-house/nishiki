@@ -115,7 +115,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// appends to every line.
     /// A const, so the lexers of whole lines pay nothing for
     /// it.
-    const BARE: bool = D & Dialect::BARE != 0;
+    pub(crate) const BARE: bool = D & Dialect::BARE != 0;
 
     /// The lexer of the line `src` from byte `from` and `state`, which `halts`
     /// may stop.
@@ -186,17 +186,20 @@ impl<'a, const D: u8> Lexer<'a, D> {
 
     /// `^` at `p`: only the line's first byte, which an embedded text that
     /// starts later never reaches.
+    #[inline]
     pub(crate) fn bol(p: usize) -> bool {
         p == 0
     }
 
     /// Counts `bytes` read ahead of the cursor against the line's work.
+    #[inline]
     pub(crate) fn spend(&self, bytes: usize) {
         self.steps.spend(bytes);
     }
 
     /// Whether a `(` or `<` lies at or after `p`, which every call lookahead
     /// needs after the name.
+    #[inline]
     pub(crate) fn has_open_after(&self, p: usize) -> bool {
         self.last_open.is_some_and(|at| at >= p)
     }
@@ -222,6 +225,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// Whether a backtick lies at or after `p`.
+    #[inline]
     pub(crate) fn has_backtick_after(&self, p: usize) -> bool {
         self.last_tick.is_some_and(|t| t >= p)
     }
@@ -441,6 +445,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// A debug build calls the rule anyway and fails when it matches at a byte
     /// outside its set.
     /// So a set that is too small is found by the tests.
+    #[inline]
     pub(crate) fn only(
         &mut self,
         name: &'static str,
@@ -463,8 +468,35 @@ impl<'a, const D: u8> Lexer<'a, D> {
         }
     }
 
+    /// Runs `rule` at `p` when `mask & bit != 0`, keeping [`Self::only`]'s
+    /// debug invariant check without re-reading the byte or start set.
+    #[inline]
+    pub(crate) fn when(
+        &mut self,
+        mask: u32,
+        bit: u32,
+        name: &'static str,
+        p: usize,
+        rule: impl FnOnce(&mut Self, usize) -> Option<usize>,
+    ) -> Option<usize> {
+        if cfg!(debug_assertions) {
+            let result = rule(self, p);
+            debug_assert!(
+                result.is_none() || (mask & bit) != 0,
+                "rule {name} matched at byte {:#04x}, outside its start set",
+                self.byte(p)
+            );
+            result
+        } else if (mask & bit) != 0 {
+            rule(self, p)
+        } else {
+            None
+        }
+    }
+
     /// The byte at `i`: the newline at the end of the line when one follows
     /// (see [`Lexer::BARE`]), 0 beyond.
+    #[inline]
     pub(crate) fn byte(&self, i: usize) -> u8 {
         match i.cmp(&self.len) {
             Ordering::Less => self.bytes[i],
@@ -476,12 +508,14 @@ impl<'a, const D: u8> Lexer<'a, D> {
 
     /// The end of every scan ahead: the line, with its newline when one
     /// follows. Every step of a scan is counted against the line's work.
+    #[inline]
     pub(crate) fn window(&self) -> usize {
         self.len + usize::from(!Self::BARE)
     }
 
     /// `base` with `scopes` pushed; stops short when the node limit is
     /// reached.
+    #[inline]
     fn node(&mut self, mut base: u32, scopes: &[S]) -> u32 {
         for scope in scopes {
             let Some(child) = self.arena.child(base, scope.scope(Self::DIALECT)) else {
@@ -493,6 +527,7 @@ impl<'a, const D: u8> Lexer<'a, D> {
         base
     }
 
+    #[inline]
     fn emit(&mut self, to: usize, stack: u32) {
         let to = to.min(self.len);
         if to > self.pos {
@@ -502,12 +537,14 @@ impl<'a, const D: u8> Lexer<'a, D> {
     }
 
     /// Emits plain text of the current context up to `to`.
+    #[inline]
     pub(crate) fn flush(&mut self, to: usize) {
         self.emit(to, self.frame.stack);
     }
 
     /// Emits `a..b` as a capture with `leaf` scopes inside the match of
     /// `rule`; the bytes before `a` carry the rule's own scopes.
+    #[inline]
     pub(crate) fn capture(&mut self, rule: Rule, a: usize, b: usize, leaf: &[S]) {
         let base = self.node(self.frame.stack, rule.names());
         self.emit(a, base);
@@ -518,17 +555,20 @@ impl<'a, const D: u8> Lexer<'a, D> {
     /// Emits what is left of the match up to `to` with `leaf` inside
     /// `rule`.
     /// This is the uncaptured part of a match that the rule scopes as a whole.
+    #[inline]
     pub(crate) fn fill(&mut self, rule: Rule, to: usize, leaf: &[S]) {
         self.capture(rule, self.pos, to, leaf);
     }
 
     /// Emits the rest of a match of `rule` up to `to`.
+    #[inline]
     pub(crate) fn finish(&mut self, rule: Rule, to: usize) {
         self.capture(rule, to, to, &[]);
     }
 
     /// A match of a rule that has no scopes of its own: plain text up to `a`,
     /// then `a..b` with `leaf`.
+    #[inline]
     pub(crate) fn token(&mut self, a: usize, b: usize, leaf: &[S]) {
         self.flush(a);
         self.capture(Rule::Top, a, b, leaf);
@@ -683,6 +723,7 @@ impl<const D: u8> Lexer<'_, D> {
         clippy::unnecessary_wraps,
         reason = "a rule function returns `Option<usize>`, and this is its tail"
     )]
+    #[inline]
     pub(crate) fn token_rule(&mut self, a: usize, b: usize, leaf: S) -> Option<usize> {
         self.token(a, b, &[leaf]);
         Some(b)

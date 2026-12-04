@@ -135,11 +135,34 @@ impl<const D: u8> Lexer<'_, D> {
     }
 
     pub(crate) fn arrow_function(&mut self, p: usize) -> Option<usize> {
-        if self.byte(p) == b'=' && self.byte(p + 1) == b'>' {
-            return self.open_token(Rule::ArrowBody, p, p + 2, &[S::StorageTypeFunctionArrow]);
+        match self.byte(p) {
+            b'=' => (self.byte(p + 1) == b'>')
+                .then(|| self.open_token(Rule::ArrowBody, p, p + 2, &[S::StorageTypeFunctionArrow]))
+                .flatten(),
+            b'(' | b'<' => self.has_open_after(p).then(|| self.arrow_head(p)).flatten(),
+            b'a' => self.arrow_single_parameter(p).or_else(|| {
+                (self.has_open_after(p) && self.starts(p, "async"))
+                    .then(|| self.arrow_head(p))
+                    .flatten()
+            }),
+            b if b < 0x80 && super::bytes::ASCII_NAME_START.has(b) => self.arrow_single_name(p),
+            _ if self.space_at(p) => self.has_open_after(p).then(|| self.arrow_head(p)).flatten(),
+            _ => self.arrow_single_name(p),
         }
-        self.arrow_single_parameter(p)
-            .or_else(|| self.arrow_head(p))
+    }
+
+    /// `name =>` without an `async` prefix.
+    #[inline]
+    fn arrow_single_name(&mut self, p: usize) -> Option<usize> {
+        let ie = self.ident(p)?;
+        let k = self.ws(ie);
+        if !self.starts(k, "=>") {
+            return None;
+        }
+        self.flush(p);
+        self.capture(Rule::ArrowHead, p, ie, &[S::VariableParameter]);
+        self.finish(Rule::ArrowHead, k);
+        Some(k)
     }
 
     /// `async? name =>`.
@@ -160,15 +183,7 @@ impl<const D: u8> Lexer<'_, D> {
                 }
             }
         }
-        let ie = self.ident(p)?;
-        let k = self.ws(ie);
-        if !self.starts(k, "=>") {
-            return None;
-        }
-        self.flush(p);
-        self.capture(Rule::ArrowHead, p, ie, &[S::VariableParameter]);
-        self.finish(Rule::ArrowHead, k);
-        Some(k)
+        self.arrow_single_name(p)
     }
 
     /// The parameters of an arrow function, once the lookahead sees the arrow.

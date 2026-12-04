@@ -1,6 +1,6 @@
 //! Statements and declarations.
 
-use super::bytes::{ANY, BLANK, Bytes, COMMENT_START, LOWER, NAME_START, STRING_START};
+use super::bytes::{BLANK, Bytes, COMMENT_START, LOWER, NAME_START, STRING_START};
 use super::chars::Before;
 use super::lexer::Lexer;
 use super::scope::S;
@@ -53,82 +53,121 @@ pub(crate) enum DeclarationKeyword {
     Using,
 }
 
+const S_DECL: u32 = 1 << 0;
+const S_CTRL: u32 = 1 << 1;
+const S_OPBLOCK: u32 = 1 << 2;
+const S_BLOCK: u32 = 1 << 3;
+const S_LABEL: u32 = 1 << 4;
+const S_SEMI: u32 = 1 << 5;
+const S_STRING: u32 = 1 << 6;
+const S_COMMENT: u32 = 1 << 7;
+
+const STMT_MASK: [u32; 256] = Bytes::mask_table(&[
+    (S_DECL, LOWER.with(b'@')),
+    (S_CTRL, Bytes::of(b"bcdefgiprstw")),
+    (S_OPBLOCK, BLANK.with(b'{')),
+    (S_BLOCK, Bytes::of(b"{")),
+    (S_LABEL, NAME_START),
+    (S_SEMI, Bytes::of(b";")),
+    (S_STRING, STRING_START),
+    (S_COMMENT, COMMENT_START),
+]);
+
+const D_DECORATOR: u32 = 1 << 0;
+const D_VAR: u32 = 1 << 1;
+const D_FN: u32 = 1 << 2;
+const D_CLASS: u32 = 1 << 3;
+const D_INTERFACE: u32 = 1 << 4;
+const D_ENUM: u32 = 1 << 5;
+const D_NAMESPACE: u32 = 1 << 6;
+const D_TYPE: u32 = 1 << 7;
+const D_IMPORTEQ: u32 = 1 << 8;
+const D_IMPORT: u32 = 1 << 9;
+const D_EXPORT: u32 = 1 << 10;
+const D_MODIFIER: u32 = 1 << 11;
+
+const DECL_MASK: [u32; 256] = Bytes::mask_table(&[
+    (D_DECORATOR, Bytes::of(b"@")),
+    (D_VAR, Bytes::of(b"vlcuaed")),
+    (D_FN, Bytes::of(b"afed")),
+    (D_CLASS, Bytes::of(b"aced")),
+    (D_INTERFACE, Bytes::of(b"aied")),
+    (D_ENUM, Bytes::of(b"ced")),
+    (D_NAMESPACE, Bytes::of(b"nmed")),
+    (D_TYPE, Bytes::of(b"ted")),
+    (D_IMPORTEQ, Bytes::of(b"ied")),
+    (D_IMPORT, Bytes::of(b"ied")),
+    (D_EXPORT, Bytes::of(b"e")),
+    (D_MODIFIER, Bytes::of(b"de")),
+]);
+
 impl<const D: u8> Lexer<'_, D> {
     pub(crate) fn statements(&mut self, p: usize) -> Option<usize> {
-        self.only("s.declaration", LOWER.with(b'@'), p, Self::declaration)
+        let b = self.byte(p);
+        let mask = STMT_MASK[usize::from(b)];
+        let string_ready = b == b'\'' || b == b'"' || self.has_backtick_after(p);
+        let string_mask = if string_ready { mask } else { mask & !S_STRING };
+        self.when(mask, S_DECL, "s.declaration", p, Self::declaration)
+            .or_else(|| self.when(mask, S_CTRL, "s.control", p, Self::control_statement))
             .or_else(|| {
-                self.only(
-                    "s.control",
-                    Bytes::of(b"bcdefgiprstw"),
-                    p,
-                    Self::control_statement,
-                )
-            })
-            .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    S_OPBLOCK,
                     "s.opblock",
-                    BLANK.with(b'{'),
                     p,
                     Self::after_operator_block_as_object_literal,
                 )
             })
-            .or_else(|| self.only("s.block", Bytes::of(b"{"), p, Self::declaration_block))
-            .or_else(|| self.only("s.label", NAME_START, p, Self::label))
-            .or_else(|| self.only("s.expression", ANY, p, Self::expression))
-            .or_else(|| {
-                self.only(
-                    "s.semicolon",
-                    Bytes::of(b";"),
-                    p,
-                    Self::punctuation_semicolon,
-                )
-            })
-            .or_else(|| self.only("s.string", STRING_START, p, Self::string))
-            .or_else(|| self.only("s.comment", COMMENT_START, p, Self::comment))
+            .or_else(|| self.when(mask, S_BLOCK, "s.block", p, Self::declaration_block))
+            .or_else(|| self.when(mask, S_LABEL, "s.label", p, Self::label))
+            .or_else(|| self.expression(p))
+            .or_else(|| self.when(mask, S_SEMI, "s.semicolon", p, Self::punctuation_semicolon))
+            .or_else(|| self.when(string_mask, S_STRING, "s.string", p, Self::string))
+            .or_else(|| self.when(mask, S_COMMENT, "s.comment", p, Self::comment))
     }
 
     pub(crate) fn declaration(&mut self, p: usize) -> Option<usize> {
-        self.only("d.decorator", Bytes::of(b"@"), p, Self::decorator)
-            .or_else(|| self.only("d.var", Bytes::of(b"vlcuaed"), p, Self::variable_expression))
+        let mask = DECL_MASK[usize::from(self.byte(p))];
+        if !cfg!(debug_assertions) && mask == 0 {
+            return None;
+        }
+        self.when(mask, D_DECORATOR, "d.decorator", p, Self::decorator)
+            .or_else(|| self.when(mask, D_VAR, "d.var", p, Self::variable_expression))
+            .or_else(|| self.when(mask, D_FN, "d.function", p, Self::function_declaration))
+            .or_else(|| self.when(mask, D_CLASS, "d.class", p, Self::class_declaration))
             .or_else(|| {
-                self.only(
-                    "d.function",
-                    Bytes::of(b"afed"),
-                    p,
-                    Self::function_declaration,
-                )
-            })
-            .or_else(|| self.only("d.class", Bytes::of(b"aced"), p, Self::class_declaration))
-            .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    D_INTERFACE,
                     "d.interface",
-                    Bytes::of(b"aied"),
                     p,
                     Self::interface_declaration,
                 )
             })
-            .or_else(|| self.only("d.enum", Bytes::of(b"ced"), p, Self::enum_declaration))
+            .or_else(|| self.when(mask, D_ENUM, "d.enum", p, Self::enum_declaration))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    D_NAMESPACE,
                     "d.namespace",
-                    Bytes::of(b"nmed"),
                     p,
                     Self::namespace_declaration,
                 )
             })
-            .or_else(|| self.only("d.type", Bytes::of(b"ted"), p, Self::type_alias_declaration))
+            .or_else(|| self.when(mask, D_TYPE, "d.type", p, Self::type_alias_declaration))
             .or_else(|| {
-                self.only(
+                self.when(
+                    mask,
+                    D_IMPORTEQ,
                     "d.importeq",
-                    Bytes::of(b"ied"),
                     p,
                     Self::import_equals_declaration,
                 )
             })
-            .or_else(|| self.only("d.import", Bytes::of(b"ied"), p, Self::import_declaration))
-            .or_else(|| self.only("d.export", Bytes::of(b"e"), p, Self::export_declaration))
+            .or_else(|| self.when(mask, D_IMPORT, "d.import", p, Self::import_declaration))
+            .or_else(|| self.when(mask, D_EXPORT, "d.export", p, Self::export_declaration))
             .or_else(|| {
-                self.only("d.modifier", Bytes::of(b"de"), p, |s, p| {
+                self.when(mask, D_MODIFIER, "d.modifier", p, |s, p| {
                     let e = s.keyword_of(p, &["declare", "export"])?;
                     s.token_rule(p, e, S::StorageModifier)
                 })
