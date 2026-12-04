@@ -9,35 +9,6 @@ use super::matchers::LONGEST;
 use super::scope::S;
 use crate::classes::digit_width;
 
-/// The types of the first alternative of the type rule.
-const PLAIN_TYPES: &[&str] = &[
-    "bigint",
-    "bigserial",
-    "bit",
-    "boolean",
-    "box",
-    "bytea",
-    "cidr",
-    "circle",
-    "date",
-    "inet",
-    "int",
-    "integer",
-    "line",
-    "lseg",
-    "macaddr",
-    "money",
-    "oid",
-    "path",
-    "point",
-    "polygon",
-    "real",
-    "serial",
-    "smallint",
-    "sysdate",
-    "text",
-];
-
 /// The two numbers of `(\d+,\d+)` as their starts and ends, and the end of the
 /// parentheses.
 type Pair = ((usize, usize), (usize, usize), usize);
@@ -69,11 +40,6 @@ impl Ends {
 }
 
 impl Lexer<'_> {
-    /// Whether the word run `p..e` is `word`, without regard to case.
-    fn run_is(&self, p: usize, e: usize, word: &str) -> bool {
-        self.lit(p, word) == Some(e)
-    }
-
     /// The end of one white space character at `i`: the grammar's `\s`.
     fn one_space(&self, i: usize) -> Option<usize> {
         Some(i + self.space_w(i)).filter(|&end| end > i)
@@ -142,23 +108,22 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.word_run(p);
-        let named = Hit::new(p, e).capture(0, p, e, S::StorageType);
-        if PLAIN_TYPES.iter().any(|word| self.run_is(p, e, word)) {
-            return Some(named);
-        }
-        if self.run_is(p, e, "double") {
-            let end = self.space_then(e, "precision").filter(|&end| self.bnd(end));
-            if let Some(end) = end {
-                return Some(Hit::new(p, end).capture(0, p, end, S::StorageType));
-            }
-        }
-        if let Some(hit) = self.sized_type(p, e) {
-            return Some(hit);
-        }
-        let varchar = self.run_is(p, p + 7, "varchar")
-            && (e == p + 7
-                || (digit_width(self.s, p + 7) > 0 && e == p + 7 + digit_width(self.s, p + 7)));
-        if self.run_is(p, e, "char") || self.run_is(p, e, "number") || varchar {
+        let mut buf = [0; LONGEST];
+        self.lower(p, e, &mut buf).map_or_else(
+            || self.types_non_ascii_varchar(p, e),
+            |word| self.types_word(p, e, word),
+        )
+    }
+
+    /// Fallback for `varchar<unicode digit>` when [`Self::lower`] returns
+    /// `None` because of a non-ASCII digit.
+    #[cold]
+    #[inline(never)]
+    pub(super) fn types_non_ascii_varchar(&self, p: usize, e: usize) -> Option<Hit> {
+        if let Some(after) = self.lit(p, "varchar")
+            && (after == e
+                || (digit_width(self.s, after) > 0 && e == after + digit_width(self.s, after)))
+        {
             return Some(match self.paren_digits(e) {
                 Some((from, to, end)) => Hit::new(p, end).capture(0, p, e, S::StorageType).capture(
                     1,
@@ -166,38 +131,71 @@ impl Lexer<'_> {
                     to,
                     S::Numeric,
                 ),
-                None => named,
+                None => Hit::new(p, e).capture(0, p, e, S::StorageType),
             });
         }
-        if self.run_is(p, e, "numeric") || self.run_is(p, e, "decimal") {
-            return Some(match self.paren_pair(e) {
+        None
+    }
+
+    /// [`Self::types`] given the already-lowered `word` covering `p..e`.
+    #[inline]
+    pub(super) fn types_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
+        let named = Hit::new(p, e).capture(0, p, e, S::StorageType);
+        match word {
+            b"bigint" | b"bigserial" | b"bit" | b"boolean" | b"box" | b"bytea" | b"cidr"
+            | b"circle" | b"date" | b"inet" | b"int" | b"integer" | b"line" | b"lseg"
+            | b"macaddr" | b"money" | b"oid" | b"path" | b"point" | b"polygon" | b"real"
+            | b"serial" | b"smallint" | b"sysdate" | b"text" => Some(named),
+            b"double" => self
+                .space_then(e, "precision")
+                .filter(|&end| self.bnd(end))
+                .map(|end| Hit::new(p, end).capture(0, p, end, S::StorageType)),
+            b"character" | b"var" | b"tinyint" | b"float" | b"interval" => {
+                self.sized_type_word(p, e, word)
+            }
+            b"char" | b"number" | b"varchar" => {
+                Some(match self.paren_digits(e) {
+                    Some((from, to, end)) => Hit::new(p, end)
+                        .capture(0, p, e, S::StorageType)
+                        .capture(1, from, to, S::Numeric),
+                    None => named,
+                })
+            }
+            w if w.len() == 8 && w.starts_with(b"varchar") && w[7].is_ascii_digit() => {
+                Some(match self.paren_digits(e) {
+                    Some((from, to, end)) => Hit::new(p, end)
+                        .capture(0, p, e, S::StorageType)
+                        .capture(1, from, to, S::Numeric),
+                    None => named,
+                })
+            }
+            b"numeric" | b"decimal" => Some(match self.paren_pair(e) {
                 Some((first, second, end)) => Hit::new(p, end)
                     .capture(0, p, e, S::StorageType)
                     .capture(1, first.0, first.1, S::Numeric)
                     .capture(2, second.0, second.1, S::Numeric),
                 None => named,
-            });
+            }),
+            b"time" | b"times" | b"timestamp" | b"timestamps" | b"timestamptz" => {
+                self.time_type_word(p, e, word)
+            }
+            _ => None,
         }
-        self.time_type(p, e)
     }
 
     /// `\b(bit\svarying|character\s(?:varying)?|tinyint|var\
     /// schar|float|interval)\((\d+)\)`
-    fn sized_type(&self, p: usize, e: usize) -> Option<Hit> {
+    fn sized_type_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
         let mut names = Ends::new();
-        if self.run_is(p, e, "bit") {
-            names.push(self.space_then(e, "varying"));
-        } else if self.run_is(p, e, "character") {
-            let at = self.one_space(e)?;
-            names.push(self.lit(at, "varying"));
-            names.push(Some(at));
-        } else if self.run_is(p, e, "var") {
-            names.push(self.space_then(e, "char"));
-        } else if ["tinyint", "float", "interval"]
-            .iter()
-            .any(|word| self.run_is(p, e, word))
-        {
-            names.push(Some(e));
+        match word {
+            b"character" => {
+                let at = self.one_space(e)?;
+                names.push(self.lit(at, "varying"));
+                names.push(Some(at));
+            }
+            b"var" => names.push(self.space_then(e, "char")),
+            b"tinyint" | b"float" | b"interval" => names.push(Some(e)),
+            _ => {}
         }
         names.all().iter().find_map(|&name| {
             let (from, to, end) = self.paren_digits(name)?;
@@ -211,17 +209,14 @@ impl Lexer<'_> {
 
     /// The time and timestamp alternatives: an optional size, and an optional
     /// time zone clause.
-    fn time_type(&self, p: usize, e: usize) -> Option<Hit> {
-        let stamp = self.lit(p, "timestamp").unwrap_or(p);
-        let plain = ["time", "times", "timestamp"]
-            .iter()
-            .any(|word| self.run_is(p, e, word));
-        let (word_end, suffix) = if plain {
-            (e, None)
-        } else if self.run_is(p, e, "timestamps") || self.run_is(p, e, "timestamptz") {
-            (stamp, Some((stamp, e)))
-        } else {
-            return None;
+    fn time_type_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
+        let (word_end, suffix) = match word {
+            b"time" | b"times" | b"timestamp" => (e, None),
+            b"timestamps" | b"timestamptz" => {
+                let stamp = self.lit(p, "timestamp").unwrap_or(p);
+                (stamp, Some((stamp, e)))
+            }
+            _ => return None,
         };
         let mut hit = Hit::new(p, e).capture(0, p, word_end, S::StorageType);
         if let Some((from, to)) = suffix {
@@ -248,30 +243,28 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.word_run(p);
-        let end = if self.run_is(p, e, "primary") || self.run_is(p, e, "foreign") {
-            self.spaces_then(e, "key")
-        } else if self.run_is(p, e, "on") {
-            let action = self
-                .spaces1(e)
-                .and_then(|at| self.lit(at, "delete").or_else(|| self.lit(at, "update")));
-            let mut ends = Ends::new();
-            ends.push(action.and_then(|end| self.spaces_then(end, "cascade")));
-            ends.push(action);
-            self.first_bounded(&ends)
-        } else if [
-            "references",
-            "nocheck",
-            "check",
-            "constraint",
-            "collate",
-            "default",
-        ]
-        .iter()
-        .any(|word| self.run_is(p, e, word))
-        {
-            Some(e)
-        } else {
-            None
+        let mut buf = [0; LONGEST];
+        let word = self.lower(p, e, &mut buf)?;
+        self.modifier_word(p, e, word)
+    }
+
+    #[inline]
+    pub(super) fn modifier_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
+        let end = match word {
+            b"primary" | b"foreign" => self.spaces_then(e, "key"),
+            b"on" => {
+                let action = self
+                    .spaces1(e)
+                    .and_then(|at| self.lit(at, "delete").or_else(|| self.lit(at, "update")));
+                let mut ends = Ends::new();
+                ends.push(action.and_then(|end| self.spaces_then(end, "cascade")));
+                ends.push(action);
+                self.first_bounded(&ends)
+            }
+            b"references" | b"nocheck" | b"check" | b"constraint" | b"collate" | b"default" => {
+                Some(e)
+            }
+            _ => None,
         }?;
         self.bnd(end).then(|| Hit::new(p, end))
     }
@@ -291,6 +284,11 @@ impl Lexer<'_> {
         let e = self.word_run(p);
         let mut buf = [0; LONGEST];
         let word = self.lower(p, e, &mut buf)?;
+        self.dml_word(p, e, word)
+    }
+
+    #[inline]
+    pub(super) fn dml_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
         let mut ends = Ends::new();
         match word {
             b"select" => {
@@ -353,17 +351,21 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.word_run(p);
-        let end =
-            if self.run_is(p, e, "on") || self.run_is(p, e, "off") || self.run_is(p, e, "null") {
-                Some(e)
-            } else if self.run_is(p, e, "not") {
-                self.spaces_then(e, "null")
-            } else if self.run_is(p, e, "is") {
-                self.spaces_then(e, "not")
-                    .and_then(|end| self.spaces_then(end, "null"))
-            } else {
-                None
-            }?;
+        let mut buf = [0; LONGEST];
+        let word = self.lower(p, e, &mut buf)?;
+        self.ddl_word(p, e, word)
+    }
+
+    #[inline]
+    pub(super) fn ddl_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
+        let end = match word {
+            b"on" | b"off" | b"null" => Some(e),
+            b"not" => self.spaces_then(e, "null"),
+            b"is" => self
+                .spaces_then(e, "not")
+                .and_then(|end| self.spaces_then(end, "null")),
+            _ => None,
+        }?;
         self.bnd(end).then(|| Hit::new(p, end))
     }
 
@@ -375,15 +377,21 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.word_run(p);
+        let mut buf = [0; LONGEST];
+        let word = self.lower(p, e, &mut buf)?;
+        self.luw_word(p, e, word)
+    }
+
+    #[inline]
+    pub(super) fn luw_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
         let mut ends = Ends::new();
-        if self.run_is(p, e, "start") {
-            ends.push(self.spaces_then(e, "transaction"));
-        } else if ["begin", "commit", "rollback"]
-            .iter()
-            .any(|word| self.run_is(p, e, word))
-        {
-            ends.push(self.spaces_then(e, "work"));
-            ends.push(Some(e));
+        match word {
+            b"start" => ends.push(self.spaces_then(e, "transaction")),
+            b"begin" | b"commit" | b"rollback" => {
+                ends.push(self.spaces_then(e, "work"));
+                ends.push(Some(e));
+            }
+            _ => return None,
         }
         self.first_bounded(&ends).map(|end| Hit::new(p, end))
     }
@@ -395,16 +403,25 @@ impl Lexer<'_> {
             return None;
         }
         let e = self.word_run(p);
+        let mut buf = [0; LONGEST];
+        let word = self.lower(p, e, &mut buf)?;
+        self.authorization_word(p, e, word)
+    }
+
+    #[inline]
+    pub(super) fn authorization_word(&self, p: usize, e: usize, word: &[u8]) -> Option<Hit> {
         let mut ends = Ends::new();
-        if self.run_is(p, e, "grant") {
-            ends.push(
-                self.space_then(e, "with")
-                    .and_then(|end| self.space_then(end, "grant"))
-                    .and_then(|end| self.space_then(end, "option")),
-            );
-            ends.push(Some(e));
-        } else if self.run_is(p, e, "revoke") {
-            ends.push(Some(e));
+        match word {
+            b"grant" => {
+                ends.push(
+                    self.space_then(e, "with")
+                        .and_then(|end| self.space_then(end, "grant"))
+                        .and_then(|end| self.space_then(end, "option")),
+                );
+                ends.push(Some(e));
+            }
+            b"revoke" => ends.push(Some(e)),
+            _ => return None,
         }
         self.first_bounded(&ends).map(|end| Hit::new(p, end))
     }

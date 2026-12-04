@@ -15,7 +15,9 @@ use super::scope::S;
 use super::state::Rule;
 use super::words::{FUNCTIONS, GLOBALS, KEYWORDS};
 use crate::case_fold;
-use crate::classes::{digit_width, space_width, word_before, word_width};
+use crate::classes::{
+    digit_width, is_ascii_space, is_ascii_word, space_width, word_before, word_width,
+};
 use crate::utf8::char_len;
 
 /// The length of the longest word of the keyword, function and global
@@ -68,43 +70,110 @@ impl Lexer<'_> {
     /// rule 13).
     #[inline]
     pub(super) fn word_start(&self, i: usize) -> bool {
-        word_width(self.s, i) > 0 && !word_before(self.s, i)
+        let starts = match self.s.get(i) {
+            Some(&b) if b < 0x80 => is_ascii_word(b),
+            Some(_) => word_width(self.s, i) > 0,
+            None => false,
+        };
+        if !starts {
+            return false;
+        }
+        match i.checked_sub(1).and_then(|j| self.s.get(j)) {
+            Some(&b) if b < 0x80 => !is_ascii_word(b),
+            Some(_) => !word_before(self.s, i),
+            None => true,
+        }
     }
 
     /// The end of the word character run from `i`.
+    #[inline]
     pub(super) fn word_run(&self, mut i: usize) -> usize {
         let from = i;
         let (start, end) = self.x.run.get();
         if start == from {
             return end;
         }
-        while let width @ 1.. = word_width(self.s, i) {
-            i += width;
+        let bytes = self.s;
+        let lim = self.lim();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if is_ascii_word(b) {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            i = self.word_run_utf8(i);
+            break;
         }
         self.spend(i - from);
         self.x.run.set((from, i));
         i
     }
 
+    #[cold]
+    #[inline(never)]
+    fn word_run_utf8(&self, mut i: usize) -> usize {
+        while let width @ 1.. = word_width(self.s, i) {
+            i += width;
+        }
+        i
+    }
+
     /// The end of the digit run from `i`.
+    #[inline]
     pub(super) fn digits(&self, mut i: usize) -> usize {
-        while let width @ 1.. = digit_width(self.s, i) {
+        let bytes = self.s;
+        let lim = self.lim();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if b.is_ascii_digit() {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            let width = digit_width(bytes, i);
+            if width == 0 {
+                break;
+            }
             i += width;
         }
         i
     }
 
     /// The end of the white space from `i`, the regex `\s*`.
+    #[inline]
     pub(super) fn spaces(&self, mut i: usize) -> usize {
         let from = i;
-        while let width @ 1.. = self.space_w(i) {
+        let bytes = self.s;
+        let lim = self.lim();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if is_ascii_space(b) {
+                    i += 1;
+                    continue;
+                }
+                break;
+            }
+            let width = space_width(bytes, i);
+            if width == 0 {
+                break;
+            }
             i += width;
+        }
+        if i == lim && self.nl {
+            i += 1;
         }
         self.spend(i - from);
         i
     }
 
     /// The end of the white space from `i`, the regex `\s+`.
+    #[inline]
     pub(super) fn spaces1(&self, i: usize) -> Option<usize> {
         let end = self.spaces(i);
         (end > i).then_some(end)
@@ -114,13 +183,19 @@ impl Lexer<'_> {
     /// case, as `(?i)` reads it.
     /// A character above ASCII stands for the letters it folds to, such as
     /// `ſ` for `s` and `ß` for `ss`.
+    #[inline]
     pub(super) fn lit(&self, i: usize, word: &str) -> Option<usize> {
         case_fold::literal_end(self.s, i, word.as_bytes())
     }
 
     /// The regex `\b` after a word that ends at `i`.
+    #[inline]
     pub(super) fn bnd(&self, i: usize) -> bool {
-        word_width(self.s, i) == 0
+        match self.s.get(i) {
+            Some(&b) if b < 0x80 => !is_ascii_word(b),
+            Some(_) => word_width(self.s, i) == 0,
+            None => true,
+        }
     }
 
     /// The first of `words` at `i` (case-insensitive) that a boundary
@@ -136,14 +211,30 @@ impl Lexer<'_> {
     /// It is `None` when the result is longer than any word of the tables.
     /// It is also `None` when a character above ASCII folds to no ASCII
     /// letters.
+    #[inline]
     pub(super) fn lower<'b>(
         &self,
         i: usize,
         j: usize,
         buf: &'b mut [u8; LONGEST],
     ) -> Option<&'b [u8]> {
-        let len = case_fold::lower_into(self.s.get(i..j)?, buf)?;
-        buf.get(..len)
+        let slice = self.s.get(i..j)?;
+        let len = slice.len();
+        if len <= LONGEST {
+            let mut ascii = true;
+            for (dst, &src) in buf[..len].iter_mut().zip(slice) {
+                if src >= 0x80 {
+                    ascii = false;
+                    break;
+                }
+                *dst = src.to_ascii_lowercase();
+            }
+            if ascii {
+                return Some(&buf[..len]);
+            }
+        }
+        let folded = case_fold::lower_into(slice, buf)?;
+        buf.get(..folded)
     }
 
     // Ends.
