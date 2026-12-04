@@ -195,5 +195,5 @@ includes = [
   # `mise run ver`, which the release workflow, check:versions, and semver
   # run. Bump the ref together with the verctl pin in mise.release.toml and
   # the workflow's pin.
-  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=v0.9.1",
+  "git::https://github.com/victor-software-house/verctl.git//tasks/ver?ref=v0.9.10",
 ]
