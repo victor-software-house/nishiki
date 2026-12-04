@@ -38,6 +38,7 @@ mod enums;
 mod exports;
 mod expressions;
 mod functions;
+mod identifiers;
 mod imports;
 mod jsdoc;
 mod jsdoc_parameters;
