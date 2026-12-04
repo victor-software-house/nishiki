@@ -36,24 +36,24 @@ The worst line under the default limits and the comparison with other highlighte
 
 ## The newest record
 
-`mise run bench:record` records a session as `results/namespace-8x16/<date>-<sha8>.json`.
-It runs only on that reference class ([why](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
-`mise run bench:report` renders each record's page and the summary below.
-`check:bench-report` fails when either differs from its JSON.
+`mise run bench:record` records a session as `results/<host-class>/<date>-<sha8>.json`, capturing the Linux host's CPU model, core topology, RAM, OS, and kernel dynamically.
+`mise run bench:report` renders each record's page and the summaries in this file, `bench/compare/README.md`, and the root `README.md`.
+`check:bench-report` fails when any rendered file differs from its JSON.
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-namespace-8x16, 2026-11-04, commit `0a58343a`; [the full record](results/namespace-8x16/2026-11-04-0a58343a.md).
+linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `b229b78b`; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-b229b78b.md).
+
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
 Speed decisions rest on Callgrind instruction counts.
 
 | Figure | Median over languages | Worst | Median spread over rounds |
 |:--|--:|--:|--:|
-| Medium throughput, MiB/s | 61.8 | 8.1 (cpp) | 2.4% |
-| Medium steady p99 per line, µs | 2.4 | 14.5 (haskell) | 4.7% |
-| Medium first-contact max per line, µs | 68.6 | 19,646.3 (cmake) | 29.8% |
-| Small first line in a fresh process, µs | 129.9 | 18,395.3 (cmake) | per process |
+| Medium throughput, MiB/s | 105.2 | 11.1 (cpp) | 4.1% |
+| Medium steady p99 per line, µs | 1.3 | 12.5 (cpp) | 46.3% |
+| Medium first-contact max per line, µs | 30.1 | 393.6 (shellscript) | 344.7% |
+| Small first line in a fresh process, µs | 58.4 | 440.5 (shellscript) | per process |
 
 <!-- end of record summary -->
 

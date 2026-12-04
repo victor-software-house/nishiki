@@ -18,6 +18,12 @@ cargo clippy --locked --manifest-path bench/Cargo.toml --all-targets -- -D warni
 cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path bench/compare/Cargo.toml -- --check
 CARGO_TARGET_DIR=target/compare cargo clippy --locked --manifest-path bench/compare/Cargo.toml \
   --all-targets -- -D warnings
+cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path bench/compare/lumis/Cargo.toml -- --check
+CARGO_TARGET_DIR=target/compare-lumis cargo clippy --locked \
+  --manifest-path bench/compare/lumis/Cargo.toml --all-targets -- -D warnings
+cargo ${RUSTFMT_TOOLCHAIN:-} fmt --manifest-path bench/compare/arborium/Cargo.toml -- --check
+CARGO_TARGET_DIR=target/compare-arborium cargo clippy --locked \
+  --manifest-path bench/compare/arborium/Cargo.toml --all-targets -- -D warnings
 # The library's tests check the trace reader.
 cargo test --locked --manifest-path bench/Cargo.toml --lib
 cargo bench --locked --manifest-path bench/Cargo.toml -- --test

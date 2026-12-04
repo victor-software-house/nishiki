@@ -7,12 +7,16 @@ The reasons for each rule are in the [`bench-methodology` design](../../openspec
 
 | Engine | Version | How it runs |
 |:--|:--|:--|
-| nishiki | this tree | each line lexed, each token styled |
-| syntect, with two-face's syntaxes | 5.3.0, 0.5.2 | Oniguruma, the backend bat uses; lines with their endings |
-| tree-sitter-highlight | 0.27.1 | whole documents, each grammar crate's highlight query |
-| giallo | 0.5.2 | on the bench box only, with the `giallo` feature |
+| nishiki | this tree | each line lexed, each token styled with pre-baked `github-dark` |
+| syntect, with two-face's syntaxes | 5.3.0, 0.5.3 | Oniguruma, the backend bat uses; lines with their endings |
+| tree-sitter-highlight | 0.27.2 | whole documents, each grammar crate's highlight query |
+| lumis | 0.19.7 | Tree-sitter highlight iterator with Neovim `github_dark` (`lumis/`) |
+| arborium | 2.18.2 | Tree-sitter span highlighter with `github_dark` (`arborium/`) |
+| ferriki | 1.4.1 | synchronous Rust TextMate engine with Shiki JSON grammars and `github-dark` |
+| irosashi | 0.3.2 | Rust TextMate engine with embedded VS Code grammars and `github-dark` |
+| giallo | 0.6.0 | on the bench box only, with the `giallo` feature |
 | Shiki | 4.6.0 | in Bun, Oniguruma and JavaScript engines (`shiki.ts`) |
-| @pierre/highlights | 0.4.0 | in Bun, its WebAssembly lexers (`shiki.ts`) |
+| @pierre/highlights | 0.6.0 | in Bun, its WebAssembly lexers (`shiki.ts`) |
 
 The repository's [`package.json`](../../package.json) and [`bun.lock`](../../bun.lock) pin Shiki, @pierre/highlights and every package below them.
 
@@ -52,9 +56,13 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | Dependency | Version | Licence | Read at |
 |:--|:--|:--|:--|
 | syntect | 5.3.0 | MIT | crates.io manifest |
-| two-face | 0.5.2 | MIT OR Apache-2.0 | crates.io manifest |
-| two-face's bundled syntaxes, as a group | bat 0.26.1 | 50 MIT, 13 Apache-2.0, 3 BSD, 2 Unlicense, Sublime's Packages licence, WTFPL (GraphQL): all permissive | [acknowledgements][two-face-ack] |
-| tree-sitter, tree-sitter-highlight | 0.27.1 | MIT | crates.io manifest |
+| two-face | 0.5.3 | MIT OR Apache-2.0 | crates.io manifest |
+| two-face's bundled syntaxes, as a group | bat 0.27.0 | 50 MIT, 13 Apache-2.0, 3 BSD, 2 Unlicense, Sublime's Packages licence, WTFPL (GraphQL): all permissive | [acknowledgements][two-face-ack] |
+| tree-sitter, tree-sitter-highlight | 0.27.2 | MIT | crates.io manifest |
+| lumis | 0.19.7 | MIT | crates.io manifest |
+| arborium | 2.18.2 | MIT OR Apache-2.0 | crates.io manifest |
+| ferriki | 1.4.1 | MIT OR Apache-2.0 | crates.io manifest |
+| irosashi | 0.3.2 | MIT | crates.io manifest |
 | tree-sitter-bash | 0.25.1 | MIT | [LICENSE][ts-bash] |
 | tree-sitter-c | 0.24.2 | MIT | [LICENSE][ts-c] |
 | `tree-sitter-c-sharp` | 0.23.5 | MIT | [LICENSE][ts-c-sharp] |
@@ -71,10 +79,10 @@ None ships: `publish = false` and the crate's `include` both leave `bench/` out.
 | tree-sitter-typescript | 0.23.2 | MIT | [LICENSE][ts-typescript] |
 | tree-sitter-yaml | 0.7.2 | MIT | [LICENSE][ts-yaml] |
 | serde_json | 1.0.154 | MIT OR Apache-2.0 | crates.io manifest |
-| giallo, behind the `giallo` feature | 0.5.2 | EUPL-1.2, copyleft | [Cargo.toml][giallo-cargo] |
+| giallo, behind the `giallo` feature | 0.6.0 | EUPL-1.2, copyleft | [Cargo.toml][giallo-cargo] |
 | shiki, in Bun | 4.6.0 | MIT | already pinned by `oracle/generate.ts` |
 | @shikijs/stream, in Bun, for the stream comparison only | 4.6.0 | MIT | [LICENSE][shiki-stream-licence] |
-| @pierre/highlights, in Bun | 0.4.0 | Apache-2.0; its `NOTICE.md` names no licence for its grammars | [LICENSE.md][pierre-licence] |
+| @pierre/highlights, in Bun | 0.6.0 | Apache-2.0; its `NOTICE.md` names no licence for its grammars | [LICENSE.md][pierre-licence] |
 
 Each grammar's licence was read in its repository at the commit its release tag names.
 The two-face summary covers only the syntaxes two-face acknowledges.
@@ -82,28 +90,32 @@ A syntax it ships without a licence file would not appear there.
 
 ## The newest record
 
-`mise run bench:compare-record` records a comparison as `results/namespace-8x16/<date>-<sha8>.json`.
-It runs only on the reference host class, as `bench:record` does.
+`mise run bench:compare-record` records a comparison as `results/<host-class>/<date>-<sha8>.json`, capturing the Linux host's hardware specs dynamically.
 It runs every engine on the medium and large tiers, with an anchor at the start and the end.
-`mise run bench:report` renders the record's page and the summary below.
-`check:bench-report` fails when either differs from its JSON.
+`mise run bench:report` renders the record's page and the summaries in this file and the root `README.md`.
+`check:bench-report` fails when any rendered file differs from its JSON.
 
 <!-- record summary: rendered by `mise run bench:report summary` -->
 
-namespace-8x16, 2026-11-04, commit `855723c6`, tiers medium and large; [the full record](results/namespace-8x16/2026-11-04-855723c6.md).
+linux-x64-amd-epyc-16c-36g: AMD EPYC, 16 CPUs (2 threads a core), 35.8 GiB, Ubuntu 26.04.1 LTS, Linux 6.18.60, 2026-12-04, commit `b035a780`, tiers medium and large; [the full record](results/linux-x64-amd-epyc-16c-36g/2026-12-04-b035a780.md).
+
 These figures are indicative only.
 No host class keeps two runs of one build within 2%, and this one moves by up to 11% ([probe](../../openspec/research/2026-11-04-bench-host-probe-criterion.md)).
 Speed decisions rest on Callgrind instruction counts.
 
-| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |
-|:--|--:|--:|--:|--:|
-| nishiki | 62 | 22.9 | 4.78 | 100.00% |
-| syntect | 60 | 2.4 | 18.76 | 83.32% |
-| tree-sitter | 29 | 9.3 | 8.71 | 72.13% |
-| giallo | 62 | 2.1 | 29.72 | 100.00% |
-| shiki-oniguruma | 62 | 1.9 | 67.43 | 100.00% |
-| shiki-javascript | 62 | 3.8 | 71.45 | 100.00% |
-| pierre | 62 | 254.5 | 2.01 | 74.39% |
+| Engine | Files | Warm MiB/s, median | First document ms, median | Peak RSS MiB, median | Fidelity, median |
+|:--|--:|--:|--:|--:|--:|
+| nishiki | 87 | 105.1 | 0.69 | 8.2 | 100.00% |
+| syntect | 81 | 2.6 | 15.85 | 10.4 | 82.87% |
+| tree-sitter | 29 | 11.4 | 6.45 | 11.9 | 72.13% |
+| lumis | 75 | 6.2 | 43.19 | 11.2 | 67.13% |
+| arborium | 71 | 9.4 | 4.43 | 8.1 | 63.88% |
+| ferriki | 85 | 9.7 | 17.50 | 43.2 | 100.00% |
+| irosashi | 87 | 5.3 | 10.30 | 11.9 | 100.00% |
+| giallo | 87 | 8.6 | 11.54 | 49.2 | 100.00% |
+| shiki-oniguruma | 87 | 2.2 | 48.63 | 120.0 | 100.00% |
+| shiki-javascript | 87 | 5.2 | 47.19 | 69.4 | 100.00% |
+| pierre | 87 | 302.3 | 0.90 | 56.0 | 72.99% |
 
 <!-- end of record summary -->
 
@@ -132,7 +144,7 @@ That keeps it building.
 A recorded comparison runs on the reference host, under the rules in [`../AGENTS.md`](../AGENTS.md).
 
 [shiki-stream-licence]: https://unpkg.com/@shikijs/stream@4.6.0/LICENSE
-[pierre-licence]: https://unpkg.com/@pierre/highlights@0.4.0/LICENSE.md
+[pierre-licence]: https://unpkg.com/@pierre/highlights@0.6.0/LICENSE.md
 [two-face-ack]: https://github.com/CosmicHorrorDev/two-face/blob/33f7e243b6174e8f0c63fd7698ec5736d715e355/generated/acknowledgements_full.md
 [giallo-cargo]: https://github.com/getzola/giallo/blob/9136c2d78cd43321d2fbd845942ed07ff2e3f435/Cargo.toml
 [ts-bash]: https://github.com/tree-sitter/tree-sitter-bash/blob/a06c2e4415e9bc0346c6b86d401879ffb44058f7/LICENSE

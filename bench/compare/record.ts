@@ -2,8 +2,8 @@
 // A recorded comparison with other highlighters (openspec bench-methodology,
 // task 7.4): `mise run bench:compare-record`.
 //
-// It runs only on the reference host class, as bench/record.ts does, and on a
-// clean tree at one commit.
+// Captures the Linux host's hardware specs dynamically on a clean tree at one
+// commit.
 //
 // It runs every engine of the comparison on the medium and large tiers:
 // the Rust harness's engines through `compare --tsv`, and Shiki's two engines
@@ -13,14 +13,20 @@
 //
 // It writes bench/compare/results/<class>/<date>-<sha8>.json, the record,
 // and the harnesses' output beside it as .txt.
-// A session whose anchor moves more than the class's bound writes no record.
-// `bench/report.ts compute` fills in the compute, which the host cannot know.
+// A session whose anchor moves more than the drift bound writes no record.
+// `bench/report.ts compute` fills in the compute when billed.
 
 import { $ } from "bun";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { type BenchRecord, REFERENCE, referenceHost, type Summary, summary } from "../record.ts";
+import {
+  type BenchRecord,
+  DEFAULT_BOUND_PCT,
+  detectHost,
+  type Summary,
+  summary,
+} from "../record.ts";
 import { dedent } from "../../oracle/dedent.ts";
 
 export const COMPARE_SCHEMA = 1;
@@ -41,6 +47,7 @@ export type CompareRow = {
   setup_ms: Summary;
   first_ms: Summary;
   mib_per_s: Summary;
+  rss_mib?: Summary;
   tokens: number;
   fidelity: number | null;
 };
@@ -66,13 +73,15 @@ export type CompareRecord = {
 
 const TIERS = ["medium", "large"];
 const MANIFEST = "bench/compare/Cargo.toml";
+const LUMIS_MANIFEST = "bench/compare/lumis/Cargo.toml";
+const ARBORIUM_MANIFEST = "bench/compare/arborium/Cargo.toml";
 const FEATURES = "giallo";
 
-/** A crate's version in bench/compare/Cargo.lock. */
-function locked(crate: string): string {
-  const lock = readFileSync("bench/compare/Cargo.lock", "utf8");
+/** A crate's version in `lockPath`. */
+function locked(crate: string, lockPath = "bench/compare/Cargo.lock"): string {
+  const lock = readFileSync(lockPath, "utf8");
   const version = new RegExp(`name = "${crate}"\\nversion = "([^"]+)"`).exec(lock)?.[1];
-  if (!version) throw new Error(`${crate} is not in bench/compare/Cargo.lock`);
+  if (!version) throw new Error(`${crate} is not in ${lockPath}`);
   return version;
 }
 
@@ -107,6 +116,34 @@ function engines(commit: string): CompareEngine[] {
       version: locked("tree-sitter-highlight"),
       features: "one grammar crate per language",
       backend: "tree-sitter",
+      runtime: "rust",
+    },
+    {
+      name: "lumis",
+      version: locked("lumis", "bench/compare/lumis/Cargo.lock"),
+      features: "corpus languages",
+      backend: "tree-sitter with Neovim themes",
+      runtime: "rust",
+    },
+    {
+      name: "arborium",
+      version: locked("arborium", "bench/compare/arborium/Cargo.lock"),
+      features: "corpus languages",
+      backend: "tree-sitter",
+      runtime: "rust",
+    },
+    {
+      name: "ferriki",
+      version: locked("ferriki"),
+      features: "default",
+      backend: "TextMate engine",
+      runtime: "rust",
+    },
+    {
+      name: "irosashi",
+      version: locked("irosashi"),
+      features: "embedded-assets",
+      backend: "TextMate engine",
       runtime: "rust",
     },
     {
@@ -150,12 +187,14 @@ function tsvRows(text: string): Record<string, string>[] {
 /** One TSV row as a record row. */
 function compareRow(row: Record<string, string>): CompareRow {
   const list = (cell: string | undefined) => (cell ?? "").split(",").map(Number);
+  const rss = row.rss_mib && row.rss_mib !== "n/a" ? summary(list(row.rss_mib)) : undefined;
   return {
     file: row.file ?? "",
     engine: row.engine ?? "",
     setup_ms: summary(list(row.setup_ms)),
     first_ms: summary(list(row.first_ms)),
     mib_per_s: summary(list(row.mib_per_s)),
+    ...(rss ? { rss_mib: rss } : {}),
     tokens: Number(row.tokens),
     fidelity: row.fidelity === "n/a" ? null : Number(row.fidelity),
   };
@@ -166,15 +205,20 @@ async function main(): Promise<void> {
     options: {
       rounds: { type: "string", default: "5" },
       cold: { type: "string", default: "11" },
+      "host-class": { type: "string" },
+      "bound-pct": { type: "string", default: String(DEFAULT_BOUND_PCT) },
     },
   });
   const rounds = Number(values.rounds);
   const cold = Number(values.cold);
+  const boundPct = Number(values["bound-pct"]);
   if (!Number.isInteger(rounds) || rounds < 5)
     throw new Error("--rounds needs a whole number of at least 5");
   if (!Number.isInteger(cold) || cold < 3)
     throw new Error("--cold needs a whole number of at least 3");
-  const host = await referenceHost();
+  if (!Number.isFinite(boundPct) || boundPct <= 0)
+    throw new Error("--bound-pct needs a positive number");
+  const host = await detectHost(values["host-class"]);
   if ((await $`git status --porcelain`.text()).trim() !== "") {
     throw new Error(
       "the tree has changes: a record names one commit, so commit or stash them first",
@@ -206,7 +250,10 @@ async function main(): Promise<void> {
     started ${started.toISOString()}
     `;
   const run = async (title: string, command: string[]): Promise<string> => {
+    const t0 = performance.now();
     const output = await $`${command}`.text();
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    console.log(`[bench:compare] ${title} (${secs}s)`);
     raw += ["", `## ${title}`, "", output].join("\n");
     return output;
   };
@@ -233,7 +280,79 @@ async function main(): Promise<void> {
     return summary((nishiki.mib_per_s ?? "").split(",").map(Number)).median;
   };
 
-  const anchorStart = await anchor("anchor, start");
+  const lumisCargo = [
+    "cargo",
+    "run",
+    "--quiet",
+    "--locked",
+    "--release",
+    "--manifest-path",
+    LUMIS_MANIFEST,
+    "--",
+  ];
+  const arboriumCargo = [
+    "cargo",
+    "run",
+    "--quiet",
+    "--locked",
+    "--release",
+    "--manifest-path",
+    ARBORIUM_MANIFEST,
+    "--",
+  ];
+
+  // Layer 0: fast canary across every harness on one language (python/medium)
+  // so broken binaries, themes, or schemas fail in seconds.
+  const anchorStart = await anchor("layer 0 canary + anchor, start");
+  const canaryLumis = tsvRows(
+    await run("layer 0 canary: lumis (python)", [
+      ...lumisCargo,
+      "--tsv",
+      "--tier",
+      "medium",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "python",
+    ]),
+  );
+  const canaryArborium = tsvRows(
+    await run("layer 0 canary: arborium (python)", [
+      ...arboriumCargo,
+      "--tsv",
+      "--tier",
+      "medium",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "python",
+    ]),
+  );
+  const canaryBun = tsvRows(
+    await run("layer 0 canary: bun engines (python)", [
+      "bun",
+      "bench/compare/shiki.ts",
+      "time",
+      "--tsv",
+      "--rounds",
+      "1",
+      "--cold",
+      "1",
+      "--tier",
+      "medium",
+      "python",
+    ]),
+  );
+  if (canaryLumis.length === 0 || canaryArborium.length === 0 || canaryBun.length === 0) {
+    throw new Error("layer 0 canary returned no rows from one of the comparator harnesses");
+  }
+  console.log(
+    `✔ layer 0 canary: anchor ${anchorStart.toFixed(1)} MiB/s ` +
+      `(lumis=${canaryLumis.length}, arborium=${canaryArborium.length}, bun=${canaryBun.length})`,
+  );
+
   const rows: CompareRow[] = [];
   for (const tier of TIERS) {
     const output = await run(`Rust engines, ${tier} tier`, [
@@ -247,6 +366,28 @@ async function main(): Promise<void> {
       String(cold),
     ]);
     rows.push(...tsvRows(output).map(compareRow));
+    const lumisOutput = await run(`lumis, ${tier} tier`, [
+      ...lumisCargo,
+      "--tsv",
+      "--tier",
+      tier,
+      "--rounds",
+      String(rounds),
+      "--cold",
+      String(cold),
+    ]);
+    rows.push(...tsvRows(lumisOutput).map(compareRow));
+    const arboriumOutput = await run(`arborium, ${tier} tier`, [
+      ...arboriumCargo,
+      "--tsv",
+      "--tier",
+      tier,
+      "--rounds",
+      String(rounds),
+      "--cold",
+      String(cold),
+    ]);
+    rows.push(...tsvRows(arboriumOutput).map(compareRow));
   }
   const bun = await run("Bun engines", [
     "bun",
@@ -263,13 +404,13 @@ async function main(): Promise<void> {
   const anchorEnd = await anchor("anchor, end");
   const driftPct = Math.abs(anchorEnd / anchorStart - 1) * 100;
   const home = join("target/compare/record", stem);
-  if (driftPct > REFERENCE.bound_pct) {
+  if (driftPct > boundPct) {
     mkdirSync(home, { recursive: true });
     await Bun.write(join(home, `${stem}.txt`), raw);
     throw new Error(
       `the anchor moved ${driftPct.toFixed(2)}% (${anchorStart.toFixed(1)} to ` +
-        `${anchorEnd.toFixed(1)} MiB/s), over the reference class's bound of ` +
-        `${REFERENCE.bound_pct}%: no record written; rerun. The output is in ${home}`,
+        `${anchorEnd.toFixed(1)} MiB/s), over the bound of ` +
+        `${boundPct}%: no record written; rerun. The output is in ${home}`,
     );
   }
 
@@ -307,7 +448,7 @@ async function main(): Promise<void> {
       start_mib_s: anchorStart,
       end_mib_s: anchorEnd,
       drift_pct: driftPct,
-      bound_pct: REFERENCE.bound_pct,
+      bound_pct: boundPct,
     },
     compute: null,
     rows,

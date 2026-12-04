@@ -87,6 +87,7 @@ queue:
     plan: openspec/changes/throughput/proposal.md
     notes:
       - 2026-11-30, verified Arena cache, 1.5 KiB Tables skips, hot-lexer dispatch.
+      - 2026-12-03, target 2x-3x throughput (200-300+ MiB/s median) at 100.00% Shiki fidelity.
 
   - id: NSK-020
     title: Finish stream-benchmarks traces and reference-host record
@@ -110,7 +111,7 @@ queue:
     plan: openspec/changes/bench-later-questions/proposal.md
     notes:
       - 2026-12-01, benchmark-only 0.2.x follow-up.
-
+archive:
   - id: NSK-036
     title: Retire Namespace bench gate and publish fresh SOTA comparison numbers
     scope: bench, docs
@@ -118,21 +119,19 @@ queue:
       Recorded benchmarks capture host hardware characteristics on current
       non-Namespace machines, compare nishiki against current industry highlighters, and surface
       reproducible summary numbers in README.md and bench/README.md.
-    blocked_by: []
-    acceptance:
-      - bench/record.ts, bench/compare/record.ts, and mise-tasks/bench/* record machine hardware
-        specs dynamically without requiring /nsc or namespace-8x16.
-      - Fresh comparison benchmarks measure throughput, cold start, streaming latency, binary
-        size, RSS, and Shiki fidelity against syntect, tree-sitter-highlight, Shiki, Pierre,
-        giallo, lumis, arborium, ferriki, and irosashi.
-      - README.md and bench/README.md display a reproducible, machine-generated summary of the
-        current numbers with full hardware characteristics.
     notes:
       - >-
         Operator request, 2026-12-03: keep comparative numbers front and center against
         industry-standard highlighters, and do not assume Namespace (mention historical machine
         characteristics only).
-archive:
+    completed: 2026-12-04T02:07:08
+    evidence:
+      - >-
+        Retired Namespace bench gates, added breadth-first layered recording, recorded 11-engine
+        SOTA comparison and full corpus bench, and surfaced summaries in README.md and
+        bench/README.md.
+    disposition: completed
+
   - id: NSK-030
     title: Clean up repository-wide IDE IntelliSense findings
     scope: hygiene

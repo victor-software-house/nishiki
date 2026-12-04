@@ -43,7 +43,7 @@ import { createJavaScriptRegexEngine } from "shiki@4.6.0/engine/javascript";
 import { createOnigurumaEngine } from "shiki@4.6.0/engine/oniguruma";
 import { ShikiStreamTokenizer } from "@shikijs/stream@4.6.0";
 import { loadTraces, type Trace } from "../traces.ts";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 
@@ -212,12 +212,15 @@ async function pierreReady(file: File): Promise<Ready> {
     throw new Error(`${pierreTheme} is missing: run mise run bench:compare, which writes it`);
   }
   const zedTheme = await Bun.file(pierreTheme).json();
-  const { createHighlighter: createPierre } = await import("@pierre/highlights@0.4.0");
-  const highlighter = createPierre();
+  const { codeToTokens, isSupportedLanguage } = await import("@pierre/highlights@0.6.0");
+  if (!isSupportedLanguage(file.lang)) {
+    throw new Error(`pierre does not support ${file.lang}`);
+  }
+  // Initialize the shared WASM module during setup, matching Shiki's setup phase.
+  codeToTokens("", { lang: file.lang, theme: zedTheme, tokenizeMaxLineLength: 0 });
   return {
     run: (code) =>
-      highlighter.codeToTokens(code, { lang: file.lang, theme: zedTheme, tokenizeMaxLineLength: 0 })
-        .tokens,
+      codeToTokens(code, { lang: file.lang, theme: zedTheme, tokenizeMaxLineLength: 0 }).tokens,
     dispose: () => {},
   };
 }
@@ -231,7 +234,19 @@ const engines = {
 } as const;
 type EngineName = keyof typeof engines;
 
-/** Times one fresh setup and one first document; prints both, in ms. */
+/** Peak resident set size of this process in MiB (VmHWM on Linux, fallback RSS). */
+function peakRssMib(): number {
+  try {
+    const status = readFileSync("/proc/self/status", "utf8");
+    const kib = Number(status.match(/^VmHWM:\s*(\d+)\s*kB$/m)?.[1]);
+    if (Number.isFinite(kib) && kib > 0) return kib / 1024;
+  } catch {
+    // Non-Linux fallback below.
+  }
+  return process.memoryUsage().rss / (1 << 20);
+}
+
+/** Times one fresh setup and one first document; prints setup ms, first ms, and peak RSS MiB. */
 async function sample(engine: EngineName, file: File): Promise<void> {
   const code = await text(file);
   const start = performance.now();
@@ -239,7 +254,7 @@ async function sample(engine: EngineName, file: File): Promise<void> {
   const setup = performance.now();
   ready.run(code);
   const first = performance.now();
-  console.log(`${setup - start} ${first - setup}`);
+  console.log(`${setup - start} ${first - setup} ${peakRssMib()}`);
 }
 
 /** The median of `values`. */
@@ -249,11 +264,18 @@ function median(values: number[]): number {
 }
 
 /** What `time` measures and how it prints, from the command line. */
-type TimeOptions = { rounds: number; cold: number; tiers: string[]; output: "medians" | "tsv" };
+type TimeOptions = {
+  rounds: number;
+  cold: number;
+  tiers: string[];
+  languages: string[];
+  output: "medians" | "tsv";
+};
 
 function timeOptions(args: string[]): TimeOptions {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
     args,
+    allowPositionals: true,
     options: {
       rounds: { type: "string", default: "5" },
       cold: { type: "string", default: "1" },
@@ -267,30 +289,46 @@ function timeOptions(args: string[]): TimeOptions {
     throw new Error("--rounds needs a whole number of at least 1");
   if (!Number.isInteger(cold) || cold < 1)
     throw new Error("--cold needs a whole number of at least 1");
-  return { rounds, cold, tiers: values.tier, output: values.tsv ? "tsv" : "medians" };
+  return {
+    rounds,
+    cold,
+    tiers: values.tier,
+    languages: positionals,
+    output: values.tsv ? "tsv" : "medians",
+  };
 }
 
 async function time(options: TimeOptions): Promise<void> {
-  const all = files().filter(
-    (file) => options.tiers.length === 0 || options.tiers.includes(file.name.split("/")[1] ?? ""),
-  );
+  const all = files().filter((file) => {
+    const [language = "", tier = ""] = file.name.split("/");
+    const tierOk = options.tiers.length === 0 || options.tiers.includes(tier);
+    const langOk = options.languages.length === 0 || options.languages.includes(language);
+    return tierOk && langOk;
+  });
   const names = Object.keys(engines) as EngineName[];
   if (options.output === "tsv")
-    console.log("file\tengine\tsetup_ms\tfirst_ms\tmib_per_s\ttokens\tfidelity");
+    console.log("file\tengine\tsetup_ms\tfirst_ms\tmib_per_s\trss_mib\ttokens\tfidelity");
   for (const file of all) {
     const code = await text(file);
     const bytes = encoder.encode(code).length;
     const shiki = await referenceOf(file);
     for (const engine of names) {
+      let ready: Ready;
+      try {
+        ready = await engines[engine](file);
+      } catch {
+        continue;
+      }
       const setups: number[] = [];
       const firsts: number[] = [];
+      const rss: number[] = [];
       for (let sampled = 0; sampled < options.cold; sampled++) {
         const cold = Bun.spawnSync(["bun", import.meta.path, "sample", engine, file.name]);
-        const [setup, first] = cold.stdout.toString().trim().split(" ").map(Number);
+        const [setup, first, peak] = cold.stdout.toString().trim().split(" ").map(Number);
         setups.push(setup ?? Number.NaN);
         firsts.push(first ?? Number.NaN);
+        rss.push(peak ?? Number.NaN);
       }
-      const ready = await engines[engine](file);
       const run = () => ready.run(code);
       run();
       const speeds: number[] = [];
@@ -309,13 +347,23 @@ async function time(options: TimeOptions): Promise<void> {
       const score = fidelity(code, coloursOf(tokens), shiki);
       const row =
         options.output === "tsv"
-          ? [file.name, engine, setups.join(","), firsts.join(","), speeds.join(","), count, score]
+          ? [
+              file.name,
+              engine,
+              setups.join(","),
+              firsts.join(","),
+              speeds.join(","),
+              rss.join(","),
+              count,
+              score,
+            ]
           : [
               engine,
               file.name,
               median(setups),
               median(firsts),
               median(speeds),
+              median(rss).toFixed(1),
               count,
               score.toFixed(2),
             ];
@@ -395,7 +443,7 @@ async function zedTheme(): Promise<unknown> {
 async function pierreStream(trace: Trace): Promise<Replay> {
   const theme = await zedTheme();
   const start = performance.now();
-  const { StreamTokenizer } = await import("@pierre/highlights@0.4.0");
+  const { StreamTokenizer } = await import("@pierre/highlights@0.6.0");
   const tokenizer = new StreamTokenizer({
     lang: trace.language,
     theme,
@@ -420,7 +468,7 @@ async function pierreStream(trace: Trace): Promise<Replay> {
 async function pierreLive(trace: Trace): Promise<Replay> {
   const theme = await zedTheme();
   const start = performance.now();
-  const { LiveTokenizer } = await import("@pierre/highlights@0.4.0");
+  const { LiveTokenizer } = await import("@pierre/highlights@0.6.0");
   const live = new LiveTokenizer({
     lang: trace.language,
     theme,

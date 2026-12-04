@@ -21,6 +21,11 @@ import { type BenchRecord, SCHEMA, type Summary } from "./record.ts";
 
 const BEGIN = "<!-- record summary: rendered by `mise run bench:report summary` -->";
 const END = "<!-- end of record summary -->";
+const REPO_URL = "https://github.com/victor-software-house/nishiki";
+const ROOT_README = "README.md";
+const CRATE_README = "crates/nishiki/README.md";
+const ROOT_BEGIN = "<!-- compare summary: rendered by `mise run bench:report summary` -->";
+const ROOT_END = "<!-- end of compare summary -->";
 const NO_RECORD = "No record under this method yet.";
 const PROBE = "openspec/research/2026-11-04-bench-host-probe-criterion.md";
 
@@ -207,7 +212,7 @@ export function renderRecord(record: BenchRecord, stem: string): string {
     tableRow("When", `${record.started} to ${record.finished}`),
     tableRow(
       "Rounds",
-      `${record.rounds} of every Criterion bench and of the latency program; ` +
+      `${record.rounds} of every Criterion bench${record.profile ? ` (${record.profile} profile)` : ""} and of the latency program; ` +
         `${record.cold_processes} cold processes per file, the first 3 rounds dropped`,
     ),
     tableRow(
@@ -361,8 +366,9 @@ export function renderSummary(newest: { path: string; record: BenchRecord } | un
   const out = [
     BEGIN,
     "",
-    `${record.host.class}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
+    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
       `[the full record](results/${page}).`,
+    "",
     standing(record, `../${PROBE}`),
     "",
     "| Figure | Median over languages | Worst | Median spread over rounds |",
@@ -381,6 +387,7 @@ export function renderCompareRecord(record: CompareRecord, stem: string): string
     ? `${record.compute.seconds} s, ${fixed(record.compute.unit_minutes, 1)} unit minutes, ` +
       `$${fixed(record.compute.usd, 2)}`
     : "not filled in";
+  const hasRss = record.rows.some((row) => row.rss_mib !== undefined);
   const out: string[] = [
     `# ${record.date}, commit ${sha8}: comparison with other highlighters`,
     "",
@@ -442,27 +449,62 @@ export function renderCompareRecord(record: CompareRecord, stem: string): string
       "and its spread is the largest round minus the smallest, over the median.",
     "Fidelity is the share of non-whitespace bytes whose colour matches Shiki's, in percent.",
     "",
-    "| file | engine | setup ms | first document ms | warm MiB/s | spread | tokens | fidelity |",
-    "|:--|:--|--:|--:|--:|--:|--:|--:|",
+    hasRss
+      ? "| file | engine | setup ms | first document ms | warm MiB/s | spread | " +
+        "peak RSS MiB | tokens | fidelity |"
+      : "| file | engine | setup ms | first document ms | warm MiB/s | spread | tokens | fidelity |",
+    hasRss ? "|:--|:--|--:|--:|--:|--:|--:|--:|--:|" : "|:--|:--|--:|--:|--:|--:|--:|--:|",
   ];
   for (const row of record.rows.toSorted(
     (a, b) => ordinal(a.file, b.file) || ordinal(a.engine, b.engine),
   )) {
     const fidelity = row.fidelity === null ? "n/a" : `${fixed(row.fidelity, 2)}%`;
-    out.push(
-      tableRow(
-        row.file,
-        row.engine,
-        fixed(row.setup_ms.median, 2),
-        fixed(row.first_ms.median, 2),
-        fixed(row.mib_per_s.median, 1),
-        `${fixed(row.mib_per_s.spread_pct, 1)}%`,
-        row.tokens,
-        fidelity,
-      ),
-    );
+    const cells: (string | number)[] = [
+      row.file,
+      row.engine,
+      fixed(row.setup_ms.median, 2),
+      fixed(row.first_ms.median, 2),
+      fixed(row.mib_per_s.median, 1),
+      `${fixed(row.mib_per_s.spread_pct, 1)}%`,
+    ];
+    if (hasRss) {
+      cells.push(row.rss_mib ? fixed(row.rss_mib.median, 1) : "n/a");
+    }
+    cells.push(row.tokens, fidelity);
+    out.push(tableRow(...cells));
   }
   return `${out.join("\n")}\n`;
+}
+
+/** Shared summary table rows for a comparison record. */
+function compareSummaryTable(record: CompareRecord): string[] {
+  const hasRss = record.rows.some((row) => row.rss_mib !== undefined);
+  const out = [
+    hasRss
+      ? "| Engine | Files | Warm MiB/s, median | First document ms, median | " +
+        "Peak RSS MiB, median | Fidelity, median |"
+      : "| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |",
+    hasRss ? "|:--|--:|--:|--:|--:|--:|" : "|:--|--:|--:|--:|--:|",
+  ];
+  for (const engine of record.engines) {
+    const rows = record.rows.filter((row) => row.engine === engine.name);
+    if (rows.length === 0) continue;
+    const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
+    const fidelity = fidelities.length === 0 ? "n/a" : `${fixed(median(fidelities), 2)}%`;
+    const cells: (string | number)[] = [
+      engine.name,
+      rows.length,
+      fixed(median(rows.map((row) => row.mib_per_s.median)), 1),
+      fixed(median(rows.map((row) => row.first_ms.median)), 2),
+    ];
+    if (hasRss) {
+      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
+      cells.push(rss.length === 0 ? "n/a" : fixed(median(rss), 1));
+    }
+    cells.push(fidelity);
+    out.push(tableRow(...cells));
+  }
+  return out;
 }
 
 /** bench/compare/README.md's summary of the newest comparison, markers
@@ -476,38 +518,114 @@ export function renderCompareSummary(
   const out = [
     BEGIN,
     "",
-    `${record.host.class}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
       `tiers ${record.tiers.join(" and ")}; [the full record](results/${page}).`,
+    "",
     standing(record, `../../${PROBE}`),
     "",
-    "| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |",
-    "|:--|--:|--:|--:|--:|",
+    ...compareSummaryTable(record),
+    "",
+    END,
   ];
-  for (const engine of record.engines) {
-    const rows = record.rows.filter((row) => row.engine === engine.name);
-    if (rows.length === 0) continue;
-    const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
-    const fidelity = fidelities.length === 0 ? "n/a" : `${fixed(median(fidelities), 2)}%`;
-    out.push(
-      tableRow(
-        engine.name,
-        rows.length,
-        fixed(median(rows.map((row) => row.mib_per_s.median)), 1),
-        fixed(median(rows.map((row) => row.first_ms.median)), 2),
-        fidelity,
-      ),
+  return out.join("\n");
+}
+
+/** Root README.md's comparison summary, markers included. */
+export function renderRootCompareSummary(
+  newest: { path: string; record: CompareRecord } | undefined,
+): string {
+  if (!newest) return [ROOT_BEGIN, NO_RECORD, ROOT_END].join("\n\n");
+  const { path, record } = newest;
+  const page = join(basename(dirname(path)), `${basename(path, ".json")}.md`);
+  const metrics = record.engines
+    .map((engine) => {
+      const rows = record.rows.filter((row) => row.engine === engine.name);
+      if (rows.length === 0) return null;
+      const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
+      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
+      return {
+        name: engine.name,
+        files: rows.length,
+        mib: median(rows.map((row) => row.mib_per_s.median)),
+        firstMs: median(rows.map((row) => row.first_ms.median)),
+        rssMib: rss.length === 0 ? null : median(rss),
+        fidelity: fidelities.length === 0 ? null : median(fidelities),
+      };
+    })
+    .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  const nishiki = metrics.find((entry) => entry.name === "nishiki");
+  const fullAccuracyPeers = metrics.filter(
+    (entry) => entry.name !== "nishiki" && entry.fidelity !== null && entry.fidelity >= 99.99,
+  );
+  const fastestPeer = fullAccuracyPeers.toSorted((a, b) => b.mib - a.mib)[0];
+  const shikiOnig = metrics.find((entry) => entry.name === "shiki-oniguruma");
+  const lead: string[] = [];
+  if (
+    nishiki &&
+    fastestPeer &&
+    nishiki.fidelity !== null &&
+    nishiki.fidelity >= 99.99 &&
+    nishiki.mib > fastestPeer.mib
+  ) {
+    const vsPeer = fixed(nishiki.mib / fastestPeer.mib, 1);
+    const vsShiki = shikiOnig
+      ? `, and ${fixed(nishiki.mib / shikiOnig.mib, 1)}x faster than Shiki (Oniguruma)`
+      : "";
+    const rssPart = nishiki.rssMib === null ? "" : `, ${fixed(nishiki.rssMib, 1)} MiB peak RSS`;
+    const approxLosses = metrics
+      .filter((entry) => entry.fidelity !== null && entry.fidelity < 99.99)
+      .map((entry) => Math.round(100 - (entry.fidelity ?? 100)));
+    const minLoss = Math.min(...approxLosses);
+    const maxLoss = Math.max(...approxLosses);
+    lead.push(
+      `Across all ${nishiki.files} medium and large corpus files, ` +
+        `nishiki is the fastest engine with ${fixed(nishiki.fidelity, 2)}% Shiki fidelity.`,
+      `It reaches ${fixed(nishiki.mib, 1)} MiB/s median throughput, ` +
+        `${fixed(nishiki.firstMs, 2)} ms first document${rssPart}.`,
+      "",
+      `That is ${vsPeer}x faster than the next 100%-accurate engine ` +
+        `(${fastestPeer.name} at ${fixed(fastestPeer.mib, 1)} MiB/s)${vsShiki}.`,
     );
+    if (approxLosses.length > 0) {
+      lead.push(
+        `Engines that drop TextMate scope fidelity lose ${minLoss}% to ${maxLoss}% ` +
+          "of colour matches or omit parts of the corpus.",
+      );
+    }
   }
-  out.push("", END);
+  const out = [
+    ROOT_BEGIN,
+    "",
+    ...lead,
+    ...(lead.length > 0 ? [""] : []),
+    `Measured on ${hostLine(record)} (${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+      `tiers ${record.tiers.join(" and ")}).`,
+    `Full record: \`bench/compare/results/${page}\` ` +
+      `([methodology](${REPO_URL}/blob/${record.commit}/bench/compare/README.md)).`,
+    "",
+    ...compareSummaryTable(record),
+    "",
+    ROOT_END,
+  ];
   return out.join("\n");
 }
 
 /** `readme`'s text with its summary block replaced by `summary`. */
+function withMarkers(
+  readme: string,
+  text: string,
+  begin: string,
+  end: string,
+  summary: string,
+): string {
+  const start = text.indexOf(begin);
+  const stop = text.indexOf(end);
+  if (start < 0 || stop < start) throw new Error(`${readme} lacks the record markers`);
+  return text.slice(0, start) + summary + text.slice(stop + end.length);
+}
+
 function withSummary(readme: string, text: string, summary: string): string {
-  const start = text.indexOf(BEGIN);
-  const end = text.indexOf(END);
-  if (start < 0 || end < start) throw new Error(`${readme} lacks the record markers`);
-  return text.slice(0, start) + summary + text.slice(end + END.length);
+  return withMarkers(readme, text, BEGIN, END, summary);
 }
 
 const BENCH: Kind<BenchRecord> = {
@@ -612,12 +730,40 @@ async function main(): Promise<void> {
     case "summary": {
       await summarise(BENCH);
       await summarise(COMPARE);
+      const rootText = readFileSync(ROOT_README, "utf8");
+      const updatedRoot = withMarkers(
+        ROOT_README,
+        rootText,
+        ROOT_BEGIN,
+        ROOT_END,
+        renderRootCompareSummary(records(COMPARE).at(-1)),
+      );
+      await Bun.write(ROOT_README, updatedRoot);
+      await Bun.write(CRATE_README, updatedRoot);
+      console.log(`✔ ${ROOT_README}`);
+      console.log(`✔ ${CRATE_README}`);
       return;
     }
     case "check": {
       const bench = problems(BENCH);
       const compare = problems(COMPARE);
       const found = [...bench.found, ...compare.found];
+      const rootText = readFileSync(ROOT_README, "utf8");
+      if (
+        rootText !==
+        withMarkers(
+          ROOT_README,
+          rootText,
+          ROOT_BEGIN,
+          ROOT_END,
+          renderRootCompareSummary(records(COMPARE).at(-1)),
+        )
+      ) {
+        found.push(`${ROOT_README}'s compare summary differs from the newest comparison record`);
+      }
+      if (readFileSync(CRATE_README, "utf8") !== rootText) {
+        found.push(`${CRATE_README} differs from ${ROOT_README}`);
+      }
       if (found.length > 0) {
         throw new Error(
           [
@@ -628,7 +774,7 @@ async function main(): Promise<void> {
         );
       }
       console.log(
-        `✔ ${bench.count} records, ${compare.count} comparison records and both README ` +
+        `✔ ${bench.count} records, ${compare.count} comparison records and all README ` +
           `summaries match their JSON`,
       );
       return;
