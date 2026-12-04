@@ -2,10 +2,9 @@
 // A recorded benchmark session (openspec bench-methodology, design
 // decisions 11 and 12): `mise run bench:record`.
 //
-// It runs only on the reference host class, Namespace 8x16, unpinned
-// (design decision 11; openspec/research/2026-11-04-bench-host-probe-criterion.md).
-// On any other host it refuses and names that class.
-// On a clean tree at one commit, it builds the bench workspace, then runs:
+// Records the current Linux host's hardware characteristics dynamically under
+// bench/results/<host-class>/<date>-<sha8>.json on a clean tree at one commit.
+// It builds the bench workspace, then runs:
 //
 // - the anchor, lex/python/medium for 2 s, at the start and at the end;
 // - `--rounds` rounds (5 at least) of every Criterion bench and of the
@@ -15,14 +14,13 @@
 // It writes the record, bench/results/<class>/<date>-<sha8>.json.
 // The harness output goes beside it as .txt.
 //
-// A session whose anchor moves more than the class's measured drift bound
-// writes no record and fails. Rerun it.
-// The host cannot know its own bill.
-// `compute` starts null, and `bench/report.ts compute` fills it.
+// A session whose anchor moves more than the drift bound writes no record and
+// fails. Rerun it.
+// `compute` starts null, and `bench/report.ts compute` fills it when billed.
 
 import { $ } from "bun";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
-import { availableParallelism, release } from "node:os";
+import { arch, availableParallelism, release } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { dedent } from "../oracle/dedent.ts";
@@ -102,19 +100,25 @@ export type BenchRecord = {
 const ANCHOR = "lex/python/medium";
 
 /**
- * The reference host class, with the shape and marker that identify it.
- * Its anchor bound is the 90th-percentile first-to-last drift across
- * languages, rounded up; see
+ * Default anchor drift bound, in percent: the 90th-percentile first-to-last
+ * drift across languages, rounded up; see
  * openspec/research/2026-11-04-bench-host-probe-criterion.md.
  */
-export const REFERENCE = {
-  class: "namespace-8x16",
-  cpus: 8,
-  threads_per_core: 2,
-  memory_mib: { min: 15_000, max: 17_000 },
-  marker: "/nsc",
-  bound_pct: 11,
-} as const;
+export const DEFAULT_BOUND_PCT = 11;
+
+/** Compact public hardware slug derived from CPU model, CPU count, and RAM. */
+function defaultHostClass(cpu: string, cpus: number, memoryMib: number): string {
+  const cpuSlug = cpu
+    .toLowerCase()
+    .replace(/\b(processor|cpu|core|with|radeon|graphics)\b/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .split("-")
+    .slice(0, 3)
+    .join("-");
+  const gib = Math.max(1, Math.round(memoryMib / 1024));
+  return `linux-${arch()}-${cpuSlug || "cpu"}-${cpus}c-${gib}g`;
+}
 
 const MIB = 1 << 20;
 
@@ -176,43 +180,35 @@ function tsv(text: string): Record<string, string>[] {
   return rows.map((row) => Object.fromEntries(row.split("\t").map((cell, i) => [names[i], cell])));
 }
 
-/** This host's description, or an error naming the reference class when it is another host. */
-export async function referenceHost(): Promise<BenchRecord["host"]> {
-  if (process.platform !== "linux")
-    throw new Error(
-      `a record comes from the reference host class, ${REFERENCE.class}, ` +
-        `and this host is not Linux`,
-    );
+/** This Linux host's recorded hardware description. */
+export async function detectHost(hostClass?: string): Promise<BenchRecord["host"]> {
+  if (process.platform !== "linux") {
+    throw new Error("a benchmark record must be captured on Linux so /proc hardware data matches");
+  }
   const cpuinfo = readFileSync("/proc/cpuinfo", "utf8");
   const meminfo = readFileSync("/proc/meminfo", "utf8");
   const osRelease = readFileSync("/etc/os-release", "utf8");
   const lscpu = await $`lscpu`.nothrow().quiet().text();
-  const found = {
-    class: REFERENCE.class,
-    cpu: cpuinfo.match(/^model name\s*:\s*(.+)$/m)?.[1] ?? "unknown",
-    cpus: availableParallelism(),
-    threads_per_core: Number(lscpu.match(/^Thread\(s\) per core:\s*(\d+)/m)?.[1] ?? 0),
-    memory_mib: Math.round(Number(meminfo.match(/^MemTotal:\s*(\d+) kB/m)?.[1] ?? 0) / 1024),
-    os: osRelease.match(/^PRETTY_NAME="?([^"\n]+)"?$/m)?.[1] ?? "unknown",
-    kernel: release(),
-  };
-  const matches =
-    existsSync(REFERENCE.marker) &&
-    found.cpus === REFERENCE.cpus &&
-    found.threads_per_core === REFERENCE.threads_per_core &&
-    found.memory_mib >= REFERENCE.memory_mib.min &&
-    found.memory_mib <= REFERENCE.memory_mib.max;
-  if (!matches) {
-    const marker = existsSync(REFERENCE.marker) ? "" : ` and no ${REFERENCE.marker}`;
+  const cpu = cpuinfo.match(/^model name\s*:\s*(.+)$/m)?.[1]?.trim() ?? "unknown";
+  const cpus = availableParallelism();
+  const threads_per_core = Number(lscpu.match(/^Thread\(s\) per core:\s*(\d+)/m)?.[1] ?? 1);
+  const memory_mib = Math.round(Number(meminfo.match(/^MemTotal:\s*(\d+) kB/m)?.[1] ?? 0) / 1024);
+  const os = osRelease.match(/^PRETTY_NAME="?([^"\n]+)"?$/m)?.[1] ?? "unknown";
+  const slug = hostClass?.trim() || defaultHostClass(cpu, cpus, memory_mib);
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(slug)) {
     throw new Error(
-      `a record comes only from the reference host class, ${REFERENCE.class}: ` +
-        `${REFERENCE.cpus} CPUs, ${REFERENCE.threads_per_core} threads a core, ` +
-        `about 16 GB and Namespace's ${REFERENCE.marker}; ` +
-        `this host has ${found.cpus} CPUs, ${found.threads_per_core} threads a core, ` +
-        `${found.memory_mib} MiB${marker}`,
+      `--host-class ${JSON.stringify(slug)} must contain only lowercase letters, digits, ., _, -`,
     );
   }
-  return found;
+  return {
+    class: slug,
+    cpu,
+    cpus,
+    threads_per_core,
+    memory_mib,
+    os,
+    kernel: release(),
+  };
 }
 
 async function main(): Promise<void> {
@@ -220,15 +216,20 @@ async function main(): Promise<void> {
     options: {
       rounds: { type: "string", default: "5" },
       "cold-processes": { type: "string", default: "31" },
+      "host-class": { type: "string" },
+      "bound-pct": { type: "string", default: String(DEFAULT_BOUND_PCT) },
     },
   });
   const rounds = Number(values.rounds);
   const coldProcesses = Number(values["cold-processes"]);
+  const boundPct = Number(values["bound-pct"]);
   if (!Number.isInteger(rounds) || rounds < 5)
     throw new Error("--rounds needs a whole number of at least 5");
   if (!Number.isInteger(coldProcesses) || coldProcesses < 4)
     throw new Error("--cold-processes needs a whole number of at least 4");
-  const host = await referenceHost();
+  if (!Number.isFinite(boundPct) || boundPct <= 0)
+    throw new Error("--bound-pct needs a positive number");
+  const host = await detectHost(values["host-class"]);
   if ((await $`git status --porcelain`.text()).trim() !== "") {
     throw new Error(
       "the tree has changes: a record names one commit, so commit or stash them first",
@@ -303,12 +304,12 @@ async function main(): Promise<void> {
   const anchorEnd = await anchor("anchor-end");
   const driftPct = Math.abs(anchorEnd / anchorStart - 1) * 100;
 
-  if (driftPct > REFERENCE.bound_pct) {
+  if (driftPct > boundPct) {
     await Bun.write(join(home, `${stem}.txt`), raw);
     throw new Error(
       `the anchor moved ${driftPct.toFixed(2)}% (${anchorStart.toFixed(1)} to ` +
-        `${anchorEnd.toFixed(1)} MiB/s), over the reference class's bound of ` +
-        `${REFERENCE.bound_pct}%: no record written; rerun. The output is in ${home}`,
+        `${anchorEnd.toFixed(1)} MiB/s), over the bound of ` +
+        `${boundPct}%: no record written; rerun. The output is in ${home}`,
     );
   }
   const numbers = (rows: Record<string, string>[], column: string) =>
@@ -332,7 +333,7 @@ async function main(): Promise<void> {
       start_mib_s: anchorStart,
       end_mib_s: anchorEnd,
       drift_pct: driftPct,
-      bound_pct: REFERENCE.bound_pct,
+      bound_pct: boundPct,
     },
     compute: null,
     criterion: [...criterion].map(([id, { unit, rounds }]) => ({

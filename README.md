@@ -137,6 +137,14 @@ The crate bundles no grammar for this; the caller brings each one.
 | YAML | `Language::Yaml` | `lang-yaml` | `all` | `yaml`, `yml` |
 | Zig | `Language::Zig` | `lang-zig` | `all` | `zig` |
 
+## Benchmarks
+
+<!-- compare summary: rendered by `mise run bench:report summary` -->
+
+No record under this method yet.
+
+<!-- end of compare summary -->
+
 ## Status
 
 - The API is unstable while the version is `0.x`.

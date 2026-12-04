@@ -21,8 +21,12 @@ import { type BenchRecord, SCHEMA, type Summary } from "./record.ts";
 
 const BEGIN = "<!-- record summary: rendered by `mise run bench:report summary` -->";
 const END = "<!-- end of record summary -->";
+const ROOT_README = "README.md";
+const ROOT_BEGIN = "<!-- compare summary: rendered by `mise run bench:report summary` -->";
+const ROOT_END = "<!-- end of compare summary -->";
 const NO_RECORD = "No record under this method yet.";
 const PROBE = "openspec/research/2026-11-04-bench-host-probe-criterion.md";
+const REPO_BLOB = "https://github.com/victor-software-house/nishiki/blob/main";
 
 /** Fails with `message` unless `condition` holds. */
 function expect(condition: boolean, path: string, message: string): asserts condition {
@@ -361,7 +365,7 @@ export function renderSummary(newest: { path: string; record: BenchRecord } | un
   const out = [
     BEGIN,
     "",
-    `${record.host.class}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
+    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`; ` +
       `[the full record](results/${page}).`,
     standing(record, `../${PROBE}`),
     "",
@@ -381,6 +385,7 @@ export function renderCompareRecord(record: CompareRecord, stem: string): string
     ? `${record.compute.seconds} s, ${fixed(record.compute.unit_minutes, 1)} unit minutes, ` +
       `$${fixed(record.compute.usd, 2)}`
     : "not filled in";
+  const hasRss = record.rows.some((row) => row.rss_mib !== undefined);
   const out: string[] = [
     `# ${record.date}, commit ${sha8}: comparison with other highlighters`,
     "",
@@ -442,27 +447,62 @@ export function renderCompareRecord(record: CompareRecord, stem: string): string
       "and its spread is the largest round minus the smallest, over the median.",
     "Fidelity is the share of non-whitespace bytes whose colour matches Shiki's, in percent.",
     "",
-    "| file | engine | setup ms | first document ms | warm MiB/s | spread | tokens | fidelity |",
-    "|:--|:--|--:|--:|--:|--:|--:|--:|",
+    hasRss
+      ? "| file | engine | setup ms | first document ms | warm MiB/s | spread | " +
+        "peak RSS MiB | tokens | fidelity |"
+      : "| file | engine | setup ms | first document ms | warm MiB/s | spread | tokens | fidelity |",
+    hasRss ? "|:--|:--|--:|--:|--:|--:|--:|--:|--:|" : "|:--|:--|--:|--:|--:|--:|--:|--:|",
   ];
   for (const row of record.rows.toSorted(
     (a, b) => ordinal(a.file, b.file) || ordinal(a.engine, b.engine),
   )) {
     const fidelity = row.fidelity === null ? "n/a" : `${fixed(row.fidelity, 2)}%`;
-    out.push(
-      tableRow(
-        row.file,
-        row.engine,
-        fixed(row.setup_ms.median, 2),
-        fixed(row.first_ms.median, 2),
-        fixed(row.mib_per_s.median, 1),
-        `${fixed(row.mib_per_s.spread_pct, 1)}%`,
-        row.tokens,
-        fidelity,
-      ),
-    );
+    const cells: (string | number)[] = [
+      row.file,
+      row.engine,
+      fixed(row.setup_ms.median, 2),
+      fixed(row.first_ms.median, 2),
+      fixed(row.mib_per_s.median, 1),
+      `${fixed(row.mib_per_s.spread_pct, 1)}%`,
+    ];
+    if (hasRss) {
+      cells.push(row.rss_mib ? fixed(row.rss_mib.median, 1) : "n/a");
+    }
+    cells.push(row.tokens, fidelity);
+    out.push(tableRow(...cells));
   }
   return `${out.join("\n")}\n`;
+}
+
+/** Shared summary table rows for a comparison record. */
+function compareSummaryTable(record: CompareRecord): string[] {
+  const hasRss = record.rows.some((row) => row.rss_mib !== undefined);
+  const out = [
+    hasRss
+      ? "| Engine | Files | Warm MiB/s, median | First document ms, median | " +
+        "Peak RSS MiB, median | Fidelity, median |"
+      : "| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |",
+    hasRss ? "|:--|--:|--:|--:|--:|--:|" : "|:--|--:|--:|--:|--:|",
+  ];
+  for (const engine of record.engines) {
+    const rows = record.rows.filter((row) => row.engine === engine.name);
+    if (rows.length === 0) continue;
+    const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
+    const fidelity = fidelities.length === 0 ? "n/a" : `${fixed(median(fidelities), 2)}%`;
+    const cells: (string | number)[] = [
+      engine.name,
+      rows.length,
+      fixed(median(rows.map((row) => row.mib_per_s.median)), 1),
+      fixed(median(rows.map((row) => row.first_ms.median)), 2),
+    ];
+    if (hasRss) {
+      const rss = rows.flatMap((row) => (row.rss_mib ? [row.rss_mib.median] : []));
+      cells.push(rss.length === 0 ? "n/a" : fixed(median(rss), 1));
+    }
+    cells.push(fidelity);
+    out.push(tableRow(...cells));
+  }
+  return out;
 }
 
 /** bench/compare/README.md's summary of the newest comparison, markers
@@ -476,38 +516,56 @@ export function renderCompareSummary(
   const out = [
     BEGIN,
     "",
-    `${record.host.class}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+    `${hostLine(record)}, ${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
       `tiers ${record.tiers.join(" and ")}; [the full record](results/${page}).`,
     standing(record, `../../${PROBE}`),
     "",
-    "| Engine | Files | Warm MiB/s, median | First document ms, median | Fidelity, median |",
-    "|:--|--:|--:|--:|--:|",
+    ...compareSummaryTable(record),
+    "",
+    END,
   ];
-  for (const engine of record.engines) {
-    const rows = record.rows.filter((row) => row.engine === engine.name);
-    if (rows.length === 0) continue;
-    const fidelities = rows.flatMap((row) => (row.fidelity === null ? [] : [row.fidelity]));
-    const fidelity = fidelities.length === 0 ? "n/a" : `${fixed(median(fidelities), 2)}%`;
-    out.push(
-      tableRow(
-        engine.name,
-        rows.length,
-        fixed(median(rows.map((row) => row.mib_per_s.median)), 1),
-        fixed(median(rows.map((row) => row.first_ms.median)), 2),
-        fidelity,
-      ),
-    );
-  }
-  out.push("", END);
+  return out.join("\n");
+}
+
+/** Root README.md's comparison summary, markers included, using stable GitHub
+ * blob links so the packaged crates.io README stays self-contained. */
+export function renderRootCompareSummary(
+  newest: { path: string; record: CompareRecord } | undefined,
+): string {
+  if (!newest) return [ROOT_BEGIN, NO_RECORD, ROOT_END].join("\n\n");
+  const { path, record } = newest;
+  const page = join(basename(dirname(path)), `${basename(path, ".json")}.md`);
+  const out = [
+    ROOT_BEGIN,
+    "",
+    `Measured on ${hostLine(record)} (${record.date}, commit \`${record.commit.slice(0, 8)}\`, ` +
+      `tiers ${record.tiers.join(" and ")}).`,
+    `See [the full record](${REPO_BLOB}/bench/compare/results/${page}) and ` +
+      `[benchmark methodology](${REPO_BLOB}/bench/compare/README.md).`,
+    "",
+    ...compareSummaryTable(record),
+    "",
+    ROOT_END,
+  ];
   return out.join("\n");
 }
 
 /** `readme`'s text with its summary block replaced by `summary`. */
+function withMarkers(
+  readme: string,
+  text: string,
+  begin: string,
+  end: string,
+  summary: string,
+): string {
+  const start = text.indexOf(begin);
+  const stop = text.indexOf(end);
+  if (start < 0 || stop < start) throw new Error(`${readme} lacks the record markers`);
+  return text.slice(0, start) + summary + text.slice(stop + end.length);
+}
+
 function withSummary(readme: string, text: string, summary: string): string {
-  const start = text.indexOf(BEGIN);
-  const end = text.indexOf(END);
-  if (start < 0 || end < start) throw new Error(`${readme} lacks the record markers`);
-  return text.slice(0, start) + summary + text.slice(end + END.length);
+  return withMarkers(readme, text, BEGIN, END, summary);
 }
 
 const BENCH: Kind<BenchRecord> = {
@@ -612,12 +670,37 @@ async function main(): Promise<void> {
     case "summary": {
       await summarise(BENCH);
       await summarise(COMPARE);
+      const rootText = readFileSync(ROOT_README, "utf8");
+      await Bun.write(
+        ROOT_README,
+        withMarkers(
+          ROOT_README,
+          rootText,
+          ROOT_BEGIN,
+          ROOT_END,
+          renderRootCompareSummary(records(COMPARE).at(-1)),
+        ),
+      );
+      console.log(`✔ ${ROOT_README}`);
       return;
     }
     case "check": {
       const bench = problems(BENCH);
       const compare = problems(COMPARE);
       const found = [...bench.found, ...compare.found];
+      const rootText = readFileSync(ROOT_README, "utf8");
+      if (
+        rootText !==
+        withMarkers(
+          ROOT_README,
+          rootText,
+          ROOT_BEGIN,
+          ROOT_END,
+          renderRootCompareSummary(records(COMPARE).at(-1)),
+        )
+      ) {
+        found.push(`${ROOT_README}'s compare summary differs from the newest comparison record`);
+      }
       if (found.length > 0) {
         throw new Error(
           [
@@ -628,7 +711,7 @@ async function main(): Promise<void> {
         );
       }
       console.log(
-        `✔ ${bench.count} records, ${compare.count} comparison records and both README ` +
+        `✔ ${bench.count} records, ${compare.count} comparison records and all README ` +
           `summaries match their JSON`,
       );
       return;

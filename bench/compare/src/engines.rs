@@ -38,6 +38,8 @@ pub const NAMES: &[&str] = &[
     "nishiki",
     "syntect",
     "tree-sitter",
+    "ferriki",
+    "irosashi",
     #[cfg(feature = "giallo")]
     "giallo",
 ];
@@ -46,13 +48,42 @@ pub const NAMES: &[&str] = &[
 /// `extension`; `None` when the engine has no grammar for it.
 pub fn setup(name: &str, language: Language, extension: &str) -> Option<Box<dyn Engine>> {
     match name {
-        "nishiki" => Some(Box::new(Nishiki::new(language)?)),
+        "nishiki" => Some(Box::new(Nishiki::new(language))),
         "syntect" => Some(Box::new(Syntect::new(extension)?)),
         "tree-sitter" => Some(Box::new(TreeSitter::new(language)?)),
+        "ferriki" => Some(Box::new(crate::ferriki::Ferriki::new(language)?)),
+        "irosashi" => Some(Box::new(crate::irosashi::Irosashi::new(language)?)),
         #[cfg(feature = "giallo")]
         "giallo" => Some(Box::new(crate::giallo::Giallo::new(language)?)),
         _ => None,
     }
+}
+
+/// Groups a per-byte colour slice into line-by-line `(end_byte, colour)` spans.
+pub fn per_byte_to_colours(text: &str, per_byte: &[String]) -> Colours {
+    let mut colours = Vec::new();
+    let mut offset = 0;
+    for line in text.split('\n') {
+        let content = line.strip_suffix('\r').unwrap_or(line);
+        let mut spans: Vec<(usize, String)> = Vec::new();
+        for (at, colour) in per_byte
+            .get(offset..offset + content.len())
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            match spans.last_mut() {
+                Some((end, last)) if last == colour => *end = at + 1,
+                _ => spans.push((at + 1, colour.clone())),
+            }
+        }
+        colours.push(spans);
+        offset += line.len() + 1;
+    }
+    if text.ends_with('\n') {
+        colours.pop();
+    }
+    colours
 }
 
 /// `#rrggbb`, lowercase, from any of the forms the engines print.
@@ -68,32 +99,33 @@ pub fn lines(text: &str) -> Vec<&str> {
         .collect()
 }
 
-/// nishiki: each line lexed, then each token styled.
+/// nishiki: each line lexed, then each token styled with the bundled
+/// pre-baked `github-dark` theme.
 struct Nishiki {
-    language: Language,
+    highlighter: Highlighter,
     theme: Theme,
 }
 
 impl Nishiki {
-    fn new(language: Language) -> Option<Nishiki> {
-        let json = github_dark_json().ok()?;
-        let theme = Theme::from_json(&json).ok()?;
-        Some(Nishiki { language, theme })
+    fn new(language: Language) -> Self {
+        Self {
+            highlighter: Highlighter::new(language),
+            theme: nishiki_themes::GITHUB_DARK.clone(),
+        }
     }
 }
 
 impl Engine for Nishiki {
     fn run(&mut self, text: &str) -> usize {
-        let mut highlighter = Highlighter::new(self.language);
         let mut state = State::default();
         let mut tokens = Vec::new();
         let mut count = 0;
         for line in lines(text) {
             tokens.clear();
-            let report = highlighter.line(line, &mut state, &mut tokens);
+            let report = self.highlighter.line(line, &mut state, &mut tokens);
             black_box(&report);
             for token in &tokens {
-                black_box(highlighter.style(&self.theme, token.stack()));
+                black_box(self.highlighter.style(&self.theme, token.stack()));
             }
             count += tokens.len();
         }
@@ -101,18 +133,17 @@ impl Engine for Nishiki {
     }
 
     fn colours(&mut self, text: &str) -> Colours {
-        let mut highlighter = Highlighter::new(self.language);
         let mut state = State::default();
         let mut tokens = Vec::new();
         lines(text)
             .into_iter()
             .map(|line| {
                 tokens.clear();
-                let _ = highlighter.line(line, &mut state, &mut tokens);
+                let _ = self.highlighter.line(line, &mut state, &mut tokens);
                 tokens
                     .iter()
                     .map(|token| {
-                        let style = highlighter.style(&self.theme, token.stack());
+                        let style = self.highlighter.style(&self.theme, token.stack());
                         (token.end(), style.foreground.to_string().to_lowercase())
                     })
                     .collect()
@@ -458,8 +489,7 @@ impl Engine for TreeSitter {
     }
 
     fn colours(&mut self, text: &str) -> Colours {
-        // The colour of each byte, then cut into lines.
-        let mut per_byte = vec![self.default.as_str(); text.len()];
+        let mut per_byte = vec![self.default.clone(); text.len()];
         if let Ok(events) =
             self.highlighter
                 .highlight(&self.config, text.as_bytes(), None, None, |_| None)
@@ -478,30 +508,14 @@ impl Engine for TreeSitter {
                                 .get(top)
                                 .map_or(self.default.as_str(), String::as_str);
                             for slot in per_byte.get_mut(start..end).into_iter().flatten() {
-                                *slot = colour;
+                                slot.clear();
+                                slot.push_str(colour);
                             }
                         }
                     }
                 }
             }
         }
-        let mut colours = Vec::new();
-        let mut offset = 0;
-        for line in text.split('\n') {
-            let content = line.strip_suffix('\r').unwrap_or(line);
-            let mut spans: Vec<(usize, String)> = Vec::new();
-            for (at, colour) in per_byte[offset..offset + content.len()].iter().enumerate() {
-                match spans.last_mut() {
-                    Some((end, last)) if last == colour => *end = at + 1,
-                    _ => spans.push((at + 1, (*colour).to_owned())),
-                }
-            }
-            colours.push(spans);
-            offset += line.len() + 1;
-        }
-        if text.ends_with('\n') {
-            colours.pop();
-        }
-        colours
+        per_byte_to_colours(text, &per_byte)
     }
 }

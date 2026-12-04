@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-#MISE description="A comparison record, in bench/compare/results/namespace-8x16/<date>-<sha8>.json"
+#MISE description="Record a comparison under bench/compare/results/<host-class>/<date>-<sha8>.json"
 #MISE env={CARGO_TARGET_DIR = "target/compare"}
-# Runs only on the reference host class, Namespace 8x16, on a clean tree
+# Captures the Linux host's hardware specs dynamically on a clean tree
 # (bench/AGENTS.md).
 # bench/compare/record.ts says what a session runs.
 set -euo pipefail
