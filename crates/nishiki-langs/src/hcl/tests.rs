@@ -2,36 +2,11 @@
 
 use indoc::indoc;
 
-use crate::{Highlighter, Language, State};
-
-/// One lexed line: each token's text and its scope names, outermost first,
-/// without `source.hcl`.
-type Row = Vec<(String, Vec<String>)>;
+use crate::Language;
+use crate::test_support::rows::{self, Row};
 
 fn lex(text: &str) -> Vec<Row> {
-    let mut highlighter = Highlighter::new(Language::Hcl);
-    let mut state = State::default();
-    let mut rows = Vec::new();
-    for line in text.split('\n') {
-        let mut tokens = Vec::new();
-        let report = highlighter.line(line, &mut state, &mut tokens);
-        assert!(report.is_complete(), "{line:?} reached a limit");
-        let mut start = 0;
-        let mut row = Vec::new();
-        for token in &tokens {
-            let mut scopes: Vec<String> = highlighter
-                .scopes(token.stack())
-                .map(ToString::to_string)
-                .filter(|scope| scope != "source.hcl")
-                .collect();
-            scopes.reverse();
-            row.push((line[start..token.end()].to_owned(), scopes));
-            start = token.end();
-        }
-        assert_eq!(start, line.len(), "the tokens cover the line {line:?}");
-        rows.push(row);
-    }
-    rows
+    rows::without_root(rows::lex(Language::Hcl, text))
 }
 
 /// The scopes of the first token whose text is `token` on line `row`,

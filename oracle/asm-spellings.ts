@@ -87,8 +87,8 @@ const mergedIds = collect([registers!, mnemonics!], "Root");
 
 function pureWords(regex: string): string[] | undefined {
   const body = /^\(\?i\)\\b(.*)\\b$/.exec(regex)?.[1];
-  if (body === undefined || !/^(?:[\w|()?:\[\]-]|\{\d+\})*$/.test(body)) return undefined;
-  const words = expand(body.replace(/\{(\d+)\}/g, "{$1,$1}"));
+  if (body === undefined || !/^(?:[\w|()?:\[\]-]|\{\d+})*$/.test(body)) return undefined;
+  const words = expand(body.replace(/\{(\d+)}/g, "{$1,$1}"));
   return words.every((word) => /^[0-9A-Z_a-z]+$/.test(word)) ? words : undefined;
 }
 

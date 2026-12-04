@@ -4,25 +4,7 @@
 //! last-byte bitmasks before scanning its backing slice with
 //! [`crate::bytes::same`].
 
-#[cfg(any(
-    test,
-    feature = "lang-cpp",
-    feature = "lang-elixir",
-    feature = "lang-gdscript",
-    feature = "lang-go",
-    feature = "lang-jinja",
-    feature = "lang-latex",
-    feature = "lang-nix",
-    feature = "lang-objective-c",
-    feature = "lang-perl",
-    feature = "lang-postcss",
-    feature = "lang-powershell",
-    feature = "lang-python",
-    feature = "lang-ruby",
-    feature = "lang-sass",
-    feature = "lang-scala",
-    feature = "lang-zig"
-))]
+#[cfg(any(test, feature = "_word-set"))]
 use nishiki_core::__internal::bytes;
 
 /// Builds a 256-entry membership table for `bytes` at compile time.
@@ -48,25 +30,7 @@ pub(crate) const fn byte_table(bytes: &[u8]) -> [bool; 256] {
 }
 
 /// Compile-time indexed set of static byte words.
-#[cfg(any(
-    test,
-    feature = "lang-cpp",
-    feature = "lang-elixir",
-    feature = "lang-gdscript",
-    feature = "lang-go",
-    feature = "lang-jinja",
-    feature = "lang-latex",
-    feature = "lang-nix",
-    feature = "lang-objective-c",
-    feature = "lang-perl",
-    feature = "lang-postcss",
-    feature = "lang-powershell",
-    feature = "lang-python",
-    feature = "lang-ruby",
-    feature = "lang-sass",
-    feature = "lang-scala",
-    feature = "lang-zig"
-))]
+#[cfg(any(test, feature = "_word-set"))]
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct WordSet {
     /// Bit `n` is set when any word has length `n` (bit 63 covers `>= 63`).
@@ -80,25 +44,7 @@ pub(crate) struct WordSet {
     words: &'static [&'static [u8]],
 }
 
-#[cfg(any(
-    test,
-    feature = "lang-cpp",
-    feature = "lang-elixir",
-    feature = "lang-gdscript",
-    feature = "lang-go",
-    feature = "lang-jinja",
-    feature = "lang-latex",
-    feature = "lang-nix",
-    feature = "lang-objective-c",
-    feature = "lang-perl",
-    feature = "lang-postcss",
-    feature = "lang-powershell",
-    feature = "lang-python",
-    feature = "lang-ruby",
-    feature = "lang-sass",
-    feature = "lang-scala",
-    feature = "lang-zig"
-))]
+#[cfg(any(test, feature = "_word-set"))]
 impl WordSet {
     /// Builds a lookup set over `words` at compile time.
     #[must_use]

@@ -41,12 +41,42 @@ pub(crate) fn lex(language: crate::Language, text: &str) -> Vec<Row> {
 }
 
 /// `rows` without each token's outermost scope, the document's root.
-#[cfg(any(feature = "lang-make", feature = "lang-sql"))]
+#[cfg(any(feature = "lang-hcl", feature = "lang-make", feature = "lang-sql"))]
 pub(crate) fn without_root(rows: Vec<Row>) -> Vec<Row> {
     rows.into_iter()
         .map(|row| {
             row.into_iter()
                 .map(|(text, scopes)| (text, scopes.into_iter().skip(1).collect()))
+                .collect()
+        })
+        .collect()
+}
+
+/// Lexes `text` as `language` into `(token_text, innermost_scope)` pairs,
+/// using an empty string when a token carries only `source`.
+#[cfg(any(
+    feature = "lang-blade",
+    feature = "lang-hack",
+    feature = "lang-mermaid",
+    feature = "lang-php"
+))]
+pub(crate) fn lex_leaf(
+    language: crate::Language,
+    source: &str,
+    text: &str,
+) -> Vec<Vec<(String, String)>> {
+    lex(language, text)
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .map(|(tok, scopes)| {
+                    let leaf = scopes
+                        .into_iter()
+                        .rev()
+                        .find(|scope| scope != source)
+                        .unwrap_or_default();
+                    (tok, leaf)
+                })
                 .collect()
         })
         .collect()

@@ -2,7 +2,8 @@
 
 use indoc::indoc;
 
-use crate::{Highlighter, Language, State};
+use crate::Language;
+use crate::test_support::rows;
 
 /// One lexed line: each token's text and its innermost scope, or an empty
 /// string where the token has only the document's scope.
@@ -12,28 +13,7 @@ type Row = Vec<(String, String)>;
 const SOURCE: &str = "text.html.php.blade";
 
 fn lex(text: &str) -> Vec<Row> {
-    let mut highlighter = Highlighter::new(Language::Blade);
-    let mut state = State::default();
-    let mut rows = Vec::new();
-    for line in text.split('\n') {
-        let mut tokens = Vec::new();
-        let report = highlighter.line(line, &mut state, &mut tokens);
-        assert!(report.is_complete(), "{line:?} reached a limit");
-        let mut start = 0;
-        let mut row = Vec::new();
-        for token in &tokens {
-            let leaf = highlighter
-                .scopes(token.stack())
-                .map(ToString::to_string)
-                .find(|scope| scope != SOURCE)
-                .unwrap_or_default();
-            row.push((line[start..token.end()].to_owned(), leaf));
-            start = token.end();
-        }
-        assert_eq!(start, line.len(), "the tokens cover the line {line:?}");
-        rows.push(row);
-    }
-    rows
+    rows::lex_leaf(Language::Blade, SOURCE, text)
 }
 
 /// The innermost scope of the first token on line `row` whose text is
