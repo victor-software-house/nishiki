@@ -1,100 +1,131 @@
 //! The rule groups of the grammar, and which contexts use which, in order.
 
-use super::lexer::Lexer;
-use super::numbers::NUMERIC;
+use super::lexer::{IDENT_LOWER, IDENT_UPPER, Lexer};
+use super::numbers::is_numeric;
+use super::operators;
 use super::scope::S;
 use super::state::Rule;
 use crate::classes::is_ascii_word;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum WordGroup {
-    Lvariables,
-    Constants,
-    Gtypes,
-    Functions,
-    Types,
-    Keywords,
-    Macros,
-    Namespaces,
-    Strings,
-    Variables,
+/// Whether `word` is a `macro_rules!` fragment specifier.
+#[inline]
+fn is_specifier(word: &[u8]) -> bool {
+    matches!(
+        word,
+        b"block"
+            | b"expr"
+            | b"expr_2021"
+            | b"ident"
+            | b"item"
+            | b"lifetime"
+            | b"literal"
+            | b"meta"
+            | b"pat"
+            | b"pat_param"
+            | b"path"
+            | b"stmt"
+            | b"tt"
+            | b"ty"
+            | b"vis"
+    )
 }
-
-use WordGroup::{
-    Constants, Functions, Gtypes, Keywords, Lvariables, Macros, Namespaces, Strings, Types,
-    Variables,
-};
-
-impl WordGroup {
-    /// Whether the rules of the group can match at an ASCII word byte `b`.
-    /// The lexer then asks only the groups that can.
-    /// Every rule begins by testing this byte.
-    /// A group that answers false would have declined anyway.
-    #[inline]
-    pub(crate) fn can_start(self, b: u8) -> bool {
-        match self {
-            Lvariables => matches!(b, b's' | b'S'),
-            Gtypes => matches!(b, b'S' | b'N' | b'O' | b'E'),
-            Keywords => b.is_ascii_lowercase(),
-            Macros => !b.is_ascii_digit(),
-            Strings => matches!(b, b'b' | b'r'),
-            Constants | Functions | Types | Namespaces | Variables => true,
-        }
-    }
-}
-
-/// The word-starting rule groups active in a context, in the grammar's
-/// priority order.
-pub(crate) fn word_groups(rule: Rule) -> &'static [WordGroup] {
-    match rule {
-        Rule::Top => &[
-            Lvariables, Constants, Gtypes, Functions, Types, Keywords, Macros, Namespaces, Strings,
-            Variables,
-        ],
-        Rule::FunctionDefinition | Rule::Call => &[
-            Keywords, Lvariables, Constants, Gtypes, Functions, Macros, Namespaces, Strings, Types,
-            Variables,
-        ],
-        Rule::Generic => &[Keywords, Lvariables, Types, Variables],
-        Rule::AngleSquare => &[Gtypes, Lvariables, Types],
-        Rule::Attribute => &[Keywords, Strings, Gtypes, Types],
-        Rule::Use => &[Keywords, Namespaces, Types, Lvariables],
-        Rule::Import => &[Keywords],
-        Rule::String | Rule::Raw | Rule::Char | Rule::Block | Rule::Doc => &[],
-    }
-}
-
-const SPECIFIERS: [&[u8]; 15] = [
-    b"block",
-    b"expr",
-    b"expr_2021",
-    b"ident",
-    b"item",
-    b"lifetime",
-    b"literal",
-    b"meta",
-    b"pat",
-    b"pat_param",
-    b"path",
-    b"stmt",
-    b"tt",
-    b"ty",
-    b"vis",
-];
 
 impl Lexer<'_> {
-    pub(crate) fn word_group(&mut self, group: WordGroup, p: usize, b: u8) -> Option<usize> {
-        match group {
-            Lvariables => self.language_variable(p),
-            Constants => self.constants(p, b),
-            Gtypes => self.gtypes(p),
-            Functions => self.functions(p, b),
-            Types => self.types(p, b),
-            Keywords => self.keywords(p, b),
-            Macros => self.macro_call(p, b),
-            Namespaces => self.namespace(p, b),
-            Strings => self.string_start(p, b),
-            Variables => self.variable(p, b),
+    /// Dispatches an ASCII word byte `b` at `p` in `rule`'s grammar priority
+    /// order, reusing [`Lexer::scan_word`]'s single pass.
+    #[inline]
+    pub(crate) fn dispatch_word(&mut self, rule: Rule, p: usize, b: u8) -> Option<usize> {
+        let word_start = self.word_start(p);
+        let next = self.at(self.ident_end);
+        match rule {
+            Rule::Top => self.dispatch_top_word(p, b, word_start, next),
+            Rule::FunctionDefinition | Rule::Call => {
+                self.dispatch_call_word(p, b, word_start, next)
+            }
+            Rule::Generic => self
+                .word_keyword(p, b, word_start)
+                .or_else(|| self.language_variable(p, b, word_start))
+                .or_else(|| self.types_word(p, b, word_start))
+                .or_else(|| self.variable_word(p, b, word_start)),
+            Rule::AngleSquare => self
+                .gtypes(p, b, word_start)
+                .or_else(|| self.language_variable(p, b, word_start))
+                .or_else(|| self.types_word(p, b, word_start)),
+            Rule::Attribute => self
+                .word_keyword(p, b, word_start)
+                .or_else(|| self.word_string(p, b))
+                .or_else(|| self.gtypes(p, b, word_start))
+                .or_else(|| self.types_word(p, b, word_start)),
+            Rule::Use => self
+                .word_keyword(p, b, word_start)
+                .or_else(|| self.namespace(p, next))
+                .or_else(|| self.types_word(p, b, word_start))
+                .or_else(|| self.language_variable(p, b, word_start)),
+            Rule::Import => self.word_keyword(p, b, word_start),
+            Rule::String | Rule::Raw | Rule::Char | Rule::Block | Rule::Doc => None,
+        }
+    }
+
+    #[inline]
+    fn dispatch_top_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
+        if matches!(b, b'm' | b'e' | b'u')
+            && let Some(end) = self.top_rules(p, b)
+        {
+            return Some(end);
+        }
+        if word_start
+            && let Some(end) = self
+                .language_variable(p, b, true)
+                .or_else(|| self.constants_word(p, b))
+                .or_else(|| self.gtypes(p, b, true))
+        {
+            return Some(end);
+        }
+        self.functions_word(p, b, word_start, next)
+            .or_else(|| self.types_word(p, b, word_start))
+            .or_else(|| self.word_keyword(p, b, word_start))
+            .or_else(|| self.macro_call(p, b, next))
+            .or_else(|| self.namespace(p, next))
+            .or_else(|| self.word_string(p, b))
+            .or_else(|| self.variable_word(p, b, word_start))
+    }
+
+    #[inline]
+    fn dispatch_call_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
+        if word_start
+            && let Some(end) = self
+                .word_keyword(p, b, true)
+                .or_else(|| self.language_variable(p, b, true))
+                .or_else(|| self.constants_word(p, b))
+                .or_else(|| self.gtypes(p, b, true))
+        {
+            return Some(end);
+        }
+        self.functions_word(p, b, word_start, next)
+            .or_else(|| self.macro_call(p, b, next))
+            .or_else(|| self.namespace(p, next))
+            .or_else(|| self.word_string(p, b))
+            .or_else(|| self.types_word(p, b, word_start))
+            .or_else(|| self.variable_word(p, b, word_start))
+    }
+
+    #[inline]
+    fn word_keyword(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
+        if !word_start || !b.is_ascii_lowercase() {
+            return None;
+        }
+        let leaf = operators::keyword(&self.s[p..self.word_end])?;
+        self.gap(p);
+        self.tok(self.word_end, leaf);
+        Some(self.word_end)
+    }
+
+    #[inline]
+    fn word_string(&mut self, p: usize, b: u8) -> Option<usize> {
+        if matches!(b, b'b' | b'r') && matches!(self.at(p + 1), b'"' | b'\'' | b'#' | b'r') {
+            self.string_start(p, b)
+        } else {
+            None
         }
     }
 
@@ -135,7 +166,7 @@ impl Lexer<'_> {
             let start = self.blanks(colon + 1);
             (start, self.word_run(start))
         });
-        let spec = spec.filter(|&(start, end)| SPECIFIERS.contains(&&self.s[start..end]));
+        let spec = spec.filter(|&(start, end)| is_specifier(&self.s[start..end]));
         self.gap(p);
         self.tok(p + 1, &[rule, S::OpMacroDollar]);
         self.tok(name_end, &[rule, name_scope]);
@@ -256,30 +287,24 @@ impl Lexer<'_> {
         (end > i).then_some(end)
     }
 
-    fn language_variable(&mut self, p: usize) -> Option<usize> {
-        if !is_ascii_word(self.s[p]) || !self.word_start(p) {
+    #[inline]
+    fn language_variable(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
+        if !word_start || !matches!(b, b's' | b'S') || !matches!(self.word_end - p, 4 | 5) {
             return None;
         }
-        if !matches!(self.word_end - p, 4 | 5) || !matches!(self.s[p], b's' | b'S') {
-            return None;
-        }
-        let scope = if self.word_is(p, b"self") || self.word_is(p, b"Self") {
-            S::VarSelf
-        } else if self.word_is(p, b"super") {
-            S::VarSuper
-        } else {
-            return None;
+        let scope = match &self.s[p..self.word_end] {
+            b"self" | b"Self" => S::VarSelf,
+            b"super" => S::VarSuper,
+            _ => return None,
         };
         self.gap(p);
         self.tok(self.word_end, &[scope]);
         Some(self.word_end)
     }
 
-    fn gtypes(&mut self, p: usize) -> Option<usize> {
-        if !is_ascii_word(self.s[p]) || !self.word_start(p) {
-            return None;
-        }
-        if !matches!(self.s[p], b'S' | b'N' | b'O' | b'E') || self.word_end - p > 4 {
+    #[inline]
+    fn gtypes(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
+        if !word_start || !matches!(b, b'S' | b'N' | b'O' | b'E') || self.word_end - p > 4 {
             return None;
         }
         let scope = match &self.s[p..self.word_end] {
@@ -292,25 +317,29 @@ impl Lexer<'_> {
         Some(self.word_end)
     }
 
-    fn variable(&mut self, p: usize, b: u8) -> Option<usize> {
-        if !is_ascii_word(b) || !self.word_start(p) {
+    #[inline]
+    fn variable_word(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
+        if !word_start {
             return None;
         }
         if p > 0 && self.s[p - 1] == b'.' && !(p > 1 && self.s[p - 2] == b'.') {
             return None;
         }
-        let lower = |b: u8| matches!(b, b'0'..=b'9' | b'_' | b'a'..=b'z');
-        let mut end = None;
-        if self.raw_prefix(p) {
+        let end = if b == b'r' && self.at(p + 1) == b'#' && self.raw_prefix(p) {
+            let lower = |c: u8| matches!(c, b'0'..=b'9' | b'_' | b'a'..=b'z');
             let e = self.skip(p + 2, lower);
             if e > p + 2 && self.boundary(e) {
-                end = Some(e);
+                e
+            } else if self.ident_flags & IDENT_UPPER == 0 && self.word_end == self.ident_end {
+                self.ident_end
+            } else {
+                return None;
             }
-        }
-        let end = end.or_else(|| {
-            let e = self.skip(p, lower);
-            (e > p && self.boundary(e)).then_some(e)
-        })?;
+        } else if self.ident_flags & IDENT_UPPER == 0 && self.word_end == self.ident_end {
+            self.ident_end
+        } else {
+            return None;
+        };
         self.gap(p);
         self.tok(end, &[S::VarOther]);
         Some(end)
@@ -340,8 +369,9 @@ impl Lexer<'_> {
         Some(end)
     }
 
-    fn macro_call(&mut self, p: usize, b: u8) -> Option<usize> {
-        if !(b.is_ascii_alphabetic() || b == b'_') || self.at(self.ident_end) != b'!' {
+    #[inline]
+    fn macro_call(&mut self, p: usize, b: u8, next: u8) -> Option<usize> {
+        if next != b'!' || b.is_ascii_digit() {
             return None;
         }
         let scope = if b.is_ascii_uppercase() { S::EntMacroType } else { S::EntMacroFn };
@@ -350,13 +380,17 @@ impl Lexer<'_> {
         Some(self.ident_end + 1)
     }
 
-    fn namespace(&mut self, p: usize, b: u8) -> Option<usize> {
-        if !is_ascii_word(b) || (p > 0 && is_ascii_word(self.s[p - 1])) {
+    #[inline]
+    fn namespace(&mut self, p: usize, next: u8) -> Option<usize> {
+        if next != b':' || self.at(self.ident_end + 1) != b':' {
+            return None;
+        }
+        if p > 0 && is_ascii_word(self.s[p - 1]) {
             return None;
         }
         let end = self.ident_end;
         let name = &self.s[p..end];
-        if !self.starts_with(end, b"::") || name.ends_with(b"self") || name.ends_with(b"super") {
+        if name.ends_with(b"self") || name.ends_with(b"super") {
             return None;
         }
         self.gap(p);
@@ -400,23 +434,24 @@ impl Lexer<'_> {
 
     // Constants and numbers.
 
-    pub(crate) fn constants(&mut self, p: usize, b: u8) -> Option<usize> {
-        if b >= 0x80 {
-            return self.decimal(p);
+    #[inline]
+    fn constants_word(&mut self, p: usize, b: u8) -> Option<usize> {
+        if b.is_ascii_digit() {
+            return self.decimal(p).or_else(|| self.radix(p));
         }
-        if !is_ascii_word(b) || !self.word_start(p) {
-            return None;
-        }
-        let upper = |b: u8| b.is_ascii_digit() || b.is_ascii_uppercase() || b == b'_';
-        if b.is_ascii_uppercase() && self.at(p + 1).is_ascii_uppercase() {
-            let end = self.skip(p + 2, upper);
-            if self.boundary(end) {
+        if b.is_ascii_uppercase() {
+            if self.at(p + 1).is_ascii_uppercase()
+                && self.ident_flags & IDENT_LOWER == 0
+                && self.word_end == self.ident_end
+            {
+                let end = self.ident_end;
                 self.gap(p);
                 self.tok(end, &[S::ConstCaps]);
                 return Some(end);
             }
+            return None;
         }
-        if self.word_is(p, b"const") {
+        if b == b'c' && self.word_is(p, b"const") {
             let name = self.blanks(p + 5);
             if name > p + 5 && self.at(name).is_ascii_uppercase() {
                 let end = self.skip(name, is_ascii_word);
@@ -428,11 +463,9 @@ impl Lexer<'_> {
                     return Some(end);
                 }
             }
+            return None;
         }
-        if let Some(end) = self.decimal(p).or_else(|| self.radix(p)) {
-            return Some(end);
-        }
-        if self.word_is(p, b"true") || self.word_is(p, b"false") {
+        if (b == b't' && self.word_is(p, b"true")) || (b == b'f' && self.word_is(p, b"false")) {
             self.gap(p);
             self.tok(self.word_end, &[S::LangBool]);
             return Some(self.word_end);
@@ -442,33 +475,40 @@ impl Lexer<'_> {
 
     // Functions.
 
-    fn functions(&mut self, p: usize, b: u8) -> Option<usize> {
-        if !is_ascii_word(b) {
-            return None;
-        }
-        if self.word_start(p) && self.word_is(p, b"pub") {
-            self.gap(p);
-            self.tok(p + 3, &[S::StorageVis]);
-            return Some(p + 3);
-        }
-        if self.word_start(p) && self.word_is(p, b"fn") {
-            let name = self.blanks(p + 2);
-            if name > p + 2
-                && let Some(end) = self.ident_at(name)
-                && matches!(self.at(end), b'(' | b'<')
-            {
+    #[inline]
+    fn functions_word(&mut self, p: usize, b: u8, word_start: bool, next: u8) -> Option<usize> {
+        if word_start {
+            if b == b'p' && self.word_is(p, b"pub") {
                 self.gap(p);
-                if self.push(Rule::FunctionDefinition) {
-                    let open = if self.at(end) == b'(' { S::Round } else { S::Angle };
-                    self.tok(p + 2, &[S::KwFn]);
-                    self.tok(name, &[]);
-                    self.tok(end, &[S::EntFunction]);
-                    self.tok(end + 1, &[open]);
-                    return Some(end + 1);
+                self.tok(p + 3, &[S::StorageVis]);
+                return Some(p + 3);
+            }
+            if b == b'f' && self.word_is(p, b"fn") {
+                let name = self.blanks(p + 2);
+                if name > p + 2
+                    && let Some(end) = self.ident_at(name)
+                    && matches!(self.at(end), b'(' | b'<')
+                {
+                    self.gap(p);
+                    if self.push(Rule::FunctionDefinition) {
+                        let open = if self.at(end) == b'(' { S::Round } else { S::Angle };
+                        self.tok(p + 2, &[S::KwFn]);
+                        self.tok(name, &[]);
+                        self.tok(end, &[S::EntFunction]);
+                        self.tok(end + 1, &[open]);
+                        return Some(end + 1);
+                    }
                 }
             }
         }
-        let end = self.ident_at(p)?;
+        let end = if b == b'r' && self.at(p + 1) == b'#' {
+            self.ident_at(p)?
+        } else {
+            if !matches!(next, b'(' | b':') {
+                return None;
+            }
+            self.ident_end
+        };
         let call = self.at(end) == b'(';
         let turbofish = !call && self.starts_with(end, b"::<") && self.call_ahead(end + 3);
         if !call && !turbofish {
@@ -488,46 +528,49 @@ impl Lexer<'_> {
 
     // Types.
 
-    fn types(&mut self, p: usize, b: u8) -> Option<usize> {
-        if !is_ascii_word(b) {
-            return None;
-        }
+    #[inline]
+    fn types_word(&mut self, p: usize, b: u8, word_start: bool) -> Option<usize> {
         if matches!(b, b'f' | b'i' | b'u')
             && (p == 0 || !self.s[p - 1].is_ascii_alphabetic())
-            && NUMERIC
-                .iter()
-                .any(|n| self.starts_with(p, n) && self.boundary(p + n.len()))
+            && is_numeric(&self.s[p..self.word_end])
         {
             self.gap(p);
             self.tok(self.word_end, &[S::TypeNumeric]);
             return Some(self.word_end);
         }
-        if !self.word_start(p) {
+        if !word_start {
             return None;
         }
-        let start = p + usize::from(b == b'_');
-        if self.at(start).is_ascii_uppercase() {
-            let end = self.skip(start, is_ascii_word);
-            if self.at(end) == b'<' && self.boundary(end) {
-                self.gap(p);
-                if !self.push(Rule::Generic) {
-                    return None;
+        if b.is_ascii_uppercase() || (b == b'_' && self.at(p + 1).is_ascii_uppercase()) {
+            let end = self.ident_end;
+            if self.word_end == end {
+                if self.at(end) == b'<' {
+                    self.gap(p);
+                    if !self.push(Rule::Generic) {
+                        return None;
+                    }
+                    self.tok(end, &[S::EntType]);
+                    self.tok(end + 1, &[S::Angle]);
+                    return Some(end + 1);
                 }
-                self.tok(end, &[S::EntType]);
-                self.tok(end + 1, &[S::Angle]);
-                return Some(end + 1);
+                if self.at(end) != b'!' {
+                    self.gap(p);
+                    self.tok(end, &[S::EntType]);
+                    return Some(end);
+                }
             }
+            return None;
         }
         let word = &self.s[p..self.word_end];
-        if word.len() > 6 {
-            return self.type_name(p, start);
+        if word.len() > 6 || !matches!(b, b'b' | b'c' | b'e' | b's' | b't') {
+            return None;
         }
         if matches!(word, b"bool" | b"char" | b"str") {
             self.gap(p);
             self.tok(self.word_end, &[S::EntTypePrimitive]);
             return Some(self.word_end);
         }
-        let declaration = match &self.s[p..self.word_end] {
+        let declaration = match word {
             b"trait" => Some((S::KwDeclTrait, S::EntTypeTrait)),
             b"struct" => Some((S::KwDeclStruct, S::EntTypeStruct)),
             b"enum" => Some((S::KwDeclEnum, S::EntTypeEnum)),
@@ -546,20 +589,6 @@ impl Lexer<'_> {
                     self.tok(end, &[name_scope]);
                     return Some(end);
                 }
-            }
-            return None;
-        }
-        self.type_name(p, start)
-    }
-
-    /// A capitalised name that is not a macro call.
-    fn type_name(&mut self, p: usize, start: usize) -> Option<usize> {
-        if self.at(start).is_ascii_uppercase() {
-            let end = self.skip(start, is_ascii_word);
-            if self.boundary(end) && self.at(end) != b'!' {
-                self.gap(p);
-                self.tok(end, &[S::EntType]);
-                return Some(end);
             }
         }
         None

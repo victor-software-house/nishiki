@@ -2,12 +2,12 @@
 
 use super::lexer::Lexer;
 use super::scope::S;
-use crate::classes::is_ascii_word;
 
 /// The scopes of a word keyword, or none when the word is not one.
 /// Every keyword is two to eight lowercase letters.
 /// That length rules most words out before the match.
-fn keyword(word: &[u8]) -> Option<&'static [S]> {
+#[inline]
+pub(super) fn keyword(word: &[u8]) -> Option<&'static [S]> {
     if !(2..=8).contains(&word.len()) || !word[0].is_ascii_lowercase() {
         return None;
     }
@@ -35,19 +35,8 @@ fn is_blank(b: u8) -> bool {
 }
 
 impl Lexer<'_> {
-    pub(crate) fn keywords(&mut self, p: usize, b: u8) -> Option<usize> {
-        if is_ascii_word(b) {
-            if !self.word_start(p) {
-                return None;
-            }
-            let leaf = keyword(&self.s[p..self.word_end])?;
-            self.gap(p);
-            self.tok(self.word_end, leaf);
-            return Some(self.word_end);
-        }
-        if matches!(b, b')' | b']' | b'}') {
-            return self.comparison(p);
-        }
+    #[inline]
+    pub(crate) fn symbol_operator(&mut self, p: usize, b: u8) -> Option<usize> {
         let (len, leaf) = self.operator(p, b)?;
         self.gap(p);
         self.tok(p + len, &[leaf]);
@@ -125,24 +114,37 @@ impl Lexer<'_> {
     /// blanks, then a word or an opening bracket.
     /// Only the operator and the brackets are scoped.
     pub(crate) fn comparison(&mut self, p: usize) -> Option<usize> {
-        let bracket = |b: u8| match b {
-            b')' | b'(' => Some(S::Round),
-            b']' | b'[' => Some(S::Square),
-            b'}' | b'{' => Some(S::Curly),
+        let left = match self.at(p) {
+            b')' => Some(S::Round),
+            b']' => Some(S::Square),
+            b'}' => Some(S::Curly),
             _ => None,
         };
-        let left = bracket(self.at(p)).filter(|_| matches!(self.at(p), b')' | b']' | b'}'));
         let blanks = p + usize::from(left.is_some());
         let op = self.skip(blanks, is_blank);
         if op == blanks || !matches!(self.at(op), b'<' | b'>') {
             return None;
         }
+        self.comparison_from(p, left, op)
+    }
+
+    /// Completes [`Self::comparison`] once `op` points at `<` or `>`.
+    pub(crate) fn comparison_from(
+        &mut self,
+        p: usize,
+        left: Option<S>,
+        op: usize,
+    ) -> Option<usize> {
         let right_start = self.skip(op + 1, is_blank);
         if right_start == op + 1 {
             return None;
         }
-        let next = self.at(right_start);
-        let right = bracket(next).filter(|_| matches!(next, b'(' | b'[' | b'{'));
+        let right = match self.at(right_start) {
+            b'(' => Some(S::Round),
+            b'[' => Some(S::Square),
+            b'{' => Some(S::Curly),
+            _ => None,
+        };
         if right.is_none() && !(self.word_at(right_start) && right_start < self.s.len()) {
             return None;
         }

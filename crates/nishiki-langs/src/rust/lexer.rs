@@ -13,6 +13,39 @@ use crate::language::Halt;
 use crate::limits::{Finished, Limit, Limits, LineReport, Steps};
 use crate::{Token, space, utf8};
 
+/// [`Lexer::ident_flags`] bit: ASCII uppercase letter in `p..ident_end`.
+pub(crate) const IDENT_UPPER: u8 = 1;
+/// [`Lexer::ident_flags`] bit: ASCII lowercase letter in `p..ident_end`.
+pub(crate) const IDENT_LOWER: u8 = 2;
+/// [`Lexer::ident_flags`] bit: ASCII digit or `_` in `p..ident_end`.
+pub(crate) const IDENT_NON_ALPHA: u8 = 4;
+
+/// Per-byte classification for [`Lexer::scan_word`]: `0` means not ASCII `\w`.
+#[expect(
+    clippy::as_conversions,
+    reason = "u8 to usize is lossless and usize::from is not const"
+)]
+const WORD_FLAG: [u8; 256] = {
+    let mut table = [0_u8; 256];
+    let mut b = b'A' as usize;
+    while b <= b'Z' as usize {
+        table[b] = IDENT_UPPER;
+        b += 1;
+    }
+    let mut b = b'a' as usize;
+    while b <= b'z' as usize {
+        table[b] = IDENT_LOWER;
+        b += 1;
+    }
+    let mut b = b'0' as usize;
+    while b <= b'9' as usize {
+        table[b] = IDENT_NON_ALPHA;
+        b += 1;
+    }
+    table[b'_' as usize] = IDENT_NON_ALPHA;
+    table
+};
+
 /// Lexes one line.
 /// `pos` is the end of the last token, and `s` is scanned ahead of it.
 /// The bytes in between are plain text of the current context.
@@ -33,9 +66,10 @@ pub(crate) struct Lexer<'a> {
     last_call: OnceCell<Option<usize>>,
     /// End of the ASCII identifier run at the cursor, and of the word run.
     /// The word run also covers the non-ASCII characters of `\w`.
-    /// [`Lexer::scan_word`] sets both.
+    /// [`Lexer::scan_word`] sets both along with [`Self::ident_flags`].
     pub(crate) ident_end: usize,
     pub(crate) word_end: usize,
+    pub(crate) ident_flags: u8,
 }
 
 impl<'a> Lexer<'a> {
@@ -62,6 +96,7 @@ impl<'a> Lexer<'a> {
             last_call: OnceCell::new(),
             ident_end: 0,
             word_end: 0,
+            ident_flags: 0,
         }
     }
 
@@ -278,14 +313,26 @@ impl<'a> Lexer<'a> {
         !self.word_before(i)
     }
 
-    /// Records the identifier and word runs starting at `p`.
+    /// Records the identifier run, character-class flags, and word run
+    /// starting at `p`.
+    #[inline]
     pub(crate) fn scan_word(&mut self, p: usize) {
-        self.ident_end = self.skip(p, is_ascii_word);
-        self.word_end = if self.at(self.ident_end) >= 0x80 {
-            self.word_run(self.ident_end)
-        } else {
-            self.ident_end
-        };
+        let bytes = self.s;
+        let len = bytes.len();
+        let mut i = p;
+        let mut flags = 0_u8;
+        while i < len {
+            let f = WORD_FLAG[usize::from(bytes[i])];
+            if f == 0 {
+                break;
+            }
+            flags |= f;
+            i += 1;
+        }
+        self.spend(i - p);
+        self.ident_end = i;
+        self.ident_flags = flags;
+        self.word_end = if i < len && bytes[i] >= 0x80 { self.word_run(i) } else { i };
     }
 
     /// Whether the word at the cursor is exactly `word`.
@@ -396,7 +443,7 @@ impl<'a> Lexer<'a> {
             b',' | b'{' | b'(' | b';' | b'[' => self.punctuation(p, b).unwrap_or(p + 1),
             b':' | b'.' | b'=' | b'+' | b'-' | b'*' | b'!' | b'|' | b'^' | b'%' | b'?' | b'@' => {
                 if rule != Rule::AngleSquare
-                    && let Some(end) = self.keywords(p, b)
+                    && let Some(end) = self.symbol_operator(p, b)
                 {
                     return end;
                 }
@@ -404,7 +451,7 @@ impl<'a> Lexer<'a> {
             }
             0xc2..=0xff => {
                 if matches!(rule, Rule::Top | Rule::FunctionDefinition | Rule::Call)
-                    && let Some(end) = self.constants(p, b)
+                    && let Some(end) = self.decimal(p)
                 {
                     return end;
                 }
@@ -431,7 +478,7 @@ impl<'a> Lexer<'a> {
                 .or_else(|| self.line_comment(p))
                 .or_else(|| {
                     (rule != Rule::AngleSquare)
-                        .then(|| self.keywords(p, b))
+                        .then(|| self.symbol_operator(p, b))
                         .flatten()
                 })
                 .unwrap_or(p + 1),
@@ -462,7 +509,7 @@ impl<'a> Lexer<'a> {
             }
             b'&' => {
                 if rule != Rule::AngleSquare
-                    && let Some(end) = self.keywords(p, b)
+                    && let Some(end) = self.symbol_operator(p, b)
                 {
                     return end;
                 }
@@ -489,7 +536,7 @@ impl<'a> Lexer<'a> {
                     return end;
                 }
                 if rule != Rule::AngleSquare
-                    && let Some(end) = self.keywords(p, b)
+                    && let Some(end) = self.symbol_operator(p, b)
                 {
                     return end;
                 }
@@ -502,7 +549,7 @@ impl<'a> Lexer<'a> {
                     return end;
                 }
                 if rule != Rule::AngleSquare
-                    && let Some(end) = self.keywords(p, b)
+                    && let Some(end) = self.symbol_operator(p, b)
                 {
                     return end;
                 }
@@ -512,37 +559,48 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    /// Dispatches an ASCII word byte `b` at `p` against `rule`'s word groups.
+    /// Dispatches an ASCII word byte `b` at `p` against `rule`'s word rules.
+    #[inline]
     fn in_word(&mut self, rule: Rule, p: usize, b: u8) -> usize {
         self.scan_word(p);
-        if rule == Rule::Top
-            && matches!(b, b'm' | b'e' | b'u')
-            && let Some(end) = self.top_rules(p, b)
-        {
+        if let Some(end) = self.dispatch_word(rule, p, b) {
             return end;
         }
-        for &group in super::code::word_groups(rule) {
-            if !group.can_start(b) {
-                continue;
-            }
-            if let Some(end) = self.word_group(group, p, b) {
-                return end;
-            }
+        let end = self.ident_end;
+        let next = self.at(end);
+        // Nothing inside `p + 1 .. end` can match when no interior suffix can
+        // trigger a call, macro, string prefix, numeric type, or `mod` decl.
+        if end > p + 1
+            && !matches!(next, b'(' | b':' | b'!' | b'"' | b'\'' | b'#')
+            && !(rule == Rule::Top && end - p > 3 && self.s[end - 3..end] == *b"mod")
+            && !(self.ident_flags & IDENT_NON_ALPHA != 0
+                && matches!(self.s[end - 1], b'2' | b'4' | b'6' | b'8' | b'e'))
+        {
+            return end;
         }
         p + 1
     }
 
     /// Skips blanks.
     /// A blank run after a word may start the comparison rule.
+    #[inline]
     fn whitespace(&mut self, p: usize) -> usize {
-        if p > 0
-            && self.word_before(p)
+        let blanks_end = self.skip(p, |b| matches!(b, b' ' | b'\t'));
+        if blanks_end > p
+            && matches!(self.at(blanks_end), b'<' | b'>')
+            && p > 0
             && self.top() != Rule::AngleSquare
-            && let Some(end) = self.comparison(p)
+            && self.word_before(p)
+            && let Some(end) = self.comparison_from(p, None, blanks_end)
         {
             return end;
         }
-        self.blanks(p)
+        let next = self.at(blanks_end);
+        if is_ascii_space(next) || next >= 0xc2 {
+            self.blanks(blanks_end)
+        } else {
+            blanks_end
+        }
     }
 
     /// Closes the innermost code context when its end rule matches at `p`.
