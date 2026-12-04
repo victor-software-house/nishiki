@@ -2547,7 +2547,7 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::CommentsAt0End | Self::CommentsAt0At0At0 | Self::CommentsAt2End
-            | Self::FunctionAt0At0 | Self::BlocksAt2At0 | Self::BlocksAt2At0End | Self::BlocksAt3At0
+            | Self::BlocksAt2At0 | Self::BlocksAt2At0End | Self::BlocksAt3At0
             | Self::BlocksAt3At0End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2676,6 +2676,10 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::FunctionAt0At0 | Self::Parens => Start {
+                bytes: [0x100_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::FunctionAt0At0End => Start {
                 bytes: [0x200_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -2752,10 +2756,6 @@ impl Pattern {
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                 ],
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
-            Self::Parens => Start {
-                bytes: [0x100_0000_0000, 0, 0, 0],
-                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
-                matches_at_end: false },
             Self::ParensEnd | Self::IndexingCurlyBracketsEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,

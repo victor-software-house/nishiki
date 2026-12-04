@@ -33436,58 +33436,26 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::PragmaEnd | Self::LineCommentEnd | Self::PreprocessorNumberLiteralCapture0At0End
-            | Self::PreprocessorNumberLiteralCapture0At0At0
-            | Self::PreprocessorNumberLiteralCapture0At0At1
-            | Self::PreprocessorNumberLiteralCapture0At0At2
-            | Self::PreprocessorNumberLiteralCapture0At0At3
-            | Self::PreprocessorNumberLiteralCapture0At0At4
-            | Self::PreprocessorNumberLiteralCapture0At0At5 | Self::LineEnd | Self::DiagnosticEnd
-            | Self::DiagnosticAt1End | Self::DiagnosticAt2End | Self::DiagnosticAt3End
-            | Self::PreprocessorConditionalRangeEnd | Self::PreprocessorConditionalDefinedEnd
-            | Self::NumberLiteralCapture0At0End | Self::NumberLiteralCapture0At0At0
-            | Self::NumberLiteralCapture0At0At1 | Self::NumberLiteralCapture0At0At2
-            | Self::NumberLiteralCapture0At0At3 | Self::NumberLiteralCapture0At0At4
-            | Self::NumberLiteralCapture0At0At5 | Self::TemplateCallRangeHelperAt0Capture1At0End
-            | Self::TemplateCallRangeHelperAt0Capture1At0At0
-            | Self::TemplateCallRangeHelperAt0Capture1At0At1
-            | Self::TemplateCallRangeHelperAt0Capture1At0At2
-            | Self::TemplateCallRangeHelperAt0Capture1At0At3
-            | Self::TemplateCallRangeHelperAt0Capture1At0At4
-            | Self::TemplateCallRangeHelperAt0Capture1At0At5
-            | Self::TemplateCallRangeHelperAt1Capture1At0End
-            | Self::TemplateCallRangeHelperAt1Capture1At0At0
-            | Self::TemplateCallRangeHelperAt1Capture1At0At1
-            | Self::TemplateCallRangeHelperAt1Capture1At0At2
-            | Self::TemplateCallRangeHelperAt1Capture1At0At3
-            | Self::TemplateCallRangeHelperAt1Capture1At0At4
-            | Self::TemplateCallRangeHelperAt1Capture1At0At5 | Self::TypedefClassAt0At0
+            | Self::LineEnd | Self::DiagnosticEnd | Self::DiagnosticAt1End | Self::DiagnosticAt2End
+            | Self::DiagnosticAt3End | Self::PreprocessorConditionalRangeEnd
+            | Self::PreprocessorConditionalDefinedEnd | Self::NumberLiteralCapture0At0End
+            | Self::TemplateCallRangeHelperAt0Capture1At0End
+            | Self::TemplateCallRangeHelperAt1Capture1At0End | Self::TypedefClassAt0At0
             | Self::ConstructorInlineEnd | Self::ConstructorInlineAt0 | Self::ConstructorRootEnd
             | Self::ConstructorRootAt0 | Self::DestructorRootEnd | Self::DestructorRootAt0
-            | Self::FunctionDefinition | Self::FunctionDefinitionEnd | Self::FunctionDefinitionAt0
-            | Self::OperatorOverloadEnd | Self::OperatorOverloadAt0 | Self::NamespaceBlockEnd
-            | Self::NamespaceBlockAt0 | Self::ExternBlockAt0 | Self::TypedefStructAt0At0
-            | Self::DestructorInlineEnd | Self::DestructorInlineAt0 | Self::TypedefUnionAt0At0
-            | Self::ClassBlockAt0 | Self::StructBlockAt0 | Self::UnionBlockAt0 | Self::EnumBlockAt0
-            | Self::AssemblyEnd | Self::SwitchStatementEnd | Self::SwitchStatementAt0
-            | Self::MacroEnd | Self::MacroAt0 | Self::MacroPragmaEnd | Self::MacroCommentsAt0End
-            | Self::MacroLineCommentEnd | Self::MacroLineEnd | Self::MacroDiagnosticEnd
-            | Self::MacroDiagnosticAt1End | Self::MacroDiagnosticAt2End
-            | Self::MacroDiagnosticAt3End | Self::MacroPreprocessorConditionalRangeEnd
+            | Self::FunctionDefinitionEnd | Self::FunctionDefinitionAt0 | Self::OperatorOverloadEnd
+            | Self::OperatorOverloadAt0 | Self::NamespaceBlockEnd | Self::NamespaceBlockAt0
+            | Self::ExternBlockAt0 | Self::TypedefStructAt0At0 | Self::DestructorInlineEnd
+            | Self::DestructorInlineAt0 | Self::TypedefUnionAt0At0 | Self::ClassBlockAt0
+            | Self::StructBlockAt0 | Self::UnionBlockAt0 | Self::EnumBlockAt0 | Self::AssemblyEnd
+            | Self::SwitchStatementEnd | Self::SwitchStatementAt0 | Self::MacroEnd
+            | Self::MacroPragmaEnd | Self::MacroCommentsAt0End | Self::MacroLineCommentEnd
+            | Self::MacroLineEnd | Self::MacroDiagnosticEnd | Self::MacroDiagnosticAt1End
+            | Self::MacroDiagnosticAt2End | Self::MacroDiagnosticAt3End
+            | Self::MacroPreprocessorConditionalRangeEnd
             | Self::MacroPreprocessorConditionalDefinedEnd | Self::MacroLambdasEnd
             | Self::MacroTemplateCallRangeHelperAt0Capture1At0End
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4
-            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0End
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4
-            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5 | Self::MacroTypedefClassEnd
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0End | Self::MacroTypedefClassEnd
             | Self::MacroTypedefClassAt0At0 | Self::MacroConstructorInlineEnd
             | Self::MacroConstructorInlineAt0 | Self::MacroDestructorInlineEnd
             | Self::MacroDestructorInlineAt0 | Self::MacroOperatorOverloadEnd
@@ -33496,11 +33464,11 @@ impl Pattern {
             | Self::MacroTypedefUnionAt0At0 | Self::MacroClassBlockAt0 | Self::MacroStructBlockAt0
             | Self::MacroUnionBlockAt0 | Self::MacroEnumBlockAt0 | Self::MacroAssemblyEnd
             | Self::MacroSwitchStatementEnd | Self::MacroSwitchStatementAt0 | Self::MacroMacroEnd
-            | Self::MacroMacroAt0 | Self::MacroConstructorRootEnd | Self::MacroConstructorRootAt0
+            | Self::MacroConstructorRootEnd | Self::MacroConstructorRootAt0
             | Self::MacroDestructorRootEnd | Self::MacroDestructorRootAt0
-            | Self::MacroFunctionDefinition | Self::MacroFunctionDefinitionEnd
-            | Self::MacroFunctionDefinitionAt0 | Self::MacroNamespaceBlockEnd
-            | Self::MacroNamespaceBlockAt0 | Self::MacroExternBlockAt0 => Start {
+            | Self::MacroFunctionDefinitionEnd | Self::MacroFunctionDefinitionAt0
+            | Self::MacroNamespaceBlockEnd | Self::MacroNamespaceBlockAt0
+            | Self::MacroExternBlockAt0 => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -33729,6 +33697,30 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::PreprocessorNumberLiteralCapture0At0At0
+            | Self::PreprocessorNumberLiteralCapture0At0At2
+            | Self::PreprocessorNumberLiteralCapture0At0At3
+            | Self::PreprocessorNumberLiteralCapture0At0At4 | Self::NumberLiteralCapture0At0At0
+            | Self::NumberLiteralCapture0At0At2 | Self::NumberLiteralCapture0At0At3
+            | Self::NumberLiteralCapture0At0At4 | Self::TemplateCallRangeHelperAt0Capture1At0At0
+            | Self::TemplateCallRangeHelperAt0Capture1At0At2
+            | Self::TemplateCallRangeHelperAt0Capture1At0At3
+            | Self::TemplateCallRangeHelperAt0Capture1At0At4
+            | Self::TemplateCallRangeHelperAt1Capture1At0At0
+            | Self::TemplateCallRangeHelperAt1Capture1At0At2
+            | Self::TemplateCallRangeHelperAt1Capture1At0At3
+            | Self::TemplateCallRangeHelperAt1Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At4
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At0
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At2
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At3
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At4 => Start {
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::PreprocessorNumberLiteralCapture0At0At0Capture2At0
             | Self::PreprocessorNumberLiteralCapture0At0At0Capture5At0
             | Self::PreprocessorNumberLiteralCapture0At0At0Capture10At0
@@ -33803,6 +33795,22 @@ impl Pattern {
             | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5Capture6At0 => Start {
                 bytes: [0x80_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Self::PreprocessorNumberLiteralCapture0At0At1 | Self::NumberLiteralCapture0At0At1
+            | Self::TemplateCallRangeHelperAt0Capture1At0At1
+            | Self::TemplateCallRangeHelperAt1Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At1
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At1 => Start {
+                bytes: [0x3ff_4000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::PreprocessorNumberLiteralCapture0At0At5 | Self::NumberLiteralCapture0At0At5
+            | Self::TemplateCallRangeHelperAt0Capture1At0At5
+            | Self::TemplateCallRangeHelperAt1Capture1At0At5
+            | Self::MacroTemplateCallRangeHelperAt0Capture1At0At5
+            | Self::MacroTemplateCallRangeHelperAt1Capture1At0At5 => Start {
+                bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::PreprocessorNumberLiteralCapture0At0At6 | Self::NumberLiteralCapture0At0At6
             | Self::TemplateCallRangeHelperAt0Capture1At0At6
             | Self::TemplateCallRangeHelperAt1Capture1At0At6
@@ -34041,11 +34049,12 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::QualifiedType | Self::SimpleArrayAssignment | Self::FunctionPointerParameter
-            | Self::FunctionPointer | Self::CurlyInitializer | Self::OperatorOverload
-            | Self::VariableAssignment | Self::RangeForInnerAt0 | Self::RangeForInnerAt1
-            | Self::MacroFunctionPointerParameter | Self::MacroFunctionPointer
-            | Self::MacroOperatorOverload | Self::MacroRangeForInnerAt0
-            | Self::MacroRangeForInnerAt1 | Self::MacroCurlyInitializer => Start {
+            | Self::FunctionPointer | Self::FunctionDefinition | Self::CurlyInitializer
+            | Self::OperatorOverload | Self::VariableAssignment | Self::RangeForInnerAt0
+            | Self::RangeForInnerAt1 | Self::MacroFunctionPointerParameter
+            | Self::MacroFunctionPointer | Self::MacroOperatorOverload | Self::MacroRangeForInnerAt0
+            | Self::MacroRangeForInnerAt1 | Self::MacroFunctionDefinition
+            | Self::MacroCurlyInitializer => Start {
                 bytes: [
                     0x400_8001_0000_3e00, 0x7ff_fffe_9fff_fffe,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -34552,6 +34561,10 @@ impl Pattern {
                 matches_at_end: false },
             Self::TernaryOperator | Self::MacroTernaryOperator => Start {
                 bytes: [0x8000_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::MacroAt0 | Self::MacroMacroAt0 => Start {
+                bytes: [0x101_0000_3e00, 0, 0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::MacroCommentsAt2End => Start {

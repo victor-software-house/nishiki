@@ -2268,8 +2268,8 @@ impl Pattern {
             | Self::CommentsAt3End | Self::FfiEnd | Self::RootAt13End | Self::RootAt14End
             | Self::GadtConstructorAt0End | Self::DerivingAt0End | Self::GadtConstructorAt1End
             | Self::RoleAnnotationAt0End | Self::RootAt16End | Self::RootAt17End | Self::RootAt18End
-            | Self::AdtConstructorAt1End | Self::RootAt19End | Self::RootAt20End | Self::RootAt21End
-            | Self::RootAt22End | Self::FunDeclEnd | Self::StartTypeSignatureAt0End
+            | Self::RootAt19End | Self::RootAt20End | Self::RootAt21End | Self::RootAt22End
+            | Self::FunDeclEnd | Self::StartTypeSignatureAt0End
             | Self::StartTypeSignatureAt1End => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -2531,6 +2531,13 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::LineStart]), matches_at_end: false },
             Self::AdtConstructorAt1 => Start {
                 bytes: [0x2000_0000_0000_0000, 0x1000_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::AdtConstructorAt1End => Start {
+                bytes: [
+                    0x3ff_4181_0000_3e00, 0x7ff_fffe_87ff_fffe,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::Context => Start {

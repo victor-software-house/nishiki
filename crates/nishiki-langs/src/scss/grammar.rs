@@ -3175,10 +3175,9 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::CssStringAt0End | Self::CssStringAt0At0 | Self::CssStringAt0At0End
-            | Self::CssStringAt1End | Self::CssStringAt1At0 | Self::CssStringAt1At0End
-            | Self::AtRuleMediaAt0At4At0End | Self::PropertiesAt0End | Self::AtRuleCharsetEnd
-            | Self::AtRuleNamespaceAt0End | Self::AtRuleNamespaceAt1End
+            Self::CssStringAt0End | Self::CssStringAt0At0End | Self::CssStringAt1End
+            | Self::CssStringAt1At0End | Self::AtRuleMediaAt0At4At0End | Self::PropertiesAt0End
+            | Self::AtRuleCharsetEnd | Self::AtRuleNamespaceAt0End | Self::AtRuleNamespaceAt1End
             | Self::AtRuleSupportsEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -3186,6 +3185,20 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
+            Self::CssStringAt0At0 => Start {
+                bytes: [
+                    0xffff_fffb_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::CssStringAt1At0 => Start {
+                bytes: [
+                    0xffff_ff7f_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::CssFunctionsAt10 => Start {
                 bytes: [0, 0x40_0000_0040_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },

@@ -195,12 +195,22 @@ fn a_call_of_the_group_it_sits_in_is_not_followed() {
     assert!(any(r"(?<n>a\g<n>|)").matches_at_end);
 }
 
-/// A `\G` lets a match start anywhere only before the first item that
-/// consumes a byte.
+/// A `\G` anchor is zero-width, so the following atoms still limit start bytes.
+/// A bare `\G` or optional prefix before `\G$` still matches at any byte and at line end.
 #[test]
-fn a_last_match_anchor_frees_the_start_only_before_the_first_consumed_byte() {
-    assert_eq!(any(r"\Gx").bytes, [u64::MAX; 4]);
-    assert_eq!(any(r"x?\Gy").bytes, [u64::MAX; 4]);
+fn a_last_match_anchor_keeps_following_start_bytes() {
+    let gx = any(r"\Gx");
+    assert_eq!(gx.bytes, [0, 1 << (b'x' - 64), 0, 0]);
+    assert!(!gx.matches_at_end);
+    let opt = any(r"x?\Gy");
+    assert_eq!(
+        opt.bytes,
+        [0, (1 << (b'x' - 64)) | (1 << (b'y' - 64)), 0, 0]
+    );
+    assert!(!opt.matches_at_end);
+    let bare = any(r"\G");
+    assert_eq!(bare.bytes, [u64::MAX; 4]);
+    assert!(bare.matches_at_end);
     let hack = any(r"(?i)(\\)?\bG(ender\Gender|lobIterator)\b");
     assert_ne!(hack.bytes, [u64::MAX; 4]);
     assert!(!hack.matches_at_end);

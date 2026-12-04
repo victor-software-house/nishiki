@@ -72,7 +72,6 @@ impl Reader {
                 (Some(a), Some(b)) => Some(a.union(b)),
                 (a, b) => a.or(b),
             };
-            out.anywhere |= part.anywhere;
         }
         out.kept.line_start_only = parts.iter().all(|part| part.kept.line_start_only);
         out.kept.out_of_words = parts.iter().all(|part| part.kept.out_of_words);
@@ -89,16 +88,14 @@ impl Reader {
     /// - a lookbehind counts toward `off_line_start` while no part before it
     ///   can consume a byte;
     /// - a `\b` or a lookbehind counts toward `out_of_words` while every part
-    ///   before it is safe inside a word;
-    /// - a `\G` counts toward `anywhere` while every part before it can match
-    ///   empty.
+    ///   before it is safe inside a word.
     ///
     /// A zero-width part ends the move of a match's start back to the word's
     /// start.
     /// A lookaround or an anchor that applies inside the word need not hold at
     /// its start.
     pub(super) fn sequence<'n>(self, items: impl IntoIterator<Item = &'n Node>) -> Analysis {
-        let mut out = Analysis::zero_width(Kept::NONE, false);
+        let mut out = Analysis::zero_width(Kept::NONE);
         let mut safe = true;
         let mut guarded = false;
         let mut conditioned = false;
@@ -108,7 +105,6 @@ impl Reader {
             let Some(empty) = out.empty else {
                 continue;
             };
-            out.anywhere |= part.anywhere;
             let first = out.set.is_none();
             out.set = out.set.union(part.set);
             out.kept.line_start_only |= part.kept.line_start_only;
@@ -163,7 +159,6 @@ impl Reader {
         if optional {
             return Analysis {
                 empty: Some(Bytes::ALL),
-                anywhere: atom.anywhere,
                 safe,
                 moves,
                 ..Analysis::taking(atom.set)
@@ -205,26 +200,20 @@ impl Reader {
                 }
             }
             Node::Anchor(anchor) => match anchor {
-                Anchor::LineStart => Analysis::zero_width(
-                    Kept {
-                        line_start_only: true,
-                        ..Kept::NONE
-                    },
-                    false,
-                ),
-                Anchor::WordBoundary => Analysis::zero_width(
-                    Kept {
-                        out_of_words: true,
-                        ..Kept::NONE
-                    },
-                    false,
-                ),
-                Anchor::LastMatchEnd => Analysis::zero_width(Kept::NONE, true),
-                Anchor::LineEnd
+                Anchor::LineStart => Analysis::zero_width(Kept {
+                    line_start_only: true,
+                    ..Kept::NONE
+                }),
+                Anchor::WordBoundary => Analysis::zero_width(Kept {
+                    out_of_words: true,
+                    ..Kept::NONE
+                }),
+                Anchor::LastMatchEnd
+                | Anchor::LineEnd
                 | Anchor::TextStart
                 | Anchor::TextEnd
                 | Anchor::TextEndOrFinalNewline
-                | Anchor::NotWordBoundary => Analysis::zero_width(Kept::NONE, false),
+                | Anchor::NotWordBoundary => Analysis::zero_width(Kept::NONE),
             },
         }
     }
@@ -244,28 +233,22 @@ impl Reader {
                 let body = self.alternation(node);
                 Analysis {
                     empty: Some(if body.empty.is_none() { body.set } else { Bytes::ALL }),
-                    ..Analysis::zero_width(Kept::NONE, body.anywhere && body.empty.is_some())
+                    ..Analysis::zero_width(Kept::NONE)
                 }
             }
-            (true, true) => Analysis::zero_width(Kept::NONE, false),
-            (false, true) => Analysis::zero_width(
-                Kept {
-                    out_of_words: holds_word_class(node),
-                    ..Kept::NONE
-                },
-                false,
-            ),
+            (true, true) => Analysis::zero_width(Kept::NONE),
+            (false, true) => Analysis::zero_width(Kept {
+                out_of_words: holds_word_class(node),
+                ..Kept::NONE
+            }),
             (false, false) => {
                 let body = self.alternation(node);
                 let word = !body.set.intersect(Bytes::ascii_word()).is_none();
-                Analysis::zero_width(
-                    Kept {
-                        line_start_only: false,
-                        out_of_words: one_char_behind(node) && !word,
-                        off_line_start: body.empty.is_none(),
-                    },
-                    false,
-                )
+                Analysis::zero_width(Kept {
+                    line_start_only: false,
+                    out_of_words: one_char_behind(node) && !word,
+                    off_line_start: body.empty.is_none(),
+                })
             }
         }
     }

@@ -283,7 +283,7 @@ impl Pattern {
                 bytes: [0x8000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::LineCommentEnd | Self::AttributeAt0 => Start {
+            Self::LineCommentEnd => Start {
                 bytes: [
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
                     0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
@@ -332,6 +332,10 @@ impl Pattern {
                 matches_at_end: false },
             Self::AttributeEnd => Start {
                 bytes: [0, 0x2000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::AttributeAt0 => Start {
+                bytes: [0, 0x7ff_fffe_07ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::Declaration => Start {

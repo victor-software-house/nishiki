@@ -4614,36 +4614,26 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::CompilerControlAt1End | Self::CompilerControlAt1At5End
-            | Self::CompilerControlAt1At6End | Self::Nested1At0End | Self::LiteralsStringAt0At0
-            | Self::DeclarationsFunctionEnd | Self::CommentsAt5End | Self::CommentsAt5At0End
-            | Self::CommentsAt5At1End | Self::CommentsAt5At2End
-            | Self::DeclarationsGenericWhereClauseEnd
+            | Self::CompilerControlAt1At6End | Self::Nested1At0End | Self::DeclarationsFunctionEnd
+            | Self::CommentsAt5End | Self::CommentsAt5At0End | Self::CommentsAt5At1End
+            | Self::CommentsAt5At2End | Self::DeclarationsGenericWhereClauseEnd
             | Self::DeclarationsGenericWhereClauseRequirementList | Self::AttributesAt0At1End
-            | Self::AttributesAt0At2End | Self::LiteralsStringAt1At0
-            | Self::DeclarationsFunctionInitializerEnd | Self::AttributesAt1At0
-            | Self::AttributesAt2End | Self::DeclarationsFunctionSubscriptEnd
-            | Self::DeclarationsFunctionResultEnd | Self::DeclarationsTypedVariableDeclarationEnd
-            | Self::DeclarationsImportEnd | Self::DeclarationsImportAt0
-            | Self::DeclarationsImportAt0End | Self::DeclarationsImportAt0At4
-            | Self::DeclarationsImportAt0At4End | Self::DeclarationsOperatorEnd
-            | Self::DeclarationsOperatorSwift2 | Self::DeclarationsOperatorSwift3
-            | Self::DeclarationsPrecedencegroupEnd | Self::DeclarationsInheritanceClauseEnd
+            | Self::AttributesAt0At2End | Self::DeclarationsFunctionInitializerEnd
+            | Self::AttributesAt1At0 | Self::AttributesAt2End
+            | Self::DeclarationsFunctionSubscriptEnd | Self::DeclarationsFunctionResultEnd
+            | Self::DeclarationsTypedVariableDeclarationEnd | Self::DeclarationsImportEnd
+            | Self::DeclarationsImportAt0 | Self::DeclarationsImportAt0End
+            | Self::DeclarationsImportAt0At4 | Self::DeclarationsImportAt0At4End
+            | Self::DeclarationsOperatorEnd | Self::DeclarationsPrecedencegroupEnd
+            | Self::DeclarationsInheritanceClauseEnd
             | Self::DeclarationsInheritanceClauseMoreTypesEnd
             | Self::DeclarationsInheritanceClauseInheritedTypeEnd
             | Self::DeclarationsTypeIdentifierEnd | Self::DeclarationsTypeIdentifierAt0End
             | Self::DeclarationsInheritanceClauseAt1 | Self::DeclarationsInheritanceClauseAt1End
             | Self::DeclarationsProtocolProtocolMethodEnd | Self::DeclarationsTypeEnumEnumCaseEnd
-            | Self::DeclarationsTypeEnumAssociatedValues
-            | Self::DeclarationsTypeEnumRawValueAssignmentEnd | Self::LiteralsStringAt2At0
-            | Self::OperatorsAt1End | Self::Nested7At0 | Self::Nested7At1 | Self::Nested7At2
-            | Self::Nested7At3 | Self::OperatorsAt1At0 | Self::Nested8At0 | Self::Nested8At1
-            | Self::OperatorsAt1At1 | Self::Nested9At0 | Self::Nested9At1 | Self::Nested9At2
-            | Self::Nested9At3 | Self::Nested9At4 | Self::Nested9At5 | Self::Nested9At6
-            | Self::Nested9At7 | Self::Nested9At8 | Self::Nested9At9 | Self::Nested9At10
-            | Self::OperatorsAt1At2 | Self::OperatorsAt1At3 | Self::OperatorsAt1At4
-            | Self::Nested12At0 | Self::OperatorsAt1At5 | Self::ConditionalsAt1End
-            | Self::DeclarationsExtensionExtensionAt0 | Self::DeclarationsTypealiasEnd
-            | Self::DeclarationsTypealiasAt0 | Self::DeclarationsTypealiasAt0End
+            | Self::DeclarationsTypeEnumRawValueAssignmentEnd | Self::OperatorsAt1End
+            | Self::ConditionalsAt1End | Self::DeclarationsExtensionExtensionAt0
+            | Self::DeclarationsTypealiasEnd | Self::DeclarationsTypealiasAt0End
             | Self::DeclarationsTypealiasAssignmentEnd | Self::DeclarationsMacroEnd
             | Self::DeclarationsProtocolProtocolInitializerEnd
             | Self::DeclarationsProtocolAssociatedTypeEnd
@@ -4655,7 +4645,7 @@ impl Pattern {
                 ],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: true },
-            Self::CompilerControlAt1At0 => Start {
+            Self::CompilerControlAt1At0 | Self::Nested9At7 => Start {
                 bytes: [0x40_0000_0000, 0x1000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -4733,6 +4723,15 @@ impl Pattern {
                 bytes: [0x4_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
+            Self::LiteralsStringAt0At0 | Self::LiteralsStringAt1At0 | Self::LiteralsStringAt2At0
+            | Self::Nested7At4 | Self::Nested8At2 | Self::Nested9At11 | Self::Nested10At0
+            | Self::Nested11At0 | Self::Nested12At1 => Start {
+                bytes: [
+                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
+                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
+                ],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::LiteralsStringAt0At1 | Self::LiteralsStringStringGutsAt0
             | Self::LiteralsStringStringGutsAt1 | Self::LiteralsStringStringGutsAt2
             | Self::LiteralsStringAt1At1 | Self::LiteralsStringRawStringGutsAt0
@@ -4795,7 +4794,8 @@ impl Pattern {
                 matches_at_end: false },
             Self::DeclarationsGenericParameterClause | Self::DeclarationsGenericArgumentClause
             | Self::DeclarationsTypeIdentifierAt0
-            | Self::LiteralsRegularExpressionLiteralRegexGutsAt2 => Start {
+            | Self::LiteralsRegularExpressionLiteralRegexGutsAt2
+            | Self::DeclarationsTypealiasAt0 => Start {
                 bytes: [0x1000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -4880,7 +4880,7 @@ impl Pattern {
                 bytes: [0, 0x200_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Self::DeclarationsParameterClause | Self::AttributesAt2At0
-            | Self::DeclarationsAvailableTypesTupleType
+            | Self::DeclarationsAvailableTypesTupleType | Self::DeclarationsTypeEnumAssociatedValues
             | Self::LiteralsRegularExpressionLiteralRegexGutsAt1
             | Self::LiteralsRegularExpressionLiteralBacktrackingDirectiveOrGlobalMatchingOption
             | Self::LiteralsRegularExpressionLiteralCallout
@@ -4910,8 +4910,9 @@ impl Pattern {
                 matches_at_end: false },
             Self::DeclarationsParameterListAt2 | Self::DeclarationsAvailableTypesCollectionTypeAt4
             | Self::DeclarationsAvailableTypesCollectionTypeAt4At0
-            | Self::DeclarationsInheritanceClause | Self::DeclarationsTypeEnumAssociatedValuesAt3At1
-            | Self::OperatorsAt2 | Self::DeclarationsParameterListAt2At2
+            | Self::DeclarationsOperatorSwift3 | Self::DeclarationsInheritanceClause
+            | Self::DeclarationsTypeEnumAssociatedValuesAt3At1 | Self::OperatorsAt2
+            | Self::DeclarationsParameterListAt2At2
             | Self::DeclarationsGenericWhereClauseRequirementListAt4
             | Self::DeclarationsGenericParameterClauseAt6 => Start {
                 bytes: [0x400_0000_0000_0000, 0, 0, 0],
@@ -4928,10 +4929,10 @@ impl Pattern {
                 bytes: [0, 0x8_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Self::CodeBlock | Self::DeclarationsFunctionSubscriptAt6
-            | Self::DeclarationsPrecedencegroupAt0 | Self::DeclarationsProtocolProtocolAt3
-            | Self::DeclarationsProtocolProtocolMethodAt6 | Self::DeclarationsTypeAt0ClassAt4
-            | Self::DeclarationsTypeAt0StructAt4 | Self::DeclarationsTypeAt0ActorAt4
-            | Self::DeclarationsTypeEnumEnumAt4
+            | Self::DeclarationsOperatorSwift2 | Self::DeclarationsPrecedencegroupAt0
+            | Self::DeclarationsProtocolProtocolAt3 | Self::DeclarationsProtocolProtocolMethodAt6
+            | Self::DeclarationsTypeAt0ClassAt4 | Self::DeclarationsTypeAt0StructAt4
+            | Self::DeclarationsTypeAt0ActorAt4 | Self::DeclarationsTypeEnumEnumAt4
             | Self::LiteralsRegularExpressionLiteralRegexGutsAt14 | Self::ConditionalsAt0End
             | Self::DeclarationsExtensionExtensionAt4
             | Self::DeclarationsProtocolProtocolInitializerAt5
@@ -4974,7 +4975,7 @@ impl Pattern {
                 bytes: [0, 0x8_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
             Self::DeclarationsAvailableTypesAt12 | Self::DeclarationsTypeOperatorsAt0
-            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt0 => Start {
+            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt0 | Self::Nested9At3 => Start {
                 bytes: [0x40_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -4982,8 +4983,9 @@ impl Pattern {
                 bytes: [0x8000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::DeclarationsAvailableTypesAt14 | Self::Nested3At0
-            | Self::DeclarationsImportAt0At3 => Start {
+            Self::DeclarationsAvailableTypesAt14 | Self::Nested3At0 | Self::DeclarationsImportAt0At3
+            | Self::OperatorsAt1At3 | Self::OperatorsAt1At4 | Self::Nested12At0
+            | Self::OperatorsAt1At5 => Start {
                 bytes: [0x4000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -5056,7 +5058,7 @@ impl Pattern {
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::DeclarationsTypeOperatorsAt1
-            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt2 => Start {
+            | Self::LiteralsRegularExpressionLiteralSetOperatorsAt2 | Self::Nested7At3 => Start {
                 bytes: [0, 0x4000_0000_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -5081,8 +5083,8 @@ impl Pattern {
                 bytes: [0x1200_0000_0000, 0x2000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
-            Self::DeclarationsTypeEnumRawValueAssignment | Self::DeclarationsTypealiasAssignment
-            | Self::DeclarationsParameterListAt2At3
+            Self::DeclarationsTypeEnumRawValueAssignment | Self::Nested9At0
+            | Self::DeclarationsTypealiasAssignment | Self::DeclarationsParameterListAt2At3
             | Self::DeclarationsGenericWhereClauseRequirementListAt3 => Start {
                 bytes: [0x2000_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
@@ -5124,12 +5126,44 @@ impl Pattern {
             Self::OperatorsAt0 => Start {
                 bytes: [0, 0x202_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::Nested7At4 | Self::Nested8At2 | Self::Nested9At11 | Self::Nested10At0
-            | Self::Nested11At0 | Self::Nested12At1 => Start {
-                bytes: [
-                    0xffff_ffff_ffff_fbff, 0xffff_ffff_ffff_ffff,
-                    0xffff_ffff_ffff_ffff, 0xffff_ffff_ffff_ffff,
-                ],
+            Self::Nested7At0 | Self::Nested7At1 | Self::Nested8At0 => Start {
+                bytes: [0x2800_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested7At2 | Self::Nested8At1 => Start {
+                bytes: [0x2_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::OperatorsAt1At0 | Self::OperatorsAt1At1 | Self::OperatorsAt1At2 => Start {
+                bytes: [0xf000_ac62_0000_0000, 0x5000_0000_4000_0000, 0, 0x8_800e_0000_300c],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At1 => Start {
+                bytes: [0x5000_ac60_0000_0000, 0x1000_0000_4000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At2 => Start {
+                bytes: [0xac00_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At4 => Start {
+                bytes: [0x20_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At5 => Start {
+                bytes: [0x7000_0002_0000_0000, 0x4000_0000_0000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At6 | Self::Nested9At10 => Start {
+                bytes: [0x8000_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At8 => Start {
+                bytes: [0x5000_0040_0000_0000, 0x1000_0000_4000_0000, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::Nested9At9 => Start {
+                bytes: [0x2000_0002_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
             Self::BuiltinFunctionsAt0 => Start {

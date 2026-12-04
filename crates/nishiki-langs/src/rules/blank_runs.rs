@@ -324,7 +324,7 @@ pub(crate) const PERL: bool = false;
 use crate::perl::engine::Perl;
 #[cfg(feature = "lang-perl")]
 impl super::WideSpaceLookbehind for Perl {
-    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = true;
+    const LOOKS_BEHIND_AT_A_WIDE_SPACE: bool = false;
 }
 
 #[cfg(feature = "lang-php")]

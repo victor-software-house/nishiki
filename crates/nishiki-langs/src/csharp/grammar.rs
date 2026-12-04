@@ -16172,21 +16172,19 @@ impl Pattern {
             | Self::PreprocessorLineEnd | Self::PreprocessorAppDirectiveEnd | Self::CommentAt1At0
             | Self::TupleElement | Self::SwitchStatementOrExpressionEnd
             | Self::SwitchStatementOrExpressionAt1End | Self::NestedBeginAt0End
-            | Self::NestedBeginAt0At0 | Self::NestedBeginAt0At1 | Self::NestedBeginAt0At2
-            | Self::NestedBeginAt0At3 | Self::ExplicitAnonymousFunctionParameter
-            | Self::WhileStatementEnd | Self::AnonymousMethodExpressionAt1End
-            | Self::ForStatementEnd | Self::ForeachStatementEnd | Self::IfStatementEnd
-            | Self::ElsePartEnd | Self::AwaitStatementEnd | Self::UsingStatementEnd
-            | Self::CatchClauseAt0At0 | Self::FixedStatementEnd | Self::LockStatementEnd
-            | Self::LocalFunctionDeclarationEnd | Self::TypePatternAt0 | Self::TypeSubpatternAt1End
-            | Self::TypeSubpatternAt3End | Self::SwitchLabelAt1
-            | Self::SwitchStatementOrExpressionAt2End | Self::SwitchExpressionAt3
-            | Self::NamespaceDeclarationEnd | Self::ClassDeclarationEnd | Self::EnumDeclarationEnd
-            | Self::InterfaceDeclarationEnd | Self::PropertyDeclarationEnd
-            | Self::PropertyAccessorsAt3End | Self::PropertyAccessorsAt4End
-            | Self::StructDeclarationEnd | Self::UnionDeclarationEnd | Self::RecordDeclarationEnd
-            | Self::ConstructorDeclarationEnd | Self::EventDeclarationEnd
-            | Self::EventAccessorsAt2End | Self::EventDeclarationAt4End
+            | Self::ExplicitAnonymousFunctionParameter | Self::WhileStatementEnd
+            | Self::AnonymousMethodExpressionAt1End | Self::ForStatementEnd
+            | Self::ForeachStatementEnd | Self::IfStatementEnd | Self::ElsePartEnd
+            | Self::AwaitStatementEnd | Self::UsingStatementEnd | Self::CatchClauseAt0At0
+            | Self::FixedStatementEnd | Self::LockStatementEnd | Self::LocalFunctionDeclarationEnd
+            | Self::TypePatternAt0 | Self::TypeSubpatternAt1End | Self::TypeSubpatternAt3End
+            | Self::SwitchLabelAt1 | Self::SwitchStatementOrExpressionAt2End
+            | Self::SwitchExpressionAt3 | Self::NamespaceDeclarationEnd | Self::ClassDeclarationEnd
+            | Self::EnumDeclarationEnd | Self::InterfaceDeclarationEnd
+            | Self::PropertyDeclarationEnd | Self::PropertyAccessorsAt3End
+            | Self::PropertyAccessorsAt4End | Self::StructDeclarationEnd | Self::UnionDeclarationEnd
+            | Self::RecordDeclarationEnd | Self::ConstructorDeclarationEnd
+            | Self::EventDeclarationEnd | Self::EventAccessorsAt2End | Self::EventDeclarationAt4End
             | Self::IndexerDeclarationEnd | Self::DestructorDeclarationEnd
             | Self::OperatorDeclarationEnd | Self::ConversionOperatorDeclarationEnd
             | Self::MethodDeclarationEnd => Start {
@@ -16273,7 +16271,8 @@ impl Pattern {
             Self::PreprocessorLineAt0 => Start {
                 bytes: [0, 0x110_0000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart]), matches_at_end: false },
-            Self::PreprocessorLineAt1 | Self::NestedPatternAndPunctuationCommaAt0 => Start {
+            Self::PreprocessorLineAt1 | Self::NestedPatternAndPunctuationCommaAt0
+            | Self::NestedBeginAt0At3 => Start {
                 bytes: [0x3ff_0000_0000_0000, 0, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
                 matches_at_end: false },
@@ -16621,6 +16620,14 @@ impl Pattern {
             Self::NestedPatternAt0 => Start {
                 bytes: [0, 0x8000_0000, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::InWord]), matches_at_end: false },
+            Self::NestedBeginAt0At0 => Start {
+                bytes: [0x3ff_4000_0000_0000, 0x2070_0000_2070, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
+            Self::NestedBeginAt0At1 | Self::NestedBeginAt0At2 => Start {
+                bytes: [0x1_0000_0000_0000, 0, 0, 0],
+                places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),
+                matches_at_end: false },
             Self::NestedBeginAt0At4 => Start {
                 bytes: [0x3ff_6800_0000_0000, 0x7ff_fffe_87ff_fffe, 0, 0],
                 places: PlaceSet::of(&[Place::Away, Place::LineStart, Place::InWord]),

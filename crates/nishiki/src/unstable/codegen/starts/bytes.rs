@@ -86,8 +86,6 @@ pub(super) struct Analysis {
     /// For a piece that can match empty, the bytes that may follow such a
     /// match; none when it cannot.
     pub(super) empty: Option<Bytes>,
-    /// Whether a match can start at any byte, as after `\G`.
-    pub(super) anywhere: bool,
     /// The places the piece keeps every match from starting at.
     pub(super) kept: Kept,
     /// Whether a match that starts inside a word is impossible or can start
@@ -104,20 +102,17 @@ impl Analysis {
         Self {
             set,
             empty: None,
-            anywhere: false,
             kept: Kept::NONE,
             safe: None,
             moves: None,
         }
     }
 
-    /// A piece that takes no character, keeps matches from `kept`, and
-    /// lets one start at any byte when `anywhere` holds.
-    pub(super) fn zero_width(kept: Kept, anywhere: bool) -> Self {
+    /// A piece that takes no character and keeps matches from `kept`.
+    pub(super) fn zero_width(kept: Kept) -> Self {
         Self {
             set: Bytes::NONE,
             empty: Some(Bytes::ALL),
-            anywhere,
             kept,
             safe: None,
             moves: None,
