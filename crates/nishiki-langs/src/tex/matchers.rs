@@ -23,6 +23,7 @@ impl<G: Grammar> Lexer<'_, G> {
         clippy::too_many_lines,
         reason = "one arm per expression: the table of what each matches"
     )]
+    #[inline]
     pub(crate) fn tex_matcher(&mut self, rx: Rx, p: usize) -> Option<usize> {
         match rx {
             Rx::IffalseBlock => {
@@ -210,6 +211,7 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// `(?<=^\s*)` and then `command` at `p`: where it ends.
     fn tex_line_start_command(&self, p: usize, command: &[u8]) -> Option<usize> {
+        let end = self.lit(p, command)?;
         let mut i = 0;
         while i < p {
             let width = self.space_at(i);
@@ -218,7 +220,7 @@ impl<G: Grammar> Lexer<'_, G> {
             }
             i += width;
         }
-        self.lit(p, command)
+        Some(end)
     }
 
     /// The end of the run of `\S` characters from `i`.
@@ -265,9 +267,23 @@ impl<G: Grammar> Lexer<'_, G> {
 
     /// The end of the run of `[@\p{Alphabetic}]` characters from `i`.
     fn tex_letter_run(&self, mut i: usize) -> usize {
-        while let Some((c, end)) = self.char_at(i)
-            && (c == '@' || is_alpha(c))
-        {
+        let bytes = self.s;
+        let lim = bytes.len();
+        while i < lim {
+            let b = bytes[i];
+            if b < 0x80 {
+                if b == b'@' || b.is_ascii_alphabetic() {
+                    i += 1;
+                    continue;
+                }
+                return i;
+            }
+            let Some((c, end)) = self.char_at(i) else {
+                return i;
+            };
+            if !is_alpha(c) {
+                return i;
+            }
             i = end;
         }
         i
@@ -382,6 +398,7 @@ impl<G: Grammar> Lexer<'_, G> {
 /// LaTeX reads its own table with it.
 /// The arrays' length `N` is a constant: taking the tables as slices cost
 /// TeX 1.2% at one codegen unit.
+#[inline]
 pub(crate) fn listed<const N: usize>(
     word: &[u8],
     bytes: &[u8],

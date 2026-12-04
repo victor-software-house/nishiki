@@ -378,9 +378,12 @@ impl<'a, G: Grammar> Lexer<'a, G> {
     #[cfg(feature = "_rule-tables")]
     #[inline]
     pub(crate) fn pass_char(&self, i: usize, mixed: bool, each: bool) -> usize {
+        if each {
+            return self.char_end(i);
+        }
         match self.s.get(i) {
             Some(&b) if b < 0x80 => i + 1,
-            Some(&b) if !each && starts_wide_space(b) => self.pass_wide_space(i, mixed),
+            Some(&b) if starts_wide_space(b) => self.pass_wide_space(i, mixed),
             _ => self.char_end(i),
         }
     }

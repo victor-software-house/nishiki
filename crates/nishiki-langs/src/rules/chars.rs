@@ -17,6 +17,7 @@ use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
     feature = "lang-latex",
     feature = "lang-nix",
     feature = "lang-objective-c",
+    feature = "lang-perl",
     feature = "lang-postcss",
     feature = "lang-python",
     feature = "lang-ruby",
@@ -92,6 +93,7 @@ pub(crate) trait Chars {
         feature = "lang-latex",
         feature = "lang-nix",
         feature = "lang-objective-c",
+        feature = "lang-perl",
         feature = "lang-postcss",
         feature = "lang-python",
         feature = "lang-ruby",
@@ -167,6 +169,10 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             return i;
         }
         let (memo_from, memo_to) = self.word_memo.get();
+        let (memo_from, memo_to) = (
+            usize::try_from(memo_from).unwrap_or(0),
+            usize::try_from(memo_to).unwrap_or(0),
+        );
         if memo_from <= i && i < memo_to {
             self.spend(memo_to - i);
             return memo_to;
@@ -190,7 +196,9 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             self.word_end_utf8(i)
         };
         self.spend(end - i);
-        self.word_memo.set((i, end));
+        if let (Ok(from), Ok(to)) = (u32::try_from(i), u32::try_from(end)) {
+            self.word_memo.set((from, to));
+        }
         end
     }
 
@@ -322,6 +330,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         feature = "lang-latex",
         feature = "lang-nix",
         feature = "lang-objective-c",
+        feature = "lang-perl",
         feature = "lang-postcss",
         feature = "lang-python",
         feature = "lang-ruby",
@@ -341,6 +350,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
 
 impl<G: Grammar> Lexer<'_, G> {
     /// Cold non-ASCII continuation of [`Chars::word_end`].
+    #[cold]
     #[inline(never)]
     fn word_end_utf8(&self, mut i: usize) -> usize {
         while let Some(width) = self.word_at(i) {
@@ -350,6 +360,7 @@ impl<G: Grammar> Lexer<'_, G> {
     }
 
     /// Cold non-ASCII continuation of [`Chars::space_end`].
+    #[cold]
     #[inline(never)]
     fn space_end_utf8(&self, mut i: usize) -> usize {
         loop {

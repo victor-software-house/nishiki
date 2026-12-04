@@ -43,6 +43,7 @@ fn holds(words: &[&[u8]], word: &[u8]) -> bool {
 
 impl Lexer<'_> {
     /// Whether `pattern` matches at `p`, and where its match ends.
+    #[inline]
     pub(super) fn matcher(&mut self, pattern: Pattern, p: usize) -> Option<usize> {
         match pattern {
             Pattern::BlockComment => self.lit(p, b"/*"),
@@ -308,6 +309,7 @@ impl Lexer<'_> {
     ///
     /// The rules hold only their ends and the string's escape, which start
     /// with no `\w`, and the line comment's `$` that a run cannot pass.
+    #[inline]
     pub(super) fn after_missed_word(&self, p: usize) -> usize {
         if !is_word(self.at(p)) {
             return self.char_end(p);

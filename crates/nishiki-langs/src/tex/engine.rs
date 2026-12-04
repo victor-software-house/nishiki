@@ -85,6 +85,7 @@ impl Grammar for Tex {
         table_scan(lexer)
     }
 
+    #[inline]
     fn matcher(lexer: &mut Lexer<'_>, pattern: Pattern, p: usize) -> Option<usize> {
         lexer.tex_matcher(pattern.rx(), p)
     }

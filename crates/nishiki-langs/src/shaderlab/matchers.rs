@@ -229,6 +229,7 @@ impl Lexer<'_> {
     /// a mark, and an attribute's name right after its `[`.
     /// The block ends and Unity's words need a `\b` too, and a comment's `$`
     /// cannot fall inside a run.
+    #[inline]
     pub(super) fn after_missed_word(&self, p: usize) -> usize {
         if !is_word(self.at(p)) {
             return self.char_end(p);
