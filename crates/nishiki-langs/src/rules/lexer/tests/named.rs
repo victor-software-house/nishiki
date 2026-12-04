@@ -3,7 +3,12 @@
 #[cfg(feature = "_embedding")]
 use super::super::Deferrals;
 use super::super::Lexer;
-#[cfg(feature = "_embedding")]
+#[cfg(any(
+    feature = "_embedding",
+    feature = "lang-rust",
+    feature = "lang-javascript",
+    feature = "lang-html",
+))]
 use crate::Language;
 #[cfg(all(feature = "_embedding", feature = "lang-rust"))]
 use crate::arena::Arena;
