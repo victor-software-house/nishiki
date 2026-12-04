@@ -4,10 +4,32 @@
 //! last-byte bitmasks before scanning its backing slice with
 //! [`crate::bytes::same`].
 
-#[cfg(any(test, feature = "_rule-tables"))]
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-zig"
+))]
 use nishiki_core::__internal::bytes;
 
 /// Builds a 256-entry membership table for `bytes` at compile time.
+#[cfg(any(
+    test,
+    feature = "lang-java",
+    feature = "lang-python",
+    feature = "lang-yaml"
+))]
 #[expect(
     clippy::as_conversions,
     reason = "u8 to usize is lossless and usize::from is not const"
@@ -24,7 +46,23 @@ pub(crate) const fn byte_table(bytes: &[u8]) -> [bool; 256] {
 }
 
 /// Compile-time indexed set of static byte words.
-#[cfg(any(test, feature = "_rule-tables"))]
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-zig"
+))]
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct WordSet {
     /// Bit `n` is set when any word has length `n` (bit 63 covers `>= 63`).
@@ -38,7 +76,23 @@ pub(crate) struct WordSet {
     words: &'static [&'static [u8]],
 }
 
-#[cfg(any(test, feature = "_rule-tables"))]
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-zig"
+))]
 impl WordSet {
     /// Builds a lookup set over `words` at compile time.
     #[must_use]

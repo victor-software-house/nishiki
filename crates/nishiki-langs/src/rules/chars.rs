@@ -7,6 +7,23 @@
 use super::{Grammar, Lexer};
 use crate::bytes;
 use crate::classes::{is_ascii_word, is_digit, is_space, is_word};
+#[cfg(any(
+    test,
+    feature = "lang-cpp",
+    feature = "lang-elixir",
+    feature = "lang-gdscript",
+    feature = "lang-go",
+    feature = "lang-jinja",
+    feature = "lang-latex",
+    feature = "lang-nix",
+    feature = "lang-objective-c",
+    feature = "lang-postcss",
+    feature = "lang-python",
+    feature = "lang-ruby",
+    feature = "lang-sass",
+    feature = "lang-scala",
+    feature = "lang-zig"
+))]
 use crate::word_set::WordSet;
 
 /// The character classes and literal tests that the matchers of every grammar
@@ -65,6 +82,23 @@ pub(crate) trait Chars {
     fn word_in(&self, i: usize, words: &[&[u8]]) -> Option<usize>;
 
     /// Like [`Chars::word_in`], using a precomputed [`WordSet`].
+    #[cfg(any(
+        test,
+        feature = "lang-cpp",
+        feature = "lang-elixir",
+        feature = "lang-gdscript",
+        feature = "lang-go",
+        feature = "lang-jinja",
+        feature = "lang-latex",
+        feature = "lang-nix",
+        feature = "lang-objective-c",
+        feature = "lang-postcss",
+        feature = "lang-python",
+        feature = "lang-ruby",
+        feature = "lang-sass",
+        feature = "lang-scala",
+        feature = "lang-zig"
+    ))]
     fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize>;
 }
 
@@ -298,6 +332,23 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             .then_some(end)
     }
 
+    #[cfg(any(
+        test,
+        feature = "lang-cpp",
+        feature = "lang-elixir",
+        feature = "lang-gdscript",
+        feature = "lang-go",
+        feature = "lang-jinja",
+        feature = "lang-latex",
+        feature = "lang-nix",
+        feature = "lang-objective-c",
+        feature = "lang-postcss",
+        feature = "lang-python",
+        feature = "lang-ruby",
+        feature = "lang-sass",
+        feature = "lang-scala",
+        feature = "lang-zig"
+    ))]
     #[inline]
     fn word_in_set(&self, i: usize, set: &WordSet) -> Option<usize> {
         if !self.boundary(i) {
