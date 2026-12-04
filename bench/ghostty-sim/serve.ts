@@ -99,6 +99,25 @@ async function pumpNdjson(proc: Bun.Subprocess, ws: Bun.ServerWebSocket<WsData>)
   }
 }
 
+function formatHostForUrl(host: string): string {
+  return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+}
+
+function isAllowedOrigin(req: Request, host: string, allowed: Set<string>): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  if (allowed.has(origin)) return true;
+  if (host !== "0.0.0.0" && host !== "::") return false;
+  const reqHost = req.headers.get("host");
+  if (!reqHost) return false;
+  try {
+    const parsed = new URL(origin);
+    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.host === reqHost;
+  } catch {
+    return false;
+  }
+}
+
 async function main(): Promise<void> {
   const { flags, ptyCmd } = splitArgs(process.argv.slice(2));
   const { values } = parseArgs({
@@ -124,21 +143,20 @@ async function main(): Promise<void> {
     themes: [...ALLOWED_THEMES],
   });
 
+  const allowedOrigins = new Set([
+    `http://${formatHostForUrl(host)}:${port}`,
+    `http://127.0.0.1:${port}`,
+    `http://localhost:${port}`,
+    `http://[::1]:${port}`,
+  ]);
+
   const server = Bun.serve<WsData>({
     hostname: host,
     port,
     fetch(req, srv) {
       const url = new URL(req.url);
-      if (url.pathname.startsWith("/ws/")) {
-        const origin = req.headers.get("origin");
-        const allowed = new Set([
-          `http://${host}:${port}`,
-          `http://127.0.0.1:${port}`,
-          `http://localhost:${port}`,
-        ]);
-        if (!origin || !allowed.has(origin)) {
-          return new Response("forbidden", { status: 403 });
-        }
+      if (url.pathname.startsWith("/ws/") && !isAllowedOrigin(req, host, allowedOrigins)) {
+        return new Response("forbidden", { status: 403 });
       }
       if (url.pathname === "/ws/stream") {
         const ok = srv.upgrade(req, { data: { kind: "stream", params: url.searchParams } });
