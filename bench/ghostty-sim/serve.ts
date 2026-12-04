@@ -103,19 +103,22 @@ function formatHostForUrl(host: string): string {
   return host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
 }
 
-function isAllowedOrigin(req: Request, host: string, allowed: Set<string>): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  if (allowed.has(origin)) return true;
-  if (host !== "0.0.0.0" && host !== "::") return false;
-  const reqHost = req.headers.get("host");
-  if (!reqHost) return false;
-  try {
-    const parsed = new URL(origin);
-    return (parsed.protocol === "http:" || parsed.protocol === "https:") && parsed.host === reqHost;
-  } catch {
-    return false;
+function buildAllowedOrigins(host: string, port: number, extra: string | undefined): Set<string> {
+  const allowed = new Set([
+    `http://127.0.0.1:${port}`,
+    `http://localhost:${port}`,
+    `http://[::1]:${port}`,
+  ]);
+  if (host !== "0.0.0.0" && host !== "::") {
+    allowed.add(`http://${formatHostForUrl(host)}:${port}`);
   }
+  if (extra) {
+    for (const item of extra.split(",")) {
+      const trimmed = item.trim();
+      if (trimmed.length > 0) allowed.add(trimmed);
+    }
+  }
+  return allowed;
 }
 
 async function main(): Promise<void> {
@@ -125,6 +128,7 @@ async function main(): Promise<void> {
     options: {
       port: { type: "string", default: "47834" },
       host: { type: "string", default: "127.0.0.1" },
+      "allow-origin": { type: "string" },
       bin: { type: "string" },
       title: { type: "string", default: "nishiki Ghostty Stream Simulator" },
     },
@@ -143,20 +147,18 @@ async function main(): Promise<void> {
     themes: [...ALLOWED_THEMES],
   });
 
-  const allowedOrigins = new Set([
-    `http://${formatHostForUrl(host)}:${port}`,
-    `http://127.0.0.1:${port}`,
-    `http://localhost:${port}`,
-    `http://[::1]:${port}`,
-  ]);
+  const allowedOrigins = buildAllowedOrigins(host, port, values["allow-origin"]);
 
   const server = Bun.serve<WsData>({
     hostname: host,
     port,
     fetch(req, srv) {
       const url = new URL(req.url);
-      if (url.pathname.startsWith("/ws/") && !isAllowedOrigin(req, host, allowedOrigins)) {
-        return new Response("forbidden", { status: 403 });
+      if (url.pathname.startsWith("/ws/")) {
+        const origin = req.headers.get("origin");
+        if (!origin || !allowedOrigins.has(origin)) {
+          return new Response("forbidden", { status: 403 });
+        }
       }
       if (url.pathname === "/ws/stream") {
         const ok = srv.upgrade(req, { data: { kind: "stream", params: url.searchParams } });
