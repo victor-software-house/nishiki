@@ -142,7 +142,11 @@ archive:
       - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
     completed: 2026-12-04T00:32:40
     evidence:
-      - Full 1,130-file IntelliJ IDEA lint_files sweep cleared all 135 RsUnnecessaryQualifications, 58 RsSortImplTraitMembers, 10 RsUnnecessaryParentheses, 1 RsLift, 4 RsAssertEqual, and 3 RsThreadLocalStableMethodCanBeUsed findings to 0 remaining.
+      - >-
+        Full 1,130-file IntelliJ IDEA lint_files sweep cleared all 135
+        RsUnnecessaryQualifications, 58 RsSortImplTraitMembers, 10
+        RsUnnecessaryParentheses, 1 RsLift, 4 RsAssertEqual, and 3
+        RsThreadLocalStableMethodCanBeUsed findings to 0 remaining.
     disposition: completed
 
   - id: NSK-026
@@ -153,7 +157,10 @@ archive:
       - 2026-12-03, gated ahead of stable 0.2.0 (NSK-031).
     completed: 2026-12-04T00:32:40
     evidence:
-      - Zero warnings verified across CI compiler, clippy, rustdoc, cargo-deny, markdown, TOML, prose, line-width, and workflow checks; cleared remaining SentencePerLine alerts in halt-contract tasks.
+      - >-
+        Zero warnings verified across CI compiler, clippy, rustdoc, cargo-deny,
+        markdown, TOML, prose, line-width, and workflow checks; cleared
+        remaining SentencePerLine alerts in halt-contract tasks.
     disposition: completed
 
   - id: NSK-025

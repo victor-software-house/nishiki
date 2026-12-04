@@ -275,7 +275,8 @@ impl rules::Embeds for Blade {
         state: u32,
         (end, after): (&dyn Halt, Option<&dyn Halt>),
     ) -> Option<(Finished, Option<Stopped>)> {
-        (language == Language::Blade).then(|| html::lex_blade_until(cx, line, state, end, after))
+        (language == crate::Language::Blade)
+            .then(|| html::lex_blade_until(cx, line, state, end, after))
     }
 }
 

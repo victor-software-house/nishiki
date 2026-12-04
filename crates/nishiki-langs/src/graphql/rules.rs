@@ -373,7 +373,7 @@ mod lists {
     ];
 
     /// The patterns of `rule`, in the order the grammar tries them.
-    pub(super) fn patterns(rule: Rule) -> &'static [Pattern] {
+    pub(in crate::graphql) fn patterns(rule: Rule) -> &'static [Pattern] {
         match rule {
             Rule::Root => ROOT,
             Rule::CommentTriple | Rule::CommentSingle | Rule::Interpolation => NONE,

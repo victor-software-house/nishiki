@@ -37,11 +37,11 @@ mod vue;
 #[rustfmt::skip]
 mod words;
 
-#[cfg(feature = "lang-html-derivative")]
-pub(crate) use GiveBack;
 #[cfg(test)]
 #[cfg(all(feature = "json", feature = "lang-blade"))]
 pub(crate) use blade::probe as blade_probe;
+#[cfg(feature = "lang-html-derivative")]
+pub(crate) use engine::GiveBack;
 pub(crate) use engine::Scratch;
 pub(crate) use scope::NAMES;
 use scope::S;

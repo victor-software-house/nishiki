@@ -159,7 +159,7 @@ macro_rules! dialect {
             const DEFERS_NESTED: bool = true;
 
             fn defers_nested(nested: Nested) -> Option<crate::Language> {
-                (nested == Rule::Javascript).then_some(Language::JavaScript)
+                (nested == Rule::Javascript).then_some(crate::Language::JavaScript)
             }
 
             /// The deferrals' buffers go from line to line; the runs start empty.
