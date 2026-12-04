@@ -169,10 +169,6 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             return i;
         }
         let (memo_from, memo_to) = self.word_memo.get();
-        let (memo_from, memo_to) = (
-            usize::try_from(memo_from).unwrap_or(0),
-            usize::try_from(memo_to).unwrap_or(0),
-        );
         if memo_from <= i && i < memo_to {
             self.spend(memo_to - i);
             return memo_to;
@@ -196,9 +192,7 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
             self.word_end_utf8(i)
         };
         self.spend(end - i);
-        if let (Ok(from), Ok(to)) = (u32::try_from(i), u32::try_from(end)) {
-            self.word_memo.set((from, to));
-        }
+        self.word_memo.set((i, end));
         end
     }
 

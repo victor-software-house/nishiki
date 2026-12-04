@@ -23,7 +23,6 @@ impl<G: Grammar> Lexer<'_, G> {
         clippy::too_many_lines,
         reason = "one arm per expression: the table of what each matches"
     )]
-    #[inline]
     pub(crate) fn tex_matcher(&mut self, rx: Rx, p: usize) -> Option<usize> {
         match rx {
             Rx::IffalseBlock => {

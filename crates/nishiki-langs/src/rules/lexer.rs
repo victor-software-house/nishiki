@@ -91,7 +91,7 @@ pub struct Lexer<'a, G: Grammar> {
     limit_hits: Cell<LineReport>,
     /// Last scanned `\w+` run `(start, end)` (`(0, 0)` when empty).
     #[cfg(feature = "_rule-tables")]
-    pub(super) word_memo: Cell<(u32, u32)>,
+    pub(super) word_memo: Cell<(usize, usize)>,
     /// Steps spent on this line, counted in `&self` scans too.
     steps: Steps,
     /// End of the last token.
