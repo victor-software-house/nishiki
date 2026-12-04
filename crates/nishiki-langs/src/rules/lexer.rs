@@ -89,12 +89,9 @@ pub struct Lexer<'a, G: Grammar> {
     report: &'a mut LineReport,
     /// Limits hit inside `&self` matchers, merged into `report` on line exit.
     limit_hits: Cell<LineReport>,
-    /// Last scanned `\w*` run `(start, end)` (`(u32::MAX, 0)` when empty).
+    /// Last scanned `\w+` run `(start, end)` (`(u32::MAX, 0)` when empty).
     #[cfg(feature = "_rule-tables")]
     pub(super) word_memo: Cell<(u32, u32)>,
-    /// Last scanned `\s*` run `(start, end)` (`(u32::MAX, 0)` when empty).
-    #[cfg(feature = "_rule-tables")]
-    pub(super) space_memo: Cell<(u32, u32)>,
     /// Steps spent on this line, counted in `&self` scans too.
     steps: Steps,
     /// End of the last token.
@@ -243,8 +240,6 @@ impl<'a, G: Grammar> Lexer<'a, G> {
             limit_hits: Cell::new(LineReport::default()),
             #[cfg(feature = "_rule-tables")]
             word_memo: Cell::new((u32::MAX, 0)),
-            #[cfg(feature = "_rule-tables")]
-            space_memo: Cell::new((u32::MAX, 0)),
             steps,
             last: start,
             pos: start,

@@ -156,54 +156,49 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
 
     /// The end of the run of `\w` characters from `i`.
     #[inline]
-    fn word_end(&self, mut i: usize) -> usize {
+    fn word_end(&self, i: usize) -> usize {
+        let bytes = self.s;
+        let lim = bytes.len();
+        if i >= lim {
+            return i;
+        }
+        let first = bytes[i];
+        if first < 0x80 && !is_ascii_word(first) {
+            return i;
+        }
         let (memo_from, memo_to) = self.word_memo.get();
         if let (Ok(mf), Ok(mt)) = (usize::try_from(memo_from), usize::try_from(memo_to))
             && mf <= i
-            && i <= mt
+            && i < mt
         {
             self.spend(mt - i);
             return mt;
         }
-        let from = i;
-        let bytes = self.s;
-        let lim = bytes.len();
-        while i < lim {
-            let b = bytes[i];
+        let mut end = i;
+        while end < lim {
+            let b = bytes[end];
             if b < 0x80 {
                 if is_ascii_word(b) {
-                    i += 1;
+                    end += 1;
                     continue;
                 }
                 break;
             }
-            let Some((c, end)) = self.char_at(i) else {
-                break;
-            };
-            if is_word(c) {
-                i = end;
-            } else {
-                break;
-            }
+            end = self.word_end_utf8(end);
+            break;
         }
-        self.spend(i - from);
-        if let (Ok(f), Ok(t)) = (u32::try_from(from), u32::try_from(i)) {
+        self.spend(end - i);
+        if end > i
+            && let (Ok(f), Ok(t)) = (u32::try_from(i), u32::try_from(end))
+        {
             self.word_memo.set((f, t));
         }
-        i
+        end
     }
 
     /// The end of the `\s*` from `i`.
     #[inline]
     fn space_end(&self, mut i: usize) -> usize {
-        let (memo_from, memo_to) = self.space_memo.get();
-        if let (Ok(mf), Ok(mt)) = (usize::try_from(memo_from), usize::try_from(memo_to))
-            && mf <= i
-            && i <= mt
-        {
-            return mt;
-        }
-        let from = i;
         let bytes = self.s;
         let lim = bytes.len();
         while i < lim {
@@ -213,24 +208,11 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
                     i += 1;
                     continue;
                 }
-                break;
+                return i;
             }
-            let Some((c, end)) = self.char_at(i) else {
-                break;
-            };
-            if is_space(c) {
-                i = end;
-            } else {
-                break;
-            }
+            return self.space_end_utf8(i);
         }
-        if i == lim && self.nl {
-            i += 1;
-        }
-        if let (Ok(f), Ok(t)) = (u32::try_from(from), u32::try_from(i)) {
-            self.space_memo.set((f, t));
-        }
-        i
+        i + usize::from(i == lim && self.nl)
     }
 
     /// The end of the run of `\d` characters from `i`.
@@ -356,5 +338,28 @@ impl<G: Grammar> Chars for Lexer<'_, G> {
         }
         let end = self.word_end(i);
         set.contains(self.text(i, end)).then_some(end)
+    }
+}
+
+impl<G: Grammar> Lexer<'_, G> {
+    /// Cold non-ASCII continuation of [`Chars::word_end`].
+    #[inline(never)]
+    fn word_end_utf8(&self, mut i: usize) -> usize {
+        while let Some(width) = self.word_at(i) {
+            i += width;
+        }
+        i
+    }
+
+    /// Cold non-ASCII continuation of [`Chars::space_end`].
+    #[inline(never)]
+    fn space_end_utf8(&self, mut i: usize) -> usize {
+        loop {
+            let width = self.space_at(i);
+            if width == 0 {
+                return i;
+            }
+            i += width;
+        }
     }
 }
