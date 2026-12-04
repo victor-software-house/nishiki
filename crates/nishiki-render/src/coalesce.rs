@@ -69,8 +69,32 @@ pub fn for_each_run<'a, C, K, R, V>(
     R: FnMut(&mut C, Stack) -> K,
     V: FnMut(&mut C, Run<'a, K>),
 {
+    for_each_run_with_payload(
+        line,
+        tokens,
+        ctx,
+        |ctx, stack| (resolve(ctx, stack), ()),
+        |ctx, run, ()| visit(ctx, run),
+    );
+}
+
+/// Like [`for_each_run`], carrying a cached payload from the first token of
+/// each merged run directly into `visit` so callers avoid a second lookup.
+#[inline]
+pub(crate) fn for_each_run_with_payload<'a, C, K, P, R, V>(
+    line: &'a str,
+    tokens: &'a [Token],
+    ctx: &mut C,
+    mut resolve: R,
+    mut visit: V,
+) where
+    K: Copy + Eq,
+    P: Copy,
+    R: FnMut(&mut C, Stack) -> (K, P),
+    V: FnMut(&mut C, Run<'a, K>, P),
+{
     let mut prev_end = 0_usize;
-    let mut current: Option<(usize, usize, Stack, K)> = None;
+    let mut current: Option<(usize, usize, Stack, K, P)> = None;
     for &token in tokens {
         let start = prev_end;
         let end = token.end().min(line.len());
@@ -79,14 +103,14 @@ pub fn for_each_run<'a, C, K, R, V>(
             continue;
         }
         let stack = token.stack();
-        let key = resolve(ctx, stack);
+        let (key, payload) = resolve(ctx, stack);
         match current {
-            Some((cur_start, cur_end, cur_stack, cur_key))
+            Some((cur_start, cur_end, cur_stack, cur_key, cur_payload))
                 if cur_key == key && start == cur_end =>
             {
-                current = Some((cur_start, end, cur_stack, cur_key));
+                current = Some((cur_start, end, cur_stack, cur_key, cur_payload));
             }
-            Some((cur_start, cur_end, cur_stack, cur_key)) => {
+            Some((cur_start, cur_end, cur_stack, cur_key, cur_payload)) => {
                 if let Some(text) = line.get(cur_start..cur_end) {
                     visit(
                         ctx,
@@ -97,16 +121,17 @@ pub fn for_each_run<'a, C, K, R, V>(
                             key: cur_key,
                             first_stack: cur_stack,
                         },
+                        cur_payload,
                     );
                 }
-                current = Some((start, end, stack, key));
+                current = Some((start, end, stack, key, payload));
             }
             None => {
-                current = Some((start, end, stack, key));
+                current = Some((start, end, stack, key, payload));
             }
         }
     }
-    if let Some((cur_start, cur_end, cur_stack, cur_key)) = current
+    if let Some((cur_start, cur_end, cur_stack, cur_key, cur_payload)) = current
         && let Some(text) = line.get(cur_start..cur_end)
     {
         visit(
@@ -118,6 +143,7 @@ pub fn for_each_run<'a, C, K, R, V>(
                 key: cur_key,
                 first_stack: cur_stack,
             },
+            cur_payload,
         );
     }
 }

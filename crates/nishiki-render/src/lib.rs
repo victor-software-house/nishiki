@@ -36,6 +36,8 @@ pub use ansi::{
     SYNC_START, write_sync_frame_into,
 };
 pub use cache::{DualStyleKey, StackCache, StyleKey};
+#[cfg(feature = "html")]
+pub(crate) use coalesce::for_each_run_with_payload;
 pub use coalesce::{CoalescedRuns, Run, coalesce_runs, for_each_run};
 pub use escape::{escape_html_attr_into, escape_html_text_into};
 #[cfg(feature = "html")]
@@ -71,25 +73,26 @@ pub(crate) fn for_each_text_line<R, S: Syntax>(
     highlighter: &mut Highlighter<S>,
     out: &mut String,
     tokens_of: impl Fn(&mut R) -> &mut Vec<Token>,
-    mut write_line: impl FnMut(&mut R, usize, &str, &[Token], &Highlighter<S>, &mut String),
+    mut write_line: impl FnMut(&mut R, usize, &str, &[Token], &mut Highlighter<S>, &mut String),
 ) {
     let mut state = State::default();
     let mut line_index = 0_usize;
     let mut rest = text;
+    let trailing_nl = text.ends_with('\n');
     let mut tokens = Vec::new();
+    mem::swap(&mut tokens, tokens_of(renderer));
     while !rest.is_empty() {
         let (line, next) = split_next_line(rest);
-        mem::swap(&mut tokens, tokens_of(renderer));
         tokens.clear();
         let _ = highlighter.line(line, &mut state, &mut tokens);
         write_line(renderer, line_index, line, &tokens, highlighter, out);
-        mem::swap(&mut tokens, tokens_of(renderer));
-        if !next.is_empty() || text.ends_with('\n') {
+        if !next.is_empty() || trailing_nl {
             out.push('\n');
         }
         line_index += 1;
         rest = next;
     }
+    mem::swap(&mut tokens, tokens_of(renderer));
 }
 
 /// Walks every line of `document`, invoking `write_line` and inserting `\n`

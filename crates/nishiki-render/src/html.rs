@@ -12,12 +12,12 @@ use std::fmt;
 
 use nishiki_core::__internal::highlighter::{DirectSyntax, highlighter_id};
 use nishiki_core::__internal::theme::theme_id;
-use nishiki_core::{Document, Freshness, Highlighter, Style, Syntax, Theme, Token};
+use nishiki_core::{Document, Freshness, Highlighter, Stack, Style, Syntax, Theme, Token};
 pub use options::{HtmlOptions, HtmlOptionsBuilder, HtmlStyleMode, HtmlWrapper};
 
 use crate::{
-    DualStyleKey, StackCache, StyleKey, for_each_document_line, for_each_run, for_each_text_line,
-    render_via_scratch,
+    DualStyleKey, StackCache, StyleKey, for_each_document_line, for_each_run_with_payload,
+    for_each_text_line, render_via_scratch,
 };
 
 /// Extension hooks called while [`HtmlRenderer`] opens `<pre>`, `<code>`,
@@ -132,7 +132,7 @@ impl HtmlRenderer {
     /// allocated HTML `String`.
     #[must_use]
     pub fn highlight<S: DirectSyntax>(&mut self, text: &str, syntax: S, theme: &Theme) -> String {
-        let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(64));
+        let mut out = String::with_capacity(text.len().saturating_mul(4).saturating_add(64));
         self.highlight_into(text, syntax, theme, &mut out);
         out
     }
@@ -161,12 +161,23 @@ impl HtmlRenderer {
         theme: &Theme,
         out: &mut String,
     ) {
-        self.highlight_with_hooks_into(text, highlighter, theme, &mut NoHooks, out);
+        self.highlight_with_hooks_impl::<false, _, _>(text, highlighter, theme, &mut NoHooks, out);
     }
 
     /// Highlights `text` using `highlighter` and custom [`HtmlHooks`],
     /// appending HTML into `out`.
     pub fn highlight_with_hooks_into<S: Syntax, H: HtmlHooks>(
+        &mut self,
+        text: &str,
+        highlighter: &mut Highlighter<S>,
+        theme: &Theme,
+        hooks: &mut H,
+        out: &mut String,
+    ) {
+        self.highlight_with_hooks_impl::<true, _, _>(text, highlighter, theme, hooks, out);
+    }
+
+    fn highlight_with_hooks_impl<const WITH_HOOKS: bool, S: Syntax, H: HtmlHooks>(
         &mut self,
         text: &str,
         highlighter: &mut Highlighter<S>,
@@ -183,15 +194,15 @@ impl HtmlRenderer {
             out,
             |r| &mut r.tokens_scratch,
             |r, line_index, line, tokens, hl, buf| {
-                r.write_line_single(
+                r.write_line_single::<WITH_HOOKS, _, _>(
                     line,
                     tokens,
                     Freshness::Exact,
                     line_index,
-                    hl,
                     theme,
                     hooks,
                     buf,
+                    |stack| hl.style(theme, stack),
                 );
             },
         );
@@ -231,26 +242,39 @@ impl HtmlRenderer {
         out: &mut String,
     ) {
         self.prepare_single(highlighter_id(highlighter), theme);
-        self.write_line_single(
+        self.write_line_single::<false, _, _>(
             line,
             tokens,
             freshness,
             0,
-            highlighter,
             theme,
             &mut NoHooks,
             out,
+            |stack| {
+                highlighter
+                    .cached_style(theme, stack)
+                    .unwrap_or_else(|| theme.style(highlighter.scopes(stack)))
+            },
         );
     }
 
     /// Renders every line of `document` into `out`, honoring each line's
     /// [`Freshness`].
     pub fn render_document_into<S: Syntax>(&mut self, document: &Document<S>, out: &mut String) {
-        self.render_document_with_hooks_into(document, &mut NoHooks, out);
+        self.render_document_impl::<false, _, _>(document, &mut NoHooks, out);
     }
 
     /// Renders every line of `document` with custom [`HtmlHooks`] into `out`.
     pub fn render_document_with_hooks_into<S: Syntax, H: HtmlHooks>(
+        &mut self,
+        document: &Document<S>,
+        hooks: &mut H,
+        out: &mut String,
+    ) {
+        self.render_document_impl::<true, _, _>(document, hooks, out);
+    }
+
+    fn render_document_impl<const WITH_HOOKS: bool, S: Syntax, H: HtmlHooks>(
         &mut self,
         document: &Document<S>,
         hooks: &mut H,
@@ -264,7 +288,19 @@ impl HtmlRenderer {
             document,
             out,
             |r, index, line, tokens, freshness, hl, buf| {
-                r.write_line_single(line, tokens, freshness, index, hl, theme, hooks, buf);
+                r.write_line_single::<WITH_HOOKS, _, _>(
+                    line,
+                    tokens,
+                    freshness,
+                    index,
+                    theme,
+                    hooks,
+                    buf,
+                    |stack| {
+                        hl.cached_style(theme, stack)
+                            .unwrap_or_else(|| theme.style(hl.scopes(stack)))
+                    },
+                );
             },
         );
         format::close_wrapper(self.options.wrapper, out);
@@ -302,16 +338,16 @@ impl HtmlRenderer {
         clippy::too_many_arguments,
         reason = "internal single-line writer shares borrowed inputs and output buffer"
     )]
-    fn write_line_single<S: Syntax, H: HtmlHooks>(
+    fn write_line_single<const WITH_HOOKS: bool, H: HtmlHooks, R: FnMut(Stack) -> Style>(
         &mut self,
         line: &str,
         tokens: &[Token],
         freshness: Freshness,
         line_index: usize,
-        highlighter: &Highlighter<S>,
         theme: &Theme,
         hooks: &mut H,
         out: &mut String,
+        mut resolve_style: R,
     ) {
         format::open_line(&self.options, line_index, hooks, out);
         let stable_limit = if let Freshness::Provisional { stable } = freshness {
@@ -323,13 +359,13 @@ impl HtmlRenderer {
         let omit_default = self.options.wrapper == HtmlWrapper::Pre;
         let style_mode = self.options.style_mode;
 
-        for_each_run(
+        for_each_run_with_payload(
             line,
             tokens,
             self,
             |renderer, stack| {
-                let (key, _) = renderer.single_cache.get_or_insert_with(stack, |s, buf| {
-                    let style = theme.style(highlighter.scopes(s));
+                renderer.single_cache.get_or_insert_range(stack, |s, buf| {
+                    let style = resolve_style(s);
                     let key = StyleKey::from_style(style);
                     match style_mode {
                         HtmlStyleMode::Inline => {
@@ -361,15 +397,11 @@ impl HtmlRenderer {
                         }
                     }
                     key
-                });
-                key
+                })
             },
-            |renderer, run| {
-                let open_tag = renderer
-                    .single_cache
-                    .cached_slice(run.first_stack)
-                    .unwrap_or_default();
-                format::write_run_with_provisional(
+            |renderer, run, tag_range| {
+                let open_tag = renderer.single_cache.slice_range(tag_range);
+                format::write_run_with_provisional::<WITH_HOOKS, H>(
                     run.text,
                     run.start,
                     run.end,

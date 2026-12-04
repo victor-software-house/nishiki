@@ -340,7 +340,9 @@ impl AnsiRenderer {
         highlighter: &Highlighter<S>,
         theme: &Theme,
     ) -> StyleKey {
-        let style = theme.style(highlighter.scopes(stack));
+        let style = highlighter
+            .cached_style(theme, stack)
+            .unwrap_or_else(|| theme.style(highlighter.scopes(stack)));
         let key = StyleKey::from_style(style);
         if let Ok(index) = usize::try_from(stack.raw()) {
             if index >= self.slots.len() {

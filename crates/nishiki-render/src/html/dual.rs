@@ -5,7 +5,7 @@ use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Document, Freshness, Highlighter, Syntax, Theme, Token};
 
 use super::{HtmlHooks, HtmlRenderer, HtmlStyleMode, HtmlWrapper, NoHooks, css, format};
-use crate::{DualStyleKey, for_each_document_line, for_each_run, for_each_text_line};
+use crate::{DualStyleKey, for_each_document_line, for_each_run_with_payload, for_each_text_line};
 
 impl HtmlRenderer {
     /// Generates the CSS stylesheet (including `@media (prefers-color-scheme:
@@ -43,7 +43,7 @@ impl HtmlRenderer {
         light: &Theme,
         dark: &Theme,
     ) -> String {
-        let mut out = String::with_capacity(text.len().saturating_mul(2).saturating_add(96));
+        let mut out = String::with_capacity(text.len().saturating_mul(5).saturating_add(96));
         let mut highlighter = Highlighter::new(syntax);
         self.highlight_dual_with_highlighter_into(text, &mut highlighter, light, dark, &mut out);
         out
@@ -176,14 +176,18 @@ impl HtmlRenderer {
         let omit_default = self.options.wrapper == HtmlWrapper::Pre;
         let style_mode = self.options.style_mode;
 
-        for_each_run(
+        for_each_run_with_payload(
             line,
             tokens,
             self,
             |renderer, stack| {
-                let (key, _) = renderer.dual_cache.get_or_insert_with(stack, |s, buf| {
-                    let light_style = light.style(highlighter.scopes(s));
-                    let dark_style = dark.style(highlighter.scopes(s));
+                renderer.dual_cache.get_or_insert_range(stack, |s, buf| {
+                    let light_style = highlighter
+                        .cached_style(light, s)
+                        .unwrap_or_else(|| light.style(highlighter.scopes(s)));
+                    let dark_style = highlighter
+                        .cached_style(dark, s)
+                        .unwrap_or_else(|| dark.style(highlighter.scopes(s)));
                     let key = DualStyleKey::from_styles(light_style, dark_style);
                     match style_mode {
                         HtmlStyleMode::Inline => {
@@ -228,15 +232,11 @@ impl HtmlRenderer {
                         }
                     }
                     key
-                });
-                key
+                })
             },
-            |renderer, run| {
-                let open_tag = renderer
-                    .dual_cache
-                    .cached_slice(run.first_stack)
-                    .unwrap_or_default();
-                format::write_run_with_provisional(
+            |renderer, run, tag_range| {
+                let open_tag = renderer.dual_cache.slice_range(tag_range);
+                format::write_run_with_provisional::<false, H>(
                     run.text,
                     run.start,
                     run.end,
