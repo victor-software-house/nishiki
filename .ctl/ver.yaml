@@ -14,6 +14,7 @@ owners: [any-victor]
 packages:
   - name: nishiki
     path: Cargo.toml
+    prerelease: rc
 
 patterns:
   nishiki-core-requirement:
