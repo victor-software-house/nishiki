@@ -601,14 +601,15 @@ function benchHighlightsLine(
       highlights.push(`\`${lang}\` ${Math.round(mib).toLocaleString("en-US")} MiB/s`);
     }
   }
-  const steadyP99 = median(
-    record.latency.filter((r) => r.tier === "medium").map((r) => r.steady_p99_ns.median / 1e3),
-  );
+  const p99s = record.latency
+    .filter((r) => r.tier === "medium")
+    .map((r) => r.steady_p99_ns.median / 1e3);
   if (highlights.length === 0) return "";
-  return (
-    `Single-language medium throughput reaches ${highlights.join(", ")}, ` +
-    `with ${fixed(steadyP99, 1)} µs median steady per-line latency (p99).`
-  );
+  const latencySuffix =
+    p99s.length > 0
+      ? `, with ${fixed(median(p99s), 1)} µs median steady per-line latency (p99)`
+      : "";
+  return `Single-language medium throughput reaches ${highlights.join(", ")}${latencySuffix}.`;
 }
 
 /** Root README.md's comparison summary, markers included. */

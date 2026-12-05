@@ -332,9 +332,10 @@ export const MountPlayground = Mount.makeStream(
 
           const defaultSample = PLAYGROUND_SAMPLES[0];
           const saved = loadPersisted();
+          const savedSample = PLAYGROUND_SAMPLES.find((s) => s.id === saved?.sampleId);
           const state: PlaygroundRuntimeState = {
             sampleId: saved?.sampleId ?? defaultSample?.id ?? "markdown-llm",
-            filename: defaultSample?.filename ?? "reply.md",
+            filename: savedSample?.filename ?? defaultSample?.filename ?? "reply.md",
             language: saved?.language ?? "auto",
             theme: saved?.theme ?? "github-dark",
             renderMode:

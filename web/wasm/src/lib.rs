@@ -20,6 +20,11 @@ use crate::highlight::{
 };
 use crate::stream::{StreamReplayRequest, stream_replay};
 
+const MAX_THEME_BYTES: usize = 1024 * 1024;
+const MAX_CUSTOM_THEMES: usize = 32;
+const MAX_GRAMMAR_BYTES: usize = 2 * 1024 * 1024;
+const MAX_CUSTOM_GRAMMARS: usize = 16;
+
 #[derive(Default)]
 struct EngineState {
     custom_themes: HashMap<String, Theme>,
@@ -218,6 +223,23 @@ pub extern "C" fn nk_register_theme(ptr: *const u8, len: usize) -> usize {
         }
     };
 
+    let theme_over_limit = req.json.len() > MAX_THEME_BYTES
+        || STATE.with(|cell| {
+            let themes = &cell.borrow().custom_themes;
+            !themes.contains_key(&req.name) && themes.len() >= MAX_CUSTOM_THEMES
+        });
+    if theme_over_limit {
+        return store_json(&RegisterThemeResponse {
+            ok: false,
+            name: None,
+            scheme: None,
+            fg: None,
+            bg: None,
+            swatches: None,
+            error: Some("custom theme limit reached (max 32 themes, 1 MiB each)".to_owned()),
+        });
+    }
+
     match Theme::from_json(&req.json) {
         Ok(theme) => {
             let defaults = theme.defaults();
@@ -263,6 +285,20 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
             });
         }
     };
+
+    let grammar_over_limit = req.json.len() > MAX_GRAMMAR_BYTES
+        || STATE.with(|cell| {
+            let grammars = &cell.borrow().custom_grammars;
+            !grammars.contains_key(&req.name) && grammars.len() >= MAX_CUSTOM_GRAMMARS
+        });
+    if grammar_over_limit {
+        return store_json(&RegisterGrammarResponse {
+            ok: false,
+            name: None,
+            scope: None,
+            error: Some("custom grammar limit reached (max 16 grammars, 2 MiB each)".to_owned()),
+        });
+    }
 
     match Grammar::from_json(&req.json) {
         Ok(grammar) => {

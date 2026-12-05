@@ -330,7 +330,10 @@ async function instantiateWasm(): Promise<NishikiWasm> {
 
 export function loadNishikiWasm(): Promise<NishikiWasm> {
   if (!cachedPromise) {
-    cachedPromise = instantiateWasm();
+    cachedPromise = instantiateWasm().catch((error: unknown) => {
+      cachedPromise = null;
+      throw error;
+    });
   }
   return cachedPromise;
 }

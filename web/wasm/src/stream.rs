@@ -265,71 +265,84 @@ fn line_styles(doc: &Document<Language>, line_idx: usize) -> Vec<Style> {
     out
 }
 
-fn count_line_flickers(
-    prev: &[Vec<Style>],
-    doc: &Document<Language>,
+const MAX_STREAM_BYTES: usize = 128 * 1024;
+
+fn diff_and_update_dirty_lines(
+    prev: &mut Vec<Vec<Style>>,
+    doc: &mut Document<Language>,
     side: &'static str,
     chunk_idx: usize,
     events: &mut Vec<FlickerEventOut>,
 ) -> usize {
+    let Some(changes) = doc.take_changes() else {
+        return 0;
+    };
     let mut flickers = 0_usize;
-    let count = prev.len().min(doc.line_count());
-    for line_idx in 0..count {
-        let Some(old) = prev.get(line_idx) else {
-            continue;
-        };
-        if old.is_empty() {
-            continue;
-        }
+    let end = changes.new_end.min(doc.line_count());
+    if prev.len() < doc.line_count() {
+        prev.resize_with(doc.line_count(), Vec::new);
+    }
+
+    for line_idx in changes.start..end {
         let now = line_styles(doc, line_idx);
-        let shared = old.len().min(now.len());
-        let mut changed_cells = 0_usize;
-        let mut first_byte = None;
-        let mut last_byte = 0_usize;
-        for byte_idx in 0..shared {
-            if old[byte_idx] != now[byte_idx] {
-                changed_cells = changed_cells.saturating_add(1);
-                if first_byte.is_none() {
-                    first_byte = Some(byte_idx);
+        if let Some(old) = prev.get(line_idx)
+            && !old.is_empty()
+        {
+            let shared = old.len().min(now.len());
+            let mut changed_cells = 0_usize;
+            let mut first_byte = None;
+            let mut last_byte = 0_usize;
+            for byte_idx in 0..shared {
+                if old[byte_idx] != now[byte_idx] {
+                    changed_cells = changed_cells.saturating_add(1);
+                    if first_byte.is_none() {
+                        first_byte = Some(byte_idx);
+                    }
+                    last_byte = byte_idx.saturating_add(1);
                 }
-                last_byte = byte_idx.saturating_add(1);
+            }
+            if changed_cells > 0 {
+                flickers = flickers.saturating_add(changed_cells);
+                if let Some(line) = doc.line(line_idx) {
+                    let text = line.text();
+                    let start = first_byte.unwrap_or(0).min(text.len());
+                    let mut s = start;
+                    while s > 0 && !text.is_char_boundary(s) {
+                        s -= 1;
+                    }
+                    let mut e = last_byte.min(text.len());
+                    while e < text.len() && !text.is_char_boundary(e) {
+                        e += 1;
+                    }
+                    let slice = text.get(s..e).unwrap_or("").chars().take(28).collect();
+                    let preview = text.chars().take(72).collect();
+                    events.push(FlickerEventOut {
+                        side,
+                        chunk: chunk_idx,
+                        line: line_idx + 1,
+                        cells: changed_cells,
+                        text: slice,
+                        preview,
+                    });
+                }
             }
         }
-        if changed_cells > 0 {
-            flickers = flickers.saturating_add(changed_cells);
-            if let Some(line) = doc.line(line_idx) {
-                let text = line.text();
-                let start = first_byte.unwrap_or(0).min(text.len());
-                let end = last_byte.min(text.len());
-                let mut s = start;
-                while s > 0 && !text.is_char_boundary(s) {
-                    s -= 1;
-                }
-                let mut e = end;
-                while e < text.len() && !text.is_char_boundary(e) {
-                    e += 1;
-                }
-                let slice = text.get(s..e).unwrap_or("").chars().take(28).collect();
-                let preview = text.chars().take(72).collect();
-                events.push(FlickerEventOut {
-                    side,
-                    chunk: chunk_idx,
-                    line: line_idx + 1,
-                    cells: changed_cells,
-                    text: slice,
-                    preview,
-                });
-            }
+        if let Some(slot) = prev.get_mut(line_idx) {
+            *slot = now;
         }
     }
     flickers
 }
 
-fn snapshot_styles(doc: &Document<Language>, out: &mut Vec<Vec<Style>>) {
-    out.clear();
-    for idx in 0..doc.line_count() {
-        out.push(line_styles(doc, idx));
+fn clamp_utf8_prefix(text: &str, max_bytes: usize) -> &str {
+    if text.len() <= max_bytes {
+        return text;
     }
+    let mut end = max_bytes;
+    while end > 0 && !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    text.get(..end).unwrap_or("")
 }
 
 pub(crate) fn stream_replay(
@@ -337,7 +350,8 @@ pub(crate) fn stream_replay(
     custom_themes: &HashMap<String, Theme>,
 ) -> Vec<CompareFrameOut> {
     let scenario = find_scenario(req.scenario.as_deref().unwrap_or("polyglot-md"));
-    let text = req.code.as_deref().unwrap_or(scenario.text);
+    let raw_text = req.code.as_deref().unwrap_or(scenario.text);
+    let text = clamp_utf8_prefix(raw_text, MAX_STREAM_BYTES);
     let lang = req
         .language
         .as_deref()
@@ -407,27 +421,25 @@ pub(crate) fn stream_replay(
             zero_doc.lex(Until::End);
         }
 
-        fast_flickers = fast_flickers.saturating_add(count_line_flickers(
-            &fast_prev,
-            &fast_doc,
+        fast_flickers = fast_flickers.saturating_add(diff_and_update_dirty_lines(
+            &mut fast_prev,
+            &mut fast_doc,
             "fast",
             idx + 1,
             &mut pending_flickers,
         ));
-        zero_flickers = zero_flickers.saturating_add(count_line_flickers(
-            &zero_prev,
-            &zero_doc,
+        zero_flickers = zero_flickers.saturating_add(diff_and_update_dirty_lines(
+            &mut zero_prev,
+            &mut zero_doc,
             "zero",
             idx + 1,
             &mut pending_flickers,
         ));
-        snapshot_styles(&fast_doc, &mut fast_prev);
-        snapshot_styles(&zero_doc, &mut zero_prev);
 
         bytes_sent = bytes_sent.saturating_add(slice.len());
         acc_weight = acc_weight.saturating_add(*w);
 
-        let should_emit = idx % stride == 0 || is_last || !pending_flickers.is_empty();
+        let should_emit = idx % stride == 0 || is_last;
         if !should_emit {
             continue;
         }

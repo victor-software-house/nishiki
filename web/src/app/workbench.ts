@@ -350,9 +350,13 @@ function compareStreamSubscription(m: WorkbenchModelType) {
                 if (cancelled) {
                   return;
                 }
+                if (labRuntime.paused) {
+                  timer = setTimeout(emitNext, 200);
+                  return;
+                }
                 const baseFrame = frames[idx];
                 if (!baseFrame) {
-                  if (m.loop && !labRuntime.paused) {
+                  if (m.loop) {
                     pass += 1;
                     idx = 0;
                     timer = setTimeout(emitNext, 900);
@@ -369,7 +373,7 @@ function compareStreamSubscription(m: WorkbenchModelType) {
                 if (nextFrame) {
                   const delay = Math.max(12, Math.round(nextFrame.t_ms - baseFrame.t_ms));
                   timer = setTimeout(emitNext, delay);
-                } else if (m.loop && !labRuntime.paused) {
+                } else if (m.loop) {
                   pass += 1;
                   idx = 0;
                   timer = setTimeout(emitNext, 1200);
