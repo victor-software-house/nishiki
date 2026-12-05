@@ -82,8 +82,8 @@ fn read_input(ptr: *const u8, len: usize) -> Result<String, String> {
     if ptr.is_null() || len == 0 {
         return Ok(String::new());
     }
-    // SAFETY: Caller allocated `len` bytes via `nk_alloc` and holds valid
-    // initialized UTF-8 input for the duration of the synchronous FFI call.
+    // SAFETY: Caller allocated `len` bytes via `nk_alloc` and the buffer
+    // contains valid initialized UTF-8 input for the synchronous FFI call.
     let bytes = unsafe { slice::from_raw_parts(ptr, len) };
     std::str::from_utf8(bytes)
         .map(str::to_owned)
@@ -101,7 +101,7 @@ pub extern "C" fn nk_alloc(len: usize) -> *mut u8 {
     unsafe { alloc(layout) }
 }
 
-/// Frees a buffer previously allocated by [`nk_alloc`].
+/// Frees a buffer allocated by [`nk_alloc`].
 #[unsafe(no_mangle)]
 pub extern "C" fn nk_dealloc(ptr: *mut u8, len: usize) {
     if ptr.is_null() {

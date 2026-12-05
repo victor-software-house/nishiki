@@ -19,8 +19,8 @@ pub struct StyleMatch {
     /// Winning `TextMate` selector that set the background colour, or `None`
     /// when the theme's default background applies.
     pub background_selector: Option<String>,
-    /// Winning `TextMate` selector that set the font style, or `None` when the
-    /// theme's default font style applies.
+    /// Winning `TextMate` selector that set the font style, or `None` when
+    /// the default font applies.
     pub font_selector: Option<String>,
 }
 
