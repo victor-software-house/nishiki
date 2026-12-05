@@ -71,13 +71,14 @@ jobs:
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           ttl-minutes: 60
 
-      - name: Compile nishiki-wasm
+      - name: Compile and smoke-test nishiki-wasm
         run: |
           rustup target add wasm32-unknown-unknown
           cargo build --manifest-path web/wasm/Cargo.toml --target wasm32-unknown-unknown --release
           mkdir -p web/public
           cp web/wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm web/public/nishiki.wasm
           ls -lh web/public/nishiki.wasm
+          bun web/smoke-wasm.ts
 
       - name: Typecheck, lint, and build web workbench
         working-directory: web
