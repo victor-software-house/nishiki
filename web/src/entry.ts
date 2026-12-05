@@ -17,7 +17,7 @@ const LocalApiConfigSchema = Schema.Struct({
 
 function isLocalOrigin(): boolean {
   const host = window.location.hostname;
-  return host === "127.0.0.1" || host === "localhost" || host === "::1";
+  return host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "::1";
 }
 
 async function tryLocalPtyConfig(): Promise<ServerConfig | null> {
