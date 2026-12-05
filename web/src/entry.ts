@@ -15,8 +15,13 @@ const LocalApiConfigSchema = Schema.Struct({
   themes: Schema.Array(Schema.String),
 });
 
+function isLocalOrigin(): boolean {
+  const host = window.location.hostname;
+  return host === "127.0.0.1" || host === "localhost" || host === "::1";
+}
+
 async function tryLocalPtyConfig(): Promise<ServerConfig | null> {
-  if (!import.meta.env.DEV) {
+  if (!isLocalOrigin()) {
     return null;
   }
   try {

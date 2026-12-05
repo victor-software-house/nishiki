@@ -296,15 +296,16 @@ function compareStreamSubscription(m: WorkbenchModelType) {
       Effect.acquireRelease(
         Effect.sync(() => {
           let cancelled = false;
+          const gen = ++labRuntime.generation;
           labRuntime.applyPalette(resolvePalette(m.theme));
           labRuntime.attachPlaybackCallbacks(
             (snap) => {
-              if (!cancelled) {
+              if (!cancelled && labRuntime.generation === gen) {
                 Queue.offerUnsafe(queue, M.HudUpdated({ hud: snapToModel(snap) }));
               }
             },
             () => {
-              if (!cancelled) {
+              if (!cancelled && labRuntime.generation === gen) {
                 Queue.offerUnsafe(queue, M.PlaybackEnded());
               }
             },
@@ -312,7 +313,7 @@ function compareStreamSubscription(m: WorkbenchModelType) {
 
           const cacheKey = timelineCacheKey(m);
           const launchFrames = (frames: typeof labRuntime.frames) => {
-            if (cancelled) {
+            if (cancelled || labRuntime.generation !== gen) {
               return;
             }
             const initial = labRuntime.loadTimeline(frames, m.loop);
@@ -330,7 +331,7 @@ function compareStreamSubscription(m: WorkbenchModelType) {
             launchFrames(cached);
           } else {
             void loadNishikiWasm().then((wasm) => {
-              if (cancelled) {
+              if (cancelled || labRuntime.generation !== gen) {
                 return;
               }
               const durationS = m.cadence === "firehose" ? 4 : Math.max(2, m.durationS);
@@ -350,7 +351,9 @@ function compareStreamSubscription(m: WorkbenchModelType) {
 
           return () => {
             cancelled = true;
-            labRuntime.stopTimer();
+            if (labRuntime.generation === gen) {
+              labRuntime.stopTimer();
+            }
           };
         }),
         (cleanup) => Effect.sync(cleanup),

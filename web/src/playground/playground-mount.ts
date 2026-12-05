@@ -100,29 +100,43 @@ function isHtmlElement(node: Node): node is HTMLElement {
   return node.nodeType === Node.ELEMENT_NODE && "classList" in node;
 }
 
+interface LegacyCaretRange {
+  readonly startContainer: Node;
+  readonly startOffset: number;
+}
+
+interface CaretPointDocument {
+  readonly caretPositionFromPoint?: (
+    x: number,
+    y: number,
+  ) => {
+    readonly offsetNode: Node;
+    readonly offset: number;
+  } | null;
+  readonly caretRangeFromPoint?: (x: number, y: number) => LegacyCaretRange | null;
+}
+
 function resolveLineColFromPoint(
   preview: HTMLElement,
   clientX: number,
   clientY: number,
   renderMode: RenderMode,
 ): { readonly lineIdx: number; readonly utf16Col: number } | null {
-  const docExt: Document & {
-    caretPositionFromPoint?: (
-      x: number,
-      y: number,
-    ) => {
-      readonly offsetNode: Node;
-      readonly offset: number;
-    } | null;
-  } = document;
+  const caretDoc: CaretPointDocument = document;
 
   let node: Node | null = null;
   let offset = 0;
-  if (typeof docExt.caretPositionFromPoint === "function") {
-    const pos = docExt.caretPositionFromPoint(clientX, clientY);
+  if (typeof caretDoc.caretPositionFromPoint === "function") {
+    const pos = caretDoc.caretPositionFromPoint(clientX, clientY);
     if (pos) {
       node = pos.offsetNode;
       offset = pos.offset;
+    }
+  } else if (typeof caretDoc.caretRangeFromPoint === "function") {
+    const range = caretDoc.caretRangeFromPoint(clientX, clientY);
+    if (range) {
+      node = range.startContainer;
+      offset = range.startOffset;
     }
   }
 

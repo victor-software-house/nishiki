@@ -95,7 +95,21 @@ export const EMPTY_HUD: HudSnapshot = {
 };
 
 const SPARK_CAP = 96;
-const TIMELINE_CACHE_MAX = 12;
+const TIMELINE_CACHE_MAX = 4;
+const TIMELINE_CACHE_MAX_BYTES = 8 * 1024 * 1024;
+
+interface CachedTimeline {
+  readonly frames: ReadonlyArray<CompareFrame>;
+  readonly bytes: number;
+}
+
+function estimateTimelineBytes(frames: ReadonlyArray<CompareFrame>): number {
+  let total = 0;
+  for (const frame of frames) {
+    total += (frame.fast.ansi.length + frame.zero.ansi.length) * 2;
+  }
+  return total;
+}
 
 /**
  * Imperative high-frequency frame store and Ghostty viewport bridge.
@@ -105,6 +119,7 @@ const TIMELINE_CACHE_MAX = 12;
 class LabRuntime {
   frames: ReadonlyArray<CompareFrame> = [];
   flickers: Array<FlickerEntry> = [];
+  generation = 0;
   currentPass = 1;
   currentIdx = -1;
   totalDurationMs = 0;
@@ -121,7 +136,8 @@ class LabRuntime {
   ptyTerm: GhosttyViewport | null = null;
   ptyWs: WebSocket | null = null;
 
-  private readonly timelineCache = new Map<string, ReadonlyArray<CompareFrame>>();
+  private readonly timelineCache = new Map<string, CachedTimeline>();
+  private timelineCacheBytes = 0;
   private playbackTimer: ReturnType<typeof setTimeout> | null = null;
   private onTickCb: ((snap: HudSnapshot) => void) | null = null;
   private onEndedCb: (() => void) | null = null;
@@ -139,19 +155,35 @@ class LabRuntime {
       this.timelineCache.delete(key);
       this.timelineCache.set(key, hit);
     }
-    return hit;
+    return hit?.frames;
   }
 
   setCachedTimeline(key: string, frames: ReadonlyArray<CompareFrame>): void {
-    if (this.timelineCache.has(key)) {
+    const existing = this.timelineCache.get(key);
+    if (existing) {
+      this.timelineCacheBytes -= existing.bytes;
       this.timelineCache.delete(key);
-    } else if (this.timelineCache.size >= TIMELINE_CACHE_MAX) {
-      const oldest = this.timelineCache.keys().next().value;
-      if (oldest !== undefined) {
-        this.timelineCache.delete(oldest);
-      }
     }
-    this.timelineCache.set(key, frames);
+    const bytes = estimateTimelineBytes(frames);
+    if (bytes > TIMELINE_CACHE_MAX_BYTES) {
+      return;
+    }
+    while (
+      this.timelineCache.size >= TIMELINE_CACHE_MAX ||
+      this.timelineCacheBytes + bytes > TIMELINE_CACHE_MAX_BYTES
+    ) {
+      const oldestKey = this.timelineCache.keys().next().value;
+      if (oldestKey === undefined) {
+        break;
+      }
+      const oldest = this.timelineCache.get(oldestKey);
+      if (oldest) {
+        this.timelineCacheBytes -= oldest.bytes;
+      }
+      this.timelineCache.delete(oldestKey);
+    }
+    this.timelineCache.set(key, { frames, bytes });
+    this.timelineCacheBytes += bytes;
   }
 
   resetRun(): void {
