@@ -572,7 +572,7 @@ impl rules::Tabled for PostCss {
     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
     const MIXED_BLANK_RUNS: bool = rules::blank_runs::POSTCSS;
 
-    fn pattern_start(pattern: Pattern) -> rules::Start {
+    fn pattern_start(pattern: Pattern) -> Start {
         pattern.start()
     }
 

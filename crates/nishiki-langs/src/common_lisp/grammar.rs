@@ -644,7 +644,7 @@ impl rules::Tabled for CommonLisp {
     const WORDS_AT_START: bool = Pattern::WORDS_AT_START;
     const MIXED_BLANK_RUNS: bool = rules::blank_runs::COMMON_LISP;
 
-    fn pattern_start(pattern: Pattern) -> rules::Start {
+    fn pattern_start(pattern: Pattern) -> Start {
         pattern.start()
     }
 

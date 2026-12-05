@@ -97,9 +97,17 @@ fn a_pattern_that_starts_with_an_anchor_is_tested_before_its_call() {
 #[test]
 fn a_boundary_with_a_settled_side_reads_the_other() {
     let code = written(r"\b([A-Z_a-z][0-9A-Z_a-z]*)\b(?=\s*[({])");
-    assert!(code.contains("iflx.word_before(pos){"), "{code}");
-    assert!(code.contains("lx.word_at(pos).is_some()"), "{code}");
-    assert!(!code.contains("lx.boundary(pos)"), "{code}");
+    for (needle, expected) in [
+        ("iflx.word_before(pos){", true),
+        ("lx.word_at(pos).is_some()", true),
+        ("lx.boundary(pos)", false),
+    ] {
+        assert_eq!(
+            code.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {code}"
+        );
+    }
 }
 
 #[test]
@@ -113,8 +121,11 @@ fn the_field_pattern_skips_past_its_run() {
     let field = r"\s*(optional|repeated|required)?\s*(\.?[.\w]+)\s+(\w+)\s*(=)\s*(0[Xx]\h+|[0-9]+)";
     assert_eq!(skip_reach(field), Some(8), "a keyword can start the run");
     let code = written(field);
-    assert!(code.contains("lx.x.m.covers(lx,p)"), "{code}");
-    assert!(code.contains("Skip::probe(lx,p,8,lx.s.len(),"), "{code}");
+    let missing: Vec<_> = ["lx.x.m.covers(lx,p)", "Skip::probe(lx,p,8,lx.s.len(),"]
+        .into_iter()
+        .filter(|needle| !code.contains(needle))
+        .collect();
+    assert!(missing.is_empty(), "missing {missing:?} in {code}");
     assert_eq!(skip_reach(r"\s*([.\w]+)\s+x"), Some(0));
     assert_eq!(skip_reach(r"(?:ab){0,2}([.\w]+)x"), Some(4));
     assert_eq!(skip_reach(r"(?:ab)?a?([.\w]+)x"), Some(3));
@@ -235,40 +246,53 @@ fn begin_backref_ends_match_carried_begin_text() {
         backref: Some(BeginBackref::Own(1)),
     };
     let comment_end = written_with(r"(--)?]\1]", &[], own1);
-    assert!(
-        comment_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
-        "{comment_end}"
-    );
-    assert!(
-        comment_end.contains("Found<2>"),
-        "local group 1 of (--)? must not be kept for a begin backref: {comment_end}"
-    );
     let long_string_end = written_with(r"]\1][\t ]*", &[], own1);
-    assert!(
-        long_string_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
-        "{long_string_end}"
-    );
 
     let own2 = Options {
         first_line: false,
         backref: Some(BeginBackref::Own(2)),
     };
     let cdef_end = written_with(r"(]\2])[\t ]*", &[1], own2);
-    assert!(
-        cdef_end.contains("match_bytes(lx,pos,lx.begin_text().as_bytes())"),
-        "{cdef_end}"
-    );
-    assert!(cdef_end.contains("Found<4>"), "{cdef_end}");
 
     let parent2 = Options {
         first_line: false,
         backref: Some(BeginBackref::Parent(2)),
     };
     let cdef_body_end = written_with(r"(?=]\2])", &[], parent2);
-    assert!(
-        cdef_body_end.contains("match_bytes(lx,pos,lx.parent_begin_text().as_bytes())"),
-        "{cdef_body_end}"
-    );
+
+    let missing: Vec<_> = [
+        (
+            &comment_end,
+            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
+            "comment_end backref",
+        ),
+        (
+            &comment_end,
+            "Found<2>",
+            "local group 1 of (--)? must not be kept for a begin backref",
+        ),
+        (
+            &long_string_end,
+            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
+            "long_string_end backref",
+        ),
+        (
+            &cdef_end,
+            "match_bytes(lx,pos,lx.begin_text().as_bytes())",
+            "cdef_end backref",
+        ),
+        (&cdef_end, "Found<4>", "cdef_end capture slots"),
+        (
+            &cdef_body_end,
+            "match_bytes(lx,pos,lx.parent_begin_text().as_bytes())",
+            "cdef_body_end parent backref",
+        ),
+    ]
+    .into_iter()
+    .filter(|(code, needle, _)| !code.contains(needle))
+    .map(|(code, needle, note)| format!("{note}: missing {needle:?} in {code}"))
+    .collect();
+    assert!(missing.is_empty(), "{missing:?}");
 }
 
 #[test]

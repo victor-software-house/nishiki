@@ -1,7 +1,4 @@
-use nishiki_core::{
-    ColorScheme, Document, Freshness, Highlighter, RuleScope, State, Theme, ThemeRule, ThemeSource,
-    Until,
-};
+use nishiki_core::{ColorScheme, RuleScope, State, ThemeRule, ThemeSource, Until};
 
 use super::*;
 use crate::test_syntax::{AltSyntax, MiniSyntax};
@@ -171,9 +168,17 @@ fn token_background_emits_only_non_default_backgrounds() {
             .build(),
     );
     let out = renderer.highlight("let x", MiniSyntax, &theme);
-    assert!(out.contains("48;2;34;51;68mlet"));
-    assert!(out.contains(";49m"));
-    assert!(!out.contains("\x1b[K"));
+    for (needle, expected) in [
+        ("48;2;34;51;68mlet", true),
+        (";49m", true),
+        ("\x1b[K", false),
+    ] {
+        assert_eq!(
+            out.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {out:?}"
+        );
+    }
 }
 
 #[test]
@@ -260,15 +265,22 @@ fn document_finish_promotes_provisional_tail_to_exact() {
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let mut provisional = String::new();
     renderer.render_document_into(&doc, &mut provisional);
-    assert!(provisional.contains("38;2;117;117;117m"));
-    assert!(provisional.contains("tail"));
-
     doc.finish();
     doc.lex(Until::End);
     let mut exact = String::new();
     renderer.render_document_into(&doc, &mut exact);
-    assert!(!exact.contains("38;2;117;117;117m"));
-    assert!(exact.contains("38;2;204;204;204m tail"));
+    for (label, text, needle, expected) in [
+        ("provisional", &provisional, "38;2;117;117;117m", true),
+        ("provisional", &provisional, "tail", true),
+        ("exact", &exact, "38;2;117;117;117m", false),
+        ("exact", &exact, "38;2;204;204;204m tail", true),
+    ] {
+        assert_eq!(
+            text.contains(needle),
+            expected,
+            "{label}: unexpected presence of {needle:?} in {text:?}"
+        );
+    }
 }
 
 #[test]
@@ -277,9 +289,17 @@ fn neutralizes_terminal_escape_injection_and_preserves_tabs_and_utf8() {
     let mut renderer = AnsiRenderer::new(AnsiOptions::new());
     let malicious = "\"\x1b]52;c;abc\x07\x7f\u{009b}31m\t©日\"";
     let out = renderer.highlight(malicious, MiniSyntax, &theme);
-    assert!(!out.contains("\x1b]52"));
-    assert!(!out.contains('\x07'));
-    assert!(!out.contains('\x7f'));
-    assert!(!out.contains('\u{009b}'));
-    assert!(out.contains("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日"));
+    for (needle, expected) in [
+        ("\x1b]52", false),
+        ("\x07", false),
+        ("\x7f", false),
+        ("\u{009b}", false),
+        ("\u{241b}]52;c;abc\u{2407}\u{2421}\u{fffd}31m\t©日", true),
+    ] {
+        assert_eq!(
+            out.contains(needle),
+            expected,
+            "unexpected presence of {needle:?} in {out:?}"
+        );
+    }
 }

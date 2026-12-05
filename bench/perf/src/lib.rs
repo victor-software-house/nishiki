@@ -1,8 +1,8 @@
 //! Shared oracle fixture loader for `nishiki-perf`.
 
-use std::fs;
 use std::hint::black_box;
 use std::path::{Path, PathBuf};
+use std::{env, fs};
 
 use nishiki::{Highlighter, Language, State, Theme, Token};
 
@@ -18,6 +18,13 @@ pub struct Corpus {
 }
 
 fn repo_root() -> PathBuf {
+    if let Ok(cwd) = env::current_dir() {
+        for candidate in cwd.ancestors() {
+            if candidate.join("tests/oracle").is_dir() {
+                return candidate.to_path_buf();
+            }
+        }
+    }
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(Path::parent)

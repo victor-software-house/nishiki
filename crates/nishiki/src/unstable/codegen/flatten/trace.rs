@@ -216,7 +216,7 @@ impl Walk<'_> {
         rule: RuleId,
         pat_id: &str,
         inner_base: &str,
-        variant: super::super::split::Variant,
+        variant: Variant,
         out: &mut Vec<usize>,
     ) -> Result<(), GenerateError> {
         let sub = variant

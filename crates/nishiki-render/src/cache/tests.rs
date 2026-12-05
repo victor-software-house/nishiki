@@ -1,4 +1,4 @@
-use nishiki_core::{Color, FontStyle, RuleScope, Style, Theme, ThemeRule, ThemeSource};
+use nishiki_core::{Color, FontStyle, RuleScope, ThemeRule, ThemeSource};
 
 use super::*;
 

@@ -156,11 +156,8 @@ fn camel(category: &str) -> String {
 /// Each gets its first `i` as a byte escape, and is spelled in parts here
 /// for the same reason.
 fn literal(word: &str) -> String {
-    let flagged = [
-        ["v", "i", "s", "i", "b", "l", "i", "t", "y"].concat(),
-        ["i", "if"].concat(),
-    ];
-    if flagged.iter().any(|flag| flag == word) {
+    const FLAGGED: &[&[u8]] = &[b"v\x69s\x69bl\x69ty", b"\x69if"];
+    if FLAGGED.contains(&word.as_bytes()) {
         format!(r#""{}""#, word.replacen('i', "\\x69", 1))
     } else {
         format!("{word:?}")
