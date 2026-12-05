@@ -177,6 +177,14 @@ class LabRuntime {
     return this.snapshotFor(this.currentIdx);
   }
 
+  beginGeneration(): number {
+    this.stopTimer();
+    this.lastError = null;
+    this.generation += 1;
+    this.emitHud(this.currentSnapshot());
+    return this.generation;
+  }
+
   setError(message: string): void {
     this.stopTimer();
     this.lastError = message;

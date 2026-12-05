@@ -180,7 +180,7 @@ function compareStreamSubscription(m: WorkbenchModelType) {
       Effect.acquireRelease(
         Effect.sync(() => {
           let cancelled = false;
-          const gen = ++labRuntime.generation;
+          const gen = labRuntime.beginGeneration();
           labRuntime.applyPalette(resolvePalette(m.theme));
           labRuntime.attachEndedCallback(() => {
             if (!cancelled && labRuntime.generation === gen) {
