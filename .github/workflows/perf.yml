@@ -28,14 +28,8 @@ jobs:
         id: check
         shell: bash
         env:
-          EVENT: ${{ github.event_name }}
-          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'bench') }}
-        run: |
-          if [ "$EVENT" = "workflow_dispatch" ] || [ "$HAS_LABEL" = "true" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
+          SHOULD_RUN: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'bench') }}
+        run: echo "run=$SHOULD_RUN" >> "$GITHUB_OUTPUT"
 
   perf:
     needs: gate
