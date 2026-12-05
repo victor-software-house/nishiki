@@ -25,10 +25,6 @@ disable_spec_from_run_scripts = true
 config_roots = ["apps/web"]
 lockfile = true
 
-[deps.bun]
-auto = false
-run = "bun install --frozen-lockfile"
-
 # Every tool this root declares must match mise.lock or mise.<env>.lock.
 [tool_config]
 locked = true

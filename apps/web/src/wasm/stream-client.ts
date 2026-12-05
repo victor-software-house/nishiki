@@ -45,17 +45,22 @@ function ensureWorker(): Worker | null {
         if (msg.ok) {
           entry.resolve({ frames: msg.frames, computeMs: msg.computeMs });
         } else {
-          void runOnMainThread(entry.params).then(entry.resolve, entry.reject);
+          entry.reject(new Error(msg.error));
         }
       });
       worker.addEventListener("error", () => {
         workerUnavailable = true;
         worker?.terminate();
         worker = null;
-        const inflight = [...pending.values()];
+        const entries = [...pending.entries()];
         pending.clear();
-        for (const entry of inflight) {
-          void runOnMainThread(entry.params).then(entry.resolve, entry.reject);
+        const latest = entries.at(-1);
+        for (const [id, entry] of entries) {
+          if (latest && id === latest[0]) {
+            void runOnMainThread(entry.params).then(entry.resolve, entry.reject);
+          } else {
+            entry.reject(new Error("Superseded stream replay request"));
+          }
         }
       });
     } catch {

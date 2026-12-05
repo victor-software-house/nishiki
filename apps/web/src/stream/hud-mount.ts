@@ -17,6 +17,9 @@ function formatLaneSummary(
 }
 
 function formatFooterText(s: HudSnapshot): string {
+  if (s.error !== null) {
+    return `replay error: ${s.error}`;
+  }
   if (s.frameCount === 0) {
     return "preparing timeline…";
   }

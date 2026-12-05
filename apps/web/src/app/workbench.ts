@@ -212,13 +212,20 @@ function compareStreamSubscription(m: WorkbenchModelType) {
               durationS,
               cols: m.cols,
               rows: m.rows,
-            }).then(({ frames, computeMs }) => {
-              if (cancelled || labRuntime.generation !== gen) {
-                return;
-              }
-              labRuntime.setCachedTimeline(cacheKey, frames, computeMs);
-              launchFrames(frames, computeMs);
-            });
+            })
+              .then(({ frames, computeMs }) => {
+                if (cancelled || labRuntime.generation !== gen) {
+                  return;
+                }
+                labRuntime.setCachedTimeline(cacheKey, frames, computeMs);
+                launchFrames(frames, computeMs);
+              })
+              .catch((error_: unknown) => {
+                if (!cancelled && labRuntime.generation === gen) {
+                  const message = error_ instanceof Error ? error_.message : String(error_);
+                  labRuntime.setError(message);
+                }
+              });
           }
 
           return () => {

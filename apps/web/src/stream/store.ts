@@ -60,6 +60,7 @@ export interface HudSnapshot {
   readonly totalDurationMs: number;
   readonly paused: boolean;
   readonly computeMs: number;
+  readonly error: string | null;
   readonly fastMibS: number;
   readonly fastChunksS: number;
   readonly fastP99Us: number;
@@ -84,6 +85,7 @@ export const EMPTY_HUD: HudSnapshot = {
   totalDurationMs: 0,
   paused: false,
   computeMs: 0,
+  error: null,
   fastMibS: 0,
   fastChunksS: 0,
   fastP99Us: 0,
@@ -130,6 +132,7 @@ class LabRuntime {
   currentIdx = -1;
   totalDurationMs = 0;
   lastComputeMs = 0;
+  lastError: string | null = null;
   paused = false;
   loopEnabled = true;
   tabVisible = true;
@@ -169,9 +172,15 @@ class LabRuntime {
 
   currentSnapshot(): HudSnapshot {
     if (this.currentIdx < 0 || this.frames.length === 0) {
-      return { ...EMPTY_HUD, paused: this.paused };
+      return { ...EMPTY_HUD, paused: this.paused, error: this.lastError };
     }
     return this.snapshotFor(this.currentIdx);
+  }
+
+  setError(message: string): void {
+    this.stopTimer();
+    this.lastError = message;
+    this.emitHud(this.currentSnapshot());
   }
 
   getCachedTimeline(
@@ -235,6 +244,7 @@ class LabRuntime {
     this.frames = frames;
     this.loopEnabled = loop;
     this.lastComputeMs = computeMs;
+    this.lastError = null;
     this.currentPass = 1;
     this.currentIdx = -1;
     this.paused = false;
@@ -317,6 +327,7 @@ class LabRuntime {
       totalDurationMs: this.totalDurationMs,
       paused: this.paused,
       computeMs: this.lastComputeMs,
+      error: this.lastError,
       fastMibS: f.fast.mib_s,
       fastChunksS: f.fast.chunks_s,
       fastP99Us: f.fast.p99_us,
