@@ -1,0 +1,220 @@
+import { Component, Mount } from "@effect/ui";
+import { Effect, Queue, Schema, Stream } from "effect";
+import { formatThroughput } from "@/components/ui";
+import type { HudSnapshot } from "@/stream/store";
+import { labRuntime } from "@/stream/store";
+
+function formatLaneSummary(
+  mibS: number,
+  chunksS: number,
+  p99Us: number,
+  ansiBytes: number,
+): string {
+  const ch =
+    chunksS >= 1000 ? `${(chunksS / 1000).toFixed(1)}k ch/s` : `${Math.round(chunksS)} ch/s`;
+  const kib = `${(ansiBytes / 1024).toFixed(1)} KiB`;
+  return `${formatThroughput(mibS)} · ${ch} · p99 ${p99Us.toFixed(1)} µs · ${kib}`;
+}
+
+function formatFooterText(s: HudSnapshot): string {
+  if (s.frameCount === 0) {
+    return "preparing timeline…";
+  }
+  const prefix = s.paused ? "paused · " : "";
+  const frame = `${s.frameIdx + 1}/${s.frameCount}`;
+  const elapsed = (s.elapsedMs / 1000).toFixed(1);
+  const total = (s.totalDurationMs / 1000).toFixed(1);
+  const kib = `${(s.bytes / 1024).toFixed(1)}/${(s.totalBytes / 1024).toFixed(1)} KiB`;
+  const pct = s.totalBytes > 0 ? Math.round((s.bytes / s.totalBytes) * 100) : 0;
+  const prep = s.computeMs > 0 ? ` · wasm ${s.computeMs}ms` : "";
+  return `${prefix}pass ${s.pass} · ${frame} · ${elapsed}s / ${total}s · ${kib} (${pct}%)${prep}`;
+}
+
+/**
+ * Imperative lane telemetry + flicker badge mount.
+ * Updates DOM text nodes directly at 60fps with zero virtual-DOM churn.
+ */
+export const MountLaneMetrics = Mount.makeStream(
+  "MountLaneMetrics",
+  { args: { lane: Schema.Literals(["fast", "zero"]) } },
+  (host: HTMLElement, args) =>
+    Stream.callback<{ readonly _tag: "OpenFlicker"; readonly side: string }>((queue) =>
+      Effect.acquireRelease(
+        Effect.sync(() => {
+          const stats = document.createElement("span");
+          stats.className = "font-mono text-[11px] text-muted-foreground tabular-nums truncate";
+
+          const badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "ff-badge";
+          const dot = document.createElement("span");
+          dot.className = "ff-dot";
+          const badgeText = document.createElement("span");
+          badge.append(dot, badgeText);
+
+          let lastFlickers = -1;
+          const side = args.lane === "fast" ? "fast" : "zero-flicker";
+
+          badge.addEventListener("click", () => {
+            if (lastFlickers > 0) {
+              Queue.offerUnsafe(queue, { _tag: "OpenFlicker", side });
+            }
+          });
+
+          host.replaceChildren(stats, badge);
+
+          const unsub = labRuntime.subscribeHud((s) => {
+            const isFast = args.lane === "fast";
+            const mibS = isFast ? s.fastMibS : s.zeroMibS;
+            const chunksS = isFast ? s.fastChunksS : s.zeroChunksS;
+            const p99Us = isFast ? s.fastP99Us : s.zeroP99Us;
+            const ansiBytes = isFast ? s.fastAnsiBytes : s.zeroAnsiBytes;
+            const flickers = isFast ? s.fastFlickers : s.zeroFlickers;
+
+            stats.textContent =
+              s.frameCount > 0 ? formatLaneSummary(mibS, chunksS, p99Us, ansiBytes) : "ready";
+
+            if (flickers !== lastFlickers) {
+              lastFlickers = flickers;
+              if (flickers > 0) {
+                badge.dataset["tone"] = "warn";
+                badge.className = "ff-badge ff-badge-btn";
+                badge.title = "Inspect recolor flicker events";
+                badgeText.textContent = `flicker ${flickers} ▾`;
+              } else {
+                badge.dataset["tone"] = "good";
+                badge.className = "ff-badge";
+                badge.title = "Zero committed recolor flickers";
+                badgeText.textContent = "flicker 0";
+              }
+            }
+          });
+
+          return () => {
+            unsub();
+            host.replaceChildren();
+          };
+        }),
+        (cleanup) => Effect.sync(cleanup),
+      ),
+    ),
+);
+
+/**
+ * Imperative fixed-duration playbar scrubber + readout mount.
+ * Supports smooth 120Hz click-and-drag scrubbing across [0..frameCount-1]
+ * without Effect UI re-renders.
+ */
+export const MountPlaybarScrubber = Mount.make(
+  "MountPlaybarScrubber",
+  { args: {} },
+  (host: HTMLElement) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const scrubber = document.createElement("div");
+        scrubber.className = "nk-scrubber";
+        scrubber.setAttribute("role", "slider");
+        scrubber.setAttribute("aria-label", "Timeline scrubber");
+        scrubber.setAttribute("aria-valuemin", "0");
+        scrubber.tabIndex = 0;
+
+        const track = document.createElement("div");
+        track.className = "nk-scrubber-track";
+        const fill = document.createElement("div");
+        fill.className = "nk-scrubber-fill";
+        const thumb = document.createElement("div");
+        thumb.className = "nk-scrubber-thumb";
+        track.append(fill, thumb);
+        scrubber.append(track);
+
+        const readout = document.createElement("span");
+        readout.className = "whitespace-nowrap text-[11px] font-mono tabular-nums";
+
+        host.replaceChildren(scrubber, readout);
+
+        let maxFrame = 0;
+        let dragging = false;
+
+        const frameFromClientX = (clientX: number): number => {
+          const rect = track.getBoundingClientRect();
+          if (rect.width <= 0 || maxFrame <= 0) {
+            return 0;
+          }
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          return Math.round(ratio * maxFrame);
+        };
+
+        const onPointerDown = (ev: PointerEvent) => {
+          if (maxFrame <= 0) {
+            return;
+          }
+          dragging = true;
+          scrubber.dataset["dragging"] = "true";
+          scrubber.setPointerCapture(ev.pointerId);
+          labRuntime.scrubTo(frameFromClientX(ev.clientX));
+        };
+
+        const onPointerMove = (ev: PointerEvent) => {
+          if (!dragging) {
+            return;
+          }
+          labRuntime.scrubTo(frameFromClientX(ev.clientX));
+        };
+
+        const onPointerUp = (ev: PointerEvent) => {
+          if (!dragging) {
+            return;
+          }
+          dragging = false;
+          delete scrubber.dataset["dragging"];
+          if (scrubber.hasPointerCapture(ev.pointerId)) {
+            scrubber.releasePointerCapture(ev.pointerId);
+          }
+        };
+
+        const onKeyDown = (ev: KeyboardEvent) => {
+          if (ev.key === "ArrowLeft") {
+            ev.preventDefault();
+            labRuntime.step(-1);
+          } else if (ev.key === "ArrowRight") {
+            ev.preventDefault();
+            labRuntime.step(1);
+          } else if (ev.key === "Home") {
+            ev.preventDefault();
+            labRuntime.scrubTo(0);
+          } else if (ev.key === "End" && maxFrame > 0) {
+            ev.preventDefault();
+            labRuntime.scrubTo(maxFrame);
+          }
+        };
+
+        scrubber.addEventListener("pointerdown", onPointerDown);
+        scrubber.addEventListener("pointermove", onPointerMove);
+        scrubber.addEventListener("pointerup", onPointerUp);
+        scrubber.addEventListener("pointercancel", onPointerUp);
+        scrubber.addEventListener("keydown", onKeyDown);
+
+        const unsub = labRuntime.subscribeHud((s) => {
+          maxFrame = Math.max(0, s.frameCount - 1);
+          const pct = maxFrame > 0 ? (s.frameIdx / maxFrame) * 100 : 0;
+          const pctStr = `${pct.toFixed(2)}%`;
+          fill.style.width = pctStr;
+          thumb.style.left = pctStr;
+          scrubber.setAttribute("aria-valuemax", String(maxFrame));
+          scrubber.setAttribute("aria-valuenow", String(s.frameIdx));
+          readout.textContent = formatFooterText(s);
+        });
+
+        return () => {
+          unsub();
+          scrubber.removeEventListener("pointerdown", onPointerDown);
+          scrubber.removeEventListener("pointermove", onPointerMove);
+          scrubber.removeEventListener("pointerup", onPointerUp);
+          scrubber.removeEventListener("pointercancel", onPointerUp);
+          scrubber.removeEventListener("keydown", onKeyDown);
+          host.replaceChildren();
+        };
+      }),
+      (cleanup) => Effect.sync(cleanup),
+    ).pipe(Effect.andThen(Effect.never), Effect.as(Component.noop)),
+);

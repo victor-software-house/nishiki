@@ -4,15 +4,16 @@ on:
   push:
     branches: [main]
     paths:
-      - "web/**"
+      - "apps/web/**"
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
+      - "mise.toml"
       - ".github/workflows/pages.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "web/**"
+      - "apps/web/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -71,30 +72,22 @@ jobs:
           key: ${{ secrets.RELEASE_MIRROR_CI_KEY }}
           ttl-minutes: 60
 
-      - name: Compile and smoke-test nishiki-wasm
+      - name: Build nishiki-wasm
         run: |
           rustup target add wasm32-unknown-unknown
-          cargo build --manifest-path web/wasm/Cargo.toml --target wasm32-unknown-unknown --release
-          mkdir -p web/public
-          cp web/wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm web/public/nishiki.wasm
-          ls -lh web/public/nishiki.wasm
-          bun web/smoke-wasm.ts
+          mise run //apps/web:wasm
+          ls -lh apps/web/public/nishiki.wasm
 
-      - name: Typecheck, lint, and build web workbench
-        working-directory: web
+      - name: Verify and build static web bundle
         env:
           VITE_BASE: /nishiki/
-        run: |
-          bun install --frozen-lockfile
-          bun run typecheck
-          bun run lint
-          bun run build
+        run: mise run //apps/web:verify
 
       - name: Upload Pages artifact
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: web/dist
+          path: apps/web/dist
 
   deploy:
     if: ${{ github.event_name != 'pull_request' }}
