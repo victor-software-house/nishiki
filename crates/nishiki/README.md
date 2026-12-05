@@ -3,7 +3,7 @@
 [![crates.io](https://img.shields.io/crates/v/nishiki.svg)](https://crates.io/crates/nishiki)
 [![docs.rs](https://docs.rs/nishiki/badge.svg)](https://docs.rs/nishiki)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
-[![Live Playground](https://img.shields.io/badge/playground-live%20demo-6b97ff.svg)](https://victor-software-house.github.io/nishiki/)
+[![Live Playground](https://img.shields.io/badge/playground-live%20demo-6b97ff.svg)](https://victor-software-house.com/nishiki/)
 
 **Exact Shiki and Visual Studio Code syntax highlighting in pure Rust, at 120.6 MiB/s and 0.59 ms cold start.**
 
@@ -15,7 +15,7 @@ Nothing is downloaded at run time, and the core crates target `wasm32-unknown-un
 
 ## Live Playground
 
-Try `nishiki` in your browser at **[victor-software-house.github.io/nishiki](https://victor-software-house.github.io/nishiki/)** with zero backend server:
+Try `nishiki` in your browser at **[victor-software-house.com/nishiki](https://victor-software-house.com/nishiki/)** with zero backend server:
 
 - **Playground and Scope Inspector:** edit across 227 languages (`Auto` detection via `nishiki-detect`) and 64 themes, inspect TextMate scopes and winning selectors (`Theme::explain`), toggle HTML against the CSS Custom Highlight API (`0` `<span>` nodes), or drop custom `.json` assets.
 - **Ghostty Stream Lab:** compare `Stability::Fast` against `Stability::ZeroFlicker` inside `ghostty-web`, with latency sparklines, flicker inspection, timeline scrubbing, and `.cast` export.
