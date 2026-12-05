@@ -10,6 +10,8 @@
 //! inherits. A theme therefore colours nishiki's scopes as it colours
 //! Shiki's.
 
+use std::iter::{Copied, Rev};
+use std::slice;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -613,7 +615,7 @@ impl<T: Copy, const N: usize> SmallStack<T, N> {
 #[inline]
 fn apply_path<'a>(
     path: &[&'a str],
-    apply: impl FnOnce(&'a str, std::iter::Copied<std::iter::Rev<std::slice::Iter<'_, &'a str>>>),
+    apply: impl FnOnce(&'a str, Copied<Rev<slice::Iter<'_, &'a str>>>),
 ) {
     let Some((&scope, outer)) = path.split_last() else {
         return;

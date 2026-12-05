@@ -14,6 +14,7 @@ use crate::catalog::find_scenario;
 use crate::highlight::resolve_theme;
 
 #[cfg(target_arch = "wasm32")]
+#[link(wasm_import_module = "env")]
 unsafe extern "C" {
     /// Host-provided monotonic clock in microseconds (`performance.now() *
     /// 1000`).

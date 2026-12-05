@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use crate::arena::{Arena, Frame, ROOT, Scopes};
 use crate::context::{Context, HasCoreScratch, Line};
 use crate::limits::{Limit, Limits, LineReport};
+use crate::theme::SmallStack;
 use crate::{Stack, State, Style, Theme, Token};
 
 /// What a [`Highlighter`] lexes, such as a compiled language or `TextMate`
@@ -482,7 +483,7 @@ impl Store {
         stack: u32,
         parent: u32,
     ) -> Style {
-        let mut uncached = crate::theme::SmallStack::<u32, INLINE_UNCACHED>::new(0);
+        let mut uncached = SmallStack::<u32, INLINE_UNCACHED>::new(0);
         uncached.push(stack);
         let mut node = parent;
         let mut style = theme.defaults();
