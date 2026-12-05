@@ -7,8 +7,6 @@ The benchmark programs are built by `nishiki-examples`, the package of [`Cargo.t
 | Program | Run by | Does |
 |:--|:--|:--|
 | [`identity.rs`](identity.rs) | `mise run identity` | Prints every oracle fixture's tokens, and those of edited copies, at a pull request's base and head |
-| [`lex.rs`](lex.rs) | `mise run callgrind` | Lexes one language's fixtures in three passes, whose instructions callgrind counts |
-| [`memory.rs`](memory.rs) | `mise run callgrind` | Prints what one pass over a language's fixtures allocates |
 | [`size.rs`](size.rs) | `mise run check:size` | Highlights standard input with every language the build turns on |
 | [`build-script/`](build-script/README.md) | `mise run test` and `mise run check:size` | Compiles grammars in its build script, then highlights standard input with the bytes or the Rust |
 

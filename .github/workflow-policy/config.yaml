@@ -24,14 +24,6 @@ workflow_policy:
       reason: >-
         verctl 0.8.6-rc.17 is a candidate, and the rule reads a release comment
         only as vX.Y.Z; drop this when the rule takes a semver prerelease
-    - rule: drafts
-      file: callgrind.yml
-      job: callgrind
-      reason: its if skips drafts first, then runs only on the bench label
-    - rule: drafts
-      file: callgrind.yml
-      job: bench
-      reason: its if skips drafts first, then runs only on the bench label
   # exceptions:
   #   - rule: permissions
   #     file: release.yml
