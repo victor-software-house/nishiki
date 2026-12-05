@@ -1,6 +1,39 @@
 import { Schema } from "effect";
-import type { CompareFrame } from "@/stream/store";
-import { CompareFrameSchema } from "@/stream/store";
+
+const LaneMetricsSchema = Schema.Struct({
+  mib_s: Schema.Number,
+  chunks_s: Schema.Number,
+  p99_us: Schema.Number,
+  flickers: Schema.Number,
+  ansi_bytes: Schema.Number,
+  ansi: Schema.String,
+});
+
+const RawFlickerSchema = Schema.Struct({
+  side: Schema.String,
+  chunk: Schema.Number,
+  line: Schema.Number,
+  cells: Schema.Number,
+  text: Schema.String,
+  preview: Schema.String,
+});
+
+export const CompareFrameSchema = Schema.Struct({
+  seq: Schema.Number,
+  pass: Schema.Number,
+  t_ms: Schema.Number,
+  chunks: Schema.Number,
+  total_chunks: Schema.Number,
+  bytes: Schema.Number,
+  total_bytes: Schema.Number,
+  total_lines: Schema.Number,
+  done: Schema.Boolean,
+  fast: LaneMetricsSchema,
+  zero: LaneMetricsSchema,
+  new_flickers: Schema.Array(RawFlickerSchema),
+});
+
+export type CompareFrame = typeof CompareFrameSchema.Type;
 
 export const LanguageEntrySchema = Schema.Struct({
   id: Schema.String,
@@ -139,6 +172,8 @@ interface WasmExports {
   readonly nk_result_len: () => number;
   readonly nk_meta: () => number;
   readonly nk_highlight: (ptr: number, len: number) => number;
+  readonly nk_stream_open: (ptr: number, len: number) => number;
+  readonly nk_stream_step: (ptr: number, len: number) => number;
   readonly nk_stream_replay: (ptr: number, len: number) => number;
   readonly nk_ansi: (ptr: number, len: number) => number;
   readonly nk_register_theme: (ptr: number, len: number) => number;
@@ -166,6 +201,8 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
   const nk_result_len = raw["nk_result_len"];
   const nk_meta = raw["nk_meta"];
   const nk_highlight = raw["nk_highlight"];
+  const nk_stream_open = raw["nk_stream_open"];
+  const nk_stream_step = raw["nk_stream_step"];
   const nk_stream_replay = raw["nk_stream_replay"];
   const nk_ansi = raw["nk_ansi"];
   const nk_register_theme = raw["nk_register_theme"];
@@ -179,6 +216,8 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
     !isFn(nk_result_len) ||
     !isFn(nk_meta) ||
     !isFn(nk_highlight) ||
+    !isFn(nk_stream_open) ||
+    !isFn(nk_stream_step) ||
     !isFn(nk_stream_replay) ||
     !isFn(nk_ansi) ||
     !isFn(nk_register_theme) ||
@@ -194,6 +233,8 @@ function extractExports(raw: WebAssembly.Exports): WasmExports {
     nk_result_len,
     nk_meta,
     nk_highlight,
+    nk_stream_open,
+    nk_stream_step,
     nk_stream_replay,
     nk_ansi,
     nk_register_theme,
@@ -213,13 +254,113 @@ export interface HighlightParams {
   readonly provisional?: boolean;
 }
 
+export interface StreamOpenParams {
+  readonly scenario?: string;
+  readonly theme: string;
+  readonly depth: "truecolor" | "256" | "16";
+  readonly cadence: "steady" | "llm" | "firehose";
+  readonly durationS: number;
+  readonly cols: number;
+  readonly rows: number;
+}
+
+export interface StreamOpenResult {
+  readonly totalChunks: number;
+  readonly totalBytes: number;
+  readonly totalDurationMs: number;
+}
+
+export interface StreamStepParams {
+  readonly targetMs: number;
+  readonly deadlineMode: "raw-delta" | "wait";
+  readonly budgetUs: number;
+  readonly simLagUs: number;
+  readonly forceRender?: boolean;
+}
+
+export interface LiveLaneResult {
+  readonly mibS: number;
+  readonly chunksS: number;
+  readonly p99Us: number;
+  readonly flickers: number;
+  readonly ansiBytes: number;
+  readonly staleLines: number;
+  readonly ansi: string;
+}
+
+export interface LiveFlickerOut {
+  readonly side: string;
+  readonly chunk: number;
+  readonly line: number;
+  readonly cells: number;
+  readonly text: string;
+  readonly preview: string;
+}
+
+export interface StreamStepResult {
+  readonly dirty: boolean;
+  readonly resetFlickers: boolean;
+  readonly tMs: number;
+  readonly totalDurationMs: number;
+  readonly chunks: number;
+  readonly totalChunks: number;
+  readonly bytes: number;
+  readonly totalBytes: number;
+  readonly done: boolean;
+  readonly frameLexUs: number;
+  readonly fast: LiveLaneResult;
+  readonly zero: LiveLaneResult;
+  readonly newFlickers: ReadonlyArray<LiveFlickerOut>;
+}
+
+const StreamOpenResultSchema = Schema.Struct({
+  totalChunks: Schema.Number,
+  totalBytes: Schema.Number,
+  totalDurationMs: Schema.Number,
+});
+
+const LiveLaneResultSchema = Schema.Struct({
+  mibS: Schema.Number,
+  chunksS: Schema.Number,
+  p99Us: Schema.Number,
+  flickers: Schema.Number,
+  ansiBytes: Schema.Number,
+  staleLines: Schema.Number,
+  ansi: Schema.String,
+});
+
+const LiveFlickerOutSchema = Schema.Struct({
+  side: Schema.String,
+  chunk: Schema.Number,
+  line: Schema.Number,
+  cells: Schema.Number,
+  text: Schema.String,
+  preview: Schema.String,
+});
+
+const StreamStepResultSchema = Schema.Struct({
+  dirty: Schema.Boolean,
+  resetFlickers: Schema.Boolean,
+  tMs: Schema.Number,
+  totalDurationMs: Schema.Number,
+  chunks: Schema.Number,
+  totalChunks: Schema.Number,
+  bytes: Schema.Number,
+  totalBytes: Schema.Number,
+  done: Schema.Boolean,
+  frameLexUs: Schema.Number,
+  fast: LiveLaneResultSchema,
+  zero: LiveLaneResultSchema,
+  newFlickers: Schema.Array(LiveFlickerOutSchema),
+});
+
 export interface StreamReplayParams {
   readonly scenario?: string;
   readonly code?: string;
   readonly language?: string;
   readonly theme: string;
   readonly depth: "truecolor" | "256" | "16";
-  readonly cadence: "llm" | "steady" | "firehose";
+  readonly cadence: "steady" | "llm" | "firehose";
   readonly durationS: number;
   readonly cols: number;
   readonly rows: number;
@@ -269,6 +410,18 @@ export class NishikiWasm {
     const text = this.callJsonText((ptr, len) => this.api.nk_highlight(ptr, len), params);
     const parsed: unknown = JSON.parse(text);
     return Schema.decodeUnknownSync(HighlightResponseSchema)(parsed);
+  }
+
+  streamOpen(params: StreamOpenParams): StreamOpenResult {
+    const text = this.callJsonText((ptr, len) => this.api.nk_stream_open(ptr, len), params);
+    const parsed: unknown = JSON.parse(text);
+    return Schema.decodeUnknownSync(StreamOpenResultSchema)(parsed);
+  }
+
+  streamStep(params: StreamStepParams): StreamStepResult {
+    const text = this.callJsonText((ptr, len) => this.api.nk_stream_step(ptr, len), params);
+    const parsed: unknown = JSON.parse(text);
+    return Schema.decodeUnknownSync(StreamStepResultSchema)(parsed);
   }
 
   streamReplay(params: StreamReplayParams): ReadonlyArray<CompareFrame> {
