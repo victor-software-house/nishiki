@@ -96,4 +96,6 @@ extend-exclude = [
   "tests/engine/grammars/*.json",
   "tests/oracle/*.json",
   "oracle/facts/*.json",
+  "tests/fixtures/**",
+  "crates/*/tests/fixtures/**",
 ]

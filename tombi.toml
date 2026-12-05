@@ -8,6 +8,8 @@ exclude = [
   "oracle/inputs/*.toml",
   "tests/engine/*.rs",
   "bench/corpus/**",
+  "tests/fixtures/**",
+  "crates/*/tests/fixtures/**",
 ]
 
 [format.rules]
