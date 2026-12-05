@@ -20,9 +20,10 @@ fn dist_sq(a: (u8, u8, u8), b: (u8, u8, u8)) -> u32 {
 ///
 /// Naive Euclidean sRGB distance against `(192, 192, 192)` collapses pastel
 /// syntax colours (such as `#79b8ff`, `#f97583`, and `#b392f0`) into light
-/// grey (`7`). Separating achromatic colours (`chroma < 28`) from chromatic
-/// colours by integer HSV hue keeps syntax tokens distinguishable across all
-/// dark and light themes.
+/// grey (`7`). Neutral greys (`chroma < 28`, with black below `luma < 45`),
+/// tinted near-black theme backgrounds (`max_c < 80 && chroma < 60`, with
+/// black below `luma < 55`), and near-white tints (`min_c > 224`) stay on the
+/// greyscale ramp, while chromatic colours map by integer HSV hue.
 #[must_use]
 pub(super) fn to_ansi16(color: Color) -> u8 {
     let r = u32::from(color.r);
@@ -32,12 +33,16 @@ pub(super) fn to_ansi16(color: Color) -> u8 {
     let min_c = r.min(g).min(b);
     let chroma = max_c - min_c;
 
-    // Achromatic ramp (including very dark or very light tinted backgrounds
-    // such as Solarized Dark `#002b36`, Cobalt `#193549`, and Solarized Light
-    // `#fdf6e3`): black (0), dark grey (8), light grey (7), bright white (15).
-    if chroma < 28 || max_c < 80 || min_c > 224 {
+    // Achromatic ramp (including tinted near-black backgrounds such as
+    // Solarized Dark `#002b36` and Cobalt `#193549`, and near-white
+    // backgrounds such as Solarized Light `#fdf6e3`): black (0), dark grey
+    // (8), light grey (7), bright white (15). Deep saturated darks (`chroma
+    // >= 60`, such as `#00004f` or `#4f0000`) keep their chromatic hue.
+    let tinted_dark = chroma >= 28 && max_c < 80 && chroma < 60;
+    if chroma < 28 || tinted_dark || min_c > 224 {
         let luma = (299 * r + 587 * g + 114 * b) / 1000;
-        return if luma < 55 {
+        let black_cutoff = if tinted_dark { 55 } else { 45 };
+        return if luma < black_cutoff {
             0
         } else if luma < 135 {
             8
