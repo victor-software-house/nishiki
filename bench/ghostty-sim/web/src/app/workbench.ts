@@ -438,6 +438,16 @@ function buildCommands(m: WorkbenchModelType): CommandItem<WorkbenchMsgType>[] {
   return items;
 }
 
+function formatFooterStatus(model: WorkbenchModelType, pct: number): string {
+  if (model.hud.frameCount === 0) return "connecting...";
+  const prefix = model.paused ? "paused · " : "";
+  const frame = `frame ${model.hud.frameIdx + 1}/${model.hud.frameCount}`;
+  const chunks = `${model.hud.chunks}/${model.hud.totalChunks} ch`;
+  const kib = `${(model.hud.bytes / 1024).toFixed(1)}/${(model.hud.totalBytes / 1024).toFixed(1)} KiB`;
+  const secs = `${(model.hud.elapsedMs / 1000).toFixed(1)}s`;
+  return `${prefix}pass ${model.hud.pass} · ${frame} · ${chunks} · ${kib} (${pct}%) · ${secs}`;
+}
+
 export const Workbench = Html.component({
   name: "NishikiGhosttyLab",
   props: ServerConfigSchema,
@@ -902,7 +912,11 @@ export const Workbench = Html.component({
             // Unified lockstep transport & scrubber footer
             h.footer
               .class(
-                "flex flex-none items-center gap-2 border-t border-border bg-surface-2 px-3 py-1.5 font-mono text-[11px] tabular-nums text-muted-foreground",
+                [
+                  "flex flex-none items-center gap-2 border-t border-border",
+                  "bg-surface-2 px-3 py-1.5 font-mono text-[11px]",
+                  "tabular-nums text-muted-foreground",
+                ].join(" "),
               )
               .children(
                 FluidButton(h, {
@@ -924,13 +938,7 @@ export const Workbench = Html.component({
                   max: Math.max(0, model.hud.frameCount - 1),
                   onScrub: (frameIdx) => M.ScrubTo({ frameIdx }),
                 }),
-                h.span
-                  .class("whitespace-nowrap")
-                  .children(
-                    model.hud.frameCount === 0
-                      ? "connecting..."
-                      : `${model.paused ? "paused · " : ""}pass ${model.hud.pass} · frame ${model.hud.frameIdx + 1}/${model.hud.frameCount} · ${model.hud.chunks}/${model.hud.totalChunks} ch · ${(model.hud.bytes / 1024).toFixed(1)}/${(model.hud.totalBytes / 1024).toFixed(1)} KiB (${pct}%) · ${(model.hud.elapsedMs / 1000).toFixed(1)}s`,
-                  ),
+                h.span.class("whitespace-nowrap").children(formatFooterStatus(model, pct)),
               ),
           )
         : // Live PTY tab (real rawr binary)

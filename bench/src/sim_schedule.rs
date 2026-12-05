@@ -215,18 +215,27 @@ fn char_display_width(ch: char) -> usize {
 }
 
 /// Counts visual terminal rows occupied by `line` at `cols` terminal columns
-/// using standard 8-column tab stops and conservative wide-character widths.
+/// using 8-column tab stops and terminal-accurate wide-character wrapping.
 fn visual_rows(line: &str, cols: usize) -> usize {
     let width = cols.max(1);
-    let mut columns = 0usize;
+    let mut rows = 1usize;
+    let mut col = 0usize;
     for ch in line.chars() {
-        columns = if ch == '\t' {
-            (columns / 8 + 1) * 8
-        } else {
-            columns.saturating_add(char_display_width(ch))
-        };
+        if ch == '\t' {
+            col = ((col / 8 + 1) * 8).min(width);
+            continue;
+        }
+        let w = char_display_width(ch);
+        if w == 0 {
+            continue;
+        }
+        if col + w > width {
+            rows += 1;
+            col = 0;
+        }
+        col = col.saturating_add(w);
     }
-    if columns == 0 { 1 } else { columns.div_ceil(width) }
+    rows
 }
 
 /// Renders the trailing lines of `doc` that fit inside `rows` visual terminal

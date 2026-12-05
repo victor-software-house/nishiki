@@ -47,7 +47,8 @@ export function FlickerInspector<Msg>(
               h.div
                 .class("px-3.5 py-2 text-[11.5px] text-muted-foreground border-b border-border")
                 .children(
-                  "Committed non-whitespace cells whose ANSI color changed as later bytes arrived. Click any event to pause and jump both panes to that chunk.",
+                  "Committed non-whitespace cells whose ANSI color changed as later bytes arrived. " +
+                    "Click any event to pause and jump both panes to that chunk.",
                 ),
               h.div
                 .class("max-h-[340px] overflow-y-auto p-2 flex flex-col gap-1")
@@ -62,7 +63,10 @@ export function FlickerInspector<Msg>(
                         h.button
                           .key(`fl-${ev.chunk}-${ev.line}-${idx}`)
                           .class(
-                            "flex w-full flex-col gap-0.5 rounded-md border border-border bg-surface-1 px-2.5 py-1.5 text-left cursor-pointer",
+                            [
+                              "flex w-full flex-col gap-0.5 rounded-md border border-border",
+                              "bg-surface-1 px-2.5 py-1.5 text-left cursor-pointer",
+                            ].join(" "),
                           )
                           .attrs({
                             type: "button",
