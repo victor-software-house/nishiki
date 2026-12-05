@@ -41,8 +41,8 @@ impl StyleMatch {
 /// Extracted view of one winning trie rule at a node for selector attribution.
 pub(super) struct RuleView<'a, C: Copy + Eq> {
     pub(super) parents: Vec<&'a str>,
-    pub(super) fg: Option<C>,
-    pub(super) bg: Option<C>,
+    pub(super) foreground: Option<C>,
+    pub(super) background: Option<C>,
     pub(super) font: Option<FontStyle>,
 }
 
@@ -72,15 +72,15 @@ fn format_selector(parents_innermost_first: &[&str], parts: &[&str]) -> Option<S
 }
 
 /// Walks dot-separated parts of `scope` through a trie via `step`, resolving
-/// each node's winning rule via `winning_rule`, updating `out.style` via
-/// `apply_fg`/`apply_bg`, and recording the shortest exact winning selector
-/// for each attribute that the matched rule sets.
+/// each node's winning rule via `winning_rule`, updating `out.style`, and
+/// recording the shortest exact winning selector for each attribute that the
+/// matched rule sets.
 pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
     scope: &'a str,
     step: impl Fn(usize, &str) -> Option<usize>,
     winning_rule: impl Fn(usize) -> Option<RuleView<'a, C>>,
-    apply_fg: impl Fn(C, &mut Style),
-    apply_bg: impl Fn(C, &mut Style),
+    set_foreground: impl Fn(C, &mut Style),
+    set_background: impl Fn(C, &mut Style),
     out: &mut StyleMatch,
 ) {
     let mut trail_nodes: Vec<usize> = Vec::with_capacity(8);
@@ -104,13 +104,13 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
         return;
     };
 
-    if let Some(fg) = leaf.fg {
-        apply_fg(fg, &mut out.style);
+    if let Some(color) = leaf.foreground {
+        set_foreground(color, &mut out.style);
         let mut depth = trail_parts.len();
         while depth > 0 {
             let prev_node = trail_nodes[depth - 1];
             let same = winning_rule(prev_node)
-                .is_some_and(|prev| prev.fg == Some(fg) && prev.parents == leaf.parents);
+                .is_some_and(|prev| prev.foreground == Some(color) && prev.parents == leaf.parents);
             if !same {
                 break;
             }
@@ -119,13 +119,13 @@ pub(super) fn explain_scope_step<'a, C: Copy + Eq>(
         out.foreground_selector = format_selector(&leaf.parents, &trail_parts[..depth]);
     }
 
-    if let Some(bg) = leaf.bg {
-        apply_bg(bg, &mut out.style);
+    if let Some(color) = leaf.background {
+        set_background(color, &mut out.style);
         let mut depth = trail_parts.len();
         while depth > 0 {
             let prev_node = trail_nodes[depth - 1];
             let same = winning_rule(prev_node)
-                .is_some_and(|prev| prev.bg == Some(bg) && prev.parents == leaf.parents);
+                .is_some_and(|prev| prev.background == Some(color) && prev.parents == leaf.parents);
             if !same {
                 break;
             }

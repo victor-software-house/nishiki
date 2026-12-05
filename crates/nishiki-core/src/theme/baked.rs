@@ -164,8 +164,8 @@ impl StaticTheme {
                         }
                         return Some(super::explain::RuleView {
                             parents,
-                            fg: (rule.flags & FLAG_FG != 0).then_some(rule.fg),
-                            bg: (rule.flags & FLAG_BG != 0).then_some(rule.bg),
+                            foreground: (rule.flags & FLAG_FG != 0).then_some(rule.fg),
+                            background: (rule.flags & FLAG_BG != 0).then_some(rule.bg),
                             font: (rule.flags & FLAG_FONT != 0)
                                 .then(|| FontStyle::from_raw_bits(rule.flags >> 4)),
                         });

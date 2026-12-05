@@ -461,8 +461,8 @@ impl Trie {
                 }?;
                 Some(super::explain::RuleView {
                     parents: matched.parents.iter().map(String::as_str).collect(),
-                    fg: matched.colors.foreground,
-                    bg: matched.colors.background,
+                    foreground: matched.colors.foreground,
+                    background: matched.colors.background,
                     font: matched.font_style,
                 })
             },

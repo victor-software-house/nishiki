@@ -181,11 +181,11 @@ function buildInspectorContent(
 ): void {
   container.replaceChildren();
   if (!picked) {
-    const hint = el(
-      "div",
-      "text-[11px] text-muted-foreground p-3 leading-5",
-      "Hover or click any token in the preview to inspect its full TextMate scope stack, winning VS Code theme selector, resolved colour, and interned Stack(u32) handle.",
-    );
+    const hintText = [
+      "Hover or click any token in the preview to inspect its full TextMate scope stack,",
+      "winning VS Code theme selector, resolved colour, and interned Stack(u32) handle.",
+    ].join(" ");
+    const hint = el("div", "text-[11px] text-muted-foreground p-3 leading-5", hintText);
     container.append(hint);
     return;
   }
@@ -204,10 +204,16 @@ function buildInspectorContent(
     JSON.stringify(tokenText),
   );
   tokenCode.style.color = token.fg;
+  const spanSummary = [
+    `L${lineIdx + 1}`,
+    `bytes [${token.startByte}, ${token.endByte})`,
+    `utf16 [${token.startUtf16}, ${token.endUtf16})`,
+    `Stack(${token.stackId})`,
+  ].join(" · ");
   const metaRight = el(
     "span",
     "font-mono text-[10.5px] text-muted-foreground tabular-nums",
-    `L${lineIdx + 1} · bytes [${token.startByte}, ${token.endByte}) · utf16 [${token.startUtf16}, ${token.endUtf16}) · Stack(${token.stackId})`,
+    spanSummary,
   );
   head.append(tokenCode, metaRight);
   container.append(head);
@@ -347,7 +353,11 @@ export const MountPlayground = Mount.makeStream(
           );
           const metricsBar = el(
             "div",
-            "flex flex-none flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-2 px-3 py-1 font-mono text-[11px] text-muted-foreground",
+            [
+              "flex flex-none flex-wrap items-center justify-between gap-2",
+              "border-b border-border bg-surface-2 px-3 py-1 font-mono text-[11px]",
+              "text-muted-foreground",
+            ].join(" "),
           );
           const metricsLeft = el("div", "flex flex-wrap items-center gap-2");
           const metricsRight = el("div", "flex flex-wrap items-center gap-2");
@@ -395,7 +405,10 @@ export const MountPlayground = Mount.makeStream(
           // Render mode toggle (HTML vs CSS Custom Highlight API)
           const renderToggle = el(
             "button",
-            "h-7 cursor-pointer rounded-md border border-border bg-surface-2 px-2.5 font-mono text-[11px] font-medium text-foreground hover:bg-hover",
+            [
+              "h-7 cursor-pointer rounded-md border border-border bg-surface-2 px-2.5",
+              "font-mono text-[11px] font-medium text-foreground hover:bg-hover",
+            ].join(" "),
           );
           renderToggle.type = "button";
 
@@ -432,7 +445,10 @@ export const MountPlayground = Mount.makeStream(
           uploadInput.className = "hidden";
           const uploadBtn = el(
             "button",
-            "h-7 cursor-pointer rounded-md border border-border bg-surface-2 px-2 text-[11.5px] text-muted-foreground hover:bg-hover hover:text-foreground",
+            [
+              "h-7 cursor-pointer rounded-md border border-border bg-surface-2 px-2",
+              "text-[11.5px] text-muted-foreground hover:bg-hover hover:text-foreground",
+            ].join(" "),
             "+ Theme / Grammar JSON",
           );
           uploadBtn.type = "button";
@@ -602,7 +618,9 @@ export const MountPlayground = Mount.makeStream(
               }
 
               if (res.detection) {
-                detectBadge.textContent = `Auto → ${res.detection.language} (${res.detection.source}, margin ${res.detection.margin.toFixed(2)})`;
+                const det = res.detection;
+                const margin = det.margin.toFixed(2);
+                detectBadge.textContent = `Auto → ${det.language} (${det.source}, margin ${margin})`;
               } else {
                 detectBadge.textContent = `${res.resolvedLanguage} · ${res.tier}`;
               }

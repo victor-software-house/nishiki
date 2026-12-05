@@ -8,3 +8,4 @@ cargo check --locked -p nishiki-core --target wasm32-unknown-unknown --all-featu
 cargo check --locked -p nishiki-detect --target wasm32-unknown-unknown --all-features
 cargo check --locked -p nishiki-themes --target wasm32-unknown-unknown --no-default-features
 cargo check --locked -p nishiki-render --target wasm32-unknown-unknown --all-features
+cargo check --locked -p nishiki --target wasm32-unknown-unknown --features all,ansi,detect,grammars,html,textmate,themes

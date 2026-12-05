@@ -103,7 +103,7 @@ pub fn coalesce_utf16_runs<S: Syntax>(
         tokens,
         &mut state,
         |st, stack| {
-            let style = st.highlighter.style(st.theme, stack);
+            let style = st.theme.style(st.highlighter.scopes(stack));
             let key = StyleKey::from_style(style);
             (key, style)
         },
