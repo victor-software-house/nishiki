@@ -120,11 +120,15 @@ fn ansi16_preserves_hue_for_pastel_dark_themes() {
     assert_eq!(to_ansi16(hex("#802020")), 1); // dark red (31)
     assert_eq!(to_ansi16(hex("#206080")), 6); // dark cyan (36)
 
-    // Truly achromatic greys stay on the greyscale ramp.
+    // Truly achromatic greys and tinted near-black/near-white theme
+    // backgrounds stay on the greyscale ramp.
     assert_eq!(to_ansi16(hex("#181818")), 0); // black (30)
+    assert_eq!(to_ansi16(hex("#002b36")), 0); // Solarized Dark bg -> black (30)
+    assert_eq!(to_ansi16(hex("#193549")), 0); // Cobalt bg -> black (30)
     assert_eq!(to_ansi16(hex("#6a737d")), 8); // comment grey -> bright black (90)
     assert_eq!(to_ansi16(hex("#c0c0c0")), 7); // light grey (37)
     assert_eq!(to_ansi16(hex("#e1e4e8")), 15); // fg white -> bright white (97)
+    assert_eq!(to_ansi16(hex("#fdf6e3")), 15); // Solarized Light bg -> bright white (97)
 }
 
 #[test]

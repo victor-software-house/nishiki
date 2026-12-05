@@ -32,11 +32,12 @@ pub(super) fn to_ansi16(color: Color) -> u8 {
     let min_c = r.min(g).min(b);
     let chroma = max_c - min_c;
 
-    // Achromatic ramp: black (0), dark grey (8), light grey (7), bright white
-    // (15).
-    if chroma < 28 {
+    // Achromatic ramp (including very dark or very light tinted backgrounds
+    // such as Solarized Dark `#002b36`, Cobalt `#193549`, and Solarized Light
+    // `#fdf6e3`): black (0), dark grey (8), light grey (7), bright white (15).
+    if chroma < 28 || max_c < 80 || min_c > 224 {
         let luma = (299 * r + 587 * g + 114 * b) / 1000;
-        return if luma < 45 {
+        return if luma < 55 {
             0
         } else if luma < 135 {
             8
