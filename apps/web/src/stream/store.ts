@@ -1,5 +1,5 @@
 import type { DeadlineMode, FrameCap } from "@/app/model";
-import type { GhosttyViewport, ThemePalette } from "@/terminal/ghostty-host";
+import type { GhosttyViewport, ThemePalette } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm, StreamOpenParams, StreamStepResult } from "@/wasm/nishiki-wasm";
 import { getNishikiWasmSync, loadNishikiWasm } from "@/wasm/nishiki-wasm";
 
@@ -120,7 +120,9 @@ class LabRuntime {
   private loopResetTimer: ReturnType<typeof setTimeout> | null = null;
   private lastTickPerfMs = 0;
   private lastStep: StreamStepResult | null = null;
-  private needsWarmWrite = true;
+  private scrubbing = false;
+  private pendingScrubMs: number | null = null;
+  private scrubRafId: number | null = null;
   private readonly frameTimestamps: Array<number> = [];
   private measuredFps = 0;
   private onEndedCb: (() => void) | null = null;
@@ -208,7 +210,6 @@ class LabRuntime {
     document.documentElement.style.setProperty("--term-fg", pal.fg);
     this.fastTerm?.setPalette(pal);
     this.zeroTerm?.setPalette(pal);
-    this.needsWarmWrite = true;
   }
 
   attachEndedCallback(onEnded: () => void): void {
@@ -252,7 +253,6 @@ class LabRuntime {
     this.zeroLatency = [];
     this.frameTimestamps.length = 0;
     this.measuredFps = 0;
-    this.needsWarmWrite = true;
     this.lastStep = null;
 
     this.executeStep(0, true);
@@ -262,11 +262,10 @@ class LabRuntime {
     }
   }
 
-  repaintCurrent(warmPass: boolean): void {
+  repaintCurrent(): void {
     if (!this.ready || !this.wasm) {
       return;
     }
-    this.needsWarmWrite = this.needsWarmWrite || warmPass;
     this.executeStep(this.playheadMs, true);
   }
 
@@ -309,7 +308,6 @@ class LabRuntime {
     this.currentPass = 1;
     this.playheadMs = 0;
     this.frameTimestamps.length = 0;
-    this.needsWarmWrite = true;
     this.executeStep(0, true);
     this.lastTickPerfMs = performance.now();
     this.scheduleNextTick();
@@ -335,9 +333,53 @@ class LabRuntime {
     return true;
   }
 
+  beginScrub(targetMs: number): void {
+    if (!this.ready || this.totalDurationMs <= 0) {
+      return;
+    }
+    this.scrubbing = true;
+    this.stopLoop();
+    this.seekMs(targetMs);
+  }
+
+  scrubDrag(targetMs: number): void {
+    if (!this.ready || this.totalDurationMs <= 0) {
+      return;
+    }
+    this.pendingScrubMs = Math.max(0, Math.min(this.totalDurationMs, targetMs));
+    if (this.scrubRafId === null) {
+      this.scrubRafId = requestAnimationFrame(() => {
+        this.scrubRafId = null;
+        if (this.pendingScrubMs !== null) {
+          const ms = this.pendingScrubMs;
+          this.pendingScrubMs = null;
+          this.playheadMs = ms;
+          this.executeStep(ms, true);
+        }
+      });
+    }
+  }
+
+  endScrub(): void {
+    if (this.scrubRafId !== null) {
+      cancelAnimationFrame(this.scrubRafId);
+      this.scrubRafId = null;
+    }
+    if (this.pendingScrubMs !== null) {
+      const ms = this.pendingScrubMs;
+      this.pendingScrubMs = null;
+      this.playheadMs = ms;
+      this.executeStep(ms, true);
+    }
+    this.scrubbing = false;
+    if (!this.paused && this.tabVisible && this.ready) {
+      this.lastTickPerfMs = performance.now();
+      this.scheduleNextTick();
+    }
+  }
+
   /**
    * Instant millisecond seek along the fixed `[0..totalDurationMs]` timeline.
-   * Works smoothly while playing or paused without growing the timeline.
    */
   seekMs(targetMs: number): void {
     if (!this.ready || this.totalDurationMs <= 0) {
@@ -350,7 +392,7 @@ class LabRuntime {
       this.loopResetTimer = null;
     }
     this.executeStep(clamped, true);
-    if (!this.paused && this.tabVisible) {
+    if (!this.scrubbing && !this.paused && this.tabVisible) {
       this.lastTickPerfMs = performance.now();
       if (this.rafId === null && !this.uncappedScheduled) {
         this.scheduleNextTick();
@@ -395,15 +437,20 @@ class LabRuntime {
     }
 
     if (res.dirty) {
-      const warm = this.needsWarmWrite;
-      if (res.fast.ansi.length > 0) {
-        this.fastTerm?.writeExactFrame(res.fast.ansi, warm);
-      }
-      if (res.zero.ansi.length > 0) {
-        this.zeroTerm?.writeExactFrame(res.zero.ansi, warm);
-      }
-      if (warm && (this.fastTerm !== null || this.zeroTerm !== null)) {
-        this.needsWarmWrite = false;
+      if (res.resetTerminal) {
+        if (res.fast.ansi.length > 0) {
+          this.fastTerm?.resetAndWrite(res.fast.ansi);
+        }
+        if (res.zero.ansi.length > 0) {
+          this.zeroTerm?.resetAndWrite(res.zero.ansi);
+        }
+      } else {
+        if (res.fast.ansi.length > 0) {
+          this.fastTerm?.writeRaw(res.fast.ansi);
+        }
+        if (res.zero.ansi.length > 0) {
+          this.zeroTerm?.writeRaw(res.zero.ansi);
+        }
       }
 
       this.fastLatency.push(res.fast.p99Us);
@@ -422,7 +469,7 @@ class LabRuntime {
   }
 
   private onTick(now: number): void {
-    if (this.paused || !this.tabVisible || !this.ready) {
+    if (this.scrubbing || this.paused || !this.tabVisible || !this.ready) {
       return;
     }
     const rawDt = now - this.lastTickPerfMs;
@@ -438,12 +485,11 @@ class LabRuntime {
       if (this.pacing.loop) {
         this.loopResetTimer = setTimeout(() => {
           this.loopResetTimer = null;
-          if (this.paused || !this.tabVisible || !this.ready) {
+          if (this.scrubbing || this.paused || !this.tabVisible || !this.ready) {
             return;
           }
           this.currentPass += 1;
           this.playheadMs = 0;
-          this.needsWarmWrite = true;
           this.executeStep(0, true);
           this.lastTickPerfMs = performance.now();
           this.scheduleNextTick();
