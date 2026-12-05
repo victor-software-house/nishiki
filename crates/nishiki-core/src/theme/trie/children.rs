@@ -204,8 +204,13 @@ impl Children {
 }
 
 /// The home slot of `hash` in a table of `mask + 1` slots.
+///
+/// Masks in `u64` before narrowing to `usize` so 32-bit targets (such as
+/// `wasm32-unknown-unknown`) match 64-bit slot indices instead of collapsing
+/// hashes above `u32::MAX` to slot `0`.
+#[inline]
 pub(in crate::theme) fn home(hash: u64, mask: usize) -> usize {
-    usize::try_from(hash).unwrap_or(0) & mask
+    usize::try_from(hash & u64::try_from(mask).unwrap_or(u64::MAX)).unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -237,5 +242,11 @@ mod tests {
                 assert!((at + table.slots.len() - home) & mask < MAX_PROBE);
             }
         }
+    }
+
+    #[test]
+    fn home_masks_high_64_bit_hashes_before_narrowing() {
+        assert_eq!(home((1_u64 << 40) | 0x2a, 0xff), 0x2a);
+        assert_eq!(home(u64::MAX, 0x7f), 0x7f);
     }
 }
