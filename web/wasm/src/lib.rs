@@ -29,6 +29,7 @@ const MAX_CUSTOM_GRAMMARS: usize = 16;
 struct EngineState {
     custom_themes: HashMap<String, Theme>,
     custom_grammars: HashMap<String, Grammar>,
+    custom_grammar_loads: usize,
     result_buf: Vec<u8>,
 }
 
@@ -287,10 +288,7 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
     };
 
     let grammar_over_limit = req.json.len() > MAX_GRAMMAR_BYTES
-        || STATE.with(|cell| {
-            let grammars = &cell.borrow().custom_grammars;
-            !grammars.contains_key(&req.name) && grammars.len() >= MAX_CUSTOM_GRAMMARS
-        });
+        || STATE.with(|cell| cell.borrow().custom_grammar_loads >= MAX_CUSTOM_GRAMMARS);
     if grammar_over_limit {
         return store_json(&RegisterGrammarResponse {
             ok: false,
@@ -310,7 +308,9 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
                 error: None,
             };
             STATE.with(|cell| {
-                cell.borrow_mut().custom_grammars.insert(req.name, grammar);
+                let mut state = cell.borrow_mut();
+                state.custom_grammar_loads = state.custom_grammar_loads.saturating_add(1);
+                state.custom_grammars.insert(req.name, grammar);
             });
             store_json(&resp)
         }

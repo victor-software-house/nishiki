@@ -3,20 +3,31 @@
 
 use std::collections::HashMap;
 
+use nishiki_core::__internal::highlighter::highlighter_id;
+use nishiki_core::__internal::theme::theme_id;
 use nishiki_core::{Highlighter, Stack, Style, Syntax, Theme, Token};
 
 use crate::{StyleKey, for_each_run_with_payload};
 
-/// Deduplicated table of non-default [`Style`] entries keyed by [`StyleKey`].
+#[derive(Clone, Copy, Debug)]
+struct CachedStackStyle {
+    key: StyleKey,
+    style_id: u32,
+}
+
+/// Deduplicated table of [`Style`] entries keyed by [`StyleKey`], with an O(1)
+/// per-[`Stack`] cache keyed by `(highlighter, theme)` identity.
 ///
-/// Browser `CSS.highlights` and editor highlight layers register one style
-/// class or `::highlight(nk-<id>)` rule per distinct resolved [`Style`] and
-/// attach coalesced UTF-16 ranges to each style id without creating DOM
-/// `<span>` elements.
+/// Browser `CSS.highlights` and editor highlight layers register one
+/// `::highlight(nk-<id>)` rule per distinct resolved [`Style`] and attach
+/// coalesced UTF-16 ranges to each style id without creating DOM `<span>`
+/// elements.
 #[derive(Clone, Debug, Default)]
 pub struct StylePalette {
     index: HashMap<StyleKey, u32>,
     styles: Vec<Style>,
+    stack_cache: Vec<Option<CachedStackStyle>>,
+    cache_owner: Option<(u64, u64)>,
 }
 
 impl StylePalette {
@@ -26,16 +37,23 @@ impl StylePalette {
         Self::default()
     }
 
-    /// Clears all interned styles while keeping allocated capacity.
+    /// Clears all interned styles and cached stack resolutions while keeping
+    /// allocated capacity.
     pub fn clear(&mut self) {
         self.index.clear();
         self.styles.clear();
+        self.stack_cache.clear();
+        self.cache_owner = None;
     }
 
     /// Interns `style` and returns its stable 0-based style index in
     /// [`StylePalette::styles`].
     pub fn intern(&mut self, style: Style) -> u32 {
         let key = StyleKey::from_style(style);
+        self.intern_with_key(key, style)
+    }
+
+    fn intern_with_key(&mut self, key: StyleKey, style: Style) -> u32 {
         if let Some(&id) = self.index.get(&key) {
             return id;
         }
@@ -43,6 +61,39 @@ impl StylePalette {
         self.styles.push(style);
         self.index.insert(key, id);
         id
+    }
+
+    fn prepare_stack_cache<S: Syntax>(&mut self, highlighter: &Highlighter<S>, theme: &Theme) {
+        let owner = (highlighter_id(highlighter), theme_id(theme));
+        if self.cache_owner != Some(owner) {
+            self.stack_cache.clear();
+            self.cache_owner = Some(owner);
+        }
+    }
+
+    fn resolve_stack<S: Syntax>(
+        &mut self,
+        stack: Stack,
+        highlighter: &Highlighter<S>,
+        theme: &Theme,
+    ) -> CachedStackStyle {
+        let idx = usize::try_from(stack.as_u32()).unwrap_or(usize::MAX);
+        if let Some(Some(entry)) = self.stack_cache.get(idx) {
+            return *entry;
+        }
+        let style = theme.style(highlighter.scopes(stack));
+        let key = StyleKey::from_style(style);
+        let style_id = self.intern_with_key(key, style);
+        let entry = CachedStackStyle { key, style_id };
+        if idx < 65_536 {
+            if idx >= self.stack_cache.len() {
+                self.stack_cache.resize(idx + 1, None);
+            }
+            if let Some(slot) = self.stack_cache.get_mut(idx) {
+                *slot = Some(entry);
+            }
+        }
+        entry
     }
 
     /// All distinct interned [`Style`] entries in id order.
@@ -70,8 +121,9 @@ pub struct Utf16Run {
 /// [`Utf16Run`] entries, interning each distinct style into `palette`.
 ///
 /// Consecutive tokens that resolve to the same [`Style`] merge into one
-/// [`Utf16Run`] in a single pass over `line`, handling multi-byte UTF-8
-/// characters and UTF-16 surrogate pairs accurately.
+/// [`Utf16Run`] in a single pass over `line`, reusing `palette`'s per-[`Stack`]
+/// cache across lines and handling multi-byte UTF-8 characters and UTF-16
+/// surrogate pairs accurately.
 pub fn coalesce_utf16_runs<S: Syntax>(
     line: &str,
     tokens: &[Token],
@@ -89,6 +141,8 @@ pub fn coalesce_utf16_runs<S: Syntax>(
         utf16_cursor: usize,
     }
 
+    palette.prepare_stack_cache(highlighter, theme);
+
     let mut state = State {
         highlighter,
         theme,
@@ -103,11 +157,10 @@ pub fn coalesce_utf16_runs<S: Syntax>(
         tokens,
         &mut state,
         |st, stack| {
-            let style = st.theme.style(st.highlighter.scopes(stack));
-            let key = StyleKey::from_style(style);
-            (key, style)
+            let entry = st.palette.resolve_stack(stack, st.highlighter, st.theme);
+            (entry.key, entry.style_id)
         },
-        |st, run, style| {
+        |st, run, style_id| {
             if run.start > st.byte_cursor
                 && let Some(gap) = line.get(st.byte_cursor..run.start)
             {
@@ -122,7 +175,6 @@ pub fn coalesce_utf16_runs<S: Syntax>(
             st.utf16_cursor = end_utf16;
 
             if end_utf16 > start_utf16 {
-                let style_id = st.palette.intern(style);
                 st.out.push(Utf16Run {
                     start: start_utf16,
                     end: end_utf16,
@@ -152,18 +204,22 @@ mod tests {
                     ThemeRule::new()
                         .with_scope(RuleScope::Selectors("keyword".into()))
                         .with_foreground("#ff0000"),
+                    ThemeRule::new()
+                        .with_scope(RuleScope::Selectors("string".into()))
+                        .with_foreground("#00ff00"),
                 ]),
         );
         let mut hl = Highlighter::new(MiniSyntax);
         let mut tokens = Vec::new();
-        let line = "let 🦀";
+        let line = r#"let a "🦀""#;
         let _ = hl.line(line, &mut State::default(), &mut tokens);
         let mut palette = StylePalette::new();
         let mut runs = Vec::new();
         coalesce_utf16_runs(line, &tokens, &hl, &theme, &mut palette, &mut runs);
-        assert_eq!(runs.len(), 2);
+        assert_eq!(runs.len(), 3);
         assert_eq!((runs[0].start, runs[0].end), (0, 3));
         assert_eq!((runs[1].start, runs[1].end), (3, 6));
-        assert_eq!(palette.styles().len(), 2);
+        assert_eq!((runs[2].start, runs[2].end), (6, 10));
+        assert_eq!(palette.styles().len(), 3);
     }
 }
