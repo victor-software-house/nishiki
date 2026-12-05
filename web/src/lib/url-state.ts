@@ -1,5 +1,7 @@
+import type { TabKind } from "@/app/model";
+
 export interface UrlParamsState {
-  readonly tab: "stream" | "pty";
+  readonly tab: TabKind | null;
   readonly scenario: string;
   readonly theme: string;
   readonly depth: "truecolor" | "256" | "16";
@@ -11,20 +13,27 @@ export interface UrlParamsState {
 }
 
 const DEFAULTS: UrlParamsState = {
-  tab: "stream",
-  scenario: "agent-uv-docker",
+  tab: null,
+  scenario: "polyglot-md",
   theme: "github-dark",
   depth: "truecolor",
   cadence: "llm",
-  durationS: 20,
+  durationS: 12,
   loop: true,
   layout: "split",
   uiMode: "dark",
 };
 
+function parseTab(raw: string | null): TabKind | null {
+  if (raw === "playground" || raw === "stream" || raw === "sandbox" || raw === "pty") {
+    return raw;
+  }
+  return null;
+}
+
 export function readUrlState(): UrlParamsState {
   const qs = new URLSearchParams(window.location.search);
-  const tab = qs.get("tab") === "pty" ? "pty" : "stream";
+  const tab = parseTab(qs.get("tab"));
   const depthRaw = qs.get("depth");
   const depth = depthRaw === "256" || depthRaw === "16" ? depthRaw : "truecolor";
   const cadenceRaw = qs.get("cadence");
@@ -53,7 +62,7 @@ export function readUrlState(): UrlParamsState {
 
 export function writeUrlState(state: UrlParamsState): void {
   const qs = new URLSearchParams();
-  if (state.tab !== DEFAULTS.tab) {
+  if (state.tab !== null) {
     qs.set("tab", state.tab);
   }
   if (state.scenario !== DEFAULTS.scenario) {

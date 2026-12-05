@@ -8,8 +8,12 @@ export const ScenarioMetaSchema = Schema.Struct({
 });
 export type ScenarioMeta = typeof ScenarioMetaSchema.Type;
 
+export const TabKindSchema = Schema.Literals(["playground", "stream", "sandbox", "pty"]);
+export type TabKind = typeof TabKindSchema.Type;
+
 export const ServerConfigSchema = Schema.Struct({
   title: Schema.String,
+  serverMode: Schema.Literals(["local", "static"]),
   hasPty: Schema.Boolean,
   ptyLabel: Schema.String,
   scenarios: Schema.Array(ScenarioMetaSchema),
@@ -41,11 +45,12 @@ export type HudModel = typeof HudModelSchema.Type;
 
 export const WorkbenchModel = Schema.Struct({
   title: Schema.String,
+  serverMode: Schema.Literals(["local", "static"]),
   hasPty: Schema.Boolean,
   ptyLabel: Schema.String,
   scenarios: Schema.Array(ScenarioMetaSchema),
   themes: Schema.Array(Schema.String),
-  tab: Schema.Literals(["stream", "pty"]),
+  tab: TabKindSchema,
   scenario: Schema.String,
   theme: Schema.String,
   depth: Schema.Literals(["truecolor", "256", "16"]),
@@ -61,6 +66,10 @@ export const WorkbenchModel = Schema.Struct({
   ptyRunId: Schema.Number,
   ptyAltScreen: Schema.Boolean,
   ptyMouseTracking: Schema.Boolean,
+  sandboxBooted: Schema.Boolean,
+  sandboxBootId: Schema.Number,
+  sandboxStatus: Schema.String,
+  sandboxReady: Schema.Boolean,
   openSelect: Schema.NullOr(Schema.String),
   paletteOpen: Schema.Boolean,
   paletteQuery: Schema.String,
@@ -70,7 +79,7 @@ export const WorkbenchModel = Schema.Struct({
 export type WorkbenchModelType = typeof WorkbenchModel.Type;
 
 export const WorkbenchMsg = UiSchema.TaggedEnum({
-  SetTab: { tab: Schema.Literals(["stream", "pty"]) },
+  SetTab: { tab: TabKindSchema },
   SetScenario: { scenario: Schema.String },
   SetTheme: { theme: Schema.String },
   SetDepth: { depth: Schema.Literals(["truecolor", "256", "16"]) },
@@ -93,6 +102,10 @@ export const WorkbenchMsg = UiSchema.TaggedEnum({
   CloseFlickerDrawer: {},
   RestartPty: {},
   PtyModeUpdated: { altScreen: Schema.Boolean, mouseTracking: Schema.Boolean },
+  BootSandbox: {},
+  RestartSandbox: {},
+  SandboxStatusUpdated: { status: Schema.String, ready: Schema.Boolean },
+  RunSandboxCmd: { cmd: Schema.String },
   ExportCast: {},
 });
 export type WorkbenchMsgType = typeof WorkbenchMsg.Type;
