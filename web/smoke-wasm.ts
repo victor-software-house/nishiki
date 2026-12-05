@@ -44,6 +44,7 @@ const rustRes = callHighlight({
 });
 const styles = rustRes["styles"] as Array<{ fg: string }>;
 const lines = rustRes["lines"] as Array<{
+  text: string;
   runs: Array<{ startUtf16: number; endUtf16: number; styleId: number }>;
   tokens: Array<{ fg: string; fgSelector: string | null }>;
 }>;
@@ -68,6 +69,10 @@ for (const run of runs) {
     throw new Error(`invalid UTF-16 run offsets: [${run.startUtf16}, ${run.endUtf16})`);
   }
   prevEnd = run.endUtf16;
+}
+const lineText = lines[0]?.text ?? "";
+if (prevEnd !== lineText.length) {
+  throw new Error(`UTF-16 runs ended at ${prevEnd}; expected exact line length ${lineText.length}`);
 }
 
 const autoRes = callHighlight({
