@@ -8,34 +8,35 @@ function formatLaneSummary(
   mibS: number,
   chunksS: number,
   p99Us: number,
-  ansiBytes: number,
+  staleLines: number,
 ): string {
   const ch =
     chunksS >= 1000 ? `${(chunksS / 1000).toFixed(1)}k ch/s` : `${Math.round(chunksS)} ch/s`;
-  const kib = `${(ansiBytes / 1024).toFixed(1)} KiB`;
-  return `${formatThroughput(mibS)} · ${ch} · p99 ${p99Us.toFixed(1)} µs · ${kib}`;
+  const stale = staleLines > 0 ? ` · ${staleLines} stale` : "";
+  return `${formatThroughput(mibS)} · ${ch} · p99 ${p99Us.toFixed(1)} µs${stale}`;
 }
 
 function formatFooterText(s: HudSnapshot): string {
   if (s.error !== null) {
     return `replay error: ${s.error}`;
   }
-  if (s.frameCount === 0) {
-    return "preparing timeline…";
+  if (s.totalDurationMs <= 0) {
+    return "starting stream…";
   }
-  const prefix = s.paused ? "paused · " : "";
-  const frame = `${s.frameIdx + 1}/${s.frameCount}`;
+  const fpsPart = s.paused ? "paused" : `${s.fps} fps`;
   const elapsed = (s.elapsedMs / 1000).toFixed(1);
   const total = (s.totalDurationMs / 1000).toFixed(1);
   const kib = `${(s.bytes / 1024).toFixed(1)}/${(s.totalBytes / 1024).toFixed(1)} KiB`;
   const pct = s.totalBytes > 0 ? Math.round((s.bytes / s.totalBytes) * 100) : 0;
-  const prep = s.computeMs > 0 ? ` · wasm ${s.computeMs}ms` : "";
-  return `${prefix}pass ${s.pass} · ${frame} · ${elapsed}s / ${total}s · ${kib} (${pct}%)${prep}`;
+  const maxStale = Math.max(s.fastStaleLines, s.zeroStaleLines);
+  const stalePart = maxStale > 0 ? ` · ${maxStale} stale` : "";
+  const lexPart = s.frameLexUs > 0 ? ` · lex ${s.frameLexUs.toFixed(0)} µs` : "";
+  return `${fpsPart} · pass ${s.pass} · ${elapsed}s / ${total}s · ${kib} (${pct}%)${lexPart}${stalePart}`;
 }
 
 /**
- * Imperative lane telemetry + flicker badge mount.
- * Updates DOM text nodes directly at 60fps with zero virtual-DOM churn.
+ * Imperative lane telemetry and flicker badge mount.
+ * Updates DOM text nodes directly at 120Hz with zero virtual-DOM churn.
  */
 export const MountLaneMetrics = Mount.makeStream(
   "MountLaneMetrics",
@@ -71,11 +72,11 @@ export const MountLaneMetrics = Mount.makeStream(
             const mibS = isFast ? s.fastMibS : s.zeroMibS;
             const chunksS = isFast ? s.fastChunksS : s.zeroChunksS;
             const p99Us = isFast ? s.fastP99Us : s.zeroP99Us;
-            const ansiBytes = isFast ? s.fastAnsiBytes : s.zeroAnsiBytes;
+            const staleLines = isFast ? s.fastStaleLines : s.zeroStaleLines;
             const flickers = isFast ? s.fastFlickers : s.zeroFlickers;
 
             stats.textContent =
-              s.frameCount > 0 ? formatLaneSummary(mibS, chunksS, p99Us, ansiBytes) : "ready";
+              s.totalDurationMs > 0 ? formatLaneSummary(mibS, chunksS, p99Us, staleLines) : "ready";
 
             if (flickers !== lastFlickers) {
               lastFlickers = flickers;
@@ -104,9 +105,9 @@ export const MountLaneMetrics = Mount.makeStream(
 );
 
 /**
- * Imperative fixed-duration playbar scrubber + readout mount.
- * Supports smooth 120Hz click-and-drag scrubbing across [0..frameCount-1]
- * without Effect UI re-renders.
+ * Imperative fixed-duration millisecond playbar scrubber and live FPS readout.
+ * Supports smooth 120Hz click-and-drag scrubbing across `[0..totalDurationMs]`
+ * with zero Effect UI re-renders.
  */
 export const MountPlaybarScrubber = Mount.make(
   "MountPlaybarScrubber",
@@ -136,33 +137,33 @@ export const MountPlaybarScrubber = Mount.make(
 
         host.replaceChildren(scrubber, readout);
 
-        let maxFrame = 0;
+        let totalMs = 0;
         let dragging = false;
 
-        const frameFromClientX = (clientX: number): number => {
+        const msFromClientX = (clientX: number): number => {
           const rect = track.getBoundingClientRect();
-          if (rect.width <= 0 || maxFrame <= 0) {
+          if (rect.width <= 0 || totalMs <= 0) {
             return 0;
           }
           const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          return Math.round(ratio * maxFrame);
+          return ratio * totalMs;
         };
 
         const onPointerDown = (ev: PointerEvent) => {
-          if (maxFrame <= 0) {
+          if (totalMs <= 0) {
             return;
           }
           dragging = true;
           scrubber.dataset["dragging"] = "true";
           scrubber.setPointerCapture(ev.pointerId);
-          labRuntime.scrubTo(frameFromClientX(ev.clientX));
+          labRuntime.seekMs(msFromClientX(ev.clientX));
         };
 
         const onPointerMove = (ev: PointerEvent) => {
           if (!dragging) {
             return;
           }
-          labRuntime.scrubTo(frameFromClientX(ev.clientX));
+          labRuntime.seekMs(msFromClientX(ev.clientX));
         };
 
         const onPointerUp = (ev: PointerEvent) => {
@@ -179,16 +180,16 @@ export const MountPlaybarScrubber = Mount.make(
         const onKeyDown = (ev: KeyboardEvent) => {
           if (ev.key === "ArrowLeft") {
             ev.preventDefault();
-            labRuntime.step(-1);
+            labRuntime.stepMs(-150);
           } else if (ev.key === "ArrowRight") {
             ev.preventDefault();
-            labRuntime.step(1);
+            labRuntime.stepMs(150);
           } else if (ev.key === "Home") {
             ev.preventDefault();
-            labRuntime.scrubTo(0);
-          } else if (ev.key === "End" && maxFrame > 0) {
+            labRuntime.seekMs(0);
+          } else if (ev.key === "End" && totalMs > 0) {
             ev.preventDefault();
-            labRuntime.scrubTo(maxFrame);
+            labRuntime.seekMs(totalMs);
           }
         };
 
@@ -199,13 +200,13 @@ export const MountPlaybarScrubber = Mount.make(
         scrubber.addEventListener("keydown", onKeyDown);
 
         const unsub = labRuntime.subscribeHud((s) => {
-          maxFrame = Math.max(0, s.frameCount - 1);
-          const pct = maxFrame > 0 ? (s.frameIdx / maxFrame) * 100 : 0;
+          totalMs = s.totalDurationMs;
+          const pct = totalMs > 0 ? Math.max(0, Math.min(100, (s.elapsedMs / totalMs) * 100)) : 0;
           const pctStr = `${pct.toFixed(2)}%`;
           fill.style.width = pctStr;
           thumb.style.left = pctStr;
-          scrubber.setAttribute("aria-valuemax", String(maxFrame));
-          scrubber.setAttribute("aria-valuenow", String(s.frameIdx));
+          scrubber.setAttribute("aria-valuemax", String(Math.round(totalMs)));
+          scrubber.setAttribute("aria-valuenow", String(Math.round(s.elapsedMs)));
           readout.textContent = formatFooterText(s);
         });
 

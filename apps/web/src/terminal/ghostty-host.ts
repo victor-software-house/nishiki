@@ -344,11 +344,13 @@ export class GhosttyViewport {
    * ghostty-web 0.4.0's fresh-WASM first-write style-table corruption.
    */
   writeExactFrame(ansi: string, warmPass: boolean): void {
-    const payload = `\u001b[0m\u001b[2J\u001b[H${ansi}`;
     if (warmPass) {
-      this.term.write(payload);
+      const clearPayload = `\u001b[0m\u001b[2J\u001b[H${ansi}`;
+      this.term.write(clearPayload);
+      this.term.write(clearPayload);
+      return;
     }
-    this.term.write(payload);
+    this.term.write(`\u001b[0m\u001b[H${ansi}`);
   }
 
   writeRaw(chunk: Uint8Array | string): void {
