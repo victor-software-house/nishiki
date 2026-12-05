@@ -27,7 +27,6 @@ deny_bans:
     - nishiki-langs
     - nishiki
     - nishiki-tests
-    - nishiki-examples
 deny_ignore: []
 deny_licenses: []
 feature_sets: []

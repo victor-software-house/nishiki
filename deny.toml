@@ -57,7 +57,6 @@ wrappers = [
   "nishiki-themes",
   "nishiki",
   "nishiki-tests",
-  "nishiki-examples",
 ]
 reason = "nishiki-alloc-count holds the single unsafe allocator wrapper"
 
