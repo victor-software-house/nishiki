@@ -10,7 +10,7 @@ export function FlickerInspector<Msg>(
     readonly openSide: string | null;
     readonly events: ReadonlyArray<FlickerEntry>;
     readonly onClose: Msg;
-    readonly onJumpFrame: (frameIdx: number) => Msg;
+    readonly onJumpMs: (targetMs: number) => Msg;
   },
 ) {
   const side = props.openSide;
@@ -72,7 +72,7 @@ export function FlickerInspector<Msg>(
                             type: "button",
                             "data-fluid-hover-item": "",
                           })
-                          .on("click", props.onJumpFrame(ev.frameIdx))
+                          .on("click", props.onJumpMs(ev.targetMs))
                           .children(
                             h.div
                               .class(

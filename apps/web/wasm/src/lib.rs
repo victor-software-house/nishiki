@@ -18,7 +18,9 @@ use crate::catalog::{build_meta, hex_rgb, scheme_name, theme_swatches};
 use crate::highlight::{
     AnsiRequest, DetectRequest, HighlightRequest, detect, highlight, render_ansi,
 };
-use crate::stream::{StreamReplayRequest, stream_replay};
+use crate::stream::{
+    LiveStreamSession, StreamOpenRequest, StreamReplayRequest, StreamStepRequest, stream_replay,
+};
 
 const MAX_THEME_BYTES: usize = 1024 * 1024;
 const MAX_CUSTOM_THEMES: usize = 32;
@@ -30,6 +32,7 @@ struct EngineState {
     custom_themes: HashMap<String, Theme>,
     custom_grammars: HashMap<String, Grammar>,
     custom_grammar_sources: HashSet<String>,
+    live_session: Option<LiveStreamSession>,
     result_buf: Vec<u8>,
 }
 
@@ -170,6 +173,49 @@ pub extern "C" fn nk_highlight(ptr: *const u8, len: usize) -> usize {
         highlight(&req, &state.custom_themes, &state.custom_grammars)
     });
     store_json(&response)
+}
+
+/// Opens a stateful live streaming session for frame-by-frame advancement.
+#[unsafe(no_mangle)]
+pub extern "C" fn nk_stream_open(ptr: *const u8, len: usize) -> usize {
+    let req = match read_input(ptr, len)
+        .and_then(|s| serde_json::from_str::<StreamOpenRequest>(&s).map_err(|err| err.to_string()))
+    {
+        Ok(req) => req,
+        Err(error) => return store_json(&ErrorResponse { error }),
+    };
+    let resp = STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        let (session, resp) = LiveStreamSession::open(&req, &state.custom_themes);
+        state.live_session = Some(session);
+        resp
+    });
+    store_json(&resp)
+}
+
+/// Advances or seeks the active live streaming session under a highlight
+/// budget.
+#[unsafe(no_mangle)]
+pub extern "C" fn nk_stream_step(ptr: *const u8, len: usize) -> usize {
+    let req = match read_input(ptr, len)
+        .and_then(|s| serde_json::from_str::<StreamStepRequest>(&s).map_err(|err| err.to_string()))
+    {
+        Ok(req) => req,
+        Err(error) => return store_json(&ErrorResponse { error }),
+    };
+    let out = STATE.with(|cell| {
+        let mut state = cell.borrow_mut();
+        state
+            .live_session
+            .as_mut()
+            .map(|session| session.step(&req))
+    });
+    match out {
+        Some(step) => store_json(&step),
+        None => store_json(&ErrorResponse {
+            error: "no active stream session".to_owned(),
+        }),
+    }
 }
 
 /// Runs the Fast vs ZeroFlicker ANSI streaming replay in the browser.
