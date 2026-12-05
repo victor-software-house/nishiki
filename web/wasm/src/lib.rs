@@ -8,7 +8,7 @@ mod stream;
 
 use std::alloc::{Layout, alloc, dealloc};
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::slice;
 
 use nishiki::{Grammar, Theme};
@@ -29,7 +29,7 @@ const MAX_CUSTOM_GRAMMARS: usize = 16;
 struct EngineState {
     custom_themes: HashMap<String, Theme>,
     custom_grammars: HashMap<String, Grammar>,
-    custom_grammar_loads: usize,
+    custom_grammar_sources: HashSet<String>,
     result_buf: Vec<u8>,
 }
 
@@ -288,7 +288,11 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
     };
 
     let grammar_over_limit = req.json.len() > MAX_GRAMMAR_BYTES
-        || STATE.with(|cell| cell.borrow().custom_grammar_loads >= MAX_CUSTOM_GRAMMARS);
+        || STATE.with(|cell| {
+            let state = cell.borrow();
+            !state.custom_grammar_sources.contains(&req.json)
+                && state.custom_grammar_sources.len() >= MAX_CUSTOM_GRAMMARS
+        });
     if grammar_over_limit {
         return store_json(&RegisterGrammarResponse {
             ok: false,
@@ -309,7 +313,7 @@ pub extern "C" fn nk_register_grammar(ptr: *const u8, len: usize) -> usize {
             };
             STATE.with(|cell| {
                 let mut state = cell.borrow_mut();
-                state.custom_grammar_loads = state.custom_grammar_loads.saturating_add(1);
+                state.custom_grammar_sources.insert(req.json);
                 state.custom_grammars.insert(req.name, grammar);
             });
             store_json(&resp)
