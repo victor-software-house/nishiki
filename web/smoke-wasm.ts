@@ -38,12 +38,13 @@ function callHighlight(payload: Record<string, unknown>): Record<string, unknown
 }
 
 const rustRes = callHighlight({
-  code: 'pub fn main() { let x = 42; println!("hi"); }',
+  code: 'pub fn main() { let x = 42; println!("🦀"); }',
   language: "rust",
   theme: "github-dark",
 });
 const styles = rustRes["styles"] as Array<{ fg: string }>;
 const lines = rustRes["lines"] as Array<{
+  runs: Array<{ startUtf16: number; endUtf16: number; styleId: number }>;
   tokens: Array<{ fg: string; fgSelector: string | null }>;
 }>;
 
@@ -57,6 +58,31 @@ if (!firstTok?.fgSelector) {
   throw new Error("nishiki.wasm Theme::explain returned null fgSelector for Rust keyword 'pub'");
 }
 
+const runs = lines[0]?.runs ?? [];
+if (runs.length < 4) {
+  throw new Error(`nishiki.wasm produced only ${runs.length} UTF-16 run(s); expected >= 4`);
+}
+let prevEnd = 0;
+for (const run of runs) {
+  if (run.endUtf16 <= run.startUtf16 || run.startUtf16 < prevEnd) {
+    throw new Error(`invalid UTF-16 run offsets: [${run.startUtf16}, ${run.endUtf16})`);
+  }
+  prevEnd = run.endUtf16;
+}
+
+const autoRes = callHighlight({
+  code: 'pub fn main() { println!("ok"); }',
+  language: "auto",
+  filename: "main.rs",
+  theme: "github-dark",
+});
+if (autoRes["resolvedLanguage"] !== "rust") {
+  throw new Error(
+    `nishiki.wasm Auto detection resolved ${String(autoRes["resolvedLanguage"])}; expected rust`,
+  );
+}
+
 console.log(
-  `✔ nishiki.wasm smoke test passed: ${styles.length} styles, pub -> ${firstTok.fg} (${firstTok.fgSelector})`,
+  `✔ nishiki.wasm smoke test passed: ${styles.length} styles, ${runs.length} UTF-16 runs, ` +
+    `auto->${String(autoRes["resolvedLanguage"])}, pub->${firstTok.fg} (${firstTok.fgSelector})`,
 );
