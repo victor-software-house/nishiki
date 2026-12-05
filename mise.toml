@@ -26,7 +26,7 @@ config_roots = ["apps/web"]
 lockfile = true
 
 [deps.bun]
-auto = true
+auto = false
 run = "bun install --frozen-lockfile"
 
 # Every tool this root declares must match mise.lock or mise.<env>.lock.
