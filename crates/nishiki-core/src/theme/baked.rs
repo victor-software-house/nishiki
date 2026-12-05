@@ -96,16 +96,6 @@ impl StaticTheme {
         });
     }
 
-    /// Applies the rules for the innermost scope of `path` (outermost first)
-    /// onto `style`.
-    pub(super) fn apply(&self, path: &[&str], style: &mut Style) {
-        let Some((scope, outer)) = path.split_last() else {
-            return;
-        };
-        let outer = outer.iter().rev().copied();
-        self.apply_scope(scope, &outer, style);
-    }
-
     /// Applies the rules for `scope` with enclosing scopes `outer` (innermost
     /// first) onto `style`.
     pub(super) fn apply_scope<'a>(

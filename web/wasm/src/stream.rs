@@ -5,13 +5,33 @@ use std::collections::HashMap;
 use std::ops::Range;
 
 use nishiki::{
-    AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Language, SYNC_END,
+    AnsiBackground, AnsiOptions, AnsiRenderer, ColorDepth, Document, Freshness, Language, SYNC_END,
     SYNC_START, Stability, Style, Theme, Until,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::catalog::find_scenario;
 use crate::highlight::resolve_theme;
+
+#[cfg(target_arch = "wasm32")]
+unsafe extern "C" {
+    /// Host-provided monotonic clock in microseconds (`performance.now() *
+    /// 1000`).
+    fn nk_now_us() -> f64;
+}
+
+#[inline]
+fn now_us() -> f64 {
+    #[cfg(target_arch = "wasm32")]
+    {
+        // SAFETY: Supplied by the host JS import `env.nk_now_us`.
+        unsafe { nk_now_us() }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        0.0
+    }
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -249,18 +269,30 @@ fn render_viewport(
     out.push_str(SYNC_END);
 }
 
-fn line_styles(doc: &Document<Language>, line_idx: usize) -> Vec<Style> {
+fn committed_line_styles(doc: &Document<Language>, line_idx: usize) -> Vec<Style> {
     let Some(line) = doc.line(line_idx) else {
         return Vec::new();
     };
     let text = line.text();
-    let mut out = Vec::with_capacity(text.len());
+    let committed_end = match line.freshness() {
+        Freshness::Exact => text.len(),
+        Freshness::Provisional { stable } => stable.min(text.len()),
+        _ => 0,
+    };
+    if committed_end == 0 {
+        return Vec::new();
+    }
+    let mut out = Vec::with_capacity(committed_end);
     let mut prev = 0_usize;
     for (end, style) in line.styled() {
-        let clamped = end.min(text.len());
-        let len = clamped.saturating_sub(prev);
-        out.resize(out.len().saturating_add(len), style);
-        prev = clamped;
+        let clamped = end.min(committed_end);
+        if clamped > prev {
+            out.resize(out.len().saturating_add(clamped - prev), style);
+            prev = clamped;
+        }
+        if prev >= committed_end {
+            break;
+        }
     }
     out
 }
@@ -284,7 +316,7 @@ fn diff_and_update_dirty_lines(
     }
 
     for line_idx in changes.start..end {
-        let now = line_styles(doc, line_idx);
+        let now = committed_line_styles(doc, line_idx);
         if let Some(old) = prev.get(line_idx)
             && !old.is_empty()
         {
@@ -345,11 +377,22 @@ fn clamp_utf8_prefix(text: &str, max_bytes: usize) -> &str {
     text.get(..end).unwrap_or("")
 }
 
+fn p99_rounded(samples: &[f64]) -> f64 {
+    if samples.is_empty() {
+        return 0.0;
+    }
+    let mut sorted = samples.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let idx = (sorted.len().saturating_sub(1) * 99) / 100;
+    let raw = sorted.get(idx).copied().unwrap_or(0.0);
+    (raw * 10.0).round() / 10.0
+}
+
 pub(crate) fn stream_replay(
     req: &StreamReplayRequest,
     custom_themes: &HashMap<String, Theme>,
 ) -> Vec<CompareFrameOut> {
-    let scenario = find_scenario(req.scenario.as_deref().unwrap_or("polyglot-md"));
+    let scenario = find_scenario(req.scenario.as_deref().unwrap_or("agent-uv-docker"));
     let raw_text = req.code.as_deref().unwrap_or(scenario.text);
     let text = clamp_utf8_prefix(raw_text, MAX_STREAM_BYTES);
     let lang = req
@@ -369,7 +412,7 @@ pub(crate) fn stream_replay(
     let total_chunks = chunks.len();
     let total_bytes = text.len();
     let total_weight: u64 = chunks.iter().map(|(_, w)| *w).sum::<u64>().max(1);
-    let duration_ms = req.duration_s.clamp(1.0, 45.0) * 1000.0;
+    let duration_ms = req.duration_s.clamp(1.0, 90.0) * 1000.0;
 
     let mut fast_doc = Document::new(lang, theme.clone());
     fast_doc.set_stability(Stability::Fast);
@@ -388,9 +431,9 @@ pub(crate) fn stream_replay(
     let cols = req.cols.clamp(40, 240);
     let rows = req.rows.clamp(10, 80);
 
-    // Emit up to ~160 evenly-spaced viewport frames so replay is silky 60fps
-    // while keeping JSON payload compact even for 10 KiB scenarios.
-    let stride = (total_chunks / 140).max(1);
+    // Emit up to ~180 evenly-spaced viewport frames so scrubbing and playback
+    // stay instant and 60fps across the full fixed timeline.
+    let stride = (total_chunks / 180).max(1);
     let mut frames = Vec::with_capacity((total_chunks / stride) + 4);
 
     let mut fast_prev: Vec<Vec<Style>> = Vec::new();
@@ -406,20 +449,42 @@ pub(crate) fn stream_replay(
     let mut acc_weight = 0_u64;
     let mut seq = 0_usize;
 
+    let mut fast_lex_us_total = 0.0_f64;
+    let mut zero_lex_us_total = 0.0_f64;
+    let mut fast_batch_us = 0.0_f64;
+    let mut zero_batch_us = 0.0_f64;
+    let mut batch_chunks = 0_usize;
+    let mut fast_samples: Vec<f64> = Vec::with_capacity(200);
+    let mut zero_samples: Vec<f64> = Vec::with_capacity(200);
+
     for (idx, (range, w)) in chunks.iter().enumerate() {
         let slice = text.get(range.clone()).unwrap_or("");
+        let is_last = idx + 1 == total_chunks;
+
+        let t0 = now_us();
         fast_doc.push_str(slice);
         fast_doc.lex(Until::End);
-        zero_doc.push_str(slice);
-        zero_doc.lex(Until::End);
-
-        let is_last = idx + 1 == total_chunks;
         if is_last {
             fast_doc.finish();
             fast_doc.lex(Until::End);
+        }
+        let t1 = now_us();
+        let fast_dt = (t1 - t0).max(0.0);
+        fast_lex_us_total += fast_dt;
+        fast_batch_us += fast_dt;
+
+        let t2 = now_us();
+        zero_doc.push_str(slice);
+        zero_doc.lex(Until::End);
+        if is_last {
             zero_doc.finish();
             zero_doc.lex(Until::End);
         }
+        let t3 = now_us();
+        let zero_dt = (t3 - t2).max(0.0);
+        zero_lex_us_total += zero_dt;
+        zero_batch_us += zero_dt;
+        batch_chunks = batch_chunks.saturating_add(1);
 
         fast_flickers = fast_flickers.saturating_add(diff_and_update_dirty_lines(
             &mut fast_prev,
@@ -431,7 +496,7 @@ pub(crate) fn stream_replay(
         zero_flickers = zero_flickers.saturating_add(diff_and_update_dirty_lines(
             &mut zero_prev,
             &mut zero_doc,
-            "zero",
+            "zero-flicker",
             idx + 1,
             &mut pending_flickers,
         ));
@@ -444,6 +509,13 @@ pub(crate) fn stream_replay(
             continue;
         }
 
+        let batch_f = f64::from(u32::try_from(batch_chunks.max(1)).unwrap_or(1));
+        fast_samples.push(fast_batch_us / batch_f);
+        zero_samples.push(zero_batch_us / batch_f);
+        fast_batch_us = 0.0;
+        zero_batch_us = 0.0;
+        batch_chunks = 0;
+
         render_viewport(&fast_doc, &mut fast_r, cols, rows, &mut fast_ansi);
         render_viewport(&zero_doc, &mut zero_r, cols, rows, &mut zero_ansi);
         fast_ansi_total = fast_ansi_total.saturating_add(fast_ansi.len());
@@ -452,11 +524,20 @@ pub(crate) fn stream_replay(
         let acc_f = f64::from(u32::try_from(acc_weight).unwrap_or(u32::MAX));
         let total_w_f = f64::from(u32::try_from(total_weight).unwrap_or(u32::MAX)).max(1.0);
         let t_ms = duration_ms * acc_f / total_w_f;
-        let elapsed_s = (t_ms / 1000.0).max(0.001);
         let bytes_f = f64::from(u32::try_from(bytes_sent).unwrap_or(u32::MAX));
-        let mib_s = bytes_f / (1024.0 * 1024.0) / elapsed_s;
         let chunks_f = f64::from(u32::try_from(idx + 1).unwrap_or(u32::MAX));
-        let chunks_s = chunks_f / elapsed_s;
+
+        // Report real measured WASM lexing throughput (bytes/chunks per engine
+        // second), falling back to simulated stream rate only when timer
+        // resolution is unavailable.
+        let sim_s = (t_ms / 1000.0).max(0.001);
+        let fast_s = if fast_lex_us_total > 1.0 { fast_lex_us_total / 1_000_000.0 } else { sim_s };
+        let zero_s = if zero_lex_us_total > 1.0 { zero_lex_us_total / 1_000_000.0 } else { sim_s };
+
+        let fast_mib_s = bytes_f / (1024.0 * 1024.0) / fast_s;
+        let zero_mib_s = bytes_f / (1024.0 * 1024.0) / zero_s;
+        let fast_chunks_s = chunks_f / fast_s;
+        let zero_chunks_s = chunks_f / zero_s;
 
         seq = seq.saturating_add(1);
         frames.push(CompareFrameOut {
@@ -470,17 +551,17 @@ pub(crate) fn stream_replay(
             total_lines: fast_doc.line_count(),
             done: is_last,
             fast: LaneMetricsOut {
-                mib_s,
-                chunks_s,
-                p99_us: 0.0,
+                mib_s: fast_mib_s,
+                chunks_s: fast_chunks_s,
+                p99_us: p99_rounded(&fast_samples),
                 flickers: fast_flickers,
                 ansi_bytes: fast_ansi_total,
                 ansi: fast_ansi.clone(),
             },
             zero: LaneMetricsOut {
-                mib_s,
-                chunks_s,
-                p99_us: 0.0,
+                mib_s: zero_mib_s,
+                chunks_s: zero_chunks_s,
+                p99_us: p99_rounded(&zero_samples),
                 flickers: zero_flickers,
                 ansi_bytes: zero_ansi_total,
                 ansi: zero_ansi.clone(),

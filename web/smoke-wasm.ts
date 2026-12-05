@@ -2,12 +2,17 @@
 /**
  * Smoke test against the compiled `web/public/nishiki.wasm` module verifying
  * that 32-bit WASM theme resolution, Theme::explain selectors, UTF-16 runs,
- * and Auto language detection work end-to-end before Pages deploys.
+ * Auto language detection, and Fast vs ZeroFlicker stream replay work
+ * end-to-end before Pages deploys.
  */
 
 const wasmPath = new URL("./public/nishiki.wasm", import.meta.url);
 const bytes = await Bun.file(wasmPath).arrayBuffer();
-const { instance } = await WebAssembly.instantiate(bytes, {});
+const { instance } = await WebAssembly.instantiate(bytes, {
+  env: {
+    nk_now_us: () => performance.now() * 1000,
+  },
+});
 const exports = instance.exports as {
   memory: WebAssembly.Memory;
   nk_alloc: (len: number) => number;
@@ -15,33 +20,34 @@ const exports = instance.exports as {
   nk_result_ptr: () => number;
   nk_result_len: () => number;
   nk_highlight: (ptr: number, len: number) => number;
+  nk_stream_replay: (ptr: number, len: number) => number;
 };
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-function callHighlight(payload: Record<string, unknown>): Record<string, unknown> {
+function callJson(
+  fn: (ptr: number, len: number) => number,
+  payload: Record<string, unknown>,
+): unknown {
   const input = enc.encode(JSON.stringify(payload));
   const ptr = exports.nk_alloc(input.length);
   try {
     new Uint8Array(exports.memory.buffer, ptr, input.length).set(input);
-    exports.nk_highlight(ptr, input.length);
+    fn(ptr, input.length);
     const outPtr = exports.nk_result_ptr();
     const outLen = exports.nk_result_len();
-    return JSON.parse(dec.decode(new Uint8Array(exports.memory.buffer, outPtr, outLen))) as Record<
-      string,
-      unknown
-    >;
+    return JSON.parse(dec.decode(new Uint8Array(exports.memory.buffer, outPtr, outLen)));
   } finally {
     exports.nk_dealloc(ptr, input.length);
   }
 }
 
-const rustRes = callHighlight({
+const rustRes = callJson(exports.nk_highlight, {
   code: 'pub fn main() { let x = 42; println!("🦀"); }',
   language: "rust",
   theme: "github-dark",
-});
+}) as Record<string, unknown>;
 const styles = rustRes["styles"] as Array<{ fg: string }>;
 const lines = rustRes["lines"] as Array<{
   text: string;
@@ -75,19 +81,51 @@ if (prevEnd !== lineText.length) {
   throw new Error(`UTF-16 runs ended at ${prevEnd}; expected exact line length ${lineText.length}`);
 }
 
-const autoRes = callHighlight({
+const autoRes = callJson(exports.nk_highlight, {
   code: 'pub fn main() { println!("ok"); }',
   language: "auto",
   filename: "main.rs",
   theme: "github-dark",
-});
+}) as Record<string, unknown>;
 if (autoRes["resolvedLanguage"] !== "rust") {
   throw new Error(
     `nishiki.wasm Auto detection resolved ${String(autoRes["resolvedLanguage"])}; expected rust`,
   );
 }
 
+const frames = callJson(exports.nk_stream_replay, {
+  scenario: "agent-uv-docker",
+  theme: "github-dark",
+  depth: "truecolor",
+  cadence: "llm",
+  durationS: 12,
+  cols: 84,
+  rows: 26,
+}) as Array<{
+  fast: { flickers: number; ansi: string; p99_us: number; mib_s: number };
+  zero: { flickers: number; ansi: string; p99_us: number; mib_s: number };
+}>;
+const lastFrame = frames.at(-1);
+if (!Array.isArray(frames) || frames.length < 20 || !lastFrame) {
+  throw new Error(`nishiki.wasm streamReplay produced only ${frames?.length ?? 0} frame(s)`);
+}
+if (!lastFrame.fast.ansi.includes("\x1b[38;2;")) {
+  throw new Error("nishiki.wasm streamReplay ANSI output lacks TrueColor SGR escapes");
+}
+if (lastFrame.fast.flickers <= 0) {
+  throw new Error(
+    `nishiki.wasm streamReplay Fast lane reported ${lastFrame.fast.flickers} flickers; expected > 0`,
+  );
+}
+if (lastFrame.zero.flickers !== 0) {
+  throw new Error(
+    `nishiki.wasm streamReplay ZeroFlicker lane reported ${lastFrame.zero.flickers} flickers; expected 0`,
+  );
+}
+
 console.log(
   `✔ nishiki.wasm smoke test passed: ${styles.length} styles, ${runs.length} UTF-16 runs, ` +
-    `auto->${String(autoRes["resolvedLanguage"])}, pub->${firstTok.fg} (${firstTok.fgSelector})`,
+    `auto->${String(autoRes["resolvedLanguage"])}, pub->${firstTok.fg} (${firstTok.fgSelector}), ` +
+    `stream uv-docker ${frames.length} frames (fast flickers=${lastFrame.fast.flickers}, zero=${lastFrame.zero.flickers}, ` +
+    `fast=${lastFrame.fast.mib_s.toFixed(1)} MiB/s p99=${lastFrame.fast.p99_us} us)`,
 );

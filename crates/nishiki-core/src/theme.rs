@@ -508,38 +508,28 @@ impl Theme {
     /// style once computed, and gives the same style.
     #[must_use]
     pub fn style<'a>(&self, scopes: impl IntoIterator<Item = &'a str>) -> Style {
-        let mut inline = [""; INLINE_SCOPES];
-        let mut spilled = Vec::new();
-        let mut len = 0;
+        let mut scopes_buf = SmallStack::<&str, INLINE_SCOPES>::new("");
         for scope in scopes {
-            if let Some(slot) = inline.get_mut(len) {
-                *slot = scope;
-            } else {
-                if spilled.is_empty() {
-                    spilled.extend_from_slice(&inline);
-                }
-                spilled.push(scope);
-            }
-            len += 1;
+            scopes_buf.push(scope);
         }
-        let path = if spilled.is_empty() {
-            inline.get_mut(..len).unwrap_or_default()
-        } else {
-            spilled.as_mut_slice()
-        };
+        let path = scopes_buf.as_mut_slice();
         path.reverse();
         match &self.repr {
             ThemeRepr::Owned(owned) => {
                 let mut style = owned.defaults;
                 for depth in 1..=path.len() {
-                    owned.rules.apply(&path[..depth], &mut style);
+                    apply_path(&path[..depth], |scope, outer| {
+                        owned.rules.apply_scope(scope, &outer, &mut style);
+                    });
                 }
                 style
             }
             ThemeRepr::Static(baked) => {
                 let mut style = baked.defaults;
                 for depth in 1..=path.len() {
-                    baked.apply(&path[..depth], &mut style);
+                    apply_path(&path[..depth], |scope, outer| {
+                        baked.apply_scope(scope, &outer, &mut style);
+                    });
                 }
                 style
             }
@@ -569,6 +559,66 @@ impl Theme {
         }
         out
     }
+}
+
+/// Stack-backed buffer that spills to a heap `Vec` only past `N` items.
+pub(crate) struct SmallStack<T: Copy, const N: usize> {
+    inline: [T; N],
+    spilled: Vec<T>,
+    len: usize,
+}
+
+impl<T: Copy, const N: usize> SmallStack<T, N> {
+    #[inline]
+    pub(crate) const fn new(fill: T) -> Self {
+        Self {
+            inline: [fill; N],
+            spilled: Vec::new(),
+            len: 0,
+        }
+    }
+
+    #[inline]
+    pub(crate) fn push(&mut self, value: T) {
+        if let Some(slot) = self.inline.get_mut(self.len) {
+            *slot = value;
+        } else {
+            if self.spilled.is_empty() {
+                self.spilled.extend_from_slice(&self.inline);
+            }
+            self.spilled.push(value);
+        }
+        self.len += 1;
+    }
+
+    #[inline]
+    pub(crate) fn as_slice(&self) -> &[T] {
+        if self.spilled.is_empty() {
+            self.inline.get(..self.len).unwrap_or_default()
+        } else {
+            self.spilled.as_slice()
+        }
+    }
+
+    #[inline]
+    pub(crate) fn as_mut_slice(&mut self) -> &mut [T] {
+        if self.spilled.is_empty() {
+            self.inline.get_mut(..self.len).unwrap_or_default()
+        } else {
+            self.spilled.as_mut_slice()
+        }
+    }
+}
+
+#[inline]
+fn apply_path<'a>(
+    path: &[&'a str],
+    apply: impl FnOnce(&'a str, std::iter::Copied<std::iter::Rev<std::slice::Iter<'_, &'a str>>>),
+) {
+    let Some((&scope, outer)) = path.split_last() else {
+        return;
+    };
+    apply(scope, outer.iter().rev().copied());
 }
 
 /// Applies each uncached stack in `uncached` (innermost first) from outermost

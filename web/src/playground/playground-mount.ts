@@ -106,7 +106,7 @@ function resolveLineColFromPoint(
   clientY: number,
   renderMode: RenderMode,
 ): { readonly lineIdx: number; readonly utf16Col: number } | null {
-  const docAny: Document & {
+  const docExt: Document & {
     caretPositionFromPoint?: (
       x: number,
       y: number,
@@ -114,22 +114,15 @@ function resolveLineColFromPoint(
       readonly offsetNode: Node;
       readonly offset: number;
     } | null;
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
   } = document;
 
   let node: Node | null = null;
   let offset = 0;
-  if (typeof docAny.caretPositionFromPoint === "function") {
-    const pos = docAny.caretPositionFromPoint(clientX, clientY);
+  if (typeof docExt.caretPositionFromPoint === "function") {
+    const pos = docExt.caretPositionFromPoint(clientX, clientY);
     if (pos) {
       node = pos.offsetNode;
       offset = pos.offset;
-    }
-  } else if (typeof docAny.caretRangeFromPoint === "function") {
-    const range = docAny.caretRangeFromPoint(clientX, clientY);
-    if (range) {
-      node = range.startContainer;
-      offset = range.startOffset;
     }
   }
 
