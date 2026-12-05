@@ -1,0 +1,44 @@
+[deps.bun]
+auto = true
+run = "bun install --frozen-lockfile"
+
+[env]
+_.path = ["{{config_root}}/node_modules/.bin"]
+
+[tasks.dev]
+description = "Run Vite dev server with hot module replacement"
+interactive = true
+run = "vite"
+
+[tasks.typecheck]
+description = "Type-check TypeScript sources with tsrs"
+run = "bun check -b"
+
+[tasks.lint]
+description = "Run type-aware oxlint checks"
+run = "oxlint --type-aware --type-check"
+
+[tasks.wasm]
+description = "Compile nishiki-wasm for wasm32-unknown-unknown"
+sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
+outputs = ["public/nishiki.wasm"]
+run = [
+  "cargo build --manifest-path wasm/Cargo.toml --target wasm32-unknown-unknown --release",
+  "mkdir -p public",
+  "cp wasm/target/wasm32-unknown-unknown/release/nishiki_wasm.wasm public/nishiki.wasm",
+]
+
+[tasks.smoke]
+description = "Verify compiled nishiki.wasm exports, themes, and streaming replay"
+run = "bun smoke-wasm.ts"
+
+[tasks.build]
+description = "Build production static bundle"
+sources = ["src/**/*", "index.html", "vite.config.ts", "public/nishiki.wasm"]
+outputs = ["dist/**/*"]
+run = "vite build"
+
+[tasks.verify]
+description = "Run web typecheck, lint, wasm smoke test, and production build"
+depends = ["typecheck", "lint", "smoke"]
+run = [{ task = "build" }]

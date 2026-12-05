@@ -1,0 +1,4 @@
+# Loaded by lefthook (`MISE_ENV=dev,hooks`) so git hooks skip automatic package
+# installs and stay fast and offline.
+[deps]
+disable = ["bun"]
