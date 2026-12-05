@@ -18,8 +18,18 @@ run = "bun check -b"
 description = "Run type-aware oxlint checks"
 run = "oxlint --type-aware --type-check"
 
+[tasks."ghostty-vt"]
+description = "Fetch official signed libghostty-vt 1.0.2 WebAssembly binary"
+outputs = ["public/ghostty-vt.wasm"]
+run = [
+  "mkdir -p public",
+  "curl -fsSL https://release.files.ghostty.org/libghostty-vt/1.0.2/ghostty-vt-1.0.2-small.wasm -o public/ghostty-vt.wasm",
+  'echo "db63f0ed3525b5b562bdc80158bdca2bbdc1e978f8db5baf28d0db56b3fbdc2a  public/ghostty-vt.wasm" | shasum -a 256 -c -',
+]
+
 [tasks.wasm]
-description = "Compile nishiki-wasm for wasm32-unknown-unknown"
+description = "Compile nishiki-wasm and fetch official libghostty-vt 1.0.2"
+depends = ["ghostty-vt"]
 sources = ["wasm/src/**/*", "wasm/Cargo.toml", "../../crates/**/*"]
 outputs = ["public/nishiki.wasm"]
 run = [
@@ -29,12 +39,18 @@ run = [
 ]
 
 [tasks.smoke]
-description = "Verify compiled nishiki.wasm exports, themes, and streaming replay"
-run = "bun smoke-wasm.ts"
+description = "Verify compiled nishiki.wasm exports, themes, and live streaming"
+run = "bun tests/smoke-wasm.ts"
 
 [tasks.build]
 description = "Build production static bundle"
-sources = ["src/**/*", "index.html", "vite.config.ts", "public/nishiki.wasm"]
+sources = [
+  "src/**/*",
+  "index.html",
+  "vite.config.ts",
+  "public/nishiki.wasm",
+  "public/ghostty-vt.wasm"
+]
 outputs = ["dist/**/*"]
 run = "vite build"
 

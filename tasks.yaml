@@ -70,23 +70,6 @@ queue:
       - https://github.com/Effect-TS/effect/blob/main/ai-docs/src/90_ui/index.md
       - https://github.com/Effect-TS/ui
 
-  - id: NSK-038
-    title: >-
-      Replace ghostty-web with official libghostty-vt WebAssembly and native Canvas2D
-      renderer
-    scope: apps/web/src/terminal/, apps/web/package.json, apps/web/mise.toml
-    outcome: >-
-      apps/web renders both Stream Lab panes and the Linux Sandbox using official
-      signed libghostty-vt 1.0.2 WebAssembly (ghostty_render_state_*) with incremental
-      dirty-row Canvas2D repaints and zero ghostty-web monkey-patches.
-    blocked_by: []
-    acceptance:
-      - ghostty-web and ghostty-patch.ts are removed from apps/web.
-      - Runtime light/dark theme switches use ghostty_terminal_set without calling reset().
-      - Ego Browser CDP profile verifies incremental dirty-row repaints with 0 long tasks.
-    links:
-      - https://github.com/ghostty-org/ghostty/blob/main/PACKAGING-LIBGHOSTTY.md#webassembly
-
   - id: NSK-024
     title: Close remaining shiki-exact-fence-gaps across embedded fences
     scope: fidelity
@@ -190,6 +173,26 @@ queue:
     notes:
       - '2026-12-07 00:28 BRT, found while a consumer moved from syntect and two-face to nishiki 0.2.0-rc.4: of the 599 file names and extensions two-face answers, 225 are not detected.'
 archive:
+  - id: NSK-038
+    title: >-
+      Replace ghostty-web with official libghostty-vt WebAssembly and native Canvas2D
+      renderer
+    scope: apps/web/src/terminal/, apps/web/package.json, apps/web/mise.toml
+    outcome: >-
+      apps/web renders both Stream Lab panes and the Linux Sandbox using official
+      signed libghostty-vt 1.0.2 WebAssembly (ghostty_render_state_*) with incremental
+      dirty-row Canvas2D repaints and zero ghostty-web monkey-patches.
+    links:
+      - https://github.com/ghostty-org/ghostty/blob/main/PACKAGING-LIBGHOSTTY.md#webassembly
+    completed: 2026-12-05T06:05:56
+    evidence:
+      - >-
+        Replaced ghostty-web 0.4.0 and ghostty-patch.ts with official libghostty-vt
+        1.0.2 WebAssembly (ghostty-vt-1.0.2-small.wasm, SHA-256 verified), native
+        dirty-row HiDPI Canvas2D renderer, 5,000-line scrollback, and native
+        ghostty_terminal_set runtime theming.
+    disposition: completed
+
   - id: NSK-036
     title: Retire Namespace bench gate and publish fresh SOTA comparison numbers
     scope: bench, docs

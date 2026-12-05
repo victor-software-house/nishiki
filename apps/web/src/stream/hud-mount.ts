@@ -156,14 +156,14 @@ export const MountPlaybarScrubber = Mount.make(
           dragging = true;
           scrubber.dataset["dragging"] = "true";
           scrubber.setPointerCapture(ev.pointerId);
-          labRuntime.seekMs(msFromClientX(ev.clientX));
+          labRuntime.beginScrub(msFromClientX(ev.clientX));
         };
 
         const onPointerMove = (ev: PointerEvent) => {
           if (!dragging) {
             return;
           }
-          labRuntime.seekMs(msFromClientX(ev.clientX));
+          labRuntime.scrubDrag(msFromClientX(ev.clientX));
         };
 
         const onPointerUp = (ev: PointerEvent) => {
@@ -175,6 +175,7 @@ export const MountPlaybarScrubber = Mount.make(
           if (scrubber.hasPointerCapture(ev.pointerId)) {
             scrubber.releasePointerCapture(ev.pointerId);
           }
+          labRuntime.endScrub();
         };
 
         const onKeyDown = (ev: KeyboardEvent) => {

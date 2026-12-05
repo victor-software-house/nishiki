@@ -29,7 +29,7 @@ import { MountPlayground } from "@/playground/playground-mount";
 import { MountLinuxSandbox, sendSandboxCommand } from "@/sandbox/sandbox-mount";
 import { MountLaneMetrics, MountPlaybarScrubber } from "@/stream/hud-mount";
 import { labRuntime } from "@/stream/store";
-import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-host";
+import { ensureGhosttyReady, GhosttyViewport, resolvePalette } from "@/terminal/ghostty-viewport";
 import { getNishikiWasmSync, loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 
 const M = WorkbenchMsg;
@@ -170,9 +170,7 @@ function triggerCastDownload(m: WorkbenchModelType): void {
   });
 }
 
-type StreamHostEvent =
-  | { readonly _tag: "Resized"; readonly cols: number; readonly rows: number }
-  | { readonly _tag: "WheelStep"; readonly deltaMs: number };
+type StreamHostEvent = { readonly _tag: "Resized"; readonly cols: number; readonly rows: number };
 
 const MountGhosttyStream = Mount.makeStream(
   "MountGhosttyStream",
@@ -189,14 +187,8 @@ const MountGhosttyStream = Mount.makeStream(
             }
             const pal = resolvePalette(args.theme);
             vp = new GhosttyViewport(host, {
-              scrollback: 0,
+              scrollback: 5000,
               palette: pal,
-              onStreamWheel: (deltaY) => {
-                Queue.offerUnsafe(queue, {
-                  _tag: "WheelStep",
-                  deltaMs: deltaY > 0 ? 150 : -150,
-                });
-              },
               onResize: (cols, rows) => {
                 if (args.lane === "zero" || labRuntime.zeroTerm === null) {
                   Queue.offerUnsafe(queue, { _tag: "Resized", cols, rows });
@@ -209,7 +201,7 @@ const MountGhosttyStream = Mount.makeStream(
               labRuntime.zeroTerm = vp;
             }
             if (labRuntime.ready) {
-              labRuntime.repaintCurrent(true);
+              labRuntime.repaintCurrent();
             }
             if (args.lane === "zero") {
               Queue.offerUnsafe(queue, { _tag: "Resized", cols: vp.cols, rows: vp.rows });
@@ -979,11 +971,7 @@ export const Workbench = Html.component({
                         .class("term-host")
                         .onMount(
                           MountGhosttyStream({ lane: "fast", theme: model.theme }).pipe(
-                            Mount.map((ev) =>
-                              ev._tag === "Resized"
-                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                : M.StepMs({ deltaMs: ev.deltaMs }),
-                            ),
+                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
                           ),
                         ),
                     )
@@ -1012,11 +1000,7 @@ export const Workbench = Html.component({
                         .class("term-host")
                         .onMount(
                           MountGhosttyStream({ lane: "zero", theme: model.theme }).pipe(
-                            Mount.map((ev) =>
-                              ev._tag === "Resized"
-                                ? M.ResizedStream({ cols: ev.cols, rows: ev.rows })
-                                : M.StepMs({ deltaMs: ev.deltaMs }),
-                            ),
+                            Mount.map((ev) => M.ResizedStream({ cols: ev.cols, rows: ev.rows })),
                           ),
                         ),
                     )

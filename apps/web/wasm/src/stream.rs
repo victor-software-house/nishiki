@@ -122,6 +122,7 @@ pub(crate) struct FlickerEventOut {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct LiveStepOut {
     pub(crate) dirty: bool,
+    pub(crate) reset_terminal: bool,
     pub(crate) reset_flickers: bool,
     pub(crate) t_ms: f64,
     pub(crate) total_duration_ms: f64,
@@ -321,6 +322,112 @@ fn push_plain_sanitized(text: &str, out: &mut String) {
         }
     }
     out.push_str("\x1b[0m");
+}
+
+fn render_single_line(
+    doc: &Document<Language>,
+    renderer: &mut AnsiRenderer,
+    idx: usize,
+    out: &mut String,
+) {
+    if let Some(line) = doc.line(idx) {
+        if matches!(line.freshness(), Freshness::Stale) {
+            push_plain_sanitized(line.text(), out);
+        } else {
+            renderer.render_line_with_freshness_into(
+                line.text(),
+                line.tokens(),
+                line.freshness(),
+                doc.highlighter(),
+                doc.theme(),
+                out,
+            );
+        }
+    }
+}
+
+/// Renders all lines of `doc` from line 0 through the end so `libghostty-vt`
+/// populates its full scrollback history cleanly after a seek or reset.
+fn render_full_document(doc: &Document<Language>, renderer: &mut AnsiRenderer, out: &mut String) {
+    out.clear();
+    out.push_str(SYNC_START);
+    let total = doc.line_count();
+    for idx in 0..total {
+        render_single_line(doc, renderer, idx, out);
+        if idx + 1 < total {
+            out.push_str("\r\n");
+        }
+    }
+    out.push_str(SYNC_END);
+}
+
+/// Renders an incremental ANSI delta updating only lines `from_line..total`
+/// inside `libghostty-vt`, preserving all earlier lines in native scrollback.
+/// Returns `false` if `from_line` has already scrolled above the active
+/// viewport and requires a full rewrite.
+fn render_incremental_delta(
+    doc: &Document<Language>,
+    renderer: &mut AnsiRenderer,
+    prev_vrows: &[usize],
+    from_line: usize,
+    rows: usize,
+    out: &mut String,
+) -> bool {
+    let total = doc.line_count();
+    let prev_total_lines = prev_vrows.len();
+    if prev_total_lines == 0 {
+        render_full_document(doc, renderer, out);
+        return true;
+    }
+    let last_prev = prev_total_lines.saturating_sub(1);
+    let clamped_from = from_line.min(last_prev);
+
+    // Sum prior visual rows so cursor-up lands on the exact starting row
+    // even when the trailing line wraps onto another row.
+    let mut rows_up = 0_usize;
+    for (idx, &vr) in prev_vrows
+        .iter()
+        .enumerate()
+        .skip(clamped_from)
+        .take(last_prev - clamped_from + 1)
+    {
+        if idx == last_prev {
+            rows_up = rows_up.saturating_add(vr.saturating_sub(1));
+        } else {
+            rows_up = rows_up.saturating_add(vr);
+        }
+    }
+    if rows_up >= rows.saturating_sub(1) {
+        return false;
+    }
+
+    out.clear();
+    out.push_str(SYNC_START);
+    if rows_up > 0 {
+        let _ = std::fmt::Write::write_fmt(out, format_args!("\x1b[{rows_up}A"));
+    }
+    out.push('\r');
+    out.push_str("\x1b[J");
+    for idx in clamped_from..total {
+        render_single_line(doc, renderer, idx, out);
+        if idx + 1 < total {
+            out.push_str("\r\n");
+        }
+    }
+    out.push_str(SYNC_END);
+    true
+}
+
+fn record_emitted_vrows(doc: &Document<Language>, cols: usize, out: &mut Vec<usize>) {
+    out.clear();
+    let total = doc.line_count();
+    out.reserve(total);
+    for idx in 0..total {
+        let vr = doc
+            .line(idx)
+            .map_or(1, |line| visual_rows(line.text(), cols));
+        out.push(vr);
+    }
 }
 
 fn render_viewport(
@@ -557,6 +664,8 @@ pub(crate) struct LiveStreamSession {
     finished: bool,
     current_ms: f64,
     bytes_sent: usize,
+    fast_emitted_vrows: Vec<usize>,
+    zero_emitted_vrows: Vec<usize>,
     fast_flickers: usize,
     zero_flickers: usize,
     fast_ansi_total: usize,
@@ -625,6 +734,8 @@ impl LiveStreamSession {
             finished: false,
             current_ms: 0.0,
             bytes_sent: 0,
+            fast_emitted_vrows: Vec::new(),
+            zero_emitted_vrows: Vec::new(),
             fast_flickers: 0,
             zero_flickers: 0,
             fast_ansi_total: 0,
@@ -655,6 +766,8 @@ impl LiveStreamSession {
         self.finished = false;
         self.current_ms = 0.0;
         self.bytes_sent = 0;
+        self.fast_emitted_vrows.clear();
+        self.zero_emitted_vrows.clear();
         self.fast_flickers = 0;
         self.zero_flickers = 0;
         self.fast_ansi_total = 0;
@@ -751,6 +864,10 @@ impl LiveStreamSession {
         let mut new_flickers: Vec<FlickerEventOut> = Vec::new();
         let mut pushed_any = false;
         let mut frame_lex_us = 0.0_f64;
+        let fast_prev_lines = self.fast_emitted_vrows.len();
+        let zero_prev_lines = self.zero_emitted_vrows.len();
+        let mut fast_dirty_start = fast_prev_lines.saturating_sub(1);
+        let mut zero_dirty_start = zero_prev_lines.saturating_sub(1);
 
         if is_big_jump {
             // Fast-forward cleanly for scrubbing / loop restart.
@@ -800,22 +917,36 @@ impl LiveStreamSession {
             while self.cursor < target_cursor {
                 let range = self.schedule[self.cursor].range.clone();
                 let slice = self.text.get(range).unwrap_or("");
+                fast_dirty_start =
+                    fast_dirty_start.min(self.fast_doc.line_count().saturating_sub(1));
+                zero_dirty_start =
+                    zero_dirty_start.min(self.zero_doc.line_count().saturating_sub(1));
+
                 self.fast_doc.push_str(slice);
                 self.zero_doc.push_str(slice);
                 self.bytes_sent = self.bytes_sent.saturating_add(slice.len());
                 self.cursor += 1;
                 pushed_any = true;
 
-                // Under Wait-for-highlight with real nishiki (no sim lag), lex
-                // chunk-by-chunk so Fast flicker counts remain exact per chunk.
+                // Alternate lane lexing order every chunk so coarse browser
+                // timer ticks distribute symmetrically across Fast and
+                // ZeroFlicker.
                 if !raw_delta_mode && sim_lag_us <= 0.0 {
-                    let t0 = now_us();
-                    self.fast_doc.lex(Until::End);
-                    let t1 = now_us();
-                    self.zero_doc.lex(Until::End);
-                    let t2 = now_us();
-                    let fdt = (t1 - t0).max(0.0);
-                    let zdt = (t2 - t1).max(0.0);
+                    let (fdt, zdt) = if self.cursor.is_multiple_of(2) {
+                        let t0 = now_us();
+                        self.fast_doc.lex(Until::End);
+                        let t1 = now_us();
+                        self.zero_doc.lex(Until::End);
+                        let t2 = now_us();
+                        ((t1 - t0).max(0.0), (t2 - t1).max(0.0))
+                    } else {
+                        let t0 = now_us();
+                        self.zero_doc.lex(Until::End);
+                        let t1 = now_us();
+                        self.fast_doc.lex(Until::End);
+                        let t2 = now_us();
+                        ((t2 - t1).max(0.0), (t1 - t0).max(0.0))
+                    };
                     self.fast_lex_us_total += fdt;
                     self.zero_lex_us_total += zdt;
                     frame_lex_us += fdt + zdt;
@@ -847,21 +978,49 @@ impl LiveStreamSession {
                 pushed_any = true;
             }
 
-            let fast_has_stale = count_stale_lines(&self.fast_doc) > 0;
-            let zero_has_stale = count_stale_lines(&self.zero_doc) > 0;
-            if raw_delta_mode || sim_lag_us > 0.0 || fast_has_stale || zero_has_stale {
-                let (fdt, f_lexed) = Self::lex_lane_budgeted(
-                    &mut self.fast_doc,
-                    raw_delta_mode,
-                    half_budget,
-                    sim_lag_us,
-                );
-                let (zdt, z_lexed) = Self::lex_lane_budgeted(
-                    &mut self.zero_doc,
-                    raw_delta_mode,
-                    half_budget,
-                    sim_lag_us,
-                );
+            let fast_first_stale = first_stale_line(&self.fast_doc);
+            let zero_first_stale = first_stale_line(&self.zero_doc);
+            if let Some(s) = fast_first_stale {
+                fast_dirty_start = fast_dirty_start.min(s);
+            }
+            if let Some(s) = zero_first_stale {
+                zero_dirty_start = zero_dirty_start.min(s);
+            }
+
+            if raw_delta_mode
+                || sim_lag_us > 0.0
+                || fast_first_stale.is_some()
+                || zero_first_stale.is_some()
+            {
+                let (fdt, f_lexed, zdt, z_lexed) = if self.cursor.is_multiple_of(2) {
+                    let (fd, fl) = Self::lex_lane_budgeted(
+                        &mut self.fast_doc,
+                        raw_delta_mode,
+                        half_budget,
+                        sim_lag_us,
+                    );
+                    let (zd, zl) = Self::lex_lane_budgeted(
+                        &mut self.zero_doc,
+                        raw_delta_mode,
+                        half_budget,
+                        sim_lag_us,
+                    );
+                    (fd, fl, zd, zl)
+                } else {
+                    let (zd, zl) = Self::lex_lane_budgeted(
+                        &mut self.zero_doc,
+                        raw_delta_mode,
+                        half_budget,
+                        sim_lag_us,
+                    );
+                    let (fd, fl) = Self::lex_lane_budgeted(
+                        &mut self.fast_doc,
+                        raw_delta_mode,
+                        half_budget,
+                        sim_lag_us,
+                    );
+                    (fd, fl, zd, zl)
+                };
                 self.fast_lex_us_total += fdt;
                 self.zero_lex_us_total += zdt;
                 frame_lex_us += fdt + zdt;
@@ -899,22 +1058,36 @@ impl LiveStreamSession {
         let fast_stale = count_stale_lines(&self.fast_doc);
         let zero_stale = count_stale_lines(&self.zero_doc);
         let dirty = pushed_any || force_render || is_seek_back || fast_stale > 0 || zero_stale > 0;
+        let mut reset_terminal = is_big_jump || force_render || fast_prev_lines == 0;
 
         if dirty {
-            render_viewport(
-                &self.fast_doc,
-                &mut self.fast_r,
-                self.cols,
-                self.rows,
-                &mut self.fast_ansi,
-            );
-            render_viewport(
-                &self.zero_doc,
-                &mut self.zero_r,
-                self.cols,
-                self.rows,
-                &mut self.zero_ansi,
-            );
+            if !reset_terminal {
+                let fast_ok = render_incremental_delta(
+                    &self.fast_doc,
+                    &mut self.fast_r,
+                    &self.fast_emitted_vrows,
+                    fast_dirty_start,
+                    self.rows,
+                    &mut self.fast_ansi,
+                );
+                let zero_ok = render_incremental_delta(
+                    &self.zero_doc,
+                    &mut self.zero_r,
+                    &self.zero_emitted_vrows,
+                    zero_dirty_start,
+                    self.rows,
+                    &mut self.zero_ansi,
+                );
+                if !fast_ok || !zero_ok {
+                    reset_terminal = true;
+                }
+            }
+            if reset_terminal {
+                render_full_document(&self.fast_doc, &mut self.fast_r, &mut self.fast_ansi);
+                render_full_document(&self.zero_doc, &mut self.zero_r, &mut self.zero_ansi);
+            }
+            record_emitted_vrows(&self.fast_doc, self.cols, &mut self.fast_emitted_vrows);
+            record_emitted_vrows(&self.zero_doc, self.cols, &mut self.zero_emitted_vrows);
             self.fast_ansi_total = self.fast_ansi_total.saturating_add(self.fast_ansi.len());
             self.zero_ansi_total = self.zero_ansi_total.saturating_add(self.zero_ansi.len());
         }
@@ -935,6 +1108,7 @@ impl LiveStreamSession {
 
         LiveStepOut {
             dirty,
+            reset_terminal,
             reset_flickers,
             t_ms: self.current_ms,
             total_duration_ms: self.duration_ms,

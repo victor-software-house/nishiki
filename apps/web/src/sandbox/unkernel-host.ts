@@ -1,7 +1,7 @@
 import { sandboxWorkFiles } from "@/playground/samples";
-import { ensureGhosttyReady, GhosttyViewport } from "@/terminal/ghostty-host";
+import { ensureGhosttyReady, GhosttyViewport } from "@/terminal/ghostty-viewport";
 import type { NishikiWasm } from "@/wasm/nishiki-wasm";
-import { loadNishikiWasm } from "@/wasm/nishiki-wasm";
+import { getPreloadedKernelModule, loadNishikiWasm } from "@/wasm/nishiki-wasm";
 
 export interface SandboxHandle {
   readonly writeCommand: (cmd: string) => void;
@@ -197,8 +197,9 @@ export async function bootLinuxSandbox(
   let onResizePty: ((cols: number, rows: number) => void) | null = null;
 
   const vp = new GhosttyViewport(host, {
-    scrollback: 2000,
-    palette: { bg: "#0d1117", fg: "#c9d1d9" },
+    scrollback: 5000,
+    palette: { bg: "#0d1117", fg: "#e6edf3" },
+    interactive: true,
     onData: (seq) => {
       sendInput?.(seq);
     },
@@ -208,25 +209,35 @@ export async function bootLinuxSandbox(
   });
 
   vp.writeRaw(
-    "\u001b[2m[unkernel] Booting Linux 7.x on WebAssembly (aarch64 MMU + 9p /work mount)…\u001b[0m\r\n",
+    "\u001b[2m[unkernel] Booting Linux 7.x on WebAssembly (9p /work mount)…\u001b[0m\r\n",
   );
 
+  const precompiledKernel = getPreloadedKernelModule();
+  const kernel = precompiledKernel ? await precompiledKernel.catch(() => undefined) : undefined;
+
   const workFiles = sandboxWorkFiles();
-  const vm = await unkernel.createKernel({
-    memoryMiB: 128,
+  const baseKernelOpts = {
+    memoryMiB: 64,
     mounts: {
       "/work": workFiles,
     },
     commands: {
-      nishiki: (ctx) =>
-        runNishikiCommand(wasm, workFiles, ctx.args, ctx.cwd, ctx.stdin, ctx.isTTY.stdin),
+      nishiki: (ctx: {
+        readonly args: ReadonlyArray<string>;
+        readonly cwd: string;
+        readonly stdin: ReadableStream<Uint8Array>;
+        readonly isTTY: { readonly stdin: boolean };
+      }) => runNishikiCommand(wasm, workFiles, ctx.args, ctx.cwd, ctx.stdin, ctx.isTTY.stdin),
     },
-    onProgress: (p) => {
+    onProgress: (p: { readonly stage: string }) => {
       if (!disposed) {
         callbacks.onStatus(`Linux 7.x: ${p.stage}…`, false);
       }
     },
-  });
+  };
+  const vm = kernel
+    ? await unkernel.createKernel({ ...baseKernelOpts, kernel })
+    : await unkernel.createKernel(baseKernelOpts);
 
   if (disposed) {
     void vm.stop();

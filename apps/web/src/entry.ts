@@ -2,7 +2,7 @@ import { BrowserHost } from "@effect/ui/html";
 import { Effect, Layer } from "effect";
 import type { WorkbenchProps } from "@/app/model";
 import { Workbench } from "@/app/workbench";
-import { ensureGhosttyReady, registerThemePalettes } from "@/terminal/ghostty-host";
+import { ensureGhosttyReady, registerThemePalettes } from "@/terminal/ghostty-viewport";
 import { loadNishikiWasm, preloadSandboxModule } from "@/wasm/nishiki-wasm";
 import "@/styles/fluid.css";
 

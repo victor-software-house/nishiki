@@ -299,6 +299,7 @@ export interface LiveFlickerOut {
 
 export interface StreamStepResult {
   readonly dirty: boolean;
+  readonly resetTerminal: boolean;
   readonly resetFlickers: boolean;
   readonly tMs: number;
   readonly totalDurationMs: number;
@@ -340,6 +341,7 @@ const LiveFlickerOutSchema = Schema.Struct({
 
 const StreamStepResultSchema = Schema.Struct({
   dirty: Schema.Boolean,
+  resetTerminal: Schema.Boolean,
   resetFlickers: Schema.Boolean,
   tMs: Schema.Number,
   totalDurationMs: Schema.Number,
@@ -506,14 +508,33 @@ export function getNishikiWasmSync(): NishikiWasm | null {
   return cachedInstance;
 }
 
+let preloadedKernelPromise: Promise<WebAssembly.Module> | null = null;
+
 /**
- * Optimistically preloads the `unkernel/web` module chunk during browser idle
- * time or on tab hover so booting the Linux 7.x sandbox feels instant.
+ * Imports `unkernel/web` and compiles `bundledKernelUrl` while idle.
+ * Booting the Linux sandbox then starts immediately on click.
  */
 export function preloadSandboxModule(): void {
   if (!sandboxPreloadPromise) {
-    sandboxPreloadPromise = import("unkernel/web").catch(() => {
-      sandboxPreloadPromise = null;
-    });
+    sandboxPreloadPromise = import("unkernel/web")
+      .then((mod) => {
+        if (!preloadedKernelPromise) {
+          preloadedKernelPromise = mod
+            .loadKernelModule(mod.bundledKernelUrl)
+            .catch((error_: unknown) => {
+              preloadedKernelPromise = null;
+              throw error_;
+            });
+          void preloadedKernelPromise.catch(() => undefined);
+        }
+        return mod;
+      })
+      .catch(() => {
+        sandboxPreloadPromise = null;
+      });
   }
+}
+
+export function getPreloadedKernelModule(): Promise<WebAssembly.Module> | null {
+  return preloadedKernelPromise;
 }
