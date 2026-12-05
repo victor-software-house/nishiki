@@ -23,10 +23,9 @@ threads-required = "num-cpus"
 slow-timeout = { period = "30s", terminate-after = 4 }
 
 # Full-corpus integration sweeps across all 73 languages and multiple themes or
-# streaming cuts. Observed up to 85s on 4-vCPU CI debug builds; fail at 180s
-# to keep >2x headroom on noisy runners while stopping hangs fast.
+# streaming cuts, plus hostile-line limit stress tests under llvm-cov.
 [[profile.default.overrides]]
-filter = "test(/^oracle::every_language_/) | test(/^stream::every_language_/)"
+filter = "test(/^oracle::every_language_/) | test(/^stream::every_language_/) | test(/^limits::/)"
 threads-required = "num-cpus"
 slow-timeout = { period = "60s", terminate-after = 3 }
 
