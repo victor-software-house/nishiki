@@ -481,4 +481,8 @@ horizon:
       Wait until stable 0.2.0 ships, then spike .vsix grammar and injection loading
       plus custom Markdown dialect containers and nishiki-detect extension hooks.
     notes:
-      - 2026-12-04, operator requested future support for VS Code / Cursor custom grammar extensions (naming samuelcolvin.jinjahtml as a concrete target) and custom dialect formats like MkDocs admonitions (!!! tip with indented fences).
+      - >-
+        2026-12-04, operator requested future support for VS Code / Cursor custom
+        grammar extensions (naming samuelcolvin.jinjahtml as a concrete target)
+        and custom dialect formats like MkDocs admonitions (!!! tip with indented
+        fences).
