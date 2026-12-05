@@ -8,13 +8,14 @@ prepare:
     - codegen/Cargo.lock
     - bench/Cargo.lock
     - bench/compare/Cargo.lock
+    - bench/compare/arborium/Cargo.lock
+    - bench/compare/lumis/Cargo.lock
 
 owners: [any-victor]
 
 packages:
   - name: nishiki
     path: Cargo.toml
-    prerelease: rc
 
 patterns:
   nishiki-core-requirement:
