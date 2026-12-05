@@ -407,7 +407,7 @@ export const Workbench = Html.component({
     const validScenario = props.scenarios.some((s) => s.id === url.scenario)
       ? url.scenario
       : (props.scenarios[0]?.id ?? "agent-uv-docker");
-    const validTheme = props.themes.includes(url.theme) ? url.theme : "github-dark";
+    const validTheme = props.themes.includes(url.theme) ? url.theme : "github-dark-default";
     applyUiMode(url.uiMode);
     const pal = resolvePalette(validTheme);
     document.documentElement.style.setProperty("--term-bg", pal.bg);
@@ -601,7 +601,7 @@ export const Workbench = Html.component({
                   .class("inline-block h-2 w-2 rounded-full bg-[var(--fluid-accent)]")
                   .attr("aria-hidden", "true"),
                 h.h1
-                  .class("m-0 text-[14px] font-semibold tracking-tight whitespace-nowrap")
+                  .class("m-0 text-[15px] font-semibold tracking-tight whitespace-nowrap")
                   .children(model.title),
               ),
             FluidTabs(h, {
@@ -698,7 +698,7 @@ export const Workbench = Html.component({
                 value: model.scenario,
                 open: model.openSelect === "scenario",
                 items: scenarioOptions,
-                widthClass: "max-w-[260px]",
+                widthClass: "max-w-[195px]",
                 onOpenChange: (open) => M.SetOpenSelect({ key: open ? "scenario" : null }),
                 onPick: (scenario) => M.SetScenario({ scenario }),
               }),
@@ -766,7 +766,7 @@ export const Workbench = Html.component({
                         .class(CARD_HEADER_CLS)
                         .children(
                           h.span
-                            .class("text-[12px] font-semibold tracking-tight whitespace-nowrap")
+                            .class("text-[13px] font-semibold tracking-tight whitespace-nowrap")
                             .children("Stability::Fast"),
                           h.div
                             .class("flex min-w-0 items-center gap-2.5")
@@ -799,7 +799,7 @@ export const Workbench = Html.component({
                         .class(CARD_HEADER_CLS)
                         .children(
                           h.span
-                            .class("text-[12px] font-semibold tracking-tight whitespace-nowrap")
+                            .class("text-[13px] font-semibold tracking-tight whitespace-nowrap")
                             .children("Stability::ZeroFlicker"),
                           h.div
                             .class("flex min-w-0 items-center gap-2.5")

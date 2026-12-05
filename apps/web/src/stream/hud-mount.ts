@@ -42,7 +42,7 @@ export const MountLaneMetrics = Mount.makeStream(
       Effect.acquireRelease(
         Effect.sync(() => {
           const stats = document.createElement("span");
-          stats.className = "font-mono text-[11px] text-muted-foreground tabular-nums truncate";
+          stats.className = "font-mono text-[12px] text-foreground/80 tabular-nums truncate";
 
           const badge = document.createElement("button");
           badge.type = "button";
@@ -128,7 +128,8 @@ export const MountPlaybarScrubber = Mount.make(
         scrubber.append(track);
 
         const readout = document.createElement("span");
-        readout.className = "whitespace-nowrap text-[11px] font-mono tabular-nums";
+        readout.className =
+          "whitespace-nowrap text-[12.5px] font-mono text-foreground/90 tabular-nums";
 
         host.replaceChildren(scrubber, readout);
 

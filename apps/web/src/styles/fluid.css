@@ -33,20 +33,20 @@
 .light,
 .dark {
   /* Warm obsidian dark & warm stone paper light (inspired by kido.sh, limn, unkernel.dev) */
-  --surface-1: light-dark(#f6f5f1, #0c0c0b);
-  --surface-2: light-dark(#ffffff, #131312);
-  --surface-3: light-dark(#f0eee8, #1a1a18);
-  --surface-4: light-dark(#e7e4dc, #232320);
-  --surface-5: light-dark(#ddd9cf, #2c2c28);
-  --surface-6: light-dark(#d1ccc0, #363631);
+  --surface-1: light-dark(#f6f5f1, #09090b);
+  --surface-2: light-dark(#ffffff, #111113);
+  --surface-3: light-dark(#f0eee8, #19191c);
+  --surface-4: light-dark(#e7e4dc, #232327);
+  --surface-5: light-dark(#ddd9cf, #2d2d32);
+  --surface-6: light-dark(#d1ccc0, #38383e);
 
   --background: var(--surface-1);
-  --foreground: light-dark(#1a1916, #eae6dd);
-  --muted: light-dark(#eeece5, #171715);
-  --muted-foreground: light-dark(#6c685f, #8c877d);
+  --foreground: light-dark(#141413, #f4f3ef);
+  --muted: light-dark(#eeece5, #161619);
+  --muted-foreground: light-dark(#524f49, #b2afa8);
 
-  --border: light-dark(rgb(26 25 22 / 0.1), rgb(255 255 255 / 0.08));
-  --border-strong: light-dark(rgb(26 25 22 / 0.18), rgb(255 255 255 / 0.16));
+  --border: light-dark(rgb(20 20 19 / 0.12), rgb(255 255 255 / 0.1));
+  --border-strong: light-dark(rgb(20 20 19 / 0.22), rgb(255 255 255 / 0.2));
   --hover: light-dark(rgb(26 25 22 / 0.045), rgb(255 255 255 / 0.06));
   --active: light-dark(rgb(26 25 22 / 0.085), rgb(255 255 255 / 0.1));
   --focus-ring: var(--fluid-accent);
@@ -107,8 +107,8 @@ body,
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 13.5px;
+  line-height: 20px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -185,12 +185,12 @@ body,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 27px;
-  padding: 0 9px;
+  gap: 6px;
+  height: 31px;
+  padding: 0 11px;
   border-radius: 6px;
   border: 1px solid transparent;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -287,13 +287,13 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 11px;
+  height: 28px;
+  padding: 0 13px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -314,14 +314,14 @@ body,
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  height: 27px;
-  padding: 0 8px;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
   border-radius: 6px;
   border: 1px solid transparent;
   background-color: transparent;
   color: var(--foreground);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -505,14 +505,15 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 21px;
-  padding: 0 7px;
+  height: 24px;
+  padding: 0 8px;
   border-radius: 5px;
   border: 1px solid var(--border);
   background-color: var(--surface-1);
-  color: var(--muted-foreground);
+  color: var(--foreground);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

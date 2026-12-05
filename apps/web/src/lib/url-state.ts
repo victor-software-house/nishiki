@@ -15,7 +15,7 @@ export interface UrlParamsState {
 const DEFAULTS: UrlParamsState = {
   tab: null,
   scenario: "agent-uv-docker",
-  theme: "github-dark",
+  theme: "github-dark-default",
   depth: "truecolor",
   cadence: "llm",
   durationS: 12,

@@ -65,7 +65,7 @@ export function resolvePalette(name: string): ThemePalette {
   return entry ? entry[1] : THEME_PALETTES["github-dark"];
 }
 
-const FONT_SIZE = 12;
+const FONT_SIZE = 14;
 
 let initPromise: Promise<GhosttyModule> | null = null;
 let loadedMod: GhosttyModule | null = null;

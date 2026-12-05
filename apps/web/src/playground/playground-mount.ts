@@ -360,7 +360,7 @@ export const MountPlayground = Mount.makeStream(
             sampleId: saved?.sampleId ?? defaultSample?.id ?? "markdown-llm",
             filename: savedSample?.filename ?? defaultSample?.filename ?? "reply.md",
             language: saved?.language ?? "auto",
-            theme: saved?.theme ?? "github-dark",
+            theme: saved?.theme ?? "github-dark-default",
             renderMode:
               saved?.renderMode ?? (supportsCustomHighlightApi() ? "highlight-api" : "html"),
             stability: saved?.stability ?? "zero-flicker",
@@ -488,8 +488,8 @@ export const MountPlayground = Mount.makeStream(
           const textarea = el(
             "textarea",
             [
-              "min-h-0 flex-1 resize-none border-0 bg-transparent px-3.5 py-3",
-              "font-mono text-[13px] leading-[1.65] text-foreground outline-none",
+              "min-h-0 flex-1 resize-none border-0 bg-transparent px-4 py-3.5",
+              "font-mono text-[14.5px] leading-[1.65] text-foreground outline-none",
             ].join(" "),
           );
           textarea.spellcheck = false;
@@ -516,15 +516,15 @@ export const MountPlayground = Mount.makeStream(
           const gutter = el(
             "pre",
             [
-              "m-0 flex-none select-none border-r border-border/60 px-3 py-3",
-              "text-right font-mono text-[13px] leading-[1.65]",
-              "text-muted-foreground/60 tabular-nums",
+              "m-0 flex-none select-none border-r border-border/70 px-3.5 py-3.5",
+              "text-right font-mono text-[14.5px] leading-[1.65]",
+              "text-muted-foreground/75 tabular-nums",
             ].join(" "),
           );
           const previewPre = el(
             "div",
             [
-              "nk-preview m-0 min-w-0 flex-1 px-3.5 py-3 font-mono text-[13px]",
+              "nk-preview m-0 min-w-0 flex-1 px-4 py-3.5 font-mono text-[14.5px]",
               "leading-[1.65] cursor-text select-text whitespace-pre",
             ].join(" "),
           );
@@ -544,8 +544,8 @@ export const MountPlayground = Mount.makeStream(
             "footer",
             [
               "flex flex-none flex-wrap items-center justify-between gap-2",
-              "border-t border-border bg-surface-2 px-3 py-1 font-mono",
-              "text-[11px] text-muted-foreground tabular-nums",
+              "border-t border-border bg-surface-2 px-3.5 py-1.5 font-mono",
+              "text-[12px] text-foreground/85 tabular-nums",
             ].join(" "),
           );
           const statusLeft = el("div", "flex flex-wrap items-center gap-2.5");
